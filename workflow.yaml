@@ -2,68 +2,174 @@ apiVersion: prayog/v1
 kind: SkillWorkflow
 
 id: sdd-delivery
-contract: sdd-delivery/v2
+contract: sdd-delivery/v3
 
 entrypoints:
-  meta-pm: validate-requirements
-  development: spec-draft
+  meta-pm: write-outline
+  development: write-spec
+
+defaults:
+  max-rounds: 3
+  max-attempts: 3
+  on-exhausted: escalate
+
+# Walking-skeleton initiative only. Other kinds land in a later slice.
+kinds:
+  initiative:
+    first_of_programme: walking-skeleton
+    graph:
+      - block: step
+        skill: write-outline
+        role: product-manager
+        produces: [outline]
+        next: outline
+      - block: gate
+        id: outline
+        class: intent
+        blocking: false
+        decider: intent-decider
+        next: write-prd
+      - block: step
+        skill: write-prd
+        role: product-manager
+        produces: [prd]
+        next: run-readiness
+      - block: review
+        skill: run-readiness
+        role: principal-engineer
+        answers: product-manager
+        produces: [readiness-report, question-log]
+        next: prd
+      - block: gate
+        id: prd
+        class: intent
+        blocking: true
+        decider: intent-decider
+        skill: sign-gate
+        merge: meta-into-develop
+        next: per-repo
+      - block: parallel
+        id: per-repo
+        of: repo
+        next: release
+        body:
+          - block: step
+            skill: write-spec
+            role: tech-lead
+            produces: [spec, work-manifest]
+            next: write-tests
+          - block: step
+            skill: write-tests
+            role: quality-engineer
+            produces: [tests]
+            next: review-spec
+          - block: review
+            skill: review-spec
+            role: tech-lead
+            decision: tech-review
+            next: spec
+          - block: gate
+            id: spec
+            class: design
+            blocking: true
+            decider: design-decider
+            skill: sign-gate
+            merge: service-into-develop
+            next: wave-loop
+          - block: loop
+            id: wave-loop
+            max-attempts: 3
+            on-exhausted: escalate
+            body:
+              - block: step
+                skill: build-wave
+                role: software-engineer
+                produces: [code-change]
+                next: review-code
+              - block: review
+                skill: review-code
+                role: code-reviewer
+                blocking: true
+                next: close-wave
+              - block: step
+                skill: close-wave
+                role: software-engineer
+                next: wave
+              - block: gate
+                id: wave
+                class: verification
+                blocking: true
+                decider: release-decider
+                skill: sign-gate
+                evidence: required
+                merge: service-into-develop
+      - block: gate
+        id: release
+        class: verification
+        blocking: true
+        decider: release-decider
+        skill: sign-gate
+        evidence: required
+        merge: any-into-main
+        next: closure
+      - block: gate
+        id: closure
+        class: housekeeping
+        blocking: true
+        decider: housekeeping-decider
+        skill: sign-gate
+        merge: any-into-develop
+        next: stop
+      - block: stop
+        id: stop
+        reason: initiative-complete
 
 nodes:
-  validate-requirements:
-    type: skill
-    profile: meta-pm
-    dispatch: manual
-    forge:
-      commit_workspace: optional
-    outcomes:
-      pass: prd-impact-map
-      findings: review-findings
-      needs-input: requirements-human-decision
-      failed: requirements-human-decision
-
-  review-findings:
-    type: skill
-    profile: meta-pm
-    dispatch: manual
-    forge:
-      commit_workspace: optional
-    outcomes:
-      pass: update-documents
-      needs-input: requirements-human-decision
-      skipped: workflow-stop
-
-  update-documents:
-    type: skill
-    profile: meta-pm
-    dispatch: manual
-    forge:
-      commit_workspace: optional
-    outcomes:
-      pass: validate-requirements
-      findings: review-findings
-      needs-input: review-findings
-      failed: requirements-human-decision
-
-  prd-impact-map:
+  write-outline:
     type: skill
     profile: meta-pm
     dispatch: manual
     forge:
       commit_workspace: required
+    produces: [outline]
+    outcomes:
+      pass: outline
+      needs-input: stop
+      failed: stop
+
+  outline:
+    type: gate
+    class: intent
+    blocking: false
+    decider: intent-decider
+    skill: sign-gate
+    outcomes:
+      pass: write-prd
+      skipped: write-prd
+
+  write-prd:
+    type: skill
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [prd]
+    outcomes:
+      pass: run-readiness
+      findings: write-prd
+      failed: stop
+
+  run-readiness:
+    type: skill
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [readiness-report, question-log]
     outcomes:
       pass: prd-pr-action
-      findings: requirements-human-decision
-      needs-input: requirements-human-decision
-      blocked: requirements-human-decision
-      stale: prd-impact-map
-      failed: workflow-stop
-
-  requirements-human-decision:
-    type: human-checkpoint
-    purpose: requirements-clarification
-    outcomes:
-      pass: validate-requirements
-      skipped: workflow-stop
+      needs-input: run-readiness
+      failed: stop
 
   prd-pr-action:
     type: external-action
@@ -73,221 +179,113 @@ nodes:
     forge:
       action: open_draft_pr
       draft: true
-      apply_labels:
-        - impact-map-pending
-      remove_labels: []
-      requires:
-        - title
-        - body_path
+      apply_labels: [prd/revised]
+      requires: [title, body_path]
     outcomes:
-      pass: prd-impact-acceptance
-      blocked: requirements-human-decision
-      failed: workflow-stop
+      pass: prd
+      failed: stop
 
-  prd-impact-acceptance:
-    type: human-checkpoint
-    purpose: prd-impact-acceptance
-    owner: engineering-gate
+  prd:
+    type: gate
+    class: intent
+    blocking: true
+    decider: intent-decider
+    skill: sign-gate
+    merge: meta-into-develop
     outcomes:
-      pass: prd-merge
-      findings: update-documents
-      blocked: update-documents
-      stale: prd-impact-map
+      pass: write-spec
+      failed: stop
 
-  prd-merge:
-    type: external-action
-    owner: product
-    provider: github
-    authorization: explicit
-    outcomes:
-      pass: spec-draft
-      failed: workflow-stop
-
-  spec-draft:
+  write-spec:
     type: skill
-    profile: development
+    profile: app
     dispatch: orchestrated
     forge:
       commit_workspace: required
+    produces: [spec, work-manifest]
+    outcomes:
+      pass: write-tests
+      failed: stop
+
+  write-tests:
+    type: skill
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [tests]
+    outcomes:
+      pass: review-spec
+      failed: stop
+
+  review-spec:
+    type: skill
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: optional
     outcomes:
       pass: spec-pr-action
-      needs-input: spec-human-decision
-      blocked: spec-human-decision
-      stale: prd-impact-map
-      failed: workflow-stop
+      findings: write-spec
+      failed: stop
 
   spec-pr-action:
     type: external-action
     owner: engineering
     provider: github
-    # Automated: ForgeClient open_draft_pr without interactive STOP when
-    # handoff.forge requires are complete.
     authorization: automated
     forge:
       action: open_draft_pr
       draft: true
-      apply_labels:
-        - spec-pending
-      remove_labels: []
-      requires:
-        - title
-        - body_path
+      apply_labels: [spec/revised]
+      requires: [title, body_path]
     outcomes:
-      pass: initiative-feasibility
-      blocked: spec-human-decision
-      failed: workflow-stop
+      pass: spec
+      failed: stop
 
-  initiative-feasibility:
+  spec:
+    type: gate
+    class: design
+    blocking: true
+    decider: design-decider
+    skill: sign-gate
+    merge: service-into-develop
+    outcomes:
+      pass: build-wave
+      failed: stop
+
+  build-wave:
     type: skill
-    profile: development
+    profile: app
     dispatch: orchestrated
     forge:
       commit_workspace: required
+    produces: [code-change]
     outcomes:
-      # Always enter PE technical review before plan (pass and findings).
-      pass: spec-technical-review
-      findings: spec-technical-review
-      needs-input: spec-human-decision
-      blocked: spec-human-decision
-      stale: spec-draft
-      failed: workflow-stop
+      pass: review-code
+      failed: stop
 
-  spec-technical-review:
+  review-code:
     type: skill
-    profile: development
-    dispatch: orchestrated
-    forge:
-      commit_workspace: required
-    outcomes:
-      pass: technical-review-approval
-      findings: spec-human-decision
-      needs-input: spec-human-decision
-      blocked: spec-human-decision
-      stale: initiative-feasibility
-      failed: workflow-stop
-
-  technical-review-approval:
-    type: human-checkpoint
-    purpose: tdd-adr-acceptance
-    owner: engineering-gate
-    outcomes:
-      pass: spec-implementation-plan
-      findings: spec-technical-review
-      blocked: spec-human-decision
-      stale: initiative-feasibility
-
-  spec-human-decision:
-    type: human-checkpoint
-    purpose: spec-clarification
-    outcomes:
-      # Always open Spec PRs after clarification — never skip to feasibility
-      # (Gate 2 / spec-merge require spec_pr_meta from spec-pr-action).
-      pass: spec-pr-action
-      stale: prd-impact-map
-      skipped: workflow-stop
-
-  spec-implementation-plan:
-    type: skill
-    profile: development
+    profile: app
     dispatch: manual
     forge:
-      commit_workspace: required
+      commit_workspace: optional
     outcomes:
-      pass: coding-readiness
-      needs-input: spec-human-decision
-      blocked: spec-human-decision
-      stale: initiative-feasibility
-      failed: workflow-stop
+      pass: close-wave
+      findings: build-wave
+      failed: stop
 
-  coding-readiness:
-    type: human-checkpoint
-    purpose: coding-readiness
-    owner: engineering-gate
-    outcomes:
-      pass: spec-merge
-      findings: spec-technical-review
-      blocked: spec-human-decision
-      stale: initiative-feasibility
-
-  spec-merge:
-    type: external-action
-    owner: engineering
-    provider: github
-    authorization: explicit
-    outcomes:
-      pass: board-tickets-action
-      failed: workflow-stop
-
-  board-tickets-action:
-    type: external-action
-    owner: engineering
-    provider: github
-    authorization: explicit
-    forge:
-      action: create_board_tickets
-      requires:
-        - initiative
-        - plan_path
-    requires:
-      - spec-pr-merged
-      - implementation-plan-current
-      # Documented predicate: §9 WorkManifest passes
-      # scripts/workmanifest_contract.py (prayog/v1 identity, task DAG,
-      # file scope, exit proof, live-verification completeness). Plan P16.
-      - workmanifest-contract-pass
-    outcomes:
-      pass: wave-in-progress-action
-      blocked: board-tickets-action
-      failed: workflow-stop
-
-  # Orch process hop (pin SSOT): move wave ticket → In Progress before coding.
-  # No human forge skill — ForgeClient only. Humans may move the card by habit.
-  wave-in-progress-action:
-    type: external-action
-    owner: engineering
-    provider: github
-    authorization: automated
-    forge:
-      action: update_board_status
-      status: in_progress
-      requires:
-        - ticket
-    outcomes:
-      pass: pre-implement
-      blocked: board-tickets-action
-      failed: workflow-stop
-
-  pre-implement:
+  close-wave:
     type: skill
-    profile: development
-    dispatch: orchestrated
-    forge:
-      # Checklist artifact must land on head_ref before coding (no PR STOP here).
-      commit_workspace: required
-    outcomes:
-      pass: loop-spec
-      needs-input: wave-signoff
-      blocked: wave-signoff
-      stale: spec-implementation-plan
-      failed: workflow-stop
-
-  loop-spec:
-    type: skill
-    profile: development
+    profile: app
     dispatch: orchestrated
     forge:
       commit_workspace: required
     outcomes:
-      # Code published via commit_workspace after this hop; then open Draft PR.
       pass: wave-pr-action
-      findings: loop-spec
-      blocked: wave-signoff
-      failed: loop-spec
+      failed: stop
 
-  # Wave Draft-PR after checklist + code are on head_ref (reuse open_draft_pr).
-  # Placement after loop-spec avoids a mid-Pass-1 STOP before coding.
-  # authorization: automated — ForgeClient opens PR without interactive STOP.
-  # Not a merge action — human merge stays at wave-signoff (publish only).
   wave-pr-action:
     type: external-action
     owner: engineering
@@ -296,183 +294,79 @@ nodes:
     forge:
       action: open_draft_pr
       draft: true
-      apply_labels: []
-      remove_labels: []
-      requires:
-        - title
-        - body_path
-        - head_ref
-        - base_ref
+      apply_labels: [wave/revised]
+      requires: [title, body_path, head_ref, base_ref]
     outcomes:
-      pass: wave-acceptance
-      blocked: wave-signoff
-      failed: workflow-stop
+      pass: wave
+      failed: stop
 
-  # Human prove on Draft PR tip (smoke under live_verify_dir, or P15 N/A).
-  # pass = human approved for this wave tip — only approval signal.
-  # Ingress: GitHub label wave-accepted (phase-1) or Gateflow Accept (later).
-  # Not a content skill; skills must not apply the label or mutate GitHub.
-  # pass parks; Pass-2 Enter-at learning-extract closes the wave.
-  wave-acceptance:
-    type: human-checkpoint
-    purpose: wave-acceptance
+  wave:
+    type: gate
+    class: verification
+    blocking: true
+    decider: release-decider
+    skill: sign-gate
+    evidence: required
+    merge: service-into-develop
     outcomes:
-      pass: wave-awaiting-closeout
-      findings: loop-spec
-      blocked: workflow-stop
+      pass: release
+      findings: build-wave
+      failed: stop
 
-  wave-awaiting-closeout:
-    type: terminal
+  release:
+    type: gate
+    class: verification
+    blocking: true
+    decider: release-decider
+    skill: sign-gate
+    evidence: required
+    merge: any-into-main
+    outcomes:
+      pass: closure
+      failed: stop
 
-  learning-extract:
+  closure:
+    type: gate
+    class: housekeeping
+    blocking: true
+    decider: housekeeping-decider
+    skill: sign-gate
+    merge: any-into-develop
+    outcomes:
+      pass: stop
+      failed: stop
+
+  sign-gate:
     type: skill
-    profile: development
-    dispatch: orchestrated
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: optional
+    produces: [decision]
+    outcomes:
+      pass: check-stale
+      failed: stop
+
+  check-stale:
+    type: skill
+    profile: app
+    dispatch: manual
     forge:
       commit_workspace: optional
     outcomes:
-      pass: ground-spec
-      findings: learning-extract
-      needs-input: wave-signoff
-      blocked: wave-signoff
-      failed: learning-extract
+      pass: stop
+      failed: stop
 
-  ground-spec:
+  sync-tickets:
     type: skill
-    profile: development
-    dispatch: orchestrated
+    profile: app
+    dispatch: manual
     forge:
-      commit_workspace: required
+      commit_workspace: optional
     outcomes:
-      pass: wave-done-action
-      findings: loop-spec
-      needs-input: wave-signoff
-      blocked: wave-signoff
-      failed: loop-spec
+      pass: stop
+      skipped: stop
 
-  # Orch process hop (pin SSOT): move wave ticket → Done, then human merges.
-  # No human forge skill — ForgeClient only. Merge stays at wave-signoff.
-  wave-done-action:
-    type: external-action
-    owner: engineering
-    provider: github
-    authorization: automated
-    forge:
-      action: update_board_status
-      status: done
-      requires:
-        - ticket
-    outcomes:
-      pass: wave-signoff
-      blocked: wave-signoff
-      failed: workflow-stop
-
-  # Human merge/publish only — not a second approval.
-  # Human approved was wave-acceptance; closeout already closed the wave.
-  # Gateflow/Forge must not merge. pass records merge commit SHA on the
-  # accepted tip (not via handoff.forge or approval labels).
-  wave-signoff:
-    type: human-checkpoint
-    purpose: wave-signoff
-    outcomes:
-      pass: wave-complete
-      findings: loop-spec
-      blocked: workflow-stop
-
-  wave-complete:
-    type: decision
-    outcomes:
-      pass: pre-implement
-      skipped: initiative-closure
-
-  initiative-closure:
-    type: human-checkpoint
-    purpose: initiative-closure
-    outcomes:
-      pass: purge-initiative-artifacts-app
-      findings: wave-signoff
-
-  # Eng closure loop (independent): purge → commit → automated Draft PR → human merge.
-  # Then PM closure loop (independent): same shape on meta. Skills do not couple.
-  # Handoff-only success (no Purge-*.md). No authorize-before-delete. No merge Forge.
-  purge-initiative-artifacts-app:
-    type: skill
-    profile: development
-    dispatch: orchestrated
-    forge:
-      commit_workspace: required
-    outcomes:
-      pass: initiative-closure-pr-action-app
-      needs-input: initiative-closure
-      blocked: initiative-closure
-      failed: initiative-closure
-
-  initiative-closure-pr-action-app:
-    type: external-action
-    owner: product
-    provider: github
-    authorization: automated
-    forge:
-      action: open_draft_pr
-      draft: true
-      apply_labels: []
-      remove_labels: []
-      requires:
-        - title
-        - body_path
-    outcomes:
-      pass: initiative-closure-signoff-app
-      blocked: initiative-closure
-      failed: workflow-stop
-
-  initiative-closure-signoff-app:
-    type: human-checkpoint
-    purpose: initiative-closure-signoff-app
-    outcomes:
-      pass: purge-initiative-artifacts-meta
-      findings: initiative-closure
-      blocked: workflow-stop
-
-  purge-initiative-artifacts-meta:
-    type: skill
-    profile: meta-pm
-    dispatch: orchestrated
-    forge:
-      commit_workspace: required
-    outcomes:
-      pass: initiative-closure-pr-action-meta
-      needs-input: initiative-closure
-      blocked: initiative-closure
-      failed: initiative-closure
-
-  initiative-closure-pr-action-meta:
-    type: external-action
-    owner: product
-    provider: github
-    authorization: automated
-    forge:
-      action: open_draft_pr
-      draft: true
-      apply_labels: []
-      remove_labels: []
-      requires:
-        - title
-        - body_path
-    outcomes:
-      pass: initiative-closure-signoff-meta
-      blocked: initiative-closure
-      failed: workflow-stop
-
-  initiative-closure-signoff-meta:
-    type: human-checkpoint
-    purpose: initiative-closure-signoff-meta
-    outcomes:
-      pass: workflow-complete
-      findings: initiative-closure
-      blocked: workflow-stop
-
-  workflow-complete:
-    type: terminal
-
-  workflow-stop:
-    type: terminal
+  stop:
+    type: stop
+    reason: recorded

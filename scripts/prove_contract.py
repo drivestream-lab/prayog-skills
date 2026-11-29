@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""Slice 1 oracle: v3 delivery-contract.yaml and initiative workflow.yaml."""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+try:
+    import yaml
+except ImportError:
+    print("FAIL  PyYAML is required for prove_contract.py")
+    sys.exit(1)
+
+ROOT = Path(__file__).resolve().parent.parent
+NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,19}$")
+V2_LABELS = {
+    "impact-map-lgtm",
+    "impact-map-pending",
+    "impact-map-blocked",
+    "impact-map-revised",
+    "impact-map-stale",
+    "spec-lgtm",
+    "spec-pending",
+    "spec-blocked",
+    "spec-revised",
+    "spec-stale",
+    "wave-accepted",
+}
+EXPECTED_GATES = ("prd", "spec", "wave", "release", "rollout", "closure")
+EXPECTED_KINDS = (
+    "initiative",
+    "enhancement",
+    "bug",
+    "incident-fix",
+    "chore",
+    "spike",
+    "rollout",
+    "data-migration",
+    "deprecation",
+)
+EXPECTED_ATTRS = ("security", "performance", "infrastructure", "docs")
+EXPECTED_BLOCKS = ("step", "review", "gate", "parallel", "loop", "stop")
+EXPECTED_STAMP = (
+    "contract-version",
+    "skill",
+    "skill-version",
+    "profile",
+    "kind",
+    "repo",
+    "role",
+    "model",
+)
+EXPECTED_ARTIFACTS = {
+    "outline": ("meta", "docs/outline/{id}.md"),
+    "prd": ("meta", "docs/prd/{id}.md"),
+    "readiness-report": ("meta", "docs/readiness/{id}/report.md"),
+    "question-log": ("meta", "docs/readiness/{id}/questions.md"),
+    "finding": ("meta", "docs/spike/{id}.md"),
+    "spec": ("service", "docs/spec/{id}/spec.md"),
+    "work-manifest": ("service", "docs/spec/{id}/manifest.yaml"),
+    "migration-plan": ("service", "docs/migration/{id}.md"),
+    "tests": ("service", "tests/acceptance/{id}/"),
+    "quarantine": ("service", "tests/quarantine.yaml"),
+    "incident": ("service", "docs/incident/{id}.md"),
+}
+EXPECTED_SKILLS = {
+    "write-outline",
+    "write-prd",
+    "run-readiness",
+    "write-spec",
+    "write-tests",
+    "review-spec",
+    "build-wave",
+    "review-code",
+    "close-wave",
+    "sign-gate",
+    "check-stale",
+    "sync-tickets",
+}
+
+
+def fail(msg: str, errors: list[str]) -> None:
+    errors.append(msg)
+
+
+def check_name(kind: str, value: str, errors: list[str]) -> None:
+    if not NAME_RE.fullmatch(value):
+        fail(f"identifier {kind} {value!r} fails naming rule", errors)
+
+
+def load_yaml(path: Path) -> dict:
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path} is not a mapping")
+    return raw
+
+
+def expected_labels() -> set[str]:
+    labels: set[str] = set()
+    for gate in EXPECTED_GATES:
+        for suffix in ("approved", "revised", "stale"):
+            labels.add(f"{gate}/{suffix}")
+    for kind in EXPECTED_KINDS:
+        labels.add(f"kind/{kind}")
+    for attr in EXPECTED_ATTRS:
+        labels.add(f"attr/{attr}")
+    labels.add("hold")
+    return labels
+
+
+def prove_contract(contract: dict, errors: list[str]) -> None:
+    if contract.get("id") != "sdd-delivery":
+        fail(f"id is {contract.get('id')!r}, want sdd-delivery", errors)
+    if contract.get("version") != 3:
+        fail(f"version is {contract.get('version')!r}, want 3", errors)
+    if contract.get("workflow") != "workflow.yaml":
+        fail("workflow must be workflow.yaml", errors)
+
+    for block in EXPECTED_BLOCKS:
+        if block not in (contract.get("blocks") or []):
+            fail(f"missing block {block}", errors)
+
+    for gate in EXPECTED_GATES:
+        check_name("gate", gate, errors)
+        if gate not in (contract.get("merge_gates") or {}):
+            fail(f"missing merge gate {gate}", errors)
+
+    for kind in EXPECTED_KINDS:
+        check_name("kind", kind, errors)
+        if kind not in (contract.get("kinds") or []):
+            fail(f"missing kind {kind}", errors)
+
+    for attr in EXPECTED_ATTRS:
+        check_name("attribute", attr, errors)
+        if attr not in (contract.get("attributes") or []):
+            fail(f"missing attribute {attr}", errors)
+
+    roles = contract.get("roles") or {}
+    for group in ("core", "deciders", "optional"):
+        for role in roles.get(group) or []:
+            check_name("role", role, errors)
+    if "housekeeping-decider" not in (roles.get("deciders") or []):
+        fail("missing housekeeping-decider", errors)
+
+    stamp = (contract.get("stamp") or {}).get("fields") or []
+    if list(stamp) != list(EXPECTED_STAMP):
+        fail(f"stamp fields {stamp} != {list(EXPECTED_STAMP)}", errors)
+    for field in stamp:
+        check_name("stamp-field", field, errors)
+
+    artifacts = contract.get("artifacts") or {}
+    for name, (role, path) in EXPECTED_ARTIFACTS.items():
+        check_name("artifact", name, errors)
+        entry = artifacts.get(name) or {}
+        if entry.get("role") != role:
+            fail(f"artifact {name} role {entry.get('role')!r} != {role}", errors)
+        if entry.get("path") != path:
+            fail(f"artifact {name} path {entry.get('path')!r} != {path}", errors)
+
+    spec_path = (artifacts.get("spec") or {}).get("path", "")
+    manifest_path = (artifacts.get("work-manifest") or {}).get("path", "")
+    if Path(spec_path).parent != Path(manifest_path).parent:
+        fail("spec and work-manifest must share docs/spec/{id}/", errors)
+
+    github = contract.get("github") or {}
+    labels = github.get("labels") or []
+    names = {str(item.get("name") or "") for item in labels}
+    expected = expected_labels()
+    if names != expected:
+        fail(
+            f"label set mismatch extra={sorted(names - expected)} "
+            f"missing={sorted(expected - names)}",
+            errors,
+        )
+    if len(labels) != 32:
+        fail(f"label count {len(labels)} != 32", errors)
+    overlap = names & V2_LABELS
+    if overlap:
+        fail(f"v2 labels present: {sorted(overlap)}", errors)
+    for item in labels:
+        if not item.get("name") or not item.get("color"):
+            fail(f"label missing name or color: {item!r}", errors)
+
+    review_roles = github.get("review_roles") or {}
+    for gate in EXPECTED_GATES:
+        if gate not in review_roles:
+            fail(f"missing review_role for {gate}", errors)
+
+
+def prove_workflow(workflow: dict, errors: list[str]) -> None:
+    if workflow.get("contract") != "sdd-delivery/v3":
+        fail(f"workflow contract is {workflow.get('contract')!r}", errors)
+    kinds = workflow.get("kinds") or {}
+    if "initiative" not in kinds:
+        fail("workflow missing kinds.initiative", errors)
+    graph = (kinds.get("initiative") or {}).get("graph") or []
+
+    def walk_blocks(items: object) -> list[str]:
+        found: list[str] = []
+        if isinstance(items, dict):
+            block = items.get("block")
+            if isinstance(block, str):
+                found.append(block)
+            found.extend(walk_blocks(items.get("body")))
+            found.extend(walk_blocks(items.get("graph")))
+        elif isinstance(items, list):
+            for item in items:
+                found.extend(walk_blocks(item))
+        return found
+
+    block_types = walk_blocks(graph)
+    for needed in EXPECTED_BLOCKS:
+        if needed not in block_types:
+            fail(f"initiative graph missing block {needed}", errors)
+
+    nodes = workflow.get("nodes") or {}
+    for ntype in (node.get("type") for node in nodes.values()):
+        if ntype == "human-checkpoint":
+            fail("v3 workflow still has human-checkpoint", errors)
+
+    for skill in EXPECTED_SKILLS:
+        check_name("skill", skill, errors)
+        node = nodes.get(skill) or {}
+        if node.get("type") != "skill":
+            fail(f"missing skill node {skill}", errors)
+
+    for gate in ("prd", "spec", "wave", "release", "closure"):
+        node = nodes.get(gate) or {}
+        if node.get("type") != "gate":
+            fail(f"missing gate node {gate}", errors)
+
+    if nodes.get("stop", {}).get("type") != "stop":
+        fail("missing stop node", errors)
+
+    if "wave-accepted" in Path(ROOT / "workflow.yaml").read_text(encoding="utf-8"):
+        fail("workflow.yaml still names wave-accepted", errors)
+
+
+def main() -> int:
+    contract_path = ROOT / "delivery-contract.yaml"
+    workflow_path = ROOT / "workflow.yaml"
+    errors: list[str] = []
+    if not contract_path.is_file():
+        fail("delivery-contract.yaml missing", errors)
+    if not workflow_path.is_file():
+        fail("workflow.yaml missing", errors)
+    if errors:
+        for item in errors:
+            print(f"FAIL  {item}")
+        return 1
+
+    contract = load_yaml(contract_path)
+    workflow = load_yaml(workflow_path)
+    prove_contract(contract, errors)
+    prove_workflow(workflow, errors)
+
+    if errors:
+        print("FAIL  v3 contract")
+        for item in errors:
+            print(f"  {item}")
+        return 1
+    print("PASS  delivery-contract.yaml is sdd-delivery/v3")
+    print("PASS  32 derived labels, no v2 names")
+    print("PASS  artifact paths and stamp fields")
+    print("PASS  initiative workflow uses v3 blocks and named skills")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
