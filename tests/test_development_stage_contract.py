@@ -15,12 +15,13 @@ import yaml
 
 
 ROOT = Path(__file__).parent.parent
+V2_WORKFLOW = ROOT / "tests" / "fixtures" / "v2" / "workflow.yaml"
 
 
 class DevelopmentStageContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.workflow = yaml.safe_load((ROOT / "workflow.yaml").read_text())
+        cls.workflow = yaml.safe_load(V2_WORKFLOW.read_text())
         cls.scenarios = json.loads(
             (ROOT / "tests" / "fixtures" / "development_stage_scenarios.json").read_text()
         )

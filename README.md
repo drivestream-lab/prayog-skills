@@ -56,6 +56,27 @@ PM skills validate and refine PRDs. Dev skills implement spec slices in service 
 
 ## Skill catalog
 
+### Walking skeleton (`sdd-delivery/v3`)
+
+Pin-root skills for the v3 contract live at `skills/{name}/`. Frozen v0.5.x
+packages stay under `skills/requirements/`, `skills/development/`, and
+`skills/forge/` for programmes still on those pins.
+
+| Skill | When |
+|-------|------|
+| **write-outline** | First meta artifact: programme outline |
+| **write-prd** | PRD from the approved outline |
+| **run-readiness** | Readiness report and question log before the prd gate |
+| **write-spec** | Per-repo spec and WorkManifest |
+| **write-tests** | Acceptance tests for the spec |
+| **review-spec** | Tech-lead review of spec + tests |
+| **build-wave** | Implement one wave from the manifest |
+| **review-code** | Code review of the wave |
+| **close-wave** | Close the wave and open the wave PR |
+| **sign-gate** | Record a gate decision |
+| **check-stale** | Report stale-signoff from attestations and git history |
+| **sync-tickets** | One-way ticket projection from the WorkManifest |
+
 ### Requirements (PM — `<client>-meta`)
 
 | Skill | When |

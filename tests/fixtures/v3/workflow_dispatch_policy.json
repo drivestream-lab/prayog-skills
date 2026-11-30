@@ -1,0 +1,19 @@
+{
+  "orchestrated": [
+    "write-spec",
+    "build-wave",
+    "close-wave"
+  ],
+  "manual": [
+    "write-outline",
+    "write-prd",
+    "run-readiness",
+    "write-tests",
+    "review-spec",
+    "review-code",
+    "sign-gate",
+    "check-stale",
+    "sync-tickets"
+  ],
+  "human_checkpoint_purposes": {}
+}

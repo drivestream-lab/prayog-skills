@@ -1,3 +1,5 @@
+"""Frozen v0.5.x workflow contract. Pin-root v3 coverage is test_v3_workflow_contract."""
+
 from __future__ import annotations
 
 import json
@@ -8,14 +10,15 @@ import yaml
 
 
 ROOT = Path(__file__).parent.parent
+V2 = ROOT / "tests" / "fixtures" / "v2"
 DISPATCH_ENUM = frozenset({"manual", "orchestrated"})
 
 
 class WorkflowContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.contract = yaml.safe_load((ROOT / "delivery-contract.yaml").read_text())
-        cls.workflow = yaml.safe_load((ROOT / "workflow.yaml").read_text())
+        cls.contract = yaml.safe_load((V2 / "delivery-contract.yaml").read_text())
+        cls.workflow = yaml.safe_load((V2 / "workflow.yaml").read_text())
         cls.scenarios = json.loads(
             (ROOT / "tests" / "fixtures" / "workflow_scenarios.json").read_text()
         )

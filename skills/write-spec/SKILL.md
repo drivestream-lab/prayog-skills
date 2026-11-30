@@ -64,7 +64,7 @@ PRD or spec section changes, tasks that reference it are found through
 ### Prefer still-validate (existing WorkManifest contract)
 
 Emit `apiVersion: prayog/v1` + `kind: WorkManifest` so
-`references/workmanifest-contract.md`, `scripts/workmanifest_contract.py`,
+`prayog-skills/references/workmanifest-contract.md`, `scripts/workmanifest_contract.py`,
 and `tests/fixtures/workmanifest/` still validate. Do not migrate fixtures
 this slice. Walking-skeleton names map onto that schema:
 

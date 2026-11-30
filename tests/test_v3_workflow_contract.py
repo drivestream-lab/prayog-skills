@@ -1,0 +1,94 @@
+"""Pin-root sdd-delivery/v3 workflow. Frozen v2 coverage lives in test_workflow_contract."""
+
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+import yaml
+
+
+ROOT = Path(__file__).parent.parent
+DISPATCH_ENUM = frozenset({"manual", "orchestrated"})
+V3_SKILLS = {
+    "write-outline",
+    "write-prd",
+    "run-readiness",
+    "write-spec",
+    "write-tests",
+    "review-spec",
+    "build-wave",
+    "review-code",
+    "close-wave",
+    "sign-gate",
+    "check-stale",
+    "sync-tickets",
+}
+
+
+class V3WorkflowContractTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.contract = yaml.safe_load((ROOT / "delivery-contract.yaml").read_text())
+        cls.workflow = yaml.safe_load((ROOT / "workflow.yaml").read_text())
+        cls.meta_skills = set(
+            yaml.safe_load((ROOT / "profiles" / "meta-pm.yaml").read_text())[
+                "requirements_skills"
+            ]
+        )
+        cls.app_skills = set(
+            yaml.safe_load((ROOT / "profiles" / "python-backend.yaml").read_text())[
+                "development_skills"
+            ]
+        )
+
+    def test_pin_root_is_v3(self) -> None:
+        self.assertEqual(self.contract["id"], "sdd-delivery")
+        self.assertEqual(self.contract["version"], 3)
+        self.assertEqual(
+            self.workflow["contract"],
+            f"{self.contract['id']}/v{self.contract['version']}",
+        )
+
+    def test_v3_skill_packages_are_flat(self) -> None:
+        nodes = self.workflow["nodes"]
+        found = {stage for stage, node in nodes.items() if node.get("type") == "skill"}
+        self.assertEqual(found, V3_SKILLS)
+        for name in sorted(V3_SKILLS):
+            with self.subTest(skill=name):
+                path = ROOT / "skills" / name / "SKILL.md"
+                self.assertTrue(path.is_file(), path)
+                text = path.read_text(encoding="utf-8")
+                self.assertIn(f"name: {name}", text)
+                profile = nodes[name]["profile"]
+                listed = self.meta_skills if profile == "meta-pm" else self.app_skills
+                self.assertIn(name, listed)
+
+    def test_outcomes_target_existing_nodes(self) -> None:
+        nodes = self.workflow["nodes"]
+        for stage, node in nodes.items():
+            for outcome, target in (node.get("outcomes") or {}).items():
+                with self.subTest(stage=stage, outcome=outcome):
+                    self.assertIn(target, nodes)
+
+    def test_gates_are_first_class(self) -> None:
+        nodes = self.workflow["nodes"]
+        gates = {stage for stage, node in nodes.items() if node.get("type") == "gate"}
+        self.assertEqual(
+            gates, {"outline", "prd", "spec", "wave", "release", "closure"}
+        )
+        for stage in gates:
+            with self.subTest(stage=stage):
+                self.assertIn("decider", nodes[stage])
+
+    def test_skill_dispatch_is_valid(self) -> None:
+        for stage, node in self.workflow["nodes"].items():
+            with self.subTest(stage=stage):
+                if node.get("type") == "skill":
+                    self.assertIn(node.get("dispatch"), DISPATCH_ENUM)
+                else:
+                    self.assertNotIn("dispatch", node)
+
+
+if __name__ == "__main__":
+    unittest.main()

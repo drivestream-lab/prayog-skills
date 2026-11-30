@@ -410,6 +410,22 @@ DELIVERY_CONTRACT_FILES = [
     "references/forge-side-effects.md",
     "references/workmanifest-contract.md",
 ]
+V2_DISPATCH_POLICY = ROOT / "tests" / "fixtures" / "workflow_dispatch_policy.json"
+V2_FORGE_POLICY = ROOT / "tests" / "fixtures" / "workflow_forge_policy.json"
+V3_DISPATCH_POLICY = ROOT / "tests" / "fixtures" / "v3" / "workflow_dispatch_policy.json"
+V3_FORGE_POLICY = ROOT / "tests" / "fixtures" / "v3" / "workflow_forge_policy.json"
+
+
+def pin_contract_version() -> int | None:
+    """Return pin-root delivery-contract version, or None if unreadable."""
+    path = ROOT / "delivery-contract.yaml"
+    if not path.is_file() or yaml is None:
+        return None
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    try:
+        return int(raw.get("version"))
+    except (TypeError, ValueError):
+        return None
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -799,7 +815,9 @@ def check_delivery_contract_surface() -> list[str]:
             errors.append(f"  MISSING: {relative_path}")
 
     contract_path = ROOT / "delivery-contract.yaml"
-    if contract_path.is_file():
+    workflow_path = ROOT / "workflow.yaml"
+    version = pin_contract_version()
+    if contract_path.is_file() and version != 3:
         contract_text = contract_path.read_text(encoding="utf-8")
         for token in (
             "workmanifest_spec: references/workmanifest-contract.md",
@@ -812,7 +830,6 @@ def check_delivery_contract_surface() -> list[str]:
                     f"  delivery-contract.yaml: missing WorkManifest registration token {token!r}"
                 )
 
-    workflow_path = ROOT / "workflow.yaml"
     if workflow_path.is_file():
         workflow_text = workflow_path.read_text(encoding="utf-8")
         if "workmanifest-p14-pass" in workflow_text:
@@ -820,7 +837,7 @@ def check_delivery_contract_surface() -> list[str]:
                 "  workflow.yaml: stale predicate workmanifest-p14-pass "
                 "(use workmanifest-contract-pass)"
             )
-        if "workmanifest-contract-pass" not in workflow_text:
+        if version != 3 and "workmanifest-contract-pass" not in workflow_text:
             errors.append(
                 "  workflow.yaml: missing documented predicate workmanifest-contract-pass"
             )
@@ -869,11 +886,13 @@ def check_workflow_dispatch_and_purpose() -> list[str]:
         return ["  MISSING dependency: PyYAML (required for workflow dispatch checks)"]
 
     workflow_path = ROOT / "workflow.yaml"
-    policy_path = ROOT / "tests" / "fixtures" / "workflow_dispatch_policy.json"
+    version = pin_contract_version()
+    policy_path = V3_DISPATCH_POLICY if version == 3 else V2_DISPATCH_POLICY
+    allow_gate = version == 3
     if not workflow_path.is_file():
         return ["  MISSING: workflow.yaml"]
     if not policy_path.is_file():
-        return ["  MISSING: tests/fixtures/workflow_dispatch_policy.json"]
+        return [f"  MISSING: {policy_path.relative_to(ROOT)}"]
 
     workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
     policy = json.loads(policy_path.read_text(encoding="utf-8"))
@@ -893,7 +912,7 @@ def check_workflow_dispatch_and_purpose() -> list[str]:
 
     for stage, node in nodes.items():
         ntype = node.get("type")
-        if ntype == "gate":
+        if ntype == "gate" and not allow_gate:
             errors.append(f"  {stage}: forbidden type: gate (use human-checkpoint)")
         if ntype == "skill":
             dispatch = node.get("dispatch")
@@ -941,11 +960,12 @@ def check_workflow_forge() -> list[str]:
         return ["  MISSING dependency: PyYAML (required for workflow forge checks)"]
 
     workflow_path = ROOT / "workflow.yaml"
-    policy_path = ROOT / "tests" / "fixtures" / "workflow_forge_policy.json"
+    version = pin_contract_version()
+    policy_path = V3_FORGE_POLICY if version == 3 else V2_FORGE_POLICY
     if not workflow_path.is_file():
         return ["  MISSING: workflow.yaml"]
     if not policy_path.is_file():
-        return ["  MISSING: tests/fixtures/workflow_forge_policy.json"]
+        return [f"  MISSING: {policy_path.relative_to(ROOT)}"]
 
     workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
     policy = json.loads(policy_path.read_text(encoding="utf-8"))
