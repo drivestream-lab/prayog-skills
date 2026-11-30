@@ -237,6 +237,23 @@ def main() -> int:
     if "write-tests" in texts:
         prove_write_tests(texts["write-tests"], errors)
 
+    meta_profile = ROOT / "profiles" / "meta-pm.yaml"
+    app_profile = ROOT / "profiles" / "python-backend.yaml"
+    if meta_profile.is_file():
+        meta_text = meta_profile.read_text(encoding="utf-8")
+        for name in ("write-outline", "write-prd", "run-readiness", "sign-gate"):
+            if f"- {name}" not in meta_text:
+                fail(f"profiles/meta-pm.yaml missing {name}", errors)
+    else:
+        fail("missing profiles/meta-pm.yaml", errors)
+    if app_profile.is_file():
+        app_text = app_profile.read_text(encoding="utf-8")
+        for name in ("write-spec", "write-tests", "review-spec", "build-wave", "review-code", "close-wave"):
+            if f"- {name}" not in app_text:
+                fail(f"profiles/python-backend.yaml missing {name}", errors)
+    else:
+        fail("missing profiles/python-backend.yaml", errors)
+
     if errors:
         print("FAIL  walking-skeleton v3 skill packages")
         for item in errors:

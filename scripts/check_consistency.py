@@ -525,6 +525,8 @@ def check_profile_registry() -> list[str]:
                 f"(exists at skills/development/{skill}/SKILL.md but not in development_skills:)"
             )
         for skill in sorted(listed - actual_skills):
+            if (SKILLS_DIR / skill / "SKILL.md").is_file():
+                continue
             errors.append(
                 f"  {pf.relative_to(ROOT)}: stale entry {skill!r} "
                 f"(listed in development_skills: but skills/development/{skill}/ does not exist)"
@@ -559,6 +561,8 @@ def check_requirements_profile_registry() -> list[str]:
                 f"(exists at skills/requirements/{skill}/SKILL.md but not in requirements_skills:)"
             )
         for skill in sorted(listed - actual_skills):
+            if (SKILLS_DIR / skill / "SKILL.md").is_file():
+                continue
             errors.append(
                 f"  {pf.relative_to(ROOT)}: stale entry {skill!r} "
                 f"(listed in requirements_skills: but skills/requirements/{skill}/ does not exist)"

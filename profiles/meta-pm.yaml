@@ -4,6 +4,12 @@
 profile: meta-pm
 
 requirements_skills:
+  - write-outline
+  - write-prd
+  - run-readiness
+  - sign-gate
+  - check-stale
+  - sync-tickets
   - prd-think
   - prd-quality
   - validate-requirements
