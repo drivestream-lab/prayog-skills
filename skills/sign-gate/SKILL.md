@@ -33,22 +33,29 @@ decider. Golden / helper default role: **intent-decider**.
 - **decision** → `pull-request`
 
 Write an attestation (all `records.attestation` fields) as a **YAML** block
-in a **pull-request comment**. Top-level key: `attestation`. Extra keys are
-closed. `gate` is the merge-gate id (`prd`, `spec`, `wave`, `release`,
-`rollout`, `closure`) — not a label. `pull-request` is the GitHub PR
-**number**. `repo` is `owner/name`. `head` is a 40-character commit SHA.
+in the body of a GitHub **Approve** review on the attested SHA. Top-level
+key: `attestation`. Extra keys are closed. `gate` is the merge-gate id
+(`prd`, `spec`, `wave`, `release`, `rollout`, `closure`) — not a label.
+`pull-request` is the GitHub PR **number**. `repo` is `owner/name`. `head`
+is a 40-character commit SHA.
 
-Digests: SHA-256, lowercase hex. A file digest is SHA-256 of the file
-bytes. A directory digest is SHA-256 of newline-joined `path + " " +
-file-digest` lines, paths sorted. Map `digests` by artifact-path.
+Refuse if the pull request is still a **draft**. Mark-ready is a prior
+workflow node (`prd-mark-ready`, `spec-mark-ready`, `wave-mark-ready`);
+this skill does not mark the PR ready.
+
+Digests follow `records.attestation.digest` in the contract (repo-root
+paths, UTF-8, `{path} {file-digest}` lines sorted, newline-joined, trailing
+newline, SHA-256 hex). Map `digests` by artifact-path. Use the contract's
+worked folder example as the shared test.
 
 `upstream-heads` is a list of `{repo, pull-request, head}`. A spec gate
 records the approved PRD in the meta repo that way. Empty list when the
 gate has no upstream.
 
 Do not invent a Mandate-only copy of the attestation as the only record.
-The pull request comment is the record. `check-stale` parses this same
-block.
+The Approve review body is the record. Do not use a pull-request comment
+as the attestation. `check-stale` parses this same block from the latest
+non-dismissed Approve.
 
 ### Example (spec gate)
 
@@ -117,18 +124,22 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 3. Distinct decider: under `profile: mandate`, the author of the change
    **must** not be the decider. Refuse `author-is-decider` and stop. Under
    `profile: github`, prefer a distinct decider.
-4. Do not apply v2 labels. On pass, v3 gate labels only
+4. Refuse a draft pull request. The mark-ready node runs first.
+5. Post the YAML as the Approve review body on the attested SHA. Do not
+   treat a pull-request comment as the attestation.
+6. Do not apply v2 labels. On pass, v3 gate labels only
    (`prd/approved`, `spec/approved`, `wave/approved`, `release/approved`,
    `rollout/approved`, `closure/approved`). On revise: `*/revised`. Never
    invent extra label vocabularies.
-5. Do not author REVIEWERS or CODEOWNERS.
-6. Same skill for a person and an agent.
+7. Do not author REVIEWERS or CODEOWNERS.
+8. Same skill for a person and an agent.
 
 ## How to run
 
 **Person.** Open this `SKILL.md`. Confirm the document standard. Read
-REVIEWERS from `develop`. Compute digests of artifact-paths. Post the
-YAML attestation comment on the pull-request with Stamp. Stop.
+REVIEWERS from `develop`. If the PR is a draft, stop. Compute digests of
+artifact-paths from the contract digest rule. Submit an Approve review
+whose body is the YAML attestation, on the attested SHA, with Stamp. Stop.
 
 **Agent.** Read this `SKILL.md` and do the same steps. Do not ask anyone
 to paste digests by hand.

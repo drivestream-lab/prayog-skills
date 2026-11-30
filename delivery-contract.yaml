@@ -186,7 +186,7 @@ stamp:
 
 records:
   attestation:
-    location: pull-request-comment
+    location: approve-review-body
     format: yaml
     top-level-key: attestation
     extra-keys: closed
@@ -197,6 +197,17 @@ records:
       encoding: hex
       file: content-sha256
       directory: sorted-path-and-file-digest
+      paths-relative-to: repo-root
+      text-encoding: utf-8
+      line: "{path} {file-digest}"
+      separator: "\n"
+      trailing-newline: true
+      example:
+        directory: tests/fixtures/attestation-digest
+        files:
+          tests/fixtures/attestation-digest/hello.txt: 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03
+          tests/fixtures/attestation-digest/nested/world.txt: e258d248fda94c63753607f7c4494ee0fcbe92f1a76bfdac795c9d84101eb317
+        digest: 53b59f4608081cf3c7ae486be0d76284b8f1a3a1a3f3d56a473cfb438e0753cb
     upstream-heads:
       item: [repo, pull-request, head]
     fields: [initiative, gate, repo, pull-request, head, digests, artifact-paths, upstream-heads, stamp]

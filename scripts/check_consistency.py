@@ -30,6 +30,7 @@ FORGE_ACTION_ENUM = frozenset(
     {
         "commit_workspace",
         "open_draft_pr",
+        "mark_pr_ready",
         "create_board_tickets",
         "update_board_status",
     }
@@ -833,11 +834,14 @@ def check_delivery_contract_surface() -> list[str]:
     if version == 3 and contract_path.is_file():
         contract_text = contract_path.read_text(encoding="utf-8")
         for token in (
-            "location: pull-request-comment",
+            "location: approve-review-body",
             "format: yaml",
             "top-level-key: attestation",
             "extra-keys: closed",
             "algorithm: sha256",
+            "paths-relative-to: repo-root",
+            "text-encoding: utf-8",
+            "trailing-newline: true",
             "item: [repo, pull-request, head]",
         ):
             if token not in contract_text:

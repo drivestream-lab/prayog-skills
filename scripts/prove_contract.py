@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 import sys
+from hashlib import sha256
 from pathlib import Path
 
 try:
@@ -189,8 +190,8 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
             fail(f"missing review_role for {gate}", errors)
 
     attestation = (contract.get("records") or {}).get("attestation") or {}
-    if attestation.get("location") != "pull-request-comment":
-        fail("attestation.location must be pull-request-comment", errors)
+    if attestation.get("location") != "approve-review-body":
+        fail("attestation.location must be approve-review-body", errors)
     if attestation.get("format") != "yaml":
         fail("attestation.format must be yaml", errors)
     if attestation.get("top-level-key") != "attestation":
@@ -204,6 +205,36 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
     digest = attestation.get("digest") or {}
     if digest.get("algorithm") != "sha256":
         fail("attestation.digest.algorithm must be sha256", errors)
+    if digest.get("paths-relative-to") != "repo-root":
+        fail("attestation.digest.paths-relative-to must be repo-root", errors)
+    if digest.get("text-encoding") != "utf-8":
+        fail("attestation.digest.text-encoding must be utf-8", errors)
+    if digest.get("separator") != "\n":
+        fail("attestation.digest.separator must be a newline", errors)
+    if digest.get("trailing-newline") is not True:
+        fail("attestation.digest.trailing-newline must be true", errors)
+    example = digest.get("example") or {}
+    if str(example.get("directory") or "") != "tests/fixtures/attestation-digest":
+        fail("attestation.digest.example.directory missing", errors)
+    if not str(example.get("digest") or ""):
+        fail("attestation.digest.example.digest missing", errors)
+    folder = ROOT / "tests" / "fixtures" / "attestation-digest"
+    if not folder.is_dir():
+        fail("attestation digest fixture folder missing", errors)
+    else:
+        lines: list[str] = []
+        files = dict(example.get("files") or {})
+        for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+            rel = path.relative_to(ROOT).as_posix()
+            file_digest = sha256(path.read_bytes()).hexdigest()
+            recorded = str(files.get(rel) or "")
+            if recorded != file_digest:
+                fail(f"attestation example file digest for {rel} is stale", errors)
+            lines.append(f"{rel} {file_digest}")
+        payload = "\n".join(lines) + "\n"
+        got = sha256(payload.encode("utf-8")).hexdigest()
+        if str(example.get("digest") or "") != got:
+            fail("attestation.digest.example.digest does not match fixture", errors)
     upstream = attestation.get("upstream-heads") or {}
     if list(upstream.get("item") or []) != ["repo", "pull-request", "head"]:
         fail("attestation.upstream-heads.item must be repo, pull-request, head", errors)
@@ -253,6 +284,25 @@ def prove_workflow(workflow: dict, errors: list[str]) -> None:
 
     if nodes.get("stop", {}).get("type") != "stop":
         fail("missing stop node", errors)
+
+    for action, ready, gate, owner in (
+        ("prd-pr-action", "prd-mark-ready", "prd", "product"),
+        ("spec-pr-action", "spec-mark-ready", "spec", "engineering"),
+        ("wave-pr-action", "wave-mark-ready", "wave", "engineering"),
+    ):
+        opener = nodes.get(action) or {}
+        if (opener.get("outcomes") or {}).get("pass") != ready:
+            fail(f"{action} must pass to {ready}", errors)
+        marker = nodes.get(ready) or {}
+        if marker.get("type") != "external-action":
+            fail(f"missing mark-ready node {ready}", errors)
+        if marker.get("owner") != owner:
+            fail(f"{ready} owner must be {owner}", errors)
+        forge = marker.get("forge") or {}
+        if forge.get("action") != "mark_pr_ready":
+            fail(f"{ready} must mark_pr_ready", errors)
+        if (marker.get("outcomes") or {}).get("pass") != gate:
+            fail(f"{ready} must pass to {gate}", errors)
 
     if "wave-accepted" in Path(ROOT / "workflow.yaml").read_text(encoding="utf-8"):
         fail("workflow.yaml still names wave-accepted", errors)

@@ -150,6 +150,8 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
         fail("write-spec: missing task field exit-criteria/exit", errors)
     if not has_ci(text, "proof"):
         fail("write-spec: missing task field proof", errors)
+    if "{initiative}/{id}" not in text:
+        fail("write-spec: missing ticket match key {initiative}/{id}", errors)
 
 
 def prove_sync_tickets(text: str, errors: list[str]) -> None:
@@ -161,6 +163,10 @@ def prove_sync_tickets(text: str, errors: list[str]) -> None:
         fail("sync-tickets: missing github profile", errors)
     if not (has_ci(text, "two-way") or has_ci(text, "two-way-sync")):
         fail("sync-tickets: missing refuse two-way", errors)
+    if "{initiative}/{id}" not in text and "initiative}/{id" not in text:
+        fail("sync-tickets: missing ticket match key {initiative}/{id}", errors)
+    if not has_ci(text, "id alone"):
+        fail("sync-tickets: missing refuse match on id alone", errors)
 
 
 def prove_sign_gate(text: str, errors: list[str]) -> None:
@@ -171,8 +177,10 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
         fail("sign-gate: missing REVIEWERS", errors)
     if not (has_ci(text, "base branch") or has_ci(text, "develop")):
         fail("sign-gate: missing REVIEWERS from base branch", errors)
-    if "pull-request-comment" not in text and "pull-request comment" not in text.lower():
-        fail("sign-gate: missing attestation location pull-request comment", errors)
+    if "approve-review-body" not in text and "approve review" not in text.lower():
+        fail("sign-gate: missing attestation location approve-review-body", errors)
+    if not has_ci(text, "draft"):
+        fail("sign-gate: missing refuse draft pull request", errors)
     if "```yaml" not in text or "attestation:" not in text:
         fail("sign-gate: missing complete yaml attestation example", errors)
     if "author-is-decider" not in text:
@@ -186,6 +194,8 @@ def prove_check_stale(text: str, errors: list[str]) -> None:
         fail("check-stale: missing stale-signoff", errors)
     if not (has_ci(text, "git history") or has_ci(text, "upstream")):
         fail("check-stale: missing git history / upstream", errors)
+    if "approve-review-body" not in text and "approve review" not in text.lower():
+        fail("check-stale: missing attestation location approve-review-body", errors)
 
 
 def prove_review_code(text: str, errors: list[str]) -> None:

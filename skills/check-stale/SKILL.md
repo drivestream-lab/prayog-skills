@@ -52,8 +52,9 @@ Write these fields on the report. `skill` is this skill.
 ## NON-NEGOTIABLE
 
 1. Read attestations and git history. Do not guess staleness. Parse the
-   YAML `attestation:` block from the pull-request comment (`sign-gate`
-   example; `records.attestation` in the contract).
+   YAML `attestation:` block from the latest **non-dismissed Approve
+   review body** (`sign-gate` example; `records.attestation.location` is
+   `approve-review-body`). Ignore pull-request comments for attestation.
 2. Name the gate, the attested head, the current head, and any drifted
    artifact-paths or upstream heads.
 3. In the **github** profile: **warns; does not block**. GitHub may
@@ -66,9 +67,10 @@ Write these fields on the report. `skill` is this skill.
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Open the attestation. Diff artifact
-files and git history against attested head and upstream heads. Write
-the stale-signoff report. Stamp. Stop.
+**Person.** Open this `SKILL.md`. Open the latest non-dismissed Approve
+review and parse its YAML attestation. Diff artifact files and git
+history against attested head and upstream heads. Write the stale-signoff
+report. Stamp. Stop.
 
 **Agent.** Read this `SKILL.md` and do the same steps. In `github`, warn
 only — do not fail the check as a required blocker.

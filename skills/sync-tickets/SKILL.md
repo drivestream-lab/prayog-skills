@@ -25,7 +25,8 @@ truth.
    board). Do not create REVIEWERS or CODEOWNERS. Do not seed the board
    layout here.
 3. Profile: this skill runs as the writer only for **github profile**.
-4. Existing tickets keyed by stable contract id (task `id`).
+4. Existing tickets keyed by `{initiative}/{id}` (task `id` plus parent
+   initiative). Never match on task `id` alone.
 
 ## Outputs
 
@@ -35,7 +36,7 @@ Each ticket has:
 
 | Field | Rule |
 |---|---|
-| id | stable contract id (task id); match on this so a retry never duplicates |
+| id | ticket match key `{initiative}/{id}` (example `INIT-1/TASK-W1-01`); match on initiative **and** task id so a retry never duplicates and two initiatives cannot share a ticket |
 | title | from the task |
 | kind | from the task / initiative kind |
 | attributes | `attr/*` from the contract (`security`, `performance`, `infrastructure`, `docs`) |
@@ -69,7 +70,9 @@ log the person can open). `skill` is this skill. `contract-version` is 3.
 
 1. **Refuses two-way-sync.** Never two-way. Tracker edits change nothing.
    Never treat the tracker as source of truth.
-2. Match by stable contract id. Retry never duplicates.
+2. Match by `{initiative}/{id}`. Never match on task id alone. Two
+   initiatives with the same `TASK-W1-01` are two tickets. Retry never
+   duplicates.
 3. One writer per profile: github → this skill; mandate → Mandate.
 4. Do not apply v2 labels. v3 only (`kind/*`, `attr/*`, `hold`, and gate
    labels already on the work).
@@ -79,7 +82,7 @@ log the person can open). `skill` is this skill. `contract-version` is 3.
 ## How to run
 
 **Person (github profile).** Open this `SKILL.md`. Read the manifest.
-For each task, find or create one ticket by `id`. Set title, kind,
+For each task, find or create one ticket by `{initiative}/{id}`. Set title, kind,
 attributes, links. Derive state. Stamp. Stop.
 
 **Agent.** Read this `SKILL.md` and do the same steps. If asked to pull

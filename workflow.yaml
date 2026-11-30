@@ -182,6 +182,18 @@ nodes:
       apply_labels: [prd/revised]
       requires: [title, body_path]
     outcomes:
+      pass: prd-mark-ready
+      failed: stop
+
+  prd-mark-ready:
+    type: external-action
+    owner: product
+    provider: github
+    authorization: explicit
+    forge:
+      action: mark_pr_ready
+      requires: [pull-request]
+    outcomes:
       pass: prd
       failed: stop
 
@@ -240,6 +252,18 @@ nodes:
       apply_labels: [spec/revised]
       requires: [title, body_path]
     outcomes:
+      pass: spec-mark-ready
+      failed: stop
+
+  spec-mark-ready:
+    type: external-action
+    owner: engineering
+    provider: github
+    authorization: explicit
+    forge:
+      action: mark_pr_ready
+      requires: [pull-request]
+    outcomes:
       pass: spec
       failed: stop
 
@@ -296,6 +320,18 @@ nodes:
       draft: true
       apply_labels: [wave/revised]
       requires: [title, body_path, head_ref, base_ref]
+    outcomes:
+      pass: wave-mark-ready
+      failed: stop
+
+  wave-mark-ready:
+    type: external-action
+    owner: engineering
+    provider: github
+    authorization: explicit
+    forge:
+      action: mark_pr_ready
+      requires: [pull-request]
     outcomes:
       pass: wave
       failed: stop

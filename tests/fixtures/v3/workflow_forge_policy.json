@@ -15,8 +15,11 @@
   },
   "external_action_authorization": {
     "prd-pr-action": "explicit",
+    "prd-mark-ready": "explicit",
     "spec-pr-action": "automated",
-    "wave-pr-action": "automated"
+    "spec-mark-ready": "explicit",
+    "wave-pr-action": "automated",
+    "wave-mark-ready": "explicit"
   },
   "external_action_forge": {
     "prd-pr-action": {
@@ -25,17 +28,29 @@
       "apply_labels": ["prd/revised"],
       "requires": ["title", "body_path"]
     },
+    "prd-mark-ready": {
+      "action": "mark_pr_ready",
+      "requires": ["pull-request"]
+    },
     "spec-pr-action": {
       "action": "open_draft_pr",
       "draft": true,
       "apply_labels": ["spec/revised"],
       "requires": ["title", "body_path"]
     },
+    "spec-mark-ready": {
+      "action": "mark_pr_ready",
+      "requires": ["pull-request"]
+    },
     "wave-pr-action": {
       "action": "open_draft_pr",
       "draft": true,
       "apply_labels": ["wave/revised"],
       "requires": ["title", "body_path", "head_ref", "base_ref"]
+    },
+    "wave-mark-ready": {
+      "action": "mark_pr_ready",
+      "requires": ["pull-request"]
     }
   },
   "human_forge_skills": {

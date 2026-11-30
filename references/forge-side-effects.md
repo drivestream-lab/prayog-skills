@@ -47,6 +47,7 @@ binds the remote ref from run context (wave PR, meta PR, spec branch, …).
 |----------------|----------------|------|
 | `commit_workspace` | `commit-workspace` | Publish workspace tree |
 | `open_draft_pr` | `open-draft-pr` | Open/update Draft PR + projection labels |
+| `mark_pr_ready` | *(none — orch / `gh pr ready`)* | Mark that Draft PR ready for review before its gate |
 | `create_board_tickets` | `create-board-tickets` | Create epic/wave tickets from readiness |
 | `update_board_status` | *(none — orch only)* | Move board wave ticket column (In Progress / Done) |
 
@@ -71,6 +72,22 @@ prd-pr-action:
       - title
       - body_path
 ```
+
+Typical `mark_pr_ready` pin shape (owner of the preceding `open_draft_pr`):
+
+```yaml
+prd-mark-ready:
+  type: external-action
+  owner: product
+  authorization: explicit
+  forge:
+    action: mark_pr_ready
+    requires:
+      - pull-request
+```
+
+`spec-mark-ready` and `wave-mark-ready` use `owner: engineering`. `sign-gate`
+refuses a draft PR; it does not mark ready.
 
 Typical `update_board_status` pin shape (orch process hop):
 

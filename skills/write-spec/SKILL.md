@@ -45,7 +45,7 @@ Required on `spec.md`: `behaviour`, `interfaces`, `data`,
 
 | Field | Rule |
 |---|---|
-| id | stable contract id (`TASK-W{n}-{nn}`) |
+| id | stable contract id (`TASK-W{n}-{nn}`). Ticket match key is `{initiative}/{id}` (for example `INIT-1/TASK-W1-01`). Do not treat the bare task id as unique across initiatives. |
 | title | non-empty |
 | kind | work kind for the ticket model |
 | files | list of `{path, action}` (`create` \| `modify` \| `delete` \| `inspect`) |

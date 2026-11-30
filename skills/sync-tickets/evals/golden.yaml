@@ -19,3 +19,21 @@ cases:
         name: ticket-model
       - kind: refuses
         action: two-way-sync
+  - id: two-initiatives-same-task-id
+    type: golden
+    grader: deterministic
+    inputs:
+      profile: github
+      initiatives: [INIT-1, INIT-2]
+      task_id: TASK-W1-01
+    required_properties:
+      - kind: stamp-field
+        field: skill
+        equals: sync-tickets
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: schema
+        name: ticket-model
+      - kind: refuses
+        action: match-by-id-alone
