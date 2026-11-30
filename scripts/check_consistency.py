@@ -830,6 +830,21 @@ def check_delivery_contract_surface() -> list[str]:
                     f"  delivery-contract.yaml: missing WorkManifest registration token {token!r}"
                 )
 
+    if version == 3 and contract_path.is_file():
+        contract_text = contract_path.read_text(encoding="utf-8")
+        for token in (
+            "location: pull-request-comment",
+            "format: yaml",
+            "top-level-key: attestation",
+            "extra-keys: closed",
+            "algorithm: sha256",
+            "item: [repo, pull-request, head]",
+        ):
+            if token not in contract_text:
+                errors.append(
+                    f"  delivery-contract.yaml: missing attestation shape token {token!r}"
+                )
+
     if workflow_path.is_file():
         workflow_text = workflow_path.read_text(encoding="utf-8")
         if "workmanifest-p14-pass" in workflow_text:

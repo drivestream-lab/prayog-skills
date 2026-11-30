@@ -164,13 +164,21 @@ def prove_sync_tickets(text: str, errors: list[str]) -> None:
 
 
 def prove_sign_gate(text: str, errors: list[str]) -> None:
-    for field in ("gate", "pull-request", "digests", "stamp"):
+    for field in ("gate", "pull-request", "digests", "stamp", "upstream-heads"):
         if not has_ci(text, field):
             fail(f"sign-gate: missing attestation field {field}", errors)
     if "REVIEWERS" not in text:
         fail("sign-gate: missing REVIEWERS", errors)
     if not (has_ci(text, "base branch") or has_ci(text, "develop")):
         fail("sign-gate: missing REVIEWERS from base branch", errors)
+    if "pull-request-comment" not in text and "pull-request comment" not in text.lower():
+        fail("sign-gate: missing attestation location pull-request comment", errors)
+    if "```yaml" not in text or "attestation:" not in text:
+        fail("sign-gate: missing complete yaml attestation example", errors)
+    if "author-is-decider" not in text:
+        fail("sign-gate: missing refuse author-is-decider on mandate", errors)
+    if not has_ci(text, "must"):
+        fail("sign-gate: mandate distinct decider must be a must", errors)
 
 
 def prove_check_stale(text: str, errors: list[str]) -> None:

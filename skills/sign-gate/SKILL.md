@@ -32,22 +32,53 @@ decider. Golden / helper default role: **intent-decider**.
 
 - **decision** → `pull-request`
 
-Write an attestation (all `records.attestation` fields):
+Write an attestation (all `records.attestation` fields) as a **YAML** block
+in a **pull-request comment**. Top-level key: `attestation`. Extra keys are
+closed. `gate` is the merge-gate id (`prd`, `spec`, `wave`, `release`,
+`rollout`, `closure`) — not a label. `pull-request` is the GitHub PR
+**number**. `repo` is `owner/name`. `head` is a 40-character commit SHA.
 
-| Field | Meaning |
-|---|---|
-| initiative | stable initiative id |
-| gate | the gate being signed |
-| repo | repository |
-| pull-request | the PR being merged / approved |
-| head | commit SHA attested |
-| digests | content digests of artifact-paths |
-| artifact-paths | contract paths covered by this sign |
-| upstream-heads | heads of upstream gates |
-| stamp | stamp block below |
+Digests: SHA-256, lowercase hex. A file digest is SHA-256 of the file
+bytes. A directory digest is SHA-256 of newline-joined `path + " " +
+file-digest` lines, paths sorted. Map `digests` by artifact-path.
+
+`upstream-heads` is a list of `{repo, pull-request, head}`. A spec gate
+records the approved PRD in the meta repo that way. Empty list when the
+gate has no upstream.
 
 Do not invent a Mandate-only copy of the attestation as the only record.
-The pull request shows who decided.
+The pull request comment is the record. `check-stale` parses this same
+block.
+
+### Example (spec gate)
+
+```yaml
+attestation:
+  initiative: INIT-1
+  gate: spec
+  repo: drivestream-lab/payments
+  pull-request: 12
+  head: 0123456789abcdef0123456789abcdef01234567
+  artifact-paths:
+    - docs/spec/INIT-1/spec.md
+    - docs/spec/INIT-1/manifest.yaml
+  digests:
+    docs/spec/INIT-1/spec.md: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    docs/spec/INIT-1/manifest.yaml: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  upstream-heads:
+    - repo: drivestream-lab/payments-meta
+      pull-request: 4
+      head: 89abcdef0123456789abcdef0123456789abcdef
+  stamp:
+    contract-version: "3"
+    skill: sign-gate
+    skill-version: 3.0.0-rc.1
+    profile: github
+    kind: initiative
+    repo: drivestream-lab/payments
+    role: design-decider
+    model: recorded-at-run-time
+```
 
 ### Document standard at the gate
 
@@ -83,9 +114,9 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 
 1. Write every attestation field. Do not skip digests or upstream-heads.
 2. Read REVIEWERS from `develop`, never from the PR under review.
-3. Do not merge if you are also the author of the change under a blocking
-   REVIEWERS path unless the profile's rules allow it; prefer a distinct
-   decider.
+3. Distinct decider: under `profile: mandate`, the author of the change
+   **must** not be the decider. Refuse `author-is-decider` and stop. Under
+   `profile: github`, prefer a distinct decider.
 4. Do not apply v2 labels. On pass, v3 gate labels only
    (`prd/approved`, `spec/approved`, `wave/approved`, `release/approved`,
    `rollout/approved`, `closure/approved`). On revise: `*/revised`. Never
@@ -96,8 +127,8 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 ## How to run
 
 **Person.** Open this `SKILL.md`. Confirm the document standard. Read
-REVIEWERS from `develop`. Compute digests of artifact-paths. Write the
-attestation on the pull-request with Stamp. Stop.
+REVIEWERS from `develop`. Compute digests of artifact-paths. Post the
+YAML attestation comment on the pull-request with Stamp. Stop.
 
 **Agent.** Read this `SKILL.md` and do the same steps. Do not ask anyone
 to paste digests by hand.

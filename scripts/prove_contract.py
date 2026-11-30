@@ -188,6 +188,26 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
         if gate not in review_roles:
             fail(f"missing review_role for {gate}", errors)
 
+    attestation = (contract.get("records") or {}).get("attestation") or {}
+    if attestation.get("location") != "pull-request-comment":
+        fail("attestation.location must be pull-request-comment", errors)
+    if attestation.get("format") != "yaml":
+        fail("attestation.format must be yaml", errors)
+    if attestation.get("top-level-key") != "attestation":
+        fail("attestation.top-level-key must be attestation", errors)
+    if attestation.get("extra-keys") != "closed":
+        fail("attestation.extra-keys must be closed", errors)
+    if attestation.get("pull-request") != "number":
+        fail("attestation.pull-request must be number", errors)
+    if attestation.get("gate") != "merge-gate-id":
+        fail("attestation.gate must be merge-gate-id", errors)
+    digest = attestation.get("digest") or {}
+    if digest.get("algorithm") != "sha256":
+        fail("attestation.digest.algorithm must be sha256", errors)
+    upstream = attestation.get("upstream-heads") or {}
+    if list(upstream.get("item") or []) != ["repo", "pull-request", "head"]:
+        fail("attestation.upstream-heads.item must be repo, pull-request, head", errors)
+
 
 def prove_workflow(workflow: dict, errors: list[str]) -> None:
     if workflow.get("contract") != "sdd-delivery/v3":

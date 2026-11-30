@@ -51,7 +51,9 @@ Write these fields on the report. `skill` is this skill.
 
 ## NON-NEGOTIABLE
 
-1. Read attestations and git history. Do not guess staleness.
+1. Read attestations and git history. Do not guess staleness. Parse the
+   YAML `attestation:` block from the pull-request comment (`sign-gate`
+   example; `records.attestation` in the contract).
 2. Name the gate, the attested head, the current head, and any drifted
    artifact-paths or upstream heads.
 3. In the **github** profile: **warns; does not block**. GitHub may
