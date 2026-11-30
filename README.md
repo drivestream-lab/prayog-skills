@@ -1,6 +1,6 @@
 # prayog-skills
 
-**Cursor Agent skills for specification-driven development** — procedural workflows for PM and engineering lanes in a [Launchpad](https://github.com/drivestream-lab/launchpad) harness.
+**Agent skills for specification-driven development** — procedural workflows for PM and engineering lanes in a [Launchpad](https://github.com/drivestream-lab/launchpad) harness. Same pin in **Cursor**, **Claude Code** (`/skill-name` after `apply-harness`), PI, and OpenCode.
 
 Skills answer **what steps an agent runs** (validate PRD, draft spec, pre-implement gate, live verify). They complement **rules** repos (`.mdc` coding constitution at `.cursor/rules/`) and **launchpad** (factory CLI + playbook).
 

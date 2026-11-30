@@ -1,0 +1,7 @@
+question: Which retry budget should the timeout use?
+options:
+  - 3 attempts
+  - 5 attempts
+recommendation: 3 attempts
+evidence: existing SLO doc
+untrusted-marked: false

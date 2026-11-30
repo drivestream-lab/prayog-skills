@@ -87,6 +87,37 @@ def prove_v2_grep(name: str, errors: list[str]) -> None:
                 fail(f"{rel}: forbidden substring {token!r}", errors)
 
 
+def prove_triage_item(text: str, errors: list[str]) -> None:
+    require_all(
+        "triage-item",
+        text,
+        [
+            "initiative",
+            "enhancement",
+            "bug",
+            "incident-fix",
+            "chore",
+            "spike",
+            "rollout",
+            "data-migration",
+            "deprecation",
+        ],
+        errors,
+        label="kind",
+    )
+    require_all(
+        "triage-item",
+        text,
+        ["security", "performance", "infrastructure", "docs"],
+        errors,
+        label="attribute",
+    )
+    if "docs/spike/{id}.md" not in text:
+        fail("triage-item: missing path docs/spike/{id}.md", errors)
+    if not has_ci(text, "no merge"):
+        fail("triage-item: missing spike no merge", errors)
+
+
 def prove_write_outline(text: str, errors: list[str]) -> None:
     require_all(
         "write-outline",
@@ -167,6 +198,12 @@ def prove_sync_tickets(text: str, errors: list[str]) -> None:
         fail("sync-tickets: missing ticket match key {initiative}/{id}", errors)
     if not has_ci(text, "id alone"):
         fail("sync-tickets: missing refuse match on id alone", errors)
+    if not has_ci(text, "board"):
+        fail("sync-tickets: missing programme board", errors)
+    if not (has_ci(text, "number") or has_ci(text, "project_board.number")):
+        fail("sync-tickets: missing board number", errors)
+    if not has_ci(text, "status"):
+        fail("sync-tickets: missing derived ticket status", errors)
 
 
 def prove_sign_gate(text: str, errors: list[str]) -> None:
@@ -186,13 +223,30 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
     example = text.split("```yaml", 1)[1].split("```", 1)[0]
     if "model:" not in example:
         fail("sign-gate: attestation example missing stamp.model", errors)
-    repo_lines = [
-        line.strip()
-        for line in example.splitlines()
-        if line.strip().startswith("repo:")
-    ]
-    if not any("/" in line for line in repo_lines):
-        fail("sign-gate: attestation example repo must be owner/name", errors)
+    try:
+        example_doc = yaml.safe_load(example)
+    except yaml.YAMLError as exc:
+        fail(f"sign-gate: attestation example is not YAML ({exc})", errors)
+        example_doc = None
+    att = example_doc.get("attestation") if isinstance(example_doc, dict) else None
+    if not isinstance(att, dict):
+        fail("sign-gate: attestation example missing top-level attestation", errors)
+    else:
+        att_repo = str(att.get("repo") or "")
+        stamp = att.get("stamp") if isinstance(att.get("stamp"), dict) else {}
+        stamp_repo = str(stamp.get("repo") or "")
+        if "/" not in att_repo or att_repo.count("/") != 1:
+            fail(
+                f"sign-gate: attestation.repo must be owner/name, got {att_repo!r}",
+                errors,
+            )
+        if "/" not in stamp_repo or stamp_repo.count("/") != 1:
+            fail(
+                f"sign-gate: stamp.repo must be owner/name, got {stamp_repo!r}",
+                errors,
+            )
+        if "model" not in stamp:
+            fail("sign-gate: stamp missing model", errors)
     if "prd/approved" not in text:
         fail("sign-gate: missing v3 gate label prd/approved", errors)
     if "author-is-decider" not in text:
@@ -221,6 +275,18 @@ def prove_review_code(text: str, errors: list[str]) -> None:
         fail("review-code: missing REVIEWERS from base branch", errors)
 
 
+def prove_run_readiness(text: str, errors: list[str]) -> None:
+    if "docs/readiness/{id}/questions.md" not in text:
+        fail("run-readiness: missing path docs/readiness/{id}/questions.md", errors)
+    require_all(
+        "run-readiness",
+        text,
+        ["question", "scenario", "example", "recommendation", "raiser", "blocks", "answer", "round"],
+        errors,
+        label="question field",
+    )
+
+
 def prove_write_tests(text: str, errors: list[str]) -> None:
     if not (
         has_ci(text, "implement-production-code")
@@ -230,6 +296,20 @@ def prove_write_tests(text: str, errors: list[str]) -> None:
         fail("write-tests: missing refuse production code", errors)
     if "tests/acceptance/{id}/" not in text:
         fail("write-tests: missing path tests/acceptance/{id}/", errors)
+
+
+def prove_claude_frontmatter(name: str, text: str, errors: list[str]) -> None:
+    """Claude Code / Agent Skills: name matches folder, description is usable."""
+    meta = load_frontmatter(text)
+    desc = str(meta.get("description") or "").strip()
+    if not desc:
+        fail(f"{name}: missing frontmatter description (Claude Code needs it)", errors)
+    elif len(desc) > 1024:
+        fail(f"{name}: description is {len(desc)} chars, max 1024", errors)
+    if "<" in desc and ">" in desc:
+        fail(f"{name}: description must not contain XML tags", errors)
+    if ".cursor/rules" in text:
+        fail(f"{name}: v3 skill must not require .cursor/rules", errors)
 
 
 def prove_stamp(name: str, text: str, errors: list[str]) -> None:
@@ -249,7 +329,10 @@ def main() -> int:
             continue
         texts[name] = text
         prove_stamp(name, text, errors)
+        prove_claude_frontmatter(name, text, errors)
 
+    if "triage-item" in texts:
+        prove_triage_item(texts["triage-item"], errors)
     if "write-outline" in texts:
         prove_write_outline(texts["write-outline"], errors)
     if "write-prd" in texts:
@@ -266,12 +349,14 @@ def main() -> int:
         prove_review_code(texts["review-code"], errors)
     if "write-tests" in texts:
         prove_write_tests(texts["write-tests"], errors)
+    if "run-readiness" in texts:
+        prove_run_readiness(texts["run-readiness"], errors)
 
     meta_profile = ROOT / "profiles" / "meta-pm.yaml"
     app_profile = ROOT / "profiles" / "python-backend.yaml"
     if meta_profile.is_file():
         meta_text = meta_profile.read_text(encoding="utf-8")
-        for name in ("write-outline", "write-prd", "run-readiness", "sign-gate"):
+        for name in ("write-outline", "write-prd", "run-readiness", "sign-gate", "triage-item"):
             if f"- {name}" not in meta_text:
                 fail(f"profiles/meta-pm.yaml missing {name}", errors)
     else:
@@ -294,6 +379,7 @@ def main() -> int:
     print("PASS  v2-grep clean on the new tree")
     print("PASS  document standards, manifest task fields, and contract paths")
     print("PASS  gate helpers, sync-tickets refuses, and stamp fields")
+    print("PASS  Claude Code frontmatter (name, description, no .cursor/rules)")
     return 0
 
 

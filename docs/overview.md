@@ -2,7 +2,7 @@
 
 prayog-skills is the **portable delivery pin** for specification-driven
 development: a process graph, skill packages, and contracts that both humans
-(Cursor `/skill`) and orchestrators (Gateflow) share.
+(Cursor `/skill`, Claude Code `/skill-name`) and orchestrators (Gateflow) share.
 
 It is **not** only “a folder of Cursor tips.” Remounted consumers get the same
 legality rules whether a human or an AgentRunner runs a hop.

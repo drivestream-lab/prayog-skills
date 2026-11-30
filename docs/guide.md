@@ -1,0 +1,61 @@
+# Human guide — sdd-delivery/v3
+
+Our names. Not BMAD-compliant. Artifacts answer the same questions (why,
+capabilities, constraints, non-goals, success) under **our** headings.
+
+Works with **Cursor**, **Claude Code**, PI, and OpenCode. After
+`launchpad apply-harness --apply`:
+
+| Runtime | Skills live at | Invoke |
+|---|---|---|
+| Cursor / PI / OpenCode | `.agents/skills/<name>/` | `/<name>` |
+| Claude Code | `.claude/skills/<name>/` | `/<name>` |
+
+Open the **repo root**. Clone + apply-harness is required; `.claude/skills/*`
+is gitignored.
+
+Enforcement **github profile** (this guide’s default): GitHub CODEOWNERS + 1
+approval. No Mandate App. `sign-gate` still writes the attestation.
+
+## Walking-skeleton initiative
+
+| Step | Who | Skill | Artifact |
+|---|---|---|---|
+| Outline | product-manager | `/write-outline` | `docs/outline/{id}.md` |
+| PRD | product-manager | `/write-prd` | `docs/prd/{id}.md` |
+| Readiness | principal-engineer | `/run-readiness` | `docs/readiness/{id}/report.md`, `questions.md` |
+| Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
+| Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` |
+| Tests | quality-engineer | `/write-tests` | `tests/acceptance/{id}/` |
+| Review spec | tech-lead | `/review-spec` | pull-request |
+| Sign spec | design-decider | `/sign-gate` | attestation |
+| Build wave | software-engineer | `/build-wave` | code-change |
+| Review code | code-reviewer | `/review-code` | pull-request |
+| Close wave | software-engineer | `/close-wave` | — |
+| Sign wave / release / closure | decider | `/sign-gate` | attestation |
+
+Helpers: `/check-stale`, `/sync-tickets` (github profile writer),
+`/commit-workspace`, `/open-draft-pr`.
+
+## Daily kinds (P2)
+
+Start with `/triage-item` (kind + attributes). Then:
+
+| Kind | Path |
+|---|---|
+| enhancement | spec for one repo → tests → one wave → sign-gate |
+| bug | failing test first → wave → sign-gate |
+| chore | wave + existing tests; no new PRD |
+| spike | `docs/spike/{id}.md`; **no merge** |
+| initiative | table above; first programme initiative is the walking skeleton |
+
+## Sign
+
+`/sign-gate` writes YAML `attestation` on the Approve review. `stamp.repo` and
+`attestation.repo` are both `owner/name`. REVIEWERS is read from `develop`.
+Catch-all `* @x blocking` is rejected.
+
+## Frozen v2
+
+Programmes on `v0.5.6` keep `skills/{requirements,development,forge}/`. This
+pin does not delete them.

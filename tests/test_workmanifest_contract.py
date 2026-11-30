@@ -30,6 +30,17 @@ class WorkManifestContractTest(unittest.TestCase):
         errors = validate_workmanifest(text)
         self.assertEqual(errors, [])
 
+    def test_valid_fixture_keeps_v3_task_context(self) -> None:
+        data = yaml.safe_load((FIXTURES / "valid.yaml").read_text(encoding="utf-8"))
+        task = data["work"][0]["tasks"][0]
+        self.assertEqual(task["title"], "health endpoint")
+        self.assertEqual(task["kind"], "enhancement")
+        self.assertEqual(
+            set(task["context"]),
+            {"prd-sections", "spec-sections", "adrs", "code-paths"},
+        )
+        self.assertEqual(validate_workmanifest(data), [])
+
     def test_valid_round_trip_mapping(self) -> None:
         data = yaml.safe_load((FIXTURES / "valid.yaml").read_text(encoding="utf-8"))
         self.assertIsInstance(data, dict)

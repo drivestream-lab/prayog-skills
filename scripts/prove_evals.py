@@ -70,7 +70,9 @@ def workflow_skill_meta(workflow: dict) -> dict[str, dict]:
                 walk(item)
 
     kinds = workflow.get("kinds") or {}
-    walk((kinds.get("initiative") or {}).get("graph"))
+    for kind_body in kinds.values():
+        if isinstance(kind_body, dict):
+            walk(kind_body.get("graph"))
     return meta
 
 

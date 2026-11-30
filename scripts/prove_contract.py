@@ -66,6 +66,31 @@ EXPECTED_ARTIFACTS = {
     "quarantine": ("service", "tests/quarantine.yaml"),
     "incident": ("service", "docs/incident/{id}.md"),
 }
+EXPECTED_RECORD_FIELDS = {
+    "brief": ("question", "options", "recommendation", "evidence", "untrusted-marked"),
+    "question": (
+        "question",
+        "scenario",
+        "example",
+        "recommendation",
+        "raiser",
+        "blocks",
+        "answer",
+        "round",
+    ),
+    "deployment": ("commit", "environment", "started-at", "finished-at", "result"),
+    "incident": ("detected-at", "restored-at", "severity", "caused-by"),
+    "task-context": ("prd-sections", "spec-sections", "adrs", "code-paths"),
+    "learning": (
+        "id",
+        "source-event",
+        "artifact",
+        "skill",
+        "skill-version",
+        "category",
+        "evidence",
+    ),
+}
 EXPECTED_SKILLS = {
     "write-outline",
     "write-prd",
@@ -79,6 +104,13 @@ EXPECTED_SKILLS = {
     "sign-gate",
     "check-stale",
     "sync-tickets",
+    "triage-item",
+}
+KIND_REQUIRED_SKILLS = {
+    "enhancement": ("write-spec", "write-tests", "build-wave", "sign-gate"),
+    "bug": ("write-tests", "build-wave", "sign-gate"),
+    "chore": ("build-wave", "sign-gate"),
+    "spike": ("triage-item",),
 }
 
 
@@ -239,6 +271,21 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
     if list(upstream.get("item") or []) != ["repo", "pull-request", "head"]:
         fail("attestation.upstream-heads.item must be repo, pull-request, head", errors)
 
+    records = contract.get("records") or {}
+    for name, fields in EXPECTED_RECORD_FIELDS.items():
+        entry = records.get(name) or {}
+        got = tuple(entry.get("fields") or [])
+        if got != fields:
+            fail(f"records.{name}.fields {got} != {fields}", errors)
+        fixture = ROOT / "tests" / "fixtures" / "records" / f"{name}.yaml"
+        if not fixture.is_file():
+            fail(f"missing records fixture {fixture.relative_to(ROOT)}", errors)
+            continue
+        raw = load_yaml(fixture)
+        missing = [field for field in fields if field not in raw]
+        if missing:
+            fail(f"records fixture {name}.yaml missing {missing}", errors)
+
 
 def prove_workflow(workflow: dict, errors: list[str]) -> None:
     if workflow.get("contract") != "sdd-delivery/v3":
@@ -307,6 +354,65 @@ def prove_workflow(workflow: dict, errors: list[str]) -> None:
     if "wave-accepted" in Path(ROOT / "workflow.yaml").read_text(encoding="utf-8"):
         fail("workflow.yaml still names wave-accepted", errors)
 
+    for kind in EXPECTED_KINDS:
+        if kind not in kinds:
+            fail(f"workflow missing kinds.{kind}", errors)
+            continue
+        kind_graph = (kinds.get(kind) or {}).get("graph") or []
+        if not kind_graph:
+            fail(f"kinds.{kind} missing graph", errors)
+            continue
+        found_skills: set[str] = set()
+
+        def walk_skills(items: object) -> None:
+            if isinstance(items, dict):
+                skill = items.get("skill")
+                if isinstance(skill, str):
+                    found_skills.add(skill)
+                walk_skills(items.get("body"))
+                walk_skills(items.get("graph"))
+            elif isinstance(items, list):
+                for item in items:
+                    walk_skills(item)
+
+        walk_skills(kind_graph)
+        for needed in KIND_REQUIRED_SKILLS.get(kind, ()):
+            if needed not in found_skills:
+                fail(f"kinds.{kind} missing skill {needed}", errors)
+
+        if kind == "spike":
+            def walk_merge(items: object) -> None:
+                if isinstance(items, dict):
+                    if items.get("merge"):
+                        fail("kinds.spike must not merge", errors)
+                    walk_merge(items.get("body"))
+                    walk_merge(items.get("graph"))
+                elif isinstance(items, list):
+                    for item in items:
+                        walk_merge(item)
+
+            walk_merge(kind_graph)
+            spike_gate = nodes.get("spike-record") or {}
+            if spike_gate.get("merge"):
+                fail("nodes.spike-record must not merge", errors)
+
+
+def prove_guide(errors: list[str]) -> None:
+    path = ROOT / "docs" / "guide.md"
+    if not path.is_file():
+        fail("docs/guide.md missing", errors)
+        return
+    text = path.read_text(encoding="utf-8")
+    for skill in EXPECTED_SKILLS:
+        if f"/{skill}" not in text:
+            fail(f"guide.md missing /{skill}", errors)
+    for needle in ("Claude Code", "github", "REVIEWERS", "Cursor"):
+        if needle not in text:
+            fail(f"guide.md missing {needle}", errors)
+    for banned in V2_LABELS:
+        if banned in text:
+            fail(f"guide.md still names v2 {banned}", errors)
+
 
 def main() -> int:
     contract_path = ROOT / "delivery-contract.yaml"
@@ -325,6 +431,7 @@ def main() -> int:
     workflow = load_yaml(workflow_path)
     prove_contract(contract, errors)
     prove_workflow(workflow, errors)
+    prove_guide(errors)
 
     if errors:
         print("FAIL  v3 contract")
@@ -335,6 +442,8 @@ def main() -> int:
     print("PASS  32 derived labels, no v2 names")
     print("PASS  artifact paths and stamp fields")
     print("PASS  initiative workflow uses v3 blocks and named skills")
+    print("PASS  docs/guide.md names v3 skills, Claude Code, github, REVIEWERS")
+    print("PASS  records field lists and schema fixtures")
     return 0
 
 

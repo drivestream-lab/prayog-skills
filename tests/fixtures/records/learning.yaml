@@ -1,0 +1,7 @@
+id: LEARN-1
+source-event: wave-signoff
+artifact: docs/spec/INIT-1/spec.md
+skill: close-wave
+skill-version: 3.0.0-rc.1
+category: process
+evidence: wave PR #12

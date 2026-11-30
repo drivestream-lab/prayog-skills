@@ -43,6 +43,13 @@ work:
     verify_command: python tests/verify/verify_health.py
     tasks:
       - id: TASK-W0-01
+        title: health endpoint
+        kind: enhancement
+        context:
+          prd-sections: [intent]
+          spec-sections: [behaviour]
+          adrs: []
+          code-paths: [src/api/health.py]
         implements: [REQ-01]
         depends_on: []
         files:

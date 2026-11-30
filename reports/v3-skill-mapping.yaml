@@ -6,6 +6,10 @@ ticket: 47
 eval_ticket: 52
 baseline: inventory-only
 skills:
+  triage-item:
+    job: Record kind and attributes then dispatch the kind graph
+    baseline: unevaluated
+    from: []
   write-outline:
     job: Write an outline against the outline standard
     baseline: unevaluated

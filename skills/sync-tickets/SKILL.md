@@ -22,8 +22,9 @@ truth.
 1. Work-manifest at `docs/spec/{id}/manifest.yaml` (and parent initiative
    identity).
 2. Tracker target already seeded by Launchpad (GitHub issues + programme
-   board). Do not create REVIEWERS or CODEOWNERS. Do not seed the board
-   layout here.
+   board). Use `project_board.number` and `project_board.url` from
+   governance (Launchpad `status` prints the number). Do not create
+   REVIEWERS or CODEOWNERS. Do not seed the board layout here.
 3. Profile: this skill runs as the writer only for **github profile**.
 4. Existing tickets keyed by `{initiative}/{id}` (task `id` plus parent
    initiative). Never match on task `id` alone.

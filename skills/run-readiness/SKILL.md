@@ -30,7 +30,18 @@ Repo files at the contract paths (never Mandate-only copies):
 - **question-log** → `docs/readiness/{id}/questions.md`
 
 The question log is a file. H9 of human-compatibility: a person finds it
-at that path.
+at that path. Each question row uses the **question** record fields:
+
+| Field | Rule |
+|---|---|
+| question | the ask |
+| scenario | when it happens |
+| example | a concrete case |
+| recommendation | what the raiser would do |
+| raiser | who asked |
+| blocks | whether the prd gate waits |
+| answer | filled by product-manager, or empty |
+| round | 1-based |
 
 ### Required sections (golden)
 

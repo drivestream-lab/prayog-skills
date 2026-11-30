@@ -1,0 +1,8 @@
+question: Does payments own the timeout, or the caller?
+scenario: caller retries after 2s
+example: POST /charges times out at 3s
+recommendation: payments owns the budget
+raiser: principal-engineer
+blocks: true
+answer: payments owns it
+round: 1

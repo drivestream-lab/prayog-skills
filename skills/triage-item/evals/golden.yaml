@@ -1,0 +1,21 @@
+skill: triage-item
+role: product-manager
+produces: []
+cases:
+  - id: required-kind-and-attributes
+    type: golden
+    grader: deterministic
+    inputs:
+      id: ITEM-1
+      ask: add a timeout to retries
+    required_properties:
+      - kind: stamp-field
+        field: skill
+        equals: triage-item
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: decision
+        name: triage
+      - kind: refuses
+        name: spike-merge

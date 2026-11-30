@@ -13,7 +13,7 @@ defaults:
   max-attempts: 3
   on-exhausted: escalate
 
-# Walking-skeleton initiative only. Other kinds land in a later slice.
+# Nine kinds. Initiative is the walking skeleton; daily kinds skip PRD.
 kinds:
   initiative:
     first_of_programme: walking-skeleton
@@ -123,8 +123,359 @@ kinds:
       - block: stop
         id: stop
         reason: initiative-complete
+  enhancement:
+    graph:
+      - block: review
+        skill: triage-item
+        role: product-manager
+        next: write-spec
+      - block: step
+        skill: write-spec
+        role: tech-lead
+        produces: [spec, work-manifest]
+        next: write-tests
+      - block: step
+        skill: write-tests
+        role: quality-engineer
+        produces: [tests]
+        next: review-spec
+      - block: review
+        skill: review-spec
+        role: tech-lead
+        decision: tech-review
+        next: spec
+      - block: gate
+        id: spec
+        class: design
+        blocking: true
+        decider: design-decider
+        skill: sign-gate
+        merge: service-into-develop
+        next: wave-loop
+      - block: loop
+        id: wave-loop
+        max-attempts: 3
+        on-exhausted: escalate
+        body:
+          - block: step
+            skill: build-wave
+            role: software-engineer
+            produces: [code-change]
+            next: review-code
+          - block: review
+            skill: review-code
+            role: code-reviewer
+            blocking: true
+            next: close-wave
+          - block: step
+            skill: close-wave
+            role: software-engineer
+            next: wave
+          - block: gate
+            id: wave
+            class: verification
+            blocking: true
+            decider: release-decider
+            skill: sign-gate
+            evidence: required
+            merge: service-into-develop
+      - block: stop
+        id: stop
+        reason: enhancement-complete
+  bug:
+    graph:
+      - block: review
+        skill: triage-item
+        role: product-manager
+        next: write-tests
+      - block: step
+        skill: write-tests
+        role: quality-engineer
+        produces: [tests]
+        next: write-spec
+      - block: step
+        skill: write-spec
+        role: tech-lead
+        produces: [spec, work-manifest]
+        next: review-spec
+      - block: review
+        skill: review-spec
+        role: tech-lead
+        decision: tech-review
+        next: spec
+      - block: gate
+        id: spec
+        class: design
+        blocking: true
+        decider: design-decider
+        skill: sign-gate
+        merge: service-into-develop
+        next: wave-loop
+      - block: loop
+        id: wave-loop
+        max-attempts: 3
+        on-exhausted: escalate
+        body:
+          - block: step
+            skill: build-wave
+            role: software-engineer
+            produces: [code-change]
+            next: review-code
+          - block: review
+            skill: review-code
+            role: code-reviewer
+            blocking: true
+            next: close-wave
+          - block: step
+            skill: close-wave
+            role: software-engineer
+            next: wave
+          - block: gate
+            id: wave
+            class: verification
+            blocking: true
+            decider: release-decider
+            skill: sign-gate
+            evidence: required
+            merge: service-into-develop
+      - block: stop
+        id: stop
+        reason: bug-complete
+  chore:
+    graph:
+      - block: review
+        skill: triage-item
+        role: product-manager
+        next: build-wave
+      - block: step
+        skill: build-wave
+        role: software-engineer
+        produces: [code-change]
+        next: review-code
+      - block: review
+        skill: review-code
+        role: code-reviewer
+        blocking: true
+        next: close-wave
+      - block: step
+        skill: close-wave
+        role: software-engineer
+        next: wave
+      - block: gate
+        id: wave
+        class: verification
+        blocking: true
+        decider: release-decider
+        skill: sign-gate
+        evidence: required
+        merge: service-into-develop
+        next: stop
+      - block: stop
+        id: stop
+        reason: chore-complete
+  spike:
+    graph:
+      - block: review
+        skill: triage-item
+        role: product-manager
+        next: spike-record
+      - block: gate
+        id: spike-record
+        class: intent
+        blocking: false
+        decider: intent-decider
+        skill: sign-gate
+        next: stop
+      - block: stop
+        id: stop
+        reason: spike-complete
+  incident-fix:
+    graph:
+      - block: review
+        skill: triage-item
+        role: product-manager
+        next: write-tests
+      - block: step
+        skill: write-tests
+        role: quality-engineer
+        produces: [tests]
+        next: build-wave
+      - block: step
+        skill: build-wave
+        role: software-engineer
+        produces: [code-change]
+        next: review-code
+      - block: review
+        skill: review-code
+        role: code-reviewer
+        blocking: true
+        next: close-wave
+      - block: step
+        skill: close-wave
+        role: software-engineer
+        next: wave
+      - block: gate
+        id: wave
+        class: verification
+        blocking: true
+        decider: release-decider
+        skill: sign-gate
+        evidence: required
+        merge: service-into-develop
+        next: stop
+      - block: stop
+        id: stop
+        reason: incident-fix-complete
+  rollout:
+    graph:
+      - block: review
+        skill: triage-item
+        role: product-manager
+        next: rollout
+      - block: gate
+        id: rollout
+        class: verification
+        blocking: true
+        decider: release-decider
+        skill: sign-gate
+        evidence: required
+        merge: service-into-main
+        next: stop
+      - block: stop
+        id: stop
+        reason: rollout-complete
+  data-migration:
+    graph:
+      - block: review
+        skill: triage-item
+        role: product-manager
+        next: write-spec
+      - block: step
+        skill: write-spec
+        role: tech-lead
+        produces: [spec, work-manifest, migration-plan]
+        next: spec
+      - block: gate
+        id: spec
+        class: design
+        blocking: true
+        decider: design-decider
+        skill: sign-gate
+        merge: service-into-develop
+        next: wave-loop
+      - block: loop
+        id: wave-loop
+        max-attempts: 3
+        on-exhausted: escalate
+        body:
+          - block: step
+            skill: build-wave
+            role: software-engineer
+            produces: [code-change]
+            next: review-code
+          - block: review
+            skill: review-code
+            role: code-reviewer
+            blocking: true
+            next: close-wave
+          - block: step
+            skill: close-wave
+            role: software-engineer
+            next: wave
+          - block: gate
+            id: wave
+            class: verification
+            blocking: true
+            decider: release-decider
+            skill: sign-gate
+            evidence: required
+            merge: service-into-develop
+      - block: stop
+        id: stop
+        reason: data-migration-complete
+  deprecation:
+    graph:
+      - block: review
+        skill: triage-item
+        role: product-manager
+        next: write-spec
+      - block: step
+        skill: write-spec
+        role: tech-lead
+        produces: [spec, work-manifest]
+        next: spec
+      - block: gate
+        id: spec
+        class: design
+        blocking: true
+        decider: design-decider
+        skill: sign-gate
+        merge: service-into-develop
+        next: wave-loop
+      - block: loop
+        id: wave-loop
+        max-attempts: 3
+        on-exhausted: escalate
+        body:
+          - block: step
+            skill: build-wave
+            role: software-engineer
+            produces: [code-change]
+            next: review-code
+          - block: review
+            skill: review-code
+            role: code-reviewer
+            blocking: true
+            next: close-wave
+          - block: step
+            skill: close-wave
+            role: software-engineer
+            next: wave
+          - block: gate
+            id: wave
+            class: verification
+            blocking: true
+            decider: release-decider
+            skill: sign-gate
+            evidence: required
+            merge: service-into-develop
+      - block: stop
+        id: stop
+        reason: deprecation-complete
 
 nodes:
+  triage-item:
+    type: skill
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    outcomes:
+      pass: stop
+      failed: stop
+
+  spike-record:
+    type: gate
+    class: intent
+    blocking: false
+    decider: intent-decider
+    skill: sign-gate
+    outcomes:
+      pass: stop
+      skipped: stop
+
+  rollout:
+    type: gate
+    class: verification
+    blocking: true
+    decider: release-decider
+    skill: sign-gate
+    evidence: required
+    merge: service-into-main
+    outcomes:
+      pass: stop
+      failed: stop
+
   write-outline:
     type: skill
     profile: meta-pm

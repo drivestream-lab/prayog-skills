@@ -29,6 +29,7 @@ as_built:
 development_skills:
   - write-spec
   - write-tests
+  - triage-item
   - review-spec
   - build-wave
   - review-code

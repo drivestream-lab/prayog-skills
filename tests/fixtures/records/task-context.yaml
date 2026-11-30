@@ -1,0 +1,4 @@
+prd-sections: [intent, journeys]
+spec-sections: [behaviour, acceptance-tests]
+adrs: [docs/adr/001-timeout.md]
+code-paths: [src/api/retry.py]

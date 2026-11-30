@@ -7,6 +7,7 @@ requirements_skills:
   - write-outline
   - write-prd
   - run-readiness
+  - triage-item
   - sign-gate
   - check-stale
   - sync-tickets

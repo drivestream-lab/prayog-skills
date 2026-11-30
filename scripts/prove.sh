@@ -63,6 +63,14 @@ check "walking-skeleton golden evals" "$PYTHON" scripts/prove_evals.py
 check "scripts/prove_skills.py is executable" test -x scripts/prove_skills.py
 check "walking-skeleton v3 skill packages" "$PYTHON" scripts/prove_skills.py
 
+# rc.2 — human guide (not Cursor-only)
+check "docs/guide.md exists" test -f docs/guide.md
+check "docs/guide.md names Claude Code" grep -q "Claude Code" docs/guide.md
+
+# rc.2 — nine kinds, spike must not merge
+check "workflow.yaml names kinds.enhancement" grep -q "enhancement:" workflow.yaml
+check "skills/triage-item exists" test -f skills/triage-item/SKILL.md
+
 printf '\npassed=%s failed=%s\n' "$pass" "$fail"
 if [[ "$fail" -ne 0 ]]; then
   exit 1
