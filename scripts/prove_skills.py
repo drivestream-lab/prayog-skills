@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Slice 3 oracle: walking-skeleton v3 skill packages on the new tree."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+try:
+    import yaml
+except ImportError:
+    print("FAIL  PyYAML is required for prove_skills.py")
+    sys.exit(1)
+
+from prove_contract import EXPECTED_SKILLS
+
+ROOT = Path(__file__).resolve().parent.parent
+V2_SUBSTRINGS = (
+    "impact-map-lgtm",
+    "spec-lgtm",
+    "wave-accepted",
+    "human-checkpoint",
+)
+FRONTMATTER_DELIM = "---"
+
+
+def fail(msg: str, errors: list[str]) -> None:
+    errors.append(msg)
+
+
+def skill_dir(name: str) -> Path:
+    return ROOT / "skills" / name
+
+
+def skill_md(name: str) -> Path:
+    return skill_dir(name) / "SKILL.md"
+
+
+def load_frontmatter(text: str) -> dict:
+    if not text.startswith(FRONTMATTER_DELIM):
+        return {}
+    parts = text.split(FRONTMATTER_DELIM, 2)
+    if len(parts) < 3:
+        return {}
+    raw = yaml.safe_load(parts[1])
+    return raw if isinstance(raw, dict) else {}
+
+
+def has_ci(text: str, needle: str) -> bool:
+    return needle.lower() in text.lower()
+
+
+def require_all(name: str, text: str, needles: list[str], errors: list[str], *, label: str) -> None:
+    for needle in needles:
+        if not has_ci(text, needle):
+            fail(f"{name}: missing {label} {needle!r}", errors)
+
+
+def prove_present_and_named(name: str, errors: list[str]) -> str | None:
+    path = skill_md(name)
+    rel = path.relative_to(ROOT).as_posix()
+    if not path.is_file():
+        fail(f"{name}: missing {rel}", errors)
+        return None
+    text = path.read_text(encoding="utf-8")
+    meta = load_frontmatter(text)
+    if meta.get("name") != name:
+        fail(f"{name}: frontmatter name is {meta.get('name')!r}, want {name}", errors)
+    return text
+
+
+def prove_v2_grep(name: str, errors: list[str]) -> None:
+    root = skill_dir(name)
+    if not root.is_dir():
+        fail(f"{name}: missing skills/{name}/", errors)
+        return
+    for path in sorted(root.rglob("*")):
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        for token in V2_SUBSTRINGS:
+            if token in text:
+                fail(f"{rel}: forbidden substring {token!r}", errors)
+
+
+def prove_write_outline(text: str, errors: list[str]) -> None:
+    require_all(
+        "write-outline",
+        text,
+        ["problem", "users", "outcome", "out-of-scope", "success-measure"],
+        errors,
+        label="#50 section",
+    )
+    require_all(
+        "write-outline",
+        text,
+        ["job", "actors", "non-goals"],
+        errors,
+        label="golden section",
+    )
+    if "docs/outline/{id}.md" not in text:
+        fail("write-outline: missing path docs/outline/{id}.md", errors)
+
+
+def prove_write_prd(text: str, errors: list[str]) -> None:
+    require_all(
+        "write-prd",
+        text,
+        ["intent", "requirements", "journeys", "constraints", "open-questions"],
+        errors,
+        label="#50 section",
+    )
+    require_all(
+        "write-prd",
+        text,
+        ["job", "actors", "non-goals"],
+        errors,
+        label="golden section",
+    )
+    if "docs/prd/{id}.md" not in text:
+        fail("write-prd: missing path docs/prd/{id}.md", errors)
+
+
+def prove_write_spec(text: str, errors: list[str]) -> None:
+    require_all(
+        "write-spec",
+        text,
+        ["behaviour", "interfaces", "data", "acceptance-tests", "waves"],
+        errors,
+        label="#50 section",
+    )
+    if "spec.md" not in text:
+        fail("write-spec: missing path spec.md", errors)
+    if "manifest.yaml" not in text:
+        fail("write-spec: missing path manifest.yaml", errors)
+    require_all(
+        "write-spec",
+        text,
+        ["id", "title", "kind", "files", "context"],
+        errors,
+        label="task field",
+    )
+    if not (has_ci(text, "depends-on") or has_ci(text, "depends_on")):
+        fail("write-spec: missing task field depends-on/depends_on", errors)
+    if not (has_ci(text, "exit-criteria") or has_ci(text, "exit")):
+        fail("write-spec: missing task field exit-criteria/exit", errors)
+    if not has_ci(text, "proof"):
+        fail("write-spec: missing task field proof", errors)
+
+
+def prove_sync_tickets(text: str, errors: list[str]) -> None:
+    if not (has_ci(text, "ticket-model") or has_ci(text, "ticket model")):
+        fail("sync-tickets: missing ticket-model", errors)
+    if not has_ci(text, "one-way"):
+        fail("sync-tickets: missing one-way", errors)
+    if not has_ci(text, "github profile"):
+        fail("sync-tickets: missing github profile", errors)
+    if not (has_ci(text, "two-way") or has_ci(text, "two-way-sync")):
+        fail("sync-tickets: missing refuse two-way", errors)
+
+
+def prove_sign_gate(text: str, errors: list[str]) -> None:
+    for field in ("gate", "pull-request", "digests", "stamp"):
+        if not has_ci(text, field):
+            fail(f"sign-gate: missing attestation field {field}", errors)
+    if "REVIEWERS" not in text:
+        fail("sign-gate: missing REVIEWERS", errors)
+    if not (has_ci(text, "base branch") or has_ci(text, "develop")):
+        fail("sign-gate: missing REVIEWERS from base branch", errors)
+
+
+def prove_check_stale(text: str, errors: list[str]) -> None:
+    if not (has_ci(text, "stale-signoff") or has_ci(text, "stale signoff")):
+        fail("check-stale: missing stale-signoff", errors)
+    if not (has_ci(text, "git history") or has_ci(text, "upstream")):
+        fail("check-stale: missing git history / upstream", errors)
+
+
+def prove_review_code(text: str, errors: list[str]) -> None:
+    if not has_ci(text, "review-own-change"):
+        fail("review-code: missing refuse review-own-change", errors)
+    if not has_ci(text, "merge"):
+        fail("review-code: missing refuse merge", errors)
+    if "REVIEWERS" not in text:
+        fail("review-code: missing REVIEWERS", errors)
+    if not (has_ci(text, "base branch") or has_ci(text, "develop")):
+        fail("review-code: missing REVIEWERS from base branch", errors)
+
+
+def prove_write_tests(text: str, errors: list[str]) -> None:
+    if not (
+        has_ci(text, "implement-production-code")
+        or has_ci(text, "production code")
+        or has_ci(text, "production-code")
+    ):
+        fail("write-tests: missing refuse production code", errors)
+    if "tests/acceptance/{id}/" not in text:
+        fail("write-tests: missing path tests/acceptance/{id}/", errors)
+
+
+def prove_stamp(name: str, text: str, errors: list[str]) -> None:
+    if not has_ci(text, "skill"):
+        fail(f"{name}: missing stamp field skill", errors)
+    if not (has_ci(text, "contract-version") or has_ci(text, "contract version 3")):
+        fail(f"{name}: missing stamp field contract-version", errors)
+
+
+def main() -> int:
+    errors: list[str] = []
+    texts: dict[str, str] = {}
+    for name in sorted(EXPECTED_SKILLS):
+        text = prove_present_and_named(name, errors)
+        prove_v2_grep(name, errors)
+        if text is None:
+            continue
+        texts[name] = text
+        prove_stamp(name, text, errors)
+
+    if "write-outline" in texts:
+        prove_write_outline(texts["write-outline"], errors)
+    if "write-prd" in texts:
+        prove_write_prd(texts["write-prd"], errors)
+    if "write-spec" in texts:
+        prove_write_spec(texts["write-spec"], errors)
+    if "sync-tickets" in texts:
+        prove_sync_tickets(texts["sync-tickets"], errors)
+    if "sign-gate" in texts:
+        prove_sign_gate(texts["sign-gate"], errors)
+    if "check-stale" in texts:
+        prove_check_stale(texts["check-stale"], errors)
+    if "review-code" in texts:
+        prove_review_code(texts["review-code"], errors)
+    if "write-tests" in texts:
+        prove_write_tests(texts["write-tests"], errors)
+
+    if errors:
+        print("FAIL  walking-skeleton v3 skill packages")
+        for item in errors:
+            print(f"  {item}")
+        return 1
+    print("PASS  every expected skill has skills/{name}/SKILL.md")
+    print("PASS  frontmatter name matches the skill")
+    print("PASS  v2-grep clean on the new tree")
+    print("PASS  document standards, manifest task fields, and contract paths")
+    print("PASS  gate helpers, sync-tickets refuses, and stamp fields")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

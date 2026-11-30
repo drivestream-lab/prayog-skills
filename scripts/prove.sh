@@ -59,6 +59,10 @@ check "v3 contract and initiative workflow" "$PYTHON" scripts/prove_contract.py
 check "scripts/prove_evals.py is executable" test -x scripts/prove_evals.py
 check "walking-skeleton golden evals" "$PYTHON" scripts/prove_evals.py
 
+# Slice 3 — walking-skeleton v3 skill packages
+check "scripts/prove_skills.py is executable" test -x scripts/prove_skills.py
+check "walking-skeleton v3 skill packages" "$PYTHON" scripts/prove_skills.py
+
 printf '\npassed=%s failed=%s\n' "$pass" "$fail"
 if [[ "$fail" -ne 0 ]]; then
   exit 1
