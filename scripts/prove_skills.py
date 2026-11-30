@@ -183,6 +183,18 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
         fail("sign-gate: missing refuse draft pull request", errors)
     if "```yaml" not in text or "attestation:" not in text:
         fail("sign-gate: missing complete yaml attestation example", errors)
+    example = text.split("```yaml", 1)[1].split("```", 1)[0]
+    if "model:" not in example:
+        fail("sign-gate: attestation example missing stamp.model", errors)
+    repo_lines = [
+        line.strip()
+        for line in example.splitlines()
+        if line.strip().startswith("repo:")
+    ]
+    if not any("/" in line for line in repo_lines):
+        fail("sign-gate: attestation example repo must be owner/name", errors)
+    if "prd/approved" not in text:
+        fail("sign-gate: missing v3 gate label prd/approved", errors)
     if "author-is-decider" not in text:
         fail("sign-gate: missing refuse author-is-decider on mandate", errors)
     if not has_ci(text, "must"):
