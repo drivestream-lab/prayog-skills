@@ -531,6 +531,36 @@ def prove_guide(errors: list[str]) -> None:
             fail(f"guide.md must not name {banned}", errors)
 
 
+def prove_front_doors(errors: list[str]) -> None:
+    """README and overview are greenfield v3; v2 lives only on docs/v2-to-v3.md."""
+    delta = ROOT / "docs" / "v2-to-v3.md"
+    if not delta.is_file():
+        fail("docs/v2-to-v3.md missing", errors)
+        return
+    delta_text = delta.read_text(encoding="utf-8")
+    if "v0.5.6" not in delta_text or "/prd-think" not in delta_text:
+        fail("v2-to-v3.md must name the v2 pin and /prd-think", errors)
+    if "/write-outline" not in delta_text or "No purge skill" not in delta_text:
+        fail("v2-to-v3.md must name the v3 walk and no purge skill", errors)
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for needle in ("sdd-delivery/v3", "/write-outline", "Claude Code", "docs/v2-to-v3.md"):
+        if needle not in readme:
+            fail(f"README.md missing {needle}", errors)
+    for banned in V2_LABELS:
+        if banned in readme:
+            fail(f"README.md still names v2 {banned}", errors)
+    for banned in ("/prd-think", "/spec-draft", "/pre-implement", "/purge"):
+        if banned in readme:
+            fail(f"README.md must stay greenfield (found {banned})", errors)
+
+    overview = (ROOT / "docs" / "overview.md").read_text(encoding="utf-8")
+    if "skills/{name}" not in overview and "skills/{name}/" not in overview:
+        fail("overview.md must name skills/{name}/", errors)
+    if "human-checkpoint" in overview or "wave-accepted" in overview:
+        fail("overview.md must stay greenfield v3", errors)
+
+
 def main() -> int:
     contract_path = ROOT / "delivery-contract.yaml"
     workflow_path = ROOT / "workflow.yaml"
@@ -549,6 +579,7 @@ def main() -> int:
     prove_contract(contract, errors)
     prove_workflow(workflow, errors)
     prove_guide(errors)
+    prove_front_doors(errors)
 
     if errors:
         print("FAIL  v3 contract")
@@ -560,6 +591,7 @@ def main() -> int:
     print("PASS  artifact paths and stamp fields")
     print("PASS  initiative workflow uses v3 blocks and named skills")
     print("PASS  docs/guide.md names v3 skills, Claude Code, github, REVIEWERS")
+    print("PASS  README and overview are greenfield v3; delta is docs/v2-to-v3.md")
     print("PASS  records field lists and schema fixtures")
     print("PASS  artifact lifecycle walk-time vs keep-on-develop vs evidence-off-tree")
     print("PASS  close is sign-gate, no purge command, fold tests into domain-tests")

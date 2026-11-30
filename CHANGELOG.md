@@ -9,6 +9,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 _(empty)_
 
+## [3.0.0-rc.3] — 2026-11-30
+
+Pre-release on `contract-v3` (not `main`). Does not move `v3.0.0-rc.1` or `v3.0.0-rc.2`. Pin this tag for new programmes after Mandate W2; live mandate-sandbox stays on rc.1 until re-apply.
+
+### Added
+
+- Last `/sign-gate` folds `{id}` tests into `tests/acceptance/{area}/` and drops walk-time papers from `develop`. PRD leaves at initiative closure. No `/purge` skill.
+- LEARN clerk at `docs/records/{id}/learnings.yaml`; `/eval-skill`; `/review-learnings`; canary (in-flight keep stamp, new items use the recorded pin).
+- `records.online-signal` schema (Mandate W8 socket; no DORA UI).
+
+Human guide: [`docs/guide.md`](docs/guide.md).
+
+## [3.0.0-rc.2] — 2026-11-30
+
+Github-profile walking skeleton: nine kinds, work-manifest, record schemas, Claude Code frontmatter, `docs/guide.md`. Frozen v0.5.6 packages stay on disk.
+
+## [3.0.0-rc.1] — 2026-11-30
+
+First `sdd-delivery/v3` walking-skeleton pin. Mandate W1–W2 can use this tag.
+
 ## [0.5.6] — 2026-09-28
 
 ### Added

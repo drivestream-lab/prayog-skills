@@ -1,5 +1,8 @@
 # Contract v3 walking skeleton
 
+**Current pin:** `v3.0.0-rc.3`. This file is the rc.1 wave log. It does not
+replace [`docs/guide.md`](docs/guide.md) or [`docs/v2-to-v3.md`](docs/v2-to-v3.md).
+
 Read-only product: GitHub epics
 [prayog-skills#45](https://github.com/drivestream-lab/prayog-skills/issues/45) and
 [launchpad#100](https://github.com/drivestream-lab/launchpad/issues/100).
