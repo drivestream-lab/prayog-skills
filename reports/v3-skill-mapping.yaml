@@ -1,6 +1,7 @@
 # Provisional #47 mapping for walking-skeleton skills.
 # Slice 2 writes golden cases first. Keep/enhance/replace is unevaluated
-# until the v0.5.6 skills are scored on these suites. Full #52 is held.
+# until the v0.5.6 tag is scored on these suites. Those packages are not
+# on this tree.
 provisional: true
 ticket: 47
 eval_ticket: 52
@@ -19,8 +20,10 @@ skills:
     baseline: unevaluated
     from:
       - id: prd-think
+        pin: v0.5.6
         path: skills/requirements/prd-think/SKILL.md
       - id: prd-quality
+        pin: v0.5.6
         path: skills/requirements/prd-quality/SKILL.md
         note: standard check inside write-prd and at the prd gate
   run-readiness:
@@ -28,22 +31,29 @@ skills:
     baseline: unevaluated
     from:
       - id: prd-impact-map
+        pin: v0.5.6
         path: skills/requirements/prd-impact-map/SKILL.md
       - id: ensure-repo-graph
+        pin: v0.5.6
         path: skills/engg-reviews/ensure-repo-graph/SKILL.md
       - id: prd-codebase-map
+        pin: v0.5.6
         path: skills/engg-reviews/prd-codebase-map/SKILL.md
       - id: post-product-questions
+        pin: v0.5.6
         path: skills/engg-reviews/post-product-questions/SKILL.md
       - id: review-product-questions
+        pin: v0.5.6
         path: skills/engg-reviews/review-product-questions/SKILL.md
   write-spec:
     job: Draft a repo spec and work-manifest from the PRD
     baseline: unevaluated
     from:
       - id: spec-draft
+        pin: v0.5.6
         path: skills/development/spec-draft/SKILL.md
       - id: spec-implementation-plan
+        pin: v0.5.6
         path: skills/development/spec-implementation-plan/SKILL.md
   write-tests:
     job: Acceptance tests owned outside the coder
@@ -54,16 +64,20 @@ skills:
     baseline: unevaluated
     from:
       - id: initiative-feasibility
+        pin: v0.5.6
         path: skills/development/initiative-feasibility/SKILL.md
       - id: spec-technical-review
+        pin: v0.5.6
         path: skills/development/spec-technical-review/SKILL.md
   build-wave:
     job: Prepare and run the wave
     baseline: unevaluated
     from:
       - id: pre-implement
+        pin: v0.5.6
         path: skills/development/pre-implement/SKILL.md
       - id: loop-spec
+        pin: v0.5.6
         path: skills/development/loop-spec/SKILL.md
   review-code:
     job: Blocking code review, never one's own
@@ -74,6 +88,7 @@ skills:
     baseline: unevaluated
     from:
       - id: ground-spec
+        pin: v0.5.6
         path: skills/development/ground-spec/SKILL.md
   sign-gate:
     job: Attested approval at a merge gate
@@ -88,4 +103,5 @@ skills:
     baseline: unevaluated
     from:
       - id: create-board-tickets
+        pin: v0.5.6
         path: skills/forge/create-board-tickets/SKILL.md

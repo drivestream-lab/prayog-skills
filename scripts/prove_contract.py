@@ -540,6 +540,8 @@ def prove_front_doors(errors: list[str]) -> None:
     delta_text = delta.read_text(encoding="utf-8")
     if "v0.5.6" not in delta_text or "/prd-think" not in delta_text:
         fail("v2-to-v3.md must name the v2 pin and /prd-think", errors)
+    if "tag `v0.5.6`" not in delta_text and "tag v0.5.6" not in delta_text:
+        fail("v2-to-v3.md must say frozen packages live on tag v0.5.6", errors)
     if "/write-outline" not in delta_text or "No purge skill" not in delta_text:
         fail("v2-to-v3.md must name the v3 walk and no purge skill", errors)
 

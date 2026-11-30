@@ -25,8 +25,9 @@ non-goals / success under **our** headings. DORA charts are not this repo;
 
 ## Skills
 
-Packages live at `skills/{name}/`. After apply-harness, open the **repo root**
-and invoke `/<name>`.
+Packages live at `skills/{name}/` only (clean slate). Frozen v0.5.6 lanes
+are on **tag `v0.5.6`**, not this tree. After apply-harness, open the **repo
+root** and invoke `/<name>`.
 
 | Skill | Who | Produces |
 |-------|-----|----------|

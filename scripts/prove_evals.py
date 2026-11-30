@@ -235,8 +235,10 @@ def prove_mapping(errors: list[str]) -> None:
             if not rel:
                 fail(f"mapping {name}.from missing path", errors)
                 continue
-            if not (ROOT / rel).is_file():
-                fail(f"mapping {name}: v0.5.6 source missing {rel}", errors)
+            if source.get("pin") != "v0.5.6":
+                fail(f"mapping {name}: frozen source {rel} must name pin v0.5.6", errors)
+            if (ROOT / rel).is_file():
+                fail(f"mapping {name}: v0.5.6 source must not remain on this tree: {rel}", errors)
 
 
 def main() -> int:
@@ -261,7 +263,7 @@ def main() -> int:
         return 1
     print("PASS  every walking-skeleton skill has skills/{skill}/evals/golden.yaml")
     print("PASS  golden cases match workflow produces and contract paths")
-    print("PASS  #47 mapping note is provisional and lists v0.5.6 sources")
+    print("PASS  #47 mapping note is provisional; v0.5.6 sources are off this tree")
     print("PASS  adversarial cases refuse cheats on sign-gate write-tests review-code triage-item")
     return 0
 

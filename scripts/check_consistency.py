@@ -1131,8 +1131,69 @@ def check_prompt_package_surface() -> list[str]:
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 
+def _pin_is_v3() -> bool:
+    path = ROOT / "delivery-contract.yaml"
+    if not path.is_file():
+        return False
+    return any(line.strip() == "version: 3" for line in path.read_text(encoding="utf-8").splitlines())
+
+
+def check_v3_clean_tree() -> list[str]:
+    """sdd-delivery/v3 carries only skills/{name}/ plus forge helpers."""
+    errors: list[str] = []
+    for banned in ("requirements", "development", "engg-reviews"):
+        if (SKILLS_DIR / banned).is_dir():
+            errors.append(f"  v3 pin must not carry skills/{banned}/")
+    forge = SKILLS_DIR / "forge"
+    allowed_forge = {"commit-workspace", "open-draft-pr"}
+    if forge.is_dir():
+        found = {p.name for p in forge.iterdir() if p.is_dir()}
+        extra = found - allowed_forge
+        missing = allowed_forge - found
+        for name in sorted(extra):
+            errors.append(f"  skills/forge/{name}/ is not on the v3 pin")
+        for name in sorted(missing):
+            errors.append(f"  missing skills/forge/{name}/")
+    v2_names = {
+        "prd-think",
+        "prd-quality",
+        "validate-requirements",
+        "spec-draft",
+        "pre-implement",
+        "loop-spec",
+        "ground-spec",
+        "learning-extract",
+        "create-board-tickets",
+        "purge-initiative-artifacts-app",
+        "purge-initiative-artifacts-meta",
+    }
+    for path in sorted((ROOT / "profiles").glob("*.yaml")):
+        text = path.read_text(encoding="utf-8")
+        for name in sorted(v2_names):
+            if re.search(rf"^- {re.escape(name)}$", text, re.M):
+                errors.append(f"  {path.name} still lists {name}")
+        listed = re.findall(r"(?m)^  - ([a-z][a-z0-9-]{0,39})$", text)
+        for name in listed:
+            flat = SKILLS_DIR / name / "SKILL.md"
+            forge_md = SKILLS_DIR / "forge" / name / "SKILL.md"
+            if not flat.is_file() and not forge_md.is_file():
+                errors.append(f"  {path.name} lists {name} but skills/{name}/ is missing")
+    return errors
+
+
 def main() -> int:
     all_errors: list[tuple[str, list[str]]] = []
+    if _pin_is_v3():
+        errors = check_v3_clean_tree()
+        if errors:
+            print("prayog-skills consistency check FAILED\n")
+            print("[FAIL] v3 clean tree (no frozen v0.5.6 lanes)")
+            for item in errors:
+                print(item)
+            return 1
+        print("prayog-skills consistency check passed (v3 clean tree).")
+        return 0
+
 
     for description, regex, allowed, glob in SINGLE_VALUE_INVARIANTS:
         errors = check_single_value(description, regex, allowed, glob)

@@ -84,6 +84,9 @@ check "close/fold leaves other ids" "$PYTHON" scripts/prove_close.py
 check "sign-gate adversarial exists" test -f skills/sign-gate/evals/adversarial.yaml
 check "eval-skill exists" test -f skills/eval-skill/SKILL.md
 check "review-learnings exists" test -f skills/review-learnings/SKILL.md
+check "no frozen skills/development" bash -c '! test -d skills/development'
+check "no frozen skills/requirements" bash -c '! test -d skills/requirements'
+check "no engg-reviews" bash -c '! test -d skills/engg-reviews'
 
 printf '\npassed=%s failed=%s\n' "$pass" "$fail"
 if [[ "$fail" -ne 0 ]]; then

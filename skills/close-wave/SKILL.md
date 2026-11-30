@@ -70,14 +70,10 @@ wave `sign-gate`.
 
 **Agent.** Read this `SKILL.md` and do the same steps.
 
-## Compose (v0.5.6 tools — do not copy those packages)
+## This pin
 
-If installed, invoke then return here:
-
-- `ground-spec` — `skills/development/ground-spec/SKILL.md`
-
-Translate any v0.5.6 ground-report path into this closeout. Do not keep
-the old path as the source of truth.
+This skill owns wave closeout on the pull request. Frozen v0.5.6 packages
+are **not** on this tree. Do not write a Ground-Report on `develop`.
 
 ## Enforcement profiles
 

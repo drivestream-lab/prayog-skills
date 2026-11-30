@@ -4,10 +4,10 @@ Greenfield v3 is [`guide.md`](guide.md) and the repo [`README.md`](../README.md)
 This page is the delta for people who knew the v2 pin (`v0.5.6`,
 `sdd-delivery/v2`).
 
-v0.5.6 packages remain on disk under `skills/{requirements,development,forge}/`
-so frozen programmes keep working. They are **not** the v3 walk. Keep / enhance /
-replace is [#47](https://github.com/drivestream-lab/prayog-skills/issues/47)
-(E12) — not this RC.
+Frozen `v0.5.6` packages live on **tag `v0.5.6`**, not on this tree.
+This pin is a clean `skills/{name}/` slate. Keep / enhance / replace is
+[#47](https://github.com/drivestream-lab/prayog-skills/issues/47) (E12) against
+that tag — not a reason to remount v2 skills here.
 
 | Topic | v2 (`v0.5.6`) | v3 (`v3.0.0-rc.3`) |
 |---|---|---|

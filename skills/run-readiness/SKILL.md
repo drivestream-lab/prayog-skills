@@ -82,18 +82,10 @@ directory (`drop-at: prd-gate`).
 
 **Agent.** Read this `SKILL.md` and do the same steps, same paths, same stamp.
 
-## Compose (v0.5.6 tools — do not copy those packages)
+## This pin
 
-If installed, invoke then return here to write the v3 paths:
-
-- `prd-impact-map` — `skills/requirements/prd-impact-map/SKILL.md` (impact per repo)
-- `ensure-repo-graph` — `skills/engg-reviews/ensure-repo-graph/SKILL.md`
-- `prd-codebase-map` — `skills/engg-reviews/prd-codebase-map/SKILL.md`
-- `post-product-questions` — `skills/engg-reviews/post-product-questions/SKILL.md`
-- `review-product-questions` — `skills/engg-reviews/review-product-questions/SKILL.md`
-
-Translate any v0.5.6 report paths into `docs/readiness/{id}/`. Do not keep
-a second copy under old paths as the source of truth.
+This skill owns readiness. Frozen v0.5.6 and `engg-reviews` packages are
+**not** on this tree. Write `docs/readiness/{id}/` here.
 
 ## Enforcement profiles
 

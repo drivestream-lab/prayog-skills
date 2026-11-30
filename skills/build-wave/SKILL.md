@@ -69,15 +69,10 @@ proof. Open one pull-request for this task. Stamp. Stop. Next:
 **Agent.** Read this `SKILL.md` and do the same steps. If asked to
 self-approve, refuse `self-approve` and stop.
 
-## Compose (v0.5.6 tools — do not copy those packages)
+## This pin
 
-If installed, invoke then return here:
-
-- `pre-implement` — `skills/development/pre-implement/SKILL.md` (prepare)
-- `loop-spec` — `skills/development/loop-spec/SKILL.md` (run the wave)
-
-Translate any v0.5.6 execution-report paths; the v3 artifact is the
-pull-request.
+This skill owns implementing the wave. Frozen v0.5.6 packages are **not**
+on this tree. Do not invoke `/pre-implement` or `/loop-spec`.
 
 ## Enforcement profiles
 

@@ -11,6 +11,7 @@ import yaml
 ROOT = Path(__file__).parent.parent
 DISPATCH_ENUM = frozenset({"manual", "orchestrated"})
 V3_SKILLS = {
+    "triage-item",
     "write-outline",
     "write-prd",
     "run-readiness",
@@ -23,6 +24,8 @@ V3_SKILLS = {
     "sign-gate",
     "check-stale",
     "sync-tickets",
+    "eval-skill",
+    "review-learnings",
 }
 
 
@@ -75,7 +78,17 @@ class V3WorkflowContractTest(unittest.TestCase):
         nodes = self.workflow["nodes"]
         gates = {stage for stage, node in nodes.items() if node.get("type") == "gate"}
         self.assertEqual(
-            gates, {"outline", "prd", "spec", "wave", "release", "closure"}
+            gates,
+            {
+                "outline",
+                "prd",
+                "spec",
+                "wave",
+                "release",
+                "closure",
+                "spike-record",
+                "rollout",
+            },
         )
         for stage in gates:
             with self.subTest(stage=stage):

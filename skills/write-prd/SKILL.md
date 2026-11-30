@@ -2,9 +2,7 @@
 name: write-prd
 description: >-
   Write the PRD by challenging the brief; produce docs/prd/{id}.md against
-  the PRD standard. Use after write-outline, before run-readiness. May compose
-  v0.5.6 prd-think and prd-quality as sub-steps; validate-prd is a named
-  sub-step, not a top-level package.
+  the PRD standard. Use after write-outline, before run-readiness.
 disable-model-invocation: true
 ---
 
@@ -86,17 +84,11 @@ below. Stop. Next: `run-readiness`.
 
 **Agent.** Read this `SKILL.md` and do the same steps, same path, same stamp.
 
-## Compose (v0.5.6 tools — do not copy those packages)
+## This pin
 
-If installed, invoke as named sub-steps then return here to write
-`docs/prd/{id}.md`:
-
-- `prd-think` — `skills/requirements/prd-think/SKILL.md`
-- `prd-quality` — `skills/requirements/prd-quality/SKILL.md` (standard check
-  inside write-prd and at the prd gate)
-- **validate-prd** (sub-step, not a new directory): compose
-  `validate-requirements`, `review-findings`, `update-documents` from
-  `skills/requirements/` before the prd gate
+This skill owns the PRD job. Frozen v0.5.6 packages are **not** on this
+tree (they live on tag `v0.5.6`). Do not invoke `/prd-think` or
+`/validate-requirements`.
 
 ## Enforcement profiles
 

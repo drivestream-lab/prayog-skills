@@ -126,14 +126,10 @@ task field above. Stamp both. Stop. Next: `write-tests`.
 Validate with `python scripts/workmanifest_contract.py docs/spec/{id}/manifest.yaml`
 when that script is on the path.
 
-## Compose (v0.5.6 tools — do not copy those packages)
+## This pin
 
-If installed, invoke then return here to write the v3 paths:
-
-- `spec-draft` — `skills/development/spec-draft/SKILL.md`
-- `spec-implementation-plan` — `skills/development/spec-implementation-plan/SKILL.md`
-
-Translate any v0.5.6 spec/plan paths into `docs/spec/{id}/`.
+This skill owns the spec and work-manifest. Frozen v0.5.6 packages are
+**not** on this tree. Write `docs/spec/{id}/` here.
 
 ## Enforcement profiles
 

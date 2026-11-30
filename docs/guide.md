@@ -71,5 +71,6 @@ Catch-all `* @x blocking` is rejected.
 
 ## Frozen v2
 
-Programmes on `v0.5.6` keep `skills/{requirements,development,forge}/`. This
-pin does not delete them.
+This pin is a **clean slate**. Frozen packages live on **tag `v0.5.6`**, not
+here. In-flight v0.5.6 programmes stay on that tag. New programmes use this
+walk. Delta: [`v2-to-v3.md`](v2-to-v3.md).

@@ -23,6 +23,7 @@ INVENTORY = ROOT / "tests" / "fixtures" / "prompt_inventory.json"
 
 
 class PromptContractUnitTest(unittest.TestCase):
+
     def test_semver(self) -> None:
         self.assertTrue(is_semver("1.0.0"))
         self.assertTrue(is_semver("0.5.2"))
@@ -80,6 +81,8 @@ class PromptContractUnitTest(unittest.TestCase):
 class PromptPackageInventoryTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        if not (ROOT / "skills" / "requirements").is_dir():
+            raise unittest.SkipTest("frozen v0.5.6 prompt inventory lives on tag v0.5.6")
         cls.inventory = json.loads(INVENTORY.read_text(encoding="utf-8"))
         cls.expected = {
             (e["area"], e["skill_id"]) for e in cls.inventory["skills"]

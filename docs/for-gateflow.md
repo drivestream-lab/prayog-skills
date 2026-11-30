@@ -1,5 +1,8 @@
 # For Gateflow
 
+> Historical for **tag `v0.5.6`**. This pin is greenfield v3:
+> [`guide.md`](guide.md). Delta: [`v2-to-v3.md`](v2-to-v3.md).
+
 Orientation for orchestrator / AgentRunner maintainers. Pin SSOT:
 [`../workflow.yaml`](../workflow.yaml), [`../delivery-contract.yaml`](../delivery-contract.yaml),
 [`../references/handoff-envelope.md`](../references/handoff-envelope.md),

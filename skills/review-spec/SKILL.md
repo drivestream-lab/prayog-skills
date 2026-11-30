@@ -84,14 +84,10 @@ Stop. Next: spec `sign-gate`.
 **Agent.** Read this `SKILL.md` and do the same steps on the same
 pull-request.
 
-## Compose (v0.5.6 tools — do not copy those packages)
+## This pin
 
-If installed, invoke then return here:
-
-- `initiative-feasibility` — `skills/development/initiative-feasibility/SKILL.md`
-- `spec-technical-review` — `skills/development/spec-technical-review/SKILL.md`
-
-Do not keep v0.5.6 report paths as the source of truth for this decision.
+This skill owns the tech-review decision. Frozen v0.5.6 packages are
+**not** on this tree.
 
 ## Enforcement profiles
 

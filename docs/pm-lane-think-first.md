@@ -1,5 +1,8 @@
 # PM lane — think-first authoring
 
+> Historical for **tag `v0.5.6`**. This pin starts at `/write-outline`.
+> See [`guide.md`](guide.md) and [`v2-to-v3.md`](v2-to-v3.md).
+
 **Purpose:** operator flow for meta workspaces. Normative procedure lives in
 each skill's `SKILL.md`; this doc orients humans only.
 

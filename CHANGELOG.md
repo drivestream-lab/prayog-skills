@@ -18,6 +18,7 @@ Pre-release on `contract-v3` (not `main`). Does not move `v3.0.0-rc.1` or `v3.0.
 - Last `/sign-gate` folds `{id}` tests into `tests/acceptance/{area}/` and drops walk-time papers from `develop`. PRD leaves at initiative closure. No `/purge` skill.
 - LEARN clerk at `docs/records/{id}/learnings.yaml`; `/eval-skill`; `/review-learnings`; canary (in-flight keep stamp, new items use the recorded pin).
 - `records.online-signal` schema (Mandate W8 socket; no DORA UI).
+- Clean tree: frozen `skills/{requirements,development,engg-reviews}/` removed from this pin (they remain on tag `v0.5.6`). Profiles list v3 names only.
 
 Human guide: [`docs/guide.md`](docs/guide.md).
 

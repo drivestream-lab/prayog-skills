@@ -19,5 +19,5 @@ v0.5.6 skills. Machine copy: `reports/v3-skill-mapping.yaml`.
 | check-stale | none (new gate helper) | unevaluated |
 | sync-tickets | create-board-tickets | unevaluated |
 
-Skills still on disk under v0.5.6 names. Slice 3 ships the v3 skill packages.
-Full #52 (rubric, pairwise, adversarial, online signals) is a later wave.
+Frozen sources live on **tag `v0.5.6`**, not this tree. Keep / enhance /
+replace is E12 on that tag ([#47](https://github.com/drivestream-lab/prayog-skills/issues/47)).

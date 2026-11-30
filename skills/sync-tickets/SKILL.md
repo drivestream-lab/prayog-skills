@@ -3,7 +3,7 @@ name: sync-tickets
 description: >-
   One-way sync of the neutral ticket-model in the github profile from
   docs/spec/{id}/manifest.yaml. Use after the spec gate or when tickets
-  must match the manifest. Composes v0.5.6 create-board-tickets as a tool.
+  must match the manifest. Does not invoke `/create-board-tickets`.
   Refuses two-way-sync.
 disable-model-invocation: true
 ---
@@ -94,14 +94,10 @@ attributes, links. Derive state. Stamp. Stop.
 tracker edits back into the manifest, refuse `two-way-sync`. If profile
 is `mandate`, skip (Mandate is the writer).
 
-## Compose (v0.5.6 tools — do not copy those packages)
+## This pin
 
-If installed, invoke then return here for v3 one-way semantics:
-
-- `create-board-tickets` — `skills/forge/create-board-tickets/SKILL.md`
-
-Use it only as a github-profile projection helper. Do not copy v0.5.6
-label names. Board issues are projections, not authority.
+This skill is the github-profile writer. Frozen `/create-board-tickets` is
+**not** on this tree. Board issues are projections, not authority.
 
 ## Enforcement profiles
 
