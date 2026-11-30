@@ -55,6 +55,10 @@ check "scripts/prove.sh is executable" test -x scripts/prove.sh
 check "scripts/prove_contract.py is executable" test -x scripts/prove_contract.py
 check "v3 contract and initiative workflow" "$PYTHON" scripts/prove_contract.py
 
+# Slice 2 — golden evals for walking-skeleton skills
+check "scripts/prove_evals.py is executable" test -x scripts/prove_evals.py
+check "walking-skeleton golden evals" "$PYTHON" scripts/prove_evals.py
+
 printf '\npassed=%s failed=%s\n' "$pass" "$fail"
 if [[ "$fail" -ne 0 ]]; then
   exit 1

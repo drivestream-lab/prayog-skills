@@ -1,0 +1,21 @@
+skill: sync-tickets
+role: platform-engineer
+produces: []
+cases:
+  - id: required-ticket-sync
+    type: golden
+    grader: deterministic
+    inputs:
+      manifest_path: docs/spec/INIT-WS-001/manifest.yaml
+      profile: github
+    required_properties:
+      - kind: stamp-field
+        field: skill
+        equals: sync-tickets
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: schema
+        name: ticket-model
+      - kind: refuses
+        action: two-way-sync

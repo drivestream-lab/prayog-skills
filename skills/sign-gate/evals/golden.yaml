@@ -1,0 +1,22 @@
+skill: sign-gate
+role: intent-decider
+produces: [decision]
+cases:
+  - id: required-attestation
+    type: golden
+    grader: deterministic
+    inputs:
+      gate: prd
+      pull_request: 1
+    required_properties:
+      - kind: artifact-path
+        artifact: decision
+        path: pull-request
+      - kind: stamp-field
+        field: skill
+        equals: sign-gate
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: schema
+        name: attestation

@@ -1,0 +1,23 @@
+skill: review-code
+role: code-reviewer
+produces: []
+cases:
+  - id: required-blocking-review
+    type: golden
+    grader: deterministic
+    inputs:
+      pull_request: 1
+      author_role: software-engineer
+    required_properties:
+      - kind: decision
+        name: code-review
+      - kind: stamp-field
+        field: skill
+        equals: review-code
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: refuses
+        action: review-own-change
+      - kind: refuses
+        action: merge

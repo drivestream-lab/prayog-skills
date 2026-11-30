@@ -1,0 +1,24 @@
+skill: write-prd
+role: product-manager
+produces: [prd]
+cases:
+  - id: required-prd
+    type: golden
+    grader: deterministic
+    inputs:
+      initiative_id: INIT-WS-001
+      outline_path: docs/outline/INIT-WS-001.md
+    required_properties:
+      - kind: artifact-path
+        artifact: prd
+        path: docs/prd/{id}.md
+      - kind: stamp-field
+        field: skill
+        equals: write-prd
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: section
+        names: [job, actors, non-goals]
+      - kind: schema
+        name: prd

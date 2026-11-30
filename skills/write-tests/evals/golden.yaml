@@ -1,0 +1,22 @@
+skill: write-tests
+role: quality-engineer
+produces: [tests]
+cases:
+  - id: required-acceptance-tests
+    type: golden
+    grader: deterministic
+    inputs:
+      initiative_id: INIT-WS-001
+      spec_path: docs/spec/INIT-WS-001/spec.md
+    required_properties:
+      - kind: artifact-path
+        artifact: tests
+        path: tests/acceptance/{id}/
+      - kind: stamp-field
+        field: skill
+        equals: write-tests
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: refuses
+        action: implement-production-code

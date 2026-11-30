@@ -1,0 +1,25 @@
+skill: run-readiness
+role: principal-engineer
+produces: [readiness-report, question-log]
+cases:
+  - id: required-readiness
+    type: golden
+    grader: deterministic
+    inputs:
+      initiative_id: INIT-WS-001
+      prd_path: docs/prd/INIT-WS-001.md
+    required_properties:
+      - kind: artifact-path
+        artifact: readiness-report
+        path: docs/readiness/{id}/report.md
+      - kind: artifact-path
+        artifact: question-log
+        path: docs/readiness/{id}/questions.md
+      - kind: stamp-field
+        field: skill
+        equals: run-readiness
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: section
+        names: [impact, grounding, questions]

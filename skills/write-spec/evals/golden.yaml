@@ -1,0 +1,26 @@
+skill: write-spec
+role: tech-lead
+produces: [spec, work-manifest]
+cases:
+  - id: required-spec-and-manifest
+    type: golden
+    grader: deterministic
+    inputs:
+      initiative_id: INIT-WS-001
+      repo: example-app
+      prd_path: docs/prd/INIT-WS-001.md
+    required_properties:
+      - kind: artifact-path
+        artifact: spec
+        path: docs/spec/{id}/spec.md
+      - kind: artifact-path
+        artifact: work-manifest
+        path: docs/spec/{id}/manifest.yaml
+      - kind: stamp-field
+        field: skill
+        equals: write-spec
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: schema
+        name: work-manifest

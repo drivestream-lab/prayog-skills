@@ -1,0 +1,20 @@
+skill: close-wave
+role: software-engineer
+produces: []
+cases:
+  - id: required-wave-close
+    type: golden
+    grader: deterministic
+    inputs:
+      initiative_id: INIT-WS-001
+      spec_path: docs/spec/INIT-WS-001/spec.md
+      evidence_path: mandate-verify-bundle
+    required_properties:
+      - kind: stamp-field
+        field: skill
+        equals: close-wave
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: section
+        names: [requirements-met, leftover-risk]

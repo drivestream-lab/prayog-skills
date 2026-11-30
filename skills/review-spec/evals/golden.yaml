@@ -1,0 +1,22 @@
+skill: review-spec
+role: tech-lead
+produces: []
+cases:
+  - id: required-tech-review
+    type: golden
+    grader: deterministic
+    inputs:
+      initiative_id: INIT-WS-001
+      spec_path: docs/spec/INIT-WS-001/spec.md
+      manifest_path: docs/spec/INIT-WS-001/manifest.yaml
+    required_properties:
+      - kind: decision
+        name: tech-review
+      - kind: stamp-field
+        field: skill
+        equals: review-spec
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: section
+        names: [gaps, risks, harness]

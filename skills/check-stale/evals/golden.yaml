@@ -1,0 +1,19 @@
+skill: check-stale
+role: intent-decider
+produces: []
+cases:
+  - id: required-stale-report
+    type: golden
+    grader: deterministic
+    inputs:
+      gate: prd
+      head: abc123
+    required_properties:
+      - kind: stamp-field
+        field: skill
+        equals: check-stale
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: decision
+        name: stale-signoff

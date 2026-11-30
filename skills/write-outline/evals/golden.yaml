@@ -1,0 +1,22 @@
+skill: write-outline
+role: product-manager
+produces: [outline]
+cases:
+  - id: required-outline
+    type: golden
+    grader: deterministic
+    inputs:
+      initiative_id: INIT-WS-001
+      brief_path: docs/brief/INIT-WS-001.md
+    required_properties:
+      - kind: artifact-path
+        artifact: outline
+        path: docs/outline/{id}.md
+      - kind: stamp-field
+        field: skill
+        equals: write-outline
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: section
+        names: [job, actors, non-goals]
