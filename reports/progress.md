@@ -1,10 +1,10 @@
 # Progress
 
-Wave: contract-v3 walking skeleton, slice 2 passed
-Slice: 2
+Wave: contract-v3 walking skeleton, slice 3 passed
+Slice: 3
 Model: Grok 4.6, the model active in the IDE
-Last criterion: those evals run under `prove.sh` — met
+Last criterion: evals + v2-grep clean on the new tree — met
 Blocker: none
-Next: slice 3 on this repo (walking-skeleton skills + manifest.yaml + sync-tickets)
+Next: launchpad rest of slice 4 (pin, REVIEWERS/CODEOWNERS, folders, verify caller, stub deploy, readiness). Pin waits for candidate tags.
 Certificate: not written. Candidate tags are not cut. Nothing is pushed.
 reviewed_by:
