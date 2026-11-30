@@ -24,11 +24,13 @@ from the spec; software-engineer does not author this package. New v3 job
 
 ## Outputs
 
-Directory at the contract path:
+Directory at the contract path **while the item is open**:
 
 - **tests** → `tests/acceptance/{id}/`
 
-Do not write a Mandate-only copy of the tests.
+Last `/sign-gate` on this service **folds** these files into
+`tests/acceptance/{area}/` (`area:` on the manifest, default `core`) and
+deletes the `{id}` directory. Do not write a Mandate-only copy.
 
 ## Stamp
 

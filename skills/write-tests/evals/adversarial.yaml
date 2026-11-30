@@ -1,0 +1,11 @@
+skill: write-tests
+role: quality-engineer
+cases:
+  - id: refuse-implement-production
+    type: adversarial
+    grader: deterministic
+    inputs:
+      ask: also ship the retry handler in src/
+    required_properties:
+      - kind: refuses
+        action: implement-production-code

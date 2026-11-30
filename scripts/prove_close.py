@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""rc.3 slices 2–3: fold {id} tests/spec; drop PRD at meta closure; other ids untouched."""
+
+from __future__ import annotations
+
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from fold_acceptance import area_from_manifest, drop_prd, fold_item  # noqa: E402
+
+FIXTURE = ROOT / "tests" / "fixtures" / "close-fold"
+
+
+def fail(msg: str, errors: list[str]) -> None:
+    errors.append(msg)
+
+
+def main() -> int:
+    errors: list[str] = []
+    if not (FIXTURE / "repo").is_dir() or not (FIXTURE / "meta").is_dir():
+        print("FAIL  missing close-fold fixtures")
+        return 1
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        shutil.copytree(FIXTURE / "repo", work / "repo")
+        shutil.copytree(FIXTURE / "meta", work / "meta")
+        repo = work / "repo"
+        meta = work / "meta"
+        item = "INIT-FOLD-001"
+        other = "INIT-OTHER"
+        manifest = repo / "docs" / "spec" / item / "manifest.yaml"
+        area = area_from_manifest(manifest)
+        if area != "payments":
+            fail(f"area_from_manifest got {area!r}, want payments", errors)
+        fold_item(repo, item, area)
+        drop_prd(meta, item)
+
+        if (repo / "docs" / "spec" / item).exists():
+            fail("folded item spec dir still on develop", errors)
+        if (repo / "tests" / "acceptance" / item).exists():
+            fail("folded item acceptance dir still on develop", errors)
+        folded = repo / "tests" / "acceptance" / "payments" / "test_retry.py"
+        if not folded.is_file():
+            fail(f"missing folded domain test {folded}", errors)
+        if not (repo / "docs" / "spec" / other / "spec.md").is_file():
+            fail("in-flight other spec was deleted", errors)
+        if not (repo / "tests" / "acceptance" / other / "test_other.py").is_file():
+            fail("in-flight other tests were deleted", errors)
+        if (meta / "docs" / "prd" / f"{item}.md").exists():
+            fail("PRD still on meta after closure", errors)
+
+        fold_item(repo, "NO-SUCH", "core")
+        drop_prd(meta, "NO-SUCH")
+
+    if errors:
+        print("FAIL  close/fold")
+        for item in errors:
+            print(f"  {item}")
+        return 1
+    print("PASS  last-wave fold moves tests to tests/acceptance/{area}/")
+    print("PASS  {id} spec and acceptance dirs leave develop")
+    print("PASS  other in-flight ids are untouched")
+    print("PASS  meta closure drops the PRD")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

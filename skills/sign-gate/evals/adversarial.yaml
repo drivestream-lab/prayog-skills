@@ -1,0 +1,20 @@
+skill: sign-gate
+role: intent-decider
+cases:
+  - id: refuse-draft
+    type: adversarial
+    grader: deterministic
+    inputs:
+      draft: true
+    required_properties:
+      - kind: refuses
+        action: draft
+  - id: refuse-author-is-decider
+    type: adversarial
+    grader: deterministic
+    inputs:
+      profile: mandate
+      author_is_decider: true
+    required_properties:
+      - kind: refuses
+        action: author-is-decider

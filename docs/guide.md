@@ -35,7 +35,10 @@ approval. No Mandate App. `sign-gate` still writes the attestation.
 | Sign wave / release / closure | decider | `/sign-gate` | attestation |
 
 Helpers: `/check-stale`, `/sync-tickets` (github profile writer),
-`/commit-workspace`, `/open-draft-pr`.
+`/eval-skill`, `/review-learnings`, `/commit-workspace`, `/open-draft-pr`.
+
+In-flight work keeps its stamp `skill-version`. A skill bump canaries
+**new items only**.
 
 ## Daily kinds (P2)
 
@@ -48,6 +51,17 @@ Start with `/triage-item` (kind + attributes). Then:
 | chore | wave + existing tests; no new PRD |
 | spike | `docs/spike/{id}.md`; **no merge** |
 | initiative | table above; first programme initiative is the walking skeleton |
+
+## Papers vs evidence
+
+walk-time papers (`docs/outline/{id}`, `docs/readiness/{id}`, `docs/spec/{id}`,
+`tests/acceptance/{id}`, `docs/records/{id}/learnings.yaml`) exist **while the
+item is open**. The last `/sign-gate` on a touched repo folds tests into
+`tests/acceptance/{area}/` (`area:` on the manifest, default `core`) and drops
+the rest from `develop`. The PRD stays until **initiative closure** on meta.
+
+No extra purge command. Git + the attestation SHA are history. Domain tests
+and source stay.
 
 ## Sign
 

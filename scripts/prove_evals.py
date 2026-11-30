@@ -16,6 +16,7 @@ from prove_contract import EXPECTED_SKILLS, load_yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 MAPPING = ROOT / "reports" / "v3-skill-mapping.yaml"
+ADVERSARIAL_REQUIRED = ("sign-gate", "write-tests", "review-code", "triage-item")
 ALLOWED_PROP_KINDS = {
     "artifact-path",
     "stamp-field",
@@ -160,6 +161,42 @@ def prove_golden(
             fail(f"{name}/{cid}: stamp.contract-version must be 3", errors)
 
 
+def prove_adversarial(name: str, errors: list[str]) -> None:
+    path = skill_dir(name) / "evals" / "adversarial.yaml"
+    if not path.is_file():
+        fail(f"{name}: missing {path.relative_to(ROOT)}", errors)
+        return
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        fail(f"{name}: adversarial.yaml is not a mapping", errors)
+        return
+    if raw.get("skill") != name:
+        fail(f"{name}: adversarial.skill is {raw.get('skill')!r}", errors)
+    cases = raw.get("cases") or []
+    if not isinstance(cases, list) or not cases:
+        fail(f"{name}: need at least one adversarial case", errors)
+        return
+    refuses = 0
+    for case in cases:
+        if not isinstance(case, dict):
+            fail(f"{name}: adversarial case is not a mapping", errors)
+            continue
+        cid = case.get("id") or "<no-id>"
+        if case.get("type") != "adversarial":
+            fail(f"{name}/{cid}: type must be adversarial", errors)
+        if case.get("grader") != "deterministic":
+            fail(f"{name}/{cid}: grader must be deterministic", errors)
+        props = case.get("required_properties") or []
+        if not any(
+            isinstance(p, dict) and p.get("kind") == "refuses" for p in props
+        ):
+            fail(f"{name}/{cid}: adversarial case must refuse something", errors)
+        else:
+            refuses += 1
+    if refuses < 1:
+        fail(f"{name}: adversarial suite has no refuses", errors)
+
+
 def prove_mapping(errors: list[str]) -> None:
     if not MAPPING.is_file():
         fail(f"missing {MAPPING.relative_to(ROOT)}", errors)
@@ -214,6 +251,8 @@ def main() -> int:
     skill_meta = workflow_skill_meta(workflow)
     for name in sorted(EXPECTED_SKILLS):
         prove_golden(name, contract, skill_meta, errors)
+    for name in ADVERSARIAL_REQUIRED:
+        prove_adversarial(name, errors)
     prove_mapping(errors)
     if errors:
         print("FAIL  walking-skeleton golden evals")
@@ -223,6 +262,7 @@ def main() -> int:
     print("PASS  every walking-skeleton skill has skills/{skill}/evals/golden.yaml")
     print("PASS  golden cases match workflow produces and contract paths")
     print("PASS  #47 mapping note is provisional and lists v0.5.6 sources")
+    print("PASS  adversarial cases refuse cheats on sign-gate write-tests review-code triage-item")
     return 0
 
 

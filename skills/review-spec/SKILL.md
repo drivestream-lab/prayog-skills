@@ -38,6 +38,13 @@ This skill also refuses a spec missing a #50 section (`behaviour`,
 `interfaces`, `data`, `acceptance-tests`, `waves`), **naming the gap**.
 It refuses a task without exit-criteria or proof, naming the task id.
 
+### LEARN clerk (walk-time)
+
+When the spec is **revised**, append one row to
+`docs/records/{id}/learnings.yaml`. `human-artifact` is required (comment
+or `spec/revised`). `skill` is `write-spec` (the producer), not this
+reviewer. No questionnaire. The producing skill does not grade itself.
+
 If this review names reviewers, read **REVIEWERS from the base branch
 (`develop`)**, never from the PR under review. Blocking vs advisory as
 written on that file. Consume REVIEWERS / generated CODEOWNERS; do not

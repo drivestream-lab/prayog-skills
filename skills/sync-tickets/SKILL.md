@@ -45,8 +45,12 @@ Each ticket has:
 | state | **derived**, never set by hand: `planned`, `in-progress`, `in-review`, `done`, `stopped` |
 
 State comes from what happened (a pull request merged, a gate signed, a
-stop recorded). Closing a ticket by hand in the tracker changes nothing;
-the next one-way sync restores derived state.
+stop recorded). The **last blocking gate** for `{id}` derives `done`.
+`done` and `stopped` project to GitHub issue state **CLOSED**. Other
+derived states stay **OPEN**. Closing a ticket by hand in the tracker
+changes nothing; the next one-way sync restores derived state (re-opens
+if the item is not done). Match `{initiative}/{id}` only — never close a
+different id.
 
 Security items get a restricted ticket, or only a placeholder where the
 tracker cannot restrict.

@@ -744,6 +744,26 @@ nodes:
       pass: stop
       failed: stop
 
+  eval-skill:
+    type: skill
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: optional
+    outcomes:
+      pass: stop
+      failed: stop
+
+  review-learnings:
+    type: skill
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: optional
+    outcomes:
+      pass: stop
+      failed: stop
+
   sync-tickets:
     type: skill
     profile: app

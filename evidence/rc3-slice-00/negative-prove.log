@@ -1,0 +1,6 @@
+FAIL  v3 contract
+  artifact prd lifecycle 'keep-on-develop' != walk-time
+  artifact prd drop-at None != closure
+  artifact prd must be walk-time so prd cannot attic develop
+
+PASS  challenger: prd keep-on-develop fails prove_contract

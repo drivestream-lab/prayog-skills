@@ -1,0 +1,18 @@
+skill: eval-skill
+role: platform-engineer
+produces: []
+cases:
+  - id: required-adversarial-block
+    type: golden
+    grader: deterministic
+    inputs:
+      skill: sign-gate
+    required_properties:
+      - kind: stamp-field
+        field: skill
+        equals: eval-skill
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: refuses
+        action: skip-adversarial

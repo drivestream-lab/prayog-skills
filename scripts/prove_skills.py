@@ -118,6 +118,13 @@ def prove_triage_item(text: str, errors: list[str]) -> None:
         fail("triage-item: missing spike no merge", errors)
 
 
+def prove_review_spec(text: str, errors: list[str]) -> None:
+    if "human-artifact" not in text or "learnings.yaml" not in text:
+        fail("review-spec: LEARN clerk needs learnings.yaml and human-artifact", errors)
+    if "write-spec" not in text:
+        fail("review-spec: LEARN skill must accuse write-spec, not this reviewer", errors)
+
+
 def prove_write_outline(text: str, errors: list[str]) -> None:
     require_all(
         "write-outline",
@@ -154,6 +161,8 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
     )
     if "docs/prd/{id}.md" not in text:
         fail("write-prd: missing path docs/prd/{id}.md", errors)
+    if "docs/outline/{id}.md" not in text or "delete" not in text.lower():
+        fail("write-prd: must delete walk-time outline in the same PR", errors)
 
 
 def prove_write_spec(text: str, errors: list[str]) -> None:
@@ -183,6 +192,8 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
         fail("write-spec: missing task field proof", errors)
     if "{initiative}/{id}" not in text:
         fail("write-spec: missing ticket match key {initiative}/{id}", errors)
+    if "area:" not in text and "area" not in text:
+        fail("write-spec: missing manifest area for domain-test fold", errors)
 
 
 def prove_sync_tickets(text: str, errors: list[str]) -> None:
@@ -198,6 +209,10 @@ def prove_sync_tickets(text: str, errors: list[str]) -> None:
         fail("sync-tickets: missing ticket match key {initiative}/{id}", errors)
     if not has_ci(text, "id alone"):
         fail("sync-tickets: missing refuse match on id alone", errors)
+    if "CLOSED" not in text and "closed" not in text.lower():
+        fail("sync-tickets: derived done must close the GitHub issue", errors)
+    if "done" not in text.lower():
+        fail("sync-tickets: missing derived state done", errors)
     if not has_ci(text, "board"):
         fail("sync-tickets: missing programme board", errors)
     if not (has_ci(text, "number") or has_ci(text, "project_board.number")):
@@ -253,6 +268,14 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
         fail("sign-gate: missing refuse author-is-decider on mandate", errors)
     if not has_ci(text, "must"):
         fail("sign-gate: mandate distinct decider must be a must", errors)
+    if "docs/readiness/{id}/" not in text:
+        fail("sign-gate: prd gate must delete docs/readiness/{id}/", errors)
+    if "closure" not in text.lower() or "docs/prd/{id}.md" not in text:
+        fail("sign-gate: closure on meta must drop docs/prd/{id}.md", errors)
+    if "human-artifact" not in text or "learnings.yaml" not in text:
+        fail("sign-gate: LEARN clerk needs learnings.yaml and human-artifact", errors)
+    if "questionnaire" in text.lower() and "no questionnaire" not in text.lower():
+        fail("sign-gate: must not add a learning questionnaire", errors)
 
 
 def prove_check_stale(text: str, errors: list[str]) -> None:
@@ -273,11 +296,15 @@ def prove_review_code(text: str, errors: list[str]) -> None:
         fail("review-code: missing REVIEWERS", errors)
     if not (has_ci(text, "base branch") or has_ci(text, "develop")):
         fail("review-code: missing REVIEWERS from base branch", errors)
+    if "human-artifact" not in text or "learnings.yaml" not in text:
+        fail("review-code: LEARN clerk needs learnings.yaml and human-artifact", errors)
 
 
 def prove_run_readiness(text: str, errors: list[str]) -> None:
     if "docs/readiness/{id}/questions.md" not in text:
         fail("run-readiness: missing path docs/readiness/{id}/questions.md", errors)
+    if "prd-gate" not in text and "sign-gate" not in text:
+        fail("run-readiness: must say readiness drops at the prd gate", errors)
     require_all(
         "run-readiness",
         text,
@@ -285,6 +312,19 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         errors,
         label="question field",
     )
+
+
+def prove_close_wave(text: str, errors: list[str]) -> None:
+    if not has_ci(text, "requirements-met"):
+        fail("close-wave: missing requirements-met", errors)
+    if not has_ci(text, "leftover-risk"):
+        fail("close-wave: missing leftover-risk", errors)
+    if "pull-request" not in text.lower() and "pull request" not in text.lower():
+        fail("close-wave: closeout must live on the pull-request", errors)
+    if "ground-report" in text.lower() and "do not" not in text.lower():
+        fail("close-wave: must not keep a Ground-Report on develop", errors)
+    if "and/or beside the spec" in text.lower():
+        fail("close-wave: must not write a file beside the spec", errors)
 
 
 def prove_write_tests(text: str, errors: list[str]) -> None:
@@ -296,6 +336,8 @@ def prove_write_tests(text: str, errors: list[str]) -> None:
         fail("write-tests: missing refuse production code", errors)
     if "tests/acceptance/{id}/" not in text:
         fail("write-tests: missing path tests/acceptance/{id}/", errors)
+    if "fold" not in text.lower() or "tests/acceptance/{area}/" not in text:
+        fail("write-tests: must fold into tests/acceptance/{area}/ at last sign", errors)
 
 
 def prove_claude_frontmatter(name: str, text: str, errors: list[str]) -> None:
@@ -337,6 +379,8 @@ def main() -> int:
         prove_write_outline(texts["write-outline"], errors)
     if "write-prd" in texts:
         prove_write_prd(texts["write-prd"], errors)
+    if "review-spec" in texts:
+        prove_review_spec(texts["review-spec"], errors)
     if "write-spec" in texts:
         prove_write_spec(texts["write-spec"], errors)
     if "sync-tickets" in texts:
@@ -351,23 +395,58 @@ def main() -> int:
         prove_write_tests(texts["write-tests"], errors)
     if "run-readiness" in texts:
         prove_run_readiness(texts["run-readiness"], errors)
+    if "close-wave" in texts:
+        prove_close_wave(texts["close-wave"], errors)
 
     meta_profile = ROOT / "profiles" / "meta-pm.yaml"
     app_profile = ROOT / "profiles" / "python-backend.yaml"
     if meta_profile.is_file():
         meta_text = meta_profile.read_text(encoding="utf-8")
-        for name in ("write-outline", "write-prd", "run-readiness", "sign-gate", "triage-item"):
+        for name in (
+            "write-outline",
+            "write-prd",
+            "run-readiness",
+            "sign-gate",
+            "triage-item",
+            "eval-skill",
+            "review-learnings",
+        ):
             if f"- {name}" not in meta_text:
                 fail(f"profiles/meta-pm.yaml missing {name}", errors)
     else:
         fail("missing profiles/meta-pm.yaml", errors)
     if app_profile.is_file():
         app_text = app_profile.read_text(encoding="utf-8")
-        for name in ("write-spec", "write-tests", "review-spec", "build-wave", "review-code", "close-wave"):
+        for name in (
+            "write-spec",
+            "write-tests",
+            "review-spec",
+            "build-wave",
+            "review-code",
+            "close-wave",
+            "eval-skill",
+            "review-learnings",
+        ):
             if f"- {name}" not in app_text:
                 fail(f"profiles/python-backend.yaml missing {name}", errors)
     else:
         fail("missing profiles/python-backend.yaml", errors)
+    eval_skill = prove_present_and_named("eval-skill", errors)
+    if eval_skill:
+        prove_v2_grep("eval-skill", errors)
+        prove_stamp("eval-skill", eval_skill, errors)
+        prove_claude_frontmatter("eval-skill", eval_skill, errors)
+        if "adversarial" not in eval_skill.lower():
+            fail("eval-skill: must run adversarial cases", errors)
+    review_l = prove_present_and_named("review-learnings", errors)
+    if review_l:
+        prove_v2_grep("review-learnings", errors)
+        prove_stamp("review-learnings", review_l, errors)
+        prove_claude_frontmatter("review-learnings", review_l, errors)
+        if "human-artifact" not in review_l:
+            fail("review-learnings: must require human-artifact", errors)
+        if "new" not in review_l.lower() or "items" not in review_l.lower():
+            fail("review-learnings: must canary new items only", errors)
 
     if errors:
         print("FAIL  walking-skeleton v3 skill packages")

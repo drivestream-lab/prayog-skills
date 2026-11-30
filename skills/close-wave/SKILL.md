@@ -26,14 +26,12 @@ gate. Record leftover risk. Do not merge.
 
 ## Outputs
 
-A wave closeout recorded on the pull-request (and/or beside the spec as a
-repo file the person can find). Required golden sections:
-`requirements-met`, `leftover-risk`. Removing one fails with the section
-named.
+A wave closeout recorded on the **pull-request** only (comment or Approve
+body). Required golden sections: `requirements-met`, `leftover-risk`.
+Removing one fails with the section named.
 
-Do not invent a Mandate-only copy as the only record. When Mandate
-produced `mandate-verify-bundle`, link it; the closeout still lives where
-the person can open it.
+Do **not** write a Ground-Report or a file beside the spec on `develop`.
+When Mandate produced `mandate-verify-bundle`, link it from the PR.
 
 ## Stamp
 
@@ -54,7 +52,8 @@ Write these fields on the closeout. `skill` is this skill.
 ## NON-NEGOTIABLE
 
 1. Do not merge. Wave merge is `sign-gate` at the wave gate.
-2. Include `requirements-met` and `leftover-risk`. Name any gap.
+2. Include `requirements-met` and `leftover-risk`. Name any gap. Closeout
+   is on the pull-request, never a repo markdown next to the spec.
 3. Evidence required at the wave gate (`delivery-contract.yaml` wave
    `evidence: required`). Point at `mandate-verify-bundle` or the github
    proof that stands in for it — same facts, not a second standard.

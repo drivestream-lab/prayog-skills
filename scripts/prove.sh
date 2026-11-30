@@ -71,6 +71,18 @@ check "docs/guide.md names Claude Code" grep -q "Claude Code" docs/guide.md
 check "workflow.yaml names kinds.enhancement" grep -q "enhancement:" workflow.yaml
 check "skills/triage-item exists" test -f skills/triage-item/SKILL.md
 
+# rc.3 slice 0 — lifecycle, no purge command
+check "contract names lifecycle walk-time" grep -q "lifecycle: walk-time" delivery-contract.yaml
+check "close.purge-command is false" grep -q "purge-command: false" delivery-contract.yaml
+check "guide.md has no /purge" bash -c '! grep -q "/purge" docs/guide.md'
+
+# rc.3 slices 2–3 — fold and meta PRD drop
+check "scripts/prove_close.py is executable" test -x scripts/prove_close.py
+check "close/fold leaves other ids" "$PYTHON" scripts/prove_close.py
+check "sign-gate adversarial exists" test -f skills/sign-gate/evals/adversarial.yaml
+check "eval-skill exists" test -f skills/eval-skill/SKILL.md
+check "review-learnings exists" test -f skills/review-learnings/SKILL.md
+
 printf '\npassed=%s failed=%s\n' "$pass" "$fail"
 if [[ "$fail" -ne 0 ]]; then
   exit 1

@@ -75,7 +75,8 @@ this slice. Walking-skeleton names map onto that schema:
 - keep `implements` (REQ-*) and wave `verification` so the existing
   validator still passes
 - additive v3 fields the validator ignores: task `title`, task `kind`,
-  `context`
+  `context`, and manifest `area:` (fold destination under
+  `tests/acceptance/{area}/`, default `core`)
 
 Do not put ticket `state` or `status` on the manifest (forbidden mutable
 fields on the approved WorkManifest). State lives on tickets (`sync-tickets`).
@@ -83,6 +84,9 @@ fields on the approved WorkManifest). State lives on tickets (`sync-tickets`).
 After the **spec** gate the work-manifest is protected: changing it
 **reopens spec** and makes downstream waves stale. State this; do not
 implement Mandate.
+
+Spec + `{id}` tests are **walk-time**. Last `/sign-gate` on this service
+folds tests into `tests/acceptance/{area}/` and deletes `docs/spec/{id}/`.
 
 ## Stamp
 

@@ -101,6 +101,25 @@ Refuse a document missing a required section, **naming the gap**:
 After spec is signed, the work-manifest is protected: changing it reopens
 spec.
 
+### Walk-time papers this sign must drop
+
+Same PR as the Approve, only on the **touched** repo. Missing files are
+ok (already gone). Do not add a purge skill.
+
+| Gate | Delete if present |
+|---|---|
+| `prd` | `docs/readiness/{id}/` (answers already in the PRD). **Keep** `docs/prd/{id}.md` until `closure`. |
+| `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/`, then delete `{id}` spec, manifest, and `{id}` test dir (slice 2). |
+| `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
+
+### LEARN clerk (walk-time)
+
+On `*/revised`, append `docs/records/{id}/learnings.yaml` if a human
+comment or label exists. Refuse a LEARN row without `human-artifact`.
+`skill` is the producer of the artifact, **not** `sign-gate` grading
+itself. No questionnaire. Harvest later copies the row into
+`skills/{producer}/evals/regression/`.
+
 ## Stamp
 
 Write these fields inside the attestation `stamp`. `skill` is this skill.

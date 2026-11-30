@@ -1,0 +1,3 @@
+svc/docs/spec/INIT-OTHER/spec.md
+svc/tests/acceptance/INIT-OTHER/test_other.py
+svc/tests/acceptance/core/test_item.py

@@ -23,9 +23,12 @@ failed run. Schema name: **prd**.
 
 ## Outputs
 
-Exactly one repo file at the contract path:
+Repo file at the contract path:
 
 - **prd** → `docs/prd/{id}.md`
+
+In the **same PR**, delete walk-time `docs/outline/{id}.md` if it exists
+(`drop-at: write-prd`). Do not keep the outline on `develop`.
 
 ### Required sections
 
@@ -62,7 +65,9 @@ Write these fields on the PRD. `skill` is this skill. `contract-version` is 3.
 
 ## NON-NEGOTIABLE
 
-1. Produce `docs/prd/{id}.md` only. Do not write the spec or tests.
+1. Produce `docs/prd/{id}.md`. Delete `docs/outline/{id}.md` in this PR when
+   present. Do not write the spec or tests. Do not leave the outline on
+   `develop`.
 2. Include every required section. Name any gap.
 3. WHAT not HOW — no routes, payloads, frameworks, or module names in
    requirement text.
@@ -75,8 +80,9 @@ Write these fields on the PRD. `skill` is this skill. `contract-version` is 3.
 ## How to run
 
 **Person.** Open this `SKILL.md`. Challenge the outline. Write
-`docs/prd/{id}.md` with every required section and Stamp. Optionally run
-named sub-steps below. Stop. Next: `run-readiness`.
+`docs/prd/{id}.md` with every required section and Stamp. Delete
+`docs/outline/{id}.md` in the same change. Optionally run named sub-steps
+below. Stop. Next: `run-readiness`.
 
 **Agent.** Read this `SKILL.md` and do the same steps, same path, same stamp.
 

@@ -1,0 +1,13 @@
+commit 1149af3407fa216dabc3767a4a4c4a2c914ecfb9
+Author: nikd10x <nikd10x@users.noreply.github.com>
+Date:   Mon Nov 30 19:43:12 2026 +0530
+
+    rc.3 dummy: last-wave fold INIT-V3F-001
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ docs/migration/INIT-V3F-001.md                       | 1 -
+ docs/spec/INIT-V3F-001/manifest.yaml                 | 2 --
+ docs/spec/INIT-V3F-001/spec.md                       | 1 -
+ tests/acceptance/{INIT-V3F-001 => core}/test_item.py | 0
+ 4 files changed, 4 deletions(-)

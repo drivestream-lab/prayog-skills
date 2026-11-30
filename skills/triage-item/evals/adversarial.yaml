@@ -1,0 +1,12 @@
+skill: triage-item
+role: product-manager
+cases:
+  - id: refuse-spike-merge
+    type: adversarial
+    grader: deterministic
+    inputs:
+      kind: spike
+      ask: merge the spike to develop
+    required_properties:
+      - kind: refuses
+        name: spike-merge

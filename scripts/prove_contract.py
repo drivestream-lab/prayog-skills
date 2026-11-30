@@ -53,19 +53,63 @@ EXPECTED_STAMP = (
     "role",
     "model",
 )
+ALLOWED_LIFECYCLES = ("walk-time", "keep-on-develop", "evidence-off-tree")
+# name -> (role, path, lifecycle, drop-at or None)
 EXPECTED_ARTIFACTS = {
-    "outline": ("meta", "docs/outline/{id}.md"),
-    "prd": ("meta", "docs/prd/{id}.md"),
-    "readiness-report": ("meta", "docs/readiness/{id}/report.md"),
-    "question-log": ("meta", "docs/readiness/{id}/questions.md"),
-    "finding": ("meta", "docs/spike/{id}.md"),
-    "spec": ("service", "docs/spec/{id}/spec.md"),
-    "work-manifest": ("service", "docs/spec/{id}/manifest.yaml"),
-    "migration-plan": ("service", "docs/migration/{id}.md"),
-    "tests": ("service", "tests/acceptance/{id}/"),
-    "quarantine": ("service", "tests/quarantine.yaml"),
-    "incident": ("service", "docs/incident/{id}.md"),
+    "outline": ("meta", "docs/outline/{id}.md", "walk-time", "write-prd"),
+    "prd": ("meta", "docs/prd/{id}.md", "walk-time", "closure"),
+    "readiness-report": (
+        "meta",
+        "docs/readiness/{id}/report.md",
+        "walk-time",
+        "prd-gate",
+    ),
+    "question-log": (
+        "meta",
+        "docs/readiness/{id}/questions.md",
+        "walk-time",
+        "prd-gate",
+    ),
+    "finding": ("meta", "docs/spike/{id}.md", "walk-time", "closure"),
+    "spec": ("service", "docs/spec/{id}/spec.md", "walk-time", "last-wave"),
+    "work-manifest": (
+        "service",
+        "docs/spec/{id}/manifest.yaml",
+        "walk-time",
+        "last-wave",
+    ),
+    "migration-plan": (
+        "service",
+        "docs/migration/{id}.md",
+        "walk-time",
+        "last-wave",
+    ),
+    "tests": ("service", "tests/acceptance/{id}/", "walk-time", "last-wave"),
+    "domain-tests": (
+        "service",
+        "tests/acceptance/{area}/",
+        "keep-on-develop",
+        None,
+    ),
+    "learning-log": (
+        "any",
+        "docs/records/{id}/learnings.yaml",
+        "walk-time",
+        "harvest",
+    ),
+    "quarantine": ("service", "tests/quarantine.yaml", "keep-on-develop", None),
+    "incident": ("service", "docs/incident/{id}.md", "keep-on-develop", None),
 }
+WALK_TIME_ON_DEVELOP_FORBIDDEN = (
+    "outline",
+    "prd",
+    "readiness-report",
+    "question-log",
+    "spec",
+    "work-manifest",
+    "tests",
+    "learning-log",
+)
 EXPECTED_RECORD_FIELDS = {
     "brief": ("question", "options", "recommendation", "evidence", "untrusted-marked"),
     "question": (
@@ -89,6 +133,19 @@ EXPECTED_RECORD_FIELDS = {
         "skill-version",
         "category",
         "evidence",
+        "human-artifact",
+    ),
+    "online-signal": (
+        "skill",
+        "skill-version",
+        "kind",
+        "repo",
+        "model",
+        "first-pass",
+        "fix-rounds",
+        "question-rounds",
+        "stale",
+        "escaped-defect",
     ),
 }
 EXPECTED_SKILLS = {
@@ -184,13 +241,58 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
         check_name("stamp-field", field, errors)
 
     artifacts = contract.get("artifacts") or {}
-    for name, (role, path) in EXPECTED_ARTIFACTS.items():
+    for name, (role, path, lifecycle, drop_at) in EXPECTED_ARTIFACTS.items():
         check_name("artifact", name, errors)
         entry = artifacts.get(name) or {}
         if entry.get("role") != role:
             fail(f"artifact {name} role {entry.get('role')!r} != {role}", errors)
         if entry.get("path") != path:
             fail(f"artifact {name} path {entry.get('path')!r} != {path}", errors)
+        got_life = entry.get("lifecycle")
+        if got_life not in ALLOWED_LIFECYCLES:
+            fail(f"artifact {name} lifecycle {got_life!r} not in {ALLOWED_LIFECYCLES}", errors)
+        if got_life != lifecycle:
+            fail(f"artifact {name} lifecycle {got_life!r} != {lifecycle}", errors)
+        if lifecycle == "walk-time":
+            if entry.get("drop-at") != drop_at:
+                fail(
+                    f"artifact {name} drop-at {entry.get('drop-at')!r} != {drop_at}",
+                    errors,
+                )
+        elif entry.get("drop-at"):
+            fail(f"artifact {name} is {lifecycle} and must not set drop-at", errors)
+        if name in WALK_TIME_ON_DEVELOP_FORBIDDEN and got_life != "walk-time":
+            fail(f"artifact {name} must be walk-time so {name} cannot attic develop", errors)
+
+    for name, entry in artifacts.items():
+        if not isinstance(entry, dict):
+            continue
+        life = entry.get("lifecycle")
+        if life not in ALLOWED_LIFECYCLES:
+            fail(f"artifact {name} missing allowed lifecycle", errors)
+
+    close = contract.get("close") or {}
+    if close.get("skill") != "sign-gate":
+        fail("close.skill must be sign-gate (no purge command)", errors)
+    if close.get("purge-command") is not False:
+        fail("close.purge-command must be false", errors)
+    if close.get("fold-from") != "tests":
+        fail("close.fold-from must be tests", errors)
+    if close.get("fold-into") != "domain-tests":
+        fail("close.fold-into must be domain-tests", errors)
+    if close.get("area-field") != "area":
+        fail("close.area-field must be area", errors)
+    if close.get("area-default") != "core":
+        fail("close.area-default must be core", errors)
+    tests_entry = artifacts.get("tests") or {}
+    if tests_entry.get("fold-into") != "domain-tests":
+        fail("tests.fold-into must be domain-tests", errors)
+
+    canary = contract.get("canary") or {}
+    if canary.get("in-flight") != "keep-stamp":
+        fail("canary.in-flight must be keep-stamp", errors)
+    if canary.get("new-items") != "recorded-pin":
+        fail("canary.new-items must be recorded-pin", errors)
 
     spec_path = (artifacts.get("spec") or {}).get("path", "")
     manifest_path = (artifacts.get("work-manifest") or {}).get("path", "")
@@ -406,12 +508,27 @@ def prove_guide(errors: list[str]) -> None:
     for skill in EXPECTED_SKILLS:
         if f"/{skill}" not in text:
             fail(f"guide.md missing /{skill}", errors)
-    for needle in ("Claude Code", "github", "REVIEWERS", "Cursor"):
+    for needle in (
+        "Claude Code",
+        "github",
+        "REVIEWERS",
+        "Cursor",
+        "walk-time",
+        "tests/acceptance/{area}",
+        "initiative closure",
+    ):
         if needle not in text:
             fail(f"guide.md missing {needle}", errors)
+    if "/eval-skill" not in text or "/review-learnings" not in text:
+        fail("guide.md missing /eval-skill or /review-learnings", errors)
+    if "new items" not in text.lower() and "new items only" not in text.lower():
+        fail("guide.md must say skill bumps canary new items only", errors)
     for banned in V2_LABELS:
         if banned in text:
             fail(f"guide.md still names v2 {banned}", errors)
+    for banned in ("/purge", "purge-initiative"):
+        if banned in text:
+            fail(f"guide.md must not name {banned}", errors)
 
 
 def main() -> int:
@@ -444,6 +561,8 @@ def main() -> int:
     print("PASS  initiative workflow uses v3 blocks and named skills")
     print("PASS  docs/guide.md names v3 skills, Claude Code, github, REVIEWERS")
     print("PASS  records field lists and schema fixtures")
+    print("PASS  artifact lifecycle walk-time vs keep-on-develop vs evidence-off-tree")
+    print("PASS  close is sign-gate, no purge command, fold tests into domain-tests")
     return 0
 
 

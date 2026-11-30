@@ -33,6 +33,13 @@ A **code-review** decision on the pull-request (`decision` path is
 Work outside the task's `files` and `context` is in scope for this review
 and must be named if present.
 
+### LEARN clerk (walk-time)
+
+On **request-changes** (or `wave/revised`), append one row to
+`docs/records/{id}/learnings.yaml`. `human-artifact` is required (the
+review comment or label). `skill` is the **producer that missed**
+(`build-wave`), never this reviewer skill grading itself. No questionnaire.
+
 ## Stamp
 
 Write these fields on the decision. `skill` is this skill.

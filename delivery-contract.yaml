@@ -126,52 +126,101 @@ derived_labels:
   attr_prefix: attr/
   hold: hold
 
+# lifecycle: walk-time leaves develop; keep-on-develop stays; evidence-off-tree
+# is never a repo file (PR / bundle / GitHub). No /purge skill — last sign-gate
+# on a touched repo drops remaining walk-time papers for {id}.
 artifacts:
   outline:
     role: meta
     path: docs/outline/{id}.md
+    lifecycle: walk-time
+    drop-at: write-prd
   prd:
     role: meta
     path: docs/prd/{id}.md
+    lifecycle: walk-time
+    drop-at: closure
   readiness-report:
     role: meta
     path: docs/readiness/{id}/report.md
+    lifecycle: walk-time
+    drop-at: prd-gate
   question-log:
     role: meta
     path: docs/readiness/{id}/questions.md
+    lifecycle: walk-time
+    drop-at: prd-gate
   finding:
     role: meta
     path: docs/spike/{id}.md
+    lifecycle: walk-time
+    drop-at: closure
   spec:
     role: service
     path: docs/spec/{id}/spec.md
+    lifecycle: walk-time
+    drop-at: last-wave
   work-manifest:
     role: service
     path: docs/spec/{id}/manifest.yaml
+    lifecycle: walk-time
+    drop-at: last-wave
   migration-plan:
     role: service
     path: docs/migration/{id}.md
+    lifecycle: walk-time
+    drop-at: last-wave
   tests:
     role: service
     path: tests/acceptance/{id}/
+    lifecycle: walk-time
+    drop-at: last-wave
+    fold-into: domain-tests
+  domain-tests:
+    role: service
+    path: tests/acceptance/{area}/
+    lifecycle: keep-on-develop
+  learning-log:
+    role: any
+    path: docs/records/{id}/learnings.yaml
+    lifecycle: walk-time
+    drop-at: harvest
   quarantine:
     role: service
     path: tests/quarantine.yaml
+    lifecycle: keep-on-develop
   code-change:
     role: service
     path: pull-request
+    lifecycle: evidence-off-tree
   evidence:
     role: service
     path: mandate-verify-bundle
+    lifecycle: evidence-off-tree
   deployment:
     role: service
     path: github-deployment
+    lifecycle: evidence-off-tree
   incident:
     role: service
     path: docs/incident/{id}.md
+    lifecycle: keep-on-develop
   decision:
     role: any
     path: pull-request
+    lifecycle: evidence-off-tree
+
+close:
+  skill: sign-gate
+  purge-command: false
+  fold-from: tests
+  fold-into: domain-tests
+  area-field: area
+  area-default: core
+
+canary:
+  in-flight: keep-stamp
+  new-items: recorded-pin
 
 stamp:
   fields:
@@ -222,7 +271,10 @@ records:
   task-context:
     fields: [prd-sections, spec-sections, adrs, code-paths]
   learning:
-    fields: [id, source-event, artifact, skill, skill-version, category, evidence]
+    fields: [id, source-event, artifact, skill, skill-version, category, evidence, human-artifact]
+    path: docs/records/{id}/learnings.yaml
+  online-signal:
+    fields: [skill, skill-version, kind, repo, model, first-pass, fix-rounds, question-rounds, stale, escaped-defect]
 
 defaults:
   max-rounds: 3

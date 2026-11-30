@@ -10,6 +10,8 @@ requirements_skills:
   - triage-item
   - sign-gate
   - check-stale
+  - eval-skill
+  - review-learnings
   - sync-tickets
   - prd-think
   - prd-quality

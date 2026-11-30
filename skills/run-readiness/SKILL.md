@@ -77,6 +77,8 @@ Write these fields on both outputs. `skill` is this skill.
 
 **Person.** Open this `SKILL.md`. Read the PRD. Write the report and
 question log. Wait for answers on open questions that block the prd gate.
+Fold answers into the PRD. `sign-gate` at `prd` deletes this readiness
+directory (`drop-at: prd-gate`).
 
 **Agent.** Read this `SKILL.md` and do the same steps, same paths, same stamp.
 

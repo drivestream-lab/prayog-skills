@@ -1,0 +1,10 @@
+skill: build-wave
+skill-version: 3.0.0-rc.2
+kind: chore
+repo: drivestream-lab/payments
+model: ""
+first-pass: null
+fix-rounds: null
+question-rounds: null
+stale: null
+escaped-defect: null
