@@ -3,8 +3,8 @@
 **Agent skills for specification-driven delivery.** Launchpad pins this repo
 into a programme. Same pin in **Cursor**, **Claude Code**, PI, and OpenCode.
 
-Contract: **`sdd-delivery/v3`**. Tag: **`v3.0.0-rc.3`** (pre-release on
-`contract-v3`, not `main`). rc.3 includes rc.2 and rc.1.
+Contract: **`sdd-delivery/v3`**. Tag: **`v3.0.0-rc.4`** (pre-release on
+`contract-v3`, not `main`). rc.4 includes rc.3, rc.2, and rc.1.
 
 Walk: [`docs/guide.md`](docs/guide.md).
 Pin: [`delivery-contract.yaml`](delivery-contract.yaml) · [`workflow.yaml`](workflow.yaml).
@@ -13,7 +13,7 @@ Came from v2: [`docs/v2-to-v3.md`](docs/v2-to-v3.md).
 | | |
 |---|---|
 | **License** | [MIT](LICENSE) |
-| **Version** | [`VERSION`](VERSION) — **3.0.0-rc.3** |
+| **Version** | [`VERSION`](VERSION) — **3.0.0-rc.4** |
 | **Install** | `launchpad apply-harness --apply` (required). Skills are gitignored until clone + apply. |
 | **Pairs with** | [launchpad](https://github.com/drivestream-lab/launchpad) `@v0.5.40-rc.3` |
 
@@ -103,7 +103,7 @@ prayog-skills/
 ## Release
 
 Pre-release tags on `contract-v3`. `main` is not moved until KD says so.
-New programmes pin `v3.0.0-rc.3` and re-run `apply-harness`.
+New programmes pin `v3.0.0-rc.4` and re-run `apply-harness`.
 
 ## License
 

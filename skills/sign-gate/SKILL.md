@@ -94,7 +94,9 @@ Refuse a document missing a required section, **naming the gap**:
 - outline: problem, users, outcome, out-of-scope, success-measure, job,
   actors, non-goals
 - prd: intent, requirements, journeys, constraints, open-questions, job,
-  actors, non-goals
+  actors, non-goals. Refuse if live `docs/prd/{id}.md` is missing
+  (unpromoted candidates only). Refuse if `docs/readiness/{id}/questions.md`
+  has `blocks: true` and empty `answer`.
 - spec: behaviour, interfaces, data, acceptance-tests, waves
 - work-manifest: refuse a task without exit-criteria or proof
 
@@ -108,7 +110,7 @@ ok (already gone). Do not add a purge skill.
 
 | Gate | Delete if present |
 |---|---|
-| `prd` | `docs/readiness/{id}/` (answers already in the PRD). **Keep** `docs/prd/{id}.md` until `closure`. |
+| `prd` | `docs/readiness/{id}/` (answers already in the PRD). Leftover `docs/prd/{id}/` candidate folder if still present. **Keep** `docs/prd/{id}.md` until `closure`. |
 | `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/`, then delete `{id}` spec, manifest, and `{id}` test dir (slice 2). |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
 
@@ -129,7 +131,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | sign-gate |
-| skill-version | 3.0.0-rc.1 |
+| skill-version | 3.0.0-rc.4 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the repository of this pull-request |
@@ -152,6 +154,9 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    invent extra label vocabularies.
 7. Do not author REVIEWERS or CODEOWNERS.
 8. Same skill for a person and an agent.
+9. At `prd`: refuse `unpromoted-prd` if `docs/prd/{id}.md` is missing.
+   Refuse `unanswered-blocking-question` if a question has `blocks: true`
+   and empty `answer`.
 
 ## How to run
 

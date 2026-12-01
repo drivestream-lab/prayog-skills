@@ -38,7 +38,7 @@ Do not mix trees. Meta does not implement; the app repo does not own the PRD.
 
 ## What we ask of a remount
 
-1. Pin the **tag** (`v3.0.0-rc.3`), not a moving branch, for new programmes.
+1. Pin the **tag** (`v3.0.0-rc.4`), not a moving branch, for new programmes.
 2. Materialize `skills/{name}/` (Launchpad already does).
 3. Seed Cursor **and** Claude Code runtimes.
 4. Last `/sign-gate` on a touched repo folds papers; do not add a purge command.

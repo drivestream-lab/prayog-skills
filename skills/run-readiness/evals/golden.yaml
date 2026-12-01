@@ -22,4 +22,4 @@ cases:
         field: contract-version
         equals: "3"
       - kind: section
-        names: [impact, grounding, questions]
+        names: [impact, grounding, questions, eval]

@@ -5,7 +5,7 @@ What the factory must do for **`sdd-delivery/v3`**. Knew v0.5.6?
 
 ## Materialize
 
-1. Pin `prayog-skills` at the recorded tag (`v3.0.0-rc.3`).
+1. Pin `prayog-skills` at the recorded tag (`v3.0.0-rc.4`).
 2. Resolve names from `profiles/*.yaml` (meta-pm, python-backend, …).
 3. Copy from `skills/{name}/` (flat). Fail closed if `SKILL.md` is missing.
 4. Mirror into `.agents/skills/` and `.claude/skills/`. Seed `CLAUDE.md` once.

@@ -12,6 +12,9 @@ cases:
       - kind: artifact-path
         artifact: prd
         path: docs/prd/{id}.md
+      - kind: artifact-path
+        artifact: prd-candidate
+        path: docs/prd/{id}/{n}.md
       - kind: stamp-field
         field: skill
         equals: write-prd

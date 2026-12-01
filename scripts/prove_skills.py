@@ -161,6 +161,14 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
     )
     if "docs/prd/{id}.md" not in text:
         fail("write-prd: missing path docs/prd/{id}.md", errors)
+    if "docs/prd/{id}/{n}.md" not in text:
+        fail("write-prd: missing candidate path docs/prd/{id}/{n}.md", errors)
+    if "n-max" not in text and "4" not in text:
+        fail("write-prd: missing candidate n-max 4", errors)
+    if "overwrite" not in text.lower():
+        fail("write-prd: must refuse overwrite of an earlier n", errors)
+    if "promote" not in text.lower():
+        fail("write-prd: missing promote mode", errors)
     if "docs/outline/{id}.md" not in text or "delete" not in text.lower():
         fail("write-prd: must delete walk-time outline in the same PR", errors)
 
@@ -270,6 +278,12 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
         fail("sign-gate: mandate distinct decider must be a must", errors)
     if "docs/readiness/{id}/" not in text:
         fail("sign-gate: prd gate must delete docs/readiness/{id}/", errors)
+    if "unpromoted-prd" not in text:
+        fail("sign-gate: missing refuse unpromoted-prd", errors)
+    if "unanswered-blocking-question" not in text:
+        fail("sign-gate: missing refuse unanswered-blocking-question", errors)
+    if "docs/prd/{id}/" not in text:
+        fail("sign-gate: prd gate must drop leftover candidate folder", errors)
     if "closure" not in text.lower() or "docs/prd/{id}.md" not in text:
         fail("sign-gate: closure on meta must drop docs/prd/{id}.md", errors)
     if "human-artifact" not in text or "learnings.yaml" not in text:
@@ -303,12 +317,32 @@ def prove_review_code(text: str, errors: list[str]) -> None:
 def prove_run_readiness(text: str, errors: list[str]) -> None:
     if "docs/readiness/{id}/questions.md" not in text:
         fail("run-readiness: missing path docs/readiness/{id}/questions.md", errors)
+    if "docs/prd/{id}/{n}.md" not in text:
+        fail("run-readiness: missing candidate path docs/prd/{id}/{n}.md", errors)
     if "prd-gate" not in text and "sign-gate" not in text:
         fail("run-readiness: must say readiness drops at the prd gate", errors)
+    if "handover" not in text.lower():
+        fail("run-readiness: missing handover yes/no", errors)
+    if "grilling" not in text.lower():
+        fail("run-readiness: missing community grilling compose", errors)
+    if "promote" not in text.lower():
+        fail("run-readiness: missing recommend promote", errors)
+    if "eval" not in text.lower():
+        fail("run-readiness: missing eval section", errors)
     require_all(
         "run-readiness",
         text,
-        ["question", "scenario", "example", "recommendation", "raiser", "blocks", "answer", "round"],
+        [
+            "question",
+            "scenario",
+            "example",
+            "recommendation",
+            "options",
+            "raiser",
+            "blocks",
+            "answer",
+            "round",
+        ],
         errors,
         label="question field",
     )

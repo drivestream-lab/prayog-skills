@@ -140,6 +140,12 @@ artifacts:
     path: docs/prd/{id}.md
     lifecycle: walk-time
     drop-at: closure
+  prd-candidate:
+    role: meta
+    path: docs/prd/{id}/{n}.md
+    lifecycle: walk-time
+    drop-at: promote
+    n-max: 4
   readiness-report:
     role: meta
     path: docs/readiness/{id}/report.md
@@ -263,7 +269,7 @@ records:
   brief:
     fields: [question, options, recommendation, evidence, untrusted-marked]
   question:
-    fields: [question, scenario, example, recommendation, raiser, blocks, answer, round]
+    fields: [question, scenario, example, recommendation, options, raiser, blocks, answer, round]
   deployment:
     fields: [commit, environment, started-at, finished-at, result]
   incident:

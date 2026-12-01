@@ -9,6 +9,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 _(empty)_
 
+## [3.0.0-rc.4] — 2026-12-01
+
+Pre-release on `contract-v3`. Does not move rc.1–rc.3. PRD candidates + readiness eval; community `grilling` is compose, not a remount of `/prd-think`.
+
+### Added
+
+- Candidates at `docs/prd/{id}/{n}.md` (`n-max: 4`). Live PRD only after PM promote.
+- `/run-readiness` handover: recommend next round or named `n`. Questions require options + recommendation.
+- `/sign-gate` prd refuses `unpromoted-prd` and `unanswered-blocking-question`.
+
 ## [3.0.0-rc.3] — 2026-11-30
 
 Pre-release on `contract-v3` (not `main`). Does not move `v3.0.0-rc.1` or `v3.0.0-rc.2`. Pin this tag for new programmes after Mandate W2; live mandate-sandbox stays on rc.1 until re-apply.

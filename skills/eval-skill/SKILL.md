@@ -18,8 +18,8 @@ pin. No rubric, no pairwise, no model-as-judge.
 
 1. Skill name (`write-prd`, `sign-gate`, …).
 2. Suite files under `skills/{name}/evals/`: `golden.yaml` required;
-   `adversarial.yaml` required for sign-gate, write-tests, review-code,
-   triage-item; `regression/` harvested from LEARN rows.
+   `adversarial.yaml` required for sign-gate, write-prd, run-readiness,
+   write-tests, review-code, triage-item; `regression/` harvested from LEARN rows.
 
 ## Outputs
 

@@ -58,6 +58,7 @@ ALLOWED_LIFECYCLES = ("walk-time", "keep-on-develop", "evidence-off-tree")
 EXPECTED_ARTIFACTS = {
     "outline": ("meta", "docs/outline/{id}.md", "walk-time", "write-prd"),
     "prd": ("meta", "docs/prd/{id}.md", "walk-time", "closure"),
+    "prd-candidate": ("meta", "docs/prd/{id}/{n}.md", "walk-time", "promote"),
     "readiness-report": (
         "meta",
         "docs/readiness/{id}/report.md",
@@ -103,6 +104,7 @@ EXPECTED_ARTIFACTS = {
 WALK_TIME_ON_DEVELOP_FORBIDDEN = (
     "outline",
     "prd",
+    "prd-candidate",
     "readiness-report",
     "question-log",
     "spec",
@@ -117,6 +119,7 @@ EXPECTED_RECORD_FIELDS = {
         "scenario",
         "example",
         "recommendation",
+        "options",
         "raiser",
         "blocks",
         "answer",

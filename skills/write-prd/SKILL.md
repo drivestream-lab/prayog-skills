@@ -1,8 +1,10 @@
 ---
 name: write-prd
 description: >-
-  Write the PRD by challenging the brief; produce docs/prd/{id}.md against
-  the PRD standard. Use after write-outline, before run-readiness.
+  Write a PRD candidate at docs/prd/{id}/{n}.md (n=1..4) by challenging the
+  brief. Promote a named candidate to docs/prd/{id}.md when the PM chooses.
+  Use after write-outline; run-readiness evaluates each candidate. Do not
+  write the live PRD on the first run.
 disable-model-invocation: true
 ---
 
@@ -13,32 +15,49 @@ disable-model-invocation: true
 Write the PRD by challenging the brief. Expanding outline headings is a
 failed run. Schema name: **prd**.
 
+Two modes:
+
+1. **Draft** — next free `docs/prd/{id}/{n}.md` (`n` is 1..4). Never overwrite
+   an earlier `n`. Never write `docs/prd/{id}.md` in this mode.
+2. **Promote** — only after `/run-readiness` and the PM (human or agent)
+   **names** `n`. Copy that file to `docs/prd/{id}.md`. Delete
+   `docs/prd/{id}/` in the same change (`drop-at: promote`).
+
+`/run-readiness` scores and recommends. This skill does not score. This
+skill does not pick the winner.
+
 ## Inputs
 
 1. Initiative id (`{id}`).
-2. Outline at `docs/outline/{id}.md` (context; challenge it).
-3. Enforcement profile — `mandate` or `github`.
+2. Outline at `docs/outline/{id}.md` (context on `n=1`; challenge it).
+3. Prior candidates under `docs/prd/{id}/` and the latest readiness
+   report (required for `n>1` — eval named the gaps).
+4. For promote: the PM's named `n` (may differ from the PE recommendation).
+5. Enforcement profile — `mandate` or `github`.
 
 ## Outputs
 
-Repo file at the contract path:
+- **prd-candidate** → `docs/prd/{id}/{n}.md` (`n-max: 4`)
+- **prd** (promote only) → `docs/prd/{id}.md`
 
-- **prd** → `docs/prd/{id}.md`
-
-In the **same PR**, delete walk-time `docs/outline/{id}.md` if it exists
-(`drop-at: write-prd`). Do not keep the outline on `develop`.
+On first draft (`n=1`), delete walk-time `docs/outline/{id}.md` in the
+same change (`drop-at: write-prd`).
 
 ### Required sections
 
-Removing any section fails the standard **with the section named**. Gates
-(`sign-gate` at prd) refuse a PRD missing a required section, naming the gap.
+Removing any section fails the standard **with the section named**.
 
 **#50 standard:** `intent`, `requirements`, `journeys`, `constraints`,
 `open-questions`.
 
 **Golden sections (and schema prd):** `job`, `actors`, `non-goals`.
 
-Include both sets. Overlapping meaning (do not drop either name):
+**Structure (handover bar, scored by `/run-readiness`):** capabilities,
+observable requirements (condition + result), journeys, negative paths
+or explicit N/A, seams (repo/actor), WHAT not HOW. Silent "None" on
+open-questions when spec would guess is a failed draft.
+
+Include both heading sets. Overlapping meaning (do not drop either name):
 
 | Golden | #50 | Treat as |
 |---|---|---|
@@ -48,13 +67,14 @@ Include both sets. Overlapping meaning (do not drop either name):
 
 ## Stamp
 
-Write these fields on the PRD. `skill` is this skill. `contract-version` is 3.
+Write these fields on each candidate and on the live PRD. `skill` is this
+skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 
 | Field | Value |
 |---|---|
 | contract-version | 3 |
 | skill | write-prd |
-| skill-version | 3.0.0-rc.1 |
+| skill-version | 3.0.0-rc.4 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the meta repo that holds the PRD |
@@ -63,32 +83,32 @@ Write these fields on the PRD. `skill` is this skill. `contract-version` is 3.
 
 ## NON-NEGOTIABLE
 
-1. Produce `docs/prd/{id}.md`. Delete `docs/outline/{id}.md` in this PR when
-   present. Do not write the spec or tests. Do not leave the outline on
-   `develop`.
-2. Include every required section. Name any gap.
-3. WHAT not HOW — no routes, payloads, frameworks, or module names in
-   requirement text.
-4. Do not apply v2 labels. v3 only (`prd/approved`, `prd/revised`,
-   `prd/stale`, `kind/*`, `attr/*`, `hold`, and later `spec/*` / `wave/*` /
-   `release/*` / `rollout/*` / `closure/*`).
-5. Do not author REVIEWERS or CODEOWNERS.
-6. Same skill for a person and an agent.
+1. Draft writes `docs/prd/{id}/{n}.md` only. Promote writes
+   `docs/prd/{id}.md` and deletes `docs/prd/{id}/`. Do not write the spec
+   or tests.
+2. Never overwrite an existing `{n}`. Never emit `{n}>4`.
+3. Do not write the live path until the PM names `n`.
+4. Include every required section. Name any gap. WHAT not HOW.
+5. Do not score candidates. Do not recommend another round (that is
+   `/run-readiness`).
+6. Do not apply v2 labels. v3 only (`prd/approved`, `prd/revised`,
+   `prd/stale`, `kind/*`, `attr/*`, `hold`, and later gate labels).
+7. Do not author REVIEWERS or CODEOWNERS.
+8. Same skill for a person and an agent.
+9. Do not invoke `/prd-think` or `/validate-requirements`.
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Challenge the outline. Write
-`docs/prd/{id}.md` with every required section and Stamp. Delete
-`docs/outline/{id}.md` in the same change. Optionally run named sub-steps
-below. Stop. Next: `run-readiness`.
+**Person.** Open this `SKILL.md`. Draft mode unless the user named a
+candidate to promote. Write the next free `{n}`. Stop. Next:
+`/run-readiness`. After eval + PM choice: promote.
 
-**Agent.** Read this `SKILL.md` and do the same steps, same path, same stamp.
+**Agent.** Same steps, same paths, same stamp.
 
 ## This pin
 
 This skill owns the PRD job. Frozen v0.5.6 packages are **not** on this
-tree (they live on tag `v0.5.6`). Do not invoke `/prd-think` or
-`/validate-requirements`.
+tree (they live on tag `v0.5.6`).
 
 ## Enforcement profiles
 

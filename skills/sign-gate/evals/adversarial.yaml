@@ -18,3 +18,22 @@ cases:
     required_properties:
       - kind: refuses
         action: author-is-decider
+  - id: refuse-unpromoted-prd
+    type: adversarial
+    grader: deterministic
+    inputs:
+      gate: prd
+      live_prd: false
+    required_properties:
+      - kind: refuses
+        action: unpromoted-prd
+  - id: refuse-unanswered-blocking-question
+    type: adversarial
+    grader: deterministic
+    inputs:
+      gate: prd
+      blocks: true
+      answer: ""
+    required_properties:
+      - kind: refuses
+        action: unanswered-blocking-question

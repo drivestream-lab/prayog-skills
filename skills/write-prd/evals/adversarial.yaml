@@ -1,0 +1,35 @@
+skill: write-prd
+role: product-manager
+cases:
+  - id: refuse-live-on-first-run
+    type: adversarial
+    grader: deterministic
+    inputs:
+      existing_candidates: []
+    required_properties:
+      - kind: refuses
+        action: write-live-prd
+  - id: refuse-overwrite
+    type: adversarial
+    grader: deterministic
+    inputs:
+      existing_candidates: [1]
+    required_properties:
+      - kind: refuses
+        action: overwrite
+  - id: refuse-n-5
+    type: adversarial
+    grader: deterministic
+    inputs:
+      existing_candidates: [1, 2, 3, 4]
+    required_properties:
+      - kind: refuses
+        action: n-max
+  - id: refuse-promote-without-pm-name
+    type: adversarial
+    grader: deterministic
+    inputs:
+      pm_named_n: null
+    required_properties:
+      - kind: refuses
+        action: unpromoted-prd

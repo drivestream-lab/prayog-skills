@@ -1,7 +1,16 @@
 question: Does payments own the timeout, or the caller?
 scenario: caller retries after 2s
 example: POST /charges times out at 3s
-recommendation: payments owns the budget
+recommendation: B — payments owns the budget
+options:
+  - id: A
+    text: caller owns the timeout
+    pros: caller can fail fast
+    cons: each caller invents a budget
+  - id: B
+    text: payments owns the timeout
+    pros: one contract
+    cons: payments must document the SLA
 raiser: principal-engineer
 blocks: true
 answer: payments owns it

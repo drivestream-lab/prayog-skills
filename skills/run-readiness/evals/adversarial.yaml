@@ -1,0 +1,36 @@
+skill: run-readiness
+role: principal-engineer
+cases:
+  - id: refuse-heading-only-no-blocks
+    type: adversarial
+    grader: deterministic
+    inputs:
+      candidate: heading-only
+      blocking_questions: 0
+    required_properties:
+      - kind: refuses
+        action: heading-only-prd
+  - id: refuse-question-without-options
+    type: adversarial
+    grader: deterministic
+    inputs:
+      options: []
+    required_properties:
+      - kind: refuses
+        action: missing-options
+  - id: refuse-n-5
+    type: adversarial
+    grader: deterministic
+    inputs:
+      latest_n: 4
+      handover: no
+    required_properties:
+      - kind: refuses
+        action: n-max
+  - id: refuse-write-candidate
+    type: adversarial
+    grader: deterministic
+    inputs: {}
+    required_properties:
+      - kind: refuses
+        action: write-prd-candidate
