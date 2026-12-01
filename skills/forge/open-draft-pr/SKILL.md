@@ -3,8 +3,8 @@ name: open-draft-pr
 description: >-
   Open or update a Draft pull request and apply projection labels from pin ⋉
   handoff.forge (human walker). Use after v3 `/write-prd` promote (title +
-  body_path + includable). Orchestrators use ForgeClient instead — do not
-  auto-invoke this skill.
+  body-from the live artifact + includable). Do not commit a pr-body.md.
+  Orchestrators use ForgeClient instead — do not auto-invoke this skill.
 disable-model-invocation: true
 ---
 
@@ -16,8 +16,9 @@ Human-walker equivalent of Gateflow `ForgeClient` **open/update Draft PR**
 ## NON-NEGOTIABLE
 
 1. Require a complete `handoff.forge` from the **v3 content** skill
-   (`write-prd` promote baton: `title`, `body_path`). Incomplete → block;
-   do not invent title/body/labels. Do not require a v2 Gateflow envelope.
+   (`title` plus `body-from` the live artifact). Incomplete → block; do
+   not invent title/labels. Do not write or require `pr-body.md`. The PR
+   description is evidence-off-tree on GitHub.
 2. Merge pin policy with handoff: **pin wins** on `action`, `draft`,
    `apply_labels`, `remove_labels`.
 3. `action` must be `open_draft_pr`. Open or update a **Draft** PR when
@@ -36,7 +37,8 @@ Human-walker equivalent of Gateflow `ForgeClient` **open/update Draft PR**
 1. Content-skill handoff with `external_action: true` and `forge:`
 2. Pin node for the next `external-action` (`prd-pr-action`, `spec-pr-action`,
    or `wave-pr-action`)
-3. Workspace files referenced by `body_path` / artifact
+3. Live artifact named by `forge.body-from` (compose the GitHub body;
+   do not add a git file for it)
 
 ## Process
 

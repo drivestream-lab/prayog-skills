@@ -58,14 +58,25 @@ Start with `/triage-item` (kind + attributes). Then:
 
 ## Papers vs evidence
 
-walk-time papers (`docs/outline/{id}`, `docs/readiness/{id}`, `docs/spec/{id}`,
-`tests/acceptance/{id}`, `docs/records/{id}/learnings.yaml`) exist **while the
-item is open**. The last `/sign-gate` on a touched repo folds tests into
-`tests/acceptance/{area}/` (`area:` on the manifest, default `core`) and drops
-the rest from `develop`. The PRD stays until **initiative closure** on meta.
+No extra purge command. walk-time papers exist while the item is open.
+No git file for a GitHub PR description. `/sign-gate` on the touched
+repo is the only drop. The live PRD stays until **initiative closure**
+on meta.
 
-No extra purge command. Git + the attestation SHA are history. Domain tests
-and source stay.
+| Paper | Path | Keep? | Gone at |
+|---|---|---|---|
+| Outline | `docs/outline/{id}.md` | no | first `/write-prd` |
+| PRD candidates | `docs/prd/{id}/{n}.md` | no | promote |
+| Readiness + questions | `docs/readiness/{id}/` | no | `/sign-gate` **prd** |
+| Live PRD | `docs/prd/{id}.md` | until close | `/sign-gate` **closure** on meta |
+| Spec + manifest | `docs/spec/{id}/` | no | last-wave sign |
+| `{id}` tests | `tests/acceptance/{id}/` | fold then drop | last-wave sign → `tests/acceptance/{area}/` |
+| LEARN | `docs/records/{id}/learnings.yaml` | no | harvest |
+| Spike | `docs/spike/{id}.md` | until close | closure |
+| Domain tests, quarantine, incidents | as contracted | **yes** | — |
+| GitHub PR / Approve / verify bundle | not a repo file | evidence-off-tree | — |
+
+Do not add `pr-body.md`. Forge composes the PR body from the live artifact.
 
 ## Sign
 

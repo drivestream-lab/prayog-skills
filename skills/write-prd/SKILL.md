@@ -21,13 +21,13 @@ Two modes:
    an earlier `n`. Never write `docs/prd/{id}.md` in this mode.
 2. **Promote** — only after `/run-readiness` and the PM (human or agent)
    **names** `n`. Copy that file to `docs/prd/{id}.md`. Delete
-   `docs/prd/{id}/` in the same change (`drop-at: promote`). Write
-   `docs/readiness/{id}/pr-body.md` and emit `handoff.forge` for
-   `/commit-workspace` then `/open-draft-pr`. Do not open the PR here.
+   `docs/prd/{id}/` in the same change (`drop-at: promote`). Emit
+   `handoff.forge` for `/commit-workspace` then `/open-draft-pr`. Do not
+   open the PR here. Do not write `pr-body.md`.
 
 If the live PRD already exists and the user is not drafting a new `n`,
-do **not** rewrite it. Write `pr-body.md` if missing and emit the same
-baton so a human can re-run forge without a second promote.
+do **not** rewrite it. Emit the same baton so a human can re-run forge
+without a second promote.
 
 `n=1` may run with no question log. For `n>1` and for promote: refuse
 `unanswered-blocking-question` if `docs/readiness/{id}/questions.md` has
@@ -54,8 +54,10 @@ skill does not pick the winner. This skill does not invent answers.
 
 - **prd-candidate** → `docs/prd/{id}/{n}.md` (`n-max: 4`)
 - **prd** (promote only) → `docs/prd/{id}.md`
-- **prd-pr body** (promote, or live PRD already present) →
-  `docs/readiness/{id}/pr-body.md`
+
+Do **not** write `pr-body.md`. The GitHub PR description is
+evidence-off-tree. `/open-draft-pr` composes it from the live PRD
+(`body-from`).
 
 ### Forge baton (promote / live present)
 
@@ -77,17 +79,16 @@ handoff:
     draft: true
     apply_labels: [prd/revised]
     title: "prd: {id}"
-    body_path: docs/readiness/{id}/pr-body.md
+    body-from: docs/prd/{id}.md
     includable:
       - docs/prd/{id}.md
       - docs/readiness/{id}/report.md
       - docs/readiness/{id}/questions.md
-      - docs/readiness/{id}/pr-body.md
 ```
 
-`pr-body.md` is a short PR description: live path, named `n`, handover
-yes. `/commit-workspace` may stage **only** `includable`. Harness, pin,
-submodule, and `AGENTS.md` stay unstaged.
+`/commit-workspace` may stage **only** `includable`. Harness, pin,
+submodule, and `AGENTS.md` stay unstaged. If `pr-body.md` is already in
+the tree, do not add it; `/sign-gate` prd deletes the readiness folder.
 
 On first draft (`n=1`), delete walk-time `docs/outline/{id}.md` in the
 same change (`drop-at: write-prd`).
@@ -146,9 +147,9 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 8. Same skill for a person and an agent.
 9. Do not invoke `/prd-think` or `/validate-requirements`.
 10. Refuse `unanswered-blocking-question` on `n>1` and on promote.
-11. On promote (or live PRD already present): write `pr-body.md` and emit
-    `handoff.forge` with `title`, `body_path`, and `includable`. Do not
-    open the PR. Do not `git add` outside `includable`.
+11. On promote (or live PRD already present): emit `handoff.forge` with
+    `title`, `body-from`, and `includable`. Do not write `pr-body.md`.
+    Do not open the PR. Do not `git add` outside `includable`.
 
 ## How to run
 
@@ -156,9 +157,8 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 candidate to promote. If `n>1` or promote, stop when any blocking
 `answer` is empty — that is the PM's turn, not this skill. Otherwise
 write the next free `{n}` from the answers. Stop. Next: `/run-readiness`.
-After eval + named `n` + filled answers: promote, write `pr-body.md`,
-emit the forge baton. Next: `/commit-workspace` then `/open-draft-pr`.
-Not `/run-readiness`.
+After eval + named `n` + filled answers: promote, emit the forge baton.
+Next: `/commit-workspace` then `/open-draft-pr`. Not `/run-readiness`.
 
 **Agent.** Same steps, same paths, same stamp. Do not fill `answer` for
 the PM. Do not draft `n+1` in the same turn as `/run-readiness`. Do not

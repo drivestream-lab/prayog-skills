@@ -175,8 +175,10 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: missing refuse unanswered-blocking-question", errors)
     if "owner/name" not in text:
         fail("write-prd: stamp repo must be owner/name", errors)
-    if "docs/readiness/{id}/pr-body.md" not in text:
-        fail("write-prd: missing pr-body.md for open-draft-pr", errors)
+    if "Do **not** write `pr-body.md`" not in text and "do not write `pr-body.md`" not in text.lower():
+        fail("write-prd: must not keep a git pr-body.md", errors)
+    if "body-from" not in text:
+        fail("write-prd: missing forge.body-from live PRD", errors)
     if "handoff.forge" not in text:
         fail("write-prd: missing handoff.forge baton", errors)
     if "includable" not in text:

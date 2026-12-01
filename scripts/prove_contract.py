@@ -287,6 +287,9 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
         fail("close.area-field must be area", errors)
     if close.get("area-default") != "core":
         fail("close.area-default must be core", errors)
+    drop = close.get("drop")
+    if not isinstance(drop, dict) or "prd-gate" not in drop:
+        fail("close.drop must name prd-gate walk-time papers", errors)
     tests_entry = artifacts.get("tests") or {}
     if tests_entry.get("fold-into") != "domain-tests":
         fail("tests.fold-into must be domain-tests", errors)

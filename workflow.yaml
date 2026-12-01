@@ -531,7 +531,7 @@ nodes:
       action: open_draft_pr
       draft: true
       apply_labels: [prd/revised]
-      requires: [title, body_path]
+      requires: [title]
     outcomes:
       pass: prd-mark-ready
       failed: stop
@@ -601,7 +601,7 @@ nodes:
       action: open_draft_pr
       draft: true
       apply_labels: [spec/revised]
-      requires: [title, body_path]
+      requires: [title]
     outcomes:
       pass: spec-mark-ready
       failed: stop
@@ -670,7 +670,7 @@ nodes:
       action: open_draft_pr
       draft: true
       apply_labels: [wave/revised]
-      requires: [title, body_path, head_ref, base_ref]
+      requires: [title, head_ref, base_ref]
     outcomes:
       pass: wave-mark-ready
       failed: stop

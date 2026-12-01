@@ -126,9 +126,11 @@ derived_labels:
   attr_prefix: attr/
   hold: hold
 
-# lifecycle: walk-time leaves develop; keep-on-develop stays; evidence-off-tree
-# is never a repo file (PR / bundle / GitHub). No /purge skill — last sign-gate
-# on a touched repo drops remaining walk-time papers for {id}.
+# Papers: walk-time leaves develop at drop-at; keep-on-develop stays;
+# evidence-off-tree is never a repo file (GitHub PR / bundle / deployment).
+# No /purge skill. No git file for a pull-request description — that is
+# evidence-off-tree on the PR (`code-change` / `decision`). Forge fills
+# title + body from the live artifact (`body-from`), never pr-body.md.
 artifacts:
   outline:
     role: meta
@@ -223,6 +225,14 @@ close:
   fold-into: domain-tests
   area-field: area
   area-default: core
+  # drop-at is the only purge. Same PR as that sign, touched repo only.
+  drop:
+    write-prd: [outline]
+    promote: [prd-candidate]
+    prd-gate: [readiness-report, question-log]
+    last-wave: [spec, work-manifest, migration-plan, tests]
+    harvest: [learning-log]
+    closure: [prd, finding]
 
 canary:
   in-flight: keep-stamp
