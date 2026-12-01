@@ -39,9 +39,9 @@ key: `attestation`. Extra keys are closed. `gate` is the merge-gate id
 `pull-request` is the GitHub PR **number**. `repo` is `owner/name`. `head`
 is a 40-character commit SHA.
 
-Refuse if the pull request is still a **draft**. Mark-ready is a prior
-workflow node (`prd-mark-ready`, `spec-mark-ready`, `wave-mark-ready`);
-this skill does not mark the PR ready.
+Refuse if the pull request is still a **draft**. The PR must be
+reviewable. This pin opens ready PRs; this skill does not convert a
+draft. A hand-made draft is a failed sign.
 
 Digests follow `records.attestation.digest` in the contract (repo-root
 paths, UTF-8, `{path} {file-digest}` lines sorted, newline-joined, trailing
@@ -145,7 +145,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 3. Distinct decider: under `profile: mandate`, the author of the change
    **must** not be the decider. Refuse `author-is-decider` and stop. Under
    `profile: github`, prefer a distinct decider.
-4. Refuse a draft pull request. The mark-ready node runs first.
+4. Refuse a draft pull request. The PR must already be reviewable.
 5. Post the YAML as the Approve review body on the attested SHA. Do not
    treat a pull-request comment as the attestation.
 6. Do not apply v2 labels. On pass, v3 gate labels only

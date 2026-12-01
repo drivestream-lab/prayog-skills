@@ -1,4 +1,4 @@
-# Open Draft PR — result note
+# Open PR — result note
 
 This skill mutates GitHub only — it has **no workspace artifact**. Do not
 create a report file to hold this content; present it in chat and emit the
@@ -12,7 +12,7 @@ handoff below. `artifact.path` is `null` on every outcome.
 | Action | created / updated |
 | PR URL | {url} |
 | PR number | {number} |
-| Draft | true |
+| Draft | false |
 | Labels applied | {list from `apply_labels`} |
 | Labels removed | {list from `remove_labels`, or none} |
 | Head ref | {branch} |

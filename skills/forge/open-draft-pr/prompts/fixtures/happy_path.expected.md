@@ -1,6 +1,6 @@
 # Invoke: open-draft-pr
 
-You are executing the **open-draft-pr** skill (Open or update Draft PR + projection labels from handoff.forge.).
+You are executing the **open-draft-pr** skill (Open or update a ready PR + projection labels from handoff.forge.).
 
 ## Bound context
 - ticket: FORGE-1001

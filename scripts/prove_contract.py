@@ -440,24 +440,22 @@ def prove_workflow(workflow: dict, errors: list[str]) -> None:
     if nodes.get("stop", {}).get("type") != "stop":
         fail("missing stop node", errors)
 
-    for action, ready, gate, owner in (
-        ("prd-pr-action", "prd-mark-ready", "prd", "product"),
-        ("spec-pr-action", "spec-mark-ready", "spec", "engineering"),
-        ("wave-pr-action", "wave-mark-ready", "wave", "engineering"),
+    for banned in ("prd-mark-ready", "spec-mark-ready", "wave-mark-ready"):
+        if banned in nodes:
+            fail(f"v3 must not have {banned}", errors)
+    for action, gate in (
+        ("prd-pr-action", "prd"),
+        ("spec-pr-action", "spec"),
+        ("wave-pr-action", "wave"),
     ):
         opener = nodes.get(action) or {}
-        if (opener.get("outcomes") or {}).get("pass") != ready:
-            fail(f"{action} must pass to {ready}", errors)
-        marker = nodes.get(ready) or {}
-        if marker.get("type") != "external-action":
-            fail(f"missing mark-ready node {ready}", errors)
-        if marker.get("owner") != owner:
-            fail(f"{ready} owner must be {owner}", errors)
-        forge = marker.get("forge") or {}
-        if forge.get("action") != "mark_pr_ready":
-            fail(f"{ready} must mark_pr_ready", errors)
-        if (marker.get("outcomes") or {}).get("pass") != gate:
-            fail(f"{ready} must pass to {gate}", errors)
+        if (opener.get("outcomes") or {}).get("pass") != gate:
+            fail(f"{action} must pass to {gate}", errors)
+        forge = opener.get("forge") or {}
+        if forge.get("action") != "open_draft_pr":
+            fail(f"{action} must open_draft_pr", errors)
+        if forge.get("draft") is True:
+            fail(f"{action} must not set draft: true", errors)
 
     if "wave-accepted" in Path(ROOT / "workflow.yaml").read_text(encoding="utf-8"):
         fail("workflow.yaml still names wave-accepted", errors)

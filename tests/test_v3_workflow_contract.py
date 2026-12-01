@@ -94,19 +94,19 @@ class V3WorkflowContractTest(unittest.TestCase):
             with self.subTest(stage=stage):
                 self.assertIn("decider", nodes[stage])
 
-    def test_mark_ready_sits_between_draft_pr_and_gate(self) -> None:
+    def test_pr_action_opens_ready_onto_gate(self) -> None:
         nodes = self.workflow["nodes"]
-        for action, ready, gate, owner in (
-            ("prd-pr-action", "prd-mark-ready", "prd", "product"),
-            ("spec-pr-action", "spec-mark-ready", "spec", "engineering"),
-            ("wave-pr-action", "wave-mark-ready", "wave", "engineering"),
+        for banned in ("prd-mark-ready", "spec-mark-ready", "wave-mark-ready"):
+            self.assertNotIn(banned, nodes)
+        for action, gate in (
+            ("prd-pr-action", "prd"),
+            ("spec-pr-action", "spec"),
+            ("wave-pr-action", "wave"),
         ):
             with self.subTest(action=action):
-                self.assertEqual(nodes[action]["outcomes"]["pass"], ready)
-                self.assertEqual(nodes[ready]["type"], "external-action")
-                self.assertEqual(nodes[ready]["owner"], owner)
-                self.assertEqual(nodes[ready]["forge"]["action"], "mark_pr_ready")
-                self.assertEqual(nodes[ready]["outcomes"]["pass"], gate)
+                self.assertEqual(nodes[action]["outcomes"]["pass"], gate)
+                self.assertEqual(nodes[action]["forge"]["action"], "open_draft_pr")
+                self.assertIsNot(nodes[action]["forge"].get("draft"), True)
 
     def test_skill_dispatch_is_valid(self) -> None:
         for stage, node in self.workflow["nodes"].items():

@@ -90,6 +90,7 @@ check "no engg-reviews" bash -c '! test -d skills/engg-reviews'
 check "prd-candidate path in contract" grep -q 'path: docs/prd/{id}/{n}.md' delivery-contract.yaml
 check "write-prd names candidate folder" grep -q 'docs/prd/{id}/{n}.md' skills/write-prd/SKILL.md
 check "forge PRs do not require body_path" bash -c '! grep -q "body_path" workflow.yaml'
+check "workflow has no mark_pr_ready" bash -c '! grep -q "mark_pr_ready" workflow.yaml'
 
 printf '\npassed=%s failed=%s\n' "$pass" "$fail"
 if [[ "$fail" -ne 0 ]]; then

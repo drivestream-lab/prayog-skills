@@ -391,6 +391,8 @@ def prove_close_wave(text: str, errors: list[str]) -> None:
         fail("close-wave: must not write a file beside the spec", errors)
     if "handoff.forge" not in text or "wave-pr-action" not in text:
         fail("close-wave: missing v3 wave-pr forge baton", errors)
+    if "mark-ready" in text.lower():
+        fail("close-wave: must not require a mark-ready hop", errors)
 
 
 def prove_write_tests(text: str, errors: list[str]) -> None:
@@ -478,6 +480,15 @@ def main() -> int:
     ).read_text(encoding="utf-8")
     if "sdd-delivery/v3" not in open_pr_env:
         fail("open-draft-pr: envelope must be sdd-delivery/v3", errors)
+    open_pr = (ROOT / "skills/forge/open-draft-pr/SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    if "mark-ready" in open_pr.lower() or "mark_pr_ready" in open_pr:
+        fail("open-draft-pr: must not run a mark-ready hop", errors)
+    if "ready PR" not in open_pr and "reviewable" not in open_pr.lower():
+        fail("open-draft-pr: must open a ready/reviewable PR", errors)
+    if "draft: true" in open_pr:
+        fail("open-draft-pr: must not instruct draft: true", errors)
 
     meta_profile = ROOT / "profiles" / "meta-pm.yaml"
     app_profile = ROOT / "profiles" / "python-backend.yaml"

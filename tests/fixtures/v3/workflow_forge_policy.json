@@ -15,42 +15,27 @@
   },
   "external_action_authorization": {
     "prd-pr-action": "explicit",
-    "prd-mark-ready": "explicit",
     "spec-pr-action": "automated",
-    "spec-mark-ready": "explicit",
-    "wave-pr-action": "automated",
-    "wave-mark-ready": "explicit"
+    "wave-pr-action": "automated"
   },
   "external_action_forge": {
     "prd-pr-action": {
       "action": "open_draft_pr",
-      "draft": true,
+      "draft": false,
       "apply_labels": ["prd/revised"],
-      "requires": ["title", "body_path"]
-    },
-    "prd-mark-ready": {
-      "action": "mark_pr_ready",
-      "requires": ["pull-request"]
+      "requires": ["title"]
     },
     "spec-pr-action": {
       "action": "open_draft_pr",
-      "draft": true,
+      "draft": false,
       "apply_labels": ["spec/revised"],
-      "requires": ["title", "body_path"]
-    },
-    "spec-mark-ready": {
-      "action": "mark_pr_ready",
-      "requires": ["pull-request"]
+      "requires": ["title"]
     },
     "wave-pr-action": {
       "action": "open_draft_pr",
-      "draft": true,
+      "draft": false,
       "apply_labels": ["wave/revised"],
-      "requires": ["title", "body_path", "head_ref", "base_ref"]
-    },
-    "wave-mark-ready": {
-      "action": "mark_pr_ready",
-      "requires": ["pull-request"]
+      "requires": ["title", "head_ref", "base_ref"]
     }
   },
   "human_forge_skills": {

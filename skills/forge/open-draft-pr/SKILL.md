@@ -1,16 +1,17 @@
 ---
 name: open-draft-pr
 description: >-
-  Open or update a Draft pull request from a v3 handoff.forge baton
+  Open or update a ready pull request from a v3 handoff.forge baton
   (prd, spec, or wave). Title + body-from the live artifact + includable.
   Do not commit a pr-body.md. Orchestrators use ForgeClient instead.
 disable-model-invocation: true
 ---
 
-# Open Draft PR
+# Open PR
 
-Human-walker equivalent of Gateflow `ForgeClient` **open/update Draft PR**
-(`forge.action: open_draft_pr`).
+Human-walker equivalent of Gateflow `ForgeClient` **open/update a ready PR**
+(`forge.action: open_draft_pr`, pin `draft: false`). This hop **asks the
+gate**. Looking at papers happens on the branch before you run this skill.
 
 ## NON-NEGOTIABLE
 
@@ -20,14 +21,15 @@ Human-walker equivalent of Gateflow `ForgeClient` **open/update Draft PR**
    description is evidence-off-tree on GitHub.
 2. Merge pin policy with handoff: **pin wins** on `action`, `draft`,
    `apply_labels`, `remove_labels`.
-3. `action` must be `open_draft_pr`. Open or update a **Draft** PR when
-   `draft: true`.
+3. `action` must be `open_draft_pr`. Open or update a **ready PR**
+   (reviewable). Pin `draft: false`. Do not open a draft. This hop is the
+   ask; there is no second GitHub conversion step.
 4. Apply only projection labels from policy. **Never** apply `*-lgtm`.
 5. When **you** (human) run this skill: explicit user confirmation before
    mutate (chat yes / UI). Content skill recommendation is not authorization
    by itself. When the pin sets `authorization: automated` on the matching
    `external-action` (`spec-pr-action`, `wave-pr-action`), **Gateflow
-   ForgeClient** may open/update the Draft PR without interactive STOP —
+   ForgeClient** may open/update the ready PR without interactive STOP —
    that path does not invoke this skill. This skill remains human-confirm.
 6. Tool-neutral Forge tooling (`gh`, REST, …) — examples only.
 
@@ -45,15 +47,15 @@ Human-walker equivalent of Gateflow `ForgeClient` **open/update Draft PR**
 2. Ensure branch exists / matches readiness (without inventing policy).
    For `wave-pr-action`, require `head_ref` and `base_ref` from the handoff
    (wave branch → integration base).
-3. Create or update Draft PR (title, body from readiness).
+3. Create or update a **ready PR** (title, body from the live artifact).
 4. Apply `apply_labels`; remove `remove_labels` / obsolete projection labels
-   per pin. Wave Draft PRs typically carry no auto labels from the pin.
+   per pin.
 5. Report PR URL; emit forge-step handoff using
    [references/output-template.md](references/output-template.md) —
    `artifact.path` is `null` (this skill has no workspace artifact); do not
    invent a note file to hold the result.
-6. Never merge. Never apply `*-lgtm`. Wave merge stays human-only at
-   `wave-signoff`.
+6. Never merge. Never apply `*-lgtm`. Stop. Next is `/sign-gate` on that
+   reviewable PR.
 
 ## Workflow handoff
 

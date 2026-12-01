@@ -131,6 +131,7 @@ derived_labels:
 # No /purge skill. No git file for a pull-request description — that is
 # evidence-off-tree on the PR (`code-change` / `decision`). Forge fills
 # title + body from the live artifact (`body-from`), never pr-body.md.
+# The ask is a ready PR (pin draft: false). No mark-ready node.
 artifacts:
   outline:
     role: meta

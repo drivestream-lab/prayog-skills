@@ -19,6 +19,7 @@ that tag — not a reason to remount v2 skills here.
 | Tests | live scripts under `tests/verify`; human `/verify` removed already | `/write-tests` writes `tests/acceptance/{id}/` while open |
 | Build | `/pre-implement` → `/loop-spec` → `/ground-spec` | `/build-wave` → `/review-code` → `/close-wave` |
 | Gates | `type: human-checkpoint`; labels `impact-map-lgtm`, `spec-lgtm`, `wave-accepted` | `/sign-gate`; labels `prd/approved`, `spec/approved`, `wave/approved` |
+| Forge PR | Draft PR + `mark_pr_ready` | One **ready** PR asks the gate. `/open-draft-pr` (human confirm; ForgeClient when `automated`). No mark-ready node. |
 | Attestation | mixed | YAML on the **Approve review body**; `stamp.repo` is `owner/name` |
 | Board | `/create-board-tickets` after spec merge | `/sync-tickets` (one-way); last gate `done`/`stopped` **closes** the GitHub issue |
 | Closure | `/purge-initiative-artifacts-app` then `-meta` | **No purge skill.** Last `/sign-gate` folds tests and drops walk-time papers |

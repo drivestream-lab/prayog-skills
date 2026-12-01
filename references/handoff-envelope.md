@@ -96,7 +96,7 @@ handoff:
   external_action: true
   forge:
     action: open_draft_pr
-    draft: true
+    draft: false
     apply_labels:
       - spec-pending
     title: "Spec: INIT-001 — …"

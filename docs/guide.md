@@ -27,7 +27,7 @@ approval. No Mandate App. `sign-gate` still writes the attestation.
 | Answer questions | product-manager | grilling chat, or edit `questions.md` | fill `answer` on every `blocks: true` row (options, example, rec + why) |
 | Next candidate or promote | product-manager | `/write-prd` | `n+1` from those answers, or live `docs/prd/{id}.md` after PM names `n` |
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
-| Draft PR | product-manager | `/open-draft-pr` | draft into `develop`, label `prd/revised` |
+| Ask PRD | product-manager | `/open-draft-pr` | **ready** PR into `develop`, label `prd/revised` |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
 | Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` |
 | Tests | quality-engineer | `/write-tests` | `tests/acceptance/{id}/` |
@@ -86,9 +86,11 @@ Same style at **prd**, **spec**, and **wave**:
    `body-from` the live artifact, `includable`. Wave also fills
    `head_ref` and `base_ref`.
 2. `/commit-workspace` stages **only** `includable`.
-3. `/open-draft-pr` opens a **draft** into `develop`, label `{gate}/revised`.
+3. `/open-draft-pr` opens a **ready** PR into `develop`, label `{gate}/revised`.
    GitHub description is composed from `body-from`. No `pr-body.md` in git.
-4. Mark ready, then `/sign-gate`.
+   Human confirms this hop. Mandate ForgeClient does it when the pin says
+   `automated` (spec/wave). There is no mark-ready node.
+4. `/sign-gate` on that reviewable PR. A draft (hand-made) is refused.
 
 | Gate | Baton from | `body-from` | Label |
 |---|---|---|---|

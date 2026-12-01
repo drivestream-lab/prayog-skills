@@ -30,7 +30,6 @@ FORGE_ACTION_ENUM = frozenset(
     {
         "commit_workspace",
         "open_draft_pr",
-        "mark_pr_ready",
         "create_board_tickets",
         "update_board_status",
     }
