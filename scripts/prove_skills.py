@@ -335,8 +335,12 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: missing eval section", errors)
     if "do not call" not in text.lower():
         fail("run-readiness: must stop and not call write-prd in the same turn", errors)
-    if "PM answers in `questions.md` now" not in text and "answers in `questions.md`" not in text:
+    if "PM answers now" not in text and "answers in `questions.md`" not in text:
         fail("run-readiness: missing PM-answers-now stop line", errors)
+    if "start the interview" not in text.lower() and "start that interview" not in text.lower():
+        fail("run-readiness: must start grilling interview when installed", errors)
+    if "why" not in text.lower():
+        fail("run-readiness: recommendation must include why", errors)
     require_all(
         "run-readiness",
         text,

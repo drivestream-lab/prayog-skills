@@ -19,6 +19,7 @@ Pre-release on `contract-v3`. Does not move rc.1–rc.3. PRD candidates + readin
 - `/run-readiness` handover: recommend next round or named `n`. Questions require options + recommendation.
 - `/sign-gate` prd refuses `unpromoted-prd` and `unanswered-blocking-question`.
 - `/write-prd` `n>1` and promote refuse unanswered blocking questions; PM fills `questions.md` after `/run-readiness` stops.
+- When community `grilling` is installed, `/run-readiness` starts that interview (options, example, pros/cons, recommendation with why) and clerks answers into `questions.md`.
 
 ## [3.0.0-rc.3] — 2026-11-30
 

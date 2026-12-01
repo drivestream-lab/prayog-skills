@@ -23,8 +23,8 @@ approval. No Mandate App. `sign-gate` still writes the attestation.
 |---|---|---|---|
 | Outline | product-manager | `/write-outline` | `docs/outline/{id}.md` |
 | PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4) |
-| Readiness | principal-engineer | `/run-readiness` | score + questions; **stop** |
-| Answer questions | product-manager | edit `questions.md` | fill `answer` on every `blocks: true` row |
+| Readiness | principal-engineer | `/run-readiness` | score; if `/grilling` is installed, **start it**; else write `questions.md` and stop |
+| Answer questions | product-manager | grilling chat, or edit `questions.md` | fill `answer` on every `blocks: true` row (options, example, rec + why) |
 | Next candidate or promote | product-manager | `/write-prd` | `n+1` from those answers, or live `docs/prd/{id}.md` after PM names `n` |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
 | Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` |

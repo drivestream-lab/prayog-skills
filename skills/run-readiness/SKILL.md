@@ -30,8 +30,9 @@ Do not pick the winner.
 2. Candidates at `docs/prd/{id}/{n}.md` (`n` = 1..4). If only a live
    `docs/prd/{id}.md` exists (legacy), treat it as `n=1` and say so.
 3. Service catalogue / repo graph if present.
-4. Community skill `grilling` if installed (use it; persist **our**
-   question record). If missing, inline the same question shape.
+4. Community skill `grilling` if `.harness/skills/grilling/SKILL.md` (or
+   a runtime symlink) exists. **Start that interview in this turn.** If
+   missing, write `questions.md` and stop for the PM to edit the file.
 5. Enforcement profile — `mandate` or `github`.
 
 ## Eval loop
@@ -67,15 +68,35 @@ Priority: seam conflict → missing observable REQ → negative path.
 | question | the ask |
 | scenario | when it happens |
 | example | a concrete case the PM can paste into the PRD |
-| recommendation | preferred option id + one line |
+| recommendation | preferred option id **and why** (not the letter alone) |
 | options | A/B/C each with text, pros, cons |
 | raiser | principal-engineer |
 | blocks | true when spec would guess |
 | answer | filled by PM, or empty |
 | round | 1-based, matches candidate `n` |
 
-If `grilling` is installed, use it for the interview. Still write this
-record. Do not leave answers only in chat.
+### When `grilling` is installed
+
+Read `.harness/skills/grilling/SKILL.md` and **start the interview in
+this turn**. Do not dump a finished log and stop as if grilling already
+ran. Do not say "grilling isn't installed."
+
+Grilling rounds: ask the **frontier** (decisions whose prerequisites are
+settled). Wait for the PM. Then clerk their chat answers into
+`questions.md` `answer` fields and ask the next frontier. Cap **10**.
+
+Each frontier question in **chat** and in `questions.md` must include:
+
+- options A/B/C with text, **pros**, **cons**
+- a concrete **example** the PM can paste into the next candidate
+- **recommendation** = option id **and why**
+
+Persist the asked frontier to `questions.md` with empty `answer` until
+the PM replies. Chat-only answers do not count until clerked.
+
+### When `grilling` is not installed
+
+Write `questions.md` with empty answers. Stop. PM edits that file.
 
 `blocks: true` holds `/write-prd` for `n>1` and promote, and holds
 `/sign-gate` prd, until `answer` is non-empty. Filling `answer` is the
@@ -108,25 +129,29 @@ the section named.
 1. Write only the two readiness paths. Do not edit candidates or the live
    PRD. Do not promote.
 2. Include `impact`, `grounding`, `questions`, `eval`. Name any gap.
-3. Every question has options + recommendation + example. Missing any is
-   a failed run.
+3. Every question has options + recommendation **with why** + example.
+   Missing any is a failed run. If grilling is installed, start it.
 4. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.
 5. Same skill for a person and an agent.
 6. `sign-gate` at `prd` deletes this directory (`drop-at: prd-gate`).
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Score candidates. Write report +
-questions. Recommend next round or promote. Stop. Do not call
-`/write-prd`. Do not fill `answer`. Last line of the report: **PM
-answers in `questions.md` now**, then `/write-prd`.
+**Person.** Open this `SKILL.md`. Score candidates. Write the report.
+If grilling is installed: start the grilling round in this turn, persist
+the frontier to `questions.md`, wait. If not: write `questions.md` and
+stop. Do not call `/write-prd`. Do not invent `answer`. Last line of the
+report: **PM answers now** (grilling chat, or `questions.md`), then
+`/write-prd`.
 
-**Agent.** Same steps, same paths, same stamp. Same stop.
+**Agent.** Same steps, same paths, same stamp. Same stop. Clerk grilling
+replies into `questions.md` after the PM answers. Do not skip the wait.
 
 ## This pin
 
 This skill owns readiness. Frozen v0.5.6 packages are **not** on this
-tree. Community `grilling` is optional compose, not a v2 remount.
+tree. Community `grilling` is optional compose: when installed, this
+skill **starts** it. Not a v2 remount.
 
 ## Enforcement profiles
 
