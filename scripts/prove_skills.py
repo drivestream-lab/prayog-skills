@@ -341,6 +341,10 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must start grilling interview when installed", errors)
     if "why" not in text.lower():
         fail("run-readiness: recommendation must include why", errors)
+    if "**Pros:**" not in text or "**Cons:**" not in text:
+        fail("run-readiness: grilling chat template must show Pros and Cons", errors)
+    if "**Why:**" not in text:
+        fail("run-readiness: grilling chat template must show Why", errors)
     require_all(
         "run-readiness",
         text,

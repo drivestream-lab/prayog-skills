@@ -77,22 +77,40 @@ Priority: seam conflict → missing observable REQ → negative path.
 
 ### When `grilling` is installed
 
-Read `.harness/skills/grilling/SKILL.md` and **start the interview in
-this turn**. Do not dump a finished log and stop as if grilling already
-ran. Do not say "grilling isn't installed."
+Read `.harness/skills/grilling/SKILL.md` for **rounds, frontier, and
+wait**. Do not copy grilling's short question body. Native grilling
+omits pros/cons; **this skill supplies them**. A chat round that lists
+A/B/C as one-liners with no **Pros:** / **Cons:** is a failed run. A
+`➡️` that is only a letter with no **Why:** is a failed run.
 
-Grilling rounds: ask the **frontier** (decisions whose prerequisites are
-settled). Wait for the PM. Then clerk their chat answers into
-`questions.md` `answer` fields and ask the next frontier. Cap **10**.
+Start the interview in this turn. Do not dump a finished log and stop.
+Do not say "grilling isn't installed."
 
-Each frontier question in **chat** and in `questions.md` must include:
+Each frontier question in **chat** must use this body (then persist the
+same fields in `questions.md`):
 
-- options A/B/C with text, **pros**, **cons**
-- a concrete **example** the PM can paste into the next candidate
-- **recommendation** = option id **and why**
+```
+❓ Qn — <title>
+<scenario>
 
-Persist the asked frontier to `questions.md` with empty `answer` until
-the PM replies. Chat-only answers do not count until clerked.
+**A.** <text>
+**Pros:** <one line>
+**Cons:** <one line>
+**B.** <text>
+**Pros:** <one line>
+**Cons:** <one line>
+**C.** <text>
+**Pros:** <one line>
+**Cons:** <one line>
+
+**Example:** <pasteable into the next candidate>
+
+➡️ **Recommendation: <A|B|C>**
+**Why:** <why this option, not the others>
+```
+
+Wait for the PM. Clerk chat answers into `questions.md`. Then the next
+frontier. Cap **10**.
 
 ### When `grilling` is not installed
 
@@ -129,8 +147,10 @@ the section named.
 1. Write only the two readiness paths. Do not edit candidates or the live
    PRD. Do not promote.
 2. Include `impact`, `grounding`, `questions`, `eval`. Name any gap.
-3. Every question has options + recommendation **with why** + example.
-   Missing any is a failed run. If grilling is installed, start it.
+3. Every question has options with **Pros:** and **Cons:**, an
+   **Example:**, and **Recommendation** plus **Why:**. Missing any, in
+   chat or in `questions.md`, is a failed run. If grilling is installed,
+   start it with that body.
 4. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.
 5. Same skill for a person and an agent.
 6. `sign-gate` at `prd` deletes this directory (`drop-at: prd-gate`).
