@@ -123,6 +123,8 @@ def prove_review_spec(text: str, errors: list[str]) -> None:
         fail("review-spec: LEARN clerk needs learnings.yaml and human-artifact", errors)
     if "write-spec" not in text:
         fail("review-spec: LEARN skill must accuse write-spec, not this reviewer", errors)
+    if "handoff.forge" not in text or "body-from" not in text:
+        fail("review-spec: missing v3 spec-pr forge baton", errors)
 
 
 def prove_write_outline(text: str, errors: list[str]) -> None:
@@ -387,6 +389,8 @@ def prove_close_wave(text: str, errors: list[str]) -> None:
         fail("close-wave: must not keep a Ground-Report on develop", errors)
     if "and/or beside the spec" in text.lower():
         fail("close-wave: must not write a file beside the spec", errors)
+    if "handoff.forge" not in text or "wave-pr-action" not in text:
+        fail("close-wave: missing v3 wave-pr forge baton", errors)
 
 
 def prove_write_tests(text: str, errors: list[str]) -> None:

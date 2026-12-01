@@ -33,6 +33,34 @@ Removing one fails with the section named.
 Do **not** write a Ground-Report or a file beside the spec on `develop`.
 When Mandate produced `mandate-verify-bundle`, link it from the PR.
 
+### Forge baton (pass)
+
+Emit `handoff.forge`. Same style as `/write-prd`. Closeout stays on the
+pull-request. Do not write `pr-body.md`.
+
+```yaml
+handoff:
+  contract: sdd-delivery/v3
+  stage: close-wave
+  outcome: pass
+  artifact:
+    path: null
+  next_candidates:
+    - wave-pr-action
+  human_checkpoint: true
+  external_action: true
+  forge:
+    action: open_draft_pr
+    draft: true
+    apply_labels: [wave/revised]
+    title: "wave: {id}"
+    body-from: docs/spec/{id}/spec.md
+    head_ref: {wave-branch}
+    base_ref: develop
+    includable:
+      - (paths this wave actually changed)
+```
+
 ## Stamp
 
 Write these fields on the closeout. `skill` is this skill.
@@ -65,8 +93,9 @@ Write these fields on the closeout. `skill` is this skill.
 ## How to run
 
 **Person.** Open this `SKILL.md`. Check each task's proof against the
-spec. Write `requirements-met` and `leftover-risk`. Stamp. Stop. Next:
-wave `sign-gate`.
+spec. Write `requirements-met` and `leftover-risk`. Stamp. Emit the
+wave-pr baton. Stop. Next: `/commit-workspace` then `/open-draft-pr`,
+then mark-ready, then wave `/sign-gate`.
 
 **Agent.** Read this `SKILL.md` and do the same steps.
 

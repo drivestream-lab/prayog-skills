@@ -78,6 +78,24 @@ on meta.
 
 Do not add `pr-body.md`. Forge composes the PR body from the live artifact.
 
+## Forge pull requests
+
+Same style at **prd**, **spec**, and **wave**:
+
+1. Content skill emits `sdd-delivery/v3` `handoff.forge`: `title`,
+   `body-from` the live artifact, `includable`. Wave also fills
+   `head_ref` and `base_ref`.
+2. `/commit-workspace` stages **only** `includable`.
+3. `/open-draft-pr` opens a **draft** into `develop`, label `{gate}/revised`.
+   GitHub description is composed from `body-from`. No `pr-body.md` in git.
+4. Mark ready, then `/sign-gate`.
+
+| Gate | Baton from | `body-from` | Label |
+|---|---|---|---|
+| prd | `/write-prd` promote | `docs/prd/{id}.md` | `prd/revised` |
+| spec | `/review-spec` | `docs/spec/{id}/spec.md` | `spec/revised` |
+| wave | `/close-wave` | `docs/spec/{id}/spec.md` | `wave/revised` |
+
 ## Sign
 
 `/sign-gate` writes YAML `attestation` on the Approve review. `stamp.repo` and

@@ -1,10 +1,9 @@
 ---
 name: open-draft-pr
 description: >-
-  Open or update a Draft pull request and apply projection labels from pin ⋉
-  handoff.forge (human walker). Use after v3 `/write-prd` promote (title +
-  body-from the live artifact + includable). Do not commit a pr-body.md.
-  Orchestrators use ForgeClient instead — do not auto-invoke this skill.
+  Open or update a Draft pull request from a v3 handoff.forge baton
+  (prd, spec, or wave). Title + body-from the live artifact + includable.
+  Do not commit a pr-body.md. Orchestrators use ForgeClient instead.
 disable-model-invocation: true
 ---
 

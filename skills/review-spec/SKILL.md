@@ -45,6 +45,34 @@ When the spec is **revised**, append one row to
 or `spec/revised`). `skill` is `write-spec` (the producer), not this
 reviewer. No questionnaire. The producing skill does not grade itself.
 
+### Forge baton (pass)
+
+Emit `handoff.forge`. Same style as `/write-prd`. GitHub PR body is
+evidence-off-tree.
+
+```yaml
+handoff:
+  contract: sdd-delivery/v3
+  stage: review-spec
+  outcome: pass
+  artifact:
+    path: docs/spec/{id}/spec.md
+  next_candidates:
+    - spec-pr-action
+  human_checkpoint: true
+  external_action: true
+  forge:
+    action: open_draft_pr
+    draft: true
+    apply_labels: [spec/revised]
+    title: "spec: {id}"
+    body-from: docs/spec/{id}/spec.md
+    includable:
+      - docs/spec/{id}/spec.md
+      - docs/spec/{id}/manifest.yaml
+      - tests/acceptance/{id}/
+```
+
 If this review names reviewers, read **REVIEWERS from the base branch
 (`develop`)**, never from the PR under review. Blocking vs advisory as
 written on that file. Consume REVIEWERS / generated CODEOWNERS; do not
@@ -79,10 +107,11 @@ Write these fields on the decision. `skill` is this skill.
 
 **Person.** Open this `SKILL.md`. Read spec, manifest, tests, and the
 codebase. Write the tech-review with `gaps`, `risks`, `harness`. Stamp.
-Stop. Next: spec `sign-gate`.
+Emit the spec-pr baton. Stop. Next: `/commit-workspace` then
+`/open-draft-pr` (not `sign-gate` yet).
 
-**Agent.** Read this `SKILL.md` and do the same steps on the same
-pull-request.
+**Agent.** Read this `SKILL.md` and do the same steps. Do not open the PR
+here. Do not write `pr-body.md`.
 
 ## This pin
 
