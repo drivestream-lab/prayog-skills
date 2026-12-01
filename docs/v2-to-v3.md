@@ -13,7 +13,7 @@ that tag — not a reason to remount v2 skills here.
 |---|---|---|
 | Contract | `sdd-delivery/v2` | `sdd-delivery/v3` |
 | Skill path | `skills/{requirements,development,forge}/<name>/` | `skills/{name}/` |
-| PM start | `/prd-think` → `/prd-quality` → `/validate-requirements` | `/write-outline` → `/write-prd` `n` → `/run-readiness` (stop) → PM fills `questions.md` → **revise** latest `n` (or `n+1` only for a different shape) or promote |
+| PM start | `/prd-think` → `/prd-quality` → `/validate-requirements` | `/write-outline` → `/write-prd` `n` → `/run-readiness` (grill + **red-team rival** `n+1`) → revise answers in place → promote named `n` |
 | Grounding | `/prd-impact-map`, engg-reviews questions | `/run-readiness` |
 | Spec | `/spec-draft` → `/initiative-feasibility` → `/spec-technical-review` → `/spec-implementation-plan` | `/write-spec` (+ `manifest.yaml`) → `/review-spec` |
 | Tests | live scripts under `tests/verify`; human `/verify` removed already | `/write-tests` writes `tests/acceptance/{id}/` while open |

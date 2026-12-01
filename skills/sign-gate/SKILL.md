@@ -96,7 +96,9 @@ Refuse a document missing a required section, **naming the gap**:
 - prd: intent, requirements, journeys, constraints, open-questions, job,
   actors, non-goals. Refuse if live `docs/prd/{id}.md` is missing
   (unpromoted candidates only). Refuse if `docs/readiness/{id}/questions.md`
-  has `blocks: true` and empty `answer`.
+  has `blocks: true` and empty `answer`. Refuse `unred-teamed-prd` if
+  the readiness report scored only one candidate and has no
+  `red-team: skip`.
 - spec: behaviour, interfaces, data, acceptance-tests, waves
 - work-manifest: refuse a task without exit-criteria or proof
 
@@ -131,7 +133,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | sign-gate |
-| skill-version | 3.0.0-rc.4 |
+| skill-version | 3.0.0-rc.5 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the repository of this pull-request |

@@ -519,6 +519,7 @@ nodes:
     produces: [readiness-report, question-log]
     outcomes:
       pass: prd-pr-action
+      findings: write-prd
       needs-input: run-readiness
       failed: stop
 

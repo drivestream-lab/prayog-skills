@@ -22,21 +22,22 @@ the answers. `n-max` stays 4. Never emit `{n}>4`.
 Three modes:
 
 1. **Draft** — next free `docs/prd/{id}/{n}.md` (`n` is 1..4). Use for
-   `n=1`, or for `n+1` only when `/run-readiness` named a **different
-   product shape** and `n < 4`. Never overwrite an **earlier** `n`.
-   Never write `docs/prd/{id}.md` in this mode.
+   `n=1`, or for `n+1` when `/run-readiness` named a **different product
+   shape** (red-team rival) and `n < 4`. Never overwrite an **earlier**
+   `n`. Never write `docs/prd/{id}.md` in this mode.
 2. **Revise** — default after `/run-readiness` when blocking `answer`
    rows are filled. Fold those answers into the **latest**
    `docs/prd/{id}/{n}.md` only. Allowed at `n=4`. Do not open `{n+1}`
    to fold. Refuse `unanswered-blocking-question` if any `blocks: true`
    row has an empty `answer`.
 3. **Promote** — only after `/run-readiness` and the PM (human or agent)
-   **names** `n`. Copy that file to `docs/prd/{id}.md`, then apply every
-   answered blocking question into the live PRD so it is not stale vs
-   `questions.md`. Delete `docs/prd/{id}/` in the same change
-   (`drop-at: promote`). Emit `handoff.forge` for `/commit-workspace`
-   then `/open-draft-pr`. Do not open the PR here. Do not write
-   `pr-body.md`.
+   **names** `n`. Refuse `unred-teamed-prd` if there is only one
+   candidate and the readiness report has no `red-team: skip`. Copy that
+   file to `docs/prd/{id}.md`, then apply every answered blocking
+   question into the live PRD so it is not stale vs `questions.md`.
+   Delete `docs/prd/{id}/` in the same change (`drop-at: promote`). Emit
+   `handoff.forge` for `/commit-workspace` then `/open-draft-pr`. Do not
+   open the PR here. Do not write `pr-body.md`.
 
 If the live PRD already exists and the user is not drafting a new `n`,
 do **not** rewrite it. Emit the same baton so a human can re-run forge
@@ -172,18 +173,23 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
     baton.
 12. After answers, default is **revise** latest `n`. Opening `{n+1}`
     only to store those answers is a failed run.
+13. Refuse `unred-teamed-prd` on promote of a lone candidate unless the
+    report clerks `red-team: skip`. When PE named a rival shape, draft
+    `{n+1}` — that is red team, not folding.
 
 ## How to run
 
 **Person.** Open this `SKILL.md`. If no candidate exists, draft `n=1`.
 If blocking answers are filled and the PE did not name a different
-shape, **revise** the latest `{n}`. If the PE named a different shape
-and `n < 4`, draft the next free `{n}`. Never draft `{n}>4`; at
+shape, **revise** the latest `{n}`. If the PE named a rival shape
+(red team) and `n < 4`, draft the next free `{n}` from that alternative
+path — do not copy `{n-1}` and relabel it. Never draft `{n}>4`; at
 `n=4` always revise. If the user named a candidate to promote, promote
-(fold answers into the live PRD). Stop when any blocking `answer` is
-empty — that is the PM's turn, not this skill. After draft or revise:
-`/run-readiness`. After promote: emit the forge baton. Next:
-`/commit-workspace` then `/open-draft-pr`. Not `/run-readiness`.
+only after red team (2+ candidates) or `red-team: skip`. Fold answers
+into the live PRD. Stop when any blocking `answer` is empty — that is
+the PM's turn, not this skill. After draft or revise: `/run-readiness`.
+After promote: emit the forge baton. Next: `/commit-workspace` then
+`/open-draft-pr`. Not `/run-readiness`.
 
 **Agent.** Same steps, same paths, same stamp. Do not fill `answer` for
 the PM. Do not draft `n+1` in the same turn as `/run-readiness`. Do not

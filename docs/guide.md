@@ -23,9 +23,11 @@ approval. No Mandate App. `sign-gate` still writes the attestation.
 |---|---|---|---|
 | Outline | product-manager | `/write-outline` | `docs/outline/{id}.md` |
 | PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4) |
-| Readiness | principal-engineer | `/run-readiness` | score; if `/grilling` is installed, **start it**; else write `questions.md` and stop |
+| Readiness | principal-engineer | `/run-readiness` | score; grilling interview; after handover yes on one `n`, **red-team** a rival shape |
 | Answer questions | product-manager | grilling chat, or edit `questions.md` | fill `answer` on every `blocks: true` row (options, example, rec + why) |
-| Fold answers or promote | product-manager | `/write-prd` | **revise** latest `n` from those answers (default); `n+1` only for a different shape; live `docs/prd/{id}.md` after PM names `n` |
+| Fold answers | product-manager | `/write-prd` | **revise** latest `n` from those answers |
+| Red-team rival | product-manager | `/write-prd` | `n+1` from the named rival shape (or clerk `red-team: skip`) |
+| Promote | product-manager | `/write-prd` | live `docs/prd/{id}.md` after PM names `n` (2+ candidates, or skip) |
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-draft-pr` | **ready** PR into `develop`, label `prd/revised` |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |

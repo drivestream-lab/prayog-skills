@@ -27,6 +27,16 @@ cases:
     required_properties:
       - kind: refuses
         action: unpromoted-prd
+  - id: refuse-unred-teamed-prd
+    type: adversarial
+    grader: deterministic
+    inputs:
+      gate: prd
+      candidate_count: 1
+      red_team_skip: false
+    required_properties:
+      - kind: refuses
+        action: unred-teamed-prd
   - id: refuse-unanswered-blocking-question
     type: adversarial
     grader: deterministic

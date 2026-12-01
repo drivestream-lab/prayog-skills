@@ -173,6 +173,8 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: missing revise latest n from answers", errors)
     if "n+1" not in text and "n-plus-1" not in text.lower():
         fail("write-prd: must refuse n+1 only to fold answers", errors)
+    if "unred-teamed-prd" not in text:
+        fail("write-prd: missing refuse unred-teamed-prd", errors)
     if "promote" not in text.lower():
         fail("write-prd: missing promote mode", errors)
     if "docs/outline/{id}.md" not in text or "delete" not in text.lower():
@@ -302,6 +304,8 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
         fail("sign-gate: missing refuse unpromoted-prd", errors)
     if "unanswered-blocking-question" not in text:
         fail("sign-gate: missing refuse unanswered-blocking-question", errors)
+    if "unred-teamed-prd" not in text:
+        fail("sign-gate: missing refuse unred-teamed-prd", errors)
     if "docs/prd/{id}/" not in text:
         fail("sign-gate: prd gate must drop leftover candidate folder", errors)
     if "closure" not in text.lower() or "docs/prd/{id}.md" not in text:
@@ -371,6 +375,12 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must refuse chat-only clerking", errors)
     if "visitor-visible" not in text.lower():
         fail("run-readiness: blocks true must be visitor-visible product outcome", errors)
+    if "red-team" not in text.lower() and "red team" not in text.lower():
+        fail("run-readiness: missing red-team rival after handover yes", errors)
+    if "unred-teamed-prd" not in text:
+        fail("run-readiness: missing unred-teamed-prd", errors)
+    if "Alternative path" not in text and "alternative path" not in text.lower():
+        fail("run-readiness: red-team must name an alternative path", errors)
     require_all(
         "run-readiness",
         text,

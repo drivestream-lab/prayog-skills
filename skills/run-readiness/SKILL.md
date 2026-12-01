@@ -2,11 +2,11 @@
 name: run-readiness
 description: >-
   Score PRD candidates at docs/prd/{id}/{n}.md: structure table, question
-  log with recommendation and options. Exhaust blocking questions, then
-  recommend revise of the latest n (fold answers). Recommend n+1 only for
-  a different product shape (n-max 4), or which n to promote. Use after
-  write-prd, before promote and the prd gate. PE evaluates; this skill
-  does not write the candidate or the live PRD.
+  log, grilling, and a red-team rival. Exhaust blocking questions, then
+  recommend revise of the latest n (fold answers). After handover yes on
+  one candidate, name a different product shape for n+1 unless the PM
+  skips. Then recommend which n to promote. Use after write-prd, before
+  the prd gate. PE evaluates; this skill does not write the candidate.
 disable-model-invocation: true
 ---
 
@@ -20,8 +20,14 @@ agent) answers questions and names which `n` to promote.
 `{n}` is a rival product shape, not a revision number. This skill asks
 the blocking frontier against the **latest** candidate, clerks answers
 into `questions.md`, then recommends `/write-prd` **revise** that `n`.
-It does not burn `n+1` to store those answers. `n-max` stays 4. Never
-invent `n=5`.
+It does not burn `n+1` to store those answers.
+
+After a revised candidate is handover **yes** and it is the only file,
+this skill **red-teams** it (compose of
+[vshrinath/virtual-product-factory `@red-team`](https://github.com/vshrinath/virtual-product-factory/blob/master/skills/red-team/SKILL.md),
+MIT). Name one different job/shape for `n+1`. Do not promote a lone
+candidate. `n-max` stays 4. Never invent `n=5`. Grilling is the
+interview. Red team is the rival draft. Do not collapse them.
 
 Two outputs:
 
@@ -50,16 +56,17 @@ Score the **latest** `n` first (blind against the structure bar). Then:
 |---|---|
 | handover **no**, blocking `answer` empty | Interview. Clerk each answer into `questions.md`. Do not recommend `n+1`. Do not call `/write-prd`. |
 | question set done, answers filled, not yet in the latest candidate | Recommend `/write-prd` **revise** latest `n`. Do not recommend `n+1`. |
-| after a revise, the **job/shape** is wrong and `n < 4` | Recommend `n+1` as a rival draft. Name how the shape differs. |
+| handover **yes**, only one candidate, `n < 4`, no PM skip | Red-team that `n`. Name one rival job/shape. Recommend `/write-prd` `n+1`. Do **not** recommend promote. |
+| handover **yes** on 2+ candidates | Recommend one `n` with why (compare). PM may choose otherwise. |
+| PM recorded `red-team: skip` with why | Recommend promote the named `n`. |
 | handover **no** and `n = 4` | Recommend revise `n=4`. Never invent `n=5`. If leftover gaps are spec HOW, set `blocks: false`. |
-| handover **yes** and only one candidate | Recommend promote that `n`. |
-| handover **yes** on 2+ candidates | Recommend one `n` with why. PM may choose otherwise. |
 
 After this skill stops, the **PM turn** is to fill `answer` on every
-`blocks: true` row in `questions.md` if a row is still empty. Then
-`/write-prd` **revise** the latest `n` (or promote when handover is yes
-and the PM names `n`). Do not draft or promote in this turn. Do not
-call `/write-prd` during the interview.
+`blocks: true` row if a row is still empty, then `/write-prd` **revise**;
+or to draft `n+1` when this report named a rival shape; or to **skip**
+red team (clerk `red-team: skip` and why) and then name `n` to promote.
+Do not draft or promote in this turn. Do not call `/write-prd` during
+the interview.
 
 Handover **yes** = `/write-spec` would not guess a visitor-visible
 product outcome of this job: capabilities, observable requirements,
@@ -150,8 +157,28 @@ not count.
 the section named.
 
 `eval` must include: per-`n` structure table, handover yes/no, recommend
-(revise latest `n`, or next round `n+1` only for a different shape, or
-promote `n`).
+(revise latest `n`, or `n+1` as a named rival shape, or promote `n` after
+red team or skip).
+
+### Red team (after handover yes on one candidate)
+
+Do not write the rival PRD. Name the shape. `write-prd` authors `n+1`.
+
+Required subsection **`red-team`** in the report (failed run if missing
+when only one candidate is handover yes and the PM has not skipped):
+
+1. **Why** — if this job did not exist, what happens? Observed pain or assumed?
+2. **Simplicity** — what is the no-build or smaller job, and why is it insufficient?
+3. **Tradeoff** — explicit costs of *this* shape (complexity, maintenance, visitor load).
+4. **Assumption** — one requirement treated as settled with no evidence. `Assumption: [X]. Evidence: None / Weak / Anecdotal.`
+5. **Failure** — Easy / Hard / Irreversible to un-build, and why.
+6. **Alternative path** — one different **job/shape** for `n+1` (not the same echo plus more REQs). One or two sentences the PM can hand to `/write-prd`.
+
+Verdict in the report: `RIVAL` (recommend `n+1`) or `SKIP` only when the PM
+said skip. A lone handover-yes with no `red-team` section is a failed run.
+
+PM skip: clerk `red-team: skip` plus why into `questions.md` (or the report)
+in the same turn. Chat-only skip is a failed run.
 
 ## Stamp
 
@@ -182,6 +209,8 @@ promote `n`).
    Chat-only clerking is a failed run.
 8. Do not recommend `n+1` to fold answers. That is revise. Do not invent
    `n=5`.
+9. Do not recommend promote of a lone candidate. Red-team a rival `n+1`
+   or clerk `red-team: skip`. `unred-teamed-prd` is a failed run.
 
 ## How to run
 
@@ -192,9 +221,10 @@ wait. After each answer, one-sentence recap, clerk `answer` into
 Do not call `/write-prd` during the interview. Do not invent `answer`.
 Do not emit `open_draft_pr`. After the last answer: **PM answers now**
 if a blocking row is still empty; if answers are filled, `/write-prd`
-**revise** latest `n`; if handover is **yes**, `/write-prd` **promote**
-(that skill emits the PR baton). Recommend `n+1` only for a different
-product shape and only when `n < 4`.
+**revise** latest `n`; if handover is **yes** on one candidate, red-team
+and recommend `/write-prd` `n+1` (named rival shape) unless the PM
+skips; if 2+ candidates (or skip), `/write-prd` **promote** the named
+`n` (that skill emits the PR baton).
 
 **Agent.** Same steps. Same wait. Never put two questions in one reply.
 
@@ -202,7 +232,9 @@ product shape and only when `n < 4`.
 
 This skill owns readiness. Frozen v0.5.6 packages are **not** on this
 tree. Community `grilling` is optional compose: when installed, this
-skill **starts** it. Not a v2 remount.
+skill **starts** it. Red team is compose of virtual-product-factory
+`@red-team` (MIT): the five tests plus one alternative path. Not a v2
+remount of `/prd-think`.
 
 ## Enforcement profiles
 
