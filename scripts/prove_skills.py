@@ -175,6 +175,14 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: missing refuse unanswered-blocking-question", errors)
     if "owner/name" not in text:
         fail("write-prd: stamp repo must be owner/name", errors)
+    if "docs/readiness/{id}/pr-body.md" not in text:
+        fail("write-prd: missing pr-body.md for open-draft-pr", errors)
+    if "handoff.forge" not in text:
+        fail("write-prd: missing handoff.forge baton", errors)
+    if "includable" not in text:
+        fail("write-prd: missing forge.includable allowlist", errors)
+    if "sdd-delivery/v3" not in text:
+        fail("write-prd: handoff contract must be sdd-delivery/v3", errors)
 
 
 def prove_write_spec(text: str, errors: list[str]) -> None:
@@ -449,6 +457,21 @@ def main() -> int:
         prove_run_readiness(texts["run-readiness"], errors)
     if "close-wave" in texts:
         prove_close_wave(texts["close-wave"], errors)
+
+    commit_ws = (ROOT / "skills/forge/commit-workspace/SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    if "sdd-delivery/v3" not in (
+        ROOT / "skills/forge/commit-workspace/references/output-template.md"
+    ).read_text(encoding="utf-8"):
+        fail("commit-workspace: envelope must be sdd-delivery/v3", errors)
+    if "includable" not in commit_ws.lower() and "unstaged" not in commit_ws.lower():
+        fail("commit-workspace: must leave non-includable files unstaged", errors)
+    open_pr_env = (
+        ROOT / "skills/forge/open-draft-pr/references/output-template.md"
+    ).read_text(encoding="utf-8")
+    if "sdd-delivery/v3" not in open_pr_env:
+        fail("open-draft-pr: envelope must be sdd-delivery/v3", errors)
 
     meta_profile = ROOT / "profiles" / "meta-pm.yaml"
     app_profile = ROOT / "profiles" / "python-backend.yaml"

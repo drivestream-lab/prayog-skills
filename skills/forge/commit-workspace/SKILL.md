@@ -26,6 +26,11 @@ Human-walker equivalent of Gateflow `ForgeClient` **commit workspace**
 6. Never apply approval labels (`*-lgtm`).
 7. Use available Forge tooling in this environment (git remote APIs, `gh`, …)
    as examples — tool-neutral. Do not assume a specific CLI exists.
+8. Envelope contract is **`sdd-delivery/v3`**. Do not emit `sdd-delivery/v2`.
+9. **Includable paths only.** If the content handoff has `forge.includable`,
+   stage those paths and nothing else. Dirty harness, pin, submodule,
+   `AGENTS.md`, `.gitmodules`, and `config/` stay **unstaged**. Do not
+   `git add -A` or `git add .`.
 
 ## Inputs
 
@@ -36,8 +41,11 @@ Human-walker equivalent of Gateflow `ForgeClient` **commit workspace**
 ## Process
 
 1. Resolve prior stage + `commit_workspace` policy from the pin.
-2. Determine includable paths (respect `.gitignore` / harness norms).
-3. Publish to the bound head when policy allows.
+2. Determine includable paths: `handoff.forge.includable` if present,
+   else the content stage's contract artifact paths. Never the rest of
+   the dirty tree.
+3. `git add` only those paths. Publish to the bound head when policy
+   allows. Leave every other local file unstaged.
 4. Report the result and emit `handoff:` for this forge step using
    [references/output-template.md](references/output-template.md) —
    `artifact.path` is `null` (this skill has no workspace artifact, including

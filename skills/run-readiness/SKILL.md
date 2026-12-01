@@ -163,9 +163,11 @@ the section named.
 **Person.** Open this `SKILL.md`. Score candidates. Write the report.
 If grilling is installed: ask **Q1 only** in this turn (table + why),
 wait. After each answer, one-sentence recap, clerk, next question. If
-not: write `questions.md` and stop. Do not call `/write-prd`. Do not
-invent `answer`. Last line of the report: **PM answers now**, then
-`/write-prd`.
+not: write `questions.md` and stop. Do not call `/write-prd` during the
+interview. Do not invent `answer`. Do not emit `open_draft_pr`. After
+the last answer: **PM answers now** if a blocking row is still empty;
+if handover is **no**, `/write-prd` for `n+1`; if **yes**, `/write-prd`
+**promote** (that skill emits the PR baton).
 
 **Agent.** Same steps. Same wait. Never put two questions in one reply.
 

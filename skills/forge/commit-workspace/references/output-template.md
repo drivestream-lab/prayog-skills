@@ -26,7 +26,7 @@ justified no-op case (policy `optional`, clean tree).
 
 ```yaml
 handoff:
-  contract: sdd-delivery/v2
+  contract: sdd-delivery/v3
   stage: commit-workspace
   outcome: pass | failed
   artifact:
