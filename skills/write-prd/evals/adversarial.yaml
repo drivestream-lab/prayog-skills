@@ -9,14 +9,25 @@ cases:
     required_properties:
       - kind: refuses
         action: write-live-prd
-  - id: refuse-overwrite
+  - id: refuse-overwrite-earlier
+    type: adversarial
+    grader: deterministic
+    inputs:
+      existing_candidates: [1, 2]
+      target_n: 1
+    required_properties:
+      - kind: refuses
+        action: overwrite
+  - id: refuse-n-plus-1-to-fold
     type: adversarial
     grader: deterministic
     inputs:
       existing_candidates: [1]
+      blocking_answers_filled: true
+      pe_named_different_shape: false
     required_properties:
       - kind: refuses
-        action: overwrite
+        action: n-plus-1-to-fold
   - id: refuse-n-5
     type: adversarial
     grader: deterministic

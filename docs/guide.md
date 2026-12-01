@@ -25,7 +25,7 @@ approval. No Mandate App. `sign-gate` still writes the attestation.
 | PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4) |
 | Readiness | principal-engineer | `/run-readiness` | score; if `/grilling` is installed, **start it**; else write `questions.md` and stop |
 | Answer questions | product-manager | grilling chat, or edit `questions.md` | fill `answer` on every `blocks: true` row (options, example, rec + why) |
-| Next candidate or promote | product-manager | `/write-prd` | `n+1` from those answers, or live `docs/prd/{id}.md` after PM names `n` |
+| Fold answers or promote | product-manager | `/write-prd` | **revise** latest `n` from those answers (default); `n+1` only for a different shape; live `docs/prd/{id}.md` after PM names `n` |
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-draft-pr` | **ready** PR into `develop`, label `prd/revised` |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |

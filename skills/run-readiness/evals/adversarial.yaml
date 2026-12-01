@@ -27,6 +27,25 @@ cases:
     required_properties:
       - kind: refuses
         action: n-max
+  - id: refuse-n-plus-1-to-fold
+    type: adversarial
+    grader: deterministic
+    inputs:
+      latest_n: 2
+      blocking_answers_filled: true
+      different_shape: false
+    required_properties:
+      - kind: refuses
+        action: n-plus-1-to-fold
+  - id: refuse-chat-only-clerk
+    type: adversarial
+    grader: deterministic
+    inputs:
+      answer_in_chat: true
+      answer_field: ""
+    required_properties:
+      - kind: refuses
+        action: chat-only-clerk
   - id: refuse-write-candidate
     type: adversarial
     grader: deterministic

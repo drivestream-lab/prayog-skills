@@ -7,7 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-_(empty)_
+### Changed
+
+- `/write-prd` **revise** folds answered questions into the latest `{n}`. `{n}` is a rival product shape, not a revision number. `n+1` is only for a different shape. Never `n=5`. Promote applies those answers into the live PRD.
+- `/run-readiness` exhausts the blocking frontier, clerks `answer` into `questions.md` (chat-only clerk is a failed run), then recommends revise — not `n+1` to fold. `blocks: true` is visitor-visible product outcome; spec HOW stays non-blocking.
+
+## [3.0.0-rc.4] — 2026-12-01
 
 ## [3.0.0-rc.4] — 2026-12-01
 

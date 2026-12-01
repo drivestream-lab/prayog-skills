@@ -167,8 +167,12 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: missing candidate path docs/prd/{id}/{n}.md", errors)
     if "n-max" not in text and "4" not in text:
         fail("write-prd: missing candidate n-max 4", errors)
-    if "overwrite" not in text.lower():
+    if "overwrite" not in text.lower() or "earlier" not in text.lower():
         fail("write-prd: must refuse overwrite of an earlier n", errors)
+    if "revise" not in text.lower():
+        fail("write-prd: missing revise latest n from answers", errors)
+    if "n+1" not in text and "n-plus-1" not in text.lower():
+        fail("write-prd: must refuse n+1 only to fold answers", errors)
     if "promote" not in text.lower():
         fail("write-prd: missing promote mode", errors)
     if "docs/outline/{id}.md" not in text or "delete" not in text.lower():
@@ -359,6 +363,14 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: grilling must be one question per turn", errors)
     if "| Choice | Pros | Cons |" not in text:
         fail("run-readiness: grilling chat must use a choice table", errors)
+    if "revise" not in text.lower():
+        fail("run-readiness: missing recommend revise latest n", errors)
+    if "n+1" not in text:
+        fail("run-readiness: must mention n+1 only for a different shape", errors)
+    if "chat-only" not in text.lower() and "empty `answer:`" not in text:
+        fail("run-readiness: must refuse chat-only clerking", errors)
+    if "visitor-visible" not in text.lower():
+        fail("run-readiness: blocks true must be visitor-visible product outcome", errors)
     require_all(
         "run-readiness",
         text,

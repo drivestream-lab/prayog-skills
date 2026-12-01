@@ -2,9 +2,9 @@
 name: write-prd
 description: >-
   Write a PRD candidate at docs/prd/{id}/{n}.md (n=1..4) by challenging the
-  brief. Promote a named candidate to docs/prd/{id}.md when the PM chooses.
-  Use after write-outline; run-readiness evaluates each candidate. Do not
-  write the live PRD on the first run.
+  brief. Fold answered questions into the latest n (revise). Promote a named
+  candidate to docs/prd/{id}.md when the PM chooses. Use after write-outline;
+  run-readiness evaluates. Do not write the live PRD on the first run.
 disable-model-invocation: true
 ---
 
@@ -15,25 +15,39 @@ disable-model-invocation: true
 Write the PRD by challenging the brief. Expanding outline headings is a
 failed run. Schema name: **prd**.
 
-Two modes:
+`{n}` is a **rival product shape**, not a revision number. Answers fold
+into the latest `n`. Do not burn `n+1` to hold the same product plus
+the answers. `n-max` stays 4. Never emit `{n}>4`.
 
-1. **Draft** — next free `docs/prd/{id}/{n}.md` (`n` is 1..4). Never overwrite
-   an earlier `n`. Never write `docs/prd/{id}.md` in this mode.
-2. **Promote** — only after `/run-readiness` and the PM (human or agent)
-   **names** `n`. Copy that file to `docs/prd/{id}.md`. Delete
-   `docs/prd/{id}/` in the same change (`drop-at: promote`). Emit
-   `handoff.forge` for `/commit-workspace` then `/open-draft-pr`. Do not
-   open the PR here. Do not write `pr-body.md`.
+Three modes:
+
+1. **Draft** — next free `docs/prd/{id}/{n}.md` (`n` is 1..4). Use for
+   `n=1`, or for `n+1` only when `/run-readiness` named a **different
+   product shape** and `n < 4`. Never overwrite an **earlier** `n`.
+   Never write `docs/prd/{id}.md` in this mode.
+2. **Revise** — default after `/run-readiness` when blocking `answer`
+   rows are filled. Fold those answers into the **latest**
+   `docs/prd/{id}/{n}.md` only. Allowed at `n=4`. Do not open `{n+1}`
+   to fold. Refuse `unanswered-blocking-question` if any `blocks: true`
+   row has an empty `answer`.
+3. **Promote** — only after `/run-readiness` and the PM (human or agent)
+   **names** `n`. Copy that file to `docs/prd/{id}.md`, then apply every
+   answered blocking question into the live PRD so it is not stale vs
+   `questions.md`. Delete `docs/prd/{id}/` in the same change
+   (`drop-at: promote`). Emit `handoff.forge` for `/commit-workspace`
+   then `/open-draft-pr`. Do not open the PR here. Do not write
+   `pr-body.md`.
 
 If the live PRD already exists and the user is not drafting a new `n`,
 do **not** rewrite it. Emit the same baton so a human can re-run forge
 without a second promote.
 
-`n=1` may run with no question log. For `n>1` and for promote: refuse
-`unanswered-blocking-question` if `docs/readiness/{id}/questions.md` has
-`blocks: true` and empty `answer`. The PM fills those answers **after**
-`/run-readiness` and **before** this skill runs again. Draft `n>1` from
-the answers, not from the PE recommendation alone.
+`n=1` may run with no question log. For **revise**, for draft `n>1`,
+and for promote: refuse `unanswered-blocking-question` if
+`docs/readiness/{id}/questions.md` has `blocks: true` and empty
+`answer`. The PM fills those answers **after** `/run-readiness` and
+**before** this skill runs again. Revise from the answers, not from
+the PE recommendation alone.
 
 `/run-readiness` scores and recommends. This skill does not score. This
 skill does not pick the winner. This skill does not invent answers.
@@ -43,10 +57,11 @@ skill does not pick the winner. This skill does not invent answers.
 1. Initiative id (`{id}`).
 2. Outline at `docs/outline/{id}.md` (context on `n=1`; challenge it).
 3. Prior candidates under `docs/prd/{id}/` and the latest readiness
-   report (required for `n>1` — eval named the gaps).
-4. For `n>1` and promote: `docs/readiness/{id}/questions.md` with every
-   `blocks: true` row answered. Refuse `unanswered-blocking-question`
-   otherwise. Do not write `n+1` in the same turn as `/run-readiness`.
+   report (required for revise and for `n>1` — eval named the gaps).
+4. For revise, draft `n>1`, and promote: `docs/readiness/{id}/questions.md`
+   with every `blocks: true` row answered. Refuse
+   `unanswered-blocking-question` otherwise. Do not write `n+1` in the
+   same turn as `/run-readiness`.
 5. For promote: the PM's named `n` (may differ from the PE recommendation).
 6. Enforcement profile — `mandate` or `github`.
 
@@ -105,7 +120,8 @@ Removing any section fails the standard **with the section named**.
 **Structure (handover bar, scored by `/run-readiness`):** capabilities,
 observable requirements (condition + result), journeys, negative paths
 or explicit N/A, seams (repo/actor), WHAT not HOW. Silent "None" on
-open-questions when spec would guess is a failed draft.
+open-questions when spec would guess a visitor-visible product outcome
+is a failed draft.
 
 Include both heading sets. Overlapping meaning (do not drop either name):
 
@@ -124,7 +140,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 |---|---|
 | contract-version | 3 |
 | skill | write-prd |
-| skill-version | 3.0.0-rc.4 |
+| skill-version | 3.0.0-rc.5 |
 | profile | mandate or github |
 | kind | a contract kind (`initiative` on this walk). Never `feature`. |
 | repo | `owner/name` of the meta repo |
@@ -133,10 +149,11 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 
 ## NON-NEGOTIABLE
 
-1. Draft writes `docs/prd/{id}/{n}.md` only. Promote writes
+1. Draft and revise write `docs/prd/{id}/{n}.md` only. Promote writes
    `docs/prd/{id}.md` and deletes `docs/prd/{id}/`. Do not write the spec
    or tests.
-2. Never overwrite an existing `{n}`. Never emit `{n}>4`.
+2. Never overwrite an **earlier** `{n}`. Revise overwrites **latest**
+   `{n}` only, to fold answers. Never emit `{n}>4`.
 3. Do not write the live path until the PM names `n`.
 4. Include every required section. Name any gap. WHAT not HOW.
 5. Do not score candidates. Do not recommend another round (that is
@@ -146,19 +163,27 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 7. Do not author REVIEWERS or CODEOWNERS.
 8. Same skill for a person and an agent.
 9. Do not invoke `/prd-think` or `/validate-requirements`.
-10. Refuse `unanswered-blocking-question` on `n>1` and on promote.
+10. Refuse `unanswered-blocking-question` on revise, on draft `n>1`,
+    and on promote.
 11. On promote (or live PRD already present): emit `handoff.forge` with
     `title`, `body-from`, and `includable`. Do not write `pr-body.md`.
-    Do not open the PR. Do not `git add` outside `includable`.
+    Do not open the PR. Do not `git add` outside `includable`. Fold
+    answered blocking questions into the live PRD before emitting the
+    baton.
+12. After answers, default is **revise** latest `n`. Opening `{n+1}`
+    only to store those answers is a failed run.
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Draft mode unless the user named a
-candidate to promote. If `n>1` or promote, stop when any blocking
-`answer` is empty — that is the PM's turn, not this skill. Otherwise
-write the next free `{n}` from the answers. Stop. Next: `/run-readiness`.
-After eval + named `n` + filled answers: promote, emit the forge baton.
-Next: `/commit-workspace` then `/open-draft-pr`. Not `/run-readiness`.
+**Person.** Open this `SKILL.md`. If no candidate exists, draft `n=1`.
+If blocking answers are filled and the PE did not name a different
+shape, **revise** the latest `{n}`. If the PE named a different shape
+and `n < 4`, draft the next free `{n}`. Never draft `{n}>4`; at
+`n=4` always revise. If the user named a candidate to promote, promote
+(fold answers into the live PRD). Stop when any blocking `answer` is
+empty — that is the PM's turn, not this skill. After draft or revise:
+`/run-readiness`. After promote: emit the forge baton. Next:
+`/commit-workspace` then `/open-draft-pr`. Not `/run-readiness`.
 
 **Agent.** Same steps, same paths, same stamp. Do not fill `answer` for
 the PM. Do not draft `n+1` in the same turn as `/run-readiness`. Do not
