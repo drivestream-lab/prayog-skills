@@ -116,6 +116,8 @@ def prove_triage_item(text: str, errors: list[str]) -> None:
         fail("triage-item: missing path docs/spike/{id}.md", errors)
     if not has_ci(text, "no merge"):
         fail("triage-item: missing spike no merge", errors)
+    if "tech-lead" not in text.lower():
+        fail("triage-item: daily kinds on a service stamp tech-lead", errors)
 
 
 def prove_review_spec(text: str, errors: list[str]) -> None:
@@ -175,6 +177,8 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: must refuse n+1 only to fold answers", errors)
     if "unred-teamed-prd" not in text:
         fail("write-prd: missing refuse unred-teamed-prd", errors)
+    if "revise-live" not in text.lower():
+        fail("write-prd: missing revise-live after ground-prd", errors)
     if "promote" not in text.lower():
         fail("write-prd: missing promote mode", errors)
     if "docs/outline/{id}.md" not in text or "delete" not in text.lower():
@@ -224,6 +228,38 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
         fail("write-spec: missing ticket match key {initiative}/{id}", errors)
     if "area:" not in text and "area" not in text:
         fail("write-spec: missing manifest area for domain-test fold", errors)
+    if "ungrounded-prd" not in text:
+        fail("write-spec: missing refuse ungrounded-prd", errors)
+    if "prd-not-from-meta" not in text:
+        fail("write-spec: missing refuse prd-not-from-meta", errors)
+    if "docs/grounding/{id}/report.md" not in text:
+        fail("write-spec: missing grounding report input", errors)
+
+
+def prove_ground_prd(text: str, errors: list[str]) -> None:
+    if "docs/grounding/{id}/report.md" not in text:
+        fail("ground-prd: missing path docs/grounding/{id}/report.md", errors)
+    if "docs/grounding/{id}/questions.md" not in text:
+        fail("ground-prd: missing path docs/grounding/{id}/questions.md", errors)
+    if "| role | principal-engineer |" not in text:
+        fail("ground-prd: stamp role must be principal-engineer", errors)
+    require_all(
+        "ground-prd",
+        text,
+        ["in-or-out", "as-built", "questions"],
+        errors,
+        label="section",
+    )
+    if "prd-not-from-meta" not in text:
+        fail("ground-prd: missing refuse prd-not-from-meta", errors)
+    if "Graphify" not in text and "graphify" not in text.lower():
+        fail("ground-prd: must refuse Graphify", errors)
+    if "ungrounded-prd" not in text:
+        fail("ground-prd: must name ungrounded-prd for write-spec", errors)
+    if "spec-gate" not in text:
+        fail("ground-prd: must drop at spec-gate", errors)
+    if "write-spec" not in text.lower() and "/write-spec" not in text:
+        fail("ground-prd: must not write the spec (name the refuse)", errors)
 
 
 def prove_sync_tickets(text: str, errors: list[str]) -> None:
@@ -306,6 +342,10 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
         fail("sign-gate: missing refuse unanswered-blocking-question", errors)
     if "unred-teamed-prd" not in text:
         fail("sign-gate: missing refuse unred-teamed-prd", errors)
+    if "docs/grounding/{id}/" not in text:
+        fail("sign-gate: spec gate must drop docs/grounding/{id}/", errors)
+    if "ungrounded-prd" not in text:
+        fail("sign-gate: spec gate must refuse ungrounded-prd", errors)
     if "docs/prd/{id}/" not in text:
         fail("sign-gate: prd gate must drop leftover candidate folder", errors)
     if "closure" not in text.lower() or "docs/prd/{id}.md" not in text:
@@ -375,6 +415,12 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must refuse chat-only clerking", errors)
     if "visitor-visible" not in text.lower():
         fail("run-readiness: blocks true must be visitor-visible product outcome", errors)
+    if "| role | product-manager |" not in text:
+        fail("run-readiness: stamp role must be product-manager", errors)
+    if "codebase-map-from-meta" not in text:
+        fail("run-readiness: must refuse codebase-map-from-meta", errors)
+    if "/ground-prd" not in text:
+        fail("run-readiness: must hand as-built to /ground-prd", errors)
     if "red-team" not in text.lower() and "red team" not in text.lower():
         fail("run-readiness: missing red-team rival after handover yes", errors)
     if "unred-teamed-prd" not in text:
@@ -485,6 +531,8 @@ def main() -> int:
         prove_write_tests(texts["write-tests"], errors)
     if "run-readiness" in texts:
         prove_run_readiness(texts["run-readiness"], errors)
+    if "ground-prd" in texts:
+        prove_ground_prd(texts["ground-prd"], errors)
     if "close-wave" in texts:
         prove_close_wave(texts["close-wave"], errors)
 
@@ -527,11 +575,14 @@ def main() -> int:
         ):
             if f"- {name}" not in meta_text:
                 fail(f"profiles/meta-pm.yaml missing {name}", errors)
+        if "- ground-prd" in meta_text:
+            fail("profiles/meta-pm.yaml must not install ground-prd", errors)
     else:
         fail("missing profiles/meta-pm.yaml", errors)
     if app_profile.is_file():
         app_text = app_profile.read_text(encoding="utf-8")
         for name in (
+            "ground-prd",
             "write-spec",
             "write-tests",
             "review-spec",

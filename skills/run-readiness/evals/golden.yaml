@@ -1,5 +1,5 @@
 skill: run-readiness
-role: principal-engineer
+role: product-manager
 produces: [readiness-report, question-log]
 cases:
   - id: required-readiness

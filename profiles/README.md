@@ -10,7 +10,11 @@ filename stem, YAML `profile:` field, Launchpad harness profile name, and
 
 | Profile | Consumer repos | Skill list key |
 |---------|----------------|----------------|
-| [meta-pm.yaml](meta-pm.yaml) | `<slug>-meta` (PM lane) | `requirements_skills` |
+| [meta-pm.yaml](meta-pm.yaml) | `<slug>-meta` (PM lane: outline, PRD, `/run-readiness`) | `requirements_skills` |
+
+App profiles install `/ground-prd` (PE, spec lane) then `/write-spec`.
+Do not put `/ground-prd` on meta. `/eval-skill`, `/review-learnings`, and
+`/sync-tickets` stay on both lists (platform clerks, not delivery personas).
 | [python-backend.yaml](python-backend.yaml) | FastAPI microservices | `development_skills` |
 | [nextjs-frontend.yaml](nextjs-frontend.yaml) | Next.js BFF portals | `development_skills` |
 | [terraform-iac.yaml](terraform-iac.yaml) | Terraform IaC | `development_skills` |

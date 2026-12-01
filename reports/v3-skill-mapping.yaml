@@ -27,24 +27,27 @@ skills:
         path: skills/requirements/prd-quality/SKILL.md
         note: standard check inside write-prd and at the prd gate
   run-readiness:
-    job: Impact per repo, grounding report, and question log
+    job: Score PRD candidates, grill, red-team rival — PM quality on meta
     baseline: unevaluated
     from:
-      - id: prd-impact-map
+      - id: prd-think
         pin: v0.5.6
-        path: skills/requirements/prd-impact-map/SKILL.md
-      - id: ensure-repo-graph
+        path: skills/requirements/prd-think/SKILL.md
+        note: quality bar and candidate loop; not the author
+      - id: prd-quality
         pin: v0.5.6
-        path: skills/engg-reviews/ensure-repo-graph/SKILL.md
+        path: skills/requirements/prd-quality/SKILL.md
+  ground-prd:
+    job: Map approved PRD onto this repo as-built; product questions back to PM
+    baseline: unevaluated
+    from:
       - id: prd-codebase-map
         pin: v0.5.6
         path: skills/engg-reviews/prd-codebase-map/SKILL.md
+        note: no Graphify on this pin; files plus as-built if present
       - id: post-product-questions
         pin: v0.5.6
         path: skills/engg-reviews/post-product-questions/SKILL.md
-      - id: review-product-questions
-        pin: v0.5.6
-        path: skills/engg-reviews/review-product-questions/SKILL.md
   write-spec:
     job: Draft a repo spec and work-manifest from the PRD
     baseline: unevaluated

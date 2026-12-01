@@ -3,8 +3,8 @@ name: check-stale
 description: >-
   Report stale-signoff from attested files and git history / upstream heads.
   Use after sign-gate or when a push may have dismissed an approval. Gate
-  helper; role intent-decider. Warns in the github profile; does not block
-  there.
+  helper; stamp is that gate's decider. Warns in the github profile; does
+  not block there.
 disable-model-invocation: true
 ---
 
@@ -46,7 +46,9 @@ Write these fields on the report. `skill` is this skill.
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the repository being checked |
-| role | intent-decider |
+| role | the gate's decider (`intent-decider` at prd; `design-decider`
+at spec; `release-decider` at wave/release; `housekeeping-decider` at
+closure). Helper default: intent-decider |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE

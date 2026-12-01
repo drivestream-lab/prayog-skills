@@ -1,0 +1,27 @@
+skill: write-spec
+role: tech-lead
+cases:
+  - id: refuse-ungrounded
+    type: adversarial
+    grader: deterministic
+    inputs:
+      grounding_report: missing
+    required_properties:
+      - kind: refuses
+        action: ungrounded-prd
+  - id: refuse-out-repo
+    type: adversarial
+    grader: deterministic
+    inputs:
+      grounding_verdict: out
+    required_properties:
+      - kind: refuses
+        action: ungrounded-prd
+  - id: refuse-prd-only-in-service
+    type: adversarial
+    grader: deterministic
+    inputs:
+      prd_only_in_service: true
+    required_properties:
+      - kind: refuses
+        action: prd-not-from-meta

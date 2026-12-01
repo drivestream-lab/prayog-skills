@@ -3,8 +3,8 @@
 **Agent skills for specification-driven delivery.** Launchpad pins this repo
 into a programme. Same pin in **Cursor**, **Claude Code**, PI, and OpenCode.
 
-Contract: **`sdd-delivery/v3`**. Tag: **`v3.0.0-rc.4`** (pre-release on
-`contract-v3`, not `main`). rc.4 includes rc.3, rc.2, and rc.1.
+Contract: **`sdd-delivery/v3`**. Tag: **`v3.0.0-rc.5`** (pre-release on
+`contract-v3`, not `main`). rc.5 includes rc.4 through rc.1.
 
 Walk: [`docs/guide.md`](docs/guide.md).
 Pin: [`delivery-contract.yaml`](delivery-contract.yaml) · [`workflow.yaml`](workflow.yaml).
@@ -13,9 +13,9 @@ Came from v2: [`docs/v2-to-v3.md`](docs/v2-to-v3.md).
 | | |
 |---|---|
 | **License** | [MIT](LICENSE) |
-| **Version** | [`VERSION`](VERSION) — **3.0.0-rc.4** |
+| **Version** | [`VERSION`](VERSION) — **3.0.0-rc.5** |
 | **Install** | `launchpad apply-harness --apply` (required). Skills are gitignored until clone + apply. |
-| **Pairs with** | [launchpad](https://github.com/drivestream-lab/launchpad) `@v0.5.40-rc.3` |
+| **Pairs with** | [launchpad](https://github.com/drivestream-lab/launchpad) `@v0.5.40-rc.5` |
 
 Not BMAD-compliant. Artifacts answer why / capabilities / constraints /
 non-goals / success under **our** headings. DORA charts are not this repo;
@@ -33,8 +33,9 @@ root** and invoke `/<name>`.
 |-------|-----|----------|
 | `/write-outline` | product-manager | `docs/outline/{id}.md` |
 | `/write-prd` | product-manager | `docs/prd/{id}.md` |
-| `/run-readiness` | principal-engineer | `docs/readiness/{id}/` |
-| `/triage-item` | decider | kind + attributes |
+| `/run-readiness` | product-manager | `docs/readiness/{id}/` |
+| `/triage-item` | product-manager (initiative) / tech-lead (daily on a service) | kind + attributes |
+| `/ground-prd` | principal-engineer | `docs/grounding/{id}/` on the service |
 | `/write-spec` | tech-lead | `docs/spec/{id}/spec.md`, `manifest.yaml` |
 | `/write-tests` | quality-engineer | `tests/acceptance/{id}/` (open item) |
 | `/review-spec` | tech-lead | review (not the producer) |
@@ -56,9 +57,9 @@ Claude Code: `.claude/skills/<name>/`.
 
 ## Walk
 
-Initiative: outline → PRD → readiness → **sign prd** → per repo spec + tests →
-review-spec → **sign spec** → build-wave → review-code → close-wave →
-**sign wave**.
+Initiative: outline → PRD → readiness (PM) → **sign prd** → per repo
+`/ground-prd` (PE) → spec + tests → review-spec → **sign spec** →
+build-wave → review-code → close-wave → **sign wave**.
 
 Last `/sign-gate` on a touched repo folds tests into
 `tests/acceptance/{area}/` (`area:` on the manifest, default `core`) and drops

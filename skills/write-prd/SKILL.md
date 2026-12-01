@@ -4,7 +4,8 @@ description: >-
   Write a PRD candidate at docs/prd/{id}/{n}.md (n=1..4) by challenging the
   brief. Fold answered questions into the latest n (revise). Promote a named
   candidate to docs/prd/{id}.md when the PM chooses. Use after write-outline;
-  run-readiness evaluates. Do not write the live PRD on the first run.
+  run-readiness evaluates. Revise-live folds PE grounding answers into
+  the promoted PRD. Do not write the live PRD on the first run.
 disable-model-invocation: true
 ---
 
@@ -38,17 +39,21 @@ Three modes:
    Delete `docs/prd/{id}/` in the same change (`drop-at: promote`). Emit
    `handoff.forge` for `/commit-workspace` then `/open-draft-pr`. Do not
    open the PR here. Do not write `pr-body.md`.
+4. **Revise-live** — after promote, when `/ground-prd` on a service
+   raised blocking WHAT questions and the PM answered them. Fold those
+   answers into `docs/prd/{id}.md`. Do not open `{n+1}`. Do not delete
+   the live PRD. Emit the same forge baton as promote.
 
-If the live PRD already exists and the user is not drafting a new `n`,
-do **not** rewrite it. Emit the same baton so a human can re-run forge
-without a second promote.
+If the live PRD already exists and this is **not** revise-live, do
+**not** rewrite it. Emit the same baton so a human can re-run forge
+without a second promote. Revise-live is the exception.
 
 `n=1` may run with no question log. For **revise**, for draft `n>1`,
 and for promote: refuse `unanswered-blocking-question` if
 `docs/readiness/{id}/questions.md` has `blocks: true` and empty
 `answer`. The PM fills those answers **after** `/run-readiness` and
 **before** this skill runs again. Revise from the answers, not from
-the PE recommendation alone.
+the readiness recommendation alone.
 
 `/run-readiness` scores and recommends. This skill does not score. This
 skill does not pick the winner. This skill does not invent answers.
@@ -63,8 +68,11 @@ skill does not pick the winner. This skill does not invent answers.
    with every `blocks: true` row answered. Refuse
    `unanswered-blocking-question` otherwise. Do not write `n+1` in the
    same turn as `/run-readiness`.
-5. For promote: the PM's named `n` (may differ from the PE recommendation).
-6. Enforcement profile — `mandate` or `github`.
+5. For promote: the PM's named `n` (may differ from the readiness recommendation).
+6. For revise-live: `docs/grounding/{id}/questions.md` on the service
+   that raised the questions (or the same rows on the meta PRD PR
+   comment), every `blocks: true` row answered.
+7. Enforcement profile — `mandate` or `github`.
 
 ## Outputs
 
@@ -174,22 +182,27 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 12. After answers, default is **revise** latest `n`. Opening `{n+1}`
     only to store those answers is a failed run.
 13. Refuse `unred-teamed-prd` on promote of a lone candidate unless the
-    report clerks `red-team: skip`. When PE named a rival shape, draft
-    `{n+1}` — that is red team, not folding.
+    report clerks `red-team: skip`. When readiness named a rival shape,
+    draft `{n+1}` — that is red team, not folding.
+14. **Revise-live** is the only write of `docs/prd/{id}.md` after
+    promote. Do not refuse it as "live already exists." Fold PE
+    `blocks: true` answers. Refuse `unanswered-blocking-question` if a
+    grounding row is still empty.
 
 ## How to run
 
 **Person.** Open this `SKILL.md`. If no candidate exists, draft `n=1`.
-If blocking answers are filled and the PE did not name a different
-shape, **revise** the latest `{n}`. If the PE named a rival shape
+If blocking answers are filled and readiness did not name a different
+shape, **revise** the latest `{n}`. If readiness named a rival shape
 (red team) and `n < 4`, draft the next free `{n}` from that alternative
 path — do not copy `{n-1}` and relabel it. Never draft `{n}>4`; at
 `n=4` always revise. If the user named a candidate to promote, promote
 only after red team (2+ candidates) or `red-team: skip`. Fold answers
-into the live PRD. Stop when any blocking `answer` is empty — that is
-the PM's turn, not this skill. After draft or revise: `/run-readiness`.
-After promote: emit the forge baton. Next: `/commit-workspace` then
-`/open-draft-pr`. Not `/run-readiness`.
+into the live PRD. If the live PRD exists and `/ground-prd` left
+answered WHAT questions, **revise-live**. Stop when any blocking
+`answer` is empty — that is the PM's turn, not this skill. After draft
+or revise: `/run-readiness`. After promote or revise-live: emit the
+forge baton. Next: `/commit-workspace` then `/open-draft-pr`.
 
 **Agent.** Same steps, same paths, same stamp. Do not fill `answer` for
 the PM. Do not draft `n+1` in the same turn as `/run-readiness`. Do not

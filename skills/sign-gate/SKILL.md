@@ -99,7 +99,9 @@ Refuse a document missing a required section, **naming the gap**:
   has `blocks: true` and empty `answer`. Refuse `unred-teamed-prd` if
   the readiness report scored only one candidate and has no
   `red-team: skip`.
-- spec: behaviour, interfaces, data, acceptance-tests, waves
+- spec: behaviour, interfaces, data, acceptance-tests, waves.
+  Refuse `ungrounded-prd` if `docs/grounding/{id}/report.md` is missing
+  on this service (or verdict is not **in** with blocking answers filled).
 - work-manifest: refuse a task without exit-criteria or proof
 
 After spec is signed, the work-manifest is protected: changing it reopens
@@ -113,6 +115,7 @@ ok (already gone). Do not add a purge skill.
 | Gate | Delete if present |
 |---|---|
 | `prd` | `docs/readiness/{id}/` (answers already in the PRD). Leftover `docs/prd/{id}/` candidate folder if still present. **Keep** `docs/prd/{id}.md` until `closure`. |
+| `spec` | `docs/grounding/{id}/` (`drop-at: spec-gate`). |
 | `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/`, then delete `{id}` spec, manifest, and `{id}` test dir (slice 2). |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
 

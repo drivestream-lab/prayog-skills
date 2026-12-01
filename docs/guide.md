@@ -23,7 +23,7 @@ approval. No Mandate App. `sign-gate` still writes the attestation.
 |---|---|---|---|
 | Outline | product-manager | `/write-outline` | `docs/outline/{id}.md` |
 | PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4) |
-| Readiness | principal-engineer | `/run-readiness` | score; grilling interview; after handover yes on one `n`, **red-team** a rival shape |
+| Readiness | product-manager | `/run-readiness` | score; grilling interview; after handover yes on one `n`, **red-team** a rival shape. Catalogue seams only — not as-built |
 | Answer questions | product-manager | grilling chat, or edit `questions.md` | fill `answer` on every `blocks: true` row (options, example, rec + why) |
 | Fold answers | product-manager | `/write-prd` | **revise** latest `n` from those answers |
 | Red-team rival | product-manager | `/write-prd` | `n+1` from the named rival shape (or clerk `red-team: skip`) |
@@ -31,7 +31,9 @@ approval. No Mandate App. `sign-gate` still writes the attestation.
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-draft-pr` | **ready** PR into `develop`, label `prd/revised` |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
-| Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` |
+| Ground PRD | principal-engineer | `/ground-prd` | `docs/grounding/{id}/` on **this service** (in/out + as-built + questions) |
+| Revise-live | product-manager | `/write-prd` | fold PE WHAT answers into `docs/prd/{id}.md` when grounding blocks |
+| Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` (PRD from meta `develop`) |
 | Tests | quality-engineer | `/write-tests` | `tests/acceptance/{id}/` |
 | Review spec | tech-lead | `/review-spec` | pull-request |
 | Sign spec | design-decider | `/sign-gate` | attestation |
@@ -52,7 +54,7 @@ Start with `/triage-item` (kind + attributes). Then:
 
 | Kind | Path |
 |---|---|
-| enhancement | spec for one repo → tests → one wave → sign-gate |
+| enhancement | `/ground-prd` → spec for one repo → tests → one wave → sign-gate |
 | bug | failing test first → wave → sign-gate |
 | chore | wave + existing tests; no new PRD |
 | spike | `docs/spike/{id}.md`; **no merge** |
@@ -70,6 +72,7 @@ on meta.
 | Outline | `docs/outline/{id}.md` | no | first `/write-prd` |
 | PRD candidates | `docs/prd/{id}/{n}.md` | no | promote |
 | Readiness + questions | `docs/readiness/{id}/` | no | `/sign-gate` **prd** |
+| Grounding (per service) | `docs/grounding/{id}/` | no | `/sign-gate` **spec** |
 | Live PRD | `docs/prd/{id}.md` | until close | `/sign-gate` **closure** on meta |
 | Spec + manifest | `docs/spec/{id}/` | no | last-wave sign |
 | `{id}` tests | `tests/acceptance/{id}/` | fold then drop | last-wave sign → `tests/acceptance/{area}/` |

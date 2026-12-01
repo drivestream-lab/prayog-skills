@@ -27,6 +27,7 @@ as_built:
   harness_section: "## Testing harness"
 
 development_skills:
+  - ground-prd
   - write-spec
   - write-tests
   - triage-item

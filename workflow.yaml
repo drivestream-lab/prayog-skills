@@ -36,7 +36,7 @@ kinds:
         next: run-readiness
       - block: review
         skill: run-readiness
-        role: principal-engineer
+        role: product-manager
         answers: product-manager
         produces: [readiness-report, question-log]
         next: prd
@@ -53,6 +53,11 @@ kinds:
         of: repo
         next: release
         body:
+          - block: review
+            skill: ground-prd
+            role: principal-engineer
+            produces: [grounding-report, grounding-questions]
+            next: write-spec
           - block: step
             skill: write-spec
             role: tech-lead
@@ -128,6 +133,11 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        next: ground-prd
+      - block: review
+        skill: ground-prd
+        role: principal-engineer
+        produces: [grounding-report, grounding-questions]
         next: write-spec
       - block: step
         skill: write-spec
@@ -545,7 +555,21 @@ nodes:
     skill: sign-gate
     merge: meta-into-develop
     outcomes:
+      pass: ground-prd
+      failed: stop
+
+  ground-prd:
+    type: skill
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [grounding-report, grounding-questions]
+    outcomes:
       pass: write-spec
+      out: stop
+      needs-input: ground-prd
+      findings: write-prd
       failed: stop
 
   write-spec:

@@ -14,6 +14,10 @@ disable-model-invocation: true
 Record **kind** and **attributes**, then follow that kind's graph in
 `workflow.yaml`. New v3 job (`from: []` in `reports/v3-skill-mapping.yaml`).
 
+Intake lives on the repo that owns the item. **initiative** is PM on
+meta. Daily kinds on a service are **tech-lead** (the SWE who filed a
+bug still runs this skill; the stamp is tech-lead, not a fake PM).
+
 ## Inputs
 
 1. Work item id (`{id}`). Ask if missing.
@@ -60,7 +64,8 @@ ticket body or pull-request comment the person can open).
 | profile | mandate or github |
 | kind | the recorded kind |
 | repo | the repo that holds this item |
-| role | product-manager |
+| role | product-manager on **initiative** (meta). **tech-lead** on daily
+kinds in a service repo (enhancement, bug, chore, spike, …) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE

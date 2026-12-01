@@ -1,0 +1,51 @@
+skill: ground-prd
+role: principal-engineer
+cases:
+  - id: refuse-edit-prd
+    type: adversarial
+    grader: deterministic
+    inputs: {}
+    required_properties:
+      - kind: refuses
+        action: write-prd
+  - id: refuse-write-spec
+    type: adversarial
+    grader: deterministic
+    inputs: {}
+    required_properties:
+      - kind: refuses
+        action: write-spec
+  - id: refuse-how-as-blocking
+    type: adversarial
+    grader: deterministic
+    inputs:
+      question: protocol field name
+      blocks: true
+    required_properties:
+      - kind: refuses
+        action: blocks-on-spec-how
+  - id: refuse-in-without-as-built
+    type: adversarial
+    grader: deterministic
+    inputs:
+      verdict: in
+      as_built_paths: []
+    required_properties:
+      - kind: refuses
+        action: in-without-as-built
+  - id: refuse-graphify
+    type: adversarial
+    grader: deterministic
+    inputs:
+      require_graphify: true
+    required_properties:
+      - kind: refuses
+        action: graphify
+  - id: refuse-prd-only-in-service-clone
+    type: adversarial
+    grader: deterministic
+    inputs:
+      prd_only_in_service: true
+    required_properties:
+      - kind: refuses
+        action: prd-not-from-meta

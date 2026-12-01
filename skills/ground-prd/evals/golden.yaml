@@ -1,0 +1,26 @@
+skill: ground-prd
+role: principal-engineer
+produces: [grounding-report, grounding-questions]
+cases:
+  - id: required-grounding
+    type: golden
+    grader: deterministic
+    inputs:
+      initiative_id: INIT-WS-001
+      repo: example-app
+      prd_from: meta-develop
+    required_properties:
+      - kind: artifact-path
+        artifact: grounding-report
+        path: docs/grounding/{id}/report.md
+      - kind: artifact-path
+        artifact: grounding-questions
+        path: docs/grounding/{id}/questions.md
+      - kind: stamp-field
+        field: skill
+        equals: ground-prd
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: section
+        names: [in-or-out, as-built, questions]

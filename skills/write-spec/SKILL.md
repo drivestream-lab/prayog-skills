@@ -2,7 +2,7 @@
 name: write-spec
 description: >-
   Draft a repo spec and work-manifest from the PRD at docs/spec/{id}/spec.md
-  and docs/spec/{id}/manifest.yaml. Use after the prd gate, before write-tests.
+  and docs/spec/{id}/manifest.yaml. Use after /ground-prd, before write-tests.
   Composes v0.5.6 spec-draft and spec-implementation-plan as sub-steps.
 disable-model-invocation: true
 ---
@@ -17,8 +17,13 @@ Draft a repo spec and work-manifest from the PRD. Schema name:
 ## Inputs
 
 1. Initiative id (`{id}`) and service repo.
-2. PRD at `docs/prd/{id}.md` (approved head).
-3. Readiness report / question log if they affect this repo.
+2. Approved PRD from **meta `develop`** (`../<slug>-meta/docs/prd/{id}.md`
+   or `gh` of the meta repo). A `docs/prd/{id}.md` that exists only in
+   this service clone is `prd-not-from-meta` — refuse.
+3. Grounding report at `docs/grounding/{id}/report.md` with verdict
+   **in**, and `docs/grounding/{id}/questions.md` with every
+   `blocks: true` row answered. Missing report, verdict **out**, or
+   empty blocking `answer` is `ungrounded-prd` — refuse.
 4. Enforcement profile — `mandate` or `github`.
 
 ## Outputs
@@ -109,6 +114,8 @@ Write these fields on spec.md and manifest.yaml. `skill` is this skill.
 1. Produce both `docs/spec/{id}/spec.md` and `docs/spec/{id}/manifest.yaml`.
 2. Include every spec section. Name any gap.
 3. Refuse a task without exit-criteria or proof.
+3a. Refuse `ungrounded-prd` and `prd-not-from-meta`. Cite the grounding
+    report in task `context`.
 4. Do not implement production code. Do not write acceptance tests (that is
    `write-tests`).
 5. Do not apply v2 labels. v3 only (`spec/approved`, `spec/revised`,

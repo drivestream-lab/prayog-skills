@@ -89,6 +89,14 @@ check "no frozen skills/requirements" bash -c '! test -d skills/requirements'
 check "no engg-reviews" bash -c '! test -d skills/engg-reviews'
 check "prd-candidate path in contract" grep -q 'path: docs/prd/{id}/{n}.md' delivery-contract.yaml
 check "write-prd names candidate folder" grep -q 'docs/prd/{id}/{n}.md' skills/write-prd/SKILL.md
+check "ground-prd skill exists" test -f skills/ground-prd/SKILL.md
+check "run-readiness stamps product-manager" grep -q '| role | product-manager |' skills/run-readiness/SKILL.md
+check "ground-prd stamps principal-engineer" grep -q '| role | principal-engineer |' skills/ground-prd/SKILL.md
+check "workflow ground-prd before write-spec" grep -n 'skill: ground-prd' workflow.yaml | head -1
+check "meta-pm does not list ground-prd" bash -c '! grep -q -- "- ground-prd" profiles/meta-pm.yaml'
+check "python-backend lists ground-prd" grep -q 'ground-prd' profiles/python-backend.yaml
+check "write-spec refuses ungrounded-prd" grep -q 'ungrounded-prd' skills/write-spec/SKILL.md
+check "contract grounding-report path" grep -q 'docs/grounding/{id}/report.md' delivery-contract.yaml
 check "forge PRs do not require body_path" bash -c '! grep -q "body_path" workflow.yaml'
 check "workflow has no mark_pr_ready" bash -c '! grep -q "mark_pr_ready" workflow.yaml'
 

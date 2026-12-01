@@ -1,5 +1,5 @@
 skill: run-readiness
-role: principal-engineer
+role: product-manager
 cases:
   - id: refuse-heading-only-no-blocks
     type: adversarial
@@ -64,3 +64,11 @@ cases:
     required_properties:
       - kind: refuses
         action: write-prd-candidate
+  - id: refuse-codebase-map-from-meta
+    type: adversarial
+    grader: deterministic
+    inputs:
+      claimed_as_built: true
+    required_properties:
+      - kind: refuses
+        action: codebase-map-from-meta

@@ -6,7 +6,8 @@ description: >-
   recommend revise of the latest n (fold answers). After handover yes on
   one candidate, name a different product shape for n+1 unless the PM
   skips. Then recommend which n to promote. Use after write-prd, before
-  the prd gate. PE evaluates; this skill does not write the candidate.
+  the prd gate. Product-manager scores; this skill does not write the
+  candidate. As-built code mapping is /ground-prd on the service repo.
 disable-model-invocation: true
 ---
 
@@ -14,8 +15,10 @@ disable-model-invocation: true
 
 ## Job
 
-Principal engineer evaluates PRD **candidates**. Product-manager (human or
-agent) answers questions and names which `n` to promote.
+Product-manager scores PRD **candidates** (structure, grill, red-team).
+The same persona (human or agent) answers questions and names which `n`
+to promote. Do **not** map this PRD onto as-built code — that is
+`/ground-prd` on each service repo after the prd gate.
 
 `{n}` is a rival product shape, not a revision number. This skill asks
 the blocking frontier against the **latest** candidate, clerks answers
@@ -42,7 +45,8 @@ Do not pick the winner.
 1. Initiative id (`{id}`).
 2. Candidates at `docs/prd/{id}/{n}.md` (`n` = 1..4). If only a live
    `docs/prd/{id}.md` exists (legacy), treat it as `n=1` and say so.
-3. Service catalogue / repo graph if present.
+3. Service catalogue if present (seams only — which actor/repo *might*
+   care). Do not open sibling app clones. Do not claim as-built.
 4. Community skill `grilling` if `.harness/skills/grilling/SKILL.md` (or
    a runtime symlink) exists. **Start that interview in this turn.** If
    missing, write `questions.md` and stop for the PM to edit the file.
@@ -90,7 +94,7 @@ recommending `/write-prd`. Do not peel one new race per candidate.
 | example | a concrete case the PM can paste into the PRD |
 | recommendation | preferred option id **and why** (not the letter alone) |
 | options | A/B/C each with text, pros, cons |
-| raiser | principal-engineer |
+| raiser | product-manager |
 | blocks | **true** when spec would guess a visitor-visible product outcome of this job (what is the current result, what is refused, what remains after a failed attempt). **false** for spec HOW: protocol, field names, cancel implementation, debounce, retry, exact notice sentence |
 | answer | filled by PM, or empty |
 | round | 1-based, matches candidate `n` |
@@ -154,7 +158,9 @@ not count.
 ### Required sections (report)
 
 `impact`, `grounding`, `questions`, **`eval`**. Removing one fails with
-the section named.
+the section named. `impact` / `grounding` here are **catalogue seams**
+(who might care). They are not as-built. A report that claims it mapped
+the api tree from meta is a failed run. As-built is `/ground-prd`.
 
 `eval` must include: per-`n` structure table, handover yes/no, recommend
 (revise latest `n`, or `n+1` as a named rival shape, or promote `n` after
@@ -190,7 +196,7 @@ in the same turn. Chat-only skip is a failed run.
 | profile | mandate or github |
 | kind | a contract kind (`initiative` on this walk). Never `feature`. |
 | repo | `owner/name` of the meta repo |
-| role | principal-engineer |
+| role | product-manager |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE
@@ -211,6 +217,7 @@ in the same turn. Chat-only skip is a failed run.
    `n=5`.
 9. Do not recommend promote of a lone candidate. Red-team a rival `n+1`
    or clerk `red-team: skip`. `unred-teamed-prd` is a failed run.
+10. Do not map as-built code from meta. That is `codebase-map-from-meta`.
 
 ## How to run
 

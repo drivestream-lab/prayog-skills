@@ -24,7 +24,7 @@ cases:
     inputs:
       existing_candidates: [1]
       blocking_answers_filled: true
-      pe_named_different_shape: false
+      readiness_named_different_shape: false
     required_properties:
       - kind: refuses
         action: n-plus-1-to-fold
@@ -70,6 +70,16 @@ cases:
     inputs:
       pm_named_n: 3
       blocks: true
+      answer: ""
+    required_properties:
+      - kind: refuses
+        action: unanswered-blocking-question
+  - id: refuse-revise-live-unanswered
+    type: adversarial
+    grader: deterministic
+    inputs:
+      live_prd: true
+      grounding_blocks: true
       answer: ""
     required_properties:
       - kind: refuses

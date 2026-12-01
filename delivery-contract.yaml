@@ -160,6 +160,16 @@ artifacts:
     path: docs/readiness/{id}/questions.md
     lifecycle: walk-time
     drop-at: prd-gate
+  grounding-report:
+    role: service
+    path: docs/grounding/{id}/report.md
+    lifecycle: walk-time
+    drop-at: spec-gate
+  grounding-questions:
+    role: service
+    path: docs/grounding/{id}/questions.md
+    lifecycle: walk-time
+    drop-at: spec-gate
   finding:
     role: meta
     path: docs/spike/{id}.md
