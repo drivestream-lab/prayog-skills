@@ -77,40 +77,43 @@ Priority: seam conflict → missing observable REQ → negative path.
 
 ### When `grilling` is installed
 
-Read `.harness/skills/grilling/SKILL.md` for **rounds, frontier, and
-wait**. Do not copy grilling's short question body. Native grilling
-omits pros/cons; **this skill supplies them**. A chat round that lists
-A/B/C as one-liners with no **Pros:** / **Cons:** is a failed run. A
-`➡️` that is only a letter with no **Why:** is a failed run.
+Read `.harness/skills/grilling/SKILL.md` for **wait** and the design
+tree. **Do not ask the whole frontier in one message.** That dump is
+unreadable. This compose is **one question per turn**, then wait, then
+discuss the answer in one sentence, clerk it, then the next question.
+Human PM and agent PM get the same turn-taking.
 
-Start the interview in this turn. Do not dump a finished log and stop.
+A message that contains more than one `Qn —` is a failed run. A message
+that packs A/B/C into one paragraph is a failed run.
+
+Start **Q1 only** in this turn. Do not dump a finished log and stop.
 Do not say "grilling isn't installed."
 
-Each frontier question in **chat** must use this body (then persist the
-same fields in `questions.md`):
+Each question in **chat** must use this body (blank lines required).
+Persist the same fields in `questions.md`:
 
 ```
-❓ Qn — <title>
-<scenario>
+## Q<n> of <total-known> — <short title>
 
-**A.** <text>
-**Pros:** <one line>
-**Cons:** <one line>
-**B.** <text>
-**Pros:** <one line>
-**Cons:** <one line>
-**C.** <text>
-**Pros:** <one line>
-**Cons:** <one line>
+**When:** <scenario, one or two sentences>
 
-**Example:** <pasteable into the next candidate>
+| | Choice | Pros | Cons |
+|---|---|---|---|
+| **A** | <what happens> | <one line> | <one line> |
+| **B** | <what happens> | <one line> | <one line> |
+| **C** | <what happens> | <one line> | <one line> |
 
-➡️ **Recommendation: <A|B|C>**
-**Why:** <why this option, not the others>
+**Example to paste:** <one short paragraph for the next candidate>
+
+**Recommendation:** <A|B|C>
+**Why:** <why this option, not the others — two sentences max>
+
+Reply **A**, **B**, **C**, or your own wording. I wait. After you answer
+we lock it and take the next question.
 ```
 
-Wait for the PM. Clerk chat answers into `questions.md`. Then the next
-frontier. Cap **10**.
+After the PM replies: restated choice in one sentence, clerk `answer`,
+then the next question in a **new** message. Cap **10**.
 
 ### When `grilling` is not installed
 
@@ -147,10 +150,10 @@ the section named.
 1. Write only the two readiness paths. Do not edit candidates or the live
    PRD. Do not promote.
 2. Include `impact`, `grounding`, `questions`, `eval`. Name any gap.
-3. Every question has options with **Pros:** and **Cons:**, an
-   **Example:**, and **Recommendation** plus **Why:**. Missing any, in
-   chat or in `questions.md`, is a failed run. If grilling is installed,
-   start it with that body.
+3. Every question has a choice table (A/B/C with Pros and Cons), an
+   **Example to paste**, and **Recommendation** plus **Why:**. Missing
+   any is a failed run. If grilling is installed: **one question per
+   turn**, wait, discuss, then the next. Never dump Q1–Qn together.
 4. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.
 5. Same skill for a person and an agent.
 6. `sign-gate` at `prd` deletes this directory (`drop-at: prd-gate`).
@@ -158,14 +161,13 @@ the section named.
 ## How to run
 
 **Person.** Open this `SKILL.md`. Score candidates. Write the report.
-If grilling is installed: start the grilling round in this turn, persist
-the frontier to `questions.md`, wait. If not: write `questions.md` and
-stop. Do not call `/write-prd`. Do not invent `answer`. Last line of the
-report: **PM answers now** (grilling chat, or `questions.md`), then
+If grilling is installed: ask **Q1 only** in this turn (table + why),
+wait. After each answer, one-sentence recap, clerk, next question. If
+not: write `questions.md` and stop. Do not call `/write-prd`. Do not
+invent `answer`. Last line of the report: **PM answers now**, then
 `/write-prd`.
 
-**Agent.** Same steps, same paths, same stamp. Same stop. Clerk grilling
-replies into `questions.md` after the PM answers. Do not skip the wait.
+**Agent.** Same steps. Same wait. Never put two questions in one reply.
 
 ## This pin
 
