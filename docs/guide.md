@@ -23,8 +23,9 @@ approval. No Mandate App. `sign-gate` still writes the attestation.
 |---|---|---|---|
 | Outline | product-manager | `/write-outline` | `docs/outline/{id}.md` |
 | PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4) |
-| Readiness | principal-engineer | `/run-readiness` | score + questions; recommend next `n` or promote |
-| Promote PRD | product-manager | `/write-prd` (PM names `n`) | `docs/prd/{id}.md`; drop `docs/prd/{id}/` |
+| Readiness | principal-engineer | `/run-readiness` | score + questions; **stop** |
+| Answer questions | product-manager | edit `questions.md` | fill `answer` on every `blocks: true` row |
+| Next candidate or promote | product-manager | `/write-prd` | `n+1` from those answers, or live `docs/prd/{id}.md` after PM names `n` |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
 | Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` |
 | Tests | quality-engineer | `/write-tests` | `tests/acceptance/{id}/` |

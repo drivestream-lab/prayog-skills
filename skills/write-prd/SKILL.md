@@ -23,8 +23,14 @@ Two modes:
    **names** `n`. Copy that file to `docs/prd/{id}.md`. Delete
    `docs/prd/{id}/` in the same change (`drop-at: promote`).
 
+`n=1` may run with no question log. For `n>1` and for promote: refuse
+`unanswered-blocking-question` if `docs/readiness/{id}/questions.md` has
+`blocks: true` and empty `answer`. The PM fills those answers **after**
+`/run-readiness` and **before** this skill runs again. Draft `n>1` from
+the answers, not from the PE recommendation alone.
+
 `/run-readiness` scores and recommends. This skill does not score. This
-skill does not pick the winner.
+skill does not pick the winner. This skill does not invent answers.
 
 ## Inputs
 
@@ -32,8 +38,11 @@ skill does not pick the winner.
 2. Outline at `docs/outline/{id}.md` (context on `n=1`; challenge it).
 3. Prior candidates under `docs/prd/{id}/` and the latest readiness
    report (required for `n>1` — eval named the gaps).
-4. For promote: the PM's named `n` (may differ from the PE recommendation).
-5. Enforcement profile — `mandate` or `github`.
+4. For `n>1` and promote: `docs/readiness/{id}/questions.md` with every
+   `blocks: true` row answered. Refuse `unanswered-blocking-question`
+   otherwise. Do not write `n+1` in the same turn as `/run-readiness`.
+5. For promote: the PM's named `n` (may differ from the PE recommendation).
+6. Enforcement profile — `mandate` or `github`.
 
 ## Outputs
 
@@ -76,8 +85,8 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 | skill | write-prd |
 | skill-version | 3.0.0-rc.4 |
 | profile | mandate or github |
-| kind | initiative (or the recorded kind) |
-| repo | the meta repo that holds the PRD |
+| kind | a contract kind (`initiative` on this walk). Never `feature`. |
+| repo | `owner/name` of the meta repo |
 | role | product-manager |
 | model | recorded at run time; this skill does not name a model |
 
@@ -96,14 +105,18 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 7. Do not author REVIEWERS or CODEOWNERS.
 8. Same skill for a person and an agent.
 9. Do not invoke `/prd-think` or `/validate-requirements`.
+10. Refuse `unanswered-blocking-question` on `n>1` and on promote.
 
 ## How to run
 
 **Person.** Open this `SKILL.md`. Draft mode unless the user named a
-candidate to promote. Write the next free `{n}`. Stop. Next:
-`/run-readiness`. After eval + PM choice: promote.
+candidate to promote. If `n>1` or promote, stop when any blocking
+`answer` is empty — that is the PM's turn, not this skill. Otherwise
+write the next free `{n}` from the answers. Stop. Next: `/run-readiness`.
+After eval + named `n` + filled answers: promote.
 
-**Agent.** Same steps, same paths, same stamp.
+**Agent.** Same steps, same paths, same stamp. Do not fill `answer` for
+the PM. Do not draft `n+1` in the same turn as `/run-readiness`.
 
 ## This pin
 

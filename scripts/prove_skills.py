@@ -171,6 +171,10 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: missing promote mode", errors)
     if "docs/outline/{id}.md" not in text or "delete" not in text.lower():
         fail("write-prd: must delete walk-time outline in the same PR", errors)
+    if "unanswered-blocking-question" not in text:
+        fail("write-prd: missing refuse unanswered-blocking-question", errors)
+    if "owner/name" not in text:
+        fail("write-prd: stamp repo must be owner/name", errors)
 
 
 def prove_write_spec(text: str, errors: list[str]) -> None:
@@ -329,6 +333,10 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: missing recommend promote", errors)
     if "eval" not in text.lower():
         fail("run-readiness: missing eval section", errors)
+    if "do not call" not in text.lower():
+        fail("run-readiness: must stop and not call write-prd in the same turn", errors)
+    if "PM answers in `questions.md` now" not in text and "answers in `questions.md`" not in text:
+        fail("run-readiness: missing PM-answers-now stop line", errors)
     require_all(
         "run-readiness",
         text,

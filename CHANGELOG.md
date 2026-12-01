@@ -18,6 +18,7 @@ Pre-release on `contract-v3`. Does not move rc.1–rc.3. PRD candidates + readin
 - Candidates at `docs/prd/{id}/{n}.md` (`n-max: 4`). Live PRD only after PM promote.
 - `/run-readiness` handover: recommend next round or named `n`. Questions require options + recommendation.
 - `/sign-gate` prd refuses `unpromoted-prd` and `unanswered-blocking-question`.
+- `/write-prd` `n>1` and promote refuse unanswered blocking questions; PM fills `questions.md` after `/run-readiness` stops.
 
 ## [3.0.0-rc.3] — 2026-11-30
 

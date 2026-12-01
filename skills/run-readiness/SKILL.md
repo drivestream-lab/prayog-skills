@@ -45,6 +45,11 @@ Score the **latest** `n` first (blind against the structure bar). Then:
 | handover **yes** and only one candidate | Recommend promote that `n`. |
 | handover **yes** on 2+ candidates | Recommend one `n` with why. PM may choose otherwise. |
 
+After this skill stops, the **PM turn** is to fill `answer` on every
+`blocks: true` row in `questions.md`. Then `/write-prd` (next `n`, or
+promote when handover is yes and the PM names `n`). Do not draft or
+promote in this turn.
+
 Handover **yes** = `/write-spec` would not guess: capabilities, observable
 requirements, journeys, negative paths or explicit N/A, seams, WHAT not
 HOW, open questions first-class.
@@ -72,7 +77,10 @@ Priority: seam conflict → missing observable REQ → negative path.
 If `grilling` is installed, use it for the interview. Still write this
 record. Do not leave answers only in chat.
 
-`blocks: true` holds `/sign-gate` prd until `answer` is non-empty.
+`blocks: true` holds `/write-prd` for `n>1` and promote, and holds
+`/sign-gate` prd, until `answer` is non-empty. Filling `answer` is the
+PM's job in `questions.md`. Writing the choice only into the next
+candidate does not count.
 
 ### Required sections (report)
 
@@ -90,8 +98,8 @@ the section named.
 | skill | run-readiness |
 | skill-version | 3.0.0-rc.4 |
 | profile | mandate or github |
-| kind | initiative (or the recorded kind) |
-| repo | the meta repo that holds readiness |
+| kind | a contract kind (`initiative` on this walk). Never `feature`. |
+| repo | `owner/name` of the meta repo |
 | role | principal-engineer |
 | model | recorded at run time; this skill does not name a model |
 
@@ -109,10 +117,11 @@ the section named.
 ## How to run
 
 **Person.** Open this `SKILL.md`. Score candidates. Write report +
-questions. Recommend next round or promote. Stop. PM answers, then
-`/write-prd` (draft or promote).
+questions. Recommend next round or promote. Stop. Do not call
+`/write-prd`. Do not fill `answer`. Last line of the report: **PM
+answers in `questions.md` now**, then `/write-prd`.
 
-**Agent.** Same steps, same paths, same stamp.
+**Agent.** Same steps, same paths, same stamp. Same stop.
 
 ## This pin
 
