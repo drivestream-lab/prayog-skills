@@ -7,6 +7,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — same outline behaviour on any capable model
+
+- `write-outline`: fixed § Sequence (read → challenge → ask Q1 and end the
+  turn → one question per turn → write → lint), § Question message template,
+  § Read scope (`borrowed-answer`, ported from v0.5.6 prd-think NON-NEG 9).
+  Structured fields: `adjacent` Effect vocabulary, `exposures` table,
+  `threshold-source`, challenge `Trigger` and `Q` columns, `questions`
+  section with quoted PM answers, `status: questions-open` pause.
+- `challenge.md`: must-ask triggers read from those fields (C3 shapes, C5
+  non-`stands` effects, C4 exposures, C6/C7 thresholds); answering one for
+  the PM is `decided-for-pm`.
+- `scripts/outline_lint.py`: deterministic gate over the structured fields
+  (`decided-for-pm`, `asked-without-answer`, `questions-open`,
+  `borrowed-answer`, `parked-without-owner`, `bad-field`). 15 fixtures.
+- `write-prd` refuses `outline-not-ready` and limits its read scope;
+  `run-readiness` limits its read scope.
+
 ### Added — PM-lane judgment as lint (INIT-ORANGE-009/010 walk)
 
 - `prd_lint.py`: `success-is-output` (success counts what the system did,

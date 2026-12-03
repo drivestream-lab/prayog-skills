@@ -22,16 +22,39 @@ failed run.
 | C6 | **Kill assumption** | `Fails if ___` with an observable threshold, and the evidence status of the main claim in the brief (`observed` / `assumed`). If the shape dies on a **checkable fact** (a browser, API or licence behaviour nobody has checked), say how it is checked **before the prd gate**: a spike (`docs/spike/`), or a parked owner due by the gate. A kill fact left to ground-prd means the PRD is signed on a guess. | `kill-assumption` |
 | C7 | **Success is measurable** | `success-measure` names an **outcome for the actor** (not "it works"), what is counted, the threshold, the window, **and where the count lands**. If counting needs data to leave the device or a new store, say so — that is a seam for the PRD. | `success-measure` |
 
+## Must-ask triggers
+
+Whether a check becomes a question is decided by these triggers, not by how
+obvious the answer looks to you. When a trigger fires, the verdict is
+**asked**: you put options and a recommendation to the PM, and the PM
+decides. Answering it yourself is `decided-for-pm`.
+
+| Check | Trigger — read from the outline's fields | Verdict |
+|---|---|---|
+| C3 | The `job` shapes table has two or more rows (no-build counts) | asked — the PM picks the shape |
+| C5 | Any `adjacent` row whose Effect is not `stands` (live PRD or in-flight candidate) | asked — the PM accepts each change |
+| C4 | Any row in `exposures` (second person on a shared device sees data, data leaves the device, a visitor sees something they did not enter) | asked — the PM accepts or rejects it |
+| C6 / C7 | Any threshold, window or count in `kill-assumption` / `success-measure` | asked — `threshold-source: PM (Q{n})`; the PM may answer "use your number" |
+
+Fill those fields honestly first, then the triggers follow. Writing
+`stands` for a line you changed, or leaving `exposures` empty when the
+shape exposes something, is the same failure as answering for the PM.
+`outline_lint.py` checks the fields; `/run-readiness` V2 checks their truth.
+
+`settled` is allowed only when no trigger fires for that check. `parked` is
+only for a fact the PM cannot answer (see above). One question may cover
+several checks (e.g. C6 + C7 thresholds); list them in its `checks:` line.
+
 ## Asking
 
-Ask only what the brief and the repo cannot answer. Use the same turn-taking
-as `/run-readiness`: **one question per turn**, A/B/C choice table, a
-recommendation with why, then wait. A number you invent for C6 or C7 without
-asking is marked `assumed` in the outline.
+Use § Question message in `write-outline`: **one question per turn**,
+A/B/C table with pros and cons, a recommendation with why, then end the
+turn and wait. Never write the outline in the same turn as a question.
 
 ## Output
 
 The outline's `challenge` section is a table: C1–C7, verdict
-(settled / asked / parked), one line of evidence. A challenge table with every
-row "settled" and no question asked on a brief that names a solution is
-suspect: re-check C1 and C3.
+(settled / asked / parked), one line of evidence. An `asked` row names its
+`Q{n}`; the `questions` section quotes the PM's answer. `outline_lint.py`
+fails a fired trigger whose check is not `asked` (`decided-for-pm`), and an
+`asked` row with no answered question (`asked-without-answer`).

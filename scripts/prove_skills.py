@@ -160,6 +160,11 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
         fail("write-outline: must ask one question per turn", errors)
     if "parked-without-owner" not in text:
         fail("write-outline: must refuse parked-without-owner", errors)
+    for code in ("decided-for-pm", "asked-without-answer", "outline-before-answers",
+                 "borrowed-answer", "outline_lint.py", "## Sequence", "### Read scope",
+                 "### Question message", "End your turn", "`exposures`", "threshold-source"):
+        if code not in text:
+            fail(f"write-outline: must carry {code}", errors)
     prove_reference(
         "write-outline/references/challenge.md",
         ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "Fails if", "where the count lands",
@@ -244,7 +249,8 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
     for code in ("promote-why-empty", "override-unanswered", "assumption-open-at-gate",
                  "missing-challenge", "missing-supersedes", "success-is-output",
                  "kill-assumption-after-gate", "brief-only-why", "reinterpreted-adjacent",
-                 "summary-too-long", "cites-superseded-prd"):
+                 "summary-too-long", "cites-superseded-prd", "outline-not-ready",
+                 "outline_lint.py", "borrowed-answer"):
         if code not in text:
             fail(f"write-prd: must refuse {code}", errors)
     prove_reference(
@@ -470,6 +476,8 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: handover yes must be zero material FAILs and zero Critical", errors)
     if "overrides grilling" not in text:
         fail("run-readiness: must state it overrides grilling frontier rounds", errors)
+    if "borrowed-answer" not in text:
+        fail("run-readiness: must limit its read scope (borrowed-answer)", errors)
     if "strawman-rival" not in text:
         fail("run-readiness: must refuse strawman-rival", errors)
     prove_reference(

@@ -219,6 +219,18 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
     the `decisions` challenge table (`missing-challenge`). A PRD that
     replaces another sets `supersedes:` (`missing-supersedes`). Write the
     ≤10-line `summary` last.
+4f. **Outline gate.** Before drafting `n=1` from an outline, run
+    `python prayog-skills/scripts/outline_lint.py docs/outline/{id}.md`.
+    Refuse `outline-not-ready` on any finding (an unanswered question,
+    `status: questions-open`, a decision taken for the PM) and send the PM
+    back to `/write-outline`. Carry each outline `questions` answer into
+    `decisions` (source `outline: <question title>`).
+4g. **Read scope.** Read only the outline (or brief), live `docs/prd/*.md`,
+    this initiative's own candidates and readiness papers, and the service
+    catalogue. Never other initiatives' outlines, readiness papers,
+    `_compare/`, or chat and agent transcripts (`borrowed-answer`). Another
+    initiative's candidate may be read only to name a conflict in
+    `non-goals`.
 5. Do not score candidates. Do not recommend another round (that is
    `/run-readiness`).
 6. Do not apply v2 labels. v3 only (`prd/approved`, `prd/revised`,

@@ -64,6 +64,13 @@ its findings are evidence for the matching rows (V5, R7a, R8, R15, V2,
 missing challenge). A lint finding is never overruled by a PASS in the
 table. Read `supersedes:` in in-flight candidate folders too: two
 initiatives that touch the same live PRD are a V2 finding.
+
+**Read scope.** Read only this initiative's candidates and readiness papers,
+live `docs/prd/*.md`, the service catalogue, and — for V2 only — the
+frontmatter and adjacent lines of other in-flight candidates. Never other
+initiatives' readiness papers or outlines, `_compare/`, or chat and agent
+transcripts: another run's answer is not this PM's answer
+(`borrowed-answer`).
 Recommend with **numbered** reasons.
 
 Score the **latest** `n` first (blind against the checks). Then:
