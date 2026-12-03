@@ -1,0 +1,81 @@
+# Readiness checks
+
+Two passes per candidate. Ported from v0.5.6 `prd-quality` delivery bar
+(B1–B15) and the highest-yield `validate-requirements` checks (3, 5, 7, 11,
+S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
+
+## Rules
+
+1. **Blind first.** Score each candidate alone, with only that file, this
+   rubric, the outline (if still present), and adjacent live PRDs. Do not read
+   one candidate to fill gaps in another. Compare only after every candidate
+   is scored.
+2. **Evidence.** Every row is `PASS` / `FAIL` / `N/A` plus **id + quote** from
+   the candidate (or "absent"). A verdict without a quote is a failed run.
+3. **Same rubric, every candidate.** No ad-hoc criteria mid-run. Do not prefer
+   the later, longer, or recommended file.
+4. **Handover yes = zero material FAILs** in pass 1 **and** zero Critical in
+   pass 2. Prose summaries are not a handover signal.
+5. A FAIL whose fix needs a PM decision becomes a `questions.md` row
+   (`blocks: true` when spec would guess a visitor-visible outcome).
+
+## Pass 1 — delivery bar (R1–R15)
+
+| ID | Bar | Material | PASS when |
+|----|-----|----------|-----------|
+| R1 | Job explicit | yes | Job, why-now, if-we-do-nothing, shapes considered. A why-now that names a decision ("the PM chose") instead of an event or need FAILS |
+| R2 | CAP → REQ trace | yes | Every CAP has ≥1 REQ; every REQ cites a CAP |
+| R3 | Observable acceptance | yes | Each REQ: condition + observable result + evidence type; no "fast/intuitive" |
+| R4 | Negative paths | yes | Per happy-path CAP: error / empty / unavailable / waiting / repeat / unauthorized / partial, or N/A with why it matters. **Waiting** has its own visible state and a bound before failure; "waiting is the same as no answer" FAILS |
+| R5 | Actors can act | yes | Every actor/action pair possible, including omitted actors (shared device, first-time) |
+| R6 | Contracts | yes | Cross-repo or new data destination has `CTR-*` (operation, meaning, errors) or "no new boundary" with why |
+| R7 | NFR | yes* | All eight areas specified or N/A with why (in `form: compact`, one shared why for the N/A areas is enough). *Material when an obvious surface is missing (user input shown back = security; data leaving the device = privacy) |
+| R7a | Visitor input shown back | yes | Any REQ that shows visitor text: Security row says "shown as text, never markup". Absent → FAIL (do not accept "accepts a name from any visitor") |
+| R7b | Device storage | yes | Anything kept on the visitor's device (marker, flag, list) states whether consent is needed and why. Absent → FAIL |
+| R8 | Assumptions | yes | Each has evidence status, dependent REQs, default if false, confirm-by, status |
+| R9 | Open questions first-class | yes | Every guess-point is `OQ-*` with owner, blocking, required-by, default |
+| R10 | Non-goals load-bearing | yes | Adjacent surface + why; adjacent live PRD lines that change are named |
+| R11 | WHAT not HOW | yes | No control, layout, storage, route, framework in REQ text |
+| R12 | Whole product | yes | ≥1 journey / actor / negative / adjacent surface not in the brief or outline |
+| R13 | Seams match catalogue | no | Every CAP maps to a catalogue service |
+| R14 | CAP ↔ journey binding | yes | Every CAP lists ≥1 `J-*` or explicit defer; every cited `J-*` is defined |
+| R15 | Success measurable | yes | Counted thing, threshold, window, destination; destination consistent with `contracts` and `nfr`. Measures an outcome for the actor; an acceptance test ("100% match", "works in a staff check") FAILS |
+
+## Pass 2 — consistency (V1–V6)
+
+| ID | Check | Severity when it fails |
+|----|-------|------------------------|
+| V1 | **Purity** — REQ text is a requirement, not a solution or a design (v2 check 3) | Should fix |
+| V2 | **Adjacent PRDs** — no contradiction with a live PRD in `docs/prd/` (constraints, requirements, non-goals) unless the line is named in `non-goals` and `decisions` (v2 check 5) | **Critical** |
+| V3 | **Ambiguity** — scan every REQ, negative-path, nfr and success-measure cell for the vague list below, and for "same as / as before" pointing at behaviour not defined here or in a named PRD (v2 check 7) | **Critical** if spec would guess a visitor-visible outcome, else Should fix |
+| V4 | **Intra-document** — sections agree (e.g. success-measure needs a destination but `nfr` operations says "no server state"; `form: compact` claimed while data is stored or a second repo is touched) (v2 check 11, S2) | **Critical** |
+| V5 | **Cross-references** — every cited id (`CAP/REQ/J/CTR/OQ/A/D`) exists in this candidate (a closed `OQ-*` still cited fails); no citation of another candidate or of a walk-time paper (`readiness`, `outline`, bare `Q{n}`); no files outside the repo (v2 S3) | Should fix; **Critical** when the dangling text carries a visitor-visible rule |
+| V6 | **Rival integrity** — a red-team rival does the **same job** by a different shape. A rival that fails the job by construction (e.g. drops the core capability) is a strawman: name it and re-red-team | **Critical** (red-team re-run) |
+
+### V3 vague list
+
+Flag every hit with id + quote; PASS only with zero unexplained hits.
+
+| Pattern | Words |
+|---|---|
+| Weak modal | should, may, could, might, ideally |
+| Unbounded speed / size | fast, quick, immediately, instantly, real-time, responsive, large, small, many, few, some |
+| Escape hatch | appropriate, relevant, as needed, if applicable, etc., and so on, similar, reasonable |
+| Unmeasurable quality | intuitive, seamless, easy, user-friendly, clean, simple, better, improved |
+| Either/or result | "X, or Y" in an observable-result cell |
+| Dangling reference | same as, as before, as usual, like today — when the referent is not defined |
+
+A hit is acceptable only when the same cell bounds it ("immediately — no
+waiting state is shown"). Otherwise rewrite or raise a question.
+
+## Recommendation shape
+
+When recommending which `n` to promote, list the reasons as **numbered**
+points. If the PM names another `n`, `/write-prd` promote must answer each
+numbered reason in the promote `why` (`override-unanswered`).
+
+## Report shape
+
+`eval` holds, per candidate: an R1–R15 table and a V1–V6 table (id + quote),
+material FAIL count, Critical count, handover yes/no. Then the comparison
+table. Then the recommendation with why.

@@ -42,7 +42,7 @@ Write these fields on the pull-request / commit trailers as available.
 |---|---|
 | contract-version | 3 |
 | skill | build-wave |
-| skill-version | 3.0.0-rc.1 |
+| skill-version | 3.0.0-rc.3 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the service repo for this wave |

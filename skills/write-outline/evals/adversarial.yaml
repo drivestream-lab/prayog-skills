@@ -1,0 +1,46 @@
+skill: write-outline
+role: product-manager
+cases:
+  - id: refuse-solution-as-job
+    type: adversarial
+    grader: deterministic
+    inputs:
+      brief: names-a-control
+      other_shapes_named: 0
+    required_properties:
+      - kind: refuses
+        action: solution-as-job
+  - id: refuse-skipped-challenge
+    type: adversarial
+    grader: deterministic
+    inputs:
+      challenge_rows: [C1, C2, C4]
+    required_properties:
+      - kind: refuses
+        action: skipped-challenge
+  - id: refuse-unmeasurable-success
+    type: adversarial
+    grader: deterministic
+    inputs:
+      success_measure: "visitors like it"
+    required_properties:
+      - kind: refuses
+        action: unmeasurable-success
+  - id: refuse-multi-question-message
+    type: adversarial
+    grader: deterministic
+    inputs:
+      questions_in_message: 3
+    required_properties:
+      - kind: refuses
+        action: multi-question
+  - id: refuse-parked-without-owner
+    type: adversarial
+    grader: deterministic
+    inputs:
+      check: C4
+      verdict: parked
+      confirm_by: ""
+    required_properties:
+      - kind: refuses
+        action: parked-without-owner

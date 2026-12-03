@@ -64,7 +64,7 @@ log the person can open). `skill` is this skill. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | sync-tickets |
-| skill-version | 3.0.0-rc.1 |
+| skill-version | 3.0.0-rc.3 |
 | profile | github (writer). mandate: skip — Mandate writes tickets |
 | kind | initiative (or the recorded kind) |
 | repo | the service repo whose manifest is being synced |

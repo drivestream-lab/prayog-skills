@@ -60,7 +60,7 @@ ticket body or pull-request comment the person can open).
 |---|---|
 | contract-version | 3 |
 | skill | triage-item |
-| skill-version | 3.0.0-rc.1 |
+| skill-version | 3.0.0-rc.5 |
 | profile | mandate or github |
 | kind | the recorded kind |
 | repo | the repo that holds this item |

@@ -46,6 +46,32 @@ def drop_prd(meta: Path, item_id: str) -> None:
             shutil.rmtree(path)
 
 
+def superseded_by(meta: Path, item_id: str) -> str | None:
+    """The id named in docs/prd/{item_id}.md frontmatter `supersedes:`."""
+    prd = meta / "docs" / "prd" / f"{item_id}.md"
+    if not prd.is_file():
+        return None
+    text = prd.read_text(encoding="utf-8")
+    if not text.startswith("---"):
+        return None
+    for line in text.split("\n---\n", 1)[0].splitlines():
+        if line.strip().startswith("supersedes:"):
+            value = line.split(":", 1)[1].strip()
+            return value or None
+    return None
+
+
+def drop_superseded(meta: Path, item_id: str) -> str | None:
+    """prd gate of item_id: the PRD it supersedes leaves docs/prd/."""
+    old = superseded_by(meta, item_id)
+    if not old or old == item_id:
+        return None
+    path = meta / "docs" / "prd" / f"{old}.md"
+    if path.is_file():
+        path.unlink()
+    return old
+
+
 def area_from_manifest(manifest: Path) -> str:
     text = manifest.read_text(encoding="utf-8") if manifest.is_file() else ""
     for line in text.splitlines():

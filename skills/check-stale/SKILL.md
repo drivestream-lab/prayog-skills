@@ -27,7 +27,11 @@ git history.
 ## Outputs
 
 A **stale-signoff** report: whether the signoff is current or stale, and
-why (file digest drift, git history moved, upstream head changed). The
+why (file digest drift, git history moved, upstream head changed). On
+meta, also report **superseded pairs**: a live `docs/prd/{id}.md` whose
+`supersedes:` names a PRD still in `docs/prd/` (expected until the new
+PRD's prd gate; stale after it), and two live PRDs where one's text says
+it replaces the other but `supersedes:` is missing. The
 person finds this as a report on the pull-request or a file they can
 open — not a Mandate-only notice.
 
@@ -42,7 +46,7 @@ Write these fields on the report. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | check-stale |
-| skill-version | 3.0.0-rc.1 |
+| skill-version | 3.0.0-rc.6 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the repository being checked |
@@ -66,6 +70,8 @@ closure). Helper default: intent-decider |
    `rollout/stale`, `closure/stale`).
 5. Do not author REVIEWERS or CODEOWNERS.
 6. Same skill for a person and an agent.
+7. Report superseded pairs on meta (warn; do not delete — deletion is
+   `/sign-gate` at the new PRD's prd gate).
 
 ## How to run
 

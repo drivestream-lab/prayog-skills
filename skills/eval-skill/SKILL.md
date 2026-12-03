@@ -32,7 +32,7 @@ release of that skill version.
 |---|---|
 | contract-version | 3 |
 | skill | eval-skill |
-| skill-version | 3.0.0-rc.2 |
+| skill-version | 3.0.0-rc.4 |
 | profile | mandate or github |
 | kind | chore |
 | repo | drivestream-lab/prayog-skills |

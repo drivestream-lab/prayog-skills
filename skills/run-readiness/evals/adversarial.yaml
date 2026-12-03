@@ -72,3 +72,56 @@ cases:
     required_properties:
       - kind: refuses
         action: codebase-map-from-meta
+  - id: refuse-handover-yes-without-check-tables
+    type: adversarial
+    grader: deterministic
+    inputs:
+      eval: prose-only
+      r_table: absent
+    required_properties:
+      - kind: refuses
+        action: handover-without-checks
+  - id: refuse-handover-yes-with-missing-nfr
+    type: adversarial
+    grader: deterministic
+    inputs:
+      nfr: absent
+      surface: visitor-input-shown-back
+    required_properties:
+      - kind: refuses
+        action: material-fail-R7
+  - id: refuse-strawman-rival
+    type: adversarial
+    grader: deterministic
+    inputs:
+      rival: drops-core-capability
+    required_properties:
+      - kind: refuses
+        action: strawman-rival
+  - id: refuse-adjacent-prd-contradiction
+    type: adversarial
+    grader: deterministic
+    inputs:
+      adjacent_prd_non_goal: reversed
+      named_in_decisions: false
+    required_properties:
+      - kind: refuses
+        action: critical-V2
+  - id: refuse-unbounded-vague-word
+    type: adversarial
+    grader: deterministic
+    inputs:
+      cell: "Clear takes effect immediately"
+      bounded_in_cell: false
+    required_properties:
+      - kind: refuses
+        action: vague-V3
+  - id: refuse-contradicted-compact-claim
+    type: adversarial
+    grader: deterministic
+    inputs:
+      form: compact
+      repos_touched: 2
+    required_properties:
+      - kind: refuses
+        action: critical-V4

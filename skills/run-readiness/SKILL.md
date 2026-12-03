@@ -54,7 +54,17 @@ Do not pick the winner.
 
 ## Eval loop
 
-Score the **latest** `n` first (blind against the structure bar). Then:
+**Checks:** [references/checks.md](references/checks.md). Pass 1 is the
+delivery bar R1–R15 (material flags); pass 2 is consistency V1–V6 (purity,
+adjacent PRDs, ambiguity, intra-document, cross-references, rival
+integrity). Score each candidate **blind**, every row with **id + quote**.
+Read adjacent live PRDs in `docs/prd/*.md` for V2. Run
+`prayog-skills/scripts/prd_lint.py` on each candidate when it is on the path;
+its findings are evidence for the matching rows (V5, R7a, R8, missing
+challenge). A lint finding is never overruled by a PASS in the table.
+Recommend with **numbered** reasons.
+
+Score the **latest** `n` first (blind against the checks). Then:
 
 | Result | Next |
 |---|---|
@@ -75,7 +85,9 @@ the interview.
 Handover **yes** = `/write-spec` would not guess a visitor-visible
 product outcome of this job: capabilities, observable requirements,
 journeys, negative paths or explicit N/A, seams, WHAT not HOW, open
-questions first-class (HOW may remain non-blocking).
+questions first-class (HOW may remain non-blocking). Measured as: **zero
+material FAILs on R1–R15 and zero Critical on V1–V6**. A "yes" backed by
+prose without the check tables is a failed run.
 
 Heading names without that structure is handover **no**. Name the gap.
 A heading-only candidate with zero blocking questions is a failed run.
@@ -102,7 +114,9 @@ recommending `/write-prd`. Do not peel one new race per candidate.
 ### When `grilling` is installed
 
 Read `.harness/skills/grilling/SKILL.md` for **wait** and the design
-tree. **Do not ask the whole frontier in one message.** That dump is
+tree. **This compose overrides grilling's "ask the whole frontier in one
+round"**: use its design tree and frontier to choose the *next* question,
+but ask one question per turn. **Do not ask the whole frontier in one message.** That dump is
 unreadable. This compose is **one question per turn**, then wait, then
 discuss the answer in one sentence, clerk it, then the next question.
 Human PM and agent PM get the same turn-taking.
@@ -162,7 +176,8 @@ the section named. `impact` / `grounding` here are **catalogue seams**
 (who might care). They are not as-built. A report that claims it mapped
 the api tree from meta is a failed run. As-built is `/ground-prd`.
 
-`eval` must include: per-`n` structure table, handover yes/no, recommend
+`eval` must include: per-`n` R1–R15 and V1–V6 tables (id + quote),
+material FAIL and Critical counts, handover yes/no, recommend
 (revise latest `n`, or `n+1` as a named rival shape, or promote `n` after
 red team or skip).
 
@@ -180,6 +195,11 @@ when only one candidate is handover yes and the PM has not skipped):
 5. **Failure** — Easy / Hard / Irreversible to un-build, and why.
 6. **Alternative path** — one different **job/shape** for `n+1` (not the same echo plus more REQs). One or two sentences the PM can hand to `/write-prd`.
 
+The rival must do the **same job** by a different shape (V6). A rival that
+drops the core capability or fails the job by construction is a strawman:
+`strawman-rival` is a failed run. Name the red-team assumption (test 4) so
+`/write-prd` carries it into `assumptions`.
+
 Verdict in the report: `RIVAL` (recommend `n+1`) or `SKIP` only when the PM
 said skip. A lone handover-yes with no `red-team` section is a failed run.
 
@@ -192,7 +212,7 @@ in the same turn. Chat-only skip is a failed run.
 |---|---|
 | contract-version | 3 |
 | skill | run-readiness |
-| skill-version | 3.0.0-rc.5 |
+| skill-version | 3.0.0-rc.6 |
 | profile | mandate or github |
 | kind | a contract kind (`initiative` on this walk). Never `feature`. |
 | repo | `owner/name` of the meta repo |
@@ -218,6 +238,9 @@ in the same turn. Chat-only skip is a failed run.
 9. Do not recommend promote of a lone candidate. Red-team a rival `n+1`
    or clerk `red-team: skip`. `unred-teamed-prd` is a failed run.
 10. Do not map as-built code from meta. That is `codebase-map-from-meta`.
+11. Score every candidate blind against `references/checks.md` with id +
+    quote. Handover yes only with zero material FAILs and zero Critical.
+12. A FAIL that needs a PM decision becomes a `questions.md` row.
 
 ## How to run
 

@@ -7,7 +7,66 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-_(empty)_
+### Added — PM-lane depth (v0.5.6 practices as modules)
+
+- `write-outline/references/challenge.md`: C1–C7 challenge (job not solution,
+  why now, solution-vs-job fork, actors, adjacent PRDs, kill assumption,
+  measurable success). New outline sections `why-now`, `kill-assumption`,
+  `adjacent`, `challenge`. One question per turn.
+- `write-prd/references/prd-schema.md`: ids (CAP/REQ/J/CTR/OQ/A/D) and depth
+  sections `why-now`, `success-measure`, `capabilities`, `negative-paths`,
+  `contracts`, `nfr`, `assumptions`, `decisions`. Refuses
+  `outline-content-lost` and `unrecorded-promote`.
+- `run-readiness/references/checks.md`: blind R1–R15 delivery bar (from
+  `prd-quality`) and V1–V6 consistency (from `validate-requirements` 3, 5, 7,
+  11, S2, S3). Handover yes = zero material FAILs and zero Critical. Refuses
+  `strawman-rival`. States that it overrides grilling's frontier rounds.
+- Prove checks and adversarial evals for each of the above.
+- `run-readiness` V3 vague-word list (weak modals, unbounded speed/size, escape
+  hatches, unmeasurable qualities, either/or results, dangling references).
+- `write-prd` compact form for small initiatives (one repo, no new boundary, no
+  new stored/sent data, no reversed adjacent line): headings stay, N/A areas
+  share one line of why.
+- `scripts/prove_stamps.py` in `prove.sh`: a skill's `skill-version` must name
+  the release it last changed in (stamp value ignored when comparing), and an
+  unreleased change must stamp the next rc.
+
+- `write-prd`: closing an `OQ-*` on revise replaces every citation
+  (`dangling-id`); candidates are self-contained (`cross-candidate-reference`);
+  `decisions.source` names stage + question title, never a bare `Q{n}`.
+- `prd-schema`: `assumptions` carry `confirm-by` when evidence is `none`.
+- `write-outline`: a parked check names who confirms, by when, and what
+  happens if the answer is no (`parked-without-owner`).
+- `run-readiness` V5: closed ids, other candidates, walk-time papers.
+- `scripts/prd_lint.py` (stdlib): dangling ids, cross-candidate references,
+  bare `Q{n}` sources, unconfirmed assumptions, missing sections. Cited by
+  `write-prd` and `run-readiness`; good/bad fixtures in `prove.sh`. Ids from
+  another PRD must be written in full (`INIT-ORANGE-005 REQ-02`);
+  `unqualified-external-id` flags short forms.
+
+- Walk 007/008 (Claude vs Cursor) fixes:
+  - `prd_lint.py`: `input-shown-unsafe`, `assumption-open-at-gate` (`--gate prd`),
+    `assumption-without-status`, `promote-why-empty`, `override-unanswered`,
+    `missing-challenge`, `missing-supersedes`; per-rule bad fixtures in `prove.sh`.
+  - `prd-schema`: `summary` (≤10 lines), assumption `status`, promote row names
+    the readiness recommendation, C1–C7 challenge table in `decisions`,
+    waiting state + bound, as-text rule for visitor input, device-storage
+    consent, outcome-not-acceptance success, non-circular why-now, `supersedes`.
+  - `run-readiness` checks: R1 circular why-now, R4 waiting, R7a input shown
+    back, R7b device storage, R15 outcome; numbered recommendation reasons; lint
+    findings are evidence a table PASS cannot overrule.
+  - Supersede lifecycle: contract `supersedes-field`, `close.drop.prd-gate`
+    gains `superseded-prd`; `sign-gate` drops it and refuses open gate-due
+    assumptions; `check-stale` reports superseded pairs;
+    `fold_acceptance.drop_superseded` + prove_close test. `sign-gate`,
+    `check-stale` stamp `3.0.0-rc.6`.
+
+### Fixed
+
+- Stamp drift: build-wave, close-wave, review-code, review-learnings,
+  review-spec, sync-tickets, write-tests, check-stale, eval-skill, triage-item,
+  write-spec now stamp the release they last changed in. write-outline,
+  write-prd, run-readiness stamp `3.0.0-rc.6` (unreleased).
 
 ## [3.0.0-rc.5] — 2026-12-01
 

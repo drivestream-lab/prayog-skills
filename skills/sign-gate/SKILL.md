@@ -98,7 +98,11 @@ Refuse a document missing a required section, **naming the gap**:
   (unpromoted candidates only). Refuse if `docs/readiness/{id}/questions.md`
   has `blocks: true` and empty `answer`. Refuse `unred-teamed-prd` if
   the readiness report scored only one candidate and has no
-  `red-team: skip`.
+  `red-team: skip`. Run `prayog-skills/scripts/prd_lint.py --gate prd
+  docs/prd/{id}.md` when it is on the path and refuse on any finding;
+  in particular refuse `assumption-open-at-gate` while an
+  evidence-`none` assumption due by promote or by the prd gate is still
+  `open`.
 - spec: behaviour, interfaces, data, acceptance-tests, waves.
   Refuse `ungrounded-prd` if `docs/grounding/{id}/report.md` is missing
   on this service (or verdict is not **in** with blocking answers filled).
@@ -114,7 +118,7 @@ ok (already gone). Do not add a purge skill.
 
 | Gate | Delete if present |
 |---|---|
-| `prd` | `docs/readiness/{id}/` (answers already in the PRD). Leftover `docs/prd/{id}/` candidate folder if still present. **Keep** `docs/prd/{id}.md` until `closure`. |
+| `prd` | `docs/readiness/{id}/` (answers already in the PRD). Leftover `docs/prd/{id}/` candidate folder if still present. If `docs/prd/{id}.md` sets `supersedes: INIT-…`, delete `docs/prd/INIT-….md` (the superseded PRD, `superseded-prd`) and name it in the attestation `artifact-paths`. **Keep** `docs/prd/{id}.md` until `closure`. |
 | `spec` | `docs/grounding/{id}/` (`drop-at: spec-gate`). |
 | `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/`, then delete `{id}` spec, manifest, and `{id}` test dir (slice 2). |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
@@ -136,7 +140,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | sign-gate |
-| skill-version | 3.0.0-rc.5 |
+| skill-version | 3.0.0-rc.6 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the repository of this pull-request |
@@ -161,7 +165,9 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 8. Same skill for a person and an agent.
 9. At `prd`: refuse `unpromoted-prd` if `docs/prd/{id}.md` is missing.
    Refuse `unanswered-blocking-question` if a question has `blocks: true`
-   and empty `answer`.
+   and empty `answer`. Refuse `assumption-open-at-gate` (lint `--gate
+   prd`). With `supersedes:`, drop the superseded PRD in the same change
+   (`superseded-prd`).
 
 ## How to run
 

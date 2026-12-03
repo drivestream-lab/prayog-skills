@@ -143,6 +143,9 @@ artifacts:
     path: docs/prd/{id}.md
     lifecycle: walk-time
     drop-at: closure
+    # A PRD that replaces another sets frontmatter `supersedes: INIT-…`.
+    # The superseded PRD leaves docs/prd/ at the new PRD's prd gate.
+    supersedes-field: supersedes
   prd-candidate:
     role: meta
     path: docs/prd/{id}/{n}.md
@@ -241,7 +244,7 @@ close:
   drop:
     write-prd: [outline]
     promote: [prd-candidate]
-    prd-gate: [readiness-report, question-log]
+    prd-gate: [readiness-report, question-log, superseded-prd]
     last-wave: [spec, work-manifest, migration-plan, tests]
     harvest: [learning-log]
     closure: [prd, finding]

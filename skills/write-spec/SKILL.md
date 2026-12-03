@@ -102,7 +102,7 @@ Write these fields on spec.md and manifest.yaml. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | write-spec |
-| skill-version | 3.0.0-rc.1 |
+| skill-version | 3.0.0-rc.5 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the service repo this spec belongs to |

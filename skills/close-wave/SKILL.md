@@ -70,7 +70,7 @@ Write these fields on the closeout. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | close-wave |
-| skill-version | 3.0.0-rc.1 |
+| skill-version | 3.0.0-rc.4 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the service repo for this wave |

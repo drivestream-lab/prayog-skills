@@ -146,6 +146,26 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
     )
     if "docs/outline/{id}.md" not in text:
         fail("write-outline: missing path docs/outline/{id}.md", errors)
+    # PM-lane depth (v2 prd-think T1 ported as a challenge module)
+    require_all(
+        "write-outline",
+        text,
+        ["why-now", "kill-assumption", "adjacent", "challenge"],
+        errors,
+        label="challenge section",
+    )
+    if "references/challenge.md" not in text or "C1–C7" not in text:
+        fail("write-outline: must run C1–C7 from references/challenge.md", errors)
+    if "one question per turn" not in text.lower():
+        fail("write-outline: must ask one question per turn", errors)
+    if "parked-without-owner" not in text:
+        fail("write-outline: must refuse parked-without-owner", errors)
+    prove_reference(
+        "write-outline/references/challenge.md",
+        ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "Fails if", "where the count lands",
+         "who confirms", "by when", "answer\nis no"],
+        errors,
+    )
 
 
 def prove_write_prd(text: str, errors: list[str]) -> None:
@@ -197,6 +217,42 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: missing forge.includable allowlist", errors)
     if "sdd-delivery/v3" not in text:
         fail("write-prd: handoff contract must be sdd-delivery/v3", errors)
+    # PM-lane depth (v2 candidate-schema ported as prd-schema module)
+    require_all(
+        "write-prd",
+        text,
+        ["why-now", "success-measure", "capabilities", "negative-paths",
+         "contracts", "nfr", "assumptions", "decisions", "seams"],
+        errors,
+        label="depth section",
+    )
+    if "references/prd-schema.md" not in text:
+        fail("write-prd: must cite references/prd-schema.md", errors)
+    if "compact form" not in text.lower():
+        fail("write-prd: must offer the compact form for small initiatives", errors)
+    if "outline-content-lost" not in text:
+        fail("write-prd: must refuse outline-content-lost", errors)
+    if "unrecorded-promote" not in text:
+        fail("write-prd: must refuse unrecorded-promote", errors)
+    if "dangling-id" not in text or "Closing an `OQ-*`" not in text:
+        fail("write-prd: revise must replace citations of a closed OQ (dangling-id)", errors)
+    if "cross-candidate-reference" not in text or "self-contained" not in text:
+        fail("write-prd: candidates must be self-contained (cross-candidate-reference)", errors)
+    if "never a bare `Q{n}`" not in text:
+        fail("write-prd: decisions.source must not be a bare Q{n}", errors)
+    for code in ("promote-why-empty", "override-unanswered", "assumption-open-at-gate",
+                 "missing-challenge", "missing-supersedes"):
+        if code not in text:
+            fail(f"write-prd: must refuse {code}", errors)
+    prove_reference(
+        "write-prd/references/prd-schema.md",
+        ["CAP-{nn}", "REQ-{nn}", "J-{nn}", "CTR-{nn}", "OQ-{nn}", "A-{nn}", "D-{nn}",
+         "`nfr`", "`contracts`", "`assumptions`", "`decisions`", "`success-measure`",
+         "why it matters", "N/A", "Compact form", "form: compact", "Other areas N/A",
+         "confirm-by", "## Self-contained", "bare `Q{n}`", "`summary`", "## Supersede",
+         "**status**", "**Waiting**", "never markup", "consent", "**outcome**", "challenge"],
+        errors,
+    )
 
 
 def prove_write_spec(text: str, errors: list[str]) -> None:
@@ -288,6 +344,10 @@ def prove_sync_tickets(text: str, errors: list[str]) -> None:
 
 
 def prove_sign_gate(text: str, errors: list[str]) -> None:
+    if "superseded-prd" not in text or "supersedes:" not in text:
+        fail("sign-gate: prd gate must drop the superseded PRD", errors)
+    if "assumption-open-at-gate" not in text or "--gate" not in text:
+        fail("sign-gate: prd gate must refuse open gate-due assumptions (prd_lint --gate prd)", errors)
     for field in ("gate", "pull-request", "digests", "stamp", "upstream-heads"):
         if not has_ci(text, field):
             fail(f"sign-gate: missing attestation field {field}", errors)
@@ -357,6 +417,8 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
 
 
 def prove_check_stale(text: str, errors: list[str]) -> None:
+    if "superseded pairs" not in text:
+        fail("check-stale: must report superseded pairs", errors)
     if not (has_ci(text, "stale-signoff") or has_ci(text, "stale signoff")):
         fail("check-stale: missing stale-signoff", errors)
     if not (has_ci(text, "git history") or has_ci(text, "upstream")):
@@ -378,7 +440,38 @@ def prove_review_code(text: str, errors: list[str]) -> None:
         fail("review-code: LEARN clerk needs learnings.yaml and human-artifact", errors)
 
 
+def prove_reference(rel: str, needles: list[str], errors: list[str]) -> None:
+    path = Path(__file__).resolve().parent.parent / "skills" / rel
+    if not path.is_file():
+        fail(f"{rel}: reference module missing", errors)
+        return
+    body = path.read_text(encoding="utf-8")
+    for needle in needles:
+        if needle not in body:
+            fail(f"{rel}: missing {needle!r}", errors)
+
+
 def prove_run_readiness(text: str, errors: list[str]) -> None:
+    # PM-lane depth (v2 prd-quality + validate-requirements ported as checks module)
+    if "references/checks.md" not in text:
+        fail("run-readiness: must score with references/checks.md", errors)
+    if "blind" not in text.lower() or "id + quote" not in text:
+        fail("run-readiness: must score blind with id + quote", errors)
+    if "zero material FAILs" not in text or "zero Critical" not in text:
+        fail("run-readiness: handover yes must be zero material FAILs and zero Critical", errors)
+    if "overrides grilling" not in text:
+        fail("run-readiness: must state it overrides grilling frontier rounds", errors)
+    if "strawman-rival" not in text:
+        fail("run-readiness: must refuse strawman-rival", errors)
+    prove_reference(
+        "run-readiness/references/checks.md",
+        ["R1", "R14", "R15", "V1", "V2", "V4", "V6", "Material", "Blind first", "Critical",
+         "V3 vague list", "immediately", "Either/or", "form: compact",
+         "closed `OQ-*` still cited", "another candidate", "R7a", "R7b",
+         "Waiting", "acceptance test", "is not a trigger".replace("is not a trigger", "names a decision"),
+         "**numbered**"],
+        errors,
+    )
     if "docs/readiness/{id}/questions.md" not in text:
         fail("run-readiness: missing path docs/readiness/{id}/questions.md", errors)
     if "docs/prd/{id}/{n}.md" not in text:

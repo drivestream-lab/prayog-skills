@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from fold_acceptance import area_from_manifest, drop_prd, fold_item  # noqa: E402
+from fold_acceptance import area_from_manifest, drop_prd, drop_superseded, fold_item  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "close-fold"
 
@@ -56,6 +56,22 @@ def main() -> int:
         fold_item(repo, "NO-SUCH", "core")
         drop_prd(meta, "NO-SUCH")
 
+        # supersede: new PRD's prd gate drops the PRD it replaces, nothing else
+        prd_dir = meta / "docs" / "prd"
+        prd_dir.mkdir(parents=True, exist_ok=True)
+        (prd_dir / "INIT-OLD.md").write_text("---\nskill: write-prd\n---\n# old\n", encoding="utf-8")
+        (prd_dir / "INIT-KEEP.md").write_text("---\nskill: write-prd\n---\n# keep\n", encoding="utf-8")
+        (prd_dir / "INIT-NEW.md").write_text(
+            "---\nskill: write-prd\nsupersedes: INIT-OLD\n---\n# new\n", encoding="utf-8"
+        )
+        dropped = drop_superseded(meta, "INIT-NEW")
+        if dropped != "INIT-OLD" or (prd_dir / "INIT-OLD.md").exists():
+            fail("prd gate did not drop the superseded PRD", errors)
+        if not (prd_dir / "INIT-NEW.md").is_file() or not (prd_dir / "INIT-KEEP.md").is_file():
+            fail("supersede drop removed the wrong PRD", errors)
+        if drop_superseded(meta, "INIT-KEEP") is not None:
+            fail("a PRD without supersedes dropped something", errors)
+
     if errors:
         print("FAIL  close/fold")
         for item in errors:
@@ -65,6 +81,7 @@ def main() -> int:
     print("PASS  {id} spec and acceptance dirs leave develop")
     print("PASS  other in-flight ids are untouched")
     print("PASS  meta closure drops the PRD")
+    print("PASS  prd gate drops only the superseded PRD")
     return 0
 
 

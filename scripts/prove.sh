@@ -62,6 +62,19 @@ check "walking-skeleton golden evals" "$PYTHON" scripts/prove_evals.py
 # Slice 3 — walking-skeleton v3 skill packages
 check "scripts/prove_skills.py is executable" test -x scripts/prove_skills.py
 check "walking-skeleton v3 skill packages" "$PYTHON" scripts/prove_skills.py
+check "scripts/prove_stamps.py is executable" test -x scripts/prove_stamps.py
+check "skill stamps name the release that last changed the skill" "$PYTHON" scripts/prove_stamps.py
+check "prd_lint passes a clean PRD" "$PYTHON" scripts/prd_lint.py tests/fixtures/prd/good.md
+check "prd_lint fails dangling id, cross-candidate, bare Q, unconfirmed assumption" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad.md' "$PYTHON"
+check "prd_lint fails visitor input shown without as-text" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-input-shown.md' "$PYTHON"
+check "prd_lint fails assumption open after promote" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-open-at-gate.md' "$PYTHON"
+check "prd_lint fails promote why restates the event" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-promote-why.md' "$PYTHON"
+check "prd_lint fails override without answering readiness" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-override.md' "$PYTHON"
+check "prd_lint fails missing C1–C7 challenge" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-challenge.md' "$PYTHON"
+check "prd_lint fails replaces without supersedes" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-supersedes.md' "$PYTHON"
+check "prd_lint fails assumptions without status" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-no-status.md' "$PYTHON"
+check "prd_lint passes gate-due assumption before the gate" "$PYTHON" scripts/prd_lint.py tests/fixtures/prd/gate-due-open.md
+check "prd_lint --gate prd fails an open gate-due assumption" bash -c '! "$0" scripts/prd_lint.py --gate prd tests/fixtures/prd/gate-due-open.md' "$PYTHON"
 
 # rc.2 — human guide (not Cursor-only)
 check "docs/guide.md exists" test -f docs/guide.md
