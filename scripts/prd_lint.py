@@ -33,7 +33,11 @@ Findings:
   missing-supersedes         manifest supersedes differs from frontmatter supersedes
   summary-too-long           summary over 10 non-blank lines
   promote-why-empty          live PRD promote block without a why or answer text
-  override-unanswered        promote chose another n than recommended without answers
+  override-unanswered        promote chose another n than recommended without
+                             answering every readiness reason id
+  promote-without-readiness  live PRD while readiness does not recommend promote
+  promote-recommendation-mismatch
+                             promote.readiness_recommended differs from readiness
   borrowed-answer            a declared read outside the read scope
   cites-superseded-prd       touches a PRD another initiative supersedes
                              (FAIL if that initiative is live, WARN if a candidate)
@@ -340,6 +344,21 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                     errs.append(f"promote-why-empty: answer {ans!r} needs reason_id and response")
             if isinstance(rec, int) and chosen != rec and not answers:
                 errs.append(f"override-unanswered: chose n={chosen} over recommended n={rec} with no answers")
+            report = path.resolve().parent.parent / "readiness" / own / "report.md"
+            if report.is_file():          # readiness drops at the prd gate; check while it exists
+                rm, _ = manifest(sections(report.read_text(encoding="utf-8")))
+                r = (rm or {}).get("recommend") if isinstance((rm or {}).get("recommend"), dict) else {}
+                if r.get("action") != "promote":
+                    errs.append(f"promote-without-readiness: readiness recommends {r.get('action')!r}, not promote")
+                if r.get("n") != rec:
+                    errs.append(f"promote-recommendation-mismatch: promote.readiness_recommended {rec!r} "
+                                f"but readiness recommended n={r.get('n')!r}")
+                if chosen != r.get("n"):
+                    need = {x.get("id") for x in r.get("reasons") or [] if isinstance(x, dict)}
+                    have = {x.get("reason_id") for x in answers if isinstance(x, dict)}
+                    if need - have:
+                        errs.append(f"override-unanswered: chose n={chosen} over n={r.get('n')} without "
+                                    f"answering readiness reasons {sorted(need - have)}")
     elif promote is not None:
         bad("a candidate has no promote block")
 

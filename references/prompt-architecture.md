@@ -58,8 +58,14 @@ A skill prompt makes behaviour concrete, so model habits have no room:
   score both the artifact and the turn trace (stopped at Q1? which questions?
   manifest valid? read scope kept?) as a parity matrix.
 
-## Migration
+## PM lane (pilot, complete)
 
-Existing prose-regex rules (e.g. in `prd_lint.py`) move to manifest fields
-checked structurally, with meaning judged by the rubric. Pilot: the outline
-manifest (`skills/write-outline`, `scripts/outline_lint.py`).
+| Skill | Declares | Validator | Judged by |
+|---|---|---|---|
+| `/write-outline` | outline manifest: shapes, adjacent, exposures, thresholds, parked, challenge, questions | `outline_lint.py` | `/run-readiness` V2 / H1 (carried into the PRD) |
+| `/write-prd` | PRD manifest: id graph, negative paths, success, nfr, adjacent, exposures, assumptions, decisions, promote | `prd_lint.py` | `/run-readiness` R / V / H1 |
+| `/run-readiness` | report manifest: rows with quotes, red team, recommend | `readiness_lint.py` (+ `questions_lint.py`) — recomputes handover and the next step | the PM at promote; Phase 4 evals |
+| `/sign-gate` prd | — (reads the manifests) | `prd_gate.py` — refusals and drop paths | — |
+
+Shared modules: `references/question-message.md` (every question),
+this file. Downstream lanes follow the same four layers.

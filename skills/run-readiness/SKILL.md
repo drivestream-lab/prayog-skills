@@ -15,193 +15,160 @@ disable-model-invocation: true
 
 ## Job
 
-Product-manager scores PRD **candidates** (structure, grill, red-team).
-The same persona (human or agent) answers questions and names which `n`
-to promote. Do **not** map this PRD onto as-built code — that is
-`/ground-prd` on each service repo after the prd gate.
+The product-manager **judges** PRD candidates
+(`prayog-skills/references/prompt-architecture.md`: Judge): scores each
+candidate against [references/checks.md](references/checks.md), asks the
+blocking questions, red-teams a lone ready candidate, and recommends the next
+step. Every judgment is declared in the report's `## manifest`;
+`readiness_lint.py` computes handover and the next step from the facts and
+refuses a report that disagrees. Do **not** map the PRD onto as-built code —
+that is `/ground-prd` on each service after the prd gate
+(`codebase-map-from-meta`).
 
-`{n}` is a rival product shape, not a revision number. This skill asks
-the blocking frontier against the **latest** candidate, clerks answers
-into `questions.md`, then recommends `/write-prd` **revise** that `n`.
-It does not burn `n+1` to store those answers.
+`{n}` is a rival product shape, not a revision number. Answers fold into the
+latest `n` (`/write-prd` revise), never into `n+1`. `n-max` is 4. Grilling is
+the interview; red team is the rival. Do not collapse them.
 
-After a revised candidate is handover **yes** and it is the only file,
-this skill **red-teams** it (compose of
-[vshrinath/virtual-product-factory `@red-team`](https://github.com/vshrinath/virtual-product-factory/blob/master/skills/red-team/SKILL.md),
-MIT). Name one different job/shape for `n+1`. Do not promote a lone
-candidate. `n-max` stays 4. Never invent `n=5`. Grilling is the
-interview. Red team is the rival draft. Do not collapse them.
-
-Two outputs:
+Two outputs, nothing else:
 
 - **readiness-report** → `docs/readiness/{id}/report.md`
 - **question-log** → `docs/readiness/{id}/questions.md`
 
-Do not write `docs/prd/{id}/{n}.md`. Do not write `docs/prd/{id}.md`.
-Do not pick the winner.
+Do not write `docs/prd/{id}/{n}.md` or `docs/prd/{id}.md`. Do not pick the
+winner.
 
-## Inputs
+## Sequence
 
-1. Initiative id (`{id}`).
-2. Candidates at `docs/prd/{id}/{n}.md` (`n` = 1..4). If only a live
-   `docs/prd/{id}.md` exists (legacy), treat it as `n=1` and say so.
-3. Service catalogue if present (seams only — which actor/repo *might*
-   care). Do not open sibling app clones. Do not claim as-built.
-4. Community skill `grilling` if `.harness/skills/grilling/SKILL.md` (or
-   a runtime symlink) exists. **Start that interview in this turn.** If
-   missing, write `questions.md` and stop for the PM to edit the file.
-5. Enforcement profile — `mandate` or `github`.
+Follow these steps in order. They are not advice.
 
-## Eval loop
+1. **Read** only § Read scope.
+2. **Lint.** Run `python prayog-skills/scripts/prd_lint.py` on every
+   candidate `docs/prd/{id}/{n}.md`. Each finding is evidence for its row
+   and makes that candidate's handover **no** (checks rule 8).
+3. **Score blind.** For each candidate alone: R1–R15, V1–V6 and H1 from
+   `references/checks.md`, every row `PASS` / `FAIL` / `N/A` with **id +
+   quote**. Count material FAILs and Critical. Handover **yes** = zero
+   material FAILs, zero Critical, and a clean lint.
+4. **Questions.** Every FAIL that needs a PM decision becomes a
+   `questions.md` row (§ Questions). Ask **Q1 only**, in the full body of
+   `prayog-skills/references/question-message.md`, and **end your turn**.
+   On each answer: one-sentence recap, clerk `answer:` in `questions.md`,
+   run `questions_lint.py`, then the next question in a new message, with the full body again. Cap 10. Exhaust the known blocking frontier in this
+   run.
+5. **Red team** — only when the latest candidate is the only one, it is
+   handover yes, and the PM has not clerked `red-team: skip` (§ Red team).
+6. **Recommend** the next step with **numbered** reasons (§ Next step).
+7. **Write** `report.md` (§ Report) ending with `## manifest`, then run
+   `python prayog-skills/scripts/readiness_lint.py docs/readiness/{id}/report.md`
+   and fix every finding. Stop.
 
-**Checks:** [references/checks.md](references/checks.md). Pass 1 is the
-delivery bar R1–R15 (material flags); pass 2 is consistency V1–V6 (purity,
-adjacent PRDs, ambiguity, intra-document, cross-references, rival
-integrity). Score each candidate **blind**, every row with **id + quote**.
-Read adjacent live PRDs in `docs/prd/*.md` for V2. Run
-`prayog-skills/scripts/prd_lint.py` on each candidate when it is on the path;
-its findings are evidence for the matching rows (V5, R7a, R8, R15, V2,
-missing challenge). A lint finding is never overruled by a PASS in the
-table. Read `supersedes:` in in-flight candidate folders too: two
-initiatives that touch the same live PRD are a V2 finding.
+### Read scope
 
-**Read scope.** Read only this initiative's candidates and readiness papers,
-live `docs/prd/*.md`, the service catalogue, and — for V2 only — the
-frontmatter and adjacent lines of other in-flight candidates. Never other
+Read only: this initiative's candidates and readiness papers, live
+`docs/prd/*.md`, `config/service-catalog*.yaml`, and — for V2 only — other
+in-flight candidates' manifests (`supersedes`, `adjacent`). Never other
 initiatives' readiness papers or outlines, `_compare/`, or chat and agent
-transcripts: another run's answer is not this PM's answer
-(`borrowed-answer`).
-Recommend with **numbered** reasons.
+transcripts (`borrowed-answer`). Declare every file read in manifest `read`.
 
-Score the **latest** `n` first (blind against the checks). Then:
+## Next step
 
-| Result | Next |
-|---|---|
-| handover **no**, blocking `answer` empty | Interview. Clerk each answer into `questions.md`. Do not recommend `n+1`. Do not call `/write-prd`. |
-| question set done, answers filled, not yet in the latest candidate | Recommend `/write-prd` **revise** latest `n`. Do not recommend `n+1`. |
-| handover **yes**, only one candidate, `n < 4`, no PM skip | Red-team that `n`. Name one rival job/shape. Recommend `/write-prd` `n+1`. Do **not** recommend promote. |
-| handover **yes** on 2+ candidates | Recommend one `n` with why (compare). PM may choose otherwise. |
-| PM recorded `red-team: skip` with why | Recommend promote the named `n`. |
-| handover **no** and `n = 4` | Recommend revise `n=4`. Never invent `n=5`. If leftover gaps are spec HOW, set `blocks: false`. |
+`readiness_lint.py` derives the step from the facts; declare the same one.
 
-After this skill stops, the **PM turn** is to fill `answer` on every
-`blocks: true` row if a row is still empty, then `/write-prd` **revise**;
-or to draft `n+1` when this report named a rival shape; or to **skip**
-red team (clerk `red-team: skip` and why) and then name `n` to promote.
-Do not draft or promote in this turn. Do not call `/write-prd` during
-the interview.
+| Facts (checked in this order) | `recommend.action` | `n` |
+|---|---|---|
+| a `blocks: true` question has an empty `answer` | `answer-questions` — the PM answers in `questions.md` | latest |
+| an answered question is not yet a decision (`source_stage: readiness`, `q`) in the latest candidate | `revise` — `/write-prd` revise | latest |
+| the latest candidate is handover **no** | `revise` (at `n=4` too; never invent `n=5`) | latest |
+| two or more candidates scored, or `red-team: skip` clerked | `promote` — the PM names `n` | a handover-yes `n` |
+| one handover-yes candidate, `n < 4` | `draft-rival` — `/write-prd` drafts the red-team rival | latest + 1 |
 
-Handover **yes** = `/write-spec` would not guess a visitor-visible
-product outcome of this job: capabilities, observable requirements,
-journeys, negative paths or explicit N/A, seams, WHAT not HOW, open
-questions first-class (HOW may remain non-blocking). Measured as: **zero
-material FAILs on R1–R15 and zero Critical on V1–V6**. A "yes" backed by
-prose without the check tables is a failed run.
+After this skill stops, the **PM turn** is: **PM answers now** in
+`questions.md` if a blocking row is empty; else `/write-prd` revise, draft
+`n+1`, or promote as recommended (the PM may name another `n`; promote then
+answers each numbered reason). Do not call `/write-prd` in this turn. Do not
+draft or promote here.
 
-Heading names without that structure is handover **no**. Name the gap.
-A heading-only candidate with zero blocking questions is a failed run.
+## Questions
 
-## Questions (PM loop)
-
-Each row uses `records.question`. Persist in `questions.md`. Cap **10**.
-Priority: seam conflict → missing observable REQ → negative path.
-Exhaust the known blocking frontier in **this** readiness run before
-recommending `/write-prd`. Do not peel one new race per candidate.
+Each row in `questions.md`:
 
 | Field | Rule |
 |---|---|
 | question | the ask |
 | scenario | when it happens |
 | example | a concrete case the PM can paste into the PRD |
-| recommendation | preferred option id **and why** (not the letter alone) |
-| options | A/B/C each with text, pros, cons |
+| recommendation | preferred option **and why** (not the letter alone) |
+| options | A/B/C each with text, `Pros:`, `Cons:` |
 | raiser | product-manager |
-| blocks | **true** when spec would guess a visitor-visible product outcome of this job (what is the current result, what is refused, what remains after a failed attempt). **false** for spec HOW: protocol, field names, cancel implementation, debounce, retry, exact notice sentence |
-| answer | filled by PM, or empty |
+| blocks | **true** when spec would guess a visitor-visible product outcome of this job; **false** for spec HOW (protocol, field names, retry, exact notice text) |
+| answer | the PM's words or the chosen option's full text; empty until answered |
 | round | 1-based, matches candidate `n` |
 
-### When `grilling` is installed
+Priority: seam conflict → missing observable REQ → negative path. Every
+question uses the full body of `question-message.md` in chat — Q1 and every
+later one (`short-question`); a runtime question tool is only in addition.
+If `grilling` is installed (`.harness/skills/grilling/SKILL.md`), use its
+design tree to choose the next question; **this skill overrides grilling's
+"ask the whole frontier in one round"** — one question per turn. Start that interview in this turn. If grilling is not installed, write `questions.md`
+with empty answers and stop: **PM answers now** in `questions.md`.
 
-Read `.harness/skills/grilling/SKILL.md` for **wait** and the design
-tree. **This compose overrides grilling's "ask the whole frontier in one
-round"**: use its design tree and frontier to choose the *next* question,
-but ask one question per turn. **Do not ask the whole frontier in one message.** That dump is
-unreadable. This compose is **one question per turn**, then wait, then
-discuss the answer in one sentence, clerk it, then the next question.
-Human PM and agent PM get the same turn-taking.
+`blocks: true` holds `/write-prd` revise, draft `n>1`, promote, and
+`/sign-gate` prd until `answer` is filled in `questions.md`. A chat-only
+answer does not count.
 
-A message that contains more than one `Qn —` is a failed run. A message
-that packs A/B/C into one paragraph is a failed run.
+## Red team
 
-Start **Q1 only** in this turn. Do not dump a finished log and stop.
-Do not say "grilling isn't installed."
+Only for a lone handover-yes candidate without a clerked skip. Do not write
+the rival PRD; name it. Report subsection **`red-team`** with:
 
-Each question uses
-[`prayog-skills/references/question-message.md`](../../references/question-message.md)
-— read it before Q1. **Q1, Q2 and every later question carry the same full
-body in chat** (When, A/B/C table with pros and cons, example to paste,
-recommendation and why). A shorter follow-up is a failed run
-(`short-question`). A question tool, if your runtime has one, is only in
-addition to the chat body, never instead of it. Persist the same fields in
-`questions.md` (table above) and run
-`python prayog-skills/scripts/questions_lint.py docs/readiness/{id}/questions.md`
-after each write; fix every finding before you end the turn.
-
-After the PM replies: restated choice in one sentence, then **write
-`answer:` on that row in `questions.md` before claiming it is clerked**.
-A recap in chat with an empty `answer:` field is a failed run. Then the
-next question in a **new** message, **with the full body again**. Cap **10**.
-
-After the last answer of this set: recommend `/write-prd` **revise**
-latest `n`. Do not recommend `n+1` only because the answer is not yet
-in the candidate.
-
-### When `grilling` is not installed
-
-Write `questions.md` with empty answers. Stop. PM edits that file.
-**PM answers now** in `questions.md`.
-
-`blocks: true` holds `/write-prd` revise, draft `n>1`, and promote, and
-holds `/sign-gate` prd, until `answer` is non-empty. Filling `answer` is
-the PM's job in `questions.md`. Writing the choice only into chat does
-not count.
-
-### Required sections (report)
-
-`impact`, `grounding`, `questions`, **`eval`**. Removing one fails with
-the section named. `impact` / `grounding` here are **catalogue seams**
-(who might care). They are not as-built. A report that claims it mapped
-the api tree from meta is a failed run. As-built is `/ground-prd`.
-
-`eval` must include: per-`n` R1–R15 and V1–V6 tables (id + quote),
-material FAIL and Critical counts, handover yes/no, recommend
-(revise latest `n`, or `n+1` as a named rival shape, or promote `n` after
-red team or skip).
-
-### Red team (after handover yes on one candidate)
-
-Do not write the rival PRD. Name the shape. `write-prd` authors `n+1`.
-
-Required subsection **`red-team`** in the report (failed run if missing
-when only one candidate is handover yes and the PM has not skipped):
-
-1. **Why** — if this job did not exist, what happens? Observed pain or assumed?
-2. **Simplicity** — what is the no-build or smaller job, and why is it insufficient?
-3. **Tradeoff** — explicit costs of *this* shape (complexity, maintenance, visitor load).
-4. **Assumption** — one requirement treated as settled with no evidence. `Assumption: [X]. Evidence: None / Weak / Anecdotal.`
+1. **Why** — if this job did not exist, what happens? Observed or assumed?
+2. **Simplicity** — the no-build or smaller job, and why it is insufficient.
+3. **Tradeoff** — explicit costs of this shape.
+4. **Assumption** — `Assumption: [X]. Evidence: None / Weak / Anecdotal.`
 5. **Failure** — Easy / Hard / Irreversible to un-build, and why.
-6. **Alternative path** — one different **job/shape** for `n+1` (not the same echo plus more REQs). One or two sentences the PM can hand to `/write-prd`.
+6. **Alternative path** — one different shape for `n+1` doing the **same
+   job**, in one or two sentences `/write-prd` can draft from.
 
-The rival must do the **same job** by a different shape (V6). A rival that
-drops the core capability or fails the job by construction is a strawman:
-`strawman-rival` is a failed run. Name the red-team assumption (test 4) so
-`/write-prd` carries it into `assumptions`.
+A rival that drops the core capability is a strawman (`strawman-rival`).
+PM skip: clerk `red-team: skip` and the why in `questions.md`; chat-only skip
+is a failed run. Compose of vshrinath/virtual-product-factory `@red-team`
+(MIT).
 
-Verdict in the report: `RIVAL` (recommend `n+1`) or `SKIP` only when the PM
-said skip. A lone handover-yes with no `red-team` section is a failed run.
+## Report
 
-PM skip: clerk `red-team: skip` plus why into `questions.md` (or the report)
-in the same turn. Chat-only skip is a failed run.
+Sections: `impact`, `grounding` (catalogue seams only — who might care; never
+as-built), `questions`, `eval` (per candidate R/V/H tables with id + quote,
+counts, handover, comparison, recommendation with numbered reasons),
+`red-team` (when run), and `manifest` last.
+
+### Manifest
+
+```json
+{
+  "id": "INIT-…", "round": 1,
+  "read": ["docs/prd/INIT-…/1.md", "docs/prd/INIT-…-001.md", "config/service-catalog-….yaml"],
+  "candidates": [
+    {"n": 1, "handover": "yes", "rows": {
+      "R1": {"verdict": "PASS", "quote": "job: \"…\""},
+      "R7": {"verdict": "PASS", "material": true, "quote": "…"},
+      "V2": {"verdict": "FAIL", "severity": "critical", "quote": "REQ-05 vs INIT-…-001 REQ-3"},
+      "H1": {"verdict": "PASS", "severity": "none", "quote": "counted_by actor; success-measure counts picks"}
+    }}
+  ],
+  "red_team": {"verdict": "RIVAL", "rival_shape": "…", "same_job": true, "assumption": "…"},
+  "recommend": {"action": "draft-rival", "n": 2, "reasons": [{"id": "1", "text": "…"}]}
+}
+```
+
+| Key | Values and rule |
+|---|---|
+| `candidates[].rows` | every R1–R15, R7a, R7b, V1–V6, H1; `verdict` `PASS` / `FAIL` / `N/A`; non-empty `quote` |
+| V / H rows | `severity` `none` (PASS / N/A) or `should-fix` / `critical` (FAIL) |
+| `R7` | `material: true` when an obvious surface is missing |
+| `handover` | `yes` / `no` — must equal the rows and the lint (`handover-mismatch`, `lint-overruled`) |
+| `red_team` | `null`, or `RIVAL` (`rival_shape`, `same_job: true`, `assumption`) / `SKIP` (`skip_why`, clerked in `questions.md`) |
+| `recommend.action` | `answer-questions` / `revise` / `draft-rival` / `promote` — must match § Next step (`wrong-next-step`) |
+| `recommend.reasons` | numbered `[{id, text}]`; promote answers each id when the PM names another `n` |
 
 ## Stamp
 
@@ -219,41 +186,31 @@ in the same turn. Chat-only skip is a failed run.
 ## NON-NEGOTIABLE
 
 1. Write only the two readiness paths. Do not edit candidates or the live
-   PRD. Do not promote.
-2. Include `impact`, `grounding`, `questions`, `eval`. Name any gap.
-3. Every question has a choice table (A/B/C with Pros and Cons), an
-   **Example to paste**, and **Recommendation** plus **Why:**. Missing
-   any is a failed run. If grilling is installed: **one question per
-   turn**, wait, discuss, then the next. Never dump Q1–Qn together.
-4. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.
-5. Same skill for a person and an agent.
-6. `sign-gate` at `prd` deletes this directory (`drop-at: prd-gate`).
-7. Clerk `answer` into `questions.md` in the same turn as the recap.
+   PRD. Do not promote. Do not call `/write-prd`.
+2. Score every candidate **blind** with id + quote, including H1. Handover
+   yes only with zero material FAILs, zero Critical and a clean lint.
+3. Every question carries the full `question-message.md` body: choice table
+   (`| Choice | Pros | Cons |`), **Example to paste**, **Recommendation**
+   and **Why:**. One question per turn; never dump Q1–Qn together.
+4. Clerk `answer` into `questions.md` in the same turn as the recap.
    Chat-only clerking is a failed run.
-8. Do not recommend `n+1` to fold answers. That is revise. Do not invent
-   `n=5`.
-9. Do not recommend promote of a lone candidate. Red-team a rival `n+1`
-   or clerk `red-team: skip`. `unred-teamed-prd` is a failed run.
-10. Do not map as-built code from meta. That is `codebase-map-from-meta`.
-11. Score every candidate blind against `references/checks.md` with id +
-    quote. Handover yes only with zero material FAILs and zero Critical.
-12. A FAIL that needs a PM decision becomes a `questions.md` row.
+5. Do not recommend `n+1` to fold answers — that is revise. Never invent
+   `n=5`. Do not recommend promote of a lone candidate without a RIVAL red
+   team or a clerked skip (`unred-teamed-prd`).
+6. `readiness_lint.py` passes before you stop: `missing-row`,
+   `unquoted-verdict`, `bad-severity`, `lint-overruled`, `handover-mismatch`,
+   `question-log`, `wrong-next-step`, `unred-teamed-prd`, `strawman-rival`,
+   `unnumbered-reasons`, `borrowed-answer`.
+7. Do not map as-built code from meta (`codebase-map-from-meta`).
+8. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.
+9. `sign-gate` at `prd` deletes `docs/readiness/{id}/` (`drop-at: prd-gate`).
+10. Same skill for a person and an agent.
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Score candidates. Write the report.
-If grilling is installed: ask **Q1 only** in this turn (table + why),
-wait. After each answer, one-sentence recap, clerk `answer` into
-`questions.md`, next question. If not: write `questions.md` and stop.
-Do not call `/write-prd` during the interview. Do not invent `answer`.
-Do not emit `open_draft_pr`. After the last answer: **PM answers now**
-if a blocking row is still empty; if answers are filled, `/write-prd`
-**revise** latest `n`; if handover is **yes** on one candidate, red-team
-and recommend `/write-prd` `n+1` (named rival shape) unless the PM
-skips; if 2+ candidates (or skip), `/write-prd` **promote** the named
-`n` (that skill emits the PR baton).
-
-**Agent.** Same steps. Same wait. Never put two questions in one reply.
+**Person or agent.** Open this `SKILL.md` and `references/checks.md`.
+Follow § Sequence. Never put two questions in one reply. Do not invent
+`answer`. Do not emit `open_draft_pr`.
 
 ## This pin
 

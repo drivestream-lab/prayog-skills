@@ -75,7 +75,10 @@ Pick the mode, then follow its steps in order. They are not advice.
    and the promote choice (`decisions`, `source_stage: promote`).
 3. **Write the promote block** in the manifest: `chosen_n`,
    `readiness_recommended`, `why`, and `answers` — one per readiness reason
-   when the PM chose another `n` (`override-unanswered`, `promote-why-empty`).
+   when the PM chose another `n`, keyed by readiness `recommend.reasons[].id`
+   (`override-unanswered`, `promote-why-empty`). `readiness_recommended` is
+   readiness's `recommend.n`, and readiness must recommend `promote`
+   (`promote-recommendation-mismatch`, `promote-without-readiness`).
    Set `candidate: null` and drop `candidate:` from frontmatter. Refuse
    `unrecorded-promote` without the PM's why.
 4. Close or override every assumption due by `promote`
@@ -201,6 +204,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    `success-is-output`, `consent-undeclared`, `adjacent-undecided`,
    `exposure-undecided`, `missing-challenge`, `missing-supersedes`,
    `summary-too-long`, `promote-why-empty`, `override-unanswered`,
+   `promote-without-readiness`, `promote-recommendation-mismatch`,
    `borrowed-answer`, `cites-superseded-prd` (a WARN is resolved in
    `non-goals`).
 5. Refuse `outline-not-ready`, `unanswered-blocking-question`,

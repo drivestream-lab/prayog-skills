@@ -7,6 +7,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — run-readiness, promote and the prd gate on the prompt architecture
+
+- `run-readiness`: fixed sequence (read → lint → score blind → questions →
+  red team → recommend → validate); new **H1 manifest honesty** row; the
+  report ends with a manifest (rows with quotes, red team, recommend with
+  numbered reasons). `scripts/readiness_lint.py` runs prd_lint on every
+  candidate, reads questions.md, recomputes handover, and derives the next
+  step (`handover-mismatch`, `lint-overruled`, `wrong-next-step`,
+  `unred-teamed-prd`, `strawman-rival`, …). 17 fixtures.
+- `write-prd` promote: `promote.answers` keyed by readiness reason ids;
+  prd_lint checks the live PRD against the readiness manifest
+  (`override-unanswered`, `promote-without-readiness`,
+  `promote-recommendation-mismatch`).
+- `sign-gate` prd: `scripts/prd_gate.py` reads the manifests, prints every
+  refusal and the exact `drop:` paths (readiness folder, leftover
+  candidates, superseded PRD). `check-stale` reads supersede pairs from
+  manifests.
+
 ### Changed — write-prd on the prompt architecture (greenfield)
 
 - `write-prd`: modes rewritten as fixed sequences (draft, revise, promote,

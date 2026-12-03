@@ -1,0 +1,255 @@
+---
+contract-version: 3
+skill: write-prd
+skill-version: 3.0.0-rc.6
+role: product-manager
+---
+
+# INIT-FX-010
+
+## summary
+Returning visitors re-check a past name without retyping (D-01). Reverses
+INIT-FX-000's no-history line in part (D-02). Open risk: A-01.
+
+## intent
+Today visitors retype; after this they pick a past entry.
+
+## job
+Re-check a past name without retyping. Shapes: fill on load, browser suggestions (chosen, D-01), no build.
+
+## why-now
+No trigger. Harm low.
+
+## success-measure
+Submits picked from a suggestion / all submits; 15% in 30 days; counted in CTR-01.
+
+## actors
+Returning visitor; second person on a shared device (D-03).
+
+## capabilities
+| ID | Capability | Journeys |
+|---|---|---|
+| CAP-01 | Pick a past entry | J-01 |
+
+## requirements
+| ID | CAP | Condition | Result | Evidence |
+|---|---|---|---|---|
+| REQ-01 | CAP-01 | Visitor focuses the field | Past entries are offered | live J-01 |
+| REQ-02 | CAP-01 | Submit fails | Failure notice shown | live J-01 |
+| REQ-03 | CAP-01 | Reply pending | Waiting state, failure after 10 s | live J-01 |
+
+## journeys
+| ID | Steps | CAPs |
+|---|---|---|
+| J-01 | Open, focus, pick, submit | CAP-01 |
+
+## negative-paths
+| REQ | Condition | Behaviour | Why |
+|---|---|---|---|
+| REQ-02 | API fails | Failure notice | No false confirm |
+| REQ-03 | Waiting | Bounded at 10 s | Waiting is not failure |
+
+## contracts
+| ID | Provider | Consumer | Operation |
+|---|---|---|---|
+| CTR-01 | orange-man-api | orange-man-web | Count picked vs typed |
+
+## nfr
+| Area | Requirement |
+|---|---|
+| Security | Visitor text is shown as text, never markup |
+
+## constraints
+One name per submit.
+
+## non-goals
+History lists.
+
+## assumptions
+| ID | Assumption | Evidence | Confirm-by | Status |
+|---|---|---|---|---|
+| A-01 | Browsers offer past entries | none | spike before the prd gate | open |
+
+## decisions
+| ID | Decision | Chosen | Why | Source |
+|---|---|---|---|---|
+| D-01 | Shape | browser suggestions | nothing shows on load | outline: which shape |
+| D-02 | INIT-FX-000 history line | reverse in part | one name only | outline: adjacent line |
+| D-03 | Shared device | accept | the browser owns the list | outline: shared device |
+
+## seams
+Web owns the field; API owns the count.
+
+## open-questions
+| ID | Question | Owner | Blocking | Required by | Default |
+|---|---|---|---|---|---|
+| OQ-01 | Retention of totals | PM | no | spec | 90 days |
+
+## manifest
+```json
+{
+  "id": "INIT-FX-010",
+  "candidate": null,
+  "supersedes": null,
+  "read": [
+    "docs/outline/INIT-FX-010.md",
+    "docs/prd/INIT-FX-000.md",
+    "config/service-catalog.yaml"
+  ],
+  "outline_questions": [
+    "Q1",
+    "Q2",
+    "Q3"
+  ],
+  "ids": {
+    "caps": [
+      {
+        "id": "CAP-01",
+        "journeys": [
+          "J-01"
+        ]
+      }
+    ],
+    "reqs": [
+      {
+        "id": "REQ-01",
+        "cap": "CAP-01",
+        "evidence": "live",
+        "journeys": [
+          "J-01"
+        ]
+      },
+      {
+        "id": "REQ-02",
+        "cap": "CAP-01",
+        "evidence": "live",
+        "journeys": [
+          "J-01"
+        ]
+      },
+      {
+        "id": "REQ-03",
+        "cap": "CAP-01",
+        "evidence": "live",
+        "journeys": [
+          "J-01"
+        ]
+      }
+    ],
+    "journeys": [
+      "J-01"
+    ],
+    "contracts": [
+      {
+        "id": "CTR-01",
+        "provider": "orange-man-api",
+        "consumer": "orange-man-web"
+      }
+    ],
+    "open_questions": [
+      {
+        "id": "OQ-01",
+        "owner": "PM",
+        "blocking": false,
+        "required_by": "spec",
+        "default": "90 days"
+      }
+    ]
+  },
+  "negative_paths": {
+    "CAP-01": {
+      "error": "REQ-02",
+      "empty": "n/a: a picked entry is never blank",
+      "unavailable": "REQ-02",
+      "waiting": {
+        "req": "REQ-03",
+        "bound": "10 s"
+      },
+      "repeat": "n/a: each submit is its own round trip",
+      "unauthorized": "n/a: no accounts",
+      "partial": "n/a: one name per submit"
+    }
+  },
+  "success": {
+    "counted_by": "actor",
+    "counted": "submits picked from a suggestion / all submits",
+    "threshold": "15%",
+    "window": "30 days",
+    "lands_in": "CTR-01"
+  },
+  "nfr": {
+    "visitor_text": "shown-as-text",
+    "device_storage": "none",
+    "consent": "n/a",
+    "areas": {
+      "security": "specified",
+      "reliability": "specified",
+      "performance": "specified",
+      "observability": "specified",
+      "privacy": "specified",
+      "migration": "specified",
+      "rollback": "specified",
+      "operations": "specified"
+    }
+  },
+  "adjacent": [
+    {
+      "prd": "INIT-FX-000",
+      "line": "No history across visits.",
+      "effect": "reversed-in-part",
+      "decision": "D-02"
+    }
+  ],
+  "exposures": [
+    {
+      "what": "past entries on focus",
+      "who": "second person, shared device",
+      "decision": "D-03"
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-01",
+      "evidence": "none",
+      "kills_shape": true,
+      "confirm_by": {
+        "who": "Platform engineer",
+        "stage": "spike"
+      },
+      "status": "open"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-01",
+      "source_stage": "outline",
+      "q": "Q1"
+    },
+    {
+      "id": "D-02",
+      "source_stage": "outline",
+      "q": "Q2"
+    },
+    {
+      "id": "D-03",
+      "source_stage": "outline",
+      "q": "Q3"
+    }
+  ],
+  "challenge": {
+    "C3": "asked",
+    "C4": "asked",
+    "C5": "asked",
+    "C6": "asked",
+    "C7": "asked",
+    "C1": "settled",
+    "C2": "settled"
+  },
+  "promote": {
+    "chosen_n": 1,
+    "readiness_recommended": 1,
+    "why": "follows readiness: fewer exposures",
+    "answers": []
+  }
+}
+```

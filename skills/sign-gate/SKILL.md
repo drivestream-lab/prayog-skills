@@ -94,15 +94,13 @@ Refuse a document missing a required section, **naming the gap**:
 - outline: problem, users, outcome, out-of-scope, success-measure, job,
   actors, non-goals
 - prd: intent, requirements, journeys, constraints, open-questions, job,
-  actors, non-goals. Refuse if live `docs/prd/{id}.md` is missing
-  (unpromoted candidates only). Refuse if `docs/readiness/{id}/questions.md`
-  has `blocks: true` and empty `answer`. Refuse `unred-teamed-prd` if
-  the readiness report scored only one candidate and has no
-  `red-team: skip`. Run `prayog-skills/scripts/prd_lint.py --gate prd
-  docs/prd/{id}.md` when it is on the path and refuse on any finding;
-  in particular refuse `assumption-open-at-gate` while an
-  evidence-`none` assumption due by promote or by the prd gate is still
-  `open`.
+  actors, non-goals. Run `python prayog-skills/scripts/prd_gate.py docs
+  {id}` and refuse on every `REFUSE` line. It reads the manifests: the live
+  PRD (`prd_lint --gate prd`, so `assumption-open-at-gate` for anything due
+  by promote or the prd gate), the readiness report (`promote-without-readiness`,
+  `unred-teamed-prd`), `questions.md` (`unanswered-blocking-question`), and
+  the other live PRDs (`cites-superseded-prd`). `unpromoted-prd` when the
+  live PRD is missing.
 - spec: behaviour, interfaces, data, acceptance-tests, waves.
   Refuse `ungrounded-prd` if `docs/grounding/{id}/report.md` is missing
   on this service (or verdict is not **in** with blocking answers filled).
@@ -118,7 +116,7 @@ ok (already gone). Do not add a purge skill.
 
 | Gate | Delete if present |
 |---|---|
-| `prd` | `docs/readiness/{id}/` (answers already in the PRD). Leftover `docs/prd/{id}/` candidate folder if still present. If `docs/prd/{id}.md` sets `supersedes: INIT-…`, delete `docs/prd/INIT-….md` (the superseded PRD, `superseded-prd`) and name it in the attestation `artifact-paths`. **Keep** `docs/prd/{id}.md` until `closure`. |
+| `prd` | Every `drop:` path `prd_gate.py` prints: `docs/readiness/{id}/`, a leftover `docs/prd/{id}/`, and — when the live PRD's manifest and frontmatter set `supersedes: INIT-…` — the superseded PRD (`superseded-prd`), named in the attestation `artifact-paths`. **Keep** `docs/prd/{id}.md` until `closure`. |
 | `spec` | `docs/grounding/{id}/` (`drop-at: spec-gate`). |
 | `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/`, then delete `{id}` spec, manifest, and `{id}` test dir (slice 2). |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
@@ -163,14 +161,14 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    invent extra label vocabularies.
 7. Do not author REVIEWERS or CODEOWNERS.
 8. Same skill for a person and an agent.
-9. At `prd`: refuse `unpromoted-prd` if `docs/prd/{id}.md` is missing.
-   Refuse `unanswered-blocking-question` if a question has `blocks: true`
-   and empty `answer`. Refuse `assumption-open-at-gate` (lint `--gate
-   prd`). With `supersedes:`, drop the superseded PRD in the same change
-   (`superseded-prd`). Before dropping it, run `prd_lint.py` on every other
-   live `docs/prd/*.md`; refuse `cites-superseded-prd` while another live
-   PRD still builds on the PRD being dropped (fix it first with
-   `/write-prd revise-live`).
+9. At `prd`: `prd_gate.py docs {id}` must print `PASS`. It refuses
+   `unpromoted-prd`, `unanswered-blocking-question`,
+   `assumption-open-at-gate` (`prd_lint --gate prd`),
+   `promote-without-readiness`, `unred-teamed-prd`, and
+   `cites-superseded-prd` (another live PRD still touches the PRD being
+   dropped; fix it first with `/write-prd revise-live`). Drop every `drop:`
+   path in the same change, including the PRD named by `supersedes:`
+   (`superseded-prd`).
 
 ## How to run
 

@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Validate a readiness report (references/prompt-architecture.md: Validate).
+
+Usage: readiness_lint.py docs/readiness/{id}/report.md
+
+The report ends with `## manifest` (one json block) declaring the judge's
+verdicts, red team and recommendation. This script computes what must not be
+left to judgment and checks the declaration against it:
+  - it runs prd_lint on every candidate (lint is evidence),
+  - it reads questions.md for unanswered blocking questions,
+  - it recomputes handover from the rows,
+  - it derives the next step from those facts.
+
+Findings:
+  bad-manifest         missing / invalid manifest, key, type or vocabulary
+  missing-candidate    a declared candidate file does not exist, or a candidate
+                       on disk is not scored
+  missing-row          a candidate lacks an R / V / H row
+  unquoted-verdict     a row without a quote
+  bad-severity         a V / H FAIL without should-fix / critical, or a PASS with one
+  lint-overruled       prd_lint fails the candidate but its matching row is PASS,
+                       or handover is yes
+  handover-mismatch    declared handover differs from the rows
+  question-log         questions.md fails questions_lint
+  wrong-next-step      recommend.action / n differ from what the facts require
+  unred-teamed-prd     one handover-yes candidate, no skip, and no RIVAL red team
+  strawman-rival       a RIVAL that does not do the same job, or names no shape
+                       or assumption
+  unnumbered-reasons   recommend has no reasons, or a reason without id and text
+  borrowed-answer      a declared read outside the read scope
+Exit 0 when clean, 1 otherwise. Stdlib only.
+"""
+from __future__ import annotations
+
+import fnmatch
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prd_lint  # noqa: E402
+import questions_lint  # noqa: E402
+
+R_ROWS = [f"R{i}" for i in range(1, 16)] + ["R7a", "R7b"]
+V_ROWS = [f"V{i}" for i in range(1, 7)]
+H_ROWS = ["H1"]
+MATERIAL = set(R_ROWS) - {"R13", "R7"}          # R7 is material when declared so
+VERDICTS = {"PASS", "FAIL", "N/A"}
+SEVERITY = {"none", "should-fix", "critical"}
+ACTIONS = {"answer-questions", "revise", "draft-rival", "promote"}
+RT_VERDICTS = {"RIVAL", "SKIP"}
+SECTIONS = ["impact", "grounding", "questions", "eval", "manifest"]
+# prd_lint finding → the row it is evidence for
+LINT_ROW = {
+    "manifest-drift": "V5", "dangling-id": "V5", "unqualified-external-id": "V5",
+    "decision-without-question": "V5", "outline-answer-lost": "V5",
+    "uncovered-cap": "R2", "negative-path-gap": "R4", "exposure-undecided": "R5",
+    "bad-destination": "R15", "success-is-output": "R15", "consent-undeclared": "R7b",
+    "assumption-without-confirm": "R8", "kill-assumption-after-gate": "R8",
+    "assumption-open-at-gate": "R8", "adjacent-undecided": "V2", "missing-supersedes": "V2",
+    "cites-superseded-prd": "V2", "missing-challenge": "R1", "borrowed-answer": "V5",
+}
+READ_ALLOWED = ["docs/prd/{own}/*.md", "docs/prd/INIT-*.md", "docs/prd/INIT-*/*.md",
+                "docs/readiness/{own}/*", "config/service-catalog*.yaml"]
+
+
+def blank(v) -> bool:
+    return not isinstance(v, str) or not v.strip()
+
+
+def lint(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    secs = prd_lint.sections(text)
+    errs: list[str] = []
+    for name in SECTIONS:
+        if name not in secs:
+            errs.append(f"missing-section: {name}")
+    m, why = prd_lint.manifest(secs)
+    if m is None:
+        return errs + [f"bad-manifest: {why}"]
+
+    own = path.parent.name
+    docs = path.resolve().parent.parent.parent          # docs/
+    cand_dir = docs / "prd" / own
+
+    cands = m.get("candidates")
+    if not isinstance(cands, list) or not cands:
+        return errs + ["bad-manifest: candidates must be a non-empty list"]
+
+    on_disk = sorted(int(p.stem) for p in cand_dir.glob("*.md") if p.stem.isdigit()) if cand_dir.is_dir() else []
+    scored = []
+    handover_yes: list[int] = []
+    for c in cands:
+        n = c.get("n") if isinstance(c, dict) else None
+        if not isinstance(n, int):
+            errs.append("bad-manifest: each candidate needs an int n")
+            continue
+        scored.append(n)
+        cfile = cand_dir / f"{n}.md"
+        if not cfile.is_file():
+            errs.append(f"missing-candidate: docs/prd/{own}/{n}.md does not exist")
+            continue
+        rows = c.get("rows") if isinstance(c.get("rows"), dict) else {}
+        material_fail, critical = 0, 0
+        for rid in R_ROWS + V_ROWS + H_ROWS:
+            row = rows.get(rid)
+            if not isinstance(row, dict) or row.get("verdict") not in VERDICTS:
+                errs.append(f"missing-row: candidate {n} {rid} has no PASS / FAIL / N/A verdict")
+                continue
+            if blank(row.get("quote")):
+                errs.append(f"unquoted-verdict: candidate {n} {rid} has no quote")
+            v = row["verdict"]
+            if rid in V_ROWS + H_ROWS:
+                sev = row.get("severity")
+                if sev not in SEVERITY or (v == "FAIL" and sev == "none") or (v != "FAIL" and sev != "none"):
+                    errs.append(f"bad-severity: candidate {n} {rid} {v} with severity {sev!r}")
+                if v == "FAIL" and sev == "critical":
+                    critical += 1
+            elif v == "FAIL" and (rid in MATERIAL or (rid == "R7" and row.get("material") is True)):
+                material_fail += 1
+        findings = prd_lint.lint(cfile) + prd_lint.cross_prd(cfile)[0]
+        for f in findings:
+            code = f.split(":", 1)[0]
+            rid = LINT_ROW.get(code)
+            if rid and isinstance(rows.get(rid), dict) and rows[rid].get("verdict") == "PASS":
+                errs.append(f"lint-overruled: candidate {n} {rid} is PASS but prd_lint says {f}")
+        computed = "yes" if material_fail == 0 and critical == 0 and not findings else "no"
+        declared = c.get("handover")
+        if declared not in ("yes", "no"):
+            errs.append(f"bad-manifest: candidate {n} handover must be yes or no")
+        elif declared != computed:
+            why = f"{material_fail} material FAIL, {critical} critical, {len(findings)} lint finding(s)"
+            if findings and declared == "yes":
+                errs.append(f"lint-overruled: candidate {n} handover yes but prd_lint fails it ({findings[0]})")
+            else:
+                errs.append(f"handover-mismatch: candidate {n} declares {declared}, rows give {computed} ({why})")
+        if computed == "yes":
+            handover_yes.append(n)
+    for n in on_disk:
+        if n not in scored:
+            errs.append(f"missing-candidate: docs/prd/{own}/{n}.md is not scored")
+
+    qpath = path.parent / "questions.md"
+    qtext = qpath.read_text(encoding="utf-8") if qpath.is_file() else ""
+    if qpath.is_file():
+        errs += [f"question-log: {e}" for e in questions_lint.lint(qpath)]
+    blocking_open = []
+    for qid, body in questions_lint.blocks(qtext):
+        f = {mm.group(1).lower(): mm.group(2).strip()
+             for mm in re.finditer(r"^-[ \t]*([a-z-]+):[ \t]*(.*)$", body, re.M)}
+        if f.get("blocks", "").lower() == "true" and not f.get("answer"):
+            blocking_open.append(qid)
+    skip = re.search(r"^red-team:\s*skip\b", qtext, re.M | re.I) is not None
+
+    latest = max(on_disk) if on_disk else max(scored, default=1)
+    # answered readiness questions not yet folded into the latest candidate
+    unfolded = []
+    lm, _ = prd_lint.manifest(prd_lint.sections((cand_dir / f"{latest}.md").read_text(encoding="utf-8"))) \
+        if (cand_dir / f"{latest}.md").is_file() else (None, "")
+    folded = {d.get("q") for d in (lm or {}).get("decisions", []) if isinstance(d, dict)
+              and d.get("source_stage") == "readiness"}
+    for qid, body in questions_lint.blocks(qtext):
+        ans = re.search(r"^-[ \t]*answer:[ \t]*(\S.*)$", body, re.M)
+        if ans and qid not in folded:
+            unfolded.append(qid)
+
+    rt = m.get("red_team")
+    if rt is not None:
+        if not isinstance(rt, dict) or rt.get("verdict") not in RT_VERDICTS:
+            errs.append(f"bad-manifest: red_team.verdict must be one of {sorted(RT_VERDICTS)}")
+            rt = None
+        elif rt["verdict"] == "RIVAL":
+            if rt.get("same_job") is not True or blank(rt.get("rival_shape")) or blank(rt.get("assumption")):
+                errs.append("strawman-rival: a RIVAL needs same_job true, a rival_shape and an assumption")
+        elif rt["verdict"] == "SKIP" and (blank(rt.get("skip_why")) or not skip):
+            errs.append("bad-manifest: SKIP needs skip_why and `red-team: skip` clerked in questions.md")
+
+    if blocking_open:
+        need = ("answer-questions", latest)
+    elif unfolded:
+        need = ("revise", latest)
+    elif latest not in handover_yes:
+        need = ("revise", latest)
+    elif len(scored) >= 2 or (rt and rt.get("verdict") == "SKIP"):
+        need = ("promote", None)            # any handover-yes n
+    elif latest < 4:
+        need = ("draft-rival", latest + 1)
+    else:
+        need = ("promote", None)
+
+    rec = m.get("recommend") if isinstance(m.get("recommend"), dict) else {}
+    action, rn = rec.get("action"), rec.get("n")
+    if action not in ACTIONS:
+        errs.append(f"bad-manifest: recommend.action {action!r} not in {sorted(ACTIONS)}")
+    elif action != need[0] or (need[1] is not None and rn != need[1]):
+        facts = (f"blocking open {blocking_open or 'none'}, unfolded {unfolded or 'none'}, "
+                 f"handover yes {handover_yes or 'none'}, candidates {sorted(scored)}")
+        errs.append(f"wrong-next-step: recommend {action} n={rn}; the facts require {need[0]}"
+                    f"{'' if need[1] is None else f' n={need[1]}'} ({facts})")
+    if action == "promote" and rn not in handover_yes:
+        errs.append(f"wrong-next-step: promote n={rn} is not a handover-yes candidate {handover_yes}")
+    if need[0] == "draft-rival" and not (rt and rt.get("verdict") == "RIVAL"):
+        errs.append("unred-teamed-prd: one handover-yes candidate and no RIVAL red team or skip")
+    reasons = rec.get("reasons")
+    if not isinstance(reasons, list) or not reasons or any(
+            not isinstance(r, dict) or blank(r.get("id")) or blank(r.get("text")) for r in reasons):
+        errs.append("unnumbered-reasons: recommend.reasons needs [{id, text}, ...]")
+
+    for r in m.get("read") if isinstance(m.get("read"), list) else []:
+        pats = [p.replace("{own}", own) for p in READ_ALLOWED]
+        if not isinstance(r, str) or not any(fnmatch.fnmatch(r, p) for p in pats):
+            errs.append(f"borrowed-answer: read {r!r} is outside the read scope")
+    return list(dict.fromkeys(errs))
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) < 2:
+        print(__doc__)
+        return 2
+    bad = 0
+    for arg in argv[1:]:
+        errs = lint(Path(arg))
+        if errs:
+            bad += 1
+            print(f"FAIL  {arg}")
+            for e in errs:
+                print(f"      {e}")
+        else:
+            print(f"PASS  {arg}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

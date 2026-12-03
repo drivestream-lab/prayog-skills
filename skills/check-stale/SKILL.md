@@ -28,12 +28,12 @@ git history.
 
 A **stale-signoff** report: whether the signoff is current or stale, and
 why (file digest drift, git history moved, upstream head changed). On
-meta, also report **superseded pairs**: a live `docs/prd/{id}.md` whose
-`supersedes:` names a PRD still in `docs/prd/` (expected until the new
-PRD's prd gate; stale after it), and two live PRDs where one's text says
-it replaces the other but `supersedes:` is missing. Also report
-**cites-superseded** PRDs: a live PRD or candidate that cites a PRD which
-another initiative's `supersedes:` names (`prd_lint.py` reports it). The
+meta, also report, from the PRD manifests: **superseded pairs** — a live
+`docs/prd/{id}.md` whose manifest `supersedes` names a PRD still in
+`docs/prd/` (expected until the new PRD's prd gate; stale after it) — and
+**cites-superseded** PRDs — a live PRD or candidate whose manifest
+`adjacent` touches a PRD another initiative supersedes (`prd_lint.py`
+reports it). The
 person finds this as a report on the pull-request or a file they can
 open — not a Mandate-only notice.
 

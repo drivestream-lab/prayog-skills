@@ -248,7 +248,8 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
                  "assumption-open-at-gate", "success-is-output", "consent-undeclared",
                  "adjacent-undecided", "exposure-undecided", "missing-challenge",
                  "missing-supersedes", "summary-too-long", "promote-why-empty",
-                 "override-unanswered", "cites-superseded-prd"):
+                 "override-unanswered", "cites-superseded-prd", "promote-without-readiness",
+                 "promote-recommendation-mismatch", "recommend.reasons[].id"):
         if code not in text:
             fail(f"write-prd: must carry {code}", errors)
     prove_reference(
@@ -355,6 +356,9 @@ def prove_sync_tickets(text: str, errors: list[str]) -> None:
 def prove_sign_gate(text: str, errors: list[str]) -> None:
     if "cites-superseded-prd" not in text:
         fail("sign-gate: prd gate must refuse dropping a PRD another live PRD builds on", errors)
+    for code in ("prd_gate.py", "promote-without-readiness", "unpromoted-prd", "drop:"):
+        if code not in text:
+            fail(f"sign-gate: prd gate must carry {code}", errors)
     if "superseded-prd" not in text or "supersedes:" not in text:
         fail("sign-gate: prd gate must drop the superseded PRD", errors)
     if "assumption-open-at-gate" not in text or "--gate" not in text:
@@ -476,7 +480,11 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must state it overrides grilling frontier rounds", errors)
     if "borrowed-answer" not in text:
         fail("run-readiness: must limit its read scope (borrowed-answer)", errors)
-    for code in ("question-message.md", "short-question", "questions_lint.py", "with the full body again"):
+    for code in ("question-message.md", "short-question", "questions_lint.py", "with the full body again",
+                 "## Sequence", "### Read scope", "## Next step", "### Manifest", "readiness_lint.py",
+                 "prompt-architecture.md", "H1", "missing-row", "unquoted-verdict", "bad-severity",
+                 "lint-overruled", "handover-mismatch", "wrong-next-step", "unnumbered-reasons",
+                 "answer-questions", "draft-rival", "\"recommend\""):
         if code not in text:
             fail(f"run-readiness: must carry {code}", errors)
     if "strawman-rival" not in text:
@@ -489,7 +497,8 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
          "Waiting", "acceptance test", "is not a trigger".replace("is not a trigger", "names a decision"),
          "**numbered**", "kill-assumption-after-gate", "**The brief is not a reason.**",
          "adjacent-undecided", "cites-superseded-prd", "in-flight candidates",
-         "**Manifest honesty.**", "promote.answers"],
+         "**Manifest honesty.**", "promote.answers", "## Pass 3 — manifest honesty (H1)",
+         "`success.counted_by`", "`adjacent[].effect`"],
         errors,
     )
     if "docs/readiness/{id}/questions.md" not in text:

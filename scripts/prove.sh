@@ -93,6 +93,38 @@ check "prd_lint fails supersedes" bash -c '! "$0" scripts/prd_lint.py tests/fixt
 check "prd_lint fails uncovered-cap" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/uncovered-cap/INIT-FX-010/1.md' "$PYTHON"
 check "prd_lint fails unqualified" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/unqualified/INIT-FX-010/1.md' "$PYTHON"
 check "prd_lint fails visitor-text" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/visitor-text/INIT-FX-010/1.md' "$PYTHON"
+check "readiness_lint fails bad-borrowed" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-borrowed/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-handover-mismatch" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-handover-mismatch/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-lint-overruled" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-lint-overruled/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-missing-row" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-missing-row/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-promote-not-yes" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-promote-not-yes/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-question-log" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-question-log/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-reasons" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-reasons/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-severity" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-severity/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-strawman" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-strawman/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-unfolded" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-unfolded/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-unquoted" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-unquoted/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-unred-teamed" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-unred-teamed/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-unscored" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-unscored/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-wrong-step" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-wrong-step/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint passes good-answer-questions" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-answer-questions/docs/readiness/INIT-FX-030/report.md
+check "readiness_lint passes good-promote" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-promote/docs/readiness/INIT-FX-030/report.md
+check "readiness_lint passes good-rival" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-rival/docs/readiness/INIT-FX-030/report.md
+check "prd_lint promote fails bad-mismatch" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/promote/bad-mismatch/docs/prd/INIT-FX-010.md' "$PYTHON"
+check "prd_lint promote fails bad-not-promote" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/promote/bad-not-promote/docs/prd/INIT-FX-010.md' "$PYTHON"
+check "prd_lint promote fails bad-override-partial" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/promote/bad-override-partial/docs/prd/INIT-FX-010.md' "$PYTHON"
+check "prd_lint promote passes good-follow" "$PYTHON" scripts/prd_lint.py tests/fixtures/promote/good-follow/docs/prd/INIT-FX-010.md
+check "prd_lint promote passes good-override" "$PYTHON" scripts/prd_lint.py tests/fixtures/promote/good-override/docs/prd/INIT-FX-010.md
+check "prd_gate refuses bad-blocking-open" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-blocking-open/docs INIT-FX-010' "$PYTHON"
+check "prd_gate refuses bad-cites-superseded" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-cites-superseded/docs INIT-FX-010' "$PYTHON"
+check "prd_gate refuses bad-not-promote" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-not-promote/docs INIT-FX-010' "$PYTHON"
+check "prd_gate refuses bad-open-assumption" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-open-assumption/docs INIT-FX-010' "$PYTHON"
+check "prd_gate refuses bad-unpromoted" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-unpromoted/docs INIT-FX-010' "$PYTHON"
+check "prd_gate refuses bad-unred-teamed" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-unred-teamed/docs INIT-FX-010' "$PYTHON"
+check "prd_gate passes good" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good/docs INIT-FX-010
+check "prd_gate passes good-skip" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good-skip/docs INIT-FX-010
+check "prd_gate passes good-supersede" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good-supersede/docs INIT-FX-010
+check "prd_gate drops the superseded PRD" bash -c '"$0" scripts/prd_gate.py tests/fixtures/gate/good-supersede/docs INIT-FX-010 | grep -q "drop: .*INIT-FX-000.md"' "$PYTHON"
 check "outline_lint passes a structured, answered outline" "$PYTHON" scripts/outline_lint.py tests/fixtures/outline/outline/INIT-FX-010.md
 check "outline_lint fails shape chosen without the PM" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-decided-shape.md' "$PYTHON"
 check "outline_lint fails adjacent change not asked" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-decided-adjacent.md' "$PYTHON"

@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Check the prd gate for one initiative from the manifests (sign-gate).
+
+Usage: prd_gate.py docs {id}
+
+Reads the live PRD manifest, the readiness manifest and questions.md, and the
+manifests of the other live PRDs. Prints one line per refusal, then the paths
+the gate drops. Exit 0 when the gate may be signed, 1 otherwise.
+
+Refusals:
+  unpromoted-prd                no live docs/prd/{id}.md
+  prd-lint                      prd_lint --gate prd fails the live PRD (each finding)
+  unanswered-blocking-question  a blocks: true question with an empty answer
+  promote-without-readiness     readiness does not recommend promote
+  unred-teamed-prd              readiness scored one candidate without RIVAL or SKIP
+  cites-superseded-prd          another live PRD still touches the PRD this one supersedes
+Drops (printed as `drop: <path>`): docs/readiness/{id}/, a leftover
+docs/prd/{id}/, and the superseded PRD.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prd_lint  # noqa: E402
+import questions_lint  # noqa: E402
+
+
+def gate(docs: Path, iid: str) -> tuple[list[str], list[str]]:
+    refuse: list[str] = []
+    drop: list[str] = []
+    live = docs / "prd" / f"{iid}.md"
+    if not live.is_file():
+        return [f"unpromoted-prd: {live} is missing"], drop
+    refuse += [f"prd-lint: {e}" for e in prd_lint.lint(live, "prd")]
+    lm, _ = prd_lint.manifest(prd_lint.sections(live.read_text(encoding="utf-8")))
+
+    rdir = docs / "readiness" / iid
+    report, qfile = rdir / "report.md", rdir / "questions.md"
+    if not report.is_file():
+        refuse.append(f"promote-without-readiness: {report} is missing")
+    else:
+        rm, why = prd_lint.manifest(prd_lint.sections(report.read_text(encoding="utf-8")))
+        rm = rm or {}
+        rec = rm.get("recommend") if isinstance(rm.get("recommend"), dict) else {}
+        if rec.get("action") != "promote":
+            refuse.append(f"promote-without-readiness: readiness recommends {rec.get('action')!r}")
+        rt = rm.get("red_team") if isinstance(rm.get("red_team"), dict) else {}
+        if len(rm.get("candidates") or []) < 2 and rt.get("verdict") != "SKIP":
+            refuse.append("unred-teamed-prd: one candidate scored and no clerked red-team skip")
+        drop.append(str(rdir) + "/")
+    if qfile.is_file():
+        for qid, body in questions_lint.blocks(qfile.read_text(encoding="utf-8")):
+            blocks = re.search(r"^-[ \t]*blocks:[ \t]*true\b", body, re.M | re.I)
+            answer = re.search(r"^-[ \t]*answer:[ \t]*(\S.*)$", body, re.M)
+            if blocks and not answer:
+                refuse.append(f"unanswered-blocking-question: {qid}")
+
+    if (docs / "prd" / iid).is_dir():
+        drop.append(str(docs / "prd" / iid) + "/")
+    sup = (lm or {}).get("supersedes")
+    if sup:
+        old = docs / "prd" / f"{sup}.md"
+        if old.is_file():
+            drop.append(str(old))
+        for other in sorted((docs / "prd").glob("INIT-*.md")):
+            if other.stem in (iid, sup):
+                continue
+            om, _ = prd_lint.manifest(prd_lint.sections(other.read_text(encoding="utf-8")))
+            touched = {a.get("prd") for a in (om or {}).get("adjacent") or [] if isinstance(a, dict)}
+            if sup in touched:
+                refuse.append(f"cites-superseded-prd: {other.stem} still touches {sup}; "
+                              f"revise it (/write-prd revise-live) before this gate drops {sup}")
+    return refuse, drop
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 3:
+        print(__doc__)
+        return 2
+    refuse, drop = gate(Path(argv[1]), argv[2])
+    for r in refuse:
+        print(f"REFUSE  {r}")
+    for d in drop:
+        print(f"drop: {d}")
+    print("PASS  prd gate" if not refuse else "FAIL  prd gate")
+    return 1 if refuse else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -21,11 +21,11 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
 6. **The brief is not a reason.** A decision whose only why is the brief
    ("the brief says", "named in the brief") is a guess-point: raise it as a
    question (`blocks: true` when it changes what the visitor sees).
-7. **Manifest honesty.** An artifact's `manifest` must agree with its
-   prose (e.g. an outline manifest saying `stands` for a line the prose
-   reverses, or `[]` exposures for a shape that exposes data). A mismatch is
-   a V2 / V4 **Critical** (`references/prompt-architecture.md`: Judge).
-8. **Lint is evidence.** Every `prd_lint.py` finding fails its row; a table
+7. **Manifest honesty.** A candidate's `manifest` must agree with its
+   prose — scored as row **H1** (pass 3) (`references/prompt-architecture.md`:
+   Judge).
+8. **Lint is evidence.** `readiness_lint.py` runs `prd_lint.py` on every
+   candidate: a finding fails its row and makes handover **no**; a table
    PASS never overrules it. `WARN cites-superseded-prd` is a V2 finding.
 
 ## Pass 1 — delivery bar (R1–R15)
@@ -83,8 +83,15 @@ When recommending which `n` to promote, list the reasons as **numbered**
 points. If the PM names another `n`, `/write-prd` promote answers each
 numbered reason in the manifest `promote.answers` (`override-unanswered`).
 
+## Pass 3 — manifest honesty (H1)
+
+| ID | Check | Severity when it fails |
+|----|-------|------------------------|
+| H1 | **Manifest honesty** — every declared manifest field agrees with the prose: `success.counted_by` (does the prose count what the actor does?), `adjacent[].effect` (does a REQ reverse a line declared `stands`?), `exposures` (does the shape expose something not listed?), `nfr.visitor_text` (does a REQ show visitor text declared `not-shown`?), `nfr.device_storage` / `consent`, `assumptions[].kills_shape` and `evidence`, `negative_paths` (does the cited REQ cover that category?). Quote the manifest key **and** the prose id | **Critical** |
+
 ## Report shape
 
-`eval` holds, per candidate: an R1–R15 table and a V1–V6 table (id + quote),
-material FAIL count, Critical count, handover yes/no. Then the comparison
-table. Then the recommendation with why.
+`eval` holds, per candidate: an R1–R15 table, a V1–V6 table and the H1 row
+(id + quote), material FAIL count, Critical count, handover yes/no. Then the
+comparison table. Then the recommendation with **numbered** reasons. The
+report ends with `## manifest` (see `run-readiness` § Manifest).
