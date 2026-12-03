@@ -51,7 +51,8 @@ Follow these steps in order. They are not advice.
    material FAILs, zero Critical, and a clean lint.
 4. **Questions.** Every FAIL that needs a PM decision becomes a
    `questions.md` row (§ Questions). Ask **Q1 only**, in the full body of
-   `prayog-skills/references/question-message.md`, and **end your turn**.
+   `prayog-skills/references/question-message.md`, call your runtime's
+   question tool (picker) when it has one, and **end your turn**.
    On each answer: one-sentence recap, clerk `answer:` in `questions.md`,
    run `questions_lint.py`, then the next question in a new message, with the full body again. Cap 10. Exhaust the known blocking frontier in this
    run.
@@ -106,7 +107,8 @@ Each row in `questions.md`:
 
 Priority: seam conflict → missing observable REQ → negative path. Every
 question uses the full body of `question-message.md` in chat — Q1 and every
-later one (`short-question`); a runtime question tool is only in addition.
+later one (`short-question`); if your runtime has a question tool, call it for every question
+after the chat body (`no-picker`).
 If `grilling` is installed (`.harness/skills/grilling/SKILL.md`), use its
 design tree to choose the next question; **this skill overrides grilling's
 "ask the whole frontier in one round"** — one question per turn. Start that interview in this turn. If grilling is not installed, write `questions.md`

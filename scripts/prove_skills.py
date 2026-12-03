@@ -532,7 +532,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
     prove_reference(
         "../references/question-message.md",
         ["| Choice | Pros | Cons |", "**Why:**", "**Example to paste:**", "short-question",
-         "in addition", "full body", "One question per message"],
+         "in addition", "full body", "One question per message", "no-picker", "**must** call it"],
         errors,
     )
     if "revise" not in text.lower():

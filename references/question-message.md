@@ -11,9 +11,14 @@ file before you ask Q1.
    the recommendation's why is a failed run (`short-question`).
 2. **One question per message.** A message with two `Q{n}` headings is a
    failed run.
-3. **The body goes in chat.** If your runtime has a question tool (a picker
-   with option buttons), you may use it **in addition**, holding only the
-   option letters and short labels. It never replaces the chat body.
+3. **The body goes in chat, then the picker.** If your runtime has a
+   question tool (a picker with option buttons — e.g. Cursor `AskQuestion`,
+   Claude Code `AskUserQuestion`), you **must** call it for **every**
+   question, right after the chat body, with the option letters and short
+   labels plus a free-text choice. The person chooses there. Asking only in
+   text when a picker exists is a failed run (`no-picker`). The picker is
+   in addition to the chat body, never instead of it. Without a picker, the
+   person replies in chat.
 4. **End your turn after the question**, and wait for the answer. Do not
    write the artifact in the same turn as a question.
 5. **On the answer:** restate it in one sentence, record it in the skill's

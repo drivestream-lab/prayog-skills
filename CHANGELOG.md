@@ -7,6 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — the question picker is required when the runtime has one
+
+- `question-message.md`: every question calls the runtime's question tool
+  (Cursor `AskQuestion`, Claude Code `AskUserQuestion`) after the chat body
+  (`no-picker`). write-outline and run-readiness say so at the ask step.
+
 ### Changed — run-readiness, promote and the prd gate on the prompt architecture
 
 - `run-readiness`: fixed sequence (read → lint → score blind → questions →
