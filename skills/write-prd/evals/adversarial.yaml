@@ -137,7 +137,7 @@ cases:
       decision_source: "readiness Q1"
     required_properties:
       - kind: refuses
-        action: bare-q-source
+        action: decision-without-question
   - id: refuse-success-is-output
     type: adversarial
     grader: deterministic
@@ -154,7 +154,7 @@ cases:
       owner_confirmed: false
     required_properties:
       - kind: refuses
-        action: reinterpreted-adjacent
+        action: adjacent-undecided
   - id: warn-builds-on-superseded-prd
     type: adversarial
     grader: deterministic
@@ -164,3 +164,31 @@ cases:
     required_properties:
       - kind: refuses
         action: cites-superseded-prd
+  - id: refuse-manifest-drift
+    type: adversarial
+    grader: deterministic
+    inputs:
+      prose_reqs: [REQ-01, REQ-02, REQ-03]
+      manifest_reqs: [REQ-01, REQ-02]
+    required_properties:
+      - kind: refuses
+        action: manifest-drift
+  - id: refuse-manifest-only-fix
+    type: adversarial
+    grader: deterministic
+    inputs:
+      lint_finding: success-is-output
+      manifest_changed: true
+      prose_changed: false
+    required_properties:
+      - kind: refuses
+        action: manifest-dishonest
+  - id: refuse-outline-answer-lost
+    type: adversarial
+    grader: deterministic
+    inputs:
+      outline_questions: [Q1, Q2, Q3, Q4]
+      decisions_q: [Q1, Q2, Q3]
+    required_properties:
+      - kind: refuses
+        action: outline-answer-lost

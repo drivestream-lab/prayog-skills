@@ -61,4 +61,4 @@ cases:
       shape_verdict_why: "the brief says suggest the closest match"
     required_properties:
       - kind: refuses
-        action: brief-only-why
+        action: brief-is-not-a-reason

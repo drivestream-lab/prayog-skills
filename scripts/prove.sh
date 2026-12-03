@@ -64,23 +64,35 @@ check "scripts/prove_skills.py is executable" test -x scripts/prove_skills.py
 check "walking-skeleton v3 skill packages" "$PYTHON" scripts/prove_skills.py
 check "scripts/prove_stamps.py is executable" test -x scripts/prove_stamps.py
 check "skill stamps name the release that last changed the skill" "$PYTHON" scripts/prove_stamps.py
-check "prd_lint passes a clean PRD" "$PYTHON" scripts/prd_lint.py tests/fixtures/prd/good.md
-check "prd_lint fails dangling id, cross-candidate, bare Q, unconfirmed assumption" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad.md' "$PYTHON"
-check "prd_lint fails visitor input shown without as-text" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-input-shown.md' "$PYTHON"
-check "prd_lint fails assumption open after promote" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-open-at-gate.md' "$PYTHON"
-check "prd_lint fails promote why restates the event" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-promote-why.md' "$PYTHON"
-check "prd_lint fails override without answering readiness" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-override.md' "$PYTHON"
-check "prd_lint fails missing C1–C7 challenge" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-challenge.md' "$PYTHON"
-check "prd_lint fails replaces without supersedes" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-supersedes.md' "$PYTHON"
-check "prd_lint fails assumptions without status" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-no-status.md' "$PYTHON"
-check "prd_lint fails summary over 10 lines" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-summary-long.md' "$PYTHON"
-check "prd_lint fails checkable kill assumption confirmed after the gate" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-kill-after-gate.md' "$PYTHON"
-check "prd_lint fails before-promote assumption open whatever the evidence" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-assumed-open.md' "$PYTHON"
-check "prd_lint fails success that counts system output" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-success-output.md' "$PYTHON"
-check "prd_lint fails a decision whose only why is the brief" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-brief-why.md' "$PYTHON"
-check "prd_lint fails adjacent line read as without owner" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-reinterpreted.md' "$PYTHON"
-check "prd_lint fails citing a PRD a live PRD supersedes" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd-cross/INIT-FX-002.md' "$PYTHON"
-check "prd_lint warns (passes) when only a candidate supersedes" bash -c '"$0" scripts/prd_lint.py tests/fixtures/prd-cross-candidate/INIT-FX-002.md | grep -q "WARN"' "$PYTHON"
+check "prd_lint passes a manifest-backed candidate" "$PYTHON" scripts/prd_lint.py tests/fixtures/prd/INIT-FX-010/1.md
+check "prd_lint passes a manifest-backed live PRD" "$PYTHON" scripts/prd_lint.py tests/fixtures/prd/INIT-FX-010.md
+check "prd_lint passes a prd-gate assumption before the gate" "$PYTHON" scripts/prd_lint.py tests/fixtures/prd/gate/INIT-FX-010.md
+check "prd_lint --gate prd fails an open prd-gate assumption" bash -c '! "$0" scripts/prd_lint.py --gate prd tests/fixtures/prd/gate/INIT-FX-010.md' "$PYTHON"
+check "prd_lint fails touching a PRD a live PRD supersedes" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/cross-live/INIT-FX-002.md' "$PYTHON"
+check "prd_lint warns when only a candidate supersedes" bash -c '"$0" scripts/prd_lint.py tests/fixtures/prd/cross-candidate/INIT-FX-002.md | grep -q WARN' "$PYTHON"
+check "prd_lint fails adjacent-undecided" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/adjacent-undecided/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails bad-destination" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/bad-destination/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails borrowed" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/borrowed/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails challenge" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/challenge/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails consent" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/consent/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails dangling" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/dangling/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails decision-no-q" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/decision-no-q/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails drift" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/drift/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails exposure-undecided" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/exposure-undecided/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails kill-after-gate" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/kill-after-gate/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails negative-gap" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/negative-gap/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails no-confirm" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/no-confirm/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails no-manifest" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/no-manifest/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails open-at-promote" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/open-at-promote/INIT-FX-010.md' "$PYTHON"
+check "prd_lint fails outline-lost" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/outline-lost/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails override" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/override/INIT-FX-010.md' "$PYTHON"
+check "prd_lint fails promote-why" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/promote-why/INIT-FX-010.md' "$PYTHON"
+check "prd_lint fails success-output" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/success-output/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails summary" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/summary/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails supersedes" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/supersedes/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails uncovered-cap" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/uncovered-cap/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails unqualified" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/unqualified/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint fails visitor-text" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/visitor-text/INIT-FX-010/1.md' "$PYTHON"
 check "outline_lint passes a structured, answered outline" "$PYTHON" scripts/outline_lint.py tests/fixtures/outline/outline/INIT-FX-010.md
 check "outline_lint fails shape chosen without the PM" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-decided-shape.md' "$PYTHON"
 check "outline_lint fails adjacent change not asked" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-decided-adjacent.md' "$PYTHON"
@@ -103,8 +115,6 @@ check "questions_lint fails a question missing a field" bash -c '! "$0" scripts/
 check "questions_lint fails an option without pros" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-no-pros.md' "$PYTHON"
 check "questions_lint fails a recommendation without a why" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-bare-rec.md' "$PYTHON"
 check "questions_lint fails a single option" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-one-option.md' "$PYTHON"
-check "prd_lint passes gate-due assumption before the gate" "$PYTHON" scripts/prd_lint.py tests/fixtures/prd/gate-due-open.md
-check "prd_lint --gate prd fails an open gate-due assumption" bash -c '! "$0" scripts/prd_lint.py --gate prd tests/fixtures/prd/gate-due-open.md' "$PYTHON"
 
 # rc.2 — human guide (not Cursor-only)
 check "docs/guide.md exists" test -f docs/guide.md

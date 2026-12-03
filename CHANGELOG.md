@@ -7,6 +7,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — write-prd on the prompt architecture (greenfield)
+
+- `write-prd`: modes rewritten as fixed sequences (draft, revise, promote,
+  revise-live) with a read scope; every decision is declared in a
+  `## manifest` (id graph, negative paths, success `counted_by`, nfr
+  `visitor_text`/`device_storage`/`consent`, adjacent effects, exposures,
+  assumptions with `kills_shape` and `confirm_by.stage`, decisions with
+  `source_stage` and `q`, challenge, `outline_questions`, promote block).
+- `prd-schema.md` rewritten around the manifest.
+- `scripts/prd_lint.py` rewritten from scratch as a manifest validator: no
+  prose regex. Removed rules whose meaning is now judged by readiness:
+  `input-shown-unsafe`, `brief-only-why`, `reinterpreted-adjacent`,
+  `cross-candidate-reference`, wording-based `promote-why-empty`. New
+  structural rules: `manifest-drift`, `uncovered-cap`, `negative-path-gap`,
+  `decision-without-question`, `outline-answer-lost`, `bad-destination`,
+  `consent-undeclared`, `adjacent-undecided`, `exposure-undecided`. No
+  legacy path: a PRD without a manifest fails.
+- PRD fixtures replaced (good candidate, good live, gate, cross-initiative,
+  one bad fixture per finding).
+
 ### Added — one question shape for every skill
 
 - `references/question-message.md`: the shared question body (When, A/B/C

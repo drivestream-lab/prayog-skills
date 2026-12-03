@@ -1,84 +1,135 @@
 # PRD schema (candidate and live)
 
-v3 headings with the depth of v0.5.6 `prd-think` `candidate-schema.md`.
+v3 headings with the depth of v0.5.6 `prd-think` `candidate-schema.md`, built
+on `prayog-skills/references/prompt-architecture.md`: the **prose** is for
+people; the **manifest** declares every decision; `scripts/prd_lint.py`
+validates the manifest; `/run-readiness` judges whether the prose and the
+manifest agree (H1) and whether the content is good.
+
 Every section is required. A section that does not apply says **N/A** and
-**why** in one line; an empty or missing section fails the standard with the
-section named. Keep it short: a skeleton PRD can be one page.
+**why** in one line. Keep it short: a skeleton PRD can be one page.
+
+## Sections (in this order)
+
+| Section | Content | Judged by readiness when |
+|---|---|---|
+| `summary` | ≤10 lines for the decider: job, chosen shape and why, adjacent changes, `supersedes` if any, open assumptions. Written last. | Omits a reversed adjacent line or an open assumption |
+| `intent` | Why this PRD exists; today vs after. | Restates the brief's solution as the reason |
+| `job` | Job to be done; shapes considered (from the outline). | Names only the brief's solution |
+| `why-now` | Date/trigger; harm if we do nothing. A process decision ("the PM chose this") is not a trigger. | Circular |
+| `success-measure` | Counted thing, threshold, window, where the count lands. Measures an **outcome**: **what the actor does** (took, picked, came back), never what the system did ("were offered", "returned correct"). | An acceptance test or a system output in place of an outcome |
+| `actors` | Who can act, including ones the brief omitted. | — |
+| `capabilities` | Table: `CAP-{nn}`, capability, journeys. | — |
+| `requirements` | Table: `REQ-{nn}`, CAP, condition/event, observable result, evidence (`unit` / `live` / `inspection`). | No observable result |
+| `journeys` | Table: `J-{nn}`, numbered steps, CAPs. | — |
+| `negative-paths` | Table: REQ, condition, required behaviour, **why it matters**, for error, empty, unavailable, waiting, repeat, unauthorized, partial. **Waiting** has its own visible state and a bound after which it becomes failure. | Waiting folded into failure |
+| `contracts` | `CTR-{nn}`: provider, consumer, logical operation, field meaning, invariants, errors — or "no new boundary" with why. | Cross-repo or new data destination with no CTR |
+| `nfr` | Security, reliability, performance, observability, privacy, migration/compatibility, rollback, operations: each specified or N/A with why. Visitor text shown back is **shown as text, never markup**. Anything stored on the visitor's device states whether **consent** is needed and why. | A vague bound ("fast") |
+| `constraints` | Hard limits. | — |
+| `non-goals` | Adjacent surface + why not; each adjacent live-PRD line with its effect. | A reversed line not named |
+| `assumptions` | `A-{nn}`: assumption, evidence, dependent REQs, default if false, confirm-by (who, stage), status. | Red-team's assumption missing |
+| `decisions` | `D-{nn}`: decision, options, chosen, **why** (a reason, never only "the brief says"), source (stage + question title). Every answered question, the red-team verdict, and the promote choice. Below the D-rows, the C1–C7 **challenge** table. | Promote without a reason; override that ignores the recommendation |
+| `seams` | Actor → repo → what they own. | — |
+| `open-questions` | `OQ-{nn}`: question, owner, blocking, required-by, default. "None" only when spec would not guess a visitor-visible outcome. | Silent "None" while spec would guess |
+| `manifest` | **Last.** One fenced `json` block (§ Manifest). | Contradicts the prose (H1, Critical) |
+
+## Manifest
+
+Decisions and the id graph only — never REQ text.
+
+```json
+{
+  "id": "INIT-…", "candidate": 1, "supersedes": null,
+  "read": ["docs/outline/INIT-….md", "docs/prd/INIT-…-001.md"],
+  "outline_questions": ["Q1", "Q2"],
+  "ids": {
+    "caps": [{"id": "CAP-01", "journeys": ["J-01"]}],
+    "reqs": [{"id": "REQ-01", "cap": "CAP-01", "evidence": "live", "journeys": ["J-01"]}],
+    "journeys": ["J-01"],
+    "contracts": [{"id": "CTR-01", "provider": "orange-man-api", "consumer": "orange-man-web"}],
+    "open_questions": [{"id": "OQ-01", "owner": "PM", "blocking": false, "required_by": "spec", "default": "…"}]
+  },
+  "negative_paths": {"CAP-01": {
+    "error": "REQ-02", "empty": "n/a: why", "unavailable": "REQ-02",
+    "waiting": {"req": "REQ-03", "bound": "10 s"}, "repeat": "REQ-04",
+    "unauthorized": "n/a: no accounts", "partial": "n/a: why"}},
+  "success": {"counted_by": "actor", "counted": "…", "threshold": "…", "window": "…", "lands_in": "CTR-01"},
+  "nfr": {"visitor_text": "shown-as-text", "device_storage": "none", "consent": "n/a",
+          "areas": {"security": "specified", "reliability": "specified", "performance": "specified",
+                    "observability": "specified", "privacy": "specified", "migration": "n/a",
+                    "rollback": "specified", "operations": "specified"}},
+  "adjacent": [{"prd": "INIT-…-001", "line": "quoted line", "effect": "reversed-in-part", "decision": "D-02"}],
+  "exposures": [{"what": "…", "who": "…", "decision": "D-03"}],
+  "assumptions": [{"id": "A-01", "evidence": "none", "kills_shape": true,
+                   "confirm_by": {"who": "Platform engineer", "stage": "spike"}, "status": "open"}],
+  "decisions": [{"id": "D-01", "source_stage": "outline", "q": "Q1"}],
+  "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked",
+                "C5": "asked", "C6": "asked", "C7": "asked"},
+  "promote": null
+}
+```
+
+| Key | Values and rule |
+|---|---|
+| `candidate` | the candidate `n`; `null` on the live PRD (must match frontmatter) |
+| `supersedes` | `INIT-…` this PRD replaces, or `null` (must match frontmatter) |
+| `read` | every file read: `brief`, own outline, live `docs/prd/INIT-*.md`, own candidates and readiness papers, other in-flight candidates (conflicts only), `config/service-catalog*.yaml` |
+| `outline_questions` | every question id in the outline manifest; each becomes a decision with that `q` (`[]` with no outline) |
+| `ids.*` | exactly the ids defined in the prose tables (`manifest-drift`); every CAP has ≥1 REQ and ≥1 journey |
+| `reqs[].evidence` | `unit` / `live` / `inspection` |
+| `negative_paths.{CAP}.{category}` | a REQ id or `n/a: <why>`; `waiting` is `{req, bound}` or `n/a: <why>` |
+| `success.counted_by` | `actor` (required) / `system` (fails) |
+| `success.lands_in` | a defined CTR id, or `pm-notes` |
+| `nfr.visitor_text` | `shown-as-text` / `not-shown` |
+| `nfr.device_storage` | what is kept on the device, or `none` |
+| `nfr.consent` | `needed` / `not-needed`; `n/a` only when `device_storage` is `none` |
+| `nfr.areas.*` | `specified` / `n/a` |
+| `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `decision` |
+| `exposures[]` | anything the shape lets someone see or send that they did not enter; each names its `decision` |
+| `assumptions[].evidence` | `observed` / `assumed` (a belief about people only release can test) / `none` (a **checkable fact** nobody checked yet) |
+| `assumptions[].kills_shape` | `true` when the default-if-false kills the shape or the initiative. A **kill assumption** with evidence `none` is confirmed at `promote`, `prd-gate` or `spike` |
+| `confirm_by.stage` | `promote` / `prd-gate` / `spike` / `ground-prd` / `spec` / `release` |
+| `assumptions[].status` | `open` / `confirmed` / `overridden` (the last two carry `status_note`). Due by `promote` and still `open` fails the live PRD; due by `prd-gate` and still `open` fails `--gate prd` |
+| `decisions[].source_stage` | `outline` / `readiness` / `red-team` / `write-prd` / `promote`; `outline` and `readiness` name their `q` |
+| `challenge.C*` | `settled` / `asked` / `parked` (carried from the outline) |
+| `promote` | `null` on a candidate. On the live PRD: `{"chosen_n", "readiness_recommended", "why", "answers": [{"reason_id", "response"}]}`; choosing another `n` than recommended answers readiness's reasons |
 
 ## Supersede
 
-A PRD that replaces another live PRD sets `supersedes: INIT-…` in its
-frontmatter and says so in `summary`. The superseded PRD leaves `docs/prd/`
-at this PRD's **prd gate** (`/sign-gate` removes it in the same change). Until
-then, both are live; `/check-stale` reports the pair.
-
-## Size
-
-If requirements average more than 3 per capability, say why in `decisions`.
-The decider reads `summary` first; depth belongs below it.
+A PRD that replaces another sets `supersedes` in frontmatter and manifest and
+says so in `summary`. The superseded PRD leaves `docs/prd/` at this PRD's
+**prd gate** (`/sign-gate`). A PRD that touches a PRD another initiative
+supersedes records in `non-goals` what happens if that initiative lands first
+(`cites-superseded-prd`).
 
 ## Self-contained
 
-A candidate never cites another candidate or a walk-time paper
-(`docs/readiness/`, `docs/outline/`) for meaning: copy what it needs. Ids it
-cites must be defined in the same file; an `OQ-*` closed on revise is
-replaced everywhere it was cited. An id from **another PRD** is always written
-with its full initiative id (`INIT-ORANGE-005 REQ-02`), never a short form
-(`005 REQ-02`) that a reader could mistake for a local id.
+A candidate never cites another candidate or a walk-time paper for meaning:
+copy what it needs. An `OQ-*` closed on revise is replaced everywhere it was
+cited. An id from **another PRD** is written with its full initiative id
+(`INIT-ORANGE-005 REQ-02`), never `005 REQ-02`.
 
 ## Ids
 
 Shapes follow `prayog-skills/references/id-conventions.md` (two digits):
-`CAP-{nn}`, `REQ-{nn}`, `J-{nn}`, `CTR-{nn}`, `OQ-{nn}`, plus `A-{nn}` for
-assumptions and `D-{nn}` for decisions in this PRD. Never renumber an id after
-the PRD is promoted; retire it instead. Downstream (`/ground-prd`,
-`/write-spec`, manifest `implements`) cites these ids, not list positions.
+`CAP-{nn}`, `REQ-{nn}`, `J-{nn}`, `CTR-{nn}`, `OQ-{nn}`, `A-{nn}`, `D-{nn}`.
+Never renumber after promote; retire instead.
 
-## Sections (in this order)
+## Size
 
-| Section | Content | Fails when |
-|---|---|---|
-| `summary` | ≤10 lines for the decider: job, chosen shape and why, what changes in adjacent PRDs, `supersedes` if any, open risks (assumptions still open). | Over 10 lines; omits a reversed adjacent line or an open assumption |
-| `intent` | Why this PRD exists; today vs after. | Restates the brief's solution as the reason |
-| `job` | Job to be done; shapes considered (from outline C3). | Names only the brief's solution |
-| `why-now` | Date/trigger; if we do nothing (carried from outline). A process decision ("the PM chose this") is not a trigger. | Missing; circular (names a decision, not an event or need) |
-| `success-measure` | Counted thing, threshold, window, where the count lands (carried from outline C7). Measures an **outcome** for the actor, not that the build works ("100% match in a staff check" is an acceptance test, not success). The counted thing is **what the actor does** (took, picked, came back), never what the system did ("were offered", "returned correct", match rate). | Missing; count destination unstated; an acceptance test or a system output in place of an outcome |
-| `actors` | Who can act, including ones the brief omitted. | — |
-| `capabilities` | Table: `CAP-{nn}`, capability, journeys `J-*`. | A CAP with no REQ or no journey (or explicit defer) |
-| `requirements` | Table: `REQ-{nn}`, `CAP-*`, condition/event, observable result, evidence (`unit` / `live` citing CAP/J / `inspection`). | No condition, no observable result, or a REQ citing no CAP |
-| `journeys` | Table: `J-{nn}`, numbered steps, CAPs exercised. | A cited `J-*` that is not defined here |
-| `negative-paths` | Table: REQ, condition, required behaviour, **why it matters**. Consider error, empty, unavailable, slow/waiting, repeated action, unauthorized, partial. **Waiting** has its own visible state and a bound after which it becomes failure. | A happy-path CAP with no failure row and no N/A why; waiting folded into failure, or unbounded |
-| `contracts` | `CTR-{nn}`: provider, consumer, logical operation, field meaning, invariants, errors — or "no new boundary" with why. | Cross-repo or new data destination with no CTR |
-| `nfr` | Security, reliability, performance, observability, privacy, migration/compatibility, rollback, operations: each specified **or** N/A with why. When any REQ shows visitor text back, Security says it is **shown as text, never markup**. Anything stored on the visitor's device (a marker, a list, a flag) states whether consent is needed and why. | Any area missing; a vague bound ("fast", "must not delay"); visitor text shown with no as-text rule; device storage with no consent line |
-| `constraints` | Hard limits. | — |
-| `non-goals` | Adjacent surface + why not. Name any adjacent live PRD line this changes, each with a verdict: **stands**, **reversed**, **reversed in part**, **amended** (new wording), or **read as** a narrower meaning — the last only with `confirmed by <owner of that PRD> on <when>`. If this PRD builds on a PRD that another initiative (live or candidate) supersedes, name that initiative and what happens if it lands first. | A reversed non-goal of another PRD not named; a "read as" with no owner confirmation; building on a superseded PRD silently |
-| `assumptions` | `A-{nn}`: assumption, evidence (`observed` / `assumed` / `none`), dependent REQs, default if false, **confirm-by** (who confirms, and by which stage or date), **status** (`open` / `confirmed by <who> on <when>` / `overridden: <why>`). Red-team's assumption lands here. Evidence: `assumed` is a belief about people (demand, behaviour) that only release can test; `none` is a **checkable fact** nobody has checked yet (a licence, a browser or API behaviour). A **kill assumption** (default if false kills the shape or the initiative) with evidence `none` is confirmed **by the prd gate**, or its confirm-by names a **spike** (`docs/spike/`) — never "at ground-prd" or "after release". | Red-team named an assumption that is not here; evidence `none` with no confirm-by; no status; an assumption due by promote still `open` in the live PRD (whatever its evidence); a checkable kill assumption confirmed after the gate |
-| `decisions` | `D-{nn}`: decision, options, chosen, why (a reason, never only "the brief says"), source (stage + question title, e.g. "readiness: stale data"; or red-team / PM promote). Every answered blocking question, the red-team verdict, and the PM's promote choice. The promote row's options name what readiness recommended (`… (readiness recommended <shape>)`); its why gives a reason, and when the PM chose otherwise it answers readiness's numbered reasons. Below the D-rows, a **challenge** table carries the outline's C1–C7 verdicts (check, verdict, evidence). Every row must stand alone after the walk-time papers drop. | Promote without a reason ("PM named it"); override that ignores the recommendation; a bare `Q{n}` source; missing C1–C7 |
-| `seams` | Actor → repo → what they own. | — |
-| `open-questions` | `OQ-{nn}`: question, owner, blocking, required-by stage, default if deferred. "None" only when spec would not guess a visitor-visible outcome. | Silent "None" while spec would guess |
+More than 3 requirements per capability on average needs a why in
+`decisions`. The decider reads `summary` first.
 
 ## Compact form (small initiatives)
 
-Use when **all** hold: one repo touched, no new cross-repo boundary, no data
-stored or sent anywhere new, no adjacent PRD line reversed. State it at the
-top: `form: compact — <one-line why>`.
-
-In compact form, every section heading is still present, but:
-
-- `contracts`: one line, "No new boundary — <why>".
-- `nfr`: rows only for areas that apply; then one line
-  "Other areas N/A: <shared why>".
-- `negative-paths`: rows for the real paths; one line for the categories
-  that cannot happen and why.
-- `why-now`, `constraints`, `seams`: one line each is fine.
-
-Compact form is not a licence to skip thinking: `/run-readiness` R7 still
-fails a compact PRD that omits an area that obviously applies, and V4 fails a
-`form: compact` claim that the content contradicts.
+When **all** hold — one repo, no new boundary, nothing stored or sent
+anywhere new, no adjacent line other than `stands` — state
+`form: compact — <why>` at the top. Every heading stays; `contracts` is one
+line ("No new boundary — <why>"); `nfr` lists only applicable areas then
+"Other areas N/A: <shared why>"; the manifest is still complete.
 
 ## WHAT not HOW
 
-Requirements name observable results, not controls, layouts, storage, routes,
-or frameworks. If the brief names a control ("star", "tab"), the REQ says what
-the visitor achieves ("mark to keep") and the control goes to `decisions` as a
+Requirements name observable results, not controls, layouts, storage,
+routes, or frameworks. A control from the brief goes to `decisions` as a
 design note or to spec.

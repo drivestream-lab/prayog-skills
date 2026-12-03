@@ -238,32 +238,28 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: must cite references/prd-schema.md", errors)
     if "compact form" not in text.lower():
         fail("write-prd: must offer the compact form for small initiatives", errors)
-    if "outline-content-lost" not in text:
-        fail("write-prd: must refuse outline-content-lost", errors)
-    if "unrecorded-promote" not in text:
-        fail("write-prd: must refuse unrecorded-promote", errors)
-    if "dangling-id" not in text or "Closing an `OQ-*`" not in text:
-        fail("write-prd: revise must replace citations of a closed OQ (dangling-id)", errors)
-    if "cross-candidate-reference" not in text or "self-contained" not in text:
-        fail("write-prd: candidates must be self-contained (cross-candidate-reference)", errors)
-    if "never a bare `Q{n}`" not in text:
-        fail("write-prd: decisions.source must not be a bare Q{n}", errors)
-    for code in ("promote-why-empty", "override-unanswered", "assumption-open-at-gate",
-                 "missing-challenge", "missing-supersedes", "success-is-output",
-                 "kill-assumption-after-gate", "brief-only-why", "reinterpreted-adjacent",
-                 "summary-too-long", "cites-superseded-prd", "outline-not-ready",
-                 "outline_lint.py", "borrowed-answer"):
+    for code in ("outline-content-lost", "unrecorded-promote", "outline-not-ready",
+                 "cross-candidate-reference", "self-contained", "Closing an `OQ-*`",
+                 "never a bare `Q{n}`", "## Sequence", "### Draft", "### Revise", "### Promote",
+                 "### Revise-live", "### Read scope", "## manifest", "manifest-dishonest",
+                 "prompt-architecture.md", "outline_lint.py", "prd_lint.py", "borrowed-answer",
+                 "manifest-drift", "dangling-id", "uncovered-cap", "negative-path-gap",
+                 "decision-without-question", "outline-answer-lost", "kill-assumption-after-gate",
+                 "assumption-open-at-gate", "success-is-output", "consent-undeclared",
+                 "adjacent-undecided", "exposure-undecided", "missing-challenge",
+                 "missing-supersedes", "summary-too-long", "promote-why-empty",
+                 "override-unanswered", "cites-superseded-prd"):
         if code not in text:
-            fail(f"write-prd: must refuse {code}", errors)
+            fail(f"write-prd: must carry {code}", errors)
     prove_reference(
         "write-prd/references/prd-schema.md",
         ["CAP-{nn}", "REQ-{nn}", "J-{nn}", "CTR-{nn}", "OQ-{nn}", "A-{nn}", "D-{nn}",
          "`nfr`", "`contracts`", "`assumptions`", "`decisions`", "`success-measure`",
          "why it matters", "N/A", "Compact form", "form: compact", "Other areas N/A",
-         "confirm-by", "## Self-contained", "bare `Q{n}`", "`summary`", "## Supersede",
-         "**status**", "**Waiting**", "never markup", "consent", "**outcome**", "challenge",
-         "**what the actor does**", "**kill assumption**", "**checkable fact**", "**read as**",
-         "confirmed by <owner of that PRD>"],
+         "## Self-contained", "`summary`", "## Supersede", "**Waiting**", "never markup",
+         "**consent**", "**outcome**", "**what the actor does**", "**kill assumption**",
+         "**checkable fact**", "## Manifest", "\"counted_by\"", "\"visitor_text\"",
+         "\"kills_shape\"", "\"outline_questions\"", "\"promote\"", "challenge"],
         errors,
     )
 
@@ -491,8 +487,9 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
          "V3 vague list", "immediately", "Either/or", "form: compact",
          "closed `OQ-*` still cited", "another candidate", "R7a", "R7b",
          "Waiting", "acceptance test", "is not a trigger".replace("is not a trigger", "names a decision"),
-         "**numbered**", "success-is-output", "kill-assumption-after-gate", "brief-only-why",
-         "reinterpreted-adjacent", "cites-superseded-prd", "in-flight candidates"],
+         "**numbered**", "kill-assumption-after-gate", "**The brief is not a reason.**",
+         "adjacent-undecided", "cites-superseded-prd", "in-flight candidates",
+         "**Manifest honesty.**", "promote.answers"],
         errors,
     )
     if "docs/readiness/{id}/questions.md" not in text:

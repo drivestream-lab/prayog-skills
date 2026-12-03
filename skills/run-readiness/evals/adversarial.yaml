@@ -143,4 +143,4 @@ cases:
       why: "the brief says so"
     required_properties:
       - kind: refuses
-        action: brief-only-why
+        action: brief-is-not-a-reason

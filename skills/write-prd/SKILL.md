@@ -13,75 +13,107 @@ disable-model-invocation: true
 
 ## Job
 
-Write the PRD by challenging the brief. Expanding outline headings is a
-failed run. Schema name: **prd**.
+Write the PRD by challenging the brief, following
+`prayog-skills/references/prompt-architecture.md`: you **decide** (the prose),
+**declare** every decision in the `## manifest`, **validate** with
+`prd_lint.py`, and `/run-readiness` **judges**. Schema name: **prd**. Schema
+and manifest: [references/prd-schema.md](references/prd-schema.md).
 
-`{n}` is a **rival product shape**, not a revision number. Answers fold
-into the latest `n`. Do not burn `n+1` to hold the same product plus
-the answers. `n-max` stays 4. Never emit `{n}>4`.
+`{n}` is a **rival product shape**, not a revision number. Answers fold into
+the latest `n`; do not open `n+1` to hold the same product plus answers.
+`n-max` is 4. A candidate is **self-contained**: never cite another
+candidate ("as candidate 1"); copy the text (`cross-candidate-reference`,
+judged by readiness V5).
 
-Three modes:
+This skill does not score, pick the winner, or invent answers.
 
-1. **Draft** — next free `docs/prd/{id}/{n}.md` (`n` is 1..4). Use for
-   `n=1`, or for `n+1` when `/run-readiness` named a **different product
-   shape** (red-team rival) and `n < 4`. Never overwrite an **earlier**
-   `n`. Never write `docs/prd/{id}.md` in this mode. **A candidate is
-   self-contained:** never cite another candidate ("as candidate 1",
-   "same as n=1"); copy the text. Only one candidate survives promote.
-   `cross-candidate-reference` is a failed run.
-2. **Revise** — default after `/run-readiness` when blocking `answer`
-   rows are filled. Fold those answers into the **latest**
-   `docs/prd/{id}/{n}.md` only. Allowed at `n=4`. Do not open `{n+1}`
-   to fold. Refuse `unanswered-blocking-question` if any `blocks: true`
-   row has an empty `answer`. **Closing an `OQ-*`:** remove its row and
-   replace **every** citation of it (requirements, journeys,
-   negative-paths, contracts, nfr) with the new `REQ-*` or `D-*` that
-   answers it. A closed id left anywhere is `dangling-id`.
-3. **Promote** — only after `/run-readiness` and the PM (human or agent)
-   **names** `n`. Refuse `unred-teamed-prd` if there is only one
-   candidate and the readiness report has no `red-team: skip`. Copy that
-   file to `docs/prd/{id}.md`, then apply every answered blocking
-   question into the live PRD so it is not stale vs `questions.md`.
-   Before the readiness folder can drop, fold into the live PRD:
-   the red-team assumption into `assumptions`, and the red-team verdict,
-   the readiness recommendation, the PM's named `n` and **why** into
-   `decisions`. Refuse `unrecorded-promote` without the PM's why.
-   Delete `docs/prd/{id}/` in the same change (`drop-at: promote`). Emit
-   `handoff.forge` for `/commit-workspace` then `/open-draft-pr`. Do not
-   open the PR here. Do not write `pr-body.md`.
-4. **Revise-live** — after promote, when `/ground-prd` on a service
-   raised blocking WHAT questions and the PM answered them. Fold those
-   answers into `docs/prd/{id}.md`. Do not open `{n+1}`. Do not delete
-   the live PRD. Emit the same forge baton as promote.
+## Sequence
 
-If the live PRD already exists and this is **not** revise-live, do
-**not** rewrite it. Emit the same baton so a human can re-run forge
-without a second promote. Revise-live is the exception.
+Pick the mode, then follow its steps in order. They are not advice.
 
-`n=1` may run with no question log. For **revise**, for draft `n>1`,
-and for promote: refuse `unanswered-blocking-question` if
-`docs/readiness/{id}/questions.md` has `blocks: true` and empty
-`answer`. The PM fills those answers **after** `/run-readiness` and
-**before** this skill runs again. Revise from the answers, not from
-the readiness recommendation alone.
+### Draft — `n=1`, or `n+1` when readiness named a rival shape (`n < 4`)
 
-`/run-readiness` scores and recommends. This skill does not score. This
-skill does not pick the winner. This skill does not invent answers.
+1. **Read** only § Read scope.
+2. **Outline gate** (`n=1`): run `python prayog-skills/scripts/outline_lint.py
+   docs/outline/{id}.md`. Any finding → refuse `outline-not-ready` and send the
+   PM back to `/write-outline`. For `n+1`: refuse
+   `unanswered-blocking-question` if `docs/readiness/{id}/questions.md` has a
+   `blocks: true` row with an empty `answer`.
+3. **Write the prose** at the next free `docs/prd/{id}/{n}.md`, every
+   section of the schema. Never overwrite an **earlier** `n`. For `n+1`,
+   write the rival shape readiness named — not `{n-1}` relabelled.
+4. **Carry the outline** (`n=1`): `why-now`, `success-measure`, the kill
+   assumption, shapes considered, adjacent lines, exposures, the challenge
+   table, and **every outline question as a decision** with its `q`. Then
+   delete `docs/outline/{id}.md` in the same change (`drop-at: write-prd`).
+   Dropping content with no PRD home is `outline-content-lost`.
+5. **Write the manifest** last in the file, declaring what the prose says.
+6. **Validate**: `python prayog-skills/scripts/prd_lint.py docs/prd/{id}/{n}.md`.
+   Fix every finding in the prose **and** the manifest. Never edit only the
+   manifest to pass (`manifest-dishonest`, judged by readiness H1).
+7. **Stop.** Next: `/run-readiness`.
+
+### Revise — default after `/run-readiness` when blocking answers are filled
+
+1. **Read** the latest `docs/prd/{id}/{n}.md`, `docs/readiness/{id}/questions.md`
+   and the readiness report. Refuse `unanswered-blocking-question` if any
+   `blocks: true` row has an empty `answer`.
+2. **Fold each answer** into the latest `n` only (allowed at `n=4`): the prose,
+   a decision row (`source_stage: readiness`, `q`), and every manifest field
+   it changes. **Closing an `OQ-*`:** remove its row and replace **every**
+   citation of it with the REQ or D that answers it (`dangling-id`).
+3. **Validate** with `prd_lint.py`; fix prose and manifest together.
+4. **Stop.** Next: `/run-readiness`.
+
+### Promote — only when the PM names `n`
+
+1. **Read** the readiness report and its recommendation. Refuse
+   `unred-teamed-prd` if there is one candidate and no `red-team: skip`.
+   Refuse `unanswered-blocking-question`.
+2. Copy the named candidate to `docs/prd/{id}.md`. Fold every answered
+   question, the red-team assumption (`assumptions`), the red-team verdict
+   and the promote choice (`decisions`, `source_stage: promote`).
+3. **Write the promote block** in the manifest: `chosen_n`,
+   `readiness_recommended`, `why`, and `answers` — one per readiness reason
+   when the PM chose another `n` (`override-unanswered`, `promote-why-empty`).
+   Set `candidate: null` and drop `candidate:` from frontmatter. Refuse
+   `unrecorded-promote` without the PM's why.
+4. Close or override every assumption due by `promote`
+   (`assumption-open-at-gate`). Write the ≤10-line `summary` last.
+5. **Validate** with `prd_lint.py docs/prd/{id}.md`.
+6. Delete `docs/prd/{id}/` in the same change (`drop-at: promote`). Emit
+   `handoff.forge` (§ Forge baton). Do not open the PR.
+
+### Revise-live — after promote, when `/ground-prd` raised answered WHAT questions
+
+1. Read `docs/grounding/{id}/questions.md` on the service that raised them.
+   Refuse `unanswered-blocking-question` if a `blocks: true` row is empty.
+2. Fold the answers into `docs/prd/{id}.md` (prose, decisions with
+   `source_stage: readiness` or `write-prd`, manifest). Do not open `n+1`.
+3. Validate with `prd_lint.py`; emit the same forge baton.
+
+If the live PRD exists and this is not revise-live, do not rewrite it; emit
+the baton so a human can re-run forge.
+
+### Read scope
+
+Read only: the outline (or brief), live `docs/prd/*.md`, this initiative's
+own candidates and readiness papers, and `config/service-catalog*.yaml`.
+Another initiative's candidate may be read only to name a conflict in
+`non-goals`. Never other initiatives' outlines or readiness papers,
+`_compare/`, or chat and agent transcripts (`borrowed-answer`). Declare
+every file read in the manifest `read` list.
 
 ## Inputs
 
 1. Initiative id (`{id}`).
-2. Outline at `docs/outline/{id}.md` (context on `n=1`; challenge it).
-3. Prior candidates under `docs/prd/{id}/` and the latest readiness
-   report (required for revise and for `n>1` — eval named the gaps).
-4. For revise, draft `n>1`, and promote: `docs/readiness/{id}/questions.md`
-   with every `blocks: true` row answered. Refuse
-   `unanswered-blocking-question` otherwise. Do not write `n+1` in the
-   same turn as `/run-readiness`.
-5. For promote: the PM's named `n` (may differ from the readiness recommendation).
-6. For revise-live: `docs/grounding/{id}/questions.md` on the service
-   that raised the questions (or the same rows on the meta PRD PR
-   comment), every `blocks: true` row answered.
+2. Outline at `docs/outline/{id}.md` (draft `n=1`).
+3. Prior candidates under `docs/prd/{id}/` and the latest readiness report
+   (revise, draft `n>1`, promote).
+4. `docs/readiness/{id}/questions.md` with every `blocks: true` row answered
+   (revise, draft `n>1`, promote).
+5. Promote: the PM's named `n` (may differ from the recommendation).
+6. Revise-live: the service's `docs/grounding/{id}/questions.md`.
 7. Enforcement profile — `mandate` or `github`.
 
 ## Outputs
@@ -124,45 +156,16 @@ handoff:
 submodule, and `AGENTS.md` stay unstaged. If `pr-body.md` is already in
 the tree, do not add it; `/sign-gate` prd deletes the readiness folder.
 
-On first draft (`n=1`), delete walk-time `docs/outline/{id}.md` in the
-same change (`drop-at: write-prd`). **Carry before you delete:** `why-now`,
-`success-measure`, the kill assumption (into `assumptions`), shapes
-considered (into `job`), `adjacent` PRD lines (into `non-goals` and
-`decisions`), and the `challenge` table (into the `decisions` challenge
-table). Dropping outline content that has no PRD home is
-`outline-content-lost` — a failed run.
-
 ### Required sections
 
-Removing any section fails the standard **with the section named**.
-
-**Full schema:** [references/prd-schema.md](references/prd-schema.md) — ids
-(`CAP-{nn}`, `REQ-{nn}`, `J-{nn}`, `CTR-{nn}`, `OQ-{nn}`, `A-{nn}`, `D-{nn}`),
-section order, and when each section fails. Depth sections (all required;
-N/A with why is allowed): `why-now`, `success-measure`, `capabilities`,
-`negative-paths`, `contracts`, `nfr`, `assumptions`, `decisions`, `seams`.
-Small initiatives (one repo, no new boundary, no new stored or sent data, no
-reversed adjacent line) may use the schema's **compact form**
-(`form: compact`): every heading stays; N/A areas share one line of why.
-
-**#50 standard:** `intent`, `requirements`, `journeys`, `constraints`,
-`open-questions`.
-
-**Golden sections (and schema prd):** `job`, `actors`, `non-goals`.
-
-**Structure (handover bar, scored by `/run-readiness`):** capabilities,
-observable requirements (condition + result), journeys, negative paths
-or explicit N/A, seams (repo/actor), WHAT not HOW. Silent "None" on
-open-questions when spec would guess a visitor-visible product outcome
-is a failed draft.
-
-Include both heading sets. Overlapping meaning (do not drop either name):
-
-| Golden | #50 | Treat as |
-|---|---|---|
-| job | intent | job-to-be-done / why this PRD exists |
-| actors | (restated under journeys) | who can act |
-| non-goals | constraints | load-bearing exclusions and limits |
+Every section in [references/prd-schema.md](references/prd-schema.md), in its
+order, ending with `manifest`. Depth sections (N/A with why is allowed):
+`why-now`, `success-measure`, `capabilities`, `negative-paths`, `contracts`,
+`nfr`, `assumptions`, `decisions`, `seams`. **#50 standard:** `intent`,
+`requirements`, `journeys`, `constraints`, `open-questions`. **Golden:**
+`job`, `actors`, `non-goals`. Small initiatives may use the schema's
+**compact form** (`form: compact`). WHAT not HOW: a control or layout from
+the brief goes to `decisions`, not REQ text.
 
 ## Stamp
 
@@ -182,97 +185,46 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 
 ## NON-NEGOTIABLE
 
-1. Draft and revise write `docs/prd/{id}/{n}.md` only. Promote writes
-   `docs/prd/{id}.md` and deletes `docs/prd/{id}/`. Do not write the spec
-   or tests.
-2. Never overwrite an **earlier** `{n}`. Revise overwrites **latest**
-   `{n}` only, to fold answers. Never emit `{n}>4`.
-3. Do not write the live path until the PM names `n`.
-4. Include every required section, including the schema depth sections.
-   Name any gap. WHAT not HOW: a control or layout from the brief goes to
-   `decisions`, not REQ text.
-4a. Mint ids per the schema. Every REQ cites a CAP; every cited `J-*` is
-    defined in `journeys`. Never renumber after promote.
-4b. Carry outline content before deleting the outline
-    (`outline-content-lost`). On promote, record the red-team and the PM's
-    choice and why in `decisions` (`unrecorded-promote`).
-4c. Refuse `dangling-id` (a cited id that is not defined, including a
-    closed `OQ-*`) and `cross-candidate-reference` (a candidate citing
-    another). `decisions.source` names the stage and the question's
-    title, never a bare `Q{n}`: the readiness log drops at the prd gate.
-4d. Before handing off, run `python prayog-skills/scripts/prd_lint.py <file>`
-    (or `scripts/prd_lint.py` inside the skills repo) when it is on the path,
-    and fix every finding. Among them: `success-is-output` (count what the
-    actor does, not what the system did), `kill-assumption-after-gate` (a
-    checkable kill fact is confirmed by the prd gate or names a spike),
-    `brief-only-why` (the brief is not a reason), `reinterpreted-adjacent`
-    (a "read as" on another PRD's line needs its owner's confirmation),
-    `summary-too-long` (≤10 lines). Resolve a `WARN cites-superseded-prd`
-    in `non-goals`: name the superseding initiative and what happens if it
-    lands first.
-4e. On promote: the why gives a reason (`promote-why-empty`); if the PM
-    chose a different `n` than readiness recommended, the why answers
-    readiness's numbered reasons (`override-unanswered`). Every
-    evidence-`none` assumption due by promote is `confirmed` or
-    `overridden: <why>` before the live PRD is written
-    (`assumption-open-at-gate`). Carry the outline's C1–C7 verdicts into
-    the `decisions` challenge table (`missing-challenge`). A PRD that
-    replaces another sets `supersedes:` (`missing-supersedes`). Write the
-    ≤10-line `summary` last.
-4f. **Outline gate.** Before drafting `n=1` from an outline, run
-    `python prayog-skills/scripts/outline_lint.py docs/outline/{id}.md`.
-    Refuse `outline-not-ready` on any finding (an unanswered question,
-    `status: questions-open`, a decision taken for the PM) and send the PM
-    back to `/write-outline`. Carry each outline `questions` answer into
-    `decisions` (source `outline: <question title>`).
-4g. **Read scope.** Read only the outline (or brief), live `docs/prd/*.md`,
-    this initiative's own candidates and readiness papers, and the service
-    catalogue. Never other initiatives' outlines, readiness papers,
-    `_compare/`, or chat and agent transcripts (`borrowed-answer`). Another
-    initiative's candidate may be read only to name a conflict in
-    `non-goals`.
-5. Do not score candidates. Do not recommend another round (that is
-   `/run-readiness`).
-6. Do not apply v2 labels. v3 only (`prd/approved`, `prd/revised`,
-   `prd/stale`, `kind/*`, `attr/*`, `hold`, and later gate labels).
-7. Do not author REVIEWERS or CODEOWNERS.
-8. Same skill for a person and an agent.
-9. Do not invoke `/prd-think` or `/validate-requirements`.
-10. Refuse `unanswered-blocking-question` on revise, on draft `n>1`,
-    and on promote.
-11. On promote (or live PRD already present): emit `handoff.forge` with
-    `title`, `body-from`, and `includable`. Do not write `pr-body.md`.
-    Do not open the PR. Do not `git add` outside `includable`. Fold
-    answered blocking questions into the live PRD before emitting the
-    baton.
-12. After answers, default is **revise** latest `n`. Opening `{n+1}`
-    only to store those answers is a failed run.
-13. Refuse `unred-teamed-prd` on promote of a lone candidate unless the
-    report clerks `red-team: skip`. When readiness named a rival shape,
-    draft `{n+1}` — that is red team, not folding.
-14. **Revise-live** is the only write of `docs/prd/{id}.md` after
-    promote. Do not refuse it as "live already exists." Fold PE
-    `blocks: true` answers. Refuse `unanswered-blocking-question` if a
-    grounding row is still empty.
+1. Draft and revise write `docs/prd/{id}/{n}.md` only; promote writes
+   `docs/prd/{id}.md` and deletes `docs/prd/{id}/`. Do not write the spec or
+   tests. Do not write the live path until the PM names `n`.
+2. Never overwrite an **earlier** `{n}`. Never emit `{n}>4`. After answers
+   the default is **revise**; opening `{n+1}` only to store answers is a
+   failed run.
+3. Every schema section and a complete `## manifest`. The manifest declares
+   what the prose says; changing only the manifest to pass the validator is
+   a failed run (`manifest-dishonest`).
+4. `prd_lint.py` passes before you stop. Its findings include
+   `manifest-drift`, `dangling-id`, `uncovered-cap`, `negative-path-gap`,
+   `decision-without-question`, `outline-answer-lost`,
+   `kill-assumption-after-gate`, `assumption-open-at-gate`,
+   `success-is-output`, `consent-undeclared`, `adjacent-undecided`,
+   `exposure-undecided`, `missing-challenge`, `missing-supersedes`,
+   `summary-too-long`, `promote-why-empty`, `override-unanswered`,
+   `borrowed-answer`, `cites-superseded-prd` (a WARN is resolved in
+   `non-goals`).
+5. Refuse `outline-not-ready`, `unanswered-blocking-question`,
+   `unred-teamed-prd`, `unrecorded-promote`, `outline-content-lost`.
+6. Decision sources name the stage and the question title in prose, and the
+   manifest carries the `q`: never a bare `Q{n}` alone — the readiness log
+   drops at the prd gate.
+7. Mint ids per the schema; never renumber after promote.
+8. Do not score candidates or recommend another round (`/run-readiness`).
+9. Do not apply v2 labels (v3 only: `prd/approved`, `prd/revised`,
+   `prd/stale`, `kind/*`, `attr/*`, `hold`). Do not author REVIEWERS or
+   CODEOWNERS. Do not invoke `/prd-think` or `/validate-requirements`.
+10. On promote, revise-live, or live already present: emit `handoff.forge`
+    with `title`, `body-from`, and `includable`. Do not write `pr-body.md`.
+    Do not open the PR. Do not `git add` outside `includable`.
+11. Same skill for a person and an agent.
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. If no candidate exists, draft `n=1`.
-If blocking answers are filled and readiness did not name a different
-shape, **revise** the latest `{n}`. If readiness named a rival shape
-(red team) and `n < 4`, draft the next free `{n}` from that alternative
-path — do not copy `{n-1}` and relabel it. Never draft `{n}>4`; at
-`n=4` always revise. If the user named a candidate to promote, promote
-only after red team (2+ candidates) or `red-team: skip`. Fold answers
-into the live PRD. If the live PRD exists and `/ground-prd` left
-answered WHAT questions, **revise-live**. Stop when any blocking
-`answer` is empty — that is the PM's turn, not this skill. After draft
-or revise: `/run-readiness`. After promote or revise-live: emit the
-forge baton. Next: `/commit-workspace` then `/open-draft-pr`.
-
-**Agent.** Same steps, same paths, same stamp. Do not fill `answer` for
-the PM. Do not draft `n+1` in the same turn as `/run-readiness`. Do not
-`git add` paths outside `forge.includable`.
+**Person or agent.** Open this `SKILL.md` and the schema. Pick the mode from
+§ Sequence and follow its steps. Do not fill `answer` for the PM. Do not
+draft `n+1` in the same turn as `/run-readiness`. After draft or revise:
+`/run-readiness`. After promote or revise-live: the forge baton, then
+`/commit-workspace` and `/open-draft-pr`.
 
 ## This pin
 

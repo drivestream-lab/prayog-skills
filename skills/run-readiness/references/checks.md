@@ -20,8 +20,7 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
    (`blocks: true` when spec would guess a visitor-visible outcome).
 6. **The brief is not a reason.** A decision whose only why is the brief
    ("the brief says", "named in the brief") is a guess-point: raise it as a
-   question (`blocks: true` when it changes what the visitor sees). Lint:
-   `brief-only-why`.
+   question (`blocks: true` when it changes what the visitor sees).
 7. **Manifest honesty.** An artifact's `manifest` must agree with its
    prose (e.g. an outline manifest saying `stands` for a line the prose
    reverses, or `[]` exposures for a shape that exposes data). A mismatch is
@@ -56,7 +55,7 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
 | ID | Check | Severity when it fails |
 |----|-------|------------------------|
 | V1 | **Purity** — REQ text is a requirement, not a solution or a design (v2 check 3) | Should fix |
-| V2 | **Adjacent PRDs** — no contradiction with a live PRD in `docs/prd/` (constraints, requirements, non-goals) unless the line is named in `non-goals` and `decisions` (v2 check 5). A line **read as** something narrower ("read as site-made suggestions only") needs `confirmed by <owner of that PRD>` or a reverse/amend (`reinterpreted-adjacent`). Also read the `supersedes:` of **in-flight candidates** (`docs/prd/*/`): a PRD that builds on a PRD another initiative supersedes names that initiative and says what happens if it lands first (`cites-superseded-prd`) | **Critical** |
+| V2 | **Adjacent PRDs** — no contradiction with a live PRD in `docs/prd/` (constraints, requirements, non-goals) unless the line is named in `non-goals` and `decisions` (v2 check 5). A line **read as** something narrower (manifest effect `read-as`) needs a decision the PM made (`adjacent-undecided` in lint; whether the reading is fair is judged here). Also read the `supersedes:` of **in-flight candidates** (`docs/prd/*/`): a PRD that builds on a PRD another initiative supersedes names that initiative and says what happens if it lands first (`cites-superseded-prd`) | **Critical** |
 | V3 | **Ambiguity** — scan every REQ, negative-path, nfr and success-measure cell for the vague list below, and for "same as / as before" pointing at behaviour not defined here or in a named PRD (v2 check 7) | **Critical** if spec would guess a visitor-visible outcome, else Should fix |
 | V4 | **Intra-document** — sections agree (e.g. success-measure needs a destination but `nfr` operations says "no server state"; `form: compact` claimed while data is stored or a second repo is touched) (v2 check 11, S2) | **Critical** |
 | V5 | **Cross-references** — every cited id (`CAP/REQ/J/CTR/OQ/A/D`) exists in this candidate (a closed `OQ-*` still cited fails); no citation of another candidate or of a walk-time paper (`readiness`, `outline`, bare `Q{n}`); no files outside the repo (v2 S3) | Should fix; **Critical** when the dangling text carries a visitor-visible rule |
@@ -81,8 +80,8 @@ waiting state is shown"). Otherwise rewrite or raise a question.
 ## Recommendation shape
 
 When recommending which `n` to promote, list the reasons as **numbered**
-points. If the PM names another `n`, `/write-prd` promote must answer each
-numbered reason in the promote `why` (`override-unanswered`).
+points. If the PM names another `n`, `/write-prd` promote answers each
+numbered reason in the manifest `promote.answers` (`override-unanswered`).
 
 ## Report shape
 
