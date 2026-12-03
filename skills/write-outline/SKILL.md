@@ -33,7 +33,7 @@ Follow these steps in order. They are not advice.
    Group checks that one question can settle (e.g. C6 + C7 thresholds).
 3. **Ask Q1 only**: (a) the full § Question message body as **chat
    text**, (b) then your runtime's question tool (picker) when it has one,
-   (c) **end your turn** (`body-not-shown`, `no-picker`).
+   (c) **End your turn** (`body-not-shown`, `no-picker`).
    Never call a write tool in the same turn as a question
    (`outline-before-answers`).
 4. **On each answer:** recap it in one sentence, then ask the next question
