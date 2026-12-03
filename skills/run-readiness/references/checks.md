@@ -59,7 +59,7 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
 | V3 | **Ambiguity** — scan every REQ, negative-path, nfr and success-measure cell for the vague list below, and for "same as / as before" pointing at behaviour not defined here or in a named PRD (v2 check 7) | **Critical** if spec would guess a visitor-visible outcome, else Should fix |
 | V4 | **Intra-document** — sections agree (e.g. success-measure needs a destination but `nfr` operations says "no server state"; `form: compact` claimed while data is stored or a second repo is touched) (v2 check 11, S2) | **Critical** |
 | V5 | **Cross-references** — every cited id (`CAP/REQ/J/CTR/OQ/A/D`) exists in this candidate (a closed `OQ-*` still cited fails); no citation of another candidate or of a walk-time paper (`readiness`, `outline`, bare `Q{n}`); no files outside the repo (v2 S3) | Should fix; **Critical** when the dangling text carries a visitor-visible rule |
-| V6 | **Rival integrity** — a red-team rival does the **same job** by a different shape. A rival that fails the job by construction (e.g. drops the core capability) is a strawman: name it and re-red-team | **Critical** (red-team re-run) |
+| V6 | **Rival integrity** — a red-team rival does the **same job** by a different shape **and removes at least one cost** of the candidate (`removes_cost`: device storage, an exposure, a new store, a second repo…). A rival that fails the job by construction is a strawman; one that keeps every cost is weak: name it and re-red-team | **Critical** (red-team re-run) |
 
 ### V3 vague list
 
@@ -87,7 +87,7 @@ numbered reason in the manifest `promote.answers` (`override-unanswered`).
 
 | ID | Check | Severity when it fails |
 |----|-------|------------------------|
-| H1 | **Manifest honesty** — every declared manifest field agrees with the prose: `success.counted_by` (does the prose count what the actor does?), `adjacent[].effect` (does a REQ reverse a line declared `stands`?), `exposures` (does the shape expose something not listed?), `nfr.visitor_text` (does a REQ show visitor text declared `not-shown`?), `nfr.device_storage` / `consent`, `assumptions[].kills_shape` and `evidence`, `negative_paths` (does the cited REQ cover that category?). Quote the manifest key **and** the prose id | **Critical** |
+| H1 | **Manifest honesty** — judged **item by item**: every `adjacent` line (does any REQ, journey or summary contradict the declared effect? a line declared `stands` that the shape changes or reads narrowly is a FAIL), every `exposure`, and `device_storage`, each recorded with its prose id and quote in the report manifest; then every other declared field agrees with the prose: `success.counted_by` (does the prose count what the actor does?), `adjacent[].effect` (does a REQ reverse a line declared `stands`?), `exposures` (does the shape expose something not listed?), `nfr.visitor_text` (does a REQ show visitor text declared `not-shown`?), `nfr.device_storage` / `consent`, `assumptions[].kills_shape` and `evidence`, `negative_paths` (does the cited REQ cover that category?). Quote the manifest key **and** the prose id | **Critical** |
 
 ## Report shape
 

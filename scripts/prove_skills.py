@@ -484,7 +484,9 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
                  "## Sequence", "### Read scope", "## Next step", "### Manifest", "readiness_lint.py",
                  "prompt-architecture.md", "H1", "missing-row", "unquoted-verdict", "bad-severity",
                  "lint-overruled", "handover-mismatch", "wrong-next-step", "unnumbered-reasons",
-                 "answer-questions", "draft-rival", "\"recommend\"", "body-not-shown"):
+                 "answer-questions", "draft-rival", "\"recommend\"", "body-not-shown",
+                 "adjacent_checks", "exposure_checks", "storage_check", "removes_cost", "weak-rival",
+                 "red-team-lost", "unanchored-reason", "honesty-overruled", "thin-check"):
         if code not in text:
             fail(f"run-readiness: must carry {code}", errors)
     if "strawman-rival" not in text:
@@ -498,7 +500,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
          "**numbered**", "kill-assumption-after-gate", "**The brief is not a reason.**",
          "adjacent-undecided", "cites-superseded-prd", "in-flight candidates",
          "**Manifest honesty.**", "promote.answers", "## Pass 3 — manifest honesty (H1)",
-         "`success.counted_by`", "`adjacent[].effect`"],
+         "`success.counted_by`", "`adjacent[].effect`", "**item by item**", "removes at least one cost"],
         errors,
     )
     if "docs/readiness/{id}/questions.md" not in text:

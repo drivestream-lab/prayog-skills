@@ -47,8 +47,13 @@ Follow these steps in order. They are not advice.
    and makes that candidate's handover **no** (checks rule 8).
 3. **Score blind.** For each candidate alone: R1–R15, V1–V6 and H1 from
    `references/checks.md`, every row `PASS` / `FAIL` / `N/A` with **id +
-   quote**. Count material FAILs and Critical. Handover **yes** = zero
-   material FAILs, zero Critical, and a clean lint.
+   quote**. For H1, first judge **each item** the candidate's manifest
+   declares — every `adjacent` line, every `exposure`, and `device_storage`
+   — against the prose: does it hold? (`adjacent_checks`,
+   `exposure_checks`, `storage_check`, each with the prose id and a quote).
+   Any item that does not hold makes H1 a critical FAIL. Count material
+   FAILs and Critical. Handover **yes** = zero material FAILs, zero
+   Critical, and a clean lint.
 4. **Questions.** Every FAIL that needs a PM decision becomes a
    `questions.md` row (§ Questions). Ask **Q1 only**, exactly like
    `/write-outline`: (a) write the **full body of
@@ -133,9 +138,14 @@ the rival PRD; name it. Report subsection **`red-team`** with:
 4. **Assumption** — `Assumption: [X]. Evidence: None / Weak / Anecdotal.`
 5. **Failure** — Easy / Hard / Irreversible to un-build, and why.
 6. **Alternative path** — one different shape for `n+1` doing the **same
-   job**, in one or two sentences `/write-prd` can draft from.
+   job**, in one or two sentences `/write-prd` can draft from. It must
+   **remove at least one cost named in test 3** (e.g. device storage, an
+   exposure, a new store, a second repo) — declare it as `removes_cost`. A
+   rival that keeps every cost of the candidate is `weak-rival`.
 
 A rival that drops the core capability is a strawman (`strawman-rival`).
+Once a red team has run, keep `red_team` in every later report of this
+initiative (`red-team-lost`).
 PM skip: clerk `red-team: skip` and the why in `questions.md`; chat-only skip
 is a failed run. Compose of vshrinath/virtual-product-factory `@red-team`
 (MIT).
@@ -158,11 +168,20 @@ counts, handover, comparison, recommendation with numbered reasons),
       "R1": {"verdict": "PASS", "quote": "job: \"…\""},
       "R7": {"verdict": "PASS", "material": true, "quote": "…"},
       "V2": {"verdict": "FAIL", "severity": "critical", "quote": "REQ-05 vs INIT-…-001 REQ-3"},
-      "H1": {"verdict": "PASS", "severity": "none", "quote": "counted_by actor; success-measure counts picks"}
-    }}
+      "H1": {"verdict": "PASS", "severity": "none", "quote": "counted_by actor = REQ-03 counts picks"}
+    },
+    "adjacent_checks": [
+      {"prd": "INIT-…-001", "line": "the line as the candidate quotes it", "declared_effect": "stands",
+       "holds": false, "prose_id": "REQ-01", "quote": "REQ-01 shows the last name before submit"}
+    ],
+    "exposure_checks": [
+      {"what": "the exposure as the candidate names it", "holds": true, "prose_id": "D-03", "quote": "…"}
+    ],
+    "storage_check": {"holds": true, "prose_id": "REQ-01", "quote": "…"}}
   ],
-  "red_team": {"verdict": "RIVAL", "rival_shape": "…", "same_job": true, "assumption": "…"},
-  "recommend": {"action": "draft-rival", "n": 2, "reasons": [{"id": "1", "text": "…"}]}
+  "red_team": {"verdict": "RIVAL", "rival_shape": "…", "same_job": true, "assumption": "…",
+               "removes_cost": "device storage: the site keeps nothing on the device"},
+  "recommend": {"action": "draft-rival", "n": 2, "reasons": [{"id": "1", "text": "candidate 1 is handover yes alone (R/V/H all PASS)"}]}
 }
 ```
 
@@ -174,7 +193,11 @@ counts, handover, comparison, recommendation with numbered reasons),
 | `handover` | `yes` / `no` — must equal the rows and the lint (`handover-mismatch`, `lint-overruled`) |
 | `red_team` | `null`, or `RIVAL` (`rival_shape`, `same_job: true`, `assumption`) / `SKIP` (`skip_why`, clerked in `questions.md`) |
 | `recommend.action` | `answer-questions` / `revise` / `draft-rival` / `promote` — must match § Next step (`wrong-next-step`) |
-| `recommend.reasons` | numbered `[{id, text}]`; promote answers each id when the PM names another `n` |
+| `adjacent_checks` / `exposure_checks` | one entry per candidate manifest `adjacent` line / `exposure` (matched on `prd`+`line` / `what`): `holds` true/false, a `prose_id` defined in the candidate, a `quote` (`unjudged-adjacent`, `unjudged-exposure`, `thin-check`) |
+| `storage_check` | required when the candidate's `device_storage` is not `none` (`unjudged-storage`) |
+| H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
+| `red_team.removes_cost` | the candidate cost the rival removes (`weak-rival`); `red_team` is kept once run (`red-team-lost`) |
+| `recommend.reasons` | numbered `[{id, text}]`; each text cites a candidate (`candidate 1`, `n=2`) or a row / prose id (`unanchored-reason`) — no procedural filler; promote answers each id when the PM names another `n` |
 
 ## Stamp
 
@@ -206,7 +229,9 @@ counts, handover, comparison, recommendation with numbered reasons),
 6. `readiness_lint.py` passes before you stop: `missing-row`,
    `unquoted-verdict`, `bad-severity`, `lint-overruled`, `handover-mismatch`,
    `question-log`, `wrong-next-step`, `unred-teamed-prd`, `strawman-rival`,
-   `unnumbered-reasons`, `borrowed-answer`.
+   `weak-rival`, `red-team-lost`, `unnumbered-reasons`, `unanchored-reason`,
+   `unjudged-adjacent`, `unjudged-exposure`, `unjudged-storage`,
+   `honesty-overruled`, `thin-check`, `borrowed-answer`.
 7. Do not map as-built code from meta (`codebase-map-from-meta`).
 8. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.
 9. `sign-gate` at `prd` deletes `docs/readiness/{id}/` (`drop-at: prd-gate`).

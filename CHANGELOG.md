@@ -7,6 +7,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — the readiness judge declares per item (INIT-ORANGE-013 walk)
+
+- run-readiness judges every adjacent line, exposure and device storage of
+  a candidate item by item (`adjacent_checks`, `exposure_checks`,
+  `storage_check`, each with a prose id and a quote); a failed item makes H1
+  critical. The H1 quote cites a prose id.
+- The red-team rival names the candidate cost it removes (`removes_cost`,
+  V6); the red team is kept once run; recommend reasons cite a candidate or
+  row id.
+- readiness_lint: `unjudged-adjacent`, `unjudged-exposure`,
+  `unjudged-storage`, `honesty-overruled`, `thin-check`, `weak-rival`,
+  `red-team-lost`, `unanchored-reason`. Fixtures for each.
+
 ### Changed — the question picker is required when the runtime has one
 
 - `question-message.md`: the body is visible chat text first, then the

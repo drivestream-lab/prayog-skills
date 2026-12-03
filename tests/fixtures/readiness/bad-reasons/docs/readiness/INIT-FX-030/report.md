@@ -135,16 +135,35 @@ RIVAL.
         "H1": {
           "verdict": "PASS",
           "severity": "none",
-          "quote": "H1: quoted evidence"
+          "quote": "H1: counted_by actor matches REQ-01; adjacent effect matches D-02"
         }
-      }
+      },
+      "adjacent_checks": [
+        {
+          "prd": "INIT-FX-000",
+          "line": "No history across visits.",
+          "declared_effect": "reversed-in-part",
+          "holds": true,
+          "prose_id": "D-02",
+          "quote": "D-02: reverse in part, one name only"
+        }
+      ],
+      "exposure_checks": [
+        {
+          "what": "past entries on focus",
+          "holds": true,
+          "prose_id": "D-03",
+          "quote": "D-03: accept, the browser owns the list"
+        }
+      ]
     }
   ],
   "red_team": {
     "verdict": "RIVAL",
     "rival_shape": "site-owned opt-in recent list",
     "same_job": true,
-    "assumption": "visitors notice the browser list"
+    "assumption": "visitors notice the browser list",
+    "removes_cost": "device storage: the site keeps nothing on the device"
   },
   "recommend": {
     "action": "draft-rival",

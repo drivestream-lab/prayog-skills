@@ -28,6 +28,14 @@ Findings:
                        or assumption
   unnumbered-reasons   recommend has no reasons, or a reason without id and text
   borrowed-answer      a declared read outside the read scope
+  unjudged-adjacent    a PRD adjacent entry with no adjacent_checks verdict
+  unjudged-exposure    a PRD exposure with no exposure_checks verdict
+  unjudged-storage     device storage declared but no storage_check verdict
+  honesty-overruled    an item check says holds: false but H1 is not a critical FAIL
+  thin-check           an item check or H1 quote without a defined prose id
+  weak-rival           a RIVAL that names no cost of the candidate it removes
+  red-team-lost        a rival candidate exists but the report has no red_team
+  unanchored-reason    a recommend reason that cites no candidate n or row id
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
@@ -46,6 +54,7 @@ R_ROWS = [f"R{i}" for i in range(1, 16)] + ["R7a", "R7b"]
 V_ROWS = [f"V{i}" for i in range(1, 7)]
 H_ROWS = ["H1"]
 MATERIAL = set(R_ROWS) - {"R13", "R7"}          # R7 is material when declared so
+ANCHOR = re.compile(r"\b(n\s*=\s*\d|candidate\s+\d|R\d{1,2}[ab]?|V\d|H1|(CAP|REQ|J|CTR|OQ|A|D)-\d{2})\b", re.I)
 VERDICTS = {"PASS", "FAIL", "N/A"}
 SEVERITY = {"none", "should-fix", "critical"}
 ACTIONS = {"answer-questions", "revise", "draft-rival", "promote"}
@@ -119,6 +128,51 @@ def lint(path: Path) -> list[str]:
                     critical += 1
             elif v == "FAIL" and (rid in MATERIAL or (rid == "R7" and row.get("material") is True)):
                 material_fail += 1
+        # J1/J2: the judge declares a verdict per adjacent line, exposure and storage
+        pm, _ = prd_lint.manifest(prd_lint.sections(cfile.read_text(encoding="utf-8")))
+        pm = pm or {}
+        pids = {x.get("id") if isinstance(x, dict) else x
+                for k in ("caps", "reqs", "journeys", "contracts", "open_questions")
+                for x in (pm.get("ids") or {}).get(k) or []}
+        pids |= {x.get("id") for k in ("assumptions", "decisions") for x in pm.get(k) or [] if isinstance(x, dict)}
+        any_false = False
+
+        def judged(item: dict, what: str) -> None:
+            nonlocal any_false
+            if not isinstance(item.get("holds"), bool) or blank(item.get("quote")):
+                errs.append(f"thin-check: candidate {n} {what} needs holds true/false and a quote")
+            if item.get("prose_id") not in pids:
+                errs.append(f"thin-check: candidate {n} {what} prose_id {item.get('prose_id')!r} is not defined in the candidate")
+            if item.get("holds") is False:
+                any_false = True
+
+        achecks = [a for a in c.get("adjacent_checks") or [] if isinstance(a, dict)]
+        for a in pm.get("adjacent") or []:
+            hit = next((x for x in achecks if x.get("prd") == a.get("prd") and x.get("line") == a.get("line")), None)
+            if hit is None:
+                errs.append(f"unjudged-adjacent: candidate {n} {a.get('prd')} {str(a.get('line'))[:50]!r} has no adjacent_checks entry")
+            else:
+                judged(hit, f"adjacent {a.get('prd')}")
+        echecks = [e for e in c.get("exposure_checks") or [] if isinstance(e, dict)]
+        for e in pm.get("exposures") or []:
+            hit = next((x for x in echecks if x.get("what") == e.get("what")), None)
+            if hit is None:
+                errs.append(f"unjudged-exposure: candidate {n} {str(e.get('what'))[:50]!r} has no exposure_checks entry")
+            else:
+                judged(hit, f"exposure {str(e.get('what'))[:30]!r}")
+        storage = (pm.get("nfr") or {}).get("device_storage")
+        if isinstance(storage, str) and storage.strip().lower() != "none":
+            sc = c.get("storage_check")
+            if not isinstance(sc, dict):
+                errs.append(f"unjudged-storage: candidate {n} stores {storage[:40]!r} but has no storage_check")
+            else:
+                judged(sc, "storage")
+        h1 = rows.get("H1") if isinstance(rows.get("H1"), dict) else {}
+        if any_false and not (h1.get("verdict") == "FAIL" and h1.get("severity") == "critical"):
+            errs.append(f"honesty-overruled: candidate {n} has an item check with holds false but H1 is {h1.get('verdict')}")
+        if h1 and not any(mm.group(0) in pids for mm in prd_lint.ID.finditer(h1.get("quote") or "")):
+            errs.append(f"thin-check: candidate {n} H1 quote cites no prose id of the candidate")
+
         findings = prd_lint.lint(cfile) + prd_lint.cross_prd(cfile)[0]
         for f in findings:
             code = f.split(":", 1)[0]
@@ -173,8 +227,13 @@ def lint(path: Path) -> list[str]:
         elif rt["verdict"] == "RIVAL":
             if rt.get("same_job") is not True or blank(rt.get("rival_shape")) or blank(rt.get("assumption")):
                 errs.append("strawman-rival: a RIVAL needs same_job true, a rival_shape and an assumption")
+            if blank(rt.get("removes_cost")):
+                errs.append("weak-rival: a RIVAL names which cost of the candidate it removes (removes_cost)")
         elif rt["verdict"] == "SKIP" and (blank(rt.get("skip_why")) or not skip):
             errs.append("bad-manifest: SKIP needs skip_why and `red-team: skip` clerked in questions.md")
+
+    if len(on_disk) >= 2 and rt is None:
+        errs.append("red-team-lost: a rival candidate exists but red_team is null; keep the red team once run")
 
     if blocking_open:
         need = ("answer-questions", latest)
@@ -206,6 +265,10 @@ def lint(path: Path) -> list[str]:
     if not isinstance(reasons, list) or not reasons or any(
             not isinstance(r, dict) or blank(r.get("id")) or blank(r.get("text")) for r in reasons):
         errs.append("unnumbered-reasons: recommend.reasons needs [{id, text}, ...]")
+    else:
+        for r in reasons:
+            if not ANCHOR.search(r.get("text", "")):
+                errs.append(f"unanchored-reason: reason {r.get('id')} cites no candidate n or row id")
 
     for r in m.get("read") if isinstance(m.get("read"), list) else []:
         pats = [p.replace("{own}", own) for p in READ_ALLOWED]
