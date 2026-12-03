@@ -63,7 +63,7 @@ non-dismissed Approve.
 attestation:
   initiative: INIT-1
   gate: spec
-  repo: drivestream-lab/payments
+  repo: acme/payments
   pull-request: 12
   head: 0123456789abcdef0123456789abcdef01234567
   artifact-paths:
@@ -73,7 +73,7 @@ attestation:
     docs/spec/INIT-1/spec.md: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
     docs/spec/INIT-1/manifest.yaml: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   upstream-heads:
-    - repo: drivestream-lab/payments-meta
+    - repo: acme/payments-meta
       pull-request: 4
       head: 89abcdef0123456789abcdef0123456789abcdef
   stamp:
@@ -82,7 +82,7 @@ attestation:
     skill-version: 3.0.0-rc.1
     profile: github
     kind: initiative
-    repo: drivestream-lab/payments
+    repo: acme/payments
     role: design-decider
     model: recorded-at-run-time
 ```

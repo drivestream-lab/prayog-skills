@@ -245,7 +245,7 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
                  "prompt-architecture.md", "outline_lint.py", "prd_lint.py", "borrowed-answer",
                  "manifest-drift", "dangling-id", "uncovered-cap", "negative-path-gap",
                  "decision-without-question", "outline-answer-lost", "kill-assumption-after-gate",
-                 "assumption-open-at-gate", "success-is-output", "consent-undeclared",
+                 "assumption-open-at-gate", "success-is-output", "data-flow-undecided", "input-undecided",
                  "adjacent-undecided", "exposure-undecided", "missing-challenge",
                  "missing-supersedes", "summary-too-long", "promote-why-empty",
                  "override-unanswered", "cites-superseded-prd", "promote-without-readiness",
@@ -257,9 +257,9 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         ["CAP-{nn}", "REQ-{nn}", "J-{nn}", "CTR-{nn}", "OQ-{nn}", "A-{nn}", "D-{nn}",
          "`nfr`", "`contracts`", "`assumptions`", "`decisions`", "`success-measure`",
          "why it matters", "N/A", "Compact form", "form: compact", "Other areas N/A",
-         "## Self-contained", "`summary`", "## Supersede", "**Waiting**", "never markup",
-         "**consent**", "**outcome**", "**what the actor does**", "**kill assumption**",
-         "**checkable fact**", "## Manifest", "\"counted_by\"", "\"visitor_text\"",
+         "## Self-contained", "`summary`", "## Supersede", "**Waiting**", "**handling**",
+         "**untrusted input**", "**data flow**", "**basis**", "**outcome**", "**what the actor does**", "**kill assumption**",
+         "**checkable fact**", "## Manifest", "\"counted_by\"", "\"data_flows\"", "\"untrusted_input\"",
          "\"kills_shape\"", "\"outline_questions\"", "\"promote\"", "challenge"],
         errors,
     )
@@ -485,7 +485,8 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
                  "prompt-architecture.md", "H1", "missing-row", "unquoted-verdict", "bad-severity",
                  "lint-overruled", "handover-mismatch", "wrong-next-step", "unnumbered-reasons",
                  "answer-questions", "draft-rival", "\"recommend\"", "body-not-shown",
-                 "adjacent_checks", "exposure_checks", "storage_check", "removes_cost", "weak-rival",
+                 "adjacent_checks", "exposure_checks", "data_checks", "input_checks", "pending_decisions",
+                 "unasked-pm-decision", "log-before-answer", "removes_cost", "weak-rival",
                  "red-team-lost", "unanchored-reason", "honesty-overruled", "thin-check"):
         if code not in text:
             fail(f"run-readiness: must carry {code}", errors)
@@ -534,7 +535,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
     prove_reference(
         "../references/question-message.md",
         ["| Choice | Pros | Cons |", "**Why:**", "**Example to paste:**", "short-question",
-         "in addition", "full body", "One question per message", "no-picker", "**must** call it", "body-not-shown"],
+         "in addition", "full body", "One question per message", "no-picker", "**must** call it", "body-not-shown", "log-before-answer"],
         errors,
     )
     if "revise" not in text.lower():
@@ -543,8 +544,8 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must mention n+1 only for a different shape", errors)
     if "chat-only" not in text.lower() and "empty `answer:`" not in text:
         fail("run-readiness: must refuse chat-only clerking", errors)
-    if "visitor-visible" not in text.lower():
-        fail("run-readiness: blocks true must be visitor-visible product outcome", errors)
+    if "user-visible" not in text.lower():
+        fail("run-readiness: blocks true must be a user-visible product outcome", errors)
     if "| role | product-manager |" not in text:
         fail("run-readiness: stamp role must be product-manager", errors)
     if "codebase-map-from-meta" not in text:

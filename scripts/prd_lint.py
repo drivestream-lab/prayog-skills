@@ -26,7 +26,8 @@ Findings:
   assumption-open-at-gate    due by promote (live) or by the gate (--gate prd), still open
   success-is-output          success counted_by is not actor
   bad-destination            success lands_in is not a defined CTR or pm-notes
-  consent-undeclared         device storage without a consent decision
+  data-flow-undecided        a data_flows entry with no defined decision
+  input-undecided            an untrusted_input entry with no defined decision
   adjacent-undecided         an adjacent effect other than stands with no decision
   exposure-undecided         an exposure with no decision
   missing-challenge          a C1–C7 verdict is absent
@@ -68,8 +69,9 @@ Q = re.compile(r"^Q\d+$")
 EVIDENCE = {"unit", "live", "inspection"}
 NEG = ["error", "empty", "unavailable", "waiting", "repeat", "unauthorized", "partial"]
 COUNTED_BY = {"actor", "system"}
-VISITOR_TEXT = {"shown-as-text", "not-shown"}
-CONSENT = {"needed", "not-needed", "n/a"}
+DATA_TO = {"client-storage", "server-store", "log", "address", "third-party", "other-repo"}
+BASIS = {"consent", "contract", "legitimate-interest", "not-personal"}
+HANDLING = {"escaped", "validated", "rejected", "not-rendered"}
 AREAS = ["security", "reliability", "performance", "observability", "privacy",
          "migration", "rollback", "operations"]
 AREA_V = {"specified", "n/a"}
@@ -293,19 +295,34 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         errs.append(f"bad-destination: success.lands_in {lands!r} is not a defined CTR or pm-notes")
 
     nfr = get(m, "nfr", dict, "")
-    if nfr.get("visitor_text") not in VISITOR_TEXT:
-        bad(f"nfr.visitor_text {nfr.get('visitor_text')!r} not in {sorted(VISITOR_TEXT)}")
-    storage = nfr.get("device_storage")
-    if blank(storage):
-        bad("nfr.device_storage is empty (use 'none')")
-    if nfr.get("consent") not in CONSENT:
-        bad(f"nfr.consent {nfr.get('consent')!r} not in {sorted(CONSENT)}")
-    elif isinstance(storage, str) and storage.strip().lower() != "none" and nfr["consent"] == "n/a":
-        errs.append(f"consent-undeclared: device_storage {storage!r} needs consent needed / not-needed")
     areas = nfr.get("areas") if isinstance(nfr.get("areas"), dict) else {}
     for a in AREAS:
         if areas.get(a) not in AREA_V:
             bad(f"nfr.areas.{a} {areas.get(a)!r} not in {sorted(AREA_V)}")
+
+    for f in get(m, "data_flows", list, ""):
+        if not isinstance(f, dict):
+            bad(f"data_flows entry {f!r} must be an object")
+            continue
+        what = f.get("data")
+        if blank(what) or blank(f.get("who_can_see")) or blank(f.get("retention")):
+            bad(f"data_flows {what!r} needs data, who_can_see, retention")
+        if f.get("to") not in DATA_TO:
+            bad(f"data_flows {what!r} to {f.get('to')!r} not in {sorted(DATA_TO)}")
+        if f.get("basis") not in BASIS:
+            bad(f"data_flows {what!r} basis {f.get('basis')!r} not in {sorted(BASIS)}")
+        if f.get("decision") not in declared["decisions"]:
+            errs.append(f"data-flow-undecided: {what!r} to {f.get('to')} has no decision")
+    for u in get(m, "untrusted_input", list, ""):
+        if not isinstance(u, dict):
+            bad(f"untrusted_input entry {u!r} must be an object")
+            continue
+        if blank(u.get("input")) or blank(u.get("used_where")):
+            bad(f"untrusted_input {u.get('input')!r} needs input and used_where")
+        if u.get("handling") not in HANDLING:
+            bad(f"untrusted_input {u.get('input')!r} handling {u.get('handling')!r} not in {sorted(HANDLING)}")
+        if u.get("decision") not in declared["decisions"]:
+            errs.append(f"input-undecided: {u.get('input')!r} has no decision")
 
     for a in get(m, "adjacent", list, ""):
         eff = a.get("effect") if isinstance(a, dict) else None

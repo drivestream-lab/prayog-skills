@@ -148,7 +148,16 @@ RIVAL.
           "quote": "D-02: reverse in part, one name only"
         }
       ],
-      "exposure_checks": []
+      "exposure_checks": [],
+      "data_checks": [],
+      "input_checks": [
+        {
+          "input": "the name a user submits",
+          "holds": true,
+          "prose_id": "D-01",
+          "quote": "D-01 and nfr Security: the name is shown as text"
+        }
+      ]
     }
   ],
   "red_team": {

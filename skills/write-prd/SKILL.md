@@ -41,7 +41,11 @@ Pick the mode, then follow its steps in order. They are not advice.
    `blocks: true` row with an empty `answer`.
 3. **Write the prose** at the next free `docs/prd/{id}/{n}.md`, every
    section of the schema. Never overwrite an **earlier** `n`. For `n+1`,
-   write the rival shape readiness named — not `{n-1}` relabelled.
+   write the rival shape readiness named — not `{n-1}` relabelled. A rival
+   brings its own exposures, adjacent effects and data flows: record each
+   decision with `source_stage: red-team` and say in prose that the PM has
+   not decided it yet; `/run-readiness` asks (`unasked-pm-decision`). Never
+   present such a decision as the PM's.
 4. **Carry the outline** (`n=1`): `why-now`, `success-measure`, the kill
    assumption, shapes considered, adjacent lines, exposures, the challenge
    table, and **every outline question as a decision** with its `q`. Then
@@ -104,7 +108,9 @@ Read only: the outline (or brief), live `docs/prd/*.md`, this initiative's
 own candidates and readiness papers, and `config/service-catalog*.yaml`.
 Another initiative's candidate may be read only to name a conflict in
 `non-goals`. Never other initiatives' outlines or readiness papers,
-`_compare/`, or chat and agent transcripts (`borrowed-answer`). Declare
+`_compare/`, chat and agent transcripts, or the skills repo's `tests/`
+(`borrowed-answer`). Run the validators; do not read their source to learn
+a format — the shapes are in [references/prd-schema.md](references/prd-schema.md). Declare
 every file read in the manifest `read` list.
 
 ## Inputs
@@ -201,7 +207,8 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    `manifest-drift`, `dangling-id`, `uncovered-cap`, `negative-path-gap`,
    `decision-without-question`, `outline-answer-lost`,
    `kill-assumption-after-gate`, `assumption-open-at-gate`,
-   `success-is-output`, `consent-undeclared`, `adjacent-undecided`,
+   `success-is-output`, `data-flow-undecided`, `input-undecided`,
+   `adjacent-undecided`,
    `exposure-undecided`, `missing-challenge`, `missing-supersedes`,
    `summary-too-long`, `promote-why-empty`, `override-unanswered`,
    `promote-without-readiness`, `promote-recommendation-mismatch`,

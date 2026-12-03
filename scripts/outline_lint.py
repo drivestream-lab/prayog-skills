@@ -14,7 +14,7 @@ judge's job). Findings:
   decided-for-pm         a must-ask trigger fired but its check is not asked:
                            C3  two or more shapes
                            C5  an adjacent entry whose effect is not stands
-                           C4  any exposure
+                           C4  any exposure or data flow
                            C6/C7 any kill / success threshold
                          or a trigger item has no question
   asked-without-answer   an asked check, or a trigger item, points at a question
@@ -47,6 +47,7 @@ STATUS = {"complete", "questions-open"}
 EFFECTS = {"stands", "reversed", "reversed-in-part", "amended", "read-as", "replaced"}
 SHAPE_VERDICTS = {"chosen", "not-chosen"}
 THRESHOLD_FOR = {"success": "C7", "kill": "C6"}
+DATA_TO = {"client-storage", "server-store", "log", "address", "third-party", "other-repo"}
 READ_ALLOWED = [
     "brief", "brief:*",
     "docs/prd/INIT-*.md",          # live PRDs (C5)
@@ -106,6 +107,7 @@ def lint(path: Path) -> list[str]:
     shapes = need("shapes", list)
     adjacent = need("adjacent", list)
     exposures = need("exposures", list)
+    data_flows = need("data_flows", list)
     thresholds = need("thresholds", list)
     parked = need("parked", list)
     reads = need("read", list)
@@ -180,6 +182,13 @@ def lint(path: Path) -> list[str]:
             continue
         must_ask("C4", f"exposure {e.get('what')!r} for {e.get('who')!r}")
         answered(e.get("q"), "C4", f"exposure {e.get('what')!r}")
+
+    for f in data_flows:
+        if not isinstance(f, dict) or f.get("to") not in DATA_TO or blank(f.get("data")):
+            errs.append(f"bad-manifest: data flow {f!r} needs data and to in {sorted(DATA_TO)}")
+            continue
+        must_ask("C4", f"data flow {f.get('data')!r} to {f.get('to')}")
+        answered(f.get("q"), "C4", f"data flow {f.get('data')!r}")
 
     for t in thresholds:
         c = THRESHOLD_FOR.get(t.get("for")) if isinstance(t, dict) else None

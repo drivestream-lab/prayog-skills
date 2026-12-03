@@ -7,6 +7,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — product-free prompts and a generic data model
+
+- `scripts/prove_product_free.py` + `tests/product-terms.txt`: skill prompts
+  may not contain product, programme or organisation terms or real
+  initiative ids. Examples use placeholders.
+- Vocabulary: "user" / "user-visible" instead of a web-only actor; omitted
+  actors drawn from several domains.
+- PRD manifest: `data_flows` (to / who_can_see / retention / basis /
+  decision) and `untrusted_input` (used_where / handling / decision) replace
+  the web-only `visitor_text`, `device_storage`, `consent`. R7a / R7b judge
+  them generically; prd_lint `data-flow-undecided`, `input-undecided`.
+- Outline: `data_flows` feed the C4 must-ask trigger.
+- run-readiness: `data_checks` / `input_checks` per entry; rival decisions
+  the PM has not made go through `pending_decisions`
+  (`unasked-pm-decision`); questions are asked like the outline — body in
+  chat, picker, end turn, and the log written only with the answer
+  (`log-before-answer`); a literal neutral `questions.md` example; read
+  scopes forbid the skills repo's `tests/` and validator source.
+- `prompt-architecture.md`: product-free rule and the domain rubric module
+  design (not built).
+
 ### Changed — the readiness judge declares per item (INIT-ORANGE-013 walk)
 
 - run-readiness judges every adjacent line, exposure and device storage of

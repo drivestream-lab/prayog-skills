@@ -58,6 +58,33 @@ A skill prompt makes behaviour concrete, so model habits have no room:
   score both the artifact and the turn trace (stopped at Q1? which questions?
   manifest valid? read scope kept?) as a parity matrix.
 
+## Product-free prompts
+
+Skill prompts describe **the lane**, never a product. Product facts — names,
+shapes, ids, repos, organisations, domain nouns — live only in the
+programme's repos (`docs/`, `config/`). Examples in prompts use placeholders
+(`<shape-a>`, `<service-a>`, `INIT-XXX-001`) and, where a concrete example
+helps, more than one domain, so no single product anchors the model.
+`scripts/prove_product_free.py` fails any prompt that contains a term from
+`tests/product-terms.txt` or a real initiative id; each lane adds the product
+nouns its walks used to that list.
+
+Domain concerns are modelled generically: `data_flows` (where data goes,
+who can see it, retention, basis) and `untrusted_input` (what is rendered,
+stored or forwarded, and its handling) cover a web page, an API, a job or a
+pipeline alike.
+
+## Extensions (design, not built)
+
+The core rubric (R / V / H) stays domain-neutral. Domain detail belongs in
+optional rubric modules chosen from the service catalogue's service type —
+`checks-web.md` (markup escaping, cookie and client-storage consent),
+`checks-api.md` (authorisation, rate limits, idempotency),
+`checks-data.md` (lineage, retention, personal data in logs) — loaded by
+`/run-readiness` in addition to `checks.md`. Each module follows this
+architecture: rows with ids, declared items, coverage checked by the
+validator.
+
 ## PM lane (pilot, complete)
 
 | Skill | Declares | Validator | Judged by |

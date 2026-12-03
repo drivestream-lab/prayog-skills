@@ -48,23 +48,25 @@ Follow these steps in order. They are not advice.
 3. **Score blind.** For each candidate alone: R1–R15, V1–V6 and H1 from
    `references/checks.md`, every row `PASS` / `FAIL` / `N/A` with **id +
    quote**. For H1, first judge **each item** the candidate's manifest
-   declares — every `adjacent` line, every `exposure`, and `device_storage`
-   — against the prose: does it hold? (`adjacent_checks`,
-   `exposure_checks`, `storage_check`, each with the prose id and a quote).
+   declares — every `adjacent` line, every `exposure`, every `data_flows`
+   entry and every `untrusted_input` entry — against the prose: does it
+   hold? (`adjacent_checks`, `exposure_checks`, `data_checks`,
+   `input_checks`, each with the prose id and a quote).
    Any item that does not hold makes H1 a critical FAIL. Count material
    FAILs and Critical. Handover **yes** = zero material FAILs, zero
    Critical, and a clean lint.
-4. **Questions.** Every FAIL that needs a PM decision becomes a
-   `questions.md` row (§ Questions). Ask **Q1 only**, exactly like
-   `/write-outline`: (a) write the **full body of
+4. **Questions** — exactly like `/write-outline`. Every FAIL or pending
+   decision that needs the PM becomes a question. For **Q1 only**, in one
+   turn: (a) write the **full body of
    `prayog-skills/references/question-message.md` as chat text** — When,
    A/B/C table with pros and cons, example, recommendation and why; (b) call
    your runtime's question tool (picker) when it has one; (c) **end your
-   turn**. Writing the body only into `questions.md` is a failed run
-   (`body-not-shown`) — the file is the log, not the question.
-   On each answer: one-sentence recap, clerk `answer:` in `questions.md`,
-   run `questions_lint.py`, then the next question in a new message, with the full body again. Cap 10. Exhaust the known blocking frontier in this
-   run.
+   turn**. **Do not write `questions.md` in a question turn**
+   (`log-before-answer`); the body shown only in a file is
+   `body-not-shown`. In the turn that receives the answer: recap it in one
+   sentence, write that question **and** its answer to `questions.md`, run
+   `questions_lint.py`, then ask the next question the same way, with the full body again. Cap 10. If the PM pauses, write the open questions with
+   an empty `answer` and stop (`answer-questions`).
 5. **Red team** — only when the latest candidate is the only one, it is
    handover yes, and the PM has not clerked `red-team: skip` (§ Red team).
 6. **Recommend** the next step with **numbered** reasons (§ Next step).
@@ -77,8 +79,10 @@ Follow these steps in order. They are not advice.
 Read only: this initiative's candidates and readiness papers, live
 `docs/prd/*.md`, `config/service-catalog*.yaml`, and — for V2 only — other
 in-flight candidates' manifests (`supersedes`, `adjacent`). Never other
-initiatives' readiness papers or outlines, `_compare/`, or chat and agent
-transcripts (`borrowed-answer`). Declare every file read in manifest `read`.
+initiatives' readiness papers or outlines, `_compare/`, chat and agent
+transcripts, or the skills repo's `tests/` (`borrowed-answer`). Run the
+validators; do not read their source to learn a format — the shapes are in
+this skill. Declare every file read in manifest `read`.
 
 ## Next step
 
@@ -110,9 +114,30 @@ Each row in `questions.md`:
 | recommendation | preferred option **and why** (not the letter alone) |
 | options | A/B/C each with text, `Pros:`, `Cons:` |
 | raiser | product-manager |
-| blocks | **true** when spec would guess a visitor-visible product outcome of this job; **false** for spec HOW (protocol, field names, retry, exact notice text) |
+| blocks | **true** when spec would guess a user-visible product outcome of this job; **false** for spec HOW (protocol, field names, retry, exact notice text) |
 | answer | the PM's words or the chosen option's full text; empty until answered |
 | round | 1-based, matches candidate `n` |
+
+Literal shape (neutral example):
+
+```markdown
+# Questions — INIT-XXX-001
+
+## Q1 of 2 — <short title>
+
+- question: <one line>
+- scenario: <who, when, why the candidate cannot decide alone>
+- example: <one paragraph the next candidate can carry>
+- recommendation: B — <why this option and not the others>
+- options:
+  - A: <what happens>. Pros: <one line>. Cons: <one line>.
+  - B: <what happens>. Pros: <one line>. Cons: <one line>.
+  - C: <what happens>. Pros: <one line>. Cons: <one line>.
+- raiser: product-manager
+- blocks: true
+- answer: B — <the PM's words, or option B's full text>
+- round: 1
+```
 
 Priority: seam conflict → missing observable REQ → negative path. Every
 question uses the full body of `question-message.md` in chat — Q1 and every
@@ -139,7 +164,7 @@ the rival PRD; name it. Report subsection **`red-team`** with:
 5. **Failure** — Easy / Hard / Irreversible to un-build, and why.
 6. **Alternative path** — one different shape for `n+1` doing the **same
    job**, in one or two sentences `/write-prd` can draft from. It must
-   **remove at least one cost named in test 3** (e.g. device storage, an
+   **remove at least one cost named in test 3** (e.g. a data flow, an
    exposure, a new store, a second repo) — declare it as `removes_cost`. A
    rival that keeps every cost of the candidate is `weak-rival`.
 
@@ -172,15 +197,23 @@ counts, handover, comparison, recommendation with numbered reasons),
     },
     "adjacent_checks": [
       {"prd": "INIT-…-001", "line": "the line as the candidate quotes it", "declared_effect": "stands",
-       "holds": false, "prose_id": "REQ-01", "quote": "REQ-01 shows the last name before submit"}
+       "holds": false, "prose_id": "REQ-01", "quote": "REQ-01 changes what the quoted line forbids"}
     ],
     "exposure_checks": [
       {"what": "the exposure as the candidate names it", "holds": true, "prose_id": "D-03", "quote": "…"}
     ],
-    "storage_check": {"holds": true, "prose_id": "REQ-01", "quote": "…"}}
+    "data_checks": [
+      {"data": "<as the candidate names it>", "to": "server-store", "holds": true, "prose_id": "D-04", "quote": "…"}
+    ],
+    "input_checks": [
+      {"input": "<as the candidate names it>", "holds": true, "prose_id": "REQ-02", "quote": "…"}
+    ],
+    "pending_decisions": [
+      {"n": 2, "decision": "D-03", "q": "Q2"}
+    ]}
   ],
   "red_team": {"verdict": "RIVAL", "rival_shape": "…", "same_job": true, "assumption": "…",
-               "removes_cost": "device storage: the site keeps nothing on the device"},
+               "removes_cost": "<the candidate cost the rival removes>"},
   "recommend": {"action": "draft-rival", "n": 2, "reasons": [{"id": "1", "text": "candidate 1 is handover yes alone (R/V/H all PASS)"}]}
 }
 ```
@@ -194,7 +227,8 @@ counts, handover, comparison, recommendation with numbered reasons),
 | `red_team` | `null`, or `RIVAL` (`rival_shape`, `same_job: true`, `assumption`) / `SKIP` (`skip_why`, clerked in `questions.md`) |
 | `recommend.action` | `answer-questions` / `revise` / `draft-rival` / `promote` — must match § Next step (`wrong-next-step`) |
 | `adjacent_checks` / `exposure_checks` | one entry per candidate manifest `adjacent` line / `exposure` (matched on `prd`+`line` / `what`): `holds` true/false, a `prose_id` defined in the candidate, a `quote` (`unjudged-adjacent`, `unjudged-exposure`, `thin-check`) |
-| `storage_check` | required when the candidate's `device_storage` is not `none` (`unjudged-storage`) |
+| `data_checks` / `input_checks` | one entry per candidate `data_flows` entry (matched on `data`+`to`) / `untrusted_input` entry (matched on `input`) (`unjudged-data`, `unjudged-input`) |
+| `pending_decisions` | every candidate exposure, non-`stands` adjacent line or data flow whose decision is not a PM decision (`outline` / `readiness` with a `q`) names the readiness question that puts it to the PM (`unasked-pm-decision`); while any is pending, that candidate's handover is **no** |
 | H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
 | `red_team.removes_cost` | the candidate cost the rival removes (`weak-rival`); `red_team` is kept once run (`red-team-lost`) |
 | `recommend.reasons` | numbered `[{id, text}]`; each text cites a candidate (`candidate 1`, `n=2`) or a row / prose id (`unanchored-reason`) — no procedural filler; promote answers each id when the PM names another `n` |
@@ -230,7 +264,9 @@ counts, handover, comparison, recommendation with numbered reasons),
    `unquoted-verdict`, `bad-severity`, `lint-overruled`, `handover-mismatch`,
    `question-log`, `wrong-next-step`, `unred-teamed-prd`, `strawman-rival`,
    `weak-rival`, `red-team-lost`, `unnumbered-reasons`, `unanchored-reason`,
-   `unjudged-adjacent`, `unjudged-exposure`, `unjudged-storage`,
+   `unjudged-adjacent`, `unjudged-exposure`, `unjudged-data`,
+   `unjudged-input`, `unasked-pm-decision`, `log-before-answer`,
+   `body-not-shown`,
    `honesty-overruled`, `thin-check`, `borrowed-answer`.
 7. Do not map as-built code from meta (`codebase-map-from-meta`).
 8. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.

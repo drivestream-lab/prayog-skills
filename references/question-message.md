@@ -15,7 +15,10 @@ file before you ask Q1.
    text in your reply, (b) then the picker, (c) then end the turn. The
    person reads the chat, not your files: writing the body only to a file
    (`questions.md`, a manifest) is a failed run (`body-not-shown`), even when
-   the file is complete. The log file is written **in addition**.
+   the file is complete. **Do not write the log in a question turn**: the
+   question and the PM's answer are written to the log together, in the
+   turn that receives the answer (`log-before-answer`). Only when the PM
+   pauses the interview are open questions written with an empty answer.
    If your runtime has a
    question tool (a picker with option buttons — e.g. Cursor `AskQuestion`,
    Claude Code `AskUserQuestion`), you **must** call it for **every**

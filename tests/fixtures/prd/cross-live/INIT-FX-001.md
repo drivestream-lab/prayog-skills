@@ -177,9 +177,6 @@ Web owns the field; API owns the count.
     "lands_in": "CTR-01"
   },
   "nfr": {
-    "visitor_text": "shown-as-text",
-    "device_storage": "none",
-    "consent": "n/a",
     "areas": {
       "security": "specified",
       "reliability": "specified",
@@ -249,6 +246,15 @@ Web owns the field; API owns the count.
     "readiness_recommended": 1,
     "why": "only shape that keeps nothing on load",
     "answers": []
-  }
+  },
+  "data_flows": [],
+  "untrusted_input": [
+    {
+      "input": "the name a user submits",
+      "used_where": "shown back in the reply",
+      "handling": "escaped",
+      "decision": "D-01"
+    }
+  ]
 }
 ```

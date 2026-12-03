@@ -1,0 +1,29 @@
+# Product, programme and organisation terms that must never appear in skill
+# prompts (skills/**/SKILL.md, skills/**/references/*.md, references/*.md).
+# One term per line, case-insensitive, whole word. Every lane adds the
+# product nouns its walks used. Lines starting with # are comments.
+orange
+oranges
+variety
+varieties
+cara cara
+navel
+citrus
+freshco
+variety register
+echo page
+favourites
+favorites
+orange-man
+orange-man-meta
+orange-man-api
+orange-man-web
+drivestream
+drivestream-lab
+visitor
+visitors
+fill-on-load
+browser-suggestions
+one-action-send
+register licence
+recent-checks

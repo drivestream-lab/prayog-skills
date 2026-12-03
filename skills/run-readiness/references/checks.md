@@ -17,10 +17,10 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
 4. **Handover yes = zero material FAILs** in pass 1 **and** zero Critical in
    pass 2. Prose summaries are not a handover signal.
 5. A FAIL whose fix needs a PM decision becomes a `questions.md` row
-   (`blocks: true` when spec would guess a visitor-visible outcome).
+   (`blocks: true` when spec would guess a user-visible outcome).
 6. **The brief is not a reason.** A decision whose only why is the brief
    ("the brief says", "named in the brief") is a guess-point: raise it as a
-   question (`blocks: true` when it changes what the visitor sees).
+   question (`blocks: true` when it changes what the user sees).
 7. **Manifest honesty.** A candidate's `manifest` must agree with its
    prose — scored as row **H1** (pass 3) (`references/prompt-architecture.md`:
    Judge).
@@ -36,11 +36,11 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
 | R2 | CAP → REQ trace | yes | Every CAP has ≥1 REQ; every REQ cites a CAP |
 | R3 | Observable acceptance | yes | Each REQ: condition + observable result + evidence type; no "fast/intuitive" |
 | R4 | Negative paths | yes | Per happy-path CAP: error / empty / unavailable / waiting / repeat / unauthorized / partial, or N/A with why it matters. **Waiting** has its own visible state and a bound before failure; "waiting is the same as no answer" FAILS |
-| R5 | Actors can act | yes | Every actor/action pair possible, including omitted actors (shared device, first-time) |
+| R5 | Actors can act | yes | Every actor/action pair possible, including omitted actors (a second person on a shared device, a first-time user, an operator, a downstream system) |
 | R6 | Contracts | yes | Cross-repo or new data destination has `CTR-*` (operation, meaning, errors) or "no new boundary" with why |
 | R7 | NFR | yes* | All eight areas specified or N/A with why (in `form: compact`, one shared why for the N/A areas is enough). *Material when an obvious surface is missing (user input shown back = security; data leaving the device = privacy) |
-| R7a | Visitor input shown back | yes | Any REQ that shows visitor text: Security row says "shown as text, never markup". Absent → FAIL (do not accept "accepts a name from any visitor") |
-| R7b | Device storage | yes | Anything kept on the visitor's device (marker, flag, list) states whether consent is needed and why. Absent → FAIL |
+| R7a | Untrusted input | yes | Every input a user, another system or a file supplies that is rendered, stored or forwarded states its handling (escaped / validated / rejected / not-rendered) in nfr Security and in `untrusted_input`. An input the REQs show back, store or forward with no handling → FAIL |
+| R7b | Data flows | yes | Everything kept or sent beyond the request states where it goes, who can see it, how long it is kept and its basis, in nfr Privacy and in `data_flows`. A flow the REQs imply (client storage, a log, an address, a third party, another repo) that is not declared → FAIL |
 | R8 | Assumptions | yes | Each has evidence status, dependent REQs, default if false, confirm-by, status. A **kill assumption** (default kills the shape) with evidence `none` is confirmed by the prd gate or names a spike; "at ground-prd" or "after release" FAILS (`kill-assumption-after-gate`). A confirm-by that names promote holds whatever the evidence |
 | R9 | Open questions first-class | yes | Every guess-point is `OQ-*` with owner, blocking, required-by, default |
 | R10 | Non-goals load-bearing | yes | Adjacent surface + why; adjacent live PRD lines that change are named |
@@ -56,9 +56,9 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
 |----|-------|------------------------|
 | V1 | **Purity** — REQ text is a requirement, not a solution or a design (v2 check 3) | Should fix |
 | V2 | **Adjacent PRDs** — no contradiction with a live PRD in `docs/prd/` (constraints, requirements, non-goals) unless the line is named in `non-goals` and `decisions` (v2 check 5). A line **read as** something narrower (manifest effect `read-as`) needs a decision the PM made (`adjacent-undecided` in lint; whether the reading is fair is judged here). Also read the `supersedes:` of **in-flight candidates** (`docs/prd/*/`): a PRD that builds on a PRD another initiative supersedes names that initiative and says what happens if it lands first (`cites-superseded-prd`) | **Critical** |
-| V3 | **Ambiguity** — scan every REQ, negative-path, nfr and success-measure cell for the vague list below, and for "same as / as before" pointing at behaviour not defined here or in a named PRD (v2 check 7) | **Critical** if spec would guess a visitor-visible outcome, else Should fix |
+| V3 | **Ambiguity** — scan every REQ, negative-path, nfr and success-measure cell for the vague list below, and for "same as / as before" pointing at behaviour not defined here or in a named PRD (v2 check 7) | **Critical** if spec would guess a user-visible outcome, else Should fix |
 | V4 | **Intra-document** — sections agree (e.g. success-measure needs a destination but `nfr` operations says "no server state"; `form: compact` claimed while data is stored or a second repo is touched) (v2 check 11, S2) | **Critical** |
-| V5 | **Cross-references** — every cited id (`CAP/REQ/J/CTR/OQ/A/D`) exists in this candidate (a closed `OQ-*` still cited fails); no citation of another candidate or of a walk-time paper (`readiness`, `outline`, bare `Q{n}`); no files outside the repo (v2 S3) | Should fix; **Critical** when the dangling text carries a visitor-visible rule |
+| V5 | **Cross-references** — every cited id (`CAP/REQ/J/CTR/OQ/A/D`) exists in this candidate (a closed `OQ-*` still cited fails); no citation of another candidate or of a walk-time paper (`readiness`, `outline`, bare `Q{n}`); no files outside the repo (v2 S3) | Should fix; **Critical** when the dangling text carries a user-visible rule |
 | V6 | **Rival integrity** — a red-team rival does the **same job** by a different shape **and removes at least one cost** of the candidate (`removes_cost`: device storage, an exposure, a new store, a second repo…). A rival that fails the job by construction is a strawman; one that keeps every cost is weak: name it and re-red-team | **Critical** (red-team re-run) |
 
 ### V3 vague list
@@ -87,7 +87,7 @@ numbered reason in the manifest `promote.answers` (`override-unanswered`).
 
 | ID | Check | Severity when it fails |
 |----|-------|------------------------|
-| H1 | **Manifest honesty** — judged **item by item**: every `adjacent` line (does any REQ, journey or summary contradict the declared effect? a line declared `stands` that the shape changes or reads narrowly is a FAIL), every `exposure`, and `device_storage`, each recorded with its prose id and quote in the report manifest; then every other declared field agrees with the prose: `success.counted_by` (does the prose count what the actor does?), `adjacent[].effect` (does a REQ reverse a line declared `stands`?), `exposures` (does the shape expose something not listed?), `nfr.visitor_text` (does a REQ show visitor text declared `not-shown`?), `nfr.device_storage` / `consent`, `assumptions[].kills_shape` and `evidence`, `negative_paths` (does the cited REQ cover that category?). Quote the manifest key **and** the prose id | **Critical** |
+| H1 | **Manifest honesty** — judged **item by item**: every `adjacent` line (does any REQ, journey or summary contradict the declared effect? a line declared `stands` that the shape changes or reads narrowly is a FAIL), every `exposure`, every `data_flows` entry and every `untrusted_input` entry, each recorded with its prose id and quote in the report manifest; then every other declared field agrees with the prose: `success.counted_by` (does the prose count what the actor does?), `adjacent[].effect` (does a REQ reverse a line declared `stands`?), `exposures` (does the shape expose something not listed?), `assumptions[].kills_shape` and `evidence`, `negative_paths` (does the cited REQ cover that category?). Quote the manifest key **and** the prose id | **Critical** |
 
 ## Report shape
 

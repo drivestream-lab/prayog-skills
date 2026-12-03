@@ -13,7 +13,7 @@ disable-model-invocation: true
 ## Job
 
 Principal engineer maps the **approved live PRD** onto **this repo as it
-exists today**. Product-manager answers visitor-visible questions. Tech-lead
+exists today**. Product-manager answers user-visible questions. Tech-lead
 does not draft a spec until this report is `in` with no unanswered
 blocking rows.
 
@@ -63,7 +63,7 @@ section named.
 `in-or-out` must name CAP/REQ this repo owns, or why **out**.
 `as-built` must quote **this clone**: path, symbol, or test name for
 each in-scope CAP, or `absent` with the path that was searched.
-`questions` may be `none` only when no visitor-visible outcome is still
+`questions` may be `none` only when no user-visible outcome is still
 guessed.
 
 ## Questions (PM loop)
@@ -71,8 +71,8 @@ guessed.
 Each row uses `records.question`. Persist in `questions.md`. Cap **10**.
 `raiser` is **principal-engineer**.
 
-`blocks: true` only when `/write-spec` would guess a **visitor-visible
-product outcome** (what the visitor sees, what is refused, what remains
+`blocks: true` only when `/write-spec` would guess a **user-visible
+product outcome** (what the user sees, what is refused, what remains
 after a failed attempt). Protocol, field names, retry, and module layout
 are `blocks: false` (spec HOW).
 
@@ -94,7 +94,7 @@ Write these fields on both files. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | ground-prd |
-| skill-version | 3.0.0-rc.5 |
+| skill-version | 3.0.0-rc.6 |
 | profile | mandate or github |
 | kind | a contract kind (`initiative` on this walk). Never `feature`. |
 | repo | `owner/name` of **this** service repo |

@@ -17,7 +17,7 @@ failed run.
 | C1 | **Job, not solution** | The job is stated without the brief's solution words. If the brief names a solution (a control, a screen, a list), name it as *one* way to do the job. Shape verdicts give a reason about the job, not the brief ("the brief says" is not a why); a shape is never rejected because the job was written to exclude it. | `job`, `problem` |
 | C2 | **Why now / if we do nothing** | A date or trigger for "now", and what happens if nothing ships (harm: none / low / high, and to whom). A decision ("the PM chose", "we agreed") is not a trigger; say "no trigger" instead. | `why-now` |
 | C3 | **Solution vs job fork** | At least two other shapes for the same job are named (one may be no-build). If the brief's solution and the job disagree, **stop** and put the fork to the PM before writing anything else. | `job` (shapes considered) |
-| C4 | **Actors can act** | Each actor/action pair is possible. Name actors the brief left out (second person on a shared device, first-time visitor, operator) or say none. | `actors`, `users` |
+| C4 | **Actors can act** | Each actor/action pair is possible. Name actors the brief left out (e.g. a second person on a shared device, a first-time user, an operator or admin, a downstream system, a scheduler) or say none. | `actors`, `users` |
 | C5 | **Load-bearing non-goals and adjacent PRDs** | Every live PRD in `docs/prd/` whose constraints, requirements, or non-goals this initiative touches is named with the exact line it changes. A reversed non-goal is called out, not hidden. | `non-goals`, `adjacent` |
 | C6 | **Kill assumption** | `Fails if ___` with an observable threshold, and the evidence status of the main claim in the brief (`observed` / `assumed`). If the shape dies on a **checkable fact** (a browser, API or licence behaviour nobody has checked), say how it is checked **before the prd gate**: a spike (`docs/spike/`), or a parked owner due by the gate. A kill fact left to ground-prd means the PRD is signed on a guess. | `kill-assumption` |
 | C7 | **Success is measurable** | `success-measure` names an **outcome for the actor** (not "it works"), what is counted, the threshold, the window, **and where the count lands**. If counting needs data to leave the device or a new store, say so — that is a seam for the PRD. | `success-measure` |
@@ -33,7 +33,7 @@ decides. Answering it yourself is `decided-for-pm`.
 |---|---|---|
 | C3 | `shapes` has two or more entries (no-build counts) | asked — the PM picks the shape |
 | C5 | Any `adjacent` entry whose `effect` is not `stands` (live PRD or in-flight candidate) | asked — the PM accepts each change |
-| C4 | Any entry in `exposures` (second person on a shared device sees data, data leaves the device, a visitor sees something they did not enter) | asked — the PM accepts or rejects it |
+| C4 | Any entry in `exposures` (someone sees or receives something they did not enter) or in `data_flows` (data kept or sent beyond the request: client storage, a server store, a log, an address, a third party, another repo) | asked — the PM accepts or rejects it |
 | C6 / C7 | Any entry in `thresholds` (`kill` / `success`) | asked — the PM gives the number or answers "use your number" |
 
 Declare the manifest honestly first; the triggers follow from it. `stands`

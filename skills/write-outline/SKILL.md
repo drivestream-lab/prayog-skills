@@ -54,7 +54,9 @@ answer is filled and the status line is removed.
 ### Read scope
 
 Read only: the brief, live PRDs `docs/prd/*.md`, and
-`config/service-catalog*.yaml`. You may open another initiative's in-flight
+`config/service-catalog*.yaml`, plus this skill's references. Never the
+skills repo's `tests/`; run `outline_lint.py`, do not read its source to
+learn the format — the shape is in § Manifest. You may open another initiative's in-flight
 candidate (`docs/prd/{other}/*.md`) **only** to name a conflict in
 `adjacent`. Never read other initiatives' outlines, readiness papers,
 `_compare/`, chat or agent transcripts, or earlier runs of this brief: an
@@ -133,21 +135,25 @@ declare → validate → judge). Shape and closed vocabularies:
   "status": "complete",
   "read": ["brief", "docs/prd/INIT-…-001.md", "config/service-catalog-….yaml"],
   "shapes": [
-    {"name": "fill-on-load", "verdict": "not-chosen"},
-    {"name": "browser-suggestions", "verdict": "chosen", "q": "Q1"}
+    {"name": "<shape-a>", "verdict": "not-chosen"},
+    {"name": "<shape-b>", "verdict": "chosen", "q": "Q1"},
+    {"name": "no-build", "verdict": "not-chosen"}
   ],
   "adjacent": [
     {"prd": "INIT-…-001", "line": "quoted line", "effect": "reversed-in-part", "q": "Q2"}
   ],
   "exposures": [
-    {"what": "last name visible on load", "who": "second person on a shared device", "q": "Q3"}
+    {"what": "<what someone sees or receives>", "who": "<who did not enter it>", "q": "Q3"}
+  ],
+  "data_flows": [
+    {"data": "<what>", "to": "server-store", "who_can_see": "<who>", "q": "Q3"}
   ],
   "thresholds": [
-    {"for": "success", "value": "15% of submits in 30 days", "q": "Q4"},
-    {"for": "kill", "value": "under 5% in 30 days", "q": "Q4"}
+    {"for": "success", "value": "<count, threshold, window>", "q": "Q4"},
+    {"for": "kill", "value": "<threshold, window>", "q": "Q4"}
   ],
   "parked": [
-    {"check": "C6", "fact": "register licence", "who": "Legal", "by": "prd gate", "if_no": "first-party list"}
+    {"check": "C6", "fact": "<a fact the PM cannot answer>", "who": "<role or party>", "by": "prd gate", "if_no": "<what happens>"}
   ],
   "challenge": {
     "C1": {"verdict": "settled"}, "C2": {"verdict": "settled"},
@@ -173,6 +179,7 @@ declare → validate → judge). Shape and closed vocabularies:
 | `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q` |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `q` |
 | `exposures[]` | anything the shape lets someone see or send that they did not enter; each names its `q`. `[]` when none |
+| `data_flows[]` | data the shape keeps or sends beyond the request; `to` is `client-storage` / `server-store` / `log` / `address` / `third-party` / `other-repo`; each names its `q` (C4). `[]` when none |
 | `thresholds[].for` | `success` (C7) / `kill` (C6); each names its `q` |
 | `challenge.C*.verdict` | `settled` / `asked` / `parked`; `asked` names its `q` |
 | `questions[].checks` | the C-checks this question settles |

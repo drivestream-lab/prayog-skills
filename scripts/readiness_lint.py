@@ -30,7 +30,11 @@ Findings:
   borrowed-answer      a declared read outside the read scope
   unjudged-adjacent    a PRD adjacent entry with no adjacent_checks verdict
   unjudged-exposure    a PRD exposure with no exposure_checks verdict
-  unjudged-storage     device storage declared but no storage_check verdict
+  unjudged-data        a PRD data_flows entry with no data_checks verdict
+  unjudged-input       a PRD untrusted_input entry with no input_checks verdict
+  unasked-pm-decision  an exposure, non-stands adjacent line or data flow whose
+                       decision is not the PM's (outline / readiness with a q)
+                       and that no pending_decisions entry puts to the PM
   honesty-overruled    an item check says holds: false but H1 is not a critical FAIL
   thin-check           an item check or H1 quote without a defined prose id
   weak-rival           a RIVAL that names no cost of the candidate it removes
@@ -65,7 +69,8 @@ LINT_ROW = {
     "manifest-drift": "V5", "dangling-id": "V5", "unqualified-external-id": "V5",
     "decision-without-question": "V5", "outline-answer-lost": "V5",
     "uncovered-cap": "R2", "negative-path-gap": "R4", "exposure-undecided": "R5",
-    "bad-destination": "R15", "success-is-output": "R15", "consent-undeclared": "R7b",
+    "bad-destination": "R15", "success-is-output": "R15", "data-flow-undecided": "R7b",
+    "input-undecided": "R7a",
     "assumption-without-confirm": "R8", "kill-assumption-after-gate": "R8",
     "assumption-open-at-gate": "R8", "adjacent-undecided": "V2", "missing-supersedes": "V2",
     "cites-superseded-prd": "V2", "missing-challenge": "R1", "borrowed-answer": "V5",
@@ -97,6 +102,17 @@ def lint(path: Path) -> list[str]:
     if not isinstance(cands, list) or not cands:
         return errs + ["bad-manifest: candidates must be a non-empty list"]
 
+    qpath = path.parent / "questions.md"
+    qtext = qpath.read_text(encoding="utf-8") if qpath.is_file() else ""
+    if qpath.is_file():
+        errs += [f"question-log: {e}" for e in questions_lint.lint(qpath)]
+    blocking_open = []
+    for qid, body in questions_lint.blocks(qtext):
+        f = {mm.group(1).lower(): mm.group(2).strip()
+             for mm in re.finditer(r"^-[ \t]*([a-z-]+):[ \t]*(.*)$", body, re.M)}
+        if f.get("blocks", "").lower() == "true" and not f.get("answer"):
+            blocking_open.append(qid)
+    qids = {qid for qid, _ in questions_lint.blocks(qtext)}
     on_disk = sorted(int(p.stem) for p in cand_dir.glob("*.md") if p.stem.isdigit()) if cand_dir.is_dir() else []
     scored = []
     handover_yes: list[int] = []
@@ -160,13 +176,45 @@ def lint(path: Path) -> list[str]:
                 errs.append(f"unjudged-exposure: candidate {n} {str(e.get('what'))[:50]!r} has no exposure_checks entry")
             else:
                 judged(hit, f"exposure {str(e.get('what'))[:30]!r}")
-        storage = (pm.get("nfr") or {}).get("device_storage")
-        if isinstance(storage, str) and storage.strip().lower() != "none":
-            sc = c.get("storage_check")
-            if not isinstance(sc, dict):
-                errs.append(f"unjudged-storage: candidate {n} stores {storage[:40]!r} but has no storage_check")
+        dchecks = [x for x in c.get("data_checks") or [] if isinstance(x, dict)]
+        for f in pm.get("data_flows") or []:
+            if not isinstance(f, dict):
+                continue
+            hit = next((x for x in dchecks if x.get("data") == f.get("data") and x.get("to") == f.get("to")), None)
+            if hit is None:
+                errs.append(f"unjudged-data: candidate {n} {str(f.get('data'))[:40]!r} to {f.get('to')} has no data_checks entry")
             else:
-                judged(sc, "storage")
+                judged(hit, f"data flow {str(f.get('data'))[:30]!r}")
+        ichecks = [x for x in c.get("input_checks") or [] if isinstance(x, dict)]
+        for u in pm.get("untrusted_input") or []:
+            if not isinstance(u, dict):
+                continue
+            hit = next((x for x in ichecks if x.get("input") == u.get("input")), None)
+            if hit is None:
+                errs.append(f"unjudged-input: candidate {n} {str(u.get('input'))[:40]!r} has no input_checks entry")
+            else:
+                judged(hit, f"input {str(u.get('input'))[:30]!r}")
+
+        # D3: product decisions in this candidate that the PM has not made
+        dec = {d.get("id"): d for d in pm.get("decisions") or [] if isinstance(d, dict)}
+        def pm_made(did) -> bool:
+            d = dec.get(did) or {}
+            return d.get("source_stage") in ("outline", "readiness") and isinstance(d.get("q"), str)
+        owed = [("exposure", e.get("what"), e.get("decision")) for e in pm.get("exposures") or [] if isinstance(e, dict)]
+        owed += [("adjacent", a.get("prd"), a.get("decision")) for a in pm.get("adjacent") or []
+                 if isinstance(a, dict) and a.get("effect") != "stands"]
+        owed += [("data flow", f.get("data"), f.get("decision")) for f in pm.get("data_flows") or [] if isinstance(f, dict)]
+        pending = {(x.get("n"), x.get("decision")): x.get("q") for x in m.get("pending_decisions") or [] if isinstance(x, dict)}
+        pending_here = False
+        for kind, what, did in owed:
+            if pm_made(did):
+                continue
+            q = pending.get((n, did))
+            if not (isinstance(q, str) and q in qids):
+                errs.append(f"unasked-pm-decision: candidate {n} {kind} {str(what)[:40]!r} ({did}) is not a PM decision "
+                            f"and no pending_decisions entry names its question")
+            pending_here = True
+
         h1 = rows.get("H1") if isinstance(rows.get("H1"), dict) else {}
         if any_false and not (h1.get("verdict") == "FAIL" and h1.get("severity") == "critical"):
             errs.append(f"honesty-overruled: candidate {n} has an item check with holds false but H1 is {h1.get('verdict')}")
@@ -179,7 +227,7 @@ def lint(path: Path) -> list[str]:
             rid = LINT_ROW.get(code)
             if rid and isinstance(rows.get(rid), dict) and rows[rid].get("verdict") == "PASS":
                 errs.append(f"lint-overruled: candidate {n} {rid} is PASS but prd_lint says {f}")
-        computed = "yes" if material_fail == 0 and critical == 0 and not findings else "no"
+        computed = "yes" if material_fail == 0 and critical == 0 and not findings and not pending_here else "no"
         declared = c.get("handover")
         if declared not in ("yes", "no"):
             errs.append(f"bad-manifest: candidate {n} handover must be yes or no")
@@ -195,16 +243,6 @@ def lint(path: Path) -> list[str]:
         if n not in scored:
             errs.append(f"missing-candidate: docs/prd/{own}/{n}.md is not scored")
 
-    qpath = path.parent / "questions.md"
-    qtext = qpath.read_text(encoding="utf-8") if qpath.is_file() else ""
-    if qpath.is_file():
-        errs += [f"question-log: {e}" for e in questions_lint.lint(qpath)]
-    blocking_open = []
-    for qid, body in questions_lint.blocks(qtext):
-        f = {mm.group(1).lower(): mm.group(2).strip()
-             for mm in re.finditer(r"^-[ \t]*([a-z-]+):[ \t]*(.*)$", body, re.M)}
-        if f.get("blocks", "").lower() == "true" and not f.get("answer"):
-            blocking_open.append(qid)
     skip = re.search(r"^red-team:\s*skip\b", qtext, re.M | re.I) is not None
 
     latest = max(on_disk) if on_disk else max(scored, default=1)

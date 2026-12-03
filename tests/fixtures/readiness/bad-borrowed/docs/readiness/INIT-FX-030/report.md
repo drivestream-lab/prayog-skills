@@ -156,6 +156,15 @@ RIVAL.
           "prose_id": "D-03",
           "quote": "D-03: accept, the browser owns the list"
         }
+      ],
+      "data_checks": [],
+      "input_checks": [
+        {
+          "input": "the name a user submits",
+          "holds": true,
+          "prose_id": "D-01",
+          "quote": "D-01 and nfr Security: the name is shown as text"
+        }
       ]
     }
   ],
