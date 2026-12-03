@@ -146,8 +146,23 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
         "C3"
       ],
       "question": "Which shape?",
-      "recommendation": "B",
-      "answer": "B \u2014 browser suggestions"
+      "recommendation": "B \u2014 fits the job with the least exposure",
+      "answer": "B \u2014 browser suggestions",
+      "scenario": "A returning visitor opens the page again.",
+      "options": [
+        {
+          "id": "A",
+          "text": "first option",
+          "pros": "simple",
+          "cons": "limited"
+        },
+        {
+          "id": "B",
+          "text": "second option",
+          "pros": "flexible",
+          "cons": "more work"
+        }
+      ]
     },
     {
       "id": "Q2",
@@ -156,8 +171,23 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
         "C5"
       ],
       "question": "Accept shared-device exposure and the read-as?",
-      "recommendation": "A",
-      "answer": "A \u2014 accept both"
+      "recommendation": "A \u2014 fits the job with the least exposure",
+      "answer": "A \u2014 accept both",
+      "scenario": "A returning visitor opens the page again.",
+      "options": [
+        {
+          "id": "A",
+          "text": "first option",
+          "pros": "simple",
+          "cons": "limited"
+        },
+        {
+          "id": "B",
+          "text": "second option",
+          "pros": "flexible",
+          "cons": "more work"
+        }
+      ]
     },
     {
       "id": "Q3",
@@ -166,8 +196,23 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
         "C7"
       ],
       "question": "Thresholds?",
-      "recommendation": "A",
-      "answer": "use your number"
+      "recommendation": "A \u2014 fits the job with the least exposure",
+      "answer": "use your number",
+      "scenario": "A returning visitor opens the page again.",
+      "options": [
+        {
+          "id": "A",
+          "text": "first option",
+          "pros": "simple",
+          "cons": "limited"
+        },
+        {
+          "id": "B",
+          "text": "second option",
+          "pros": "flexible",
+          "cons": "more work"
+        }
+      ]
     }
   ]
 }

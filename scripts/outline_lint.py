@@ -22,6 +22,10 @@ judge's job). Findings:
   parked-without-owner   a parked check without a parked entry naming who, by
                          when, and what happens if no
   borrowed-answer        a declared read outside the read scope
+  short-question / thin-option / bare-recommendation
+                         a question without scenario, two options with pros and
+                         cons, or a recommendation with a why
+                         (references/question-message.md)
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
@@ -116,6 +120,20 @@ def lint(path: Path) -> list[str]:
         qs[q["id"]] = q
         if blank(q.get("answer")):
             errs.append(f"asked-without-answer: {q['id']} has no answer")
+        for f in ("question", "scenario"):
+            if blank(q.get(f)):
+                errs.append(f"short-question: {q['id']} has no {f}")
+        opts = q.get("options")
+        if not isinstance(opts, list) or len(opts) < 2:
+            errs.append(f"thin-option: {q['id']} needs at least two options")
+        else:
+            for o in opts:
+                if not isinstance(o, dict) or any(blank(o.get(k)) for k in ("id", "text", "pros", "cons")):
+                    errs.append(f"thin-option: {q['id']} option {o.get('id') if isinstance(o, dict) else o!r} needs id, text, pros, cons")
+        rec = q.get("recommendation") if isinstance(q.get("recommendation"), str) else ""
+        rm = re.match(r"^([A-E])\b\s*[—\-:]?\s*(.*)$", rec.strip())
+        if not rm or len(rm.group(2).split()) < 4:
+            errs.append(f"bare-recommendation: {q['id']} recommendation needs an option and a why")
 
     def answered(qid, check: str, what: str) -> None:
         if not isinstance(qid, str) or qid not in qs:

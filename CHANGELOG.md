@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — one question shape for every skill
+
+- `references/question-message.md`: the shared question body (When, A/B/C
+  with pros and cons, example, recommendation and why) for every skill that
+  asks the person. Every question carries the full body, not only Q1
+  (`short-question`); a runtime question tool is only in addition.
+- `write-outline` and `run-readiness` use it instead of their own copies.
+- `scripts/questions_lint.py` validates readiness `questions.md`;
+  `outline_lint.py` validates manifest `questions[]` options, pros/cons and
+  recommendation why.
+
 ### Added — same outline behaviour on any capable model
 
 - `write-outline`: fixed § Sequence (read → challenge → ask Q1 and end the

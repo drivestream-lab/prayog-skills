@@ -136,33 +136,21 @@ that packs A/B/C into one paragraph is a failed run.
 Start **Q1 only** in this turn. Do not dump a finished log and stop.
 Do not say "grilling isn't installed."
 
-Each question in **chat** must use this body (blank lines required).
-Persist the same fields in `questions.md`:
-
-```
-## Q<n> of <total-known> — <short title>
-
-**When:** <scenario, one or two sentences>
-
-| | Choice | Pros | Cons |
-|---|---|---|---|
-| **A** | <what happens> | <one line> | <one line> |
-| **B** | <what happens> | <one line> | <one line> |
-| **C** | <what happens> | <one line> | <one line> |
-
-**Example to paste:** <one short paragraph for the next candidate>
-
-**Recommendation:** <A|B|C>
-**Why:** <why this option, not the others — two sentences max>
-
-Reply **A**, **B**, **C**, or your own wording. I wait. After you answer
-we lock it and take the next question.
-```
+Each question uses
+[`prayog-skills/references/question-message.md`](../../references/question-message.md)
+— read it before Q1. **Q1, Q2 and every later question carry the same full
+body in chat** (When, A/B/C table with pros and cons, example to paste,
+recommendation and why). A shorter follow-up is a failed run
+(`short-question`). A question tool, if your runtime has one, is only in
+addition to the chat body, never instead of it. Persist the same fields in
+`questions.md` (table above) and run
+`python prayog-skills/scripts/questions_lint.py docs/readiness/{id}/questions.md`
+after each write; fix every finding before you end the turn.
 
 After the PM replies: restated choice in one sentence, then **write
 `answer:` on that row in `questions.md` before claiming it is clerked**.
 A recap in chat with an empty `answer:` field is a failed run. Then the
-next question in a **new** message. Cap **10**.
+next question in a **new** message, **with the full body again**. Cap **10**.
 
 After the last answer of this set: recommend `/write-prd` **revise**
 latest `n`. Do not recommend `n+1` only because the answer is not yet

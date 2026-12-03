@@ -1,0 +1,63 @@
+# Question message (every skill that asks the person)
+
+One shape for every question any prayog skill puts to a person
+(`/write-outline`, `/run-readiness`, and every lane after them). Read this
+file before you ask Q1.
+
+## Rules
+
+1. **Every question carries the full body below** — Q1, Q2, and every
+   question after. A follow-up that drops the table, the pros and cons, or
+   the recommendation's why is a failed run (`short-question`).
+2. **One question per message.** A message with two `Q{n}` headings is a
+   failed run.
+3. **The body goes in chat.** If your runtime has a question tool (a picker
+   with option buttons), you may use it **in addition**, holding only the
+   option letters and short labels. It never replaces the chat body.
+4. **End your turn after the question**, and wait for the answer. Do not
+   write the artifact in the same turn as a question.
+5. **On the answer:** restate it in one sentence, record it in the skill's
+   log (the PM's own words, or the chosen option's full text when they reply
+   with a letter), then send the next question in a **new** message with the
+   full body again.
+6. **Persist the same fields** in the skill's log (`questions.md` for
+   readiness, the outline `manifest` `questions[]` for the outline). The
+   skill's validator checks every field.
+
+## Body
+
+```markdown
+## Q{n} of {total-known} — {short title}   (checks: C3)
+
+{the question, one line}
+
+**When:** {scenario: who, what happens, why the artifact cannot decide alone}
+
+| | Choice | Pros | Cons |
+|---|---|---|---|
+| **A** | {what happens} | {one line} | {one line} |
+| **B** | {what happens} | {one line} | {one line} |
+| **C** | {what happens} | {one line} | {one line} |
+
+**Example to paste:** {one short paragraph the next artifact can carry}
+
+**Recommendation:** {A|B|C}
+**Why:** {why this option and not the others — two sentences max}
+
+Reply **A**, **B**, **C**, or your own words. I'll wait.
+```
+
+`(checks: …)` names the challenge checks the question settles (outline);
+leave it out where the skill has none. Two options are allowed when only two
+are real; never pad with a strawman.
+
+## Fields to persist
+
+| Field | Rule |
+|---|---|
+| question | the one-line question |
+| scenario | the **When** line |
+| example | the **Example to paste** paragraph |
+| options | A/B/C, each with text, pros, cons |
+| recommendation | option id **and why** (not the letter alone) |
+| answer | the PM's words, or the chosen option's full text; empty until answered |

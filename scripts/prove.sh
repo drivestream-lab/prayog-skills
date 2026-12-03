@@ -96,6 +96,13 @@ check "outline_lint fails citing a non-live initiative" bash -c '! "$0" scripts/
 check "outline_lint fails citing _compare or transcripts" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-borrowed-transcript.md' "$PYTHON"
 check "outline_lint fails missing questions section" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-no-questions-section.md' "$PYTHON"
 check "outline_lint fails parked without owner" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-parked.md' "$PYTHON"
+check "outline_lint fails an option without pros and cons" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-thin-option.md' "$PYTHON"
+check "outline_lint fails a recommendation without a why" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-bare-recommendation.md' "$PYTHON"
+check "questions_lint passes a full questions log" "$PYTHON" scripts/questions_lint.py tests/fixtures/questions/good.md
+check "questions_lint fails a question missing a field" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-short.md' "$PYTHON"
+check "questions_lint fails an option without pros" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-no-pros.md' "$PYTHON"
+check "questions_lint fails a recommendation without a why" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-bare-rec.md' "$PYTHON"
+check "questions_lint fails a single option" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-one-option.md' "$PYTHON"
 check "prd_lint passes gate-due assumption before the gate" "$PYTHON" scripts/prd_lint.py tests/fixtures/prd/gate-due-open.md
 check "prd_lint --gate prd fails an open gate-due assumption" bash -c '! "$0" scripts/prd_lint.py --gate prd tests/fixtures/prd/gate-due-open.md' "$PYTHON"
 

@@ -27,16 +27,16 @@ decides (`decided-for-pm`).
 
 Follow these steps in order. They are not advice.
 
-1. **Read** only what § Read scope allows.
+1. **Read** only what § Read scope allows, plus
+   `prayog-skills/references/question-message.md`.
 2. **Challenge.** Run C1–C7. List every check whose must-ask trigger fires.
    Group checks that one question can settle (e.g. C6 + C7 thresholds).
 3. **Ask Q1 only**, in the § Question message shape. **End your turn.**
    Never call a write tool in the same turn as a question
-   (`outline-before-answers`). If your runtime has a question tool, put the
-   same content in it.
+   (`outline-before-answers`).
 4. **On each answer:** recap it in one sentence, then ask the next question
-   and end your turn — **one question per turn**. Do not ask two questions in
-   one message.
+   **with the full body again** and end your turn.
+   **One question per turn**: do not ask two questions in one message.
 5. **Write** `docs/outline/{id}.md` only when every listed question has the
    PM's answer. Each `asked` row in `challenge` names its question; the
    `questions` section quotes the answer; the `manifest` declares it all.
@@ -60,25 +60,12 @@ earlier answer is not this PM's answer (`borrowed-answer`).
 
 ### Question message
 
-Send exactly this shape, one question per message:
-
-```markdown
-**Q{n} — {short title}** (checks: C3)
-
-{one-line question}
-
-**Scenario:** {who, what happens, why the outline cannot decide alone}
-
-| Option | What it means | Pros | Cons |
-|---|---|---|---|
-| A | … | … | … |
-| B | … | … | … |
-| C | … | … | … |
-
-**Recommendation: {letter}** — {why, in one or two sentences}
-
-Reply A, B, C, or your own words. I'll wait.
-```
+Use [`prayog-skills/references/question-message.md`](../../references/question-message.md)
+for **every** question — read it before Q1. Q2 and every later question
+carry the same full body as Q1 (table with pros and cons, example,
+recommendation and why); a shorter follow-up is a failed run
+(`short-question`). A question tool, if your runtime has one, is only in
+addition to the chat body, never instead of it.
 
 ## Inputs
 
@@ -166,7 +153,12 @@ declare → validate → judge). Shape and closed vocabularies:
     "C7": {"verdict": "asked", "q": "Q4"}
   },
   "questions": [
-    {"id": "Q1", "checks": ["C3"], "question": "…", "recommendation": "B — why", "answer": "B — the PM's words"}
+    {"id": "Q1", "checks": ["C3"], "question": "…", "scenario": "…",
+     "options": [
+       {"id": "A", "text": "…", "pros": "…", "cons": "…"},
+       {"id": "B", "text": "…", "pros": "…", "cons": "…"}
+     ],
+     "recommendation": "B — why", "answer": "B — the PM's words, or option B's full text"}
   ]
 }
 ```
@@ -181,6 +173,7 @@ declare → validate → judge). Shape and closed vocabularies:
 | `thresholds[].for` | `success` (C7) / `kill` (C6); each names its `q` |
 | `challenge.C*.verdict` | `settled` / `asked` / `parked`; `asked` names its `q` |
 | `questions[].checks` | the C-checks this question settles |
+| `questions[]` fields | `question`, `scenario`, `options[]` (≥2, each `id`/`text`/`pros`/`cons`), `recommendation` (letter **and** why), `answer` |
 
 Declare honestly: `stands` for a line you changed, or `[]` exposures for a
 shape that exposes something, is the same failure as answering for the PM.

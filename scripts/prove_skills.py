@@ -163,7 +163,8 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
     for code in ("decided-for-pm", "asked-without-answer", "outline-before-answers",
                  "borrowed-answer", "outline_lint.py", "## Sequence", "### Read scope",
                  "### Question message", "End your turn", "### Manifest", "prompt-architecture.md",
-                 "\"effect\"", "\"exposures\"", "\"thresholds\""):
+                 "\"effect\"", "\"exposures\"", "\"thresholds\"", "question-message.md",
+                 "short-question", "with the full body again"):
         if code not in text:
             fail(f"write-outline: must carry {code}", errors)
     prove_reference(
@@ -479,6 +480,9 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must state it overrides grilling frontier rounds", errors)
     if "borrowed-answer" not in text:
         fail("run-readiness: must limit its read scope (borrowed-answer)", errors)
+    for code in ("question-message.md", "short-question", "questions_lint.py", "with the full body again"):
+        if code not in text:
+            fail(f"run-readiness: must carry {code}", errors)
     if "strawman-rival" not in text:
         fail("run-readiness: must refuse strawman-rival", errors)
     prove_reference(
@@ -517,8 +521,14 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: grilling chat template must show Why", errors)
     if "one question per turn" not in text.lower() and "Q1 only" not in text:
         fail("run-readiness: grilling must be one question per turn", errors)
-    if "| Choice | Pros | Cons |" not in text:
+    if "| Choice | Pros | Cons |" not in text and "question-message.md" not in text:
         fail("run-readiness: grilling chat must use a choice table", errors)
+    prove_reference(
+        "../references/question-message.md",
+        ["| Choice | Pros | Cons |", "**Why:**", "**Example to paste:**", "short-question",
+         "in addition", "full body", "One question per message"],
+        errors,
+    )
     if "revise" not in text.lower():
         fail("run-readiness: missing recommend revise latest n", errors)
     if "n+1" not in text:
