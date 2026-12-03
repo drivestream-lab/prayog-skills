@@ -484,7 +484,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
                  "## Sequence", "### Read scope", "## Next step", "### Manifest", "readiness_lint.py",
                  "prompt-architecture.md", "H1", "missing-row", "unquoted-verdict", "bad-severity",
                  "lint-overruled", "handover-mismatch", "wrong-next-step", "unnumbered-reasons",
-                 "answer-questions", "draft-rival", "\"recommend\""):
+                 "answer-questions", "draft-rival", "\"recommend\"", "body-not-shown"):
         if code not in text:
             fail(f"run-readiness: must carry {code}", errors)
     if "strawman-rival" not in text:
@@ -532,7 +532,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
     prove_reference(
         "../references/question-message.md",
         ["| Choice | Pros | Cons |", "**Why:**", "**Example to paste:**", "short-question",
-         "in addition", "full body", "One question per message", "no-picker", "**must** call it"],
+         "in addition", "full body", "One question per message", "no-picker", "**must** call it", "body-not-shown"],
         errors,
     )
     if "revise" not in text.lower():

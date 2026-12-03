@@ -50,9 +50,13 @@ Follow these steps in order. They are not advice.
    quote**. Count material FAILs and Critical. Handover **yes** = zero
    material FAILs, zero Critical, and a clean lint.
 4. **Questions.** Every FAIL that needs a PM decision becomes a
-   `questions.md` row (§ Questions). Ask **Q1 only**, in the full body of
-   `prayog-skills/references/question-message.md`, call your runtime's
-   question tool (picker) when it has one, and **end your turn**.
+   `questions.md` row (§ Questions). Ask **Q1 only**, exactly like
+   `/write-outline`: (a) write the **full body of
+   `prayog-skills/references/question-message.md` as chat text** — When,
+   A/B/C table with pros and cons, example, recommendation and why; (b) call
+   your runtime's question tool (picker) when it has one; (c) **end your
+   turn**. Writing the body only into `questions.md` is a failed run
+   (`body-not-shown`) — the file is the log, not the question.
    On each answer: one-sentence recap, clerk `answer:` in `questions.md`,
    run `questions_lint.py`, then the next question in a new message, with the full body again. Cap 10. Exhaust the known blocking frontier in this
    run.

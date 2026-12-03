@@ -11,7 +11,12 @@ file before you ask Q1.
    the recommendation's why is a failed run (`short-question`).
 2. **One question per message.** A message with two `Q{n}` headings is a
    failed run.
-3. **The body goes in chat, then the picker.** If your runtime has a
+3. **The body is visible chat text, in this order:** (a) the full body as
+   text in your reply, (b) then the picker, (c) then end the turn. The
+   person reads the chat, not your files: writing the body only to a file
+   (`questions.md`, a manifest) is a failed run (`body-not-shown`), even when
+   the file is complete. The log file is written **in addition**.
+   If your runtime has a
    question tool (a picker with option buttons — e.g. Cursor `AskQuestion`,
    Claude Code `AskUserQuestion`), you **must** call it for **every**
    question, right after the chat body, with the option letters and short

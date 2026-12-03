@@ -31,8 +31,9 @@ Follow these steps in order. They are not advice.
    `prayog-skills/references/question-message.md`.
 2. **Challenge.** Run C1–C7. List every check whose must-ask trigger fires.
    Group checks that one question can settle (e.g. C6 + C7 thresholds).
-3. **Ask Q1 only**, in the § Question message shape, then call your
-   runtime's question tool (picker) when it has one. **End your turn.**
+3. **Ask Q1 only**: (a) the full § Question message body as **chat
+   text**, (b) then your runtime's question tool (picker) when it has one,
+   (c) **end your turn** (`body-not-shown`, `no-picker`).
    Never call a write tool in the same turn as a question
    (`outline-before-answers`).
 4. **On each answer:** recap it in one sentence, then ask the next question

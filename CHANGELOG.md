@@ -9,6 +9,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed — the question picker is required when the runtime has one
 
+- `question-message.md`: the body is visible chat text first, then the
+  picker, then end the turn; a body written only to a file is
+  `body-not-shown`. run-readiness asks exactly like write-outline.
 - `question-message.md`: every question calls the runtime's question tool
   (Cursor `AskQuestion`, Claude Code `AskUserQuestion`) after the chat body
   (`no-picker`). write-outline and run-readiness say so at the ask step.
