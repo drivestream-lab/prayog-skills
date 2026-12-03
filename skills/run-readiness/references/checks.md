@@ -22,7 +22,11 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
    ("the brief says", "named in the brief") is a guess-point: raise it as a
    question (`blocks: true` when it changes what the visitor sees). Lint:
    `brief-only-why`.
-7. **Lint is evidence.** Every `prd_lint.py` finding fails its row; a table
+7. **Manifest honesty.** An artifact's `manifest` must agree with its
+   prose (e.g. an outline manifest saying `stands` for a line the prose
+   reverses, or `[]` exposures for a shape that exposes data). A mismatch is
+   a V2 / V4 **Critical** (`references/prompt-architecture.md`: Judge).
+8. **Lint is evidence.** Every `prd_lint.py` finding fails its row; a table
    PASS never overrules it. `WARN cites-superseded-prd` is a V2 finding.
 
 ## Pass 1 — delivery bar (R1–R15)

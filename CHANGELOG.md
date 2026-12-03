@@ -12,15 +12,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `write-outline`: fixed § Sequence (read → challenge → ask Q1 and end the
   turn → one question per turn → write → lint), § Question message template,
   § Read scope (`borrowed-answer`, ported from v0.5.6 prd-think NON-NEG 9).
-  Structured fields: `adjacent` Effect vocabulary, `exposures` table,
-  `threshold-source`, challenge `Trigger` and `Q` columns, `questions`
-  section with quoted PM answers, `status: questions-open` pause.
+  Decisions are declared in a `## manifest` json block (shapes, adjacent
+  effect vocabulary, exposures, thresholds, parked, challenge, questions with
+  quoted PM answers, read list, `questions-open` pause).
+- `references/prompt-architecture.md`: decide → declare → validate → judge,
+  the pattern every lane follows; validators check structure, never prose.
 - `challenge.md`: must-ask triggers read from those fields (C3 shapes, C5
   non-`stands` effects, C4 exposures, C6/C7 thresholds); answering one for
   the PM is `decided-for-pm`.
-- `scripts/outline_lint.py`: deterministic gate over the structured fields
+- `scripts/outline_lint.py`: validates the manifest with `json.loads` lookups
   (`decided-for-pm`, `asked-without-answer`, `questions-open`,
-  `borrowed-answer`, `parked-without-owner`, `bad-field`). 15 fixtures.
+  `borrowed-answer`, `parked-without-owner`, `bad-manifest`). 15 fixtures.
 - `write-prd` refuses `outline-not-ready` and limits its read scope;
   `run-readiness` limits its read scope.
 

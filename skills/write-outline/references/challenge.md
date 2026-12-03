@@ -29,17 +29,17 @@ obvious the answer looks to you. When a trigger fires, the verdict is
 **asked**: you put options and a recommendation to the PM, and the PM
 decides. Answering it yourself is `decided-for-pm`.
 
-| Check | Trigger — read from the outline's fields | Verdict |
+| Check | Trigger — read from the outline `manifest` | Verdict |
 |---|---|---|
-| C3 | The `job` shapes table has two or more rows (no-build counts) | asked — the PM picks the shape |
-| C5 | Any `adjacent` row whose Effect is not `stands` (live PRD or in-flight candidate) | asked — the PM accepts each change |
-| C4 | Any row in `exposures` (second person on a shared device sees data, data leaves the device, a visitor sees something they did not enter) | asked — the PM accepts or rejects it |
-| C6 / C7 | Any threshold, window or count in `kill-assumption` / `success-measure` | asked — `threshold-source: PM (Q{n})`; the PM may answer "use your number" |
+| C3 | `shapes` has two or more entries (no-build counts) | asked — the PM picks the shape |
+| C5 | Any `adjacent` entry whose `effect` is not `stands` (live PRD or in-flight candidate) | asked — the PM accepts each change |
+| C4 | Any entry in `exposures` (second person on a shared device sees data, data leaves the device, a visitor sees something they did not enter) | asked — the PM accepts or rejects it |
+| C6 / C7 | Any entry in `thresholds` (`kill` / `success`) | asked — the PM gives the number or answers "use your number" |
 
-Fill those fields honestly first, then the triggers follow. Writing
-`stands` for a line you changed, or leaving `exposures` empty when the
-shape exposes something, is the same failure as answering for the PM.
-`outline_lint.py` checks the fields; `/run-readiness` V2 checks their truth.
+Declare the manifest honestly first; the triggers follow from it. `stands`
+for a line you changed, or `[]` exposures when the shape exposes something,
+is the same failure as answering for the PM. `outline_lint.py` validates the
+manifest; `/run-readiness` V2 judges whether it matches the prose.
 
 `settled` is allowed only when no trigger fires for that check. `parked` is
 only for a fact the PM cannot answer (see above). One question may cover
@@ -55,6 +55,7 @@ turn and wait. Never write the outline in the same turn as a question.
 
 The outline's `challenge` section is a table: C1–C7, verdict
 (settled / asked / parked), one line of evidence. An `asked` row names its
-`Q{n}`; the `questions` section quotes the PM's answer. `outline_lint.py`
-fails a fired trigger whose check is not `asked` (`decided-for-pm`), and an
-`asked` row with no answered question (`asked-without-answer`).
+`Q{n}`; the `questions` section quotes the PM's answer; the `manifest`
+declares both. `outline_lint.py` fails a fired trigger whose check is not
+`asked` (`decided-for-pm`), and an `asked` check with no answered question
+(`asked-without-answer`).

@@ -1,200 +1,186 @@
 #!/usr/bin/env python3
-"""Mechanical outline checks for write-outline (and write-prd's input gate).
+"""Validate an outline's manifest (references/prompt-architecture.md: Validate).
 
 Usage: outline_lint.py docs/outline/{id}.md [...]
 
-Fails on:
-  missing-section        a required outline section heading is absent
-  missing-challenge      a C1–C7 row is absent or has no verdict
-  decided-for-pm         a must-ask trigger fired but its check is not `asked`.
-                         Triggers are read from structured fields, not prose:
-                           C3  the job shapes table has two or more rows
-                           C5  an `adjacent` row whose effect is not `stands`
-                           C4  any row in the `exposures` table
-                           C6/C7 a threshold whose `threshold-source` is not `PM (Q{n})`
-                         and a challenge row that declares `trigger: no` when the
-                         fields say yes
-  bad-field              an adjacent effect outside the vocabulary, or a section
-                         with a number but no `threshold-source:` line
-  asked-without-answer   an `asked` check has no question in `questions`, or that
-                         question's answer is empty
-  questions-open         frontmatter has `status: questions-open`
-  borrowed-answer        cites another initiative that is not a live PRD outside
-                         adjacent / challenge / questions, or cites a walk paper,
-                         transcript or _compare
-  parked-without-owner   a `parked` row lacks who, by when, or what if no
+The outline ends with `## manifest` holding one fenced json block. Every rule
+is a lookup over that manifest; nothing here judges the prose (that is the
+judge's job). Findings:
+
+  missing-section        a required prose section heading is absent
+  bad-manifest           no manifest, invalid json, missing key, or a value
+                         outside its vocabulary
+  questions-open         manifest status is questions-open
+  decided-for-pm         a must-ask trigger fired but its check is not asked:
+                           C3  two or more shapes
+                           C5  an adjacent entry whose effect is not stands
+                           C4  any exposure
+                           C6/C7 any kill / success threshold
+                         or a trigger item has no question
+  asked-without-answer   an asked check, or a trigger item, points at a question
+                         that does not list that check, or has no answer
+  parked-without-owner   a parked check without a parked entry naming who, by
+                         when, and what happens if no
+  borrowed-answer        a declared read outside the read scope
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
 
+import fnmatch
+import json
 import re
 import sys
 from pathlib import Path
 
 SECTIONS = [
     "job", "problem", "actors", "users", "outcome", "why-now", "non-goals",
-    "out-of-scope", "adjacent", "exposures", "kill-assumption", "success-measure",
-    "challenge", "questions",
+    "out-of-scope", "adjacent", "kill-assumption", "success-measure",
+    "challenge", "questions", "manifest",
 ]
+CHECKS = ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
+VERDICTS = {"settled", "asked", "parked"}
+STATUS = {"complete", "questions-open"}
 EFFECTS = {"stands", "reversed", "reversed-in-part", "amended", "read-as", "replaced"}
-PM_SOURCE = re.compile(r"^PM\s*\(Q\d+\)", re.I)
-VERDICTS = ("settled", "asked", "parked")
-NUMBER = re.compile(r"\d+\s*%|\b\d+\s*/\s*\d+\b|≥\s*\d|\b\d+\b")
-INIT = re.compile(r"\bINIT-[A-Z0-9]+-\d{3}\b")
-FORBIDDEN_SRC = re.compile(r"_compare/|agent-transcripts|docs/readiness/|docs/outline/INIT-", re.I)
-EMPTY = {"", "—", "-", "tbd", "pending", "none", "n/a"}
+SHAPE_VERDICTS = {"chosen", "not-chosen"}
+THRESHOLD_FOR = {"success": "C7", "kill": "C6"}
+READ_ALLOWED = [
+    "brief", "brief:*",
+    "docs/prd/INIT-*.md",          # live PRDs (C5)
+    "docs/prd/INIT-*/*.md",        # in-flight candidates, conflicts only
+    "config/service-catalog*.yaml",
+]
+EMPTY = {"", "-", "—", "tbd", "pending", "none", "n/a"}
 
 
-def frontmatter(text: str) -> dict[str, str]:
-    if not text.startswith("---"):
-        return {}
-    out = {}
-    for line in text.split("\n---\n", 1)[0].splitlines()[1:]:
-        if ":" in line:
-            k, v = line.split(":", 1)
-            out[k.strip()] = v.strip()
-    return out
+def sections(text: str) -> set[str]:
+    return {m.group(1).strip().lower() for m in re.finditer(r"^##\s+(.+?)\s*$", text, re.M)}
 
 
-def sections(body: str) -> dict[str, str]:
-    out: dict[str, str] = {}
-    parts = re.split(r"^##\s+(.+?)\s*$", body, flags=re.M)
-    for i in range(1, len(parts), 2):
-        out[parts[i].strip().lower()] = parts[i + 1]
-    return out
+def manifest(text: str) -> tuple[dict | None, str]:
+    m = re.search(r"^##\s+manifest\s*$.*?```json\s*\n(.*?)\n```", text, re.M | re.S)
+    if not m:
+        return None, "no ```json block under ## manifest"
+    try:
+        data = json.loads(m.group(1))
+    except json.JSONDecodeError as e:
+        return None, f"invalid json ({e.msg} at line {e.lineno})"
+    if not isinstance(data, dict):
+        return None, "manifest is not a json object"
+    return data, ""
 
 
-def table_rows(body: str) -> list[list[str]]:
-    rows = []
-    for line in body.splitlines():
-        if line.startswith("|") and not re.match(r"^\|\s*:?-", line):
-            rows.append([c.strip() for c in line.strip().strip("|").split("|")])
-    return rows
-
-
-def questions(body: str) -> dict[str, dict[str, str]]:
-    """### Q{n} blocks → {Qn: {checks, answer, ...}}."""
-    out: dict[str, dict[str, str]] = {}
-    for m in re.finditer(r"^###\s+(Q\d+)\b.*?$(.*?)(?=^###\s+Q\d+|\Z)", body, re.M | re.S):
-        fields = {}
-        for f in re.finditer(r"^-[ \t]*([a-z-]+):[ \t]*(.*)$", m.group(2), re.M):
-            fields[f.group(1).lower()] = f.group(2).strip()
-        out[m.group(1)] = fields
-    return out
+def blank(v) -> bool:
+    return not isinstance(v, str) or v.strip().strip('"').lower() in EMPTY
 
 
 def lint(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
-    fm = frontmatter(text)
-    body = text.split("\n---\n", 1)[-1] if text.startswith("---") else text
-    secs = sections(body)
     errs: list[str] = []
-
-    if fm.get("status", "").lower() == "questions-open":
-        errs.append("questions-open: status is questions-open; answer every question first")
+    have = sections(text)
     for name in SECTIONS:
-        if name not in secs:
+        if name not in have:
             errs.append(f"missing-section: {name}")
 
-    # challenge table: Check | Trigger | Verdict | Q | Evidence
-    rows = table_rows(secs.get("challenge", ""))
-    header = [h.lower() for h in rows[0]] if rows else []
-    ti = header.index("trigger") if "trigger" in header else None
-    vi = header.index("verdict") if "verdict" in header else None
-    qi = header.index("q") if "q" in header else None
-    verdict: dict[str, tuple[str, str]] = {}
-    declared: dict[str, str] = {}
-    qref: dict[str, str] = {}
-    for r in rows[1:]:
-        m = re.match(r"^(C[1-7])\b", r[0]) if r else None
-        if not m:
-            continue
-        c = m.group(1)
-        v = r[vi].lower() if vi is not None and vi < len(r) else ""
-        verdict[c] = (v if v in VERDICTS else "", " ".join(r))
-        declared[c] = r[ti].lower() if ti is not None and ti < len(r) else ""
-        qref[c] = r[qi] if qi is not None and qi < len(r) else ""
-    if rows and (ti is None or vi is None or qi is None):
-        errs.append("bad-field: challenge needs columns Check | Trigger | Verdict | Q | Evidence")
-    for c in ("C1", "C2", "C3", "C4", "C5", "C6", "C7"):
-        if c not in verdict or not verdict[c][0]:
-            errs.append(f"missing-challenge: {c} row absent or has no verdict")
-        elif declared.get(c) == "yes" and verdict[c][0] != "asked":
-            errs.append(f"decided-for-pm: {c} declares trigger yes but verdict is {verdict[c][0]}")
+    m, why = manifest(text)
+    if m is None:
+        errs.append(f"bad-manifest: {why}")
+        return errs
 
-    fired: dict[str, str] = {}
-    shapes = [r for r in table_rows(secs.get("job", ""))[1:] if r and r[0]]
+    def need(key: str, typ: type):
+        v = m.get(key)
+        if not isinstance(v, typ):
+            errs.append(f"bad-manifest: `{key}` must be a {typ.__name__}")
+            return typ()
+        return v
+
+    status = m.get("status")
+    if status not in STATUS:
+        errs.append(f"bad-manifest: status {status!r} not in {sorted(STATUS)}")
+    elif status == "questions-open":
+        errs.append("questions-open: answer every question, then set status complete")
+
+    shapes = need("shapes", list)
+    adjacent = need("adjacent", list)
+    exposures = need("exposures", list)
+    thresholds = need("thresholds", list)
+    parked = need("parked", list)
+    reads = need("read", list)
+    challenge = need("challenge", dict)
+    questions = need("questions", list)
+
+    qs: dict[str, dict] = {}
+    for q in questions:
+        if not isinstance(q, dict) or not isinstance(q.get("id"), str):
+            errs.append("bad-manifest: each question needs an id")
+            continue
+        qs[q["id"]] = q
+        if blank(q.get("answer")):
+            errs.append(f"asked-without-answer: {q['id']} has no answer")
+
+    def answered(qid, check: str, what: str) -> None:
+        if not isinstance(qid, str) or qid not in qs:
+            errs.append(f"decided-for-pm: {what} has no question (q: {qid!r})")
+            return
+        if check not in (qs[qid].get("checks") or []):
+            errs.append(f"asked-without-answer: {what} points at {qid}, which does not list {check}")
+
+    verdict: dict[str, str] = {}
+    for c in CHECKS:
+        row = challenge.get(c)
+        v = row.get("verdict") if isinstance(row, dict) else None
+        if v not in VERDICTS:
+            errs.append(f"bad-manifest: challenge.{c}.verdict {v!r} not in {sorted(VERDICTS)}")
+            continue
+        verdict[c] = v
+        if v == "asked":
+            answered(row.get("q"), c, f"challenge.{c}")
+
+    def must_ask(c: str, why: str) -> None:
+        if verdict.get(c) and verdict[c] != "asked":
+            errs.append(f"decided-for-pm: {c} is {verdict[c]} but {why}")
+
+    for s in shapes:
+        if not isinstance(s, dict) or s.get("verdict") not in SHAPE_VERDICTS:
+            errs.append(f"bad-manifest: shape {s!r} needs verdict in {sorted(SHAPE_VERDICTS)}")
     if len(shapes) >= 2:
-        fired["C3"] = f"the job shapes table has {len(shapes)} rows (the PM picks the shape)"
-    adj = table_rows(secs.get("adjacent", ""))
-    if adj:
-        ah = [h.lower() for h in adj[0]]
-        if "effect" not in ah:
-            errs.append("bad-field: adjacent needs an Effect column")
-        else:
-            ei = ah.index("effect")
-            for r in adj[1:]:
-                eff = re.sub(r"[*`]", "", r[ei]).strip().lower() if ei < len(r) else ""
-                if eff not in EFFECTS:
-                    errs.append(f"bad-field: adjacent effect {eff!r} not in {sorted(EFFECTS)}")
-                elif eff != "stands":
-                    fired.setdefault("C5", f"adjacent row {r[0]!r} has effect {eff}")
-    exp = [r for r in table_rows(secs.get("exposures", ""))[1:] if r and r[0]]
-    if exp:
-        fired["C4"] = f"exposures lists {len(exp)} row(s) ({exp[0][0][:50]!r})"
-    for check, sec in (("C6", "kill-assumption"), ("C7", "success-measure")):
-        body_s = secs.get(sec, "")
-        src = re.search(r"^-?\s*\**threshold-source\**:\s*(.+)$", body_s, re.M | re.I)
-        has_num = NUMBER.search(re.sub(r"^-?\s*\**threshold-source.*$", "", body_s, flags=re.M | re.I))
-        if has_num and not src:
-            errs.append(f"bad-field: {sec} holds a number but no `threshold-source:` line")
-        if src and not src.group(1).strip().lower().startswith("none") and not PM_SOURCE.match(src.group(1).strip()):
-            errs.append(f"decided-for-pm: {sec} threshold-source is {src.group(1).strip()!r}; a threshold comes from the PM (Q{{n}}), who may say 'use your number'")
-        elif src and PM_SOURCE.match(src.group(1).strip()):
-            fired.setdefault(check, f"{sec} threshold came from the PM")
-        elif has_num and not src:
-            fired[check] = f"{sec} holds a number with no PM source"
-    for c, why in fired.items():
-        v = verdict.get(c, ("", ""))[0]
-        if v and v != "asked":
-            errs.append(f"decided-for-pm: {c} is {v} but {why}")
-        elif declared.get(c) == "no":
-            errs.append(f"decided-for-pm: {c} declares trigger no but {why}")
+        must_ask("C3", f"{len(shapes)} shapes were considered (the PM picks the shape)")
+        for s in shapes:
+            if isinstance(s, dict) and s.get("verdict") == "chosen":
+                answered(s.get("q"), "C3", f"chosen shape {s.get('name')!r}")
 
-    qs = questions(secs.get("questions", ""))
-    covered: dict[str, str] = {}
-    for q, f in qs.items():
-        for c in re.findall(r"C[1-7]", f.get("checks", "")):
-            covered.setdefault(c, q)
-        ans = f.get("answer", "").strip().strip('"').lower()
-        if ans in EMPTY:
-            errs.append(f"asked-without-answer: {q} has no answer")
-    for c, (v, row) in verdict.items():
-        if v != "asked":
+    for a in adjacent:
+        eff = a.get("effect") if isinstance(a, dict) else None
+        if eff not in EFFECTS:
+            errs.append(f"bad-manifest: adjacent effect {eff!r} not in {sorted(EFFECTS)}")
+        elif eff != "stands":
+            must_ask("C5", f"adjacent {a.get('prd')} is {eff}")
+            answered(a.get("q"), "C5", f"adjacent {a.get('prd')} ({eff})")
+
+    for e in exposures:
+        if not isinstance(e, dict):
+            errs.append(f"bad-manifest: exposure {e!r} must be an object")
             continue
-        cited = [q for q in re.findall(r"\bQ\d+\b", qref.get(c, "") + " " + row) if q in qs]
-        cited_ok = any(not qs[q].get("checks") for q in cited)
-        if not (c in covered or cited_ok):
-            errs.append(f"asked-without-answer: {c} is asked but no question in `questions` covers it")
+        must_ask("C4", f"exposure {e.get('what')!r} for {e.get('who')!r}")
+        answered(e.get("q"), "C4", f"exposure {e.get('what')!r}")
 
-    for r in table_rows(secs.get("challenge", "")):
-        if r and re.match(r"^C[1-7]\b", r[0]) and any(c.lower() == "parked" for c in r[1:]):
-            row = " ".join(r)
-            has_by = re.search(r"\bby\b|\bbefore\b", row, re.I)
-            has_no = re.search(r"\bif (the answer is )?(no|not|false|refused)\b|\bif .{0,20}\bno\b", row, re.I)
-            if not (has_by and has_no):
-                errs.append(f"parked-without-owner: {r[0]} needs who, by when, and what if no")
-
-    own = path.stem
-    prd_root = path.resolve().parent.parent / "prd"
-    live = {p.stem for p in prd_root.glob("INIT-*.md")} if prd_root.is_dir() else set()
-    for name, sec in secs.items():
-        if name in ("adjacent", "challenge", "questions"):
+    for t in thresholds:
+        c = THRESHOLD_FOR.get(t.get("for")) if isinstance(t, dict) else None
+        if c is None:
+            errs.append(f"bad-manifest: threshold {t!r} needs for in {sorted(THRESHOLD_FOR)}")
             continue
-        for ref in set(INIT.findall(sec)) - {own} - live:
-            errs.append(f"borrowed-answer: section {name} cites {ref}, which is not a live PRD (conflicts belong in adjacent)")
-    for m in FORBIDDEN_SRC.finditer(body):
-        errs.append(f"borrowed-answer: cites {m.group(0)!r} (outside the read scope)")
+        must_ask(c, f"a {t['for']} threshold ({t.get('value')!r}) comes from the PM")
+        answered(t.get("q"), c, f"{t['for']} threshold")
+
+    for c, v in verdict.items():
+        if v != "parked":
+            continue
+        entry = next((p for p in parked if isinstance(p, dict) and p.get("check") == c), None)
+        if not entry or any(blank(entry.get(k)) for k in ("who", "by", "if_no")):
+            errs.append(f"parked-without-owner: {c} needs a parked entry with who, by, if_no")
+
+    for r in reads:
+        if not isinstance(r, str) or not any(fnmatch.fnmatch(r, pat) for pat in READ_ALLOWED):
+            errs.append(f"borrowed-answer: read {r!r} is outside the read scope")
 
     return list(dict.fromkeys(errs))
 

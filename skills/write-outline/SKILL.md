@@ -39,7 +39,7 @@ Follow these steps in order. They are not advice.
    one message.
 5. **Write** `docs/outline/{id}.md` only when every listed question has the
    PM's answer. Each `asked` row in `challenge` names its question; the
-   `questions` section quotes the answer.
+   `questions` section quotes the answer; the `manifest` declares it all.
 6. **Gate.** Run `python prayog-skills/scripts/outline_lint.py
    docs/outline/{id}.md` (or `scripts/outline_lint.py` in the skills repo)
    and fix every finding. Then stop. Next: `write-prd`.
@@ -123,16 +123,67 @@ Overlapping meaning (include both names; do not drop one):
 |---|---|
 | `why-now` | Date/trigger and what happens if nothing ships (C2) |
 | `kill-assumption` | `Fails if ___` with a threshold; evidence status of the brief's main claim (C6) |
-| `adjacent` | Table `PRD \| Line \| Effect \| Q \| Note`. Line is quoted. **Effect is one word** from: `stands`, `reversed`, `reversed-in-part`, `amended`, `read-as`, `replaced`. Any effect other than `stands` names its `Q{n}`. "None" when no live PRD line is touched (C5) |
-| `exposures` | Table `Exposure \| Who \| Accepted`: anything the shape lets someone see or send that they did not enter (second person on a shared device, data leaving the device). Accepted is `PM (Q{n})`. "None" when there is no exposure (C4) |
-| `challenge` | Table `Check \| Trigger \| Verdict \| Q \| Evidence` for C1–C7. Trigger is `yes`/`no` (references/challenge.md § Must-ask triggers). Verdict is `settled` / `asked` / `parked`. Trigger `yes` → verdict `asked` and a `Q{n}` |
-| `questions` | One block per question asked: `### Q{n} — title`, then `- checks:`, `- question:`, `- options:`, `- recommendation:`, `- answer:` (the PM's reply, quoted), `- round:`. "None" only when no must-ask trigger fired |
+| `adjacent` | Live PRD lines this initiative touches, quoted, with what happens to each (C5). "None" when no line is touched |
+| `challenge` | Table C1–C7: verdict (settled / asked / parked), `Q{n}`, one line of evidence |
+| `questions` | Each question asked, the options, the recommendation, and the PM's answer quoted |
+| `manifest` | **Last section.** One fenced `json` block declaring every decision (§ Manifest). The prose above is for people; the manifest is what `outline_lint.py` validates. They must agree: `/run-readiness` judges a manifest that contradicts the prose |
 
 `success-measure` names what is counted, threshold, window, and where the count
-lands (C7). `success-measure` and `kill-assumption` each end with a line
-`- threshold-source: PM (Q{n})` — the PM gave the number or said "use your
-number" — or `- threshold-source: none` when the section has no number. Never
-invent a threshold.
+lands (C7). Never invent a threshold: the PM gives it, or says "use your
+number" in answer to a question.
+
+### Manifest
+
+Architecture: `prayog-skills/references/prompt-architecture.md` (decide →
+declare → validate → judge). Shape and closed vocabularies:
+
+```json
+{
+  "id": "INIT-…",
+  "status": "complete",
+  "read": ["brief", "docs/prd/INIT-…-001.md", "config/service-catalog-….yaml"],
+  "shapes": [
+    {"name": "fill-on-load", "verdict": "not-chosen"},
+    {"name": "browser-suggestions", "verdict": "chosen", "q": "Q1"}
+  ],
+  "adjacent": [
+    {"prd": "INIT-…-001", "line": "quoted line", "effect": "reversed-in-part", "q": "Q2"}
+  ],
+  "exposures": [
+    {"what": "last name visible on load", "who": "second person on a shared device", "q": "Q3"}
+  ],
+  "thresholds": [
+    {"for": "success", "value": "15% of submits in 30 days", "q": "Q4"},
+    {"for": "kill", "value": "under 5% in 30 days", "q": "Q4"}
+  ],
+  "parked": [
+    {"check": "C6", "fact": "register licence", "who": "Legal", "by": "prd gate", "if_no": "first-party list"}
+  ],
+  "challenge": {
+    "C1": {"verdict": "settled"}, "C2": {"verdict": "settled"},
+    "C3": {"verdict": "asked", "q": "Q1"}, "C4": {"verdict": "asked", "q": "Q3"},
+    "C5": {"verdict": "asked", "q": "Q2"}, "C6": {"verdict": "asked", "q": "Q4"},
+    "C7": {"verdict": "asked", "q": "Q4"}
+  },
+  "questions": [
+    {"id": "Q1", "checks": ["C3"], "question": "…", "recommendation": "B — why", "answer": "B — the PM's words"}
+  ]
+}
+```
+
+| Key | Values |
+|---|---|
+| `status` | `complete` / `questions-open` (pause only) |
+| `read` | every file you read: `brief`, `docs/prd/INIT-*.md`, `docs/prd/INIT-*/{n}.md` (conflicts only), `config/service-catalog*.yaml` |
+| `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q` |
+| `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `q` |
+| `exposures[]` | anything the shape lets someone see or send that they did not enter; each names its `q`. `[]` when none |
+| `thresholds[].for` | `success` (C7) / `kill` (C6); each names its `q` |
+| `challenge.C*.verdict` | `settled` / `asked` / `parked`; `asked` names its `q` |
+| `questions[].checks` | the C-checks this question settles |
+
+Declare honestly: `stands` for a line you changed, or `[]` exposures for a
+shape that exposes something, is the same failure as answering for the PM.
 
 ## Stamp
 

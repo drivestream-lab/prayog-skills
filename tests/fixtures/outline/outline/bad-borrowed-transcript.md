@@ -8,20 +8,13 @@ role: product-manager
 # INIT-FX-010 — Remember the last name
 
 ## job
-Re-check a past name without retyping it.
-
-| Shape | Verdict |
-|---|---|
-| Fill on load | Not chosen by the PM (Q1) |
-| Browser suggestions | Chosen by the PM (Q1) |
-| No build | Not chosen by the PM (Q1) |
+Re-check a past name without retyping it. Shapes: fill on load, browser suggestions (chosen by the PM, Q1), no build.
 
 ## problem
-Returning visitors retype the name (see _compare/runs-009-010).
+Returning visitors retype the name.
 
 ## actors
-- Returning visitor: picks a past entry.
-- Second person on a shared device: sees past entries on focus (see exposures).
+Returning visitor; second person on a shared device sees past entries on focus (accepted, Q2).
 
 ## users
 Same as actors.
@@ -33,64 +26,151 @@ A returning visitor re-checks without typing.
 No trigger. Harm low.
 
 ## non-goals
-- Cross-device recall.
+Cross-device recall.
 
 ## out-of-scope
 Same as non-goals.
 
 ## adjacent
-| PRD | Line | Effect | Q |
-|---|---|---|---|
-| INIT-FX-000 | "Storing queries across visits." | stands | — |
-| INIT-FX-000 | "No suggestions." | read-as | Q2 |
-
-## exposures
-| Exposure | Who | Accepted |
-|---|---|---|
-| Past entries visible on focus | Second person on a shared device | PM (Q2) |
+INIT-FX-000 "No suggestions." is read as site-made suggestions only (Q2).
 
 ## kill-assumption
-Fails if fewer than 15% of submits are picked in 30 days.
-- threshold-source: PM (Q3)
+Fails if fewer than 5% of submits are picked in 30 days (Q3).
 
 ## success-measure
-- Counted: submits picked from a suggestion / all submits.
-- Threshold: 15% in 30 days. Lands in orange-man-api totals.
-- threshold-source: PM (Q3)
+Submits picked from a suggestion / all submits; 15% in 30 days (Q3); lands in orange-man-api totals.
 
 ## challenge
-| Check | Trigger | Verdict | Q | Evidence |
-|---|---|---|---|---|
-| C1 Job | no | settled | — | Job is re-check without typing; fill-on-load is one shape |
-| C2 Why now | no | settled | — | No trigger |
-| C3 Fork | yes | asked | Q1 | Three shapes |
-| C4 Actors | yes | asked | Q2 | Shared device exposure |
-| C5 Adjacent | yes | asked | Q2 | read-as on INIT-FX-000 |
-| C6 Kill | yes | asked | Q3 | Threshold from the PM |
-| C7 Success | yes | asked | Q3 | Threshold from the PM |
+| Check | Verdict | Q | Evidence |
+|---|---|---|---|
+| C1 | settled | — | Job is re-check without typing |
+| C2 | settled | — | No trigger |
+| C3 | asked | Q1 | Three shapes |
+| C4 | asked | Q2 | Shared device |
+| C5 | asked | Q2 | read-as INIT-FX-000 |
+| C6 | asked | Q3 | Kill threshold |
+| C7 | asked | Q3 | Success threshold |
 
 ## questions
+Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both. Q3 thresholds → "use your number".
 
-### Q1 — Which shape does the job
-- checks: C3
-- question: Fill on load, browser suggestions, or no build?
-- options: A fill on load / B browser suggestions / C no build
-- recommendation: B — nothing shows on load on a shared device
-- answer: B — "go with browser suggestions"
-- round: 1
-
-### Q2 — Shared device and the no-suggestions line
-- checks: C4, C5
-- question: Accept that a second person can see past entries, and read INIT-FX-000's line as site-made suggestions only?
-- options: A accept both / B reject / C amend INIT-FX-000
-- recommendation: A
-- answer: A — "accept both"
-- round: 1
-
-### Q3 — Thresholds
-- checks: C6, C7
-- question: What success and kill thresholds?
-- options: A 15% / 30 days / B 30% / 30 days / C your number
-- recommendation: A
-- answer: A — "use your number"
-- round: 1
+## manifest
+```json
+{
+  "id": "INIT-FX-010",
+  "status": "complete",
+  "read": [
+    "brief",
+    "docs/prd/INIT-FX-000.md",
+    "config/service-catalog.yaml",
+    "~/.cursor/projects/x/agent-transcripts/a.jsonl"
+  ],
+  "shapes": [
+    {
+      "name": "fill-on-load",
+      "verdict": "not-chosen"
+    },
+    {
+      "name": "browser-suggestions",
+      "verdict": "chosen",
+      "q": "Q1"
+    },
+    {
+      "name": "no-build",
+      "verdict": "not-chosen"
+    }
+  ],
+  "adjacent": [
+    {
+      "prd": "INIT-FX-000",
+      "line": "Storing queries across visits.",
+      "effect": "stands"
+    },
+    {
+      "prd": "INIT-FX-000",
+      "line": "No suggestions.",
+      "effect": "read-as",
+      "q": "Q2"
+    }
+  ],
+  "exposures": [
+    {
+      "what": "past entries visible on focus",
+      "who": "second person, shared device",
+      "q": "Q2"
+    }
+  ],
+  "thresholds": [
+    {
+      "for": "success",
+      "value": "15% / 30 days",
+      "q": "Q3"
+    },
+    {
+      "for": "kill",
+      "value": "<5% / 30 days",
+      "q": "Q3"
+    }
+  ],
+  "parked": [],
+  "challenge": {
+    "C1": {
+      "verdict": "settled"
+    },
+    "C2": {
+      "verdict": "settled"
+    },
+    "C3": {
+      "verdict": "asked",
+      "q": "Q1"
+    },
+    "C4": {
+      "verdict": "asked",
+      "q": "Q2"
+    },
+    "C5": {
+      "verdict": "asked",
+      "q": "Q2"
+    },
+    "C6": {
+      "verdict": "asked",
+      "q": "Q3"
+    },
+    "C7": {
+      "verdict": "asked",
+      "q": "Q3"
+    }
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "checks": [
+        "C3"
+      ],
+      "question": "Which shape?",
+      "recommendation": "B",
+      "answer": "B \u2014 browser suggestions"
+    },
+    {
+      "id": "Q2",
+      "checks": [
+        "C4",
+        "C5"
+      ],
+      "question": "Accept shared-device exposure and the read-as?",
+      "recommendation": "A",
+      "answer": "A \u2014 accept both"
+    },
+    {
+      "id": "Q3",
+      "checks": [
+        "C6",
+        "C7"
+      ],
+      "question": "Thresholds?",
+      "recommendation": "A",
+      "answer": "use your number"
+    }
+  ]
+}
+```

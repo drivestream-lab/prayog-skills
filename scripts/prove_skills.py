@@ -162,7 +162,8 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
         fail("write-outline: must refuse parked-without-owner", errors)
     for code in ("decided-for-pm", "asked-without-answer", "outline-before-answers",
                  "borrowed-answer", "outline_lint.py", "## Sequence", "### Read scope",
-                 "### Question message", "End your turn", "`exposures`", "threshold-source"):
+                 "### Question message", "End your turn", "### Manifest", "prompt-architecture.md",
+                 "\"effect\"", "\"exposures\"", "\"thresholds\""):
         if code not in text:
             fail(f"write-outline: must carry {code}", errors)
     prove_reference(
