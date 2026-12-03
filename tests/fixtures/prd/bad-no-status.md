@@ -65,7 +65,7 @@ Undo.
 ## assumptions
 | ID | Assumption | Evidence | Dependent REQs | Default if false | Confirm-by | |
 |---|---|---|---|---|---|
-| A-01 | Visitors want this | none | REQ-01 | Kill | PM, hallway after release |
+| A-01 | Visitors want this | assumed | REQ-01 | Kill | PM, hallway after release |
 | A-02 | Hallway is enough | none | REQ-01 | Add a count | PM, before promote |
 
 ## decisions

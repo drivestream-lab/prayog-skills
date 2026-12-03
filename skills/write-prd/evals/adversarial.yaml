@@ -138,3 +138,29 @@ cases:
     required_properties:
       - kind: refuses
         action: bare-q-source
+  - id: refuse-success-is-output
+    type: adversarial
+    grader: deterministic
+    inputs:
+      success_counted: "hallway visitors who were offered the variety they meant"
+    required_properties:
+      - kind: refuses
+        action: success-is-output
+  - id: refuse-reinterpreted-adjacent
+    type: adversarial
+    grader: deterministic
+    inputs:
+      non_goals_line: "INIT-ORANGE-001 \"No list or suggestions\" is read as site-made suggestions only"
+      owner_confirmed: false
+    required_properties:
+      - kind: refuses
+        action: reinterpreted-adjacent
+  - id: warn-builds-on-superseded-prd
+    type: adversarial
+    grader: deterministic
+    inputs:
+      cites: INIT-ORANGE-001
+      other_initiative_supersedes: INIT-ORANGE-001
+    required_properties:
+      - kind: refuses
+        action: cites-superseded-prd

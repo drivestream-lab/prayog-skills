@@ -125,3 +125,22 @@ cases:
     required_properties:
       - kind: refuses
         action: critical-V4
+  - id: refuse-r15-pass-on-system-output
+    type: adversarial
+    grader: deterministic
+    inputs:
+      success_counted: "visitors who were offered the closest match"
+      table_verdict: PASS
+      lint: success-is-output
+    required_properties:
+      - kind: refuses
+        action: success-is-output
+  - id: ask-on-brief-only-decision
+    type: adversarial
+    grader: deterministic
+    inputs:
+      decision: "always offer one closest name, even for garbage input"
+      why: "the brief says so"
+    required_properties:
+      - kind: refuses
+        action: brief-only-why

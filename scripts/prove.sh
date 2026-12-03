@@ -73,6 +73,14 @@ check "prd_lint fails override without answering readiness" bash -c '! "$0" scri
 check "prd_lint fails missing C1–C7 challenge" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-challenge.md' "$PYTHON"
 check "prd_lint fails replaces without supersedes" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-supersedes.md' "$PYTHON"
 check "prd_lint fails assumptions without status" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-no-status.md' "$PYTHON"
+check "prd_lint fails summary over 10 lines" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-summary-long.md' "$PYTHON"
+check "prd_lint fails checkable kill assumption confirmed after the gate" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-kill-after-gate.md' "$PYTHON"
+check "prd_lint fails before-promote assumption open whatever the evidence" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-assumed-open.md' "$PYTHON"
+check "prd_lint fails success that counts system output" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-success-output.md' "$PYTHON"
+check "prd_lint fails a decision whose only why is the brief" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-brief-why.md' "$PYTHON"
+check "prd_lint fails adjacent line read as without owner" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad-reinterpreted.md' "$PYTHON"
+check "prd_lint fails citing a PRD a live PRD supersedes" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd-cross/INIT-FX-002.md' "$PYTHON"
+check "prd_lint warns (passes) when only a candidate supersedes" bash -c '"$0" scripts/prd_lint.py tests/fixtures/prd-cross-candidate/INIT-FX-002.md | grep -q "WARN"' "$PYTHON"
 check "prd_lint passes gate-due assumption before the gate" "$PYTHON" scripts/prd_lint.py tests/fixtures/prd/gate-due-open.md
 check "prd_lint --gate prd fails an open gate-due assumption" bash -c '! "$0" scripts/prd_lint.py --gate prd tests/fixtures/prd/gate-due-open.md' "$PYTHON"
 

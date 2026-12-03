@@ -163,7 +163,8 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
     prove_reference(
         "write-outline/references/challenge.md",
         ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "Fails if", "where the count lands",
-         "who confirms", "by when", "answer\nis no"],
+         "who confirms", "by when", "answer\nis no", "checkable fact", "spike",
+         "is **asked**, not parked", "not the brief"],
         errors,
     )
 
@@ -241,7 +242,9 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
     if "never a bare `Q{n}`" not in text:
         fail("write-prd: decisions.source must not be a bare Q{n}", errors)
     for code in ("promote-why-empty", "override-unanswered", "assumption-open-at-gate",
-                 "missing-challenge", "missing-supersedes"):
+                 "missing-challenge", "missing-supersedes", "success-is-output",
+                 "kill-assumption-after-gate", "brief-only-why", "reinterpreted-adjacent",
+                 "summary-too-long", "cites-superseded-prd"):
         if code not in text:
             fail(f"write-prd: must refuse {code}", errors)
     prove_reference(
@@ -250,7 +253,9 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
          "`nfr`", "`contracts`", "`assumptions`", "`decisions`", "`success-measure`",
          "why it matters", "N/A", "Compact form", "form: compact", "Other areas N/A",
          "confirm-by", "## Self-contained", "bare `Q{n}`", "`summary`", "## Supersede",
-         "**status**", "**Waiting**", "never markup", "consent", "**outcome**", "challenge"],
+         "**status**", "**Waiting**", "never markup", "consent", "**outcome**", "challenge",
+         "**what the actor does**", "**kill assumption**", "**checkable fact**", "**read as**",
+         "confirmed by <owner of that PRD>"],
         errors,
     )
 
@@ -344,6 +349,8 @@ def prove_sync_tickets(text: str, errors: list[str]) -> None:
 
 
 def prove_sign_gate(text: str, errors: list[str]) -> None:
+    if "cites-superseded-prd" not in text:
+        fail("sign-gate: prd gate must refuse dropping a PRD another live PRD builds on", errors)
     if "superseded-prd" not in text or "supersedes:" not in text:
         fail("sign-gate: prd gate must drop the superseded PRD", errors)
     if "assumption-open-at-gate" not in text or "--gate" not in text:
@@ -417,6 +424,8 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
 
 
 def prove_check_stale(text: str, errors: list[str]) -> None:
+    if "cites-superseded" not in text:
+        fail("check-stale: must report PRDs citing a superseded PRD", errors)
     if "superseded pairs" not in text:
         fail("check-stale: must report superseded pairs", errors)
     if not (has_ci(text, "stale-signoff") or has_ci(text, "stale signoff")):
@@ -469,7 +478,8 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
          "V3 vague list", "immediately", "Either/or", "form: compact",
          "closed `OQ-*` still cited", "another candidate", "R7a", "R7b",
          "Waiting", "acceptance test", "is not a trigger".replace("is not a trigger", "names a decision"),
-         "**numbered**"],
+         "**numbered**", "success-is-output", "kill-assumption-after-gate", "brief-only-why",
+         "reinterpreted-adjacent", "cites-superseded-prd", "in-flight candidates"],
         errors,
     )
     if "docs/readiness/{id}/questions.md" not in text:

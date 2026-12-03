@@ -60,8 +60,10 @@ adjacent PRDs, ambiguity, intra-document, cross-references, rival
 integrity). Score each candidate **blind**, every row with **id + quote**.
 Read adjacent live PRDs in `docs/prd/*.md` for V2. Run
 `prayog-skills/scripts/prd_lint.py` on each candidate when it is on the path;
-its findings are evidence for the matching rows (V5, R7a, R8, missing
-challenge). A lint finding is never overruled by a PASS in the table.
+its findings are evidence for the matching rows (V5, R7a, R8, R15, V2,
+missing challenge). A lint finding is never overruled by a PASS in the
+table. Read `supersedes:` in in-flight candidate folders too: two
+initiatives that touch the same live PRD are a V2 finding.
 Recommend with **numbered** reasons.
 
 Score the **latest** `n` first (blind against the checks). Then:

@@ -167,7 +167,10 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    Refuse `unanswered-blocking-question` if a question has `blocks: true`
    and empty `answer`. Refuse `assumption-open-at-gate` (lint `--gate
    prd`). With `supersedes:`, drop the superseded PRD in the same change
-   (`superseded-prd`).
+   (`superseded-prd`). Before dropping it, run `prd_lint.py` on every other
+   live `docs/prd/*.md`; refuse `cites-superseded-prd` while another live
+   PRD still builds on the PRD being dropped (fix it first with
+   `/write-prd revise-live`).
 
 ## How to run
 

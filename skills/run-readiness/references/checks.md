@@ -18,6 +18,12 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
    pass 2. Prose summaries are not a handover signal.
 5. A FAIL whose fix needs a PM decision becomes a `questions.md` row
    (`blocks: true` when spec would guess a visitor-visible outcome).
+6. **The brief is not a reason.** A decision whose only why is the brief
+   ("the brief says", "named in the brief") is a guess-point: raise it as a
+   question (`blocks: true` when it changes what the visitor sees). Lint:
+   `brief-only-why`.
+7. **Lint is evidence.** Every `prd_lint.py` finding fails its row; a table
+   PASS never overrules it. `WARN cites-superseded-prd` is a V2 finding.
 
 ## Pass 1 — delivery bar (R1–R15)
 
@@ -32,21 +38,21 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
 | R7 | NFR | yes* | All eight areas specified or N/A with why (in `form: compact`, one shared why for the N/A areas is enough). *Material when an obvious surface is missing (user input shown back = security; data leaving the device = privacy) |
 | R7a | Visitor input shown back | yes | Any REQ that shows visitor text: Security row says "shown as text, never markup". Absent → FAIL (do not accept "accepts a name from any visitor") |
 | R7b | Device storage | yes | Anything kept on the visitor's device (marker, flag, list) states whether consent is needed and why. Absent → FAIL |
-| R8 | Assumptions | yes | Each has evidence status, dependent REQs, default if false, confirm-by, status |
+| R8 | Assumptions | yes | Each has evidence status, dependent REQs, default if false, confirm-by, status. A **kill assumption** (default kills the shape) with evidence `none` is confirmed by the prd gate or names a spike; "at ground-prd" or "after release" FAILS (`kill-assumption-after-gate`). A confirm-by that names promote holds whatever the evidence |
 | R9 | Open questions first-class | yes | Every guess-point is `OQ-*` with owner, blocking, required-by, default |
 | R10 | Non-goals load-bearing | yes | Adjacent surface + why; adjacent live PRD lines that change are named |
 | R11 | WHAT not HOW | yes | No control, layout, storage, route, framework in REQ text |
 | R12 | Whole product | yes | ≥1 journey / actor / negative / adjacent surface not in the brief or outline |
 | R13 | Seams match catalogue | no | Every CAP maps to a catalogue service |
 | R14 | CAP ↔ journey binding | yes | Every CAP lists ≥1 `J-*` or explicit defer; every cited `J-*` is defined |
-| R15 | Success measurable | yes | Counted thing, threshold, window, destination; destination consistent with `contracts` and `nfr`. Measures an outcome for the actor; an acceptance test ("100% match", "works in a staff check") FAILS |
+| R15 | Success measurable | yes | Counted thing, threshold, window, destination; destination consistent with `contracts` and `nfr`. Measures an outcome for the actor; an acceptance test ("100% match", "works in a staff check") FAILS. **The counted thing is something the actor does** (took the offer, picked, came back, finished). A count of what the system did ("were offered", "returned correct", match rate, accuracy) FAILS even when people are in the count (`success-is-output`) |
 
 ## Pass 2 — consistency (V1–V6)
 
 | ID | Check | Severity when it fails |
 |----|-------|------------------------|
 | V1 | **Purity** — REQ text is a requirement, not a solution or a design (v2 check 3) | Should fix |
-| V2 | **Adjacent PRDs** — no contradiction with a live PRD in `docs/prd/` (constraints, requirements, non-goals) unless the line is named in `non-goals` and `decisions` (v2 check 5) | **Critical** |
+| V2 | **Adjacent PRDs** — no contradiction with a live PRD in `docs/prd/` (constraints, requirements, non-goals) unless the line is named in `non-goals` and `decisions` (v2 check 5). A line **read as** something narrower ("read as site-made suggestions only") needs `confirmed by <owner of that PRD>` or a reverse/amend (`reinterpreted-adjacent`). Also read the `supersedes:` of **in-flight candidates** (`docs/prd/*/`): a PRD that builds on a PRD another initiative supersedes names that initiative and says what happens if it lands first (`cites-superseded-prd`) | **Critical** |
 | V3 | **Ambiguity** — scan every REQ, negative-path, nfr and success-measure cell for the vague list below, and for "same as / as before" pointing at behaviour not defined here or in a named PRD (v2 check 7) | **Critical** if spec would guess a visitor-visible outcome, else Should fix |
 | V4 | **Intra-document** — sections agree (e.g. success-measure needs a destination but `nfr` operations says "no server state"; `form: compact` claimed while data is stored or a second repo is touched) (v2 check 11, S2) | **Critical** |
 | V5 | **Cross-references** — every cited id (`CAP/REQ/J/CTR/OQ/A/D`) exists in this candidate (a closed `OQ-*` still cited fails); no citation of another candidate or of a walk-time paper (`readiness`, `outline`, bare `Q{n}`); no files outside the repo (v2 S3) | Should fix; **Critical** when the dangling text carries a visitor-visible rule |

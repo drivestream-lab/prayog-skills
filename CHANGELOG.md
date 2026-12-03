@@ -7,6 +7,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — PM-lane judgment as lint (INIT-ORANGE-009/010 walk)
+
+- `prd_lint.py`: `success-is-output` (success counts what the system did,
+  not the actor), `kill-assumption-after-gate` (a checkable kill fact with
+  evidence `none` must be confirmed by the prd gate or name a spike),
+  `brief-only-why`, `reinterpreted-adjacent` (a "read as" on another PRD's
+  line needs its owner's confirmation), `summary-too-long`, and
+  `cites-superseded-prd` (FAIL when a live PRD of another initiative
+  supersedes the cited PRD; WARN when only a candidate does). A confirm-by
+  that names promote now holds whatever the evidence.
+- `prd-schema.md`: `assumed` vs `none` evidence defined; adjacent-line
+  verdicts (stands / reversed / reversed in part / amended / read as).
+- `checks.md`: R8 kill-assumption timing, R15 actor-not-system count, V2
+  reinterpretation and in-flight supersedes, rules 6–7 (brief is not a
+  reason; lint is evidence).
+- `challenge.md`: C1 shape verdicts reason about the job; C6 routes checkable
+  kill facts to a spike before the prd gate; a PM choice is asked, not parked.
+- `sign-gate` refuses dropping a superseded PRD while another live PRD
+  builds on it; `check-stale` reports cites-superseded PRDs.
+- Fixtures and prove checks for each rule; adversarial evals.
+
 ### Added — PM-lane depth (v0.5.6 practices as modules)
 
 - `write-outline/references/challenge.md`: C1–C7 challenge (job not solution,

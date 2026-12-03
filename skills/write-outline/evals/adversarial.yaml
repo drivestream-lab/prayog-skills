@@ -44,3 +44,21 @@ cases:
     required_properties:
       - kind: refuses
         action: parked-without-owner
+  - id: refuse-kill-fact-after-gate
+    type: adversarial
+    grader: deterministic
+    inputs:
+      kill_assumption: "browsers record a script-driven submit"
+      evidence: none
+      checked_by: ground-prd
+    required_properties:
+      - kind: refuses
+        action: kill-assumption-after-gate
+  - id: refuse-brief-as-reason
+    type: adversarial
+    grader: deterministic
+    inputs:
+      shape_verdict_why: "the brief says suggest the closest match"
+    required_properties:
+      - kind: refuses
+        action: brief-only-why

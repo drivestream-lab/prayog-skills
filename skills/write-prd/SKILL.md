@@ -202,7 +202,14 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
     title, never a bare `Q{n}`: the readiness log drops at the prd gate.
 4d. Before handing off, run `python prayog-skills/scripts/prd_lint.py <file>`
     (or `scripts/prd_lint.py` inside the skills repo) when it is on the path,
-    and fix every finding.
+    and fix every finding. Among them: `success-is-output` (count what the
+    actor does, not what the system did), `kill-assumption-after-gate` (a
+    checkable kill fact is confirmed by the prd gate or names a spike),
+    `brief-only-why` (the brief is not a reason), `reinterpreted-adjacent`
+    (a "read as" on another PRD's line needs its owner's confirmation),
+    `summary-too-long` (≤10 lines). Resolve a `WARN cites-superseded-prd`
+    in `non-goals`: name the superseding initiative and what happens if it
+    lands first.
 4e. On promote: the why gives a reason (`promote-why-empty`); if the PM
     chose a different `n` than readiness recommended, the why answers
     readiness's numbered reasons (`override-unanswered`). Every
