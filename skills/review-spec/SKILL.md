@@ -89,7 +89,9 @@ placeholder filled (`{id}`, the real ADR paths — never a literal
   "read": ["docs/spec/INIT-XXX-001/spec.md", "docs/spec/INIT-XXX-001/manifest.yaml"],
   "rows": {
     "S1": {"verdict": "PASS", "quote": "<verbatim text from a package file>",
-           "source": "docs/spec/INIT-XXX-001/spec.md", "severity": "none"}
+           "source": "docs/spec/INIT-XXX-001/spec.md", "severity": "none"},
+    "S4": {"verdict": "PASS", "quote": "<…>", "source": "<…>", "severity": "none",
+           "covers": ["SD-01", "SD-02"]}
   },
   "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "S1 … (the row it comes from)"}]},
   "handoff": {"stage": "review-spec", "outcome": "pass", "next": "spec-pr-action"}
@@ -98,7 +100,7 @@ placeholder filled (`{id}`, the real ADR paths — never a literal
 
 | Key | Rule |
 |---|---|
-| `rows` | S1–S10, each with a contract `row_verdict`, a `quote` that occurs verbatim in its `source` file, and a contract `severity`: `none` for `PASS` / `N/A`, `should-fix` or `critical` for `FAIL`; S10 `FAIL` is `critical` |
+| `rows` | S1–S10, each with a contract `row_verdict`, a `quote` that occurs verbatim in its `source` file, and a contract `severity`: `none` for `PASS` / `N/A`, `should-fix` or `critical` for `FAIL`; S1, S7 and S10 `FAIL`s are `critical`. S4 `covers` every decision id (`unscored-decision`) |
 | `recommend` | `action` is a contract `review_action`, as derived; numbered `reasons`, each citing a row |
 | `handoff` | `outcome` from the contract `handoff.review_outcome`; `next` from the workflow |
 

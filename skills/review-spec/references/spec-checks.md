@@ -12,7 +12,7 @@ file states rules only.
 | **S1 Traceability is real** | For each in-scope REQ, the behaviour, the tasks and the tests together do what the REQ says — not just carry its id. | A REQ whose task builds something else, or whose test checks a neighbour |
 | **S2 Grounding holds** | Behaviour and interfaces agree with the as-built evidence; nothing assumes code that does not exist; out ids stay out. | A task modifying a function the grounding never found; a REQ quietly widened |
 | **S3 Interfaces** | Every provided or consumed contract has operation, request and response shape, errors and versioning, and agrees with the PRD contract and the other side. | An error case missing; a field the consumer cannot get |
-| **S4 ADR honesty** | Each `adr-required` decision names a real difference in system behaviour between its options, grounded in the code; nothing local and reversible is dressed up as an ADR; each `deferred-with-default` has an observable trigger. | Options that behave the same at run time; a trigger nobody can observe |
+| **S4 Decisions and ADR honesty** | **Every** decision is scored (the row's `covers` lists every `SD-nn`). Each `adr-required` decision names a real difference in system behaviour between its options, grounded in the code; nothing local and reversible is dressed up as an ADR; nothing hard to reverse — security, personal data, a contract with another service, store authority — is played down to `tdd-only`; each `deferred-with-default` has an observable trigger. | Options that behave the same at run time; a shared-secret callback or a store of personal data recorded as `tdd-only`; a trigger nobody can observe |
 | **S5 Tests assert behaviour** | Each test would fail if its behaviour were missing; the negative paths the spec names are tested; `passes_already` claims match the grounding. | A test that asserts a call happened, not its outcome; a refusal path untested |
 | **S6 Data** | Ownership, lifetime, migrations and retention match the PRD's data flows; nothing kept longer or wider than the PRD allows. | A new store the PRD did not declare |
 | **S7 Waves are buildable** | Dependencies and order let each wave be built and proved on its own; proofs are runnable commands. | A wave-1 task needing wave-2 output |
@@ -36,5 +36,7 @@ file states rules only.
 | any other `critical` `FAIL` | `findings` | `findings` → `/write-spec` |
 | otherwise | `pass` | `pass` → the spec pull request |
 
-S10 `FAIL` is always `critical`. Every reason in `recommend.reasons` cites
-the row it comes from (`S1`…`S10`).
+S1, S7 and S10 `FAIL`s are always `critical`: S1 and S7 leave a requirement
+unbuilt or unprovable (no task, no case, or a proof that never runs it), and
+S10 is the product boundary. Every reason in `recommend.reasons` cites the row
+it comes from (`S1`…`S10`).

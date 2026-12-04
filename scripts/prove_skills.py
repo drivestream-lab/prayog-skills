@@ -303,7 +303,7 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
          "### Question message", "spec_lint.py", "adr_lint.py", "references/spec-schema.md", "references/adr.md",
          "MADR 4.0", "tech-lead", "ungrounded-prd", "prd-not-from-meta", "untraced-req",
          "missing-interface", "unresolved-item", "unasked-owner-decision", "misrouted", "no-proof",
-         "thin-context", "borrowed-answer"],
+         "thin-context", "borrowed-answer", "Must-ask triggers", "unasked-disposition"],
         errors,
         label="v3 architecture",
     )

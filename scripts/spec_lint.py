@@ -20,6 +20,10 @@ Findings:
   unresolved-item        a grounding engineering item no decision resolves
   misrouted              a decision of a PM kind
   unasked-owner-decision an adr decision without the tech lead's answer
+  unasked-disposition    a decision a fact triggers (it touches a contract, shapes
+                         stored data, or is an interface while the PRD declares
+                         untrusted input or personal data) whose disposition the
+                         tech lead has not answered
   bad-decision           a disposition without its ADR, rationale, or risk/default/trigger
   adr                    an ADR file fails adr_lint
   bad-work-manifest      work-manifest identity or task shape
@@ -137,6 +141,19 @@ def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_sec
     return errs, tasks
 
 
+def trigger(d: dict, prd_m: dict) -> str:
+    """Why a decision's disposition is the tech lead's call, from facts; '' when no fact triggers it."""
+    ctr = [r for r in d.get("refs") or [] if str(r).startswith("CTR-")]
+    if ctr:
+        return f"touches {', '.join(ctr)} (crosses a service boundary)"
+    if d.get("kind") == "data-model":
+        return "shapes stored data"
+    personal = any(isinstance(f, dict) and f.get("basis") != "not-personal" for f in prd_m.get("data_flows") or [])
+    if d.get("kind") == "interface" and (prd_m.get("untrusted_input") or personal):
+        return "is an interface and the PRD declares untrusted input or personal data"
+    return ""
+
+
 def lint(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     secs = pm.sections(text)
@@ -161,6 +178,7 @@ def lint(path: Path) -> list[str]:
                        f"({gerrs[0] if gerrs else gm.get('verdict')})"]
     prd = pm.approved_prd(repo, own)
     prd_secs = pm.sections(prd.read_text(encoding="utf-8")) if prd else {}
+    prd_m = (pm.manifest(prd.read_text(encoding="utf-8"))[0] or {}) if prd else {}
     in_reqs = {r["id"] for r in gm.get("reqs") or [] if r.get("verdict") == "in"}
     contracts = {c["id"] for c in gm.get("contracts") or [] if c.get("role") in ("provider", "consumer")}
     eng_items = {i["id"] for i in gm.get("items") or [] if i.get("route") == "engineering"}
@@ -250,6 +268,11 @@ def lint(path: Path) -> list[str]:
         if (kind["ask"] == "always" or disp == "adr-required") and d.get("q") not in answered:
             errs.append(f"unasked-owner-decision: {did} ({d['kind']}) is owned by {kind['owner']}; "
                         f"name the answered question in docs/spec/{own}/questions.md")
+        elif d.get("q") not in answered:
+            why = trigger(d, prd_m)
+            if why:
+                errs.append(f"unasked-disposition: {did} ({d['kind']}) {why}; put its disposition "
+                            f"(adr-required or {disp}) to the tech lead as a question")
     errs += [f"unresolved-item: grounding item {i} (engineering) is resolved by no decision"
              for i in sorted(eng_items - resolved)]
 

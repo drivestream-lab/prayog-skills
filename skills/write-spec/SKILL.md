@@ -52,10 +52,19 @@ Follow these steps in order. They are not advice.
 5. **Decisions.** Every grounding `engineering` item and every choice steps
    3–4 forced becomes a decision `SD-nn` with a spec-lane kind (interface,
    data-model, module-boundary, adr, test-policy, wave-split) and a
-   disposition from [references/adr.md](references/adr.md). For an
-   `adr-required` decision, ask the **tech lead** in the § Question
-   message format, one per turn, and clerk the answer into
-   `docs/spec/{id}/questions.md` before writing the ADR.
+   disposition from [references/adr.md](references/adr.md).
+   **Must-ask triggers** decide which dispositions are the tech lead's call —
+   not your judgment of whether the answer is obvious. Ask the **tech lead**
+   (recommendation `adr-required` or the lighter disposition, with pros and
+   cons and the behaviour difference) when the decision:
+   - references a contract (`CTR-*`) — it crosses a service boundary;
+   - is `data-model` — it shapes stored data;
+   - is `interface` while the PRD declares untrusted input or personal data;
+   - is `adr` or `adr-required`.
+   One question per turn in the § Question message format; clerk each answer
+   into `docs/spec/{id}/questions.md` and name it in the decision's `q`
+   before writing the spec (`unasked-disposition`, `unasked-owner-decision`).
+   An `adr-required` answer means an ADR file.
 6. **Acceptance tests.** At least one `AT-nn` per in-scope REQ: given /
    when / then and the proof kind.
 7. **Waves and tasks.** Self-contained tasks: each names the files it
@@ -131,8 +140,9 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
    (`untraced-req`); every provided or consumed contract has an interface
    (`missing-interface`); every grounding engineering item is resolved by a
    decision (`unresolved-item`).
-3. ADR decisions are the tech lead's answer, never your choice
-   (`unasked-owner-decision`);
+3. ADR decisions, and the disposition of every triggered decision, are the
+   tech lead's answer, never your choice (`unasked-owner-decision`,
+   `unasked-disposition`);
    ADR files follow MADR 4.0 and pass `adr_lint.py`; an accepted ADR is never
    edited.
 4. No product decision in the spec (`misrouted`).

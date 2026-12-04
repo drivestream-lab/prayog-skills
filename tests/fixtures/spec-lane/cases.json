@@ -582,6 +582,82 @@
   "expect": "misrouted"
  },
  {
+  "name": "spec unasked-disposition (contract)",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "decisions",
+     0,
+     "q"
+    ]
+   }
+  ],
+  "expect": "unasked-disposition"
+ },
+ {
+  "name": "spec unasked-disposition (data-model)",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "decisions"
+    ],
+    "value": {
+     "id": "SD-03",
+     "kind": "data-model",
+     "disposition": "tdd-only",
+     "refs": [
+      "REQ-03"
+     ],
+     "rationale": "refusals counted in memory"
+    }
+   },
+   {
+    "op": "replace",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "old": "## acceptance-tests",
+    "new": "SD-03 (data-model, tdd-only).\n\n## acceptance-tests"
+   }
+  ],
+  "expect": "unasked-disposition"
+ },
+ {
+  "name": "spec untriggered decision needs no question",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "decisions"
+    ],
+    "value": {
+     "id": "SD-03",
+     "kind": "wave-split",
+     "disposition": "tdd-only",
+     "refs": [
+      "REQ-03"
+     ],
+     "rationale": "one wave"
+    }
+   },
+   {
+    "op": "replace",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "old": "## acceptance-tests",
+    "new": "SD-03 (wave-split, tdd-only).\n\n## acceptance-tests"
+   }
+  ]
+ },
+ {
   "name": "spec thin-context",
   "run": "spec_lint",
   "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
@@ -1082,6 +1158,82 @@
    }
   ],
   "expect": "unanchored-reason"
+ },
+ {
+  "name": "review unscored-decision",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S4",
+     "covers"
+    ],
+    "value": [
+     "SD-02"
+    ]
+   }
+  ],
+  "expect": "unscored-decision"
+ },
+ {
+  "name": "review s7-not-critical",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S7",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S7",
+     "severity"
+    ],
+    "value": "should-fix"
+   }
+  ],
+  "expect": "bad-severity"
+ },
+ {
+  "name": "review s1-not-critical",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S1",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S1",
+     "severity"
+    ],
+    "value": "should-fix"
+   }
+  ],
+  "expect": "bad-severity"
  },
  {
   "name": "review lint-overruled",

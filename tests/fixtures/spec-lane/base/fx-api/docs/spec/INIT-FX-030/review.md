@@ -57,7 +57,11 @@ pass.
       "verdict": "PASS",
       "quote": "Chosen option: \"typed error body\", because the consumer can show the reason without guessing.",
       "source": "docs/specification/adr/adr-0001-typed-error-body.md",
-      "severity": "none"
+      "severity": "none",
+      "covers": [
+        "SD-01",
+        "SD-02"
+      ]
     },
     "S5": {
       "verdict": "PASS",

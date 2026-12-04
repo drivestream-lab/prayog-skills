@@ -15,7 +15,9 @@ Findings:
   missing-row       a row S1–S10 without a PASS / FAIL / N/A verdict
   unquoted-verdict  a row whose quote is empty or does not occur in its source
   bad-severity      a FAIL without should-fix / critical, a PASS / N/A with one,
-                    or an S10 FAIL that is not critical
+                    or an S1 / S7 / S10 FAIL that is not critical (S1 and S7
+                    leave a REQ unprovable; S10 is the product boundary)
+  unscored-decision S4 does not cover every spec decision
   lint-overruled    the recommendation is pass while spec_lint or tests_lint fail
   wrong-next-step   recommend.action differs from what the rows require
   unnumbered-reasons / unanchored-reason
@@ -39,6 +41,8 @@ SKILL = "review-spec"
 SECTIONS = ("summary", "rows", "recommendation", "manifest")
 ROWS = [f"S{i}" for i in range(1, 11)]
 ANCHOR = re.compile(r"\bS(?:10|[1-9])\b")
+CRITICAL_WHY = {"S1": "a REQ is not built or tested as written", "S7": "a wave cannot prove its REQs",
+                "S10": "a product decision made by engineering"}
 FIXED_READS = ["../*-meta/docs/prd/{own}.md", "docs/spec/{own}/*", "docs/grounding/{own}/*", "tests/*",
                "docs/specification/*"]
 
@@ -74,8 +78,8 @@ def lint(path: Path) -> list[str]:
         v, sev, quote, src = row["verdict"], row.get("severity"), row.get("quote"), row.get("source")
         if sev not in pm.vocab("severity") or (v == "FAIL") == (sev == "none"):
             errs.append(f"bad-severity: {rid} {v} with severity {sev!r}")
-        if rid == "S10" and v == "FAIL" and sev != "critical":
-            errs.append("bad-severity: an S10 FAIL (product boundary) is always critical")
+        if rid in ("S1", "S7", "S10") and v == "FAIL" and sev != "critical":
+            errs.append(f"bad-severity: an {rid} FAIL is always critical ({CRITICAL_WHY[rid]})")
         s10_fail |= rid == "S10" and v == "FAIL"
         critical |= v == "FAIL" and sev == "critical"
         in_scope = isinstance(src, str) and pm.read_scope([src], scope, own) == []
@@ -84,6 +88,13 @@ def lint(path: Path) -> list[str]:
         if pm.blank(quote) or body is None or squash(quote) not in squash(body):
             errs.append(f"unquoted-verdict: {rid} quote does not occur verbatim in its source {src!r}")
 
+    spec_m = pm.manifest((repo / "docs" / "spec" / own / "spec.md").read_text(encoding="utf-8"))[0] or {} \
+        if (repo / "docs" / "spec" / own / "spec.md").is_file() else {}
+    decision_ids = {d.get("id") for d in spec_m.get("decisions") or [] if isinstance(d, dict)}
+    covers = set((rows.get("S4") or {}).get("covers") or []) if isinstance(rows.get("S4"), dict) else set()
+    if decision_ids - covers:
+        errs.append(f"unscored-decision: S4 covers {sorted(covers)}; it must score every decision "
+                    f"{sorted(decision_ids)}")
     need = "back-to-pm" if s10_fail else "findings" if critical or lint_errs else "pass"
     rec = m.get("recommend") if isinstance(m.get("recommend"), dict) else {}
     action = rec.get("action")
