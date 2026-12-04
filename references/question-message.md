@@ -21,7 +21,9 @@ facts decide**: when the files settle it, act and say so in one line.
    option letters, short labels, the recommendation and a free-text choice.
 3. **End the turn.** Never write a file in a question turn; clerk the
    question and its answer together in the turn that receives the answer.
-4. One question per turn; the next one carries the full body again.
+4. **On each answer:** recap it in one sentence, clerk the question and the
+   answer, then ask the next question **with the full body again** and end
+   the turn. One question per turn. Q2 and every later question carry the same full body as Q1 (table with pros and cons, example, recommendation and why); a shorter follow-up is a failed run (`short-question`). If your runtime has a question tool, call it for every question after the chat body so the person can pick (`no-picker`); it never replaces the body.
 
 Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
 

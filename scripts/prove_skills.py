@@ -301,6 +301,19 @@ def prove_asks_cite_the_module(name: str, text: str, errors: list[str]) -> None:
             return
 
 
+def prove_followups_keep_the_body(name: str, text: str, errors: list[str]) -> None:
+    """A skill that asks several questions keeps the full body on Q2 and later (short-question).
+
+    The PM lane learned this the hard way: models give Q1 the full body and
+    drop it afterwards unless the skill itself says Q2 and later carry it.
+    """
+    flat = " ".join(text.split())
+    if "one per turn" in flat.lower() or "one question per turn" in flat.lower():
+        for needle in ("Q2 and every later question", "short-question", "with the full body again"):
+            if needle not in flat:
+                fail(f"{name}: asks several questions but lacks {needle!r} — follow-ups would lose the body", errors)
+
+
 def prove_write_spec(text: str, errors: list[str]) -> None:
     require_all(
         "write-spec",
@@ -706,6 +719,7 @@ def main() -> int:
         prove_review_spec(texts["review-spec"], errors)
     for skill_name, skill_text in texts.items():
         prove_asks_cite_the_module(skill_name, skill_text, errors)
+        prove_followups_keep_the_body(skill_name, skill_text, errors)
     if "write-prd" in texts:
         prove_write_prd_baton(texts["write-prd"], errors)
     if "write-spec" in texts:

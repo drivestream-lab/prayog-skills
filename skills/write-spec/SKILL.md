@@ -67,8 +67,11 @@ Follow these steps in order. They are not advice.
    viable options under the PRD and contracts, a run-time difference, needed
    by later initiatives, one concern not already recorded) — say which parts
    it passes. Options that break the PRD or a contract are not options.
-   Ask (`question-message.md` § Asking): full body as chat text, then the
-   picker, then end the turn — one per turn; clerk each answer
+   Ask (`question-message.md` § Asking): **Q1 only** in this turn — full
+   body as chat text, then the picker, then end the turn. **On each
+   answer:** recap it in one sentence, then ask the next question **with the
+   full body again** and end the turn (`short-question`); one per turn;
+   clerk each answer
    into `docs/spec/{id}/questions.md` and name it in the decision's `q`
    before writing the spec (`unasked-disposition`, `unasked-owner-decision`).
    An `adr-required` answer means an ADR file with its `concern`; first read
@@ -103,12 +106,16 @@ every file read in the manifest `read` list.
 
 ### Question message
 
-Use `prayog-skills/references/question-message.md` for every question to
-the tech lead: full body in chat (the decision, a scenario and an
-example built from this PRD and this repo, options with pros and cons and
-the behaviour difference between them, recommendation and why), then the
-runtime's question tool when it has one, then end the turn. `raiser` is
-`tech-lead`.
+Use `prayog-skills/references/question-message.md` for **every** question
+to the tech lead — read it before Q1: full body in chat (the decision, a
+scenario and an example built from this PRD and this repo, options with
+pros and cons and the behaviour difference between them, recommendation
+and why), then the runtime's question tool, then end the turn. Q2 and every later question
+carry the same full body as Q1 (table with pros and cons, example,
+recommendation and why); a shorter follow-up is a failed run
+(`short-question`). If your runtime has a question tool, call it for every
+question after the chat body so the person can pick (`no-picker`); it never
+replaces the body. `raiser` is `tech-lead`.
 
 ## End of run
 
