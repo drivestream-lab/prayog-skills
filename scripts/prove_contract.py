@@ -639,6 +639,19 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             continue
         if node.get("lane") != lane_of.get(name):
             fail(f"workflow node {name} lane {node.get('lane')!r} != contract lane {lane_of.get(name)!r}", errors)
+    close = contract.get("close") or {}
+    points = close.get("drop_points") or {}
+    for key in set(close.get("drop") or {}) | {a.get("drop-at") for a in (contract.get("artifacts") or {}).values()
+                                                 if a.get("drop-at")}:
+        dp = points.get(key)
+        if not isinstance(dp, dict):
+            fail(f"drop point {key!r} names no workflow step (close.drop_points)", errors)
+        elif dp.get("outcome") not in ((nodes.get(dp.get("node")) or {}).get("outcomes") or {}):
+            fail(f"drop point {key!r} → {dp.get('node')}/{dp.get('outcome')} is not a workflow outcome", errors)
+    item = re.compile((contract.get("item_id") or {}).get("pattern") or "^$")
+    for sample in ("INIT-FX-030", "INIT-ORANGE-023", "demo-item-a1b2"):
+        if not item.fullmatch(sample):
+            fail(f"item_id.pattern rejects {sample!r}", errors)
     vocab = (contract.get("manifest") or {}).get("vocab") or {}
     # each judge / verdict vocabulary maps to outcomes the workflow node has
     for key, vocab_key, extra, node in (("readiness_outcome", "recommend_action", set(), "run-readiness"),

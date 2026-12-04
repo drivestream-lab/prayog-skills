@@ -39,8 +39,8 @@ Decisions and the id graph only — never REQ text.
 
 ```json
 {
-  "id": "INIT-…", "candidate": 1, "supersedes": null,
-  "read": ["docs/outline/INIT-….md", "docs/prd/INIT-…-001.md"],
+  "id": "<id>", "candidate": 1, "supersedes": null,
+  "read": ["docs/outline/<id>.md", "docs/prd/<other-id>.md"],
   "outline_questions": ["Q1", "Q2"],
   "ids": {
     "caps": [{"id": "CAP-01", "journeys": ["J-01"]}],
@@ -61,7 +61,7 @@ Decisions and the id graph only — never REQ text.
   "nfr": {"areas": {"security": "specified", "reliability": "specified", "performance": "specified",
                     "observability": "specified", "privacy": "specified", "migration": "n/a",
                     "rollback": "specified", "operations": "specified"}},
-  "adjacent": [{"prd": "INIT-…-001", "line": "quoted line", "effect": "reversed-in-part", "decision": "D-02"}],
+  "adjacent": [{"prd": "<other-id>", "line": "quoted line", "effect": "reversed-in-part", "decision": "D-02"}],
   "exposures": [{"what": "…", "who": "…", "decision": "D-03"}],
   "assumptions": [{"id": "A-01", "evidence": "none", "kills_shape": true,
                    "confirm_by": {"who": "<role>", "stage": "spike"}, "status": "open"}],
@@ -77,7 +77,7 @@ Decisions and the id graph only — never REQ text.
 |---|---|
 | `candidate` | the candidate `n`; `null` on the live PRD (must match frontmatter) |
 | `supersedes` | `INIT-…` this PRD replaces, or `null` (must match frontmatter) |
-| `read` | every file read: `brief`, own outline, live `docs/prd/INIT-*.md`, own candidates and readiness papers, other in-flight candidates (conflicts only), `config/service-catalog*.yaml` |
+| `read` | every file read: `brief`, own outline, live `docs/prd/*.md`, own candidates and readiness papers, other in-flight candidates (conflicts only), `config/service-catalog*.yaml` |
 | `outline_questions` | every question id in the outline manifest; each becomes a decision with that `q` (`[]` with no outline) |
 | `ids.*` | exactly the ids defined in the prose tables (`manifest-drift`); every CAP has ≥1 REQ and ≥1 journey |
 | `reqs[].evidence` | `unit` / `live` / `inspection` |

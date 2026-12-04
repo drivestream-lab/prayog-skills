@@ -19,9 +19,9 @@ example from **this** PRD and this repo; this file states rules only.
 
 ```json
 {
-  "prd": "INIT-XXX-001",
+  "prd": "<id>",
   "prd_source": {"repo": "<owner>/<meta>", "via": "pr", "pr": 4, "sha": "<40-hex merge commit>"},
-  "read": ["docs/grounding/INIT-XXX-001/prd.md", "<source_root>/<module>"],
+  "read": ["docs/grounding/<id>/prd.md", "<source_root>/<module>"],
   "caps": [
     {"id": "CAP-01", "verdict": "in", "why": "<what this repo builds for it>"}
   ],

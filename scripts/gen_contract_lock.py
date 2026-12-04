@@ -50,6 +50,8 @@ def build() -> dict:
                                 if k in ("action", "apply_labels", "commit_workspace")}} if node.get("forge") else {})
                   for name, node in (workflow.get("nodes") or {}).items()},
         "skill_roles": skill_roles(workflow),
+        "item_id": contract["item_id"],
+        "drop_points": contract["close"]["drop_points"],
     }
 
 

@@ -20,9 +20,6 @@ LOCK = ROOT / "delivery-contract.lock.json"
 
 ID = re.compile(r"\b(CAP|REQ|J|CTR|OQ|A|D)-(\d{2})\b")
 DEF_ROW = re.compile(r"^\|\s*((?:CAP|REQ|J|CTR|OQ|A|D)-\d{2})\s*\|", re.M)
-EXTERNAL = re.compile(r"\bINIT-[A-Z0-9]+-\d{3}\s+((?:CAP|REQ|J|CTR|OQ|A|D)-\d{2})\b")
-SHORT_EXTERNAL = re.compile(r"(?<![-\w])\d{3}\s+((?:CAP|REQ|J|CTR|OQ|A|D)-\d{2})\b")
-INIT = re.compile(r"^INIT-[A-Z0-9]+-\d{3}$")
 QID = re.compile(r"^Q\d+$")
 ID_KINDS = {"CAP": "caps", "REQ": "reqs", "J": "journeys", "CTR": "contracts",
             "OQ": "open_questions", "A": "assumptions", "D": "decisions"}
@@ -288,11 +285,43 @@ def applies_to(q: dict, default: int) -> set[int]:
 
 # --- paths ------------------------------------------------------------------
 
+def item_id_ok(iid: str) -> bool:
+    """A work item id matches the contract's item_id pattern."""
+    c = contract()["item_id"]
+    return len(iid) <= int(c.get("max_length", 64)) and re.fullmatch(c["pattern"], iid) is not None
+
+
 def initiative_of(path: Path) -> tuple[Path, str]:
-    """(docs/prd root, initiative id) for a live PRD or a candidate file."""
-    if INIT.match(path.parent.name):
+    """(docs/prd root, item id): a candidate docs/prd/{id}/{n}.md takes its folder's name."""
+    if path.stem.isdigit():
         return path.parent.parent, path.parent.name
     return path.parent, path.stem
+
+
+def prd_items(root: Path) -> list[Path]:
+    """Live PRDs and candidates under a docs/prd root, whatever the programme's id scheme."""
+    return sorted(p for p in list(root.glob("*.md")) + list(root.glob("*/*.md"))
+                  if item_id_ok(initiative_of(p)[1]))
+
+
+def external_refs(prose: str, known: set[str], own: str) -> tuple[set[int], list[str]]:
+    """Positions of another PRD's ids written as `<id> REQ-nn`, and short forms
+    (`<last part of an id> REQ-nn`) that leave the PRD ambiguous."""
+    ids = r"(?:CAP|REQ|J|CTR|OQ|A|D)-\d{2}"
+    starts: set[int] = set()
+    short: list[str] = []
+    others = sorted(known - {own}, key=len, reverse=True)
+    if others:
+        for mm in re.finditer(r"(?<![\w-])(" + "|".join(map(re.escape, others)) + r")\s+(" + ids + r")\b", prose):
+            starts.add(mm.start(2))
+    tails = {k.rsplit("-", 1)[-1] for k in others}
+    tails = {t for t in tails if t and t != own.rsplit("-", 1)[-1]}
+    if tails:
+        for mm in re.finditer(r"(?<![\w-])(" + "|".join(map(re.escape, sorted(tails))) + r")\s+(" + ids + r")\b", prose):
+            if mm.start(2) not in starts:
+                short.append(mm.group(0))
+                starts.add(mm.start(2))
+    return starts, short
 
 
 def read_scope(reads, patterns: list[str], own: str) -> list[str]:

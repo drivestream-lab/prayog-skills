@@ -85,7 +85,7 @@ tests directories, its `docs/specification/` (as-built, ADRs), its
 `.harness/profile.yaml`, `AGENTS.md`, `README.md` and its build manifest
 (`pyproject.toml`, `package.json` or equivalent), and this initiative's own
 `docs/grounding/{id}/`. Never other initiatives' grounding or specs,
-`_compare/`, chat or agent transcripts, or the skills repo's `tests/`
+chat or agent transcripts, or the skills repo's `tests/`
 (`borrowed-answer`). Run the validator; do not read its source to learn a
 format. Declare every file read in the manifest `read` list.
 

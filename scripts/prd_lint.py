@@ -17,7 +17,9 @@ Findings:
   bad-handoff                handoff.next is not the workflow target of the outcome
   manifest-drift             ids defined in the prose tables differ from the manifest
   dangling-id                a cited id (prose or manifest) is not defined
-  unqualified-external-id    another PRD's id without its INIT id ("005 REQ-02")
+  unqualified-external-id    another PRD's id written with only the last part of its
+                             item id ("005 REQ-02") instead of the full id
+  bad-item-id                the item id does not match the contract's item_id pattern
   uncovered-cap              a CAP with no REQ or no journey
   negative-path-gap          a CAP missing a negative-path category, or waiting
                              without a bound
@@ -64,8 +66,8 @@ SECTIONS = ["summary", "intent", "job", "why-now", "success-measure", "actors", 
             "requirements", "journeys", "negative-paths", "contracts", "nfr", "constraints",
             "non-goals", "assumptions", "decisions", "seams", "open-questions", "manifest"]
 CHECKS = ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
-READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/INIT-*.md",
-              "docs/prd/{own}/*.md", "docs/prd/INIT-*/*.md", "docs/readiness/{own}/*",
+READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/*.md",
+              "docs/prd/{own}/*.md", "docs/prd/*/*.md", "docs/readiness/{own}/*",
               "config/service-catalog*.yaml"]
 ITEM_KIND = {"exposures": "exposure", "data_flows": "data-flow", "adjacent": "adjacent-change"}
 
@@ -100,6 +102,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         return True
 
     _, own = pm.initiative_of(path)
+    if not pm.item_id_ok(own):
+        errs.append(f"bad-item-id: {own!r} does not match the contract's item_id pattern")
     cand = m.get("candidate")
     is_live = cand is None
     if not (cand is None or isinstance(cand, int)):
@@ -131,10 +135,10 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         p = {i for i in prose_defined if i.startswith(kind + "-")}
         if p != declared[key]:
             errs.append(f"manifest-drift: {key} prose {sorted(p)} vs manifest {sorted(declared[key])}")
-    external = {mm.start(1) for mm in pm.EXTERNAL.finditer(prose)}
-    for mm in pm.SHORT_EXTERNAL.finditer(prose):
-        errs.append(f"unqualified-external-id: {mm.group(0)!r}")
-        external.add(mm.start(1))
+    root, own_id = pm.initiative_of(path)
+    known = {pm.initiative_of(p)[1] for p in pm.prd_items(root)} if root.is_dir() else set()
+    external, short = pm.external_refs(prose, known, own_id)
+    errs += [f"unqualified-external-id: {s!r}" for s in short]
     for mm in pm.ID.finditer(prose):
         if mm.start() not in external and mm.group(0) not in defined:
             errs.append(f"dangling-id: {mm.group(0)} (prose line ~{prose[:mm.start()].count(chr(10)) + 1})")
@@ -350,7 +354,7 @@ def cross_prd(path: Path) -> tuple[list[str], list[str]]:
         return [], []
     touched = {a.get("prd") for a in m.get("adjacent") or [] if isinstance(a, dict)} - {m.get("supersedes")}
     errs, warns = [], []
-    for other in sorted(list(root.glob("INIT-*.md")) + list(root.glob("INIT-*/*.md"))):
+    for other in pm.prd_items(root):
         _, oid = pm.initiative_of(other)
         if oid == own:
             continue

@@ -32,7 +32,7 @@ kinds:
       - block: step
         skill: write-prd
         role: product-manager
-        produces: [prd]
+        produces: [prd-candidate, prd]
         next: run-readiness
       - block: review
         skill: run-readiness
@@ -517,7 +517,7 @@ nodes:
     dispatch: manual
     forge:
       commit_workspace: required
-    produces: [prd]
+    produces: [prd-candidate, prd]
     outcomes:
       pass: run-readiness
       promoted: prd-pr-action

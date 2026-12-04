@@ -1,6 +1,6 @@
 skill: write-prd
 role: product-manager
-produces: [prd]
+produces: [prd-candidate, prd]
 cases:
   - id: required-prd
     type: golden

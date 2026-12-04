@@ -60,7 +60,7 @@ skills repo's `tests/`; run `outline_lint.py`, do not read its source to
 learn the format — the shape is in § Manifest. You may open another initiative's in-flight
 candidate (`docs/prd/{other}/*.md`) **only** to name a conflict in
 `adjacent`. Never read other initiatives' outlines, readiness papers,
-`_compare/`, chat or agent transcripts, or earlier runs of this brief: an
+chat or agent transcripts, or earlier runs of this brief: an
 earlier answer is not this PM's answer (`borrowed-answer`).
 
 ### Question message
@@ -133,9 +133,9 @@ vocabularies: `delivery-contract.yaml`. Shape:
 
 ```json
 {
-  "id": "INIT-…",
+  "id": "<id>",
   "status": "complete",
-  "read": ["brief", "docs/prd/INIT-…-001.md", "config/service-catalog-….yaml"],
+  "read": ["brief", "docs/prd/<other-id>.md", "config/service-catalog-….yaml"],
   "jobs": [
     {"name": "<job-a>", "actor": "<actor who benefits>"}
   ],
@@ -145,7 +145,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
     {"name": "no-build", "jobs": [], "verdict": "not-chosen"}
   ],
   "adjacent": [
-    {"prd": "INIT-…-001", "line": "quoted line", "effect": "reversed-in-part", "q": "Q2"}
+    {"prd": "<other-id>", "line": "quoted line", "effect": "reversed-in-part", "q": "Q2"}
   ],
   "exposures": [
     {"what": "<what someone sees or receives>", "who": "<who did not enter it>", "q": "Q3"}
@@ -182,7 +182,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 |---|---|
 | `status` | `complete` / `questions-open` (pause only) |
 | `handoff` | `{stage: write-outline, outcome, next}`: `pass` → `outline` when complete; `needs-input` → `stop` on a pause (`bad-handoff`) |
-| `read` | every file you read: `brief`, `docs/prd/INIT-*.md`, `docs/prd/INIT-*/{n}.md` (conflicts only), `config/service-catalog*.yaml` |
+| `read` | every file you read: `brief`, `docs/prd/*.md`, `docs/prd/<other-id>/{n}.md` (conflicts only), `config/service-catalog*.yaml` |
 | `jobs[]` | every job the brief asks for, each with the **actor** it serves. Two or more is a **bundle**: C1 is `asked` (the PM decides split or keep together) and at least one shape covers a strict subset of the jobs (`bundle-undecided`, `bundle-unsplit`) |
 | `shapes[].jobs` | the job names the shape does; `[]` for no-build |
 | `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q` |
@@ -206,7 +206,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 |---|---|
 | contract-version | 3 |
 | skill | write-outline |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the meta repo that holds the outline |

@@ -10,9 +10,18 @@ workflow: workflow.yaml
 # fields): ^[a-z][a-z0-9-]{0,19}$ — lowercase, at most 20 characters, compared
 # exactly. Derived labels stay within GitHub's 50-character limit.
 
+# Contract identifiers (kinds, roles, gates, artifacts, vocabulary values).
 naming:
   pattern: '^[a-z][a-z0-9-]{0,19}$'
   max_length: 20
+
+# Work item ids (initiatives and the folders named after them): a programme's
+# own scheme, such as INIT-<PROG>-<nnn> or a lowercase slug; letters and
+# digits in hyphen-joined parts, at least two parts. Validators read ids from
+# this pattern, never from a hardcoded shape.
+item_id:
+  pattern: '^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+$'
+  max_length: 64
 
 versioning:
   pin: commit-on-base-branch
@@ -388,6 +397,14 @@ close:
   area-field: area
   area-default: core
   # drop-at is the only purge. Same PR as that sign, touched repo only.
+  # Each drop point is carried out by one workflow step and outcome.
+  drop_points:
+    promote: { node: write-prd, outcome: promoted }
+    prd-gate: { node: prd, outcome: pass }
+    spec-gate: { node: spec, outcome: pass }
+    last-wave: { node: wave, outcome: pass }
+    harvest: { node: review-learnings, outcome: pass }
+    closure: { node: closure, outcome: pass }
   drop:
     promote: [outline, prd-candidate]
     prd-gate: [readiness-report, question-log, superseded-prd]

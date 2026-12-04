@@ -96,7 +96,7 @@ Read only: `docs/grounding/{id}/` (the report, questions and the PRD snapshot), 
 repo's `source_roots`, tests, `docs/specification/` (as-built and ADRs),
 `.harness/profile.yaml`, `AGENTS.md`, `README.md`, its build manifest, and
 this initiative's own `docs/spec/{id}/`. Never other initiatives' specs,
-`_compare/`, chat or agent transcripts, or the skills repo's `tests/`
+chat or agent transcripts, or the skills repo's `tests/`
 (`borrowed-answer`). Run the validators; do not read their source. Declare
 every file read in the manifest `read` list.
 
