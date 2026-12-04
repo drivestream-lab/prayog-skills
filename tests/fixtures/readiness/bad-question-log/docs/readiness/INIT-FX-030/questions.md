@@ -13,3 +13,4 @@
 - blocks: true
 - answer: B — 10 seconds then failure
 - round: 1
+- applies_to: 1

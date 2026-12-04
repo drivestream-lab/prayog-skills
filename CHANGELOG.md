@@ -7,6 +7,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — independent review follow-ups
+
+- Turn discipline (`body-not-shown`, `no-picker`, `log-before-answer`, one
+  question per message) is listed apart from validator findings in
+  run-readiness and write-outline: it is judged from the transcript by
+  evals, not by a file linter.
+- The judge runs in a fresh context: `/run-readiness` in a new chat,
+  session or sub-agent with only the artifacts (run-readiness, write-prd,
+  `prompt-architecture.md`).
+- Questions carry `applies_to` (candidate `n`s); an answer is folded only
+  into the candidates it applies to, so a candidate-1 answer no longer
+  forces a rival revise. `questions_lint` requires it.
+- sign-gate's worked example uses a stamp placeholder instead of a stale
+  version.
+
 ### Changed — product-free prompts and a generic data model
 
 - `scripts/prove_product_free.py` + `tests/product-terms.txt`: skill prompts

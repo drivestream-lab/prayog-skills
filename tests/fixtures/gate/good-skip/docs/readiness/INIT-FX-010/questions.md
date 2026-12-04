@@ -13,3 +13,4 @@
 - blocks: true
 - answer: B — 10 s
 - round: 1
+- applies_to: 1

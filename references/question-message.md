@@ -74,3 +74,4 @@ are real; never pad with a strawman.
 | options | A/B/C, each with text, pros, cons |
 | recommendation | option id **and why** (not the letter alone) |
 | answer | the PM's words, or the chosen option's full text; empty until answered |
+| applies_to | the candidate `n` (or `n`s) the question is about, where the skill has candidates (readiness) |

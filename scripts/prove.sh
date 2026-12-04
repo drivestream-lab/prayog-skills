@@ -113,6 +113,13 @@ check "prd_lint fails summary" bash -c '! "$0" scripts/prd_lint.py tests/fixture
 check "prd_lint fails supersedes" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/supersedes/INIT-FX-010/1.md' "$PYTHON"
 check "prd_lint fails uncovered-cap" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/uncovered-cap/INIT-FX-010/1.md' "$PYTHON"
 check "prd_lint fails unqualified" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/unqualified/INIT-FX-010/1.md' "$PYTHON"
+check "questions_lint passes a full questions log" "$PYTHON" scripts/questions_lint.py tests/fixtures/questions/good.md
+check "questions_lint fails bad-applies-value" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-applies-value.md' "$PYTHON"
+check "questions_lint fails bad-bare-rec" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-bare-rec.md' "$PYTHON"
+check "questions_lint fails bad-no-applies" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-no-applies.md' "$PYTHON"
+check "questions_lint fails bad-no-pros" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-no-pros.md' "$PYTHON"
+check "questions_lint fails bad-one-option" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-one-option.md' "$PYTHON"
+check "questions_lint fails bad-short" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-short.md' "$PYTHON"
 check "readiness_lint fails bad-borrowed" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-borrowed/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
 check "readiness_lint fails bad-handover-mismatch" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-handover-mismatch/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
 check "readiness_lint fails bad-honesty-overruled" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-honesty-overruled/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
@@ -122,6 +129,7 @@ check "readiness_lint fails bad-promote-not-yes" bash -c '! "$0" scripts/readine
 check "readiness_lint fails bad-question-log" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-question-log/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
 check "readiness_lint fails bad-reasons" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-reasons/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
 check "readiness_lint fails bad-red-team-lost" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-red-team-lost/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "readiness_lint fails bad-scoped-unfolded" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-scoped-unfolded/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
 check "readiness_lint fails bad-severity" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-severity/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
 check "readiness_lint fails bad-strawman" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-strawman/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
 check "readiness_lint fails bad-thin-check" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-thin-check/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
@@ -143,6 +151,7 @@ check "readiness_lint passes good-data-flow" "$PYTHON" scripts/readiness_lint.py
 check "readiness_lint passes good-pending-pm-decision" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-pending-pm-decision/docs/readiness/INIT-FX-030/report.md
 check "readiness_lint passes good-promote" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-promote/docs/readiness/INIT-FX-030/report.md
 check "readiness_lint passes good-rival" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-rival/docs/readiness/INIT-FX-030/report.md
+check "readiness_lint passes good-scoped-answer" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-scoped-answer/docs/readiness/INIT-FX-030/report.md
 check "outline_lint passes a structured, answered outline" "$PYTHON" scripts/outline_lint.py tests/fixtures/outline/outline/INIT-FX-010.md
 check "outline_lint fails shape chosen without the PM" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-decided-shape.md' "$PYTHON"
 check "outline_lint fails adjacent change not asked" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-decided-adjacent.md' "$PYTHON"
@@ -160,11 +169,6 @@ check "outline_lint fails missing questions section" bash -c '! "$0" scripts/out
 check "outline_lint fails parked without owner" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-parked.md' "$PYTHON"
 check "outline_lint fails an option without pros and cons" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-thin-option.md' "$PYTHON"
 check "outline_lint fails a recommendation without a why" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-bare-recommendation.md' "$PYTHON"
-check "questions_lint passes a full questions log" "$PYTHON" scripts/questions_lint.py tests/fixtures/questions/good.md
-check "questions_lint fails a question missing a field" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-short.md' "$PYTHON"
-check "questions_lint fails an option without pros" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-no-pros.md' "$PYTHON"
-check "questions_lint fails a recommendation without a why" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-bare-rec.md' "$PYTHON"
-check "questions_lint fails a single option" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-one-option.md' "$PYTHON"
 
 # rc.2 — human guide (not Cursor-only)
 check "docs/guide.md exists" test -f docs/guide.md

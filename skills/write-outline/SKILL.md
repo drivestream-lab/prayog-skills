@@ -222,6 +222,10 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
     (`outline-before-answers`).
 2f. Reading outside § Read scope is a failed run (`borrowed-answer`).
 2g. `outline_lint.py` must pass before you stop.
+2h. **Turn discipline** (2b, 2e, the picker, the body in chat) is judged
+    from the transcript by evals; `outline_lint.py` cannot see it. The
+    manifest proves what was decided, not that it was asked one question
+    per turn.
 3. Do not apply v2 labels. Allowed labels later in the graph are v3 only
    (`prd/*`, `spec/*`, `wave/*`, `release/*`, `rollout/*`, `closure/*`,
    `kind/*`, `attr/*`, `hold`).

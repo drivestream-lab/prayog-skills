@@ -55,7 +55,8 @@ Pick the mode, then follow its steps in order. They are not advice.
 6. **Validate**: `python prayog-skills/scripts/prd_lint.py docs/prd/{id}/{n}.md`.
    Fix every finding in the prose **and** the manifest. Never edit only the
    manifest to pass (`manifest-dishonest`, judged by readiness H1).
-7. **Stop.** Next: `/run-readiness`.
+7. **Stop.** Next: `/run-readiness`, in a **new chat or session** — the
+   judge must not share this author's context.
 
 ### Revise — default after `/run-readiness` when blocking answers are filled
 

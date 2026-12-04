@@ -8,7 +8,7 @@ indented `- A: text. Pros: … Cons: …` lines. Structure only; the judge rates
 the content. Findings:
 
   short-question     a question block is missing question, scenario, example,
-                     options, recommendation, raiser, blocks or round
+                     options, recommendation, raiser, blocks, round or applies_to
   thin-option        fewer than two options, or an option without Pros and Cons
   bare-recommendation  recommendation is a letter with no why
   bad-field          blocks is not true/false, or recommendation names no option
@@ -20,7 +20,8 @@ import re
 import sys
 from pathlib import Path
 
-FIELDS = ["question", "scenario", "example", "options", "recommendation", "raiser", "blocks", "round"]
+FIELDS = ["question", "scenario", "example", "options", "recommendation", "raiser", "blocks", "round",
+          "applies_to"]
 
 
 def blocks(text: str) -> list[tuple[str, str]]:
@@ -35,7 +36,7 @@ def lint(path: Path) -> list[str]:
         return errs  # an empty log is allowed (no questions this round)
     for qid, body in qs:
         fields = {m.group(1).lower(): m.group(2).strip()
-                  for m in re.finditer(r"^-[ \t]*([a-z-]+):[ \t]*(.*)$", body, re.M)}
+                  for m in re.finditer(r"^-[ \t]*([a-z_-]+):[ \t]*(.*)$", body, re.M)}
         missing = [f for f in FIELDS if f not in fields]
         if missing:
             errs.append(f"short-question: {qid} lacks {', '.join(missing)}")
@@ -54,6 +55,8 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bare-recommendation: {qid} recommendation has no why")
         elif m and opts and m.group(1) not in opts:
             errs.append(f"bad-field: {qid} recommends {m.group(1)}, which is not an option")
+        if "applies_to" in fields and not re.fullmatch(r"\d+(\s*,\s*\d+)*", fields["applies_to"]):
+            errs.append(f"bad-field: {qid} applies_to must be candidate numbers (e.g. 1 or 1, 2)")
         if "blocks" in fields and fields["blocks"].lower() not in ("true", "false"):
             errs.append(f"bad-field: {qid} blocks must be true or false")
     return errs

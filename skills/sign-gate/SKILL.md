@@ -79,7 +79,7 @@ attestation:
   stamp:
     contract-version: "3"
     skill: sign-gate
-    skill-version: 3.0.0-rc.1
+    skill-version: <this skill's skill-version from § Stamp>
     profile: github
     kind: initiative
     repo: acme/payments

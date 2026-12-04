@@ -109,7 +109,7 @@ def lint(path: Path) -> list[str]:
     blocking_open = []
     for qid, body in questions_lint.blocks(qtext):
         f = {mm.group(1).lower(): mm.group(2).strip()
-             for mm in re.finditer(r"^-[ \t]*([a-z-]+):[ \t]*(.*)$", body, re.M)}
+             for mm in re.finditer(r"^-[ \t]*([a-z_-]+):[ \t]*(.*)$", body, re.M)}
         if f.get("blocks", "").lower() == "true" and not f.get("answer"):
             blocking_open.append(qid)
     qids = {qid for qid, _ in questions_lint.blocks(qtext)}
@@ -254,7 +254,9 @@ def lint(path: Path) -> list[str]:
               and d.get("source_stage") == "readiness"}
     for qid, body in questions_lint.blocks(qtext):
         ans = re.search(r"^-[ \t]*answer:[ \t]*(\S.*)$", body, re.M)
-        if ans and qid not in folded:
+        scope = re.search(r"^-[ \t]*applies_to:[ \t]*(.+)$", body, re.M)
+        applies = {int(x) for x in re.findall(r"\d+", scope.group(1))} if scope else {latest}
+        if ans and latest in applies and qid not in folded:
             unfolded.append(qid)
 
     rt = m.get("red_team")

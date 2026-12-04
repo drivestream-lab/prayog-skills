@@ -91,7 +91,7 @@ this skill. Declare every file read in manifest `read`.
 | Facts (checked in this order) | `recommend.action` | `n` |
 |---|---|---|
 | a `blocks: true` question has an empty `answer` | `answer-questions` — the PM answers in `questions.md` | latest |
-| an answered question is not yet a decision (`source_stage: readiness`, `q`) in the latest candidate | `revise` — `/write-prd` revise | latest |
+| an answered question whose `applies_to` includes the latest candidate is not yet a decision (`source_stage: readiness`, `q`) in it | `revise` — `/write-prd` revise | latest |
 | the latest candidate is handover **no** | `revise` (at `n=4` too; never invent `n=5`) | latest |
 | two or more candidates scored, or `red-team: skip` clerked | `promote` — the PM names `n` | a handover-yes `n` |
 | one handover-yes candidate, `n < 4` | `draft-rival` — `/write-prd` drafts the red-team rival | latest + 1 |
@@ -117,6 +117,7 @@ Each row in `questions.md`:
 | blocks | **true** when spec would guess a user-visible product outcome of this job; **false** for spec HOW (protocol, field names, retry, exact notice text) |
 | answer | the PM's words or the chosen option's full text; empty until answered |
 | round | 1-based, matches candidate `n` |
+| applies_to | the candidate `n` (or comma-separated `n`s) the answer must be folded into. A question about candidate 1 does not bind a rival unless it lists it |
 
 Literal shape (neutral example):
 
@@ -137,6 +138,7 @@ Literal shape (neutral example):
 - blocks: true
 - answer: B — <the PM's words, or option B's full text>
 - round: 1
+- applies_to: 1
 ```
 
 Priority: seam conflict → missing observable REQ → negative path. Every
@@ -265,9 +267,13 @@ counts, handover, comparison, recommendation with numbered reasons),
    `question-log`, `wrong-next-step`, `unred-teamed-prd`, `strawman-rival`,
    `weak-rival`, `red-team-lost`, `unnumbered-reasons`, `unanchored-reason`,
    `unjudged-adjacent`, `unjudged-exposure`, `unjudged-data`,
-   `unjudged-input`, `unasked-pm-decision`, `log-before-answer`,
-   `body-not-shown`,
-   `honesty-overruled`, `thin-check`, `borrowed-answer`.
+   `unjudged-input`, `unasked-pm-decision`, `honesty-overruled`,
+   `thin-check`, `borrowed-answer`.
+6a. **Turn discipline** — no file validator can see these; they are
+    judged from the transcript (evals): one question per message, the body
+    shown in chat (`body-not-shown`), the picker called when the runtime
+    has one (`no-picker`), and the log written only with the answer
+    (`log-before-answer`). Each is a failed run.
 7. Do not map as-built code from meta (`codebase-map-from-meta`).
 8. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.
 9. `sign-gate` at `prd` deletes `docs/readiness/{id}/` (`drop-at: prd-gate`).
@@ -278,6 +284,12 @@ counts, handover, comparison, recommendation with numbered reasons),
 **Person or agent.** Open this `SKILL.md` and `references/checks.md`.
 Follow § Sequence. Never put two questions in one reply. Do not invent
 `answer`. Do not emit `open_draft_pr`.
+
+**Fresh context.** The judge must not share the author's context. Run
+`/run-readiness` in a new chat or session (or as a sub-agent given only the
+files in § Read scope), never in the conversation that drafted or revised
+the candidate. A judge that remembers writing the candidate grades its own
+reasoning, not the document.
 
 ## This pin
 

@@ -16,6 +16,7 @@ Round 1, candidate n=1.
 - blocks: true
 - answer: B — Show a waiting state. If no variety has come back within 10 seconds, show the failure notice and leave the held variety unchanged.
 - round: 1
+- applies_to: 1
 
 ## Q2 of 4 — A reply after the 10-second failure
 
@@ -31,6 +32,7 @@ Round 1, candidate n=1.
 - blocks: true
 - answer: B — Replace the failure notice with the returned variety and hold that variety.
 - round: 1
+- applies_to: 1
 
 ## Q3 of 4 — Late reply while the visitor is typing
 
@@ -46,6 +48,7 @@ Round 1, candidate n=1.
 - blocks: true
 - answer: B — Replace the failure notice and the entry only while the entry still shows the name they sent. If they have changed it, leave their text, leave the failure notice, and do not hold the late variety.
 - round: 1
+- applies_to: 1
 
 ## Q4 of 4 — Two pages open in this browser
 
@@ -61,3 +64,4 @@ Round 1, candidate n=1.
 - blocks: true
 - answer:
 - round: 1
+- applies_to: 1

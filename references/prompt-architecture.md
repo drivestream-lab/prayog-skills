@@ -51,6 +51,13 @@ A skill prompt makes behaviour concrete, so model habits have no room:
 ## Judge rules (Judge)
 
 - A rubric with ids (e.g. R1–R15, V1–V6), every verdict with id + quote.
+- **Independent context.** The judge runs in a fresh chat, session or
+  sub-agent with only the artifacts — never in the conversation that
+  authored them. Same-context judging grades the author's memory, not the
+  document.
+- **Turn discipline** (one question per turn, body in chat, picker, log
+  only with the answer) is visible only in the transcript; validators
+  cannot check it. Evals score it from the turn trace.
 - **Manifest honesty** is a rubric row: a manifest that says `stands` for a
   line the prose reverses, or an empty `exposures` for a shape that exposes
   data, is a Critical finding.

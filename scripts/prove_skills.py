@@ -487,6 +487,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
                  "answer-questions", "draft-rival", "\"recommend\"", "body-not-shown",
                  "adjacent_checks", "exposure_checks", "data_checks", "input_checks", "pending_decisions",
                  "unasked-pm-decision", "log-before-answer", "removes_cost", "weak-rival",
+                 "**Turn discipline**", "**Fresh context.**", "applies_to",
                  "red-team-lost", "unanchored-reason", "honesty-overruled", "thin-check"):
         if code not in text:
             fail(f"run-readiness: must carry {code}", errors)
@@ -535,7 +536,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
     prove_reference(
         "../references/question-message.md",
         ["| Choice | Pros | Cons |", "**Why:**", "**Example to paste:**", "short-question",
-         "in addition", "full body", "One question per message", "no-picker", "**must** call it", "body-not-shown", "log-before-answer"],
+         "in addition", "full body", "One question per message", "no-picker", "**must** call it", "body-not-shown", "log-before-answer", "applies_to"],
         errors,
     )
     if "revise" not in text.lower():
