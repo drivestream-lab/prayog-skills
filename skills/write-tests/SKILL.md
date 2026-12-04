@@ -66,10 +66,9 @@ file read in the manifest `read` list.
 
 ## End of run
 
-Say in one line what this run produced. Then show the `NEXT` block that
-`tests_lint.py` printed after `PASS`, **verbatim** — it is derived from the
-workflow and names the commands, who runs them, and where. Never improvise
-the next step.
+Follow `prayog-skills/references/next-step.md`: one line saying what this
+run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
+`tests_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step.
 
 ## Manifest
 

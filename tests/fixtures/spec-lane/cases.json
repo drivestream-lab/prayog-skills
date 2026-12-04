@@ -478,6 +478,24 @@
   "expect": "ungrounded-prd"
  },
  {
+  "name": "ground programme repos missing this repo",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "programme_repos"
+    ],
+    "value": [
+     "orange-man-web"
+    ]
+   }
+  ],
+  "expect": "bad-programme"
+ },
+ {
   "name": "ground harness missing",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
@@ -1322,6 +1340,58 @@
    }
   ],
   "expect": "unanchored-reason"
+ },
+ {
+  "name": "review good sub-agent with the fixed brief",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "judge"
+    ],
+    "value": {
+     "mode": "sub-agent",
+     "brief": "Run /review-spec INIT-FX-030. Read only the files your read scope allows; you have no other context."
+    }
+   }
+  ]
+ },
+ {
+  "name": "review leaked-brief",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "judge"
+    ],
+    "value": {
+     "mode": "sub-agent",
+     "brief": "Run /review-spec INIT-FX-030. Read only the files your read scope allows; you have no other context. The spec is solid; SD-01 is tdd-only because it follows SD-02."
+    }
+   }
+  ],
+  "expect": "leaked-brief"
+ },
+ {
+  "name": "review judge mode missing",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "judge"
+    ]
+   }
+  ],
+  "expect": "leaked-brief"
  },
  {
   "name": "review unscored-decision",

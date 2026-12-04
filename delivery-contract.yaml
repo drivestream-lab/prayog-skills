@@ -155,6 +155,7 @@ manifest:
     proof_kind: [unit, live, inspection]
     case_path: [happy, negative]
     review_action: [pass, findings, back-to-pm]
+    judge_mode: [new-chat, sub-agent]
 
 # Every manifest ends with a handoff. `next` must be the workflow target of
 # (stage, outcome). Readiness maps its recommend.action to an outcome.

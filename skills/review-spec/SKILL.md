@@ -30,10 +30,14 @@ Output (contract path, walk-time, dropped at the spec gate):
 
 Follow these steps in order. They are not advice.
 
-1. **Fresh context, not the author.** Run in a new chat or session, never
-   the one that wrote the spec or the tests, and as a tech lead other than
-   the spec's author: a judge that drafted the work grades its memory, not
-   the files.
+1. **Fresh context, not the author.** A judge that drafted the work grades
+   its memory, not the files. If this chat wrote the spec or the test cases,
+   launch the judge as a **sub-agent** when the runtime can, with exactly this
+   brief and nothing else — no summary, no reasons, no view of the package:
+   `Run /review-spec {id}. Read only the files your read scope allows; you
+   have no other context.` Otherwise end with `Next: /review-spec {id} — in a
+   new chat`. Record `judge {mode: new-chat | sub-agent, brief}` in the
+   manifest (`leaked-brief`).
 2. **Gate.** `spec_lint.py` on `docs/spec/{id}/spec.md` and `tests_lint.py`
    on `docs/spec/{id}/test-cases.md` must pass; otherwise the outcome is
    `findings` with the lint findings as reasons — do not score rows.
@@ -71,12 +75,12 @@ session that wrote this spec — or the skills repo's `tests/`
 
 ## End of run
 
-Say in one line what this run produced. Then show the `NEXT` block that
-`review_lint.py` printed after `PASS`, **verbatim** — it is derived from the workflow
-and names the commands, who runs them, and where. Never improvise the next
-step. For an orchestrator, emit the forge baton after it with every
-placeholder filled (`{id}`, the real ADR paths — never a literal
-`{adr_dir}`).
+Follow `prayog-skills/references/next-step.md`: one line saying what this
+run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
+`review_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step.
+
+At a pass, the forge baton follows for an orchestrator, every placeholder
+filled (the real ADR paths, never a literal `{adr_dir}`).
 
 ## Manifest
 
@@ -94,6 +98,7 @@ placeholder filled (`{id}`, the real ADR paths — never a literal
            "covers": ["SD-01", "SD-02"]}
   },
   "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "S1 … (the row it comes from)"}]},
+  "judge": {"mode": "new-chat"},
   "handoff": {"stage": "review-spec", "outcome": "pass", "next": "spec-pr-action"}
 }
 ```
@@ -102,6 +107,7 @@ placeholder filled (`{id}`, the real ADR paths — never a literal
 |---|---|
 | `rows` | S1–S10, each with a contract `row_verdict`, a `quote` that occurs verbatim in its `source` file, and a contract `severity`: `none` for `PASS` / `N/A`, `should-fix` or `critical` for `FAIL`; S1, S7 and S10 `FAIL`s are `critical`. S4 `covers` every decision id (`unscored-decision`) |
 | `recommend` | `action` is a contract `review_action`, as derived; numbered `reasons`, each citing a row |
+| `judge` | `mode` is a contract `judge_mode`; a `sub-agent` carries exactly the fixed brief of § Sequence step 1 (`leaked-brief`) |
 | `handoff` | `outcome` from the contract `handoff.review_outcome`; `next` from the workflow |
 
 ### LEARN clerk (walk-time)

@@ -349,6 +349,10 @@
         "pass",
         "findings",
         "back-to-pm"
+      ],
+      "judge_mode": [
+        "new-chat",
+        "sub-agent"
       ]
     }
   },

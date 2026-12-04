@@ -51,7 +51,11 @@ Follow these steps in order. They are not advice.
    merged on meta is `ungrounded-prd`; a `docs/prd/{id}.md` inside this
    service tree is `prd-not-from-meta`. Stop on either.
 2. **Read the repo's layout** from `.harness/profile.yaml`: `source_roots`,
-   the tests directories, `adr_dir`, the as-built file if it names one. Read
+   the tests directories, `adr_dir`, the as-built file if it names one; and
+   the **programme's repos** from meta's `config/service-catalog*.yaml` (on
+   the clone, or through the forge on `develop`) into `programme_repos`, this
+   repo included — the run's ending sends the other ones to `/ground-prd`;
+   outside systems a contract names are never repos (`bad-programme`). Read
    only what § Read scope allows.
 3. **Map, id by id.** For every CAP, REQ and CTR in the PRD manifest, run
    G1–G4 in [references/grounding.md](references/grounding.md): in or out;
@@ -111,10 +115,9 @@ evidence off-tree).
 
 ## End of run
 
-Say in one line what this run produced. Then show the `NEXT` block that
-`ground_lint.py` printed after `PASS`, **verbatim** — it is derived from the workflow
-and names the commands, who runs them, and where. Never improvise the next
-step.
+Follow `prayog-skills/references/next-step.md`: one line saying what this
+run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
+`ground_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step.
 
 ## Manifest
 

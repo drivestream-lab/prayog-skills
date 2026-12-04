@@ -132,7 +132,8 @@ def prove_review_spec(text: str, errors: list[str]) -> None:
         text,
         ["## Sequence", "### Read scope", "Fresh context", "references/spec-checks.md", "review_lint.py",
          "docs/spec/{id}/review.md", "verbatim", "back-to-pm", "unquoted-verdict", "wrong-next-step",
-         "comment-from", "borrowed-answer", "| role | tech-lead |", "not the author"],
+         "comment-from", "borrowed-answer", "| role | tech-lead |", "not the author", "sub-agent", "leaked-brief",
+         "next-step.md"],
         errors,
         label="v3 architecture",
     )
@@ -340,7 +341,7 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
          "references/grounding.md", "misrouted", "unasked-product", "uncovered-id", "phantom-symbol",
          "unsearched", "prd-findings", "changes_prd", "prd-not-from-meta", "ungrounded-prd", "borrowed-answer",
          "docs/grounding/{id}/prd.md", "prd_source", "merged PRD pull request", "via: pr", "via: clone",
-         "## End of run", "NEXT", "forge-reads.md", "tests/acceptance/"],
+         "## End of run", "next-step.md", "forge-reads.md", "tests/acceptance/", "programme_repos"],
         errors,
         label="v3 architecture",
     )

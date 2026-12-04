@@ -111,10 +111,9 @@ runtime's question tool when it has one, then end the turn. `raiser` is
 
 ## End of run
 
-Say in one line what this run produced. Then show the `NEXT` block that
-`spec_lint.py` printed after `PASS`, **verbatim** — it is derived from the workflow
-and names the commands, who runs them, and where. Never improvise the next
-step.
+Follow `prayog-skills/references/next-step.md`: one line saying what this
+run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
+`spec_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step.
 
 ## Manifest
 

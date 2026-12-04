@@ -61,67 +61,65 @@ def handoff_outcome(table: str, key: str) -> str | None:
 
 # --- next step (shown to the person after every run) -------------------------
 
-GATE_DROP_AT = {"prd": "prd-gate", "spec": "spec-gate"}
+def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = None,
+              notes: list[str] | None = None, questions: str = "") -> list[str]:
+    """The crisp run ending (references/next-step.md), derived from the workflow.
 
-
-def next_step(stage: str, outcome: str, iid: str, *, repo: str = "", others: list[str] | None = None,
-              notes: list[str] | None = None, include: list[str] | None = None,
-              questions: str = "") -> list[str]:
-    """The NEXT block: what the person runs next, who, where — derived from the workflow.
-
-    Walks from (stage, outcome) through PR actions and gates to the next skill,
-    so the person sees every step until the next piece of authoring work.
+    `Next:` is one line — a chain with arrows when the next authoring step is
+    behind a pull request and a gate — then `Also:` for other programme repos
+    and `Notes:` for should-fix items, each only when there is something to say.
     """
     c = contract()
     nodes, roles = c["nodes"], c["skill_roles"]
-    here = f" ({repo})" if repo else ""
-    out = [f"NEXT — {stage} {outcome} for {iid}{here}"]
     target = (nodes.get(stage, {}).get("outcomes") or {}).get(outcome)
-    n, steps = 0, 0
-    while target and steps < 6:
-        steps += 1
+    chain: list[str] = []
+    while target and len(chain) < 6:
         node = nodes.get(target, {})
         kind = node.get("type")
         if target == stage:
-            out.append(f"{n + 1}. Answer the open blocking questions in {questions or 'questions.md'}, "
-                       f"then re-run /{stage} {iid}")
+            chain = [f"answer the blocking questions in {questions or 'questions.md'}, then /{stage} {iid}"]
             break
         if kind == "skill":
             role = roles.get(target, "")
             back_to_pm = node.get("lane") == "pm" and nodes.get(stage, {}).get("lane") != "pm"
             judge = any(l.get("judge") == target for l in c["lanes"].values())
-            line = f"/{target}" + (" revise-live" if back_to_pm else "") + f" {iid}" + (f" — {role}" if role else "")
-            line += " — in the meta repo" if back_to_pm else ""
-            line += " — in a new chat, by someone who did not write what it judges" if judge else ""
-            out.append(f"Then: {line}" if n else f"{n + 1}. {line}")
-            if back_to_pm:
-                out.append(f"   then re-run /ground-prd {iid} here")
+            if chain:
+                chain.append(f"/{target} {iid} ({role})")
+            elif back_to_pm:
+                chain.append(f"/{target} revise-live {iid} — {role}, in the meta repo; then /ground-prd {iid} here")
+            elif judge:
+                chain.append(f"/{target} {iid} — {role}, in a new chat or a sub-agent given only the files")
+            else:
+                chain.append(f"/{target} {iid} — {role}, this repo")
             break
         if kind == "external-action":
-            forge = node.get("forge") or {}
-            files = ", ".join(include or []) or "this initiative's papers"
-            n += 1
-            out.append(f"{n}. /commit-workspace — commit {files} on a branch")
-            n += 1
-            labels = ", ".join(forge.get("apply_labels") or [])
-            out.append(f"{n}. /open-draft-pr — opens the {target.replace('-pr-action', '')} pull request"
-                       + (f" (label {labels})" if labels else ""))
+            chain += ["/commit-workspace", "/open-draft-pr"]
         elif kind == "gate":
-            drops = [a["path"].replace("{id}", iid) for a in c["artifacts"].values()
-                     if a.get("drop-at") == GATE_DROP_AT.get(target)]
-            n += 1
-            out.append(f"{n}. /sign-gate {target} — the {node.get('decider')} signs on the pull request "
-                       f"(merges {node.get('merge', '').replace('-', ' ')})"
-                       + (f"; drops {', '.join(drops)}" if drops else ""))
+            chain.append(f"/sign-gate {target} ({node.get('decider')})")
         elif kind == "stop":
-            out.append(f"{n + 1}. Stop — nothing further for {iid} here")
+            chain = [f"nothing for {iid} in this repo"]
             break
         target = (node.get("outcomes") or {}).get("pass")
+    out = ["Next: " + " → ".join(chain)]
     if others:
-        out.append("Other repos this PRD touches: " + "; ".join(others) + f" — run /ground-prd {iid} there")
+        out.append("Also: " + "; ".join(f"/ground-prd {iid} — in {o}" for o in others))
     if notes:
-        out.append("Notes for the builder: " + "; ".join(notes))
+        out.append("Notes: " + "; ".join(notes))
     return out
+
+
+def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None) -> list[str]:
+    """Programme repos besides this one that the PRD's contracts name (never outside systems)."""
+    me = repo.split("/")[-1]
+    keep = {p.split("/")[-1] for p in programme or []} - {me}
+    names = set()
+    for ctr in (prd_manifest.get("ids") or {}).get("contracts") or []:
+        if isinstance(ctr, dict):
+            for side in ("provider", "consumer"):
+                n = str(ctr.get(side) or "").split("/")[-1]
+                if n in keep:
+                    names.add(n)
+    return sorted(names)
 
 
 CONTEXT_ID = re.compile(r"\b(?:CAP|REQ|J|CTR|OQ|B|SD|AT|TC|G)-\d{2}\b|\bTASK-W\d+-\d{2}\b")
@@ -148,20 +146,6 @@ def uncontextual_questions(blocks: list[dict], repo: Path) -> list[str]:
     return [f"uncontextual-question: {q['id']} scenario and example cite no PRD or spec id and no repo path; "
             f"build them from this initiative" for q in blocks
             if not cites_context(q["fields"].get("scenario", "") + " " + q["fields"].get("example", ""), repo)]
-
-
-def other_repos(prd_manifest: dict, repo: str) -> list[str]:
-    """Repos the PRD's contracts name besides this one: `name (provider|consumer of CTR-nn, …)`."""
-    me = repo.split("/")[-1]
-    seen: dict[str, list[str]] = {}
-    for c in (prd_manifest.get("ids") or {}).get("contracts") or []:
-        if not isinstance(c, dict):
-            continue
-        for side in ("provider", "consumer"):
-            name = str(c.get(side) or "")
-            if name and name.split("/")[-1] != me:
-                seen.setdefault(name, []).append(f"{side} of {c.get('id')}")
-    return [f"{n} ({', '.join(v)})" for n, v in sorted(seen.items())]
 
 
 def run_main(argv: list[str], lint, doc: str, after_pass=None) -> int:

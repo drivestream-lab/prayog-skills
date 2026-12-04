@@ -7,6 +7,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — spec lane cycle 3: generic prompts, contextual artifacts, ADR discipline
+
+- **Generic prompts, contextual artifacts** (`prompt-architecture.md`): prompts
+  hold rules only; questions, ADRs, findings and test cases are built from this
+  initiative and cite it (`uncontextual-question`, `uncontextual-adr`). The
+  S1–S10 example column goes; test cases and S3 are interface-neutral; forge
+  commands move to `references/forge-reads.md`; a technology guard
+  (`tests/tech-terms.txt`) keeps stack and forge names out of skill prompts.
+- **ADR discipline**: being asked does not make a decision an ADR — the
+  recommendation is `tdd-only` unless the ADR test passes (two viable options
+  under the PRD and contracts, a run-time difference, needed later, one
+  concern). ADRs carry a contract `adr_concern`; `overlapping-adr` refuses two
+  on one concern or repeating an accepted ADR without `supersedes`. The spec
+  states every decision (`bad-decision`). S4 checks dictated-by-PRD, strawman
+  options (critical) and overlap. Files a task modifies must be in its context.
+- **Crisp ending** (`references/next-step.md`): `Next:` on one line (a chain
+  through PR and gate when needed), `Also:` for other **programme** repos only
+  (ground-prd records `programme_repos` from meta's service catalog;
+  `bad-programme`), `Notes:` for should-fix rows.
+- **Judge as a sub-agent**: when the authoring chat would run `/review-spec`,
+  it launches a sub-agent with a fixed brief recorded in the review
+  (`judge {mode, brief}`; `leaked-brief`), or ends with a new-chat `Next:`.
+
 ### Changed — spec lane depth from the first walk
 
 - **Every spec-lane run ends with a NEXT block** derived from the workflow

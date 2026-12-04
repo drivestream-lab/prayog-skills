@@ -112,6 +112,9 @@ pass.
     "stage": "review-spec",
     "outcome": "pass",
     "next": "spec-pr-action"
+  },
+  "judge": {
+    "mode": "new-chat"
   }
 }
 ```

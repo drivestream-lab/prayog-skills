@@ -314,7 +314,7 @@ def lint(path: Path) -> list[str]:
 
 
 def after_pass(path: Path) -> list[str]:
-    return pm.next_step(SKILL, "pass", path.parent.name, repo=pm.frontmatter(path.read_text(encoding="utf-8")).get("repo", ""))
+    return pm.next_step(SKILL, "pass", path.parent.name)
 
 
 def main(argv: list[str]) -> int:

@@ -24,6 +24,8 @@ Findings:
   phantom-symbol     an evidence symbol that does not occur in its file
   unsearched         an in id with neither evidence nor searched paths
   thin-as-built      an in REQ the as-built section does not mention
+  bad-programme      programme_repos missing, or not naming this repo (it is read
+                     from the programme's service catalog on meta)
   harness-gap        no harness {command, runs_acceptance}, or a harness that
                      cannot run tests/acceptance/ without an engineering item
                      carrying the gap to /write-spec
@@ -174,6 +176,12 @@ def lint(path: Path) -> list[str]:
     errs += [f"misrouted: question {q} has no product or domain item; engineering questions are not "
              f"put to the PM" for q in sorted(set(qids) - asked_by)]
 
+    prog = m.get("programme_repos")
+    me = fm.get("repo", "").split("/")[-1]
+    if not isinstance(prog, list) or me not in {str(x).split("/")[-1] for x in prog}:
+        errs.append(f"bad-programme: programme_repos must list the programme's repos from meta's service catalog, "
+                    f"including this one ({me})")
+
     # harness: can this repo run the acceptance tests the build will write? -----
     h = m.get("harness") if isinstance(m.get("harness"), dict) else None
     eng = {i.get("id") for i in m.get("items") or [] if isinstance(i, dict) and i.get("route") == "engineering"}
@@ -209,8 +217,8 @@ def after_pass(path: Path) -> list[str]:
     repo, root = pm.frontmatter(text).get("repo", ""), path.resolve().parents[3]
     prd = pm.manifest(pm.approved_prd(root, own).read_text(encoding="utf-8"))[0] or {}
     outcome = (m.get("handoff") or {}).get("outcome", "")
-    return pm.next_step(SKILL, outcome, own, repo=repo,
-                        others=pm.other_repos(prd, repo) if outcome == "pass" else None,
+    return pm.next_step(SKILL, outcome, own,
+                        others=pm.other_repos(prd, repo, m.get("programme_repos")) if outcome == "pass" else None,
                         questions=f"docs/grounding/{own}/questions.md")
 
 
