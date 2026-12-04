@@ -65,7 +65,7 @@ earlier answer is not this PM's answer (`borrowed-answer`).
 
 ### Question message
 
-Use [`prayog-skills/references/question-message.md`](../../references/question-message.md)
+Use `prayog-skills/references/question-message.md`
 for **every** question — read it before Q1. Q2 and every later question
 carry the same full body as Q1 (table with pros and cons, example,
 recommendation and why); a shorter follow-up is a failed run
