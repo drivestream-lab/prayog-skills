@@ -72,17 +72,24 @@ Follow these steps in order. They are not advice.
    it collects `tests/acceptance/`; if not, raise an engineering item.
 5. **Route every open item** with G6: `product`, `domain`, `engineering` or
    `auto-fix`. Only `product` and `domain` become questions.
-6. **Ask** the product and domain questions (`question-message.md`
-   § Asking): **Q1 only** in this turn — full body as chat text, then the
-   picker, then end the turn. **On each answer:** recap it in one sentence,
-   clerk it into `questions.md`, then ask the next question **with the full
-   body again** and end the turn (`short-question`). One per turn. `blocks: true` only when `/write-spec` would
-   otherwise guess what a user sees, is refused, or keeps after a failure.
-   Clerk each answer into `questions.md` before the next question. Mark the
-   item `changes_prd: true` when the answer changes what the PRD says.
-7. **Write** the report and its `## manifest` (§ Manifest); set the verdict
+6. **Ask Q1 only** of the product and domain questions (`question-message.md` § Asking): (a) the full
+   § Question message body as **chat text** — the table with every option's
+   pros and cons, the example, the recommendation and why; (b) then your
+   runtime's question tool (picker) when it has one; (c) **end your turn**
+   (`body-not-shown`, `no-picker`). Never call a write tool in the same
+   turn as a question.
+   `blocks: true` only when `/write-spec` would otherwise guess what a user
+   sees, is refused, or keeps after a failure.
+7. **On each answer:** recap it in one sentence, clerk the question and its
+   answer into `questions.md`, then ask the next question
+   **with the full body again** — the same table, pros and cons, example,
+   recommendation and why as Q1 — and end your turn (`short-question`).
+   **One question per turn**: never two questions in one message.
+   Mark the item `changes_prd: true` when the answer changes what the PRD
+   says.
+8. **Write** the report and its `## manifest` (§ Manifest); set the verdict
    from the facts (G7).
-8. **Validate.** Run `python3 prayog-skills/scripts/ground_lint.py
+9. **Validate.** Run `python3 prayog-skills/scripts/ground_lint.py
    docs/grounding/{id}/report.md` and fix every finding. Then stop and end
    the run (§ End of run).
 

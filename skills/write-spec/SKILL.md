@@ -54,39 +54,44 @@ Follow these steps in order. They are not advice.
    data-model, module-boundary, adr, test-policy, wave-split) and a
    disposition from [references/adr.md](references/adr.md).
    **Must-ask triggers** decide which dispositions are the tech lead's call —
-   not your judgment of whether the answer is obvious. Ask the **tech lead**
-   (recommendation `adr-required` or the lighter disposition, with pros and
-   cons and the behaviour difference) when the decision:
+   not your judgment of whether the answer is obvious. List every decision
+   that:
    - references a contract (`CTR-*`) — it crosses a service boundary;
    - is `data-model` — it shapes stored data;
    - is `interface` while the PRD declares untrusted input or personal data;
    - is `adr` or `adr-required`.
-   Being asked does not make it an ADR. The question recommends the design
-   option **and** its disposition: `tdd-only` by default, `adr-required` only
-   when the ADR test in [references/adr.md](references/adr.md) passes (two
-   viable options under the PRD and contracts, a run-time difference, needed
-   by later initiatives, one concern not already recorded) — say which parts
-   it passes. Options that break the PRD or a contract are not options.
-   Ask (`question-message.md` § Asking): **Q1 only** in this turn — full
-   body as chat text, then the picker, then end the turn. **On each
-   answer:** recap it in one sentence, then ask the next question **with the
-   full body again** and end the turn (`short-question`); one per turn;
-   clerk each answer
-   into `docs/spec/{id}/questions.md` and name it in the decision's `q`
-   before writing the spec (`unasked-disposition`, `unasked-owner-decision`).
-   An `adr-required` answer means an ADR file with its `concern`; first read
-   the accepted ADRs in `adr_dir` and supersede one on the same concern
-   rather than add a second (`overlapping-adr`). The spec states every
-   decision in full; an ADR adds the architectural rationale, never replaces
-   the decision.
-6. **Acceptance tests.** At least one `AT-nn` per in-scope REQ: given /
+   Each becomes a question to the **tech lead**. Being asked does not make it
+   an ADR: the question recommends the design option **and** its
+   disposition — `tdd-only` by default, `adr-required` only when
+   the ADR test in [references/adr.md](references/adr.md) passes (two viable options
+   under the PRD and contracts, a run-time difference, needed by later
+   initiatives, one concern not already recorded); say which parts it
+   passes. Options that break the PRD or a contract are not options.
+6. **Ask Q1 only** (`question-message.md` § Asking): (a) the full
+   § Question message body as **chat text** — the table with every option's
+   pros and cons, the example, the recommendation and why; (b) then your
+   runtime's question tool (picker) when it has one; (c) **end your turn**
+   (`body-not-shown`, `no-picker`). Never call a write tool in the same
+   turn as a question.
+7. **On each answer:** recap it in one sentence, clerk the question and its
+   answer into `docs/spec/{id}/questions.md`, then ask the next question
+   **with the full body again** — the same table, pros and cons, example,
+   recommendation and why as Q1 — and end your turn (`short-question`).
+   **One question per turn**: never two questions in one message.
+   Name each answer in the decision's `q` (`unasked-disposition`,
+   `unasked-owner-decision`). An `adr-required` answer means an ADR file
+   with its `concern`; first read the accepted ADRs in `adr_dir` and
+   supersede one on the same concern rather than add a second
+   (`overlapping-adr`). The spec states every decision in full; an ADR adds
+   the architectural rationale, never replaces the decision.
+8. **Acceptance tests.** At least one `AT-nn` per in-scope REQ: given /
    when / then and the proof kind.
-7. **Waves and tasks.** Self-contained tasks: each names the files it
+9. **Waves and tasks.** Self-contained tasks: each names the files it
    touches, the context a builder loads (and only that), its dependencies,
    observable exit criteria and a proof command.
-8. **Write** `spec.md` with its `## manifest`, `manifest.yaml` (JSON form)
+10. **Write** `spec.md` with its `## manifest`, `manifest.yaml` (JSON form)
    and the ADR files ([references/spec-schema.md](references/spec-schema.md)).
-9. **Validate.** Run `python3 prayog-skills/scripts/spec_lint.py
+11. **Validate.** Run `python3 prayog-skills/scripts/spec_lint.py
    docs/spec/{id}/spec.md` (it runs `adr_lint.py` on every ADR) and fix
    every finding. Then stop and end the run (§ End of run).
 

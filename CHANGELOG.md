@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — asking is its own numbered steps in every asking skill
+
+- `/write-spec` still lost the body after Q1: its asking rule was the last
+  sentence of a 30-line decisions step. Every asking skill now has the
+  write-outline shape that holds on every model — **Ask Q1 only** ((a) body as
+  chat text, (b) picker, (c) end the turn) and **On each answer:** (recap,
+  clerk, next question with the full body again) as their own numbered
+  Sequence steps: write-spec 6–7, ground-prd 6–7, run-readiness 4–5.
+- prove: a skill that asks several questions must carry both as numbered
+  Sequence steps.
+
 ### Fixed — follow-up questions keep the full body (spec lane, all lanes)
 
 - The PM lane's fix for "Q1 has the body, Q2+ don't" was written inline in

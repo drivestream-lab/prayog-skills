@@ -312,6 +312,11 @@ def prove_followups_keep_the_body(name: str, text: str, errors: list[str]) -> No
         for needle in ("Q2 and every later question", "short-question", "with the full body again"):
             if needle not in flat:
                 fail(f"{name}: asks several questions but lacks {needle!r} — follow-ups would lose the body", errors)
+        seq = text.split("## Sequence", 1)[-1].split("\n## ", 1)[0]
+        for step in (r"^\d+\. \*\*Ask Q1 only\*\*", r"^\d+\. \*\*On each answer:\*\*"):
+            if not re.search(step, seq, re.M):
+                fail(f"{name}: asking must be its own numbered Sequence steps ('Ask Q1 only', 'On each answer:') "
+                     f"— buried in another step, follow-ups lose the body", errors)
 
 
 def prove_write_spec(text: str, errors: list[str]) -> None:
