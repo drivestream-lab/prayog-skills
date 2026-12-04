@@ -47,11 +47,11 @@ or `--req REQ-01` and record overlap or why a new FILE is warranted.
 ## Query tool
 
 ```bash
-python scripts/verify_coverage_query.py <live_verify_dir> --req REQ-01
-python scripts/verify_coverage_query.py <live_verify_dir> --capability CAP-01
-python scripts/verify_coverage_query.py <live_verify_dir> --journey J-01
-python scripts/verify_coverage_query.py <live_verify_dir> --wave "INIT-X:W3"
-python scripts/verify_coverage_query.py <live_verify_dir> --dump
+python3 scripts/verify_coverage_query.py <live_verify_dir> --req REQ-01
+python3 scripts/verify_coverage_query.py <live_verify_dir> --capability CAP-01
+python3 scripts/verify_coverage_query.py <live_verify_dir> --journey J-01
+python3 scripts/verify_coverage_query.py <live_verify_dir> --wave "INIT-X:W3"
+python3 scripts/verify_coverage_query.py <live_verify_dir> --dump
 ```
 
 `--req`, `--capability` (when value looks like `CAP-*`), and `--journey`

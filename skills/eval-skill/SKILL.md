@@ -51,5 +51,5 @@ release of that skill version.
 
 ## How to run
 
-**Person.** `/eval-skill write-spec` (or `python scripts/prove_evals.py`).
+**Person.** `/eval-skill write-spec` (or `python3 scripts/prove_evals.py`).
 **Agent.** Same.

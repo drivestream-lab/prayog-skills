@@ -94,7 +94,7 @@ Refuse a document missing a required section, **naming the gap**:
 - outline: problem, users, outcome, out-of-scope, success-measure, job,
   actors, non-goals
 - prd: intent, requirements, journeys, constraints, open-questions, job,
-  actors, non-goals. Run `python prayog-skills/scripts/prd_gate.py docs
+  actors, non-goals. Run `python3 prayog-skills/scripts/prd_gate.py docs
   {id}` and refuse on every `REFUSE` line. It reads the manifests: the live
   PRD (`prd_lint --gate prd`, so `assumption-open-at-gate` for anything due
   by promote or the prd gate), the readiness report (`promote-without-readiness`,

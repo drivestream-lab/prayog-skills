@@ -43,7 +43,7 @@ Follow these steps in order. They are not advice.
 5. **Write** `docs/outline/{id}.md` only when every listed question has the
    PM's answer. Each `asked` row in `challenge` names its question; the
    `questions` section quotes the answer; the `manifest` declares it all.
-6. **Gate.** Run `python prayog-skills/scripts/outline_lint.py
+6. **Gate.** Run `python3 prayog-skills/scripts/outline_lint.py
    docs/outline/{id}.md` (or `scripts/outline_lint.py` in the skills repo)
    and fix every finding. Then stop. Next: `write-prd`.
 

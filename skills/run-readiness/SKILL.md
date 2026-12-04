@@ -42,7 +42,7 @@ winner.
 Follow these steps in order. They are not advice.
 
 1. **Read** only § Read scope.
-2. **Lint.** Run `python prayog-skills/scripts/prd_lint.py` on every
+2. **Lint.** Run `python3 prayog-skills/scripts/prd_lint.py` on every
    candidate `docs/prd/{id}/{n}.md`. Each finding is evidence for its row
    and makes that candidate's handover **no** (checks rule 8).
 3. **Score blind.** For each candidate alone: R1–R15, V1–V6 and H1 from
@@ -71,7 +71,7 @@ Follow these steps in order. They are not advice.
    handover yes, and the PM has not clerked `red-team: skip` (§ Red team).
 6. **Recommend** the next step with **numbered** reasons (§ Next step).
 7. **Write** `report.md` (§ Report) ending with `## manifest`, then run
-   `python prayog-skills/scripts/readiness_lint.py docs/readiness/{id}/report.md`
+   `python3 prayog-skills/scripts/readiness_lint.py docs/readiness/{id}/report.md`
    and fix every finding. Stop.
 
 ### Read scope

@@ -34,7 +34,7 @@ Pick the mode, then follow its steps in order. They are not advice.
 ### Draft — `n=1`, or `n+1` when readiness named a rival shape (`n < 4`)
 
 1. **Read** only § Read scope.
-2. **Outline gate** (`n=1`): run `python prayog-skills/scripts/outline_lint.py
+2. **Outline gate** (`n=1`): run `python3 prayog-skills/scripts/outline_lint.py
    docs/outline/{id}.md`. Any finding → refuse `outline-not-ready` and send the
    PM back to `/write-outline`. For `n+1`: refuse
    `unanswered-blocking-question` if `docs/readiness/{id}/questions.md` has a
@@ -52,7 +52,7 @@ Pick the mode, then follow its steps in order. They are not advice.
    delete `docs/outline/{id}.md` in the same change (`drop-at: write-prd`).
    Dropping content with no PRD home is `outline-content-lost`.
 5. **Write the manifest** last in the file, declaring what the prose says.
-6. **Validate**: `python prayog-skills/scripts/prd_lint.py docs/prd/{id}/{n}.md`.
+6. **Validate**: `python3 prayog-skills/scripts/prd_lint.py docs/prd/{id}/{n}.md`.
    Fix every finding in the prose **and** the manifest. Never edit only the
    manifest to pass (`manifest-dishonest`, judged by readiness H1).
 7. **Stop.** Next: `/run-readiness`, in a **new chat or session** — the

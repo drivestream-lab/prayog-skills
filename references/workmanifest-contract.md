@@ -231,8 +231,8 @@ See also: [live-fixture-contract.md](live-fixture-contract.md).
    coding-readiness on a failing manifest.
 
 ```bash
-python scripts/workmanifest_contract.py path/to/Implementation-Plan-INIT.md
-python scripts/workmanifest_contract.py path/to/manifest.yaml
+python3 scripts/workmanifest_contract.py path/to/Implementation-Plan-INIT.md
+python3 scripts/workmanifest_contract.py path/to/manifest.yaml
 ```
 
 Import:

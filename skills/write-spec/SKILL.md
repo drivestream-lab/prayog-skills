@@ -131,7 +131,7 @@ Draft `manifest.yaml` as a WorkManifest that still validates, with every
 task field above. Stamp both. Stop. Next: `write-tests`.
 
 **Agent.** Read this `SKILL.md` and do the same steps, same paths, same stamp.
-Validate with `python scripts/workmanifest_contract.py docs/spec/{id}/manifest.yaml`
+Validate with `python3 scripts/workmanifest_contract.py docs/spec/{id}/manifest.yaml`
 when that script is on the path.
 
 ## This pin

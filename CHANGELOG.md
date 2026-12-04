@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — `python3` in skill instructions
+
+- Skills and references tell the agent to run `python3 …` (macOS and many
+  Linux setups have no `python`; walks hit `command not found`).
+
 ### Fixed — eval harness, from its first live matrix
 
 - Question headings with a colon (`## Q1 of 4: …`) are questions for the
