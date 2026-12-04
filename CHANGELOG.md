@@ -7,6 +7,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — spec lane depth from the first walk
+
+- **Every spec-lane run ends with a NEXT block** derived from the workflow
+  (the lock now carries its nodes and skill roles): the commands, who runs
+  them and where, the PR step, the gate with its decider and drops, the next
+  skill, and the other repos the PRD touches. Validators print it after PASS;
+  skills show it verbatim.
+- **Must-ask triggers for decision dispositions**: a decision that touches a
+  contract, shapes stored data, or is an interface while the PRD declares
+  untrusted input or personal data is put to the tech lead
+  (`unasked-disposition`). S4 scores every decision (`unscored-decision`);
+  S1 and S7 FAILs are critical.
+- **`/write-tests` writes test cases, not test code**: given / when / then at a
+  boundary the spec defines (`docs/spec/{id}/test-cases.md`), never naming the
+  build's modules (`internal-detail`). `/build-wave` turns each case into a
+  test first; `/review-code` checks every case has one. Removed: the red run,
+  `tests/acceptance/{id}/coverage.md`, `red_result`.
+- Grounding states the repo's test command and whether it collects
+  `tests/acceptance/` (`harness-gap`); `prd_source.sha` is the meta remote's
+  commit that last changed the PRD.
+
 ### Changed — ground-prd without a meta clone
 
 - `/ground-prd` takes the approved PRD from a meta clone beside the repo **or**

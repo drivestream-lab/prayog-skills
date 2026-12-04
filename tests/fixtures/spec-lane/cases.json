@@ -478,6 +478,59 @@
   "expect": "ungrounded-prd"
  },
  {
+  "name": "ground harness missing",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "harness"
+    ]
+   }
+  ],
+  "expect": "harness-gap"
+ },
+ {
+  "name": "ground harness gap without item",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "harness"
+    ],
+    "value": {
+     "command": "make test",
+     "runs_acceptance": false
+    }
+   }
+  ],
+  "expect": "harness-gap"
+ },
+ {
+  "name": "ground good harness gap carried",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "harness"
+    ],
+    "value": {
+     "command": "make test",
+     "runs_acceptance": false,
+     "item": "G-02"
+    }
+   }
+  ]
+ },
+ {
   "name": "spec good",
   "run": "spec_lint",
   "target": "fx-api/docs/spec/INIT-FX-030/spec.md"

@@ -121,6 +121,10 @@ Q1 — what a visitor sees when the name is refused.
       "for_spec": "choose the error body of CTR-01"
     }
   ],
+  "harness": {
+    "command": "pytest tests",
+    "runs_acceptance": true
+  },
   "verdict": "in",
   "handoff": {
     "stage": "ground-prd",

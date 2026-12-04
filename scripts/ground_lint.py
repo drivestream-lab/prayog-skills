@@ -24,6 +24,9 @@ Findings:
   phantom-symbol     an evidence symbol that does not occur in its file
   unsearched         an in id with neither evidence nor searched paths
   thin-as-built      an in REQ the as-built section does not mention
+  harness-gap        no harness {command, runs_acceptance}, or a harness that
+                     cannot run tests/acceptance/ without an engineering item
+                     carrying the gap to /write-spec
   out-without-why    an out id with no why
   misrouted          a question no product/domain item owns, or an engineering /
                      auto-fix item that names a question
@@ -166,6 +169,16 @@ def lint(path: Path) -> list[str]:
                 errs.append(f"bad-manifest: {route} item {label} needs {need}")
     errs += [f"misrouted: question {q} has no product or domain item; engineering questions are not "
              f"put to the PM" for q in sorted(set(qids) - asked_by)]
+
+    # harness: can this repo run the acceptance tests the build will write? -----
+    h = m.get("harness") if isinstance(m.get("harness"), dict) else None
+    eng = {i.get("id") for i in m.get("items") or [] if isinstance(i, dict) and i.get("route") == "engineering"}
+    if any_in and (h is None or pm.blank(h.get("command")) or not isinstance(h.get("runs_acceptance"), bool)):
+        errs.append("harness-gap: harness needs the repo's test command and runs_acceptance true/false "
+                    "(does it collect tests/acceptance/?)")
+    elif any_in and h["runs_acceptance"] is False and h.get("item") not in eng:
+        errs.append(f"harness-gap: {h['command']!r} cannot run tests/acceptance/; name the engineering item "
+                    f"(harness.item) that carries the fix to /write-spec")
 
     # verdict and outcome ------------------------------------------------------
     blocking_open = [q["id"] for q in blocks
