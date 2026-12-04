@@ -1,9 +1,11 @@
 ---
 name: write-spec
 description: >-
-  Draft a repo spec and work-manifest from the PRD at docs/spec/{id}/spec.md
-  and docs/spec/{id}/manifest.yaml. Use after /ground-prd, before write-tests.
-  Composes v0.5.6 spec-draft and spec-implementation-plan as sub-steps.
+  Write this service's spec and work-manifest from the approved PRD and its
+  grounding: behaviour, interfaces, data, engineering decisions (ADRs at
+  MADR 4.0 where they qualify), acceptance tests and waves, all traced to the
+  PRD. Writes docs/spec/{id}/. Use after ground-prd passes, before
+  write-tests. One skill for a person and an agent.
 disable-model-invocation: true
 ---
 
@@ -11,135 +13,132 @@ disable-model-invocation: true
 
 ## Job
 
-Draft a repo spec and work-manifest from the PRD. Schema name:
-**work-manifest**. One pull request per manifest task.
+The tech lead turns the approved PRD and this repo's grounding into **how**
+this repo builds it: behaviour per requirement, interfaces per contract,
+data, the engineering decisions that need making, acceptance tests, and
+waves of self-contained tasks. Every requirement in scope is traced from
+behaviour to task to test. Engineering decisions stay in the lane; ADR
+decisions belong to the **principal-engineer** (`decision_kinds`, `ask:
+always`), who decides them through questions. Product decisions are never
+made here: an open product item goes back to the PM.
 
-## Inputs
-
-1. Initiative id (`{id}`) and service repo.
-2. Approved PRD from **meta `develop`** (`../<slug>-meta/docs/prd/{id}.md`
-   or `gh` of the meta repo). A `docs/prd/{id}.md` that exists only in
-   this service clone is `prd-not-from-meta` — refuse.
-3. Grounding report at `docs/grounding/{id}/report.md` with verdict
-   **in**, and `docs/grounding/{id}/questions.md` with every
-   `blocks: true` row answered. Missing report, verdict **out**, or
-   empty blocking `answer` is `ungrounded-prd` — refuse.
-4. Enforcement profile — `mandate` or `github`.
-
-## Outputs
-
-Both files in the same directory (contract paths):
+Outputs (contract paths):
 
 - **spec** → `docs/spec/{id}/spec.md`
 - **work-manifest** → `docs/spec/{id}/manifest.yaml`
+- **spec-questions** → `docs/spec/{id}/questions.md` (when decisions need
+  the principal engineer)
+- **adr** → `{adr_dir}/adr-{nnnn}-{slug}.md` for each `adr-required`
+  decision
 
-Do not write a Mandate-only copy of either file.
+## Sequence (every model, every runtime)
 
-### Spec required sections (#50)
+Follow these steps in order. They are not advice.
 
-Removing any section fails the standard **with the section named**.
-`review-spec` and `sign-gate` (spec gate) refuse a spec missing a required
-section, naming the gap.
+1. **Gate.** Read the grounding report `docs/grounding/{id}/report.md`. It
+   must pass `ground_lint.py` with verdict `in` and outcome `pass`; anything
+   else is `ungrounded-prd` — stop. Read the live PRD from the sibling meta
+   clone (never a copy in this repo: `prd-not-from-meta`).
+2. **Scope.** The in-scope REQs and the contracts this repo provides or
+   consumes are the grounding's — no more, no fewer.
+3. **Behaviour.** One `B-nn` per in-scope REQ, in this repo's terms, with
+   the PRD's negative paths.
+4. **Interfaces and data.** One interface per contract this repo provides
+   or consumes; the data this initiative adds or changes, with ownership,
+   lifetime and migrations.
+5. **Decisions.** Every grounding `engineering` item and every choice steps
+   3–4 forced becomes a decision `SD-nn` with a spec-lane kind (interface,
+   data-model, module-boundary, adr, test-policy, wave-split) and a
+   disposition from [references/adr.md](references/adr.md). For an
+   `adr-required` decision, ask the **principal engineer** in the § Question
+   message format, one per turn, and clerk the answer into
+   `docs/spec/{id}/questions.md` before writing the ADR.
+6. **Acceptance tests.** At least one `AT-nn` per in-scope REQ: given /
+   when / then and the proof kind.
+7. **Waves and tasks.** Self-contained tasks: each names the files it
+   touches, the context a builder loads (and only that), its dependencies,
+   observable exit criteria and a proof command.
+8. **Write** `spec.md` with its `## manifest`, `manifest.yaml` (JSON form)
+   and the ADR files ([references/spec-schema.md](references/spec-schema.md)).
+9. **Validate.** Run `python3 prayog-skills/scripts/spec_lint.py
+   docs/spec/{id}/spec.md` (it runs `adr_lint.py` on every ADR) and fix
+   every finding. Then stop. Next: `/write-tests`.
 
-Required on `spec.md`: `behaviour`, `interfaces`, `data`,
-`acceptance-tests`, `waves`.
+If a decision would change what a user sees, stop: it is a product item
+the grounding missed. Re-run `/ground-prd`, which routes it to the PM; do
+not decide it here.
 
-### Work-manifest schema (walking skeleton)
+### Read scope
 
-`manifest.yaml` is waves, each with tasks. Each task has:
+Read only: the live PRD on the meta clone, `docs/grounding/{id}/`, this
+repo's `source_roots`, tests, `docs/specification/` (as-built and ADRs),
+`.harness/profile.yaml`, `AGENTS.md`, `README.md`, its build manifest, and
+this initiative's own `docs/spec/{id}/`. Never other initiatives' specs,
+`_compare/`, chat or agent transcripts, or the skills repo's `tests/`
+(`borrowed-answer`). Run the validators; do not read their source. Declare
+every file read in the manifest `read` list.
 
-| Field | Rule |
-|---|---|
-| id | stable contract id (`TASK-W{n}-{nn}`). Ticket match key is `{initiative}/{id}` (for example `INIT-1/TASK-W1-01`). Do not treat the bare task id as unique across initiatives. |
-| title | non-empty |
-| kind | work kind for the ticket model |
-| files | list of `{path, action}` (`create` \| `modify` \| `delete` \| `inspect`) |
-| context | `{prd-sections, spec-sections, adrs, code-paths}` — the builder loads only this |
-| depends-on | same-wave task ids (`depends_on` in YAML) |
-| exit-criteria | non-empty observable results |
-| proof | `{command, expected}` |
+### Question message
 
-Refuse a task without **exit-criteria** or **proof**. Work outside a task's
-`files` and `context` is visible to its reviewer. One pull request per task.
+Use `prayog-skills/references/question-message.md` for every question to
+the principal engineer: full body in chat (the decision, a scenario and an
+example built from this PRD and this repo, options with pros and cons and
+the behaviour difference between them, recommendation and why), then the
+runtime's question tool when it has one, then end the turn. `raiser` is
+`tech-lead`.
 
-Self-contained tasks: a builder loads only that context. When an upstream
-PRD or spec section changes, tasks that reference it are found through
-`context`.
+## Manifest
 
-### Prefer still-validate (existing WorkManifest contract)
+`spec.md` ends with `## manifest`; `manifest.yaml` is the work-manifest.
+Fields and rules: [references/spec-schema.md](references/spec-schema.md).
+ADR format and dispositions: [references/adr.md](references/adr.md).
+Shared fields follow `prayog-skills/references/manifest-core.md`.
 
-Emit `apiVersion: prayog/v1` + `kind: WorkManifest` so
-`prayog-skills/references/workmanifest-contract.md`, `scripts/workmanifest_contract.py`,
-and `tests/fixtures/workmanifest/` still validate. Do not migrate fixtures
-this slice. Walking-skeleton names map onto that schema:
-
-- **waves** → `work[]`
-- **depends-on** → `depends_on`
-- **exit-criteria** → `exit.criteria`
-- **proof** → `exit.proof` with `kind`, `command`, `expected`
-- keep `implements` (REQ-*) and wave `verification` so the existing
-  validator still passes
-- additive v3 fields the validator ignores: task `title`, task `kind`,
-  `context`, and manifest `area:` (fold destination under
-  `tests/acceptance/{area}/`, default `core`)
-
-Do not put ticket `state` or `status` on the manifest (forbidden mutable
-fields on the approved WorkManifest). State lives on tickets (`sync-tickets`).
-
-After the **spec** gate the work-manifest is protected: changing it
-**reopens spec** and makes downstream waves stale. State this; do not
-implement Mandate.
-
-Spec + `{id}` tests are **walk-time**. Last `/sign-gate` on this service
-folds tests into `tests/acceptance/{area}/` and deletes `docs/spec/{id}/`.
+Required spec sections: `behaviour`, `interfaces`, `data`, `decisions`,
+`acceptance-tests`, `waves`, `manifest`.
 
 ## Stamp
 
-Write these fields on spec.md and manifest.yaml. `skill` is this skill.
-`contract-version` is 3.
+Write these fields on `spec.md`, `questions.md` and the work-manifest's
+`stamp` object. `contract-version` is 3.
 
 | Field | Value |
 |---|---|
 | contract-version | 3 |
 | skill | write-spec |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
-| repo | the service repo this spec belongs to |
+| repo | `owner/name` of this service repo |
 | role | tech-lead |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE
 
-1. Produce both `docs/spec/{id}/spec.md` and `docs/spec/{id}/manifest.yaml`.
-2. Include every spec section. Name any gap.
-3. Refuse a task without exit-criteria or proof.
-3a. Refuse `ungrounded-prd` and `prd-not-from-meta`. Cite the grounding
-    report in task `context`.
-4. Do not implement production code. Do not write acceptance tests (that is
-   `write-tests`).
-5. Do not apply v2 labels. v3 only (`spec/approved`, `spec/revised`,
-   `spec/stale`, `kind/*`, `attr/*`, `hold`, and other v3 gate labels).
-6. Do not author REVIEWERS or CODEOWNERS.
-7. Same skill for a person and an agent.
+1. Refuse `ungrounded-prd` and `prd-not-from-meta`.
+2. Every in-scope REQ is traced to behaviour, a task and an acceptance test
+   (`untraced-req`); every provided or consumed contract has an interface
+   (`missing-interface`); every grounding engineering item is resolved by a
+   decision (`unresolved-item`).
+3. ADR decisions are the principal engineer's (`unasked-owner-decision`);
+   ADR files follow MADR 4.0 and pass `adr_lint.py`; an accepted ADR is never
+   edited.
+4. No product decision in the spec (`misrouted`).
+5. Every task has files, context, exit criteria and a proof (`no-proof`,
+   `thin-context`).
+6. Do not write production code or tests (tests are `/write-tests`).
+7. After the spec gate the work-manifest is protected: changing it reopens
+   the spec.
+8. Same skill for a person and an agent.
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Draft `spec.md` with the five sections.
-Draft `manifest.yaml` as a WorkManifest that still validates, with every
-task field above. Stamp both. Stop. Next: `write-tests`.
+**Person.** Open this `SKILL.md` in the service repo, meta clone beside it.
+Follow § Sequence.
 
-**Agent.** Read this `SKILL.md` and do the same steps, same paths, same stamp.
-Validate with `python3 scripts/workmanifest_contract.py docs/spec/{id}/manifest.yaml`
-when that script is on the path.
-
-## This pin
-
-This skill owns the spec and work-manifest. Frozen v0.5.6 packages are
-**not** on this tree. Write `docs/spec/{id}/` here.
+**Agent.** Same steps, same paths, same stamp.
 
 ## Enforcement profiles
 
-Works in both `mandate` and `github`. Spec and manifest are repo files. Do
-not invent Mandate-only-only copies.
+Works in both `mandate` and `github`. Spec, manifest and ADRs are repo files.

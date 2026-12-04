@@ -1,0 +1,102 @@
+{
+  "apiVersion": "prayog/v1",
+  "kind": "WorkManifest",
+  "initiative": "INIT-FX-030",
+  "area": "core",
+  "stamp": {
+    "contract-version": "3",
+    "skill": "write-spec",
+    "lane": "spec",
+    "role": "tech-lead"
+  },
+  "work": [
+    {
+      "wave": 1,
+      "tasks": [
+        {
+          "id": "TASK-W1-01",
+          "title": "build REQ-01,REQ-02",
+          "kind": "feature",
+          "implements": [
+            "REQ-01",
+            "REQ-02"
+          ],
+          "files": [
+            {
+              "path": "src/app/routes.py",
+              "action": "modify"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour",
+              "interfaces"
+            ],
+            "adrs": [
+              "docs/specification/adr/adr-0001-typed-error-body.md"
+            ],
+            "code-paths": [
+              "src/app/routes.py"
+            ]
+          },
+          "depends_on": [],
+          "exit": {
+            "criteria": [
+              "the acceptance tests for these REQs pass"
+            ],
+            "proof": {
+              "kind": "unit",
+              "command": "pytest tests/unit",
+              "expected": "all pass"
+            }
+          }
+        },
+        {
+          "id": "TASK-W1-02",
+          "title": "build REQ-03",
+          "kind": "feature",
+          "implements": [
+            "REQ-03"
+          ],
+          "files": [
+            {
+              "path": "src/app/refusals.py",
+              "action": "create"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour",
+              "interfaces"
+            ],
+            "adrs": [
+              "docs/specification/adr/adr-0001-typed-error-body.md"
+            ],
+            "code-paths": [
+              "src/app/routes.py"
+            ]
+          },
+          "depends_on": [
+            "TASK-W1-01"
+          ],
+          "exit": {
+            "criteria": [
+              "the acceptance tests for these REQs pass"
+            ],
+            "proof": {
+              "kind": "unit",
+              "command": "",
+              "expected": "all pass"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

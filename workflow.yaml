@@ -61,7 +61,7 @@ kinds:
           - block: step
             skill: write-spec
             role: tech-lead
-            produces: [spec, work-manifest]
+            produces: [spec, work-manifest, spec-questions, adr]
             next: write-tests
           - block: step
             skill: write-tests
@@ -142,7 +142,7 @@ kinds:
       - block: step
         skill: write-spec
         role: tech-lead
-        produces: [spec, work-manifest]
+        produces: [spec, work-manifest, spec-questions, adr]
         next: write-tests
       - block: step
         skill: write-tests
@@ -206,7 +206,7 @@ kinds:
       - block: step
         skill: write-spec
         role: tech-lead
-        produces: [spec, work-manifest]
+        produces: [spec, work-manifest, spec-questions, adr]
         next: review-spec
       - block: review
         skill: review-spec
@@ -412,7 +412,7 @@ kinds:
       - block: step
         skill: write-spec
         role: tech-lead
-        produces: [spec, work-manifest]
+        produces: [spec, work-manifest, spec-questions, adr]
         next: spec
       - block: gate
         id: spec
@@ -585,7 +585,7 @@ nodes:
     dispatch: orchestrated
     forge:
       commit_workspace: required
-    produces: [spec, work-manifest]
+    produces: [spec, work-manifest, spec-questions, adr]
     outcomes:
       pass: write-tests
       failed: stop

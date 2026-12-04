@@ -21,6 +21,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   manifest; `ground_lint.py` checks coverage of every PRD id, that cited paths
   and symbols exist, routing (`misrouted`, `unasked-product`), the questions
   log, and derives the verdict and outcome (`prd-findings` → revise-live).
+- `/write-spec` rewritten: fixed sequence (gate on grounding, scope,
+  behaviour, interfaces and data, decisions, acceptance tests, waves);
+  absorbs v2 feasibility, technical review and implementation plan. ADRs follow
+  MADR 4.0 (`references/adr.md`: qualification rubric with a grounded
+  behaviour difference, `tdd-only` / `deferred-with-default`, accepted ADRs
+  never edited); ADR decisions are the principal engineer's, asked through
+  `docs/spec/{id}/questions.md`. The work-manifest is written as JSON (valid
+  YAML). `spec_lint.py` checks traceability, interfaces, decisions, ADR
+  ownership and the work-manifest (files, context, dependencies, proof);
+  `adr_lint.py` checks MADR structure.
+- Removed: `workmanifest_contract.py`, `references/workmanifest-contract.md`
+  and its fixtures (replaced by `spec_lint.py` and `spec-schema.md`);
+  `verify_coverage_query.py` (depended on it, used by no v3 skill);
+  `adr_boundary_lint.py` (regex on meaning; replaced by `adr_lint.py` and the
+  judge).
 - write-prd revise-live records grounding answers as
   `{source_stage: grounding, q, repo}`; prd_lint and decision ownership accept
   them.

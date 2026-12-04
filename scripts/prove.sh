@@ -99,6 +99,21 @@ check "ground_lint passes good-in" "$PYTHON" scripts/ground_lint.py tests/fixtur
 check "ground_lint passes good-needs-input" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-needs-input/fx-api/docs/grounding/INIT-FX-030/report.md
 check "ground_lint passes good-out" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-out/fx-api/docs/grounding/INIT-FX-030/report.md
 check "ground_lint passes good-prd-findings" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-prd-findings/fx-api/docs/grounding/INIT-FX-030/report.md
+check "spec_lint fails bad-adr-not-asked" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-adr-not-asked/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
+check "spec_lint fails bad-adr-one-option" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-adr-one-option/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
+check "spec_lint fails bad-dependency-cycle" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-dependency-cycle/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
+check "spec_lint fails bad-file-action" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-file-action/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
+check "spec_lint fails bad-misrouted" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-misrouted/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
+check "spec_lint fails bad-missing-interface" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-missing-interface/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
+check "spec_lint fails bad-no-proof" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-no-proof/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
+check "spec_lint fails bad-thin-context" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-thin-context/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
+check "spec_lint fails bad-ungrounded" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-ungrounded/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
+check "spec_lint fails bad-unresolved-item" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-unresolved-item/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
+check "spec_lint fails bad-untraced-req" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-untraced-req/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
+check "spec_lint fails bad-yaml-manifest" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-yaml-manifest/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
+check "spec_lint passes good" "$PYTHON" scripts/spec_lint.py tests/fixtures/spec/good/fx-api/docs/spec/INIT-FX-030/spec.md
+check "adr_lint passes a MADR 4.0 ADR" "$PYTHON" scripts/adr_lint.py tests/fixtures/spec/good/fx-api/docs/specification/adr/adr-0001-typed-error-body.md
+check "adr_lint fails a one-option ADR" bash -c '! "$0" scripts/adr_lint.py tests/fixtures/spec/bad-adr-one-option/fx-api/docs/specification/adr/adr-0001-typed-error-body.md' "$PYTHON"
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
 check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').glob('*.json'))]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py

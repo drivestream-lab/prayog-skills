@@ -271,37 +271,30 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
     require_all(
         "write-spec",
         text,
-        ["behaviour", "interfaces", "data", "acceptance-tests", "waves"],
+        ["behaviour", "interfaces", "data", "decisions", "acceptance-tests", "waves", "manifest"],
         errors,
-        label="#50 section",
+        label="section",
     )
-    if "spec.md" not in text:
-        fail("write-spec: missing path spec.md", errors)
-    if "manifest.yaml" not in text:
-        fail("write-spec: missing path manifest.yaml", errors)
     require_all(
         "write-spec",
         text,
-        ["id", "title", "kind", "files", "context"],
+        ["docs/spec/{id}/spec.md", "docs/spec/{id}/manifest.yaml", "docs/spec/{id}/questions.md",
+         "{adr_dir}/adr-{nnnn}-{slug}.md", "docs/grounding/{id}/report.md", "## Sequence", "### Read scope",
+         "### Question message", "spec_lint.py", "adr_lint.py", "references/spec-schema.md", "references/adr.md",
+         "MADR 4.0", "principal-engineer", "ungrounded-prd", "prd-not-from-meta", "untraced-req",
+         "missing-interface", "unresolved-item", "unasked-owner-decision", "misrouted", "no-proof",
+         "thin-context", "borrowed-answer"],
         errors,
-        label="task field",
+        label="v3 architecture",
     )
-    if not (has_ci(text, "depends-on") or has_ci(text, "depends_on")):
-        fail("write-spec: missing task field depends-on/depends_on", errors)
-    if not (has_ci(text, "exit-criteria") or has_ci(text, "exit")):
-        fail("write-spec: missing task field exit-criteria/exit", errors)
-    if not has_ci(text, "proof"):
-        fail("write-spec: missing task field proof", errors)
-    if "{initiative}/{id}" not in text:
-        fail("write-spec: missing ticket match key {initiative}/{id}", errors)
-    if "area:" not in text and "area" not in text:
-        fail("write-spec: missing manifest area for domain-test fold", errors)
-    if "ungrounded-prd" not in text:
-        fail("write-spec: missing refuse ungrounded-prd", errors)
-    if "prd-not-from-meta" not in text:
-        fail("write-spec: missing refuse prd-not-from-meta", errors)
-    if "docs/grounding/{id}/report.md" not in text:
-        fail("write-spec: missing grounding report input", errors)
+    prove_reference("write-spec/references/spec-schema.md",
+                    ["{initiative}/{id}", "area", "depends_on", "exit", "proof", "context", "files",
+                     "apiVersion", "WorkManifest", "JSON", "traces", "resolves", "adr-required"], errors)
+    prove_reference("write-spec/references/adr.md",
+                    ["MADR 4.0", "Context and Problem Statement", "Decision Drivers", "Considered Options",
+                     "Decision Outcome", "Consequences", "Confirmation", "Pros and Cons of the Options",
+                     "More Information", "never edited", "supersedes", "adr-required", "tdd-only",
+                     "deferred-with-default", "behaviour"], errors)
 
 
 def prove_ground_prd(text: str, errors: list[str]) -> None:

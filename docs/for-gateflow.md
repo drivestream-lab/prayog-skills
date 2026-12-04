@@ -21,11 +21,10 @@ Orientation for orchestrator / AgentRunner maintainers. Pin SSOT:
 6. After a content hop: apply `forge.commit_workspace` / next `external-action`
    via **ForgeClient** — never auto-run `skills/forge/*`.
 7. **WorkManifest contract** — before remounting a pin that expects
-   `prayog/v1`, consume the **exact pinned** Prayog contract
-   (`prayog-skills/references/workmanifest-contract.md` +
-   `prayog-skills/scripts/workmanifest_contract.py` when the pin is mounted at
-   `prayog-skills/`; in-pin checkout: `references/workmanifest-contract.md` +
-   `scripts/workmanifest_contract.py`).
+   `prayog/v1`, consume the **exact pinned** Prayog contract:
+   `prayog-skills/skills/write-spec/references/spec-schema.md` (§ manifest.yaml)
+   and `prayog-skills/scripts/spec_lint.py`, which validates the work-manifest
+   with its spec. `manifest.yaml` is written as JSON (valid YAML).
    Reject unsupported `apiVersion` / `kind` pairs fail-closed. Do not invent a
    Gateflow-local manifest schema.
 8. **`authorization` on every external-action** — required `explicit` |
