@@ -110,7 +110,11 @@ Refuse a document missing a required section, **naming the gap**:
   (traceability, interfaces, decisions, ADRs, the work-manifest's tasks and
   proofs), `tests_lint` (coverage and the red run) and `review_lint`, and
   refuses `review-not-pass`, `adr-not-accepted`,
-  `unanswered-blocking-question` and `missing-artifact`. Then run
+  `unanswered-blocking-question`, `missing-artifact`, and `stale-prd` when a
+  meta clone is beside the repo. Without a clone, compare
+  `docs/grounding/{id}/prd.md` with `gh api
+  repos/<owner>/<meta>/contents/docs/prd/{id}.md?ref=develop` (the meta repo
+  in the grounding's `prd_source`) and refuse `stale-prd` if they differ. Then run
   `python3 prayog-skills/scripts/walk_check.py --lane spec . {id}`; refuse
   on any `FAIL`, and show the signer its walk record.
 

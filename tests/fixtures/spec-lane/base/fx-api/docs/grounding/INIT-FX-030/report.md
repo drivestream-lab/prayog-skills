@@ -39,8 +39,13 @@ Q1 — what a visitor sees when the name is refused.
 ```json
 {
   "prd": "INIT-FX-030",
+  "prd_source": {
+    "repo": "drivestream-lab/fx-meta",
+    "via": "clone",
+    "sha": "3f8a1c2b4d5e6f708192a3b4c5d6e7f8091a2b3c"
+  },
   "read": [
-    "../fx-meta/docs/prd/INIT-FX-030.md",
+    "docs/grounding/INIT-FX-030/prd.md",
     "src/app/routes.py",
     "tests/unit/test_routes.py",
     ".harness/profile.yaml"

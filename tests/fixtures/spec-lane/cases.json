@@ -83,6 +83,20 @@
    },
    {
     "op": "manifest-append",
+    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
+    "path": [
+     "decisions"
+    ],
+    "value": {
+     "id": "D-09",
+     "kind": "user-visible",
+     "source_stage": "grounding",
+     "q": "Q1",
+     "repo": "drivestream-lab/fx-api"
+    }
+   },
+   {
+    "op": "manifest-append",
     "file": "fx-meta/docs/prd/INIT-FX-030.md",
     "path": [
      "decisions"
@@ -392,6 +406,76 @@
    }
   ],
   "expect": "borrowed-answer"
+ },
+ {
+  "name": "ground good-via-pr",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "prd_source"
+    ],
+    "value": {
+     "repo": "drivestream-lab/fx-meta",
+     "via": "pr",
+     "pr": 4,
+     "sha": "3f8a1c2b4d5e6f708192a3b4c5d6e7f8091a2b3c"
+    }
+   },
+   {
+    "op": "delete",
+    "file": "fx-meta/docs/prd/INIT-FX-030.md"
+   }
+  ]
+ },
+ {
+  "name": "ground stale-prd",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "old": "## summary\n",
+    "new": "## summary\nRevised after grounding.\n"
+   }
+  ],
+  "expect": "stale-prd"
+ },
+ {
+  "name": "ground no-snapshot",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "delete",
+    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md"
+   }
+  ],
+  "expect": "ungrounded-prd"
+ },
+ {
+  "name": "ground source-without-pr",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "prd_source"
+    ],
+    "value": {
+     "repo": "drivestream-lab/fx-meta",
+     "via": "pr",
+     "sha": "3f8a1c2b4d5e6f708192a3b4c5d6e7f8091a2b3c"
+    }
+   }
+  ],
+  "expect": "ungrounded-prd"
  },
  {
   "name": "spec good",
@@ -1131,6 +1215,20 @@
    }
   ],
   "expect": "missing-artifact"
+ },
+ {
+  "name": "gate stale-prd",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "old": "## summary\n",
+    "new": "## summary\nRevised after grounding.\n"
+   }
+  ],
+  "expect": "stale-prd"
  },
  {
   "name": "walk good",

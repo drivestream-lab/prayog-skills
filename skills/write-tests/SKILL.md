@@ -54,8 +54,8 @@ finding for `/review-spec`, not a reason to change it here.
 
 ### Read scope
 
-Read only: `docs/spec/{id}/` (spec, work-manifest), `docs/grounding/{id}/`,
-the live PRD on the meta clone, this repo's `source_roots` and `tests/`
+Read only: `docs/spec/{id}/` (spec, work-manifest), `docs/grounding/{id}/`
+(with the PRD snapshot), this repo's `source_roots` and `tests/`
 (to find seams and the test framework), its build manifest and
 `.harness/profile.yaml`. Never other initiatives' tests or specs,
 `_compare/`, chat or agent transcripts, or the skills repo's `tests/`

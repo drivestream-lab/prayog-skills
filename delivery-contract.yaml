@@ -139,6 +139,9 @@ manifest:
     # spec lane
     cap_verdict: [in, out]
     contract_role: [provider, consumer, none]
+    # how /ground-prd got the approved PRD: a meta clone beside the repo, or
+    # the merged PRD pull request read through the forge (no clone needed)
+    prd_via: [clone, pr]
     ground_verdict: [in, out, needs-input]
     # where an open item goes: the PM (user-visible behaviour, scope, and the
     # business source of truth, which the PM brings from its owner), an
@@ -287,6 +290,12 @@ artifacts:
     path: docs/grounding/{id}/questions.md
     lifecycle: walk-time
     drop-at: spec-gate
+  grounding-prd:
+    role: service
+    path: docs/grounding/{id}/prd.md
+    lifecycle: walk-time
+    drop-at: spec-gate
+    # read-only snapshot of the approved PRD; its source is in the grounding manifest
   finding:
     role: meta
     path: docs/spike/{id}.md
@@ -379,7 +388,7 @@ close:
   drop:
     promote: [outline, prd-candidate]
     prd-gate: [readiness-report, question-log, superseded-prd]
-    spec-gate: [grounding-report, grounding-questions, spec-questions, spec-review]
+    spec-gate: [grounding-report, grounding-questions, grounding-prd, spec-questions, spec-review]
     last-wave: [spec, work-manifest, migration-plan, tests, test-coverage]
     harvest: [learning-log]
     closure: [prd, finding]

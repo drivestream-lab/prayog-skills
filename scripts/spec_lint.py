@@ -159,7 +159,7 @@ def lint(path: Path) -> list[str]:
     if gerrs or gm.get("verdict") != "in" or (gm.get("handoff") or {}).get("outcome") != "pass":
         return errs + [f"ungrounded-prd: grounding is not in / pass "
                        f"({gerrs[0] if gerrs else gm.get('verdict')})"]
-    prd = pm.live_prd(repo, own)
+    prd = pm.approved_prd(repo, own)
     prd_secs = pm.sections(prd.read_text(encoding="utf-8")) if prd else {}
     in_reqs = {r["id"] for r in gm.get("reqs") or [] if r.get("verdict") == "in"}
     contracts = {c["id"] for c in gm.get("contracts") or [] if c.get("role") in ("provider", "consumer")}

@@ -27,6 +27,8 @@ not redraft it, do not write the spec.
 
 Outputs (contract paths, walk-time, dropped at the spec gate):
 
+- **grounding-prd** → `docs/grounding/{id}/prd.md` — a read-only snapshot of
+  the approved PRD; every later spec-lane step reads the PRD from here
 - **grounding-report** → `docs/grounding/{id}/report.md`
 - **grounding-questions** → `docs/grounding/{id}/questions.md` (only when
   there are product or domain items)
@@ -35,10 +37,18 @@ Outputs (contract paths, walk-time, dropped at the spec gate):
 
 Follow these steps in order. They are not advice.
 
-1. **Resolve the PRD.** Read the live PRD from the sibling meta clone,
-   `../<meta>/docs/prd/{id}.md`, on `develop`. A `docs/prd/{id}.md` inside
-   this service tree is `prd-not-from-meta`; no live PRD is
-   `ungrounded-prd`. Stop on either.
+1. **Resolve the approved PRD**, whichever way this team has it:
+   - **a meta clone** beside this repo: `../<meta>/docs/prd/{id}.md` on
+     `develop` (`via: clone`, the clone's commit);
+   - **the merged PRD pull request** (ask for its link if there is no
+     clone): read `docs/prd/{id}.md` at the pull request's merge commit with
+     the forge CLI (`gh pr view <link> --json mergeCommit`, then
+     `gh api repos/<owner>/<meta>/contents/docs/prd/{id}.md?ref=<sha>`) —
+     no clone needed (`via: pr`).
+   Write it unchanged to `docs/grounding/{id}/prd.md` and record
+   `prd_source {repo, via, sha, pr}` in the manifest. A PRD that is not
+   merged on meta is `ungrounded-prd`; a `docs/prd/{id}.md` inside this
+   service tree is `prd-not-from-meta`. Stop on either.
 2. **Read the repo's layout** from `.harness/profile.yaml`: `source_roots`,
    the tests directories, `adr_dir`, the as-built file if it names one. Read
    only what § Read scope allows.
@@ -64,7 +74,7 @@ Follow these steps in order. They are not advice.
 
 ### Read scope
 
-Read only: the live PRD on the meta clone, this repo's `source_roots`, its
+Read only: the approved PRD (meta clone or the merged pull request), this repo's `source_roots`, its
 tests directories, its `docs/specification/` (as-built, ADRs), its
 `.harness/profile.yaml`, `AGENTS.md`, `README.md` and its build manifest
 (`pyproject.toml`, `package.json` or equivalent), and this initiative's own
@@ -125,8 +135,8 @@ Write these fields on both files. `contract-version` is 3.
 
 ## NON-NEGOTIABLE
 
-1. Write only `docs/grounding/{id}/`. Do not edit the PRD, the spec,
-   tests or production code.
+1. Write only `docs/grounding/{id}/`. Do not edit the PRD (the snapshot
+   is a copy, never a draft), the spec, tests or production code.
 2. Every PRD CAP, REQ and CTR appears in the manifest (`uncovered-id`).
 3. Cite only paths and symbols that exist in this clone (`missing-path`,
    `phantom-symbol`); an in id with nothing built yet names the paths
@@ -143,7 +153,7 @@ Write these fields on both files. `contract-version` is 3.
 ## How to run
 
 **Person.** Open this `SKILL.md` in the **service** repo, with the meta
-clone beside it. Follow § Sequence.
+clone beside it or the merged PRD pull request's link. Follow § Sequence.
 
 **Agent.** Same steps, same paths, same stamp.
 

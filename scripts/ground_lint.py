@@ -3,8 +3,9 @@
 
 Usage: ground_lint.py docs/grounding/{id}/report.md
 
-The report lives in a service repo (three levels below its root). The live
-PRD is read from the sibling meta clone, the repo's layout from its profile
+The report lives in a service repo (three levels below its root). The
+approved PRD is the snapshot /ground-prd wrote beside it (from a meta clone or
+the merged PRD pull request); the repo's layout comes from its profile
 through the lock. The script checks the declaration against the facts it can
 compute: coverage of the PRD ids, that cited paths and symbols exist, routing,
 the questions log, and the verdict and outcome.
@@ -14,7 +15,10 @@ Findings:
   missing-section    a required report section is missing
   bad-stamp-lane     the stamp does not name ground-prd and its lane
   prd-not-from-meta  a docs/prd/{id}.md exists inside this service repo
-  ungrounded-prd     no live PRD on the sibling meta clone
+  ungrounded-prd     no PRD snapshot (docs/grounding/{id}/prd.md), or no
+                     prd_source {repo, via, sha[, pr]} naming where it came from
+  stale-prd          the snapshot differs from the PRD on a meta clone beside
+                     this repo
   uncovered-id       a PRD CAP, REQ or CTR missing from the manifest
   missing-path       an evidence or searched path that does not exist
   phantom-symbol     an evidence symbol that does not occur in its file
@@ -32,6 +36,7 @@ Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -79,9 +84,18 @@ def lint(path: Path) -> list[str]:
     repo = path.resolve().parents[3]
     if (repo / "docs" / "prd" / f"{own}.md").exists():
         errs.append(f"prd-not-from-meta: docs/prd/{own}.md exists inside this service repo")
-    prd = pm.live_prd(repo, own)
+    prd = pm.approved_prd(repo, own)
     if prd is None:
-        return errs + [f"ungrounded-prd: no ../*-meta/docs/prd/{own}.md beside this repo"]
+        return errs + [f"ungrounded-prd: no PRD snapshot docs/grounding/{own}/prd.md"]
+    src = m.get("prd_source") if isinstance(m.get("prd_source"), dict) else {}
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", str(src.get("repo", ""))) or src.get("via") not in pm.vocab("prd_via") \
+            or not re.fullmatch(r"[0-9a-f]{40}", str(src.get("sha", ""))) \
+            or (src.get("via") == "pr" and not isinstance(src.get("pr"), int)):
+        errs.append("ungrounded-prd: prd_source needs repo (owner/name), via (clone | pr), the 40-hex commit sha, "
+                    "and pr (number) when via is pr")
+    clone = pm.meta_clone_prd(repo, own)
+    if clone is not None and clone.read_text(encoding="utf-8") != prd.read_text(encoding="utf-8"):
+        errs.append(f"stale-prd: the snapshot differs from {clone.parent.parent.parent.name}'s PRD; re-run /ground-prd")
     prd_m, why = pm.manifest(prd.read_text(encoding="utf-8"))
     if prd_m is None:
         return errs + [f"ungrounded-prd: the live PRD has no manifest ({why})"]

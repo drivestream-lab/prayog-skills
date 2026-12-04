@@ -85,6 +85,7 @@ EXPECTED_ARTIFACTS = {
         "spec-gate",
     ),
     "finding": ("meta", "docs/spike/{id}.md", "walk-time", "closure"),
+    "grounding-prd": ("service", "docs/grounding/{id}/prd.md", "walk-time", "spec-gate"),
     "spec-questions": ("service", "docs/spec/{id}/questions.md", "walk-time", "spec-gate"),
     "spec-review": ("service", "docs/spec/{id}/review.md", "walk-time", "spec-gate"),
     "adr": ("service", "{adr_dir}/adr-{nnnn}-{slug}.md", "keep-on-develop", None),

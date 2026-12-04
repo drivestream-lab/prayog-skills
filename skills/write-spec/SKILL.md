@@ -38,8 +38,10 @@ Follow these steps in order. They are not advice.
 
 1. **Gate.** Read the grounding report `docs/grounding/{id}/report.md`. It
    must pass `ground_lint.py` with verdict `in` and outcome `pass`; anything
-   else is `ungrounded-prd` — stop. Read the live PRD from the sibling meta
-   clone (never a copy in this repo: `prd-not-from-meta`).
+   else is `ungrounded-prd` — stop. Read the PRD from the grounding's
+   snapshot `docs/grounding/{id}/prd.md`, so the spec and the grounding use
+   the same version (never `docs/prd/{id}.md` in this repo:
+   `prd-not-from-meta`).
 2. **Scope.** The in-scope REQs and the contracts this repo provides or
    consumes are the grounding's — no more, no fewer.
 3. **Behaviour.** One `B-nn` per in-scope REQ, in this repo's terms, with
@@ -71,7 +73,7 @@ not decide it here.
 
 ### Read scope
 
-Read only: the live PRD on the meta clone, `docs/grounding/{id}/`, this
+Read only: `docs/grounding/{id}/` (the report, questions and the PRD snapshot), this
 repo's `source_roots`, tests, `docs/specification/` (as-built and ADRs),
 `.harness/profile.yaml`, `AGENTS.md`, `README.md`, its build manifest, and
 this initiative's own `docs/spec/{id}/`. Never other initiatives' specs,
@@ -136,8 +138,7 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
 
 ## How to run
 
-**Person.** Open this `SKILL.md` in the service repo, meta clone beside it.
-Follow § Sequence.
+**Person.** Open this `SKILL.md` in the service repo. Follow § Sequence.
 
 **Agent.** Same steps, same paths, same stamp.
 
