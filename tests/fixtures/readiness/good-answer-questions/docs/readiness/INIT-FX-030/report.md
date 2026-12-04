@@ -1,5 +1,6 @@
 ---
 skill: run-readiness
+lane: pm
 ---
 
 # Readiness — INIT-FX-030
@@ -177,6 +178,11 @@ RIVAL.
         "text": "candidate 1: Q1 blocks"
       }
     ]
+  },
+  "handoff": {
+    "stage": "run-readiness",
+    "outcome": "needs-input",
+    "next": "run-readiness"
   }
 }
 ```

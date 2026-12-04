@@ -51,6 +51,7 @@ EXPECTED_STAMP = (
     "kind",
     "repo",
     "role",
+    "lane",
     "model",
 )
 ALLOWED_LIFECYCLES = ("walk-time", "keep-on-develop", "evidence-off-tree")
@@ -138,6 +139,7 @@ EXPECTED_RECORD_FIELDS = {
         "blocks",
         "answer",
         "round",
+        "applies-to",
     ),
     "deployment": ("commit", "environment", "started-at", "finished-at", "result"),
     "incident": ("detected-at", "restored-at", "severity", "caused-by"),
@@ -592,6 +594,61 @@ def prove_front_doors(errors: list[str]) -> None:
         fail("overview.md must stay greenfield v3", errors)
 
 
+def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
+    """Lanes reuse roles; ownership stays inside lanes; workflow and lock agree."""
+    roles = set((contract.get("roles") or {}).get("core") or []) | set((contract.get("roles") or {}).get("optional") or [])
+    lanes = contract.get("lanes") or {}
+    if set(lanes) != {"pm", "spec", "implement", "ops"}:
+        fail(f"lanes are {sorted(lanes)}, expected pm, spec, implement, ops", errors)
+    skill_dirs = {p.parent.name for p in (ROOT / "skills").rglob("SKILL.md")}
+    lane_of: dict[str, str] = {}
+    for lane, spec in lanes.items():
+        check_name("lane", lane, errors)
+        for persona in spec.get("personas") or []:
+            if persona not in roles:
+                fail(f"lane {lane} persona {persona!r} is not a contract role", errors)
+        for skill in spec.get("skills") or []:
+            if skill not in skill_dirs:
+                fail(f"lane {lane} skill {skill!r} has no skills/**/{skill}/SKILL.md", errors)
+            if skill in lane_of:
+                fail(f"skill {skill} is in lanes {lane_of[skill]} and {lane}", errors)
+            lane_of[skill] = lane
+        judge = spec.get("judge")
+        if judge and judge not in (spec.get("skills") or []):
+            fail(f"lane {lane} judge {judge!r} is not one of its skills", errors)
+    for kind, spec in (contract.get("decision_kinds") or {}).items():
+        check_name("decision-kind", kind, errors)
+        lane = spec.get("lane")
+        if lane not in lanes:
+            fail(f"decision kind {kind} names unknown lane {lane!r}", errors)
+        elif spec.get("owner") not in (lanes[lane].get("personas") or []):
+            fail(f"decision kind {kind} owner {spec.get('owner')!r} is not a persona of lane {lane}", errors)
+        if spec.get("ask") not in ("always", "on-fail"):
+            fail(f"decision kind {kind} ask {spec.get('ask')!r} is not always / on-fail", errors)
+    for stage, lane in ((contract.get("manifest") or {}).get("source_stages") or {}).items():
+        if lane not in lanes:
+            fail(f"source stage {stage} names unknown lane {lane!r}", errors)
+    nodes = workflow.get("nodes") or {}
+    for name, node in nodes.items():
+        if node.get("type") != "skill":
+            continue
+        if node.get("lane") != lane_of.get(name):
+            fail(f"workflow node {name} lane {node.get('lane')!r} != contract lane {lane_of.get(name)!r}", errors)
+    ro = ((contract.get("handoff") or {}).get("readiness_outcome") or {})
+    actions = ((contract.get("manifest") or {}).get("vocab") or {}).get("recommend_action") or []
+    if set(ro) != set(actions):
+        fail("handoff.readiness_outcome must map every recommend_action", errors)
+    rr = (nodes.get("run-readiness") or {}).get("outcomes") or {}
+    for action, outcome in ro.items():
+        if outcome not in rr:
+            fail(f"readiness action {action} maps to outcome {outcome!r} missing from run-readiness", errors)
+    import subprocess
+    res = subprocess.run([sys.executable, str(ROOT / "scripts" / "gen_contract_lock.py"), "--check"],
+                         capture_output=True, text=True)
+    if res.returncode != 0:
+        fail(res.stdout.strip() or "delivery-contract.lock.json is stale", errors)
+
+
 def main() -> int:
     contract_path = ROOT / "delivery-contract.yaml"
     workflow_path = ROOT / "workflow.yaml"
@@ -611,6 +668,7 @@ def main() -> int:
     prove_workflow(workflow, errors)
     prove_guide(errors)
     prove_front_doors(errors)
+    prove_lanes(contract, workflow, errors)
 
     if errors:
         print("FAIL  v3 contract")
@@ -626,6 +684,7 @@ def main() -> int:
     print("PASS  records field lists and schema fixtures")
     print("PASS  artifact lifecycle walk-time vs keep-on-develop vs evidence-off-tree")
     print("PASS  close is sign-gate, no purge command, fold tests into domain-tests")
+    print("PASS  lanes, decision ownership, manifest vocabularies, handoff and the lock agree")
     return 0
 
 

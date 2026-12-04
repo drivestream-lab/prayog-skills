@@ -15,6 +15,7 @@ V3_SKILLS = {
     "write-outline",
     "write-prd",
     "run-readiness",
+    "ground-prd",
     "write-spec",
     "write-tests",
     "review-spec",

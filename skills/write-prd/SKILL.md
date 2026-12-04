@@ -44,7 +44,7 @@ Pick the mode, then follow its steps in order. They are not advice.
    write the rival shape readiness named — not `{n-1}` relabelled. A rival
    brings its own exposures, adjacent effects and data flows: record each
    decision with `source_stage: red-team` and say in prose that the PM has
-   not decided it yet; `/run-readiness` asks (`unasked-pm-decision`). Never
+   not decided it yet; `/run-readiness` asks (`unasked-owner-decision`). Never
    present such a decision as the PM's.
 4. **Carry the outline** (`n=1`): `why-now`, `success-measure`, the kill
    assumption, shapes considered, adjacent lines, exposures, the challenge
@@ -191,6 +191,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 | kind | a contract kind (`initiative` on this walk). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |
+| lane | pm (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE
@@ -213,6 +214,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    `exposure-undecided`, `missing-challenge`, `missing-supersedes`,
    `summary-too-long`, `promote-why-empty`, `override-unanswered`,
    `promote-without-readiness`, `promote-recommendation-mismatch`,
+   `unasked-owner-decision`, `bad-stamp-lane`, `bad-handoff`,
    `borrowed-answer`, `cites-superseded-prd` (a WARN is resolved in
    `non-goals`).
 5. Refuse `outline-not-ready`, `unanswered-blocking-question`,

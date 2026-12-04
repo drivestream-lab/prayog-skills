@@ -1,5 +1,6 @@
 ---
 skill: run-readiness
+lane: pm
 ---
 
 # Readiness — INIT-FX-030
@@ -184,6 +185,11 @@ RIVAL.
         "text": "candidate 1: lone candidate is handover yes"
       }
     ]
+  },
+  "handoff": {
+    "stage": "run-readiness",
+    "outcome": "pass",
+    "next": "write-prd"
   }
 }
 ```

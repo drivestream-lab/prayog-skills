@@ -19,13 +19,12 @@ docs/prd/{id}/, and the superseded PRD.
 """
 from __future__ import annotations
 
-import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prayog_manifest as pm  # noqa: E402
 import prd_lint  # noqa: E402
-import questions_lint  # noqa: E402
 
 
 def gate(docs: Path, iid: str) -> tuple[list[str], list[str]]:
@@ -35,15 +34,14 @@ def gate(docs: Path, iid: str) -> tuple[list[str], list[str]]:
     if not live.is_file():
         return [f"unpromoted-prd: {live} is missing"], drop
     refuse += [f"prd-lint: {e}" for e in prd_lint.lint(live, "prd")]
-    lm, _ = prd_lint.manifest(prd_lint.sections(live.read_text(encoding="utf-8")))
+    lm, _ = pm.manifest(live.read_text(encoding="utf-8"))
 
     rdir = docs / "readiness" / iid
     report, qfile = rdir / "report.md", rdir / "questions.md"
     if not report.is_file():
         refuse.append(f"promote-without-readiness: {report} is missing")
     else:
-        rm, why = prd_lint.manifest(prd_lint.sections(report.read_text(encoding="utf-8")))
-        rm = rm or {}
+        rm = pm.manifest(report.read_text(encoding="utf-8"))[0] or {}
         rec = rm.get("recommend") if isinstance(rm.get("recommend"), dict) else {}
         if rec.get("action") != "promote":
             refuse.append(f"promote-without-readiness: readiness recommends {rec.get('action')!r}")
@@ -52,11 +50,9 @@ def gate(docs: Path, iid: str) -> tuple[list[str], list[str]]:
             refuse.append("unred-teamed-prd: one candidate scored and no clerked red-team skip")
         drop.append(str(rdir) + "/")
     if qfile.is_file():
-        for qid, body in questions_lint.blocks(qfile.read_text(encoding="utf-8")):
-            blocks = re.search(r"^-[ \t]*blocks:[ \t]*true\b", body, re.M | re.I)
-            answer = re.search(r"^-[ \t]*answer:[ \t]*(\S.*)$", body, re.M)
-            if blocks and not answer:
-                refuse.append(f"unanswered-blocking-question: {qid}")
+        for q in pm.question_blocks(qfile.read_text(encoding="utf-8")):
+            if q["fields"].get("blocks", "").lower() == "true" and not q["fields"].get("answer"):
+                refuse.append(f"unanswered-blocking-question: {q['id']}")
 
     if (docs / "prd" / iid).is_dir():
         drop.append(str(docs / "prd" / iid) + "/")
@@ -68,7 +64,7 @@ def gate(docs: Path, iid: str) -> tuple[list[str], list[str]]:
         for other in sorted((docs / "prd").glob("INIT-*.md")):
             if other.stem in (iid, sup):
                 continue
-            om, _ = prd_lint.manifest(prd_lint.sections(other.read_text(encoding="utf-8")))
+            om, _ = pm.manifest(other.read_text(encoding="utf-8"))
             touched = {a.get("prd") for a in (om or {}).get("adjacent") or [] if isinstance(a, dict)}
             if sup in touched:
                 refuse.append(f"cites-superseded-prd: {other.stem} still touches {sup}; "

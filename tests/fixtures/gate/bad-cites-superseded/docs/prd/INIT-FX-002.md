@@ -3,6 +3,7 @@ contract-version: 3
 skill: write-prd
 skill-version: 3.0.0-rc.6
 role: product-manager
+lane: pm
 ---
 
 # INIT-FX-010
@@ -219,17 +220,20 @@ Web owns the field; API owns the count.
     {
       "id": "D-01",
       "source_stage": "outline",
-      "q": "Q1"
+      "q": "Q1",
+      "kind": "shape"
     },
     {
       "id": "D-02",
       "source_stage": "outline",
-      "q": "Q2"
+      "q": "Q2",
+      "kind": "user-visible"
     },
     {
       "id": "D-03",
       "source_stage": "outline",
-      "q": "Q3"
+      "q": "Q3",
+      "kind": "exposure"
     }
   ],
   "challenge": {
@@ -255,6 +259,11 @@ Web owns the field; API owns the count.
       "handling": "escaped",
       "decision": "D-01"
     }
-  ]
+  ],
+  "handoff": {
+    "stage": "write-prd",
+    "outcome": "promoted",
+    "next": "prd-pr-action"
+  }
 }
 ```

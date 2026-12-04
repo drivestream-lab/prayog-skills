@@ -3,6 +3,7 @@ contract-version: 3
 skill: write-outline
 skill-version: 3.0.0-rc.6
 role: product-manager
+lane: pm
 ---
 
 # INIT-FX-010 — Remember the last name
@@ -216,6 +217,11 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
       ]
     }
   ],
-  "data_flows": []
+  "data_flows": [],
+  "handoff": {
+    "stage": "write-outline",
+    "outcome": "pass",
+    "next": "outline"
+  }
 }
 ```

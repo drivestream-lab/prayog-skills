@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Shared parsing and contract lookups for the prayog validators (stdlib only).
+
+Every validator (outline_lint, prd_lint, readiness_lint, questions_lint,
+prd_gate) uses this module; none parses on its own or copies a vocabulary.
+Vocabularies, lanes, decision ownership and workflow outcomes come from
+delivery-contract.lock.json (generated from delivery-contract.yaml and
+workflow.yaml by scripts/gen_contract_lock.py).
+"""
+from __future__ import annotations
+
+import fnmatch
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LOCK = ROOT / "delivery-contract.lock.json"
+
+ID = re.compile(r"\b(CAP|REQ|J|CTR|OQ|A|D)-(\d{2})\b")
+DEF_ROW = re.compile(r"^\|\s*((?:CAP|REQ|J|CTR|OQ|A|D)-\d{2})\s*\|", re.M)
+EXTERNAL = re.compile(r"\bINIT-[A-Z0-9]+-\d{3}\s+((?:CAP|REQ|J|CTR|OQ|A|D)-\d{2})\b")
+SHORT_EXTERNAL = re.compile(r"(?<![-\w])\d{3}\s+((?:CAP|REQ|J|CTR|OQ|A|D)-\d{2})\b")
+INIT = re.compile(r"^INIT-[A-Z0-9]+-\d{3}$")
+QID = re.compile(r"^Q\d+$")
+ID_KINDS = {"CAP": "caps", "REQ": "reqs", "J": "journeys", "CTR": "contracts",
+            "OQ": "open_questions", "A": "assumptions", "D": "decisions"}
+
+
+# --- contract ---------------------------------------------------------------
+
+@lru_cache(maxsize=1)
+def contract() -> dict:
+    return json.loads(LOCK.read_text(encoding="utf-8"))
+
+
+def vocab(name: str) -> list[str]:
+    return list(contract()["manifest"]["vocab"][name])
+
+
+def lane_of(skill: str) -> str | None:
+    return (contract()["skills"].get(skill) or {}).get("lane")
+
+
+def outcome_target(skill: str, outcome: str) -> str | None:
+    return ((contract()["skills"].get(skill) or {}).get("outcomes") or {}).get(outcome)
+
+
+def decision_kind(kind: str) -> dict | None:
+    return contract()["decision_kinds"].get(kind)
+
+
+def source_stages() -> list[str]:
+    return list(contract()["manifest"]["source_stages"])
+
+
+# --- text -------------------------------------------------------------------
+
+def frontmatter(text: str) -> dict[str, str]:
+    if not text.startswith("---"):
+        return {}
+    out = {}
+    for line in text.split("\n---\n", 1)[0].splitlines()[1:]:
+        if ":" in line:
+            k, v = line.split(":", 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+def body(text: str) -> str:
+    return text.split("\n---\n", 1)[-1] if text.startswith("---") else text
+
+
+def sections(text: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    parts = re.split(r"^##\s+(.+?)\s*$", text, flags=re.M)
+    for i in range(1, len(parts), 2):
+        out[parts[i].strip().lower()] = parts[i + 1]
+    return out
+
+
+def manifest(text: str) -> tuple[dict | None, str]:
+    """The json block under `## manifest`, or (None, why)."""
+    m = re.search(r"```json\s*\n(.*?)\n```", sections(text).get("manifest", ""), re.S)
+    if not m:
+        return None, "no ```json block under ## manifest"
+    try:
+        data = json.loads(m.group(1))
+    except json.JSONDecodeError as e:
+        return None, f"invalid json ({e.msg} at line {e.lineno})"
+    return (data, "") if isinstance(data, dict) else (None, "manifest is not a json object")
+
+
+def blank(v) -> bool:
+    return not isinstance(v, str) or not v.strip()
+
+
+def table_ids(text: str) -> set[str]:
+    return set(DEF_ROW.findall(text))
+
+
+# --- questions log ----------------------------------------------------------
+
+def question_blocks(text: str) -> list[dict]:
+    """`## Q{n}` blocks → [{id, fields, options, body}]."""
+    out = []
+    for m in re.finditer(r"^##\s+(Q\d+)\b.*?$(.*?)(?=^##\s+Q\d+\b|\Z)", text, re.M | re.S):
+        b = m.group(2)
+        fields = {f.group(1).lower(): f.group(2).strip()
+                  for f in re.finditer(r"^-[ \t]*([a-z_-]+):[ \t]*(.*)$", b, re.M)}
+        options = {o.group(1): o.group(2) for o in
+                   re.finditer(r"^[ \t]+-[ \t]*([A-E]):[ \t]*(.*)$", b, re.M)}
+        out.append({"id": m.group(1), "fields": fields, "options": options, "body": b})
+    return out
+
+
+def applies_to(q: dict, default: int) -> set[int]:
+    raw = q["fields"].get("applies-to")
+    return {int(x) for x in re.findall(r"\d+", raw)} if raw else {default}
+
+
+# --- paths ------------------------------------------------------------------
+
+def initiative_of(path: Path) -> tuple[Path, str]:
+    """(docs/prd root, initiative id) for a live PRD or a candidate file."""
+    if INIT.match(path.parent.name):
+        return path.parent.parent, path.parent.name
+    return path.parent, path.stem
+
+
+def read_scope(reads, patterns: list[str], own: str) -> list[str]:
+    errs = []
+    pats = [p.replace("{own}", own) for p in patterns]
+    for r in reads if isinstance(reads, list) else []:
+        if not isinstance(r, str) or not any(fnmatch.fnmatch(r, p) for p in pats):
+            errs.append(f"borrowed-answer: read {r!r} is outside the read scope")
+    return errs
+
+
+# --- shared checks ----------------------------------------------------------
+
+def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
+    """The artifact's stamp names this skill and its lane from the contract."""
+    errs = []
+    if fm.get("skill") != skill:
+        errs.append(f"bad-stamp-lane: stamp skill {fm.get('skill')!r} is not {skill}")
+    want = lane_of(skill)
+    if fm.get("lane") != want:
+        errs.append(f"bad-stamp-lane: stamp lane {fm.get('lane')!r}; {skill} is in lane {want!r}")
+    return errs
+
+
+def check_handoff(m: dict, skill: str, outcome: str | None = None) -> list[str]:
+    """handoff.next is the workflow target of (stage, outcome)."""
+    h = m.get("handoff")
+    if not isinstance(h, dict):
+        return ["bad-handoff: manifest has no handoff {stage, outcome, next}"]
+    errs = []
+    if h.get("stage") != skill:
+        errs.append(f"bad-handoff: stage {h.get('stage')!r} is not {skill}")
+    if outcome is not None and h.get("outcome") != outcome:
+        errs.append(f"bad-handoff: outcome {h.get('outcome')!r}; the artifact says {outcome!r}")
+    target = outcome_target(skill, h.get("outcome", ""))
+    if target is None:
+        errs.append(f"bad-handoff: {skill} has no outcome {h.get('outcome')!r} in the workflow")
+    elif h.get("next") != target:
+        errs.append(f"bad-handoff: next {h.get('next')!r}; the workflow sends {skill}/{h.get('outcome')} to {target!r}")
+    return errs
+
+
+def owner_decided(decision: dict | None) -> bool:
+    """A decision the owner made: answered through a question, or the PM's promote."""
+    if not isinstance(decision, dict):
+        return False
+    if decision.get("source_stage") == "promote":
+        return True
+    return decision.get("source_stage") in ("outline", "readiness") and isinstance(decision.get("q"), str) \
+        and bool(QID.match(decision["q"]))

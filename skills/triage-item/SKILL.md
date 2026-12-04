@@ -60,12 +60,13 @@ ticket body or pull-request comment the person can open).
 |---|---|
 | contract-version | 3 |
 | skill | triage-item |
-| skill-version | 3.0.0-rc.5 |
+| skill-version | 3.0.0-rc.6 |
 | profile | mandate or github |
 | kind | the recorded kind |
 | repo | the repo that holds this item |
 | role | product-manager on **initiative** (meta). **tech-lead** on daily
 kinds in a service repo (enhancement, bug, chore, spike, …) |
+| lane | ops (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE

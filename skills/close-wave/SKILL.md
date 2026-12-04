@@ -70,11 +70,12 @@ Write these fields on the closeout. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | close-wave |
-| skill-version | 3.0.0-rc.4 |
+| skill-version | 3.0.0-rc.6 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the service repo for this wave |
 | role | software-engineer |
+| lane | implement (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE

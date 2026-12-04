@@ -21,7 +21,8 @@ copy it into headings. This is a new v3 job (`from: []` in
 non-goals, kill assumption, measurable success). Its **must-ask triggers**
 decide which checks become questions — not your judgment of whether the
 answer is obvious. Product choices belong to the PM: you recommend, the PM
-decides (`decided-for-pm`).
+decides (`unasked-owner-decision`; ownership is the contract's
+`decision_kinds`, see `prayog-skills/references/manifest-core.md`).
 
 ## Sequence (every model, every runtime)
 
@@ -127,7 +128,8 @@ number" in answer to a question.
 ### Manifest
 
 Architecture: `prayog-skills/references/prompt-architecture.md` (decide →
-declare → validate → judge). Shape and closed vocabularies:
+declare → validate → judge); shared fields: `prayog-skills/references/manifest-core.md`;
+vocabularies: `delivery-contract.yaml`. Shape:
 
 ```json
 {
@@ -168,13 +170,15 @@ declare → validate → judge). Shape and closed vocabularies:
        {"id": "B", "text": "…", "pros": "…", "cons": "…"}
      ],
      "recommendation": "B — why", "answer": "B — the PM's words, or option B's full text"}
-  ]
+  ],
+  "handoff": {"stage": "write-outline", "outcome": "pass", "next": "outline"}
 }
 ```
 
 | Key | Values |
 |---|---|
 | `status` | `complete` / `questions-open` (pause only) |
+| `handoff` | `{stage: write-outline, outcome, next}`: `pass` → `outline` when complete; `needs-input` → `stop` on a pause (`bad-handoff`) |
 | `read` | every file you read: `brief`, `docs/prd/INIT-*.md`, `docs/prd/INIT-*/{n}.md` (conflicts only), `config/service-catalog*.yaml` |
 | `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q` |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `q` |
@@ -202,6 +206,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 | kind | initiative (or the recorded kind) |
 | repo | the meta repo that holds the outline |
 | role | product-manager |
+| lane | pm (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE
@@ -215,7 +220,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 2c. A parked check names who confirms, by when, and what happens if the
     answer is no (`parked-without-owner`).
 2d. A must-ask trigger answered by you instead of the PM is a failed run
-    (`decided-for-pm`). An `asked` row with no quoted PM answer is a failed
+    (`unasked-owner-decision`). An `asked` row with no quoted PM answer is a failed
     run (`asked-without-answer`).
 2e. Writing the outline before every question is answered (other than the
     `status: questions-open` pause) is a failed run

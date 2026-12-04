@@ -55,6 +55,7 @@ Write these fields on the report. `skill` is this skill.
 | role | the gate's decider (`intent-decider` at prd; `design-decider`
 at spec; `release-decider` at wave/release; `housekeeping-decider` at
 closure). Helper default: intent-decider |
+| lane | ops (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE

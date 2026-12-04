@@ -1,5 +1,6 @@
 ---
 skill: run-readiness
+lane: pm
 ---
 
 # Readiness — INIT-FX-030
@@ -178,6 +179,11 @@ RIVAL.
     "action": "draft-rival",
     "n": 2,
     "reasons": []
+  },
+  "handoff": {
+    "stage": "run-readiness",
+    "outcome": "pass",
+    "next": "write-prd"
   }
 }
 ```

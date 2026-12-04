@@ -456,6 +456,7 @@ kinds:
 nodes:
   triage-item:
     type: skill
+    lane: ops
     profile: meta-pm
     dispatch: manual
     forge:
@@ -488,6 +489,7 @@ nodes:
 
   write-outline:
     type: skill
+    lane: pm
     profile: meta-pm
     dispatch: manual
     forge:
@@ -510,6 +512,7 @@ nodes:
 
   write-prd:
     type: skill
+    lane: pm
     profile: meta-pm
     dispatch: manual
     forge:
@@ -517,18 +520,20 @@ nodes:
     produces: [prd]
     outcomes:
       pass: run-readiness
+      promoted: prd-pr-action
       findings: write-prd
       failed: stop
 
   run-readiness:
     type: skill
+    lane: pm
     profile: meta-pm
     dispatch: manual
     forge:
       commit_workspace: required
     produces: [readiness-report, question-log]
     outcomes:
-      pass: prd-pr-action
+      pass: write-prd
       findings: write-prd
       needs-input: run-readiness
       failed: stop
@@ -560,6 +565,7 @@ nodes:
 
   ground-prd:
     type: skill
+    lane: spec
     profile: app
     dispatch: manual
     forge:
@@ -574,6 +580,7 @@ nodes:
 
   write-spec:
     type: skill
+    lane: spec
     profile: app
     dispatch: orchestrated
     forge:
@@ -585,6 +592,7 @@ nodes:
 
   write-tests:
     type: skill
+    lane: spec
     profile: app
     dispatch: manual
     forge:
@@ -596,6 +604,7 @@ nodes:
 
   review-spec:
     type: skill
+    lane: spec
     profile: app
     dispatch: manual
     forge:
@@ -632,6 +641,7 @@ nodes:
 
   build-wave:
     type: skill
+    lane: implement
     profile: app
     dispatch: orchestrated
     forge:
@@ -643,6 +653,7 @@ nodes:
 
   review-code:
     type: skill
+    lane: implement
     profile: app
     dispatch: manual
     forge:
@@ -654,6 +665,7 @@ nodes:
 
   close-wave:
     type: skill
+    lane: implement
     profile: app
     dispatch: orchestrated
     forge:
@@ -714,6 +726,7 @@ nodes:
 
   sign-gate:
     type: skill
+    lane: ops
     profile: app
     dispatch: manual
     forge:
@@ -725,6 +738,7 @@ nodes:
 
   check-stale:
     type: skill
+    lane: ops
     profile: app
     dispatch: manual
     forge:
@@ -735,6 +749,7 @@ nodes:
 
   eval-skill:
     type: skill
+    lane: ops
     profile: app
     dispatch: manual
     forge:
@@ -745,6 +760,7 @@ nodes:
 
   review-learnings:
     type: skill
+    lane: ops
     profile: app
     dispatch: manual
     forge:
@@ -755,6 +771,7 @@ nodes:
 
   sync-tickets:
     type: skill
+    lane: ops
     profile: app
     dispatch: manual
     forge:

@@ -27,7 +27,10 @@ failed run.
 Whether a check becomes a question is decided by these triggers, not by how
 obvious the answer looks to you. When a trigger fires, the verdict is
 **asked**: you put options and a recommendation to the PM, and the PM
-decides. Answering it yourself is `decided-for-pm`.
+decides. Answering it yourself is `unasked-owner-decision` — these are
+`ask: always` decision kinds in `delivery-contract.yaml` (`shape`,
+`adjacent-change`, `exposure`, `data-flow`, `success`), owned by the
+product-manager.
 
 | Check | Trigger — read from the outline `manifest` | Verdict |
 |---|---|---|
@@ -57,5 +60,5 @@ The outline's `challenge` section is a table: C1–C7, verdict
 (settled / asked / parked), one line of evidence. An `asked` row names its
 `Q{n}`; the `questions` section quotes the PM's answer; the `manifest`
 declares both. `outline_lint.py` fails a fired trigger whose check is not
-`asked` (`decided-for-pm`), and an `asked` check with no answered question
+`asked` (`unasked-owner-decision`), and an `asked` check with no answered question
 (`asked-without-answer`).

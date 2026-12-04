@@ -1,5 +1,6 @@
 ---
 skill: run-readiness
+lane: pm
 ---
 
 # Readiness — INIT-FX-030
@@ -161,7 +162,7 @@ RIVAL.
           "data": "last submitted name",
           "to": "client-storage",
           "holds": true,
-          "prose_id": "D-03",
+          "prose_id": "D-05",
           "quote": "D-03 accepts the shared-client exposure of the stored name"
         }
       ],
@@ -191,6 +192,11 @@ RIVAL.
         "text": "candidate 1: lone candidate is handover yes"
       }
     ]
+  },
+  "handoff": {
+    "stage": "run-readiness",
+    "outcome": "pass",
+    "next": "write-prd"
   }
 }
 ```

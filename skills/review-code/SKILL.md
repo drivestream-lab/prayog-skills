@@ -49,11 +49,12 @@ Write these fields on the decision. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | review-code |
-| skill-version | 3.0.0-rc.3 |
+| skill-version | 3.0.0-rc.6 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the service repo under review |
 | role | code-reviewer |
+| lane | implement (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE

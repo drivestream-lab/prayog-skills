@@ -7,6 +7,40 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — lanes, decision ownership and a shared manifest spine
+
+- `delivery-contract.yaml`: `lanes` (pm, spec, implement, ops; personas are
+  existing `roles`; judge per lane), `decision_kinds` (owner persona, lane,
+  `ask: always | on-fail`), shared `manifest` vocabularies, and a `handoff`
+  envelope. `stamp.fields` gains `lane`; `records.question.fields` gains
+  `applies-to`.
+- `workflow.yaml`: every skill node carries `lane`. run-readiness `pass` now
+  goes to write-prd (promote or rival) and write-prd gains `promoted` →
+  prd-pr-action, so promote is a write-prd step as the skills say.
+- `delivery-contract.lock.json` + `scripts/gen_contract_lock.py`: a
+  stdlib-readable mirror of the contract and workflow for the runtime
+  validators; prove fails when it is stale.
+- `scripts/prayog_manifest.py`: one shared parser, contract lookup, stamp,
+  handoff and ownership checks. outline_lint, prd_lint, readiness_lint,
+  questions_lint and prd_gate use it; no validator parses or copies a
+  vocabulary on its own.
+- One ownership rule for every lane: `unasked-owner-decision` (replaces
+  `decided-for-pm` and `unasked-pm-decision`). PRD decisions carry `kind`.
+  New findings `bad-stamp-lane`, `bad-handoff`.
+- `references/manifest-core.md`; lanes in `prompt-architecture.md` and
+  `docs/guide.md`; every skill's stamp table names its lane.
+
+### Removed
+
+- `PLAN.md` (stale rc.1 wave log) and its prove checks;
+  `scripts/install-engg-reviews.sh` (wrapped a script that no longer
+  exists); `scripts/handoff_contract.py` and its test (no users).
+
+### Fixed
+
+- `tests/test_v3_workflow_contract.py` lists `ground-prd` among the v3
+  skills.
+
 ### Changed — independent review follow-ups
 
 - Turn discipline (`body-not-shown`, `no-picker`, `log-before-answer`, one

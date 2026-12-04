@@ -99,6 +99,7 @@ Write these fields on both files. `skill` is this skill.
 | kind | a contract kind (`initiative` on this walk). Never `feature`. |
 | repo | `owner/name` of **this** service repo |
 | role | principal-engineer |
+| lane | spec (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE

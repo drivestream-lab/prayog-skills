@@ -143,6 +143,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 | kind | initiative (or the recorded kind) |
 | repo | the repository of this pull-request |
 | role | the gate's decider (`intent-decider` at prd; `design-decider` at spec; `release-decider` at wave/release/rollout; `housekeeping-decider` at closure). Helper default: intent-decider |
+| lane | ops (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE

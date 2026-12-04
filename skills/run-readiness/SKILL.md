@@ -91,7 +91,7 @@ this skill. Declare every file read in manifest `read`.
 | Facts (checked in this order) | `recommend.action` | `n` |
 |---|---|---|
 | a `blocks: true` question has an empty `answer` | `answer-questions` — the PM answers in `questions.md` | latest |
-| an answered question whose `applies_to` includes the latest candidate is not yet a decision (`source_stage: readiness`, `q`) in it | `revise` — `/write-prd` revise | latest |
+| an answered question whose `applies-to` includes the latest candidate is not yet a decision (`source_stage: readiness`, `q`) in it | `revise` — `/write-prd` revise | latest |
 | the latest candidate is handover **no** | `revise` (at `n=4` too; never invent `n=5`) | latest |
 | two or more candidates scored, or `red-team: skip` clerked | `promote` — the PM names `n` | a handover-yes `n` |
 | one handover-yes candidate, `n < 4` | `draft-rival` — `/write-prd` drafts the red-team rival | latest + 1 |
@@ -117,7 +117,7 @@ Each row in `questions.md`:
 | blocks | **true** when spec would guess a user-visible product outcome of this job; **false** for spec HOW (protocol, field names, retry, exact notice text) |
 | answer | the PM's words or the chosen option's full text; empty until answered |
 | round | 1-based, matches candidate `n` |
-| applies_to | the candidate `n` (or comma-separated `n`s) the answer must be folded into. A question about candidate 1 does not bind a rival unless it lists it |
+| applies-to | the candidate `n` (or comma-separated `n`s) the answer must be folded into. A question about candidate 1 does not bind a rival unless it lists it |
 
 Literal shape (neutral example):
 
@@ -138,7 +138,7 @@ Literal shape (neutral example):
 - blocks: true
 - answer: B — <the PM's words, or option B's full text>
 - round: 1
-- applies_to: 1
+- applies-to: 1
 ```
 
 Priority: seam conflict → missing observable REQ → negative path. Every
@@ -216,7 +216,8 @@ counts, handover, comparison, recommendation with numbered reasons),
   ],
   "red_team": {"verdict": "RIVAL", "rival_shape": "…", "same_job": true, "assumption": "…",
                "removes_cost": "<the candidate cost the rival removes>"},
-  "recommend": {"action": "draft-rival", "n": 2, "reasons": [{"id": "1", "text": "candidate 1 is handover yes alone (R/V/H all PASS)"}]}
+  "recommend": {"action": "draft-rival", "n": 2, "reasons": [{"id": "1", "text": "candidate 1 is handover yes alone (R/V/H all PASS)"}]},
+  "handoff": {"stage": "run-readiness", "outcome": "pass", "next": "write-prd"}
 }
 ```
 
@@ -230,7 +231,8 @@ counts, handover, comparison, recommendation with numbered reasons),
 | `recommend.action` | `answer-questions` / `revise` / `draft-rival` / `promote` — must match § Next step (`wrong-next-step`) |
 | `adjacent_checks` / `exposure_checks` | one entry per candidate manifest `adjacent` line / `exposure` (matched on `prd`+`line` / `what`): `holds` true/false, a `prose_id` defined in the candidate, a `quote` (`unjudged-adjacent`, `unjudged-exposure`, `thin-check`) |
 | `data_checks` / `input_checks` | one entry per candidate `data_flows` entry (matched on `data`+`to`) / `untrusted_input` entry (matched on `input`) (`unjudged-data`, `unjudged-input`) |
-| `pending_decisions` | every candidate exposure, non-`stands` adjacent line or data flow whose decision is not a PM decision (`outline` / `readiness` with a `q`) names the readiness question that puts it to the PM (`unasked-pm-decision`); while any is pending, that candidate's handover is **no** |
+| `pending_decisions` | every candidate decision of an `ask: always` kind (contract `decision_kinds`) that its owner has not made names the readiness question that puts it to the owner (`unasked-owner-decision`); while any is pending, that candidate's handover is **no** |
+| `handoff` | `{stage: run-readiness, outcome, next}`: the outcome follows `recommend.action` (contract `handoff.readiness_outcome`: `answer-questions` → `needs-input`, `revise` → `findings`, `draft-rival` / `promote` → `pass`); `next` is the workflow target (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
 | H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
 | `red_team.removes_cost` | the candidate cost the rival removes (`weak-rival`); `red_team` is kept once run (`red-team-lost`) |
 | `recommend.reasons` | numbered `[{id, text}]`; each text cites a candidate (`candidate 1`, `n=2`) or a row / prose id (`unanchored-reason`) — no procedural filler; promote answers each id when the PM names another `n` |
@@ -246,6 +248,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 | kind | a contract kind (`initiative` on this walk). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |
+| lane | pm (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE
@@ -267,7 +270,8 @@ counts, handover, comparison, recommendation with numbered reasons),
    `question-log`, `wrong-next-step`, `unred-teamed-prd`, `strawman-rival`,
    `weak-rival`, `red-team-lost`, `unnumbered-reasons`, `unanchored-reason`,
    `unjudged-adjacent`, `unjudged-exposure`, `unjudged-data`,
-   `unjudged-input`, `unasked-pm-decision`, `honesty-overruled`,
+   `unjudged-input`, `unasked-owner-decision`, `bad-stamp-lane`,
+   `bad-handoff`, `honesty-overruled`,
    `thin-check`, `borrowed-answer`.
 6a. **Turn discipline** — no file validator can see these; they are
     judged from the transcript (evals): one question per message, the body

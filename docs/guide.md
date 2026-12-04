@@ -17,6 +17,22 @@ is gitignored.
 Enforcement **github profile** (this guide’s default): GitHub CODEOWNERS + 1
 approval. No Mandate App. `sign-gate` still writes the attestation.
 
+## Lanes
+
+Skills are grouped into lanes; each lane is run by its personas, and a
+decision is made by the persona that owns it (`delivery-contract.yaml`
+`lanes` and `decision_kinds`; every artifact stamps its `lane`).
+
+| Lane | Personas | Skills | Judge |
+|---|---|---|---|
+| pm | product-manager | write-outline, write-prd, run-readiness | run-readiness |
+| spec | tech-lead, principal-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
+| implement | software-engineer, code-reviewer, quality-engineer, principal-engineer, security-engineer | build-wave, review-code, close-wave | review-code |
+| ops | any core role | triage-item, sign-gate, check-stale, eval-skill, review-learnings, sync-tickets, commit-workspace, open-draft-pr | — |
+
+Run each judge in a fresh chat or session, never in the one that wrote the
+artifact.
+
 ## Walking-skeleton initiative
 
 | Step | Who | Skill | Artifact |

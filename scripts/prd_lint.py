@@ -3,16 +3,18 @@
 
 Usage: prd_lint.py [--gate prd] docs/prd/{id}.md [docs/prd/{id}/{n}.md ...]
 
-Every rule is a lookup over the PRD's `## manifest` json block, plus id
-tokens and headings in the prose (parsing, not meaning). Whether the prose
-is true to the manifest is judged by /run-readiness (H1), never here.
+Every rule is a lookup over the PRD's `## manifest` json block, its stamp, id
+tokens and headings in the prose, and the contract (delivery-contract.lock.json).
+Whether the prose is true to the manifest is judged by /run-readiness (H1).
 
 --gate prd   also fail an assumption due by promote or the prd gate that is
              still open (sign-gate runs this on the live PRD).
 
 Findings:
   missing-section            a schema section heading is absent
-  bad-manifest               missing / invalid manifest, key, type or vocabulary
+  bad-manifest               missing / invalid manifest, key, type or contract vocabulary
+  bad-stamp-lane             the stamp does not name write-prd and its lane
+  bad-handoff                handoff.next is not the workflow target of the outcome
   manifest-drift             ids defined in the prose tables differ from the manifest
   dangling-id                a cited id (prose or manifest) is not defined
   unqualified-external-id    another PRD's id without its INIT id ("005 REQ-02")
@@ -21,6 +23,10 @@ Findings:
                              without a bound
   decision-without-question  an outline / readiness decision with no Q id
   outline-answer-lost        an outline question not carried into decisions
+  unasked-owner-decision     a decision of a kind its owner must make (contract
+                             decision_kinds, ask: always) that the owner did not
+                             make; in a candidate, a rival's `red-team` decision is
+                             pending until readiness asks
   assumption-without-confirm evidence none with no confirm_by
   kill-assumption-after-gate kills_shape + evidence none confirmed after the prd gate
   assumption-open-at-gate    due by promote (live) or by the gate (--gate prd), still open
@@ -46,111 +52,53 @@ Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
 
-import fnmatch
-import json
-import re
 import sys
 from pathlib import Path
 
-SECTIONS = [
-    "summary", "intent", "job", "why-now", "success-measure", "actors", "capabilities",
-    "requirements", "journeys", "negative-paths", "contracts", "nfr", "constraints",
-    "non-goals", "assumptions", "decisions", "seams", "open-questions", "manifest",
-]
-KINDS = {"CAP": "caps", "REQ": "reqs", "J": "journeys", "CTR": "contracts",
-         "OQ": "open_questions", "A": "assumptions", "D": "decisions"}
-ID = re.compile(r"\b(CAP|REQ|J|CTR|OQ|A|D)-(\d{2})\b")
-DEF_ROW = re.compile(r"^\|\s*((?:CAP|REQ|J|CTR|OQ|A|D)-\d{2})\s*\|", re.M)
-EXTERNAL = re.compile(r"\bINIT-[A-Z0-9]+-\d{3}\s+((?:CAP|REQ|J|CTR|OQ|A|D)-\d{2})\b")
-SHORT_EXTERNAL = re.compile(r"(?<![-\w])\d{3}\s+((?:CAP|REQ|J|CTR|OQ|A|D)-\d{2})\b")
-INIT = re.compile(r"^INIT-[A-Z0-9]+-\d{3}$")
-Q = re.compile(r"^Q\d+$")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prayog_manifest as pm  # noqa: E402
 
-EVIDENCE = {"unit", "live", "inspection"}
-NEG = ["error", "empty", "unavailable", "waiting", "repeat", "unauthorized", "partial"]
-COUNTED_BY = {"actor", "system"}
-DATA_TO = {"client-storage", "server-store", "log", "address", "third-party", "other-repo"}
-BASIS = {"consent", "contract", "legitimate-interest", "not-personal"}
-HANDLING = {"escaped", "validated", "rejected", "not-rendered"}
-AREAS = ["security", "reliability", "performance", "observability", "privacy",
-         "migration", "rollback", "operations"]
-AREA_V = {"specified", "n/a"}
-EFFECTS = {"stands", "reversed", "reversed-in-part", "amended", "read-as", "replaced"}
-A_EVIDENCE = {"observed", "assumed", "none"}
-STAGES = ["promote", "prd-gate", "spike", "ground-prd", "spec", "release"]
-A_STATUS = {"open", "confirmed", "overridden"}
-SOURCES = {"outline", "readiness", "red-team", "write-prd", "promote"}
-VERDICTS = {"settled", "asked", "parked"}
-READ_ALLOWED = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/INIT-*.md",
-                "docs/prd/{own}/*.md", "docs/prd/INIT-*/*.md",
-                "docs/readiness/{own}/*", "config/service-catalog*.yaml"]
-
-
-def frontmatter(text: str) -> dict[str, str]:
-    if not text.startswith("---"):
-        return {}
-    out = {}
-    for line in text.split("\n---\n", 1)[0].splitlines()[1:]:
-        if ":" in line:
-            k, v = line.split(":", 1)
-            out[k.strip()] = v.strip()
-    return out
-
-
-def sections(body: str) -> dict[str, str]:
-    out: dict[str, str] = {}
-    parts = re.split(r"^##\s+(.+?)\s*$", body, flags=re.M)
-    for i in range(1, len(parts), 2):
-        out[parts[i].strip().lower()] = parts[i + 1]
-    return out
-
-
-def manifest(secs: dict[str, str]) -> tuple[dict | None, str]:
-    m = re.search(r"```json\s*\n(.*?)\n```", secs.get("manifest", ""), re.S)
-    if not m:
-        return None, "no ```json block under ## manifest"
-    try:
-        data = json.loads(m.group(1))
-    except json.JSONDecodeError as e:
-        return None, f"invalid json ({e.msg} at line {e.lineno})"
-    return (data, "") if isinstance(data, dict) else (None, "manifest is not a json object")
-
-
-def blank(v) -> bool:
-    return not isinstance(v, str) or not v.strip()
-
-
-def initiative_of(path: Path) -> tuple[Path, str]:
-    if INIT.match(path.parent.name):
-        return path.parent.parent, path.parent.name
-    return path.parent, path.stem
+SKILL = "write-prd"
+SECTIONS = ["summary", "intent", "job", "why-now", "success-measure", "actors", "capabilities",
+            "requirements", "journeys", "negative-paths", "contracts", "nfr", "constraints",
+            "non-goals", "assumptions", "decisions", "seams", "open-questions", "manifest"]
+CHECKS = ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
+READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/INIT-*.md",
+              "docs/prd/{own}/*.md", "docs/prd/INIT-*/*.md", "docs/readiness/{own}/*",
+              "config/service-catalog*.yaml"]
+ITEM_KIND = {"exposures": "exposure", "data_flows": "data-flow", "adjacent": "adjacent-change"}
 
 
 def lint(path: Path, gate: str | None = None) -> list[str]:
     text = path.read_text(encoding="utf-8")
-    fm = frontmatter(text)
-    body = text.split("\n---\n", 1)[-1] if text.startswith("---") else text
-    secs = sections(body)
+    fm = pm.frontmatter(text)
+    secs = pm.sections(pm.body(text))
     errs: list[str] = []
     for name in SECTIONS:
         if name not in secs:
             errs.append(f"missing-section: {name}")
-    m, why = manifest(secs)
+    errs += pm.check_stamp(fm, SKILL)
+    m, why = pm.manifest(text)
     if m is None:
-        errs.append(f"bad-manifest: {why}")
-        return errs
+        return errs + [f"bad-manifest: {why}"]
 
     def bad(msg: str) -> None:
         errs.append(f"bad-manifest: {msg}")
 
-    def get(obj, key, typ, where):
+    def get(obj, key, typ, where=""):
         v = obj.get(key) if isinstance(obj, dict) else None
         if not isinstance(v, typ):
-            bad(f"{where}{key} must be a {typ.__name__ if not isinstance(typ, tuple) else '/'.join(t.__name__ for t in typ)}")
-            return typ() if not isinstance(typ, tuple) else typ[0]()
+            bad(f"{where}{key} must be a {typ.__name__}")
+            return typ()
         return v
 
-    _, own = initiative_of(path)
+    def check_vocab(value, name: str, what: str) -> bool:
+        if value not in pm.vocab(name):
+            bad(f"{what} {value!r} not in {pm.vocab(name)}")
+            return False
+        return True
+
+    _, own = pm.initiative_of(path)
     cand = m.get("candidate")
     is_live = cand is None
     if not (cand is None or isinstance(cand, int)):
@@ -158,42 +106,40 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     fm_cand = fm.get("candidate")
     if (fm_cand is None) != is_live or (fm_cand is not None and str(cand) != fm_cand):
         bad(f"candidate {cand!r} differs from frontmatter candidate {fm_cand!r}")
+    errs += pm.check_handoff(m, SKILL, "promoted" if is_live else "pass")
 
-    ids = get(m, "ids", dict, "")
-    caps = get(ids, "caps", list, "ids.")
-    reqs = get(ids, "reqs", list, "ids.")
-    journeys = get(ids, "journeys", list, "ids.")
-    contracts = get(ids, "contracts", list, "ids.")
+    ids = get(m, "ids", dict)
+    caps, reqs = get(ids, "caps", list, "ids."), get(ids, "reqs", list, "ids.")
+    journeys, contracts = get(ids, "journeys", list, "ids."), get(ids, "contracts", list, "ids.")
     oqs = get(ids, "open_questions", list, "ids.")
-    assumptions = get(m, "assumptions", list, "")
-    decisions = get(m, "decisions", list, "")
+    assumptions, decisions = get(m, "assumptions", list), get(m, "decisions", list)
 
-    def idset(items, key="id"):
-        return {x[key] if isinstance(x, dict) else x for x in items
-                if (isinstance(x, dict) and isinstance(x.get(key), str)) or isinstance(x, str)}
+    def idset(items):
+        return {x["id"] if isinstance(x, dict) else x for x in items
+                if (isinstance(x, dict) and isinstance(x.get("id"), str)) or isinstance(x, str)}
 
     declared = {"caps": idset(caps), "reqs": idset(reqs), "journeys": idset(journeys),
                 "contracts": idset(contracts), "open_questions": idset(oqs),
                 "assumptions": idset(assumptions), "decisions": idset(decisions)}
     defined = set().union(*declared.values())
+    dec = {d["id"]: d for d in decisions if isinstance(d, dict) and isinstance(d.get("id"), str)}
 
-    prose = body.split("## manifest", 1)[0]
-    prose_defined = set(DEF_ROW.findall(prose))
-    for kind, key in KINDS.items():
+    prose = pm.body(text).split("## manifest", 1)[0]
+    prose_defined = pm.table_ids(prose)
+    for kind, key in pm.ID_KINDS.items():
         p = {i for i in prose_defined if i.startswith(kind + "-")}
         if p != declared[key]:
             errs.append(f"manifest-drift: {key} prose {sorted(p)} vs manifest {sorted(declared[key])}")
-
-    external = {mm.start(1) for mm in EXTERNAL.finditer(prose)}
-    for mm in SHORT_EXTERNAL.finditer(prose):
+    external = {mm.start(1) for mm in pm.EXTERNAL.finditer(prose)}
+    for mm in pm.SHORT_EXTERNAL.finditer(prose):
         errs.append(f"unqualified-external-id: {mm.group(0)!r}")
         external.add(mm.start(1))
-    for mm in ID.finditer(prose):
+    for mm in pm.ID.finditer(prose):
         if mm.start() not in external and mm.group(0) not in defined:
             errs.append(f"dangling-id: {mm.group(0)} (prose line ~{prose[:mm.start()].count(chr(10)) + 1})")
 
     def ref(v, what: str) -> None:
-        if isinstance(v, str) and ID.fullmatch(v) and v not in defined:
+        if isinstance(v, str) and pm.ID.fullmatch(v) and v not in defined:
             errs.append(f"dangling-id: {v} ({what})")
 
     for c in caps:
@@ -201,80 +147,76 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             continue
         if not any(isinstance(r, dict) and r.get("cap") == c.get("id") for r in reqs):
             errs.append(f"uncovered-cap: {c.get('id')} has no REQ")
-        js = c.get("journeys") or []
-        if not js:
+        if not c.get("journeys"):
             errs.append(f"uncovered-cap: {c.get('id')} has no journey")
-        for j in js:
+        for j in c.get("journeys") or []:
             ref(j, f"{c.get('id')}.journeys")
     for r in reqs:
-        if not isinstance(r, dict):
-            continue
-        ref(r.get("cap"), f"{r.get('id')}.cap")
-        if r.get("evidence") not in EVIDENCE:
-            bad(f"{r.get('id')}.evidence {r.get('evidence')!r} not in {sorted(EVIDENCE)}")
-        for j in r.get("journeys") or []:
-            ref(j, f"{r.get('id')}.journeys")
+        if isinstance(r, dict):
+            ref(r.get("cap"), f"{r.get('id')}.cap")
+            check_vocab(r.get("evidence"), "req_evidence", f"{r.get('id')}.evidence")
+            for j in r.get("journeys") or []:
+                ref(j, f"{r.get('id')}.journeys")
 
-    neg = get(m, "negative_paths", dict, "")
+    neg = get(m, "negative_paths", dict)
     for c in declared["caps"]:
         row = neg.get(c)
         if not isinstance(row, dict):
             errs.append(f"negative-path-gap: {c} has no negative_paths entry")
             continue
-        for cat in NEG:
+        for cat in pm.vocab("negative_paths"):
             v = row.get(cat)
             if cat == "waiting" and isinstance(v, dict):
                 ref(v.get("req"), f"{c}.waiting")
-                if blank(v.get("bound")):
+                if pm.blank(v.get("bound")):
                     errs.append(f"negative-path-gap: {c} waiting has no bound")
             elif isinstance(v, str) and v.lower().startswith("n/a:") and len(v) > 5:
                 continue
-            elif isinstance(v, str) and ID.fullmatch(v):
+            elif isinstance(v, str) and pm.ID.fullmatch(v):
                 ref(v, f"{c}.{cat}")
             else:
                 errs.append(f"negative-path-gap: {c} {cat} needs a REQ id or 'n/a: why'")
 
-    oq_ids = []
     for q in oqs:
-        if not isinstance(q, dict) or blank(q.get("owner")) or not isinstance(q.get("blocking"), bool) \
-                or blank(q.get("required_by")) or blank(q.get("default")):
+        if not isinstance(q, dict) or pm.blank(q.get("owner")) or not isinstance(q.get("blocking"), bool) \
+                or pm.blank(q.get("required_by")) or pm.blank(q.get("default")):
             bad(f"open question {q!r} needs id, owner, blocking, required_by, default")
-        oq_ids.append(q)
 
-    for d in decisions:
-        if not isinstance(d, dict):
-            continue
+    for d in dec.values():
         src = d.get("source_stage")
-        if src not in SOURCES:
-            bad(f"{d.get('id')}.source_stage {src!r} not in {sorted(SOURCES)}")
-        elif src in ("outline", "readiness") and not (isinstance(d.get("q"), str) and Q.match(d["q"])):
-            errs.append(f"decision-without-question: {d.get('id')} from {src} names no Q id")
-    outline_qs = get(m, "outline_questions", list, "")
-    carried = {d.get("q") for d in decisions if isinstance(d, dict) and d.get("source_stage") == "outline"}
-    for q in outline_qs:
+        if src not in pm.source_stages():
+            bad(f"{d['id']}.source_stage {src!r} not in {pm.source_stages()}")
+        elif src in ("outline", "readiness") and not (isinstance(d.get("q"), str) and pm.QID.match(d["q"])):
+            errs.append(f"decision-without-question: {d['id']} from {src} names no Q id")
+        kind = pm.decision_kind(d.get("kind", ""))
+        if kind is None:
+            bad(f"{d['id']}.kind {d.get('kind')!r} is not a contract decision kind")
+        elif kind["ask"] == "always" and not pm.owner_decided(d) \
+                and not (not is_live and src == "red-team"):
+            errs.append(f"unasked-owner-decision: {d['id']} ({d['kind']}) is owned by {kind['owner']} "
+                        f"but came from {src} without the owner's answer")
+    carried = {d.get("q") for d in dec.values() if d.get("source_stage") == "outline"}
+    for q in get(m, "outline_questions", list):
         if q not in carried:
             errs.append(f"outline-answer-lost: outline {q} has no decision")
 
     for a in assumptions:
         if not isinstance(a, dict):
             continue
-        aid = a.get("id")
-        ev, status = a.get("evidence"), a.get("status")
+        aid, ev, status = a.get("id"), a.get("evidence"), a.get("status")
         cb = a.get("confirm_by") if isinstance(a.get("confirm_by"), dict) else {}
         stage = cb.get("stage")
-        if ev not in A_EVIDENCE:
-            bad(f"{aid}.evidence {ev!r} not in {sorted(A_EVIDENCE)}")
-        if status not in A_STATUS:
-            bad(f"{aid}.status {status!r} not in {sorted(A_STATUS)}")
-        elif status != "open" and blank(a.get("status_note")):
+        check_vocab(ev, "assumption_evidence", f"{aid}.evidence")
+        if check_vocab(status, "assumption_status", f"{aid}.status") and status != "open" \
+                and pm.blank(a.get("status_note")):
             bad(f"{aid} is {status} without status_note")
         if not isinstance(a.get("kills_shape"), bool):
             bad(f"{aid}.kills_shape must be true or false")
-        if ev == "none" and (blank(cb.get("who")) or stage not in STAGES):
+        if ev == "none" and (pm.blank(cb.get("who")) or stage not in pm.vocab("confirm_stage")):
             errs.append(f"assumption-without-confirm: {aid}")
             continue
-        if cb and stage not in STAGES:
-            bad(f"{aid}.confirm_by.stage {stage!r} not in {STAGES}")
+        if cb:
+            check_vocab(stage, "confirm_stage", f"{aid}.confirm_by.stage")
         if a.get("kills_shape") is True and ev == "none" and status == "open" \
                 and stage not in ("promote", "prd-gate", "spike"):
             errs.append(f"kill-assumption-after-gate: {aid} kills the shape but is confirmed at {stage}")
@@ -282,124 +224,122 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                                  or (gate == "prd" and stage in ("promote", "prd-gate"))):
             errs.append(f"assumption-open-at-gate: {aid} due by {stage} is open")
 
-    sm = get(m, "success", dict, "")
-    if sm.get("counted_by") not in COUNTED_BY:
-        bad(f"success.counted_by {sm.get('counted_by')!r} not in {sorted(COUNTED_BY)}")
-    elif sm["counted_by"] != "actor":
+    sm = get(m, "success", dict)
+    if check_vocab(sm.get("counted_by"), "counted_by", "success.counted_by") and sm["counted_by"] != "actor":
         errs.append("success-is-output: success counts what the system does; count what the actor does")
     for k in ("counted", "threshold", "window"):
-        if blank(sm.get(k)):
+        if pm.blank(sm.get(k)):
             bad(f"success.{k} is empty")
     lands = sm.get("lands_in")
     if not (lands == "pm-notes" or (isinstance(lands, str) and lands in declared["contracts"])):
         errs.append(f"bad-destination: success.lands_in {lands!r} is not a defined CTR or pm-notes")
 
-    nfr = get(m, "nfr", dict, "")
-    areas = nfr.get("areas") if isinstance(nfr.get("areas"), dict) else {}
-    for a in AREAS:
-        if areas.get(a) not in AREA_V:
-            bad(f"nfr.areas.{a} {areas.get(a)!r} not in {sorted(AREA_V)}")
+    areas = get(m, "nfr", dict).get("areas")
+    areas = areas if isinstance(areas, dict) else {}
+    for a in pm.vocab("nfr_areas"):
+        check_vocab(areas.get(a), "nfr_area_value", f"nfr.areas.{a}")
 
-    for f in get(m, "data_flows", list, ""):
+    def owned_item(item: dict, key: str, label: str, missing_code: str) -> None:
+        did = item.get("decision")
+        if did not in declared["decisions"]:
+            errs.append(f"{missing_code}: {label} has no decision")
+            return
+        d = dec.get(did) or {}
+        if d.get("kind") != ITEM_KIND[key]:
+            bad(f"{label} decision {did} has kind {d.get('kind')!r}, not {ITEM_KIND[key]!r}")
+
+    for f in get(m, "data_flows", list):
         if not isinstance(f, dict):
             bad(f"data_flows entry {f!r} must be an object")
             continue
         what = f.get("data")
-        if blank(what) or blank(f.get("who_can_see")) or blank(f.get("retention")):
+        if pm.blank(what) or pm.blank(f.get("who_can_see")) or pm.blank(f.get("retention")):
             bad(f"data_flows {what!r} needs data, who_can_see, retention")
-        if f.get("to") not in DATA_TO:
-            bad(f"data_flows {what!r} to {f.get('to')!r} not in {sorted(DATA_TO)}")
-        if f.get("basis") not in BASIS:
-            bad(f"data_flows {what!r} basis {f.get('basis')!r} not in {sorted(BASIS)}")
-        if f.get("decision") not in declared["decisions"]:
-            errs.append(f"data-flow-undecided: {what!r} to {f.get('to')} has no decision")
-    for u in get(m, "untrusted_input", list, ""):
+        check_vocab(f.get("to"), "data_to", f"data_flows {what!r} to")
+        check_vocab(f.get("basis"), "data_basis", f"data_flows {what!r} basis")
+        owned_item(f, "data_flows", f"data flow {what!r} to {f.get('to')}", "data-flow-undecided")
+    for u in get(m, "untrusted_input", list):
         if not isinstance(u, dict):
             bad(f"untrusted_input entry {u!r} must be an object")
             continue
-        if blank(u.get("input")) or blank(u.get("used_where")):
+        if pm.blank(u.get("input")) or pm.blank(u.get("used_where")):
             bad(f"untrusted_input {u.get('input')!r} needs input and used_where")
-        if u.get("handling") not in HANDLING:
-            bad(f"untrusted_input {u.get('input')!r} handling {u.get('handling')!r} not in {sorted(HANDLING)}")
+        check_vocab(u.get("handling"), "input_handling", f"untrusted_input {u.get('input')!r} handling")
         if u.get("decision") not in declared["decisions"]:
             errs.append(f"input-undecided: {u.get('input')!r} has no decision")
-
-    for a in get(m, "adjacent", list, ""):
+    for a in get(m, "adjacent", list):
         eff = a.get("effect") if isinstance(a, dict) else None
-        if eff not in EFFECTS:
-            bad(f"adjacent effect {eff!r} not in {sorted(EFFECTS)}")
-        elif eff != "stands":
-            if a.get("decision") not in declared["decisions"]:
-                errs.append(f"adjacent-undecided: {a.get('prd')} is {eff} with no decision")
-    for e in get(m, "exposures", list, ""):
-        if not isinstance(e, dict) or e.get("decision") not in declared["decisions"]:
-            errs.append(f"exposure-undecided: {e.get('what') if isinstance(e, dict) else e!r} has no decision")
+        if check_vocab(eff, "adjacent_effect", "adjacent effect") and eff != "stands":
+            owned_item(a, "adjacent", f"adjacent {a.get('prd')} ({eff})", "adjacent-undecided")
+    for e in get(m, "exposures", list):
+        if not isinstance(e, dict):
+            errs.append(f"exposure-undecided: {e!r} has no decision")
+            continue
+        owned_item(e, "exposures", f"exposure {e.get('what')!r}", "exposure-undecided")
 
-    ch = get(m, "challenge", dict, "")
-    missing = [c for c in ("C1", "C2", "C3", "C4", "C5", "C6", "C7") if ch.get(c) not in VERDICTS]
+    ch = get(m, "challenge", dict)
+    missing = [c for c in CHECKS if ch.get(c) not in pm.vocab("challenge_verdict")]
     if missing:
         errs.append(f"missing-challenge: {', '.join(missing)}")
-
     if (m.get("supersedes") or None) != (fm.get("supersedes") or None):
         errs.append(f"missing-supersedes: manifest {m.get('supersedes')!r} vs frontmatter {fm.get('supersedes')!r}")
-
     lines = [l for l in secs.get("summary", "").splitlines() if l.strip()]
     if len(lines) > 10:
         errs.append(f"summary-too-long: {len(lines)} lines (max 10)")
 
     promote = m.get("promote")
     if is_live:
-        if not isinstance(promote, dict):
-            bad("live PRD needs a promote block")
-        else:
-            if blank(promote.get("why")):
-                errs.append("promote-why-empty: promote.why is empty")
-            chosen, rec = promote.get("chosen_n"), promote.get("readiness_recommended")
-            answers = promote.get("answers") if isinstance(promote.get("answers"), list) else []
-            for ans in answers:
-                if not isinstance(ans, dict) or blank(ans.get("reason_id")) or blank(ans.get("response")):
-                    errs.append(f"promote-why-empty: answer {ans!r} needs reason_id and response")
-            if isinstance(rec, int) and chosen != rec and not answers:
-                errs.append(f"override-unanswered: chose n={chosen} over recommended n={rec} with no answers")
-            report = path.resolve().parent.parent / "readiness" / own / "report.md"
-            if report.is_file():          # readiness drops at the prd gate; check while it exists
-                rm, _ = manifest(sections(report.read_text(encoding="utf-8")))
-                r = (rm or {}).get("recommend") if isinstance((rm or {}).get("recommend"), dict) else {}
-                if r.get("action") != "promote":
-                    errs.append(f"promote-without-readiness: readiness recommends {r.get('action')!r}, not promote")
-                if r.get("n") != rec:
-                    errs.append(f"promote-recommendation-mismatch: promote.readiness_recommended {rec!r} "
-                                f"but readiness recommended n={r.get('n')!r}")
-                if chosen != r.get("n"):
-                    need = {x.get("id") for x in r.get("reasons") or [] if isinstance(x, dict)}
-                    have = {x.get("reason_id") for x in answers if isinstance(x, dict)}
-                    if need - have:
-                        errs.append(f"override-unanswered: chose n={chosen} over n={r.get('n')} without "
-                                    f"answering readiness reasons {sorted(need - have)}")
+        errs += check_promote(path, own, promote)
     elif promote is not None:
         bad("a candidate has no promote block")
 
-    for r in get(m, "read", list, ""):
-        pats = [p.replace("{own}", own) for p in READ_ALLOWED]
-        if not isinstance(r, str) or not any(fnmatch.fnmatch(r, p) for p in pats):
-            errs.append(f"borrowed-answer: read {r!r} is outside the read scope")
-
+    errs += pm.read_scope(get(m, "read", list), READ_SCOPE, own)
     return list(dict.fromkeys(errs))
 
 
+def check_promote(path: Path, own: str, promote) -> list[str]:
+    if not isinstance(promote, dict):
+        return ["bad-manifest: live PRD needs a promote block"]
+    errs = []
+    if pm.blank(promote.get("why")):
+        errs.append("promote-why-empty: promote.why is empty")
+    chosen, rec = promote.get("chosen_n"), promote.get("readiness_recommended")
+    answers = promote.get("answers") if isinstance(promote.get("answers"), list) else []
+    for ans in answers:
+        if not isinstance(ans, dict) or pm.blank(ans.get("reason_id")) or pm.blank(ans.get("response")):
+            errs.append(f"promote-why-empty: answer {ans!r} needs reason_id and response")
+    if isinstance(rec, int) and chosen != rec and not answers:
+        errs.append(f"override-unanswered: chose n={chosen} over recommended n={rec} with no answers")
+    report = path.resolve().parent.parent / "readiness" / own / "report.md"
+    if report.is_file():          # readiness drops at the prd gate; check while it exists
+        rm, _ = pm.manifest(report.read_text(encoding="utf-8"))
+        r = (rm or {}).get("recommend") if isinstance((rm or {}).get("recommend"), dict) else {}
+        if r.get("action") != "promote":
+            errs.append(f"promote-without-readiness: readiness recommends {r.get('action')!r}, not promote")
+        if r.get("n") != rec:
+            errs.append(f"promote-recommendation-mismatch: promote.readiness_recommended {rec!r} "
+                        f"but readiness recommended n={r.get('n')!r}")
+        if chosen != r.get("n"):
+            need = {x.get("id") for x in r.get("reasons") or [] if isinstance(x, dict)}
+            have = {x.get("reason_id") for x in answers if isinstance(x, dict)}
+            if need - have:
+                errs.append(f"override-unanswered: chose n={chosen} over n={r.get('n')} without "
+                            f"answering readiness reasons {sorted(need - have)}")
+    return errs
+
+
 def cross_prd(path: Path) -> tuple[list[str], list[str]]:
-    root, own = initiative_of(path)
-    secs = sections(path.read_text(encoding="utf-8"))
-    m, _ = manifest(secs)
+    root, own = pm.initiative_of(path)
+    m, _ = pm.manifest(path.read_text(encoding="utf-8"))
     if m is None or not root.is_dir():
         return [], []
     touched = {a.get("prd") for a in m.get("adjacent") or [] if isinstance(a, dict)} - {m.get("supersedes")}
     errs, warns = [], []
     for other in sorted(list(root.glob("INIT-*.md")) + list(root.glob("INIT-*/*.md"))):
-        _, oid = initiative_of(other)
+        _, oid = pm.initiative_of(other)
         if oid == own:
             continue
-        om, _ = manifest(sections(other.read_text(encoding="utf-8")))
+        om, _ = pm.manifest(other.read_text(encoding="utf-8"))
         sup = om.get("supersedes") if om else None
         if sup and sup in touched:
             live = other.parent == root
@@ -422,15 +362,12 @@ def main(argv: list[str]) -> int:
         errs = lint(Path(arg), gate)
         x_errs, warns = cross_prd(Path(arg))
         errs += x_errs
-        if errs:
-            bad += 1
-            print(f"FAIL  {arg}")
-            for e in errs:
-                print(f"      {e}")
-        else:
-            print(f"PASS  {arg}")
+        print(("FAIL  " if errs else "PASS  ") + arg)
+        for e in errs:
+            print(f"      {e}")
         for w in warns:
             print(f"WARN  {arg}\n      {w}")
+        bad += bool(errs)
     return 1 if bad else 0
 
 

@@ -37,6 +37,7 @@ release of that skill version.
 | kind | chore |
 | repo | `owner/name` of the skills repo |
 | role | platform-engineer |
+| lane | ops (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE

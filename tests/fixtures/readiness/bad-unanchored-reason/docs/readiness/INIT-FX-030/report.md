@@ -1,5 +1,6 @@
 ---
 skill: run-readiness
+lane: pm
 ---
 
 # Readiness — INIT-FX-030
@@ -183,6 +184,11 @@ RIVAL.
         "text": "the PM names the candidate"
       }
     ]
+  },
+  "handoff": {
+    "stage": "run-readiness",
+    "outcome": "pass",
+    "next": "write-prd"
   }
 }
 ```

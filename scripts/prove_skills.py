@@ -160,9 +160,10 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
         fail("write-outline: must ask one question per turn", errors)
     if "parked-without-owner" not in text:
         fail("write-outline: must refuse parked-without-owner", errors)
-    for code in ("decided-for-pm", "asked-without-answer", "outline-before-answers",
+    for code in ("unasked-owner-decision", "asked-without-answer", "outline-before-answers",
                  "borrowed-answer", "outline_lint.py", "## Sequence", "### Read scope",
                  "### Question message", "End your turn", "### Manifest", "prompt-architecture.md",
+                 "manifest-core.md", "\"handoff\"",
                  "\"effect\"", "\"exposures\"", "\"thresholds\"", "question-message.md",
                  "short-question", "with the full body again"):
         if code not in text:
@@ -249,7 +250,8 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
                  "adjacent-undecided", "exposure-undecided", "missing-challenge",
                  "missing-supersedes", "summary-too-long", "promote-why-empty",
                  "override-unanswered", "cites-superseded-prd", "promote-without-readiness",
-                 "promote-recommendation-mismatch", "recommend.reasons[].id"):
+                 "promote-recommendation-mismatch", "recommend.reasons[].id", "unasked-owner-decision",
+                 "bad-stamp-lane", "bad-handoff"):
         if code not in text:
             fail(f"write-prd: must carry {code}", errors)
     prove_reference(
@@ -486,8 +488,9 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
                  "lint-overruled", "handover-mismatch", "wrong-next-step", "unnumbered-reasons",
                  "answer-questions", "draft-rival", "\"recommend\"", "body-not-shown",
                  "adjacent_checks", "exposure_checks", "data_checks", "input_checks", "pending_decisions",
-                 "unasked-pm-decision", "log-before-answer", "removes_cost", "weak-rival",
-                 "**Turn discipline**", "**Fresh context.**", "applies_to",
+                 "unasked-owner-decision", "log-before-answer", "removes_cost", "weak-rival",
+                 "**Turn discipline**", "**Fresh context.**", "applies-to", "bad-stamp-lane", "bad-handoff",
+                 "manifest-core.md",
                  "red-team-lost", "unanchored-reason", "honesty-overruled", "thin-check"):
         if code not in text:
             fail(f"run-readiness: must carry {code}", errors)
@@ -536,7 +539,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
     prove_reference(
         "../references/question-message.md",
         ["| Choice | Pros | Cons |", "**Why:**", "**Example to paste:**", "short-question",
-         "in addition", "full body", "One question per message", "no-picker", "**must** call it", "body-not-shown", "log-before-answer", "applies_to"],
+         "in addition", "full body", "One question per message", "no-picker", "**must** call it", "body-not-shown", "log-before-answer", "applies-to"],
         errors,
     )
     if "revise" not in text.lower():

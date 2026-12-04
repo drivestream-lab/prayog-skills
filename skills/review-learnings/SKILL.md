@@ -30,11 +30,12 @@ A summary on the pull-request or chat. Not a new report on `develop`.
 |---|---|
 | contract-version | 3 |
 | skill | review-learnings |
-| skill-version | 3.0.0-rc.3 |
+| skill-version | 3.0.0-rc.6 |
 | profile | github |
 | kind | chore |
 | repo | the repo that holds the LEARN files |
 | role | platform-engineer |
+| lane | ops (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE

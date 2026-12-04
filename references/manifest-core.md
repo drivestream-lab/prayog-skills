@@ -1,0 +1,46 @@
+# Manifest core (every lane)
+
+Every artifact a skill writes ends with `## manifest`: one fenced `json` block
+that declares the decisions the prose makes (see
+[prompt-architecture.md](prompt-architecture.md)). Each skill's own schema adds
+its fields; these are shared by all of them. The vocabularies live in
+`delivery-contract.yaml` (`lanes`, `decision_kinds`, `manifest`, `handoff`) and
+reach the validators through `delivery-contract.lock.json`.
+
+## Stamp
+
+The frontmatter carries the contract `stamp.fields`, including **`lane`** —
+the lane of the skill that wrote the artifact (`pm`, `spec`, `implement`,
+`ops`). A stamp whose `skill` or `lane` disagrees with the contract is
+`bad-stamp-lane`.
+
+## Shared fields
+
+| Key | Rule |
+|---|---|
+| `read` | every file read, within the skill's read scope (`borrowed-answer`) |
+| `decisions[]` | `{id, kind, source_stage, q}`. `kind` is a contract `decision_kinds` key; `source_stage` is a contract `manifest.source_stages` key; `q` names the question that settled it |
+| questions | the skill's question log or `questions[]`: each question carries the contract `records.question.fields`, including `applies-to` (the candidate `n`s an answer binds) |
+| `handoff` | `{stage, outcome, next}` — `stage` is this skill, `outcome` is what the artifact says, `next` is the workflow target for that outcome (`bad-handoff`) |
+
+## Decision ownership
+
+Each decision kind has an owner persona and a lane (`decision_kinds`). Kinds
+with `ask: always` are made **only by their owner**: through a question the
+owner answered (`q`), or — for `promote` — by the owner naming the candidate.
+A skill in another lane, or the lane's own drafting step, that decides such a
+kind has decided for the owner (`unasked-owner-decision`). A draft may record
+it as pending (e.g. a rival's `source_stage: red-team`) only until the judge
+puts it to the owner. Kinds with `ask: on-fail` may be proposed by the lane
+and are put to the owner when the judge finds them wrong.
+
+## Lanes
+
+| Lane | Personas (contract `roles`) | Judge |
+|---|---|---|
+| `pm` | product-manager | run-readiness |
+| `spec` | tech-lead, principal-engineer | review-spec |
+| `implement` | software-engineer, code-reviewer, quality-engineer, principal-engineer, security-engineer | review-code |
+| `ops` | any core role | — |
+
+The contract is the source; this table is a reading aid.
