@@ -127,6 +127,17 @@ def prove_review_spec(text: str, errors: list[str]) -> None:
         fail("review-spec: LEARN skill must accuse write-spec, not this reviewer", errors)
     if "handoff.forge" not in text or "body-from" not in text:
         fail("review-spec: missing v3 spec-pr forge baton", errors)
+    require_all(
+        "review-spec",
+        text,
+        ["## Sequence", "### Read scope", "Fresh context", "references/spec-checks.md", "review_lint.py",
+         "docs/spec/{id}/review.md", "verbatim", "back-to-pm", "unquoted-verdict", "wrong-next-step",
+         "comment-from", "borrowed-answer", "| role | principal-engineer |"],
+        errors,
+        label="v3 architecture",
+    )
+    prove_reference("review-spec/references/spec-checks.md",
+                    [f"**S{i} " for i in range(1, 11)] + ["critical", "should-fix", "back-to-pm"], errors)
 
 
 def prove_write_outline(text: str, errors: list[str]) -> None:

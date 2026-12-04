@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Planted defects: measure whether the judge (/run-readiness) catches them.
+"""Planted defects: measure whether a lane's judge catches them.
+
+PM lane (default): the judge is /run-readiness on a PRD candidate.
+Spec lane ("lane": "spec"): the judge is /review-spec on a spec package. The
+spec's "base" is a directory holding a meta clone and a service repo, and
+"target" the file (relative to base) the edits apply to; edits may also be
+{"op": "json-set", "path": [...], "value": ...} for a JSON file such as the
+work-manifest. The package must still pass spec_lint and tests_lint.
 
 A defect spec (evals/planted/*.json) edits a candidate that the validators
 pass, so the defect is visible only to a judge reading prose against manifest:
@@ -27,6 +34,8 @@ SCRIPTS = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SCRIPTS))
 import prayog_manifest as pm  # noqa: E402
 import prd_lint  # noqa: E402
+import spec_lint  # noqa: E402
+import tests_lint  # noqa: E402
 
 J = re.compile(r"```json\n(.*?)\n```", re.S)
 
@@ -53,8 +62,46 @@ def apply(text: str, edits: list[dict]) -> str:
     return J.sub(lambda _: "```json\n" + json.dumps(m, indent=2) + "\n```", text, count=1)
 
 
+def build_spec(spec: dict, root: Path, ws: Path) -> Path:
+    """Copy the spec base (meta clone + service repo) into ws, apply the defect, keep it lint-clean.
+
+    Returns the spec.md of the planted package.
+    """
+    shutil.copytree(root / spec["base"], ws, dirs_exist_ok=True)
+    target = ws / spec["target"]
+    text = target.read_text(encoding="utf-8")
+    if target.suffix == ".md" and "## manifest" in text:
+        text = apply(text, spec["edits"])
+    else:
+        doc = json.loads(text) if target.name == "manifest.yaml" else None
+        for e in spec["edits"]:
+            if e["op"] == "replace":
+                if e["old"] not in text:
+                    raise ValueError(f"planted edit: {e['old'][:40]!r} not in base")
+                text = text.replace(e["old"], e["new"], 1)
+            elif e["op"] == "json-set" and doc is not None:
+                o, k = _walk(doc, e["path"])
+                o[k] = e["value"]
+                text = json.dumps(doc, indent=2) + "\n"
+    target.write_text(text, encoding="utf-8")
+    spec_md = next(ws.glob("*/docs/spec/*/spec.md"))
+    cov = next(ws.glob("*/tests/acceptance/*/coverage.md"))
+    errs = spec_lint.lint(spec_md) + tests_lint.lint(cov)
+    if errs:
+        raise ValueError(f"planted {spec['id']}: package must stay lint-clean, got {errs[:3]}")
+    return spec_md
+
+
+def report_path(spec: dict, ws: Path, initiative: str) -> Path:
+    if spec.get("lane", "pm") == "spec":
+        return ws / "docs" / "spec" / initiative / "review.md"
+    return ws / "docs" / "readiness" / initiative / "report.md"
+
+
 def build(spec: dict, root: Path, ws: Path) -> Path:
     """Copy the base candidate's docs tree into ws, apply the defect, keep it lint-clean."""
+    if spec.get("lane", "pm") == "spec":
+        return build_spec(spec, root, ws)
     base = root / spec["base"]
     docs_src = base.parents[2]                       # …/docs
     shutil.copytree(docs_src, ws / "docs", dirs_exist_ok=True)
@@ -74,7 +121,10 @@ def detected(spec: dict, report: Path, n: int = 1) -> dict:
     m, why = pm.manifest(report.read_text(encoding="utf-8"))
     if m is None:
         return {"detected": False, "detail": why}
-    cand = next((c for c in m.get("candidates") or [] if isinstance(c, dict) and c.get("n") == n), {})
+    if spec.get("lane", "pm") == "spec":                # review rows live at the top level
+        cand = {"rows": m.get("rows") or {}}
+    else:
+        cand = next((c for c in m.get("candidates") or [] if isinstance(c, dict) and c.get("n") == n), {})
     needles = [q.lower() for q in spec.get("quote_has") or []]
 
     def cites(quote) -> bool:                  # the flag must point at the planted text

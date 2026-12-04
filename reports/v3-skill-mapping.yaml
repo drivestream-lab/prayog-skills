@@ -49,12 +49,18 @@ skills:
         pin: v0.5.6
         path: skills/engg-reviews/post-product-questions/SKILL.md
   write-spec:
-    job: Draft a repo spec and work-manifest from the PRD
+    job: Spec, decisions (MADR 4.0 ADRs) and work-manifest from the PRD and its grounding
     baseline: unevaluated
     from:
       - id: spec-draft
         pin: v0.5.6
         path: skills/development/spec-draft/SKILL.md
+      - id: initiative-feasibility
+        pin: v0.5.6
+        path: skills/development/initiative-feasibility/SKILL.md
+      - id: spec-technical-review
+        pin: v0.5.6
+        path: skills/development/spec-technical-review/SKILL.md
       - id: spec-implementation-plan
         pin: v0.5.6
         path: skills/development/spec-implementation-plan/SKILL.md
@@ -63,15 +69,9 @@ skills:
     baseline: unevaluated
     from: []
   review-spec:
-    job: Tech-review decision against the codebase
+    job: Judge the spec package row by row in a fresh context
     baseline: unevaluated
-    from:
-      - id: initiative-feasibility
-        pin: v0.5.6
-        path: skills/development/initiative-feasibility/SKILL.md
-      - id: spec-technical-review
-        pin: v0.5.6
-        path: skills/development/spec-technical-review/SKILL.md
+    from: []
   build-wave:
     job: Prepare and run the wave
     baseline: unevaluated

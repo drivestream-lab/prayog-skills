@@ -122,8 +122,18 @@ check "tests_lint fails bad-red-gap" bash -c '! "$0" scripts/tests_lint.py tests
 check "tests_lint fails bad-uncovered" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-uncovered/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
 check "tests_lint fails bad-unspecified" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-unspecified/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
 check "tests_lint passes good" "$PYTHON" scripts/tests_lint.py tests/fixtures/tests/good/fx-api/tests/acceptance/INIT-FX-030/coverage.md
+check "review_lint fails bad-lint-overruled" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-lint-overruled/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
+check "review_lint fails bad-missing-row" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-missing-row/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
+check "review_lint fails bad-paraphrased-quote" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-paraphrased-quote/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
+check "review_lint fails bad-pass-over-critical" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-pass-over-critical/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
+check "review_lint fails bad-s10-not-critical" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-s10-not-critical/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
+check "review_lint fails bad-severity" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-severity/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
+check "review_lint fails bad-unanchored" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-unanchored/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
+check "review_lint passes good" "$PYTHON" scripts/review_lint.py tests/fixtures/review/good/fx-api/docs/spec/INIT-FX-030/review.md
+check "review_lint passes good-back-to-pm" "$PYTHON" scripts/review_lint.py tests/fixtures/review/good-back-to-pm/fx-api/docs/spec/INIT-FX-030/review.md
+check "review_lint passes good-findings" "$PYTHON" scripts/review_lint.py tests/fixtures/review/good-findings/fx-api/docs/spec/INIT-FX-030/review.md
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
-check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').glob('*.json'))]"
+check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').rglob('*.json')) if 'base' not in p.parts]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py
 check "product-free guard fails a hardcoded walk example" bash -c '! "$0" scripts/prove_product_free.py tests/fixtures/walk-flavour' "$PYTHON"
 check "product-free guard fails a prompt with product terms" bash -c '! "$0" scripts/prove_product_free.py tests/fixtures/product-free' "$PYTHON"

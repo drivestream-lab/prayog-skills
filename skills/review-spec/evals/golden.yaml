@@ -1,8 +1,8 @@
 skill: review-spec
-role: tech-lead
-produces: []
+role: principal-engineer
+produces: [spec-review]
 cases:
-  - id: required-tech-review
+  - id: required-spec-review
     type: golden
     grader: deterministic
     inputs:
@@ -10,6 +10,9 @@ cases:
       spec_path: docs/spec/INIT-WS-001/spec.md
       manifest_path: docs/spec/INIT-WS-001/manifest.yaml
     required_properties:
+      - kind: artifact-path
+        artifact: spec-review
+        path: docs/spec/{id}/review.md
       - kind: decision
         name: tech-review
       - kind: stamp-field
@@ -19,4 +22,4 @@ cases:
         field: contract-version
         equals: "3"
       - kind: section
-        names: [gaps, risks, harness]
+        names: [summary, rows, recommendation, manifest]

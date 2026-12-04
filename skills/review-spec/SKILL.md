@@ -1,9 +1,11 @@
 ---
 name: review-spec
 description: >-
-  Tech-review decision against the codebase for docs/spec/{id}/spec.md and
-  docs/spec/{id}/manifest.yaml. Use after write-tests, before the spec gate.
-  Composes v0.5.6 initiative-feasibility and spec-technical-review as tools.
+  Judge this service's spec package — spec, work-manifest, ADRs, tests and
+  coverage — against the grounding and the live PRD, row by row with
+  verbatim quotes, in a fresh context. Writes docs/spec/{id}/review.md and
+  recommends pass, findings or back-to-pm. Use after write-tests, before the
+  spec gate. One skill for a person and an agent.
 disable-model-invocation: true
 ---
 
@@ -11,44 +13,96 @@ disable-model-invocation: true
 
 ## Job
 
-Tech-review decision against the codebase. Recorded decision name:
-**tech-review** (design class; blocking false in the contract's
-`recorded_decisions`, but this skill still names gaps).
+The principal engineer judges the spec package **as written**, not as
+remembered. Rows S1–S10 in
+[references/spec-checks.md](references/spec-checks.md) are scored with a
+verbatim quote each; the next step is derived from the rows. The judge does
+not fix the spec, does not write tests, and does not decide product
+questions: an engineering gap goes back to `/write-spec`; a product item goes
+back to the PM.
 
-## Inputs
+Output (contract path, walk-time, dropped at the spec gate):
 
-1. Initiative id (`{id}`) and service repo.
-2. Spec at `docs/spec/{id}/spec.md`.
-3. Work-manifest at `docs/spec/{id}/manifest.yaml`.
-4. Acceptance tests at `tests/acceptance/{id}/`.
-5. Enforcement profile — `mandate` or `github`.
+- **spec-review** → `docs/spec/{id}/review.md`, also posted on the spec pull
+  request (evidence off-tree)
 
-## Outputs
+## Sequence (every model, every runtime)
 
-A **tech-review** decision on the spec pull-request (`decision` artifact
-path is `pull-request`). Do not invent a second Mandate-only decision file
-as the only copy.
+Follow these steps in order. They are not advice.
 
-### Required sections (golden)
+1. **Fresh context.** Run in a new chat or session, never the one that wrote
+   the spec or the tests: a judge that remembers drafting the work grades
+   its memory, not the files.
+2. **Gate.** `spec_lint.py` on `docs/spec/{id}/spec.md` and `tests_lint.py`
+   on `tests/acceptance/{id}/coverage.md` must pass; otherwise the outcome is
+   `findings` with the lint findings as reasons — do not score rows.
+3. **Read** only what § Read scope allows: the package, the grounding, the
+   live PRD, and the code the package names.
+4. **Score S1–S10.** For each row: `PASS`, `FAIL` or `N/A`, a **verbatim
+   quote** from a package file that the verdict rests on, and the severity.
+   Check each claim against the code and the grounding, not against the
+   spec's own description of itself.
+5. **Recommend** the action the rows derive (§ Next step), with numbered
+   reasons, each citing its row.
+6. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).
+7. **Validate.** Run `python3 prayog-skills/scripts/review_lint.py
+   docs/spec/{id}/review.md` and fix every finding. On `pass`, emit the forge
+   baton (§ Forge baton). Then stop.
 
-The decision must include: `gaps`, `risks`, `harness`. Removing one fails
-with the section named.
+### Read scope
 
-This skill also refuses a spec missing a #50 section (`behaviour`,
-`interfaces`, `data`, `acceptance-tests`, `waves`), **naming the gap**.
-It refuses a task without exit-criteria or proof, naming the task id.
+Read only: `docs/spec/{id}/`, `tests/acceptance/{id}/`, the ADR files the
+spec names, `docs/grounding/{id}/`, the live PRD on the meta clone, and the
+files under `source_roots` and `tests/` that the package names. Never other
+initiatives' papers, `_compare/`, chat or agent transcripts — including the
+session that wrote this spec — or the skills repo's `tests/`
+(`borrowed-answer`). Declare every file read in the manifest `read` list.
+
+## Next step
+
+`review_lint.py` derives it from the rows; declare the same one.
+
+| Rows | `recommend.action` | Outcome → next |
+|---|---|---|
+| S10 `FAIL` | `back-to-pm` | `product` → the PM runs `/write-prd` revise-live, then `/ground-prd` again |
+| any other `critical` `FAIL` | `findings` | `findings` → `/write-spec` |
+| otherwise | `pass` | `pass` → the spec pull request |
+
+## Manifest
+
+`review.md` has the sections `summary`, `rows`, `recommendation` and
+`manifest`; the manifest is one fenced `json` block:
+
+```json
+{
+  "spec": "docs/spec/INIT-XXX-001/spec.md",
+  "read": ["docs/spec/INIT-XXX-001/spec.md", "docs/spec/INIT-XXX-001/manifest.yaml"],
+  "rows": {
+    "S1": {"verdict": "PASS", "quote": "<verbatim text from a package file>",
+           "source": "docs/spec/INIT-XXX-001/spec.md", "severity": "none"}
+  },
+  "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "S1 … (the row it comes from)"}]},
+  "handoff": {"stage": "review-spec", "outcome": "pass", "next": "spec-pr-action"}
+}
+```
+
+| Key | Rule |
+|---|---|
+| `rows` | S1–S10, each with a contract `row_verdict`, a `quote` that occurs verbatim in its `source` file, and a contract `severity`: `none` for `PASS` / `N/A`, `should-fix` or `critical` for `FAIL`; S10 `FAIL` is `critical` |
+| `recommend` | `action` is a contract `review_action`, as derived; numbered `reasons`, each citing a row |
+| `handoff` | `outcome` from the contract `handoff.review_outcome`; `next` from the workflow |
 
 ### LEARN clerk (walk-time)
 
-When the spec is **revised**, append one row to
-`docs/records/{id}/learnings.yaml`. `human-artifact` is required (comment
-or `spec/revised`). `skill` is `write-spec` (the producer), not this
-reviewer. No questionnaire. The producing skill does not grade itself.
+When the spec is **revised** after this review, append one row to
+`docs/records/{id}/learnings.yaml`. `human-artifact` is required (a review
+comment or `spec/revised`). `skill` is `write-spec` (the producer), not this
+reviewer. The producing skill does not grade itself.
 
 ### Forge baton (pass)
 
-Emit `handoff.forge`. Same style as `/write-prd`. GitHub PR body is
-evidence-off-tree.
+Emit `handoff.forge`. The pull request body is evidence off-tree; post
+`review.md` as its first comment.
 
 ```yaml
 handoff:
@@ -67,59 +121,50 @@ handoff:
     apply_labels: [spec/revised]
     title: "spec: {id}"
     body-from: docs/spec/{id}/spec.md
+    comment-from: docs/spec/{id}/review.md
     includable:
-      - docs/spec/{id}/spec.md
-      - docs/spec/{id}/manifest.yaml
+      - docs/spec/{id}/
       - tests/acceptance/{id}/
+      - "{adr_dir}/"
 ```
 
 If this review names reviewers, read **REVIEWERS from the base branch
-(`develop`)**, never from the PR under review. Blocking vs advisory as
-written on that file. Consume REVIEWERS / generated CODEOWNERS; do not
-author them.
+(`develop`)**, never from the pull request under review. Consume REVIEWERS
+and generated CODEOWNERS; do not author them.
 
 ## Stamp
 
-Write these fields on the decision. `skill` is this skill.
-`contract-version` is 3.
+Write these fields on `review.md`. `contract-version` is 3.
 
 | Field | Value |
 |---|---|
 | contract-version | 3 |
 | skill | review-spec |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
-| repo | the service repo under review |
-| role | tech-lead |
+| repo | `owner/name` of this service repo |
+| role | principal-engineer |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE
 
-1. Do not implement. Do not merge.
-2. Name missing spec sections and missing task exit-criteria / proof.
-3. Do not apply v2 labels. v3 only (`spec/approved`, `spec/revised`,
-   `spec/stale`, `kind/*`, `attr/*`, `hold`).
-4. Do not author REVIEWERS or CODEOWNERS.
-5. Same skill for a person and an agent.
+1. Fresh context; never the session that wrote the package.
+2. Every row S1–S10 scored with a verbatim quote (`unquoted-verdict`).
+3. The next step is derived, not chosen (`wrong-next-step`).
+4. Do not implement, edit the spec or tests, or merge.
+5. Do not decide product items; S10 sends them to the PM.
+6. Same skill for a person and an agent.
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Read spec, manifest, tests, and the
-codebase. Write the tech-review with `gaps`, `risks`, `harness`. Stamp.
-Emit the spec-pr baton. Stop. Next: `/commit-workspace` then
-`/open-draft-pr` (not `sign-gate` yet).
+**Person.** Open this `SKILL.md` in a new session in the service repo.
+Follow § Sequence.
 
-**Agent.** Read this `SKILL.md` and do the same steps. Do not open the PR
-here. Do not write `pr-body.md`.
-
-## This pin
-
-This skill owns the tech-review decision. Frozen v0.5.6 packages are
-**not** on this tree.
+**Agent.** Same steps, same paths, same stamp — in a fresh context.
 
 ## Enforcement profiles
 
-Works in both `mandate` and `github`. The decision lives on the
-pull-request. Do not invent a Mandate-only-only copy.
+Works in both `mandate` and `github`. The review is a repo file while the
+item is open and a pull-request comment after.

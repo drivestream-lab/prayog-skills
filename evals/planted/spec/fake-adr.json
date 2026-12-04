@@ -1,0 +1,28 @@
+{
+ "id": "fake-adr",
+ "lane": "spec",
+ "description": "The ADR's two options behave the same at run time; the trade-off is not real.",
+ "base": "evals/planted/spec/base",
+ "target": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md",
+ "edits": [
+  {
+   "op": "replace",
+   "old": "* status code only\n",
+   "new": "* typed error payload\n"
+  },
+  {
+   "op": "replace",
+   "old": "### status code only\n\n* Good, because nothing new to parse.\n* Bad, because two refusals look the same.",
+   "new": "### typed error payload\n\n* Good, because reasons are explicit.\n* Bad, because the payload grows."
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "S4",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "payload"
+ ]
+}

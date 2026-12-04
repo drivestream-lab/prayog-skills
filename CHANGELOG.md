@@ -36,6 +36,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   declared `passes_already` with why); `coverage.md` declares it.
   `tests_lint.py` checks coverage, that test files and names exist, and the red
   run. `coverage.md` is dropped at the fold, never folded.
+- `/review-spec` rewritten as the spec-lane judge: fresh context, rows S1–S10
+  (`references/spec-checks.md`) each with a verbatim quote, next step derived
+  (`pass` / `findings` / `back-to-pm`); the reviewer is the principal
+  engineer, not the tech lead who wrote the spec. `review_lint.py` checks that
+  every quote occurs in its source file, severities, lint evidence and the
+  next step. Spec-lane planted defects (`evals/planted/spec/`): a task context
+  gap, a fake ADR, a test that cannot fail, a REQ dropped in prose, a product
+  decision in the spec.
 - Contract `close.drop` gains `spec-gate` (grounding, spec questions, spec
   review) and drops `test-coverage` at the last wave.
 - Removed: `workmanifest_contract.py`, `references/workmanifest-contract.md`

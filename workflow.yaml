@@ -70,7 +70,7 @@ kinds:
             next: review-spec
           - block: review
             skill: review-spec
-            role: tech-lead
+            role: principal-engineer
             decision: tech-review
             next: spec
           - block: gate
@@ -151,7 +151,7 @@ kinds:
         next: review-spec
       - block: review
         skill: review-spec
-        role: tech-lead
+        role: principal-engineer
         decision: tech-review
         next: spec
       - block: gate
@@ -210,7 +210,7 @@ kinds:
         next: review-spec
       - block: review
         skill: review-spec
-        role: tech-lead
+        role: principal-engineer
         decision: tech-review
         next: spec
       - block: gate
@@ -607,6 +607,7 @@ nodes:
     lane: spec
     profile: app
     dispatch: manual
+    produces: [spec-review]
     forge:
       commit_workspace: optional
     outcomes:
