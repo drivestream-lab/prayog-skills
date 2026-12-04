@@ -47,8 +47,8 @@ Follow these steps in order. They are not advice.
    reasons, each citing its row.
 6. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).
 7. **Validate.** Run `python3 prayog-skills/scripts/review_lint.py
-   docs/spec/{id}/review.md` and fix every finding. On `pass`, emit the forge
-   baton (§ Forge baton). Then stop.
+   docs/spec/{id}/review.md` and fix every finding. Then stop and end the
+   run (§ End of run); on `pass` the forge baton follows the NEXT block.
 
 ### Read scope
 
@@ -68,6 +68,15 @@ session that wrote this spec — or the skills repo's `tests/`
 | S10 `FAIL` | `back-to-pm` | `product` → the PM runs `/write-prd` revise-live, then `/ground-prd` again |
 | any other `critical` `FAIL` | `findings` | `findings` → `/write-spec` |
 | otherwise | `pass` | `pass` → the spec pull request |
+
+## End of run
+
+Say in one line what this run produced. Then show the `NEXT` block that
+`review_lint.py` printed after `PASS`, **verbatim** — it is derived from the workflow
+and names the commands, who runs them, and where. Never improvise the next
+step. For an orchestrator, emit the forge baton after it with every
+placeholder filled (`{id}`, the real ADR paths — never a literal
+`{adr_dir}`).
 
 ## Manifest
 

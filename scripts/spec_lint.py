@@ -259,18 +259,12 @@ def lint(path: Path) -> list[str]:
     return list(dict.fromkeys(errs))
 
 
+def after_pass(path: Path) -> list[str]:
+    return pm.next_step(SKILL, "pass", path.parent.name, repo=pm.frontmatter(path.read_text(encoding="utf-8")).get("repo", ""))
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) < 2:
-        print(__doc__)
-        return 2
-    bad = 0
-    for arg in argv[1:]:
-        errs = lint(Path(arg))
-        print(("FAIL  " if errs else "PASS  ") + arg)
-        for e in errs:
-            print(f"      {e}")
-        bad += bool(errs)
-    return 1 if bad else 0
+    return pm.run_main(argv, lint, __doc__, after_pass)
 
 
 if __name__ == "__main__":

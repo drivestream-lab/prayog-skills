@@ -107,18 +107,25 @@ def lint(path: Path) -> list[str]:
     return list(dict.fromkeys(errs))
 
 
+def after_pass(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    m, own = pm.manifest(text)[0] or {}, path.parent.name
+    repo, root = pm.frontmatter(text).get("repo", ""), path.resolve().parents[3]
+    action = (m.get("recommend") or {}).get("action", "")
+    outcome = pm.handoff_outcome("review_outcome", action) or ""
+    notes = [f"{rid}: {r.get('quote', '')[:90]}" for rid, r in sorted((m.get("rows") or {}).items())
+             if isinstance(r, dict) and r.get("severity") == "should-fix"] if action == "pass" else None
+    adrs = [d["adr"] for d in (pm.manifest((root / "docs/spec" / own / "spec.md").read_text(encoding="utf-8"))[0]
+                               or {}).get("decisions") or [] if isinstance(d, dict) and d.get("adr")]
+    include = [f"docs/spec/{own}/", f"tests/acceptance/{own}/"] + adrs
+    prd_path = pm.approved_prd(root, own)
+    prd = pm.manifest(prd_path.read_text(encoding="utf-8"))[0] or {} if prd_path else {}
+    return pm.next_step(SKILL, outcome, own, repo=repo, include=include, notes=notes,
+                        others=pm.other_repos(prd, repo) if action == "pass" else None)
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) < 2:
-        print(__doc__)
-        return 2
-    bad = 0
-    for arg in argv[1:]:
-        errs = lint(Path(arg))
-        print(("FAIL  " if errs else "PASS  ") + arg)
-        for e in errs:
-            print(f"      {e}")
-        bad += bool(errs)
-    return 1 if bad else 0
+    return pm.run_main(argv, lint, __doc__, after_pass)
 
 
 if __name__ == "__main__":

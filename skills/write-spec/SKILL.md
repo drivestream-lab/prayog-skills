@@ -65,7 +65,7 @@ Follow these steps in order. They are not advice.
    and the ADR files ([references/spec-schema.md](references/spec-schema.md)).
 9. **Validate.** Run `python3 prayog-skills/scripts/spec_lint.py
    docs/spec/{id}/spec.md` (it runs `adr_lint.py` on every ADR) and fix
-   every finding. Then stop. Next: `/write-tests`.
+   every finding. Then stop and end the run (§ End of run).
 
 If a decision would change what a user sees, stop: it is a product item
 the grounding missed. Re-run `/ground-prd`, which routes it to the PM; do
@@ -89,6 +89,13 @@ example built from this PRD and this repo, options with pros and cons and
 the behaviour difference between them, recommendation and why), then the
 runtime's question tool when it has one, then end the turn. `raiser` is
 `tech-lead`.
+
+## End of run
+
+Say in one line what this run produced. Then show the `NEXT` block that
+`spec_lint.py` printed after `PASS`, **verbatim** — it is derived from the workflow
+and names the commands, who runs them, and where. Never improvise the next
+step.
 
 ## Manifest
 

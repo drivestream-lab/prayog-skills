@@ -69,8 +69,8 @@ Follow these steps in order. They are not advice.
 7. **Write** the report and its `## manifest` (§ Manifest); set the verdict
    from the facts (G7).
 8. **Validate.** Run `python3 prayog-skills/scripts/ground_lint.py
-   docs/grounding/{id}/report.md` and fix every finding. Then stop and name
-   the next step (§ Verdict and next step).
+   docs/grounding/{id}/report.md` and fix every finding. Then stop and end
+   the run (§ End of run).
 
 ### Read scope
 
@@ -106,6 +106,13 @@ same ones.
 When the verdict is `needs-input`, also post the unanswered blocking rows on
 the meta PRD pull request as one comment (`body-from` this questions file;
 evidence off-tree).
+
+## End of run
+
+Say in one line what this run produced. Then show the `NEXT` block that
+`ground_lint.py` printed after `PASS`, **verbatim** — it is derived from the workflow
+and names the commands, who runs them, and where. Never improvise the next
+step.
 
 ## Manifest
 

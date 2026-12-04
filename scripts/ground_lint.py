@@ -186,18 +186,19 @@ def lint(path: Path) -> list[str]:
     return list(dict.fromkeys(errs))
 
 
+def after_pass(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    m, own = pm.manifest(text)[0] or {}, path.parent.name
+    repo, root = pm.frontmatter(text).get("repo", ""), path.resolve().parents[3]
+    prd = pm.manifest(pm.approved_prd(root, own).read_text(encoding="utf-8"))[0] or {}
+    outcome = (m.get("handoff") or {}).get("outcome", "")
+    return pm.next_step(SKILL, outcome, own, repo=repo,
+                        others=pm.other_repos(prd, repo) if outcome == "pass" else None,
+                        questions=f"docs/grounding/{own}/questions.md")
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) < 2:
-        print(__doc__)
-        return 2
-    bad = 0
-    for arg in argv[1:]:
-        errs = lint(Path(arg))
-        print(("FAIL  " if errs else "PASS  ") + arg)
-        for e in errs:
-            print(f"      {e}")
-        bad += bool(errs)
-    return 1 if bad else 0
+    return pm.run_main(argv, lint, __doc__, after_pass)
 
 
 if __name__ == "__main__":

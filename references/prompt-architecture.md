@@ -150,6 +150,13 @@ layout (`source_roots`, `adr_dir`) comes from its profile through the lock.
 | `/review-spec` | tech-lead, not the author, fresh context | review manifest: rows with quotes, recommendation with numbered reasons | `review_lint.py` — rows complete, next step derived | the design decider at the spec gate |
 | `/sign-gate` spec | — | — | `spec_gate.py` + `walk_check.py --lane spec` | — |
 
+**Ending a run.** Every spec-lane skill ends the same way: one line saying
+what the run produced, then the validator's `NEXT` block **verbatim** (it is
+derived from the workflow: the commands, who runs them, where, the gate and
+what it drops, the next skill, and the other repos the PRD touches), then —
+for an orchestrator — the handoff with every placeholder filled. Never
+improvise the next step.
+
 Engineering decisions stay in the lane: only items routed `product` or
 `domain` go to the PM. ADRs follow MADR 4.0 (see
 `skills/write-spec/references/adr.md`).
