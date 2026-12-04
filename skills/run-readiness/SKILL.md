@@ -41,7 +41,9 @@ winner.
 
 Follow these steps in order. They are not advice.
 
-1. **Read** only § Read scope.
+1. **Read** only § Read scope, plus
+   `prayog-skills/references/question-message.md` — every question in this
+   run uses it.
 2. **Lint.** Run `python3 prayog-skills/scripts/prd_lint.py` on every
    candidate `docs/prd/{id}/{n}.md`. Each finding is evidence for its row
    and makes that candidate's handover **no** (checks rule 8).

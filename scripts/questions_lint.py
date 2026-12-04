@@ -60,6 +60,7 @@ def numbering(text: str, blocks: list[dict]) -> list[str]:
 def lint(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     blocks = pm.question_blocks(text)
+    readiness = path.resolve().parent.parent.name == "readiness"
     errs: list[str] = numbering(text, blocks)
     for q in blocks:
         qid, fields, opts = q["id"], q["fields"], q["options"]
@@ -80,7 +81,8 @@ def lint(path: Path) -> list[str]:
         elif m and opts and m.group(1) not in opts:
             errs.append(f"bad-field: {qid} recommends {m.group(1)}, which is not an option")
         if "applies-to" in fields and not re.fullmatch(r"\d+(\s*,\s*\d+)*", fields["applies-to"]):
-            errs.append(f"bad-field: {qid} applies-to must be candidate numbers (e.g. 1 or 1, 2)")
+            errs.append(f"bad-field: {qid} applies-to must be candidate numbers (e.g. 1 or 1, 2)"
+                        if readiness else f"bad-field: {qid} applies-to is 1 here (one document, no candidates)")
         if "blocks" in fields and fields["blocks"].lower() not in ("true", "false"):
             errs.append(f"bad-field: {qid} blocks must be true or false")
     return errs

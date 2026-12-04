@@ -36,62 +36,69 @@ Outputs (contract paths):
 
 Follow these steps in order. They are not advice.
 
-1. **Gate.** Read the grounding report `docs/grounding/{id}/report.md`. It
+1. **Read** only § Read scope, plus
+   `prayog-skills/references/question-message.md` — every question in this
+   run uses it.
+2. **Gate.** Read the grounding report `docs/grounding/{id}/report.md`. It
    must pass `ground_lint.py` with verdict `in` and outcome `pass`; anything
    else is `ungrounded-prd` — stop. Read the PRD from the grounding's
    snapshot `docs/grounding/{id}/prd.md`, so the spec and the grounding use
    the same version (never `docs/prd/{id}.md` in this repo:
    `prd-not-from-meta`).
-2. **Scope.** The in-scope REQs and the contracts this repo provides or
+3. **Scope.** The in-scope REQs and the contracts this repo provides or
    consumes are the grounding's — no more, no fewer.
-3. **Behaviour.** One `B-nn` per in-scope REQ, in this repo's terms, with
-   the PRD's negative paths.
-4. **Interfaces and data.** One interface per contract this repo provides
-   or consumes; the data this initiative adds or changes, with ownership,
-   lifetime and migrations.
-5. **Decisions.** Every grounding `engineering` item and every choice steps
-   3–4 forced becomes a decision `SD-nn` with a spec-lane kind (interface,
-   data-model, module-boundary, adr, test-policy, wave-split) and a
-   disposition from [references/adr.md](references/adr.md).
-   **Must-ask triggers** decide which dispositions are the tech lead's call —
-   not your judgment of whether the answer is obvious. List every decision
-   that:
+4. **Decisions inventory — before drafting.** Every grounding `engineering`
+   item, every contract this repo provides or consumes, and the data the
+   PRD's flows require become decisions `SD-nn` with a spec-lane kind
+   (interface, data-model, module-boundary, adr, test-policy, wave-split) and
+   a disposition from [references/adr.md](references/adr.md).
+   **Must-ask triggers** decide which are the tech lead's call — not your
+   judgment of whether the answer is obvious. List, **in order**, every
+   decision that:
    - references a contract (`CTR-*`) — it crosses a service boundary;
    - is `data-model` — it shapes stored data;
    - is `interface` while the PRD declares untrusted input or personal data;
    - is `adr` or `adr-required`.
-   Each becomes a question to the **tech lead**. Being asked does not make it
-   an ADR: the question recommends the design option **and** its
+   That list is this run's questions; its length is `{total}` in
+   `Q{n} of {total}`. Each recommends the design option **and** its
    disposition — `tdd-only` by default, `adr-required` only when
    the ADR test in [references/adr.md](references/adr.md) passes (two viable options
    under the PRD and contracts, a run-time difference, needed by later
    initiatives, one concern not already recorded); say which parts it
    passes. Options that break the PRD or a contract are not options.
-6. **Ask Q1 only** (`question-message.md` § Asking): (a) the full
-   § Question message body as **chat text** — the table with every option's
-   pros and cons, the example, the recommendation and why; (b) then your
-   runtime's question tool (picker) when it has one; (c) **end your turn**
-   (`body-not-shown`, `no-picker`). Never call a write tool in the same
-   turn as a question.
-7. **On each answer:** recap it in one sentence, clerk the question and its
-   answer into `docs/spec/{id}/questions.md`, then ask the next question
-   **with the full body again** — the same table, pros and cons, example,
-   recommendation and why as Q1 — and end your turn (`short-question`).
-   **One question per turn**: never two questions in one message.
-   Name each answer in the decision's `q` (`unasked-disposition`,
-   `unasked-owner-decision`). An `adr-required` answer means an ADR file
-   with its `concern`; first read the accepted ADRs in `adr_dir` and
-   supersede one on the same concern rather than add a second
-   (`overlapping-adr`). The spec states every decision in full; an ADR adds
-   the architectural rationale, never replaces the decision.
-8. **Acceptance tests.** At least one `AT-nn` per in-scope REQ: given /
+5. **Ask Q1 only** (`question-message.md` § Asking): (a) the full
+   § Question message body as **chat text** — heading `Q{n} of {total} —
+   {title}`, the table with every option's pros and cons, the example, the
+   recommendation and why; (b) then your runtime's question tool (picker)
+   when it has one; (c) **end your turn** (`body-not-shown`, `no-picker`).
+   Never call a write tool in the same turn as a question.
+6. **On each answer:** recap it in one sentence, write that question **and**
+   its answer to `docs/spec/{id}/questions.md` in the § Fields to persist shape, run
+   `python3 prayog-skills/scripts/questions_lint.py docs/spec/{id}/questions.md` and fix every
+   finding, then ask the next question **with the full body again** — the
+   same table, pros and cons, example, recommendation and why as Q1 — and
+   end your turn (`short-question`). **One question per turn**: never two
+   questions in one message.
+   When every listed question is answered, name each answer in its
+   decision's `q` (`unasked-disposition`, `unasked-owner-decision`). An
+   `adr-required` answer means an ADR file with its `concern`; first read the
+   accepted ADRs in `adr_dir` and supersede one on the same concern rather
+   than add a second (`overlapping-adr`). The spec states every decision in
+   full; an ADR adds the architectural rationale, never replaces the decision.
+7. **Behaviour.** One `B-nn` per in-scope REQ, in this repo's terms, with
+   the PRD's negative paths. A new decision that drafting surfaces and a
+   trigger fires on is asked the same way (steps 5–6), raising `{total}`.
+8. **Interfaces and data.** One interface per contract this repo provides
+   or consumes, as decided; the data this initiative adds or changes, with
+   ownership, lifetime and migrations.
+9. **Acceptance tests.** At least one `AT-nn` per in-scope REQ: given /
    when / then and the proof kind.
-9. **Waves and tasks.** Self-contained tasks: each names the files it
+10. **Waves and tasks.** Self-contained tasks: each names the files it
    touches, the context a builder loads (and only that), its dependencies,
    observable exit criteria and a proof command.
-10. **Write** `spec.md` with its `## manifest`, `manifest.yaml` (JSON form)
+11. **Write** `spec.md` with its `## manifest`, `manifest.yaml` (JSON form)
    and the ADR files ([references/spec-schema.md](references/spec-schema.md)).
-11. **Validate.** Run `python3 prayog-skills/scripts/spec_lint.py
+12. **Validate.** Run `python3 prayog-skills/scripts/spec_lint.py
    docs/spec/{id}/spec.md` (it runs `adr_lint.py` on every ADR) and fix
    every finding. Then stop and end the run (§ End of run).
 

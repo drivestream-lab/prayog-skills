@@ -496,6 +496,33 @@
   "expect": "bad-programme"
  },
  {
+  "name": "ground unconfirmed-open-question",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "items",
+     2
+    ]
+   },
+   {
+    "op": "replace",
+    "file": "fx-api/docs/grounding/INIT-FX-030/questions.md",
+    "old": "## Q1 of 2",
+    "new": "## Q1 of 1"
+   },
+   {
+    "op": "write",
+    "file": "fx-api/docs/grounding/INIT-FX-030/questions.md",
+    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 1 \u2014 What a visitor sees when the name is refused\n\n- question: When the service refuses a submitted name, what does the visitor see?\n- scenario: REQ-02 refuses a name; the PRD names the refusal but not its wording.\n- example: A visitor submits a refused name and sees the reason under the field.\n- recommendation: A \u2014 the reason under the field, so the visitor can correct it.\n- options:\n  - A: Show the reason under the field. Pros: the visitor can act. Cons: one more message to maintain.\n  - B: Show a generic failure. Pros: no new copy. Cons: the visitor cannot tell what to fix.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 the reason under the field\n- round: 1\n- applies-to: 1\n\n"
+   }
+  ],
+  "expect": "unconfirmed-open-question"
+ },
+ {
   "name": "ground harness missing",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",

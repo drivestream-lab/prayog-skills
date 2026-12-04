@@ -59,7 +59,7 @@ example from **this** PRD and this repo; this file states rules only.
 | `evidence[]` | `{path, symbol}`: the path exists in this clone (`missing-path`) and the symbol occurs in that file (`phantom-symbol`) |
 | `searched[]` | for an in id with no evidence: existing paths you looked in (`unsearched`) |
 | `why` | required for `out` |
-| `items[]` | `route` is a contract `route`. `product` / `domain` name their `q` in `questions.md` (`unasked-product`) and `changes_prd`; `engineering` names `for_spec`; `auto-fix` names `fix`. Every question in `questions.md` belongs to a product or domain item (`misrouted`) |
+| `items[]` | every open question still in the live PRD has a `product` (or `domain`) item naming its `OQ-*` and a question recommending the PRD's default (`unconfirmed-open-question`). `route` is a contract `route`. `product` / `domain` name their `q` in `questions.md` (`unasked-product`) and `changes_prd`; `engineering` names `for_spec`; `auto-fix` names `fix`. Every question in `questions.md` belongs to a product or domain item (`misrouted`) |
 | `programme_repos` | the programme's repos from meta's service catalog, this repo included (`bad-programme`); a contract party not in it is an outside system |
 | `harness` | `command` (the repo's test command) and `runs_acceptance` (does it collect `tests/acceptance/`?); when `false`, `item` names the engineering item carrying the fix (`harness-gap`) |
 | `verdict` | contract `ground_verdict`, as derived (`wrong-verdict`) |

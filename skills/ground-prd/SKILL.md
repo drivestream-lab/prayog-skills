@@ -37,7 +37,10 @@ Outputs (contract paths, walk-time, dropped at the spec gate):
 
 Follow these steps in order. They are not advice.
 
-1. **Resolve the approved PRD** — the facts decide, in this order; do not
+1. **Read** only § Read scope, plus
+   `prayog-skills/references/question-message.md` — every question in this
+   run uses it.
+2. **Resolve the approved PRD** — the facts decide, in this order; do not
    ask when they settle it:
    - the person named the merged PRD pull request → read `docs/prd/{id}.md`
      at its merge commit through the forge
@@ -55,41 +58,49 @@ Follow these steps in order. They are not advice.
    `prd_source {repo, via, sha, pr}` in the manifest. A PRD that is not
    merged on meta is `ungrounded-prd`; a `docs/prd/{id}.md` inside this
    service tree is `prd-not-from-meta`. Stop on either.
-2. **Read the repo's layout** from `.harness/profile.yaml`: `source_roots`,
+3. **Read the repo's layout** from `.harness/profile.yaml`: `source_roots`,
    the tests directories, `adr_dir`, the as-built file if it names one; and
    the **programme's repos** from meta's `config/service-catalog*.yaml` (on
    the clone, or through the forge on `develop`) into `programme_repos`, this
    repo included — the run's ending sends the other ones to `/ground-prd`;
    outside systems a contract names are never repos (`bad-programme`). Read
    only what § Read scope allows.
-3. **Map, id by id.** For every CAP, REQ and CTR in the PRD manifest, run
+4. **Map, id by id.** For every CAP, REQ and CTR in the PRD manifest, run
    G1–G4 in [references/grounding.md](references/grounding.md): in or out;
    for in, the **evidence** (path and symbol that exist now) or, when
    nothing exists yet, the paths you **searched**. Never cite a path or
    symbol you did not open.
-4. **Assess the repo:** G5 (gaps, impact, harness, risks) against what the
+5. **Assess the repo:** G5 (gaps, impact, harness, risks) against what the
    in ids need. For the harness, find the repo's test command and say whether
    it collects `tests/acceptance/`; if not, raise an engineering item.
-5. **Route every open item** with G6: `product`, `domain`, `engineering` or
-   `auto-fix`. Only `product` and `domain` become questions.
-6. **Ask Q1 only** of the product and domain questions (`question-message.md` § Asking): (a) the full
-   § Question message body as **chat text** — the table with every option's
-   pros and cons, the example, the recommendation and why; (b) then your
-   runtime's question tool (picker) when it has one; (c) **end your turn**
-   (`body-not-shown`, `no-picker`). Never call a write tool in the same
-   turn as a question.
-   `blocks: true` only when `/write-spec` would otherwise guess what a user
-   sees, is refused, or keeps after a failure.
-7. **On each answer:** recap it in one sentence, clerk the question and its
-   answer into `questions.md`, then ask the next question
-   **with the full body again** — the same table, pros and cons, example,
-   recommendation and why as Q1 — and end your turn (`short-question`).
-   **One question per turn**: never two questions in one message.
+6. **Route every open item** with G6: `product`, `domain`, `engineering` or
+   `auto-fix`. Only `product` and `domain` become questions. **Every open
+   question still in the live PRD** (`ids.open_questions`) is confirmed with
+   the PM, whatever its default: a `product` (or `domain`) item that names the
+   `OQ-*`, its question recommending the PRD's default with pros and cons,
+   `blocks` as the open question says (`unconfirmed-open-question`). List
+   these questions first; the list's length is `{total}` in `Q{n} of
+   {total}`.
+7. **Ask Q1 only** of the product and domain questions
+   (`question-message.md` § Asking): (a) the full § Question message body as
+   **chat text** — heading `Q{n} of {total} — {title}`, the table with every
+   option's pros and cons, the example, the recommendation and why; (b) then
+   your runtime's question tool (picker) when it has one; (c) **end your
+   turn** (`body-not-shown`, `no-picker`). Never call a write tool in the
+   same turn as a question. `blocks: true` only when `/write-spec` would
+   otherwise guess what a user sees, is refused, or keeps after a failure.
+8. **On each answer:** recap it in one sentence, write that question **and**
+   its answer to `docs/grounding/{id}/questions.md` in the § Fields to persist shape, run
+   `python3 prayog-skills/scripts/questions_lint.py docs/grounding/{id}/questions.md` and fix every
+   finding, then ask the next question **with the full body again** — the
+   same table, pros and cons, example, recommendation and why as Q1 — and
+   end your turn (`short-question`). **One question per turn**: never two
+   questions in one message.
    Mark the item `changes_prd: true` when the answer changes what the PRD
    says.
-8. **Write** the report and its `## manifest` (§ Manifest); set the verdict
+9. **Write** the report and its `## manifest` (§ Manifest); set the verdict
    from the facts (G7).
-9. **Validate.** Run `python3 prayog-skills/scripts/ground_lint.py
+10. **Validate.** Run `python3 prayog-skills/scripts/ground_lint.py
    docs/grounding/{id}/report.md` and fix every finding. Then stop and end
    the run (§ End of run).
 
