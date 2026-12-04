@@ -7,6 +7,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — spec lane on the v3 prompt architecture (in progress)
+
+- Contract: quality-engineer joins the spec lane; spec-lane vocabularies
+  (`cap_verdict`, `contract_role`, `ground_verdict`, `route`,
+  `adr_disposition`, `adr_status`, `file_action`, `proof_kind`, `red_result`,
+  `review_action`), source stages, `ground_outcome` / `review_outcome`;
+  artifacts `spec-questions`, `spec-review`, `adr` (MADR 4.0, keep-on-develop),
+  `test-coverage`; review-spec `product` outcome back to write-prd. The lock
+  carries profile layouts and artifact paths.
+- `/ground-prd` rewritten: fixed sequence G1–G7 (ownership, as-built evidence,
+  contracts, fit, assessment, routing, verdict), read scope, question message,
+  manifest; `ground_lint.py` checks coverage of every PRD id, that cited paths
+  and symbols exist, routing (`misrouted`, `unasked-product`), the questions
+  log, and derives the verdict and outcome (`prd-findings` → revise-live).
+- write-prd revise-live records grounding answers as
+  `{source_stage: grounding, q, repo}`; prd_lint and decision ownership accept
+  them.
+
 ## [3.0.0-rc.6] — 2026-12-04
 
 Pre-release on `contract-v3` (not `main`). PM lane on the v3 prompt

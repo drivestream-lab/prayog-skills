@@ -314,14 +314,23 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
     require_all(
         "ground-prd",
         text,
-        ["in-or-out", "as-built", "questions"],
+        ["in-or-out", "as-built", "gaps", "impact", "harness", "risks", "questions", "manifest"],
         errors,
         label="section",
     )
+    require_all(
+        "ground-prd",
+        text,
+        ["## Sequence", "### Read scope", "### Question message", "ground_lint.py", "question-message.md",
+         "references/grounding.md", "misrouted", "unasked-product", "uncovered-id", "phantom-symbol",
+         "unsearched", "prd-findings", "changes_prd", "prd-not-from-meta", "ungrounded-prd", "borrowed-answer"],
+        errors,
+        label="v3 architecture",
+    )
     if "prd-not-from-meta" not in text:
         fail("ground-prd: missing refuse prd-not-from-meta", errors)
-    if "Graphify" not in text and "graphify" not in text.lower():
-        fail("ground-prd: must refuse Graphify", errors)
+    if "code-graph tool" not in text:
+        fail("ground-prd: must not require a code-graph tool", errors)
     if "ungrounded-prd" not in text:
         fail("ground-prd: must name ungrounded-prd for write-spec", errors)
     if "spec-gate" not in text:

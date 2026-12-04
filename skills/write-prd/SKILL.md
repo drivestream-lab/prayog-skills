@@ -97,10 +97,13 @@ recorded the answer (`promote_decision` in its report manifest).
 
 ### Revise-live — after promote, when `/ground-prd` raised answered WHAT questions
 
-1. Read `docs/grounding/{id}/questions.md` on the service that raised them.
-   Refuse `unanswered-blocking-question` if a `blocks: true` row is empty.
-2. Fold the answers into `docs/prd/{id}.md` (prose, decisions with
-   `source_stage: readiness` or `write-prd`, manifest). Do not open `n+1`.
+1. Read `docs/grounding/{id}/questions.md` (and `docs/spec/{id}/questions.md`
+   when `/review-spec` sent a product item back) on the service that raised
+   them. Refuse `unanswered-blocking-question` if a `blocks: true` row is empty.
+2. Fold every answer whose grounding item says `changes_prd: true` into
+   `docs/prd/{id}.md`: prose, and a decision `{source_stage: grounding, q,
+   repo}` naming the question and the service (`owner/name`) that raised it,
+   so that service's `/ground-prd` sees the PRD carries it. Do not open `n+1`.
 3. Validate with `prd_lint.py`; emit the same forge baton.
 
 If the live PRD exists and this is not revise-live, do not rewrite it; emit
@@ -189,7 +192,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 |---|---|
 | contract-version | 3 |
 | skill | write-prd |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | a contract kind (`initiative` on this walk). Never `feature`. |
 | repo | `owner/name` of the meta repo |

@@ -94,7 +94,7 @@ Decisions and the id graph only — never REQ text.
 | `confirm_by.stage` | `promote` / `prd-gate` / `spike` / `ground-prd` / `spec` / `release` |
 | `assumptions[].status` | `open` / `confirmed` / `overridden` (the last two carry `status_note`). Due by `promote` and still `open` fails the live PRD; due by `prd-gate` and still `open` fails `--gate prd` |
 | `decisions[].kind` | a `decision_kinds` key from `delivery-contract.yaml`. Kinds with `ask: always` (`shape`, `exposure`, `data-flow`, `adjacent-change`, `success`, `promote`, `red-team-skip`) are the owner's: from `outline` / `readiness` with a `q`, or `promote`. A rival's are `red-team` until readiness asks (`unasked-owner-decision`). An exposure, data flow or changed adjacent line names a decision of its own kind |
-| `decisions[].source_stage` | `outline` / `readiness` / `red-team` / `write-prd` / `promote`; `outline` and `readiness` name their `q` |
+| `decisions[].source_stage` | `outline` / `readiness` / `red-team` / `write-prd` / `promote` / `grounding`; `outline`, `readiness` and `grounding` name their `q`; `grounding` also names the service `repo` whose question it answers (revise-live) |
 | `decisions[].replaced_by` | the id of a later decision that overrides this one (same `kind`, made by the owner). A rival that departs from an outline answer records the outline decision with `replaced_by` instead of keeping two live decisions of one kind (`bad-replacement`, `conflicting-decisions`) |
 | `handoff` | `{stage: write-prd, outcome, next}`: a candidate is `pass` → `run-readiness`; the live PRD is `promoted` → `prd-pr-action` (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
 | `challenge.C*` | `settled` / `asked` / `parked` (carried from the outline) |

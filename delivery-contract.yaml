@@ -140,6 +140,7 @@ manifest:
     recommend_action: [answer-questions, revise, draft-rival, promote]
     # spec lane
     cap_verdict: [in, out]
+    contract_role: [provider, consumer, none]
     ground_verdict: [in, out, needs-input]
     # where an open item goes: the PM (user-visible behaviour, scope, and the
     # business source of truth, which the PM brings from its owner), an

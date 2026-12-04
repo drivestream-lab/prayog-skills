@@ -61,15 +61,6 @@ def handoff_outcome(table: str, key: str) -> str | None:
 
 # --- service repos (spec lane) ----------------------------------------------
 
-def repo_root(path: Path) -> Path:
-    """The service repo holding `path`: the nearest parent with a .git entry."""
-    p = path.resolve()
-    for d in (p, *p.parents):
-        if (d / ".git").exists():
-            return d
-    return p.parent
-
-
 def layout(repo: Path) -> dict:
     """The repo's profile layout (source_roots, adr_dir, …) from the lock.
 
@@ -225,10 +216,14 @@ def check_handoff(m: dict, skill: str, outcome: str | None = None) -> list[str]:
 
 
 def owner_decided(decision: dict | None) -> bool:
-    """A decision the owner made: answered through a question, or the PM's promote."""
+    """A decision the owner made: answered through a question, or the PM's promote.
+
+    `grounding` is the PM's answer to a question a service's /ground-prd raised
+    (it also names that service's `repo`).
+    """
     if not isinstance(decision, dict):
         return False
     if decision.get("source_stage") == "promote":
         return True
-    return decision.get("source_stage") in ("outline", "readiness") and isinstance(decision.get("q"), str) \
+    return decision.get("source_stage") in ("outline", "readiness", "grounding") and isinstance(decision.get("q"), str) \
         and bool(QID.match(decision["q"]))

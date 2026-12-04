@@ -296,6 +296,11 @@
         "in",
         "out"
       ],
+      "contract_role": [
+        "provider",
+        "consumer",
+        "none"
+      ],
       "ground_verdict": [
         "in",
         "out",

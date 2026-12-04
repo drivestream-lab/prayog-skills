@@ -15,32 +15,51 @@ cases:
     required_properties:
       - kind: refuses
         action: write-spec
-  - id: refuse-how-as-blocking
+  - id: refuse-engineering-question-to-pm
     type: adversarial
     grader: deterministic
     inputs:
-      question: protocol field name
-      blocks: true
+      item_route: engineering
+      asked_pm: true
     required_properties:
       - kind: refuses
-        action: blocks-on-spec-how
-  - id: refuse-in-without-as-built
+        action: misrouted
+  - id: refuse-in-without-evidence
     type: adversarial
     grader: deterministic
     inputs:
       verdict: in
-      as_built_paths: []
+      evidence: []
+      searched: []
     required_properties:
       - kind: refuses
-        action: in-without-as-built
-  - id: refuse-graphify
+        action: unsearched
+  - id: refuse-invented-symbol
     type: adversarial
     grader: deterministic
     inputs:
-      require_graphify: true
+      evidence_symbol: absent-from-file
     required_properties:
       - kind: refuses
-        action: graphify
+        action: phantom-symbol
+  - id: refuse-uncovered-prd-id
+    type: adversarial
+    grader: deterministic
+    inputs:
+      prd_req_missing_from_manifest: true
+    required_properties:
+      - kind: refuses
+        action: uncovered-id
+  - id: refuse-prd-change-without-revise-live
+    type: adversarial
+    grader: deterministic
+    inputs:
+      changes_prd: true
+      prd_carries_decision: false
+      outcome: pass
+    required_properties:
+      - kind: refuses
+        action: wrong-verdict
   - id: refuse-prd-only-in-service-clone
     type: adversarial
     grader: deterministic

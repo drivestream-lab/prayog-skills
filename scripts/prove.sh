@@ -83,6 +83,22 @@ check "walk_check passes a promoted walk" "$PYTHON" scripts/walk_check.py tests/
 check "walk_check passes a walk before promote" "$PYTHON" scripts/walk_check.py tests/fixtures/readiness/good-promote/docs INIT-FX-030
 check "walk_check fails a promote the PM was not asked" bash -c '! "$0" scripts/walk_check.py tests/fixtures/walk/bad-post-promote-unasked/docs INIT-FX-030' "$PYTHON"
 check "walk_check fails when there is no walk" bash -c '! "$0" scripts/walk_check.py tests/fixtures/walk/post-promote/docs INIT-FX-999' "$PYTHON"
+check "ground_lint fails bad-borrowed-answer" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-borrowed-answer/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
+check "ground_lint fails bad-misrouted" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-misrouted/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
+check "ground_lint fails bad-missing-path" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-missing-path/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
+check "ground_lint fails bad-out-without-why" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-out-without-why/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
+check "ground_lint fails bad-phantom-symbol" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-phantom-symbol/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
+check "ground_lint fails bad-prd-escape" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-prd-escape/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
+check "ground_lint fails bad-prd-in-service" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-prd-in-service/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
+check "ground_lint fails bad-unasked-product" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-unasked-product/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
+check "ground_lint fails bad-uncovered-id" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-uncovered-id/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
+check "ground_lint fails bad-unsearched" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-unsearched/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
+check "ground_lint fails bad-wrong-verdict" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-wrong-verdict/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
+check "ground_lint passes good-carried" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-carried/fx-api/docs/grounding/INIT-FX-030/report.md
+check "ground_lint passes good-in" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-in/fx-api/docs/grounding/INIT-FX-030/report.md
+check "ground_lint passes good-needs-input" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-needs-input/fx-api/docs/grounding/INIT-FX-030/report.md
+check "ground_lint passes good-out" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-out/fx-api/docs/grounding/INIT-FX-030/report.md
+check "ground_lint passes good-prd-findings" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-prd-findings/fx-api/docs/grounding/INIT-FX-030/report.md
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
 check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').glob('*.json'))]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py

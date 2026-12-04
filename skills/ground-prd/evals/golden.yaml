@@ -23,4 +23,4 @@ cases:
         field: contract-version
         equals: "3"
       - kind: section
-        names: [in-or-out, as-built, questions]
+        names: [in-or-out, as-built, gaps, impact, harness, risks, questions, manifest]

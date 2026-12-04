@@ -1,0 +1,126 @@
+---
+contract-version: 3
+skill: ground-prd
+skill-version: 3.0.0-rc.7
+profile: github
+kind: initiative
+repo: drivestream-lab/fx-api
+role: principal-engineer
+lane: spec
+model: fixture
+---
+
+# Grounding — INIT-FX-030
+
+## in-or-out
+In: CAP-01 (REQ-01, REQ-02, REQ-03) and CTR-01 as provider.
+
+## as-built
+REQ-01: `src/app/routes.py` `submit_name` accepts a name today.
+REQ-02: nothing refuses a name yet; searched `src/app`.
+REQ-03: nothing exists yet; searched `src/`.
+
+## gaps
+REQ-02 and REQ-03 must be built.
+
+## impact
+CTR-01 gains an error body; `submit_name` callers see it.
+
+## harness
+`tests/unit/test_routes.py` covers REQ-01; REQ-02 and REQ-03 need tests.
+
+## risks
+The refusal wording (Q1) could change REQ-02.
+
+## questions
+Q1 — what a visitor sees when the name is refused.
+
+## manifest
+```json
+{
+  "prd": "INIT-FX-030",
+  "read": [
+    "../fx-meta/docs/prd/INIT-FX-030.md",
+    "src/app/routes.py",
+    "tests/unit/test_routes.py",
+    ".harness/profile.yaml"
+  ],
+  "caps": [
+    {
+      "id": "CAP-01",
+      "verdict": "in",
+      "why": "this service owns the submit route"
+    }
+  ],
+  "reqs": [
+    {
+      "id": "REQ-01",
+      "cap": "CAP-01",
+      "verdict": "in",
+      "evidence": [
+        {
+          "path": "src/app/nope.py",
+          "symbol": "submit_name"
+        }
+      ]
+    },
+    {
+      "id": "REQ-02",
+      "cap": "CAP-01",
+      "verdict": "in",
+      "evidence": [],
+      "searched": [
+        "src/app"
+      ]
+    },
+    {
+      "id": "REQ-03",
+      "cap": "CAP-01",
+      "verdict": "in",
+      "evidence": [],
+      "searched": [
+        "src/"
+      ]
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CTR-01",
+      "role": "provider",
+      "evidence": [
+        {
+          "path": "src/app/routes.py",
+          "symbol": "submit_name"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "G-01",
+      "route": "product",
+      "refs": [
+        "REQ-02"
+      ],
+      "text": "the refusal wording is not in the PRD",
+      "q": "Q1",
+      "changes_prd": false
+    },
+    {
+      "id": "G-02",
+      "route": "engineering",
+      "refs": [
+        "CTR-01"
+      ],
+      "text": "the error shape of CTR-01 is open",
+      "for_spec": "choose the error body of CTR-01"
+    }
+  ],
+  "verdict": "in",
+  "handoff": {
+    "stage": "ground-prd",
+    "outcome": "pass",
+    "next": "write-spec"
+  }
+}
+```
