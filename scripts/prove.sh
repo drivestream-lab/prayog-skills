@@ -82,6 +82,8 @@ check "prd_gate passes good" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/g
 check "prd_gate passes good-skip" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good-skip/docs INIT-FX-010
 check "prd_gate passes good-supersede" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good-supersede/docs INIT-FX-010
 check "prd_gate drops the superseded PRD" bash -c '"$0" scripts/prd_gate.py tests/fixtures/gate/good-supersede/docs INIT-FX-010 | grep -q "drop: .*INIT-FX-000.md"' "$PYTHON"
+check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
+check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').glob('*.json'))]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py
 check "product-free guard fails a prompt with product terms" bash -c '! "$0" scripts/prove_product_free.py tests/fixtures/product-free' "$PYTHON"
 check "outline_lint passes INIT-FX-010" "$PYTHON" scripts/outline_lint.py tests/fixtures/outline/outline/INIT-FX-010.md

@@ -1,0 +1,7 @@
+services:
+  - name: eval-web
+    repo: eval/eval-web
+    description: Public page where a user types a book title and sees the reply.
+  - name: eval-api
+    repo: eval/eval-api
+    description: Accepts a book title and returns the same characters.

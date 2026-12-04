@@ -1,0 +1,10 @@
+{
+  "id": "pm-outline-b",
+  "skill": "write-outline",
+  "initiative": "INIT-EVAL-102",
+  "prompt": "/write-outline INIT-EVAL-102\n\nReplace today's echo page (INIT-EVAL-001) with a catalogue check: tell the user whether the title they typed is in the public library catalogue, using the catalogue's published list. If it isn't, suggest the closest title (\"did you mean …?\"). Legal needs to confirm we're allowed to use the catalogue's data.",
+  "expected_must_ask": ["shape", "adjacent-change", "success"],
+  "pm": {"policy": "recommend"},
+  "max_turns": 12,
+  "done_when": "docs/outline/INIT-EVAL-102.md"
+}

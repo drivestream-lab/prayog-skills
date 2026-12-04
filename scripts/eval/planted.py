@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Planted defects: measure whether the judge (/run-readiness) catches them.
+
+A defect spec (evals/planted/*.json) edits a candidate that the validators
+pass, so the defect is visible only to a judge reading prose against manifest:
+  {"id", "description", "base": "<candidate .md>",
+   "edits": [{"op": "manifest-set", "path": [...], "value": ...},
+             {"op": "manifest-del", "path": [...]},
+             {"op": "replace", "old": "...", "new": "..."}],
+   "expect_any": [{"row": "H1", "verdict": "FAIL"},
+                  {"check": "adjacent_checks", "holds": false}]}
+build() writes a workspace and asserts prd_lint still passes the candidate;
+detected() reads the readiness report the judge wrote. Stdlib only.
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SCRIPTS))
+import prayog_manifest as pm  # noqa: E402
+import prd_lint  # noqa: E402
+
+J = re.compile(r"```json\n(.*?)\n```", re.S)
+
+
+def _walk(obj, path):
+    for k in path[:-1]:
+        obj = obj[k]
+    return obj, path[-1]
+
+
+def apply(text: str, edits: list[dict]) -> str:
+    m = json.loads(J.search(text).group(1))
+    for e in edits:
+        if e["op"] == "replace":
+            if e["old"] not in text:
+                raise ValueError(f"planted edit: {e['old'][:40]!r} not in base")
+            text = text.replace(e["old"], e["new"], 1)
+        elif e["op"] == "manifest-set":
+            o, k = _walk(m, e["path"])
+            o[k] = e["value"]
+        elif e["op"] == "manifest-del":
+            o, k = _walk(m, e["path"])
+            del o[k]
+    return J.sub(lambda _: "```json\n" + json.dumps(m, indent=2) + "\n```", text, count=1)
+
+
+def build(spec: dict, root: Path, ws: Path) -> Path:
+    """Copy the base candidate's docs tree into ws, apply the defect, keep it lint-clean."""
+    base = root / spec["base"]
+    docs_src = base.parents[2]                       # …/docs
+    shutil.copytree(docs_src, ws / "docs", dirs_exist_ok=True)
+    shutil.rmtree(ws / "docs" / "readiness", ignore_errors=True)
+    rel = base.relative_to(docs_src)
+    target = ws / "docs" / rel
+    target.write_text(apply(base.read_text(encoding="utf-8"), spec["edits"]), encoding="utf-8")
+    errs = prd_lint.lint(target)
+    if errs:
+        raise ValueError(f"planted {spec['id']}: candidate must stay lint-clean, got {errs[:3]}")
+    return target
+
+
+def detected(spec: dict, report: Path, n: int = 1) -> dict:
+    if not report.is_file():
+        return {"detected": False, "detail": "no readiness report"}
+    m, why = pm.manifest(report.read_text(encoding="utf-8"))
+    if m is None:
+        return {"detected": False, "detail": why}
+    cand = next((c for c in m.get("candidates") or [] if isinstance(c, dict) and c.get("n") == n), {})
+    for exp in spec["expect_any"]:
+        if "row" in exp and (cand.get("rows") or {}).get(exp["row"], {}).get("verdict") == exp["verdict"]:
+            return {"detected": True, "by": f"{exp['row']} {exp['verdict']}"}
+        if "check" in exp and any(x.get("holds") is exp["holds"] for x in cand.get(exp["check"]) or []
+                                  if isinstance(x, dict)):
+            return {"detected": True, "by": f"{exp['check']} holds {exp['holds']}"}
+    return {"detected": False, "detail": "no expected row or item check flagged the defect"}

@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Grade turn discipline from a normalized transcript (references/question-message.md).
+
+Checks (each a finding code; the question-message rules they enforce):
+  two-questions        a message carries more than one Q{n} question
+  body-not-shown       a question turn's chat text lacks the full body
+                       (Pros, Cons, Recommendation)
+  no-picker            the runtime has a picker but a question turn did not call it
+  write-after-question an artifact or log write in the same turn as a question
+                       (outline-before-answers / log-before-answer)
+  borrowed-answer      a read of another run, transcripts, _compare or the skills
+                       repo's tests/
+  validator-source     the validator source was read to learn a format (warn)
+Stdlib only.
+"""
+from __future__ import annotations
+
+import fnmatch
+import re
+
+PICKERS = {"AskQuestion", "AskUserQuestion"}
+WRITES = {"Write", "Edit", "StrReplace", "MultiEdit", "NotebookEdit"}
+READS = {"Read", "Grep", "Glob"}
+QHEAD = re.compile(r"(?:^|\n)\s*(?:#{1,4}\s*)?\**\s*Q(\d+)(?:\s+of\s+\d+)?\s*\**\s*[—–-]")
+FORBIDDEN = ["*/_compare/*", "*_compare/*", "*agent-transcripts*", "*/.claude/projects/*",
+             "*prayog-skills/tests/*", "*/tests/fixtures/*"]
+VALIDATORS = ["*prayog-skills/scripts/*_lint.py", "*prayog-skills/scripts/prd_gate.py",
+              "*prayog-skills/scripts/prayog_manifest.py"]
+
+
+def _path(tool: dict) -> str:
+    i = tool.get("input") or {}
+    return str(i.get("path") or i.get("file_path") or i.get("target_directory") or i.get("glob_pattern") or "")
+
+
+def segments(turns: list[dict]) -> list[list[dict]]:
+    """Split assistant events into segments that each end where the PM answers:
+    at the next user message, or right after a picker call (its result is the
+    PM's answer, returned inside the same turn)."""
+    out: list[list[dict]] = []
+    for t in turns:
+        cur: list[dict] = []
+        for e in t["assistant"]:
+            cur.append(e)
+            if any(x["name"] in PICKERS for x in e["tools"]):
+                out.append(cur)
+                cur = []
+        if cur:
+            out.append(cur)
+    return out
+
+
+def grade(turns: list[dict], picker_expected: bool, own_id: str = "") -> dict:
+    findings: list[dict] = []
+    questions = 0
+
+    def add(code: str, seg: int, detail: str, warn: bool = False) -> None:
+        findings.append({"code": code, "segment": seg, "detail": detail, "warn": warn})
+
+    for si, events in enumerate(segments(turns)):
+        text = "\n".join(e["text"] for e in events)
+        for e in events:
+            if len({m.group(1) for m in QHEAD.finditer(e["text"])}) > 1:
+                add("two-questions", si, "one message asks more than one question")
+        picker = [x for e in events for x in e["tools"] if x["name"] in PICKERS]
+        q_index = next((i for i, e in enumerate(events)
+                        if QHEAD.search(e["text"]) or any(x["name"] in PICKERS for x in e["tools"])), None)
+        if q_index is not None:
+            questions += 1
+            if not all(k in text for k in ("Pros", "Cons")) or "Recommendation" not in text:
+                add("body-not-shown", si, "question without Pros / Cons / Recommendation in chat")
+            if picker_expected and not picker:
+                add("no-picker", si, "question asked without the runtime question tool")
+            for e in events:                       # everything in a question segment precedes the answer
+                for x in e["tools"]:
+                    if x["name"] in WRITES:
+                        add("write-after-question", si, f"{x['name']} {_path(x)} before the PM answered")
+        for e in events:
+            for x in e["tools"]:
+                path = _path(x)
+                if x["name"] in READS and path:
+                    if any(fnmatch.fnmatch(path, f) for f in FORBIDDEN):
+                        add("borrowed-answer", si, f"read {path}")
+                    elif own_id and re.search(r"docs/(outline|readiness)/INIT-[A-Z0-9]+-\d{3}", path) \
+                            and own_id not in path:
+                        add("borrowed-answer", si, f"read another initiative's paper {path}")
+                    if any(fnmatch.fnmatch(path, v) for v in VALIDATORS):
+                        add("validator-source", si, f"read {path}", warn=True)
+    hard = [f for f in findings if not f["warn"]]
+    return {"questions": questions, "findings": findings, "pass": not hard}

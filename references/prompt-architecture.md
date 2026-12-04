@@ -61,7 +61,7 @@ A skill prompt makes behaviour concrete, so model habits have no room:
 - **Manifest honesty** is a rubric row: a manifest that says `stands` for a
   line the prose reverses, or an empty `exposures` for a shape that exposes
   data, is a Critical finding.
-- Phase 4 evals run the same skill and brief across models and runtimes and
+- Evals (`evals/`, harness `scripts/eval/`) run the same skill and brief across models and runtimes and
   score both the artifact and the turn trace (stopped at Q1? which questions?
   manifest valid? read scope kept?) as a parity matrix.
 

@@ -7,6 +7,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — Phase 4 eval harness (PM lane)
+
+- `scripts/eval/`: transcript normalizer (Cursor agent transcripts, Claude
+  Code sessions and stream-json), `trace_grader` (two-questions,
+  body-not-shown, no-picker, write-after-question, borrowed-answer;
+  validator-source as a warning — a picker answer ends a question segment),
+  `must_ask` (owner decisions put to the owner), `artifact_grader` (lane
+  validators), `planted` (judge-only defects), `simulated_pm` (recommend /
+  scripted), headless runners for `claude` and `cursor-agent`, and
+  `run_evals.py` (`run`, `planted`, `grade-transcript`, `report`).
+- `evals/`: a throwaway workspace mounted like launchpad mounts skills, two
+  outline cases, and four planted defects (stands-but-changed,
+  system-success, undeclared-flow, missing-exposure) that stay lint-clean.
+- `tests/test_eval_harness.py`; prove runs it and re-checks the planted
+  defects stay lint-clean.
+
 ### Added — lanes, decision ownership and a shared manifest spine
 
 - `delivery-contract.yaml`: `lanes` (pm, spec, implement, ops; personas are

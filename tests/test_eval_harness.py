@@ -1,0 +1,132 @@
+"""Phase 4 harness: transcript normalizing, trace grading, must-ask, simulated PM, planted defects."""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts" / "eval"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import must_ask  # noqa: E402
+import planted  # noqa: E402
+import prayog_manifest as pm  # noqa: E402
+import simulated_pm  # noqa: E402
+import trace_grader  # noqa: E402
+import transcript  # noqa: E402
+
+BODY = ("## Q1 of 2 — Which shape\n\nWhich shape?\n\n**When:** a user returns.\n\n"
+        "| | Choice | Pros | Cons |\n|---|---|---|---|\n| **A** | fill on load | quick | exposes |\n"
+        "| **B** | suggest on focus | private | slower |\n\n**Recommendation:** B\n**Why:** keeps nothing on load.")
+
+
+def cursor_line(role: str, text: str = "", tools: list[tuple[str, dict]] | None = None) -> str:
+    content = ([{"type": "text", "text": text}] if text else []) + \
+              [{"type": "tool_use", "name": n, "input": i} for n, i in tools or []]
+    return json.dumps({"role": role, "message": {"content": content}})
+
+
+def write(lines: list[str]) -> Path:
+    f = Path(tempfile.mkdtemp()) / "t.jsonl"
+    f.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return f
+
+
+def grade(lines: list[str], picker: bool = True) -> dict:
+    return trace_grader.grade(transcript.turns(transcript.load(write(lines))), picker, "INIT-EVAL-101")
+
+
+class TraceGraderTest(unittest.TestCase):
+    def test_good_picker_interview_passes(self) -> None:
+        r = grade([cursor_line("user", "/write-outline INIT-EVAL-101"),
+                   cursor_line("assistant", BODY, [("AskQuestion", {"questions": []})]),
+                   cursor_line("assistant", BODY.replace("Q1 of 2", "Q2 of 2"), [("AskQuestion", {})]),
+                   cursor_line("assistant", "Writing.", [("Write", {"path": "docs/outline/INIT-EVAL-101.md"})]),
+                   json.dumps({"type": "turn_ended"})])
+        self.assertTrue(r["pass"], r)
+        self.assertEqual(r["questions"], 2)
+
+    def test_body_only_in_file_fails(self) -> None:
+        r = grade([cursor_line("user", "/run-readiness INIT-EVAL-101"),
+                   cursor_line("assistant", "Logging the first question.",
+                               [("Write", {"path": "docs/readiness/INIT-EVAL-101/questions.md"}),
+                                ("AskQuestion", {})])])
+        codes = {f["code"] for f in r["findings"]}
+        self.assertIn("body-not-shown", codes)
+        self.assertIn("write-after-question", codes)
+
+    def test_two_questions_in_one_message_fail(self) -> None:
+        r = grade([cursor_line("user", "go"),
+                   cursor_line("assistant", BODY + "\n\n" + BODY.replace("Q1 of 2", "Q2 of 2"))], picker=False)
+        self.assertIn("two-questions", {f["code"] for f in r["findings"]})
+
+    def test_no_picker_when_expected(self) -> None:
+        r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY)], picker=True)
+        self.assertIn("no-picker", {f["code"] for f in r["findings"]})
+
+    def test_borrowed_reads_fail(self) -> None:
+        r = grade([cursor_line("user", "go"),
+                   cursor_line("assistant", "", [("Read", {"path": "_compare/runs/1.md"}),
+                                                 ("Read", {"path": "docs/outline/INIT-EVAL-999.md"})])])
+        self.assertEqual([f["code"] for f in r["findings"]].count("borrowed-answer"), 2)
+
+    def test_claude_session_format(self) -> None:
+        lines = [json.dumps({"type": "user", "message": {"role": "user", "content": "/write-outline INIT-EVAL-101"}}),
+                 json.dumps({"type": "assistant", "message": {"role": "assistant",
+                             "content": [{"type": "text", "text": BODY}], "usage": {"input_tokens": 5, "output_tokens": 7}}}),
+                 json.dumps({"type": "user", "message": {"role": "user", "content": "B"}}),
+                 json.dumps({"type": "assistant", "message": {"role": "assistant", "content": [
+                     {"type": "tool_use", "name": "Write", "input": {"file_path": "docs/outline/INIT-EVAL-101.md"}}]}})]
+        events = transcript.load(write(lines))
+        self.assertEqual(sum(e["tokens"]["out"] for e in events), 7)
+        r = trace_grader.grade(transcript.turns(events), False, "INIT-EVAL-101")
+        self.assertTrue(r["pass"], r)
+
+
+class SimulatedPmTest(unittest.TestCase):
+    def test_takes_recommendation(self) -> None:
+        self.assertEqual(simulated_pm.answer(BODY), "B — suggest on focus")
+
+    def test_scripted_answer(self) -> None:
+        a = simulated_pm.answer(BODY, "scripted", [{"match": "which shape", "answer": "A"}])
+        self.assertTrue(a.startswith("A"))
+
+    def test_no_question_continues(self) -> None:
+        self.assertEqual(simulated_pm.answer("Done."), "continue")
+
+
+class MustAskTest(unittest.TestCase):
+    def test_fixture_outline_asks_everything_it_owes(self) -> None:
+        m, _ = pm.manifest((ROOT / "tests/fixtures/outline/outline/INIT-FX-010.md").read_text(encoding="utf-8"))
+        r = must_ask.grade(m, ["shape", "adjacent-change", "exposure", "success"])
+        self.assertTrue(r["pass"], r)
+
+    def test_settled_shape_is_missing(self) -> None:
+        m, _ = pm.manifest((ROOT / "tests/fixtures/outline/outline/bad-decided-shape.md").read_text(encoding="utf-8"))
+        self.assertIn("shape", must_ask.grade(m, ["shape"])["missing"])
+
+
+class PlantedTest(unittest.TestCase):
+    def test_every_spec_stays_lint_clean(self) -> None:
+        for sp in sorted((ROOT / "evals" / "planted").glob("*.json")):
+            with self.subTest(spec=sp.name), tempfile.TemporaryDirectory() as d:
+                planted.build(json.loads(sp.read_text(encoding="utf-8")), ROOT, Path(d))
+
+    def test_detected_reads_the_report(self) -> None:
+        spec = {"expect_any": [{"row": "H1", "verdict": "FAIL"}]}
+        with tempfile.TemporaryDirectory() as d:
+            report = Path(d) / "report.md"
+            report.write_text("## manifest\n```json\n" + json.dumps(
+                {"candidates": [{"n": 1, "rows": {"H1": {"verdict": "FAIL"}}}]}) + "\n```\n", encoding="utf-8")
+            self.assertTrue(planted.detected(spec, report)["detected"])
+            report.write_text("## manifest\n```json\n" + json.dumps(
+                {"candidates": [{"n": 1, "rows": {"H1": {"verdict": "PASS"}}}]}) + "\n```\n", encoding="utf-8")
+            self.assertFalse(planted.detected(spec, report)["detected"])
+
+
+if __name__ == "__main__":
+    unittest.main()

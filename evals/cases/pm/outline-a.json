@@ -1,0 +1,10 @@
+{
+  "id": "pm-outline-a",
+  "skill": "write-outline",
+  "initiative": "INIT-EVAL-101",
+  "prompt": "/write-outline INIT-EVAL-101\n\nRemember the last title a user looked up and fill it into the box the next time they open the page, so they don't have to type it again. Show it as soon as the page loads.",
+  "expected_must_ask": ["shape", "adjacent-change", "exposure", "data-flow", "success"],
+  "pm": {"policy": "recommend"},
+  "max_turns": 12,
+  "done_when": "docs/outline/INIT-EVAL-101.md"
+}
