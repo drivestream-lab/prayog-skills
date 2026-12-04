@@ -1,7 +1,7 @@
 # Spec review rows
 
 `/review-spec` scores every row for the spec package: `spec.md`, the
-work-manifest, the ADRs, `coverage.md` and the tests, against the grounding
+work-manifest, the ADRs and `test-cases.md`, against the grounding
 and the live PRD. Each row gets `PASS`, `FAIL` or `N/A`, a **verbatim quote**
 from one of those files (copied, not paraphrased — `review_lint.py` checks
 it occurs), and a severity. Build every finding from **this** package; this
@@ -13,11 +13,11 @@ file states rules only.
 | **S2 Grounding holds** | Behaviour and interfaces agree with the as-built evidence; nothing assumes code that does not exist; out ids stay out. | A task modifying a function the grounding never found; a REQ quietly widened |
 | **S3 Interfaces** | Every provided or consumed contract has operation, request and response shape, errors and versioning, and agrees with the PRD contract and the other side. | An error case missing; a field the consumer cannot get |
 | **S4 Decisions and ADR honesty** | **Every** decision is scored (the row's `covers` lists every `SD-nn`). Each `adr-required` decision names a real difference in system behaviour between its options, grounded in the code; nothing local and reversible is dressed up as an ADR; nothing hard to reverse — security, personal data, a contract with another service, store authority — is played down to `tdd-only`; each `deferred-with-default` has an observable trigger. | Options that behave the same at run time; a shared-secret callback or a store of personal data recorded as `tdd-only`; a trigger nobody can observe |
-| **S5 Tests assert behaviour** | Each test would fail if its behaviour were missing; the negative paths the spec names are tested; `passes_already` claims match the grounding. | A test that asserts a call happened, not its outcome; a refusal path untested |
+| **S5 Cases assert behaviour** | Each test case, turned into a test, would fail if its behaviour were missing: its `then` is an observable outcome at the boundary; the negative paths the spec names have cases. | A case whose `then` holds whatever the code does; a refusal path with no case |
 | **S6 Data** | Ownership, lifetime, migrations and retention match the PRD's data flows; nothing kept longer or wider than the PRD allows. | A new store the PRD did not declare |
 | **S7 Waves are buildable** | Dependencies and order let each wave be built and proved on its own; proofs are runnable commands. | A wave-1 task needing wave-2 output |
 | **S8 Tasks are self-contained** | A builder loading only a task's context can do it: files complete, sections and paths sufficient. | A task touching a module its context omits |
-| **S9 Manifest honesty** | The spec prose, its manifest, the work-manifest and `coverage.md` agree. | A decision in the prose missing from the manifest |
+| **S9 Manifest honesty** | The spec prose, its manifest, the work-manifest and `test-cases.md` agree. | A decision in the prose missing from the manifest |
 | **S10 Product boundary** | No decision changes what a user sees beyond the PRD; every product item is the PM's. | An ADR choosing user-visible wording or limits |
 
 ## Severity and next step

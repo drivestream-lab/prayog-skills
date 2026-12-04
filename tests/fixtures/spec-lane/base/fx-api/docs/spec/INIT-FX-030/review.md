@@ -28,11 +28,10 @@ pass.
   "read": [
     "docs/spec/INIT-FX-030/spec.md",
     "docs/spec/INIT-FX-030/manifest.yaml",
-    "tests/acceptance/INIT-FX-030/coverage.md",
-    "tests/acceptance/INIT-FX-030/test_names.py",
     "docs/specification/adr/adr-0001-typed-error-body.md",
     "docs/grounding/INIT-FX-030/report.md",
-    "src/app/routes.py"
+    "src/app/routes.py",
+    "docs/spec/INIT-FX-030/test-cases.md"
   ],
   "rows": {
     "S1": {
@@ -65,8 +64,8 @@ pass.
     },
     "S5": {
       "verdict": "PASS",
-      "quote": "def test_refuses_a_name_with_its_reason():",
-      "source": "tests/acceptance/INIT-FX-030/test_names.py",
+      "quote": "TC-02 (CTR-01, negative): an empty name is refused with reason \"empty\".",
+      "source": "docs/spec/INIT-FX-030/test-cases.md",
       "severity": "none"
     },
     "S6": {
@@ -89,8 +88,8 @@ pass.
     },
     "S9": {
       "verdict": "PASS",
-      "quote": "AT-01..AT-03 and TASK-W1-01, TASK-W1-02 are covered by T-01..T-03.",
-      "source": "tests/acceptance/INIT-FX-030/coverage.md",
+      "quote": "AT-01..AT-03 and TASK-W1-01, TASK-W1-02 are covered by TC-01..TC-03.",
+      "source": "docs/spec/INIT-FX-030/test-cases.md",
       "severity": "none"
     },
     "S10": {
@@ -105,7 +104,7 @@ pass.
     "reasons": [
       {
         "id": "1",
-        "text": "S1\u2013S10 pass; S5 tests assert the refusal outcome."
+        "text": "S1\u2013S10 pass; S5 cases assert the refusal outcome at CTR-01."
       }
     ]
   },

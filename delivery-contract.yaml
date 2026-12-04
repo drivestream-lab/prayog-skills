@@ -151,7 +151,7 @@ manifest:
     adr_status: [proposed, accepted, rejected, deprecated, superseded]
     file_action: [create, modify, delete, inspect]
     proof_kind: [unit, live, inspection]
-    red_result: [failed, passed, error]
+    case_path: [happy, negative]
     review_action: [pass, findings, back-to-pm]
 
 # Every manifest ends with a handoff. `next` must be the workflow target of
@@ -316,12 +316,12 @@ artifacts:
     path: "{adr_dir}/adr-{nnnn}-{slug}.md"
     lifecycle: keep-on-develop
     # MADR 4.0 structure. Accepted ADRs are never edited; a new ADR supersedes.
-  test-coverage:
+  test-cases:
     role: service
-    path: tests/acceptance/{id}/coverage.md
+    path: docs/spec/{id}/test-cases.md
     lifecycle: walk-time
     drop-at: last-wave
-    # dropped at the fold, never folded into domain-tests
+    # the quality engineer's acceptance test cases; /build-wave turns each into a test
   spec:
     role: service
     path: docs/spec/{id}/spec.md
@@ -389,7 +389,7 @@ close:
     promote: [outline, prd-candidate]
     prd-gate: [readiness-report, question-log, superseded-prd]
     spec-gate: [grounding-report, grounding-questions, grounding-prd, spec-questions, spec-review]
-    last-wave: [spec, work-manifest, migration-plan, tests, test-coverage]
+    last-wave: [spec, work-manifest, test-cases, migration-plan, tests]
     harvest: [learning-log]
     closure: [prd, finding]
 

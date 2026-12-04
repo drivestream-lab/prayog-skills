@@ -1,8 +1,8 @@
 ---
 name: review-spec
 description: >-
-  Judge this service's spec package — spec, work-manifest, ADRs, tests and
-  coverage — against the grounding and the live PRD, row by row with
+  Judge this service's spec package — spec, work-manifest, ADRs and test
+  cases — against the grounding and the live PRD, row by row with
   verbatim quotes, in a fresh context. Writes docs/spec/{id}/review.md and
   recommends pass, findings or back-to-pm. Use after write-tests, before the
   spec gate. One skill for a person and an agent.
@@ -35,7 +35,7 @@ Follow these steps in order. They are not advice.
    the spec's author: a judge that drafted the work grades its memory, not
    the files.
 2. **Gate.** `spec_lint.py` on `docs/spec/{id}/spec.md` and `tests_lint.py`
-   on `tests/acceptance/{id}/coverage.md` must pass; otherwise the outcome is
+   on `docs/spec/{id}/test-cases.md` must pass; otherwise the outcome is
    `findings` with the lint findings as reasons — do not score rows.
 3. **Read** only what § Read scope allows: the package, the grounding, the
    live PRD, and the code the package names.
@@ -52,7 +52,7 @@ Follow these steps in order. They are not advice.
 
 ### Read scope
 
-Read only: `docs/spec/{id}/`, `tests/acceptance/{id}/`, the ADR files the
+Read only: `docs/spec/{id}/` (spec, work-manifest, test cases), the ADR files the
 spec names, `docs/grounding/{id}/` (with the PRD snapshot), and the
 files under `source_roots` and `tests/` that the package names. Never other
 initiatives' papers, `_compare/`, chat or agent transcripts — including the
@@ -136,8 +136,7 @@ handoff:
     comment-from: docs/spec/{id}/review.md
     includable:
       - docs/spec/{id}/
-      - tests/acceptance/{id}/
-      - "{adr_dir}/"
+      - "{adr_dir}/adr-{nnnn}-{slug}.md"   # each ADR this spec names, as a real path
 ```
 
 If this review names reviewers, read **REVIEWERS from the base branch

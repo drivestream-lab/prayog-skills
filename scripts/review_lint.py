@@ -65,8 +65,8 @@ def lint(path: Path) -> list[str]:
     scope = FIXED_READS + roots
 
     lint_errs = spec_lint.lint(repo / "docs" / "spec" / own / "spec.md")
-    cov = repo / "tests" / "acceptance" / own / "coverage.md"
-    lint_errs += tests_lint.lint(cov) if cov.is_file() else [f"unspecified: no tests/acceptance/{own}/coverage.md"]
+    cases = repo / "docs" / "spec" / own / "test-cases.md"
+    lint_errs += tests_lint.lint(cases) if cases.is_file() else [f"unspecified: no docs/spec/{own}/test-cases.md"]
 
     rows = m.get("rows") if isinstance(m.get("rows"), dict) else {}
     s10_fail = critical = False
@@ -128,7 +128,7 @@ def after_pass(path: Path) -> list[str]:
              if isinstance(r, dict) and r.get("severity") == "should-fix"] if action == "pass" else None
     adrs = [d["adr"] for d in (pm.manifest((root / "docs/spec" / own / "spec.md").read_text(encoding="utf-8"))[0]
                                or {}).get("decisions") or [] if isinstance(d, dict) and d.get("adr")]
-    include = [f"docs/spec/{own}/", f"tests/acceptance/{own}/"] + adrs
+    include = [f"docs/spec/{own}/"] + adrs
     prd_path = pm.approved_prd(root, own)
     prd = pm.manifest(prd_path.read_text(encoding="utf-8"))[0] or {} if prd_path else {}
     return pm.next_step(SKILL, outcome, own, repo=repo, include=include, notes=notes,

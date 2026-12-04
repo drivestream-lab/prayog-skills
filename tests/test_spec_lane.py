@@ -99,7 +99,7 @@ class SpecLaneTest(unittest.TestCase):
     def test_walk_record(self) -> None:
         w = walk_check.walk_spec(FIX / "base" / "fx-api", ID)
         self.assertTrue(w["pass"], w)
-        self.assertEqual((w["record"]["review"], w["record"]["red_run"]), ("pass", "failed"))
+        self.assertEqual((w["record"]["review"], w["record"]["test_cases"], w["record"]["negative_cases"]), ("pass", 3, 2))
 
     def test_cases(self) -> None:
         cases = json.loads((FIX / "cases.json").read_text(encoding="utf-8"))

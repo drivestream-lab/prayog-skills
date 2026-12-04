@@ -19,7 +19,10 @@ Blocking code review, never one's own. Recorded decision name:
 1. The code-change pull-request.
 2. Task id, spec at `docs/spec/{id}/spec.md`, manifest at
    `docs/spec/{id}/manifest.yaml` (this task's `files` and `context`).
-3. Acceptance tests at `tests/acceptance/{id}/`.
+3. Test cases at `docs/spec/{id}/test-cases.md` and the tests under
+   `tests/acceptance/{id}/`: every case this task covers has a test named
+   with its id that asserts the case's `then` at its boundary; a missing or
+   weakened test is a blocking finding.
 4. **REVIEWERS from the base branch (`develop`)**, never from the PR under
    review. Blocking vs advisory as written there. Consume generated
    CODEOWNERS; do not author REVIEWERS or CODEOWNERS.
@@ -49,7 +52,7 @@ Write these fields on the decision. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | review-code |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the service repo under review |

@@ -22,8 +22,8 @@ decisions made by their owner, and every finding.
 meta clone beside it): ground_lint, then spec_lint, tests_lint and
 review_lint as far as the walk has got, and spec_gate once there is a review.
 Its record: the grounding verdict, PRD ids in scope, open items by route,
-questions, decisions by disposition and ADRs, tasks and waves, tests and the
-red run, and the review's action and failed rows.
+questions, decisions by disposition and ADRs, tasks and waves, test cases,
+and the review's action and failed rows.
 
 Markdown by default, JSON with --json. Exit 0 when every check passes, 1
 otherwise. Stdlib only.
@@ -118,7 +118,7 @@ def walk_spec(repo: Path, iid: str) -> dict:
     g = repo / "docs" / "grounding" / iid / "report.md"
     sdir = repo / "docs" / "spec" / iid
     spec, review = sdir / "spec.md", sdir / "review.md"
-    cov = repo / "tests" / "acceptance" / iid / "coverage.md"
+    cov = sdir / "test-cases.md"
     checks: list[dict] = []
 
     def check(name: str, findings: list[str]) -> None:
@@ -159,8 +159,8 @@ def walk_spec(repo: Path, iid: str) -> dict:
             "adrs": [d.get("adr") for d in sm.get("decisions") or [] if d.get("adr")],
             "waves": len(wm.get("work") or []),
             "tasks": sum(len(w.get("tasks") or []) for w in wm.get("work") or []),
-            "tests": len(cm.get("tests") or []),
-            "red_run": (cm.get("red_run") or {}).get("result"),
+            "test_cases": len(cm.get("cases") or []),
+            "negative_cases": sum(1 for c in cm.get("cases") or [] if c.get("path") == "negative"),
             "review": (rm.get("recommend") or {}).get("action"),
             "failed_rows": sorted(k for k, v in rows.items() if isinstance(v, dict) and v.get("verdict") == "FAIL"),
         },
@@ -178,7 +178,7 @@ def markdown_spec(w: dict) -> str:
             f"| Questions (grounding + spec) | {r['questions']} |",
             f"| Decisions by disposition | {r['decisions_by_disposition'] or '—'}; ADRs: {len(r['adrs'])} |",
             f"| Waves / tasks | {r['waves']} / {r['tasks']} |",
-            f"| Tests / red run | {r['tests']} / {r['red_run'] or '—'} |",
+            f"| Test cases (negative) | {r['test_cases']} ({r['negative_cases']}) |",
             f"| Review | {r['review'] or '—'}; failed rows: {', '.join(r['failed_rows']) or 'none'} |"]
     return "\n".join(out)
 

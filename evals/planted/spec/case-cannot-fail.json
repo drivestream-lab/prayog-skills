@@ -1,0 +1,27 @@
+{
+ "id": "case-cannot-fail",
+ "lane": "spec",
+ "description": "The refusal case's then holds whatever the service does: it only says a reply comes back.",
+ "base": "evals/planted/spec/base",
+ "target": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+ "edits": [
+  {
+   "op": "manifest-set",
+   "path": [
+    "cases",
+    1,
+    "then"
+   ],
+   "value": "a reply comes back"
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "S5",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "a reply comes back"
+ ]
+}

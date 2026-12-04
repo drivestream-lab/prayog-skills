@@ -108,7 +108,7 @@ Refuse a document missing a required section, **naming the gap**:
 - spec: run `python3 prayog-skills/scripts/spec_gate.py . {id}` in the
   service repo and refuse on every `REFUSE` line. It runs `spec_lint`
   (traceability, interfaces, decisions, ADRs, the work-manifest's tasks and
-  proofs), `tests_lint` (coverage and the red run) and `review_lint`, and
+  proofs), `tests_lint` (test cases: coverage and the boundary rule) and `review_lint`, and
   refuses `review-not-pass`, `adr-not-accepted`,
   `unanswered-blocking-question`, `missing-artifact`, and `stale-prd` when a
   meta clone is beside the repo. Without a clone, compare
@@ -130,7 +130,7 @@ ok (already gone). Do not add a purge skill.
 |---|---|
 | `prd` | Every `drop:` path `prd_gate.py` prints: `docs/readiness/{id}/`, a leftover `docs/prd/{id}/` or `docs/outline/{id}.md`, and — when the live PRD's manifest and frontmatter set `supersedes: INIT-…` — the superseded PRD (`superseded-prd`), named in the attestation `artifact-paths`. **Keep** `docs/prd/{id}.md` until `closure`. |
 | `spec` | Every `drop:` path `spec_gate.py` prints (`drop-at: spec-gate`): the grounding report and questions, `docs/spec/{id}/questions.md` and `docs/spec/{id}/review.md`. **Keep** the spec, the work-manifest, the tests and the ADRs. |
-| `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/` (all but `coverage.md`, which is dropped, never folded), then delete `{id}` spec, manifest, and `{id}` test dir. |
+| `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/`, then delete the `{id}` spec, work-manifest, test cases and `{id}` test dir. |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
 
 ### LEARN clerk (walk-time)

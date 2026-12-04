@@ -66,7 +66,7 @@ kinds:
           - block: step
             skill: write-tests
             role: quality-engineer
-            produces: [tests, test-coverage]
+            produces: [test-cases]
             next: review-spec
           - block: review
             skill: review-spec
@@ -89,7 +89,7 @@ kinds:
               - block: step
                 skill: build-wave
                 role: software-engineer
-                produces: [code-change]
+                produces: [code-change, tests]
                 next: review-code
               - block: review
                 skill: review-code
@@ -147,7 +147,7 @@ kinds:
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [tests, test-coverage]
+        produces: [test-cases]
         next: review-spec
       - block: review
         skill: review-spec
@@ -170,7 +170,7 @@ kinds:
           - block: step
             skill: build-wave
             role: software-engineer
-            produces: [code-change]
+            produces: [code-change, tests]
             next: review-code
           - block: review
             skill: review-code
@@ -201,7 +201,7 @@ kinds:
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [tests, test-coverage]
+        produces: [test-cases]
         next: write-spec
       - block: step
         skill: write-spec
@@ -229,7 +229,7 @@ kinds:
           - block: step
             skill: build-wave
             role: software-engineer
-            produces: [code-change]
+            produces: [code-change, tests]
             next: review-code
           - block: review
             skill: review-code
@@ -260,7 +260,7 @@ kinds:
       - block: step
         skill: build-wave
         role: software-engineer
-        produces: [code-change]
+        produces: [code-change, tests]
         next: review-code
       - block: review
         skill: review-code
@@ -308,12 +308,12 @@ kinds:
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [tests, test-coverage]
+        produces: [test-cases]
         next: build-wave
       - block: step
         skill: build-wave
         role: software-engineer
-        produces: [code-change]
+        produces: [code-change, tests]
         next: review-code
       - block: review
         skill: review-code
@@ -381,7 +381,7 @@ kinds:
           - block: step
             skill: build-wave
             role: software-engineer
-            produces: [code-change]
+            produces: [code-change, tests]
             next: review-code
           - block: review
             skill: review-code
@@ -430,7 +430,7 @@ kinds:
           - block: step
             skill: build-wave
             role: software-engineer
-            produces: [code-change]
+            produces: [code-change, tests]
             next: review-code
           - block: review
             skill: review-code
@@ -597,7 +597,7 @@ nodes:
     dispatch: manual
     forge:
       commit_workspace: required
-    produces: [tests, test-coverage]
+    produces: [test-cases]
     outcomes:
       pass: review-spec
       failed: stop
@@ -648,7 +648,7 @@ nodes:
     dispatch: orchestrated
     forge:
       commit_workspace: required
-    produces: [code-change]
+    produces: [code-change, tests]
     outcomes:
       pass: review-code
       failed: stop

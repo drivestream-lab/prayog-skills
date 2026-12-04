@@ -334,10 +334,9 @@
         "live",
         "inspection"
       ],
-      "red_result": [
-        "failed",
-        "passed",
-        "error"
+      "case_path": [
+        "happy",
+        "negative"
       ],
       "review_action": [
         "pass",
@@ -587,8 +586,8 @@
       "lifecycle": "keep-on-develop",
       "drop-at": null
     },
-    "test-coverage": {
-      "path": "tests/acceptance/{id}/coverage.md",
+    "test-cases": {
+      "path": "docs/spec/{id}/test-cases.md",
       "lifecycle": "walk-time",
       "drop-at": "last-wave"
     },

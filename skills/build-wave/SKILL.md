@@ -21,7 +21,11 @@ from the protected work-manifest. Output is a **code-change**.
 2. Spec at `docs/spec/{id}/spec.md`.
 3. Work-manifest at `docs/spec/{id}/manifest.yaml` (load only this task's
    `context` and `files`).
-4. Acceptance tests at `tests/acceptance/{id}/`.
+4. Test cases at `docs/spec/{id}/test-cases.md` (the quality engineer's):
+   for each case this task covers, write its executable test under
+   `tests/acceptance/{id}/` **first** — named with the case id, asserting the
+   case's `then` at its boundary — and see it fail; then write the code until
+   it passes. Never change a case to fit the code.
 5. Enforcement profile — `mandate` or `github`.
 
 ## Outputs
@@ -42,7 +46,7 @@ Write these fields on the pull-request / commit trailers as available.
 |---|---|
 | contract-version | 3 |
 | skill | build-wave |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the service repo for this wave |

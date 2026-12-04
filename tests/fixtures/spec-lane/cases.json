@@ -776,117 +776,106 @@
  {
   "name": "tests good",
   "run": "tests_lint",
-  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md"
+  "target": "fx-api/docs/spec/INIT-FX-030/test-cases.md"
  },
  {
   "name": "tests uncovered",
   "run": "tests_lint",
-  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+  "target": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
   "edits": [
    {
     "op": "manifest-del",
-    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
     "path": [
-     "tests",
+     "cases",
      2
-    ]
-   },
-   {
-    "op": "manifest-set",
-    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
-    "path": [
-     "red_run",
-     "failing"
-    ],
-    "value": [
-     "T-02"
     ]
    }
   ],
   "expect": "uncovered"
  },
  {
-  "name": "tests not-red",
+  "name": "tests bad-boundary",
   "run": "tests_lint",
-  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+  "target": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
   "edits": [
    {
     "op": "manifest-set",
-    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
     "path": [
-     "red_run",
-     "result"
-    ],
-    "value": "passed"
-   }
-  ],
-  "expect": "no-red-run"
- },
- {
-  "name": "tests red-gap",
-  "run": "tests_lint",
-  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
-  "edits": [
-   {
-    "op": "manifest-set",
-    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
-    "path": [
-     "red_run",
-     "failing"
-    ],
-    "value": [
-     "T-02"
-    ]
-   }
-  ],
-  "expect": "no-red-run"
- },
- {
-  "name": "tests phantom-test",
-  "run": "tests_lint",
-  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
-  "edits": [
-   {
-    "op": "manifest-set",
-    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
-    "path": [
-     "tests",
+     "cases",
      0,
-     "name"
+     "boundary"
     ],
-    "value": "test_missing"
+    "value": "the database"
    }
   ],
-  "expect": "phantom-test"
+  "expect": "bad-boundary"
  },
  {
-  "name": "tests outside-dir",
+  "name": "tests internal-detail (path)",
   "run": "tests_lint",
-  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+  "target": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
   "edits": [
    {
     "op": "manifest-set",
-    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
     "path": [
-     "tests",
+     "cases",
      0,
-     "file"
+     "when"
     ],
-    "value": "tests/unit/test_routes.py"
+    "value": "src/app/routes.py receives the name"
    }
   ],
-  "expect": "outside-dir"
+  "expect": "internal-detail"
+ },
+ {
+  "name": "tests internal-detail (module)",
+  "run": "tests_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "cases",
+     2,
+     "then"
+    ],
+    "value": "refusals reports 1"
+   }
+  ],
+  "expect": "internal-detail"
+ },
+ {
+  "name": "tests thin-case",
+  "run": "tests_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "cases",
+     0,
+     "then"
+    ],
+    "value": ""
+   }
+  ],
+  "expect": "thin-case"
  },
  {
   "name": "tests bad-cover",
   "run": "tests_lint",
-  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+  "target": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
   "edits": [
    {
     "op": "manifest-set",
-    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
     "path": [
-     "tests",
+     "cases",
      0,
      "covers"
     ],
@@ -901,7 +890,7 @@
  {
   "name": "tests unspecified",
   "run": "tests_lint",
-  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+  "target": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
   "edits": [
    {
     "op": "manifest-del",
@@ -1242,21 +1231,10 @@
   "edits": [
    {
     "op": "manifest-del",
-    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
     "path": [
-     "tests",
+     "cases",
      2
-    ]
-   },
-   {
-    "op": "manifest-set",
-    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
-    "path": [
-     "red_run",
-     "failing"
-    ],
-    "value": [
-     "T-02"
     ]
    }
   ],

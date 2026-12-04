@@ -11,7 +11,7 @@ Refuses:
   review-not-pass                        the review recommends findings or back-to-pm
   adr-not-accepted                       an adr-required decision's ADR is not accepted
   unanswered-blocking-question           a blocking grounding or spec question is open
-  missing-artifact                       spec, work-manifest, coverage or review is missing
+  missing-artifact                       spec, work-manifest, test cases or review is missing
   stale-prd                              the PRD snapshot differs from a meta clone beside the repo
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
 """
@@ -30,12 +30,12 @@ import tests_lint  # noqa: E402
 def gate(repo: Path, iid: str) -> tuple[list[str], list[str]]:
     sdir = repo / "docs" / "spec" / iid
     spec, wm, review = sdir / "spec.md", sdir / "manifest.yaml", sdir / "review.md"
-    cov = repo / "tests" / "acceptance" / iid / "coverage.md"
-    missing = [str(p.relative_to(repo)) for p in (spec, wm, cov, review) if not p.is_file()]
+    cases = sdir / "test-cases.md"
+    missing = [str(p.relative_to(repo)) for p in (spec, wm, cases, review) if not p.is_file()]
     if missing:
         return [f"missing-artifact: {', '.join(missing)}"], []
     refuse = [f"spec-lint: {e}" for e in spec_lint.lint(spec)]
-    refuse += [f"tests-lint: {e}" for e in tests_lint.lint(cov)]
+    refuse += [f"tests-lint: {e}" for e in tests_lint.lint(cases)]
     refuse += [f"review-lint: {e}" for e in review_lint.lint(review)]
     action = ((pm.manifest(review.read_text(encoding="utf-8"))[0] or {}).get("recommend") or {}).get("action")
     if action != "pass":

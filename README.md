@@ -37,7 +37,7 @@ root** and invoke `/<name>`.
 | `/triage-item` | product-manager (initiative) / tech-lead (daily on a service) | kind + attributes |
 | `/ground-prd` | tech-lead | `docs/grounding/{id}/` on the service |
 | `/write-spec` | tech-lead (decides ADRs through questions) | `docs/spec/{id}/` spec, work-manifest, questions; MADR 4.0 ADRs in `adr_dir` |
-| `/write-tests` | quality-engineer | `tests/acceptance/{id}/` with `coverage.md` and the red run (open item) |
+| `/write-tests` | quality-engineer | `docs/spec/{id}/test-cases.md`: acceptance test cases at the boundary (no code) |
 | `/review-spec` | tech-lead, not the author, fresh context | `docs/spec/{id}/review.md` (not the producer) |
 | `/build-wave` | software-engineer | code-change |
 | `/review-code` | code-reviewer | review (not the author) |
