@@ -1,8 +1,29 @@
-# Question message (every skill that asks the person)
+# Question message (every skill that asks for input)
 
-One shape for every question any prayog skill puts to a person
-(`/write-outline`, `/run-readiness`, and every lane after them). Read this
-file before you ask Q1.
+One shape for every request any prayog skill puts to a person or to another
+agent, in every lane. Read this file before you ask anything.
+
+## Rule 0 — every request for input is a question
+
+Whenever a skill needs input it cannot derive from the files — a decision, a
+missing input (an id, a link, a source, a path), a choice between ways to
+proceed, a confirmation — it asks with the **full body** below:
+**contextual options** built from what this run found (this initiative, this
+repo), **pros and cons for every option**, a **recommendation with its why**,
+and a free-text choice. A bare ask ("which one?", "please paste the link",
+"should I continue?") is a failed run (`bare-ask`). **Do not ask what the
+facts decide**: when the files settle it, act and say so in one line.
+
+## Asking (the turn, in every skill)
+
+1. Write the full body (§ Body) as **chat text**.
+2. Then call the runtime's question tool (picker) when it has one, with the
+   option letters, short labels, the recommendation and a free-text choice.
+3. **End the turn.** Never write a file in a question turn; clerk the
+   question and its answer together in the turn that receives the answer.
+4. One question per turn; the next one carries the full body again.
+
+Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
 
 ## Rules
 

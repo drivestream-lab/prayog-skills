@@ -7,6 +7,8 @@ Checks (each a finding code; the question-message rules they enforce):
                        (Pros, Cons, Recommendation); a warning only when the
                        picker itself carries the recommendation and pros/cons
   no-picker            the runtime has a picker but a question turn did not call it
+  bare-ask             a segment that ends by asking the person something (its last
+                       line is a question) without the question body or a picker
   write-after-question an artifact or log write in the same turn as a question
                        (outline-before-answers / log-before-answer)
   borrowed-answer      a read of another run, transcripts, or the skills
@@ -54,6 +56,11 @@ def segments(turns: list[dict]) -> list[list[dict]]:
     return out
 
 
+def segs_end_turn(events: list[dict]) -> bool:
+    """The segment's last event is the assistant handing the turn back (no tool call after the text)."""
+    return bool(events) and not events[-1]["tools"]
+
+
 def grade(turns: list[dict], picker_expected: bool, own_id: str = "") -> dict:
     findings: list[dict] = []
     questions = 0
@@ -69,6 +76,9 @@ def grade(turns: list[dict], picker_expected: bool, own_id: str = "") -> dict:
         picker = [x for e in events for x in e["tools"] if x["name"] in PICKERS]
         q_index = next((i for i, e in enumerate(events)
                         if QHEAD.search(e["text"]) or any(x["name"] in PICKERS for x in e["tools"])), None)
+        last = [line.strip() for line in text.strip().splitlines() if line.strip()][-1:] if text.strip() else []
+        if q_index is None and last and last[0].endswith("?") and segs_end_turn(events):
+            add("bare-ask", si, f"asks {last[0][:80]!r} without options, pros and cons, and a recommendation")
         if q_index is not None:
             questions += 1
             thin = [x for x in picker

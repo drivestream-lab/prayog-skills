@@ -87,6 +87,11 @@ class TraceGraderTest(unittest.TestCase):
         self.assertIn(("body-not-shown", True), codes)
         self.assertTrue(r["pass"], r)
 
+    def test_bare_ask_fails(self) -> None:
+        r = grade([cursor_line("user", "/ground-prd INIT-EVAL-101"),
+                   cursor_line("assistant", "I found two sources. Which one should I use?")], picker=False)
+        self.assertIn("bare-ask", {f["code"] for f in r["findings"]})
+
     def test_thin_picker_fails(self) -> None:
         r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("AskQuestion", {"title": "Q1 of 2 — Which"})])])
         self.assertIn("thin-picker", {f["code"] for f in r["findings"]})

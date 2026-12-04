@@ -37,15 +37,20 @@ Outputs (contract paths, walk-time, dropped at the spec gate):
 
 Follow these steps in order. They are not advice.
 
-1. **Resolve the approved PRD**, whichever way this team has it:
-   - **a meta clone** beside this repo: `../<meta>/docs/prd/{id}.md` on
-     `develop` (`via: clone`). Record the commit **on the meta remote** that
-     last changed the PRD (`forge-reads.md`), never the clone's local HEAD, so
-     another team can resolve it;
-   - **the merged PRD pull request** (ask for its link if there is no
-     clone): read `docs/prd/{id}.md` at the pull request's merge commit
-     through the forge (`prayog-skills/references/forge-reads.md`) — no clone
-     needed (`via: pr`).
+1. **Resolve the approved PRD** — the facts decide, in this order; do not
+   ask when they settle it:
+   - the person named the merged PRD pull request → read `docs/prd/{id}.md`
+     at its merge commit through the forge
+     (`prayog-skills/references/forge-reads.md`) — no clone needed
+     (`via: pr`);
+   - otherwise a **meta clone** beside this repo has `docs/prd/{id}.md` on
+     `develop` → use it (`via: clone`). Record the commit **on the meta
+     remote** that last changed the PRD (`forge-reads.md`), never the
+     clone's local HEAD, so another team can resolve it;
+   - neither → **ask** (`question-message.md` § Asking): options built from
+     what you found (the meta repo the catalog or `AGENTS.md` names, the
+     merged pull requests that touch `docs/prd/{id}.md`), each with pros and
+     cons, your recommendation and why.
    Write it unchanged to `docs/grounding/{id}/prd.md` and record
    `prd_source {repo, via, sha, pr}` in the manifest. A PRD that is not
    merged on meta is `ungrounded-prd`; a `docs/prd/{id}.md` inside this
@@ -67,8 +72,9 @@ Follow these steps in order. They are not advice.
    it collects `tests/acceptance/`; if not, raise an engineering item.
 5. **Route every open item** with G6: `product`, `domain`, `engineering` or
    `auto-fix`. Only `product` and `domain` become questions.
-6. **Ask** the product and domain questions, one per turn, in the
-   § Question message format. `blocks: true` only when `/write-spec` would
+6. **Ask** the product and domain questions (`question-message.md`
+   § Asking): full body as chat text, then the picker, then end the turn —
+   one per turn. `blocks: true` only when `/write-spec` would
    otherwise guess what a user sees, is refused, or keeps after a failure.
    Clerk each answer into `questions.md` before the next question. Mark the
    item `changes_prd: true` when the answer changes what the PRD says.
