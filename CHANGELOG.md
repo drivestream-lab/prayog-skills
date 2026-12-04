@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.0.0-rc.6] — 2026-12-04
+
+Pre-release on `contract-v3` (not `main`). PM lane on the v3 prompt
+architecture; pairs with launchpad `v0.5.40-rc.6`. Does not move rc.1–rc.5.
+
 ### Added — walk check from the files
 
 - `scripts/walk_check.py DOCS INIT-ID [--json]`: checks a PM-lane walk from

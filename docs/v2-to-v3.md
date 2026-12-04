@@ -9,7 +9,7 @@ This pin is a clean `skills/{name}/` slate. Keep / enhance / replace is
 [#47](https://github.com/drivestream-lab/prayog-skills/issues/47) (E12) against
 that tag — not a reason to remount v2 skills here.
 
-| Topic | v2 (`v0.5.6`) | v3 (`v3.0.0-rc.5`) |
+| Topic | v2 (`v0.5.6`) | v3 (`v3.0.0-rc.6`) |
 |---|---|---|
 | Contract | `sdd-delivery/v2` | `sdd-delivery/v3` |
 | Skill path | `skills/{requirements,development,forge}/<name>/` | `skills/{name}/` |
@@ -30,5 +30,5 @@ that tag — not a reason to remount v2 skills here.
 | BMAD | — | Equivalent questions, **our** names. Not BMAD-compliant. |
 | DORA | — | Schema `records.online-signal`. Charts are Mandate W8. |
 
-Pinning **v3.0.0-rc.5** does not convert an in-flight v0.5.6 programme. Stay
+Pinning **v3.0.0-rc.6** does not convert an in-flight v0.5.6 programme. Stay
 on `v0.5.6` until that programme closes, or start a **new** programme on v3.
