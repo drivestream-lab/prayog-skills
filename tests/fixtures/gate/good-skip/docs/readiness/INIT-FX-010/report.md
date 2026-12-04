@@ -20,9 +20,13 @@ x
       "n": 1
     }
   ],
+  "red_team_skip": {
+    "q": "Q1",
+    "why": "the rival adds nothing"
+  },
   "red_team": {
     "verdict": "SKIP",
-    "skip_why": "PM: rival adds nothing"
+    "note": "skipped by the PM through the red-team skip question"
   },
   "recommend": {
     "action": "promote",
@@ -38,6 +42,12 @@ x
     "stage": "run-readiness",
     "outcome": "pass",
     "next": "write-prd"
+  },
+  "promote_decision": {
+    "q": "Q2",
+    "chosen_n": 1,
+    "why": "only shape that keeps nothing on load",
+    "answers": []
   }
 }
 ```

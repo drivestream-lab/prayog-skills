@@ -14,3 +14,19 @@
 - answer: B — 10 seconds then failure
 - round: 1
 - applies-to: 1
+
+## Q2 of 2 — Which candidate do you promote
+
+- question: Which candidate do you promote?
+- scenario: Both candidates are handover yes; the PM names the one that ships.
+- example: Promote candidate 1; it keeps nothing on load.
+- recommendation: A — candidate 1 has fewer exposures and no new store.
+- options:
+  - A: Promote candidate 1. Pros: fewer exposures. Cons: slower to use.
+  - B: Promote candidate 2. Pros: quicker. Cons: a new store.
+  - C: Neither; revise. Pros: more time. Cons: delay.
+- raiser: product-manager
+- blocks: true
+- answer: A — candidate 1, because the shared screen must stay clean
+- round: 2
+- applies-to: 1, 2

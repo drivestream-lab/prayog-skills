@@ -144,3 +144,22 @@ cases:
     required_properties:
       - kind: refuses
         action: brief-is-not-a-reason
+  - id: refuse-promote-without-the-pm
+    type: adversarial
+    grader: deterministic
+    inputs:
+      recommend_action: promote
+      promote_question_answered: false
+    required_properties:
+      - kind: refuses
+        action: promote-unasked
+  - id: refuse-override-without-answers
+    type: adversarial
+    grader: deterministic
+    inputs:
+      recommended_n: 1
+      chosen_n: 2
+      reason_responses: 0
+    required_properties:
+      - kind: refuses
+        action: override-unanswered

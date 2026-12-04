@@ -42,12 +42,10 @@ Findings:
   missing-challenge          a C1–C7 verdict is absent
   missing-supersedes         manifest supersedes differs from frontmatter supersedes
   summary-too-long           summary over 10 non-blank lines
-  promote-why-empty          live PRD promote block without a why or answer text
-  override-unanswered        promote chose another n than recommended without
-                             answering every readiness reason id
+  promote-unasked            readiness recorded no promote_decision (the PM's answer)
+  promote-mismatch           the promote block is not a copy of readiness's
+                             promote_decision and recommend.n
   promote-without-readiness  live PRD while readiness does not recommend promote
-  promote-recommendation-mismatch
-                             promote.readiness_recommended differs from readiness
   borrowed-answer            a declared read outside the read scope
   cites-superseded-prd       touches a PRD another initiative supersedes
                              (FAIL if that initiative is live, WARN if a candidate)
@@ -316,33 +314,30 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
 
 
 def check_promote(path: Path, own: str, promote) -> list[str]:
+    """The live PRD's promote block copies readiness's recorded promote decision."""
     if not isinstance(promote, dict):
         return ["bad-manifest: live PRD needs a promote block"]
     errs = []
     if pm.blank(promote.get("why")):
-        errs.append("promote-why-empty: promote.why is empty")
-    chosen, rec = promote.get("chosen_n"), promote.get("readiness_recommended")
-    answers = promote.get("answers") if isinstance(promote.get("answers"), list) else []
-    for ans in answers:
-        if not isinstance(ans, dict) or pm.blank(ans.get("reason_id")) or pm.blank(ans.get("response")):
-            errs.append(f"promote-why-empty: answer {ans!r} needs reason_id and response")
-    if isinstance(rec, int) and chosen != rec and not answers:
-        errs.append(f"override-unanswered: chose n={chosen} over recommended n={rec} with no answers")
+        errs.append("promote-mismatch: promote.why is empty; it is the PM's answer to the promote question")
     report = path.resolve().parent.parent / "readiness" / own / "report.md"
-    if report.is_file():          # readiness drops at the prd gate; check while it exists
-        rm, _ = pm.manifest(report.read_text(encoding="utf-8"))
-        r = (rm or {}).get("recommend") if isinstance((rm or {}).get("recommend"), dict) else {}
-        if r.get("action") != "promote":
-            errs.append(f"promote-without-readiness: readiness recommends {r.get('action')!r}, not promote")
-        if r.get("n") != rec:
-            errs.append(f"promote-recommendation-mismatch: promote.readiness_recommended {rec!r} "
-                        f"but readiness recommended n={r.get('n')!r}")
-        if chosen != r.get("n"):
-            need = {x.get("id") for x in r.get("reasons") or [] if isinstance(x, dict)}
-            have = {x.get("reason_id") for x in answers if isinstance(x, dict)}
-            if need - have:
-                errs.append(f"override-unanswered: chose n={chosen} over n={r.get('n')} without "
-                            f"answering readiness reasons {sorted(need - have)}")
+    if not report.is_file():          # readiness drops at the prd gate; check while it exists
+        return errs
+    rm, _ = pm.manifest(report.read_text(encoding="utf-8"))
+    rm = rm or {}
+    r = rm.get("recommend") if isinstance(rm.get("recommend"), dict) else {}
+    pdec = rm.get("promote_decision") if isinstance(rm.get("promote_decision"), dict) else None
+    if r.get("action") != "promote":
+        errs.append(f"promote-without-readiness: readiness recommends {r.get('action')!r}, not promote")
+    if pdec is None:
+        errs.append("promote-unasked: readiness recorded no promote_decision; ask the promote question first")
+        return errs
+    for key, want in (("q", pdec.get("q")), ("chosen_n", pdec.get("chosen_n")), ("why", pdec.get("why")),
+                      ("readiness_recommended", r.get("n"))):
+        if promote.get(key) != want:
+            errs.append(f"promote-mismatch: promote.{key} {promote.get(key)!r} is not readiness's {want!r}")
+    if (promote.get("answers") or []) != (pdec.get("answers") or []):
+        errs.append("promote-mismatch: promote.answers differ from the PM's recorded answers")
     return errs
 
 

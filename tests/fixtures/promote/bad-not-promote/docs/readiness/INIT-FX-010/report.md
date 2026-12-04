@@ -14,5 +14,5 @@ x
 
 ## manifest
 ```json
-{"recommend": {"action": "revise", "n": 1, "reasons": [{"id": "1", "text": "R4 fails"}]}}
+{"recommend": {"action": "revise", "n": 1, "reasons": [{"id": "1", "text": "candidate 1 R4 fails"}]}, "promote_decision": {"q": "Q2", "chosen_n": 1, "why": "fewer exposures is what matters here", "answers": []}}
 ```

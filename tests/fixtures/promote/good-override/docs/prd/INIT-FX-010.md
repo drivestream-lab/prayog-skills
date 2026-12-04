@@ -247,17 +247,18 @@ Web owns the field; API owns the count.
     "C2": "settled"
   },
   "promote": {
+    "q": "Q2",
     "chosen_n": 2,
     "readiness_recommended": 1,
-    "why": "the opt-in list does the job on every browser",
+    "why": "speed matters more for this release",
     "answers": [
       {
         "reason_id": "1",
-        "response": "exposure is opt-in and forgettable"
+        "response": "the exposure is opt-in"
       },
       {
         "reason_id": "2",
-        "response": "the store is on the device only"
+        "response": "the store is small and short-lived"
       }
     ]
   },

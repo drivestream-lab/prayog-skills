@@ -42,8 +42,8 @@ artifact.
 | Readiness | product-manager | `/run-readiness` | score; grilling interview; after handover yes on one `n`, **red-team** a rival shape. Catalogue seams only — not as-built |
 | Answer questions | product-manager | grilling chat, or edit `questions.md` | fill `answer` on every `blocks: true` row (options, example, rec + why) |
 | Fold answers | product-manager | `/write-prd` | **revise** latest `n` from those answers |
-| Red-team rival | product-manager | `/write-prd` | `n+1` from the named rival shape (or clerk `red-team: skip`) |
-| Promote | product-manager | `/write-prd` | live `docs/prd/{id}.md` after PM names `n` (2+ candidates, or skip) |
+| Red-team rival | product-manager | `/write-prd` | `n+1` from the named rival shape (or answer readiness's red-team skip question) |
+| Promote | product-manager | `/run-readiness` asks, `/write-prd` executes | readiness asks the promote question (recommendation, pros/cons, your why); `/write-prd` promote writes live `docs/prd/{id}.md` from that answer |
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-draft-pr` | **ready** PR into `develop`, label `prd/revised` |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |

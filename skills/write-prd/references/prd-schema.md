@@ -98,7 +98,7 @@ Decisions and the id graph only — never REQ text.
 | `decisions[].replaced_by` | the id of a later decision that overrides this one (same `kind`, made by the owner). A rival that departs from an outline answer records the outline decision with `replaced_by` instead of keeping two live decisions of one kind (`bad-replacement`, `conflicting-decisions`) |
 | `handoff` | `{stage: write-prd, outcome, next}`: a candidate is `pass` → `run-readiness`; the live PRD is `promoted` → `prd-pr-action` (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
 | `challenge.C*` | `settled` / `asked` / `parked` (carried from the outline) |
-| `promote` | `null` on a candidate. On the live PRD: `{"chosen_n", "readiness_recommended", "why", "answers": [{"reason_id", "response"}]}`; choosing another `n` than recommended answers readiness's reasons |
+| `promote` | `null` on a candidate. On the live PRD: `{"q", "chosen_n", "readiness_recommended", "why", "answers": [{"reason_id", "response"}]}` — copied from readiness's `promote_decision` (the PM's answer to the promote question) and `recommend.n` (`promote-mismatch`) |
 
 ## Supersede
 

@@ -68,7 +68,7 @@ Follow these steps in order. They are not advice.
    `questions_lint.py`, then ask the next question the same way, with the full body again. Cap 10. If the PM pauses, write the open questions with
    an empty `answer` and stop (`answer-questions`).
 5. **Red team** — only when the latest candidate is the only one, it is
-   handover yes, and the PM has not clerked `red-team: skip` (§ Red team).
+   handover yes, and the PM has not decided to skip it (§ Red team).
 6. **Recommend** the next step with **numbered** reasons (§ Next step).
 7. **Write** `report.md` (§ Report) ending with `## manifest`, then run
    `python3 prayog-skills/scripts/readiness_lint.py docs/readiness/{id}/report.md`
@@ -93,14 +93,37 @@ this skill. Declare every file read in manifest `read`.
 | a `blocks: true` question has an empty `answer` | `answer-questions` — the PM answers in `questions.md` | latest |
 | an answered question whose `applies-to` includes the latest candidate is not yet a decision (`source_stage: readiness`, `q`) in it | `revise` — `/write-prd` revise | latest |
 | the latest candidate is handover **no** | `revise` (at `n=4` too; never invent `n=5`) | latest |
-| two or more candidates scored, or `red-team: skip` clerked | `promote` — the PM names `n` | a handover-yes `n` |
-| one handover-yes candidate, `n < 4` | `draft-rival` — `/write-prd` drafts the red-team rival | latest + 1 |
+| two or more candidates scored, or the PM decided to skip the red team | `promote` — ask the **promote question** (§ Promote question) | a handover-yes `n` |
+| one handover-yes candidate, `n < 4` | `draft-rival` — after the red team, ask the **red-team skip question**; on "skip", the facts become `promote` | latest + 1 |
 
 After this skill stops, the **PM turn** is: **PM answers now** in
 `questions.md` if a blocking row is empty; else `/write-prd` revise, draft
-`n+1`, or promote as recommended (the PM may name another `n`; promote then
-answers each numbered reason). Do not call `/write-prd` in this turn. Do not
-draft or promote here.
+`n+1`, or promote — the promote decision is already taken in this run
+(§ Promote question), so `/write-prd` promote has nothing left to ask. Do not
+call `/write-prd` in this turn. Do not draft or promote here.
+
+## Promote question
+
+Promote is the PM's decision (`decision_kinds.promote`, `ask: always`); this
+skill asks it, `/write-prd` executes it.
+
+1. When the facts require `promote`, ask **"Which candidate do you
+   promote?"** in the full question-message body: one option per
+   handover-yes candidate plus "neither — revise", each with pros and cons
+   from the comparison; your recommendation with its **numbered** reasons
+   (`recommend.reasons`); and ask for the PM's **why in their own words**.
+2. If the PM names another candidate than you recommended, ask one
+   follow-up: their response to **each** numbered reason.
+3. Clerk both in `questions.md` like any question, and record in the
+   manifest `promote_decision: {q, chosen_n, why, answers: [{reason_id,
+   response}]}` — the PM's words, not yours (`promote-unasked`,
+   `override-unanswered`).
+
+**Red-team skip** works the same way (`decision_kinds.red-team-skip`, `ask:
+always`): with one handover-yes candidate, after the red team, ask "Draft the
+rival, or promote without one?" with your recommendation. Record
+`red_team_skip: {q, why}`; on "skip", `red_team.verdict` is `SKIP` and the
+facts become `promote`.
 
 ## Questions
 
@@ -156,7 +179,7 @@ answer does not count.
 
 ## Red team
 
-Only for a lone handover-yes candidate without a clerked skip. Do not write
+Only for a lone handover-yes candidate the PM has not decided to skip. Do not write
 the rival PRD; name it. Report subsection **`red-team`** with:
 
 1. **Why** — if this job did not exist, what happens? Observed or assumed?
@@ -173,7 +196,7 @@ the rival PRD; name it. Report subsection **`red-team`** with:
 A rival that drops the core capability is a strawman (`strawman-rival`).
 Once a red team has run, keep `red_team` in every later report of this
 initiative (`red-team-lost`).
-PM skip: clerk `red-team: skip` and the why in `questions.md`; chat-only skip
+PM skip: ask the red-team skip question (§ Promote question); a chat-only skip
 is a failed run. Compose of vshrinath/virtual-product-factory `@red-team`
 (MIT).
 
@@ -217,6 +240,8 @@ counts, handover, comparison, recommendation with numbered reasons),
   "red_team": {"verdict": "RIVAL", "rival_shape": "…", "same_job": true, "assumption": "…",
                "removes_cost": "<the candidate cost the rival removes>"},
   "recommend": {"action": "draft-rival", "n": 2, "reasons": [{"id": "1", "text": "candidate 1 is handover yes alone (R/V/H all PASS)"}]},
+  "promote_decision": null,
+  "red_team_skip": null,
   "handoff": {"stage": "run-readiness", "outcome": "pass", "next": "write-prd"}
 }
 ```
@@ -227,7 +252,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 | V / H rows | `severity` `none` (PASS / N/A) or `should-fix` / `critical` (FAIL) |
 | `R7` | `material: true` when an obvious surface is missing |
 | `handover` | `yes` / `no` — must equal the rows and the lint (`handover-mismatch`, `lint-overruled`) |
-| `red_team` | `null`, or `RIVAL` (`rival_shape`, `same_job: true`, `assumption`) / `SKIP` (`skip_why`, clerked in `questions.md`) |
+| `red_team` | `null`, or `RIVAL` (`rival_shape`, `same_job: true`, `assumption`) / `SKIP` (with `red_team_skip`) |
 | `recommend.action` | `answer-questions` / `revise` / `draft-rival` / `promote` — must match § Next step (`wrong-next-step`) |
 | `adjacent_checks` / `exposure_checks` | one entry per candidate manifest `adjacent` line / `exposure` (matched on `prd`+`line` / `what`): `holds` true/false, a `prose_id` defined in the candidate, a `quote` (`unjudged-adjacent`, `unjudged-exposure`, `thin-check`) |
 | `data_checks` / `input_checks` | one entry per candidate `data_flows` entry (matched on `data`+`to`) / `untrusted_input` entry (matched on `input`) (`unjudged-data`, `unjudged-input`) |
@@ -235,6 +260,8 @@ counts, handover, comparison, recommendation with numbered reasons),
 | `handoff` | `{stage: run-readiness, outcome, next}`: the outcome follows `recommend.action` (contract `handoff.readiness_outcome`: `answer-questions` → `needs-input`, `revise` → `findings`, `draft-rival` / `promote` → `pass`); `next` is the workflow target (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
 | H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
 | `red_team.removes_cost` | the candidate cost the rival removes (`weak-rival`); `red_team` is kept once run (`red-team-lost`) |
+| `promote_decision` | when `recommend.action` is `promote`: `{q, chosen_n, why, answers}` — `q` is the answered promote question in `questions.md`, `chosen_n` a handover-yes candidate, `why` the PM's words; when `chosen_n` differs from `recommend.n`, `answers` holds one `{reason_id, response}` per reason (`promote-unasked`, `override-unanswered`) |
+| `red_team_skip` | `{q, why}` when the PM skipped the red team through the skip question; `red_team.verdict` is then `SKIP` |
 | `recommend.reasons` | numbered `[{id, text}]`; each text cites a candidate (`candidate 1`, `n=2`) or a row / prose id (`unanchored-reason`) — no procedural filler; promote answers each id when the PM names another `n` |
 
 ## Stamp
@@ -264,11 +291,12 @@ counts, handover, comparison, recommendation with numbered reasons),
    Chat-only clerking is a failed run.
 5. Do not recommend `n+1` to fold answers — that is revise. Never invent
    `n=5`. Do not recommend promote of a lone candidate without a RIVAL red
-   team or a clerked skip (`unred-teamed-prd`).
+   team or an answered red-team skip question (`unred-teamed-prd`).
 6. `readiness_lint.py` passes before you stop: `missing-row`,
    `unquoted-verdict`, `bad-severity`, `lint-overruled`, `handover-mismatch`,
    `question-log`, `wrong-next-step`, `unred-teamed-prd`, `strawman-rival`,
    `weak-rival`, `red-team-lost`, `unnumbered-reasons`, `unanchored-reason`,
+   `promote-unasked`, `override-unanswered`,
    `unjudged-adjacent`, `unjudged-exposure`, `unjudged-data`,
    `unjudged-input`, `unasked-owner-decision`, `bad-stamp-lane`,
    `bad-handoff`, `honesty-overruled`,

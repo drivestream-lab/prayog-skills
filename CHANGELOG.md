@@ -7,6 +7,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — promote is a question the PM answers
+
+- run-readiness asks the **promote question** (question-message body: one
+  option per handover-yes candidate plus "neither — revise", pros and cons,
+  the recommendation with numbered reasons, the PM's why in their words) and,
+  on an override, one follow-up for a response per reason. The red-team skip
+  is asked the same way. Recorded as `promote_decision` / `red_team_skip`.
+- write-prd promote takes no free inputs: it copies the recorded decision into
+  the promote block.
+- readiness_lint: `promote-unasked`, `override-unanswered` (on the recorded
+  decision); executed answers are not "unfolded". prd_lint: `promote-mismatch`
+  (the block must copy the decision), `promote-unasked`.
+- Removed: `promote-why-empty`, `unrecorded-promote`,
+  `promote-recommendation-mismatch`, the hand-clerked `red-team: skip` line,
+  prd_lint's free-text override check and its fixture.
+
 ### Changed — no hardcoded examples in prompts; generic destinations; judge rows
 
 - Skill prompts carry no hardcoded scenario examples: rules, contract

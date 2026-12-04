@@ -247,9 +247,10 @@ Web owns the field; API owns the count.
     "C2": "settled"
   },
   "promote": {
-    "chosen_n": 1,
-    "readiness_recommended": 2,
-    "why": "ready",
+    "q": "Q2",
+    "chosen_n": 2,
+    "readiness_recommended": 1,
+    "why": "fewer exposures is what matters here",
     "answers": []
   },
   "data_flows": [],

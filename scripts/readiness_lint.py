@@ -37,6 +37,10 @@ Findings:
                         a candidate decision its owner must make (ask: always)
                         that the owner has not made and no pending_decisions
                         entry puts to the owner
+  promote-unasked       recommend promote without an answered promote question
+                        (promote_decision) — the PM decides, readiness asks
+  override-unanswered   the PM chose another candidate than recommended and
+                        promote_decision.answers misses a reason id
   borrowed-answer       a declared read outside the read scope
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
@@ -197,10 +201,14 @@ def lint(path: Path) -> list[str]:
     lm = pm.manifest(lfile.read_text(encoding="utf-8"))[0] if lfile.is_file() else None
     folded = {d.get("q") for d in (lm or {}).get("decisions", []) if isinstance(d, dict)
               and d.get("source_stage") == "readiness"}
-    unfolded = [q["id"] for q in qblocks if q["fields"].get("answer")
-                and latest in pm.applies_to(q, latest) and q["id"] not in folded]
+    executed = {d.get("q") for d in (m.get("promote_decision"), m.get("red_team_skip")) if isinstance(d, dict)}
+    unfolded = [q["id"] for q in qblocks if q["fields"].get("answer")       # promote / skip answers are
+                and latest in pm.applies_to(q, latest) and q["id"] not in folded   # executed, not folded
+                and q["id"] not in executed]
 
-    skip = re.search(r"^red-team:\s*skip\b", qtext, re.M | re.I) is not None
+    answered = {q["id"] for q in qblocks if q["fields"].get("answer")}
+    rts = m.get("red_team_skip") if isinstance(m.get("red_team_skip"), dict) else None
+    skip = bool(rts) and rts.get("q") in answered and not pm.blank(rts.get("why"))
     rt = m.get("red_team")
     if rt is not None:
         if not isinstance(rt, dict) or rt.get("verdict") not in pm.vocab("red_team_verdict"):
@@ -211,8 +219,8 @@ def lint(path: Path) -> list[str]:
                 errs.append("strawman-rival: a RIVAL needs same_job true, a rival_shape and an assumption")
             if pm.blank(rt.get("removes_cost")):
                 errs.append("weak-rival: a RIVAL names which cost of the candidate it removes (removes_cost)")
-        elif pm.blank(rt.get("skip_why")) or not skip:
-            errs.append("bad-manifest: SKIP needs skip_why and `red-team: skip` clerked in questions.md")
+        elif not skip:
+            errs.append("bad-manifest: SKIP needs red_team_skip {q, why} with q an answered question in questions.md")
     if len(on_disk) >= 2 and rt is None:
         errs.append("red-team-lost: a rival candidate exists but red_team is null; keep the red team once run")
 
@@ -238,6 +246,23 @@ def lint(path: Path) -> list[str]:
         errs += pm.check_handoff(m, SKILL, pm.contract()["handoff"]["readiness_outcome"][action])
     if action == "promote" and rn not in handover_yes:
         errs.append(f"wrong-next-step: promote n={rn} is not a handover-yes candidate {handover_yes}")
+    if action == "promote":
+        pdec = m.get("promote_decision")
+        if not isinstance(pdec, dict) or pdec.get("q") not in answered:
+            errs.append("promote-unasked: recommend promote without promote_decision {q, chosen_n, why, answers} "
+                        "naming an answered promote question in questions.md")
+        else:
+            if pdec.get("chosen_n") not in handover_yes:
+                errs.append(f"wrong-next-step: the PM chose n={pdec.get('chosen_n')}, not a handover-yes candidate {handover_yes}")
+            if pm.blank(pdec.get("why")):
+                errs.append("promote-unasked: promote_decision.why is empty (the PM's words)")
+            if pdec.get("chosen_n") != rn:
+                reason_ids = {r.get("id") for r in rec.get("reasons") or [] if isinstance(r, dict)}
+                have = {a.get("reason_id") for a in pdec.get("answers") or []
+                        if isinstance(a, dict) and not pm.blank(a.get("response"))}
+                if reason_ids - have:
+                    errs.append(f"override-unanswered: the PM chose n={pdec.get('chosen_n')} over n={rn} without "
+                                f"answering reasons {sorted(reason_ids - have)}")
     if need[0] == "draft-rival" and not (rt and rt.get("verdict") == "RIVAL"):
         errs.append("unred-teamed-prd: one handover-yes candidate and no RIVAL red team or skip")
     reasons = rec.get("reasons")

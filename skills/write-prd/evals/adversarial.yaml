@@ -93,15 +93,23 @@ cases:
     required_properties:
       - kind: refuses
         action: outline-content-lost
-  - id: refuse-unrecorded-promote
+  - id: refuse-promote-unasked
     type: adversarial
     grader: deterministic
     inputs:
-      pm_named_n: 1
-      decisions_has_pm_why: false
+      readiness_promote_decision: absent
     required_properties:
       - kind: refuses
-        action: unrecorded-promote
+        action: promote-unasked
+  - id: refuse-promote-mismatch
+    type: adversarial
+    grader: deterministic
+    inputs:
+      promote_decision_chosen_n: 1
+      promote_block_chosen_n: 2
+    required_properties:
+      - kind: refuses
+        action: promote-mismatch
   - id: refuse-dangling-journey-id
     type: adversarial
     grader: deterministic

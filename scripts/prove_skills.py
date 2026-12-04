@@ -239,7 +239,7 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: must cite references/prd-schema.md", errors)
     if "compact form" not in text.lower():
         fail("write-prd: must offer the compact form for small initiatives", errors)
-    for code in ("outline-content-lost", "unrecorded-promote", "outline-not-ready",
+    for code in ("outline-content-lost", "promote-unasked", "outline-not-ready",
                  "cross-candidate-reference", "self-contained", "Closing an `OQ-*`",
                  "never a bare `Q{n}`", "## Sequence", "### Draft", "### Revise", "### Promote",
                  "### Revise-live", "### Read scope", "## manifest", "manifest-dishonest",
@@ -248,9 +248,9 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
                  "decision-without-question", "outline-answer-lost", "kill-assumption-after-gate",
                  "assumption-open-at-gate", "success-is-output", "data-flow-undecided", "input-undecided",
                  "adjacent-undecided", "exposure-undecided", "missing-challenge",
-                 "missing-supersedes", "summary-too-long", "promote-why-empty",
-                 "override-unanswered", "cites-superseded-prd", "promote-without-readiness",
-                 "promote-recommendation-mismatch", "recommend.reasons[].id", "unasked-owner-decision",
+                 "missing-supersedes", "summary-too-long", "promote-mismatch",
+                 "cites-superseded-prd", "promote-without-readiness",
+                 "promote_decision", "unasked-owner-decision",
                  "bad-stamp-lane", "bad-handoff"):
         if code not in text:
             fail(f"write-prd: must carry {code}", errors)
@@ -490,6 +490,8 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
                  "adjacent_checks", "exposure_checks", "data_checks", "input_checks", "pending_decisions",
                  "unasked-owner-decision", "log-before-answer", "removes_cost", "weak-rival",
                  "**Turn discipline**", "**Fresh context.**", "applies-to", "bad-stamp-lane", "bad-handoff",
+                 "## Promote question", "promote_decision", "red_team_skip", "promote-unasked",
+                 "override-unanswered",
                  "manifest-core.md",
                  "red-team-lost", "unanchored-reason", "honesty-overruled", "thin-check"):
         if code not in text:

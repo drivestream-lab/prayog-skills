@@ -250,7 +250,8 @@ Web owns the field; API owns the count.
     "chosen_n": 1,
     "readiness_recommended": 1,
     "why": "only shape that keeps nothing on load",
-    "answers": []
+    "answers": [],
+    "q": "Q2"
   },
   "data_flows": [],
   "untrusted_input": [

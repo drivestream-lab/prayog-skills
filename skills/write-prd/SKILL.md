@@ -71,22 +71,23 @@ Pick the mode, then follow its steps in order. They are not advice.
 3. **Validate** with `prd_lint.py`; fix prose and manifest together.
 4. **Stop.** Next: `/run-readiness`.
 
-### Promote — only when the PM names `n`
+### Promote — only after readiness recorded the PM's promote decision
 
-1. **Read** the readiness report and its recommendation. Refuse
-   `unred-teamed-prd` if there is one candidate and no `red-team: skip`.
+Nothing is asked here: `/run-readiness` asked the promote question and
+recorded the answer (`promote_decision` in its report manifest).
+
+1. **Read** the readiness report. Refuse `promote-unasked` if it has no
+   `promote_decision` (send the PM back to `/run-readiness`), and
+   `unred-teamed-prd` if there is one candidate and no `red_team_skip`.
    Refuse `unanswered-blocking-question`.
-2. Copy the named candidate to `docs/prd/{id}.md`. Fold every answered
+2. Copy the candidate `promote_decision.chosen_n` to `docs/prd/{id}.md`. Fold every answered
    question, the red-team assumption (`assumptions`), the red-team verdict
    and the promote choice (`decisions`, `source_stage: promote`).
-3. **Write the promote block** in the manifest: `chosen_n`,
-   `readiness_recommended`, `why`, and `answers` — one per readiness reason
-   when the PM chose another `n`, keyed by readiness `recommend.reasons[].id`
-   (`override-unanswered`, `promote-why-empty`). `readiness_recommended` is
-   readiness's `recommend.n`, and readiness must recommend `promote`
-   (`promote-recommendation-mismatch`, `promote-without-readiness`).
-   Set `candidate: null` and drop `candidate:` from frontmatter. Refuse
-   `unrecorded-promote` without the PM's why.
+3. **Write the promote block** from the recorded decision, unchanged:
+   `q`, `chosen_n`, `why` (the PM's words) and `answers` from
+   `promote_decision`, and `readiness_recommended` from `recommend.n`
+   (`promote-mismatch`, `promote-without-readiness`). Set `candidate: null`
+   and drop `candidate:` from frontmatter.
 4. Close or override every assumption due by `promote`
    (`assumption-open-at-gate`). Write the ≤10-line `summary` last.
 5. **Validate** with `prd_lint.py docs/prd/{id}.md`.
@@ -214,13 +215,13 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    `success-is-output`, `data-flow-undecided`, `input-undecided`,
    `adjacent-undecided`,
    `exposure-undecided`, `missing-challenge`, `missing-supersedes`,
-   `summary-too-long`, `promote-why-empty`, `override-unanswered`,
-   `promote-without-readiness`, `promote-recommendation-mismatch`,
+   `summary-too-long`, `promote-unasked`, `promote-mismatch`,
+   `promote-without-readiness`,
    `unasked-owner-decision`, `bad-stamp-lane`, `bad-handoff`,
    `borrowed-answer`, `cites-superseded-prd` (a WARN is resolved in
    `non-goals`).
 5. Refuse `outline-not-ready`, `unanswered-blocking-question`,
-   `unred-teamed-prd`, `unrecorded-promote`, `outline-content-lost`.
+   `unred-teamed-prd`, `promote-unasked`, `outline-content-lost`.
 6. Decision sources name the stage and the question title in prose, and the
    manifest carries the `q`: never a bare `Q{n}` alone — the readiness log
    drops at the prd gate.

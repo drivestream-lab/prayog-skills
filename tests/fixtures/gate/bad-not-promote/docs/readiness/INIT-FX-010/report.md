@@ -38,6 +38,12 @@ x
     "stage": "run-readiness",
     "outcome": "findings",
     "next": "write-prd"
+  },
+  "promote_decision": {
+    "q": "Q2",
+    "chosen_n": 1,
+    "why": "only shape that keeps nothing on load",
+    "answers": []
   }
 }
 ```

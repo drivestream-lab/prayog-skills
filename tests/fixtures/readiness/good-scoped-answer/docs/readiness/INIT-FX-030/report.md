@@ -329,6 +329,12 @@ RIVAL.
     "stage": "run-readiness",
     "outcome": "pass",
     "next": "write-prd"
+  },
+  "promote_decision": {
+    "q": "Q2",
+    "chosen_n": 1,
+    "why": "candidate 1, because the shared screen must stay clean",
+    "answers": []
   }
 }
 ```
