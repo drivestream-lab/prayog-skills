@@ -84,6 +84,11 @@ check "walk_check passes a walk before promote" "$PYTHON" scripts/walk_check.py 
 check "walk_check fails a promote the PM was not asked" bash -c '! "$0" scripts/walk_check.py tests/fixtures/walk/bad-post-promote-unasked/docs INIT-FX-030' "$PYTHON"
 check "walk_check fails when there is no walk" bash -c '! "$0" scripts/walk_check.py tests/fixtures/walk/post-promote/docs INIT-FX-999' "$PYTHON"
 check "spec-lane validators: base package + cases (ground, spec, tests, review, adr, gate, walk)" "$PYTHON" -m unittest -q tests.test_spec_lane
+check "prd_lint passes a candidate with a lowercase slug id" "$PYTHON" scripts/prd_lint.py tests/fixtures/slug-id/pre-promote/docs/prd/demo-item-a1b2/1.md
+check "prd_lint passes a live PRD with a lowercase slug id" "$PYTHON" scripts/prd_lint.py tests/fixtures/slug-id/post-promote/docs/prd/demo-item-a1b2.md
+check "readiness_lint passes a slug-id walk" "$PYTHON" scripts/readiness_lint.py tests/fixtures/slug-id/pre-promote/docs/readiness/demo-item-a1b2/report.md
+check "walk_check passes a slug-id walk after promote" "$PYTHON" scripts/walk_check.py tests/fixtures/slug-id/post-promote/docs demo-item-a1b2
+check "prd_lint refuses an id outside the contract item_id pattern" bash -c '"$0" scripts/prd_lint.py tests/fixtures/slug-id/bad-id/docs/prd/item.md | grep -q bad-item-id' "$PYTHON"
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
 check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').rglob('*.json')) if 'base' not in p.parts]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py

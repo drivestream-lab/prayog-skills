@@ -50,7 +50,7 @@ SECTIONS = ["job", "problem", "actors", "users", "outcome", "why-now", "non-goal
             "challenge", "questions", "manifest"]
 CHECKS = ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
 THRESHOLD_CHECK = {"success": "C7", "kill": "C6"}
-READ_SCOPE = ["brief", "brief:*", "docs/prd/INIT-*.md", "docs/prd/INIT-*/*.md",
+READ_SCOPE = ["brief", "brief:*", "docs/prd/*.md", "docs/prd/*/*.md",
               "config/service-catalog*.yaml"]
 EMPTY = {"", "-", "—", "tbd", "pending", "none", "n/a"}
 

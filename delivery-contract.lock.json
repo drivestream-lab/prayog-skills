@@ -1153,5 +1153,35 @@
     "write-prd": "product-manager",
     "write-spec": "tech-lead",
     "write-tests": "quality-engineer"
+  },
+  "item_id": {
+    "pattern": "^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+$",
+    "max_length": 64
+  },
+  "drop_points": {
+    "promote": {
+      "node": "write-prd",
+      "outcome": "promoted"
+    },
+    "prd-gate": {
+      "node": "prd",
+      "outcome": "pass"
+    },
+    "spec-gate": {
+      "node": "spec",
+      "outcome": "pass"
+    },
+    "last-wave": {
+      "node": "wave",
+      "outcome": "pass"
+    },
+    "harvest": {
+      "node": "review-learnings",
+      "outcome": "pass"
+    },
+    "closure": {
+      "node": "closure",
+      "outcome": "pass"
+    }
   }
 }

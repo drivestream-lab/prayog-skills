@@ -97,7 +97,7 @@ class TraceGraderTest(unittest.TestCase):
 
     def test_borrowed_reads_fail(self) -> None:
         r = grade([cursor_line("user", "go"),
-                   cursor_line("assistant", "", [("Read", {"path": "_compare/runs/1.md"}),
+                   cursor_line("assistant", "", [("Read", {"path": "agent-transcripts/run-1.jsonl"}),
                                                  ("Read", {"path": "docs/outline/INIT-EVAL-999.md"})])])
         self.assertEqual([f["code"] for f in r["findings"]].count("borrowed-answer"), 2)
 
@@ -168,6 +168,18 @@ class PlantedTest(unittest.TestCase):
             report.write_text("## manifest\n```json\n" + json.dumps(
                 {"candidates": [{"n": 1, "rows": {"H1": {"verdict": "PASS"}}}]}) + "\n```\n", encoding="utf-8")
             self.assertFalse(planted.detected(spec, report)["detected"])
+
+
+class ItemIdTest(unittest.TestCase):
+    def test_candidate_takes_its_folder_id(self) -> None:
+        self.assertEqual(pm.initiative_of(Path("docs/prd/demo-item-a1b2/1.md"))[1], "demo-item-a1b2")
+        self.assertEqual(pm.initiative_of(Path("docs/prd/INIT-FX-030.md"))[1], "INIT-FX-030")
+
+    def test_external_refs_use_known_ids(self) -> None:
+        prose = "Depends on demo-item-a1b2 REQ-02 and on 030 REQ-01; see REQ-03."
+        starts, short = pm.external_refs(prose, {"demo-item-a1b2", "INIT-FX-030", "other-item-x9z8"}, "other-item-x9z8")
+        self.assertEqual(len(starts), 2)
+        self.assertEqual(short, ["030 REQ-01"])
 
 
 class WalkCheckTest(unittest.TestCase):

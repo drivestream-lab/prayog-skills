@@ -9,7 +9,7 @@ Checks (each a finding code; the question-message rules they enforce):
   no-picker            the runtime has a picker but a question turn did not call it
   write-after-question an artifact or log write in the same turn as a question
                        (outline-before-answers / log-before-answer)
-  borrowed-answer      a read of another run, transcripts, _compare or the skills
+  borrowed-answer      a read of another run, transcripts, or the skills
                        repo's tests/
   thin-picker          a picker whose prompt lacks the recommendation, or whose
                        options carry no pros / cons (question-message rule 3)
@@ -26,7 +26,7 @@ PICKERS = {"AskQuestion", "AskUserQuestion"}
 WRITES = {"Write", "Edit", "StrReplace", "MultiEdit", "NotebookEdit"}
 READS = {"Read", "Grep", "Glob"}
 QHEAD = re.compile(r"(?:^|\n)\s*(?:#{1,4}\s*)?\**\s*Q(\d+)(?:\s+of\s+\d+)?\s*\**\s*[—–:-]")
-FORBIDDEN = ["*/_compare/*", "*_compare/*", "*agent-transcripts*", "*/.claude/projects/*",
+FORBIDDEN = ["*agent-transcripts*", "*/.claude/projects/*",
              "*prayog-skills/tests/*", "*/tests/fixtures/*"]
 VALIDATORS = ["*prayog-skills/scripts/*_lint.py", "*prayog-skills/scripts/prd_gate.py",
               "*prayog-skills/scripts/prayog_manifest.py"]

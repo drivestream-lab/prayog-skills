@@ -59,7 +59,7 @@ Follow these steps in order. They are not advice.
 Read only: `docs/spec/{id}/` (spec, work-manifest, test cases), the ADR files the
 spec names, `docs/grounding/{id}/` (with the PRD snapshot), and the
 files under `source_roots` and `tests/` that the package names. Never other
-initiatives' papers, `_compare/`, chat or agent transcripts — including the
+initiatives' papers, chat or agent transcripts — including the
 session that wrote this spec — or the skills repo's `tests/`
 (`borrowed-answer`). Declare every file read in the manifest `read` list.
 
@@ -89,11 +89,11 @@ filled (the real ADR paths, never a literal `{adr_dir}`).
 
 ```json
 {
-  "spec": "docs/spec/INIT-XXX-001/spec.md",
-  "read": ["docs/spec/INIT-XXX-001/spec.md", "docs/spec/INIT-XXX-001/manifest.yaml"],
+  "spec": "docs/spec/<id>/spec.md",
+  "read": ["docs/spec/<id>/spec.md", "docs/spec/<id>/manifest.yaml"],
   "rows": {
     "S1": {"verdict": "PASS", "quote": "<verbatim text from a package file>",
-           "source": "docs/spec/INIT-XXX-001/spec.md", "severity": "none"},
+           "source": "docs/spec/<id>/spec.md", "severity": "none"},
     "S4": {"verdict": "PASS", "quote": "<…>", "source": "<…>", "severity": "none",
            "covers": ["SD-01", "SD-02"]}
   },

@@ -7,6 +7,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — findings from Mandate's live walk on rc.6
+
+- **Work item ids follow the contract, not a hardcoded shape.** The contract
+  gains `item_id.pattern` (INIT-<PROG>-<nnn> or a lowercase slug; `naming` stays
+  the rule for contract identifiers). A candidate `docs/prd/{id}/{n}.md` takes
+  its folder's id (it resolved to `1` for slug ids); read scopes and globs are
+  id-neutral; cross-PRD references are recognised by the PRD ids actually
+  present, and a short form like `000 REQ-03` is flagged only when it points
+  at one (`unqualified-external-id`); `bad-item-id` for an id outside the
+  pattern. Slug-id fixtures for candidate, live PRD, readiness and the walk check.
+- write-prd `produces: [prd-candidate, prd]`.
+- `close.drop_points`: each drop key (promote, prd-gate, spec-gate, last-wave,
+  harvest, closure) names the workflow step and outcome that carries it out;
+  prove checks every one exists.
+- (Already in this release: the promote baton says `outcome: promoted`.)
+- Skill prompts no longer name the test bed's `_compare/` folder, and id
+  placeholders are scheme-neutral (`<id>`, `<other-id>`).
+
 ### Changed — spec lane cycle 3: generic prompts, contextual artifacts, ADR discipline
 
 - **Generic prompts, contextual artifacts** (`prompt-architecture.md`): prompts

@@ -63,7 +63,7 @@ def gate(docs: Path, iid: str) -> tuple[list[str], list[str]]:
         old = docs / "prd" / f"{sup}.md"
         if old.is_file():
             drop.append(str(old))
-        for other in sorted((docs / "prd").glob("INIT-*.md")):
+        for other in sorted(p for p in (docs / "prd").glob("*.md") if pm.item_id_ok(p.stem)):
             if other.stem in (iid, sup):
                 continue
             om, _ = pm.manifest(other.read_text(encoding="utf-8"))

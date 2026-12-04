@@ -60,7 +60,7 @@ for `/review-spec`, not a reason to change it here.
 
 Read only: `docs/spec/{id}/` (spec, work-manifest), `docs/grounding/{id}/`
 (with the PRD snapshot), and this repo's `tests/` README to learn the
-harness. Never other initiatives' papers, `_compare/`, chat or agent
+harness. Never other initiatives' papers, chat or agent
 transcripts, or the skills repo's `tests/` (`borrowed-answer`). Declare every
 file read in the manifest `read` list.
 
@@ -77,8 +77,8 @@ manifest is one fenced `json` block:
 
 ```json
 {
-  "spec": "docs/spec/INIT-XXX-001/spec.md",
-  "read": ["docs/spec/INIT-XXX-001/spec.md", "docs/spec/INIT-XXX-001/manifest.yaml"],
+  "spec": "docs/spec/<id>/spec.md",
+  "read": ["docs/spec/<id>/spec.md", "docs/spec/<id>/manifest.yaml"],
   "cases": [
     {"id": "TC-01", "covers": ["AT-01", "TASK-W1-01"], "boundary": "CTR-01", "path": "happy",
      "given": "<state before, in the spec's terms>", "when": "<the action at the boundary>",

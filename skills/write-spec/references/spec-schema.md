@@ -22,9 +22,9 @@ from **this** PRD, this grounding and this repo.
 
 ```json
 {
-  "prd": "INIT-XXX-001",
-  "grounding": "docs/grounding/INIT-XXX-001/report.md",
-  "read": ["../<meta>/docs/prd/INIT-XXX-001.md", "docs/grounding/INIT-XXX-001/report.md"],
+  "prd": "<id>",
+  "grounding": "docs/grounding/<id>/report.md",
+  "read": ["../<meta>/docs/prd/<id>.md", "docs/grounding/<id>/report.md"],
   "behaviour": [{"id": "B-01", "req": "REQ-01"}],
   "acceptance": [{"id": "AT-01", "req": "REQ-01", "proof": "unit"}],
   "interfaces": [{"ctr": "CTR-01", "role": "provider", "operation": "<operation>"}],
@@ -59,7 +59,7 @@ Written as **JSON** (JSON is valid YAML), so stdlib tools read it:
 {
   "apiVersion": "prayog/v1",
   "kind": "WorkManifest",
-  "initiative": "INIT-XXX-001",
+  "initiative": "<id>",
   "area": "core",
   "stamp": {"contract-version": "3", "skill": "write-spec", "lane": "spec", "role": "tech-lead"},
   "work": [

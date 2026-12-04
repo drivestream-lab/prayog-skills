@@ -79,7 +79,7 @@ Follow these steps in order. They are not advice.
 Read only: this initiative's candidates and readiness papers, live
 `docs/prd/*.md`, `config/service-catalog*.yaml`, and — for V2 only — other
 in-flight candidates' manifests (`supersedes`, `adjacent`). Never other
-initiatives' readiness papers or outlines, `_compare/`, chat and agent
+initiatives' readiness papers or outlines, chat and agent
 transcripts, or the skills repo's `tests/` (`borrowed-answer`). Run the
 validators; do not read their source to learn a format — the shapes are in
 this skill. Declare every file read in manifest `read`.
@@ -145,7 +145,7 @@ Each row in `questions.md`:
 Literal shape (neutral example):
 
 ```markdown
-# Questions — INIT-XXX-001
+# Questions — <id>
 
 ## Q1 of 2 — <short title>
 
@@ -211,17 +211,17 @@ counts, handover, comparison, recommendation with numbered reasons),
 
 ```json
 {
-  "id": "INIT-…", "round": 1,
-  "read": ["docs/prd/INIT-…/1.md", "docs/prd/INIT-…-001.md", "config/service-catalog-….yaml"],
+  "id": "<id>", "round": 1,
+  "read": ["docs/prd/<id>/1.md", "docs/prd/<other-id>.md", "config/service-catalog-….yaml"],
   "candidates": [
     {"n": 1, "handover": "yes", "rows": {
       "R1": {"verdict": "PASS", "quote": "job: \"…\""},
       "R7": {"verdict": "PASS", "material": true, "quote": "…"},
-      "V2": {"verdict": "FAIL", "severity": "critical", "quote": "REQ-05 vs INIT-…-001 REQ-3"},
+      "V2": {"verdict": "FAIL", "severity": "critical", "quote": "REQ-05 vs <other-id> REQ-3"},
       "H1": {"verdict": "PASS", "severity": "none", "quote": "counted_by actor = REQ-03 counts picks"}
     },
     "adjacent_checks": [
-      {"prd": "INIT-…-001", "line": "the line as the candidate quotes it", "declared_effect": "stands",
+      {"prd": "<other-id>", "line": "the line as the candidate quotes it", "declared_effect": "stands",
        "holds": false, "prose_id": "REQ-01", "quote": "REQ-01 changes what the quoted line forbids"}
     ],
     "exposure_checks": [
@@ -270,7 +270,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 |---|---|
 | contract-version | 3 |
 | skill | run-readiness |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | a contract kind (`initiative` on this walk). Never `feature`. |
 | repo | `owner/name` of the meta repo |
