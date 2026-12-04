@@ -2,6 +2,7 @@
 """Check a PM-lane walk from its files alone, and write the walk record.
 
 Usage: walk_check.py DOCS INIT-ID [--json]
+       walk_check.py --lane spec REPO INIT-ID [--json]
 
 DOCS is a meta repo's docs/ directory. The phase is read from the files: with a
 live PRD docs/prd/{id}.md it is post-promote, otherwise pre-promote. No chat
@@ -15,8 +16,17 @@ transcript is needed, so the check is independent of how the walk was run.
 
 The walk record: questions asked and rounds, candidates scored, red team, the
 promote decision (recommended, chosen, override, the PM's why), owner
-decisions made by their owner, and every finding. Markdown by default, JSON
-with --json. Exit 0 when every check passes, 1 otherwise. Stdlib only.
+decisions made by their owner, and every finding.
+
+--lane spec checks a service repo's spec lane (REPO is the service root, its
+meta clone beside it): ground_lint, then spec_lint, tests_lint and
+review_lint as far as the walk has got, and spec_gate once there is a review.
+Its record: the grounding verdict, PRD ids in scope, open items by route,
+questions, decisions by disposition and ADRs, tasks and waves, tests and the
+red run, and the review's action and failed rows.
+
+Markdown by default, JSON with --json. Exit 0 when every check passes, 1
+otherwise. Stdlib only.
 """
 from __future__ import annotations
 
@@ -30,6 +40,11 @@ import prayog_manifest as pm  # noqa: E402
 import prd_gate  # noqa: E402
 import prd_lint  # noqa: E402
 import readiness_lint  # noqa: E402
+import review_lint  # noqa: E402
+import spec_gate  # noqa: E402
+import spec_lint  # noqa: E402
+import tests_lint  # noqa: E402
+import ground_lint  # noqa: E402
 
 
 def manifest_of(path: Path) -> dict:
@@ -99,6 +114,75 @@ def walk(docs: Path, iid: str) -> dict:
     }
 
 
+def walk_spec(repo: Path, iid: str) -> dict:
+    g = repo / "docs" / "grounding" / iid / "report.md"
+    sdir = repo / "docs" / "spec" / iid
+    spec, review = sdir / "spec.md", sdir / "review.md"
+    cov = repo / "tests" / "acceptance" / iid / "coverage.md"
+    checks: list[dict] = []
+
+    def check(name: str, findings: list[str]) -> None:
+        checks.append({"check": name, "pass": not findings, "findings": findings})
+
+    phase = "grounding"
+    for name, path, fn in (("ground_lint", g, ground_lint.lint), ("spec_lint", spec, spec_lint.lint),
+                           ("tests_lint", cov, tests_lint.lint), ("review_lint", review, review_lint.lint)):
+        if path.is_file():
+            check(name, fn(path))
+            phase = name.replace("_lint", "")
+    if review.is_file():
+        check("spec_gate", spec_gate.gate(repo, iid)[0])
+    if not checks:
+        check("files", [f"no grounding report for {iid} under {repo}"])
+
+    gm, sm, cm, rm = (manifest_of(p) for p in (g, spec, cov, review))
+    wm = pm.json_doc(sdir / "manifest.yaml")[0] or {}
+    qs = [b for q in (g.parent / "questions.md", sdir / "questions.md") if q.is_file()
+          for b in pm.question_blocks(q.read_text(encoding="utf-8"))]
+    routes: dict[str, int] = {}
+    for it in gm.get("items") or []:
+        routes[it.get("route")] = routes.get(it.get("route"), 0) + 1
+    disp: dict[str, int] = {}
+    for d in sm.get("decisions") or []:
+        disp[d.get("disposition")] = disp.get(d.get("disposition"), 0) + 1
+    rows = rm.get("rows") or {}
+    return {
+        "initiative": iid, "lane": "spec", "phase": phase,
+        "pass": all(c["pass"] for c in checks), "checks": checks,
+        "record": {
+            "grounding_verdict": gm.get("verdict"),
+            "reqs_in": sum(1 for r in gm.get("reqs") or [] if r.get("verdict") == "in"),
+            "reqs_total": len(gm.get("reqs") or []),
+            "items_by_route": routes,
+            "questions": len(qs),
+            "decisions_by_disposition": disp,
+            "adrs": [d.get("adr") for d in sm.get("decisions") or [] if d.get("adr")],
+            "waves": len(wm.get("work") or []),
+            "tasks": sum(len(w.get("tasks") or []) for w in wm.get("work") or []),
+            "tests": len(cm.get("tests") or []),
+            "red_run": (cm.get("red_run") or {}).get("result"),
+            "review": (rm.get("recommend") or {}).get("action"),
+            "failed_rows": sorted(k for k, v in rows.items() if isinstance(v, dict) and v.get("verdict") == "FAIL"),
+        },
+    }
+
+
+def markdown_spec(w: dict) -> str:
+    r = w["record"]
+    out = [f"# Walk check — {w['initiative']} spec lane ({w['phase']}): {'PASS' if w['pass'] else 'FAIL'}", "",
+           "| Check | Result |", "|---|---|"]
+    out += [f"| {c['check']} | {'PASS' if c['pass'] else 'FAIL — ' + '; '.join(c['findings'])} |" for c in w["checks"]]
+    out += ["", "| Walk | |", "|---|---|",
+            f"| Grounding | {r['grounding_verdict'] or '—'}; {r['reqs_in']}/{r['reqs_total']} REQs in scope |",
+            f"| Open items by route | {r['items_by_route'] or '—'} |",
+            f"| Questions (grounding + spec) | {r['questions']} |",
+            f"| Decisions by disposition | {r['decisions_by_disposition'] or '—'}; ADRs: {len(r['adrs'])} |",
+            f"| Waves / tasks | {r['waves']} / {r['tasks']} |",
+            f"| Tests / red run | {r['tests']} / {r['red_run'] or '—'} |",
+            f"| Review | {r['review'] or '—'}; failed rows: {', '.join(r['failed_rows']) or 'none'} |"]
+    return "\n".join(out)
+
+
 def markdown(w: dict) -> str:
     r = w["record"]
     p = r["promote"]
@@ -119,11 +203,14 @@ def markdown(w: dict) -> str:
 
 def main(argv: list[str]) -> int:
     args = [a for a in argv[1:] if a != "--json"]
+    spec = args[:2] == ["--lane", "spec"]
+    if spec:
+        args = args[2:]
     if len(args) != 2:
         print(__doc__)
         return 2
-    w = walk(Path(args[0]), args[1])
-    print(json.dumps(w, indent=2) if "--json" in argv else markdown(w))
+    w = walk_spec(Path(args[0]), args[1]) if spec else walk(Path(args[0]), args[1])
+    print(json.dumps(w, indent=2) if "--json" in argv else (markdown_spec(w) if spec else markdown(w)))
     return 0 if w["pass"] else 1
 
 

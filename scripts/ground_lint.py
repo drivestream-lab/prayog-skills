@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Validate a grounding report (references/prompt-architecture.md: Validate).
+
+Usage: ground_lint.py docs/grounding/{id}/report.md
+
+The report lives in a service repo (three levels below its root). The live
+PRD is read from the sibling meta clone, the repo's layout from its profile
+through the lock. The script checks the declaration against the facts it can
+compute: coverage of the PRD ids, that cited paths and symbols exist, routing,
+the questions log, and the verdict and outcome.
+
+Findings:
+  bad-manifest       missing / invalid manifest, key, type or contract vocabulary
+  missing-section    a required report section is missing
+  bad-stamp-lane     the stamp does not name ground-prd and its lane
+  prd-not-from-meta  a docs/prd/{id}.md exists inside this service repo
+  ungrounded-prd     no live PRD on the sibling meta clone
+  uncovered-id       a PRD CAP, REQ or CTR missing from the manifest
+  missing-path       an evidence or searched path that does not exist
+  phantom-symbol     an evidence symbol that does not occur in its file
+  unsearched         an in id with neither evidence nor searched paths
+  thin-as-built      an in REQ the as-built section does not mention
+  out-without-why    an out id with no why
+  misrouted          a question no product/domain item owns, or an engineering /
+                     auto-fix item that names a question
+  unasked-product    a product / domain item without its question
+  question-log       questions.md fails questions_lint
+  wrong-verdict      verdict or outcome differs from what the facts require
+  bad-handoff        handoff does not match the outcome and the workflow
+  borrowed-answer    a declared read outside the read scope
+Exit 0 when clean, 1 otherwise. Stdlib only.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prayog_manifest as pm  # noqa: E402
+import questions_lint  # noqa: E402
+
+SKILL = "ground-prd"
+SECTIONS = ("in-or-out", "as-built", "gaps", "impact", "harness", "risks", "questions", "manifest")
+FIXED_READS = ["../*-meta/docs/prd/{own}.md", "../*-meta/config/service-catalog*.yaml",
+               "docs/grounding/{own}/*", "docs/specification/*", "tests/*", ".harness/profile.yaml",
+               "AGENTS.md", "README.md", "pyproject.toml", "package.json"]
+
+
+def exists(repo: Path, rel) -> bool:
+    return isinstance(rel, str) and bool(rel.strip()) and (repo / rel).exists()
+
+
+def check_evidence(repo: Path, label: str, entry: dict, errs: list[str]) -> bool:
+    """True when the entry carries usable evidence or searched paths."""
+    ev = entry.get("evidence") or []
+    for e in ev if isinstance(ev, list) else []:
+        path, sym = (e or {}).get("path"), (e or {}).get("symbol")
+        if not exists(repo, path) or not (repo / path).is_file():
+            errs.append(f"missing-path: {label} evidence {path!r} is not a file in this repo")
+        elif pm.blank(sym) or sym not in (repo / path).read_text(encoding="utf-8", errors="replace"):
+            errs.append(f"phantom-symbol: {label} symbol {sym!r} does not occur in {path}")
+    searched = entry.get("searched") or []
+    for s in searched if isinstance(searched, list) else []:
+        if not exists(repo, s):
+            errs.append(f"missing-path: {label} searched {s!r} does not exist in this repo")
+    return bool(ev) or bool(searched)
+
+
+def lint(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    secs = pm.sections(text)
+    fm = pm.frontmatter(text)
+    errs: list[str] = [f"missing-section: {s}" for s in SECTIONS if s not in secs]
+    errs += pm.check_stamp(fm, SKILL)
+    m, why = pm.manifest(text)
+    if m is None:
+        return errs + [f"bad-manifest: {why}"]
+    own = path.parent.name
+    repo = path.resolve().parents[3]
+    if (repo / "docs" / "prd" / f"{own}.md").exists():
+        errs.append(f"prd-not-from-meta: docs/prd/{own}.md exists inside this service repo")
+    prd = pm.live_prd(repo, own)
+    if prd is None:
+        return errs + [f"ungrounded-prd: no ../*-meta/docs/prd/{own}.md beside this repo"]
+    prd_m, why = pm.manifest(prd.read_text(encoding="utf-8"))
+    if prd_m is None:
+        return errs + [f"ungrounded-prd: the live PRD has no manifest ({why})"]
+    ids = pm.prd_ids(prd_m)
+
+    # coverage and evidence --------------------------------------------------
+    any_in = False
+    as_built = secs.get("as-built", "")
+    for key, kind, field, vocab in (("caps", "caps", "verdict", "cap_verdict"),
+                                    ("reqs", "reqs", "verdict", "cap_verdict"),
+                                    ("contracts", "contracts", "role", "contract_role")):
+        entries = [e for e in m.get(key) or [] if isinstance(e, dict)]
+        seen = {e.get("id") for e in entries}
+        errs += [f"uncovered-id: {i} is not in manifest {key}" for i in sorted(ids.get(kind, set()) - seen)]
+        for e in entries:
+            label, value = e.get("id"), e.get(field)
+            if value not in pm.vocab(vocab):
+                errs.append(f"bad-manifest: {key} {label} {field} {value!r} not in {pm.vocab(vocab)}")
+                continue
+            is_in = value not in ("out", "none")
+            any_in |= is_in
+            if not is_in:
+                if key != "contracts" and pm.blank(e.get("why")):
+                    errs.append(f"out-without-why: {label} is out with no why")
+                continue
+            if key == "caps":
+                continue
+            if not check_evidence(repo, label, e, errs):
+                errs.append(f"unsearched: {label} is in with neither evidence nor searched paths")
+            if key == "reqs" and label not in as_built:
+                errs.append(f"thin-as-built: the as-built section does not mention {label}")
+
+    # routing and questions ----------------------------------------------------
+    qpath = path.parent / "questions.md"
+    blocks = pm.question_blocks(qpath.read_text(encoding="utf-8")) if qpath.is_file() else []
+    if qpath.is_file():
+        errs += [f"question-log: {e}" for e in questions_lint.lint(qpath)]
+    qids = {q["id"]: q for q in blocks}
+    asked_by = set()
+    escapes = []
+    carried = {(d.get("q"), d.get("repo")) for d in prd_m.get("decisions") or []
+               if isinstance(d, dict) and d.get("source_stage") == "grounding"}
+    for it in m.get("items") or []:
+        if not isinstance(it, dict):
+            errs.append("bad-manifest: each item is an object")
+            continue
+        route, label = it.get("route"), it.get("id")
+        if route not in pm.vocab("route"):
+            errs.append(f"bad-manifest: item {label} route {route!r} not in {pm.vocab('route')}")
+            continue
+        if pm.blank(it.get("text")) or not it.get("refs"):
+            errs.append(f"bad-manifest: item {label} needs text and refs (the PRD ids it concerns)")
+        if route in ("product", "domain"):
+            q = qids.get(it.get("q"))
+            if q is None:
+                errs.append(f"unasked-product: {route} item {label} names no question in questions.md")
+                continue
+            asked_by.add(q["id"])
+            if not isinstance(it.get("changes_prd"), bool):
+                errs.append(f"bad-manifest: {route} item {label} needs changes_prd true/false")
+            elif it["changes_prd"] and q["fields"].get("answer") and (q["id"], fm.get("repo")) not in carried:
+                escapes.append(label)
+        else:
+            if it.get("q"):
+                errs.append(f"misrouted: {route} item {label} names question {it['q']}; it stays in the lane")
+            need = "for_spec" if route == "engineering" else "fix"
+            if pm.blank(it.get(need)):
+                errs.append(f"bad-manifest: {route} item {label} needs {need}")
+    errs += [f"misrouted: question {q} has no product or domain item; engineering questions are not "
+             f"put to the PM" for q in sorted(set(qids) - asked_by)]
+
+    # verdict and outcome ------------------------------------------------------
+    blocking_open = [q["id"] for q in blocks
+                     if q["fields"].get("blocks", "").lower() == "true" and not q["fields"].get("answer")]
+    verdict = "out" if not any_in else "needs-input" if blocking_open else "in"
+    key = "prd-findings" if verdict == "in" and escapes else verdict
+    outcome = pm.handoff_outcome("ground_outcome", key)
+    if m.get("verdict") != verdict:
+        errs.append(f"wrong-verdict: declared {m.get('verdict')!r}; the facts give {verdict!r} "
+                    f"(any in: {any_in}, blocking open: {blocking_open or 'none'})")
+    if escapes and (m.get("handoff") or {}).get("outcome") != outcome:
+        errs.append(f"wrong-verdict: items {escapes} change the PRD and the live PRD carries no grounding "
+                    f"decision for them; outcome is {outcome} (the PM runs /write-prd revise-live)")
+    errs += pm.check_handoff(m, SKILL, outcome)
+
+    roots = [r.rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
+    errs += pm.read_scope(m.get("read"), FIXED_READS + roots, own)
+    return list(dict.fromkeys(errs))
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) < 2:
+        print(__doc__)
+        return 2
+    bad = 0
+    for arg in argv[1:]:
+        errs = lint(Path(arg))
+        print(("FAIL  " if errs else "PASS  ") + arg)
+        for e in errs:
+            print(f"      {e}")
+        bad += bool(errs)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

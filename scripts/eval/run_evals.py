@@ -42,9 +42,14 @@ import transcript  # noqa: E402
 
 # --- workspace ----------------------------------------------------------------
 
-def build_workspace(ws: Path) -> None:
-    """evals/workspace template + skills mounted as launchpad would (symlinks)."""
-    shutil.copytree(ROOT / "evals" / "workspace", ws, dirs_exist_ok=True)
+def build_workspace(ws: Path, template: bool = True) -> None:
+    """evals/workspace template (a meta repo) + skills mounted as launchpad would (symlinks).
+
+    template=False mounts the skills into an existing repo (a service repo for
+    the spec lane) without copying the meta template.
+    """
+    if template:
+        shutil.copytree(ROOT / "evals" / "workspace", ws, dirs_exist_ok=True)
     (ws / "prayog-skills").symlink_to(ROOT, target_is_directory=True)
     for mount in (".claude/skills", ".agents/skills"):
         (ws / mount).mkdir(parents=True, exist_ok=True)
@@ -159,11 +164,19 @@ def cmd_planted(args) -> int:
         stamp = time.strftime("%Y%m%d-%H%M%S")
         run_dir = Path(args.out).resolve() / f"planted-{spec['id']}--{args.runtime}--{args.model.replace('/', '_')}--{stamp}"
         ws = run_dir / "workspace"
-        build_workspace(ws)
-        cand = planted_mod.build(spec, ROOT, ws)
-        initiative = cand.parent.name
-        lines, session, prompt = [], None, f"/run-readiness {initiative}"
-        report = ws / "docs" / "readiness" / initiative / "report.md"
+        if spec.get("lane", "pm") == "spec":          # service repo beside its meta clone
+            cand = planted_mod.build(spec, ROOT, ws)
+            initiative = cand.parent.name
+            ws = cand.parents[3]
+            build_workspace(ws, template=False)
+            prompt = f"/review-spec {initiative}"
+        else:
+            build_workspace(ws)
+            cand = planted_mod.build(spec, ROOT, ws)
+            initiative = cand.parent.name
+            prompt = f"/run-readiness {initiative}"
+        lines, session = [], None
+        report = planted_mod.report_path(spec, ws, initiative)
         for _ in range(spec.get("max_turns", 6)):
             session, new, final = runners.turn(args.runtime, args.model, prompt, ws, session)
             lines += new

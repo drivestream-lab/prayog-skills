@@ -61,16 +61,16 @@ kinds:
           - block: step
             skill: write-spec
             role: tech-lead
-            produces: [spec, work-manifest]
+            produces: [spec, work-manifest, spec-questions, adr]
             next: write-tests
           - block: step
             skill: write-tests
             role: quality-engineer
-            produces: [tests]
+            produces: [tests, test-coverage]
             next: review-spec
           - block: review
             skill: review-spec
-            role: tech-lead
+            role: principal-engineer
             decision: tech-review
             next: spec
           - block: gate
@@ -142,16 +142,16 @@ kinds:
       - block: step
         skill: write-spec
         role: tech-lead
-        produces: [spec, work-manifest]
+        produces: [spec, work-manifest, spec-questions, adr]
         next: write-tests
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [tests]
+        produces: [tests, test-coverage]
         next: review-spec
       - block: review
         skill: review-spec
-        role: tech-lead
+        role: principal-engineer
         decision: tech-review
         next: spec
       - block: gate
@@ -201,16 +201,16 @@ kinds:
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [tests]
+        produces: [tests, test-coverage]
         next: write-spec
       - block: step
         skill: write-spec
         role: tech-lead
-        produces: [spec, work-manifest]
+        produces: [spec, work-manifest, spec-questions, adr]
         next: review-spec
       - block: review
         skill: review-spec
-        role: tech-lead
+        role: principal-engineer
         decision: tech-review
         next: spec
       - block: gate
@@ -308,7 +308,7 @@ kinds:
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [tests]
+        produces: [tests, test-coverage]
         next: build-wave
       - block: step
         skill: build-wave
@@ -412,7 +412,7 @@ kinds:
       - block: step
         skill: write-spec
         role: tech-lead
-        produces: [spec, work-manifest]
+        produces: [spec, work-manifest, spec-questions, adr]
         next: spec
       - block: gate
         id: spec
@@ -585,7 +585,7 @@ nodes:
     dispatch: orchestrated
     forge:
       commit_workspace: required
-    produces: [spec, work-manifest]
+    produces: [spec, work-manifest, spec-questions, adr]
     outcomes:
       pass: write-tests
       failed: stop
@@ -597,7 +597,7 @@ nodes:
     dispatch: manual
     forge:
       commit_workspace: required
-    produces: [tests]
+    produces: [tests, test-coverage]
     outcomes:
       pass: review-spec
       failed: stop
@@ -607,11 +607,13 @@ nodes:
     lane: spec
     profile: app
     dispatch: manual
+    produces: [spec-review]
     forge:
       commit_workspace: optional
     outcomes:
       pass: spec-pr-action
       findings: write-spec
+      product: write-prd
       failed: stop
 
   spec-pr-action:

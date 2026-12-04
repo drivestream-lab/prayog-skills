@@ -105,10 +105,14 @@ Refuse a document missing a required section, **naming the gap**:
   promote (`readiness_lint --post-promote`: rows, red team, the PM's promote
   decision, answers folded into the live PRD). Refuse on any `FAIL`, and
   show the signer its walk record.
-- spec: behaviour, interfaces, data, acceptance-tests, waves.
-  Refuse `ungrounded-prd` if `docs/grounding/{id}/report.md` is missing
-  on this service (or verdict is not **in** with blocking answers filled).
-- work-manifest: refuse a task without exit-criteria or proof
+- spec: run `python3 prayog-skills/scripts/spec_gate.py . {id}` in the
+  service repo and refuse on every `REFUSE` line. It runs `spec_lint`
+  (traceability, interfaces, decisions, ADRs, the work-manifest's tasks and
+  proofs), `tests_lint` (coverage and the red run) and `review_lint`, and
+  refuses `review-not-pass`, `adr-not-accepted`,
+  `unanswered-blocking-question` and `missing-artifact`. Then run
+  `python3 prayog-skills/scripts/walk_check.py --lane spec . {id}`; refuse
+  on any `FAIL`, and show the signer its walk record.
 
 After spec is signed, the work-manifest is protected: changing it reopens
 spec.
@@ -121,8 +125,8 @@ ok (already gone). Do not add a purge skill.
 | Gate | Delete if present |
 |---|---|
 | `prd` | Every `drop:` path `prd_gate.py` prints: `docs/readiness/{id}/`, a leftover `docs/prd/{id}/` or `docs/outline/{id}.md`, and — when the live PRD's manifest and frontmatter set `supersedes: INIT-…` — the superseded PRD (`superseded-prd`), named in the attestation `artifact-paths`. **Keep** `docs/prd/{id}.md` until `closure`. |
-| `spec` | `docs/grounding/{id}/` (`drop-at: spec-gate`). |
-| `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/`, then delete `{id}` spec, manifest, and `{id}` test dir (slice 2). |
+| `spec` | Every `drop:` path `spec_gate.py` prints (`drop-at: spec-gate`): the grounding report and questions, `docs/spec/{id}/questions.md` and `docs/spec/{id}/review.md`. **Keep** the spec, the work-manifest, the tests and the ADRs. |
+| `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/` (all but `coverage.md`, which is dropped, never folded), then delete `{id}` spec, manifest, and `{id}` test dir. |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
 
 ### LEARN clerk (walk-time)
@@ -142,7 +146,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | sign-gate |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the repository of this pull-request |
@@ -175,6 +179,9 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    dropped; fix it first with `/write-prd revise-live`). Drop every `drop:`
    path in the same change, including the PRD named by `supersedes:`
    (`superseded-prd`).
+10. At `spec`: `spec_gate.py . {id}` must print `PASS` and
+    `walk_check.py --lane spec . {id}` must pass. Drop every `drop:` path in
+    the same change.
 
 ## How to run
 

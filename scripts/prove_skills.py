@@ -127,6 +127,17 @@ def prove_review_spec(text: str, errors: list[str]) -> None:
         fail("review-spec: LEARN skill must accuse write-spec, not this reviewer", errors)
     if "handoff.forge" not in text or "body-from" not in text:
         fail("review-spec: missing v3 spec-pr forge baton", errors)
+    require_all(
+        "review-spec",
+        text,
+        ["## Sequence", "### Read scope", "Fresh context", "references/spec-checks.md", "review_lint.py",
+         "docs/spec/{id}/review.md", "verbatim", "back-to-pm", "unquoted-verdict", "wrong-next-step",
+         "comment-from", "borrowed-answer", "| role | principal-engineer |"],
+        errors,
+        label="v3 architecture",
+    )
+    prove_reference("review-spec/references/spec-checks.md",
+                    [f"**S{i} " for i in range(1, 11)] + ["critical", "should-fix", "back-to-pm"], errors)
 
 
 def prove_write_outline(text: str, errors: list[str]) -> None:
@@ -271,37 +282,30 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
     require_all(
         "write-spec",
         text,
-        ["behaviour", "interfaces", "data", "acceptance-tests", "waves"],
+        ["behaviour", "interfaces", "data", "decisions", "acceptance-tests", "waves", "manifest"],
         errors,
-        label="#50 section",
+        label="section",
     )
-    if "spec.md" not in text:
-        fail("write-spec: missing path spec.md", errors)
-    if "manifest.yaml" not in text:
-        fail("write-spec: missing path manifest.yaml", errors)
     require_all(
         "write-spec",
         text,
-        ["id", "title", "kind", "files", "context"],
+        ["docs/spec/{id}/spec.md", "docs/spec/{id}/manifest.yaml", "docs/spec/{id}/questions.md",
+         "{adr_dir}/adr-{nnnn}-{slug}.md", "docs/grounding/{id}/report.md", "## Sequence", "### Read scope",
+         "### Question message", "spec_lint.py", "adr_lint.py", "references/spec-schema.md", "references/adr.md",
+         "MADR 4.0", "principal-engineer", "ungrounded-prd", "prd-not-from-meta", "untraced-req",
+         "missing-interface", "unresolved-item", "unasked-owner-decision", "misrouted", "no-proof",
+         "thin-context", "borrowed-answer"],
         errors,
-        label="task field",
+        label="v3 architecture",
     )
-    if not (has_ci(text, "depends-on") or has_ci(text, "depends_on")):
-        fail("write-spec: missing task field depends-on/depends_on", errors)
-    if not (has_ci(text, "exit-criteria") or has_ci(text, "exit")):
-        fail("write-spec: missing task field exit-criteria/exit", errors)
-    if not has_ci(text, "proof"):
-        fail("write-spec: missing task field proof", errors)
-    if "{initiative}/{id}" not in text:
-        fail("write-spec: missing ticket match key {initiative}/{id}", errors)
-    if "area:" not in text and "area" not in text:
-        fail("write-spec: missing manifest area for domain-test fold", errors)
-    if "ungrounded-prd" not in text:
-        fail("write-spec: missing refuse ungrounded-prd", errors)
-    if "prd-not-from-meta" not in text:
-        fail("write-spec: missing refuse prd-not-from-meta", errors)
-    if "docs/grounding/{id}/report.md" not in text:
-        fail("write-spec: missing grounding report input", errors)
+    prove_reference("write-spec/references/spec-schema.md",
+                    ["{initiative}/{id}", "area", "depends_on", "exit", "proof", "context", "files",
+                     "apiVersion", "WorkManifest", "JSON", "traces", "resolves", "adr-required"], errors)
+    prove_reference("write-spec/references/adr.md",
+                    ["MADR 4.0", "Context and Problem Statement", "Decision Drivers", "Considered Options",
+                     "Decision Outcome", "Consequences", "Confirmation", "Pros and Cons of the Options",
+                     "More Information", "never edited", "supersedes", "adr-required", "tdd-only",
+                     "deferred-with-default", "behaviour"], errors)
 
 
 def prove_ground_prd(text: str, errors: list[str]) -> None:
@@ -314,14 +318,23 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
     require_all(
         "ground-prd",
         text,
-        ["in-or-out", "as-built", "questions"],
+        ["in-or-out", "as-built", "gaps", "impact", "harness", "risks", "questions", "manifest"],
         errors,
         label="section",
     )
+    require_all(
+        "ground-prd",
+        text,
+        ["## Sequence", "### Read scope", "### Question message", "ground_lint.py", "question-message.md",
+         "references/grounding.md", "misrouted", "unasked-product", "uncovered-id", "phantom-symbol",
+         "unsearched", "prd-findings", "changes_prd", "prd-not-from-meta", "ungrounded-prd", "borrowed-answer"],
+        errors,
+        label="v3 architecture",
+    )
     if "prd-not-from-meta" not in text:
         fail("ground-prd: missing refuse prd-not-from-meta", errors)
-    if "Graphify" not in text and "graphify" not in text.lower():
-        fail("ground-prd: must refuse Graphify", errors)
+    if "code-graph tool" not in text:
+        fail("ground-prd: must not require a code-graph tool", errors)
     if "ungrounded-prd" not in text:
         fail("ground-prd: must name ungrounded-prd for write-spec", errors)
     if "spec-gate" not in text:
@@ -358,7 +371,8 @@ def prove_sync_tickets(text: str, errors: list[str]) -> None:
 def prove_sign_gate(text: str, errors: list[str]) -> None:
     if "cites-superseded-prd" not in text:
         fail("sign-gate: prd gate must refuse dropping a PRD another live PRD builds on", errors)
-    for code in ("prd_gate.py", "walk_check.py", "--post-promote", "promote-without-readiness", "unpromoted-prd", "drop:"):
+    for code in ("prd_gate.py", "walk_check.py", "--post-promote", "promote-without-readiness", "unpromoted-prd", "drop:",
+                 "spec_gate.py", "--lane spec", "review-not-pass", "adr-not-accepted"):
         if code not in text:
             fail(f"sign-gate: prd gate must carry {code}", errors)
     if "superseded-prd" not in text or "supersedes:" not in text:
@@ -419,10 +433,10 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
         fail("sign-gate: missing refuse unanswered-blocking-question", errors)
     if "unred-teamed-prd" not in text:
         fail("sign-gate: missing refuse unred-teamed-prd", errors)
-    if "docs/grounding/{id}/" not in text:
-        fail("sign-gate: spec gate must drop docs/grounding/{id}/", errors)
-    if "ungrounded-prd" not in text:
-        fail("sign-gate: spec gate must refuse ungrounded-prd", errors)
+    if "drop-at: spec-gate" not in text or "docs/spec/{id}/review.md" not in text:
+        fail("sign-gate: spec gate must drop the spec-gate papers spec_gate.py prints", errors)
+    if "spec_lint" not in text:
+        fail("sign-gate: spec gate must run spec_lint (which refuses ungrounded-prd)", errors)
     if "docs/prd/{id}/" not in text:
         fail("sign-gate: prd gate must drop leftover candidate folder", errors)
     if "closure" not in text.lower() or "docs/prd/{id}.md" not in text:
@@ -613,6 +627,15 @@ def prove_write_tests(text: str, errors: list[str]) -> None:
         fail("write-tests: missing path tests/acceptance/{id}/", errors)
     if "fold" not in text.lower() or "tests/acceptance/{area}/" not in text:
         fail("write-tests: must fold into tests/acceptance/{area}/ at last sign", errors)
+    require_all(
+        "write-tests",
+        text,
+        ["## Sequence", "### Read scope", "tests_lint.py", "tests/acceptance/{id}/coverage.md", "red run",
+         "passes_already", "uncovered", "no-red-run", "phantom-test", "outside-dir", "bad-cover", "unspecified",
+         "in a fresh chat", "borrowed-answer", "| role | quality-engineer |"],
+        errors,
+        label="v3 architecture",
+    )
 
 
 def prove_claude_frontmatter(name: str, text: str, errors: list[str]) -> None:

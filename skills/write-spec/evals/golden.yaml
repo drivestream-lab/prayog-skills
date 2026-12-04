@@ -1,14 +1,13 @@
 skill: write-spec
 role: tech-lead
-produces: [spec, work-manifest]
+produces: [spec, work-manifest, spec-questions, adr]
 cases:
   - id: required-spec-and-manifest
     type: golden
     grader: deterministic
     inputs:
       initiative_id: INIT-WS-001
-      repo: example-app
-      prd_path: docs/prd/INIT-WS-001.md
+      grounding: in-pass
     required_properties:
       - kind: artifact-path
         artifact: spec
@@ -16,11 +15,17 @@ cases:
       - kind: artifact-path
         artifact: work-manifest
         path: docs/spec/{id}/manifest.yaml
+      - kind: artifact-path
+        artifact: spec-questions
+        path: docs/spec/{id}/questions.md
+      - kind: artifact-path
+        artifact: adr
+        path: "{adr_dir}/adr-{nnnn}-{slug}.md"
       - kind: stamp-field
         field: skill
         equals: write-spec
       - kind: stamp-field
         field: contract-version
         equals: "3"
-      - kind: schema
-        name: work-manifest
+      - kind: section
+        names: [behaviour, interfaces, data, decisions, acceptance-tests, waves, manifest]

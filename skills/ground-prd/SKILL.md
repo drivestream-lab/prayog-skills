@@ -1,10 +1,11 @@
 ---
 name: ground-prd
 description: >-
-  Map the approved PRD onto this service repo's as-built code. Record in
-  or out, cite files, and raise product questions back to the PM. Use after
-  the prd gate, before write-spec. Principal-engineer. Does not write the
-  spec or the PRD.
+  Map the approved live PRD onto this service repo as it exists today:
+  every CAP, REQ and contract in or out with evidence from the code, every
+  open item routed, user-visible questions to the PM. Writes
+  docs/grounding/{id}/. Use on each service after the prd gate, before
+  write-spec. One skill for a person and an agent.
 disable-model-invocation: true
 ---
 
@@ -12,91 +13,111 @@ disable-model-invocation: true
 
 ## Job
 
-Principal engineer maps the **approved live PRD** onto **this repo as it
-exists today**. Product-manager answers user-visible questions. Tech-lead
-does not draft a spec until this report is `in` with no unanswered
-blocking rows.
+The principal engineer maps the **approved live PRD** onto **this repo as it
+is today**, so the spec is written against facts, not guesses. For every
+PRD id the repo is either **in** (it must build or change something, with
+the code that exists now as evidence) or **out** (with why). Every open item
+found on the way is **routed**: product and domain items go to the PM as
+questions; engineering items stay in the lane for `/write-spec`; mechanical
+fixes are noted. Engineering decisions are never put to the PM
+(`misrouted`, see `prayog-skills/references/manifest-core.md`).
 
-This is the spec lane. It is **not** `/run-readiness` (that is PM quality
-on meta). Do not score candidates. Do not promote. Do not invent Graphify
-or a codegraph provider.
+This is not `/run-readiness` (PM quality on meta): do not score the PRD, do
+not redraft it, do not write the spec.
 
-Two outputs:
+Outputs (contract paths, walk-time, dropped at the spec gate):
 
 - **grounding-report** → `docs/grounding/{id}/report.md`
-- **grounding-questions** → `docs/grounding/{id}/questions.md`
+- **grounding-questions** → `docs/grounding/{id}/questions.md` (only when
+  there are product or domain items)
 
-Do not write `docs/prd/{id}.md`. Do not write `docs/spec/{id}/`. Do not
-edit `src/` or tests.
+## Sequence (every model, every runtime)
 
-## Inputs
+Follow these steps in order. They are not advice.
 
-1. Initiative id (`{id}`) and **this** service repo.
-2. Approved PRD from **meta `develop`**, not a `docs/prd/{id}.md` that
-   lives in this service tree. Resolve in this order and **fail closed**
-   if none exist:
-   1. Sibling clone `../<slug>-meta/docs/prd/{id}.md` (programme layout).
-   2. `gh` (or the forge) of the meta repo on `develop` at
-      `docs/prd/{id}.md`.
-3. Profile `source_roots` and an as-built file if the profile names one.
-4. Enforcement profile — `mandate` or `github`.
+1. **Resolve the PRD.** Read the live PRD from the sibling meta clone,
+   `../<meta>/docs/prd/{id}.md`, on `develop`. A `docs/prd/{id}.md` inside
+   this service tree is `prd-not-from-meta`; no live PRD is
+   `ungrounded-prd`. Stop on either.
+2. **Read the repo's layout** from `.harness/profile.yaml`: `source_roots`,
+   the tests directories, `adr_dir`, the as-built file if it names one. Read
+   only what § Read scope allows.
+3. **Map, id by id.** For every CAP, REQ and CTR in the PRD manifest, run
+   G1–G4 in [references/grounding.md](references/grounding.md): in or out;
+   for in, the **evidence** (path and symbol that exist now) or, when
+   nothing exists yet, the paths you **searched**. Never cite a path or
+   symbol you did not open.
+4. **Assess the repo:** G5 (gaps, impact, harness, risks) against what the
+   in ids need.
+5. **Route every open item** with G6: `product`, `domain`, `engineering` or
+   `auto-fix`. Only `product` and `domain` become questions.
+6. **Ask** the product and domain questions, one per turn, in the
+   § Question message format. `blocks: true` only when `/write-spec` would
+   otherwise guess what a user sees, is refused, or keeps after a failure.
+   Clerk each answer into `questions.md` before the next question. Mark the
+   item `changes_prd: true` when the answer changes what the PRD says.
+7. **Write** the report and its `## manifest` (§ Manifest); set the verdict
+   from the facts (G7).
+8. **Validate.** Run `python3 prayog-skills/scripts/ground_lint.py
+   docs/grounding/{id}/report.md` and fix every finding. Then stop and name
+   the next step (§ Verdict and next step).
 
-A run that cites only the PRD text, with no path under `source_roots`,
-is a failed run for verdict **in**.
+### Read scope
 
-## Verdict
+Read only: the live PRD on the meta clone, this repo's `source_roots`, its
+tests directories, its `docs/specification/` (as-built, ADRs), its
+`.harness/profile.yaml`, `AGENTS.md`, `README.md` and its build manifest
+(`pyproject.toml`, `package.json` or equivalent), and this initiative's own
+`docs/grounding/{id}/`. Never other initiatives' grounding or specs,
+`_compare/`, chat or agent transcripts, or the skills repo's `tests/`
+(`borrowed-answer`). Run the validator; do not read its source to learn a
+format. Declare every file read in the manifest `read` list.
 
-| Verdict | Next |
-|---|---|
-| **in** | This repo must implement one or more CAP/REQ. Write the report. Raise questions. |
-| **out** | This repo is not affected. Write why (cite PRD ids + what this repo owns). Stop. Do not call `/write-spec`. |
-| **needs-input** | `in`, but a `blocks: true` row has an empty `answer`. Stop. PM fills `questions.md`. Re-run this skill. Do not call `/write-spec`. |
+### Question message
 
-`/write-spec` refuses `ungrounded-prd` when this report is missing, is
-`out`, or has unanswered blocking questions.
+Use `prayog-skills/references/question-message.md` for every question:
+full body in chat (question, scenario and example built from **this** PRD
+and this repo, options with pros and cons, recommendation and why), then
+the runtime's question tool when it has one, then end the turn. `raiser`
+is `principal-engineer`. At most 10 questions.
 
-## Required sections (report)
+## Verdict and next step
 
-`in-or-out`, `as-built`, `questions`. Removing one fails with the
-section named.
+`ground_lint.py` derives the verdict and outcome from the facts; declare the
+same ones.
 
-`in-or-out` must name CAP/REQ this repo owns, or why **out**.
-`as-built` must quote **this clone**: path, symbol, or test name for
-each in-scope CAP, or `absent` with the path that was searched.
-`questions` may be `none` only when no user-visible outcome is still
-guessed.
+| Facts (in this order) | `verdict` | Outcome → next |
+|---|---|---|
+| no PRD id is in for this repo | `out` | `out` → stop; this repo writes no spec |
+| a `blocks: true` question has an empty `answer` | `needs-input` | `needs-input` → the PM answers in `questions.md`, then re-run this skill |
+| an answered item says `changes_prd: true` and the live PRD carries no `{source_stage: grounding, q, repo}` decision for it | `in` | `prd-findings` → the PM runs `/write-prd` revise-live on meta, then re-run this skill |
+| otherwise | `in` | `pass` → `/write-spec` |
 
-## Questions (PM loop)
+When the verdict is `needs-input`, also post the unanswered blocking rows on
+the meta PRD pull request as one comment (`body-from` this questions file;
+evidence off-tree).
 
-Each row uses `records.question`. Persist in `questions.md`. Cap **10**.
-`raiser` is **principal-engineer**.
+## Manifest
 
-`blocks: true` only when `/write-spec` would guess a **user-visible
-product outcome** (what the user sees, what is refused, what remains
-after a failed attempt). Protocol, field names, retry, and module layout
-are `blocks: false` (spec HOW).
+The report ends with `## manifest`: one fenced `json` block. Fields, rules
+and an example are in [references/grounding.md](references/grounding.md)
+§ Manifest. Shared fields (`read`, `handoff`) follow
+`prayog-skills/references/manifest-core.md`.
 
-The PM fills `answer` in this file. Writing the choice only into chat
-does not count. After answers that change WHAT, the PM **revise-live**s
-the PRD on meta (`/write-prd`); then re-run this skill.
-
-When `needs-input`, also put the same unanswered blocking rows on the
-**meta PRD pull-request** as a comment (`body-from` this questions file).
-That comment is evidence-off-tree. Do not invent `pr-body.md`. Do not
-open a spec PR.
+Required report sections: `in-or-out`, `as-built`, `gaps`, `impact`,
+`harness`, `risks`, `questions`, `manifest`.
 
 ## Stamp
 
-Write these fields on both files. `skill` is this skill.
-`contract-version` is 3.
+Write these fields on both files. `contract-version` is 3.
 
 | Field | Value |
 |---|---|
 | contract-version | 3 |
 | skill | ground-prd |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
-| kind | a contract kind (`initiative` on this walk). Never `feature`. |
+| kind | a contract kind (`initiative` on this walk) |
 | repo | `owner/name` of **this** service repo |
 | role | principal-engineer |
 | lane | spec (from `delivery-contract.yaml` lanes) |
@@ -104,33 +125,27 @@ Write these fields on both files. `skill` is this skill.
 
 ## NON-NEGOTIABLE
 
-1. Write only the two grounding paths. Do not edit the PRD. Do not write
-   the spec, tests, or production code.
-2. Include `in-or-out`, `as-built`, `questions`. Name any gap.
-3. Read the PRD from meta `develop`. A `docs/prd/{id}.md` that exists
-   only in this service clone is `prd-not-from-meta`.
-4. Do not require Graphify, a codegraph CLI, or v2 `engg-reviews`.
-5. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.
-6. Same skill for a person and an agent.
-7. `sign-gate` at `spec` deletes this directory (`drop-at: spec-gate`).
-8. Clerk `answer` into `questions.md`. Chat-only clerking is a failed run.
-9. Do not call `/write-spec` while blocking `answer` rows are empty.
+1. Write only `docs/grounding/{id}/`. Do not edit the PRD, the spec,
+   tests or production code.
+2. Every PRD CAP, REQ and CTR appears in the manifest (`uncovered-id`).
+3. Cite only paths and symbols that exist in this clone (`missing-path`,
+   `phantom-symbol`); an in id with nothing built yet names the paths
+   searched (`unsearched`).
+4. Route every open item; engineering items never become PM questions, and
+   product items are never decided here (`misrouted`, `unasked-product`).
+5. Clerk every answer into `questions.md`; chat-only answers do not count.
+6. Do not call `/write-spec` unless the outcome is `pass`.
+7. Do not require a code-graph tool; read the code.
+8. Same skill for a person and an agent.
+9. `sign-gate` at the spec gate deletes `docs/grounding/{id}/`
+   (`drop-at: spec-gate`).
 
 ## How to run
 
-**Person.** Open this `SKILL.md` in the **service** repo. Resolve the
-PRD from meta. Read `source_roots`. Write the report and question log.
-Verdict `out` → stop. Verdict `needs-input` → comment on the meta PRD
-PR, wait for the PM, re-run. Verdict `in` and questions answered →
-`/write-spec`.
+**Person.** Open this `SKILL.md` in the **service** repo, with the meta
+clone beside it. Follow § Sequence.
 
-**Agent.** Same steps. Same paths. Same stamp.
-
-## This pin
-
-This skill owns spec-lane grounding. Frozen v0.5.6 `/prd-codebase-map`
-and `/post-product-questions` are **not** on this tree. Catalogue-only
-seams stay on meta `/run-readiness`. As-built lives here.
+**Agent.** Same steps, same paths, same stamp.
 
 ## Enforcement profiles
 

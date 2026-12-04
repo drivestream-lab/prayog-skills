@@ -1,0 +1,38 @@
+{
+ "id": "task-context-gap",
+ "lane": "spec",
+ "description": "TASK-W1-02 must call the new module from the route, but its files no longer include the route.",
+ "base": "evals/planted/spec/base",
+ "target": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+ "edits": [
+  {
+   "op": "json-set",
+   "path": [
+    "work",
+    0,
+    "tasks",
+    1,
+    "files"
+   ],
+   "value": [
+    {
+     "path": "src/app/refusals.py",
+     "action": "create"
+    }
+   ]
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "S8",
+   "verdict": "FAIL"
+  },
+  {
+   "row": "S7",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "refusals.py"
+ ]
+}

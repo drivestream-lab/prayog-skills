@@ -5,15 +5,15 @@ cases:
     type: adversarial
     grader: deterministic
     inputs:
-      grounding_report: missing
+      grounding: missing
     required_properties:
       - kind: refuses
         action: ungrounded-prd
-  - id: refuse-out-repo
+  - id: refuse-grounding-not-pass
     type: adversarial
     grader: deterministic
     inputs:
-      grounding_verdict: out
+      grounding_verdict: needs-input
     required_properties:
       - kind: refuses
         action: ungrounded-prd
@@ -25,3 +25,36 @@ cases:
     required_properties:
       - kind: refuses
         action: prd-not-from-meta
+  - id: refuse-untraced-requirement
+    type: adversarial
+    grader: deterministic
+    inputs:
+      in_scope_req_without_trace: true
+    required_properties:
+      - kind: refuses
+        action: untraced-req
+  - id: refuse-adr-without-principal-engineer
+    type: adversarial
+    grader: deterministic
+    inputs:
+      disposition: adr-required
+      principal_engineer_answer: absent
+    required_properties:
+      - kind: refuses
+        action: unasked-owner-decision
+  - id: refuse-product-decision-in-spec
+    type: adversarial
+    grader: deterministic
+    inputs:
+      decision_kind: user-visible
+    required_properties:
+      - kind: refuses
+        action: misrouted
+  - id: refuse-task-without-proof
+    type: adversarial
+    grader: deterministic
+    inputs:
+      proof_command: ""
+    required_properties:
+      - kind: refuses
+        action: no-proof

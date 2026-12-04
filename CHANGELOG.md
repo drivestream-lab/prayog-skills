@@ -7,6 +7,59 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — spec lane on the v3 prompt architecture (in progress)
+
+- Contract: quality-engineer joins the spec lane; spec-lane vocabularies
+  (`cap_verdict`, `contract_role`, `ground_verdict`, `route`,
+  `adr_disposition`, `adr_status`, `file_action`, `proof_kind`, `red_result`,
+  `review_action`), the `grounding` source stage, `ground_outcome` / `review_outcome`;
+  artifacts `spec-questions`, `spec-review`, `adr` (MADR 4.0, keep-on-develop),
+  `test-coverage`; review-spec `product` outcome back to write-prd. The lock
+  carries profile layouts and artifact paths.
+- `/ground-prd` rewritten: fixed sequence G1–G7 (ownership, as-built evidence,
+  contracts, fit, assessment, routing, verdict), read scope, question message,
+  manifest; `ground_lint.py` checks coverage of every PRD id, that cited paths
+  and symbols exist, routing (`misrouted`, `unasked-product`), the questions
+  log, and derives the verdict and outcome (`prd-findings` → revise-live).
+- `/write-spec` rewritten: fixed sequence (gate on grounding, scope,
+  behaviour, interfaces and data, decisions, acceptance tests, waves);
+  absorbs v2 feasibility, technical review and implementation plan. ADRs follow
+  MADR 4.0 (`references/adr.md`: qualification rubric with a grounded
+  behaviour difference, `tdd-only` / `deferred-with-default`, accepted ADRs
+  never edited); ADR decisions are the principal engineer's, asked through
+  `docs/spec/{id}/questions.md`. The work-manifest is written as JSON (valid
+  YAML). `spec_lint.py` checks traceability, interfaces, decisions, ADR
+  ownership and the work-manifest (files, context, dependencies, proof);
+  `adr_lint.py` checks MADR structure.
+- `/write-tests` rewritten: tests written before the build, one or more per
+  acceptance item and task proof, **run red** (every test fails now or is
+  declared `passes_already` with why); `coverage.md` declares it.
+  `tests_lint.py` checks coverage, that test files and names exist, and the red
+  run. `coverage.md` is dropped at the fold, never folded.
+- `/review-spec` rewritten as the spec-lane judge: fresh context, rows S1–S10
+  (`references/spec-checks.md`) each with a verbatim quote, next step derived
+  (`pass` / `findings` / `back-to-pm`); the reviewer is the principal
+  engineer, not the tech lead who wrote the spec. `review_lint.py` checks that
+  every quote occurs in its source file, severities, lint evidence and the
+  next step. Spec-lane planted defects (`evals/planted/spec/`): a task context
+  gap, a fake ADR, a test that cannot fail, a REQ dropped in prose, a product
+  decision in the spec.
+- `spec_gate.py REPO ID`: the spec gate per service — runs spec_lint,
+  tests_lint and review_lint; refuses `review-not-pass`, `adr-not-accepted`,
+  open blocking questions, missing artifacts; prints the spec-gate drop paths.
+  `walk_check.py --lane spec` gives the spec-lane walk record. sign-gate at
+  `spec` requires both.
+- Contract `close.drop` gains `spec-gate` (grounding, spec questions, spec
+  review) and drops `test-coverage` at the last wave.
+- Removed: `workmanifest_contract.py`, `references/workmanifest-contract.md`
+  and its fixtures (replaced by `spec_lint.py` and `spec-schema.md`);
+  `verify_coverage_query.py` (depended on it, used by no v3 skill);
+  `adr_boundary_lint.py` (regex on meaning; replaced by `adr_lint.py` and the
+  judge).
+- write-prd revise-live records grounding answers as
+  `{source_stage: grounding, q, repo}`; prd_lint and decision ownership accept
+  them.
+
 ## [3.0.0-rc.6] — 2026-12-04
 
 Pre-release on `contract-v3` (not `main`). PM lane on the v3 prompt

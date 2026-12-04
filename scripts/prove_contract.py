@@ -85,6 +85,10 @@ EXPECTED_ARTIFACTS = {
         "spec-gate",
     ),
     "finding": ("meta", "docs/spike/{id}.md", "walk-time", "closure"),
+    "spec-questions": ("service", "docs/spec/{id}/questions.md", "walk-time", "spec-gate"),
+    "spec-review": ("service", "docs/spec/{id}/review.md", "walk-time", "spec-gate"),
+    "adr": ("service", "{adr_dir}/adr-{nnnn}-{slug}.md", "keep-on-develop", None),
+    "test-coverage": ("service", "tests/acceptance/{id}/coverage.md", "walk-time", "last-wave"),
     "spec": ("service", "docs/spec/{id}/spec.md", "walk-time", "last-wave"),
     "work-manifest": (
         "service",
@@ -634,14 +638,18 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             continue
         if node.get("lane") != lane_of.get(name):
             fail(f"workflow node {name} lane {node.get('lane')!r} != contract lane {lane_of.get(name)!r}", errors)
-    ro = ((contract.get("handoff") or {}).get("readiness_outcome") or {})
-    actions = ((contract.get("manifest") or {}).get("vocab") or {}).get("recommend_action") or []
-    if set(ro) != set(actions):
-        fail("handoff.readiness_outcome must map every recommend_action", errors)
-    rr = (nodes.get("run-readiness") or {}).get("outcomes") or {}
-    for action, outcome in ro.items():
-        if outcome not in rr:
-            fail(f"readiness action {action} maps to outcome {outcome!r} missing from run-readiness", errors)
+    vocab = (contract.get("manifest") or {}).get("vocab") or {}
+    # each judge / verdict vocabulary maps to outcomes the workflow node has
+    for key, vocab_key, extra, node in (("readiness_outcome", "recommend_action", set(), "run-readiness"),
+                                        ("ground_outcome", "ground_verdict", {"prd-findings"}, "ground-prd"),
+                                        ("review_outcome", "review_action", set(), "review-spec")):
+        mapping = (contract.get("handoff") or {}).get(key) or {}
+        if set(mapping) != set(vocab.get(vocab_key) or []) | extra:
+            fail(f"handoff.{key} must map every {vocab_key}{' and ' + ', '.join(sorted(extra)) if extra else ''}", errors)
+        outcomes = (nodes.get(node) or {}).get("outcomes") or {}
+        for k, outcome in mapping.items():
+            if outcome not in outcomes:
+                fail(f"handoff.{key} {k} maps to outcome {outcome!r} missing from {node}", errors)
     banned = set()
     for name in ("product-terms.txt", "walk-flavour-terms.txt"):
         banned |= {t.strip().lower() for t in (ROOT / "tests" / name).read_text(encoding="utf-8").splitlines()

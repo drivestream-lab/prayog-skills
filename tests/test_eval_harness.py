@@ -145,9 +145,18 @@ class MustAskTest(unittest.TestCase):
 
 class PlantedTest(unittest.TestCase):
     def test_every_spec_stays_lint_clean(self) -> None:
-        for sp in sorted((ROOT / "evals" / "planted").glob("*.json")):
+        for sp in sorted(p for p in (ROOT / "evals" / "planted").rglob("*.json") if "base" not in p.parts):
             with self.subTest(spec=sp.name), tempfile.TemporaryDirectory() as d:
                 planted.build(json.loads(sp.read_text(encoding="utf-8")), ROOT, Path(d))
+
+    def test_spec_lane_detected_reads_review_rows(self) -> None:
+        spec = {"lane": "spec", "expect_any": [{"row": "S5", "verdict": "FAIL"}], "quote_has": ["is not None"]}
+        with tempfile.TemporaryDirectory() as d:
+            report = Path(d) / "review.md"
+            report.write_text("## manifest\n```json\n" + json.dumps(
+                {"rows": {"S5": {"verdict": "FAIL", "quote": 'assert submit_name("") is not None'}}}) + "\n```\n",
+                encoding="utf-8")
+            self.assertTrue(planted.detected(spec, report)["detected"])
 
     def test_detected_reads_the_report(self) -> None:
         spec = {"expect_any": [{"row": "H1", "verdict": "FAIL"}]}

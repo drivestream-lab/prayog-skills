@@ -1,0 +1,1196 @@
+[
+ {
+  "name": "ground good-in",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md"
+ },
+ {
+  "name": "ground good-needs-input",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/grounding/INIT-FX-030/questions.md",
+    "old": "- answer: A \u2014 the reason under the field",
+    "new": "- answer:"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "verdict"
+    ],
+    "value": "needs-input"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "handoff"
+    ],
+    "value": {
+     "stage": "ground-prd",
+     "outcome": "needs-input",
+     "next": "ground-prd"
+    }
+   }
+  ]
+ },
+ {
+  "name": "ground good-prd-findings",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "items",
+     0,
+     "changes_prd"
+    ],
+    "value": true
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "handoff"
+    ],
+    "value": {
+     "stage": "ground-prd",
+     "outcome": "findings",
+     "next": "write-prd"
+    }
+   }
+  ]
+ },
+ {
+  "name": "ground good-carried",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "items",
+     0,
+     "changes_prd"
+    ],
+    "value": true
+   },
+   {
+    "op": "manifest-append",
+    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "path": [
+     "decisions"
+    ],
+    "value": {
+     "id": "D-09",
+     "kind": "user-visible",
+     "source_stage": "grounding",
+     "q": "Q1",
+     "repo": "drivestream-lab/fx-api"
+    }
+   }
+  ]
+ },
+ {
+  "name": "ground good-out",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "caps"
+    ],
+    "value": [
+     {
+      "id": "CAP-01",
+      "verdict": "out",
+      "why": "another repo owns it"
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "reqs"
+    ],
+    "value": [
+     {
+      "id": "REQ-01",
+      "cap": "CAP-01",
+      "verdict": "out",
+      "why": "built elsewhere"
+     },
+     {
+      "id": "REQ-02",
+      "cap": "CAP-01",
+      "verdict": "out",
+      "why": "built elsewhere"
+     },
+     {
+      "id": "REQ-03",
+      "cap": "CAP-01",
+      "verdict": "out",
+      "why": "built elsewhere"
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "contracts"
+    ],
+    "value": [
+     {
+      "id": "CTR-01",
+      "role": "none"
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "items"
+    ],
+    "value": []
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "verdict"
+    ],
+    "value": "out"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "handoff"
+    ],
+    "value": {
+     "stage": "ground-prd",
+     "outcome": "out",
+     "next": "stop"
+    }
+   },
+   {
+    "op": "delete",
+    "file": "fx-api/docs/grounding/INIT-FX-030/questions.md"
+   }
+  ]
+ },
+ {
+  "name": "ground uncovered-id",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "reqs",
+     2
+    ]
+   }
+  ],
+  "expect": "uncovered-id"
+ },
+ {
+  "name": "ground missing-path",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "reqs",
+     0,
+     "evidence",
+     0,
+     "path"
+    ],
+    "value": "src/app/nope.py"
+   }
+  ],
+  "expect": "missing-path"
+ },
+ {
+  "name": "ground phantom-symbol",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "reqs",
+     0,
+     "evidence",
+     0,
+     "symbol"
+    ],
+    "value": "refuse_name"
+   }
+  ],
+  "expect": "phantom-symbol"
+ },
+ {
+  "name": "ground unsearched",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "reqs",
+     1,
+     "searched"
+    ],
+    "value": []
+   }
+  ],
+  "expect": "unsearched"
+ },
+ {
+  "name": "ground misrouted",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "items",
+     0,
+     "route"
+    ],
+    "value": "engineering"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "items",
+     0,
+     "for_spec"
+    ],
+    "value": "x"
+   }
+  ],
+  "expect": "misrouted"
+ },
+ {
+  "name": "ground unasked-product",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "items",
+     0,
+     "q"
+    ],
+    "value": "Q9"
+   }
+  ],
+  "expect": "unasked-product"
+ },
+ {
+  "name": "ground wrong-verdict",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/grounding/INIT-FX-030/questions.md",
+    "old": "- answer: A \u2014 the reason under the field",
+    "new": "- answer:"
+   }
+  ],
+  "expect": "wrong-verdict"
+ },
+ {
+  "name": "ground prd-escape",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "items",
+     0,
+     "changes_prd"
+    ],
+    "value": true
+   }
+  ],
+  "expect": "wrong-verdict"
+ },
+ {
+  "name": "ground out-without-why",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "reqs",
+     2
+    ],
+    "value": {
+     "id": "REQ-03",
+     "cap": "CAP-01",
+     "verdict": "out",
+     "why": ""
+    }
+   }
+  ],
+  "expect": "out-without-why"
+ },
+ {
+  "name": "ground prd-in-service",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "copy",
+    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "to": "fx-api/docs/prd/INIT-FX-030.md"
+   }
+  ],
+  "expect": "prd-not-from-meta"
+ },
+ {
+  "name": "ground borrowed-answer",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "read"
+    ],
+    "value": "../fx-meta/docs/prd/INIT-FX-999.md"
+   }
+  ],
+  "expect": "borrowed-answer"
+ },
+ {
+  "name": "spec good",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md"
+ },
+ {
+  "name": "spec untraced-req",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "traces",
+     2
+    ]
+   }
+  ],
+  "expect": "untraced-req"
+ },
+ {
+  "name": "spec missing-interface",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "interfaces"
+    ],
+    "value": []
+   }
+  ],
+  "expect": "missing-interface"
+ },
+ {
+  "name": "spec unresolved-item",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "decisions",
+     0,
+     "resolves"
+    ],
+    "value": []
+   }
+  ],
+  "expect": "unresolved-item"
+ },
+ {
+  "name": "spec adr-not-asked",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "old": "- answer: A \u2014 typed error body",
+    "new": "- answer:"
+   }
+  ],
+  "expect": "unasked-owner-decision"
+ },
+ {
+  "name": "spec adr-one-option",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md",
+    "old": "* status code only\n",
+    "new": ""
+   }
+  ],
+  "expect": "thin-options"
+ },
+ {
+  "name": "spec misrouted",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "decisions"
+    ],
+    "value": {
+     "id": "SD-03",
+     "kind": "user-visible",
+     "disposition": "tdd-only",
+     "rationale": "x"
+    }
+   }
+  ],
+  "expect": "misrouted"
+ },
+ {
+  "name": "spec thin-context",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "work",
+     0,
+     "tasks",
+     0,
+     "context",
+     "spec-sections"
+    ],
+    "value": [
+     "nope"
+    ]
+   }
+  ],
+  "expect": "thin-context"
+ },
+ {
+  "name": "spec bad-file-action",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "work",
+     0,
+     "tasks",
+     0,
+     "files",
+     0,
+     "path"
+    ],
+    "value": "src/app/missing.py"
+   }
+  ],
+  "expect": "bad-file-action"
+ },
+ {
+  "name": "spec no-proof",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "work",
+     0,
+     "tasks",
+     1,
+     "exit",
+     "proof",
+     "command"
+    ],
+    "value": ""
+   }
+  ],
+  "expect": "no-proof"
+ },
+ {
+  "name": "spec dependency-cycle",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "work",
+     0,
+     "tasks",
+     0,
+     "depends_on"
+    ],
+    "value": [
+     "TASK-W1-02"
+    ]
+   }
+  ],
+  "expect": "bad-dependency"
+ },
+ {
+  "name": "spec ungrounded",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/grounding/INIT-FX-030/questions.md",
+    "old": "- answer: A \u2014 the reason under the field",
+    "new": "- answer:"
+   }
+  ],
+  "expect": "ungrounded-prd"
+ },
+ {
+  "name": "spec yaml-manifest",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "write",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "text": "apiVersion: prayog/v1\nkind: WorkManifest\n"
+   }
+  ],
+  "expect": "bad-work-manifest"
+ },
+ {
+  "name": "tests good",
+  "run": "tests_lint",
+  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md"
+ },
+ {
+  "name": "tests uncovered",
+  "run": "tests_lint",
+  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "path": [
+     "tests",
+     2
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "path": [
+     "red_run",
+     "failing"
+    ],
+    "value": [
+     "T-02"
+    ]
+   }
+  ],
+  "expect": "uncovered"
+ },
+ {
+  "name": "tests not-red",
+  "run": "tests_lint",
+  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "path": [
+     "red_run",
+     "result"
+    ],
+    "value": "passed"
+   }
+  ],
+  "expect": "no-red-run"
+ },
+ {
+  "name": "tests red-gap",
+  "run": "tests_lint",
+  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "path": [
+     "red_run",
+     "failing"
+    ],
+    "value": [
+     "T-02"
+    ]
+   }
+  ],
+  "expect": "no-red-run"
+ },
+ {
+  "name": "tests phantom-test",
+  "run": "tests_lint",
+  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "path": [
+     "tests",
+     0,
+     "name"
+    ],
+    "value": "test_missing"
+   }
+  ],
+  "expect": "phantom-test"
+ },
+ {
+  "name": "tests outside-dir",
+  "run": "tests_lint",
+  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "path": [
+     "tests",
+     0,
+     "file"
+    ],
+    "value": "tests/unit/test_routes.py"
+   }
+  ],
+  "expect": "outside-dir"
+ },
+ {
+  "name": "tests bad-cover",
+  "run": "tests_lint",
+  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "path": [
+     "tests",
+     0,
+     "covers"
+    ],
+    "value": [
+     "AT-01",
+     "AT-99"
+    ]
+   }
+  ],
+  "expect": "bad-cover"
+ },
+ {
+  "name": "tests unspecified",
+  "run": "tests_lint",
+  "target": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "traces",
+     2
+    ]
+   }
+  ],
+  "expect": "unspecified"
+ },
+ {
+  "name": "review good",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md"
+ },
+ {
+  "name": "review good-findings",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "severity"
+    ],
+    "value": "critical"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "recommend"
+    ],
+    "value": {
+     "action": "findings",
+     "reasons": [
+      {
+       "id": "1",
+       "text": "S8: a task context omits a module"
+      }
+     ]
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "handoff"
+    ],
+    "value": {
+     "stage": "review-spec",
+     "outcome": "findings",
+     "next": "write-spec"
+    }
+   }
+  ]
+ },
+ {
+  "name": "review good-back-to-pm",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S10",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S10",
+     "severity"
+    ],
+    "value": "critical"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "recommend"
+    ],
+    "value": {
+     "action": "back-to-pm",
+     "reasons": [
+      {
+       "id": "1",
+       "text": "S10: a product choice"
+      }
+     ]
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "handoff"
+    ],
+    "value": {
+     "stage": "review-spec",
+     "outcome": "product",
+     "next": "write-prd"
+    }
+   }
+  ]
+ },
+ {
+  "name": "review paraphrased-quote",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S1",
+     "quote"
+    ],
+    "value": "B-02 refuses names and gives the reason"
+   }
+  ],
+  "expect": "unquoted-verdict"
+ },
+ {
+  "name": "review missing-row",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S7"
+    ]
+   }
+  ],
+  "expect": "missing-row"
+ },
+ {
+  "name": "review severity",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S3",
+     "verdict"
+    ],
+    "value": "FAIL"
+   }
+  ],
+  "expect": "bad-severity"
+ },
+ {
+  "name": "review s10-not-critical",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S10",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S10",
+     "severity"
+    ],
+    "value": "should-fix"
+   }
+  ],
+  "expect": "bad-severity"
+ },
+ {
+  "name": "review pass-over-critical",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "severity"
+    ],
+    "value": "critical"
+   }
+  ],
+  "expect": "wrong-next-step"
+ },
+ {
+  "name": "review unanchored",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "recommend",
+     "reasons"
+    ],
+    "value": [
+     {
+      "id": "1",
+      "text": "looks good"
+     }
+    ]
+   }
+  ],
+  "expect": "unanchored-reason"
+ },
+ {
+  "name": "review lint-overruled",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "path": [
+     "tests",
+     2
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/tests/acceptance/INIT-FX-030/coverage.md",
+    "path": [
+     "red_run",
+     "failing"
+    ],
+    "value": [
+     "T-02"
+    ]
+   }
+  ],
+  "expect": "lint-overruled"
+ },
+ {
+  "name": "adr good",
+  "run": "adr_lint",
+  "target": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md"
+ },
+ {
+  "name": "adr one-option",
+  "run": "adr_lint",
+  "target": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md",
+    "old": "* status code only\n",
+    "new": ""
+   }
+  ],
+  "expect": "thin-options"
+ },
+ {
+  "name": "gate good",
+  "run": "spec_gate",
+  "target": "fx-api"
+ },
+ {
+  "name": "gate review-findings",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "severity"
+    ],
+    "value": "critical"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "recommend"
+    ],
+    "value": {
+     "action": "findings",
+     "reasons": [
+      {
+       "id": "1",
+       "text": "S8: a task context omits a module"
+      }
+     ]
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "handoff"
+    ],
+    "value": {
+     "stage": "review-spec",
+     "outcome": "findings",
+     "next": "write-spec"
+    }
+   }
+  ],
+  "expect": "review-not-pass"
+ },
+ {
+  "name": "gate adr-proposed",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md",
+    "old": "status: accepted",
+    "new": "status: proposed"
+   }
+  ],
+  "expect": "adr-not-accepted"
+ },
+ {
+  "name": "gate no-review",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "delete",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md"
+   }
+  ],
+  "expect": "missing-artifact"
+ },
+ {
+  "name": "walk good",
+  "run": "walk_spec",
+  "target": "fx-api"
+ },
+ {
+  "name": "walk review-findings",
+  "run": "walk_spec",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "severity"
+    ],
+    "value": "critical"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "recommend"
+    ],
+    "value": {
+     "action": "findings",
+     "reasons": [
+      {
+       "id": "1",
+       "text": "S8: a task context omits a module"
+      }
+     ]
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "handoff"
+    ],
+    "value": {
+     "stage": "review-spec",
+     "outcome": "findings",
+     "next": "write-spec"
+    }
+   }
+  ],
+  "expect": "review-not-pass"
+ }
+]

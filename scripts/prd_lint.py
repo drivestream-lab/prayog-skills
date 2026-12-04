@@ -187,8 +187,10 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         src = d.get("source_stage")
         if src not in pm.source_stages():
             bad(f"{d['id']}.source_stage {src!r} not in {pm.source_stages()}")
-        elif src in ("outline", "readiness") and not (isinstance(d.get("q"), str) and pm.QID.match(d["q"])):
+        elif src in ("outline", "readiness", "grounding") and not (isinstance(d.get("q"), str) and pm.QID.match(d["q"])):
             errs.append(f"decision-without-question: {d['id']} from {src} names no Q id")
+        elif src == "grounding" and pm.blank(d.get("repo")):
+            errs.append(f"decision-without-question: {d['id']} from grounding names no repo (whose questions.md)")
         kind = pm.decision_kind(d.get("kind", ""))
         if kind is None:
             bad(f"{d['id']}.kind {d.get('kind')!r} is not a contract decision kind")

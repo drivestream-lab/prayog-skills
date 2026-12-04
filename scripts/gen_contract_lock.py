@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generate delivery-contract.lock.json from delivery-contract.yaml + workflow.yaml.
+"""Generate delivery-contract.lock.json from delivery-contract.yaml, workflow.yaml
+and the profile layouts (profiles/*.yaml).
 
 Runtime validators run with a stdlib-only Python in programme repos and cannot
 read YAML, so they read this lock. Maintainers regenerate it after a contract
@@ -40,6 +41,10 @@ def build() -> dict:
         "stamp_fields": contract["stamp"]["fields"],
         "question_fields": contract["records"]["question"]["fields"],
         "skills": dict(sorted(skills.items())),
+        "artifacts": {k: {"path": v["path"], "lifecycle": v["lifecycle"], "drop-at": v.get("drop-at")}
+                      for k, v in contract["artifacts"].items()},
+        "profiles": {p.stem: (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("layout") or {}
+                     for p in sorted((ROOT / "profiles").glob("*.yaml"))},
     }
 
 

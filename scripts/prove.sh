@@ -83,8 +83,9 @@ check "walk_check passes a promoted walk" "$PYTHON" scripts/walk_check.py tests/
 check "walk_check passes a walk before promote" "$PYTHON" scripts/walk_check.py tests/fixtures/readiness/good-promote/docs INIT-FX-030
 check "walk_check fails a promote the PM was not asked" bash -c '! "$0" scripts/walk_check.py tests/fixtures/walk/bad-post-promote-unasked/docs INIT-FX-030' "$PYTHON"
 check "walk_check fails when there is no walk" bash -c '! "$0" scripts/walk_check.py tests/fixtures/walk/post-promote/docs INIT-FX-999' "$PYTHON"
+check "spec-lane validators: base package + cases (ground, spec, tests, review, adr, gate, walk)" "$PYTHON" -m unittest -q tests.test_spec_lane
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
-check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').glob('*.json'))]"
+check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').rglob('*.json')) if 'base' not in p.parts]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py
 check "product-free guard fails a hardcoded walk example" bash -c '! "$0" scripts/prove_product_free.py tests/fixtures/walk-flavour' "$PYTHON"
 check "product-free guard fails a prompt with product terms" bash -c '! "$0" scripts/prove_product_free.py tests/fixtures/product-free' "$PYTHON"

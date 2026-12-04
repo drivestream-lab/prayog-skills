@@ -19,7 +19,8 @@
     "spec": {
       "personas": [
         "tech-lead",
-        "principal-engineer"
+        "principal-engineer",
+        "quality-engineer"
       ],
       "skills": [
         "ground-prd",
@@ -169,7 +170,8 @@
       "readiness": "pm",
       "red-team": "pm",
       "write-prd": "pm",
-      "promote": "pm"
+      "promote": "pm",
+      "grounding": "spec"
     },
     "vocab": {
       "outline_status": [
@@ -287,6 +289,59 @@
         "revise",
         "draft-rival",
         "promote"
+      ],
+      "cap_verdict": [
+        "in",
+        "out"
+      ],
+      "contract_role": [
+        "provider",
+        "consumer",
+        "none"
+      ],
+      "ground_verdict": [
+        "in",
+        "out",
+        "needs-input"
+      ],
+      "route": [
+        "product",
+        "domain",
+        "engineering",
+        "auto-fix"
+      ],
+      "adr_disposition": [
+        "adr-required",
+        "tdd-only",
+        "deferred-with-default"
+      ],
+      "adr_status": [
+        "proposed",
+        "accepted",
+        "rejected",
+        "deprecated",
+        "superseded"
+      ],
+      "file_action": [
+        "create",
+        "modify",
+        "delete",
+        "inspect"
+      ],
+      "proof_kind": [
+        "unit",
+        "live",
+        "inspection"
+      ],
+      "red_result": [
+        "failed",
+        "passed",
+        "error"
+      ],
+      "review_action": [
+        "pass",
+        "findings",
+        "back-to-pm"
       ]
     }
   },
@@ -301,6 +356,17 @@
       "revise": "findings",
       "draft-rival": "pass",
       "promote": "pass"
+    },
+    "ground_outcome": {
+      "in": "pass",
+      "out": "out",
+      "needs-input": "needs-input",
+      "prd-findings": "findings"
+    },
+    "review_outcome": {
+      "pass": "pass",
+      "findings": "findings",
+      "back-to-pm": "product"
     }
   },
   "stamp_fields": [
@@ -393,6 +459,7 @@
       "outcomes": {
         "pass": "spec-pr-action",
         "findings": "write-spec",
+        "product": "write-prd",
         "failed": "stop"
       }
     },
@@ -456,6 +523,296 @@
         "pass": "review-spec",
         "failed": "stop"
       }
+    }
+  },
+  "artifacts": {
+    "outline": {
+      "path": "docs/outline/{id}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "promote"
+    },
+    "prd": {
+      "path": "docs/prd/{id}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "closure"
+    },
+    "prd-candidate": {
+      "path": "docs/prd/{id}/{n}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "promote"
+    },
+    "readiness-report": {
+      "path": "docs/readiness/{id}/report.md",
+      "lifecycle": "walk-time",
+      "drop-at": "prd-gate"
+    },
+    "question-log": {
+      "path": "docs/readiness/{id}/questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "prd-gate"
+    },
+    "grounding-report": {
+      "path": "docs/grounding/{id}/report.md",
+      "lifecycle": "walk-time",
+      "drop-at": "spec-gate"
+    },
+    "grounding-questions": {
+      "path": "docs/grounding/{id}/questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "spec-gate"
+    },
+    "finding": {
+      "path": "docs/spike/{id}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "closure"
+    },
+    "spec-questions": {
+      "path": "docs/spec/{id}/questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "spec-gate"
+    },
+    "spec-review": {
+      "path": "docs/spec/{id}/review.md",
+      "lifecycle": "walk-time",
+      "drop-at": "spec-gate"
+    },
+    "adr": {
+      "path": "{adr_dir}/adr-{nnnn}-{slug}.md",
+      "lifecycle": "keep-on-develop",
+      "drop-at": null
+    },
+    "test-coverage": {
+      "path": "tests/acceptance/{id}/coverage.md",
+      "lifecycle": "walk-time",
+      "drop-at": "last-wave"
+    },
+    "spec": {
+      "path": "docs/spec/{id}/spec.md",
+      "lifecycle": "walk-time",
+      "drop-at": "last-wave"
+    },
+    "work-manifest": {
+      "path": "docs/spec/{id}/manifest.yaml",
+      "lifecycle": "walk-time",
+      "drop-at": "last-wave"
+    },
+    "migration-plan": {
+      "path": "docs/migration/{id}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "last-wave"
+    },
+    "tests": {
+      "path": "tests/acceptance/{id}/",
+      "lifecycle": "walk-time",
+      "drop-at": "last-wave"
+    },
+    "domain-tests": {
+      "path": "tests/acceptance/{area}/",
+      "lifecycle": "keep-on-develop",
+      "drop-at": null
+    },
+    "learning-log": {
+      "path": "docs/records/{id}/learnings.yaml",
+      "lifecycle": "walk-time",
+      "drop-at": "harvest"
+    },
+    "quarantine": {
+      "path": "tests/quarantine.yaml",
+      "lifecycle": "keep-on-develop",
+      "drop-at": null
+    },
+    "code-change": {
+      "path": "pull-request",
+      "lifecycle": "evidence-off-tree",
+      "drop-at": null
+    },
+    "evidence": {
+      "path": "mandate-verify-bundle",
+      "lifecycle": "evidence-off-tree",
+      "drop-at": null
+    },
+    "deployment": {
+      "path": "github-deployment",
+      "lifecycle": "evidence-off-tree",
+      "drop-at": null
+    },
+    "incident": {
+      "path": "docs/incident/{id}.md",
+      "lifecycle": "keep-on-develop",
+      "drop-at": null
+    },
+    "decision": {
+      "path": "pull-request",
+      "lifecycle": "evidence-off-tree",
+      "drop-at": null
+    }
+  },
+  "profiles": {
+    "android-kotlin": {
+      "constitution": "AGENTS.md",
+      "rules_glob": ".cursor/rules/*.mdc",
+      "spec_root": "docs/specification",
+      "product_spec_dir": "docs/specification/product",
+      "as_built": "docs/specification/as-built/implementation-status.md",
+      "adr_dir": "docs/specification/adr",
+      "reports_dir": "docs/specification/reports",
+      "tests_readme": "tests/README.md",
+      "source_roots": [
+        "app/src/"
+      ],
+      "unit_tests_dir": "tests/unit",
+      "live_verify_dir": "tests/verify",
+      "fixtures_dir": "tests/fixtures",
+      "debug_tests_dir": "tests/debug"
+    },
+    "edge-agent": {
+      "constitution": "AGENTS.md",
+      "rules_glob": ".cursor/rules/*.mdc",
+      "spec_root": "docs/specification",
+      "product_spec_dir": "docs/specification/product",
+      "as_built": "docs/specification/as-built/implementation-status.md",
+      "adr_dir": "docs/specification/adr",
+      "reports_dir": "docs/specification/reports",
+      "tests_readme": "tests/README.md",
+      "source_roots": [
+        "src/"
+      ],
+      "unit_tests_dir": "tests/unit",
+      "live_verify_dir": "tests/verify",
+      "fixtures_dir": "tests/fixtures",
+      "debug_tests_dir": "tests/debug"
+    },
+    "edge-inference-engine": {
+      "constitution": "AGENTS.md",
+      "rules_glob": ".cursor/rules/*.mdc",
+      "spec_root": "docs/specification",
+      "product_spec_dir": "docs/specification/product",
+      "as_built": "docs/specification/as-built/implementation-status.md",
+      "adr_dir": "docs/specification/adr",
+      "reports_dir": "docs/specification/reports",
+      "tests_readme": "tests/README.md",
+      "source_roots": [
+        "src/"
+      ],
+      "unit_tests_dir": "tests/unit",
+      "live_verify_dir": "tests/verify",
+      "fixtures_dir": "tests/fixtures",
+      "debug_tests_dir": "tests/debug"
+    },
+    "flink": {
+      "constitution": "AGENTS.md",
+      "rules_glob": ".cursor/rules/*.mdc",
+      "spec_root": "docs/specification",
+      "product_spec_dir": "docs/specification/product",
+      "as_built": "docs/specification/as-built/implementation-status.md",
+      "adr_dir": "docs/specification/adr",
+      "reports_dir": "docs/specification/reports",
+      "tests_readme": "tests/README.md",
+      "source_roots": [
+        "platform/",
+        "streaming-jobs/",
+        "batch-jobs/",
+        "shared-schemas/"
+      ],
+      "unit_tests_dir": "tests/unit",
+      "live_verify_dir": "tests/verify",
+      "fixtures_dir": "tests/fixtures",
+      "debug_tests_dir": "tests/debug"
+    },
+    "ios-swift": {
+      "constitution": "AGENTS.md",
+      "rules_glob": ".cursor/rules/*.mdc",
+      "spec_root": "docs/specification",
+      "product_spec_dir": "docs/specification/product",
+      "as_built": "docs/specification/as-built/implementation-status.md",
+      "adr_dir": "docs/specification/adr",
+      "reports_dir": "docs/specification/reports",
+      "tests_readme": "tests/README.md",
+      "source_roots": [
+        "Sources/"
+      ],
+      "unit_tests_dir": "Tests/",
+      "live_verify_dir": "tests/verify",
+      "fixtures_dir": "tests/fixtures",
+      "debug_tests_dir": "tests/debug"
+    },
+    "meta-pm": {
+      "prd_root": "prd/",
+      "reports_dir": "prd/reports/"
+    },
+    "nextjs-frontend": {
+      "constitution": "AGENTS.md",
+      "rules_glob": ".cursor/rules/*.mdc",
+      "spec_root": "docs/specification",
+      "product_spec_dir": "docs/specification/product",
+      "as_built": "docs/specification/as-built/implementation-status.md",
+      "adr_dir": "docs/specification/adr",
+      "reports_dir": "docs/specification/reports",
+      "tests_readme": "tests/README.md",
+      "source_roots": [
+        "app/",
+        "lib/",
+        "components/",
+        "hooks/"
+      ],
+      "unit_tests_dir": "tests/unit",
+      "live_verify_dir": "tests/verify",
+      "fixtures_dir": "tests/fixtures",
+      "debug_tests_dir": "tests/debug"
+    },
+    "python-backend": {
+      "constitution": "AGENTS.md",
+      "rules_glob": ".cursor/rules/*.mdc",
+      "spec_root": "docs/specification",
+      "product_spec_dir": "docs/specification/product",
+      "as_built": "docs/specification/as-built/implementation-status.md",
+      "adr_dir": "docs/specification/adr",
+      "reports_dir": "docs/specification/reports",
+      "tests_readme": "tests/README.md",
+      "source_roots": [
+        "src/"
+      ],
+      "unit_tests_dir": "tests/unit",
+      "live_verify_dir": "tests/verify",
+      "fixtures_dir": "tests/fixtures",
+      "debug_tests_dir": "tests/debug"
+    },
+    "rust-device": {
+      "constitution": "AGENTS.md",
+      "rules_glob": ".cursor/rules/*.mdc",
+      "spec_root": "docs/specification",
+      "product_spec_dir": "docs/specification/product",
+      "as_built": "docs/specification/as-built/implementation-status.md",
+      "adr_dir": "docs/specification/adr",
+      "reports_dir": "docs/specification/reports",
+      "tests_readme": "tests/README.md",
+      "source_roots": [
+        "crates/"
+      ],
+      "unit_tests_dir": "tests",
+      "live_verify_dir": "tests/verify",
+      "fixtures_dir": "tests/fixtures",
+      "debug_tests_dir": "tests/debug"
+    },
+    "terraform-iac": {
+      "constitution": "AGENTS.md",
+      "rules_glob": ".cursor/rules/*.mdc",
+      "spec_root": "docs/specification",
+      "product_spec_dir": "docs/specification/product",
+      "as_built": "docs/specification/as-built/implementation-status.md",
+      "adr_dir": "docs/specification/adr",
+      "reports_dir": "docs/specification/reports",
+      "tests_readme": "tests/README.md",
+      "source_roots": [
+        "bootstrap/",
+        "envs/",
+        "modules/",
+        "scripts/"
+      ],
+      "unit_tests_dir": "tests/unit",
+      "live_verify_dir": "tests/verify",
+      "fixtures_dir": "tests/fixtures",
+      "debug_tests_dir": "tests/debug"
     }
   }
 }

@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""Validate a spec and its work-manifest (references/prompt-architecture.md: Validate).
+
+Usage: spec_lint.py docs/spec/{id}/spec.md
+
+Reads, beside the spec: manifest.yaml (the work-manifest, JSON form) and
+questions.md; in the repo: the grounding report and the ADR files; on the
+sibling meta clone: the live PRD. Rules: skills/write-spec/references/.
+
+Findings:
+  bad-manifest           missing / invalid manifest, key, type or vocabulary
+  missing-section        a required spec section is missing
+  bad-stamp-lane         the stamp does not name write-spec and its lane
+  prd-not-from-meta      a docs/prd/{id}.md exists inside this service repo
+  ungrounded-prd         no grounding report, or it fails ground_lint, or its
+                         verdict / outcome is not in / pass
+  untraced-req           an in-scope REQ without behaviour, task or acceptance test,
+                         or a trace naming an undefined id
+  missing-interface      a provided or consumed contract without an interface
+  unresolved-item        a grounding engineering item no decision resolves
+  misrouted              a decision of a PM kind
+  unasked-owner-decision an adr decision without the principal engineer's answer
+  bad-decision           a disposition without its ADR, rationale, or risk/default/trigger
+  adr                    an ADR file fails adr_lint
+  bad-work-manifest      work-manifest identity or task shape
+  bad-file-action        modify/delete/inspect of a missing path, or create of an
+                         existing one, or a path outside the repo
+  thin-context           task context naming sections or paths that do not exist
+  bad-dependency         an unknown, later-wave or cyclic dependency
+  no-proof               a task without exit criteria or a full proof
+  question-log           questions.md fails questions_lint
+  bad-handoff            handoff does not match the workflow
+  borrowed-answer        a declared read outside the read scope
+Exit 0 when clean, 1 otherwise. Stdlib only.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import adr_lint  # noqa: E402
+import ground_lint  # noqa: E402
+import prayog_manifest as pm  # noqa: E402
+import questions_lint  # noqa: E402
+
+SKILL = "write-spec"
+SECTIONS = ("behaviour", "interfaces", "data", "decisions", "acceptance-tests", "waves", "manifest")
+TASK = re.compile(r"^TASK-W(\d+)-\d{2}$")
+FIXED_READS = ["../*-meta/docs/prd/{own}.md", "docs/grounding/{own}/*", "docs/spec/{own}/*",
+               "docs/specification/*", "tests/*", ".harness/profile.yaml", "AGENTS.md", "README.md",
+               "pyproject.toml", "package.json"]
+
+
+def inside(rel) -> bool:
+    return isinstance(rel, str) and rel.strip() != "" and not rel.startswith("/") and ".." not in Path(rel).parts
+
+
+def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_secs: dict,
+                        in_reqs: set[str]) -> tuple[list[str], dict[str, dict]]:
+    errs: list[str] = []
+    if wm.get("apiVersion") != "prayog/v1" or wm.get("kind") != "WorkManifest" or wm.get("initiative") != own:
+        errs.append(f"bad-work-manifest: identity must be prayog/v1 WorkManifest for {own}")
+    if pm.blank(wm.get("area")):
+        errs.append("bad-work-manifest: area names the fold destination tests/acceptance/{area}/")
+    tasks: dict[str, dict] = {}
+    wave_of: dict[str, int] = {}
+    for w in wm.get("work") or []:
+        wave = w.get("wave") if isinstance(w, dict) else None
+        if not isinstance(wave, int):
+            errs.append("bad-work-manifest: each work entry has an int wave")
+            continue
+        for t in w.get("tasks") or []:
+            tid = t.get("id") if isinstance(t, dict) else None
+            mt = TASK.match(tid or "")
+            if not mt or int(mt.group(1)) != wave:
+                errs.append(f"bad-work-manifest: task id {tid!r} is not TASK-W{wave}-nn")
+                continue
+            if tid in tasks:
+                errs.append(f"bad-work-manifest: duplicate task id {tid}")
+            tasks[tid], wave_of[tid] = t, wave
+    if not tasks:
+        errs.append("bad-work-manifest: no tasks")
+    for tid, t in tasks.items():
+        if pm.blank(t.get("title")) or pm.blank(t.get("kind")):
+            errs.append(f"bad-work-manifest: {tid} needs title and kind")
+        impl = t.get("implements") or []
+        if not impl or not set(impl) <= in_reqs:
+            errs.append(f"bad-work-manifest: {tid} implements {impl}; must be in-scope REQs {sorted(in_reqs)}")
+        for f in t.get("files") or []:
+            path, action = (f or {}).get("path"), (f or {}).get("action")
+            if action not in pm.vocab("file_action") or not inside(path):
+                errs.append(f"bad-file-action: {tid} file {path!r} action {action!r}")
+            elif action == "create" and (repo / path).exists():
+                errs.append(f"bad-file-action: {tid} creates {path}, which already exists")
+            elif action != "create" and not (repo / path).exists():
+                errs.append(f"bad-file-action: {tid} action {action} on {path}, which does not exist")
+        if not t.get("files"):
+            errs.append(f"bad-file-action: {tid} names no files")
+        ctx = t.get("context") or {}
+        for s in ctx.get("spec-sections") or []:
+            if s.lower() not in spec_secs:
+                errs.append(f"thin-context: {tid} spec-section {s!r} is not a section of spec.md")
+        for s in ctx.get("prd-sections") or []:
+            if s.lower() not in prd_secs:
+                errs.append(f"thin-context: {tid} prd-section {s!r} is not a section of the PRD")
+        for p in (ctx.get("code-paths") or []) + (ctx.get("adrs") or []):
+            if not inside(p) or not (repo / p).exists():
+                creates = {f.get("path") for f in t.get("files") or [] if f.get("action") == "create"}
+                if p not in creates:
+                    errs.append(f"thin-context: {tid} context path {p!r} does not exist")
+        if not ctx.get("spec-sections"):
+            errs.append(f"thin-context: {tid} context names no spec-sections")
+        for d in t.get("depends_on") or []:
+            if d not in tasks:
+                errs.append(f"bad-dependency: {tid} depends on unknown {d}")
+            elif wave_of[d] > wave_of[tid]:
+                errs.append(f"bad-dependency: {tid} (wave {wave_of[tid]}) depends on later {d}")
+        ex = t.get("exit") or {}
+        proof = ex.get("proof") or {}
+        if not [c for c in ex.get("criteria") or [] if not pm.blank(c)] or proof.get("kind") not in pm.vocab(
+                "proof_kind") or pm.blank(proof.get("command")) or pm.blank(proof.get("expected")):
+            errs.append(f"no-proof: {tid} needs exit criteria and proof {{kind, command, expected}}")
+    # cycles
+    state: dict[str, int] = {}
+
+    def visit(n: str) -> bool:
+        state[n] = 1
+        for d in tasks[n].get("depends_on") or []:
+            if d in tasks and (state.get(d) == 1 or (state.get(d) is None and visit(d))):
+                return True
+        state[n] = 2
+        return False
+    if any(state.get(n) is None and visit(n) for n in tasks):
+        errs.append("bad-dependency: the task graph has a cycle")
+    return errs, tasks
+
+
+def lint(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    secs = pm.sections(text)
+    errs: list[str] = [f"missing-section: {s}" for s in SECTIONS if s not in secs]
+    errs += pm.check_stamp(pm.frontmatter(text), SKILL)
+    m, why = pm.manifest(text)
+    if m is None:
+        return errs + [f"bad-manifest: {why}"]
+    own = path.parent.name
+    repo = path.resolve().parents[3]
+    if (repo / "docs" / "prd" / f"{own}.md").exists():
+        errs.append(f"prd-not-from-meta: docs/prd/{own}.md exists inside this service repo")
+
+    # gate: grounding --------------------------------------------------------
+    gpath = repo / "docs" / "grounding" / own / "report.md"
+    if not gpath.is_file():
+        return errs + [f"ungrounded-prd: no docs/grounding/{own}/report.md"]
+    gerrs = ground_lint.lint(gpath)
+    gm = pm.manifest(gpath.read_text(encoding="utf-8"))[0] or {}
+    if gerrs or gm.get("verdict") != "in" or (gm.get("handoff") or {}).get("outcome") != "pass":
+        return errs + [f"ungrounded-prd: grounding is not in / pass "
+                       f"({gerrs[0] if gerrs else gm.get('verdict')})"]
+    prd = pm.live_prd(repo, own)
+    prd_secs = pm.sections(prd.read_text(encoding="utf-8")) if prd else {}
+    in_reqs = {r["id"] for r in gm.get("reqs") or [] if r.get("verdict") == "in"}
+    contracts = {c["id"] for c in gm.get("contracts") or [] if c.get("role") in ("provider", "consumer")}
+    eng_items = {i["id"] for i in gm.get("items") or [] if i.get("route") == "engineering"}
+
+    # traceability ------------------------------------------------------------
+    behaviour = {b.get("id"): b.get("req") for b in m.get("behaviour") or [] if isinstance(b, dict)}
+    acceptance = {a.get("id"): a for a in m.get("acceptance") or [] if isinstance(a, dict)}
+    for aid, a in acceptance.items():
+        if a.get("proof") not in pm.vocab("proof_kind"):
+            errs.append(f"bad-manifest: acceptance {aid} proof {a.get('proof')!r} not in {pm.vocab('proof_kind')}")
+    for bid in behaviour:
+        if bid not in secs.get("behaviour", ""):
+            errs.append(f"untraced-req: behaviour {bid} is not in the behaviour section")
+    for aid in acceptance:
+        if aid not in secs.get("acceptance-tests", ""):
+            errs.append(f"untraced-req: acceptance test {aid} is not in the acceptance-tests section")
+
+    wm, why = pm.json_doc(path.parent / "manifest.yaml")
+    tasks: dict[str, dict] = {}
+    if wm is None:
+        errs.append(f"bad-work-manifest: {why}")
+    else:
+        werrs, tasks = check_work_manifest(wm, own, repo, secs, prd_secs, in_reqs)
+        errs += werrs
+    traces = {t.get("req"): t for t in m.get("traces") or [] if isinstance(t, dict)}
+    for req in sorted(in_reqs):
+        t = traces.get(req)
+        if t is None:
+            errs.append(f"untraced-req: {req} is in scope but has no trace")
+            continue
+        for key, defined in (("behaviour", behaviour), ("acceptance", acceptance), ("tasks", tasks)):
+            ids = t.get(key) or []
+            if not ids:
+                errs.append(f"untraced-req: {req} trace has no {key}")
+            for i in ids:
+                if i not in defined:
+                    errs.append(f"untraced-req: {req} trace names undefined {key} {i}")
+        for i in t.get("tasks") or []:
+            if i in tasks and req not in (tasks[i].get("implements") or []):
+                errs.append(f"untraced-req: {req} trace names {i}, which does not implement it")
+    errs += [f"untraced-req: trace for {r}, which the grounding does not put in scope"
+             for r in sorted(set(traces) - in_reqs)]
+
+    # interfaces ----------------------------------------------------------------
+    have = {i.get("ctr") for i in m.get("interfaces") or [] if isinstance(i, dict)}
+    for c in sorted(contracts - have):
+        errs.append(f"missing-interface: {c} is provided or consumed here and has no interface")
+    for c in sorted(have):
+        if c not in secs.get("interfaces", ""):
+            errs.append(f"missing-interface: {c} is not described in the interfaces section")
+
+    # decisions -------------------------------------------------------------------
+    qpath = path.parent / "questions.md"
+    qblocks = pm.question_blocks(qpath.read_text(encoding="utf-8")) if qpath.is_file() else []
+    if qpath.is_file():
+        errs += [f"question-log: {e}" for e in questions_lint.lint(qpath)]
+    answered = {q["id"] for q in qblocks if q["fields"].get("answer")}
+    adr_dir = pm.layout(repo).get("adr_dir") or "docs/specification/adr"
+    resolved: set[str] = set()
+    for d in m.get("decisions") or []:
+        if not isinstance(d, dict):
+            errs.append("bad-manifest: each decision is an object")
+            continue
+        did, kind = d.get("id"), pm.decision_kind(d.get("kind", ""))
+        if kind is None:
+            errs.append(f"bad-manifest: {did} kind {d.get('kind')!r} is not a decision kind")
+            continue
+        if kind["lane"] != "spec":
+            errs.append(f"misrouted: {did} decides a {kind['lane']} kind ({d['kind']}); it belongs to {kind['owner']}")
+            continue
+        if did not in secs.get("decisions", ""):
+            errs.append(f"bad-decision: {did} is not in the decisions section")
+        resolved |= set(d.get("resolves") or [])
+        disp = d.get("disposition")
+        if disp not in pm.vocab("adr_disposition"):
+            errs.append(f"bad-decision: {did} disposition {disp!r} not in {pm.vocab('adr_disposition')}")
+        elif disp == "adr-required":
+            adr = d.get("adr")
+            if not isinstance(adr, str) or not adr.startswith(adr_dir.rstrip("/") + "/") or not (repo / adr).is_file():
+                errs.append(f"bad-decision: {did} is adr-required and names no ADR file under {adr_dir}/")
+            else:
+                errs += [f"adr: {adr}: {e}" for e in adr_lint.lint(repo / adr)]
+        elif disp == "deferred-with-default" and any(pm.blank(d.get(k)) for k in ("risk", "default", "trigger")):
+            errs.append(f"bad-decision: {did} is deferred-with-default and needs risk, default and trigger")
+        elif disp == "tdd-only" and pm.blank(d.get("rationale")):
+            errs.append(f"bad-decision: {did} is tdd-only and needs a rationale")
+        if (kind["ask"] == "always" or disp == "adr-required") and d.get("q") not in answered:
+            errs.append(f"unasked-owner-decision: {did} ({d['kind']}) is owned by {kind['owner']}; "
+                        f"name the answered question in docs/spec/{own}/questions.md")
+    errs += [f"unresolved-item: grounding item {i} (engineering) is resolved by no decision"
+             for i in sorted(eng_items - resolved)]
+
+    errs += pm.check_handoff(m, SKILL, "pass")
+    roots = [r.rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
+    errs += pm.read_scope(m.get("read"), FIXED_READS + roots, own)
+    return list(dict.fromkeys(errs))
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) < 2:
+        print(__doc__)
+        return 2
+    bad = 0
+    for arg in argv[1:]:
+        errs = lint(Path(arg))
+        print(("FAIL  " if errs else "PASS  ") + arg)
+        for e in errs:
+            print(f"      {e}")
+        bad += bool(errs)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

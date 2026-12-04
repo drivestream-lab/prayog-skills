@@ -1,0 +1,90 @@
+# Spec, manifest and work-manifest
+
+`/write-spec` writes three things in `docs/spec/{id}/`: `spec.md` (prose and
+its manifest), `manifest.yaml` (the work-manifest the build lane loads) and,
+when engineering decisions need the principal engineer, `questions.md`. ADR
+files go to the profile's `adr_dir` ([adr.md](adr.md)). Build every example
+from **this** PRD, this grounding and this repo.
+
+## spec.md sections
+
+| Section | Content |
+|---|---|
+| `behaviour` | One entry per in-scope REQ (from the grounding): `B-nn`, the REQ id, the behaviour in this repo's terms, its negative paths from the PRD |
+| `interfaces` | One entry per contract this repo provides or consumes (grounding `contracts`): operation, request and response shape, errors, versioning; existing interfaces it changes |
+| `data` | Entities, fields, ownership and lifetime this initiative adds or changes; migrations; what is kept and for how long (from the PRD's data flows) |
+| `decisions` | Every engineering decision (`SD-nn`) with its kind, disposition and rationale; ADR links for `adr-required`; risk, default and trigger for `deferred-with-default` |
+| `acceptance-tests` | `AT-nn`: one or more per in-scope REQ — given / when / then, and the proof kind (`unit`, `live`, `inspection`) |
+| `waves` | The waves and their tasks in prose: why this order, what each wave proves |
+| `manifest` | One fenced `json` block (below) |
+
+## spec manifest
+
+```json
+{
+  "prd": "INIT-XXX-001",
+  "grounding": "docs/grounding/INIT-XXX-001/report.md",
+  "read": ["../<meta>/docs/prd/INIT-XXX-001.md", "docs/grounding/INIT-XXX-001/report.md"],
+  "behaviour": [{"id": "B-01", "req": "REQ-01"}],
+  "acceptance": [{"id": "AT-01", "req": "REQ-01", "proof": "unit"}],
+  "interfaces": [{"ctr": "CTR-01", "role": "provider", "operation": "<operation>"}],
+  "decisions": [
+    {"id": "SD-01", "kind": "interface", "disposition": "tdd-only", "refs": ["CTR-01"],
+     "resolves": ["G-02"], "rationale": "<why>"},
+    {"id": "SD-02", "kind": "adr", "disposition": "adr-required", "refs": ["REQ-01"],
+     "adr": "<adr_dir>/adr-0001-<slug>.md", "q": "Q1"},
+    {"id": "SD-03", "kind": "test-policy", "disposition": "deferred-with-default", "refs": ["REQ-02"],
+     "risk": "<risk>", "default": "<safe default>", "trigger": "<observable trigger>"}
+  ],
+  "traces": [{"req": "REQ-01", "behaviour": ["B-01"], "tasks": ["TASK-W1-01"], "acceptance": ["AT-01"]}],
+  "handoff": {"stage": "write-spec", "outcome": "pass", "next": "write-tests"}
+}
+```
+
+| Key | Rule |
+|---|---|
+| `grounding` | the grounding report: verdict `in`, outcome `pass` (`ungrounded-prd`) |
+| `behaviour[]`, `acceptance[]` | ids defined in their sections; every in-scope REQ has at least one of each (`untraced-req`); `proof` is a contract `proof_kind` |
+| `interfaces[]` | one per grounding contract with role `provider` or `consumer` (`missing-interface`) |
+| `decisions[]` | `kind` is a spec-lane `decision_kinds` key (a PM kind here is `misrouted`); `disposition` an `adr_disposition`. Every grounding `engineering` item is in some decision's `resolves` (`unresolved-item`). `adr-required` names its ADR file (which passes `adr_lint.py`) and the answered question `q` the principal engineer decided (`unasked-owner-decision`); `deferred-with-default` names `risk`, `default`, `trigger`; `tdd-only` names `rationale` |
+| `traces[]` | one per in-scope REQ: its behaviour, the tasks that implement it, its acceptance tests — all defined (`untraced-req`) |
+| `handoff` | `pass` → `write-tests` |
+
+## manifest.yaml (work-manifest)
+
+Written as **JSON** (JSON is valid YAML), so stdlib tools read it:
+
+```json
+{
+  "apiVersion": "prayog/v1",
+  "kind": "WorkManifest",
+  "initiative": "INIT-XXX-001",
+  "area": "core",
+  "stamp": {"contract-version": "3", "skill": "write-spec", "lane": "spec", "role": "tech-lead"},
+  "work": [
+    {"wave": 1, "tasks": [
+      {"id": "TASK-W1-01", "title": "<title>", "kind": "<work kind>",
+       "implements": ["REQ-01"],
+       "files": [{"path": "<source_root>/<file>", "action": "modify"}],
+       "context": {"prd-sections": ["requirements"], "spec-sections": ["behaviour", "interfaces"],
+                   "adrs": [], "code-paths": ["<source_root>/<file>"]},
+       "depends_on": [],
+       "exit": {"criteria": ["<observable result>"],
+                "proof": {"kind": "unit", "command": "<command>", "expected": "<result>"}}}
+    ]}
+  ]
+}
+```
+
+| Field | Rule |
+|---|---|
+| identity | `apiVersion: prayog/v1`, `kind: WorkManifest`, `initiative` is this id; `area` names the fold destination `tests/acceptance/{area}/`; `stamp` carries the contract stamp fields |
+| task `id` | `TASK-W{wave}-{nn}`, unique; the ticket key is `{initiative}/{id}` |
+| `implements` | in-scope REQ ids |
+| `files` | `action` is a contract `file_action`; `modify`, `delete` and `inspect` paths exist in this repo; `create` paths do not yet (`bad-file-action`) |
+| `context` | what the builder loads, and only that: `spec-sections` exist in `spec.md`, `prd-sections` in the PRD, `code-paths` and `adrs` in this repo (`thin-context`) |
+| `depends_on` | task ids in this or an earlier wave; no cycles (`bad-dependency`) |
+| `exit` | at least one observable criterion; `proof.kind` a `proof_kind`, with `command` and `expected` (`no-proof`) |
+
+No ticket state on the manifest; state lives on tickets. After the spec gate
+the work-manifest is protected: changing it reopens the spec.

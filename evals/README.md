@@ -22,6 +22,7 @@ Start: the PM lane. Harness: `scripts/eval/` (stdlib only).
 | `workspace/` | A throwaway meta repo the harness copies per run; skills are mounted as launchpad mounts them (symlinks), plus `prayog-skills/` |
 | `cases/pm/*.json` | A brief, the skill, the expected must-ask kinds, the simulated PM policy, and the file that marks the run done |
 | `planted/*.json` | Judge-only defects applied to `planted/base/` (each must stay lint-clean) |
+| `planted/spec/*.json` | Spec-lane judge-only defects (`"lane": "spec"`) applied to `planted/spec/base/` (a meta clone and a service repo); each must keep spec_lint and tests_lint clean; the judge is `/review-spec` |
 
 ## Commands
 

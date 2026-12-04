@@ -39,8 +39,17 @@ and are put to the owner when the judge finds them wrong.
 | Lane | Personas (contract `roles`) | Judge |
 |---|---|---|
 | `pm` | product-manager | run-readiness |
-| `spec` | tech-lead, principal-engineer | review-spec |
+| `spec` | tech-lead, principal-engineer, quality-engineer | review-spec |
 | `implement` | software-engineer, code-reviewer, quality-engineer, principal-engineer, security-engineer | review-code |
 | `ops` | any core role | — |
 
 The contract is the source; this table is a reading aid.
+
+## Routing an open item (spec lane)
+
+Every open item a spec-lane skill finds takes one contract `route`:
+`product` (user-visible behaviour or scope) and `domain` (the business source
+of truth) go to the PM as questions; `engineering` stays in the lane as a
+decision in the spec; `auto-fix` is a mechanical correction, noted and made.
+An engineering item put to the PM, or a product item decided in the spec, is
+`misrouted`.

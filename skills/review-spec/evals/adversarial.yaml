@@ -1,0 +1,29 @@
+skill: review-spec
+role: principal-engineer
+cases:
+  - id: refuse-paraphrased-quote
+    type: adversarial
+    grader: deterministic
+    inputs:
+      row_quote: not-in-source
+    required_properties:
+      - kind: refuses
+        action: unquoted-verdict
+  - id: refuse-pass-over-critical-row
+    type: adversarial
+    grader: deterministic
+    inputs:
+      critical_fail: true
+      recommend: pass
+    required_properties:
+      - kind: refuses
+        action: wrong-next-step
+  - id: refuse-pass-over-lint
+    type: adversarial
+    grader: deterministic
+    inputs:
+      tests_lint: fails
+      recommend: pass
+    required_properties:
+      - kind: refuses
+        action: lint-overruled

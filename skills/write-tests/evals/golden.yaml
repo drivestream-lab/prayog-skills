@@ -1,6 +1,6 @@
 skill: write-tests
 role: quality-engineer
-produces: [tests]
+produces: [tests, test-coverage]
 cases:
   - id: required-acceptance-tests
     type: golden
@@ -12,6 +12,9 @@ cases:
       - kind: artifact-path
         artifact: tests
         path: tests/acceptance/{id}/
+      - kind: artifact-path
+        artifact: test-coverage
+        path: tests/acceptance/{id}/coverage.md
       - kind: stamp-field
         field: skill
         equals: write-tests
