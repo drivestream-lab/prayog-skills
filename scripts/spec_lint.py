@@ -19,7 +19,7 @@ Findings:
   missing-interface      a provided or consumed contract without an interface
   unresolved-item        a grounding engineering item no decision resolves
   misrouted              a decision of a PM kind
-  unasked-owner-decision an adr decision without the principal engineer's answer
+  unasked-owner-decision an adr decision without the tech lead's answer
   bad-decision           a disposition without its ADR, rationale, or risk/default/trigger
   adr                    an ADR file fails adr_lint
   bad-work-manifest      work-manifest identity or task shape

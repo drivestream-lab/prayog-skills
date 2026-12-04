@@ -1,9 +1,9 @@
 ---
 status: accepted
 date: 2026-12-04
-decision-makers: principal-engineer
-consulted: tech-lead
-informed: quality-engineer
+decision-makers: tech-lead
+consulted: quality-engineer
+informed: software-engineer
 supersedes:
 ---
 

@@ -1,5 +1,5 @@
 skill: review-spec
-role: principal-engineer
+role: tech-lead
 cases:
   - id: refuse-paraphrased-quote
     type: adversarial

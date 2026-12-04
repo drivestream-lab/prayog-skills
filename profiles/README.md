@@ -12,7 +12,7 @@ filename stem, YAML `profile:` field, Launchpad harness profile name, and
 |---------|----------------|----------------|
 | [meta-pm.yaml](meta-pm.yaml) | `<slug>-meta` (PM lane: outline, PRD, `/run-readiness`) | `requirements_skills` |
 
-App profiles install `/ground-prd` (PE, spec lane) then `/write-spec`.
+App profiles install `/ground-prd` (tech-lead, spec lane) then `/write-spec`.
 Do not put `/ground-prd` on meta. `/eval-skill`, `/review-learnings`, and
 `/sync-tickets` stay on both lists (platform clerks, not delivery personas).
 | [python-backend.yaml](python-backend.yaml) | FastAPI microservices | `development_skills` |

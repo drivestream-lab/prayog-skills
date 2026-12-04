@@ -9,7 +9,7 @@
 - options:
   - A: Show the reason under the field. Pros: the visitor can act. Cons: one more message to maintain.
   - B: Show a generic failure. Pros: no new copy. Cons: the visitor cannot tell what to fix.
-- raiser: principal-engineer
+- raiser: tech-lead
 - blocks: true
 - answer: A — the reason under the field
 - round: 1

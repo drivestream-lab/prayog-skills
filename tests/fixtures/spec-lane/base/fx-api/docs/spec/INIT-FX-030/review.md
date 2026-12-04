@@ -5,7 +5,7 @@ skill-version: 3.0.0-rc.7
 profile: github
 kind: initiative
 repo: drivestream-lab/fx-api
-role: principal-engineer
+role: tech-lead
 lane: spec
 model: fixture
 ---

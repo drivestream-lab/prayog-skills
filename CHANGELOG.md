@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — one owner per lane; promote baton outcome
+
+- `principal-engineer` is removed. Each lane has one owner role that decides:
+  product-manager for `pm`, tech-lead for `spec` (with quality-engineer for
+  acceptance tests). `/ground-prd` and `/write-spec` are the tech lead's; all
+  spec decision kinds, ADRs included, are owned by the tech lead and asked as
+  questions; `/review-spec` is a tech lead who did not write the spec, in a
+  fresh context. Roles do the work; deciders sign gates (unchanged).
+- write-prd's promote forge baton says `outcome: promoted` (it said `pass`,
+  which the workflow sends back to run-readiness); prove checks it.
+
 ### Changed — spec lane on the v3 prompt architecture (in progress)
 
 - Contract: quality-engineer joins the spec lane; spec-lane vocabularies

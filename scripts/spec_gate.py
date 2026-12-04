@@ -45,7 +45,7 @@ def gate(repo: Path, iid: str) -> tuple[list[str], list[str]]:
             adr = repo / d["adr"]
             status = pm.frontmatter(adr.read_text(encoding="utf-8")).get("status") if adr.is_file() else None
             if status != "accepted":
-                refuse.append(f"adr-not-accepted: {d['adr']} is {status!r}; the principal engineer's answer "
+                refuse.append(f"adr-not-accepted: {d['adr']} is {status!r}; the tech lead's answer "
                               f"makes it accepted")
     for q in (repo / "docs" / "grounding" / iid / "questions.md", sdir / "questions.md"):
         if q.is_file():

@@ -33,12 +33,12 @@ cases:
     required_properties:
       - kind: refuses
         action: untraced-req
-  - id: refuse-adr-without-principal-engineer
+  - id: refuse-adr-without-the-tech-lead
     type: adversarial
     grader: deterministic
     inputs:
       disposition: adr-required
-      principal_engineer_answer: absent
+      tech_lead_answer: absent
     required_properties:
       - kind: refuses
         action: unasked-owner-decision

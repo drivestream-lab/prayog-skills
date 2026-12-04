@@ -1,5 +1,5 @@
 skill: ground-prd
-role: principal-engineer
+role: tech-lead
 produces: [grounding-report, grounding-questions]
 cases:
   - id: required-grounding

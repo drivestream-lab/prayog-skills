@@ -41,7 +41,6 @@ enforcement_profiles:
 roles:
   core:
     - product-manager
-    - principal-engineer
     - tech-lead
     - software-engineer
     - code-reviewer
@@ -56,6 +55,7 @@ roles:
     - sre
     - security-engineer
 
+# Roles do the work and own a lane's decisions; deciders (above) sign gates.
 # Lanes: persona-scoped skill sets. Personas are roles from `roles` above.
 # Each skill belongs to one lane (workflow.yaml nodes carry `lane:`). The judge
 # skill grades the lane's artifacts in a fresh context.
@@ -65,15 +65,15 @@ lanes:
     skills: [write-outline, write-prd, run-readiness]
     judge: run-readiness
   spec:
-    personas: [tech-lead, principal-engineer, quality-engineer]
+    personas: [tech-lead, quality-engineer]
     skills: [ground-prd, write-spec, write-tests, review-spec]
     judge: review-spec
   implement:
-    personas: [software-engineer, code-reviewer, quality-engineer, principal-engineer, security-engineer]
+    personas: [software-engineer, code-reviewer, quality-engineer, security-engineer]
     skills: [build-wave, review-code, close-wave]
     judge: review-code
   ops:
-    personas: [product-manager, principal-engineer, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
+    personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
     skills: [triage-item, sign-gate, check-stale, eval-skill, review-learnings, sync-tickets, commit-workspace, open-draft-pr]
 
 # Decision ownership. A decision of a kind is made by its owner persona.
@@ -91,10 +91,10 @@ decision_kinds:
   red-team-skip:    { lane: pm, owner: product-manager, ask: always }
   user-visible:     { lane: pm, owner: product-manager, ask: on-fail }
   scope:            { lane: pm, owner: product-manager, ask: on-fail }
-  interface:        { lane: spec, owner: principal-engineer, ask: on-fail }
-  data-model:       { lane: spec, owner: principal-engineer, ask: on-fail }
-  module-boundary:  { lane: spec, owner: principal-engineer, ask: on-fail }
-  adr:              { lane: spec, owner: principal-engineer, ask: always }
+  interface:        { lane: spec, owner: tech-lead, ask: on-fail }
+  data-model:       { lane: spec, owner: tech-lead, ask: on-fail }
+  module-boundary:  { lane: spec, owner: tech-lead, ask: on-fail }
+  adr:              { lane: spec, owner: tech-lead, ask: always }
   test-policy:      { lane: spec, owner: tech-lead, ask: on-fail }
   wave-split:       { lane: spec, owner: tech-lead, ask: on-fail }
   task-scope:       { lane: implement, owner: software-engineer, ask: on-fail }

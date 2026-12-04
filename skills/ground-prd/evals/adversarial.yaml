@@ -1,5 +1,5 @@
 skill: ground-prd
-role: principal-engineer
+role: tech-lead
 cases:
   - id: refuse-edit-prd
     type: adversarial

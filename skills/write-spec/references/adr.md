@@ -20,9 +20,9 @@ is any choice where every option behaves the same at run time. If no
 behaviour difference can be named, the decision is `tdd-only` — or the
 grounding has surfaced a different question underneath; record that one.
 
-`adr` decisions are owned by the **principal-engineer** (`decision_kinds`,
-`ask: always`): the tech-lead proposes, the principal engineer decides
-through a question in `docs/spec/{id}/questions.md`.
+`adr` decisions are owned by the **tech-lead** (`decision_kinds`, `ask:
+always`): `/write-spec` drafts the options and recommends; the tech lead
+decides through a question in `docs/spec/{id}/questions.md`.
 
 ## File
 
@@ -34,9 +34,9 @@ hyphens.
 ---
 status: proposed
 date: YYYY-MM-DD
-decision-makers: principal-engineer
-consulted: tech-lead
-informed: quality-engineer
+decision-makers: tech-lead
+consulted: quality-engineer
+informed: software-engineer
 supersedes:
 ---
 
@@ -91,8 +91,8 @@ Chosen option: "<option 1>", because <rationale tied to the drivers>.
 
 1. `status` is a contract `adr_status`: `proposed` → `accepted`, or
    `rejected`; later `deprecated`, or `superseded` with `superseded-by:`
-   naming the newer ADR file. An ADR becomes `accepted` when the principal
-   engineer's answer is clerked.
+   naming the newer ADR file. An ADR becomes `accepted` when the tech
+   lead's answer is clerked.
 2. An **accepted ADR is never edited**. A changed decision is a new ADR
    whose `supersedes:` names the old file; the old one turns `superseded`.
 3. At least two considered options; the chosen option is one of them; every

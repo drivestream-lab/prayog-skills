@@ -13,8 +13,8 @@ disable-model-invocation: true
 
 ## Job
 
-The principal engineer judges the spec package **as written**, not as
-remembered. Rows S1–S10 in
+A tech lead **who did not write this spec** judges the spec package **as
+written**, not as remembered. Rows S1–S10 in
 [references/spec-checks.md](references/spec-checks.md) are scored with a
 verbatim quote each; the next step is derived from the rows. The judge does
 not fix the spec, does not write tests, and does not decide product
@@ -30,9 +30,10 @@ Output (contract path, walk-time, dropped at the spec gate):
 
 Follow these steps in order. They are not advice.
 
-1. **Fresh context.** Run in a new chat or session, never the one that wrote
-   the spec or the tests: a judge that remembers drafting the work grades
-   its memory, not the files.
+1. **Fresh context, not the author.** Run in a new chat or session, never
+   the one that wrote the spec or the tests, and as a tech lead other than
+   the spec's author: a judge that drafted the work grades its memory, not
+   the files.
 2. **Gate.** `spec_lint.py` on `docs/spec/{id}/spec.md` and `tests_lint.py`
    on `tests/acceptance/{id}/coverage.md` must pass; otherwise the outcome is
    `findings` with the lint findings as reasons — do not score rows.
@@ -144,13 +145,14 @@ Write these fields on `review.md`. `contract-version` is 3.
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
-| role | principal-engineer |
+| role | tech-lead |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 
 ## NON-NEGOTIABLE
 
-1. Fresh context; never the session that wrote the package.
+1. Fresh context and not the spec's author; never the session that wrote
+   the package.
 2. Every row S1–S10 scored with a verbatim quote (`unquoted-verdict`).
 3. The next step is derived, not chosen (`wrong-next-step`).
 4. Do not implement, edit the spec or tests, or merge.

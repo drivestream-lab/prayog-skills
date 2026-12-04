@@ -9,7 +9,7 @@ judge row (/review-spec S4), not this script.
 Findings:
   bad-adr-name      the file is not adr-{nnnn}-{slug}.md
   bad-adr-meta      status / date / decision-makers missing or invalid; the
-                    principal-engineer is not a decision-maker
+                    tech-lead (owner of adr decisions) is not a decision-maker
   missing-section   a MADR section is missing
   thin-options      fewer than two considered options, or an option without
                     its pros and cons
@@ -54,8 +54,8 @@ def lint(path: Path) -> list[str]:
     if not DATE.match(fm.get("date", "")):
         errs.append("bad-adr-meta: date must be YYYY-MM-DD")
     makers = [x.strip() for x in fm.get("decision-makers", "").split(",") if x.strip()]
-    if "principal-engineer" not in makers:
-        errs.append("bad-adr-meta: decision-makers must include principal-engineer (owner of adr decisions)")
+    if "tech-lead" not in makers:
+        errs.append("bad-adr-meta: decision-makers must include tech-lead (owner of adr decisions)")
     for key in ("supersedes", "superseded-by"):
         ref = fm.get(key, "")
         if ref and not (path.parent / ref).is_file():

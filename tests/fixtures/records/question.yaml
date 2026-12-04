@@ -11,7 +11,7 @@ options:
     text: payments owns the timeout
     pros: one contract
     cons: payments must document the SLA
-raiser: principal-engineer
+raiser: tech-lead
 blocks: true
 answer: payments owns it
 round: 1

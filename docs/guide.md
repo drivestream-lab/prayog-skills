@@ -26,8 +26,8 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 | Lane | Personas | Skills | Judge |
 |---|---|---|---|
 | pm | product-manager | write-outline, write-prd, run-readiness | run-readiness |
-| spec | tech-lead, principal-engineer, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
-| implement | software-engineer, code-reviewer, quality-engineer, principal-engineer, security-engineer | build-wave, review-code, close-wave | review-code |
+| spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
+| implement | software-engineer, code-reviewer, quality-engineer, security-engineer | build-wave, review-code, close-wave | review-code |
 | ops | any core role | triage-item, sign-gate, check-stale, eval-skill, review-learnings, sync-tickets, commit-workspace, open-draft-pr | — |
 
 Run each judge in a fresh chat or session, never in the one that wrote the
@@ -47,11 +47,11 @@ artifact.
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-draft-pr` | **ready** PR into `develop`, label `prd/revised` |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
-| Ground PRD | principal-engineer | `/ground-prd` | `docs/grounding/{id}/` on **this service** (in/out + as-built + questions) |
-| Revise-live | product-manager | `/write-prd` | fold PE WHAT answers into `docs/prd/{id}.md` when grounding blocks |
+| Ground PRD | tech-lead | `/ground-prd` | `docs/grounding/{id}/` on **this service** (in/out + as-built + questions) |
+| Revise-live | product-manager | `/write-prd` | fold grounding WHAT answers into `docs/prd/{id}.md` when grounding blocks |
 | Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` (PRD from meta `develop`) |
 | Tests | quality-engineer | `/write-tests` | `tests/acceptance/{id}/` |
-| Review spec | principal-engineer | `/review-spec` **in a fresh chat** | `docs/spec/{id}/review.md`, posted on the spec pull-request |
+| Review spec | tech-lead, not the spec's author | `/review-spec` **in a fresh chat** | `docs/spec/{id}/review.md`, posted on the spec pull-request |
 | Sign spec | design-decider | `/sign-gate` | attestation |
 | Build wave | software-engineer | `/build-wave` | code-change |
 | Review code | code-reviewer | `/review-code` | pull-request |
