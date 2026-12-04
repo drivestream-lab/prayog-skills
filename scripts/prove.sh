@@ -83,61 +83,7 @@ check "walk_check passes a promoted walk" "$PYTHON" scripts/walk_check.py tests/
 check "walk_check passes a walk before promote" "$PYTHON" scripts/walk_check.py tests/fixtures/readiness/good-promote/docs INIT-FX-030
 check "walk_check fails a promote the PM was not asked" bash -c '! "$0" scripts/walk_check.py tests/fixtures/walk/bad-post-promote-unasked/docs INIT-FX-030' "$PYTHON"
 check "walk_check fails when there is no walk" bash -c '! "$0" scripts/walk_check.py tests/fixtures/walk/post-promote/docs INIT-FX-999' "$PYTHON"
-check "ground_lint fails bad-borrowed-answer" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-borrowed-answer/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
-check "ground_lint fails bad-misrouted" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-misrouted/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
-check "ground_lint fails bad-missing-path" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-missing-path/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
-check "ground_lint fails bad-out-without-why" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-out-without-why/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
-check "ground_lint fails bad-phantom-symbol" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-phantom-symbol/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
-check "ground_lint fails bad-prd-escape" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-prd-escape/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
-check "ground_lint fails bad-prd-in-service" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-prd-in-service/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
-check "ground_lint fails bad-unasked-product" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-unasked-product/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
-check "ground_lint fails bad-uncovered-id" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-uncovered-id/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
-check "ground_lint fails bad-unsearched" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-unsearched/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
-check "ground_lint fails bad-wrong-verdict" bash -c '! "$0" scripts/ground_lint.py tests/fixtures/grounding/bad-wrong-verdict/fx-api/docs/grounding/INIT-FX-030/report.md' "$PYTHON"
-check "ground_lint passes good-carried" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-carried/fx-api/docs/grounding/INIT-FX-030/report.md
-check "ground_lint passes good-in" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-in/fx-api/docs/grounding/INIT-FX-030/report.md
-check "ground_lint passes good-needs-input" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-needs-input/fx-api/docs/grounding/INIT-FX-030/report.md
-check "ground_lint passes good-out" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-out/fx-api/docs/grounding/INIT-FX-030/report.md
-check "ground_lint passes good-prd-findings" "$PYTHON" scripts/ground_lint.py tests/fixtures/grounding/good-prd-findings/fx-api/docs/grounding/INIT-FX-030/report.md
-check "spec_lint fails bad-adr-not-asked" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-adr-not-asked/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
-check "spec_lint fails bad-adr-one-option" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-adr-one-option/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
-check "spec_lint fails bad-dependency-cycle" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-dependency-cycle/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
-check "spec_lint fails bad-file-action" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-file-action/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
-check "spec_lint fails bad-misrouted" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-misrouted/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
-check "spec_lint fails bad-missing-interface" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-missing-interface/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
-check "spec_lint fails bad-no-proof" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-no-proof/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
-check "spec_lint fails bad-thin-context" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-thin-context/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
-check "spec_lint fails bad-ungrounded" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-ungrounded/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
-check "spec_lint fails bad-unresolved-item" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-unresolved-item/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
-check "spec_lint fails bad-untraced-req" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-untraced-req/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
-check "spec_lint fails bad-yaml-manifest" bash -c '! "$0" scripts/spec_lint.py tests/fixtures/spec/bad-yaml-manifest/fx-api/docs/spec/INIT-FX-030/spec.md' "$PYTHON"
-check "spec_lint passes good" "$PYTHON" scripts/spec_lint.py tests/fixtures/spec/good/fx-api/docs/spec/INIT-FX-030/spec.md
-check "adr_lint passes a MADR 4.0 ADR" "$PYTHON" scripts/adr_lint.py tests/fixtures/spec/good/fx-api/docs/specification/adr/adr-0001-typed-error-body.md
-check "adr_lint fails a one-option ADR" bash -c '! "$0" scripts/adr_lint.py tests/fixtures/spec/bad-adr-one-option/fx-api/docs/specification/adr/adr-0001-typed-error-body.md' "$PYTHON"
-check "tests_lint fails bad-cover" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-cover/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
-check "tests_lint fails bad-not-red" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-not-red/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
-check "tests_lint fails bad-outside-dir" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-outside-dir/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
-check "tests_lint fails bad-phantom-test" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-phantom-test/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
-check "tests_lint fails bad-red-gap" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-red-gap/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
-check "tests_lint fails bad-uncovered" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-uncovered/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
-check "tests_lint fails bad-unspecified" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-unspecified/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
-check "tests_lint passes good" "$PYTHON" scripts/tests_lint.py tests/fixtures/tests/good/fx-api/tests/acceptance/INIT-FX-030/coverage.md
-check "review_lint fails bad-lint-overruled" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-lint-overruled/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
-check "review_lint fails bad-missing-row" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-missing-row/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
-check "review_lint fails bad-paraphrased-quote" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-paraphrased-quote/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
-check "review_lint fails bad-pass-over-critical" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-pass-over-critical/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
-check "review_lint fails bad-s10-not-critical" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-s10-not-critical/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
-check "review_lint fails bad-severity" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-severity/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
-check "review_lint fails bad-unanchored" bash -c '! "$0" scripts/review_lint.py tests/fixtures/review/bad-unanchored/fx-api/docs/spec/INIT-FX-030/review.md' "$PYTHON"
-check "review_lint passes good" "$PYTHON" scripts/review_lint.py tests/fixtures/review/good/fx-api/docs/spec/INIT-FX-030/review.md
-check "review_lint passes good-back-to-pm" "$PYTHON" scripts/review_lint.py tests/fixtures/review/good-back-to-pm/fx-api/docs/spec/INIT-FX-030/review.md
-check "review_lint passes good-findings" "$PYTHON" scripts/review_lint.py tests/fixtures/review/good-findings/fx-api/docs/spec/INIT-FX-030/review.md
-check "spec_gate refuses bad-adr-proposed" bash -c '! "$0" scripts/spec_gate.py tests/fixtures/spec-gate/bad-adr-proposed/fx-api INIT-FX-030' "$PYTHON"
-check "spec_gate refuses bad-no-review" bash -c '! "$0" scripts/spec_gate.py tests/fixtures/spec-gate/bad-no-review/fx-api INIT-FX-030' "$PYTHON"
-check "spec_gate refuses bad-review-findings" bash -c '! "$0" scripts/spec_gate.py tests/fixtures/spec-gate/bad-review-findings/fx-api INIT-FX-030' "$PYTHON"
-check "spec_gate passes good" "$PYTHON" scripts/spec_gate.py tests/fixtures/spec-gate/good/fx-api INIT-FX-030
-check "walk_check passes a spec-lane walk" "$PYTHON" scripts/walk_check.py --lane spec tests/fixtures/spec-gate/good/fx-api INIT-FX-030
-check "walk_check fails a spec-lane walk the review sent back" bash -c '! "$0" scripts/walk_check.py --lane spec tests/fixtures/spec-gate/bad-review-findings/fx-api INIT-FX-030' "$PYTHON"
+check "spec-lane validators: base package + cases (ground, spec, tests, review, adr, gate, walk)" "$PYTHON" -m unittest -q tests.test_spec_lane
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
 check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').rglob('*.json')) if 'base' not in p.parts]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py
