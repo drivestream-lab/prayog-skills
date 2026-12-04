@@ -8,7 +8,7 @@ judge row (/review-spec S4), not this script.
 
 Findings:
   bad-adr-name      the file is not adr-{nnnn}-{slug}.md
-  bad-adr-meta      status / date / decision-makers missing or invalid; the
+  bad-adr-meta      status / date / concern / decision-makers missing or invalid; the
                     tech-lead (owner of adr decisions) is not a decision-maker
   missing-section   a MADR section is missing
   thin-options      fewer than two considered options, or an option without
@@ -49,6 +49,8 @@ def lint(path: Path) -> list[str]:
         errs.append(f"bad-adr-name: {path.name} is not adr-{{nnnn}}-{{slug}}.md")
     text = path.read_text(encoding="utf-8")
     fm = pm.frontmatter(text)
+    if fm.get("concern") not in pm.vocab("adr_concern"):
+        errs.append(f"bad-adr-meta: concern {fm.get('concern')!r} not in {pm.vocab('adr_concern')}")
     status = fm.get("status")
     if status not in pm.vocab("adr_status"):
         errs.append(f"bad-adr-meta: status {status!r} not in {pm.vocab('adr_status')}")

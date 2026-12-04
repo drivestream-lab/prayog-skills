@@ -323,6 +323,13 @@
         "deprecated",
         "superseded"
       ],
+      "adr_concern": [
+        "security-model",
+        "process-topology",
+        "data-authority",
+        "integration-pattern",
+        "cross-cutting-convention"
+      ],
       "file_action": [
         "create",
         "modify",

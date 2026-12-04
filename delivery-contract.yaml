@@ -149,6 +149,8 @@ manifest:
     route: [product, domain, engineering, auto-fix]
     adr_disposition: [adr-required, tdd-only, deferred-with-default]
     adr_status: [proposed, accepted, rejected, deprecated, superseded]
+    # the architectural concern an ADR records; one ADR per concern per initiative
+    adr_concern: [security-model, process-topology, data-authority, integration-pattern, cross-cutting-convention]
     file_action: [create, modify, delete, inspect]
     proof_kind: [unit, live, inspection]
     case_path: [happy, negative]
