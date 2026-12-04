@@ -12,7 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Contract: quality-engineer joins the spec lane; spec-lane vocabularies
   (`cap_verdict`, `contract_role`, `ground_verdict`, `route`,
   `adr_disposition`, `adr_status`, `file_action`, `proof_kind`, `red_result`,
-  `review_action`), source stages, `ground_outcome` / `review_outcome`;
+  `review_action`), the `grounding` source stage, `ground_outcome` / `review_outcome`;
   artifacts `spec-questions`, `spec-review`, `adr` (MADR 4.0, keep-on-develop),
   `test-coverage`; review-spec `product` outcome back to write-prd. The lock
   carries profile layouts and artifact paths.

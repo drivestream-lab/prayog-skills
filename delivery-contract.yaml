@@ -112,8 +112,6 @@ manifest:
     write-prd: pm
     promote: pm
     grounding: spec
-    write-spec: spec
-    review-spec: spec
   vocab:
     outline_status: [complete, questions-open]
     challenge_verdict: [settled, asked, parked]

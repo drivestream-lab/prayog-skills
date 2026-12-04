@@ -171,9 +171,7 @@
       "red-team": "pm",
       "write-prd": "pm",
       "promote": "pm",
-      "grounding": "spec",
-      "write-spec": "spec",
-      "review-spec": "spec"
+      "grounding": "spec"
     },
     "vocab": {
       "outline_status": [
