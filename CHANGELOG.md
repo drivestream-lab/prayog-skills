@@ -7,6 +7,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — every request for input carries the question body (all lanes)
+
+- `question-message.md` **Rule 0**: any input a skill needs from a person or
+  agent — a decision, a missing input (id, link, source), a choice of how to
+  proceed, a confirmation — is a question with contextual options, pros and
+  cons for each, a recommendation with its why, and a free-text choice; a bare
+  ask is a failed run (`bare-ask`). Do not ask what the facts decide.
+- One shared **§ Asking** procedure (body as chat text → picker → end the
+  turn; never write in a question turn) that every asking skill points to.
+- `/ground-prd` resolves the PRD from facts (a named PR, else the meta clone)
+  and asks, with options, only when neither exists — the cycle-3 wording had
+  invited a bare question. write-outline and triage-item ask for a missing id
+  with options.
+- prove fails a skill prompt that asks for input without citing the module;
+  the eval grader flags a turn that ends on a bare question.
+
 ### Fixed — findings from Mandate's live walk on rc.6
 
 - **Work item ids follow the contract, not a hardcoded shape.** The contract

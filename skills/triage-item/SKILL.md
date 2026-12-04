@@ -20,7 +20,8 @@ bug still runs this skill; the stamp is tech-lead, not a fake PM).
 
 ## Inputs
 
-1. Work item id (`{id}`). Ask if missing.
+1. Work item id (`{id}`). If missing, ask (`question-message.md` § Asking):
+   options from what exists, with your recommendation.
 2. Enough of the ask to choose a kind. Do not invent a kind to skip a gate.
 3. Enforcement profile — `mandate` or `github`.
 
@@ -60,7 +61,7 @@ ticket body or pull-request comment the person can open).
 |---|---|
 | contract-version | 3 |
 | skill | triage-item |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | the recorded kind |
 | repo | the repo that holds this item |

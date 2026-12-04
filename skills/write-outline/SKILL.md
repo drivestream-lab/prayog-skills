@@ -75,7 +75,10 @@ replaces the body.
 
 ## Inputs
 
-1. Initiative id (`{id}`). Ask if missing. Do not invent a programme prefix.
+1. Initiative id (`{id}`). If missing, ask (`question-message.md` § Asking):
+   options from what exists (the next free id in `docs/prd/` and
+   `docs/outline/`, an id the brief names), with your recommendation. Do not
+   invent a programme prefix.
 2. Brief — notes, spoken ask, or a file the user points at.
 3. Enforcement profile — `mandate` or `github` (same artifacts either way).
 4. Live PRDs in `docs/prd/*.md` — read for C5 (adjacent constraints,

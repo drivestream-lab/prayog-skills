@@ -67,7 +67,8 @@ Follow these steps in order. They are not advice.
    viable options under the PRD and contracts, a run-time difference, needed
    by later initiatives, one concern not already recorded) — say which parts
    it passes. Options that break the PRD or a contract are not options.
-   One question per turn in the § Question message format; clerk each answer
+   Ask (`question-message.md` § Asking): full body as chat text, then the
+   picker, then end the turn — one per turn; clerk each answer
    into `docs/spec/{id}/questions.md` and name it in the decision's `q`
    before writing the spec (`unasked-disposition`, `unasked-owner-decision`).
    An `adr-required` answer means an ADR file with its `concern`; first read

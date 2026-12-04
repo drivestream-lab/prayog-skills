@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+import re
 
 try:
     import yaml
@@ -286,6 +287,18 @@ def prove_write_prd_baton(text: str, errors: list[str]) -> None:
     if not m or not _re.search(r"^\s*outcome:\s*promoted\b", m.group(1), _re.M):
         fail("write-prd: the forge baton must say outcome: promoted (workflow write-prd/promoted → prd-pr-action)",
              errors)
+
+
+ASK_LINE = re.compile(r"(?<![-\w])(?:[Aa]sk|[Aa]sks)\b(?!: always)")
+NOT_AN_ASK = re.compile(r"(?i)(if asked|do not ask|must-ask|the ask\b|nothing left to ask|being asked|`/[a-z-]+` asks)")
+
+
+def prove_asks_cite_the_module(name: str, text: str, errors: list[str]) -> None:
+    """A skill that tells the agent to ask for input points at question-message.md (bare-ask)."""
+    for n, line in enumerate(text.splitlines(), 1):
+        if ASK_LINE.search(line) and not NOT_AN_ASK.search(line) and "question-message.md" not in text:
+            fail(f"{name}: line {n} asks for input but the skill never cites question-message.md (bare-ask)", errors)
+            return
 
 
 def prove_write_spec(text: str, errors: list[str]) -> None:
@@ -691,6 +704,8 @@ def main() -> int:
         prove_write_prd(texts["write-prd"], errors)
     if "review-spec" in texts:
         prove_review_spec(texts["review-spec"], errors)
+    for skill_name, skill_text in texts.items():
+        prove_asks_cite_the_module(skill_name, skill_text, errors)
     if "write-prd" in texts:
         prove_write_prd_baton(texts["write-prd"], errors)
     if "write-spec" in texts:
