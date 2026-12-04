@@ -358,7 +358,7 @@ def prove_sync_tickets(text: str, errors: list[str]) -> None:
 def prove_sign_gate(text: str, errors: list[str]) -> None:
     if "cites-superseded-prd" not in text:
         fail("sign-gate: prd gate must refuse dropping a PRD another live PRD builds on", errors)
-    for code in ("prd_gate.py", "promote-without-readiness", "unpromoted-prd", "drop:"):
+    for code in ("prd_gate.py", "walk_check.py", "--post-promote", "promote-without-readiness", "unpromoted-prd", "drop:"):
         if code not in text:
             fail(f"sign-gate: prd gate must carry {code}", errors)
     if "superseded-prd" not in text or "supersedes:" not in text:

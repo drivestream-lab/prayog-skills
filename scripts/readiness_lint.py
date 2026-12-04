@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Validate a readiness report (references/prompt-architecture.md: Validate).
 
-Usage: readiness_lint.py docs/readiness/{id}/report.md
+Usage: readiness_lint.py [--post-promote] docs/readiness/{id}/report.md
+
+--post-promote checks a report after promote dropped the candidates: rows,
+red team, recommendation and the promote decision are checked as usual, the
+answered questions must be folded into the live PRD, and only the checks that
+need the candidate files (prd_lint evidence, item checks) are skipped.
 
 The report ends with `## manifest` declaring the judge's verdicts, red team and
 recommendation. This script computes what must not be left to judgment and
@@ -82,7 +87,7 @@ ITEM_CHECKS = (  # (candidate manifest list, report check list, match keys, find
 )
 
 
-def lint(path: Path) -> list[str]:
+def lint(path: Path, post_promote: bool = False) -> list[str]:
     text = path.read_text(encoding="utf-8")
     secs = pm.sections(text)
     errs: list[str] = [f"missing-section: {s}" for s in SECTIONS if s not in secs]
@@ -92,6 +97,9 @@ def lint(path: Path) -> list[str]:
         return errs + [f"bad-manifest: {why}"]
     own = path.parent.name
     cand_dir = path.resolve().parent.parent.parent / "prd" / own
+    live = cand_dir.parent / f"{own}.md"
+    if post_promote and not live.is_file():
+        return errs + [f"missing-candidate: post-promote but the live PRD docs/prd/{own}.md does not exist"]
     cands = m.get("candidates")
     if not isinstance(cands, list) or not cands:
         return errs + ["bad-manifest: candidates must be a non-empty list"]
@@ -116,7 +124,7 @@ def lint(path: Path) -> list[str]:
             continue
         scored.append(n)
         cfile = cand_dir / f"{n}.md"
-        if not cfile.is_file():
+        if not post_promote and not cfile.is_file():
             errs.append(f"missing-candidate: docs/prd/{own}/{n}.md does not exist")
             continue
         rows = c.get("rows") if isinstance(c.get("rows"), dict) else {}
@@ -137,6 +145,14 @@ def lint(path: Path) -> list[str]:
             elif v == "FAIL" and (rid in MATERIAL or (rid == "R7" and row.get("material") is True)):
                 material_fail += 1
 
+        if post_promote:                            # candidate dropped: rows are the evidence left
+            from_rows = "yes" if not (material_fail or critical) else "no"
+            if c.get("handover") == "yes" and from_rows == "no":
+                errs.append(f"handover-mismatch: candidate {n} declares yes, rows give no "
+                            f"({material_fail} material FAIL, {critical} critical)")
+            if c.get("handover") == "yes":
+                handover_yes.append(n)
+            continue
         cm, _ = pm.manifest(cfile.read_text(encoding="utf-8"))
         cm = cm or {}
         pids = {x.get("id") if isinstance(x, dict) else x
@@ -196,8 +212,12 @@ def lint(path: Path) -> list[str]:
             handover_yes.append(n)
     errs += [f"missing-candidate: docs/prd/{own}/{n}.md is not scored" for n in on_disk if n not in scored]
 
-    latest = max(on_disk) if on_disk else max(scored, default=1)
-    lfile = cand_dir / f"{latest}.md"
+    pdec_m = m.get("promote_decision") if isinstance(m.get("promote_decision"), dict) else {}
+    if post_promote:                                # the live PRD is the promoted candidate
+        latest, lfile = pdec_m.get("chosen_n", max(scored, default=1)), live
+    else:
+        latest = max(on_disk) if on_disk else max(scored, default=1)
+        lfile = cand_dir / f"{latest}.md"
     lm = pm.manifest(lfile.read_text(encoding="utf-8"))[0] if lfile.is_file() else None
     folded = {d.get("q") for d in (lm or {}).get("decisions", []) if isinstance(d, dict)
               and d.get("source_stage") == "readiness"}
@@ -221,7 +241,7 @@ def lint(path: Path) -> list[str]:
                 errs.append("weak-rival: a RIVAL names which cost of the candidate it removes (removes_cost)")
         elif not skip:
             errs.append("bad-manifest: SKIP needs red_team_skip {q, why} with q an answered question in questions.md")
-    if len(on_disk) >= 2 and rt is None:
+    if len(scored if post_promote else on_disk) >= 2 and rt is None:
         errs.append("red-team-lost: a rival candidate exists but red_team is null; keep the red team once run")
 
     if blocking_open:
@@ -280,9 +300,10 @@ def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print(__doc__)
         return 2
+    post = "--post-promote" in argv[1:]
     bad = 0
-    for arg in argv[1:]:
-        errs = lint(Path(arg))
+    for arg in [a for a in argv[1:] if a != "--post-promote"]:
+        errs = lint(Path(arg), post)
         print(("FAIL  " if errs else "PASS  ") + arg)
         for e in errs:
             print(f"      {e}")

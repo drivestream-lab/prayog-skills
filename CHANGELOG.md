@@ -7,6 +7,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — walk check from the files
+
+- `scripts/walk_check.py DOCS INIT-ID [--json]`: checks a PM-lane walk from
+  the meta repo's files alone (pre-promote: outline, candidates, readiness;
+  post-promote: prd_gate and readiness after promote) and writes the walk
+  record (questions and rounds, candidates, red team, promote decision and
+  override, owner decisions made by their owner).
+- `readiness_lint.py --post-promote`: checks the report once promote dropped
+  the candidates; answered questions must be folded into the live PRD.
+- sign-gate at `prd` requires walk_check to pass and shows its record; the
+  eval report joins `walk.json` records.
+
 ### Changed — promote is a question the PM answers
 
 - run-readiness asks the **promote question** (question-message body: one

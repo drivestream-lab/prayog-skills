@@ -11,7 +11,8 @@
   run_evals.py grade-transcript FILE --skill S --id INIT-… [--picker] [--expect k,k] [--docs DIR]
       Grade an existing Cursor or Claude Code transcript (e.g. a manual walk).
   run_evals.py report DIR
-      Aggregate result.json files into a model × runtime × case matrix (markdown).
+      Aggregate result.json files into a model × runtime × case matrix (markdown),
+      plus any walk records (walk.json from `walk_check.py --json`) under DIR.
 
 Stdlib only; live runs need the runtime's CLI and an authenticated account.
 """
@@ -211,6 +212,17 @@ def cmd_report(args) -> int:
         hit = sum(r["pass"] for r in rs)
         out.append(f"| {rt} | {model} | {hit}/{len(rs)} | " +
                    ", ".join(f"{r['case']} {'✅' if r['pass'] else '❌'}" for r in rs) + " |")
+    walks = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(args.dir).rglob("walk.json"))]
+    if walks:
+        out += ["", "## Walk records (walk_check.py)", "",
+                "| Initiative | Phase | Pass | Readiness questions / rounds | Candidates | Promote | Owner decisions |",
+                "|---|---|---|---|---|---|---|"]
+        for w in walks:
+            r, p = w["record"], w["record"]["promote"]
+            out.append(f"| {w['initiative']} | {w['phase']} | {'✅' if w['pass'] else '❌'} | "
+                       f"{r['readiness_questions']} / {r['readiness_rounds']} | {r['candidates_scored']} | "
+                       f"{'—' if p is None else 'n=%s%s' % (p['chosen_n'], ' override' if p['override'] else '')} | "
+                       f"{r['owner_decisions']['made_by_owner']}/{r['owner_decisions']['total']} |")
     print("\n".join(out))
     return 0
 

@@ -100,7 +100,11 @@ Refuse a document missing a required section, **naming the gap**:
   by promote or the prd gate), the readiness report (`promote-without-readiness`,
   `unred-teamed-prd`), `questions.md` (`unanswered-blocking-question`), and
   the other live PRDs (`cites-superseded-prd`). `unpromoted-prd` when the
-  live PRD is missing.
+  live PRD is missing. Then run `python3 prayog-skills/scripts/walk_check.py
+  docs {id}`: it re-runs the gate and checks the readiness record after
+  promote (`readiness_lint --post-promote`: rows, red team, the PM's promote
+  decision, answers folded into the live PRD). Refuse on any `FAIL`, and
+  show the signer its walk record.
 - spec: behaviour, interfaces, data, acceptance-tests, waves.
   Refuse `ungrounded-prd` if `docs/grounding/{id}/report.md` is missing
   on this service (or verdict is not **in** with blocking answers filled).
@@ -162,7 +166,8 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    invent extra label vocabularies.
 7. Do not author REVIEWERS or CODEOWNERS.
 8. Same skill for a person and an agent.
-9. At `prd`: `prd_gate.py docs {id}` must print `PASS`. It refuses
+9. At `prd`: `prd_gate.py docs {id}` must print `PASS` and
+   `walk_check.py docs {id}` must pass. The gate refuses
    `unpromoted-prd`, `unanswered-blocking-question`,
    `assumption-open-at-gate` (`prd_lint --gate prd`),
    `promote-without-readiness`, `unred-teamed-prd`, and

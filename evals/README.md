@@ -13,6 +13,7 @@ Start: the PM lane. Harness: `scripts/eval/` (stdlib only).
 | Decision ownership | Were the owner's `ask: always` decisions put to the owner? | `must_ask.py` (expected kinds per case) |
 | Judge quality | Does `/run-readiness` catch defects only a judge can see? | `planted.py` (lint-clean candidates with a planted defect) |
 | Cost | Turns and tokens | from the transcript |
+| Walk record | Did a real walk end valid, and how did it go (questions, rounds, candidates, promote, owner decisions)? | `scripts/walk_check.py` on the meta repo's files — no transcript needed |
 
 ## Layout
 
@@ -36,7 +37,10 @@ python3 scripts/eval/run_evals.py planted evals/planted --runtime claude --model
 python3 scripts/eval/run_evals.py grade-transcript <transcript.jsonl> --skill write-outline \
     --id INIT-XXX-001 --picker --expect shape,adjacent-change,exposure,data-flow,success
 
-# matrix of every result.json under runs/
+# check a walk from its files (any phase) and keep the record for the report
+python3 scripts/walk_check.py <meta>/docs INIT-XXX-001 --json > runs/walk-001/walk.json
+
+# matrix of every result.json (and walk.json) under runs/
 python3 scripts/eval/run_evals.py report runs
 ```
 

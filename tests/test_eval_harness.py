@@ -13,6 +13,8 @@ sys.path.insert(0, str(ROOT / "scripts" / "eval"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import must_ask  # noqa: E402
+import run_evals  # noqa: E402
+import walk_check  # noqa: E402
 import planted  # noqa: E402
 import prayog_manifest as pm  # noqa: E402
 import simulated_pm  # noqa: E402
@@ -157,6 +159,25 @@ class PlantedTest(unittest.TestCase):
             report.write_text("## manifest\n```json\n" + json.dumps(
                 {"candidates": [{"n": 1, "rows": {"H1": {"verdict": "PASS"}}}]}) + "\n```\n", encoding="utf-8")
             self.assertFalse(planted.detected(spec, report)["detected"])
+
+
+class WalkCheckTest(unittest.TestCase):
+    def test_post_promote_record(self) -> None:
+        w = walk_check.walk(ROOT / "tests/fixtures/walk/post-promote/docs", "INIT-FX-030")
+        self.assertTrue(w["pass"], w)
+        self.assertEqual(w["phase"], "post-promote")
+        self.assertEqual(w["record"]["promote"]["chosen_n"], 1)
+        self.assertFalse(w["record"]["promote"]["override"])
+
+    def test_report_joins_walk_records(self) -> None:
+        import contextlib, io, types
+        with tempfile.TemporaryDirectory() as d:
+            w = walk_check.walk(ROOT / "tests/fixtures/walk/post-promote/docs", "INIT-FX-030")
+            (Path(d) / "walk.json").write_text(json.dumps(w), encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                run_evals.cmd_report(types.SimpleNamespace(dir=d))
+            self.assertIn("| INIT-FX-030 | post-promote | ✅ |", buf.getvalue())
 
 
 if __name__ == "__main__":

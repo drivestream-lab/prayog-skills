@@ -129,7 +129,7 @@ validator.
 | `/write-outline` | outline manifest: shapes, adjacent, exposures, thresholds, parked, challenge, questions | `outline_lint.py` | `/run-readiness` V2 / H1 (carried into the PRD) |
 | `/write-prd` | PRD manifest: id graph, negative paths, success, nfr, adjacent, exposures, assumptions, decisions, promote | `prd_lint.py` | `/run-readiness` R / V / H1 |
 | `/run-readiness` | report manifest: rows with quotes, red team, recommend | `readiness_lint.py` (+ `questions_lint.py`) — recomputes handover and the next step | the PM at promote; Phase 4 evals |
-| `/sign-gate` prd | — (reads the manifests) | `prd_gate.py` — refusals and drop paths | — |
+| `/sign-gate` prd | — (reads the manifests) | `prd_gate.py` — refusals and drop paths; `walk_check.py` — the walk record from the files (post-promote) | — |
 
 Shared modules: `references/question-message.md` (every question),
 this file. Downstream lanes follow the same four layers.

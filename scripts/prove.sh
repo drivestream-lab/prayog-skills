@@ -77,6 +77,12 @@ check "prd_gate passes good" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/g
 check "prd_gate passes good-skip" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good-skip/docs INIT-FX-010
 check "prd_gate passes good-supersede" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good-supersede/docs INIT-FX-010
 check "prd_gate drops the superseded PRD" bash -c '"$0" scripts/prd_gate.py tests/fixtures/gate/good-supersede/docs INIT-FX-010 | grep -q "drop: .*INIT-FX-000.md"' "$PYTHON"
+check "readiness_lint --post-promote passes a promoted walk" "$PYTHON" scripts/readiness_lint.py --post-promote tests/fixtures/walk/post-promote/docs/readiness/INIT-FX-030/report.md
+check "readiness_lint without --post-promote needs the candidates" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/walk/post-promote/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
+check "walk_check passes a promoted walk" "$PYTHON" scripts/walk_check.py tests/fixtures/walk/post-promote/docs INIT-FX-030
+check "walk_check passes a walk before promote" "$PYTHON" scripts/walk_check.py tests/fixtures/readiness/good-promote/docs INIT-FX-030
+check "walk_check fails a promote the PM was not asked" bash -c '! "$0" scripts/walk_check.py tests/fixtures/walk/bad-post-promote-unasked/docs INIT-FX-030' "$PYTHON"
+check "walk_check fails when there is no walk" bash -c '! "$0" scripts/walk_check.py tests/fixtures/walk/post-promote/docs INIT-FX-999' "$PYTHON"
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
 check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').glob('*.json'))]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py
