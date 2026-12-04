@@ -40,14 +40,12 @@ Follow these steps in order. They are not advice.
 1. **Resolve the approved PRD**, whichever way this team has it:
    - **a meta clone** beside this repo: `../<meta>/docs/prd/{id}.md` on
      `develop` (`via: clone`). Record the commit **on the meta remote** that
-     last changed the PRD — `git -C ../<meta> fetch` then `git -C ../<meta>
-     log -1 --format=%H origin/develop -- docs/prd/{id}.md` — never the
-     clone's local HEAD, so another team can resolve it;
+     last changed the PRD (`forge-reads.md`), never the clone's local HEAD, so
+     another team can resolve it;
    - **the merged PRD pull request** (ask for its link if there is no
-     clone): read `docs/prd/{id}.md` at the pull request's merge commit with
-     the forge CLI (`gh pr view <link> --json mergeCommit`, then
-     `gh api repos/<owner>/<meta>/contents/docs/prd/{id}.md?ref=<sha>`) —
-     no clone needed (`via: pr`).
+     clone): read `docs/prd/{id}.md` at the pull request's merge commit
+     through the forge (`prayog-skills/references/forge-reads.md`) — no clone
+     needed (`via: pr`).
    Write it unchanged to `docs/grounding/{id}/prd.md` and record
    `prd_source {repo, via, sha, pr}` in the manifest. A PRD that is not
    merged on meta is `ungrounded-prd`; a `docs/prd/{id}.md` inside this

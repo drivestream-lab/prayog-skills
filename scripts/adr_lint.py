@@ -16,6 +16,7 @@ Findings:
   bad-outcome       the chosen option is not one of the considered options
   one-sided         consequences without both a good and a bad
   bad-supersede     supersedes / superseded-by names no existing ADR file
+  uncontextual-adr  the context cites no REQ / CTR id, or no path of this repo
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
@@ -67,6 +68,12 @@ def lint(path: Path) -> list[str]:
 
     secs = pm.sections(pm.body(text))
     errs += [f"missing-section: {s}" for s in SECTIONS if s not in secs]
+    ctx = secs.get("context and problem statement", "")
+    repo = pm.find_repo(path)
+    if not re.search(r"\b(?:REQ|CTR)-\d{2}\b", ctx) or (repo and not any(
+            (repo / m.group(0)).exists() for m in pm.PATHLIKE.finditer(ctx))):
+        errs.append("uncontextual-adr: the context must cite the REQ / CTR ids it serves and a path of this repo "
+                    "from the grounding")
     options = bullets(secs.get("considered options", ""))
     if len(options) < 2:
         errs.append(f"thin-options: {len(options)} considered option(s); MADR needs at least two")

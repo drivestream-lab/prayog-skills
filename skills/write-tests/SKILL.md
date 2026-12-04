@@ -17,8 +17,9 @@ disable-model-invocation: true
 The quality engineer decides **what is tested** before anything is built,
 so the builder cannot grade its own work. The output is **test cases, not
 test code**: each case states, at the service's **boundary**, what is given,
-what happens, and what must be observed — the request and response, the
-contract message, the state another caller can see. Cases never name
+what happens, and what must be observed there — whatever kind of interface
+the spec defines (a call and its result, a message, a scheduled run, a file),
+and the state another caller can see. Cases never name
 modules, classes or functions: that is the build's design, not the test's.
 In the implement lane `/build-wave` turns each case into an executable test
 **first**, then writes the code; `/review-code` checks every case has a test

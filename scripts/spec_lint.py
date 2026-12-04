@@ -33,6 +33,8 @@ Findings:
   bad-dependency         an unknown, later-wave or cyclic dependency
   no-proof               a task without exit criteria or a full proof
   question-log           questions.md fails questions_lint
+  uncontextual-question  a question whose scenario and example cite nothing of
+                         this initiative (a PRD or spec id or a repo path)
   bad-handoff            handoff does not match the workflow
   borrowed-answer        a declared read outside the read scope
 Exit 0 when clean, 1 otherwise. Stdlib only.
@@ -235,6 +237,7 @@ def lint(path: Path) -> list[str]:
     qblocks = pm.question_blocks(qpath.read_text(encoding="utf-8")) if qpath.is_file() else []
     if qpath.is_file():
         errs += [f"question-log: {e}" for e in questions_lint.lint(qpath)]
+        errs += pm.uncontextual_questions(qblocks, repo)
     answered = {q["id"] for q in qblocks if q["fields"].get("answer")}
     adr_dir = pm.layout(repo).get("adr_dir") or "docs/specification/adr"
     resolved: set[str] = set()

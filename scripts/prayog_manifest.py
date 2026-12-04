@@ -124,6 +124,32 @@ def next_step(stage: str, outcome: str, iid: str, *, repo: str = "", others: lis
     return out
 
 
+CONTEXT_ID = re.compile(r"\b(?:CAP|REQ|J|CTR|OQ|B|SD|AT|TC|G)-\d{2}\b|\bTASK-W\d+-\d{2}\b")
+PATHLIKE = re.compile(r"[\w.-]+(?:/[\w.-]+)+")
+
+
+def cites_context(text: str, repo: Path | None = None) -> bool:
+    """True when text cites this initiative: a PRD / spec id, or a path that exists in the repo."""
+    if CONTEXT_ID.search(text or ""):
+        return True
+    return bool(repo) and any((repo / m.group(0)).exists() for m in PATHLIKE.finditer(text or ""))
+
+
+def find_repo(path: Path) -> Path | None:
+    """The service repo holding a file: the nearest parent with .harness/profile.yaml."""
+    for d in path.resolve().parents:
+        if (d / ".harness" / "profile.yaml").is_file():
+            return d
+    return None
+
+
+def uncontextual_questions(blocks: list[dict], repo: Path) -> list[str]:
+    """Spec-lane questions whose scenario and example cite nothing of this initiative."""
+    return [f"uncontextual-question: {q['id']} scenario and example cite no PRD or spec id and no repo path; "
+            f"build them from this initiative" for q in blocks
+            if not cites_context(q["fields"].get("scenario", "") + " " + q["fields"].get("example", ""), repo)]
+
+
 def other_repos(prd_manifest: dict, repo: str) -> list[str]:
     """Repos the PRD's contracts name besides this one: `name (provider|consumer of CTR-nn, …)`."""
     me = repo.split("/")[-1]

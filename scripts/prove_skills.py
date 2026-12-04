@@ -338,7 +338,7 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
          "references/grounding.md", "misrouted", "unasked-product", "uncovered-id", "phantom-symbol",
          "unsearched", "prd-findings", "changes_prd", "prd-not-from-meta", "ungrounded-prd", "borrowed-answer",
          "docs/grounding/{id}/prd.md", "prd_source", "merged PRD pull request", "via: pr", "via: clone",
-         "## End of run", "NEXT", "origin/develop", "tests/acceptance/"],
+         "## End of run", "NEXT", "forge-reads.md", "tests/acceptance/"],
         errors,
         label="v3 architecture",
     )

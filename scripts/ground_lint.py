@@ -28,6 +28,9 @@ Findings:
                      cannot run tests/acceptance/ without an engineering item
                      carrying the gap to /write-spec
   out-without-why    an out id with no why
+  uncontextual-question
+                     a question whose scenario and example cite nothing of this
+                     initiative (a PRD id or a repo path)
   misrouted          a question no product/domain item owns, or an engineering /
                      auto-fix item that names a question
   unasked-product    a product / domain item without its question
@@ -136,6 +139,7 @@ def lint(path: Path) -> list[str]:
     blocks = pm.question_blocks(qpath.read_text(encoding="utf-8")) if qpath.is_file() else []
     if qpath.is_file():
         errs += [f"question-log: {e}" for e in questions_lint.lint(qpath)]
+        errs += pm.uncontextual_questions(blocks, repo)
     qids = {q["id"]: q for q in blocks}
     asked_by = set()
     escapes = []

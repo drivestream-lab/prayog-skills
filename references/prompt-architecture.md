@@ -86,6 +86,19 @@ lane. Shared manifest fields: [manifest-core.md](manifest-core.md).
 
 ## Product-free prompts
 
+**Generic prompts, contextual artifacts.** Four rules:
+(1) prompts hold rules, contract vocabulary, structure and placeholders —
+never a scenario from a product or a walk; (2) everything a person reads —
+a question's scenario, example, options and recommendation, an ADR's context
+and options, a review finding, a test case — is built from **this**
+initiative's PRD, grounding and spec, and **cites** them (PRD or spec ids,
+repo paths), so the engineer can answer it without guessing
+(`uncontextual-question`, `uncontextual-adr`); (3) prompts assume no stack and
+no forge — the interface kind comes from the spec, the stack from the repo's
+profile and build manifest, forge commands from
+`references/forge-reads.md` (`tests/tech-terms.txt`); (4) the judge fails
+what does not cite this initiative.
+
 Skill prompts describe **the lane**, never a product — and carry **no
 hardcoded examples**. Allowed in a prompt: rules, the contract's vocabulary
 (decision kinds, data destinations, negative-path categories), structural

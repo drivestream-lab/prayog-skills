@@ -11,7 +11,7 @@ supersedes:
 
 ## Context and Problem Statement
 
-CTR-01 has no error shape today (grounding G-02); REQ-02 needs refusals the consumer can tell apart.
+CTR-01 has no error shape today: `src/app/routes.py` returns only the name (grounding G-02). REQ-02 needs refusals the consumer can tell apart.
 
 ## Decision Drivers
 

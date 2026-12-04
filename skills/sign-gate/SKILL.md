@@ -112,9 +112,9 @@ Refuse a document missing a required section, **naming the gap**:
   refuses `review-not-pass`, `adr-not-accepted`,
   `unanswered-blocking-question`, `missing-artifact`, and `stale-prd` when a
   meta clone is beside the repo. Without a clone, compare
-  `docs/grounding/{id}/prd.md` with `gh api
-  repos/<owner>/<meta>/contents/docs/prd/{id}.md?ref=develop` (the meta repo
-  in the grounding's `prd_source`) and refuse `stale-prd` if they differ. Then run
+  `docs/grounding/{id}/prd.md` with the PRD on meta's `develop`, read through
+  the forge (`prayog-skills/references/forge-reads.md`; the meta repo is in
+  the grounding's `prd_source`), and refuse `stale-prd` if they differ. Then run
   `python3 prayog-skills/scripts/walk_check.py --lane spec . {id}`; refuse
   on any `FAIL`, and show the signer its walk record.
 

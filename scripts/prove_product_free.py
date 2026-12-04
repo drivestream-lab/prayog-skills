@@ -6,6 +6,9 @@ Scans skills/**/SKILL.md, skills/**/references/*.md and references/*.md
   - any term in tests/product-terms.txt (whole word, case-insensitive)
   - any term in tests/walk-flavour-terms.txt: scenario terms from walks that a
     prompt must not hardcode (examples are built from the initiative itself)
+  - any term in tests/tech-terms.txt in a skill prompt (not skills/forge/) or a
+    lane reference: the stack comes from the repo's profile and build manifest,
+    forge commands from references/forge-reads.md
   - a real initiative id (INIT-<PROG>-<nnn>) other than the placeholder
     programme XXX (INIT-XXX-001 …) or an elided id (INIT-…)
 Usage: prove_product_free.py [root]   (root defaults to the skills repo)
@@ -42,14 +45,21 @@ def main(argv: list[str]) -> int:
 
     pattern = terms_of("product-terms.txt")
     flavour = terms_of("walk-flavour-terms.txt")
+    tech = terms_of("tech-terms.txt")
+    lane_refs = {"prompt-architecture.md", "manifest-core.md", "question-message.md"}
     hits = []
     for p in prompt_files(root):
+        rel = p.relative_to(root).parts
+        stack_free = (rel[0] == "skills" and "forge" not in rel) or p.name in lane_refs
         for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
             for m in pattern.finditer(line):
                 hits.append(f"{p.relative_to(root)}:{n}: product term {m.group(0)!r}")
             for m in flavour.finditer(line):
                 hits.append(f"{p.relative_to(root)}:{n}: hardcoded walk example {m.group(0)!r} "
                             f"(state the rule; build examples from the initiative)")
+            for m in tech.finditer(line) if stack_free else ():
+                hits.append(f"{p.relative_to(root)}:{n}: stack or forge name {m.group(0)!r} "
+                            f"(read the stack from the repo; forge commands live in references/forge-reads.md)")
             for m in INIT.finditer(line):
                 if m.group(1) != "XXX":
                     hits.append(f"{p.relative_to(root)}:{n}: real initiative id {m.group(0)!r} (use INIT-XXX-nnn)")
