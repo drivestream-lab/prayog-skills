@@ -136,9 +136,11 @@ this file. Downstream lanes follow the same four layers.
 
 ## Spec lane
 
-Runs on each **service** repo after the prd gate. The approved PRD is read
-from the sibling meta clone; the repo's layout (`source_roots`, `adr_dir`)
-comes from its profile through the lock.
+Runs on each **service** repo after the prd gate. `/ground-prd` takes the
+approved PRD from a meta clone beside the repo **or** from the merged PRD pull
+request (no clone needed) and writes a read-only snapshot,
+`docs/grounding/{id}/prd.md`; every later step reads that snapshot. The repo's
+layout (`source_roots`, `adr_dir`) comes from its profile through the lock.
 
 | Skill | Persona | Declares | Validator | Judged by |
 |---|---|---|---|---|

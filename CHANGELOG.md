@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — ground-prd without a meta clone
+
+- `/ground-prd` takes the approved PRD from a meta clone beside the repo **or**
+  from the merged PRD pull request (read through the forge at its merge
+  commit, no clone needed), and writes a read-only snapshot
+  `docs/grounding/{id}/prd.md` (new walk-time artifact `grounding-prd`, dropped
+  at the spec gate) with `prd_source {repo, via, sha, pr}`. Every later
+  spec-lane step reads the snapshot. `stale-prd` when a meta clone shows a
+  newer PRD (ground_lint, spec_gate; sign-gate checks through the forge when
+  there is no clone).
+
 ### Changed — one owner per lane; promote baton outcome
 
 - `principal-engineer` is removed. Each lane has one owner role that decides:

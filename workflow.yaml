@@ -56,7 +56,7 @@ kinds:
           - block: review
             skill: ground-prd
             role: tech-lead
-            produces: [grounding-report, grounding-questions]
+            produces: [grounding-report, grounding-questions, grounding-prd]
             next: write-spec
           - block: step
             skill: write-spec
@@ -137,7 +137,7 @@ kinds:
       - block: review
         skill: ground-prd
         role: tech-lead
-        produces: [grounding-report, grounding-questions]
+        produces: [grounding-report, grounding-questions, grounding-prd]
         next: write-spec
       - block: step
         skill: write-spec
@@ -570,7 +570,7 @@ nodes:
     dispatch: manual
     forge:
       commit_workspace: required
-    produces: [grounding-report, grounding-questions]
+    produces: [grounding-report, grounding-questions, grounding-prd]
     outcomes:
       pass: write-spec
       out: stop

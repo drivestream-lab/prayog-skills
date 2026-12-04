@@ -12,6 +12,7 @@ Refuses:
   adr-not-accepted                       an adr-required decision's ADR is not accepted
   unanswered-blocking-question           a blocking grounding or spec question is open
   missing-artifact                       spec, work-manifest, coverage or review is missing
+  stale-prd                              the PRD snapshot differs from a meta clone beside the repo
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
 """
 from __future__ import annotations
@@ -47,6 +48,9 @@ def gate(repo: Path, iid: str) -> tuple[list[str], list[str]]:
             if status != "accepted":
                 refuse.append(f"adr-not-accepted: {d['adr']} is {status!r}; the tech lead's answer "
                               f"makes it accepted")
+    snap, clone = pm.approved_prd(repo, iid), pm.meta_clone_prd(repo, iid)
+    if snap and clone and snap.read_text(encoding="utf-8") != clone.read_text(encoding="utf-8"):
+        refuse.append("stale-prd: the approved PRD changed after grounding; re-run /ground-prd and the spec lane")
     for q in (repo / "docs" / "grounding" / iid / "questions.md", sdir / "questions.md"):
         if q.is_file():
             for b in pm.question_blocks(q.read_text(encoding="utf-8")):

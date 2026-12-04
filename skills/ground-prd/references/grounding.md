@@ -20,7 +20,8 @@ example from **this** PRD and this repo; this file states rules only.
 ```json
 {
   "prd": "INIT-XXX-001",
-  "read": ["../<meta>/docs/prd/INIT-XXX-001.md", "<source_root>/<module>"],
+  "prd_source": {"repo": "<owner>/<meta>", "via": "pr", "pr": 4, "sha": "<40-hex merge commit>"},
+  "read": ["docs/grounding/INIT-XXX-001/prd.md", "<source_root>/<module>"],
   "caps": [
     {"id": "CAP-01", "verdict": "in", "why": "<what this repo builds for it>"}
   ],
@@ -50,7 +51,8 @@ example from **this** PRD and this repo; this file states rules only.
 
 | Key | Rule |
 |---|---|
-| `prd` | the initiative id; the live PRD is read from the sibling meta clone |
+| `prd` | the initiative id |
+| `prd_source` | where the snapshot `docs/grounding/{id}/prd.md` came from: `repo` (owner/name of meta), `via` (contract `prd_via`: `clone` or `pr`), the 40-hex commit `sha`, and `pr` when via `pr` (`ungrounded-prd`). Where a meta clone is beside the repo, the snapshot must equal it (`stale-prd`) |
 | `caps[]`, `reqs[]`, `contracts[]` | one entry per PRD id (`uncovered-id`); `verdict` is a contract `cap_verdict`; `role` a `contract_role` |
 | `evidence[]` | `{path, symbol}`: the path exists in this clone (`missing-path`) and the symbol occurs in that file (`phantom-symbol`) |
 | `searched[]` | for an in id with no evidence: existing paths you looked in (`unsearched`) |

@@ -296,6 +296,10 @@
         "consumer",
         "none"
       ],
+      "prd_via": [
+        "clone",
+        "pr"
+      ],
       "ground_verdict": [
         "in",
         "out",
@@ -555,6 +559,11 @@
     },
     "grounding-questions": {
       "path": "docs/grounding/{id}/questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "spec-gate"
+    },
+    "grounding-prd": {
+      "path": "docs/grounding/{id}/prd.md",
       "lifecycle": "walk-time",
       "drop-at": "spec-gate"
     },

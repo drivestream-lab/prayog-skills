@@ -78,8 +78,19 @@ def layout(repo: Path) -> dict:
     return dict(contract()["profiles"].get(name or "", {}))
 
 
-def live_prd(repo: Path, iid: str) -> Path | None:
-    """The approved PRD on the sibling meta clone (`../*-meta/docs/prd/{id}.md`)."""
+def approved_prd(repo: Path, iid: str) -> Path | None:
+    """The approved PRD snapshot /ground-prd wrote (`docs/grounding/{id}/prd.md`).
+
+    Every spec-lane step reads the PRD from this snapshot, so all of them
+    ground on the same version; its source is the grounding manifest's
+    `prd_source`.
+    """
+    p = repo / "docs" / "grounding" / iid / "prd.md"
+    return p if p.is_file() else None
+
+
+def meta_clone_prd(repo: Path, iid: str) -> Path | None:
+    """The PRD on a sibling meta clone (`../*-meta/docs/prd/{id}.md`), when one exists."""
     hits = sorted(repo.parent.glob(f"*-meta/docs/prd/{iid}.md"))
     return hits[0] if hits else None
 
