@@ -45,7 +45,22 @@ def build() -> dict:
                       for k, v in contract["artifacts"].items()},
         "profiles": {p.stem: (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("layout") or {}
                      for p in sorted((ROOT / "profiles").glob("*.yaml"))},
+        "nodes": {name: {k: node[k] for k in ("type", "lane", "decider", "merge", "skill", "outcomes") if k in node}
+                  | ({"forge": {k: v for k, v in (node.get("forge") or {}).items()
+                                if k in ("action", "apply_labels", "commit_workspace")}} if node.get("forge") else {})
+                  for name, node in (workflow.get("nodes") or {}).items()},
+        "skill_roles": skill_roles(workflow),
     }
+
+
+def skill_roles(workflow: dict) -> dict[str, str]:
+    """The role each skill runs as, from the initiative graph (first role seen)."""
+    roles: dict[str, str] = {}
+    for kind in (workflow.get("kinds") or {}).values():
+        for step in (kind or {}).get("graph") or []:
+            if isinstance(step, dict) and step.get("skill") and step.get("role"):
+                roles.setdefault(step["skill"], step["role"])
+    return dict(sorted(roles.items()))
 
 
 def render() -> str:

@@ -24,6 +24,13 @@ grounding has surfaced a different question underneath; record that one.
 always`): `/write-spec` drafts the options and recommends; the tech lead
 decides through a question in `docs/spec/{id}/questions.md`.
 
+**Who picks the disposition.** Facts, not judgment, decide when the tech
+lead does: a decision that references a contract, shapes stored data, or is
+an interface while the PRD declares untrusted input or personal data is put
+to the tech lead with a recommended disposition (`unasked-disposition`).
+Other decisions may be dispositioned by `/write-spec`; the judge scores every
+one (S4).
+
 ## File
 
 `{adr_dir}/adr-{nnnn}-{slug}.md` — `adr_dir` from the repo's profile,

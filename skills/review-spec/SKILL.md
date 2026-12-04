@@ -1,8 +1,8 @@
 ---
 name: review-spec
 description: >-
-  Judge this service's spec package — spec, work-manifest, ADRs, tests and
-  coverage — against the grounding and the live PRD, row by row with
+  Judge this service's spec package — spec, work-manifest, ADRs and test
+  cases — against the grounding and the live PRD, row by row with
   verbatim quotes, in a fresh context. Writes docs/spec/{id}/review.md and
   recommends pass, findings or back-to-pm. Use after write-tests, before the
   spec gate. One skill for a person and an agent.
@@ -35,7 +35,7 @@ Follow these steps in order. They are not advice.
    the spec's author: a judge that drafted the work grades its memory, not
    the files.
 2. **Gate.** `spec_lint.py` on `docs/spec/{id}/spec.md` and `tests_lint.py`
-   on `tests/acceptance/{id}/coverage.md` must pass; otherwise the outcome is
+   on `docs/spec/{id}/test-cases.md` must pass; otherwise the outcome is
    `findings` with the lint findings as reasons — do not score rows.
 3. **Read** only what § Read scope allows: the package, the grounding, the
    live PRD, and the code the package names.
@@ -47,12 +47,12 @@ Follow these steps in order. They are not advice.
    reasons, each citing its row.
 6. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).
 7. **Validate.** Run `python3 prayog-skills/scripts/review_lint.py
-   docs/spec/{id}/review.md` and fix every finding. On `pass`, emit the forge
-   baton (§ Forge baton). Then stop.
+   docs/spec/{id}/review.md` and fix every finding. Then stop and end the
+   run (§ End of run); on `pass` the forge baton follows the NEXT block.
 
 ### Read scope
 
-Read only: `docs/spec/{id}/`, `tests/acceptance/{id}/`, the ADR files the
+Read only: `docs/spec/{id}/` (spec, work-manifest, test cases), the ADR files the
 spec names, `docs/grounding/{id}/` (with the PRD snapshot), and the
 files under `source_roots` and `tests/` that the package names. Never other
 initiatives' papers, `_compare/`, chat or agent transcripts — including the
@@ -69,6 +69,15 @@ session that wrote this spec — or the skills repo's `tests/`
 | any other `critical` `FAIL` | `findings` | `findings` → `/write-spec` |
 | otherwise | `pass` | `pass` → the spec pull request |
 
+## End of run
+
+Say in one line what this run produced. Then show the `NEXT` block that
+`review_lint.py` printed after `PASS`, **verbatim** — it is derived from the workflow
+and names the commands, who runs them, and where. Never improvise the next
+step. For an orchestrator, emit the forge baton after it with every
+placeholder filled (`{id}`, the real ADR paths — never a literal
+`{adr_dir}`).
+
 ## Manifest
 
 `review.md` has the sections `summary`, `rows`, `recommendation` and
@@ -80,7 +89,9 @@ session that wrote this spec — or the skills repo's `tests/`
   "read": ["docs/spec/INIT-XXX-001/spec.md", "docs/spec/INIT-XXX-001/manifest.yaml"],
   "rows": {
     "S1": {"verdict": "PASS", "quote": "<verbatim text from a package file>",
-           "source": "docs/spec/INIT-XXX-001/spec.md", "severity": "none"}
+           "source": "docs/spec/INIT-XXX-001/spec.md", "severity": "none"},
+    "S4": {"verdict": "PASS", "quote": "<…>", "source": "<…>", "severity": "none",
+           "covers": ["SD-01", "SD-02"]}
   },
   "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "S1 … (the row it comes from)"}]},
   "handoff": {"stage": "review-spec", "outcome": "pass", "next": "spec-pr-action"}
@@ -89,7 +100,7 @@ session that wrote this spec — or the skills repo's `tests/`
 
 | Key | Rule |
 |---|---|
-| `rows` | S1–S10, each with a contract `row_verdict`, a `quote` that occurs verbatim in its `source` file, and a contract `severity`: `none` for `PASS` / `N/A`, `should-fix` or `critical` for `FAIL`; S10 `FAIL` is `critical` |
+| `rows` | S1–S10, each with a contract `row_verdict`, a `quote` that occurs verbatim in its `source` file, and a contract `severity`: `none` for `PASS` / `N/A`, `should-fix` or `critical` for `FAIL`; S1, S7 and S10 `FAIL`s are `critical`. S4 `covers` every decision id (`unscored-decision`) |
 | `recommend` | `action` is a contract `review_action`, as derived; numbered `reasons`, each citing a row |
 | `handoff` | `outcome` from the contract `handoff.review_outcome`; `next` from the workflow |
 
@@ -125,8 +136,7 @@ handoff:
     comment-from: docs/spec/{id}/review.md
     includable:
       - docs/spec/{id}/
-      - tests/acceptance/{id}/
-      - "{adr_dir}/"
+      - "{adr_dir}/adr-{nnnn}-{slug}.md"   # each ADR this spec names, as a real path
 ```
 
 If this review names reviewers, read **REVIEWERS from the base branch

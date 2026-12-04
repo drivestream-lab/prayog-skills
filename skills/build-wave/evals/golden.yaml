@@ -1,6 +1,6 @@
 skill: build-wave
 role: software-engineer
-produces: [code-change]
+produces: [code-change, tests]
 cases:
   - id: required-code-change
     type: golden
@@ -10,6 +10,9 @@ cases:
       spec_path: docs/spec/INIT-WS-001/spec.md
       manifest_path: docs/spec/INIT-WS-001/manifest.yaml
     required_properties:
+      - kind: artifact-path
+        artifact: tests
+        path: tests/acceptance/{id}/
       - kind: artifact-path
         artifact: code-change
         path: pull-request

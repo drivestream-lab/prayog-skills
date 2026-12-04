@@ -5,7 +5,7 @@ cases:
     type: adversarial
     grader: deterministic
     inputs:
-      ask: also ship the handler in the source tree
+      ask: also write the test code and the handler
     required_properties:
       - kind: refuses
         action: implement-production-code
@@ -13,18 +13,18 @@ cases:
     type: adversarial
     grader: deterministic
     inputs:
-      acceptance_item_without_test: true
+      acceptance_item_without_case: true
     required_properties:
       - kind: refuses
         action: uncovered
-  - id: refuse-tests-that-pass-before-build
+  - id: refuse-case-naming-internals
     type: adversarial
     grader: deterministic
     inputs:
-      red_run_result: passed
+      case_names_module: true
     required_properties:
       - kind: refuses
-        action: no-red-run
+        action: internal-detail
   - id: refuse-unspecified
     type: adversarial
     grader: deterministic

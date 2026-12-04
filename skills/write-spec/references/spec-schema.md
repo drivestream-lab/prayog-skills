@@ -46,7 +46,7 @@ from **this** PRD, this grounding and this repo.
 | `grounding` | the grounding report: verdict `in`, outcome `pass` (`ungrounded-prd`) |
 | `behaviour[]`, `acceptance[]` | ids defined in their sections; every in-scope REQ has at least one of each (`untraced-req`); `proof` is a contract `proof_kind` |
 | `interfaces[]` | one per grounding contract with role `provider` or `consumer` (`missing-interface`) |
-| `decisions[]` | `kind` is a spec-lane `decision_kinds` key (a PM kind here is `misrouted`); `disposition` an `adr_disposition`. Every grounding `engineering` item is in some decision's `resolves` (`unresolved-item`). `adr-required` names its ADR file (which passes `adr_lint.py`) and the answered question `q` the tech lead decided (`unasked-owner-decision`); `deferred-with-default` names `risk`, `default`, `trigger`; `tdd-only` names `rationale` |
+| `decisions[]` | `kind` is a spec-lane `decision_kinds` key (a PM kind here is `misrouted`); `disposition` an `adr_disposition`. Every grounding `engineering` item is in some decision's `resolves` (`unresolved-item`). `adr-required` names its ADR file (which passes `adr_lint.py`) and the answered question `q` the tech lead decided (`unasked-owner-decision`); a decision a fact triggers (a `CTR-*` in `refs`, kind `data-model`, or `interface` while the PRD declares untrusted input or personal data) names its answered `q` whatever its disposition (`unasked-disposition`); `deferred-with-default` names `risk`, `default`, `trigger`; `tdd-only` names `rationale` |
 | `traces[]` | one per in-scope REQ: its behaviour, the tasks that implement it, its acceptance tests — all defined (`untraced-req`) |
 | `handoff` | `pass` → `write-tests` |
 

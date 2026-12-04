@@ -303,7 +303,7 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
          "### Question message", "spec_lint.py", "adr_lint.py", "references/spec-schema.md", "references/adr.md",
          "MADR 4.0", "tech-lead", "ungrounded-prd", "prd-not-from-meta", "untraced-req",
          "missing-interface", "unresolved-item", "unasked-owner-decision", "misrouted", "no-proof",
-         "thin-context", "borrowed-answer"],
+         "thin-context", "borrowed-answer", "Must-ask triggers", "unasked-disposition"],
         errors,
         label="v3 architecture",
     )
@@ -337,7 +337,8 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
         ["## Sequence", "### Read scope", "### Question message", "ground_lint.py", "question-message.md",
          "references/grounding.md", "misrouted", "unasked-product", "uncovered-id", "phantom-symbol",
          "unsearched", "prd-findings", "changes_prd", "prd-not-from-meta", "ungrounded-prd", "borrowed-answer",
-         "docs/grounding/{id}/prd.md", "prd_source", "merged PRD pull request", "via: pr", "via: clone"],
+         "docs/grounding/{id}/prd.md", "prd_source", "merged PRD pull request", "via: pr", "via: clone",
+         "## End of run", "NEXT", "origin/develop", "tests/acceptance/"],
         errors,
         label="v3 architecture",
     )
@@ -633,16 +634,14 @@ def prove_write_tests(text: str, errors: list[str]) -> None:
         or has_ci(text, "production-code")
     ):
         fail("write-tests: missing refuse production code", errors)
-    if "tests/acceptance/{id}/" not in text:
-        fail("write-tests: missing path tests/acceptance/{id}/", errors)
-    if "fold" not in text.lower() or "tests/acceptance/{area}/" not in text:
-        fail("write-tests: must fold into tests/acceptance/{area}/ at last sign", errors)
+
+
     require_all(
         "write-tests",
         text,
-        ["## Sequence", "### Read scope", "tests_lint.py", "tests/acceptance/{id}/coverage.md", "red run",
-         "passes_already", "uncovered", "no-red-run", "phantom-test", "outside-dir", "bad-cover", "unspecified",
-         "in a fresh chat", "borrowed-answer", "| role | quality-engineer |"],
+        ["## Sequence", "### Read scope", "tests_lint.py", "docs/spec/{id}/test-cases.md", "test cases, not\ntest code",
+         "boundary", "internal-detail", "uncovered", "bad-boundary", "bad-cover", "unspecified", "## End of run",
+         "borrowed-answer", "| role | quality-engineer |"],
         errors,
         label="v3 architecture",
     )

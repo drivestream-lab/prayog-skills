@@ -334,10 +334,9 @@
         "live",
         "inspection"
       ],
-      "red_result": [
-        "failed",
-        "passed",
-        "error"
+      "case_path": [
+        "happy",
+        "negative"
       ],
       "review_action": [
         "pass",
@@ -587,8 +586,8 @@
       "lifecycle": "keep-on-develop",
       "drop-at": null
     },
-    "test-coverage": {
-      "path": "tests/acceptance/{id}/coverage.md",
+    "test-cases": {
+      "path": "docs/spec/{id}/test-cases.md",
       "lifecycle": "walk-time",
       "drop-at": "last-wave"
     },
@@ -820,5 +819,328 @@
       "fixtures_dir": "tests/fixtures",
       "debug_tests_dir": "tests/debug"
     }
+  },
+  "nodes": {
+    "triage-item": {
+      "type": "skill",
+      "lane": "ops",
+      "outcomes": {
+        "pass": "stop",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "spike-record": {
+      "type": "gate",
+      "decider": "intent-decider",
+      "skill": "sign-gate",
+      "outcomes": {
+        "pass": "stop",
+        "skipped": "stop"
+      }
+    },
+    "rollout": {
+      "type": "gate",
+      "decider": "release-decider",
+      "merge": "service-into-main",
+      "skill": "sign-gate",
+      "outcomes": {
+        "pass": "stop",
+        "failed": "stop"
+      }
+    },
+    "write-outline": {
+      "type": "skill",
+      "lane": "pm",
+      "outcomes": {
+        "pass": "outline",
+        "needs-input": "stop",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "outline": {
+      "type": "gate",
+      "decider": "intent-decider",
+      "skill": "sign-gate",
+      "outcomes": {
+        "pass": "write-prd",
+        "skipped": "write-prd"
+      }
+    },
+    "write-prd": {
+      "type": "skill",
+      "lane": "pm",
+      "outcomes": {
+        "pass": "run-readiness",
+        "promoted": "prd-pr-action",
+        "findings": "write-prd",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "run-readiness": {
+      "type": "skill",
+      "lane": "pm",
+      "outcomes": {
+        "pass": "write-prd",
+        "findings": "write-prd",
+        "needs-input": "run-readiness",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "prd-pr-action": {
+      "type": "external-action",
+      "outcomes": {
+        "pass": "prd",
+        "failed": "stop"
+      },
+      "forge": {
+        "action": "open_draft_pr",
+        "apply_labels": [
+          "prd/revised"
+        ]
+      }
+    },
+    "prd": {
+      "type": "gate",
+      "decider": "intent-decider",
+      "merge": "meta-into-develop",
+      "skill": "sign-gate",
+      "outcomes": {
+        "pass": "ground-prd",
+        "failed": "stop"
+      }
+    },
+    "ground-prd": {
+      "type": "skill",
+      "lane": "spec",
+      "outcomes": {
+        "pass": "write-spec",
+        "out": "stop",
+        "needs-input": "ground-prd",
+        "findings": "write-prd",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "write-spec": {
+      "type": "skill",
+      "lane": "spec",
+      "outcomes": {
+        "pass": "write-tests",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "write-tests": {
+      "type": "skill",
+      "lane": "spec",
+      "outcomes": {
+        "pass": "review-spec",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "review-spec": {
+      "type": "skill",
+      "lane": "spec",
+      "outcomes": {
+        "pass": "spec-pr-action",
+        "findings": "write-spec",
+        "product": "write-prd",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "optional"
+      }
+    },
+    "spec-pr-action": {
+      "type": "external-action",
+      "outcomes": {
+        "pass": "spec",
+        "failed": "stop"
+      },
+      "forge": {
+        "action": "open_draft_pr",
+        "apply_labels": [
+          "spec/revised"
+        ]
+      }
+    },
+    "spec": {
+      "type": "gate",
+      "decider": "design-decider",
+      "merge": "service-into-develop",
+      "skill": "sign-gate",
+      "outcomes": {
+        "pass": "build-wave",
+        "failed": "stop"
+      }
+    },
+    "build-wave": {
+      "type": "skill",
+      "lane": "implement",
+      "outcomes": {
+        "pass": "review-code",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "review-code": {
+      "type": "skill",
+      "lane": "implement",
+      "outcomes": {
+        "pass": "close-wave",
+        "findings": "build-wave",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "optional"
+      }
+    },
+    "close-wave": {
+      "type": "skill",
+      "lane": "implement",
+      "outcomes": {
+        "pass": "wave-pr-action",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "wave-pr-action": {
+      "type": "external-action",
+      "outcomes": {
+        "pass": "wave",
+        "failed": "stop"
+      },
+      "forge": {
+        "action": "open_draft_pr",
+        "apply_labels": [
+          "wave/revised"
+        ]
+      }
+    },
+    "wave": {
+      "type": "gate",
+      "decider": "release-decider",
+      "merge": "service-into-develop",
+      "skill": "sign-gate",
+      "outcomes": {
+        "pass": "release",
+        "findings": "build-wave",
+        "failed": "stop"
+      }
+    },
+    "release": {
+      "type": "gate",
+      "decider": "release-decider",
+      "merge": "any-into-main",
+      "skill": "sign-gate",
+      "outcomes": {
+        "pass": "closure",
+        "failed": "stop"
+      }
+    },
+    "closure": {
+      "type": "gate",
+      "decider": "housekeeping-decider",
+      "merge": "any-into-develop",
+      "skill": "sign-gate",
+      "outcomes": {
+        "pass": "stop",
+        "failed": "stop"
+      }
+    },
+    "sign-gate": {
+      "type": "skill",
+      "lane": "ops",
+      "outcomes": {
+        "pass": "check-stale",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "optional"
+      }
+    },
+    "check-stale": {
+      "type": "skill",
+      "lane": "ops",
+      "outcomes": {
+        "pass": "stop",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "optional"
+      }
+    },
+    "eval-skill": {
+      "type": "skill",
+      "lane": "ops",
+      "outcomes": {
+        "pass": "stop",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "optional"
+      }
+    },
+    "review-learnings": {
+      "type": "skill",
+      "lane": "ops",
+      "outcomes": {
+        "pass": "stop",
+        "failed": "stop"
+      },
+      "forge": {
+        "commit_workspace": "optional"
+      }
+    },
+    "sync-tickets": {
+      "type": "skill",
+      "lane": "ops",
+      "outcomes": {
+        "pass": "stop",
+        "skipped": "stop"
+      },
+      "forge": {
+        "commit_workspace": "optional"
+      }
+    },
+    "stop": {
+      "type": "stop"
+    }
+  },
+  "skill_roles": {
+    "build-wave": "software-engineer",
+    "close-wave": "software-engineer",
+    "ground-prd": "tech-lead",
+    "review-code": "code-reviewer",
+    "review-spec": "tech-lead",
+    "run-readiness": "product-manager",
+    "triage-item": "product-manager",
+    "write-outline": "product-manager",
+    "write-prd": "product-manager",
+    "write-spec": "tech-lead",
+    "write-tests": "quality-engineer"
   }
 }

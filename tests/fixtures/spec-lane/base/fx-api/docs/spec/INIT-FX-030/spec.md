@@ -89,7 +89,8 @@ Wave 1: TASK-W1-01 then TASK-W1-02.
       "resolves": [
         "G-02"
       ],
-      "rationale": "one error body for CTR-01"
+      "rationale": "one error body for CTR-01",
+      "q": "Q2"
     },
     {
       "id": "SD-02",

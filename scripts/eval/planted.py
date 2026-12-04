@@ -85,7 +85,7 @@ def build_spec(spec: dict, root: Path, ws: Path) -> Path:
                 text = json.dumps(doc, indent=2) + "\n"
     target.write_text(text, encoding="utf-8")
     spec_md = next(ws.glob("*/docs/spec/*/spec.md"))
-    cov = next(ws.glob("*/tests/acceptance/*/coverage.md"))
+    cov = next(ws.glob("*/docs/spec/*/test-cases.md"))
     errs = spec_lint.lint(spec_md) + tests_lint.lint(cov)
     if errs:
         raise ValueError(f"planted {spec['id']}: package must stay lint-clean, got {errs[:3]}")

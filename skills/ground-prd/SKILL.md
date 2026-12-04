@@ -39,7 +39,10 @@ Follow these steps in order. They are not advice.
 
 1. **Resolve the approved PRD**, whichever way this team has it:
    - **a meta clone** beside this repo: `../<meta>/docs/prd/{id}.md` on
-     `develop` (`via: clone`, the clone's commit);
+     `develop` (`via: clone`). Record the commit **on the meta remote** that
+     last changed the PRD — `git -C ../<meta> fetch` then `git -C ../<meta>
+     log -1 --format=%H origin/develop -- docs/prd/{id}.md` — never the
+     clone's local HEAD, so another team can resolve it;
    - **the merged PRD pull request** (ask for its link if there is no
      clone): read `docs/prd/{id}.md` at the pull request's merge commit with
      the forge CLI (`gh pr view <link> --json mergeCommit`, then
@@ -58,7 +61,8 @@ Follow these steps in order. They are not advice.
    nothing exists yet, the paths you **searched**. Never cite a path or
    symbol you did not open.
 4. **Assess the repo:** G5 (gaps, impact, harness, risks) against what the
-   in ids need.
+   in ids need. For the harness, find the repo's test command and say whether
+   it collects `tests/acceptance/`; if not, raise an engineering item.
 5. **Route every open item** with G6: `product`, `domain`, `engineering` or
    `auto-fix`. Only `product` and `domain` become questions.
 6. **Ask** the product and domain questions, one per turn, in the
@@ -69,8 +73,8 @@ Follow these steps in order. They are not advice.
 7. **Write** the report and its `## manifest` (§ Manifest); set the verdict
    from the facts (G7).
 8. **Validate.** Run `python3 prayog-skills/scripts/ground_lint.py
-   docs/grounding/{id}/report.md` and fix every finding. Then stop and name
-   the next step (§ Verdict and next step).
+   docs/grounding/{id}/report.md` and fix every finding. Then stop and end
+   the run (§ End of run).
 
 ### Read scope
 
@@ -106,6 +110,13 @@ same ones.
 When the verdict is `needs-input`, also post the unanswered blocking rows on
 the meta PRD pull request as one comment (`body-from` this questions file;
 evidence off-tree).
+
+## End of run
+
+Say in one line what this run produced. Then show the `NEXT` block that
+`ground_lint.py` printed after `PASS`, **verbatim** — it is derived from the workflow
+and names the commands, who runs them, and where. Never improvise the next
+step.
 
 ## Manifest
 

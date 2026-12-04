@@ -89,7 +89,7 @@ EXPECTED_ARTIFACTS = {
     "spec-questions": ("service", "docs/spec/{id}/questions.md", "walk-time", "spec-gate"),
     "spec-review": ("service", "docs/spec/{id}/review.md", "walk-time", "spec-gate"),
     "adr": ("service", "{adr_dir}/adr-{nnnn}-{slug}.md", "keep-on-develop", None),
-    "test-coverage": ("service", "tests/acceptance/{id}/coverage.md", "walk-time", "last-wave"),
+    "test-cases": ("service", "docs/spec/{id}/test-cases.md", "walk-time", "last-wave"),
     "spec": ("service", "docs/spec/{id}/spec.md", "walk-time", "last-wave"),
     "work-manifest": (
         "service",
