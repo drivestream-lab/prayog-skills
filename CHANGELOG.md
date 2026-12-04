@@ -7,6 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — trace grader: clerking is not pre-writing
+
+- A `questions.md` write in a question segment is `write-after-question`
+  only when it contains the question being asked; clerking the previous
+  answer before asking the next question is what the rules require.
+
 ### Fixed — question numbering
 
 - `question-message.md` defines `Q{n} of {total-known}`: ids run on across

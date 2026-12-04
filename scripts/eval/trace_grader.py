@@ -71,10 +71,23 @@ def grade(turns: list[dict], picker_expected: bool, own_id: str = "") -> dict:
                 add("body-not-shown", si, "question without Pros / Cons / Recommendation in chat")
             if picker_expected and not picker:
                 add("no-picker", si, "question asked without the runtime question tool")
+            asked = {m.group(1) for e in events for m in QHEAD.finditer(e["text"])}
+            for x in picker:
+                inp = x.get("input") or {}
+                asked |= {m.group(1) for m in QHEAD.finditer(str(inp.get("title") or ""))}
+                asked |= {str(q.get("id"))[1:] for q in inp.get("questions") or []
+                          if isinstance(q, dict) and re.fullmatch(r"Q\d+", str(q.get("id")))}
             for e in events:                       # everything in a question segment precedes the answer
                 for x in e["tools"]:
-                    if x["name"] in WRITES:
-                        add("write-after-question", si, f"{x['name']} {_path(x)} before the PM answered")
+                    if x["name"] not in WRITES:
+                        continue
+                    path = _path(x)
+                    body = " ".join(str((x.get("input") or {}).get(k) or "")
+                                    for k in ("contents", "content", "new_string", "newString", "streamContent"))
+                    if path.endswith("questions.md") and not any(
+                            re.search(rf"\bQ{n}\b", body) for n in asked):
+                        continue                   # clerking an earlier answer, then asking the next question
+                    add("write-after-question", si, f"{x['name']} {path} before the PM answered")
         for e in events:
             for x in e["tools"]:
                 path = _path(x)

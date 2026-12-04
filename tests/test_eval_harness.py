@@ -53,11 +53,20 @@ class TraceGraderTest(unittest.TestCase):
     def test_body_only_in_file_fails(self) -> None:
         r = grade([cursor_line("user", "/run-readiness INIT-EVAL-101"),
                    cursor_line("assistant", "Logging the first question.",
-                               [("Write", {"path": "docs/readiness/INIT-EVAL-101/questions.md"}),
-                                ("AskQuestion", {})])])
+                               [("Write", {"path": "docs/readiness/INIT-EVAL-101/questions.md",
+                                           "contents": "## Q1 of 1 — Which shape\n- answer:\n"}),
+                                ("AskQuestion", {"title": "Q1 of 1 — Which shape"})])])
         codes = {f["code"] for f in r["findings"]}
         self.assertIn("body-not-shown", codes)
         self.assertIn("write-after-question", codes)
+
+    def test_clerking_the_previous_answer_is_allowed(self) -> None:
+        r = grade([cursor_line("user", "/run-readiness INIT-EVAL-101"),
+                   cursor_line("assistant", BODY, [("AskQuestion", {"title": "Q1 of 2 — Which shape"})]),
+                   cursor_line("assistant", "Recorded.", [("StrReplace", {"path": "docs/readiness/INIT-EVAL-101/questions.md",
+                                                                       "new_string": "- answer: B — suggest on focus"})]),
+                   cursor_line("assistant", BODY.replace("Q1 of 2", "Q2 of 2"), [("AskQuestion", {"title": "Q2 of 2 — Next"})])])
+        self.assertNotIn("write-after-question", {f["code"] for f in r["findings"]}, r)
 
     def test_two_questions_in_one_message_fail(self) -> None:
         r = grade([cursor_line("user", "go"),
