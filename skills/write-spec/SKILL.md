@@ -17,9 +17,10 @@ The tech lead turns the approved PRD and this repo's grounding into **how**
 this repo builds it: behaviour per requirement, interfaces per contract,
 data, the engineering decisions that need making, acceptance tests, and
 waves of self-contained tasks. Every requirement in scope is traced from
-behaviour to task to test. Engineering decisions stay in the lane; ADR
-decisions belong to the **principal-engineer** (`decision_kinds`, `ask:
-always`), who decides them through questions. Product decisions are never
+behaviour to task to test. Engineering decisions stay in the lane and belong
+to the **tech-lead** (`decision_kinds`): you draft and recommend; ADR
+decisions (`ask: always`) are put to the tech lead as questions and the tech
+lead decides, as product decisions are put to the PM. Product decisions are never
 made here: an open product item goes back to the PM.
 
 Outputs (contract paths):
@@ -27,7 +28,7 @@ Outputs (contract paths):
 - **spec** → `docs/spec/{id}/spec.md`
 - **work-manifest** → `docs/spec/{id}/manifest.yaml`
 - **spec-questions** → `docs/spec/{id}/questions.md` (when decisions need
-  the principal engineer)
+  the tech lead's answer)
 - **adr** → `{adr_dir}/adr-{nnnn}-{slug}.md` for each `adr-required`
   decision
 
@@ -50,7 +51,7 @@ Follow these steps in order. They are not advice.
    3–4 forced becomes a decision `SD-nn` with a spec-lane kind (interface,
    data-model, module-boundary, adr, test-policy, wave-split) and a
    disposition from [references/adr.md](references/adr.md). For an
-   `adr-required` decision, ask the **principal engineer** in the § Question
+   `adr-required` decision, ask the **tech lead** in the § Question
    message format, one per turn, and clerk the answer into
    `docs/spec/{id}/questions.md` before writing the ADR.
 6. **Acceptance tests.** At least one `AT-nn` per in-scope REQ: given /
@@ -81,7 +82,7 @@ every file read in the manifest `read` list.
 ### Question message
 
 Use `prayog-skills/references/question-message.md` for every question to
-the principal engineer: full body in chat (the decision, a scenario and an
+the tech lead: full body in chat (the decision, a scenario and an
 example built from this PRD and this repo, options with pros and cons and
 the behaviour difference between them, recommendation and why), then the
 runtime's question tool when it has one, then end the turn. `raiser` is
@@ -121,7 +122,8 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
    (`untraced-req`); every provided or consumed contract has an interface
    (`missing-interface`); every grounding engineering item is resolved by a
    decision (`unresolved-item`).
-3. ADR decisions are the principal engineer's (`unasked-owner-decision`);
+3. ADR decisions are the tech lead's answer, never your choice
+   (`unasked-owner-decision`);
    ADR files follow MADR 4.0 and pass `adr_lint.py`; an accepted ADR is never
    edited.
 4. No product decision in the spec (`misrouted`).

@@ -39,11 +39,18 @@ and are put to the owner when the judge finds them wrong.
 | Lane | Personas (contract `roles`) | Judge |
 |---|---|---|
 | `pm` | product-manager | run-readiness |
-| `spec` | tech-lead, principal-engineer, quality-engineer | review-spec |
-| `implement` | software-engineer, code-reviewer, quality-engineer, principal-engineer, security-engineer | review-code |
+| `spec` | tech-lead, quality-engineer | review-spec |
+| `implement` | software-engineer, code-reviewer, quality-engineer, security-engineer | review-code |
 | `ops` | any core role | — |
 
 The contract is the source; this table is a reading aid.
+
+**Roles and deciders.** A role (`roles.core`) does a lane's work and owns its
+decisions: one owner per lane — product-manager for `pm`, tech-lead for
+`spec` (with quality-engineer for acceptance tests). A decider
+(`roles.deciders`) signs a gate; launchpad binds each decider to a team. A
+judge is never a separate title: it is the lane's own role in a fresh context,
+and for `spec` a tech lead who did not write the spec.
 
 ## Routing an open item (spec lane)
 

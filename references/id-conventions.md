@@ -67,7 +67,7 @@ REQ-07 ──▶ TASK implements / unit and/or live
 | Technical review finding | `TF-{nn}` | `spec-technical-review` | TDD/ADR-stage finding | handoff blockers / ADR lineage |
 | Ground finding | `GF-{nn}` | `ground-spec` | Grounding discrepancy | wave closeout blockers |
 | Change to apply | `CHG-{nn}` | `review-findings` / `update-documents` | Approved edit unit | `update-documents` applies |
-| Product question (PE→PM) | `PQ-{nn}` | engg-reviews | Product/UX/scope question after code evidence | PM answer → PRD update |
+| Product question (engineering→PM) | `PQ-{nn}` | engg-reviews | Product/UX/scope question after code evidence | PM answer → PRD update |
 | Spec question (engineering) | `Q-{n}` | `spec-draft` | Engineering open question **in app spec** | feas / plan / TDD |
 | Learning | `L-{nn}` | `learning-extract` | Structured learning | ground-spec cite / handoff |
 

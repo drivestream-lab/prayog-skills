@@ -35,10 +35,10 @@ root** and invoke `/<name>`.
 | `/write-prd` | product-manager | `docs/prd/{id}.md` |
 | `/run-readiness` | product-manager | `docs/readiness/{id}/` |
 | `/triage-item` | product-manager (initiative) / tech-lead (daily on a service) | kind + attributes |
-| `/ground-prd` | principal-engineer | `docs/grounding/{id}/` on the service |
-| `/write-spec` | tech-lead (ADRs: principal-engineer) | `docs/spec/{id}/` spec, work-manifest, questions; MADR 4.0 ADRs in `adr_dir` |
+| `/ground-prd` | tech-lead | `docs/grounding/{id}/` on the service |
+| `/write-spec` | tech-lead (decides ADRs through questions) | `docs/spec/{id}/` spec, work-manifest, questions; MADR 4.0 ADRs in `adr_dir` |
 | `/write-tests` | quality-engineer | `tests/acceptance/{id}/` with `coverage.md` and the red run (open item) |
-| `/review-spec` | principal-engineer, fresh context | `docs/spec/{id}/review.md` (not the producer) |
+| `/review-spec` | tech-lead, not the author, fresh context | `docs/spec/{id}/review.md` (not the producer) |
 | `/build-wave` | software-engineer | code-change |
 | `/review-code` | code-reviewer | review (not the author) |
 | `/close-wave` | software-engineer | closeout on the pull request |
@@ -58,7 +58,7 @@ Claude Code: `.claude/skills/<name>/`.
 ## Walk
 
 Initiative: outline → PRD → readiness (PM) → **sign prd** → per repo
-`/ground-prd` (PE) → spec + tests → review-spec → **sign spec** →
+`/ground-prd` → spec + tests → review-spec → **sign spec** →
 build-wave → review-code → close-wave → **sign wave**.
 
 Last `/sign-gate` on a touched repo folds tests into

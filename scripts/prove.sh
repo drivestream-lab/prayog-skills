@@ -223,7 +223,7 @@ check "prd-candidate path in contract" grep -q 'path: docs/prd/{id}/{n}.md' deli
 check "write-prd names candidate folder" grep -q 'docs/prd/{id}/{n}.md' skills/write-prd/SKILL.md
 check "ground-prd skill exists" test -f skills/ground-prd/SKILL.md
 check "run-readiness stamps product-manager" grep -q '| role | product-manager |' skills/run-readiness/SKILL.md
-check "ground-prd stamps principal-engineer" grep -q '| role | principal-engineer |' skills/ground-prd/SKILL.md
+check "ground-prd stamps tech-lead" grep -q '| role | tech-lead |' skills/ground-prd/SKILL.md
 check "workflow ground-prd before write-spec" grep -n 'skill: ground-prd' workflow.yaml | head -1
 check "meta-pm does not list ground-prd" bash -c '! grep -q -- "- ground-prd" profiles/meta-pm.yaml'
 check "python-backend lists ground-prd" grep -q 'ground-prd' profiles/python-backend.yaml

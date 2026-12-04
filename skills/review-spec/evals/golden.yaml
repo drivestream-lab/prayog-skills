@@ -1,5 +1,5 @@
 skill: review-spec
-role: principal-engineer
+role: tech-lead
 produces: [spec-review]
 cases:
   - id: required-spec-review

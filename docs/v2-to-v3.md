@@ -14,7 +14,7 @@ that tag — not a reason to remount v2 skills here.
 | Contract | `sdd-delivery/v2` | `sdd-delivery/v3` |
 | Skill path | `skills/{requirements,development,forge}/<name>/` | `skills/{name}/` |
 | PM start | `/prd-think` → `/prd-quality` → `/validate-requirements` | `/write-outline` → `/write-prd` `n` → `/run-readiness` (PM quality: grill + **red-team rival** `n+1`) → revise answers in place → promote named `n` |
-| Grounding | `/prd-impact-map`, engg-reviews questions | `/ground-prd` on **each service** after prd gate (as-built + PE questions). `/run-readiness` is catalogue seams only |
+| Grounding | `/prd-impact-map`, engg-reviews questions | `/ground-prd` on **each service** after prd gate (as-built + product questions to the PM). `/run-readiness` is catalogue seams only |
 | Spec | `/spec-draft` → `/initiative-feasibility` → `/spec-technical-review` → `/spec-implementation-plan` | `/ground-prd` → `/write-spec` (+ `manifest.yaml`) → `/review-spec` |
 | Tests | live scripts under `tests/verify`; human `/verify` removed already | `/write-tests` writes `tests/acceptance/{id}/` while open |
 | Build | `/pre-implement` → `/loop-spec` → `/ground-spec` | `/build-wave` → `/review-code` → `/close-wave` |

@@ -1,6 +1,6 @@
 # PM harness profile — meta workspace only.
 # launchpad apply-harness reads requirements_skills at the pinned prayog ref.
-# /run-readiness is PM quality. PE as-built mapping is an app skill, not here.
+# /run-readiness is PM quality. As-built mapping (/ground-prd) is an app skill, not here.
 
 profile: meta-pm
 

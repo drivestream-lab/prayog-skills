@@ -13,7 +13,7 @@ disable-model-invocation: true
 
 ## Job
 
-The principal engineer maps the **approved live PRD** onto **this repo as it
+The tech lead maps the **approved live PRD** onto **this repo as it
 is today**, so the spec is written against facts, not guesses. For every
 PRD id the repo is either **in** (it must build or change something, with
 the code that exists now as evidence) or **out** (with why). Every open item
@@ -79,7 +79,7 @@ Use `prayog-skills/references/question-message.md` for every question:
 full body in chat (question, scenario and example built from **this** PRD
 and this repo, options with pros and cons, recommendation and why), then
 the runtime's question tool when it has one, then end the turn. `raiser`
-is `principal-engineer`. At most 10 questions.
+is `tech-lead`. At most 10 questions.
 
 ## Verdict and next step
 
@@ -119,7 +119,7 @@ Write these fields on both files. `contract-version` is 3.
 | profile | mandate or github |
 | kind | a contract kind (`initiative` on this walk) |
 | repo | `owner/name` of **this** service repo |
-| role | principal-engineer |
+| role | tech-lead |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | model | recorded at run time; this skill does not name a model |
 

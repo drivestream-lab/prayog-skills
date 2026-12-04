@@ -55,7 +55,7 @@ kinds:
         body:
           - block: review
             skill: ground-prd
-            role: principal-engineer
+            role: tech-lead
             produces: [grounding-report, grounding-questions]
             next: write-spec
           - block: step
@@ -70,7 +70,7 @@ kinds:
             next: review-spec
           - block: review
             skill: review-spec
-            role: principal-engineer
+            role: tech-lead
             decision: tech-review
             next: spec
           - block: gate
@@ -136,7 +136,7 @@ kinds:
         next: ground-prd
       - block: review
         skill: ground-prd
-        role: principal-engineer
+        role: tech-lead
         produces: [grounding-report, grounding-questions]
         next: write-spec
       - block: step
@@ -151,7 +151,7 @@ kinds:
         next: review-spec
       - block: review
         skill: review-spec
-        role: principal-engineer
+        role: tech-lead
         decision: tech-review
         next: spec
       - block: gate
@@ -210,7 +210,7 @@ kinds:
         next: review-spec
       - block: review
         skill: review-spec
-        role: principal-engineer
+        role: tech-lead
         decision: tech-review
         next: spec
       - block: gate

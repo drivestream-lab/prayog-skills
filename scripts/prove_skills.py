@@ -132,7 +132,7 @@ def prove_review_spec(text: str, errors: list[str]) -> None:
         text,
         ["## Sequence", "### Read scope", "Fresh context", "references/spec-checks.md", "review_lint.py",
          "docs/spec/{id}/review.md", "verbatim", "back-to-pm", "unquoted-verdict", "wrong-next-step",
-         "comment-from", "borrowed-answer", "| role | principal-engineer |"],
+         "comment-from", "borrowed-answer", "| role | tech-lead |", "not the author"],
         errors,
         label="v3 architecture",
     )
@@ -278,6 +278,15 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
     )
 
 
+def prove_write_prd_baton(text: str, errors: list[str]) -> None:
+    """The promote baton's outcome is the workflow outcome that reaches prd-pr-action."""
+    import re as _re
+    m = _re.search(r"### Forge baton.*?```yaml\n(.*?)```", text, _re.S)
+    if not m or not _re.search(r"^\s*outcome:\s*promoted\b", m.group(1), _re.M):
+        fail("write-prd: the forge baton must say outcome: promoted (workflow write-prd/promoted → prd-pr-action)",
+             errors)
+
+
 def prove_write_spec(text: str, errors: list[str]) -> None:
     require_all(
         "write-spec",
@@ -292,7 +301,7 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
         ["docs/spec/{id}/spec.md", "docs/spec/{id}/manifest.yaml", "docs/spec/{id}/questions.md",
          "{adr_dir}/adr-{nnnn}-{slug}.md", "docs/grounding/{id}/report.md", "## Sequence", "### Read scope",
          "### Question message", "spec_lint.py", "adr_lint.py", "references/spec-schema.md", "references/adr.md",
-         "MADR 4.0", "principal-engineer", "ungrounded-prd", "prd-not-from-meta", "untraced-req",
+         "MADR 4.0", "tech-lead", "ungrounded-prd", "prd-not-from-meta", "untraced-req",
          "missing-interface", "unresolved-item", "unasked-owner-decision", "misrouted", "no-proof",
          "thin-context", "borrowed-answer"],
         errors,
@@ -313,8 +322,8 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
         fail("ground-prd: missing path docs/grounding/{id}/report.md", errors)
     if "docs/grounding/{id}/questions.md" not in text:
         fail("ground-prd: missing path docs/grounding/{id}/questions.md", errors)
-    if "| role | principal-engineer |" not in text:
-        fail("ground-prd: stamp role must be principal-engineer", errors)
+    if "| role | tech-lead |" not in text:
+        fail("ground-prd: stamp role must be tech-lead", errors)
     require_all(
         "ground-prd",
         text,
@@ -679,6 +688,8 @@ def main() -> int:
         prove_write_prd(texts["write-prd"], errors)
     if "review-spec" in texts:
         prove_review_spec(texts["review-spec"], errors)
+    if "write-prd" in texts:
+        prove_write_prd_baton(texts["write-prd"], errors)
     if "write-spec" in texts:
         prove_write_spec(texts["write-spec"], errors)
     if "sync-tickets" in texts:

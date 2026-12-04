@@ -4,7 +4,7 @@ description: >-
   Write a PRD candidate at docs/prd/{id}/{n}.md (n=1..4) by challenging the
   brief. Fold answered questions into the latest n (revise). Promote a named
   candidate to docs/prd/{id}.md when the PM chooses. Use after write-outline;
-  run-readiness evaluates. Revise-live folds PE grounding answers into
+  run-readiness evaluates. Revise-live folds grounding answers into
   the promoted PRD. Do not write the live PRD on the first run.
 disable-model-invocation: true
 ---
@@ -93,7 +93,9 @@ recorded the answer (`promote_decision` in its report manifest).
 5. **Validate** with `prd_lint.py docs/prd/{id}.md`.
 6. Delete the working papers in the same change (`drop-at: promote`): the
    candidates `docs/prd/{id}/` and the outline `docs/outline/{id}.md`. Emit
-   `handoff.forge` (§ Forge baton). Do not open the PR.
+   `handoff.forge` (§ Forge baton) with **`outcome: promoted`** — the same
+   outcome as the manifest `handoff`; `pass` would send the walk back to
+   `run-readiness`. Do not open the PR.
 
 ### Revise-live — after promote, when `/ground-prd` raised answered WHAT questions
 
@@ -149,7 +151,7 @@ Do not commit, push, or open a PR. Emit this in chat (`sdd-delivery/v3`):
 handoff:
   contract: sdd-delivery/v3
   stage: write-prd
-  outcome: pass
+  outcome: promoted          # the workflow sends promoted → prd-pr-action; pass would loop to run-readiness
   artifact:
     path: docs/prd/{id}.md
   next_candidates:
