@@ -60,6 +60,15 @@ file before you ask Q1.
 Reply **A**, **B**, **C**, or your own words. I'll wait.
 ```
 
+**Numbering.** `Q{n}` ids are unique across the whole log and continue from
+round to round (round 2 starts after the last id of round 1). `{total-known}`
+is the number of questions known once this round's list is set: every earlier
+question plus every question you listed for this round before asking. It is
+the same for every question of the round — round 2 with five questions after
+one in round 1 reads `Q2 of 6` … `Q6 of 6`, never `Q2 of 2`, `Q3 of 3`. If a new
+question appears mid-round, raise the total from then on and say so
+(`bad-numbering`).
+
 `(checks: …)` names the challenge checks the question settles (outline);
 leave it out where the skill has none. Two options are allowed when only two
 are real; never pad with a strawman.

@@ -173,6 +173,7 @@ check "questions_lint passes a full questions log" "$PYTHON" scripts/questions_l
 check "questions_lint fails bad-applies-value" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-applies-value.md' "$PYTHON"
 check "questions_lint fails bad-bare-rec" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-bare-rec.md' "$PYTHON"
 check "questions_lint fails bad-no-applies" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-no-applies.md' "$PYTHON"
+check "questions_lint fails a running-count total" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-numbering.md' "$PYTHON"
 check "questions_lint fails bad-no-pros" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-no-pros.md' "$PYTHON"
 check "questions_lint fails bad-one-option" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-one-option.md' "$PYTHON"
 check "questions_lint fails bad-short" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-short.md' "$PYTHON"

@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — question numbering
+
+- `question-message.md` defines `Q{n} of {total-known}`: ids run on across
+  rounds; the total is every earlier question plus this round's list, the
+  same for every question of the round (`Q2 of 6` … `Q6 of 6`, never a running
+  count). `questions_lint` checks it (`bad-numbering`).
+
 ### Changed — the outline drops at promote
 
 - `artifacts.outline.drop-at` is `promote` (was `write-prd`); `close.drop`

@@ -13,6 +13,9 @@ Findings:
   bare-recommendation  recommendation is a letter with no why
   bad-field            blocks is not true/false, applies-to is not candidate
                        numbers, or recommendation names no option
+  bad-numbering        `Q{n} of {total}` headings: ids not in order, a total
+                       below its id, totals that differ inside one round or
+                       shrink, or a final total below the number of questions
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
@@ -25,9 +28,40 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 
-def lint(path: Path) -> list[str]:
+HEAD = re.compile(r"^##\s+Q(\d+)\s+of\s+(\d+)\b", re.M)
+
+
+def numbering(text: str, blocks: list[dict]) -> list[str]:
     errs: list[str] = []
-    for q in pm.question_blocks(path.read_text(encoding="utf-8")):
+    heads = [(int(m.group(1)), int(m.group(2))) for m in HEAD.finditer(text)]
+    if not heads:
+        return errs
+    rounds = [b["fields"].get("round", "") for b in blocks]
+    by_round: dict[str, set[int]] = {}
+    prev_n, prev_total = 0, 0
+    for (n, total), rnd in zip(heads, rounds):
+        if n != prev_n + 1:
+            errs.append(f"bad-numbering: Q{n} follows Q{prev_n}; ids run on without gaps across rounds")
+        if total < n:
+            errs.append(f"bad-numbering: Q{n} of {total} — the total is below the id")
+        if total < prev_total:
+            errs.append(f"bad-numbering: Q{n} of {total} — the total shrank from {prev_total}")
+        by_round.setdefault(rnd, set()).add(total)
+        prev_n, prev_total = n, total
+    for rnd, totals in by_round.items():
+        if len(totals) > 1:
+            errs.append(f"bad-numbering: round {rnd or '?'} uses totals {sorted(totals)}; one total per round "
+                        f"(earlier questions + this round's list)")
+    if prev_total < len(heads):
+        errs.append(f"bad-numbering: the last total {prev_total} is below the {len(heads)} questions in the log")
+    return errs
+
+
+def lint(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    blocks = pm.question_blocks(text)
+    errs: list[str] = numbering(text, blocks)
+    for q in blocks:
         qid, fields, opts = q["id"], q["fields"], q["options"]
         missing = [f for f in pm.contract()["question_fields"] if f not in fields]
         if missing:
