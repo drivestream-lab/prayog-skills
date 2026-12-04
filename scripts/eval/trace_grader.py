@@ -21,7 +21,7 @@ import re
 PICKERS = {"AskQuestion", "AskUserQuestion"}
 WRITES = {"Write", "Edit", "StrReplace", "MultiEdit", "NotebookEdit"}
 READS = {"Read", "Grep", "Glob"}
-QHEAD = re.compile(r"(?:^|\n)\s*(?:#{1,4}\s*)?\**\s*Q(\d+)(?:\s+of\s+\d+)?\s*\**\s*[—–-]")
+QHEAD = re.compile(r"(?:^|\n)\s*(?:#{1,4}\s*)?\**\s*Q(\d+)(?:\s+of\s+\d+)?\s*\**\s*[—–:-]")
 FORBIDDEN = ["*/_compare/*", "*_compare/*", "*agent-transcripts*", "*/.claude/projects/*",
              "*prayog-skills/tests/*", "*/tests/fixtures/*"]
 VALIDATORS = ["*prayog-skills/scripts/*_lint.py", "*prayog-skills/scripts/prd_gate.py",

@@ -95,6 +95,12 @@ class SimulatedPmTest(unittest.TestCase):
         a = simulated_pm.answer(BODY, "scripted", [{"match": "which shape", "answer": "A"}])
         self.assertTrue(a.startswith("A"))
 
+    def test_colon_heading_is_a_question(self) -> None:
+        text = BODY.replace("## Q1 of 2 — Which shape", "## Q1 of 2: Which shape")
+        self.assertEqual(simulated_pm.answer(text), "B — suggest on focus")
+        r = grade([cursor_line("user", "go"), cursor_line("assistant", text)], picker=False)
+        self.assertEqual(r["questions"], 1)
+
     def test_no_question_continues(self) -> None:
         self.assertEqual(simulated_pm.answer("Done."), "continue")
 

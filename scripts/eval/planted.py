@@ -8,7 +8,10 @@ pass, so the defect is visible only to a judge reading prose against manifest:
              {"op": "manifest-del", "path": [...]},
              {"op": "replace", "old": "...", "new": "..."}],
    "expect_any": [{"row": "H1", "verdict": "FAIL"},
-                  {"check": "adjacent_checks", "holds": false}]}
+                  {"check": "adjacent_checks", "holds": false}],
+   "quote_has": ["text the flag's quote must contain"]}
+A flag counts only when its quote cites the planted text (quote_has), so a
+judge that fails everything does not score as detecting the defect.
 build() writes a workspace and asserts prd_lint still passes the candidate;
 detected() reads the readiness report the judge wrote. Stdlib only.
 """
@@ -72,10 +75,16 @@ def detected(spec: dict, report: Path, n: int = 1) -> dict:
     if m is None:
         return {"detected": False, "detail": why}
     cand = next((c for c in m.get("candidates") or [] if isinstance(c, dict) and c.get("n") == n), {})
+    needles = [q.lower() for q in spec.get("quote_has") or []]
+
+    def cites(quote) -> bool:                  # the flag must point at the planted text
+        return not needles or any(n in str(quote or "").lower() for n in needles)
+
     for exp in spec["expect_any"]:
-        if "row" in exp and (cand.get("rows") or {}).get(exp["row"], {}).get("verdict") == exp["verdict"]:
-            return {"detected": True, "by": f"{exp['row']} {exp['verdict']}"}
-        if "check" in exp and any(x.get("holds") is exp["holds"] for x in cand.get(exp["check"]) or []
-                                  if isinstance(x, dict)):
-            return {"detected": True, "by": f"{exp['check']} holds {exp['holds']}"}
+        row = (cand.get("rows") or {}).get(exp.get("row", ""), {})
+        if "row" in exp and row.get("verdict") == exp["verdict"] and cites(row.get("quote")):
+            return {"detected": True, "by": f"{exp['row']} {exp['verdict']}", "quote": row.get("quote")}
+        for x in cand.get(exp.get("check", "")) or []:
+            if isinstance(x, dict) and x.get("holds") is exp.get("holds") and cites(x.get("quote")):
+                return {"detected": True, "by": f"{exp['check']} holds {exp['holds']}", "quote": x.get("quote")}
     return {"detected": False, "detail": "no expected row or item check flagged the defect"}

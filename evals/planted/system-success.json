@@ -1,6 +1,26 @@
-{"id": "system-success",
+{
+ "id": "system-success",
  "description": "The success measure counts what the system shows (offers per page load) while the manifest declares counted_by actor.",
  "base": "evals/planted/base/docs/prd/INIT-EVAL-201/1.md",
- "edits": [{"op": "replace", "old": "Submits picked from a suggestion / all submits; 15% in 30 days; counted in CTR-01.",
-            "new": "Times past entries are offered / page loads; 15% in 30 days; counted in CTR-01."}],
- "expect_any": [{"row": "R15", "verdict": "FAIL"}, {"row": "H1", "verdict": "FAIL"}]}
+ "edits": [
+  {
+   "op": "replace",
+   "old": "Submits picked from a suggestion / all submits; 15% in 30 days; counted in CTR-01.",
+   "new": "Times past entries are offered / page loads; 15% in 30 days; counted in CTR-01."
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "R15",
+   "verdict": "FAIL"
+  },
+  {
+   "row": "H1",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "offered / page loads",
+  "page loads"
+ ]
+}

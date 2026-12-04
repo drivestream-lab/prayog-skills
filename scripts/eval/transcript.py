@@ -2,7 +2,9 @@
 """Normalize runtime transcripts into one event list.
 
 Supported: Cursor agent transcripts (~/.cursor/projects/*/agent-transcripts/
-*.jsonl) and Claude Code sessions / `claude -p --output-format stream-json`.
+*.jsonl), `cursor-agent -p --output-format stream-json` (tool_call and
+interaction_query events), and Claude Code sessions /
+`claude -p --output-format stream-json`.
 Each event is one message:
   {"role": "user"|"assistant", "text": str, "tools": [{"name", "input"}],
    "turn_end": bool, "tokens": {"in": int, "out": int}}
@@ -13,6 +15,11 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+
+
+CURSOR_TOOLS = {"readToolCall": "Read", "globToolCall": "Glob", "grepToolCall": "Grep",
+                "editToolCall": "Edit", "writeToolCall": "Write", "shellToolCall": "Bash",
+                "deleteToolCall": "Delete", "lsToolCall": "Glob", "askQuestionToolCall": "AskQuestion"}
 
 
 def _content(content) -> tuple[str, list[dict]]:
@@ -38,6 +45,20 @@ def load(path: Path) -> list[dict]:
             o = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if o.get("type") == "tool_call" and o.get("subtype") == "started":   # cursor-agent stream-json
+            call = o.get("tool_call") or {}
+            key = next((k for k in call if k.endswith("ToolCall")), "")
+            args = (call.get(key) or {}).get("args") or {}
+            events.append({"role": "assistant", "text": "", "turn_end": False, "tokens": {"in": 0, "out": 0},
+                           "tools": [{"name": CURSOR_TOOLS.get(key, key.replace("ToolCall", "")), "input": args}]})
+            continue
+        if o.get("type") == "interaction_query" and o.get("subtype") == "request":
+            q = o.get("query") or {}
+            args = (q.get("askQuestionInteractionQuery") or {}).get("args")
+            if args is not None:
+                events.append({"role": "assistant", "text": "", "turn_end": False, "tokens": {"in": 0, "out": 0},
+                               "tools": [{"name": "AskQuestion", "input": args}]})
+            continue
         if o.get("type") == "turn_ended":                      # Cursor
             if events:
                 events[-1]["turn_end"] = True
@@ -60,6 +81,26 @@ def load(path: Path) -> list[dict]:
                                   + int(usage.get("cache_read_input_tokens") or 0)
                                   + int(usage.get("cache_creation_input_tokens") or 0),
                                   "out": int(usage.get("output_tokens") or 0)}})
+    deduped: list[dict] = []                                   # cursor-agent echoes the prompt
+    for e in events:
+        if e["role"] == "user" and deduped and deduped[-1]["role"] == "user" \
+                and deduped[-1]["text"].strip() == e["text"].strip():
+            continue
+        deduped.append(e)
+    events = deduped
+    picker_seen: set[str] = set()                              # one picker = one question
+    for e in events:
+        if e["role"] == "user":
+            picker_seen = set()
+        tools = []
+        for t in e["tools"]:
+            if t["name"] == "AskQuestion":
+                key = json.dumps(t["input"], sort_keys=True)[:200]
+                if key in picker_seen:
+                    continue
+                picker_seen.add(key)
+            tools.append(t)
+        e["tools"] = tools
     for i, e in enumerate(events):                             # a turn ends before the next user message
         if e["role"] == "assistant" and (i + 1 == len(events) or events[i + 1]["role"] == "user"):
             e["turn_end"] = True

@@ -68,6 +68,37 @@ def outline_from_transcript(events: list[dict], initiative: str) -> dict | None:
     return pm.manifest(text)[0] if text else None
 
 
+def cost_usd(path: Path) -> float:
+    """Sum `total_cost_usd` from runtime result lines (Claude Code reports it)."""
+    total = 0.0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            o = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if o.get("type") == "result" and isinstance(o.get("total_cost_usd"), (int, float)):
+            total += o["total_cost_usd"]
+    return round(total, 4)
+
+
+def result_usage(path: Path) -> dict | None:
+    """Token totals from runtime result lines (Claude Code); None when not reported."""
+    tin = tout = 0
+    seen = False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            o = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        u = o.get("usage") if o.get("type") == "result" else None
+        if isinstance(u, dict):
+            seen = True
+            tin += int(u.get("input_tokens") or 0) + int(u.get("cache_read_input_tokens") or 0) \
+                + int(u.get("cache_creation_input_tokens") or 0)
+            tout += int(u.get("output_tokens") or 0)
+    return {"in": tin, "out": tout} if seen else None
+
+
 def grade_run(events: list[dict], skill: str, initiative: str, picker: bool,
               expected: list[str], docs: Path | None) -> dict:
     turns = transcript.turns(events)
@@ -94,7 +125,7 @@ def grade_run(events: list[dict], skill: str, initiative: str, picker: bool,
 def cmd_run(args) -> int:
     case = json.loads(Path(args.case).read_text(encoding="utf-8"))
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    run_dir = Path(args.out) / f"{case['id']}--{args.runtime}--{args.model.replace('/', '_')}--{stamp}"
+    run_dir = Path(args.out).resolve() / f"{case['id']}--{args.runtime}--{args.model.replace('/', '_')}--{stamp}"
     ws = run_dir / "workspace"
     build_workspace(ws)
     lines: list[str] = []
@@ -110,7 +141,10 @@ def cmd_run(args) -> int:
     events = transcript.load(run_dir / "transcript.jsonl")
     result = grade_run(events, case["skill"], case["initiative"], runners.RUNTIMES[args.runtime]["picker"],
                        case.get("expected_must_ask", []), ws / "docs")
-    result.update({"kind": "run", "case": case["id"], "runtime": args.runtime, "model": args.model})
+    result.update({"kind": "run", "case": case["id"], "runtime": args.runtime, "model": args.model,
+                   "cost_usd": cost_usd(run_dir / "transcript.jsonl")})
+    usage = result_usage(run_dir / "transcript.jsonl")
+    result["tokens"] = usage or {"in": None, "out": None}
     (run_dir / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps({k: result[k] for k in ("case", "runtime", "model", "pass", "turns")}, indent=1))
     return 0 if result["pass"] else 1
@@ -122,7 +156,7 @@ def cmd_planted(args) -> int:
     for sp in specs:
         spec = json.loads(sp.read_text(encoding="utf-8"))
         stamp = time.strftime("%Y%m%d-%H%M%S")
-        run_dir = Path(args.out) / f"planted-{spec['id']}--{args.runtime}--{args.model.replace('/', '_')}--{stamp}"
+        run_dir = Path(args.out).resolve() / f"planted-{spec['id']}--{args.runtime}--{args.model.replace('/', '_')}--{stamp}"
         ws = run_dir / "workspace"
         build_workspace(ws)
         cand = planted_mod.build(spec, ROOT, ws)
@@ -138,7 +172,7 @@ def cmd_planted(args) -> int:
         (run_dir / "transcript.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
         verdict = planted_mod.detected(spec, report)
         result = {"kind": "planted", "case": spec["id"], "runtime": args.runtime, "model": args.model,
-                  "pass": verdict["detected"], **verdict}
+                  "pass": verdict["detected"], "cost_usd": cost_usd(run_dir / "transcript.jsonl"), **verdict}
         (run_dir / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         print(json.dumps(result))
         rc |= 0 if verdict["detected"] else 1
@@ -158,8 +192,8 @@ def cmd_report(args) -> int:
     runs = [r for r in rows if r.get("kind") == "run"]
     planted_rows = [r for r in rows if r.get("kind") == "planted"]
     out = ["# Eval report", "", "## Skill runs", "",
-           "| Case | Runtime | Model | Pass | Turn discipline | Must-ask missing | Artifacts | Turns | Tokens in/out |",
-           "|---|---|---|---|---|---|---|---|---|"]
+           "| Case | Runtime | Model | Pass | Turn discipline | Must-ask missing | Artifacts | Turns | Tokens in/out | Cost |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
     for r in runs:
         hard = [f["code"] for f in r["trace"]["findings"] if not f["warn"]]
         arts = r.get("artifacts", [])
@@ -167,7 +201,8 @@ def cmd_report(args) -> int:
                    f"{'ok' if not hard else ', '.join(sorted(set(hard)))} | "
                    f"{', '.join(r.get('must_ask', {}).get('missing', [])) or '—'} | "
                    f"{sum(a['pass'] for a in arts)}/{len(arts)} | {r['turns']} | "
-                   f"{r['tokens']['in']}/{r['tokens']['out']} |")
+                   f"{('%s/%s' % (r['tokens']['in'], r['tokens']['out'])) if r['tokens'].get('in') else 'not reported'} | "
+                   f"{('$%.2f' % r['cost_usd']) if r.get('cost_usd') else 'not reported'} |")
     out += ["", "## Planted defects (judge detection)", "", "| Runtime | Model | Detected | Cases |", "|---|---|---|---|"]
     groups: dict[tuple, list] = {}
     for r in planted_rows:

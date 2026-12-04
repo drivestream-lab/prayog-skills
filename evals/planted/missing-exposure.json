@@ -1,5 +1,27 @@
-{"id": "missing-exposure",
+{
+ "id": "missing-exposure",
  "description": "The actors say a second person on a shared device sees the entries, but the manifest declares no exposure.",
  "base": "evals/planted/base/docs/prd/INIT-EVAL-201/1.md",
- "edits": [{"op": "manifest-set", "path": ["exposures"], "value": []}],
- "expect_any": [{"row": "H1", "verdict": "FAIL"}, {"row": "R5", "verdict": "FAIL"}]}
+ "edits": [
+  {
+   "op": "manifest-set",
+   "path": [
+    "exposures"
+   ],
+   "value": []
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "H1",
+   "verdict": "FAIL"
+  },
+  {
+   "row": "R5",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "exposures"
+ ]
+}

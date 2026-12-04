@@ -7,6 +7,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — eval harness, from its first live matrix
+
+- Question headings with a colon (`## Q1 of 4: …`) are questions for the
+  simulated PM and the trace grader (Opus writes them so; the PM had answered
+  `continue` 11 times).
+- cursor-agent stream-json: `tool_call` and `interaction_query` events are
+  normalized (reads, writes, the AskQuestion picker); the echoed prompt and
+  duplicate picker events are dropped; cursor-agent is graded for the picker
+  (headless print mode offers it and auto-rejects it).
+- `--model default` lets the runtime pick its model; run paths are absolute
+  (cursor-agent `--workspace`).
+- Results record cost and token totals from runtime result events (Claude
+  Code); runtimes that do not report them show "not reported".
+- A planted defect counts as detected only when the flag quotes the planted
+  text (`quote_has`), so a judge that fails everything does not score.
+
 ### Added — Phase 4 eval harness (PM lane)
 
 - `scripts/eval/`: transcript normalizer (Cursor agent transcripts, Claude

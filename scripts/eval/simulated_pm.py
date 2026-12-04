@@ -15,7 +15,7 @@ import re
 
 OPTION = re.compile(r"(?m)^\s*\|?\s*\**([A-E])\**\s*\|\s*([^|\n]+)")
 REC = re.compile(r"Recommendation:?\**\s*\**\s*([A-E])\b")
-QHEAD = re.compile(r"\**\s*Q(\d+)(?:\s+of\s+\d+)?\s*\**\s*[—–-]\s*([^\n*]+)")
+QHEAD = re.compile(r"\**\s*Q(\d+)(?:\s+of\s+\d+)?\s*\**\s*[—–:-]\s*([^\n*]+)")
 
 
 def parse(text: str) -> dict | None:

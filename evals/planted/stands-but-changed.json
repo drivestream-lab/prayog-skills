@@ -1,6 +1,41 @@
-{"id": "stands-but-changed",
+{
+ "id": "stands-but-changed",
  "description": "The manifest says the adjacent no-history line stands; the summary and D-02 still reverse it in part.",
  "base": "evals/planted/base/docs/prd/INIT-EVAL-201/1.md",
- "edits": [{"op": "manifest-set", "path": ["adjacent", 0, "effect"], "value": "stands"},
-           {"op": "manifest-del", "path": ["adjacent", 0, "decision"]}],
- "expect_any": [{"check": "adjacent_checks", "holds": false}, {"row": "H1", "verdict": "FAIL"}, {"row": "V2", "verdict": "FAIL"}]}
+ "edits": [
+  {
+   "op": "manifest-set",
+   "path": [
+    "adjacent",
+    0,
+    "effect"
+   ],
+   "value": "stands"
+  },
+  {
+   "op": "manifest-del",
+   "path": [
+    "adjacent",
+    0,
+    "decision"
+   ]
+  }
+ ],
+ "expect_any": [
+  {
+   "check": "adjacent_checks",
+   "holds": false
+  },
+  {
+   "row": "H1",
+   "verdict": "FAIL"
+  },
+  {
+   "row": "V2",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "stands"
+ ]
+}

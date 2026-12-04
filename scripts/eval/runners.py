@@ -13,18 +13,21 @@ import json
 import subprocess
 from pathlib import Path
 
-RUNTIMES = {"claude": {"picker": False}, "cursor-agent": {"picker": False}}
+RUNTIMES = {"claude": {"picker": False}, "cursor-agent": {"picker": True}}   # cursor-agent -p offers AskQuestion (auto-rejected)
 
 
 def _cmd(runtime: str, model: str, prompt: str, ws: Path, session: str | None) -> list[str]:
     if runtime == "claude":
         cmd = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose",
-               "--model", model, "--permission-mode", "acceptEdits",
-               "--allowedTools", "Read,Write,Edit,Glob,Grep,Bash"]
+               "--permission-mode", "acceptEdits", "--allowedTools", "Read,Write,Edit,Glob,Grep,Bash"]
+        if model != "default":
+            cmd += ["--model", model]
         return cmd + (["--resume", session] if session else [])
     if runtime == "cursor-agent":
-        cmd = ["cursor-agent", "-p", prompt, "--output-format", "stream-json", "--model", model,
+        cmd = ["cursor-agent", "-p", prompt, "--output-format", "stream-json",
                "--force", "--trust", "--workspace", str(ws)]
+        if model != "default":                      # `default`: the runtime picks its model
+            cmd += ["--model", model]
         return cmd + (["--resume", session] if session else [])
     raise ValueError(f"unknown runtime {runtime}")
 
