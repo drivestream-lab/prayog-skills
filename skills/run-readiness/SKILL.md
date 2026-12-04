@@ -55,22 +55,25 @@ Follow these steps in order. They are not advice.
    Any item that does not hold makes H1 a critical FAIL. Count material
    FAILs and Critical. Handover **yes** = zero material FAILs, zero
    Critical, and a clean lint.
-4. **Questions** — exactly like `/write-outline`. Every FAIL or pending
-   decision that needs the PM becomes a question. For **Q1 only**, in one
-   turn: (a) write the **full body of
-   `prayog-skills/references/question-message.md` as chat text** — When,
-   A/B/C table with pros and cons, example, recommendation and why; (b) call
-   your runtime's question tool (picker) when it has one; (c) **end your
-   turn**. **Do not write `questions.md` in a question turn**
-   (`log-before-answer`); the body shown only in a file is
-   `body-not-shown`. In the turn that receives the answer: recap it in one
-   sentence, write that question **and** its answer to `questions.md`, run
-   `questions_lint.py`, then ask the next question the same way, with the full body again. Cap 10. If the PM pauses, write the open questions with
-   an empty `answer` and stop (`answer-questions`).
-5. **Red team** — only when the latest candidate is the only one, it is
+4. **Ask Q1 only** — exactly like `/write-outline`. Every FAIL or pending
+   decision that needs the PM becomes a question. In one turn: (a) write
+   the **full body of `prayog-skills/references/question-message.md` as
+   chat text** — When, A/B/C table with pros and cons, example,
+   recommendation and why; (b) call your runtime's question tool (picker)
+   when it has one; (c) **end your turn**. **Do not write `questions.md` in
+   a question turn** (`log-before-answer`); the body shown only in a file is
+   `body-not-shown`.
+5. **On each answer:** recap it in one sentence, write that question **and**
+   its answer to `questions.md`, run `questions_lint.py`, then ask the next
+   question **with the full body again** — the same table, pros and cons,
+   example, recommendation and why as Q1 — and end your turn
+   (`short-question`). One question per turn. Cap 10. If the PM pauses,
+   write the open questions with an empty `answer` and stop
+   (`answer-questions`).
+6. **Red team** — only when the latest candidate is the only one, it is
    handover yes, and the PM has not decided to skip it (§ Red team).
-6. **Recommend** the next step with **numbered** reasons (§ Next step).
-7. **Write** `report.md` (§ Report) ending with `## manifest`, then run
+7. **Recommend** the next step with **numbered** reasons (§ Next step).
+8. **Write** `report.md` (§ Report) ending with `## manifest`, then run
    `python3 prayog-skills/scripts/readiness_lint.py docs/readiness/{id}/report.md`
    and fix every finding. Stop.
 
