@@ -26,6 +26,11 @@ Findings:
   short-question / thin-option / bare-recommendation
                          a question without scenario, two options with pros and
                          cons, or a recommendation with a why
+  bundle-undecided       two or more jobs and C1 is not asked (the PM decides the bundle)
+  bundle-unsplit         two or more jobs but no shape does a strict subset of them
+  all-or-nothing         one question covers several items (exposures, data flows,
+                         changed adjacent lines) with fewer than three options, so the
+                         decider cannot accept part of it
   parked-without-owner   a parked check without who, by when and what if no
   borrowed-answer        a declared read outside the read scope
 Exit 0 when clean, 1 otherwise. Stdlib only.
@@ -80,6 +85,7 @@ def lint(path: Path) -> list[str]:
         errs.append("questions-open: answer every question, then set status complete")
     errs += pm.check_handoff(m, SKILL, "needs-input" if status == "questions-open" else "pass")
 
+    jobs = need("jobs", list)
     shapes, adjacent = need("shapes", list), need("adjacent", list)
     exposures, data_flows = need("exposures", list), need("data_flows", list)
     thresholds, parked = need("thresholds", list), need("parked", list)
@@ -129,9 +135,27 @@ def lint(path: Path) -> list[str]:
             errs.append(f"unasked-owner-decision: {check} is {verdict[check]} but {why} "
                         f"({kind} is owned by {pm.decision_kind(kind)['owner']})")
 
+    job_names = []
+    for j in jobs:
+        if not isinstance(j, dict) or empty(j.get("name")) or empty(j.get("actor")):
+            errs.append(f"bad-manifest: job {j!r} needs name and actor")
+        else:
+            job_names.append(j["name"])
+    if not job_names:
+        errs.append("bad-manifest: `jobs` names at least one job and its actor")
     for s in shapes:
         if not isinstance(s, dict) or s.get("verdict") not in pm.vocab("shape_verdict"):
             errs.append(f"bad-manifest: shape {s!r} needs verdict in {pm.vocab('shape_verdict')}")
+        elif not isinstance(s.get("jobs"), list) or any(j not in job_names for j in s["jobs"]):
+            errs.append(f"bad-manifest: shape {s.get('name')!r} jobs must be names from `jobs`")
+    if len(job_names) >= 2:
+        if verdict.get("C1") != "asked":
+            errs.append(f"bundle-undecided: {len(job_names)} jobs ({', '.join(job_names)}) and C1 is "
+                        f"{verdict.get('C1')}; the PM decides split or keep together")
+        whole = set(job_names)
+        if not any(isinstance(s, dict) and isinstance(s.get("jobs"), list)
+                   and 0 < len(set(s["jobs"])) < len(whole) for s in shapes):
+            errs.append("bundle-unsplit: no shape does a strict subset of the jobs; name the split")
     if len(shapes) >= 2:
         must_ask("C3", "shape", f"{len(shapes)} shapes were considered")
         for s in shapes:
@@ -163,6 +187,17 @@ def lint(path: Path) -> list[str]:
             continue
         must_ask(c, "success", f"a {t['for']} threshold ({t.get('value')!r})")
         answered(t.get("q"), c, f"{t['for']} threshold")
+
+    items_by_q: dict[str, int] = {}
+    for lst in (exposures, data_flows, [a for a in adjacent if isinstance(a, dict) and a.get("effect") != "stands"]):
+        for it in lst:
+            if isinstance(it, dict) and isinstance(it.get("q"), str):
+                items_by_q[it["q"]] = items_by_q.get(it["q"], 0) + 1
+    for qid, count in items_by_q.items():
+        opts = (qs.get(qid) or {}).get("options")
+        if count >= 2 and isinstance(opts, list) and len(opts) < 3:
+            errs.append(f"all-or-nothing: {qid} decides {count} items with {len(opts)} options; "
+                        f"offer partial acceptance or ask per item")
 
     for c, v in verdict.items():
         if v == "parked":

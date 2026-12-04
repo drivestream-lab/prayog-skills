@@ -95,7 +95,7 @@ def load(path: Path) -> list[dict]:
         tools = []
         for t in e["tools"]:
             if t["name"] == "AskQuestion":
-                key = json.dumps(t["input"], sort_keys=True)[:200]
+                key = json.dumps(t["input"], sort_keys=True)
                 if key in picker_seen:
                     continue
                 picker_seen.add(key)

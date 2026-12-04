@@ -136,10 +136,13 @@ vocabularies: `delivery-contract.yaml`. Shape:
   "id": "INIT-…",
   "status": "complete",
   "read": ["brief", "docs/prd/INIT-…-001.md", "config/service-catalog-….yaml"],
+  "jobs": [
+    {"name": "<job-a>", "actor": "<actor who benefits>"}
+  ],
   "shapes": [
-    {"name": "<shape-a>", "verdict": "not-chosen"},
-    {"name": "<shape-b>", "verdict": "chosen", "q": "Q1"},
-    {"name": "no-build", "verdict": "not-chosen"}
+    {"name": "<shape-a>", "jobs": ["<job-a>"], "verdict": "not-chosen"},
+    {"name": "<shape-b>", "jobs": ["<job-a>"], "verdict": "chosen", "q": "Q1"},
+    {"name": "no-build", "jobs": [], "verdict": "not-chosen"}
   ],
   "adjacent": [
     {"prd": "INIT-…-001", "line": "quoted line", "effect": "reversed-in-part", "q": "Q2"}
@@ -180,6 +183,8 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `status` | `complete` / `questions-open` (pause only) |
 | `handoff` | `{stage: write-outline, outcome, next}`: `pass` → `outline` when complete; `needs-input` → `stop` on a pause (`bad-handoff`) |
 | `read` | every file you read: `brief`, `docs/prd/INIT-*.md`, `docs/prd/INIT-*/{n}.md` (conflicts only), `config/service-catalog*.yaml` |
+| `jobs[]` | every job the brief asks for, each with the **actor** it serves. Two or more is a **bundle**: C1 is `asked` (the PM decides split or keep together) and at least one shape covers a strict subset of the jobs (`bundle-undecided`, `bundle-unsplit`) |
+| `shapes[].jobs` | the job names the shape does; `[]` for no-build |
 | `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q` |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `q` |
 | `exposures[]` | anything the shape lets someone see or send that they did not enter; each names its `q`. `[]` when none |

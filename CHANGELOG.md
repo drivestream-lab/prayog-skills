@@ -7,6 +7,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — PM practices from the complex walk (product-neutral)
+
+- Jobs per actor: the outline manifest lists `jobs[]` with the actor each
+  serves and `shapes[].jobs`; two or more jobs is a bundle — C1 is asked and
+  a shape must do a strict subset (`bundle-undecided`, `bundle-unsplit`).
+- The picker stands on its own: its prompt carries the situation and the
+  recommendation with its why, and option labels carry pros and cons
+  (`thin-picker`, graded from transcripts).
+- Partial acceptance: a question that decides several items offers accepting
+  a subset or is asked per item (`all-or-nothing` in outline_lint).
+- `decisions[].replaced_by`: an overridden decision names the later owner
+  decision of the same kind; at most one live `shape` decision
+  (`bad-replacement`, `conflicting-decisions`).
+
 ### Fixed — trace grader: clerking is not pre-writing
 
 - A `questions.md` write in a question segment is `write-after-question`

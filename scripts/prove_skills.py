@@ -164,7 +164,7 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
                  "borrowed-answer", "outline_lint.py", "## Sequence", "### Read scope",
                  "### Question message", "End your turn", "### Manifest", "prompt-architecture.md",
                  "manifest-core.md", "\"handoff\"",
-                 "\"effect\"", "\"exposures\"", "\"thresholds\"", "question-message.md",
+                 "\"effect\"", "\"exposures\"", "\"thresholds\"", "question-message.md", "\"jobs\"", "bundle-undecided", "bundle-unsplit",
                  "short-question", "with the full body again"):
         if code not in text:
             fail(f"write-outline: must carry {code}", errors)
@@ -540,7 +540,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         "../references/question-message.md",
         ["| Choice | Pros | Cons |", "**Why:**", "**Example to paste:**", "short-question",
          "in addition", "full body", "One question per message", "no-picker", "**must** call it", "body-not-shown", "log-before-answer", "applies-to",
-         "**Numbering.**", "bad-numbering"],
+         "**Numbering.**", "bad-numbering", "thin-picker", "all-or-nothing", "stands on its own"],
         errors,
     )
     if "revise" not in text.lower():

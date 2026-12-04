@@ -36,6 +36,9 @@ Findings:
   input-undecided            an untrusted_input entry with no defined decision
   adjacent-undecided         an adjacent effect other than stands with no decision
   exposure-undecided         an exposure with no decision
+  bad-replacement            replaced_by names an undefined decision, another kind,
+                             or a decision its owner did not make
+  conflicting-decisions      two live (not replaced) `shape` decisions
   missing-challenge          a C1–C7 verdict is absent
   missing-supersedes         manifest supersedes differs from frontmatter supersedes
   summary-too-long           summary over 10 non-blank lines
@@ -195,6 +198,21 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                 and not (not is_live and src == "red-team"):
             errs.append(f"unasked-owner-decision: {d['id']} ({d['kind']}) is owned by {kind['owner']} "
                         f"but came from {src} without the owner's answer")
+    for d in dec.values():
+        rb = d.get("replaced_by")
+        if rb is None:
+            continue
+        target = dec.get(rb)
+        if target is None:
+            errs.append(f"bad-replacement: {d['id']} replaced_by {rb!r} is not a decision")
+        elif target.get("kind") != d.get("kind"):
+            errs.append(f"bad-replacement: {d['id']} ({d.get('kind')}) replaced by {rb} ({target.get('kind')})")
+        elif not pm.owner_decided(target) and not (not is_live and target.get("source_stage") == "red-team"):
+            errs.append(f"bad-replacement: {rb} replaces {d['id']} but is not the owner's decision")
+    live_shapes = [d["id"] for d in dec.values() if d.get("kind") == "shape" and not d.get("replaced_by")]
+    if len(live_shapes) > 1:
+        errs.append(f"conflicting-decisions: {', '.join(live_shapes)} are all live shape decisions; "
+                    f"mark the overridden ones replaced_by")
     carried = {d.get("q") for d in dec.values() if d.get("source_stage") == "outline"}
     for q in get(m, "outline_questions", list):
         if q not in carried:

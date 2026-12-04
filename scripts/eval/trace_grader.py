@@ -10,12 +10,15 @@ Checks (each a finding code; the question-message rules they enforce):
                        (outline-before-answers / log-before-answer)
   borrowed-answer      a read of another run, transcripts, _compare or the skills
                        repo's tests/
+  thin-picker          a picker whose prompt lacks the recommendation, or whose
+                       options carry no pros / cons (question-message rule 3)
   validator-source     the validator source was read to learn a format (warn)
 Stdlib only.
 """
 from __future__ import annotations
 
 import fnmatch
+import json
 import re
 
 PICKERS = {"AskQuestion", "AskUserQuestion"}
@@ -71,6 +74,10 @@ def grade(turns: list[dict], picker_expected: bool, own_id: str = "") -> dict:
                 add("body-not-shown", si, "question without Pros / Cons / Recommendation in chat")
             if picker_expected and not picker:
                 add("no-picker", si, "question asked without the runtime question tool")
+            for x in picker:
+                blob = json.dumps(x.get("input") or {}).lower()
+                if "recommend" not in blob or not ("pro" in blob and "con" in blob):
+                    add("thin-picker", si, "picker without the recommendation or option pros / cons")
             asked = {m.group(1) for e in events for m in QHEAD.finditer(e["text"])}
             for x in picker:
                 inp = x.get("input") or {}

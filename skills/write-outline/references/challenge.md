@@ -34,6 +34,7 @@ product-manager.
 
 | Check | Trigger — read from the outline `manifest` | Verdict |
 |---|---|---|
+| C1 / C3 | `jobs` has two or more entries (a **bundle**): the shapes must include each job on its own (a split), and the PM decides split or keep together before anything else | asked — the PM decides the bundle |
 | C3 | `shapes` has two or more entries (no-build counts) | asked — the PM picks the shape |
 | C5 | Any `adjacent` entry whose `effect` is not `stands` (live PRD or in-flight candidate) | asked — the PM accepts each change |
 | C4 | Any entry in `exposures` (someone sees or receives something they did not enter) or in `data_flows` (data kept or sent beyond the request: client storage, a server store, a log, an address, a third party, another repo) | asked — the PM accepts or rejects it |

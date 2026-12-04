@@ -68,16 +68,23 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
   "shapes": [
     {
       "name": "fill-on-load",
-      "verdict": "not-chosen"
+      "verdict": "not-chosen",
+      "jobs": [
+        "re-check without retyping"
+      ]
     },
     {
       "name": "browser-suggestions",
       "verdict": "chosen",
-      "q": "Q1"
+      "q": "Q1",
+      "jobs": [
+        "re-check without retyping"
+      ]
     },
     {
       "name": "no-build",
-      "verdict": "not-chosen"
+      "verdict": "not-chosen",
+      "jobs": []
     }
   ],
   "adjacent": [
@@ -187,6 +194,12 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
           "text": "second option",
           "pros": "flexible",
           "cons": "more work"
+        },
+        {
+          "id": "C",
+          "text": "accept the exposure, keep the line as written",
+          "pros": "partial",
+          "cons": "narrower"
         }
       ]
     },
@@ -228,6 +241,12 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
     "stage": "write-outline",
     "outcome": "pass",
     "next": "outline"
-  }
+  },
+  "jobs": [
+    {
+      "name": "re-check without retyping",
+      "actor": "returning user"
+    }
+  ]
 }
 ```

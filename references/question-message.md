@@ -26,7 +26,10 @@ file before you ask Q1.
    labels plus a free-text choice. The person chooses there. Asking only in
    text when a picker exists is a failed run (`no-picker`). The picker is
    in addition to the chat body, never instead of it. Without a picker, the
-   person replies in chat.
+   person replies in chat. **The picker stands on its own**: its prompt
+   carries the *When* line and the *Recommendation* with its why, and each
+   option label carries its pros and cons — someone who reads only the picker
+   can still decide (`thin-picker`).
 4. **End your turn after the question**, and wait for the answer. Do not
    write the artifact in the same turn as a question.
 5. **On the answer:** restate it in one sentence, record it in the skill's
@@ -36,6 +39,12 @@ file before you ask Q1.
 6. **Persist the same fields** in the skill's log (`questions.md` for
    readiness, the outline `manifest` `questions[]` for the outline). The
    skill's validator checks every field.
+
+7. **Let the decider accept part of it.** When one question covers several
+   items whose terms differ (several data flows with different retention or
+   basis, several exposures, several adjacent lines), the options include
+   accepting a subset — or ask one question per item. A single option that
+   accepts everything at once is a failed run (`all-or-nothing`).
 
 ## Body
 

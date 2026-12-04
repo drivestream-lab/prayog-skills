@@ -24,6 +24,11 @@ BODY = ("## Q1 of 2 — Which shape\n\nWhich shape?\n\n**When:** a user returns.
         "| **B** | suggest on focus | private | slower |\n\n**Recommendation:** B\n**Why:** keeps nothing on load.")
 
 
+PICKER = {"title": "Q1 of 2 — Which shape", "prompt": "When: a user returns. Recommendation: B — keeps nothing on load.",
+          "options": [{"id": "A", "label": "A — fill on load (pros: quick; cons: exposes)"},
+                      {"id": "B", "label": "B — suggest on focus (pros: private; cons: slower)"}]}
+
+
 def cursor_line(role: str, text: str = "", tools: list[tuple[str, dict]] | None = None) -> str:
     content = ([{"type": "text", "text": text}] if text else []) + \
               [{"type": "tool_use", "name": n, "input": i} for n, i in tools or []]
@@ -43,8 +48,9 @@ def grade(lines: list[str], picker: bool = True) -> dict:
 class TraceGraderTest(unittest.TestCase):
     def test_good_picker_interview_passes(self) -> None:
         r = grade([cursor_line("user", "/write-outline INIT-EVAL-101"),
-                   cursor_line("assistant", BODY, [("AskQuestion", {"questions": []})]),
-                   cursor_line("assistant", BODY.replace("Q1 of 2", "Q2 of 2"), [("AskQuestion", {})]),
+                   cursor_line("assistant", BODY, [("AskQuestion", PICKER)]),
+                   cursor_line("assistant", BODY.replace("Q1 of 2", "Q2 of 2"),
+                               [("AskQuestion", {**PICKER, "title": "Q2 of 2 — Next"})]),
                    cursor_line("assistant", "Writing.", [("Write", {"path": "docs/outline/INIT-EVAL-101.md"})]),
                    json.dumps({"type": "turn_ended"})])
         self.assertTrue(r["pass"], r)
@@ -72,6 +78,10 @@ class TraceGraderTest(unittest.TestCase):
         r = grade([cursor_line("user", "go"),
                    cursor_line("assistant", BODY + "\n\n" + BODY.replace("Q1 of 2", "Q2 of 2"))], picker=False)
         self.assertIn("two-questions", {f["code"] for f in r["findings"]})
+
+    def test_thin_picker_fails(self) -> None:
+        r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("AskQuestion", {"title": "Q1 of 2 — Which"})])])
+        self.assertIn("thin-picker", {f["code"] for f in r["findings"]})
 
     def test_no_picker_when_expected(self) -> None:
         r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY)], picker=True)
