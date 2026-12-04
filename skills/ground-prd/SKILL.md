@@ -73,8 +73,10 @@ Follow these steps in order. They are not advice.
 5. **Route every open item** with G6: `product`, `domain`, `engineering` or
    `auto-fix`. Only `product` and `domain` become questions.
 6. **Ask** the product and domain questions (`question-message.md`
-   § Asking): full body as chat text, then the picker, then end the turn —
-   one per turn. `blocks: true` only when `/write-spec` would
+   § Asking): **Q1 only** in this turn — full body as chat text, then the
+   picker, then end the turn. **On each answer:** recap it in one sentence,
+   clerk it into `questions.md`, then ask the next question **with the full
+   body again** and end the turn (`short-question`). One per turn. `blocks: true` only when `/write-spec` would
    otherwise guess what a user sees, is refused, or keeps after a failure.
    Clerk each answer into `questions.md` before the next question. Mark the
    item `changes_prd: true` when the answer changes what the PRD says.
@@ -97,11 +99,16 @@ format. Declare every file read in the manifest `read` list.
 
 ### Question message
 
-Use `prayog-skills/references/question-message.md` for every question:
-full body in chat (question, scenario and example built from **this** PRD
-and this repo, options with pros and cons, recommendation and why), then
-the runtime's question tool when it has one, then end the turn. `raiser`
-is `tech-lead`. At most 10 questions.
+Use `prayog-skills/references/question-message.md` for **every** question
+— read it before Q1: full body in chat (question, scenario and example
+built from **this** PRD and this repo, options with pros and cons,
+recommendation and why), then the runtime's question tool, then end the
+turn. Q2 and every later question
+carry the same full body as Q1 (table with pros and cons, example,
+recommendation and why); a shorter follow-up is a failed run
+(`short-question`). If your runtime has a question tool, call it for every
+question after the chat body so the person can pick (`no-picker`); it never
+replaces the body. `raiser` is `tech-lead`. At most 10 questions.
 
 ## Verdict and next step
 

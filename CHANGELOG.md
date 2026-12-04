@@ -7,6 +7,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — follow-up questions keep the full body (spec lane, all lanes)
+
+- The PM lane's fix for "Q1 has the body, Q2+ don't" was written inline in
+  each asking skill; the spec lane only referenced the module, and the bug
+  came back. `/ground-prd` and `/write-spec` now carry the PM-lane wording
+  word for word: Q1 only in the first turn; on each answer recap, clerk, then
+  ask the next question **with the full body again**; Q2 and every later
+  question carry the same body (`short-question`); the picker never replaces
+  it. `question-message.md` § Asking and `/run-readiness` use the same wording.
+- prove: a skill that asks several questions must carry that wording, so no
+  lane can lose it again.
+
 ### Fixed — every request for input carries the question body (all lanes)
 
 - `question-message.md` **Rule 0**: any input a skill needs from a person or

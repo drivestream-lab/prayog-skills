@@ -165,9 +165,11 @@ Literal shape (neutral example):
 ```
 
 Priority: seam conflict → missing observable REQ → negative path. Every
-question uses the full body of `question-message.md` in chat — Q1 and every
-later one (`short-question`); if your runtime has a question tool, call it for every question
-after the chat body (`no-picker`).
+question uses the full body of `question-message.md` in chat. Q2 and every
+later question carry the same full body as Q1 (table with pros and cons,
+example, recommendation and why); a shorter follow-up is a failed run
+(`short-question`). If your runtime has a question tool, call it for every
+question after the chat body (`no-picker`); it never replaces the body.
 If `grilling` is installed (`.harness/skills/grilling/SKILL.md`), use its
 design tree to choose the next question; **this skill overrides grilling's
 "ask the whole frontier in one round"** — one question per turn. Start that interview in this turn. If grilling is not installed, write `questions.md`
