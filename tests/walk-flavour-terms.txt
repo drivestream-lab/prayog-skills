@@ -21,3 +21,9 @@ retyping
 tally
 hallway
 did you mean
+notifyhub
+season
+variety
+leaderboard
+shared-secret
+callback credential

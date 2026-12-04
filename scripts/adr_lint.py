@@ -8,7 +8,7 @@ judge row (/review-spec S4), not this script.
 
 Findings:
   bad-adr-name      the file is not adr-{nnnn}-{slug}.md
-  bad-adr-meta      status / date / decision-makers missing or invalid; the
+  bad-adr-meta      status / date / concern / decision-makers missing or invalid; the
                     tech-lead (owner of adr decisions) is not a decision-maker
   missing-section   a MADR section is missing
   thin-options      fewer than two considered options, or an option without
@@ -16,6 +16,7 @@ Findings:
   bad-outcome       the chosen option is not one of the considered options
   one-sided         consequences without both a good and a bad
   bad-supersede     supersedes / superseded-by names no existing ADR file
+  uncontextual-adr  the context cites no REQ / CTR id, or no path of this repo
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
@@ -48,6 +49,8 @@ def lint(path: Path) -> list[str]:
         errs.append(f"bad-adr-name: {path.name} is not adr-{{nnnn}}-{{slug}}.md")
     text = path.read_text(encoding="utf-8")
     fm = pm.frontmatter(text)
+    if fm.get("concern") not in pm.vocab("adr_concern"):
+        errs.append(f"bad-adr-meta: concern {fm.get('concern')!r} not in {pm.vocab('adr_concern')}")
     status = fm.get("status")
     if status not in pm.vocab("adr_status"):
         errs.append(f"bad-adr-meta: status {status!r} not in {pm.vocab('adr_status')}")
@@ -67,6 +70,12 @@ def lint(path: Path) -> list[str]:
 
     secs = pm.sections(pm.body(text))
     errs += [f"missing-section: {s}" for s in SECTIONS if s not in secs]
+    ctx = secs.get("context and problem statement", "")
+    repo = pm.find_repo(path)
+    if not re.search(r"\b(?:REQ|CTR)-\d{2}\b", ctx) or (repo and not any(
+            (repo / m.group(0)).exists() for m in pm.PATHLIKE.finditer(ctx))):
+        errs.append("uncontextual-adr: the context must cite the REQ / CTR ids it serves and a path of this repo "
+                    "from the grounding")
     options = bullets(secs.get("considered options", ""))
     if len(options) < 2:
         errs.append(f"thin-options: {len(options)} considered option(s); MADR needs at least two")

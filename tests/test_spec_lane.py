@@ -86,15 +86,23 @@ def apply(root: Path, edit: dict) -> None:
 class SpecLaneTest(unittest.TestCase):
     def test_next_block_follows_the_workflow(self) -> None:
         import prayog_manifest as pm
-        review = pm.next_step("review-spec", "pass", ID, include=[f"docs/spec/{ID}/"])
-        self.assertTrue(any(line.startswith("1. /commit-workspace") for line in review), review)
-        self.assertTrue(any("/sign-gate spec" in line and "design-decider" in line for line in review), review)
-        self.assertTrue(any(line.startswith("Then: /build-wave") for line in review), review)
+        review = pm.next_step("review-spec", "pass", ID, others=["orange-man-web"], notes=["S8 should-fix"])
+        self.assertEqual(review[0], f"Next: /commit-workspace → /open-draft-pr → /sign-gate spec (design-decider) "
+                                    f"→ /build-wave {ID} (software-engineer)")
+        self.assertEqual(review[1], f"Also: /ground-prd {ID} — in orange-man-web")
+        self.assertEqual(review[2], "Notes: S8 should-fix")
         back = pm.next_step("review-spec", "product", ID)
-        self.assertIn("/write-prd revise-live", back[1])
-        self.assertIn("re-run /ground-prd", back[2])
+        self.assertEqual(back, [f"Next: /write-prd revise-live {ID} — product-manager, in the meta repo; "
+                                f"then /ground-prd {ID} here"])
         judge = pm.next_step("write-tests", "pass", ID)
-        self.assertIn("in a new chat", judge[1])
+        self.assertIn("in a new chat or a sub-agent", judge[0])
+        self.assertEqual(pm.next_step("ground-prd", "pass", ID), [f"Next: /write-spec {ID} — tech-lead, this repo"])
+
+    def test_other_repos_are_programme_repos_only(self) -> None:
+        import prayog_manifest as pm
+        prd = {"ids": {"contracts": [{"id": "CTR-01", "provider": "api", "consumer": "web"},
+                                     {"id": "CTR-02", "provider": "OutsideService", "consumer": "api"}]}}
+        self.assertEqual(pm.other_repos(prd, "org/api", ["api", "web"]), ["web"])
 
     def test_walk_record(self) -> None:
         w = walk_check.walk_spec(FIX / "base" / "fx-api", ID)

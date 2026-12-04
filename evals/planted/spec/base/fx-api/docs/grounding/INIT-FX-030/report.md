@@ -121,6 +121,10 @@ Q1 — what a visitor sees when the name is refused.
       "for_spec": "choose the error body of CTR-01"
     }
   ],
+  "programme_repos": [
+    "fx-api",
+    "orange-man-web"
+  ],
   "harness": {
     "command": "pytest tests",
     "runs_acceptance": true

@@ -90,7 +90,8 @@ Wave 1: TASK-W1-01 then TASK-W1-02.
         "G-02"
       ],
       "rationale": "one error body for CTR-01",
-      "q": "Q2"
+      "q": "Q2",
+      "decision": "CTR-01 errors use the one typed error body of SD-02"
     },
     {
       "id": "SD-02",
@@ -101,7 +102,8 @@ Wave 1: TASK-W1-01 then TASK-W1-02.
         "CTR-01"
       ],
       "adr": "docs/specification/adr/adr-0001-typed-error-body.md",
-      "q": "Q1"
+      "q": "Q1",
+      "decision": "every CTR-01 refusal returns a typed error body with a reason code"
     }
   ],
   "traces": [

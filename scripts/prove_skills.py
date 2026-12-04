@@ -132,7 +132,8 @@ def prove_review_spec(text: str, errors: list[str]) -> None:
         text,
         ["## Sequence", "### Read scope", "Fresh context", "references/spec-checks.md", "review_lint.py",
          "docs/spec/{id}/review.md", "verbatim", "back-to-pm", "unquoted-verdict", "wrong-next-step",
-         "comment-from", "borrowed-answer", "| role | tech-lead |", "not the author"],
+         "comment-from", "borrowed-answer", "| role | tech-lead |", "not the author", "sub-agent", "leaked-brief",
+         "next-step.md"],
         errors,
         label="v3 architecture",
     )
@@ -303,7 +304,8 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
          "### Question message", "spec_lint.py", "adr_lint.py", "references/spec-schema.md", "references/adr.md",
          "MADR 4.0", "tech-lead", "ungrounded-prd", "prd-not-from-meta", "untraced-req",
          "missing-interface", "unresolved-item", "unasked-owner-decision", "misrouted", "no-proof",
-         "thin-context", "borrowed-answer", "Must-ask triggers", "unasked-disposition"],
+         "thin-context", "borrowed-answer", "Must-ask triggers", "unasked-disposition", "ADR test",
+         "overlapping-adr", "tdd-only` by default"],
         errors,
         label="v3 architecture",
     )
@@ -314,7 +316,8 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
                     ["MADR 4.0", "Context and Problem Statement", "Decision Drivers", "Considered Options",
                      "Decision Outcome", "Consequences", "Confirmation", "Pros and Cons of the Options",
                      "More Information", "never edited", "supersedes", "adr-required", "tdd-only",
-                     "deferred-with-default", "behaviour"], errors)
+                     "deferred-with-default", "behaviour", "The ADR test", "strawman", "adr_concern",
+                     "supersedes", "never shrinks to a pointer"], errors)
 
 
 def prove_ground_prd(text: str, errors: list[str]) -> None:
@@ -338,7 +341,7 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
          "references/grounding.md", "misrouted", "unasked-product", "uncovered-id", "phantom-symbol",
          "unsearched", "prd-findings", "changes_prd", "prd-not-from-meta", "ungrounded-prd", "borrowed-answer",
          "docs/grounding/{id}/prd.md", "prd_source", "merged PRD pull request", "via: pr", "via: clone",
-         "## End of run", "NEXT", "origin/develop", "tests/acceptance/"],
+         "## End of run", "next-step.md", "forge-reads.md", "tests/acceptance/", "programme_repos"],
         errors,
         label="v3 architecture",
     )

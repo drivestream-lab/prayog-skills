@@ -61,10 +61,20 @@ Follow these steps in order. They are not advice.
    - is `data-model` — it shapes stored data;
    - is `interface` while the PRD declares untrusted input or personal data;
    - is `adr` or `adr-required`.
+   Being asked does not make it an ADR. The question recommends the design
+   option **and** its disposition: `tdd-only` by default, `adr-required` only
+   when the ADR test in [references/adr.md](references/adr.md) passes (two
+   viable options under the PRD and contracts, a run-time difference, needed
+   by later initiatives, one concern not already recorded) — say which parts
+   it passes. Options that break the PRD or a contract are not options.
    One question per turn in the § Question message format; clerk each answer
    into `docs/spec/{id}/questions.md` and name it in the decision's `q`
    before writing the spec (`unasked-disposition`, `unasked-owner-decision`).
-   An `adr-required` answer means an ADR file.
+   An `adr-required` answer means an ADR file with its `concern`; first read
+   the accepted ADRs in `adr_dir` and supersede one on the same concern
+   rather than add a second (`overlapping-adr`). The spec states every
+   decision in full; an ADR adds the architectural rationale, never replaces
+   the decision.
 6. **Acceptance tests.** At least one `AT-nn` per in-scope REQ: given /
    when / then and the proof kind.
 7. **Waves and tasks.** Self-contained tasks: each names the files it
@@ -101,10 +111,9 @@ runtime's question tool when it has one, then end the turn. `raiser` is
 
 ## End of run
 
-Say in one line what this run produced. Then show the `NEXT` block that
-`spec_lint.py` printed after `PASS`, **verbatim** — it is derived from the workflow
-and names the commands, who runs them, and where. Never improvise the next
-step.
+Follow `prayog-skills/references/next-step.md`: one line saying what this
+run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
+`spec_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step.
 
 ## Manifest
 

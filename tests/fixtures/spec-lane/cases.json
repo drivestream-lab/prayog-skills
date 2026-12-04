@@ -478,6 +478,24 @@
   "expect": "ungrounded-prd"
  },
  {
+  "name": "ground programme repos missing this repo",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "programme_repos"
+    ],
+    "value": [
+     "orange-man-web"
+    ]
+   }
+  ],
+  "expect": "bad-programme"
+ },
+ {
   "name": "ground harness missing",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
@@ -635,6 +653,127 @@
   "expect": "misrouted"
  },
  {
+  "name": "spec decision without its text",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "decisions",
+     1,
+     "decision"
+    ],
+    "value": ""
+   }
+  ],
+  "expect": "bad-decision"
+ },
+ {
+  "name": "spec adr without concern",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md",
+    "old": "concern: cross-cutting-convention\n",
+    "new": ""
+   }
+  ],
+  "expect": "bad-adr-meta"
+ },
+ {
+  "name": "spec two adrs on one concern",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "write",
+    "file": "fx-api/docs/specification/adr/adr-0002-error-codes.md",
+    "text": "---\nstatus: accepted\ndate: 2026-12-04\nconcern: cross-cutting-convention\ndecision-makers: tech-lead\nconsulted: quality-engineer\ninformed: software-engineer\nsupersedes:\n---\n\n# Error codes are a fixed list\n\n## Context and Problem Statement\n\nCTR-01 has no error shape today: `src/app/routes.py` returns only the name (grounding G-02). REQ-02 needs refusals the consumer can tell apart.\n\n## Decision Drivers\n\n* the consumer must tell a refusal from a failure\n* one shape for every error of CTR-01\n\n## Considered Options\n\n* typed error body\n* status code only\n\n## Decision Outcome\n\nChosen option: \"typed error body\", because the consumer can show the reason without guessing.\n\n### Consequences\n\n* Good, because every refusal carries its reason code.\n* Bad, because the consumer must parse one more shape.\n\n### Confirmation\n\nAT-02 asserts the error body on a refused name.\n\n## Pros and Cons of the Options\n\n### typed error body\n\n* Good, because reasons are explicit.\n* Bad, because the body grows.\n\n### status code only\n\n* Good, because nothing new to parse.\n* Bad, because two refusals look the same.\n\n## More Information\n\nREQ-02, CTR-01, SD-02.\n"
+   },
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "decisions"
+    ],
+    "value": {
+     "id": "SD-03",
+     "kind": "adr",
+     "disposition": "adr-required",
+     "refs": [
+      "REQ-02"
+     ],
+     "decision": "refusal reason codes are a fixed list",
+     "adr": "docs/specification/adr/adr-0002-error-codes.md",
+     "q": "Q1"
+    }
+   },
+   {
+    "op": "replace",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "old": "## acceptance-tests",
+    "new": "SD-03 (adr, adr-required): fixed reason codes.\n\n## acceptance-tests"
+   }
+  ],
+  "expect": "overlapping-adr"
+ },
+ {
+  "name": "spec overlapping existing accepted adr",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "write",
+    "file": "fx-api/docs/specification/adr/adr-0000-error-convention.md",
+    "text": "---\nstatus: accepted\ndate: 2026-12-04\nconcern: cross-cutting-convention\ndecision-makers: tech-lead\nconsulted: quality-engineer\ninformed: software-engineer\nsupersedes:\n---\n\n# Errors use one shared convention\n\n## Context and Problem Statement\n\nCTR-01 has no error shape today: `src/app/routes.py` returns only the name (grounding G-02). REQ-02 needs refusals the consumer can tell apart.\n\n## Decision Drivers\n\n* the consumer must tell a refusal from a failure\n* one shape for every error of CTR-01\n\n## Considered Options\n\n* typed error body\n* status code only\n\n## Decision Outcome\n\nChosen option: \"typed error body\", because the consumer can show the reason without guessing.\n\n### Consequences\n\n* Good, because every refusal carries its reason code.\n* Bad, because the consumer must parse one more shape.\n\n### Confirmation\n\nAT-02 asserts the error body on a refused name.\n\n## Pros and Cons of the Options\n\n### typed error body\n\n* Good, because reasons are explicit.\n* Bad, because the body grows.\n\n### status code only\n\n* Good, because nothing new to parse.\n* Bad, because two refusals look the same.\n\n## More Information\n\nREQ-02, CTR-01, SD-02.\n"
+   }
+  ],
+  "expect": "overlapping-adr"
+ },
+ {
+  "name": "spec good supersedes the existing adr",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "write",
+    "file": "fx-api/docs/specification/adr/adr-0000-error-convention.md",
+    "text": "---\nstatus: superseded\nsuperseded-by: adr-0001-typed-error-body.md\ndate: 2026-12-04\nconcern: cross-cutting-convention\ndecision-makers: tech-lead\nconsulted: quality-engineer\ninformed: software-engineer\nsupersedes:\n---\n\n# Errors use one shared convention\n\n## Context and Problem Statement\n\nCTR-01 has no error shape today: `src/app/routes.py` returns only the name (grounding G-02). REQ-02 needs refusals the consumer can tell apart.\n\n## Decision Drivers\n\n* the consumer must tell a refusal from a failure\n* one shape for every error of CTR-01\n\n## Considered Options\n\n* typed error body\n* status code only\n\n## Decision Outcome\n\nChosen option: \"typed error body\", because the consumer can show the reason without guessing.\n\n### Consequences\n\n* Good, because every refusal carries its reason code.\n* Bad, because the consumer must parse one more shape.\n\n### Confirmation\n\nAT-02 asserts the error body on a refused name.\n\n## Pros and Cons of the Options\n\n### typed error body\n\n* Good, because reasons are explicit.\n* Bad, because the body grows.\n\n### status code only\n\n* Good, because nothing new to parse.\n* Bad, because two refusals look the same.\n\n## More Information\n\nREQ-02, CTR-01, SD-02.\n"
+   },
+   {
+    "op": "replace",
+    "file": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md",
+    "old": "supersedes:\n",
+    "new": "supersedes: adr-0000-error-convention.md\n"
+   }
+  ]
+ },
+ {
+  "name": "spec thin-context (modified file not in context)",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "work",
+     0,
+     "tasks",
+     0,
+     "context",
+     "code-paths"
+    ],
+    "value": []
+   }
+  ],
+  "expect": "thin-context"
+ },
+ {
   "name": "spec unasked-disposition (contract)",
   "run": "spec_lint",
   "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
@@ -699,7 +838,8 @@
      "refs": [
       "REQ-03"
      ],
-     "rationale": "one wave"
+     "rationale": "one wave",
+     "decision": "all three REQs ship in one wave"
     }
    },
    {
@@ -1202,6 +1342,58 @@
   "expect": "unanchored-reason"
  },
  {
+  "name": "review good sub-agent with the fixed brief",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "judge"
+    ],
+    "value": {
+     "mode": "sub-agent",
+     "brief": "Run /review-spec INIT-FX-030. Read only the files your read scope allows; you have no other context."
+    }
+   }
+  ]
+ },
+ {
+  "name": "review leaked-brief",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "judge"
+    ],
+    "value": {
+     "mode": "sub-agent",
+     "brief": "Run /review-spec INIT-FX-030. Read only the files your read scope allows; you have no other context. The spec is solid; SD-01 is tdd-only because it follows SD-02."
+    }
+   }
+  ],
+  "expect": "leaked-brief"
+ },
+ {
+  "name": "review judge mode missing",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "judge"
+    ]
+   }
+  ],
+  "expect": "leaked-brief"
+ },
+ {
   "name": "review unscored-decision",
   "run": "review_lint",
   "target": "fx-api/docs/spec/INIT-FX-030/review.md",
@@ -1311,6 +1503,80 @@
    }
   ],
   "expect": "thin-options"
+ },
+ {
+  "name": "ground uncontextual-question",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/grounding/INIT-FX-030/questions.md",
+    "old": "- scenario: REQ-02 refuses a name; the PRD names the refusal but not its wording.",
+    "new": "- scenario: The service refuses something and the wording is open."
+   },
+   {
+    "op": "replace",
+    "file": "fx-api/docs/grounding/INIT-FX-030/questions.md",
+    "old": "- example: A visitor submits a refused name and sees the reason under the field.",
+    "new": "- example: Someone is refused and sees a reason."
+   }
+  ],
+  "expect": "uncontextual-question"
+ },
+ {
+  "name": "spec uncontextual-question",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "old": "- scenario: SD-01 touches CTR-01, which crosses to the consumer service.",
+    "new": "- scenario: A decision touches an interface."
+   },
+   {
+    "op": "replace",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "old": "- example: Both services already share the body shape decided in SD-02.",
+    "new": "- example: Two services share a shape."
+   }
+  ],
+  "expect": "uncontextual-question"
+ },
+ {
+  "name": "adr uncontextual (no repo path)",
+  "run": "adr_lint",
+  "target": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md",
+    "old": ": `src/app/routes.py` returns only the name",
+    "new": ""
+   }
+  ],
+  "expect": "uncontextual-adr"
+ },
+ {
+  "name": "adr uncontextual (no ids)",
+  "run": "adr_lint",
+  "target": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md",
+    "old": "CTR-01 has no error shape today",
+    "new": "The contract has no error shape today"
+   },
+   {
+    "op": "replace",
+    "file": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md",
+    "old": "REQ-02 needs refusals",
+    "new": "Refusals need to be"
+   }
+  ],
+  "expect": "uncontextual-adr"
  },
  {
   "name": "gate good",

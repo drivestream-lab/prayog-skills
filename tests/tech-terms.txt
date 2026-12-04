@@ -1,0 +1,19 @@
+# Stack and forge names a skill prompt must not hardcode: the stack comes from
+# the repo's profile and build manifest, forge commands from
+# references/forge-reads.md and the forge skills. Whole word, case-insensitive.
+pytest
+make test
+gh pr
+gh api
+fastapi
+django
+flask
+postgres
+postgresql
+redis
+react
+next.js
+httpx
+jwt
+docker
+kubernetes

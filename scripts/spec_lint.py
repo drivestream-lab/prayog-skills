@@ -24,7 +24,11 @@ Findings:
                          stored data, or is an interface while the PRD declares
                          untrusted input or personal data) whose disposition the
                          tech lead has not answered
-  bad-decision           a disposition without its ADR, rationale, or risk/default/trigger
+  bad-decision           a decision that states no decision, or a disposition without
+                         its ADR, rationale, or risk/default/trigger
+  overlapping-adr        two ADRs of this initiative record the same concern, or a
+                         new ADR repeats an accepted ADR's concern without
+                         superseding it
   adr                    an ADR file fails adr_lint
   bad-work-manifest      work-manifest identity or task shape
   bad-file-action        modify/delete/inspect of a missing path, or create of an
@@ -33,6 +37,8 @@ Findings:
   bad-dependency         an unknown, later-wave or cyclic dependency
   no-proof               a task without exit criteria or a full proof
   question-log           questions.md fails questions_lint
+  uncontextual-question  a question whose scenario and example cite nothing of
+                         this initiative (a PRD or spec id or a repo path)
   bad-handoff            handoff does not match the workflow
   borrowed-answer        a declared read outside the read scope
 Exit 0 when clean, 1 otherwise. Stdlib only.
@@ -109,6 +115,10 @@ def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_sec
         for s in ctx.get("prd-sections") or []:
             if s.lower() not in prd_secs:
                 errs.append(f"thin-context: {tid} prd-section {s!r} is not a section of the PRD")
+        touched = {f.get("path") for f in t.get("files") or [] if f.get("action") in ("modify", "delete")}
+        missing = sorted(touched - set(ctx.get("code-paths") or []))
+        if missing:
+            errs.append(f"thin-context: {tid} modifies {missing} but its context code-paths omit them")
         for p in (ctx.get("code-paths") or []) + (ctx.get("adrs") or []):
             if not inside(p) or not (repo / p).exists():
                 creates = {f.get("path") for f in t.get("files") or [] if f.get("action") == "create"}
@@ -235,9 +245,11 @@ def lint(path: Path) -> list[str]:
     qblocks = pm.question_blocks(qpath.read_text(encoding="utf-8")) if qpath.is_file() else []
     if qpath.is_file():
         errs += [f"question-log: {e}" for e in questions_lint.lint(qpath)]
+        errs += pm.uncontextual_questions(qblocks, repo)
     answered = {q["id"] for q in qblocks if q["fields"].get("answer")}
     adr_dir = pm.layout(repo).get("adr_dir") or "docs/specification/adr"
     resolved: set[str] = set()
+    mine: dict[str, dict] = {}
     for d in m.get("decisions") or []:
         if not isinstance(d, dict):
             errs.append("bad-manifest: each decision is an object")
@@ -251,6 +263,8 @@ def lint(path: Path) -> list[str]:
             continue
         if did not in secs.get("decisions", ""):
             errs.append(f"bad-decision: {did} is not in the decisions section")
+        if pm.blank(d.get("decision")):
+            errs.append(f"bad-decision: {did} states no decision; the spec holds it, an ADR only adds rationale")
         resolved |= set(d.get("resolves") or [])
         disp = d.get("disposition")
         if disp not in pm.vocab("adr_disposition"):
@@ -261,6 +275,7 @@ def lint(path: Path) -> list[str]:
                 errs.append(f"bad-decision: {did} is adr-required and names no ADR file under {adr_dir}/")
             else:
                 errs += [f"adr: {adr}: {e}" for e in adr_lint.lint(repo / adr)]
+                mine[adr] = pm.frontmatter((repo / adr).read_text(encoding="utf-8"))
         elif disp == "deferred-with-default" and any(pm.blank(d.get(k)) for k in ("risk", "default", "trigger")):
             errs.append(f"bad-decision: {did} is deferred-with-default and needs risk, default and trigger")
         elif disp == "tdd-only" and pm.blank(d.get("rationale")):
@@ -273,6 +288,22 @@ def lint(path: Path) -> list[str]:
             if why:
                 errs.append(f"unasked-disposition: {did} ({d['kind']}) {why}; put its disposition "
                             f"(adr-required or {disp}) to the tech lead as a question")
+    by_concern: dict[str, list[str]] = {}
+    for adr, fm in mine.items():
+        by_concern.setdefault(fm.get("concern", ""), []).append(adr)
+    for concern, adrs in by_concern.items():
+        if len(adrs) > 1:
+            errs.append(f"overlapping-adr: {', '.join(sorted(adrs))} all record {concern!r}; one ADR per concern")
+    adr_root = repo / adr_dir
+    for old in sorted(adr_root.glob("adr-*.md")) if adr_root.is_dir() else []:
+        rel = str(old.relative_to(repo))
+        ofm = pm.frontmatter(old.read_text(encoding="utf-8"))
+        if rel in mine or ofm.get("status") != "accepted":
+            continue
+        for adr in by_concern.get(ofm.get("concern", ""), []):
+            if mine[adr].get("supersedes") != old.name:
+                errs.append(f"overlapping-adr: {adr} records {ofm.get('concern')!r}, already recorded by accepted "
+                            f"{rel}; supersede it (supersedes: {old.name})")
     errs += [f"unresolved-item: grounding item {i} (engineering) is resolved by no decision"
              for i in sorted(eng_items - resolved)]
 
@@ -283,7 +314,7 @@ def lint(path: Path) -> list[str]:
 
 
 def after_pass(path: Path) -> list[str]:
-    return pm.next_step(SKILL, "pass", path.parent.name, repo=pm.frontmatter(path.read_text(encoding="utf-8")).get("repo", ""))
+    return pm.next_step(SKILL, "pass", path.parent.name)
 
 
 def main(argv: list[str]) -> int:

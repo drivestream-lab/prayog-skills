@@ -18,6 +18,8 @@ Findings:
                     or an S1 / S7 / S10 FAIL that is not critical (S1 and S7
                     leave a REQ unprovable; S10 is the product boundary)
   unscored-decision S4 does not cover every spec decision
+  leaked-brief      judge mode missing, or a sub-agent brief carrying more than
+                    the fixed brief (the author's reasoning must not reach the judge)
   lint-overruled    the recommendation is pass while spec_lint or tests_lint fail
   wrong-next-step   recommend.action differs from what the rows require
   unnumbered-reasons / unanchored-reason
@@ -41,6 +43,7 @@ SKILL = "review-spec"
 SECTIONS = ("summary", "rows", "recommendation", "manifest")
 ROWS = [f"S{i}" for i in range(1, 11)]
 ANCHOR = re.compile(r"\bS(?:10|[1-9])\b")
+BRIEF = "Run /review-spec {id}. Read only the files your read scope allows; you have no other context."
 CRITICAL_WHY = {"S1": "a REQ is not built or tested as written", "S7": "a wave cannot prove its REQs",
                 "S10": "a product decision made by engineering"}
 FIXED_READS = ["../*-meta/docs/prd/{own}.md", "docs/spec/{own}/*", "docs/grounding/{own}/*", "tests/*",
@@ -95,6 +98,12 @@ def lint(path: Path) -> list[str]:
     if decision_ids - covers:
         errs.append(f"unscored-decision: S4 covers {sorted(covers)}; it must score every decision "
                     f"{sorted(decision_ids)}")
+    judge = m.get("judge") if isinstance(m.get("judge"), dict) else {}
+    if judge.get("mode") not in pm.vocab("judge_mode"):
+        errs.append(f"leaked-brief: judge.mode must be one of {pm.vocab('judge_mode')}")
+    elif judge["mode"] == "sub-agent" and (judge.get("brief") or "").strip() != BRIEF.format(id=own):
+        errs.append(f"leaked-brief: a sub-agent's brief is exactly {BRIEF.format(id=own)!r}; anything more "
+                    f"carries the author's context to the judge")
     need = "back-to-pm" if s10_fail else "findings" if critical or lint_errs else "pass"
     rec = m.get("recommend") if isinstance(m.get("recommend"), dict) else {}
     action = rec.get("action")
@@ -124,15 +133,15 @@ def after_pass(path: Path) -> list[str]:
     repo, root = pm.frontmatter(text).get("repo", ""), path.resolve().parents[3]
     action = (m.get("recommend") or {}).get("action", "")
     outcome = pm.handoff_outcome("review_outcome", action) or ""
-    notes = [f"{rid}: {r.get('quote', '')[:90]}" for rid, r in sorted((m.get("rows") or {}).items())
+    notes = [f"{rid} should-fix" for rid, r in sorted((m.get("rows") or {}).items(),
+                                                       key=lambda kv: int(kv[0][1:]))
              if isinstance(r, dict) and r.get("severity") == "should-fix"] if action == "pass" else None
-    adrs = [d["adr"] for d in (pm.manifest((root / "docs/spec" / own / "spec.md").read_text(encoding="utf-8"))[0]
-                               or {}).get("decisions") or [] if isinstance(d, dict) and d.get("adr")]
-    include = [f"docs/spec/{own}/"] + adrs
     prd_path = pm.approved_prd(root, own)
-    prd = pm.manifest(prd_path.read_text(encoding="utf-8"))[0] or {} if prd_path else {}
-    return pm.next_step(SKILL, outcome, own, repo=repo, include=include, notes=notes,
-                        others=pm.other_repos(prd, repo) if action == "pass" else None)
+    prd = (pm.manifest(prd_path.read_text(encoding="utf-8"))[0] or {}) if prd_path else {}
+    g = root / "docs" / "grounding" / own / "report.md"
+    programme = (pm.manifest(g.read_text(encoding="utf-8"))[0] or {}).get("programme_repos") if g.is_file() else None
+    return pm.next_step(SKILL, outcome, own, notes=notes,
+                        others=pm.other_repos(prd, repo, programme) if action == "pass" else None)
 
 
 def main(argv: list[str]) -> int:

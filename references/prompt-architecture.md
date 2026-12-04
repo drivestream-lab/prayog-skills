@@ -86,6 +86,19 @@ lane. Shared manifest fields: [manifest-core.md](manifest-core.md).
 
 ## Product-free prompts
 
+**Generic prompts, contextual artifacts.** Four rules:
+(1) prompts hold rules, contract vocabulary, structure and placeholders —
+never a scenario from a product or a walk; (2) everything a person reads —
+a question's scenario, example, options and recommendation, an ADR's context
+and options, a review finding, a test case — is built from **this**
+initiative's PRD, grounding and spec, and **cites** them (PRD or spec ids,
+repo paths), so the engineer can answer it without guessing
+(`uncontextual-question`, `uncontextual-adr`); (3) prompts assume no stack and
+no forge — the interface kind comes from the spec, the stack from the repo's
+profile and build manifest, forge commands from
+`references/forge-reads.md` (`tests/tech-terms.txt`); (4) the judge fails
+what does not cite this initiative.
+
 Skill prompts describe **the lane**, never a product — and carry **no
 hardcoded examples**. Allowed in a prompt: rules, the contract's vocabulary
 (decision kinds, data destinations, negative-path categories), structural
@@ -150,12 +163,11 @@ layout (`source_roots`, `adr_dir`) comes from its profile through the lock.
 | `/review-spec` | tech-lead, not the author, fresh context | review manifest: rows with quotes, recommendation with numbered reasons | `review_lint.py` — rows complete, next step derived | the design decider at the spec gate |
 | `/sign-gate` spec | — | — | `spec_gate.py` + `walk_check.py --lane spec` | — |
 
-**Ending a run.** Every spec-lane skill ends the same way: one line saying
-what the run produced, then the validator's `NEXT` block **verbatim** (it is
-derived from the workflow: the commands, who runs them, where, the gate and
-what it drops, the next skill, and the other repos the PRD touches), then —
-for an orchestrator — the handoff with every placeholder filled. Never
-improvise the next step.
+**Ending a run.** Every spec-lane skill ends as
+`references/next-step.md` says: one line saying what the run produced, then
+the validator's `Next:` / `Also:` / `Notes:` lines verbatim — derived from the
+validated manifest `handoff` and the workflow — then, at a pull-request step
+only, the forge baton with every placeholder filled.
 
 Engineering decisions stay in the lane: only items routed `product` or
 `domain` go to the PM. ADRs follow MADR 4.0 (see
