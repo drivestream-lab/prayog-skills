@@ -44,6 +44,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   next step. Spec-lane planted defects (`evals/planted/spec/`): a task context
   gap, a fake ADR, a test that cannot fail, a REQ dropped in prose, a product
   decision in the spec.
+- `spec_gate.py REPO ID`: the spec gate per service — runs spec_lint,
+  tests_lint and review_lint; refuses `review-not-pass`, `adr-not-accepted`,
+  open blocking questions, missing artifacts; prints the spec-gate drop paths.
+  `walk_check.py --lane spec` gives the spec-lane walk record. sign-gate at
+  `spec` requires both.
 - Contract `close.drop` gains `spec-gate` (grounding, spec questions, spec
   review) and drops `test-coverage` at the last wave.
 - Removed: `workmanifest_contract.py`, `references/workmanifest-contract.md`

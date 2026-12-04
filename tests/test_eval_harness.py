@@ -178,6 +178,12 @@ class WalkCheckTest(unittest.TestCase):
         self.assertEqual(w["record"]["promote"]["chosen_n"], 1)
         self.assertFalse(w["record"]["promote"]["override"])
 
+    def test_spec_lane_record(self) -> None:
+        w = walk_check.walk_spec(ROOT / "tests/fixtures/spec-gate/good/fx-api", "INIT-FX-030")
+        self.assertTrue(w["pass"], w)
+        self.assertEqual(w["record"]["review"], "pass")
+        self.assertEqual(w["record"]["red_run"], "failed")
+
     def test_report_joins_walk_records(self) -> None:
         import contextlib, io, types
         with tempfile.TemporaryDirectory() as d:

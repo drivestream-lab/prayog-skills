@@ -530,99 +530,123 @@
   "artifacts": {
     "outline": {
       "path": "docs/outline/{id}.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "promote"
     },
     "prd": {
       "path": "docs/prd/{id}.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "closure"
     },
     "prd-candidate": {
       "path": "docs/prd/{id}/{n}.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "promote"
     },
     "readiness-report": {
       "path": "docs/readiness/{id}/report.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "prd-gate"
     },
     "question-log": {
       "path": "docs/readiness/{id}/questions.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "prd-gate"
     },
     "grounding-report": {
       "path": "docs/grounding/{id}/report.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "spec-gate"
     },
     "grounding-questions": {
       "path": "docs/grounding/{id}/questions.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "spec-gate"
     },
     "finding": {
       "path": "docs/spike/{id}.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "closure"
     },
     "spec-questions": {
       "path": "docs/spec/{id}/questions.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "spec-gate"
     },
     "spec-review": {
       "path": "docs/spec/{id}/review.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "spec-gate"
     },
     "adr": {
       "path": "{adr_dir}/adr-{nnnn}-{slug}.md",
-      "lifecycle": "keep-on-develop"
+      "lifecycle": "keep-on-develop",
+      "drop-at": null
     },
     "test-coverage": {
       "path": "tests/acceptance/{id}/coverage.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "last-wave"
     },
     "spec": {
       "path": "docs/spec/{id}/spec.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "last-wave"
     },
     "work-manifest": {
       "path": "docs/spec/{id}/manifest.yaml",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "last-wave"
     },
     "migration-plan": {
       "path": "docs/migration/{id}.md",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "last-wave"
     },
     "tests": {
       "path": "tests/acceptance/{id}/",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "last-wave"
     },
     "domain-tests": {
       "path": "tests/acceptance/{area}/",
-      "lifecycle": "keep-on-develop"
+      "lifecycle": "keep-on-develop",
+      "drop-at": null
     },
     "learning-log": {
       "path": "docs/records/{id}/learnings.yaml",
-      "lifecycle": "walk-time"
+      "lifecycle": "walk-time",
+      "drop-at": "harvest"
     },
     "quarantine": {
       "path": "tests/quarantine.yaml",
-      "lifecycle": "keep-on-develop"
+      "lifecycle": "keep-on-develop",
+      "drop-at": null
     },
     "code-change": {
       "path": "pull-request",
-      "lifecycle": "evidence-off-tree"
+      "lifecycle": "evidence-off-tree",
+      "drop-at": null
     },
     "evidence": {
       "path": "mandate-verify-bundle",
-      "lifecycle": "evidence-off-tree"
+      "lifecycle": "evidence-off-tree",
+      "drop-at": null
     },
     "deployment": {
       "path": "github-deployment",
-      "lifecycle": "evidence-off-tree"
+      "lifecycle": "evidence-off-tree",
+      "drop-at": null
     },
     "incident": {
       "path": "docs/incident/{id}.md",
-      "lifecycle": "keep-on-develop"
+      "lifecycle": "keep-on-develop",
+      "drop-at": null
     },
     "decision": {
       "path": "pull-request",
-      "lifecycle": "evidence-off-tree"
+      "lifecycle": "evidence-off-tree",
+      "drop-at": null
     }
   },
   "profiles": {

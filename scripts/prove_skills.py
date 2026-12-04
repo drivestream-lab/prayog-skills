@@ -371,7 +371,8 @@ def prove_sync_tickets(text: str, errors: list[str]) -> None:
 def prove_sign_gate(text: str, errors: list[str]) -> None:
     if "cites-superseded-prd" not in text:
         fail("sign-gate: prd gate must refuse dropping a PRD another live PRD builds on", errors)
-    for code in ("prd_gate.py", "walk_check.py", "--post-promote", "promote-without-readiness", "unpromoted-prd", "drop:"):
+    for code in ("prd_gate.py", "walk_check.py", "--post-promote", "promote-without-readiness", "unpromoted-prd", "drop:",
+                 "spec_gate.py", "--lane spec", "review-not-pass", "adr-not-accepted"):
         if code not in text:
             fail(f"sign-gate: prd gate must carry {code}", errors)
     if "superseded-prd" not in text or "supersedes:" not in text:
@@ -432,10 +433,10 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
         fail("sign-gate: missing refuse unanswered-blocking-question", errors)
     if "unred-teamed-prd" not in text:
         fail("sign-gate: missing refuse unred-teamed-prd", errors)
-    if "docs/grounding/{id}/" not in text:
-        fail("sign-gate: spec gate must drop docs/grounding/{id}/", errors)
-    if "ungrounded-prd" not in text:
-        fail("sign-gate: spec gate must refuse ungrounded-prd", errors)
+    if "drop-at: spec-gate" not in text or "docs/spec/{id}/review.md" not in text:
+        fail("sign-gate: spec gate must drop the spec-gate papers spec_gate.py prints", errors)
+    if "spec_lint" not in text:
+        fail("sign-gate: spec gate must run spec_lint (which refuses ungrounded-prd)", errors)
     if "docs/prd/{id}/" not in text:
         fail("sign-gate: prd gate must drop leftover candidate folder", errors)
     if "closure" not in text.lower() or "docs/prd/{id}.md" not in text:

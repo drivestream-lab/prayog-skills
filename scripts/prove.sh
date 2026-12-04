@@ -132,6 +132,12 @@ check "review_lint fails bad-unanchored" bash -c '! "$0" scripts/review_lint.py 
 check "review_lint passes good" "$PYTHON" scripts/review_lint.py tests/fixtures/review/good/fx-api/docs/spec/INIT-FX-030/review.md
 check "review_lint passes good-back-to-pm" "$PYTHON" scripts/review_lint.py tests/fixtures/review/good-back-to-pm/fx-api/docs/spec/INIT-FX-030/review.md
 check "review_lint passes good-findings" "$PYTHON" scripts/review_lint.py tests/fixtures/review/good-findings/fx-api/docs/spec/INIT-FX-030/review.md
+check "spec_gate refuses bad-adr-proposed" bash -c '! "$0" scripts/spec_gate.py tests/fixtures/spec-gate/bad-adr-proposed/fx-api INIT-FX-030' "$PYTHON"
+check "spec_gate refuses bad-no-review" bash -c '! "$0" scripts/spec_gate.py tests/fixtures/spec-gate/bad-no-review/fx-api INIT-FX-030' "$PYTHON"
+check "spec_gate refuses bad-review-findings" bash -c '! "$0" scripts/spec_gate.py tests/fixtures/spec-gate/bad-review-findings/fx-api INIT-FX-030' "$PYTHON"
+check "spec_gate passes good" "$PYTHON" scripts/spec_gate.py tests/fixtures/spec-gate/good/fx-api INIT-FX-030
+check "walk_check passes a spec-lane walk" "$PYTHON" scripts/walk_check.py --lane spec tests/fixtures/spec-gate/good/fx-api INIT-FX-030
+check "walk_check fails a spec-lane walk the review sent back" bash -c '! "$0" scripts/walk_check.py --lane spec tests/fixtures/spec-gate/bad-review-findings/fx-api INIT-FX-030' "$PYTHON"
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
 check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').rglob('*.json')) if 'base' not in p.parts]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py
