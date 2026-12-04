@@ -36,6 +36,9 @@ Findings:
   misrouted          a question no product/domain item owns, or an engineering /
                      auto-fix item that names a question
   unasked-product    a product / domain item without its question
+  unconfirmed-open-question
+                     an open question still in the live PRD that no product /
+                     domain item confirms with the PM
   question-log       questions.md fails questions_lint
   wrong-verdict      verdict or outcome differs from what the facts require
   bad-handoff        handoff does not match the outcome and the workflow
@@ -173,6 +176,11 @@ def lint(path: Path) -> list[str]:
             need = "for_spec" if route == "engineering" else "fix"
             if pm.blank(it.get(need)):
                 errs.append(f"bad-manifest: {route} item {label} needs {need}")
+    confirmed = {r for it in m.get("items") or [] if isinstance(it, dict) and it.get("route") in ("product", "domain")
+                 and it.get("q") in qids for r in it.get("refs") or []}
+    errs += [f"unconfirmed-open-question: {oq} is open in the PRD; confirm it with the PM (a product item naming "
+             f"{oq}, its question recommending the PRD's default)" for oq in sorted(ids.get("open_questions", set()))
+             if any_in and oq not in confirmed]
     errs += [f"misrouted: question {q} has no product or domain item; engineering questions are not "
              f"put to the PM" for q in sorted(set(qids) - asked_by)]
 

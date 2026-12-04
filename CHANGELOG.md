@@ -7,6 +7,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — the PM lane's asking mechanisms, applied to the spec lane
+
+The spec lane had ported the PM lane's wording but not its structure, so
+follow-up questions lost the body after Q1–Q2. Every asking skill now has all
+of the PM lane's mechanisms:
+- **Read `question-message.md` in step 1** (write-spec, ground-prd,
+  run-readiness, as write-outline).
+- **Interview first, write after**: `/write-spec` lists its decisions and asks
+  them **before** drafting behaviour, interfaces, tests and waves (it asked in
+  the middle of drafting, with a heavy context).
+- **The questions are listed up front** so headings read `Q{n} of {total} —
+  {title}`.
+- **Lint every answer**: write the question and its answer, run
+  `questions_lint.py`, then ask the next (as run-readiness) — the drifted log
+  shape would have been caught at Q1. `applies-to` is `1` outside readiness.
+- `/ground-prd` **confirms every open question still in the live PRD** with
+  the PM, recommending its default (`unconfirmed-open-question`).
+- prove: an asking skill reads the module in step 1, asks before it writes,
+  and lints each answer when it keeps a questions log.
+
 ### Fixed — asking is its own numbered steps in every asking skill
 
 - `/write-spec` still lost the body after Q1: its asking rule was the last

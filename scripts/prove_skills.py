@@ -313,10 +313,24 @@ def prove_followups_keep_the_body(name: str, text: str, errors: list[str]) -> No
             if needle not in flat:
                 fail(f"{name}: asks several questions but lacks {needle!r} — follow-ups would lose the body", errors)
         seq = text.split("## Sequence", 1)[-1].split("\n## ", 1)[0]
-        for step in (r"^\d+\. \*\*Ask Q1 only\*\*", r"^\d+\. \*\*On each answer:\*\*"):
-            if not re.search(step, seq, re.M):
-                fail(f"{name}: asking must be its own numbered Sequence steps ('Ask Q1 only', 'On each answer:') "
-                     f"— buried in another step, follow-ups lose the body", errors)
+        steps = {int(m.group(1)): m.group(2) for m in re.finditer(r"^(\d+)\. (.*)$", seq, re.M)}
+        body = {n: seq[seq.index(f"\n{n}. ") if f"\n{n}. " in seq else 0:] for n in steps}
+        ask = next((n for n, t in steps.items() if t.startswith("**Ask Q1 only**")), None)
+        each = next((n for n, t in steps.items() if t.startswith("**On each answer:**")), None)
+        write = next((n for n, t in sorted(steps.items()) if t.startswith("**Write")), None)
+        if ask is None or each is None:
+            fail(f"{name}: asking must be its own numbered Sequence steps ('Ask Q1 only', 'On each answer:') "
+                 f"— buried in another step, follow-ups lose the body", errors)
+        else:
+            if "question-message.md" not in steps.get(1, "") + body.get(1, "").split("\n2. ", 1)[0]:
+                fail(f"{name}: Sequence step 1 must read question-message.md (the PM lane reads it first)", errors)
+            if write is not None and write < ask:
+                fail(f"{name}: the interview comes before writing (Ask Q1 only is step {ask}, Write is step {write})",
+                     errors)
+            each_text = body.get(each, "").split(f"\n{each + 1}. ", 1)[0]
+            if "questions.md" in each_text and "questions_lint" not in each_text:
+                fail(f"{name}: 'On each answer' writes the log but does not run questions_lint before the next "
+                     f"question", errors)
 
 
 def prove_write_spec(text: str, errors: list[str]) -> None:

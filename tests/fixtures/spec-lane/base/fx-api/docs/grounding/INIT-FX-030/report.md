@@ -119,6 +119,16 @@ Q1 — what a visitor sees when the name is refused.
       ],
       "text": "the error shape of CTR-01 is open",
       "for_spec": "choose the error body of CTR-01"
+    },
+    {
+      "id": "G-03",
+      "route": "product",
+      "refs": [
+        "OQ-01"
+      ],
+      "text": "OQ-01 is open in the PRD with a default of 90 days",
+      "q": "Q2",
+      "changes_prd": false
     }
   ],
   "programme_repos": [
