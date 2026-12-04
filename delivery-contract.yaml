@@ -381,7 +381,8 @@ close:
   drop:
     promote: [outline, prd-candidate]
     prd-gate: [readiness-report, question-log, superseded-prd]
-    last-wave: [spec, work-manifest, migration-plan, tests]
+    spec-gate: [grounding-report, grounding-questions, spec-questions, spec-review]
+    last-wave: [spec, work-manifest, migration-plan, tests, test-coverage]
     harvest: [learning-log]
     closure: [prd, finding]
 

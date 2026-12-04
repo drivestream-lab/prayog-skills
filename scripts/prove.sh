@@ -114,6 +114,14 @@ check "spec_lint fails bad-yaml-manifest" bash -c '! "$0" scripts/spec_lint.py t
 check "spec_lint passes good" "$PYTHON" scripts/spec_lint.py tests/fixtures/spec/good/fx-api/docs/spec/INIT-FX-030/spec.md
 check "adr_lint passes a MADR 4.0 ADR" "$PYTHON" scripts/adr_lint.py tests/fixtures/spec/good/fx-api/docs/specification/adr/adr-0001-typed-error-body.md
 check "adr_lint fails a one-option ADR" bash -c '! "$0" scripts/adr_lint.py tests/fixtures/spec/bad-adr-one-option/fx-api/docs/specification/adr/adr-0001-typed-error-body.md' "$PYTHON"
+check "tests_lint fails bad-cover" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-cover/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
+check "tests_lint fails bad-not-red" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-not-red/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
+check "tests_lint fails bad-outside-dir" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-outside-dir/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
+check "tests_lint fails bad-phantom-test" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-phantom-test/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
+check "tests_lint fails bad-red-gap" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-red-gap/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
+check "tests_lint fails bad-uncovered" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-uncovered/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
+check "tests_lint fails bad-unspecified" bash -c '! "$0" scripts/tests_lint.py tests/fixtures/tests/bad-unspecified/fx-api/tests/acceptance/INIT-FX-030/coverage.md' "$PYTHON"
+check "tests_lint passes good" "$PYTHON" scripts/tests_lint.py tests/fixtures/tests/good/fx-api/tests/acceptance/INIT-FX-030/coverage.md
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
 check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').glob('*.json'))]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py

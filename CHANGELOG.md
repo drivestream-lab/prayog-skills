@@ -31,6 +31,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   YAML). `spec_lint.py` checks traceability, interfaces, decisions, ADR
   ownership and the work-manifest (files, context, dependencies, proof);
   `adr_lint.py` checks MADR structure.
+- `/write-tests` rewritten: tests written before the build, one or more per
+  acceptance item and task proof, **run red** (every test fails now or is
+  declared `passes_already` with why); `coverage.md` declares it.
+  `tests_lint.py` checks coverage, that test files and names exist, and the red
+  run. `coverage.md` is dropped at the fold, never folded.
+- Contract `close.drop` gains `spec-gate` (grounding, spec questions, spec
+  review) and drops `test-coverage` at the last wave.
 - Removed: `workmanifest_contract.py`, `references/workmanifest-contract.md`
   and its fixtures (replaced by `spec_lint.py` and `spec-schema.md`);
   `verify_coverage_query.py` (depended on it, used by no v3 skill);

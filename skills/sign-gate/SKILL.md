@@ -122,7 +122,7 @@ ok (already gone). Do not add a purge skill.
 |---|---|
 | `prd` | Every `drop:` path `prd_gate.py` prints: `docs/readiness/{id}/`, a leftover `docs/prd/{id}/` or `docs/outline/{id}.md`, and — when the live PRD's manifest and frontmatter set `supersedes: INIT-…` — the superseded PRD (`superseded-prd`), named in the attestation `artifact-paths`. **Keep** `docs/prd/{id}.md` until `closure`. |
 | `spec` | `docs/grounding/{id}/` (`drop-at: spec-gate`). |
-| `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/`, then delete `{id}` spec, manifest, and `{id}` test dir (slice 2). |
+| `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/` (all but `coverage.md`, which is dropped, never folded), then delete `{id}` spec, manifest, and `{id}` test dir. |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
 
 ### LEARN clerk (walk-time)
@@ -142,7 +142,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | sign-gate |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the repository of this pull-request |

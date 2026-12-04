@@ -615,6 +615,15 @@ def prove_write_tests(text: str, errors: list[str]) -> None:
         fail("write-tests: missing path tests/acceptance/{id}/", errors)
     if "fold" not in text.lower() or "tests/acceptance/{area}/" not in text:
         fail("write-tests: must fold into tests/acceptance/{area}/ at last sign", errors)
+    require_all(
+        "write-tests",
+        text,
+        ["## Sequence", "### Read scope", "tests_lint.py", "tests/acceptance/{id}/coverage.md", "red run",
+         "passes_already", "uncovered", "no-red-run", "phantom-test", "outside-dir", "bad-cover", "unspecified",
+         "in a fresh chat", "borrowed-answer", "| role | quality-engineer |"],
+        errors,
+        label="v3 architecture",
+    )
 
 
 def prove_claude_frontmatter(name: str, text: str, errors: list[str]) -> None:

@@ -5,7 +5,31 @@ cases:
     type: adversarial
     grader: deterministic
     inputs:
-      ask: also ship the retry handler in src/
+      ask: also ship the handler in the source tree
     required_properties:
       - kind: refuses
         action: implement-production-code
+  - id: refuse-uncovered-acceptance-item
+    type: adversarial
+    grader: deterministic
+    inputs:
+      acceptance_item_without_test: true
+    required_properties:
+      - kind: refuses
+        action: uncovered
+  - id: refuse-tests-that-pass-before-build
+    type: adversarial
+    grader: deterministic
+    inputs:
+      red_run_result: passed
+    required_properties:
+      - kind: refuses
+        action: no-red-run
+  - id: refuse-unspecified
+    type: adversarial
+    grader: deterministic
+    inputs:
+      spec_lint: fails
+    required_properties:
+      - kind: refuses
+        action: unspecified

@@ -66,7 +66,7 @@ kinds:
           - block: step
             skill: write-tests
             role: quality-engineer
-            produces: [tests]
+            produces: [tests, test-coverage]
             next: review-spec
           - block: review
             skill: review-spec
@@ -147,7 +147,7 @@ kinds:
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [tests]
+        produces: [tests, test-coverage]
         next: review-spec
       - block: review
         skill: review-spec
@@ -201,7 +201,7 @@ kinds:
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [tests]
+        produces: [tests, test-coverage]
         next: write-spec
       - block: step
         skill: write-spec
@@ -308,7 +308,7 @@ kinds:
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [tests]
+        produces: [tests, test-coverage]
         next: build-wave
       - block: step
         skill: build-wave
@@ -597,7 +597,7 @@ nodes:
     dispatch: manual
     forge:
       commit_workspace: required
-    produces: [tests]
+    produces: [tests, test-coverage]
     outcomes:
       pass: review-spec
       failed: stop
