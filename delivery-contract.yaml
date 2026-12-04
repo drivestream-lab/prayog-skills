@@ -117,7 +117,10 @@ manifest:
     shape_verdict: [chosen, not-chosen]
     threshold_for: [success, kill]
     adjacent_effect: [stands, reversed, reversed-in-part, amended, read-as, replaced]
-    data_to: [client-storage, server-store, log, address, third-party, other-repo]
+    # where data goes beyond the request: kept on the user's client, kept in a
+    # store we run, written to a log, put in a URL, sent as a message to a
+    # person, sent to a third party, or handed to another repo of ours
+    data_to: [client-storage, server-store, log, url, message, third-party, other-repo]
     data_basis: [consent, contract, legitimate-interest, not-personal]
     input_handling: [escaped, validated, rejected, not-rendered]
     req_evidence: [unit, live, inspection]

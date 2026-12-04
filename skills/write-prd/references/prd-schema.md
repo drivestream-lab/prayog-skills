@@ -17,14 +17,14 @@ Every section is required. A section that does not apply says **N/A** and
 | `intent` | Why this PRD exists; today vs after. | Restates the brief's solution as the reason |
 | `job` | Job to be done; shapes considered (from the outline). | Names only the brief's solution |
 | `why-now` | Date/trigger; harm if we do nothing. A process decision ("the PM chose this") is not a trigger. | Circular |
-| `success-measure` | Counted thing, threshold, window, where the count lands. Measures an **outcome**: **what the actor does** (took, picked, came back), never what the system did ("were offered", "returned correct"). | An acceptance test or a system output in place of an outcome |
+| `success-measure` | Counted thing, threshold, window, where the count lands. Measures an **outcome**: **an action of the actor named in this PRD**, never what the product itself did. | An acceptance test or a system output in place of an outcome |
 | `actors` | Who can act, including ones the brief omitted. | — |
 | `capabilities` | Table: `CAP-{nn}`, capability, journeys. | — |
 | `requirements` | Table: `REQ-{nn}`, CAP, condition/event, observable result, evidence (`unit` / `live` / `inspection`). | No observable result |
 | `journeys` | Table: `J-{nn}`, numbered steps, CAPs. | — |
 | `negative-paths` | Table: REQ, condition, required behaviour, **why it matters**, for error, empty, unavailable, waiting, repeat, unauthorized, partial. **Waiting** has its own visible state and a bound after which it becomes failure. | Waiting folded into failure |
 | `contracts` | `CTR-{nn}`: provider, consumer, logical operation, field meaning, invariants, errors — or "no new boundary" with why. | Cross-repo or new data destination with no CTR |
-| `nfr` | Security, reliability, performance, observability, privacy, migration/compatibility, rollback, operations: each specified or N/A with why. Every **untrusted input** (anything a user, another system or a file supplies) that is rendered, stored or forwarded states its **handling**. Every **data flow** — data kept or sent anywhere beyond the request (client storage, a server store, a log, an address, a third party, another repo) — states who can see it, how long it is kept, and its **basis**. | A vague bound ("fast"); an input or a flow with no handling or basis |
+| `nfr` | Security, reliability, performance, observability, privacy, migration/compatibility, rollback, operations: each specified or N/A with why. Every **untrusted input** (anything a user, another system or a file supplies) that is rendered, stored or forwarded states its **handling**. Every **data flow** — data kept or sent anywhere beyond the request (client storage, a server store, a log, a URL, a message to a person, a third party, another repo) — states who can see it, how long it is kept, and its **basis**. | A vague bound ("fast"); an input or a flow with no handling or basis |
 | `constraints` | Hard limits. | — |
 | `non-goals` | Adjacent surface + why not; each adjacent live-PRD line with its effect. | A reversed line not named |
 | `assumptions` | `A-{nn}`: assumption, evidence, dependent REQs, default if false, confirm-by (who, stage), status. | Red-team's assumption missing |
@@ -64,7 +64,7 @@ Decisions and the id graph only — never REQ text.
   "adjacent": [{"prd": "INIT-…-001", "line": "quoted line", "effect": "reversed-in-part", "decision": "D-02"}],
   "exposures": [{"what": "…", "who": "…", "decision": "D-03"}],
   "assumptions": [{"id": "A-01", "evidence": "none", "kills_shape": true,
-                   "confirm_by": {"who": "Platform engineer", "stage": "spike"}, "status": "open"}],
+                   "confirm_by": {"who": "<role>", "stage": "spike"}, "status": "open"}],
   "decisions": [{"id": "D-01", "kind": "shape", "source_stage": "outline", "q": "Q1"}],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked",
                 "C5": "asked", "C6": "asked", "C7": "asked"},
@@ -84,7 +84,7 @@ Decisions and the id graph only — never REQ text.
 | `negative_paths.{CAP}.{category}` | a REQ id or `n/a: <why>`; `waiting` is `{req, bound}` or `n/a: <why>` |
 | `success.counted_by` | `actor` (required) / `system` (fails) |
 | `success.lands_in` | a defined CTR id, or `pm-notes` |
-| `data_flows[]` | every **data flow** beyond the request; `[]` when none. `to`: `client-storage` / `server-store` / `log` / `address` / `third-party` / `other-repo`. `basis`: `consent` / `contract` / `legitimate-interest` / `not-personal`. `who_can_see` and `retention` are filled. Each names its `decision` — a PM decision (`outline` or `readiness` with a `q`) |
+| `data_flows[]` | every **data flow** beyond the request; `[]` when none. `to`: `client-storage` / `server-store` / `log` / `url` / `message` / `third-party` / `other-repo`. `basis`: `consent` / `contract` / `legitimate-interest` / `not-personal`. `who_can_see` and `retention` are filled. Each names its `decision` — a PM decision (`outline` or `readiness` with a `q`) |
 | `untrusted_input[]` | every **untrusted input** that is rendered, stored or forwarded; `[]` when none. `handling`: `escaped` / `validated` / `rejected` / `not-rendered`. Each names its `decision` |
 | `nfr.areas.*` | `specified` / `n/a` |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `decision` — a PM decision (`outline` or `readiness` with a `q`). A rival drafted by write-prd records such decisions with `source_stage: red-team` until readiness asks the PM |

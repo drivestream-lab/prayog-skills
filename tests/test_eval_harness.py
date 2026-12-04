@@ -79,6 +79,12 @@ class TraceGraderTest(unittest.TestCase):
                    cursor_line("assistant", BODY + "\n\n" + BODY.replace("Q1 of 2", "Q2 of 2"))], picker=False)
         self.assertIn("two-questions", {f["code"] for f in r["findings"]})
 
+    def test_body_missing_but_picker_self_contained_warns(self) -> None:
+        r = grade([cursor_line("user", "go"), cursor_line("assistant", "", [("AskQuestion", PICKER)])])
+        codes = {(f["code"], f["warn"]) for f in r["findings"]}
+        self.assertIn(("body-not-shown", True), codes)
+        self.assertTrue(r["pass"], r)
+
     def test_thin_picker_fails(self) -> None:
         r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("AskQuestion", {"title": "Q1 of 2 — Which"})])])
         self.assertIn("thin-picker", {f["code"] for f in r["findings"]})

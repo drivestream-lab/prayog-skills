@@ -642,6 +642,18 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     for action, outcome in ro.items():
         if outcome not in rr:
             fail(f"readiness action {action} maps to outcome {outcome!r} missing from run-readiness", errors)
+    banned = set()
+    for name in ("product-terms.txt", "walk-flavour-terms.txt"):
+        banned |= {t.strip().lower() for t in (ROOT / "tests" / name).read_text(encoding="utf-8").splitlines()
+                   if t.strip() and not t.startswith("#")}
+    vocab = ((contract.get("manifest") or {}).get("vocab") or {})
+    for key, values in vocab.items():
+        for v in values or []:
+            if str(v).lower() in banned or any(b in str(v).lower().split("-") for b in banned):
+                fail(f"manifest.vocab.{key} value {v!r} is a product or walk term; vocabularies stay domain-neutral", errors)
+    for kind in (contract.get("decision_kinds") or {}):
+        if kind.lower() in banned:
+            fail(f"decision kind {kind!r} is a product or walk term", errors)
     import subprocess
     res = subprocess.run([sys.executable, str(ROOT / "scripts" / "gen_contract_lock.py"), "--check"],
                          capture_output=True, text=True)

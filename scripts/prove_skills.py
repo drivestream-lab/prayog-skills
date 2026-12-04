@@ -260,7 +260,7 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
          "`nfr`", "`contracts`", "`assumptions`", "`decisions`", "`success-measure`",
          "why it matters", "N/A", "Compact form", "form: compact", "Other areas N/A",
          "## Self-contained", "`summary`", "## Supersede", "**Waiting**", "**handling**",
-         "**untrusted input**", "**data flow**", "**basis**", "**outcome**", "**what the actor does**", "**kill assumption**",
+         "**untrusted input**", "**data flow**", "**basis**", "**outcome**", "**an action of the actor named in this PRD**", "**kill assumption**",
          "**checkable fact**", "## Manifest", "\"counted_by\"", "\"data_flows\"", "\"untrusted_input\"",
          "\"kills_shape\"", "\"outline_questions\"", "\"promote\"", "challenge"],
         errors,
@@ -505,6 +505,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
          "**numbered**", "kill-assumption-after-gate", "**The brief is not a reason.**",
          "adjacent-undecided", "cites-superseded-prd", "in-flight candidates",
          "**Manifest honesty.**", "promote.answers", "## Pass 3 — manifest honesty (H1)",
+         "**services or external systems**", "**duration**",
          "`success.counted_by`", "`adjacent[].effect`", "**item by item**", "removes at least one cost"],
         errors,
     )

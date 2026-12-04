@@ -35,12 +35,12 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
 | R1 | Job explicit | yes | Job, why-now, if-we-do-nothing, shapes considered. A why-now that names a decision ("the PM chose") instead of an event or need FAILS |
 | R2 | CAP → REQ trace | yes | Every CAP has ≥1 REQ; every REQ cites a CAP |
 | R3 | Observable acceptance | yes | Each REQ: condition + observable result + evidence type; no "fast/intuitive" |
-| R4 | Negative paths | yes | Per happy-path CAP: error / empty / unavailable / waiting / repeat / unauthorized / partial, or N/A with why it matters. **Waiting** has its own visible state and a bound before failure; "waiting is the same as no answer" FAILS |
-| R5 | Actors can act | yes | Every actor/action pair possible, including omitted actors (a second person on a shared device, a first-time user, an operator, a downstream system) |
-| R6 | Contracts | yes | Cross-repo or new data destination has `CTR-*` (operation, meaning, errors) or "no new boundary" with why |
-| R7 | NFR | yes* | All eight areas specified or N/A with why (in `form: compact`, one shared why for the N/A areas is enough). *Material when an obvious surface is missing (user input shown back = security; data leaving the device = privacy) |
+| R4 | Negative paths | yes | Per happy-path CAP: error / empty / unavailable / waiting / repeat / unauthorized / partial, or N/A with why it matters. **Waiting** has its own visible state and a bound before failure, and the bound is a **duration**; "waiting is the same as no answer", or a bound that is not a duration, FAILS |
+| R5 | Actors can act | yes | Every actor/action pair possible, including actors the candidate omits (anyone else who can see, change, or be affected by what it does) |
+| R6 | Contracts | yes | Cross-repo or new data destination has `CTR-*` (operation, meaning, errors) or "no new boundary" with why. Provider and consumer are **services or external systems**; a person, or a service with itself, is not a contract (that is a data flow or internal) — FAIL |
+| R7 | NFR | yes* | All eight areas specified or N/A with why (in `form: compact`, one shared why for the N/A areas is enough). *Material when an obvious surface is missing (an untrusted input = security; a data flow = privacy) |
 | R7a | Untrusted input | yes | Every input a user, another system or a file supplies that is rendered, stored or forwarded states its handling (escaped / validated / rejected / not-rendered) in nfr Security and in `untrusted_input`. An input the REQs show back, store or forward with no handling → FAIL |
-| R7b | Data flows | yes | Everything kept or sent beyond the request states where it goes, who can see it, how long it is kept and its basis, in nfr Privacy and in `data_flows`. A flow the REQs imply (client storage, a log, an address, a third party, another repo) that is not declared → FAIL |
+| R7b | Data flows | yes | Everything kept or sent beyond the request states where it goes, who can see it, how long it is kept and its basis, in nfr Privacy and in `data_flows`. A flow the REQs imply (client storage, a log, a URL, a message to a person, a third party, another repo) that is not declared → FAIL |
 | R8 | Assumptions | yes | Each has evidence status, dependent REQs, default if false, confirm-by, status. A **kill assumption** (default kills the shape) with evidence `none` is confirmed by the prd gate or names a spike; "at ground-prd" or "after release" FAILS (`kill-assumption-after-gate`). A confirm-by that names promote holds whatever the evidence |
 | R9 | Open questions first-class | yes | Every guess-point is `OQ-*` with owner, blocking, required-by, default |
 | R10 | Non-goals load-bearing | yes | Adjacent surface + why; adjacent live PRD lines that change are named |
@@ -48,7 +48,7 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
 | R12 | Whole product | yes | ≥1 journey / actor / negative / adjacent surface not in the brief or outline |
 | R13 | Seams match catalogue | no | Every CAP maps to a catalogue service |
 | R14 | CAP ↔ journey binding | yes | Every CAP lists ≥1 `J-*` or explicit defer; every cited `J-*` is defined |
-| R15 | Success measurable | yes | Counted thing, threshold, window, destination; destination consistent with `contracts` and `nfr`. Measures an outcome for the actor; an acceptance test ("100% match", "works in a staff check") FAILS. **The counted thing is something the actor does** (took the offer, picked, came back, finished). A count of what the system did ("were offered", "returned correct", match rate, accuracy) FAILS even when people are in the count (`success-is-output`) |
+| R15 | Success measurable | yes | Counted thing, threshold, window, destination; destination consistent with `contracts` and `nfr`. Measures an outcome for the actor; an acceptance test ("100% match", "works in a staff check") FAILS. **The counted thing is an action of the actor named in this candidate.** A count of what the product itself did (its outputs, its accuracy) FAILS even when people are in the count (`success-is-output`) |
 
 ## Pass 2 — consistency (V1–V6)
 
@@ -59,7 +59,7 @@ S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
 | V3 | **Ambiguity** — scan every REQ, negative-path, nfr and success-measure cell for the vague list below, and for "same as / as before" pointing at behaviour not defined here or in a named PRD (v2 check 7) | **Critical** if spec would guess a user-visible outcome, else Should fix |
 | V4 | **Intra-document** — sections agree (e.g. success-measure needs a destination but `nfr` operations says "no server state"; `form: compact` claimed while data is stored or a second repo is touched) (v2 check 11, S2) | **Critical** |
 | V5 | **Cross-references** — every cited id (`CAP/REQ/J/CTR/OQ/A/D`) exists in this candidate (a closed `OQ-*` still cited fails); no citation of another candidate or of a walk-time paper (`readiness`, `outline`, bare `Q{n}`); no files outside the repo (v2 S3) | Should fix; **Critical** when the dangling text carries a user-visible rule |
-| V6 | **Rival integrity** — a red-team rival does the **same job** by a different shape **and removes at least one cost** of the candidate (`removes_cost`: device storage, an exposure, a new store, a second repo…). A rival that fails the job by construction is a strawman; one that keeps every cost is weak: name it and re-red-team | **Critical** (red-team re-run) |
+| V6 | **Rival integrity** — a red-team rival does the **same job** by a different shape **and removes at least one cost** of the candidate (`removes_cost`: one of the candidate's own data flows, exposures, stores or repos). A rival that fails the job by construction is a strawman; one that keeps every cost is weak: name it and re-red-team | **Critical** (red-team re-run) |
 
 ### V3 vague list
 

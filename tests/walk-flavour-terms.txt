@@ -1,0 +1,23 @@
+# Scenario terms that came from walks. Skill prompts must not hardcode them:
+# a prompt states the rule and the model builds the example from the
+# initiative's own brief, outline or PRD. One term per line, case-insensitive,
+# whole word. Add the scenario nouns of every walk. Lines starting with # are
+# comments.
+shared device
+second person
+first-time user
+browser
+browser storage
+page load
+on load
+prefill
+pre-fill
+autocomplete
+suggestion list
+picked
+came back
+retype
+retyping
+tally
+hallway
+did you mean

@@ -4,7 +4,8 @@
 Checks (each a finding code; the question-message rules they enforce):
   two-questions        a message carries more than one Q{n} question
   body-not-shown       a question turn's chat text lacks the full body
-                       (Pros, Cons, Recommendation)
+                       (Pros, Cons, Recommendation); a warning only when the
+                       picker itself carries the recommendation and pros/cons
   no-picker            the runtime has a picker but a question turn did not call it
   write-after-question an artifact or log write in the same turn as a question
                        (outline-before-answers / log-before-answer)
@@ -70,8 +71,14 @@ def grade(turns: list[dict], picker_expected: bool, own_id: str = "") -> dict:
                         if QHEAD.search(e["text"]) or any(x["name"] in PICKERS for x in e["tools"])), None)
         if q_index is not None:
             questions += 1
+            thin = [x for x in picker
+                    if "recommend" not in json.dumps(x.get("input") or {}).lower()
+                    or not ("pro" in json.dumps(x.get("input") or {}).lower()
+                            and "con" in json.dumps(x.get("input") or {}).lower())]
             if not all(k in text for k in ("Pros", "Cons")) or "Recommendation" not in text:
-                add("body-not-shown", si, "question without Pros / Cons / Recommendation in chat")
+                # a self-contained picker still shows the decider everything: warn only
+                add("body-not-shown", si, "question without Pros / Cons / Recommendation in chat",
+                    warn=bool(picker) and not thin)
             if picker_expected and not picker:
                 add("no-picker", si, "question asked without the runtime question tool")
             for x in picker:

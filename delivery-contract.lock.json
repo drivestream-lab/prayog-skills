@@ -201,7 +201,8 @@
         "client-storage",
         "server-store",
         "log",
-        "address",
+        "url",
+        "message",
         "third-party",
         "other-repo"
       ],

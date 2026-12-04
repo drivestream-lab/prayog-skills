@@ -188,7 +188,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q` |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `q` |
 | `exposures[]` | anything the shape lets someone see or send that they did not enter; each names its `q`. `[]` when none |
-| `data_flows[]` | data the shape keeps or sends beyond the request; `to` is `client-storage` / `server-store` / `log` / `address` / `third-party` / `other-repo`; each names its `q` (C4). `[]` when none |
+| `data_flows[]` | data the shape keeps or sends beyond the request; `to` is `client-storage` / `server-store` / `log` / `url` / `message` / `third-party` / `other-repo`; each names its `q` (C4). `[]` when none |
 | `thresholds[].for` | `success` (C7) / `kill` (C6); each names its `q` |
 | `challenge.C*.verdict` | `settled` / `asked` / `parked`; `asked` names its `q` |
 | `questions[].checks` | the C-checks this question settles |

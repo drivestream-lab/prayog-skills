@@ -7,6 +7,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — no hardcoded examples in prompts; generic destinations; judge rows
+
+- Skill prompts carry no hardcoded scenario examples: rules, contract
+  vocabulary, structural examples and placeholders only; examples are built
+  from the initiative's brief, outline or PRD (`prompt-architecture.md`).
+  Walk-derived examples removed from challenge.md (C4, C6, C7), checks.md (R5,
+  R7, R15, V6) and prd-schema.md.
+- `tests/walk-flavour-terms.txt`: walk scenario terms the product-free guard
+  refuses in prompts; prove_contract refuses product or walk terms in contract
+  vocabularies and decision kinds.
+- `data_to`: `address` → `url`; new `message` (a message sent to a person).
+- checks.md: R6 contracts are between services or external systems; R4 a
+  waiting bound is a duration.
+- trace grader: `body-not-shown` is a warning when the picker carries the
+  recommendation and pros/cons.
+
 ### Added — PM practices from the complex walk (product-neutral)
 
 - Jobs per actor: the outline manifest lists `jobs[]` with the actor each

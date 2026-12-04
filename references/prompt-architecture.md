@@ -86,6 +86,17 @@ lane. Shared manifest fields: [manifest-core.md](manifest-core.md).
 
 ## Product-free prompts
 
+Skill prompts describe **the lane**, never a product — and carry **no
+hardcoded examples**. Allowed in a prompt: rules, the contract's vocabulary
+(decision kinds, data destinations, negative-path categories), structural
+examples (ids, checks), and placeholders (`<actor>`, `<item>`, `<role>`). Not
+allowed: any scenario, actor, behaviour or value taken from a product or a
+walk, however generic it sounds. Where an example helps, the prompt tells the
+model to **build it from this initiative's brief, outline or PRD**; examples
+belong in the generated artifacts, not in the prompts.
+`tests/walk-flavour-terms.txt` lists walk-derived scenario terms the guard
+refuses in prompts; it grows after every walk.
+
 Skill prompts describe **the lane**, never a product. Product facts — names,
 shapes, ids, repos, organisations, domain nouns — live only in the
 programme's repos (`docs/`, `config/`). Examples in prompts use placeholders

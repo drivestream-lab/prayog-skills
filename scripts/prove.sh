@@ -85,6 +85,7 @@ check "prd_gate drops the superseded PRD" bash -c '"$0" scripts/prd_gate.py test
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
 check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').glob('*.json'))]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py
+check "product-free guard fails a hardcoded walk example" bash -c '! "$0" scripts/prove_product_free.py tests/fixtures/walk-flavour' "$PYTHON"
 check "product-free guard fails a prompt with product terms" bash -c '! "$0" scripts/prove_product_free.py tests/fixtures/product-free' "$PYTHON"
 check "readiness_lint fails bad-borrowed" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-borrowed/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
 check "readiness_lint fails bad-handoff" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-handoff/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
@@ -175,6 +176,7 @@ check "prd_lint fails supersedes" bash -c '! "$0" scripts/prd_lint.py tests/fixt
 check "prd_lint fails unasked-owner-decision" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/unasked-owner-decision/INIT-FX-010/1.md' "$PYTHON"
 check "prd_lint fails uncovered-cap" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/uncovered-cap/INIT-FX-010/1.md' "$PYTHON"
 check "prd_lint fails unqualified" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/bad/unqualified/INIT-FX-010/1.md' "$PYTHON"
+check "prd_lint passes a data flow sent as a message" "$PYTHON" scripts/prd_lint.py tests/fixtures/prd/message/INIT-FX-010/1.md
 check "prd_lint passes a decision replaced_by a later owner decision" "$PYTHON" scripts/prd_lint.py tests/fixtures/prd/replaced/INIT-FX-010/1.md
 check "questions_lint passes a full questions log" "$PYTHON" scripts/questions_lint.py tests/fixtures/questions/good.md
 check "questions_lint fails bad-applies-value" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-applies-value.md' "$PYTHON"
