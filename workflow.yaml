@@ -612,6 +612,7 @@ nodes:
     outcomes:
       pass: spec-pr-action
       findings: write-spec
+      product: write-prd
       failed: stop
 
   spec-pr-action:

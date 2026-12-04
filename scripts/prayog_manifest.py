@@ -55,6 +55,61 @@ def source_stages() -> list[str]:
     return list(contract()["manifest"]["source_stages"])
 
 
+def handoff_outcome(table: str, key: str) -> str | None:
+    return (contract()["handoff"].get(table) or {}).get(key)
+
+
+# --- service repos (spec lane) ----------------------------------------------
+
+def repo_root(path: Path) -> Path:
+    """The service repo holding `path`: the nearest parent with a .git entry."""
+    p = path.resolve()
+    for d in (p, *p.parents):
+        if (d / ".git").exists():
+            return d
+    return p.parent
+
+
+def layout(repo: Path) -> dict:
+    """The repo's profile layout (source_roots, adr_dir, …) from the lock.
+
+    The profile name is the `profile:` key launchpad writes at the top of
+    .harness/profile.yaml; the layout itself comes from the lock, never from
+    parsing YAML here.
+    """
+    prof = repo / ".harness" / "profile.yaml"
+    name = None
+    if prof.is_file():
+        for line in prof.read_text(encoding="utf-8").splitlines():
+            if line.startswith("profile:"):
+                name = line.split(":", 1)[1].strip()
+                break
+    return dict(contract()["profiles"].get(name or "", {}))
+
+
+def live_prd(repo: Path, iid: str) -> Path | None:
+    """The approved PRD on the sibling meta clone (`../*-meta/docs/prd/{id}.md`)."""
+    hits = sorted(repo.parent.glob(f"*-meta/docs/prd/{iid}.md"))
+    return hits[0] if hits else None
+
+
+def prd_ids(m: dict) -> dict[str, set[str]]:
+    """CAP / REQ / J / CTR ids a PRD manifest declares, by kind."""
+    out: dict[str, set[str]] = {}
+    for kind, items in (m.get("ids") or {}).items():
+        out[kind] = {x.get("id") if isinstance(x, dict) else x for x in items or []} - {None}
+    return out
+
+
+def json_doc(path: Path) -> tuple[dict | None, str]:
+    """A JSON document (a manifest.yaml written in JSON form is valid YAML)."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        return None, f"{path.name} is not a JSON document ({e})"
+    return (data, "") if isinstance(data, dict) else (None, f"{path.name} is not a JSON object")
+
+
 # --- text -------------------------------------------------------------------
 
 def frontmatter(text: str) -> dict[str, str]:

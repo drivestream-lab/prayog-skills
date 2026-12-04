@@ -65,7 +65,7 @@ lanes:
     skills: [write-outline, write-prd, run-readiness]
     judge: run-readiness
   spec:
-    personas: [tech-lead, principal-engineer]
+    personas: [tech-lead, principal-engineer, quality-engineer]
     skills: [ground-prd, write-spec, write-tests, review-spec]
     judge: review-spec
   implement:
@@ -111,6 +111,9 @@ manifest:
     red-team: pm
     write-prd: pm
     promote: pm
+    grounding: spec
+    write-spec: spec
+    review-spec: spec
   vocab:
     outline_status: [complete, questions-open]
     challenge_verdict: [settled, asked, parked]
@@ -135,6 +138,19 @@ manifest:
     severity: [none, should-fix, critical]
     red_team_verdict: [RIVAL, SKIP]
     recommend_action: [answer-questions, revise, draft-rival, promote]
+    # spec lane
+    cap_verdict: [in, out]
+    ground_verdict: [in, out, needs-input]
+    # where an open item goes: the PM (user-visible behaviour, scope, and the
+    # business source of truth, which the PM brings from its owner), an
+    # engineering decision in the spec, or a mechanical fix noted and made
+    route: [product, domain, engineering, auto-fix]
+    adr_disposition: [adr-required, tdd-only, deferred-with-default]
+    adr_status: [proposed, accepted, rejected, deprecated, superseded]
+    file_action: [create, modify, delete, inspect]
+    proof_kind: [unit, live, inspection]
+    red_result: [failed, passed, error]
+    review_action: [pass, findings, back-to-pm]
 
 # Every manifest ends with a handoff. `next` must be the workflow target of
 # (stage, outcome). Readiness maps its recommend.action to an outcome.
@@ -145,6 +161,15 @@ handoff:
     revise: findings
     draft-rival: pass
     promote: pass
+  ground_outcome:
+    in: pass
+    out: out
+    needs-input: needs-input
+    prd-findings: findings
+  review_outcome:
+    pass: pass
+    findings: findings
+    back-to-pm: product
 
 kinds:
   - initiative
@@ -268,6 +293,27 @@ artifacts:
     path: docs/spike/{id}.md
     lifecycle: walk-time
     drop-at: closure
+  spec-questions:
+    role: service
+    path: docs/spec/{id}/questions.md
+    lifecycle: walk-time
+    drop-at: spec-gate
+  spec-review:
+    role: service
+    path: docs/spec/{id}/review.md
+    lifecycle: walk-time
+    drop-at: spec-gate
+  adr:
+    role: service
+    path: "{adr_dir}/adr-{nnnn}-{slug}.md"
+    lifecycle: keep-on-develop
+    # MADR 4.0 structure. Accepted ADRs are never edited; a new ADR supersedes.
+  test-coverage:
+    role: service
+    path: tests/acceptance/{id}/coverage.md
+    lifecycle: walk-time
+    drop-at: last-wave
+    # dropped at the fold, never folded into domain-tests
   spec:
     role: service
     path: docs/spec/{id}/spec.md
