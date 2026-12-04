@@ -48,9 +48,10 @@ Pick the mode, then follow its steps in order. They are not advice.
    present such a decision as the PM's.
 4. **Carry the outline** (`n=1`): `why-now`, `success-measure`, the kill
    assumption, shapes considered, adjacent lines, exposures, the challenge
-   table, and **every outline question as a decision** with its `q`. Then
-   delete `docs/outline/{id}.md` in the same change (`drop-at: write-prd`).
-   Dropping content with no PRD home is `outline-content-lost`.
+   table, and **every outline question as a decision** with its `q`. Keep
+   `docs/outline/{id}.md`: revise, rival drafts and readiness may still read
+   it. It drops at promote, with the candidates (`drop-at: promote`). Leaving
+   outline content with no PRD home is `outline-content-lost`.
 5. **Write the manifest** last in the file, declaring what the prose says.
 6. **Validate**: `python3 prayog-skills/scripts/prd_lint.py docs/prd/{id}/{n}.md`.
    Fix every finding in the prose **and** the manifest. Never edit only the
@@ -89,7 +90,8 @@ Pick the mode, then follow its steps in order. They are not advice.
 4. Close or override every assumption due by `promote`
    (`assumption-open-at-gate`). Write the ≤10-line `summary` last.
 5. **Validate** with `prd_lint.py docs/prd/{id}.md`.
-6. Delete `docs/prd/{id}/` in the same change (`drop-at: promote`). Emit
+6. Delete the working papers in the same change (`drop-at: promote`): the
+   candidates `docs/prd/{id}/` and the outline `docs/outline/{id}.md`. Emit
    `handoff.forge` (§ Forge baton). Do not open the PR.
 
 ### Revise-live — after promote, when `/ground-prd` raised answered WHAT questions

@@ -14,7 +14,7 @@ Refusals:
   promote-without-readiness     readiness does not recommend promote
   unred-teamed-prd              readiness scored one candidate without RIVAL or SKIP
   cites-superseded-prd          another live PRD still touches the PRD this one supersedes
-Drops (printed as `drop: <path>`): docs/readiness/{id}/, a leftover
+Drops (printed as `drop: <path>`): docs/readiness/{id}/, a leftover outline or
 docs/prd/{id}/, and the superseded PRD.
 """
 from __future__ import annotations
@@ -54,8 +54,10 @@ def gate(docs: Path, iid: str) -> tuple[list[str], list[str]]:
             if q["fields"].get("blocks", "").lower() == "true" and not q["fields"].get("answer"):
                 refuse.append(f"unanswered-blocking-question: {q['id']}")
 
-    if (docs / "prd" / iid).is_dir():
+    if (docs / "prd" / iid).is_dir():                # leftovers promote should have dropped
         drop.append(str(docs / "prd" / iid) + "/")
+    if (docs / "outline" / f"{iid}.md").is_file():
+        drop.append(str(docs / "outline" / f"{iid}.md"))
     sup = (lm or {}).get("supersedes")
     if sup:
         old = docs / "prd" / f"{sup}.md"

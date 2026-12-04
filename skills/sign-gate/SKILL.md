@@ -116,7 +116,7 @@ ok (already gone). Do not add a purge skill.
 
 | Gate | Delete if present |
 |---|---|
-| `prd` | Every `drop:` path `prd_gate.py` prints: `docs/readiness/{id}/`, a leftover `docs/prd/{id}/`, and — when the live PRD's manifest and frontmatter set `supersedes: INIT-…` — the superseded PRD (`superseded-prd`), named in the attestation `artifact-paths`. **Keep** `docs/prd/{id}.md` until `closure`. |
+| `prd` | Every `drop:` path `prd_gate.py` prints: `docs/readiness/{id}/`, a leftover `docs/prd/{id}/` or `docs/outline/{id}.md`, and — when the live PRD's manifest and frontmatter set `supersedes: INIT-…` — the superseded PRD (`superseded-prd`), named in the attestation `artifact-paths`. **Keep** `docs/prd/{id}.md` until `closure`. |
 | `spec` | `docs/grounding/{id}/` (`drop-at: spec-gate`). |
 | `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/`, then delete `{id}` spec, manifest, and `{id}` test dir (slice 2). |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |

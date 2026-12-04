@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — the outline drops at promote
+
+- `artifacts.outline.drop-at` is `promote` (was `write-prd`); `close.drop`
+  promote drops the outline with the candidates. write-prd keeps the
+  outline through revise, rival drafts and readiness loops and deletes it in
+  the promote change; `prd_gate.py` drops a leftover outline.
+
 ### Fixed — `python3` in skill instructions
 
 - Skills and references tell the agent to run `python3 …` (macOS and many

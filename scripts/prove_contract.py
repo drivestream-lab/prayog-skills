@@ -57,7 +57,7 @@ EXPECTED_STAMP = (
 ALLOWED_LIFECYCLES = ("walk-time", "keep-on-develop", "evidence-off-tree")
 # name -> (role, path, lifecycle, drop-at or None)
 EXPECTED_ARTIFACTS = {
-    "outline": ("meta", "docs/outline/{id}.md", "walk-time", "write-prd"),
+    "outline": ("meta", "docs/outline/{id}.md", "walk-time", "promote"),
     "prd": ("meta", "docs/prd/{id}.md", "walk-time", "closure"),
     "prd-candidate": ("meta", "docs/prd/{id}/{n}.md", "walk-time", "promote"),
     "readiness-report": (

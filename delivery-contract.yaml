@@ -224,7 +224,7 @@ artifacts:
     role: meta
     path: docs/outline/{id}.md
     lifecycle: walk-time
-    drop-at: write-prd
+    drop-at: promote
   prd:
     role: meta
     path: docs/prd/{id}.md
@@ -329,8 +329,7 @@ close:
   area-default: core
   # drop-at is the only purge. Same PR as that sign, touched repo only.
   drop:
-    write-prd: [outline]
-    promote: [prd-candidate]
+    promote: [outline, prd-candidate]
     prd-gate: [readiness-report, question-log, superseded-prd]
     last-wave: [spec, work-manifest, migration-plan, tests]
     harvest: [learning-log]

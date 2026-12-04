@@ -85,7 +85,7 @@ on meta.
 
 | Paper | Path | Keep? | Gone at |
 |---|---|---|---|
-| Outline | `docs/outline/{id}.md` | no | first `/write-prd` |
+| Outline | `docs/outline/{id}.md` | no | promote (with the candidates) |
 | PRD candidates | `docs/prd/{id}/{n}.md` | no | promote |
 | Readiness + questions | `docs/readiness/{id}/` | no | `/sign-gate` **prd** |
 | Grounding (per service) | `docs/grounding/{id}/` | no | `/sign-gate` **spec** |
