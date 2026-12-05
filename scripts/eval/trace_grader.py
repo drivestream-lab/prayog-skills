@@ -15,6 +15,8 @@ Checks (each a finding code; the question-message rules they enforce):
   thin-picker          a picker that does not mark the recommended choice
   fat-picker           a picker carrying the body's pros / cons — it lists only
                        the choices (question-message rule 3)
+  tool-in-question-turn a tool call between the question body and the picker
+                       (the model then puts the body into the command)
   validator-source     the validator source was read to learn a format (warn)
 Stdlib only.
 """
@@ -85,6 +87,14 @@ def grade(turns: list[dict], picker_expected: bool, own_id: str = "") -> dict:
                 add("body-not-shown", si, "question without Pros / Cons / Recommendation in chat")
             if picker_expected and not picker:
                 add("no-picker", si, "question asked without the runtime question tool")
+            for k, e in enumerate(events):
+                if any(x["name"] in PICKERS for x in e["tools"]):
+                    others = [x["name"] for x in e["tools"] if x["name"] not in PICKERS]
+                    here = QHEAD.search(e["text"]) and not others
+                    before = k > 0 and QHEAD.search(events[k - 1]["text"]) and not events[k - 1]["tools"] \
+                        and not e["text"].strip() and not others
+                    if not (here or before):
+                        add("tool-in-question-turn", si, "the picker does not follow the body directly")
             for x in picker:
                 blob = json.dumps(x.get("input") or {}).lower()
                 if "recommend" not in blob:

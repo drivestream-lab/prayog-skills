@@ -86,6 +86,11 @@ class TraceGraderTest(unittest.TestCase):
         self.assertIn(("body-not-shown", False), {(f["code"], f["warn"]) for f in r["findings"]})
         self.assertFalse(r["pass"], r)
 
+    def test_tool_between_body_and_picker_fails(self) -> None:
+        r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("Shell", {"command": "x"})]),
+                   cursor_line("assistant", "", [("AskQuestion", PICKER)])])
+        self.assertIn("tool-in-question-turn", {f["code"] for f in r["findings"]})
+
     def test_fat_picker_fails(self) -> None:
         fat = {**PICKER, "options": [{"id": "A", "label": "A — fill on load (pros: quick; cons: exposes)"}]}
         r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("AskQuestion", fat)])])

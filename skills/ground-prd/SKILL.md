@@ -81,27 +81,24 @@ Follow these steps in order. They are not advice.
    `blocks` as the open question says (`unconfirmed-open-question`). List
    these questions first; the list's length is `{total}` in `Q{n} of
    {total}`.
-7. **Ask Q1 only** (`question-message.md` § Asking) of the product and domain questions. In one turn:
-   (a) **write the full body in your reply** as chat text (§ Body: heading
-   `Q{n} of {total} — {title}`, the question, When, the table with every
-   option's pros and cons, the example, the recommendation and why) — the
-   person never sees tool output, only your reply (`body-not-shown`);
-   (b) pipe that same body to `python3 prayog-skills/scripts/ask.py check docs/grounding/{id}/questions.md <<'EOF' … EOF`; on FAIL write the
-   corrected body in your reply and run again; (c) on PASS
-   call your runtime's question tool with the payload it printed, as is —
-   the picker lists only the choices and marks the recommended one; the pros, cons
-   and why stay in chat (`fat-picker`; a picker without the body in chat is
-   `body-not-shown`); (d) **End your turn**. Never call a write tool in the same turn as a
-   question. `blocks: true` only when `/write-spec` would otherwise guess
-   what a user sees, is refused, or keeps after a failure.
-8. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer, `raiser`, `blocks`,
-   `round`, `applies-to`) to `python3 prayog-skills/scripts/ask.py record docs/grounding/{id}/questions.md`
-   — it writes the log and runs `questions_lint.py` — and fix every finding;
-   then ask the next question
-   **with the full body again**, exactly like Q1 — written in your reply, `ask.py check`, the slim
-   picker, **End your turn**. Q2 and every later question carry the same full
-   body as Q1 (`short-question`). **One question per turn**: never two
-   questions in one message.
+7. **Ask Q1 only** (`question-message.md` § Asking) of the product and domain questions. In one turn,
+   in this order and nothing else: (a) **write the full body in your reply**
+   as chat text (§ Body: heading `Q{n} of {total} — {title}`, the question,
+   When, the table with every option's pros and cons, the example, the
+   recommendation and why) — the person never sees tool output, only your
+   reply (`body-not-shown`); (b) then your runtime's question tool, if it has
+   one — the picker lists only the choices (letter and text) and marks the recommended
+   one; the pros, cons and why stay in chat (`fat-picker`); (c) **End your
+   turn**. **No tool call in a question turn**: no script, lint, read or write between
+   the body and the picker (`tool-in-question-turn`). `blocks: true` only when `/write-spec` would
+   otherwise guess what a user sees, is refused, or keeps after a failure.
+8. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer, `raiser`,
+   `blocks`, `round`, `applies-to`) to `python3 prayog-skills/scripts/ask.py
+   record docs/grounding/{id}/questions.md` — it checks the body and runs `questions_lint.py` — and fix
+   every finding; then ask the next
+   question **with the full body again**, exactly like Q1 — body in your
+   reply, the slim picker, **End your turn**. Q2 and every later question
+   carry the same full body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
    Mark the item `changes_prd: true` when the answer changes what the PRD
    says.
 9. **Write** the report and its `## manifest` (§ Manifest); set the verdict

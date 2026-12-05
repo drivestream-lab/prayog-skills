@@ -7,16 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Changed — the body in chat, then a slim picker
+### Fixed — the PM-lane question turn: body, picker, nothing in between
 
-- In Cursor, with a picker that carried everything (pros, cons, why), the
-  model put the whole question in the widget and none in chat. With no picker
-  the body appeared in chat (walk, step one). Now the picker is **slim**: it
-  lists only the choices and marks the recommended one; the pros, cons,
-  example and why stay in chat, so the picker cannot stand in for the body.
-  `ask.py check` prints that payload; a picker carrying pros / cons is
-  `fat-picker`, a picker without the body in chat `body-not-shown` (no longer
-  a warning). `ask.py -h` prints the usage.
+- Walk transcripts: in the PM lane the model wrote ~2,000 characters of body
+  right before every `AskQuestion`; in the spec lane, once a tool call
+  (`ask.py show`/`check`) sat in the question turn, it put the body into the
+  command and the person saw only the picker. Every asking skill now asks
+  the PM-lane way: the body in the reply, then the slim picker (only the
+  choices and the recommended one), then end the turn — **no tool call in a
+  question turn** (`tool-in-question-turn`, graded from transcripts). The
+  body is checked when the answer comes back: `ask.py record` refuses an
+  incomplete body and writes the log. `ask.py check` is gone.
 
 ### Fixed — the body is written in chat first; ask.py checks it, then gives the picker
 
