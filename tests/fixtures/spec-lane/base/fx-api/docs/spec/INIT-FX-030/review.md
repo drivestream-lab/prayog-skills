@@ -115,6 +115,8 @@ pass.
   },
   "judge": {
     "mode": "new-chat"
-  }
+  },
+  "round": 1,
+  "history": []
 }
 ```

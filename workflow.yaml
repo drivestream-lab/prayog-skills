@@ -532,10 +532,12 @@ nodes:
     forge:
       commit_workspace: required
     produces: [readiness-report, question-log]
+    loop: { max-rounds: 5, on-exhausted: escalate }
     outcomes:
       pass: write-prd
       findings: write-prd
       needs-input: run-readiness
+      reshape: write-outline
       failed: stop
 
   prd-pr-action:
@@ -610,6 +612,7 @@ nodes:
     produces: [spec-review]
     forge:
       commit_workspace: optional
+    loop: { max-rounds: 5, on-exhausted: escalate }
     outcomes:
       pass: spec-pr-action
       findings: write-spec

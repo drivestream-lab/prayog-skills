@@ -78,6 +78,7 @@ manifest is one fenced `json` block:
 ```json
 {
   "spec": "docs/spec/<id>/spec.md",
+  "round": 1,
   "read": ["docs/spec/<id>/spec.md", "docs/spec/<id>/manifest.yaml"],
   "cases": [
     {"id": "TC-01", "covers": ["AT-01", "TASK-W1-01"], "boundary": "CTR-01", "path": "happy",
@@ -94,6 +95,7 @@ manifest is one fenced `json` block:
 | `cases[]` | `boundary` is a contract in the spec's interfaces or a spec behaviour `B-nn` (`bad-boundary`); `path` is a contract `case_path` (`happy`, `negative`); `given`, `when`, `then` are non-empty; no work-manifest file path or module name appears in them (`internal-detail`); each case id appears in the `cases` section |
 | `covers` | spec `AT-nn` and work-manifest task ids that exist (`bad-cover`) |
 | coverage | every `AT-nn` and task covered or in `not_covered` with why (`uncovered`) |
+| `round` | the spec's `round`: revise the cases with the spec (`round-mismatch`) |
 | `handoff` | `pass` → `review-spec` |
 
 ## Stamp

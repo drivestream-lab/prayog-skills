@@ -74,6 +74,17 @@ def gate(docs: Path, iid: str) -> tuple[list[str], list[str]]:
     return refuse, drop
 
 
+def accepted_risks(docs: Path, iid: str) -> list[str]:
+    """Rows the PM accepted at an exhausted readiness loop; the intent decider signs knowing them."""
+    report = docs / "readiness" / iid / "report.md"
+    esc = ((pm.manifest(report.read_text(encoding="utf-8"))[0] or {}).get("escalation") or {}) \
+        if report.is_file() else {}
+    if esc.get("choice") != "accept":
+        return []
+    return [f"{a.get('row')}: {a.get('risk')} (PM: {esc.get('why')})" for a in esc.get("accepted") or []
+            if isinstance(a, dict)]
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 3:
         print(__doc__)
@@ -83,6 +94,8 @@ def main(argv: list[str]) -> int:
         print(f"REFUSE  {r}")
     for d in drop:
         print(f"drop: {d}")
+    for r in accepted_risks(Path(argv[1]), argv[2]):
+        print(f"ACCEPTED RISK  {r} — signing this gate accepts it")
     print("PASS  prd gate" if not refuse else "FAIL  prd gate")
     return 1 if refuse else 0
 

@@ -104,6 +104,32 @@ class SpecLaneTest(unittest.TestCase):
                                      {"id": "CTR-02", "provider": "OutsideService", "consumer": "api"}]}}
         self.assertEqual(pm.other_repos(prd, "org/api", ["api", "web"]), ["web"])
 
+    def test_gate_reports_accepted_risks(self) -> None:
+        case = next(c for c in json.loads((FIX / "cases.json").read_text(encoding="utf-8"))
+                    if c["name"] == "gate prints accepted risks")
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "pkg"
+            shutil.copytree(FIX / "base", root)
+            for e in case["edits"]:
+                apply(root, e)
+            self.assertEqual(spec_gate.gate(root / "fx-api", ID)[0], [])
+            risks = spec_gate.accepted_risks(root / "fx-api", ID)
+            self.assertEqual(len(risks), 1)
+            self.assertTrue(risks[0].startswith("S8:"), risks)
+
+    def test_walk_record_names_the_stuck_state(self) -> None:
+        cases = {c["name"]: c for c in json.loads((FIX / "cases.json").read_text(encoding="utf-8"))}
+        for name, state in (("review unescalated-exhaustion at round 5", "review loop exhausted (round 5 of 5)"),
+                            ("ground good-needs-input", "waiting on the product-manager")):
+            with self.subTest(case=name), tempfile.TemporaryDirectory() as d:
+                root = Path(d) / "pkg"
+                shutil.copytree(FIX / "base", root)
+                for e in cases[name]["edits"]:
+                    apply(root, e)
+                rec = walk_check.walk_spec(root / "fx-api", ID)["record"]
+                self.assertEqual(rec["state"], state, rec)
+                self.assertTrue(rec["unblock"])
+
     def test_walk_record(self) -> None:
         w = walk_check.walk_spec(FIX / "base" / "fx-api", ID)
         self.assertTrue(w["pass"], w)

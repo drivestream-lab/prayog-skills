@@ -186,6 +186,11 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 10. At `spec`: `spec_gate.py . {id}` must print `PASS` and
     `walk_check.py --lane spec . {id}` must pass. Drop every `drop:` path in
     the same change.
+11. **Accepted risks are the second key.** When a loop was escalated and its
+    owner accepted failing rows (`prayog-skills/references/escalation.md`),
+    the gate script prints each as `ACCEPTED RISK`. Show every one to the
+    decider before signing: signing accepts them; refusing sends the work
+    back.
 
 ## How to run
 

@@ -1421,6 +1421,1038 @@
   "expect": "leaked-brief"
  },
  {
+  "name": "review round-mismatch",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "round"
+    ],
+    "value": 2
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "history"
+    ],
+    "value": [
+     {
+      "round": 1,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     }
+    ]
+   }
+  ],
+  "expect": "round-mismatch"
+ },
+ {
+  "name": "review lost-history",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "round"
+    ],
+    "value": 2
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "round"
+    ],
+    "value": 2
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "round"
+    ],
+    "value": 2
+   }
+  ],
+  "expect": "lost-history"
+ },
+ {
+  "name": "review dropped-finding",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "round"
+    ],
+    "value": 2
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "round"
+    ],
+    "value": 2
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "round"
+    ],
+    "value": 2
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "history"
+    ],
+    "value": [
+     {
+      "round": 1,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     }
+    ]
+   }
+  ],
+  "expect": "dropped-finding"
+ },
+ {
+  "name": "review good round 2 carries the finding resolved",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "round"
+    ],
+    "value": 2
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "round"
+    ],
+    "value": 2
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "round"
+    ],
+    "value": 2
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "history"
+    ],
+    "value": [
+     {
+      "round": 1,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "carried"
+    ],
+    "value": [
+     {
+      "row": "S8",
+      "status": "resolved",
+      "quote": "TASK-W1-02"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "review unescalated-exhaustion at round 5",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "history"
+    ],
+    "value": [
+     {
+      "round": 1,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 2,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 3,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 4,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "severity"
+    ],
+    "value": "critical"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "recommend"
+    ],
+    "value": {
+     "action": "findings",
+     "reasons": [
+      {
+       "id": "1",
+       "text": "S8: a task context omits a module"
+      }
+     ]
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "handoff"
+    ],
+    "value": {
+     "stage": "review-spec",
+     "outcome": "findings",
+     "next": "write-spec"
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "carried"
+    ],
+    "value": [
+     {
+      "row": "S8",
+      "status": "still-open"
+     }
+    ]
+   }
+  ],
+  "expect": "unescalated-exhaustion"
+ },
+ {
+  "name": "review good escalation accept covers the critical row",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "history"
+    ],
+    "value": [
+     {
+      "round": 1,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 2,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 3,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 4,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "severity"
+    ],
+    "value": "critical"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "carried"
+    ],
+    "value": [
+     {
+      "row": "S8",
+      "status": "still-open"
+     }
+    ]
+   },
+   {
+    "op": "write",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should CTR-01 report a refused name?\n- scenario: REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: SD-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in SD-02.\n- recommendation: B \u2014 tdd-only; SD-02's ADR already fixes the shape, SD-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on TASK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TASK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "escalation"
+    ],
+    "value": {
+     "q": "Q3",
+     "choice": "accept",
+     "why": "the builder loads the module",
+     "accepted": [
+      {
+       "row": "S8",
+       "risk": "the builder loads src/app/routes.py too"
+      }
+     ]
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "recommend"
+    ],
+    "value": {
+     "action": "pass",
+     "reasons": [
+      {
+       "id": "1",
+       "text": "S8 accepted as a risk at round 5"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "review uncovered-risk",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "history"
+    ],
+    "value": [
+     {
+      "round": 1,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 2,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 3,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 4,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "severity"
+    ],
+    "value": "critical"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "carried"
+    ],
+    "value": [
+     {
+      "row": "S8",
+      "status": "still-open"
+     }
+    ]
+   },
+   {
+    "op": "write",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should CTR-01 report a refused name?\n- scenario: REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: SD-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in SD-02.\n- recommendation: B \u2014 tdd-only; SD-02's ADR already fixes the shape, SD-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on TASK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TASK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "escalation"
+    ],
+    "value": {
+     "q": "Q3",
+     "choice": "accept",
+     "why": "the builder loads the module",
+     "accepted": []
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "recommend"
+    ],
+    "value": {
+     "action": "pass",
+     "reasons": [
+      {
+       "id": "1",
+       "text": "S8 accepted"
+      }
+     ]
+    }
+   }
+  ],
+  "expect": "uncovered-risk"
+ },
+ {
+  "name": "review second-extension",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "history"
+    ],
+    "value": [
+     {
+      "round": 1,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 2,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 3,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ],
+      "choice": "extend",
+      "extra_rounds": 1
+     },
+     {
+      "round": 4,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "severity"
+    ],
+    "value": "critical"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "recommend"
+    ],
+    "value": {
+     "action": "findings",
+     "reasons": [
+      {
+       "id": "1",
+       "text": "S8: a task context omits a module"
+      }
+     ]
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "handoff"
+    ],
+    "value": {
+     "stage": "review-spec",
+     "outcome": "findings",
+     "next": "write-spec"
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "carried"
+    ],
+    "value": [
+     {
+      "row": "S8",
+      "status": "still-open"
+     }
+    ]
+   },
+   {
+    "op": "write",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should CTR-01 report a refused name?\n- scenario: REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: SD-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in SD-02.\n- recommendation: B \u2014 tdd-only; SD-02's ADR already fixes the shape, SD-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on TASK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TASK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "escalation"
+    ],
+    "value": {
+     "q": "Q3",
+     "choice": "extend",
+     "why": "one more",
+     "extra_rounds": 1
+    }
+   }
+  ],
+  "expect": "second-extension"
+ },
+ {
+  "name": "review escalation stop must recommend stop",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "history"
+    ],
+    "value": [
+     {
+      "round": 1,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 2,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 3,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 4,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "severity"
+    ],
+    "value": "critical"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "recommend"
+    ],
+    "value": {
+     "action": "findings",
+     "reasons": [
+      {
+       "id": "1",
+       "text": "S8: a task context omits a module"
+      }
+     ]
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "handoff"
+    ],
+    "value": {
+     "stage": "review-spec",
+     "outcome": "findings",
+     "next": "write-spec"
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "carried"
+    ],
+    "value": [
+     {
+      "row": "S8",
+      "status": "still-open"
+     }
+    ]
+   },
+   {
+    "op": "write",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should CTR-01 report a refused name?\n- scenario: REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: SD-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in SD-02.\n- recommendation: B \u2014 tdd-only; SD-02's ADR already fixes the shape, SD-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on TASK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TASK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "escalation"
+    ],
+    "value": {
+     "q": "Q3",
+     "choice": "stop",
+     "why": "split the initiative"
+    }
+   }
+  ],
+  "expect": "wrong-next-step"
+ },
+ {
+  "name": "gate prints accepted risks",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "round"
+    ],
+    "value": 5
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "history"
+    ],
+    "value": [
+     {
+      "round": 1,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 2,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 3,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     },
+     {
+      "round": 4,
+      "action": "findings",
+      "failed": [
+       "S8"
+      ]
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "verdict"
+    ],
+    "value": "FAIL"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "rows",
+     "S8",
+     "severity"
+    ],
+    "value": "critical"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "carried"
+    ],
+    "value": [
+     {
+      "row": "S8",
+      "status": "still-open"
+     }
+    ]
+   },
+   {
+    "op": "write",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should CTR-01 report a refused name?\n- scenario: REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: SD-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in SD-02.\n- recommendation: B \u2014 tdd-only; SD-02's ADR already fixes the shape, SD-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on TASK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TASK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "escalation"
+    ],
+    "value": {
+     "q": "Q3",
+     "choice": "accept",
+     "why": "the builder loads the module",
+     "accepted": [
+      {
+       "row": "S8",
+       "risk": "the builder loads src/app/routes.py too"
+      }
+     ]
+    }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "recommend"
+    ],
+    "value": {
+     "action": "pass",
+     "reasons": [
+      {
+       "id": "1",
+       "text": "S8 accepted as a risk at round 5"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "tests round-mismatch",
+  "run": "tests_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "round"
+    ],
+    "value": 2
+   }
+  ],
+  "expect": "round-mismatch"
+ },
+ {
   "name": "review unscored-decision",
   "run": "review_lint",
   "target": "fx-api/docs/spec/INIT-FX-030/review.md",

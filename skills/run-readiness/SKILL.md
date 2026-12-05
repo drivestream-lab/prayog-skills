@@ -100,6 +100,7 @@ this skill. Declare every file read in manifest `read`.
 | the latest candidate is handover **no** | `revise` (at `n=4` too; never invent `n=5`) | latest |
 | two or more candidates scored, or the PM decided to skip the red team | `promote` — ask the **promote question** (§ Promote question) | a handover-yes `n` |
 | one handover-yes candidate, `n < 4` | `draft-rival` — after the red team, ask the **red-team skip question**; on "skip", the facts become `promote` | latest + 1 |
+| **at the cap** — the facts above say `revise` or `draft-rival` and `round` ≥ the workflow's `loop.max-rounds` (plus one granted extension) | ask the PM the **escalation question** (`prayog-skills/references/escalation.md`): accept → `promote` (the candidate's failing rows recorded as accepted risks), extend once → the action above, upstream → `reshape` (`/write-outline`), stop → `stop` | as chosen |
 
 After this skill stops, the **PM turn** is: **PM answers now** in
 `questions.md` if a blocking row is empty; else `/write-prd` revise, draft
@@ -218,7 +219,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 
 ```json
 {
-  "id": "<id>", "round": 1,
+  "id": "<id>", "round": 1, "history": [], "escalation": null,
   "read": ["docs/prd/<id>/1.md", "docs/prd/<other-id>.md", "config/service-catalog-….yaml"],
   "candidates": [
     {"n": 1, "handover": "yes", "rows": {
@@ -267,6 +268,8 @@ counts, handover, comparison, recommendation with numbered reasons),
 | `handoff` | `{stage: run-readiness, outcome, next}`: the outcome follows `recommend.action` (contract `handoff.readiness_outcome`: `answer-questions` → `needs-input`, `revise` → `findings`, `draft-rival` / `promote` → `pass`); `next` is the workflow target (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
 | H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
 | `red_team.removes_cost` | the candidate cost the rival removes (`weak-rival`); `red_team` is kept once run (`red-team-lost`) |
+| `round`, `history` | the round ledger (`references/escalation.md`): every earlier round kept, in order (`lost-history`) |
+| `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every failing row of the promoted candidate with its risk (`uncovered-risk`); `extend` once (`second-extension`); missing at the cap is `unescalated-exhaustion` |
 | `promote_decision` | when `recommend.action` is `promote`: `{q, chosen_n, why, answers}` — `q` is the answered promote question in `questions.md`, `chosen_n` a handover-yes candidate, `why` the PM's words; when `chosen_n` differs from `recommend.n`, `answers` holds one `{reason_id, response}` per reason (`promote-unasked`, `override-unanswered`) |
 | `red_team_skip` | `{q, why}` when the PM skipped the red team through the skip question; `red_team.verdict` is then `SKIP` |
 | `recommend.reasons` | numbered `[{id, text}]`; each text cites a candidate (`candidate 1`, `n=2`) or a row / prose id (`unanchored-reason`) — no procedural filler; promote answers each id when the PM names another `n` |

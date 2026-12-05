@@ -69,6 +69,7 @@ AT-01..AT-03 and TASK-W1-01, TASK-W1-02 are covered by TC-01..TC-03.
     "stage": "write-tests",
     "outcome": "pass",
     "next": "review-spec"
-  }
+  },
+  "round": 1
 }
 ```

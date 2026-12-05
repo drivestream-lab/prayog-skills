@@ -7,6 +7,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — rounds, escalation and unblocking (both lanes)
+
+- **Round ledger** (`references/escalation.md`): artifacts in an author ↔ judge
+  loop carry `round`; the judge keeps `history` (every earlier round) and, in
+  the spec lane, `carried` (every finding of last round resolved with a quote
+  or still open). Versions stay git's job. `round-mismatch`, `lost-history`,
+  `dropped-finding`.
+- **Loop caps enforced**: `/review-spec` and `/run-readiness` carry
+  `loop: {max-rounds: 5, on-exhausted: escalate}`. At the cap the judge asks
+  the owner the escalation question (`spec-escalation` → tech lead,
+  `prd-escalation` → PM): **accept** with recorded risks, **extend** once,
+  **upstream** (spec: revise-live / re-ground; pm: reshape the outline), or
+  **stop**; the recommendation comes from facts. `unescalated-exhaustion`,
+  `second-extension`, `uncovered-risk`. Readiness gains `reshape`
+  (→ `/write-outline`) and `stop`.
+- **Two keys**: accepted risks print as `ACCEPTED RISK` from `spec_gate` and
+  `prd_gate`; sign-gate shows them to the decider, whose signature accepts them.
+- **Unblock** (`references/unblock.md`): every spec-lane stuck state with its
+  owner and way out; `walk_check --lane spec` names the state and prints
+  `Unblock:`, the review round against its cap, escalations, and whether each
+  counterpart repo is grounded on the same PRD version.
+- **Resume, never re-ask**: a re-run continues at the first unanswered question.
+
 ### Fixed — the PM lane's asking mechanisms, applied to the spec lane
 
 The spec lane had ported the PM lane's wording but not its structure, so

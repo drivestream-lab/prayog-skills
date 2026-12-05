@@ -100,6 +100,16 @@
       "owner": "product-manager",
       "ask": "always"
     },
+    "prd-escalation": {
+      "lane": "pm",
+      "owner": "product-manager",
+      "ask": "always"
+    },
+    "spec-escalation": {
+      "lane": "spec",
+      "owner": "tech-lead",
+      "ask": "always"
+    },
     "user-visible": {
       "lane": "pm",
       "owner": "product-manager",
@@ -285,7 +295,15 @@
         "answer-questions",
         "revise",
         "draft-rival",
-        "promote"
+        "promote",
+        "reshape",
+        "stop"
+      ],
+      "escalation_choice": [
+        "accept",
+        "extend",
+        "upstream",
+        "stop"
       ],
       "cap_verdict": [
         "in",
@@ -348,7 +366,8 @@
       "review_action": [
         "pass",
         "findings",
-        "back-to-pm"
+        "back-to-pm",
+        "stop"
       ],
       "judge_mode": [
         "new-chat",
@@ -366,7 +385,9 @@
       "answer-questions": "needs-input",
       "revise": "findings",
       "draft-rival": "pass",
-      "promote": "pass"
+      "promote": "pass",
+      "reshape": "reshape",
+      "stop": "failed"
     },
     "ground_outcome": {
       "in": "pass",
@@ -377,7 +398,8 @@
     "review_outcome": {
       "pass": "pass",
       "findings": "findings",
-      "back-to-pm": "product"
+      "back-to-pm": "product",
+      "stop": "failed"
     }
   },
   "stamp_fields": [
@@ -480,6 +502,7 @@
         "pass": "write-prd",
         "findings": "write-prd",
         "needs-input": "run-readiness",
+        "reshape": "write-outline",
         "failed": "stop"
       }
     },
@@ -903,7 +926,12 @@
         "pass": "write-prd",
         "findings": "write-prd",
         "needs-input": "run-readiness",
+        "reshape": "write-outline",
         "failed": "stop"
+      },
+      "loop": {
+        "max-rounds": 5,
+        "on-exhausted": "escalate"
       },
       "forge": {
         "commit_workspace": "required"
@@ -976,6 +1004,10 @@
         "findings": "write-spec",
         "product": "write-prd",
         "failed": "stop"
+      },
+      "loop": {
+        "max-rounds": 5,
+        "on-exhausted": "escalate"
       },
       "forge": {
         "commit_workspace": "optional"

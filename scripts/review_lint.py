@@ -18,6 +18,13 @@ Findings:
                     or an S1 / S7 / S10 FAIL that is not critical (S1 and S7
                     leave a REQ unprovable; S10 is the product boundary)
   unscored-decision S4 does not cover every spec decision
+  round-mismatch    the review, spec and test cases are not on the same round
+  lost-history      the ledger does not keep every earlier round
+  dropped-finding   a FAIL of the previous round is not carried (resolved with a
+                    quote, or still open)
+  unescalated-exhaustion / second-extension / uncovered-risk
+                    the loop reached its cap without the owner's escalation, was
+                    extended twice, or accepts a critical finding without its risk
   leaked-brief      judge mode missing, or a sub-agent brief carrying more than
                     the fixed brief (the author's reasoning must not reach the judge)
   lint-overruled    the recommendation is pass while spec_lint or tests_lint fail
@@ -104,13 +111,43 @@ def lint(path: Path) -> list[str]:
     elif judge["mode"] == "sub-agent" and (judge.get("brief") or "").strip() != BRIEF.format(id=own):
         errs.append(f"leaked-brief: a sub-agent's brief is exactly {BRIEF.format(id=own)!r}; anything more "
                     f"carries the author's context to the judge")
+    # ledger: one round across the package, every earlier round kept, every finding carried
+    cases_m = pm.manifest(cases.read_text(encoding="utf-8"))[0] or {} if cases.is_file() else {}
+    lerrs, rnd, hist = pm.check_ledger(m)
+    errs += lerrs
+    if not (spec_m.get("round") == cases_m.get("round") == rnd):
+        errs.append(f"round-mismatch: review round {rnd}, spec {spec_m.get('round')}, test cases "
+                    f"{cases_m.get('round')}; the review judges the current round of the whole package")
+    if hist:
+        carried = {c.get("row"): c for c in m.get("carried") or [] if isinstance(c, dict)}
+        for f in hist[-1].get("failed") or []:
+            c = carried.get(f)
+            if c is None or c.get("status") not in ("resolved", "still-open"):
+                errs.append(f"dropped-finding: {f} failed in round {rnd - 1}; carry it as resolved (with a quote "
+                            f"of the fix) or still-open")
+            elif c["status"] == "resolved" and pm.blank(c.get("quote")):
+                errs.append(f"dropped-finding: {f} is resolved without a quote of the fix")
+            elif c["status"] == "still-open" and (rows.get(f) or {}).get("verdict") != "FAIL":
+                errs.append(f"dropped-finding: {f} is carried still-open but this round scores it "
+                            f"{(rows.get(f) or {}).get('verdict')}")
     need = "back-to-pm" if s10_fail else "findings" if critical or lint_errs else "pass"
+    answered = {b["id"] for b in pm.question_blocks((repo / "docs/spec" / own / "questions.md").read_text(
+        encoding="utf-8")) if b["fields"].get("answer")} if (repo / "docs/spec" / own / "questions.md").is_file() else set()
+    open_critical = [rid for rid in ROWS if isinstance(rows.get(rid), dict) and rows[rid].get("verdict") == "FAIL"
+                     and rows[rid].get("severity") == "critical"]
+    eerrs, choice = pm.check_escalation(m, rnd=rnd, hist=hist, cap=pm.loop_cap(SKILL), looping=need == "findings",
+                                        answered=answered, open_critical=open_critical)
+    errs += eerrs
+    if choice:
+        need = {"accept": "pass", "extend": "findings", "upstream": "back-to-pm", "stop": "stop"}[choice]
+        if choice == "accept" and lint_errs:
+            errs.append(f"lint-overruled: a lint finding cannot be accepted as a risk ({lint_errs[0]})")
     rec = m.get("recommend") if isinstance(m.get("recommend"), dict) else {}
     action = rec.get("action")
     if action not in pm.vocab("review_action"):
         errs.append(f"bad-manifest: recommend.action {action!r} not in {pm.vocab('review_action')}")
     else:
-        if action == "pass" and lint_errs:
+        if action == "pass" and lint_errs and choice != "accept":
             errs.append(f"lint-overruled: recommend pass while the package fails lint ({lint_errs[0]})")
         elif action != need:
             errs.append(f"wrong-next-step: recommend {action}; the rows require {need} "

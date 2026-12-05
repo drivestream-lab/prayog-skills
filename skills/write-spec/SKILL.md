@@ -98,6 +98,8 @@ Follow these steps in order. They are not advice.
    observable exit criteria and a proof command.
 11. **Write** `spec.md` with its `## manifest`, `manifest.yaml` (JSON form)
    and the ADR files ([references/spec-schema.md](references/spec-schema.md)).
+   `round` is 1 on the first draft; revising after `/review-spec` findings
+   bumps it (`prayog-skills/references/escalation.md`).
 12. **Validate.** Run `python3 prayog-skills/scripts/spec_lint.py
    docs/spec/{id}/spec.md` (it runs `adr_lint.py` on every ADR) and fix
    every finding. Then stop and end the run (§ End of run).

@@ -98,6 +98,10 @@ decision_kinds:
   success:          { lane: pm, owner: product-manager, ask: always }
   promote:          { lane: pm, owner: product-manager, ask: always }
   red-team-skip:    { lane: pm, owner: product-manager, ask: always }
+  # a review loop that reached its cap (workflow node loop.max-rounds) is
+  # never looped again silently: its owner chooses the way out
+  prd-escalation:   { lane: pm, owner: product-manager, ask: always }
+  spec-escalation:  { lane: spec, owner: tech-lead, ask: always }
   user-visible:     { lane: pm, owner: product-manager, ask: on-fail }
   scope:            { lane: pm, owner: product-manager, ask: on-fail }
   interface:        { lane: spec, owner: tech-lead, ask: on-fail }
@@ -144,7 +148,9 @@ manifest:
     row_verdict: [PASS, FAIL, N/A]
     severity: [none, should-fix, critical]
     red_team_verdict: [RIVAL, SKIP]
-    recommend_action: [answer-questions, revise, draft-rival, promote]
+    recommend_action: [answer-questions, revise, draft-rival, promote, reshape, stop]
+    # the way out of an exhausted loop (references/escalation.md)
+    escalation_choice: [accept, extend, upstream, stop]
     # spec lane
     cap_verdict: [in, out]
     contract_role: [provider, consumer, none]
@@ -163,7 +169,7 @@ manifest:
     file_action: [create, modify, delete, inspect]
     proof_kind: [unit, live, inspection]
     case_path: [happy, negative]
-    review_action: [pass, findings, back-to-pm]
+    review_action: [pass, findings, back-to-pm, stop]
     judge_mode: [new-chat, sub-agent]
 
 # Every manifest ends with a handoff. `next` must be the workflow target of
@@ -175,6 +181,8 @@ handoff:
     revise: findings
     draft-rival: pass
     promote: pass
+    reshape: reshape
+    stop: failed
   ground_outcome:
     in: pass
     out: out
@@ -184,6 +192,7 @@ handoff:
     pass: pass
     findings: findings
     back-to-pm: product
+    stop: failed
 
 kinds:
   - initiative
