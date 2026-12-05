@@ -22,8 +22,8 @@ bug still runs this skill; the stamp is tech-lead, not a fake PM).
 
 1. Work item id (`{id}`). If missing, ask (`question-message.md` § Asking):
    options from what exists, with your recommendation, rendered with
-   `python3 prayog-skills/scripts/ask.py show`; show its chat body verbatim,
-   pass its picker payload as is (it **stands on its own**) and **End your
+   `python3 prayog-skills/scripts/ask.py show`; write its chat body verbatim in your
+   reply (the person never sees tool output), then pass its picker payload as is (it **stands on its own**) and **End your
    turn**.
 2. Enough of the ask to choose a kind. Do not invent a kind to skip a gate.
 3. Enforcement profile — `mandate` or `github`.

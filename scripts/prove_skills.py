@@ -305,7 +305,7 @@ def prove_one_renderer(name: str, text: str, errors: list[str]) -> None:
     """Every skill that asks a person anything renders the question with ask.py (no exception)."""
     flat = " ".join(text.split())
     if "question-message.md" in flat:
-        for needle in ("ask.py show", "stands on its own", "End your turn"):
+        for needle in ("ask.py show", "stands on its own", "End your turn", "never sees tool output"):
             if needle not in flat:
                 fail(f"{name}: asks a person but does not render with ask.py (missing {needle!r}; "
                      f"hand-written-question)", errors)

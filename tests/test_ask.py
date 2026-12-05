@@ -31,7 +31,9 @@ class AskTest(unittest.TestCase):
         self.assertIn("## Q1 of 2 — How the save skips sign-in", r.stdout)
         self.assertIn("| **A** | Add the prefix to the public list | one app | the prefix is public |", r.stdout)
         self.assertIn("**Recommendation:** A", r.stdout)
-        picker = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertTrue(r.stdout.startswith("===== 1. WRITE THIS IN YOUR REPLY"))
+        self.assertIn("never sees tool output", r.stdout)
+        picker = json.loads(r.stdout.strip().splitlines()[-2])
         self.assertIn("Recommendation: A", picker["prompt"])
         self.assertIn("pros: one app; cons: the prefix is public", picker["options"][0]["label"])
 
