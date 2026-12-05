@@ -305,7 +305,7 @@ def prove_one_renderer(name: str, text: str, errors: list[str]) -> None:
     """Every skill that asks a person anything renders the question with ask.py (no exception)."""
     flat = " ".join(text.split())
     if "question-message.md" in flat:
-        for needle in ("ask.py check", "in your reply", "stands on its own", "End your turn", "never sees tool output"):
+        for needle in ("ask.py check", "in your reply", "End your turn", "never sees tool output", "Do not call a question tool"):
             if needle not in flat:
                 fail(f"{name}: asks a person but does not ask the ask.py way (missing {needle!r}; "
                      f"hand-written-question)", errors)
@@ -330,9 +330,9 @@ def prove_followups_keep_the_body(name: str, text: str, errors: list[str]) -> No
         write = next((n for n, t in sorted(steps.items()) if t.startswith("**Write")), None)
         if ask is not None:
             ask_text = body.get(ask, "").split(f"\n{ask + 1}. ", 1)[0]
-            for needle in ("ask.py check", "in your reply", "stands on its own", "picker"):
+            for needle in ("ask.py check", "in your reply", "Do not call a question tool"):
                 if needle not in " ".join(ask_text.split()):
-                    fail(f"{name}: 'Ask Q1 only' must write the body in the reply, check it with ask.py check and pass a self-contained picker "
+                    fail(f"{name}: 'Ask Q1 only' must write the body in the reply, check it with ask.py check, and call no question tool "
                          f"(missing {needle!r})", errors)
         if ask is None or each is None:
             fail(f"{name}: asking must be its own numbered Sequence steps ('Ask Q1 only', 'On each answer:') "
@@ -644,8 +644,8 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
     prove_reference(
         "../references/question-message.md",
         ["| Choice | Pros | Cons |", "**Why:**", "**Example to paste:**", "short-question",
-         "in addition", "full body", "One question per message", "no-picker", "**must** call it", "body-not-shown", "log-before-answer", "applies-to",
-         "**Numbering.**", "bad-numbering", "thin-picker", "all-or-nothing", "stands on its own"],
+         "full body", "One question per message", "picker-instead-of-chat", "body-not-shown", "log-before-answer", "applies-to",
+         "**Numbering.**", "bad-numbering", "all-or-nothing"],
         errors,
     )
     if "revise" not in text.lower():

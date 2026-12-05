@@ -18,16 +18,15 @@ facts decide**: when the files settle it, act and say so in one line.
 
 1. **Write the full body in your reply** as chat text (§ Body). The person
    reads your reply, never tool output: a body only a script printed, or a
-   picker with no body before it, is a failed run (`body-not-shown`).
+   is a failed run (`body-not-shown`).
 2. **Check it.** Pipe the same body to `python3 prayog-skills/scripts/ask.py
    check [LOG] <<'EOF' … EOF`. It refuses an incomplete body (no pros and
    cons, no why, a bare id, a wrong heading); on FAIL, write the corrected
    body in your reply and check again.
-3. **Then the picker**: on PASS, call the runtime's question tool with the
-   picker payload `ask.py check` printed, as is. Both, always: the body in
-   chat and the picker. The picker stands on its own — recommendation and why
-   in its prompt, pros and cons in every option label — so a person who reads
-   only the picker can still decide (`thin-picker`).
+3. **No question tool.** Do not call a picker (Cursor `AskQuestion`, Claude
+   Code `AskUserQuestion`, or any other): the person reads the body in chat
+   and replies in chat. A picker call is a failed run
+   (`picker-instead-of-chat`).
 4. **End the turn.** Never write a file in a question turn.
 5. **On each answer:** recap it in one sentence; where the skill keeps a
    questions log, pipe the body with a meta block (the answer and the
@@ -51,24 +50,16 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
 2. **One question per message.** A message with two `Q{n}` headings is a
    failed run.
 3. **The body is visible chat text, in this order:** (a) the full body as
-   text in your reply, (b) then the picker, (c) then end the turn. The
-   person reads the chat, not your files: writing the body only to a file
-   (`questions.md`, a manifest) is a failed run (`body-not-shown`), even when
-   the file is complete. **Do not write the log in a question turn**: the
-   question and the PM's answer are written to the log together, in the
-   turn that receives the answer (`log-before-answer`). Only when the PM
+   text in your reply, (b) then end the turn. The person reads the chat, not
+   your files or tool output: the body only in a file (`questions.md`, a
+   manifest) or only in a script's output is a failed run
+   (`body-not-shown`), even when that copy is complete. **No question
+   tool**: do not call a picker (Cursor `AskQuestion`, Claude Code
+   `AskUserQuestion`); the person replies in chat
+   (`picker-instead-of-chat`). **Do not write the log in a question turn**:
+   the question and the answer are written to the log together, in the turn
+   that receives the answer (`log-before-answer`). Only when the person
    pauses the interview are open questions written with an empty answer.
-   If your runtime has a
-   question tool (a picker with option buttons — e.g. Cursor `AskQuestion`,
-   Claude Code `AskUserQuestion`), you **must** call it for **every**
-   question, right after the chat body, with the option letters and short
-   labels plus a free-text choice. The person chooses there. Asking only in
-   text when a picker exists is a failed run (`no-picker`). The picker is
-   in addition to the chat body, never instead of it. Without a picker, the
-   person replies in chat. **The picker stands on its own**: its prompt
-   carries the *When* line and the *Recommendation* with its why, and each
-   option label carries its pros and cons — someone who reads only the picker
-   can still decide (`thin-picker`).
 4. **End your turn after the question**, and wait for the answer. Do not
    write the artifact in the same turn as a question.
 5. **On the answer:** restate it in one sentence, record it in the skill's
@@ -87,8 +78,8 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
 
 ## Body
 
-You write this body in your reply; `scripts/ask.py check` checks it and
-gives the picker payload — in every skill that asks a person anything, with
+You write this body in your reply; `scripts/ask.py check` checks it — in
+every skill that asks a person anything, with
 no exception. A question not checked by `ask.py` is the one that loses its
 table on Q3 (`hand-written-question`).
 

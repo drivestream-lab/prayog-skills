@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — no question tool: the body in chat, the reply in chat
+
+- In Cursor every question still appeared only in the `AskQuestion` widget,
+  not in chat. Step one: no skill calls a question tool (picker) any more —
+  the body is written in the reply, checked with `ask.py check`, and the
+  person replies in chat (`picker-instead-of-chat`). `ask.py check` no longer
+  prints a picker payload.
+
 ### Fixed — the body is written in chat first; ask.py checks it, then gives the picker
 
 - With `ask.py show` rendering the body, the model treated the tool output
