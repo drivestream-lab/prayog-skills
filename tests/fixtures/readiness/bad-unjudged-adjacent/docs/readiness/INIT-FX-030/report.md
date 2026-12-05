@@ -136,7 +136,7 @@ RIVAL.
         "H1": {
           "verdict": "PASS",
           "severity": "none",
-          "quote": "H1: counted_by actor matches REQ-01; adjacent effect matches D-02"
+          "quote": "H1: counted_by actor matches REQ-01; adjacent effect matches PDC-02"
         }
       },
       "adjacent_checks": [],
@@ -144,8 +144,8 @@ RIVAL.
         {
           "what": "past entries on focus",
           "holds": true,
-          "prose_id": "D-03",
-          "quote": "D-03: accept, the browser owns the list"
+          "prose_id": "PDC-03",
+          "quote": "PDC-03: accept, the browser owns the list"
         }
       ],
       "data_checks": [],
@@ -153,8 +153,8 @@ RIVAL.
         {
           "input": "the name a user submits",
           "holds": true,
-          "prose_id": "D-01",
-          "quote": "D-01 and nfr Security: the name is shown as text"
+          "prose_id": "PDC-01",
+          "quote": "PDC-01 and nfr Security: the name is shown as text"
         }
       ]
     }

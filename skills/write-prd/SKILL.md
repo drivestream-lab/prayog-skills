@@ -66,7 +66,7 @@ Pick the mode, then follow its steps in order. They are not advice.
    `blocks: true` row has an empty `answer`.
 2. **Fold each answer** into the latest `n` only (allowed at `n=4`): the prose,
    a decision row (`source_stage: readiness`, `q`), and every manifest field
-   it changes. **Closing an `OQ-*`:** remove its row and replace **every**
+   it changes. **Closing an `OPQ-*`:** remove its row and replace **every**
    citation of it with the REQ or D that answers it (`dangling-id`).
 3. **Validate** with `prd_lint.py`; fix prose and manifest together.
 4. **Stop.** Next: `/run-readiness`.

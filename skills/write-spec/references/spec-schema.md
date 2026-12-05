@@ -10,11 +10,11 @@ from **this** PRD, this grounding and this repo.
 
 | Section | Content |
 |---|---|
-| `behaviour` | One entry per in-scope REQ (from the grounding): `B-nn`, the REQ id, the behaviour in this repo's terms, its negative paths from the PRD |
+| `behaviour` | One entry per in-scope REQ (from the grounding): `BEH-nn`, the REQ id, the behaviour in this repo's terms, its negative paths from the PRD |
 | `interfaces` | One entry per contract this repo provides or consumes (grounding `contracts`): operation, request and response shape, errors, versioning; existing interfaces it changes |
 | `data` | Entities, fields, ownership and lifetime this initiative adds or changes; migrations; what is kept and for how long (from the PRD's data flows) |
-| `decisions` | Every engineering decision (`SD-nn`) with its kind, disposition and rationale; ADR links for `adr-required`; risk, default and trigger for `deferred-with-default` |
-| `acceptance-tests` | `AT-nn`: one or more per in-scope REQ — given / when / then, and the proof kind (`unit`, `live`, `inspection`) |
+| `decisions` | Every engineering decision (`SDC-nn`) with its kind, disposition and rationale; ADR links for `adr-required`; risk, default and trigger for `deferred-with-default` |
+| `acceptance-tests` | `ACT-nn`: one or more per in-scope REQ — given / when / then, and the proof kind (`unit`, `live`, `inspection`) |
 | `waves` | The waves and their tasks in prose: why this order, what each wave proves |
 | `manifest` | One fenced `json` block (below) |
 
@@ -26,19 +26,19 @@ from **this** PRD, this grounding and this repo.
   "grounding": "docs/grounding/<id>/report.md",
   "round": 1,
   "read": ["../<meta>/docs/prd/<id>.md", "docs/grounding/<id>/report.md"],
-  "behaviour": [{"id": "B-01", "req": "REQ-01"}],
-  "acceptance": [{"id": "AT-01", "req": "REQ-01", "proof": "unit"}],
+  "behaviour": [{"id": "BEH-01", "req": "REQ-01"}],
+  "acceptance": [{"id": "ACT-01", "req": "REQ-01", "proof": "unit"}],
   "interfaces": [{"ctr": "CTR-01", "role": "provider", "operation": "<operation>"}],
   "decisions": [
-    {"id": "SD-01", "kind": "interface", "disposition": "tdd-only", "refs": ["CTR-01"],
-     "resolves": ["G-02"], "decision": "<the decision itself>", "rationale": "<why>", "q": "Q1"},
-    {"id": "SD-02", "kind": "adr", "disposition": "adr-required", "refs": ["REQ-01"],
+    {"id": "SDC-01", "kind": "interface", "disposition": "tdd-only", "refs": ["CTR-01"],
+     "resolves": ["GRI-02"], "decision": "<the decision itself>", "rationale": "<why>", "q": "Q1"},
+    {"id": "SDC-02", "kind": "adr", "disposition": "adr-required", "refs": ["REQ-01"],
      "decision": "<the decision itself>", "adr": "<adr_dir>/adr-0001-<slug>.md", "q": "Q2"},
-    {"id": "SD-03", "kind": "test-policy", "disposition": "deferred-with-default", "refs": ["REQ-02"],
+    {"id": "SDC-03", "kind": "test-policy", "disposition": "deferred-with-default", "refs": ["REQ-02"],
      "decision": "<the decision itself>",
      "risk": "<risk>", "default": "<safe default>", "trigger": "<observable trigger>"}
   ],
-  "traces": [{"req": "REQ-01", "behaviour": ["B-01"], "tasks": ["TASK-W1-01"], "acceptance": ["AT-01"]}],
+  "traces": [{"req": "REQ-01", "behaviour": ["BEH-01"], "tasks": ["TSK-W1-01"], "acceptance": ["ACT-01"]}],
   "handoff": {"stage": "write-spec", "outcome": "pass", "next": "write-tests"}
 }
 ```
@@ -66,7 +66,7 @@ Written as **JSON** (JSON is valid YAML), so stdlib tools read it:
   "stamp": {"contract-version": "3", "skill": "write-spec", "lane": "spec", "role": "tech-lead"},
   "work": [
     {"wave": 1, "tasks": [
-      {"id": "TASK-W1-01", "title": "<title>", "kind": "<work kind>",
+      {"id": "TSK-W1-01", "title": "<title>", "kind": "<work kind>",
        "implements": ["REQ-01"],
        "files": [{"path": "<source_root>/<file>", "action": "modify"}],
        "context": {"prd-sections": ["requirements"], "spec-sections": ["behaviour", "interfaces"],
@@ -82,7 +82,7 @@ Written as **JSON** (JSON is valid YAML), so stdlib tools read it:
 | Field | Rule |
 |---|---|
 | identity | `apiVersion: prayog/v1`, `kind: WorkManifest`, `initiative` is this id; `area` names the fold destination `tests/acceptance/{area}/`; `stamp` carries the contract stamp fields |
-| task `id` | `TASK-W{wave}-{nn}`, unique; the ticket key is `{initiative}/{id}` |
+| task `id` | `TSK-W{wave}-{nn}`, unique; the ticket key is `{initiative}/{id}` |
 | `implements` | in-scope REQ ids |
 | `files` | `action` is a contract `file_action`; `modify`, `delete` and `inspect` paths exist in this repo; `create` paths do not yet (`bad-file-action`) |
 | `context` | what the builder loads, and only that: `spec-sections` exist in `spec.md`, `prd-sections` in the PRD, `code-paths` and `adrs` in this repo (`thin-context`) |

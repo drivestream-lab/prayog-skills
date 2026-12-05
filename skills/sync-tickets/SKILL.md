@@ -37,7 +37,7 @@ Each ticket has:
 
 | Field | Rule |
 |---|---|
-| id | ticket match key `{initiative}/{id}` (example `INIT-1/TASK-W1-01`); match on initiative **and** task id so a retry never duplicates and two initiatives cannot share a ticket |
+| id | ticket match key `{initiative}/{id}` (example `INIT-1/TSK-W1-01`); match on initiative **and** task id so a retry never duplicates and two initiatives cannot share a ticket |
 | title | from the task |
 | kind | from the task / initiative kind |
 | attributes | `attr/*` from the contract (`security`, `performance`, `infrastructure`, `docs`) |
@@ -64,7 +64,7 @@ log the person can open). `skill` is this skill. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | sync-tickets |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | github (writer). mandate: skip — Mandate writes tickets |
 | kind | initiative (or the recorded kind) |
 | repo | the service repo whose manifest is being synced |
@@ -77,7 +77,7 @@ log the person can open). `skill` is this skill. `contract-version` is 3.
 1. **Refuses two-way-sync.** Never two-way. Tracker edits change nothing.
    Never treat the tracker as source of truth.
 2. Match by `{initiative}/{id}`. Never match on task id alone. Two
-   initiatives with the same `TASK-W1-01` are two tickets. Retry never
+   initiatives with the same `TSK-W1-01` are two tickets. Retry never
    duplicates.
 3. One writer per profile: github → this skill; mandate → Mandate.
 4. Do not apply v2 labels. v3 only (`kind/*`, `attr/*`, `hold`, and gate

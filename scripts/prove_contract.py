@@ -648,6 +648,22 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             fail(f"drop point {key!r} names no workflow step (close.drop_points)", errors)
         elif dp.get("outcome") not in ((nodes.get(dp.get("node")) or {}).get("outcomes") or {}):
             fail(f"drop point {key!r} → {dp.get('node')}/{dp.get('outcome')} is not a workflow outcome", errors)
+    ids = contract.get("ids") or {}
+    art = ids.get("artifact") or {}
+    for prefix, a in art.items():
+        if not re.fullmatch(r"[A-Z]{3}", prefix):
+            fail(f"ids.artifact {prefix!r}: artifact ids are three uppercase letters", errors)
+        for k in ("name", "namespace", "minted_by", "lives_in"):
+            if not a.get(k):
+                fail(f"ids.artifact {prefix}: needs {k}", errors)
+        if a.get("lives_in") and a["lives_in"] not in (contract.get("artifacts") or {}):
+            fail(f"ids.artifact {prefix}: lives_in {a['lives_in']!r} is not a contract artifact", errors)
+    names = [a.get("name") for a in art.values()]
+    if len(set(names)) != len(names):
+        fail("ids.artifact: names must be unique", errors)
+    rows = [r for c in (ids.get("checks") or {}).values() for r in c.get("rows") or []]
+    if len(set(rows)) != len(rows) or any(r.split("-")[0] in art for r in rows):
+        fail("ids.checks: rows must be unique and never look like artifact ids", errors)
     item = re.compile((contract.get("item_id") or {}).get("pattern") or "^$")
     for sample in ("INIT-FX-030", "INIT-ORANGE-023", "demo-item-a1b2"):
         if not item.fullmatch(sample):

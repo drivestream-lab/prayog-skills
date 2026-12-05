@@ -49,7 +49,7 @@ Follow these steps in order. They are not advice.
    consumes are the grounding's — no more, no fewer.
 4. **Decisions inventory — before drafting.** Every grounding `engineering`
    item, every contract this repo provides or consumes, and the data the
-   PRD's flows require become decisions `SD-nn` with a spec-lane kind
+   PRD's flows require become decisions `SDC-nn` with a spec-lane kind
    (interface, data-model, module-boundary, adr, test-policy, wave-split) and
    a disposition from [references/adr.md](references/adr.md).
    **Must-ask triggers** decide which are the tech lead's call — not your
@@ -85,13 +85,13 @@ Follow these steps in order. They are not advice.
    accepted ADRs in `adr_dir` and supersede one on the same concern rather
    than add a second (`overlapping-adr`). The spec states every decision in
    full; an ADR adds the architectural rationale, never replaces the decision.
-7. **Behaviour.** One `B-nn` per in-scope REQ, in this repo's terms, with
+7. **Behaviour.** One `BEH-nn` per in-scope REQ, in this repo's terms, with
    the PRD's negative paths. A new decision that drafting surfaces and a
    trigger fires on is asked the same way (steps 5–6), raising `{total}`.
 8. **Interfaces and data.** One interface per contract this repo provides
    or consumes, as decided; the data this initiative adds or changes, with
    ownership, lifetime and migrations.
-9. **Acceptance tests.** At least one `AT-nn` per in-scope REQ: given /
+9. **Acceptance tests.** At least one `ACT-nn` per in-scope REQ: given /
    when / then and the proof kind.
 10. **Waves and tasks.** Self-contained tasks: each names the files it
    touches, the context a builder loads (and only that), its dependencies,

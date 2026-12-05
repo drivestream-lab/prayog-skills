@@ -21,16 +21,16 @@ Every section is required. A section that does not apply says **N/A** and
 | `actors` | Who can act, including ones the brief omitted. | — |
 | `capabilities` | Table: `CAP-{nn}`, capability, journeys. | — |
 | `requirements` | Table: `REQ-{nn}`, CAP, condition/event, observable result, evidence (`unit` / `live` / `inspection`). | No observable result |
-| `journeys` | Table: `J-{nn}`, numbered steps, CAPs. | — |
+| `journeys` | Table: `JRN-{nn}`, numbered steps, CAPs. | — |
 | `negative-paths` | Table: REQ, condition, required behaviour, **why it matters**, for error, empty, unavailable, waiting, repeat, unauthorized, partial. **Waiting** has its own visible state and a bound after which it becomes failure. | Waiting folded into failure |
 | `contracts` | `CTR-{nn}`: provider, consumer, logical operation, field meaning, invariants, errors — or "no new boundary" with why. | Cross-repo or new data destination with no CTR |
 | `nfr` | Security, reliability, performance, observability, privacy, migration/compatibility, rollback, operations: each specified or N/A with why. Every **untrusted input** (anything a user, another system or a file supplies) that is rendered, stored or forwarded states its **handling**. Every **data flow** — data kept or sent anywhere beyond the request (client storage, a server store, a log, a URL, a message to a person, a third party, another repo) — states who can see it, how long it is kept, and its **basis**. | A vague bound ("fast"); an input or a flow with no handling or basis |
 | `constraints` | Hard limits. | — |
 | `non-goals` | Adjacent surface + why not; each adjacent live-PRD line with its effect. | A reversed line not named |
-| `assumptions` | `A-{nn}`: assumption, evidence, dependent REQs, default if false, confirm-by (who, stage), status. | Red-team's assumption missing |
-| `decisions` | `D-{nn}`: decision, options, chosen, **why** (a reason, never only "the brief says"), source (stage + question title). Every answered question, the red-team verdict, and the promote choice. Below the D-rows, the C1–C7 **challenge** table. | Promote without a reason; override that ignores the recommendation |
+| `assumptions` | `ASM-{nn}`: assumption, evidence, dependent REQs, default if false, confirm-by (who, stage), status. | Red-team's assumption missing |
+| `decisions` | `PDC-{nn}`: decision, options, chosen, **why** (a reason, never only "the brief says"), source (stage + question title). Every answered question, the red-team verdict, and the promote choice. Below the D-rows, the C1–C7 **challenge** table. | Promote without a reason; override that ignores the recommendation |
 | `seams` | Actor → repo → what they own. | — |
-| `open-questions` | `OQ-{nn}`: question, owner, blocking, required-by, default. "None" only when spec would not guess a user-visible outcome. | Silent "None" while spec would guess |
+| `open-questions` | `OPQ-{nn}`: question, owner, blocking, required-by, default. "None" only when spec would not guess a user-visible outcome. | Silent "None" while spec would guess |
 | `manifest` | **Last.** One fenced `json` block (§ Manifest). | Contradicts the prose (H1, Critical) |
 
 ## Manifest
@@ -43,11 +43,11 @@ Decisions and the id graph only — never REQ text.
   "read": ["docs/outline/<id>.md", "docs/prd/<other-id>.md"],
   "outline_questions": ["Q1", "Q2"],
   "ids": {
-    "caps": [{"id": "CAP-01", "journeys": ["J-01"]}],
-    "reqs": [{"id": "REQ-01", "cap": "CAP-01", "evidence": "live", "journeys": ["J-01"]}],
-    "journeys": ["J-01"],
+    "caps": [{"id": "CAP-01", "journeys": ["JRN-01"]}],
+    "reqs": [{"id": "REQ-01", "cap": "CAP-01", "evidence": "live", "journeys": ["JRN-01"]}],
+    "journeys": ["JRN-01"],
     "contracts": [{"id": "CTR-01", "provider": "<service-a>", "consumer": "<service-b>"}],
-    "open_questions": [{"id": "OQ-01", "owner": "PM", "blocking": false, "required_by": "spec", "default": "…"}]
+    "open_questions": [{"id": "OPQ-01", "owner": "PM", "blocking": false, "required_by": "spec", "default": "…"}]
   },
   "negative_paths": {"CAP-01": {
     "error": "REQ-02", "empty": "n/a: why", "unavailable": "REQ-02",
@@ -55,17 +55,17 @@ Decisions and the id graph only — never REQ text.
     "unauthorized": "n/a: no accounts", "partial": "n/a: why"}},
   "success": {"counted_by": "actor", "counted": "…", "threshold": "…", "window": "…", "lands_in": "CTR-01"},
   "data_flows": [{"data": "<what>", "from": "<actor or system>", "to": "server-store",
-                  "who_can_see": "<who>", "retention": "<how long>", "basis": "not-personal", "decision": "D-04"}],
+                  "who_can_see": "<who>", "retention": "<how long>", "basis": "not-personal", "decision": "PDC-04"}],
   "untrusted_input": [{"input": "<what a user or system supplies>", "used_where": "<rendered / stored / forwarded where>",
-                       "handling": "escaped", "decision": "D-05"}],
+                       "handling": "escaped", "decision": "PDC-05"}],
   "nfr": {"areas": {"security": "specified", "reliability": "specified", "performance": "specified",
                     "observability": "specified", "privacy": "specified", "migration": "n/a",
                     "rollback": "specified", "operations": "specified"}},
-  "adjacent": [{"prd": "<other-id>", "line": "quoted line", "effect": "reversed-in-part", "decision": "D-02"}],
-  "exposures": [{"what": "…", "who": "…", "decision": "D-03"}],
-  "assumptions": [{"id": "A-01", "evidence": "none", "kills_shape": true,
+  "adjacent": [{"prd": "<other-id>", "line": "quoted line", "effect": "reversed-in-part", "decision": "PDC-02"}],
+  "exposures": [{"what": "…", "who": "…", "decision": "PDC-03"}],
+  "assumptions": [{"id": "ASM-01", "evidence": "none", "kills_shape": true,
                    "confirm_by": {"who": "<role>", "stage": "spike"}, "status": "open"}],
-  "decisions": [{"id": "D-01", "kind": "shape", "source_stage": "outline", "q": "Q1"}],
+  "decisions": [{"id": "PDC-01", "kind": "shape", "source_stage": "outline", "q": "Q1"}],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked",
                 "C5": "asked", "C6": "asked", "C7": "asked"},
   "promote": null,
@@ -111,14 +111,14 @@ supersedes records in `non-goals` what happens if that initiative lands first
 ## Self-contained
 
 A candidate never cites another candidate or a walk-time paper for meaning:
-copy what it needs. An `OQ-*` closed on revise is replaced everywhere it was
+copy what it needs. An `OPQ-*` closed on revise is replaced everywhere it was
 cited. An id from **another PRD** is written with its full initiative id
 (`INIT-XXX-005 REQ-02`), never `005 REQ-02`.
 
 ## Ids
 
-Shapes follow `prayog-skills/references/id-conventions.md` (two digits):
-`CAP-{nn}`, `REQ-{nn}`, `J-{nn}`, `CTR-{nn}`, `OQ-{nn}`, `A-{nn}`, `D-{nn}`.
+Shapes follow `prayog-skills/references/ids.md` (three letters, two digits):
+`CAP-{nn}`, `REQ-{nn}`, `JRN-{nn}`, `CTR-{nn}`, `OPQ-{nn}`, `ASM-{nn}`, `PDC-{nn}`.
 Never renumber after promote; retire instead.
 
 ## Size

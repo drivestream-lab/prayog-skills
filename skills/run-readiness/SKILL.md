@@ -233,16 +233,16 @@ counts, handover, comparison, recommendation with numbered reasons),
        "holds": false, "prose_id": "REQ-01", "quote": "REQ-01 changes what the quoted line forbids"}
     ],
     "exposure_checks": [
-      {"what": "the exposure as the candidate names it", "holds": true, "prose_id": "D-03", "quote": "…"}
+      {"what": "the exposure as the candidate names it", "holds": true, "prose_id": "PDC-03", "quote": "…"}
     ],
     "data_checks": [
-      {"data": "<as the candidate names it>", "to": "server-store", "holds": true, "prose_id": "D-04", "quote": "…"}
+      {"data": "<as the candidate names it>", "to": "server-store", "holds": true, "prose_id": "PDC-04", "quote": "…"}
     ],
     "input_checks": [
       {"input": "<as the candidate names it>", "holds": true, "prose_id": "REQ-02", "quote": "…"}
     ],
     "pending_decisions": [
-      {"n": 2, "decision": "D-03", "q": "Q2"}
+      {"n": 2, "decision": "PDC-03", "q": "Q2"}
     ]}
   ],
   "red_team": {"verdict": "RIVAL", "rival_shape": "…", "same_job": true, "assumption": "…",

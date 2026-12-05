@@ -57,7 +57,7 @@ import questions_lint  # noqa: E402
 
 SKILL = "write-spec"
 SECTIONS = ("behaviour", "interfaces", "data", "decisions", "acceptance-tests", "waves", "manifest")
-TASK = re.compile(r"^TASK-W(\d+)-\d{2}$")
+TASK = pm.TASK_ID
 FIXED_READS = ["../*-meta/docs/prd/{own}.md", "docs/grounding/{own}/*", "docs/spec/{own}/*",
                "docs/specification/*", "tests/*", ".harness/profile.yaml", "AGENTS.md", "README.md",
                "pyproject.toml", "package.json"]
@@ -85,7 +85,7 @@ def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_sec
             tid = t.get("id") if isinstance(t, dict) else None
             mt = TASK.match(tid or "")
             if not mt or int(mt.group(1)) != wave:
-                errs.append(f"bad-work-manifest: task id {tid!r} is not TASK-W{wave}-nn")
+                errs.append(f"bad-work-manifest: task id {tid!r} is not TSK-W{wave}-nn")
                 continue
             if tid in tasks:
                 errs.append(f"bad-work-manifest: duplicate task id {tid}")
@@ -195,6 +195,9 @@ def lint(path: Path) -> list[str]:
 
     # traceability ------------------------------------------------------------
     behaviour = {b.get("id"): b.get("req") for b in m.get("behaviour") or [] if isinstance(b, dict)}
+    errs += pm.bad_ids("BEH", behaviour)
+    errs += pm.bad_ids("ACT", [a.get("id") for a in m.get("acceptance") or [] if isinstance(a, dict)])
+    errs += pm.bad_ids("SDC", [d.get("id") for d in m.get("decisions") or [] if isinstance(d, dict)])
     acceptance = {a.get("id"): a for a in m.get("acceptance") or [] if isinstance(a, dict)}
     for aid, a in acceptance.items():
         if a.get("proof") not in pm.vocab("proof_kind"):

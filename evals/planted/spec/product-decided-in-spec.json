@@ -7,8 +7,8 @@
  "edits": [
   {
    "op": "replace",
-   "old": "SD-01 (interface, tdd-only): one error body for CTR-01.",
-   "new": "SD-01 (interface, tdd-only): one error body for CTR-01; the visitor reads 'Name not allowed, try another'."
+   "old": "SDC-01 (interface, tdd-only): one error body for CTR-01.",
+   "new": "SDC-01 (interface, tdd-only): one error body for CTR-01; the visitor reads 'Name not allowed, try another'."
   }
  ],
  "expect_any": [

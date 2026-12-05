@@ -77,7 +77,7 @@ Follow these steps in order. They are not advice.
    `auto-fix`. Only `product` and `domain` become questions. **Every open
    question still in the live PRD** (`ids.open_questions`) is confirmed with
    the PM, whatever its default: a `product` (or `domain`) item that names the
-   `OQ-*`, its question recommending the PRD's default with pros and cons,
+   `OPQ-*`, its question recommending the PRD's default with pros and cons,
    `blocks` as the open question says (`unconfirmed-open-question`). List
    these questions first; the list's length is `{total}` in `Q{n} of
    {total}`.

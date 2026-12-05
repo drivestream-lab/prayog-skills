@@ -14,6 +14,13 @@ the lane of the skill that wrote the artifact (`pm`, `spec`, `implement`,
 `ops`). A stamp whose `skill` or `lane` disagrees with the contract is
 `bad-stamp-lane`.
 
+## Ids
+
+Artifact ids are three letters, a hyphen and two digits (`CAP-01`, `GRI-02`,
+`TSK-W1-03`); every prefix, its name and the skill that mints it are in
+`prayog-skills/references/ids.md`, generated from the contract's `ids`.
+Validators build their id patterns from the same block (`bad-id`).
+
 ## Shared fields
 
 | Key | Rule |

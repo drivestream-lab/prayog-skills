@@ -51,6 +51,7 @@ def build() -> dict:
                   for name, node in (workflow.get("nodes") or {}).items()},
         "skill_roles": skill_roles(workflow),
         "item_id": contract["item_id"],
+        "ids": contract["ids"],
         "drop_points": contract["close"]["drop_points"],
     }
 
@@ -69,16 +70,45 @@ def render() -> str:
     return json.dumps(build(), indent=2, sort_keys=False) + "\n"
 
 
+IDS_DOC = ROOT / "references" / "ids.md"
+
+
+def render_ids() -> str:
+    """references/ids.md: the v3 id registry as a reading aid (generated; edit the contract)."""
+    ids = yaml.safe_load((ROOT / "delivery-contract.yaml").read_text(encoding="utf-8"))["ids"]
+    out = ["# Ids (v3)", "",
+           "Generated from `delivery-contract.yaml` `ids` by `scripts/gen_contract_lock.py` — edit the contract,",
+           "not this file. Validators build every id pattern from the same block.", "",
+           "## Artifact ids — three letters, a hyphen, two digits", "",
+           "| Id | Name | Namespace | Minted by | Lives in |", "|---|---|---|---|---|"]
+    for prefix, a in ids["artifact"].items():
+        shape = a.get("format", "{prefix}-{nn}").replace("{prefix}", prefix)
+        out.append(f"| `{shape}` | {a['name']} | {a['namespace']} | `/{a['minted_by']}` | {a['lives_in']} |")
+    q = ids["question"]
+    out += ["", "## Questions", "", f"`{q['format']}` — {q['name']}; ids run on across rounds.", "",
+            "## Check and rubric rows", "", "| Rows | Name | Skill |", "|---|---|---|"]
+    for k, c in ids["checks"].items():
+        out.append(f"| {c['rows'][0]}–{c['rows'][-1]} | {c['name']} | `/{c['skill']}` |")
+    f = ids["file"]["adr"]
+    out += ["", "## Files", "", f"`{f['format']}` — {f['name']}.", "",
+            "In anything a person reads, an id carries its name the first time it appears:",
+            "`CTR-03 (contract: …)` or `contract CTR-03`.", ""]
+    return "\n".join(out)
+
+
 def main(argv: list[str]) -> int:
-    text = render()
+    text, ids = render(), render_ids()
     if argv[1:] == ["--check"]:
-        if not LOCK.is_file() or LOCK.read_text(encoding="utf-8") != text:
-            print("FAIL  delivery-contract.lock.json is stale; run scripts/gen_contract_lock.py")
+        stale = [p.name for p, t in ((LOCK, text), (IDS_DOC, ids))
+                 if not p.is_file() or p.read_text(encoding="utf-8") != t]
+        if stale:
+            print(f"FAIL  {', '.join(stale)} stale; run scripts/gen_contract_lock.py")
             return 1
-        print("PASS  delivery-contract.lock.json matches the contract and workflow")
+        print("PASS  delivery-contract.lock.json and references/ids.md match the contract and workflow")
         return 0
     LOCK.write_text(text, encoding="utf-8")
-    print(f"wrote {LOCK.name}")
+    IDS_DOC.write_text(ids, encoding="utf-8")
+    print(f"wrote {LOCK.name} and references/{IDS_DOC.name}")
     return 0
 
 

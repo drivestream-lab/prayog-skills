@@ -37,15 +37,15 @@ example from **this** PRD and this repo; this file states rules only.
      "evidence": [{"path": "<source_root>/<file>", "symbol": "<handler>"}]}
   ],
   "items": [
-    {"id": "G-01", "route": "product", "refs": ["REQ-02"], "text": "<the open item>",
+    {"id": "GRI-01", "route": "product", "refs": ["REQ-02"], "text": "<the open item>",
      "q": "Q1", "changes_prd": false},
-    {"id": "G-02", "route": "engineering", "refs": ["CTR-01"], "text": "<the open item>",
+    {"id": "GRI-02", "route": "engineering", "refs": ["CTR-01"], "text": "<the open item>",
      "for_spec": "<the decision /write-spec must make>"},
-    {"id": "G-03", "route": "auto-fix", "refs": ["REQ-01"], "text": "<the open item>",
+    {"id": "GRI-03", "route": "auto-fix", "refs": ["REQ-01"], "text": "<the open item>",
      "fix": "<what was or must be corrected>"}
   ],
   "programme_repos": ["<this repo>", "<another repo of the programme>"],
-  "harness": {"command": "<the repo's test command>", "runs_acceptance": false, "item": "G-04"},
+  "harness": {"command": "<the repo's test command>", "runs_acceptance": false, "item": "GRI-04"},
   "verdict": "in",
   "handoff": {"stage": "ground-prd", "outcome": "pass", "next": "write-spec"}
 }
@@ -59,7 +59,7 @@ example from **this** PRD and this repo; this file states rules only.
 | `evidence[]` | `{path, symbol}`: the path exists in this clone (`missing-path`) and the symbol occurs in that file (`phantom-symbol`) |
 | `searched[]` | for an in id with no evidence: existing paths you looked in (`unsearched`) |
 | `why` | required for `out` |
-| `items[]` | every open question still in the live PRD has a `product` (or `domain`) item naming its `OQ-*` and a question recommending the PRD's default (`unconfirmed-open-question`). `route` is a contract `route`. `product` / `domain` name their `q` in `questions.md` (`unasked-product`) and `changes_prd`; `engineering` names `for_spec`; `auto-fix` names `fix`. Every question in `questions.md` belongs to a product or domain item (`misrouted`) |
+| `items[]` | every open question still in the live PRD has a `product` (or `domain`) item naming its `OPQ-*` and a question recommending the PRD's default (`unconfirmed-open-question`). `route` is a contract `route`. `product` / `domain` name their `q` in `questions.md` (`unasked-product`) and `changes_prd`; `engineering` names `for_spec`; `auto-fix` names `fix`. Every question in `questions.md` belongs to a product or domain item (`misrouted`) |
 | `programme_repos` | the programme's repos from meta's service catalog, this repo included (`bad-programme`); a contract party not in it is an outside system |
 | `harness` | `command` (the repo's test command) and `runs_acceptance` (does it collect `tests/acceptance/`?); when `false`, `item` names the engineering item carrying the fix (`harness-gap`) |
 | `verdict` | contract `ground_verdict`, as derived (`wrong-verdict`) |

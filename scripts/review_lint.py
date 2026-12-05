@@ -48,8 +48,8 @@ import tests_lint  # noqa: E402
 
 SKILL = "review-spec"
 SECTIONS = ("summary", "rows", "recommendation", "manifest")
-ROWS = [f"S{i}" for i in range(1, 11)]
-ANCHOR = re.compile(r"\bS(?:10|[1-9])\b")
+ROWS = pm.check_rows("S")
+ANCHOR = re.compile(r"\b(?:" + "|".join(sorted(ROWS, key=len, reverse=True)) + r")\b")
 BRIEF = "Run /review-spec {id}. Read only the files your read scope allows; you have no other context."
 CRITICAL_WHY = {"S1": "a REQ is not built or tested as written", "S7": "a wave cannot prove its REQs",
                 "S10": "a product decision made by engineering"}

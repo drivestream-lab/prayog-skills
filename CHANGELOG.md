@@ -7,6 +7,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — one v3 id standard
+
+- **Registry in the contract** (`ids`): every artifact id prefix with its
+  name, namespace, minting skill and artifact; the question heading; the check
+  and rubric rows; the ADR file name. The lock carries it and
+  `references/ids.md` is generated from it (`gen_contract_lock.py --check`
+  covers both). Validators build every id pattern from it — the five
+  hardcoded, diverging lists are gone; `bad-id` for an id outside its shape.
+- **Three-letter artifact ids**: `CAP`, `REQ`, `CTR` unchanged; `J→JRN`,
+  `OQ→OPQ`, `A→ASM`, `D→PDC`, `G→GRI` (no longer clashes with checks G1–G7),
+  `B→BEH`, `SD→SDC`, `AT→ACT`, `TC→TCS`, `TASK→TSK` (`TSK-W{wave}-{nn}`).
+  Questions stay `Q{n} of {total}`; rubric rows stay `C1…`, `R1…`, `S1…`.
+- **Ids carry their name** on first mention in anything a person reads
+  (`question-message.md`; `unnamed-id` in questions logs).
+- Removed: the v2 `references/id-conventions.md` and `docs/id-map.md`.
+- Fixed: the spec-lane walk record listed its own repo as a counterpart when
+  run with a relative path.
+
 ### Added — rounds, escalation and unblocking (both lanes)
 
 - **Round ledger** (`references/escalation.md`): artifacts in an author ↔ judge
