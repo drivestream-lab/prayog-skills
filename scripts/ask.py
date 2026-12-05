@@ -5,12 +5,13 @@ The model writes the question body **in its reply** — the person reads chat,
 never tool output — and then pipes the same text here. The script checks the
 body has the full shape (heading, question, When, the options table with pros
 and cons, the example, the recommendation and its why, ids named) and only
-says PASS. No question tool: the person replies in chat.
+prints the picker payload: only the choices and the recommended one. The
+reasons stay in chat, so the picker never stands in for the body.
 
   ask.py check [LOG] < body.md
-      Check the body you have just written in your reply. On PASS, end your
-      turn (no question tool). On FAIL, write the corrected body in your
-      reply and run again. LOG (the skill's questions log) checks the id continues it.
+      Check the body you have just written in your reply. On PASS, call the
+      runtime's question tool with the printed payload as is, then end your
+      turn. On FAIL, write the corrected body in your reply and run again. LOG (the skill's questions log) checks the id continues it.
   ask.py record LOG < answered.md
       The same body followed by a meta block with the answer; appends the
       question to LOG in the persisted shape and runs questions_lint on LOG.
@@ -116,6 +117,15 @@ def parse(text: str) -> tuple[dict, list[str]]:
     return q, []
 
 
+def picker(q: dict, n: int) -> dict:
+    """The picker payload: only the choices and which one is recommended — the reasons stay in chat."""
+    rec = q["recommendation"]
+    return {"title": f"Q{n} of {q['total']} — {q['title']}",
+            "prompt": f"{cell(q['question'])} Recommended: {rec}",
+            "options": [{"id": o["id"], "label": f"{o['id']} — {cell(o['text'])}" + (" (recommended)" if o["id"] == rec else "")}
+                        for o in q["options"]] + [{"id": "other", "label": "Other — in your own words"}]}
+
+
 def persisted(q: dict, n: int) -> str:
     opts = "\n".join(f"  - {o['id']}: {cell(o['text'])}. Pros: {cell(o['pros'])}. Cons: {cell(o['cons'])}."
                      for o in q["options"])
@@ -138,7 +148,8 @@ def persisted(q: dict, n: int) -> str:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[1] not in ("check", "record") or (argv[1] == "record" and len(argv) < 3):
+    if len(argv) < 2 or argv[1] not in ("check", "record") or (argv[1] == "record" and len(argv) < 3) \
+            or any(a in ("-h", "--help") for a in argv[1:]):
         print(__doc__)
         return 2
     log = Path(argv[2]) if len(argv) > 2 else None
@@ -155,7 +166,9 @@ def main(argv: list[str]) -> int:
         return 1
     if argv[1] == "check":
         print("PASS  the body is complete. It must already be in your reply (the person never sees tool output;")
-        print("      if it is not, write it now). Do not call a question tool. End your turn; the person replies in chat.")
+        print("      if it is not, write it now). Then call the question tool with this payload as is — it lists only")
+        print("      the choices and the recommended one; the pros, cons and why stay in chat. Then end your turn:")
+        print(json.dumps(picker(q, n), ensure_ascii=False))
         return 0
     text = log.read_text(encoding="utf-8") if log.is_file() else f"# Questions — {log.parent.name}\n\n"
     sep = "" if text.endswith("\n\n") else ("\n" if text.endswith("\n") else "\n\n")

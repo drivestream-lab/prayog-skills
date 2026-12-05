@@ -1,7 +1,8 @@
-"""ask.py checks the body written in chat, no picker; record writes the log."""
+"""ask.py checks the body written in chat, then gives a slim picker; record writes the log."""
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 import tempfile
@@ -44,11 +45,20 @@ def run(*args: str, text: str) -> subprocess.CompletedProcess:
 
 
 class AskTest(unittest.TestCase):
-    def test_check_passes_a_full_body_and_says_no_question_tool(self) -> None:
+    def test_check_passes_a_full_body_and_prints_a_slim_picker(self) -> None:
         r = run("check", text=BODY)
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("never sees tool output", r.stdout)
-        self.assertIn("Do not call a question tool", r.stdout)
+        picker = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertEqual(picker["title"], "Q1 of 2 — How the save skips sign-in")
+        self.assertIn("Recommended: A", picker["prompt"])
+        self.assertEqual(picker["options"][0]["label"], "A — Add the prefix to the public list (recommended)")
+        self.assertNotIn("pros", json.dumps(picker).lower())
+
+    def test_help_prints_usage(self) -> None:
+        r = run("record", "--help", text="")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("ask.py check", r.stdout)
 
     def test_check_refuses_a_short_body(self) -> None:
         short = BODY.replace("| **A** | Add the prefix to the public list | one app | the prefix is public |",

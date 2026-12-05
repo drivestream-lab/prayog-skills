@@ -61,7 +61,9 @@ Follow these steps in order. They are not advice.
    extend once / upstream / stop from `escalation.md`, recommendation from
    the facts there. Write the full body in your reply (the person never
    sees tool output), pipe the same body to `python3
-   prayog-skills/scripts/ask.py check`, and **End your turn** — **Do not call a question tool** (no picker, e.g. no Cursor `AskQuestion`): the person reads the body in chat and replies in chat. On
+   prayog-skills/scripts/ask.py check`, call the question tool with the payload it prints —
+   the picker lists only the choices and the recommended one (`fat-picker`) — and
+   **End your turn**. On
    the answer, record `escalation`; the action follows the choice
    (`unescalated-exhaustion`).
 8. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).

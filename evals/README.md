@@ -9,7 +9,7 @@ Start: the PM lane. Harness: `scripts/eval/` (stdlib only).
 | Dimension | Question | Grader |
 |---|---|---|
 | Artifact validity | Do the files pass the lane validators? | `artifact_grader.py` (outline_lint, prd_lint, questions_lint, readiness_lint) |
-| Turn discipline | One question per message, full body in chat, picker when the runtime has one, no artifact or log write before the answer, read scope kept | `trace_grader.py` on the transcript |
+| Turn discipline | One question per message, full body in chat, then a slim picker (choices and the recommended one) when the runtime has one, no artifact or log write before the answer, read scope kept | `trace_grader.py` on the transcript |
 | Decision ownership | Were the owner's `ask: always` decisions put to the owner? | `must_ask.py` (expected kinds per case) |
 | Judge quality | Does `/run-readiness` catch defects only a judge can see? | `planted.py` (lint-clean candidates with a planted defect) |
 | Cost | Turns and tokens | from the transcript |
