@@ -5,13 +5,12 @@ The model writes the question body **in its reply** — the person reads chat,
 never tool output — and then pipes the same text here. The script checks the
 body has the full shape (heading, question, When, the options table with pros
 and cons, the example, the recommendation and its why, ids named) and only
-then prints the picker payload. No body in chat, no picker.
+says PASS. No question tool: the person replies in chat.
 
   ask.py check [LOG] < body.md
-      Check the body you have just written in your reply. On PASS it prints
-      the picker payload: pass it to the runtime's question tool as is, then
-      end your turn. On FAIL, write the corrected body in your reply and run
-      again. LOG (the skill's questions log) checks the id continues it.
+      Check the body you have just written in your reply. On PASS, end your
+      turn (no question tool). On FAIL, write the corrected body in your
+      reply and run again. LOG (the skill's questions log) checks the id continues it.
   ask.py record LOG < answered.md
       The same body followed by a meta block with the answer; appends the
       question to LOG in the persisted shape and runs questions_lint on LOG.
@@ -117,16 +116,6 @@ def parse(text: str) -> tuple[dict, list[str]]:
     return q, []
 
 
-def picker(q: dict, n: int) -> dict:
-    """The picker payload: it stands on its own (recommendation and why in the prompt, pros and cons per option)."""
-    return {"title": f"Q{n} of {q['total']} — {q['title']}",
-            "prompt": f"{cell(q['question'])} When: {cell(q['scenario'])} "
-                      f"Recommendation: {q['recommendation']} — {cell(q['why'])}",
-            "options": [{"id": o["id"], "label": f"{o['id']} — {cell(o['text'])} (pros: {cell(o['pros'])}; "
-                                                 f"cons: {cell(o['cons'])})"} for o in q["options"]]
-            + [{"id": "other", "label": "Other — in your own words"}]}
-
-
 def persisted(q: dict, n: int) -> str:
     opts = "\n".join(f"  - {o['id']}: {cell(o['text'])}. Pros: {cell(o['pros'])}. Cons: {cell(o['cons'])}."
                      for o in q["options"])
@@ -165,10 +154,8 @@ def main(argv: list[str]) -> int:
             print(f"      {e}")
         return 1
     if argv[1] == "check":
-        print("PASS  the body is complete. It must already be in your reply above (the person never sees tool")
-        print("      output; if it is not, write it now). Then call the question tool with this payload, then end")
-        print("      your turn:")
-        print(json.dumps(picker(q, n), ensure_ascii=False))
+        print("PASS  the body is complete. It must already be in your reply (the person never sees tool output;")
+        print("      if it is not, write it now). Do not call a question tool. End your turn; the person replies in chat.")
         return 0
     text = log.read_text(encoding="utf-8") if log.is_file() else f"# Questions — {log.parent.name}\n\n"
     sep = "" if text.endswith("\n\n") else ("\n" if text.endswith("\n") else "\n\n")

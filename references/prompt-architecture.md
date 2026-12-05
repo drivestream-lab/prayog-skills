@@ -55,7 +55,7 @@ A skill prompt makes behaviour concrete, so model habits have no room:
   sub-agent with only the artifacts — never in the conversation that
   authored them. Same-context judging grades the author's memory, not the
   document.
-- **Turn discipline** (one question per turn, body in chat, picker, log
+- **Turn discipline** (one question per turn, body in chat, no picker, log
   only with the answer) is visible only in the transcript; validators
   cannot check it. Evals score it from the turn trace.
 - **Manifest honesty** is a rubric row: a manifest that says `stands` for a

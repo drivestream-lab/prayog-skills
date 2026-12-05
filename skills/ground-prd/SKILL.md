@@ -87,18 +87,16 @@ Follow these steps in order. They are not advice.
    option's pros and cons, the example, the recommendation and why) — the
    person never sees tool output, only your reply (`body-not-shown`);
    (b) pipe that same body to `python3 prayog-skills/scripts/ask.py check docs/grounding/{id}/questions.md <<'EOF' … EOF`; on FAIL write the
-   corrected body in your reply and run again; (c) on PASS call your
-   runtime's question tool with the picker payload it printed, as is — the
-   picker **stands on its own** (`thin-picker`, `no-picker`); (d) **End your
-   turn**. Body in chat and picker, always both. Never call a write tool in the same turn as a
+   corrected body in your reply and run again; (c) on PASS
+   **End your turn** — **Do not call a question tool** (no picker, e.g. no Cursor `AskQuestion`): the person reads the body in chat and replies in chat (`picker-instead-of-chat`). Never call a write tool in the same turn as a
    question. `blocks: true` only when `/write-spec` would otherwise guess
    what a user sees, is refused, or keeps after a failure.
 8. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer, `raiser`, `blocks`,
    `round`, `applies-to`) to `python3 prayog-skills/scripts/ask.py record docs/grounding/{id}/questions.md`
    — it writes the log and runs `questions_lint.py` — and fix every finding;
    then ask the next question
-   **with the full body again**, exactly like Q1 — written in your reply, `ask.py check`, the
-   picker, **End your turn**. Q2 and every later question carry the same full
+   **with the full body again**, exactly like Q1 — written in your reply, `ask.py check`, **End your
+   turn**, no question tool. Q2 and every later question carry the same full
    body as Q1 (`short-question`). **One question per turn**: never two
    questions in one message.
    Mark the item `changes_prd: true` when the answer changes what the PRD
@@ -125,13 +123,11 @@ format. Declare every file read in the manifest `read` list.
 Use `prayog-skills/references/question-message.md` for **every** question
 — read it before Q1: full body in chat (question, scenario and example
 built from **this** PRD and this repo, options with pros and cons,
-recommendation and why), then the runtime's question tool, then end the
+recommendation and why), then end the
 turn. Q2 and every later question
 carry the same full body as Q1 (table with pros and cons, example,
 recommendation and why); a shorter follow-up is a failed run
-(`short-question`). If your runtime has a question tool, call it for every
-question after the chat body so the person can pick (`no-picker`); it never
-replaces the body. `raiser` is `tech-lead`. At most 10 questions.
+(`short-question`). **Do not call a question tool** (no picker, e.g. no Cursor `AskQuestion`): the person reads the body in chat and replies in chat (`picker-instead-of-chat`). `raiser` is `tech-lead`. At most 10 questions.
 
 ## Verdict and next step
 
