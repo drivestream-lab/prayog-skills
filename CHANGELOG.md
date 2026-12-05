@@ -7,24 +7,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Fixed — the chat body reaches the person, not only the picker
+### Fixed — the body is written in chat first; ask.py checks it, then gives the picker
 
-- In the walk, ground-prd ran `ask.py show` and called the picker straight
-  after: the body stayed in the tool output, which the person never sees.
-  `ask.py show` now prints numbered steps (1. write this in your reply,
-  2. then the picker payload, 3. end your turn), and every asking skill and
-  `question-message.md` § Asking say the person never sees tool output — a
-  picker with no chat text before it is `body-not-shown`. prove requires it
-  in every asking skill.
+- With `ask.py show` rendering the body, the model treated the tool output
+  as shown and went straight to the picker (Cursor): the person saw only the
+  picker. Now the model **writes the body in its reply first**, pipes the same
+  text to `ask.py check`, and only a PASS prints the picker payload — no body
+  in chat, no picker. `ask.py record` takes the same body plus a meta block
+  with the answer. `show` is gone.
 
 ### Fixed — one renderer for every question to a person
 
-- **`scripts/ask.py`**: the model writes a question as JSON; `ask.py show`
-  refuses an incomplete one (no pros and cons, no why, a bare id) and prints
-  the full chat body and the picker payload; `ask.py record` appends the
-  answered question to the log in the persisted shape and runs
-  `questions_lint`. Q1 and Q9 have the same body on any model — the prompt
-  no longer has to hold the format (write-spec lost the table after Q3).
+- **`scripts/ask.py`**: `ask.py check` refuses an incomplete question body
+  (no pros and cons, no why, a bare id, a wrong heading) and prints the picker
+  payload; `ask.py record` appends the answered question to the log in the
+  persisted shape and runs `questions_lint` (write-spec lost the table after
+  Q3).
 - **The picker stands on its own** in every asking skill: its prompt carries
   the recommendation and why, each option label its pros and cons — the
   PM-lane rule, now rendered rather than requested.

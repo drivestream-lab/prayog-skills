@@ -305,9 +305,9 @@ def prove_one_renderer(name: str, text: str, errors: list[str]) -> None:
     """Every skill that asks a person anything renders the question with ask.py (no exception)."""
     flat = " ".join(text.split())
     if "question-message.md" in flat:
-        for needle in ("ask.py show", "stands on its own", "End your turn", "never sees tool output"):
+        for needle in ("ask.py check", "in your reply", "stands on its own", "End your turn", "never sees tool output"):
             if needle not in flat:
-                fail(f"{name}: asks a person but does not render with ask.py (missing {needle!r}; "
+                fail(f"{name}: asks a person but does not ask the ask.py way (missing {needle!r}; "
                      f"hand-written-question)", errors)
 
 
@@ -330,9 +330,9 @@ def prove_followups_keep_the_body(name: str, text: str, errors: list[str]) -> No
         write = next((n for n, t in sorted(steps.items()) if t.startswith("**Write")), None)
         if ask is not None:
             ask_text = body.get(ask, "").split(f"\n{ask + 1}. ", 1)[0]
-            for needle in ("ask.py show", "stands on its own", "picker"):
+            for needle in ("ask.py check", "in your reply", "stands on its own", "picker"):
                 if needle not in " ".join(ask_text.split()):
-                    fail(f"{name}: 'Ask Q1 only' must render with ask.py show and pass a self-contained picker "
+                    fail(f"{name}: 'Ask Q1 only' must write the body in the reply, check it with ask.py check and pass a self-contained picker "
                          f"(missing {needle!r})", errors)
         if ask is None or each is None:
             fail(f"{name}: asking must be its own numbered Sequence steps ('Ask Q1 only', 'On each answer:') "
