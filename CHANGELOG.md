@@ -7,17 +7,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Fixed — the PM-lane question turn: body, picker, nothing in between
+### Changed — questions in chat only: no picker
 
-- Walk transcripts: in the PM lane the model wrote ~2,000 characters of body
-  right before every `AskQuestion`; in the spec lane, once a tool call
-  (`ask.py show`/`check`) sat in the question turn, it put the body into the
-  command and the person saw only the picker. Every asking skill now asks
-  the PM-lane way: the body in the reply, then the slim picker (only the
-  choices and the recommended one), then end the turn — **no tool call in a
-  question turn** (`tool-in-question-turn`, graded from transcripts). The
-  body is checked when the answer comes back: `ask.py record` refuses an
-  incomplete body and writes the log. `ask.py check` is gone.
+- Every question to a person is asked and answered in chat, on every runtime
+  and in both lanes: the full body in the reply, then end the turn; the
+  person replies with a letter or their own words. No skill calls a question
+  tool (`picker-call`), and no tool call follows the body in its turn
+  (`tool-in-question-turn`). The walks showed why: with a picker (rich or
+  slim) or a tool call in the question turn, the model put the body into the
+  widget or the command and the person saw no details in chat; in chat only,
+  the body appeared on every question. `ask.py record` checks the answered
+  question's body and writes the log. The eval grader drops `no-picker`,
+  `thin-picker` and `fat-picker` and the runtimes' picker flag.
 
 ### Fixed — the body is written in chat first; ask.py checks it, then gives the picker
 

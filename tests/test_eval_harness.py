@@ -43,71 +43,51 @@ def write(lines: list[str]) -> Path:
     return f
 
 
-def grade(lines: list[str], picker: bool = True) -> dict:
-    return trace_grader.grade(transcript.turns(transcript.load(write(lines))), picker, "INIT-EVAL-101")
+def grade(lines: list[str]) -> dict:
+    return trace_grader.grade(transcript.turns(transcript.load(write(lines))), "INIT-EVAL-101")
 
 
 class TraceGraderTest(unittest.TestCase):
-    def test_good_picker_interview_passes(self) -> None:
+    def test_good_chat_interview_passes(self) -> None:
         r = grade([cursor_line("user", "/write-outline INIT-EVAL-101"),
-                   cursor_line("assistant", BODY, [("AskQuestion", PICKER)]),
-                   cursor_line("assistant", BODY.replace("Q1 of 2", "Q2 of 2"),
-                               [("AskQuestion", {**PICKER, "title": "Q2 of 2 — Next"})]),
-                   cursor_line("assistant", "Writing.", [("Write", {"path": "docs/outline/INIT-EVAL-101.md"})]),
-                   json.dumps({"type": "turn_ended"})])
+                   cursor_line("assistant", BODY),
+                   json.dumps({"type": "turn_ended"}),
+                   cursor_line("user", "B"),
+                   cursor_line("assistant", BODY.replace("Q1 of 2", "Q2 of 2")),
+                   json.dumps({"type": "turn_ended"}),
+                   cursor_line("user", "A"),
+                   cursor_line("assistant", "Writing.", [("Write", {"path": "docs/outline/INIT-EVAL-101.md"})])])
         self.assertTrue(r["pass"], r)
         self.assertEqual(r["questions"], 2)
 
     def test_body_only_in_file_fails(self) -> None:
         r = grade([cursor_line("user", "/run-readiness INIT-EVAL-101"),
-                   cursor_line("assistant", "Logging the first question.",
+                   cursor_line("assistant", "## Q1 of 1 — Which shape",
                                [("Write", {"path": "docs/readiness/INIT-EVAL-101/questions.md",
-                                           "contents": "## Q1 of 1 — Which shape\n- answer:\n"}),
-                                ("AskQuestion", {"title": "Q1 of 1 — Which shape"})])])
+                                           "contents": "## Q1 of 1 — Which shape\n- answer:\n"})])])
         codes = {f["code"] for f in r["findings"]}
         self.assertIn("body-not-shown", codes)
         self.assertIn("write-after-question", codes)
 
-    def test_clerking_the_previous_answer_is_allowed(self) -> None:
-        r = grade([cursor_line("user", "/run-readiness INIT-EVAL-101"),
-                   cursor_line("assistant", BODY, [("AskQuestion", {"title": "Q1 of 2 — Which shape"})]),
-                   cursor_line("assistant", "Recorded.", [("StrReplace", {"path": "docs/readiness/INIT-EVAL-101/questions.md",
-                                                                       "new_string": "- answer: B — suggest on focus"})]),
-                   cursor_line("assistant", BODY.replace("Q1 of 2", "Q2 of 2"), [("AskQuestion", {"title": "Q2 of 2 — Next"})])])
-        self.assertNotIn("write-after-question", {f["code"] for f in r["findings"]}, r)
+    def test_picker_call_fails(self) -> None:
+        r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("AskQuestion", PICKER)])])
+        self.assertIn("picker-call", {f["code"] for f in r["findings"]})
+        r = grade([cursor_line("user", "go"), cursor_line("assistant", "", [("AskQuestion", PICKER)])])
+        self.assertIn("body-not-shown", {f["code"] for f in r["findings"]})
+
+    def test_tool_after_the_body_fails(self) -> None:
+        r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("Shell", {"command": "x"})])])
+        self.assertIn("tool-in-question-turn", {f["code"] for f in r["findings"]})
 
     def test_two_questions_in_one_message_fail(self) -> None:
         r = grade([cursor_line("user", "go"),
-                   cursor_line("assistant", BODY + "\n\n" + BODY.replace("Q1 of 2", "Q2 of 2"))], picker=False)
+                   cursor_line("assistant", BODY + "\n\n" + BODY.replace("Q1 of 2", "Q2 of 2"))])
         self.assertIn("two-questions", {f["code"] for f in r["findings"]})
-
-    def test_picker_without_the_body_in_chat_fails(self) -> None:
-        r = grade([cursor_line("user", "go"), cursor_line("assistant", "", [("AskQuestion", PICKER)])])
-        self.assertIn(("body-not-shown", False), {(f["code"], f["warn"]) for f in r["findings"]})
-        self.assertFalse(r["pass"], r)
-
-    def test_tool_between_body_and_picker_fails(self) -> None:
-        r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("Shell", {"command": "x"})]),
-                   cursor_line("assistant", "", [("AskQuestion", PICKER)])])
-        self.assertIn("tool-in-question-turn", {f["code"] for f in r["findings"]})
-
-    def test_fat_picker_fails(self) -> None:
-        fat = {**PICKER, "options": [{"id": "A", "label": "A — fill on load (pros: quick; cons: exposes)"}]}
-        r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("AskQuestion", fat)])])
-        self.assertIn("fat-picker", {f["code"] for f in r["findings"]})
 
     def test_bare_ask_fails(self) -> None:
         r = grade([cursor_line("user", "/ground-prd INIT-EVAL-101"),
-                   cursor_line("assistant", "I found two sources. Which one should I use?")], picker=False)
+                   cursor_line("assistant", "I found two sources. Which one should I use?")])
         self.assertIn("bare-ask", {f["code"] for f in r["findings"]})
-
-    def test_thin_picker_fails(self) -> None:
-        r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("AskQuestion", {"title": "Q1 of 2 — Which"})])])
-        self.assertIn("thin-picker", {f["code"] for f in r["findings"]})
-
-    def test_no_picker_when_expected(self) -> None:
-        r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY)], picker=True)
-        self.assertIn("no-picker", {f["code"] for f in r["findings"]})
 
     def test_borrowed_reads_fail(self) -> None:
         r = grade([cursor_line("user", "go"),
@@ -124,7 +104,7 @@ class TraceGraderTest(unittest.TestCase):
                      {"type": "tool_use", "name": "Write", "input": {"file_path": "docs/outline/INIT-EVAL-101.md"}}]}})]
         events = transcript.load(write(lines))
         self.assertEqual(sum(e["tokens"]["out"] for e in events), 7)
-        r = trace_grader.grade(transcript.turns(events), False, "INIT-EVAL-101")
+        r = trace_grader.grade(transcript.turns(events), "INIT-EVAL-101")
         self.assertTrue(r["pass"], r)
 
 
@@ -139,7 +119,7 @@ class SimulatedPmTest(unittest.TestCase):
     def test_colon_heading_is_a_question(self) -> None:
         text = BODY.replace("## Q1 of 2 — Which shape", "## Q1 of 2: Which shape")
         self.assertEqual(simulated_pm.answer(text), "B — suggest on focus")
-        r = grade([cursor_line("user", "go"), cursor_line("assistant", text)], picker=False)
+        r = grade([cursor_line("user", "go"), cursor_line("assistant", text)])
         self.assertEqual(r["questions"], 1)
 
     def test_no_question_continues(self) -> None:

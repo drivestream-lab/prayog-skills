@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Record an answered question to a person (references/question-message.md).
 
-The question turn is the body in the reply, then the slim picker — no tool
-call in between. In the answer turn, pipe the same body with a meta block
+The question turn is the body in the reply and nothing else; the person
+replies in chat. In the answer turn, pipe the same body with a meta block
 here: the script checks the body has the full shape (heading, question,
 When, the options table with pros and cons, the example, the recommendation
 and its why, ids named), appends it to the log in the persisted shape and

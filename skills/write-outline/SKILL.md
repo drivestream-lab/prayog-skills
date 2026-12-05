@@ -32,21 +32,19 @@ Follow these steps in order. They are not advice.
    `prayog-skills/references/question-message.md`.
 2. **Challenge.** Run C1–C7. List every check whose must-ask trigger fires.
    Group checks that one question can settle (e.g. C6 + C7 thresholds).
-3. **Ask Q1 only** (`question-message.md` § Asking). In one turn,
-   in this order and nothing else: (a) **write the full body in your reply**
-   as chat text (§ Body: heading `Q{n} of {total} — {title}`, the question,
-   When, the table with every option's pros and cons, the example, the
-   recommendation and why) — the person never sees tool output, only your
-   reply (`body-not-shown`); (b) then your runtime's question tool, if it has
-   one — the picker lists only the choices (letter and text) and marks the recommended
-   one; the pros, cons and why stay in chat (`fat-picker`); (c) **End your
-   turn**. **No tool call in a question turn**: no script, lint, read or write between
-   the body and the picker (`tool-in-question-turn`). Never call a write tool in the same turn as a question
+3. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
+   (a) **write the full body in your reply** as chat text (§ Body: heading
+   `Q{n} of {total} — {title}`, the question, When, the table with every
+   option's pros and cons, the example, the recommendation and why) — the
+   person never sees tool output, only your reply (`body-not-shown`);
+   (b) **End your turn** — the person replies in chat with a letter or their own words.
+   **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
+   the body (`tool-in-question-turn`). Never call a write tool in the same turn as a question
    (`outline-before-answers`).
 4. **On each answer:** recap it in one sentence; then ask the next
    question **with the full body again**, exactly like Q1 — body in your
-   reply, the slim picker, **End your turn**. Q2 and every later question
-   carry the same full body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
+   reply, **End your turn**. Q2 and every later question carry the same full
+   body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
 5. **Write** `docs/outline/{id}.md` only when every listed question has the
    PM's answer. Each `asked` row in `challenge` names its question; the
    `questions` section quotes the answer; the `manifest` declares it all.
@@ -76,8 +74,7 @@ Use `prayog-skills/references/question-message.md`
 for **every** question — read it before Q1. Q2 and every later question
 carry the same full body as Q1 (table with pros and cons, example,
 recommendation and why); a shorter follow-up is a failed run
-(`short-question`). The question tool comes after the body: the picker lists only the choices and the
-recommended one, never the body's pros, cons or why (`fat-picker`).
+(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`).
 
 ## Inputs
 
@@ -241,7 +238,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
     (`outline-before-answers`).
 2f. Reading outside § Read scope is a failed run (`borrowed-answer`).
 2g. `outline_lint.py` must pass before you stop.
-2h. **Turn discipline** (2b, 2e, the body in chat, the slim picker) is judged
+2h. **Turn discipline** (2b, 2e, the body in chat, no picker) is judged
     from the transcript by evals; `outline_lint.py` cannot see it. The
     manifest proves what was decided, not that it was asked one question
     per turn.

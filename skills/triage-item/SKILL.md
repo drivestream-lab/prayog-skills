@@ -22,9 +22,9 @@ bug still runs this skill; the stamp is tech-lead, not a fake PM).
 
 1. Work item id (`{id}`). If missing, ask (`question-message.md` § Asking):
    options from what exists, with your recommendation. Write the full body
-   in your reply (the person never sees tool output), then the question tool
-   — the picker lists only the choices and the recommended one (`fat-picker`) — and
-   **End your turn**. **No tool call in a question turn** (`tool-in-question-turn`).
+   in your reply (the person never sees tool output) and **End your turn** —
+   the person replies in chat. **Never call a question tool** (no picker) (`picker-call`); **No tool call in a question turn**
+   after the body (`tool-in-question-turn`).
 2. Enough of the ask to choose a kind. Do not invent a kind to skip a gate.
 3. Enforcement profile — `mandate` or `github`.
 
