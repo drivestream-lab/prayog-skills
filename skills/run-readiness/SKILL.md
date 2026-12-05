@@ -58,24 +58,22 @@ Follow these steps in order. They are not advice.
    FAILs and Critical. Handover **yes** = zero material FAILs, zero
    Critical, and a clean lint.
 4. **Ask Q1 only** (`question-message.md` § Asking) — exactly like `/write-outline`; every FAIL or pending decision
-   that needs the PM becomes a question. In one turn,
-   in this order and nothing else: (a) **write the full body in your reply**
-   as chat text (§ Body: heading `Q{n} of {total} — {title}`, the question,
-   When, the table with every option's pros and cons, the example, the
-   recommendation and why) — the person never sees tool output, only your
-   reply (`body-not-shown`); (b) then your runtime's question tool, if it has
-   one — the picker lists only the choices (letter and text) and marks the recommended
-   one; the pros, cons and why stay in chat (`fat-picker`); (c) **End your
-   turn**. **No tool call in a question turn**: no script, lint, read or write between
-   the body and the picker (`tool-in-question-turn`).
+   that needs the PM becomes a question. In one turn:
+   (a) **write the full body in your reply** as chat text (§ Body: heading
+   `Q{n} of {total} — {title}`, the question, When, the table with every
+   option's pros and cons, the example, the recommendation and why) — the
+   person never sees tool output, only your reply (`body-not-shown`);
+   (b) **End your turn** — the person replies in chat with a letter or their own words.
+   **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
+   the body (`tool-in-question-turn`).
    **Do not write `questions.md` in a question turn** (`log-before-answer`).
 5. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer, `raiser`,
    `blocks`, `round`, `applies-to`) to `python3 prayog-skills/scripts/ask.py
    record docs/readiness/{id}/questions.md` — it checks the body and runs `questions_lint.py` — and fix
    every finding; then ask the next
    question **with the full body again**, exactly like Q1 — body in your
-   reply, the slim picker, **End your turn**. Q2 and every later question
-   carry the same full body as Q1 (`short-question`). **One question per turn**: never two questions in one message. Cap 10. If the PM pauses, write the open
+   reply, **End your turn**. Q2 and every later question carry the same full
+   body as Q1 (`short-question`). **One question per turn**: never two questions in one message. Cap 10. If the PM pauses, write the open
    questions with an empty `answer` and stop (`answer-questions`).
 6. **Red team** — only when the latest candidate is the only one, it is
    handover yes, and the PM has not decided to skip it (§ Red team).
@@ -179,8 +177,7 @@ Priority: seam conflict → missing observable REQ → negative path. Every
 question uses the full body of `question-message.md` in chat. Q2 and every
 later question carry the same full body as Q1 (table with pros and cons,
 example, recommendation and why); a shorter follow-up is a failed run
-(`short-question`). The question tool comes after the body: the picker lists only the choices and the
-recommended one, never the body's pros, cons or why (`fat-picker`).
+(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`).
 If `grilling` is installed (`.harness/skills/grilling/SKILL.md`), use its
 design tree to choose the next question; **this skill overrides grilling's
 "ask the whole frontier in one round"** — one question per turn. Start that interview in this turn. If grilling is not installed, write `questions.md`
@@ -318,8 +315,8 @@ counts, handover, comparison, recommendation with numbered reasons),
    `thin-check`, `borrowed-answer`.
 6a. **Turn discipline** — no file validator can see these; they are
     judged from the transcript (evals): one question per message, the body
-    shown in chat (`body-not-shown`), the slim picker after it
-    (`fat-picker`), and the log written only with the answer
+    shown in chat (`body-not-shown`), no question tool
+    (`picker-call`), and the log written only with the answer
     (`log-before-answer`). Each is a failed run.
 7. Do not map as-built code from meta (`codebase-map-from-meta`).
 8. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.

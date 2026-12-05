@@ -19,13 +19,13 @@ facts decide**: when the files settle it, act and say so in one line.
 1. **Write the full body in your reply** as chat text (§ Body). The person
    reads your reply, never tool output: a body only in a file or a command
    is a failed run (`body-not-shown`).
-2. **Then the slim picker**, if the runtime has a question tool (Cursor
-   `AskQuestion`, Claude Code `AskUserQuestion`): the picker lists only the choices (letter
-   and text) and marks the recommended one. The pros, cons, example and why
-   stay in chat; a picker that carries them is `fat-picker`.
-3. **No tool call in a question turn** — nothing between the body and the picker: no
-   script, lint, read or write (`tool-in-question-turn`). Models put the body
-   into the command instead of the chat when a tool call comes first.
+2. **The person replies in chat** — a letter or their own words. **Never
+   call a question tool** (no picker: Cursor `AskQuestion`, Claude Code
+   `AskUserQuestion`, or any other): one way of asking on every runtime, and
+   the body cannot be lost to a widget (`picker-call`).
+3. **No tool call in a question turn** — nothing after the body: no script,
+   lint, read or write (`tool-in-question-turn`). Models put the body into
+   the command instead of the chat when a tool call comes first.
 4. **End the turn.**
 5. **On each answer:** recap it in one sentence; where the skill keeps a
    questions log, pipe the question's body with a meta block (the answer and
@@ -51,14 +51,12 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
 2. **One question per message.** A message with two `Q{n}` headings is a
    failed run.
 3. **The body is visible chat text, in this order:** (a) the full body as
-   text in your reply, (b) then the slim picker, (c) then end the turn — no
-   tool call in between (`tool-in-question-turn`). The person reads the chat, not
+   text in your reply, (b) then end the turn — no tool call after the body
+   (`tool-in-question-turn`), no question tool (`picker-call`). The person reads the chat, not
    your files or tool output: the body only in a file (`questions.md`, a
    manifest) or only in a script's output is a failed run
-   (`body-not-shown`), even when that copy is complete. **Then the
-   slim picker** when the runtime has one (Cursor `AskQuestion`, Claude Code
-   `AskUserQuestion`): the picker lists only the choices and the recommended one, so
-   the person can pick there or reply in chat (`fat-picker`). **Do not write the log in a question turn**:
+   (`body-not-shown`), even when that copy is complete. **The person
+   replies in chat**; never call a question tool (`picker-call`). **Do not write the log in a question turn**:
    the question and the answer are written to the log together, in the turn
    that receives the answer (`log-before-answer`). Only when the person
    pauses the interview are open questions written with an empty answer.

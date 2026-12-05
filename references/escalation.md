@@ -26,7 +26,7 @@ Each loop's workflow node sets `loop.max-rounds` (5 for both lanes) and
 `on-exhausted: escalate`. When the judge's facts would send the loop round
 again at the cap, the judge does **not** loop: it asks the loop's owner the
 **escalation question** — asked like every question (`question-message.md`
-§ Asking: the full body in the reply, the slim picker, no tool call in between; the
+§ Asking: the full body in the reply, the reply in chat, no question tool; the
 four choices below are its options; decision kinds
 `prd-escalation` for the PM, `spec-escalation` for the tech lead):
 

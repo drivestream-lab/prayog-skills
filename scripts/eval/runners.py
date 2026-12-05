@@ -4,7 +4,7 @@
 claude       `claude -p … --output-format stream-json --verbose`, resumed by session id
 cursor-agent `cursor-agent -p … --output-format stream-json`, resumed by chat id
 Each returns (session_id, new transcript lines, final assistant text).
-Headless runtimes have no interactive question picker; graders are told so.
+Questions are asked in chat on every runtime; no runtime uses a picker.
 Stdlib only.
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ import json
 import subprocess
 from pathlib import Path
 
-RUNTIMES = {"claude": {"picker": False}, "cursor-agent": {"picker": True}}   # cursor-agent -p offers AskQuestion (auto-rejected)
+RUNTIMES = {"claude": {}, "cursor-agent": {}}
 
 
 def _cmd(runtime: str, model: str, prompt: str, ws: Path, session: str | None) -> list[str]:

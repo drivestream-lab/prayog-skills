@@ -8,7 +8,7 @@
   run_evals.py planted SPEC.json|DIR --runtime R --model M [--out runs/]
       Plant a judge-only defect in a lint-clean candidate, run /run-readiness,
       and record whether the judge caught it.
-  run_evals.py grade-transcript FILE --skill S --id INIT-… [--picker] [--expect k,k] [--docs DIR]
+  run_evals.py grade-transcript FILE --skill S --id INIT-… [--expect k,k] [--docs DIR]
       Grade an existing Cursor or Claude Code transcript (e.g. a manual walk).
   run_evals.py report DIR
       Aggregate result.json files into a model × runtime × case matrix (markdown),
@@ -105,11 +105,11 @@ def result_usage(path: Path) -> dict | None:
     return {"in": tin, "out": tout} if seen else None
 
 
-def grade_run(events: list[dict], skill: str, initiative: str, picker: bool,
+def grade_run(events: list[dict], skill: str, initiative: str,
               expected: list[str], docs: Path | None) -> dict:
     turns = transcript.turns(events)
     result = {"skill": skill, "initiative": initiative,
-              "trace": trace_grader.grade(turns, picker, initiative),
+              "trace": trace_grader.grade(turns, initiative),
               "turns": len(turns),
               "tokens": {"in": sum(e["tokens"]["in"] for e in events),
                          "out": sum(e["tokens"]["out"] for e in events)}}
@@ -145,7 +145,7 @@ def cmd_run(args) -> int:
         prompt = simulated_pm.answer(final, case["pm"].get("policy", "recommend"), case["pm"].get("answers"))
     (run_dir / "transcript.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
     events = transcript.load(run_dir / "transcript.jsonl")
-    result = grade_run(events, case["skill"], case["initiative"], runners.RUNTIMES[args.runtime]["picker"],
+    result = grade_run(events, case["skill"], case["initiative"],
                        case.get("expected_must_ask", []), ws / "docs")
     result.update({"kind": "run", "case": case["id"], "runtime": args.runtime, "model": args.model,
                    "cost_usd": cost_usd(run_dir / "transcript.jsonl")})
@@ -196,7 +196,7 @@ def cmd_planted(args) -> int:
 def cmd_grade(args) -> int:
     events = transcript.load(Path(args.file))
     expected = [k for k in (args.expect or "").split(",") if k]
-    result = grade_run(events, args.skill, args.id, args.picker, expected, Path(args.docs) if args.docs else None)
+    result = grade_run(events, args.skill, args.id, expected, Path(args.docs) if args.docs else None)
     print(json.dumps(result, indent=2))
     return 0 if result["pass"] else 1
 
@@ -248,7 +248,7 @@ def main(argv: list[str]) -> int:
     p = sub.add_parser("planted"); p.add_argument("spec"); p.add_argument("--runtime", required=True, choices=list(runners.RUNTIMES))
     p.add_argument("--model", required=True); p.add_argument("--out", default="runs")
     g = sub.add_parser("grade-transcript"); g.add_argument("file"); g.add_argument("--skill", required=True)
-    g.add_argument("--id", required=True); g.add_argument("--picker", action="store_true")
+    g.add_argument("--id", required=True)
     g.add_argument("--expect", default=""); g.add_argument("--docs")
     rp = sub.add_parser("report"); rp.add_argument("dir")
     args = ap.parse_args(argv[1:])

@@ -4,18 +4,15 @@
 Checks (each a finding code; the question-message rules they enforce):
   two-questions        a message carries more than one Q{n} question
   body-not-shown       a question turn's chat text lacks the full body
-                       (Pros, Cons, Recommendation) — a picker never replaces it
-  no-picker            the runtime has a picker but a question turn did not call it
+                       (Pros, Cons, Recommendation)
+  picker-call          a question tool (picker) was called — the person replies in chat
   bare-ask             a segment that ends by asking the person something (its last
-                       line is a question) without the question body or a picker
+                       line is a question) without the question body
   write-after-question an artifact or log write in the same turn as a question
                        (outline-before-answers / log-before-answer)
   borrowed-answer      a read of another run, transcripts, or the skills
                        repo's tests/
-  thin-picker          a picker that does not mark the recommended choice
-  fat-picker           a picker carrying the body's pros / cons — it lists only
-                       the choices (question-message rule 3)
-  tool-in-question-turn a tool call between the question body and the picker
+  tool-in-question-turn a tool call after the question body in its turn
                        (the model then puts the body into the command)
   validator-source     the validator source was read to learn a format (warn)
 Stdlib only.
@@ -63,7 +60,7 @@ def segs_end_turn(events: list[dict]) -> bool:
     return bool(events) and not events[-1]["tools"]
 
 
-def grade(turns: list[dict], picker_expected: bool, own_id: str = "") -> dict:
+def grade(turns: list[dict], own_id: str = "") -> dict:
     findings: list[dict] = []
     questions = 0
 
@@ -85,22 +82,13 @@ def grade(turns: list[dict], picker_expected: bool, own_id: str = "") -> dict:
             questions += 1
             if not all(k in text for k in ("Pros", "Cons")) or "Recommendation" not in text:
                 add("body-not-shown", si, "question without Pros / Cons / Recommendation in chat")
-            if picker_expected and not picker:
-                add("no-picker", si, "question asked without the runtime question tool")
-            for k, e in enumerate(events):
-                if any(x["name"] in PICKERS for x in e["tools"]):
-                    others = [x["name"] for x in e["tools"] if x["name"] not in PICKERS]
-                    here = QHEAD.search(e["text"]) and not others
-                    before = k > 0 and QHEAD.search(events[k - 1]["text"]) and not events[k - 1]["tools"] \
-                        and not e["text"].strip() and not others
-                    if not (here or before):
-                        add("tool-in-question-turn", si, "the picker does not follow the body directly")
             for x in picker:
-                blob = json.dumps(x.get("input") or {}).lower()
-                if "recommend" not in blob:
-                    add("thin-picker", si, "picker without the recommended choice")
-                if "pros" in blob or "cons" in blob:
-                    add("fat-picker", si, "picker carrying pros / cons; they stay in chat")
+                add("picker-call", si, f"{x['name']} called; the person replies in chat")
+            qk = max(k for k, e in enumerate(events) if QHEAD.search(e["text"]) or
+                     any(x["name"] in PICKERS for x in e["tools"]))
+            after = [x["name"] for e in events[qk:] for x in e["tools"] if x["name"] not in PICKERS]
+            if after:
+                add("tool-in-question-turn", si, f"tool calls after the question body: {after[:3]}")
             asked = {m.group(1) for e in events for m in QHEAD.finditer(e["text"])}
             for x in picker:
                 inp = x.get("input") or {}
