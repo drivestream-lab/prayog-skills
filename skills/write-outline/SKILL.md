@@ -32,14 +32,21 @@ Follow these steps in order. They are not advice.
    `prayog-skills/references/question-message.md`.
 2. **Challenge.** Run C1–C7. List every check whose must-ask trigger fires.
    Group checks that one question can settle (e.g. C6 + C7 thresholds).
-3. **Ask Q1 only**: (a) the full § Question message body as **chat
-   text**, (b) then your runtime's question tool (picker) when it has one,
-   (c) **End your turn** (`body-not-shown`, `no-picker`).
-   Never call a write tool in the same turn as a question
+3. **Ask Q1 only** (`question-message.md` § Asking): write the question
+   as JSON and run `python3 prayog-skills/scripts/ask.py show <<'EOF' … EOF`; fix every finding it prints. Then,
+   in one turn: (a) show its **chat body verbatim** as chat text — heading
+   `Q{n} of {total} — {title}`, the table with every option's pros and cons,
+   the example, the recommendation and why; (b) pass its **picker payload as
+   is** to your runtime's question tool — the picker **stands on its own**:
+   its prompt carries the recommendation and why, each option label its pros
+   and cons (`thin-picker`, `no-picker`); (c) **End your turn**
+   (`body-not-shown`). Never call a write tool in the same turn as a question
    (`outline-before-answers`).
-4. **On each answer:** recap it in one sentence, then ask the next question
-   **with the full body again** and end your turn.
-   **One question per turn**: do not ask two questions in one message.
+4. **On each answer:** recap it in one sentence, render the next
+   question with `ask.py show` and ask it **with the full body again** — the
+   same table, pros and cons, example, recommendation and why as Q1 — and
+   its self-contained picker, then **End your turn**. Q2 and every later
+   question carry the same full body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
 5. **Write** `docs/outline/{id}.md` only when every listed question has the
    PM's answer. Each `asked` row in `challenge` names its question; the
    `questions` section quotes the answer; the `manifest` declares it all.

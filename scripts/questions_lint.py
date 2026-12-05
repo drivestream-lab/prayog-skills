@@ -36,6 +36,9 @@ HEAD = re.compile(r"^##\s+Q(\d+)\s+of\s+(\d+)\b", re.M)
 def numbering(text: str, blocks: list[dict]) -> list[str]:
     errs: list[str] = []
     heads = [(int(m.group(1)), int(m.group(2))) for m in HEAD.finditer(text)]
+    bare = [m.group(1) for m in re.finditer(r"^##\s+(Q\d+)\b(?!\s+of\s+\d+\s+[—–-]\s+\S)", text, re.M)]
+    errs += [f"bad-numbering: {q} heading must read 'Q{{n}} of {{total}} — {{title}}' (references/question-message.md)"
+             for q in bare]
     if not heads:
         return errs
     rounds = [b["fields"].get("round", "") for b in blocks]

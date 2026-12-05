@@ -7,6 +7,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — one renderer for every question to a person
+
+- **`scripts/ask.py`**: the model writes a question as JSON; `ask.py show`
+  refuses an incomplete one (no pros and cons, no why, a bare id) and prints
+  the full chat body and the picker payload; `ask.py record` appends the
+  answered question to the log in the persisted shape and runs
+  `questions_lint`. Q1 and Q9 have the same body on any model — the prompt
+  no longer has to hold the format (write-spec lost the table after Q3).
+- **The picker stands on its own** in every asking skill: its prompt carries
+  the recommendation and why, each option label its pros and cons — the
+  PM-lane rule, now rendered rather than requested.
+- **No exception**: write-outline, run-readiness, ground-prd, write-spec,
+  review-spec (escalation at the cap) and triage-item all ask through
+  `ask.py`; prove fails any skill that cites `question-message.md` without it
+  (`hand-written-question`).
+- `questions_lint`: a bare `## Q1` heading is `bad-numbering` (the heading is
+  `Q{n} of {total} — {title}`).
+
 ### Changed — one v3 id standard
 
 - **Registry in the contract** (`ids`): every artifact id prefix with its

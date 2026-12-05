@@ -81,21 +81,24 @@ Follow these steps in order. They are not advice.
    `blocks` as the open question says (`unconfirmed-open-question`). List
    these questions first; the list's length is `{total}` in `Q{n} of
    {total}`.
-7. **Ask Q1 only** of the product and domain questions
-   (`question-message.md` § Asking): (a) the full § Question message body as
-   **chat text** — heading `Q{n} of {total} — {title}`, the table with every
-   option's pros and cons, the example, the recommendation and why; (b) then
-   your runtime's question tool (picker) when it has one; (c) **end your
-   turn** (`body-not-shown`, `no-picker`). Never call a write tool in the
-   same turn as a question. `blocks: true` only when `/write-spec` would
-   otherwise guess what a user sees, is refused, or keeps after a failure.
-8. **On each answer:** recap it in one sentence, write that question **and**
-   its answer to `docs/grounding/{id}/questions.md` in the § Fields to persist shape, run
-   `python3 prayog-skills/scripts/questions_lint.py docs/grounding/{id}/questions.md` and fix every
-   finding, then ask the next question **with the full body again** — the
+7. **Ask Q1 only** (`question-message.md` § Asking) of the product and domain questions: write the question
+   as JSON and run `python3 prayog-skills/scripts/ask.py show docs/grounding/{id}/questions.md <<'EOF' … EOF`; fix every finding it prints. Then,
+   in one turn: (a) show its **chat body verbatim** as chat text — heading
+   `Q{n} of {total} — {title}`, the table with every option's pros and cons,
+   the example, the recommendation and why; (b) pass its **picker payload as
+   is** to your runtime's question tool — the picker **stands on its own**:
+   its prompt carries the recommendation and why, each option label its pros
+   and cons (`thin-picker`, `no-picker`); (c) **End your turn**
+   (`body-not-shown`). Never call a write tool in the same turn as a question.
+   `blocks: true` only when `/write-spec` would otherwise guess what a user
+   sees, is refused, or keeps after a failure.
+8. **On each answer:** recap it in one sentence, run `python3 prayog-skills/scripts/ask.py record docs/grounding/{id}/questions.md <<'EOF' … EOF`
+   with the question and the answer (it writes the persisted shape and runs
+   `questions_lint.py`) and fix every finding, then render the next
+   question with `ask.py show` and ask it **with the full body again** — the
    same table, pros and cons, example, recommendation and why as Q1 — and
-   end your turn (`short-question`). **One question per turn**: never two
-   questions in one message.
+   its self-contained picker, then **End your turn**. Q2 and every later
+   question carry the same full body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
    Mark the item `changes_prd: true` when the answer changes what the PRD
    says.
 9. **Write** the report and its `## manifest` (§ Manifest); set the verdict

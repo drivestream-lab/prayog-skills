@@ -301,6 +301,16 @@ def prove_asks_cite_the_module(name: str, text: str, errors: list[str]) -> None:
             return
 
 
+def prove_one_renderer(name: str, text: str, errors: list[str]) -> None:
+    """Every skill that asks a person anything renders the question with ask.py (no exception)."""
+    flat = " ".join(text.split())
+    if "question-message.md" in flat:
+        for needle in ("ask.py show", "stands on its own", "End your turn"):
+            if needle not in flat:
+                fail(f"{name}: asks a person but does not render with ask.py (missing {needle!r}; "
+                     f"hand-written-question)", errors)
+
+
 def prove_followups_keep_the_body(name: str, text: str, errors: list[str]) -> None:
     """A skill that asks several questions keeps the full body on Q2 and later (short-question).
 
@@ -318,6 +328,12 @@ def prove_followups_keep_the_body(name: str, text: str, errors: list[str]) -> No
         ask = next((n for n, t in steps.items() if t.startswith("**Ask Q1 only**")), None)
         each = next((n for n, t in steps.items() if t.startswith("**On each answer:**")), None)
         write = next((n for n, t in sorted(steps.items()) if t.startswith("**Write")), None)
+        if ask is not None:
+            ask_text = body.get(ask, "").split(f"\n{ask + 1}. ", 1)[0]
+            for needle in ("ask.py show", "stands on its own", "picker"):
+                if needle not in " ".join(ask_text.split()):
+                    fail(f"{name}: 'Ask Q1 only' must render with ask.py show and pass a self-contained picker "
+                         f"(missing {needle!r})", errors)
         if ask is None or each is None:
             fail(f"{name}: asking must be its own numbered Sequence steps ('Ask Q1 only', 'On each answer:') "
                  f"— buried in another step, follow-ups lose the body", errors)
@@ -755,6 +771,7 @@ def main() -> int:
     for skill_name, skill_text in texts.items():
         prove_asks_cite_the_module(skill_name, skill_text, errors)
         prove_followups_keep_the_body(skill_name, skill_text, errors)
+        prove_one_renderer(skill_name, skill_text, errors)
     if "write-prd" in texts:
         prove_write_prd_baton(texts["write-prd"], errors)
     if "write-spec" in texts:

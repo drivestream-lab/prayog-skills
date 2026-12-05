@@ -16,20 +16,25 @@ facts decide**: when the files settle it, act and say so in one line.
 
 ## Asking (the turn, in every skill)
 
-1. Write the full body (§ Body) as **chat text**.
-2. Then call the runtime's question tool (picker) when it has one, with the
-   option letters, short labels, the recommendation and a free-text choice.
-3. **End the turn.** Never write a file in a question turn; clerk the
-   question and its answer together in the turn that receives the answer.
-4. **On each answer:** recap it in one sentence, clerk the question and the
-   answer, then ask the next question **with the full body again** and end
-   the turn. One question per turn. Q2 and every later question carry the same full body as Q1 (table with pros and cons, example, recommendation and why); a shorter follow-up is a failed run (`short-question`). If your runtime has a question tool, call it for every question after the chat body so the person can pick (`no-picker`); it never replaces the body.
-
-5. **Name every id the first time.** A person reads the question: an id
-   carries its name on first mention — `contract CTR-03` or `CTR-03 (the
-   weekly count hand-over)` — never a bare `CTR-03` (`unnamed-id`; names in
-   `prayog-skills/references/ids.md`).
-6. **Resume, never re-ask.** On a re-run, read the questions log first: an
+1. **Render it.** Write the question as JSON (§ Fields to persist, plus
+   `total`, `title`, `why`) and run `python3 prayog-skills/scripts/ask.py show
+   [LOG] <<'EOF' … EOF`. It refuses an incomplete question (no pros and cons,
+   no why, a bare id) and prints the body and the picker payload.
+2. **Show the chat body verbatim** as chat text.
+3. **Pass the picker payload as is** to the runtime's question tool when it
+   has one. The picker stands on its own — recommendation and why in its
+   prompt, pros and cons in every option label — so a person who reads only
+   the picker can still decide (`thin-picker`).
+4. **End the turn.** Never write a file in a question turn.
+5. **On each answer:** recap it in one sentence; where the skill keeps a
+   questions log, run `ask.py record LOG` with the question and the answer —
+   it writes the persisted shape and runs `questions_lint`; then render and
+   ask the next question **with the full body again**. One question per turn.
+   Q2 and every later question carry the same full body as Q1 (table with
+   pros and cons, example, recommendation and why); a shorter follow-up is a
+   failed run (`short-question`).
+6. **Name every id the first time** (`unnamed-id`; `references/ids.md`).
+7. **Resume, never re-ask.** On a re-run, read the questions log first: an
    answered question is settled; continue at the first unanswered one, with
    its number unchanged.
 
@@ -78,6 +83,11 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
    accepts everything at once is a failed run (`all-or-nothing`).
 
 ## Body
+
+`scripts/ask.py show` renders this body and the picker from the question's
+JSON — in every skill that asks a person anything, with no exception. Never
+write the body or the picker by hand: a hand-written question is the one
+that loses its table on Q3 (`hand-written-question`).
 
 ```markdown
 ## Q{n} of {total-known} — {short title}   (checks: C3)

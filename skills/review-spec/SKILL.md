@@ -57,9 +57,12 @@ Follow these steps in order. They are not advice.
 7. **At the cap**, when the rows would send the spec round again
    (`round` ≥ the workflow's `loop.max-rounds`, plus one extension if one
    was granted): do not loop. **Ask** the tech lead the escalation question
-   (`prayog-skills/references/question-message.md` § Asking; options accept /
+   (`prayog-skills/references/question-message.md` § Asking): options accept /
    extend once / upstream / stop from `escalation.md`, recommendation from
-   the facts there) and record `escalation`; the action follows the choice
+   the facts there; render it with `python3 prayog-skills/scripts/ask.py
+   show`, show its chat body verbatim, pass its picker payload as is — the
+   picker **stands on its own** (`thin-picker`) — and **End your turn**. On
+   the answer, record `escalation`; the action follows the choice
    (`unescalated-exhaustion`).
 8. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).
 9. **Validate.** Run `python3 prayog-skills/scripts/review_lint.py
