@@ -13,22 +13,22 @@ model: fixture
 # Spec — INIT-FX-030
 
 ## behaviour
-B-01 (REQ-01): accept a submitted name. B-02 (REQ-02): refuse a name with a reason. B-03 (REQ-03): record refusals.
+BEH-01 (REQ-01): accept a submitted name. BEH-02 (REQ-02): refuse a name with a reason. BEH-03 (REQ-03): record refusals.
 
 ## interfaces
-CTR-01 (provider): submit a name; errors use the typed body of SD-02.
+CTR-01 (provider): submit a name; errors use the typed body of SDC-02.
 
 ## data
 No new store; refusals are counted in memory.
 
 ## decisions
-SD-01 (interface, tdd-only): one error body for CTR-01. SD-02 (adr, adr-required): typed error body, ADR-0001.
+SDC-01 (interface, tdd-only): one error body for CTR-01. SDC-02 (adr, adr-required): typed error body, ADR-0001.
 
 ## acceptance-tests
-AT-01 (REQ-01), AT-02 (REQ-02), AT-03 (REQ-03): given / when / then in each test.
+ACT-01 (REQ-01), ACT-02 (REQ-02), ACT-03 (REQ-03): given / when / then in each test.
 
 ## waves
-Wave 1: TASK-W1-01 then TASK-W1-02.
+Wave 1: TSK-W1-01 then TSK-W1-02.
 
 ## manifest
 ```json
@@ -42,31 +42,31 @@ Wave 1: TASK-W1-01 then TASK-W1-02.
   ],
   "behaviour": [
     {
-      "id": "B-01",
+      "id": "BEH-01",
       "req": "REQ-01"
     },
     {
-      "id": "B-02",
+      "id": "BEH-02",
       "req": "REQ-02"
     },
     {
-      "id": "B-03",
+      "id": "BEH-03",
       "req": "REQ-03"
     }
   ],
   "acceptance": [
     {
-      "id": "AT-01",
+      "id": "ACT-01",
       "req": "REQ-01",
       "proof": "unit"
     },
     {
-      "id": "AT-02",
+      "id": "ACT-02",
       "req": "REQ-02",
       "proof": "unit"
     },
     {
-      "id": "AT-03",
+      "id": "ACT-03",
       "req": "REQ-03",
       "proof": "unit"
     }
@@ -80,21 +80,21 @@ Wave 1: TASK-W1-01 then TASK-W1-02.
   ],
   "decisions": [
     {
-      "id": "SD-01",
+      "id": "SDC-01",
       "kind": "interface",
       "disposition": "tdd-only",
       "refs": [
         "CTR-01"
       ],
       "resolves": [
-        "G-02"
+        "GRI-02"
       ],
       "rationale": "one error body for CTR-01",
       "q": "Q2",
-      "decision": "CTR-01 errors use the one typed error body of SD-02"
+      "decision": "CTR-01 errors use the one typed error body of SDC-02"
     },
     {
-      "id": "SD-02",
+      "id": "SDC-02",
       "kind": "adr",
       "disposition": "adr-required",
       "refs": [
@@ -110,37 +110,37 @@ Wave 1: TASK-W1-01 then TASK-W1-02.
     {
       "req": "REQ-01",
       "behaviour": [
-        "B-01"
+        "BEH-01"
       ],
       "tasks": [
-        "TASK-W1-01"
+        "TSK-W1-01"
       ],
       "acceptance": [
-        "AT-01"
+        "ACT-01"
       ]
     },
     {
       "req": "REQ-02",
       "behaviour": [
-        "B-02"
+        "BEH-02"
       ],
       "tasks": [
-        "TASK-W1-01"
+        "TSK-W1-01"
       ],
       "acceptance": [
-        "AT-02"
+        "ACT-02"
       ]
     },
     {
       "req": "REQ-03",
       "behaviour": [
-        "B-03"
+        "BEH-03"
       ],
       "tasks": [
-        "TASK-W1-02"
+        "TSK-W1-02"
       ],
       "acceptance": [
-        "AT-03"
+        "ACT-03"
       ]
     }
   ],

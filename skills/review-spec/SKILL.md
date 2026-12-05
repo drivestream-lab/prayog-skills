@@ -107,7 +107,7 @@ filled (the real ADR paths, never a literal `{adr_dir}`).
     "S1": {"verdict": "PASS", "quote": "<verbatim text from a package file>",
            "source": "docs/spec/<id>/spec.md", "severity": "none"},
     "S4": {"verdict": "PASS", "quote": "<…>", "source": "<…>", "severity": "none",
-           "covers": ["SD-01", "SD-02"]}
+           "covers": ["SDC-01", "SDC-02"]}
   },
   "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "S1 … (the row it comes from)"}]},
   "judge": {"mode": "new-chat"},

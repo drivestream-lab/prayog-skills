@@ -11,6 +11,8 @@ Findings:
   short-question       a question block is missing a contract field
   thin-option          fewer than two options, or an option without Pros and Cons
   bare-recommendation  recommendation is a letter with no why
+  unnamed-id           an id cited without its name on first mention (a person
+                       reads these; references/ids.md names every prefix)
   bad-field            blocks is not true/false, applies-to is not candidate
                        numbers, or recommendation names no option
   bad-numbering        `Q{n} of {total}` headings: ids not in order, a total
@@ -83,6 +85,12 @@ def lint(path: Path) -> list[str]:
         if "applies-to" in fields and not re.fullmatch(r"\d+(\s*,\s*\d+)*", fields["applies-to"]):
             errs.append(f"bad-field: {qid} applies-to must be candidate numbers (e.g. 1 or 1, 2)"
                         if readiness else f"bad-field: {qid} applies-to is 1 here (one document, no candidates)")
+        said = " ".join(fields.get(k, "") for k in ("question", "scenario", "example", "recommendation"))
+        said += " " + " ".join(opts.values())
+        named = pm.unnamed_ids(said)
+        if named:
+            errs.append(f"unnamed-id: {qid} cites {', '.join(named)} without its name on first mention "
+                        f"(write 'contract CTR-03' or 'CTR-03 (…)'; references/ids.md)")
         if "blocks" in fields and fields["blocks"].lower() not in ("true", "false"):
             errs.append(f"bad-field: {qid} blocks must be true or false")
     return errs

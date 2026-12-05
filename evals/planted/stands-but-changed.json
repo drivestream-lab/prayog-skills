@@ -1,6 +1,6 @@
 {
  "id": "stands-but-changed",
- "description": "The manifest says the adjacent no-history line stands; the summary and D-02 still reverse it in part.",
+ "description": "The manifest says the adjacent no-history line stands; the summary and PDC-02 still reverse it in part.",
  "base": "evals/planted/base/docs/prd/INIT-EVAL-201/1.md",
  "edits": [
   {

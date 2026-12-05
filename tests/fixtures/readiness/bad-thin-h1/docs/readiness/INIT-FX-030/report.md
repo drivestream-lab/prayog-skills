@@ -145,16 +145,16 @@ RIVAL.
           "line": "No history across visits.",
           "declared_effect": "reversed-in-part",
           "holds": true,
-          "prose_id": "D-02",
-          "quote": "D-02: reverse in part, one name only"
+          "prose_id": "PDC-02",
+          "quote": "PDC-02: reverse in part, one name only"
         }
       ],
       "exposure_checks": [
         {
           "what": "past entries on focus",
           "holds": true,
-          "prose_id": "D-03",
-          "quote": "D-03: accept, the browser owns the list"
+          "prose_id": "PDC-03",
+          "quote": "PDC-03: accept, the browser owns the list"
         }
       ],
       "data_checks": [],
@@ -162,8 +162,8 @@ RIVAL.
         {
           "input": "the name a user submits",
           "holds": true,
-          "prose_id": "D-01",
-          "quote": "D-01 and nfr Security: the name is shown as text"
+          "prose_id": "PDC-01",
+          "quote": "PDC-01 and nfr Security: the name is shown as text"
         }
       ]
     }

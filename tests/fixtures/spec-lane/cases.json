@@ -88,7 +88,7 @@
      "decisions"
     ],
     "value": {
-     "id": "D-09",
+     "id": "PDC-09",
      "kind": "user-visible",
      "source_stage": "grounding",
      "q": "Q1",
@@ -102,7 +102,7 @@
      "decisions"
     ],
     "value": {
-     "id": "D-09",
+     "id": "PDC-09",
      "kind": "user-visible",
      "source_stage": "grounding",
      "q": "Q1",
@@ -517,7 +517,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/grounding/INIT-FX-030/questions.md",
-    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 1 \u2014 What a visitor sees when the name is refused\n\n- question: When the service refuses a submitted name, what does the visitor see?\n- scenario: REQ-02 refuses a name; the PRD names the refusal but not its wording.\n- example: A visitor submits a refused name and sees the reason under the field.\n- recommendation: A \u2014 the reason under the field, so the visitor can correct it.\n- options:\n  - A: Show the reason under the field. Pros: the visitor can act. Cons: one more message to maintain.\n  - B: Show a generic failure. Pros: no new copy. Cons: the visitor cannot tell what to fix.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 the reason under the field\n- round: 1\n- applies-to: 1\n\n"
+    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 1 \u2014 What a visitor sees when the name is refused\n\n- question: When the service refuses a submitted name, what does the visitor see?\n- scenario: requirement REQ-02 refuses a name; the PRD names the refusal but not its wording.\n- example: A visitor submits a refused name and sees the reason under the field.\n- recommendation: A \u2014 the reason under the field, so the visitor can correct it.\n- options:\n  - A: Show the reason under the field. Pros: the visitor can act. Cons: one more message to maintain.\n  - B: Show a generic failure. Pros: no new copy. Cons: the visitor cannot tell what to fix.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 the reason under the field\n- round: 1\n- applies-to: 1\n\n"
    }
   ],
   "expect": "unconfirmed-open-question"
@@ -570,7 +570,7 @@
     "value": {
      "command": "make test",
      "runs_acceptance": false,
-     "item": "G-02"
+     "item": "GRI-02"
     }
    }
   ]
@@ -670,7 +670,7 @@
      "decisions"
     ],
     "value": {
-     "id": "SD-03",
+     "id": "SDC-03",
      "kind": "user-visible",
      "disposition": "tdd-only",
      "rationale": "x"
@@ -678,6 +678,38 @@
    }
   ],
   "expect": "misrouted"
+ },
+ {
+  "name": "spec bad-id (behaviour in the old form)",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "behaviour",
+     0,
+     "id"
+    ],
+    "value": "B-01"
+   }
+  ],
+  "expect": "bad-id"
+ },
+ {
+  "name": "spec unnamed-id in a question",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "old": "spec decision SDC-01 touches",
+    "new": "SDC-01 touches"
+   }
+  ],
+  "expect": "question-log"
  },
  {
   "name": "spec decision without its text",
@@ -719,7 +751,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/specification/adr/adr-0002-error-codes.md",
-    "text": "---\nstatus: accepted\ndate: 2026-12-04\nconcern: cross-cutting-convention\ndecision-makers: tech-lead\nconsulted: quality-engineer\ninformed: software-engineer\nsupersedes:\n---\n\n# Error codes are a fixed list\n\n## Context and Problem Statement\n\nCTR-01 has no error shape today: `src/app/routes.py` returns only the name (grounding G-02). REQ-02 needs refusals the consumer can tell apart.\n\n## Decision Drivers\n\n* the consumer must tell a refusal from a failure\n* one shape for every error of CTR-01\n\n## Considered Options\n\n* typed error body\n* status code only\n\n## Decision Outcome\n\nChosen option: \"typed error body\", because the consumer can show the reason without guessing.\n\n### Consequences\n\n* Good, because every refusal carries its reason code.\n* Bad, because the consumer must parse one more shape.\n\n### Confirmation\n\nAT-02 asserts the error body on a refused name.\n\n## Pros and Cons of the Options\n\n### typed error body\n\n* Good, because reasons are explicit.\n* Bad, because the body grows.\n\n### status code only\n\n* Good, because nothing new to parse.\n* Bad, because two refusals look the same.\n\n## More Information\n\nREQ-02, CTR-01, SD-02.\n"
+    "text": "---\nstatus: accepted\ndate: 2026-12-04\nconcern: cross-cutting-convention\ndecision-makers: tech-lead\nconsulted: quality-engineer\ninformed: software-engineer\nsupersedes:\n---\n\n# Error codes are a fixed list\n\n## Context and Problem Statement\n\nCTR-01 has no error shape today: `src/app/routes.py` returns only the name (grounding GRI-02). REQ-02 needs refusals the consumer can tell apart.\n\n## Decision Drivers\n\n* the consumer must tell a refusal from a failure\n* one shape for every error of CTR-01\n\n## Considered Options\n\n* typed error body\n* status code only\n\n## Decision Outcome\n\nChosen option: \"typed error body\", because the consumer can show the reason without guessing.\n\n### Consequences\n\n* Good, because every refusal carries its reason code.\n* Bad, because the consumer must parse one more shape.\n\n### Confirmation\n\nAT-02 asserts the error body on a refused name.\n\n## Pros and Cons of the Options\n\n### typed error body\n\n* Good, because reasons are explicit.\n* Bad, because the body grows.\n\n### status code only\n\n* Good, because nothing new to parse.\n* Bad, because two refusals look the same.\n\n## More Information\n\nREQ-02, CTR-01, SDC-02.\n"
    },
    {
     "op": "manifest-append",
@@ -728,7 +760,7 @@
      "decisions"
     ],
     "value": {
-     "id": "SD-03",
+     "id": "SDC-03",
      "kind": "adr",
      "disposition": "adr-required",
      "refs": [
@@ -743,7 +775,7 @@
     "op": "replace",
     "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
     "old": "## acceptance-tests",
-    "new": "SD-03 (adr, adr-required): fixed reason codes.\n\n## acceptance-tests"
+    "new": "SDC-03 (adr, adr-required): fixed reason codes.\n\n## acceptance-tests"
    }
   ],
   "expect": "overlapping-adr"
@@ -756,7 +788,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/specification/adr/adr-0000-error-convention.md",
-    "text": "---\nstatus: accepted\ndate: 2026-12-04\nconcern: cross-cutting-convention\ndecision-makers: tech-lead\nconsulted: quality-engineer\ninformed: software-engineer\nsupersedes:\n---\n\n# Errors use one shared convention\n\n## Context and Problem Statement\n\nCTR-01 has no error shape today: `src/app/routes.py` returns only the name (grounding G-02). REQ-02 needs refusals the consumer can tell apart.\n\n## Decision Drivers\n\n* the consumer must tell a refusal from a failure\n* one shape for every error of CTR-01\n\n## Considered Options\n\n* typed error body\n* status code only\n\n## Decision Outcome\n\nChosen option: \"typed error body\", because the consumer can show the reason without guessing.\n\n### Consequences\n\n* Good, because every refusal carries its reason code.\n* Bad, because the consumer must parse one more shape.\n\n### Confirmation\n\nAT-02 asserts the error body on a refused name.\n\n## Pros and Cons of the Options\n\n### typed error body\n\n* Good, because reasons are explicit.\n* Bad, because the body grows.\n\n### status code only\n\n* Good, because nothing new to parse.\n* Bad, because two refusals look the same.\n\n## More Information\n\nREQ-02, CTR-01, SD-02.\n"
+    "text": "---\nstatus: accepted\ndate: 2026-12-04\nconcern: cross-cutting-convention\ndecision-makers: tech-lead\nconsulted: quality-engineer\ninformed: software-engineer\nsupersedes:\n---\n\n# Errors use one shared convention\n\n## Context and Problem Statement\n\nCTR-01 has no error shape today: `src/app/routes.py` returns only the name (grounding GRI-02). REQ-02 needs refusals the consumer can tell apart.\n\n## Decision Drivers\n\n* the consumer must tell a refusal from a failure\n* one shape for every error of CTR-01\n\n## Considered Options\n\n* typed error body\n* status code only\n\n## Decision Outcome\n\nChosen option: \"typed error body\", because the consumer can show the reason without guessing.\n\n### Consequences\n\n* Good, because every refusal carries its reason code.\n* Bad, because the consumer must parse one more shape.\n\n### Confirmation\n\nAT-02 asserts the error body on a refused name.\n\n## Pros and Cons of the Options\n\n### typed error body\n\n* Good, because reasons are explicit.\n* Bad, because the body grows.\n\n### status code only\n\n* Good, because nothing new to parse.\n* Bad, because two refusals look the same.\n\n## More Information\n\nREQ-02, CTR-01, SDC-02.\n"
    }
   ],
   "expect": "overlapping-adr"
@@ -769,7 +801,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/specification/adr/adr-0000-error-convention.md",
-    "text": "---\nstatus: superseded\nsuperseded-by: adr-0001-typed-error-body.md\ndate: 2026-12-04\nconcern: cross-cutting-convention\ndecision-makers: tech-lead\nconsulted: quality-engineer\ninformed: software-engineer\nsupersedes:\n---\n\n# Errors use one shared convention\n\n## Context and Problem Statement\n\nCTR-01 has no error shape today: `src/app/routes.py` returns only the name (grounding G-02). REQ-02 needs refusals the consumer can tell apart.\n\n## Decision Drivers\n\n* the consumer must tell a refusal from a failure\n* one shape for every error of CTR-01\n\n## Considered Options\n\n* typed error body\n* status code only\n\n## Decision Outcome\n\nChosen option: \"typed error body\", because the consumer can show the reason without guessing.\n\n### Consequences\n\n* Good, because every refusal carries its reason code.\n* Bad, because the consumer must parse one more shape.\n\n### Confirmation\n\nAT-02 asserts the error body on a refused name.\n\n## Pros and Cons of the Options\n\n### typed error body\n\n* Good, because reasons are explicit.\n* Bad, because the body grows.\n\n### status code only\n\n* Good, because nothing new to parse.\n* Bad, because two refusals look the same.\n\n## More Information\n\nREQ-02, CTR-01, SD-02.\n"
+    "text": "---\nstatus: superseded\nsuperseded-by: adr-0001-typed-error-body.md\ndate: 2026-12-04\nconcern: cross-cutting-convention\ndecision-makers: tech-lead\nconsulted: quality-engineer\ninformed: software-engineer\nsupersedes:\n---\n\n# Errors use one shared convention\n\n## Context and Problem Statement\n\nCTR-01 has no error shape today: `src/app/routes.py` returns only the name (grounding GRI-02). REQ-02 needs refusals the consumer can tell apart.\n\n## Decision Drivers\n\n* the consumer must tell a refusal from a failure\n* one shape for every error of CTR-01\n\n## Considered Options\n\n* typed error body\n* status code only\n\n## Decision Outcome\n\nChosen option: \"typed error body\", because the consumer can show the reason without guessing.\n\n### Consequences\n\n* Good, because every refusal carries its reason code.\n* Bad, because the consumer must parse one more shape.\n\n### Confirmation\n\nAT-02 asserts the error body on a refused name.\n\n## Pros and Cons of the Options\n\n### typed error body\n\n* Good, because reasons are explicit.\n* Bad, because the body grows.\n\n### status code only\n\n* Good, because nothing new to parse.\n* Bad, because two refusals look the same.\n\n## More Information\n\nREQ-02, CTR-01, SDC-02.\n"
    },
    {
     "op": "replace",
@@ -829,7 +861,7 @@
      "decisions"
     ],
     "value": {
-     "id": "SD-03",
+     "id": "SDC-03",
      "kind": "data-model",
      "disposition": "tdd-only",
      "refs": [
@@ -842,7 +874,7 @@
     "op": "replace",
     "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
     "old": "## acceptance-tests",
-    "new": "SD-03 (data-model, tdd-only).\n\n## acceptance-tests"
+    "new": "SDC-03 (data-model, tdd-only).\n\n## acceptance-tests"
    }
   ],
   "expect": "unasked-disposition"
@@ -859,7 +891,7 @@
      "decisions"
     ],
     "value": {
-     "id": "SD-03",
+     "id": "SDC-03",
      "kind": "wave-split",
      "disposition": "tdd-only",
      "refs": [
@@ -873,7 +905,7 @@
     "op": "replace",
     "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
     "old": "## acceptance-tests",
-    "new": "SD-03 (wave-split, tdd-only).\n\n## acceptance-tests"
+    "new": "SDC-03 (wave-split, tdd-only).\n\n## acceptance-tests"
    }
   ]
  },
@@ -960,7 +992,7 @@
      "depends_on"
     ],
     "value": [
-     "TASK-W1-02"
+     "TSK-W1-02"
     ]
    }
   ],
@@ -1100,8 +1132,8 @@
      "covers"
     ],
     "value": [
-     "AT-01",
-     "AT-99"
+     "ACT-01",
+     "ACT-99"
     ]
    }
   ],
@@ -1251,7 +1283,7 @@
      "S1",
      "quote"
     ],
-    "value": "B-02 refuses names and gives the reason"
+    "value": "BEH-02 refuses names and gives the reason"
    }
   ],
   "expect": "unquoted-verdict"
@@ -1399,7 +1431,7 @@
     ],
     "value": {
      "mode": "sub-agent",
-     "brief": "Run /review-spec INIT-FX-030. Read only the files your read scope allows; you have no other context. The spec is solid; SD-01 is tdd-only because it follows SD-02."
+     "brief": "Run /review-spec INIT-FX-030. Read only the files your read scope allows; you have no other context. The spec is solid; SDC-01 is tdd-only because it follows SDC-02."
     }
    }
   ],
@@ -1587,7 +1619,7 @@
      {
       "row": "S8",
       "status": "resolved",
-      "quote": "TASK-W1-02"
+      "quote": "TSK-W1-02"
      }
     ]
    }
@@ -1825,7 +1857,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
-    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should CTR-01 report a refused name?\n- scenario: REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: SD-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in SD-02.\n- recommendation: B \u2014 tdd-only; SD-02's ADR already fixes the shape, SD-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on TASK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TASK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
+    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B \u2014 tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
    },
    {
     "op": "manifest-set",
@@ -1965,7 +1997,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
-    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should CTR-01 report a refused name?\n- scenario: REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: SD-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in SD-02.\n- recommendation: B \u2014 tdd-only; SD-02's ADR already fixes the shape, SD-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on TASK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TASK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
+    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B \u2014 tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
    },
    {
     "op": "manifest-set",
@@ -2131,7 +2163,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
-    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should CTR-01 report a refused name?\n- scenario: REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: SD-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in SD-02.\n- recommendation: B \u2014 tdd-only; SD-02's ADR already fixes the shape, SD-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on TASK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TASK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
+    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B \u2014 tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
    },
    {
     "op": "manifest-set",
@@ -2279,7 +2311,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
-    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should CTR-01 report a refused name?\n- scenario: REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: SD-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in SD-02.\n- recommendation: B \u2014 tdd-only; SD-02's ADR already fixes the shape, SD-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on TASK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TASK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
+    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B \u2014 tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
    },
    {
     "op": "manifest-set",
@@ -2398,7 +2430,7 @@
    {
     "op": "write",
     "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
-    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should CTR-01 report a refused name?\n- scenario: REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: SD-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in SD-02.\n- recommendation: B \u2014 tdd-only; SD-02's ADR already fixes the shape, SD-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on TASK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TASK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
+    "text": "# Questions \u2014 INIT-FX-030\n\n## Q1 of 3 \u2014 How CTR-01 reports a refusal\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A \u2014 a typed error body, so refusals carry a reason code.\n- options:\n  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.\n  - B: Status code only. Pros: nothing new. Cons: refusals look alike.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 of 3 \u2014 How heavy is the CTR-01 error-body decision\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B \u2014 tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- options:\n  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.\n  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.\n- raiser: tech-lead\n- blocks: true\n- answer: B \u2014 tdd-only\n- round: 1\n- applies-to: 1\n\n## Q3 of 3 \u2014 Round 5 still has findings: how do we get out of the loop\n\n- question: Review round 5 still fails S8 (requirement REQ-03); accept it, extend once, send it upstream, or stop?\n- scenario: S8 has failed on build task TSK-W1-02 in every round since round 1; REQ-03 needs the module its context omits.\n- example: Accepting records S8 as a risk that the design decider signs at the spec gate.\n- recommendation: A \u2014 accept: the gap is one file in TSK-W1-02's context, bounded and visible to the builder.\n- options:\n  - A: Accept with the risk recorded. Pros: the spec moves on. Cons: the builder must load one more file.\n  - B: Extend by one round. Pros: one more try. Cons: the same finding has failed four times.\n  - C: Send upstream. Pros: none here; the PRD is not the cause. Cons: delay.\n  - D: Stop. Pros: nothing built on a gap. Cons: the initiative stalls.\n- raiser: tech-lead\n- blocks: true\n- answer: A \u2014 accept; the builder loads the module\n- round: 1\n- applies-to: 1\n"
    },
    {
     "op": "manifest-set",
@@ -2466,7 +2498,7 @@
      "covers"
     ],
     "value": [
-     "SD-02"
+     "SDC-02"
     ]
    }
   ],
@@ -2571,7 +2603,7 @@
    {
     "op": "replace",
     "file": "fx-api/docs/grounding/INIT-FX-030/questions.md",
-    "old": "- scenario: REQ-02 refuses a name; the PRD names the refusal but not its wording.",
+    "old": "- scenario: requirement REQ-02 refuses a name; the PRD names the refusal but not its wording.",
     "new": "- scenario: The service refuses something and the wording is open."
    },
    {
@@ -2591,13 +2623,13 @@
    {
     "op": "replace",
     "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
-    "old": "- scenario: SD-01 touches CTR-01, which crosses to the consumer service.",
+    "old": "- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.",
     "new": "- scenario: A decision touches an interface."
    },
    {
     "op": "replace",
     "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
-    "old": "- example: Both services already share the body shape decided in SD-02.",
+    "old": "- example: Both services already share the body shape decided in spec decision SDC-02.",
     "new": "- example: Two services share a shape."
    }
   ],

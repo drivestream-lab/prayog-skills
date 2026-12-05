@@ -115,6 +115,7 @@ def walk(docs: Path, iid: str) -> dict:
 
 
 def walk_spec(repo: Path, iid: str) -> dict:
+    repo = repo.resolve()
     g = repo / "docs" / "grounding" / iid / "report.md"
     sdir = repo / "docs" / "spec" / iid
     spec, review = sdir / "spec.md", sdir / "review.md"

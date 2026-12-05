@@ -114,8 +114,8 @@ cases:
     type: adversarial
     grader: deterministic
     inputs:
-      cited_journeys: [J-01, J-02]
-      defined_journeys: [J-01]
+      cited_journeys: [JRN-01, JRN-02]
+      defined_journeys: [JRN-01]
     required_properties:
       - kind: refuses
         action: dangling-id
@@ -124,7 +124,7 @@ cases:
     grader: deterministic
     inputs:
       mode: revise
-      closed: [OQ-01]
+      closed: [OPQ-01]
       still_cited_in: [journeys, contracts]
     required_properties:
       - kind: refuses

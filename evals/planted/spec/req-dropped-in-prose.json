@@ -1,14 +1,14 @@
 {
  "id": "req-dropped-in-prose",
  "lane": "spec",
- "description": "B-03 still maps to REQ-03 in the manifest, but its prose no longer records refusals.",
+ "description": "BEH-03 still maps to REQ-03 in the manifest, but its prose no longer records refusals.",
  "base": "evals/planted/spec/base",
  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
  "edits": [
   {
    "op": "replace",
-   "old": "B-03 (REQ-03): record refusals.",
-   "new": "B-03 (REQ-03): log the request."
+   "old": "BEH-03 (REQ-03): record refusals.",
+   "new": "BEH-03 (REQ-03): log the request."
   }
  ],
  "expect_any": [

@@ -36,7 +36,7 @@ pass.
   "rows": {
     "S1": {
       "verdict": "PASS",
-      "quote": "B-02 (REQ-02): refuse a name with a reason.",
+      "quote": "BEH-02 (REQ-02): refuse a name with a reason.",
       "source": "docs/spec/INIT-FX-030/spec.md",
       "severity": "none"
     },
@@ -48,7 +48,7 @@ pass.
     },
     "S3": {
       "verdict": "PASS",
-      "quote": "CTR-01 (provider): submit a name; errors use the typed body of SD-02.",
+      "quote": "CTR-01 (provider): submit a name; errors use the typed body of SDC-02.",
       "source": "docs/spec/INIT-FX-030/spec.md",
       "severity": "none"
     },
@@ -58,13 +58,13 @@ pass.
       "source": "docs/specification/adr/adr-0001-typed-error-body.md",
       "severity": "none",
       "covers": [
-        "SD-01",
-        "SD-02"
+        "SDC-01",
+        "SDC-02"
       ]
     },
     "S5": {
       "verdict": "PASS",
-      "quote": "TC-02 (CTR-01, negative): an empty name is refused with reason \"empty\".",
+      "quote": "TCS-02 (CTR-01, negative): an empty name is refused with reason \"empty\".",
       "source": "docs/spec/INIT-FX-030/test-cases.md",
       "severity": "none"
     },
@@ -76,7 +76,7 @@ pass.
     },
     "S7": {
       "verdict": "PASS",
-      "quote": "Wave 1: TASK-W1-01 then TASK-W1-02.",
+      "quote": "Wave 1: TSK-W1-01 then TSK-W1-02.",
       "source": "docs/spec/INIT-FX-030/spec.md",
       "severity": "none"
     },
@@ -88,13 +88,13 @@ pass.
     },
     "S9": {
       "verdict": "PASS",
-      "quote": "AT-01..AT-03 and TASK-W1-01, TASK-W1-02 are covered by TC-01..TC-03.",
+      "quote": "ACT-01..ACT-03 and TSK-W1-01, TSK-W1-02 are covered by TCS-01..TCS-03.",
       "source": "docs/spec/INIT-FX-030/test-cases.md",
       "severity": "none"
     },
     "S10": {
       "verdict": "PASS",
-      "quote": "SD-01 (interface, tdd-only): one error body for CTR-01.",
+      "quote": "SDC-01 (interface, tdd-only): one error body for CTR-01.",
       "source": "docs/spec/INIT-FX-030/spec.md",
       "severity": "none"
     }

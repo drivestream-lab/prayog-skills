@@ -144,7 +144,9 @@ validator.
 | `/run-readiness` | report manifest: rows with quotes, red team, recommend | `readiness_lint.py` (+ `questions_lint.py`) — recomputes handover and the next step | the PM at promote; Phase 4 evals |
 | `/sign-gate` prd | — (reads the manifests) | `prd_gate.py` — refusals and drop paths; `walk_check.py` — the walk record from the files (post-promote) | — |
 
-Shared modules: `references/question-message.md` (every request for input,
+Shared modules: `references/ids.md` (every id prefix, generated from the
+contract's `ids`; ids carry their name on first mention),
+`references/question-message.md` (every request for input,
 and resuming at the first unanswered question), `references/next-step.md`
 (how every run ends), `references/escalation.md` (round ledger, loop caps and
 the way out of an exhausted loop, with accepted risks as the gate's second

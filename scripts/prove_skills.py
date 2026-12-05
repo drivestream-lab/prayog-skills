@@ -253,7 +253,7 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
     if "compact form" not in text.lower():
         fail("write-prd: must offer the compact form for small initiatives", errors)
     for code in ("outline-content-lost", "promote-unasked", "outline-not-ready",
-                 "cross-candidate-reference", "self-contained", "Closing an `OQ-*`",
+                 "cross-candidate-reference", "self-contained", "Closing an `OPQ-*`",
                  "never a bare `Q{n}`", "## Sequence", "### Draft", "### Revise", "### Promote",
                  "### Revise-live", "### Read scope", "## manifest", "manifest-dishonest",
                  "prompt-architecture.md", "outline_lint.py", "prd_lint.py", "borrowed-answer",
@@ -269,7 +269,7 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
             fail(f"write-prd: must carry {code}", errors)
     prove_reference(
         "write-prd/references/prd-schema.md",
-        ["CAP-{nn}", "REQ-{nn}", "J-{nn}", "CTR-{nn}", "OQ-{nn}", "A-{nn}", "D-{nn}",
+        ["CAP-{nn}", "REQ-{nn}", "JRN-{nn}", "CTR-{nn}", "OPQ-{nn}", "ASM-{nn}", "PDC-{nn}",
          "`nfr`", "`contracts`", "`assumptions`", "`decisions`", "`success-measure`",
          "why it matters", "N/A", "Compact form", "form: compact", "Other areas N/A",
          "## Self-contained", "`summary`", "## Supersede", "**Waiting**", "**handling**",
@@ -588,7 +588,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         "run-readiness/references/checks.md",
         ["R1", "R14", "R15", "V1", "V2", "V4", "V6", "Material", "Blind first", "Critical",
          "V3 vague list", "immediately", "Either/or", "form: compact",
-         "closed `OQ-*` still cited", "another candidate", "R7a", "R7b",
+         "closed `OPQ-*` still cited", "another candidate", "R7a", "R7b",
          "Waiting", "acceptance test", "is not a trigger".replace("is not a trigger", "names a decision"),
          "**numbered**", "kill-assumption-after-gate", "**The brief is not a reason.**",
          "adjacent-undecided", "cites-superseded-prd", "in-flight candidates",

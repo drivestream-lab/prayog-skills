@@ -14,7 +14,7 @@
       "wave": 1,
       "tasks": [
         {
-          "id": "TASK-W1-01",
+          "id": "TSK-W1-01",
           "title": "build REQ-01,REQ-02",
           "kind": "feature",
           "implements": [
@@ -55,7 +55,7 @@
           }
         },
         {
-          "id": "TASK-W1-02",
+          "id": "TSK-W1-02",
           "title": "build REQ-03",
           "kind": "feature",
           "implements": [
@@ -87,7 +87,7 @@
             ]
           },
           "depends_on": [
-            "TASK-W1-01"
+            "TSK-W1-01"
           ],
           "exit": {
             "criteria": [

@@ -147,7 +147,7 @@
     "next": "wave-signoff",
     "human_checkpoint": true,
     "external_action": false,
-    "blockers": ["TASK-W0-01"]
+    "blockers": ["TSK-W0-01"]
   },
   {
     "name": "preflight-missing-exit-proof-blocked",
@@ -157,7 +157,7 @@
     "next": "wave-signoff",
     "human_checkpoint": true,
     "external_action": false,
-    "blockers": ["TASK-W0-01"]
+    "blockers": ["TSK-W0-01"]
   },
   {
     "name": "preflight-missing-live-verification-blocked",
@@ -167,7 +167,7 @@
     "next": "wave-signoff",
     "human_checkpoint": true,
     "external_action": false,
-    "blockers": ["TASK-W0-01"]
+    "blockers": ["TSK-W0-01"]
   },
   {
     "name": "loop-task-evidence-pass",
@@ -187,7 +187,7 @@
     "next": "wave-signoff",
     "human_checkpoint": true,
     "external_action": false,
-    "blockers": ["TASK-W0-01"]
+    "blockers": ["TSK-W0-01"]
   },
   {
     "name": "wave-acceptance-findings",
@@ -227,7 +227,7 @@
     "next": "workflow-stop",
     "human_checkpoint": false,
     "external_action": false,
-    "blockers": ["TASK-W0-01"]
+    "blockers": ["TSK-W0-01"]
   },
   {
     "name": "plan-dependency-cycle-failed",
@@ -237,7 +237,7 @@
     "next": "workflow-stop",
     "human_checkpoint": false,
     "external_action": false,
-    "blockers": ["TASK-W0-01"]
+    "blockers": ["TSK-W0-01"]
   },
   {
     "name": "plan-missing-file-scope-proof-failed",
@@ -247,7 +247,7 @@
     "next": "workflow-stop",
     "human_checkpoint": false,
     "external_action": false,
-    "blockers": ["TASK-W0-01"]
+    "blockers": ["TSK-W0-01"]
   },
   {
     "name": "plan-missing-live-manifest-failed",
@@ -257,7 +257,7 @@
     "next": "workflow-stop",
     "human_checkpoint": false,
     "external_action": false,
-    "blockers": ["TASK-W0-01"]
+    "blockers": ["TSK-W0-01"]
   },
   {
     "name": "plan-unit-as-live-failed",
@@ -267,7 +267,7 @@
     "next": "workflow-stop",
     "human_checkpoint": false,
     "external_action": false,
-    "blockers": ["TASK-W0-01"]
+    "blockers": ["TSK-W0-01"]
   },
   {
     "name": "plan-correct-na-layer-pass",

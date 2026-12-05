@@ -136,7 +136,7 @@ RIVAL.
         "H1": {
           "verdict": "PASS",
           "severity": "none",
-          "quote": "H1: counted_by actor matches REQ-01; adjacent effect matches D-02"
+          "quote": "H1: counted_by actor matches REQ-01; adjacent effect matches PDC-02"
         }
       },
       "adjacent_checks": [
@@ -145,8 +145,8 @@ RIVAL.
           "line": "No history across visits.",
           "declared_effect": "reversed-in-part",
           "holds": true,
-          "prose_id": "D-02",
-          "quote": "D-02: reverse in part, one name only"
+          "prose_id": "PDC-02",
+          "quote": "PDC-02: reverse in part, one name only"
         }
       ],
       "exposure_checks": [],
@@ -155,8 +155,8 @@ RIVAL.
         {
           "input": "the name a user submits",
           "holds": true,
-          "prose_id": "D-01",
-          "quote": "D-01 and nfr Security: the name is shown as text"
+          "prose_id": "PDC-01",
+          "quote": "PDC-01 and nfr Security: the name is shown as text"
         }
       ]
     }

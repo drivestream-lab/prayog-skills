@@ -102,7 +102,7 @@ Q1 — what a visitor sees when the name is refused.
   ],
   "items": [
     {
-      "id": "G-01",
+      "id": "GRI-01",
       "route": "product",
       "refs": [
         "REQ-02"
@@ -112,7 +112,7 @@ Q1 — what a visitor sees when the name is refused.
       "changes_prd": false
     },
     {
-      "id": "G-02",
+      "id": "GRI-02",
       "route": "engineering",
       "refs": [
         "CTR-01"
@@ -121,12 +121,12 @@ Q1 — what a visitor sees when the name is refused.
       "for_spec": "choose the error body of CTR-01"
     },
     {
-      "id": "G-03",
+      "id": "GRI-03",
       "route": "product",
       "refs": [
-        "OQ-01"
+        "OPQ-01"
       ],
-      "text": "OQ-01 is open in the PRD with a default of 90 days",
+      "text": "OPQ-01 is open in the PRD with a default of 90 days",
       "q": "Q2",
       "changes_prd": false
     }

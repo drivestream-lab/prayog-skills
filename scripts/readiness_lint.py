@@ -65,11 +65,12 @@ import prd_lint  # noqa: E402
 import questions_lint  # noqa: E402
 
 SKILL = "run-readiness"
-R_ROWS = [f"R{i}" for i in range(1, 16)] + ["R7a", "R7b"]
-V_ROWS = [f"V{i}" for i in range(1, 7)]
-H_ROWS = ["H1"]
+R_ROWS = pm.check_rows("R")
+V_ROWS = pm.check_rows("V")
+H_ROWS = pm.check_rows("H")
 MATERIAL = set(R_ROWS) - {"R13", "R7"}          # R7 is material when declared so
-ANCHOR = re.compile(r"\b(n\s*=\s*\d|candidate\s+\d|R\d{1,2}[ab]?|V\d|H1|(CAP|REQ|J|CTR|OQ|A|D)-\d{2})\b", re.I)
+ANCHOR = re.compile(r"\b(n\s*=\s*\d|candidate\s+\d|" + "|".join(map(re.escape, R_ROWS + V_ROWS + H_ROWS))
+                    + r"|" + pm.ID.pattern[2:-2] + r")\b", re.I)
 SECTIONS = ["impact", "grounding", "questions", "eval", "manifest"]
 LINT_ROW = {                                     # prd_lint finding → the row it is evidence for
     "manifest-drift": "V5", "dangling-id": "V5", "unqualified-external-id": "V5",

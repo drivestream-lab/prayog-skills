@@ -18,11 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = ROOT / "delivery-contract.lock.json"
 
-ID = re.compile(r"\b(CAP|REQ|J|CTR|OQ|A|D)-(\d{2})\b")
-DEF_ROW = re.compile(r"^\|\s*((?:CAP|REQ|J|CTR|OQ|A|D)-\d{2})\s*\|", re.M)
 QID = re.compile(r"^Q\d+$")
-ID_KINDS = {"CAP": "caps", "REQ": "reqs", "J": "journeys", "CTR": "contracts",
-            "OQ": "open_questions", "A": "assumptions", "D": "decisions"}
 
 
 # --- contract ---------------------------------------------------------------
@@ -30,6 +26,64 @@ ID_KINDS = {"CAP": "caps", "REQ": "reqs", "J": "journeys", "CTR": "contracts",
 @lru_cache(maxsize=1)
 def contract() -> dict:
     return json.loads(LOCK.read_text(encoding="utf-8"))
+
+
+# --- ids (contract `ids`, references/ids.md) ----------------------------------
+
+def _artifact_ids() -> dict:
+    return contract()["ids"]["artifact"]
+
+
+def id_name(token: str) -> str | None:
+    """The registry name of an artifact id (`CTR-03` → contract)."""
+    a = _artifact_ids().get(token.split("-", 1)[0])
+    return a["name"] if a else None
+
+
+def _id_alt(namespace: str | None = None) -> str:
+    return "|".join(k for k, a in _artifact_ids().items() if k != "TSK" and (namespace is None or a["namespace"] == namespace))
+
+
+def id_ok(prefix: str, value) -> bool:
+    """An artifact id has its registry shape (`BEH-01`, `TSK-W1-02`)."""
+    if prefix == "TSK":
+        return isinstance(value, str) and TASK_ID.fullmatch(value) is not None
+    return isinstance(value, str) and re.fullmatch(re.escape(prefix) + r"-\d{2}", value) is not None
+
+
+def bad_ids(prefix: str, values) -> list[str]:
+    """`bad-id` findings for values that are not `prefix` ids (references/ids.md)."""
+    return [f"bad-id: {v!r} is not a {id_name(prefix + '-00')} id ({prefix}-nn, references/ids.md)"
+            for v in values if not id_ok(prefix, v)]
+
+
+def unnamed_ids(text: str) -> list[str]:
+    """Artifact ids whose first mention carries neither their name before them nor `(…)` after."""
+    out, seen = [], set()
+    for m in CONTEXT_ID.finditer(text or ""):
+        tok = m.group(0)
+        if tok in seen:
+            continue
+        seen.add(tok)
+        name = (id_name(tok) or "").lower()
+        before = text[max(0, m.start() - 40):m.start()].lower()
+        if not (text[m.end():].lstrip().startswith("(") or name in before or name.split()[-1] in before):
+            out.append(tok)
+    return out
+
+
+def check_rows(*letters: str) -> list[str]:
+    """Rubric row ids from the registry (`check_rows("R", "V")`)."""
+    return [r for k in letters for r in contract()["ids"]["checks"][k]["rows"]]
+
+
+# PRD ids (product namespace) and the manifest key each lives under
+ID = re.compile(r"\b(" + _id_alt("product") + r")-(\d{2})\b")
+DEF_ROW = re.compile(r"^\|\s*((?:" + _id_alt("product") + r")-\d{2})\s*\|", re.M)
+ID_KINDS = {k: a["manifest_key"] for k, a in _artifact_ids().items() if a.get("manifest_key")}
+TASK_ID = re.compile(r"^TSK-W(\d+)-\d{2}$")
+# any artifact id of the initiative (questions and ADRs must cite one)
+CONTEXT_ID = re.compile(r"\b(?:" + _id_alt() + r")-\d{2}\b|\bTSK-W\d+-\d{2}\b")
 
 
 def vocab(name: str) -> list[str]:
@@ -172,7 +226,6 @@ def check_escalation(m: dict, *, rnd: int, hist: list[dict], cap: int, looping: 
     return errs, choice
 
 
-CONTEXT_ID = re.compile(r"\b(?:CAP|REQ|J|CTR|OQ|B|SD|AT|TC|G)-\d{2}\b|\bTASK-W\d+-\d{2}\b")
 PATHLIKE = re.compile(r"[\w.-]+(?:/[\w.-]+)+")
 
 
@@ -360,7 +413,7 @@ def prd_items(root: Path) -> list[Path]:
 def external_refs(prose: str, known: set[str], own: str) -> tuple[set[int], list[str]]:
     """Positions of another PRD's ids written as `<id> REQ-nn`, and short forms
     (`<last part of an id> REQ-nn`) that leave the PRD ambiguous."""
-    ids = r"(?:CAP|REQ|J|CTR|OQ|A|D)-\d{2}"
+    ids = r"(?:" + _id_alt("product") + r")-\d{2}"
     starts: set[int] = set()
     short: list[str] = []
     others = sorted(known - {own}, key=len, reverse=True)

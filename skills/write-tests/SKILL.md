@@ -35,16 +35,16 @@ Follow these steps in order. They are not advice.
 
 1. **Gate.** `docs/spec/{id}/spec.md` must pass `spec_lint.py`; otherwise
    stop (`unspecified`).
-2. **List what must be proved:** every `AT-nn` in the spec manifest and every
+2. **List what must be proved:** every `ACT-nn` in the spec manifest and every
    task in the work-manifest (its exit criteria and proof).
-3. **Write cases** `TC-nn`: for each, the **boundary** it is observed at (a
-   contract the spec's interfaces section defines, or a behaviour `B-nn`
+3. **Write cases** `TCS-nn`: for each, the **boundary** it is observed at (a
+   contract the spec's interfaces section defines, or a behaviour `BEH-nn`
    whose effect is observable from outside), then **given / when / then** in
    the spec's terms — inputs, the action, the observable outcome, and the
    data. Cover the negative paths the spec names (`negative` cases).
    Never name a module, class, function or file of the work-manifest
    (`internal-detail`).
-4. **Coverage.** Every `AT-nn` and every task is covered by a case, or
+4. **Coverage.** Every `ACT-nn` and every task is covered by a case, or
    listed in `not_covered` with why (`uncovered`).
 5. **Write** `docs/spec/{id}/test-cases.md` with its `## manifest`
    (§ Manifest).
@@ -81,7 +81,7 @@ manifest is one fenced `json` block:
   "round": 1,
   "read": ["docs/spec/<id>/spec.md", "docs/spec/<id>/manifest.yaml"],
   "cases": [
-    {"id": "TC-01", "covers": ["AT-01", "TASK-W1-01"], "boundary": "CTR-01", "path": "happy",
+    {"id": "TCS-01", "covers": ["ACT-01", "TSK-W1-01"], "boundary": "CTR-01", "path": "happy",
      "given": "<state before, in the spec's terms>", "when": "<the action at the boundary>",
      "then": "<what must be observed at the boundary>"}
   ],
@@ -92,9 +92,9 @@ manifest is one fenced `json` block:
 
 | Key | Rule |
 |---|---|
-| `cases[]` | `boundary` is a contract in the spec's interfaces or a spec behaviour `B-nn` (`bad-boundary`); `path` is a contract `case_path` (`happy`, `negative`); `given`, `when`, `then` are non-empty; no work-manifest file path or module name appears in them (`internal-detail`); each case id appears in the `cases` section |
-| `covers` | spec `AT-nn` and work-manifest task ids that exist (`bad-cover`) |
-| coverage | every `AT-nn` and task covered or in `not_covered` with why (`uncovered`) |
+| `cases[]` | `boundary` is a contract in the spec's interfaces or a spec behaviour `BEH-nn` (`bad-boundary`); `path` is a contract `case_path` (`happy`, `negative`); `given`, `when`, `then` are non-empty; no work-manifest file path or module name appears in them (`internal-detail`); each case id appears in the `cases` section |
+| `covers` | spec `ACT-nn` and work-manifest task ids that exist (`bad-cover`) |
+| coverage | every `ACT-nn` and task covered or in `not_covered` with why (`uncovered`) |
 | `round` | the spec's `round`: revise the cases with the spec (`round-mismatch`) |
 | `handoff` | `pass` → `review-spec` |
 

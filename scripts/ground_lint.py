@@ -150,6 +150,7 @@ def lint(path: Path) -> list[str]:
     escapes = []
     carried = {(d.get("q"), d.get("repo")) for d in prd_m.get("decisions") or []
                if isinstance(d, dict) and d.get("source_stage") == "grounding"}
+    errs += pm.bad_ids("GRI", [it.get("id") for it in m.get("items") or [] if isinstance(it, dict)])
     for it in m.get("items") or []:
         if not isinstance(it, dict):
             errs.append("bad-manifest: each item is an object")

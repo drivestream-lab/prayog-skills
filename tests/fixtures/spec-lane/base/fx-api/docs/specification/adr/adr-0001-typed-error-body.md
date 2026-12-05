@@ -12,7 +12,7 @@ supersedes:
 
 ## Context and Problem Statement
 
-CTR-01 has no error shape today: `src/app/routes.py` returns only the name (grounding G-02). REQ-02 needs refusals the consumer can tell apart.
+CTR-01 has no error shape today: `src/app/routes.py` returns only the name (grounding GRI-02). REQ-02 needs refusals the consumer can tell apart.
 
 ## Decision Drivers
 
@@ -35,7 +35,7 @@ Chosen option: "typed error body", because the consumer can show the reason with
 
 ### Confirmation
 
-AT-02 asserts the error body on a refused name.
+ACT-02 asserts the error body on a refused name.
 
 ## Pros and Cons of the Options
 
@@ -51,4 +51,4 @@ AT-02 asserts the error body on a refused name.
 
 ## More Information
 
-REQ-02, CTR-01, SD-02.
+REQ-02, CTR-01, SDC-02.

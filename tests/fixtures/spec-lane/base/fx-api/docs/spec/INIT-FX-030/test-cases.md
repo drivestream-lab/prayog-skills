@@ -13,10 +13,10 @@ model: fixture
 # Test cases — INIT-FX-030
 
 ## cases
-TC-01 (CTR-01, happy): a submitted name comes back. TC-02 (CTR-01, negative): an empty name is refused with reason "empty". TC-03 (B-03, negative): a refusal is counted.
+TCS-01 (CTR-01, happy): a submitted name comes back. TCS-02 (CTR-01, negative): an empty name is refused with reason "empty". TCS-03 (BEH-03, negative): a refusal is counted.
 
 ## coverage
-AT-01..AT-03 and TASK-W1-01, TASK-W1-02 are covered by TC-01..TC-03.
+ACT-01..ACT-03 and TSK-W1-01, TSK-W1-02 are covered by TCS-01..TCS-03.
 
 ## manifest
 ```json
@@ -28,10 +28,10 @@ AT-01..AT-03 and TASK-W1-01, TASK-W1-02 are covered by TC-01..TC-03.
   ],
   "cases": [
     {
-      "id": "TC-01",
+      "id": "TCS-01",
       "covers": [
-        "AT-01",
-        "TASK-W1-01"
+        "ACT-01",
+        "TSK-W1-01"
       ],
       "boundary": "CTR-01",
       "path": "happy",
@@ -40,10 +40,10 @@ AT-01..AT-03 and TASK-W1-01, TASK-W1-02 are covered by TC-01..TC-03.
       "then": "the reply carries the name \"a\" and no error"
     },
     {
-      "id": "TC-02",
+      "id": "TCS-02",
       "covers": [
-        "AT-02",
-        "TASK-W1-01"
+        "ACT-02",
+        "TSK-W1-01"
       ],
       "boundary": "CTR-01",
       "path": "negative",
@@ -52,12 +52,12 @@ AT-01..AT-03 and TASK-W1-01, TASK-W1-02 are covered by TC-01..TC-03.
       "then": "the reply carries the typed error body with reason \"empty\""
     },
     {
-      "id": "TC-03",
+      "id": "TCS-03",
       "covers": [
-        "AT-03",
-        "TASK-W1-02"
+        "ACT-03",
+        "TSK-W1-02"
       ],
-      "boundary": "B-03",
+      "boundary": "BEH-03",
       "path": "negative",
       "given": "no refusal has been recorded",
       "when": "a caller submits an empty name and then reads the refusal count",

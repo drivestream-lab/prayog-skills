@@ -75,6 +75,7 @@ def lint(path: Path) -> list[str]:
     boundaries = {i.get("ctr") for i in sm.get("interfaces") or []} | {b.get("id") for b in sm.get("behaviour") or []}
     internals = internal_names(wm)
 
+    errs += pm.bad_ids("TCS", [c.get("id") for c in m.get("cases") or [] if isinstance(c, dict)])
     covered: set[str] = set()
     for c in m.get("cases") or []:
         if not isinstance(c, dict):
