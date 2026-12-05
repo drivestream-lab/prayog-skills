@@ -68,7 +68,8 @@ Follow these steps in order. They are not advice.
    passes. Options that break the PRD or a contract are not options.
 5. **Ask Q1 only** (`question-message.md` § Asking): write the question
    as JSON and run `python3 prayog-skills/scripts/ask.py show docs/spec/{id}/questions.md <<'EOF' … EOF`; fix every finding it prints. Then,
-   in one turn: (a) show its **chat body verbatim** as chat text — heading
+   in one turn: (a) **write its chat body verbatim in your reply** as chat text
+   (the person never sees tool output — a picker with no text before it is `body-not-shown`) — heading
    `Q{n} of {total} — {title}`, the table with every option's pros and cons,
    the example, the recommendation and why; (b) pass its **picker payload as
    is** to your runtime's question tool — the picker **stands on its own**:

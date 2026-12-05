@@ -7,10 +7,11 @@ shape: heading, question, When, the options table with pros and cons, the
 example, the recommendation and its why.
 
   ask.py show [LOG] < question.json
-      Validate the question and print (1) the chat body — show it to the
-      person verbatim — and (2) the picker payload — pass it to the runtime's
-      question tool as is; it carries the recommendation and each option's
-      pros and cons, so it stands on its own. Then end the turn. LOG (the
+      Validate the question and print (1) the chat body — the person never
+      sees tool output, so write it in your reply verbatim — and (2) the
+      picker payload — then pass it to the runtime's question tool as is; it
+      carries the recommendation and each option's pros and cons, so it stands
+      on its own. Then end the turn. Both, always: chat text and picker. LOG (the
       skill's questions log, if it keeps one) sets the next id.
   ask.py record LOG < answered.json
       Append the question with the person's answer to LOG in the persisted
@@ -40,6 +41,14 @@ import questions_lint  # noqa: E402
 CORE = ("total", "title", "question", "scenario", "example", "options", "recommendation", "why",
         "raiser", "blocks", "round", "applies-to")
 KNOWN = set(CORE) | {"n", "checks", "answer"}
+
+
+SHOW_HEAD = ("===== 1. WRITE THIS IN YOUR REPLY, AS CHAT TEXT, VERBATIM =====\n"
+             "The person never sees tool output: this body reaches them only if you write it in your reply.\n"
+             "A picker without this text before it is body-not-shown.\n")
+SHOW_MID = ("\n===== END OF CHAT TEXT =====\n"
+            "===== 2. THEN, AFTER THE TEXT ABOVE IS IN YOUR REPLY, CALL THE QUESTION TOOL WITH THIS PAYLOAD =====")
+SHOW_TAIL = "===== 3. THEN END YOUR TURN ====="
 
 
 def next_id(log: Path | None) -> int:
@@ -152,9 +161,11 @@ def main(argv: list[str]) -> int:
             print(f"      {e}")
         return 1
     if argv[1] == "show":
+        print(SHOW_HEAD)
         print(body(q, n))
-        print("\n<!-- picker payload: pass to the runtime's question tool as is -->")
+        print(SHOW_MID)
         print(json.dumps(picker(q, n), ensure_ascii=False))
+        print(SHOW_TAIL)
         return 0
     text = log.read_text(encoding="utf-8") if log.is_file() else f"# Questions — {log.parent.name}\n\n"
     sep = "" if not text or text.endswith("\n\n") else ("\n" if text.endswith("\n") else "\n\n")

@@ -20,9 +20,12 @@ facts decide**: when the files settle it, act and say so in one line.
    `total`, `title`, `why`) and run `python3 prayog-skills/scripts/ask.py show
    [LOG] <<'EOF' … EOF`. It refuses an incomplete question (no pros and cons,
    no why, a bare id) and prints the body and the picker payload.
-2. **Show the chat body verbatim** as chat text.
-3. **Pass the picker payload as is** to the runtime's question tool when it
-   has one. The picker stands on its own — recommendation and why in its
+2. **Write the chat body verbatim in your reply** as chat text. The person
+   never sees tool output: the body `ask.py` printed reaches them only if you
+   write it in your reply. A picker with no chat text before it is a failed
+   run (`body-not-shown`).
+3. **Then pass the picker payload as is** to the runtime's question tool when
+   it has one. Both, always: the chat body and the picker. The picker stands on its own — recommendation and why in its
    prompt, pros and cons in every option label — so a person who reads only
    the picker can still decide (`thin-picker`).
 4. **End the turn.** Never write a file in a question turn.

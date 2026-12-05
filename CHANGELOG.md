@@ -7,6 +7,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — the chat body reaches the person, not only the picker
+
+- In the walk, ground-prd ran `ask.py show` and called the picker straight
+  after: the body stayed in the tool output, which the person never sees.
+  `ask.py show` now prints numbered steps (1. write this in your reply,
+  2. then the picker payload, 3. end your turn), and every asking skill and
+  `question-message.md` § Asking say the person never sees tool output — a
+  picker with no chat text before it is `body-not-shown`. prove requires it
+  in every asking skill.
+
 ### Fixed — one renderer for every question to a person
 
 - **`scripts/ask.py`**: the model writes a question as JSON; `ask.py show`
