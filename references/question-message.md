@@ -17,25 +17,25 @@ facts decide**: when the files settle it, act and say so in one line.
 ## Asking (the turn, in every skill)
 
 1. **Write the full body in your reply** as chat text (§ Body). The person
-   reads your reply, never tool output: a body only a script printed, or a
+   reads your reply, never tool output: a body only in a file or a command
    is a failed run (`body-not-shown`).
-2. **Check it.** Pipe the same body to `python3 prayog-skills/scripts/ask.py
-   check [LOG] <<'EOF' … EOF`. It refuses an incomplete body (no pros and
-   cons, no why, a bare id, a wrong heading); on FAIL, write the corrected
-   body in your reply and check again.
-3. **Then the slim picker.** On PASS, call the runtime's question tool with
-   the payload `ask.py check` printed, as is: the picker lists only the choices (letter
+2. **Then the slim picker**, if the runtime has a question tool (Cursor
+   `AskQuestion`, Claude Code `AskUserQuestion`): the picker lists only the choices (letter
    and text) and marks the recommended one. The pros, cons, example and why
-   stay in chat; a picker that carries them is `fat-picker`, because then it
-   stands in for the body and the body goes missing (`body-not-shown`).
-4. **End the turn.** Never write a file in a question turn.
+   stay in chat; a picker that carries them is `fat-picker`.
+3. **No tool call in a question turn** — nothing between the body and the picker: no
+   script, lint, read or write (`tool-in-question-turn`). Models put the body
+   into the command instead of the chat when a tool call comes first.
+4. **End the turn.**
 5. **On each answer:** recap it in one sentence; where the skill keeps a
-   questions log, pipe the body with a meta block (the answer and the
-   fields) to `ask.py record LOG` — it writes the persisted shape and runs
-   `questions_lint`; then ask the next question exactly like the first. One
-   question per turn. Q2 and every later question carry the same full body
-   as Q1 (table with pros and cons, example, recommendation and why); a
-   shorter follow-up is a failed run (`short-question`).
+   questions log, pipe the question's body with a meta block (the answer and
+   the fields) to `python3 prayog-skills/scripts/ask.py record LOG` — it
+   checks the body is complete, writes the persisted shape and runs
+   `questions_lint`; fix every finding. Then ask the next question exactly
+   like the first. One question per turn. Q2 and every later question carry
+   the same full body as Q1 (table with pros and cons, example,
+   recommendation and why); a shorter follow-up is a failed run
+   (`short-question`).
 6. **Name every id the first time** (`unnamed-id`; `references/ids.md`).
 7. **Resume, never re-ask.** On a re-run, read the questions log first: an
    answered question is settled; continue at the first unanswered one, with
@@ -51,7 +51,8 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
 2. **One question per message.** A message with two `Q{n}` headings is a
    failed run.
 3. **The body is visible chat text, in this order:** (a) the full body as
-   text in your reply, (b) then the slim picker, (c) then end the turn. The person reads the chat, not
+   text in your reply, (b) then the slim picker, (c) then end the turn — no
+   tool call in between (`tool-in-question-turn`). The person reads the chat, not
    your files or tool output: the body only in a file (`questions.md`, a
    manifest) or only in a script's output is a failed run
    (`body-not-shown`), even when that copy is complete. **Then the
@@ -79,10 +80,9 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
 
 ## Body
 
-You write this body in your reply; `scripts/ask.py check` checks it and
-gives the slim picker payload — in every skill that asks a person anything, with
-no exception. A question not checked by `ask.py` is the one that loses its
-table on Q3 (`hand-written-question`).
+You write this body in your reply — in every skill that asks a person
+anything, with no exception; `scripts/ask.py record` checks it when the
+answer comes back and writes the log.
 
 ```markdown
 ## Q{n} of {total-known} — {short title}   (checks: C3)

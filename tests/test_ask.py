@@ -1,8 +1,7 @@
-"""ask.py checks the body written in chat, then gives a slim picker; record writes the log."""
+"""ask.py record checks an answered question's body and writes the log."""
 
 from __future__ import annotations
 
-import json
 import subprocess
 import sys
 import tempfile
@@ -45,30 +44,26 @@ def run(*args: str, text: str) -> subprocess.CompletedProcess:
 
 
 class AskTest(unittest.TestCase):
-    def test_check_passes_a_full_body_and_prints_a_slim_picker(self) -> None:
-        r = run("check", text=BODY)
-        self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertIn("never sees tool output", r.stdout)
-        picker = json.loads(r.stdout.strip().splitlines()[-1])
-        self.assertEqual(picker["title"], "Q1 of 2 — How the save skips sign-in")
-        self.assertIn("Recommended: A", picker["prompt"])
-        self.assertEqual(picker["options"][0]["label"], "A — Add the prefix to the public list (recommended)")
-        self.assertNotIn("pros", json.dumps(picker).lower())
+    def test_record_refuses_a_short_body(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "q" / "questions.md"
+            log.parent.mkdir()
+            short = BODY.replace("| **A** | Add the prefix to the public list | one app | the prefix is public |",
+                                 "| **A** | Add the prefix to the public list |  |  |")
+            r = run("record", str(log), text=short.replace(
+                "**Why:** one app keeps a single deploy and the rest stays signed", "") + META.format(answer="A"))
+            self.assertEqual(r.returncode, 1)
+            for code in ("thin-option", "missing: why"):
+                self.assertIn(code, r.stdout)
+            self.assertIn("unnamed-id", run("record", str(log), text=BODY.replace("contract CTR-01", "CTR-01")
+                                            + META.format(answer="A")).stdout)
+            self.assertIn("missing: answer", run("record", str(log), text=BODY).stdout)
+            self.assertFalse(log.exists())
 
     def test_help_prints_usage(self) -> None:
         r = run("record", "--help", text="")
         self.assertEqual(r.returncode, 2)
-        self.assertIn("ask.py check", r.stdout)
-
-    def test_check_refuses_a_short_body(self) -> None:
-        short = BODY.replace("| **A** | Add the prefix to the public list | one app | the prefix is public |",
-                             "| **A** | Add the prefix to the public list |  |  |")
-        r = run("check", text=short.replace("**Why:** one app keeps a single deploy and the rest stays signed", ""))
-        self.assertEqual(r.returncode, 1)
-        for code in ("thin-option", "missing: why"):
-            self.assertIn(code, r.stdout)
-        self.assertIn("unnamed-id", run("check", text=BODY.replace("contract CTR-01", "CTR-01")).stdout)
-        self.assertIn("bad-numbering", run("check", text=BODY.replace("## Q1 of 2 — How", "## Q1 How")).stdout)
+        self.assertIn("ask.py record LOG", r.stdout)
 
     def test_record_writes_a_lint_clean_log_and_numbers_on(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -76,7 +71,7 @@ class AskTest(unittest.TestCase):
             log.parent.mkdir()
             self.assertEqual(run("record", str(log), text=BODY + META.format(answer="A")).returncode, 0)
             second = BODY.replace("## Q1 of 2 — How the save skips sign-in", "## Q2 of 2 — Second")
-            self.assertIn("bad-numbering", run("check", str(log), text=BODY).stdout)
+            self.assertIn("bad-numbering", run("record", str(log), text=BODY + META.format(answer="A")).stdout)
             r = run("record", str(log), text=second + META.format(answer="B"))
             self.assertEqual(r.returncode, 0, r.stdout)
             text = log.read_text(encoding="utf-8")
