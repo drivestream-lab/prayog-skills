@@ -65,14 +65,17 @@ Follow these steps in order. They are not advice.
    person never sees tool output, only your reply (`body-not-shown`);
    (b) pipe that same body to `python3 prayog-skills/scripts/ask.py check docs/readiness/{id}/questions.md <<'EOF' … EOF`; on FAIL write the
    corrected body in your reply and run again; (c) on PASS
-   **End your turn** — **Do not call a question tool** (no picker, e.g. no Cursor `AskQuestion`): the person reads the body in chat and replies in chat (`picker-instead-of-chat`).
+   call your runtime's question tool with the payload it printed, as is —
+   the picker lists only the choices and marks the recommended one; the pros, cons
+   and why stay in chat (`fat-picker`; a picker without the body in chat is
+   `body-not-shown`); (d) **End your turn**.
    **Do not write `questions.md` in a question turn** (`log-before-answer`).
 5. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer, `raiser`, `blocks`,
    `round`, `applies-to`) to `python3 prayog-skills/scripts/ask.py record docs/readiness/{id}/questions.md`
    — it writes the log and runs `questions_lint.py` — and fix every finding;
    then ask the next question
-   **with the full body again**, exactly like Q1 — written in your reply, `ask.py check`, **End your
-   turn**, no question tool. Q2 and every later question carry the same full
+   **with the full body again**, exactly like Q1 — written in your reply, `ask.py check`, the slim
+   picker, **End your turn**. Q2 and every later question carry the same full
    body as Q1 (`short-question`). **One question per turn**: never two
    questions in one message. Cap 10. If the PM pauses, write the open
    questions with an empty `answer` and stop (`answer-questions`).
@@ -178,7 +181,8 @@ Priority: seam conflict → missing observable REQ → negative path. Every
 question uses the full body of `question-message.md` in chat. Q2 and every
 later question carry the same full body as Q1 (table with pros and cons,
 example, recommendation and why); a shorter follow-up is a failed run
-(`short-question`). **Do not call a question tool** (no picker, e.g. no Cursor `AskQuestion`): the person reads the body in chat and replies in chat (`picker-instead-of-chat`).
+(`short-question`). The question tool comes after the body: the picker lists only the choices and the
+recommended one, never the body's pros, cons or why (`fat-picker`).
 If `grilling` is installed (`.harness/skills/grilling/SKILL.md`), use its
 design tree to choose the next question; **this skill overrides grilling's
 "ask the whole frontier in one round"** — one question per turn. Start that interview in this turn. If grilling is not installed, write `questions.md`
@@ -316,8 +320,8 @@ counts, handover, comparison, recommendation with numbered reasons),
    `thin-check`, `borrowed-answer`.
 6a. **Turn discipline** — no file validator can see these; they are
     judged from the transcript (evals): one question per message, the body
-    shown in chat (`body-not-shown`), no question tool
-    (`picker-instead-of-chat`), and the log written only with the answer
+    shown in chat (`body-not-shown`), the slim picker after it
+    (`fat-picker`), and the log written only with the answer
     (`log-before-answer`). Each is a failed run.
 7. Do not map as-built code from meta (`codebase-map-from-meta`).
 8. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.

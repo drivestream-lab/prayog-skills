@@ -4,8 +4,7 @@
 Checks (each a finding code; the question-message rules they enforce):
   two-questions        a message carries more than one Q{n} question
   body-not-shown       a question turn's chat text lacks the full body
-                       (Pros, Cons, Recommendation); a warning only when the
-                       picker itself carries the recommendation and pros/cons
+                       (Pros, Cons, Recommendation) — a picker never replaces it
   no-picker            the runtime has a picker but a question turn did not call it
   bare-ask             a segment that ends by asking the person something (its last
                        line is a question) without the question body or a picker
@@ -13,8 +12,9 @@ Checks (each a finding code; the question-message rules they enforce):
                        (outline-before-answers / log-before-answer)
   borrowed-answer      a read of another run, transcripts, or the skills
                        repo's tests/
-  thin-picker          a picker whose prompt lacks the recommendation, or whose
-                       options carry no pros / cons (question-message rule 3)
+  thin-picker          a picker that does not mark the recommended choice
+  fat-picker           a picker carrying the body's pros / cons — it lists only
+                       the choices (question-message rule 3)
   validator-source     the validator source was read to learn a format (warn)
 Stdlib only.
 """
@@ -81,20 +81,16 @@ def grade(turns: list[dict], picker_expected: bool, own_id: str = "") -> dict:
             add("bare-ask", si, f"asks {last[0][:80]!r} without options, pros and cons, and a recommendation")
         if q_index is not None:
             questions += 1
-            thin = [x for x in picker
-                    if "recommend" not in json.dumps(x.get("input") or {}).lower()
-                    or not ("pro" in json.dumps(x.get("input") or {}).lower()
-                            and "con" in json.dumps(x.get("input") or {}).lower())]
             if not all(k in text for k in ("Pros", "Cons")) or "Recommendation" not in text:
-                # a self-contained picker still shows the decider everything: warn only
-                add("body-not-shown", si, "question without Pros / Cons / Recommendation in chat",
-                    warn=bool(picker) and not thin)
+                add("body-not-shown", si, "question without Pros / Cons / Recommendation in chat")
             if picker_expected and not picker:
                 add("no-picker", si, "question asked without the runtime question tool")
             for x in picker:
                 blob = json.dumps(x.get("input") or {}).lower()
-                if "recommend" not in blob or not ("pro" in blob and "con" in blob):
-                    add("thin-picker", si, "picker without the recommendation or option pros / cons")
+                if "recommend" not in blob:
+                    add("thin-picker", si, "picker without the recommended choice")
+                if "pros" in blob or "cons" in blob:
+                    add("fat-picker", si, "picker carrying pros / cons; they stay in chat")
             asked = {m.group(1) for e in events for m in QHEAD.finditer(e["text"])}
             for x in picker:
                 inp = x.get("input") or {}

@@ -88,15 +88,18 @@ Follow these steps in order. They are not advice.
    person never sees tool output, only your reply (`body-not-shown`);
    (b) pipe that same body to `python3 prayog-skills/scripts/ask.py check docs/grounding/{id}/questions.md <<'EOF' … EOF`; on FAIL write the
    corrected body in your reply and run again; (c) on PASS
-   **End your turn** — **Do not call a question tool** (no picker, e.g. no Cursor `AskQuestion`): the person reads the body in chat and replies in chat (`picker-instead-of-chat`). Never call a write tool in the same turn as a
+   call your runtime's question tool with the payload it printed, as is —
+   the picker lists only the choices and marks the recommended one; the pros, cons
+   and why stay in chat (`fat-picker`; a picker without the body in chat is
+   `body-not-shown`); (d) **End your turn**. Never call a write tool in the same turn as a
    question. `blocks: true` only when `/write-spec` would otherwise guess
    what a user sees, is refused, or keeps after a failure.
 8. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer, `raiser`, `blocks`,
    `round`, `applies-to`) to `python3 prayog-skills/scripts/ask.py record docs/grounding/{id}/questions.md`
    — it writes the log and runs `questions_lint.py` — and fix every finding;
    then ask the next question
-   **with the full body again**, exactly like Q1 — written in your reply, `ask.py check`, **End your
-   turn**, no question tool. Q2 and every later question carry the same full
+   **with the full body again**, exactly like Q1 — written in your reply, `ask.py check`, the slim
+   picker, **End your turn**. Q2 and every later question carry the same full
    body as Q1 (`short-question`). **One question per turn**: never two
    questions in one message.
    Mark the item `changes_prd: true` when the answer changes what the PRD
@@ -127,7 +130,8 @@ recommendation and why), then end the
 turn. Q2 and every later question
 carry the same full body as Q1 (table with pros and cons, example,
 recommendation and why); a shorter follow-up is a failed run
-(`short-question`). **Do not call a question tool** (no picker, e.g. no Cursor `AskQuestion`): the person reads the body in chat and replies in chat (`picker-instead-of-chat`). `raiser` is `tech-lead`. At most 10 questions.
+(`short-question`). The question tool comes after the body: the picker lists only the choices and the
+recommended one, never the body's pros, cons or why (`fat-picker`). `raiser` is `tech-lead`. At most 10 questions.
 
 ## Verdict and next step
 

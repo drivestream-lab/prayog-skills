@@ -39,12 +39,15 @@ Follow these steps in order. They are not advice.
    person never sees tool output, only your reply (`body-not-shown`);
    (b) pipe that same body to `python3 prayog-skills/scripts/ask.py check <<'EOF' … EOF`; on FAIL write the
    corrected body in your reply and run again; (c) on PASS
-   **End your turn** — **Do not call a question tool** (no picker, e.g. no Cursor `AskQuestion`): the person reads the body in chat and replies in chat (`picker-instead-of-chat`).
+   call your runtime's question tool with the payload it printed, as is —
+   the picker lists only the choices and marks the recommended one; the pros, cons
+   and why stay in chat (`fat-picker`; a picker without the body in chat is
+   `body-not-shown`); (d) **End your turn**.
    Never call a write tool in the same turn as a question
    (`outline-before-answers`).
 4. **On each answer:** recap it in one sentence; then ask the next question
-   **with the full body again**, exactly like Q1 — written in your reply, `ask.py check`, **End your
-   turn**, no question tool. Q2 and every later question carry the same full
+   **with the full body again**, exactly like Q1 — written in your reply, `ask.py check`, the slim
+   picker, **End your turn**. Q2 and every later question carry the same full
    body as Q1 (`short-question`). **One question per turn**: never two
    questions in one message.
 5. **Write** `docs/outline/{id}.md` only when every listed question has the
@@ -76,7 +79,8 @@ Use `prayog-skills/references/question-message.md`
 for **every** question — read it before Q1. Q2 and every later question
 carry the same full body as Q1 (table with pros and cons, example,
 recommendation and why); a shorter follow-up is a failed run
-(`short-question`). **Do not call a question tool** (no picker, e.g. no Cursor `AskQuestion`): the person reads the body in chat and replies in chat (`picker-instead-of-chat`).
+(`short-question`). The question tool comes after the body: the picker lists only the choices and the
+recommended one, never the body's pros, cons or why (`fat-picker`).
 
 ## Inputs
 
@@ -240,7 +244,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
     (`outline-before-answers`).
 2f. Reading outside § Read scope is a failed run (`borrowed-answer`).
 2g. `outline_lint.py` must pass before you stop.
-2h. **Turn discipline** (2b, 2e, the body in chat, no picker) is judged
+2h. **Turn discipline** (2b, 2e, the body in chat, the slim picker) is judged
     from the transcript by evals; `outline_lint.py` cannot see it. The
     manifest proves what was decided, not that it was asked one question
     per turn.

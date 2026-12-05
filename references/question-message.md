@@ -23,10 +23,11 @@ facts decide**: when the files settle it, act and say so in one line.
    check [LOG] <<'EOF' … EOF`. It refuses an incomplete body (no pros and
    cons, no why, a bare id, a wrong heading); on FAIL, write the corrected
    body in your reply and check again.
-3. **No question tool.** Do not call a picker (Cursor `AskQuestion`, Claude
-   Code `AskUserQuestion`, or any other): the person reads the body in chat
-   and replies in chat. A picker call is a failed run
-   (`picker-instead-of-chat`).
+3. **Then the slim picker.** On PASS, call the runtime's question tool with
+   the payload `ask.py check` printed, as is: the picker lists only the choices (letter
+   and text) and marks the recommended one. The pros, cons, example and why
+   stay in chat; a picker that carries them is `fat-picker`, because then it
+   stands in for the body and the body goes missing (`body-not-shown`).
 4. **End the turn.** Never write a file in a question turn.
 5. **On each answer:** recap it in one sentence; where the skill keeps a
    questions log, pipe the body with a meta block (the answer and the
@@ -50,13 +51,13 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
 2. **One question per message.** A message with two `Q{n}` headings is a
    failed run.
 3. **The body is visible chat text, in this order:** (a) the full body as
-   text in your reply, (b) then end the turn. The person reads the chat, not
+   text in your reply, (b) then the slim picker, (c) then end the turn. The person reads the chat, not
    your files or tool output: the body only in a file (`questions.md`, a
    manifest) or only in a script's output is a failed run
-   (`body-not-shown`), even when that copy is complete. **No question
-   tool**: do not call a picker (Cursor `AskQuestion`, Claude Code
-   `AskUserQuestion`); the person replies in chat
-   (`picker-instead-of-chat`). **Do not write the log in a question turn**:
+   (`body-not-shown`), even when that copy is complete. **Then the
+   slim picker** when the runtime has one (Cursor `AskQuestion`, Claude Code
+   `AskUserQuestion`): the picker lists only the choices and the recommended one, so
+   the person can pick there or reply in chat (`fat-picker`). **Do not write the log in a question turn**:
    the question and the answer are written to the log together, in the turn
    that receives the answer (`log-before-answer`). Only when the person
    pauses the interview are open questions written with an empty answer.
@@ -78,8 +79,8 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
 
 ## Body
 
-You write this body in your reply; `scripts/ask.py check` checks it — in
-every skill that asks a person anything, with
+You write this body in your reply; `scripts/ask.py check` checks it and
+gives the slim picker payload — in every skill that asks a person anything, with
 no exception. A question not checked by `ask.py` is the one that loses its
 table on Q3 (`hand-written-question`).
 

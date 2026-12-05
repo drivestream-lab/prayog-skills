@@ -7,13 +7,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Changed — no question tool: the body in chat, the reply in chat
+### Changed — the body in chat, then a slim picker
 
-- In Cursor every question still appeared only in the `AskQuestion` widget,
-  not in chat. Step one: no skill calls a question tool (picker) any more —
-  the body is written in the reply, checked with `ask.py check`, and the
-  person replies in chat (`picker-instead-of-chat`). `ask.py check` no longer
-  prints a picker payload.
+- In Cursor, with a picker that carried everything (pros, cons, why), the
+  model put the whole question in the widget and none in chat. With no picker
+  the body appeared in chat (walk, step one). Now the picker is **slim**: it
+  lists only the choices and marks the recommended one; the pros, cons,
+  example and why stay in chat, so the picker cannot stand in for the body.
+  `ask.py check` prints that payload; a picker carrying pros / cons is
+  `fat-picker`, a picker without the body in chat `body-not-shown` (no longer
+  a warning). `ask.py -h` prints the usage.
 
 ### Fixed — the body is written in chat first; ask.py checks it, then gives the picker
 

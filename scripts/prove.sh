@@ -89,7 +89,7 @@ check "prd_lint passes a live PRD with a lowercase slug id" "$PYTHON" scripts/pr
 check "readiness_lint passes a slug-id walk" "$PYTHON" scripts/readiness_lint.py tests/fixtures/slug-id/pre-promote/docs/readiness/demo-item-a1b2/report.md
 check "walk_check passes a slug-id walk after promote" "$PYTHON" scripts/walk_check.py tests/fixtures/slug-id/post-promote/docs demo-item-a1b2
 check "prd_lint refuses an id outside the contract item_id pattern" bash -c '"$0" scripts/prd_lint.py tests/fixtures/slug-id/bad-id/docs/prd/item.md | grep -q bad-item-id' "$PYTHON"
-check "ask.py checks every question body written in chat" "$PYTHON" -m unittest -q tests.test_ask
+check "ask.py checks every question body written in chat and gives a slim picker" "$PYTHON" -m unittest -q tests.test_ask
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
 check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').rglob('*.json')) if 'base' not in p.parts]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py

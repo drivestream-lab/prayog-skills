@@ -26,9 +26,9 @@ BODY = ("## Q1 of 2 — Which shape\n\nWhich shape?\n\n**When:** a user returns.
         "| **B** | suggest on focus | private | slower |\n\n**Recommendation:** B\n**Why:** keeps nothing on load.")
 
 
-PICKER = {"title": "Q1 of 2 — Which shape", "prompt": "When: a user returns. Recommendation: B — keeps nothing on load.",
-          "options": [{"id": "A", "label": "A — fill on load (pros: quick; cons: exposes)"},
-                      {"id": "B", "label": "B — suggest on focus (pros: private; cons: slower)"}]}
+PICKER = {"title": "Q1 of 2 — Which shape", "prompt": "Which shape? Recommended: B",
+          "options": [{"id": "A", "label": "A — fill on load"},
+                      {"id": "B", "label": "B — suggest on focus (recommended)"}]}
 
 
 def cursor_line(role: str, text: str = "", tools: list[tuple[str, dict]] | None = None) -> str:
@@ -81,11 +81,15 @@ class TraceGraderTest(unittest.TestCase):
                    cursor_line("assistant", BODY + "\n\n" + BODY.replace("Q1 of 2", "Q2 of 2"))], picker=False)
         self.assertIn("two-questions", {f["code"] for f in r["findings"]})
 
-    def test_body_missing_but_picker_self_contained_warns(self) -> None:
+    def test_picker_without_the_body_in_chat_fails(self) -> None:
         r = grade([cursor_line("user", "go"), cursor_line("assistant", "", [("AskQuestion", PICKER)])])
-        codes = {(f["code"], f["warn"]) for f in r["findings"]}
-        self.assertIn(("body-not-shown", True), codes)
-        self.assertTrue(r["pass"], r)
+        self.assertIn(("body-not-shown", False), {(f["code"], f["warn"]) for f in r["findings"]})
+        self.assertFalse(r["pass"], r)
+
+    def test_fat_picker_fails(self) -> None:
+        fat = {**PICKER, "options": [{"id": "A", "label": "A — fill on load (pros: quick; cons: exposes)"}]}
+        r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("AskQuestion", fat)])])
+        self.assertIn("fat-picker", {f["code"] for f in r["findings"]})
 
     def test_bare_ask_fails(self) -> None:
         r = grade([cursor_line("user", "/ground-prd INIT-EVAL-101"),
