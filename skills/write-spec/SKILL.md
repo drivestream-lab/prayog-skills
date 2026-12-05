@@ -66,19 +66,22 @@ Follow these steps in order. They are not advice.
    under the PRD and contracts, a run-time difference, needed by later
    initiatives, one concern not already recorded); say which parts it
    passes. Options that break the PRD or a contract are not options.
-5. **Ask Q1 only** (`question-message.md` § Asking): (a) the full
-   § Question message body as **chat text** — heading `Q{n} of {total} —
-   {title}`, the table with every option's pros and cons, the example, the
-   recommendation and why; (b) then your runtime's question tool (picker)
-   when it has one; (c) **end your turn** (`body-not-shown`, `no-picker`).
-   Never call a write tool in the same turn as a question.
-6. **On each answer:** recap it in one sentence, write that question **and**
-   its answer to `docs/spec/{id}/questions.md` in the § Fields to persist shape, run
-   `python3 prayog-skills/scripts/questions_lint.py docs/spec/{id}/questions.md` and fix every
-   finding, then ask the next question **with the full body again** — the
+5. **Ask Q1 only** (`question-message.md` § Asking): write the question
+   as JSON and run `python3 prayog-skills/scripts/ask.py show docs/spec/{id}/questions.md <<'EOF' … EOF`; fix every finding it prints. Then,
+   in one turn: (a) show its **chat body verbatim** as chat text — heading
+   `Q{n} of {total} — {title}`, the table with every option's pros and cons,
+   the example, the recommendation and why; (b) pass its **picker payload as
+   is** to your runtime's question tool — the picker **stands on its own**:
+   its prompt carries the recommendation and why, each option label its pros
+   and cons (`thin-picker`, `no-picker`); (c) **End your turn**
+   (`body-not-shown`). Never call a write tool in the same turn as a question.
+6. **On each answer:** recap it in one sentence, run `python3 prayog-skills/scripts/ask.py record docs/spec/{id}/questions.md <<'EOF' … EOF`
+   with the question and the answer (it writes the persisted shape and runs
+   `questions_lint.py`) and fix every finding, then render the next
+   question with `ask.py show` and ask it **with the full body again** — the
    same table, pros and cons, example, recommendation and why as Q1 — and
-   end your turn (`short-question`). **One question per turn**: never two
-   questions in one message.
+   its self-contained picker, then **End your turn**. Q2 and every later
+   question carry the same full body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
    When every listed question is answered, name each answer in its
    decision's `q` (`unasked-disposition`, `unasked-owner-decision`). An
    `adr-required` answer means an ADR file with its `concern`; first read the

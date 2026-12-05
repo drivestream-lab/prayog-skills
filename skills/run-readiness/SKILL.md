@@ -57,21 +57,24 @@ Follow these steps in order. They are not advice.
    Any item that does not hold makes H1 a critical FAIL. Count material
    FAILs and Critical. Handover **yes** = zero material FAILs, zero
    Critical, and a clean lint.
-4. **Ask Q1 only** — exactly like `/write-outline`. Every FAIL or pending
-   decision that needs the PM becomes a question. In one turn: (a) write
-   the **full body of `prayog-skills/references/question-message.md` as
-   chat text** — When, A/B/C table with pros and cons, example,
-   recommendation and why; (b) call your runtime's question tool (picker)
-   when it has one; (c) **end your turn**. **Do not write `questions.md` in
-   a question turn** (`log-before-answer`); the body shown only in a file is
-   `body-not-shown`.
-5. **On each answer:** recap it in one sentence, write that question **and**
-   its answer to `questions.md`, run `questions_lint.py`, then ask the next
-   question **with the full body again** — the same table, pros and cons,
-   example, recommendation and why as Q1 — and end your turn
-   (`short-question`). One question per turn. Cap 10. If the PM pauses,
-   write the open questions with an empty `answer` and stop
-   (`answer-questions`).
+4. **Ask Q1 only** (`question-message.md` § Asking) — exactly like `/write-outline`; every FAIL or pending decision that
+   needs the PM becomes a question: write the question
+   as JSON and run `python3 prayog-skills/scripts/ask.py show docs/readiness/{id}/questions.md <<'EOF' … EOF`; fix every finding it prints. Then,
+   in one turn: (a) show its **chat body verbatim** as chat text — heading
+   `Q{n} of {total} — {title}`, the table with every option's pros and cons,
+   the example, the recommendation and why; (b) pass its **picker payload as
+   is** to your runtime's question tool — the picker **stands on its own**:
+   its prompt carries the recommendation and why, each option label its pros
+   and cons (`thin-picker`, `no-picker`); (c) **End your turn**
+   (`body-not-shown`). **Do not write `questions.md` in a question turn** (`log-before-answer`).
+5. **On each answer:** recap it in one sentence, run `python3 prayog-skills/scripts/ask.py record docs/readiness/{id}/questions.md <<'EOF' … EOF`
+   with the question and the answer (it writes the persisted shape and runs
+   `questions_lint.py`) and fix every finding, then render the next
+   question with `ask.py show` and ask it **with the full body again** — the
+   same table, pros and cons, example, recommendation and why as Q1 — and
+   its self-contained picker, then **End your turn**. Q2 and every later
+   question carry the same full body as Q1 (`short-question`). **One question per turn**: never two questions in one message. Cap 10. If the PM pauses, write the open
+   questions with an empty `answer` and stop (`answer-questions`).
 6. **Red team** — only when the latest candidate is the only one, it is
    handover yes, and the PM has not decided to skip it (§ Red team).
 7. **Recommend** the next step with **numbered** reasons (§ Next step).
@@ -100,7 +103,7 @@ this skill. Declare every file read in manifest `read`.
 | the latest candidate is handover **no** | `revise` (at `n=4` too; never invent `n=5`) | latest |
 | two or more candidates scored, or the PM decided to skip the red team | `promote` — ask the **promote question** (§ Promote question) | a handover-yes `n` |
 | one handover-yes candidate, `n < 4` | `draft-rival` — after the red team, ask the **red-team skip question**; on "skip", the facts become `promote` | latest + 1 |
-| **at the cap** — the facts above say `revise` or `draft-rival` and `round` ≥ the workflow's `loop.max-rounds` (plus one granted extension) | ask the PM the **escalation question** (`prayog-skills/references/escalation.md`): accept → `promote` (the candidate's failing rows recorded as accepted risks), extend once → the action above, upstream → `reshape` (`/write-outline`), stop → `stop` | as chosen |
+| **at the cap** — the facts above say `revise` or `draft-rival` and `round` ≥ the workflow's `loop.max-rounds` (plus one granted extension) | ask the PM the **escalation question** (`prayog-skills/references/escalation.md`; rendered with `ask.py show` like every question, step 4): accept → `promote` (the candidate's failing rows recorded as accepted risks), extend once → the action above, upstream → `reshape` (`/write-outline`), stop → `stop` | as chosen |
 
 After this skill stops, the **PM turn** is: **PM answers now** in
 `questions.md` if a blocking row is empty; else `/write-prd` revise, draft
