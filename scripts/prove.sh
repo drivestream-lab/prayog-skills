@@ -186,6 +186,9 @@ check "readiness_lint passes good-data-flow" "$PYTHON" scripts/readiness_lint.py
 check "readiness_lint passes good-pending-owner-decision" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-pending-owner-decision/docs/readiness/INIT-FX-030/report.md
 check "readiness_lint passes good-promote" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-promote/docs/readiness/INIT-FX-030/report.md
 check "readiness_lint passes good-rival" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-rival/docs/readiness/INIT-FX-030/report.md
+check "readiness_lint passes good-escalation-stop" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-escalation-stop/docs/readiness/INIT-FX-030/report.md
+check "readiness_lint passes good-escalation-reshape" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-escalation-reshape/docs/readiness/INIT-FX-030/report.md
+check "readiness_lint fails bad-unescalated-exhaustion" bash -c '"$0" scripts/readiness_lint.py tests/fixtures/readiness/bad-unescalated-exhaustion/docs/readiness/INIT-FX-030/report.md | grep -q unescalated-exhaustion' "$PYTHON"
 check "readiness_lint passes good-scoped-answer" "$PYTHON" scripts/readiness_lint.py tests/fixtures/readiness/good-scoped-answer/docs/readiness/INIT-FX-030/report.md
 check "prd_lint promote fails bad-mismatch" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/promote/bad-mismatch/docs/prd/INIT-FX-010.md' "$PYTHON"
 check "prd_lint promote fails bad-not-promote" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/promote/bad-not-promote/docs/prd/INIT-FX-010.md' "$PYTHON"

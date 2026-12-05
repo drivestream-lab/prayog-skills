@@ -134,7 +134,7 @@ def prove_review_spec(text: str, errors: list[str]) -> None:
         ["## Sequence", "### Read scope", "Fresh context", "references/spec-checks.md", "review_lint.py",
          "docs/spec/{id}/review.md", "verbatim", "back-to-pm", "unquoted-verdict", "wrong-next-step",
          "comment-from", "borrowed-answer", "| role | tech-lead |", "not the author", "sub-agent", "leaked-brief",
-         "next-step.md"],
+         "next-step.md", "escalation.md", "carried", "unescalated-exhaustion", "dropped-finding"],
         errors,
         label="v3 architecture",
     )
@@ -543,6 +543,19 @@ def prove_reference(rel: str, needles: list[str], errors: list[str]) -> None:
             fail(f"{rel}: missing {needle!r}", errors)
 
 
+def prove_loop_references(errors: list[str]) -> None:
+    root = Path(__file__).resolve().parent.parent / "references"
+    for name, needles in (("escalation.md", ["accept", "extend", "upstream", "stop", "once", "second key",
+                                             "loop.max-rounds", "history", "carried", "unescalated-exhaustion"]),
+                          ("unblock.md", ["waiting on the PM", "waiting on the tech lead", "does not converge",
+                                          "resumes", "stale-prd", "the gate refuses"]),
+                          ("question-message.md", ["Resume, never re-ask"])):
+        body = (root / name).read_text(encoding="utf-8") if (root / name).is_file() else ""
+        for n in needles:
+            if n not in body:
+                fail(f"references/{name}: missing {n!r}", errors)
+
+
 def prove_run_readiness(text: str, errors: list[str]) -> None:
     # PM-lane depth (v2 prd-quality + validate-requirements ported as checks module)
     if "references/checks.md" not in text:
@@ -736,6 +749,9 @@ def main() -> int:
         prove_write_prd(texts["write-prd"], errors)
     if "review-spec" in texts:
         prove_review_spec(texts["review-spec"], errors)
+    prove_loop_references(errors)
+    if "escalation.md" not in texts.get("run-readiness", ""):
+        fail("run-readiness: the readiness loop escalates at its cap (references/escalation.md)", errors)
     for skill_name, skill_text in texts.items():
         prove_asks_cite_the_module(skill_name, skill_text, errors)
         prove_followups_keep_the_body(skill_name, skill_text, errors)

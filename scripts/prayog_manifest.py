@@ -119,6 +119,59 @@ def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None) -> l
     return sorted(names)
 
 
+# --- rounds and escalation (references/escalation.md) --------------------------
+
+def loop_cap(node: str) -> int:
+    """The loop's max-rounds from the workflow node (lock)."""
+    return int(((contract()["nodes"].get(node) or {}).get("loop") or {}).get("max-rounds") or 5)
+
+
+def check_ledger(m: dict) -> tuple[list[str], int, list[dict]]:
+    """round is an int >= 1 and history keeps every earlier round in order."""
+    errs: list[str] = []
+    rnd = m.get("round")
+    if not isinstance(rnd, int) or rnd < 1:
+        return ["bad-manifest: round must be an int >= 1"], 1, []
+    hist = [h for h in m.get("history") or [] if isinstance(h, dict)]
+    if [h.get("round") for h in hist] != list(range(1, rnd)):
+        errs.append(f"lost-history: round {rnd} keeps history for rounds {[h.get('round') for h in hist]}; "
+                    f"it must list every earlier round 1..{rnd - 1} (copy the previous round's ledger forward)")
+    return errs, rnd, hist
+
+
+def check_escalation(m: dict, *, rnd: int, hist: list[dict], cap: int, looping: bool,
+                     answered: set[str], open_critical: list[str]) -> tuple[list[str], str | None]:
+    """At the cap, a loop that would go round again asks its owner (escalation)."""
+    errs: list[str] = []
+    extended = [h for h in hist if h.get("choice") == "extend"]
+    effective = cap + sum(int(h.get("extra_rounds") or 0) for h in extended)
+    esc = m.get("escalation") if isinstance(m.get("escalation"), dict) else None
+    if looping and rnd >= effective and esc is None:
+        errs.append(f"unescalated-exhaustion: round {rnd} of {effective} would loop again; ask the owner the "
+                    f"escalation question (accept / extend / upstream / stop)")
+    if esc is None:
+        return errs, None
+    choice = esc.get("choice")
+    if esc.get("q") not in answered:
+        errs.append("unescalated-exhaustion: escalation names no answered question in the questions log")
+    if choice not in vocab("escalation_choice"):
+        errs.append(f"bad-manifest: escalation.choice {choice!r} not in {vocab('escalation_choice')}")
+        return errs, None
+    if blank(esc.get("why")):
+        errs.append("bad-manifest: escalation.why is the owner's reason, in their words")
+    if choice == "extend":
+        if extended:
+            errs.append("second-extension: a loop is extended once; choose accept, upstream or stop")
+        if not isinstance(esc.get("extra_rounds"), int) or esc["extra_rounds"] < 1:
+            errs.append("bad-manifest: an extension grants extra_rounds >= 1")
+    if choice == "accept":
+        covered = {a.get("row") for a in esc.get("accepted") or [] if isinstance(a, dict) and not blank(a.get("risk"))}
+        missing = [r for r in open_critical if r not in covered]
+        if missing:
+            errs.append(f"uncovered-risk: accepting leaves {missing} without an accepted risk and its reason")
+    return errs, choice
+
+
 CONTEXT_ID = re.compile(r"\b(?:CAP|REQ|J|CTR|OQ|B|SD|AT|TC|G)-\d{2}\b|\bTASK-W\d+-\d{2}\b")
 PATHLIKE = re.compile(r"[\w.-]+(?:/[\w.-]+)+")
 

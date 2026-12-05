@@ -25,6 +25,10 @@ facts decide**: when the files settle it, act and say so in one line.
    answer, then ask the next question **with the full body again** and end
    the turn. One question per turn. Q2 and every later question carry the same full body as Q1 (table with pros and cons, example, recommendation and why); a shorter follow-up is a failed run (`short-question`). If your runtime has a question tool, call it for every question after the chat body so the person can pick (`no-picker`); it never replaces the body.
 
+5. **Resume, never re-ask.** On a re-run, read the questions log first: an
+   answered question is settled; continue at the first unanswered one, with
+   its number unchanged.
+
 Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
 
 ## Rules

@@ -13,6 +13,8 @@ Refuses:
   unanswered-blocking-question           a blocking grounding or spec question is open
   missing-artifact                       spec, work-manifest, test cases or review is missing
   stale-prd                              the PRD snapshot differs from a meta clone beside the repo
+Prints ACCEPTED RISK lines for findings the tech lead accepted at an exhausted
+review loop: the design decider's signature is the second key.
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
 """
 from __future__ import annotations
@@ -65,6 +67,16 @@ def gate(repo: Path, iid: str) -> tuple[list[str], list[str]]:
     return refuse, sorted(set(drop))
 
 
+def accepted_risks(repo: Path, iid: str) -> list[str]:
+    """Findings the tech lead accepted at an exhausted loop; the design decider signs knowing them."""
+    review = repo / "docs" / "spec" / iid / "review.md"
+    esc = ((pm.manifest(review.read_text(encoding="utf-8"))[0] or {}).get("escalation") or {}) if review.is_file() else {}
+    if esc.get("choice") != "accept":
+        return []
+    return [f"{a.get('row')}: {a.get('risk')} (tech lead: {esc.get('why')})" for a in esc.get("accepted") or []
+            if isinstance(a, dict)]
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 3:
         print(__doc__)
@@ -74,6 +86,8 @@ def main(argv: list[str]) -> int:
         print(f"REFUSE  {r}")
     for d in drop:
         print(f"drop: {d}")
+    for a in accepted_risks(Path(argv[1]), argv[2]):
+        print(f"ACCEPTED RISK  {a} — signing this gate accepts it")
     print("PASS  spec gate" if not refuse else "FAIL  spec gate")
     return 1 if refuse else 0
 

@@ -42,6 +42,10 @@ Findings:
                         a candidate decision its owner must make (ask: always)
                         that the owner has not made and no pending_decisions
                         entry puts to the owner
+  lost-history / unescalated-exhaustion / second-extension / uncovered-risk
+                        the round ledger is incomplete, or the loop reached its cap
+                        (workflow loop.max-rounds) without the PM's escalation, was
+                        extended twice, or accepts failing rows without their risk
   promote-unasked       recommend promote without an answered promote question
                         (promote_decision) — the PM decides, readiness asks
   override-unanswered   the PM chose another candidate than recommended and
@@ -117,6 +121,7 @@ def lint(path: Path, post_promote: bool = False) -> list[str]:
 
     on_disk = sorted(int(p.stem) for p in cand_dir.glob("*.md") if p.stem.isdigit()) if cand_dir.is_dir() else []
     scored, handover_yes = [], []
+    failing: dict[int, list[str]] = {}               # material / critical FAIL rows per candidate
     for c in cands:
         n = c.get("n") if isinstance(c, dict) else None
         if not isinstance(n, int):
@@ -142,8 +147,11 @@ def lint(path: Path, post_promote: bool = False) -> list[str]:
                 if sev not in pm.vocab("severity") or (v == "FAIL") == (sev == "none"):
                     errs.append(f"bad-severity: candidate {n} {rid} {v} with severity {sev!r}")
                 critical += v == "FAIL" and sev == "critical"
+                if v == "FAIL" and sev == "critical":
+                    failing.setdefault(n, []).append(rid)
             elif v == "FAIL" and (rid in MATERIAL or (rid == "R7" and row.get("material") is True)):
                 material_fail += 1
+                failing.setdefault(n, []).append(rid)
 
         if post_promote:                            # candidate dropped: rows are the evidence left
             from_rows = "yes" if not (material_fail or critical) else "no"
@@ -255,6 +263,19 @@ def lint(path: Path, post_promote: bool = False) -> list[str]:
 
     rec = m.get("recommend") if isinstance(m.get("recommend"), dict) else {}
     action, rn = rec.get("action"), rec.get("n")
+    # round ledger and the way out of an exhausted loop (references/escalation.md)
+    lerrs, rnd, hist = pm.check_ledger(m)
+    errs += lerrs
+    pdec0 = m.get("promote_decision") if isinstance(m.get("promote_decision"), dict) else {}
+    target = pdec0.get("chosen_n", rn)
+    eerrs, choice = pm.check_escalation(m, rnd=rnd, hist=hist, cap=pm.loop_cap(SKILL),
+                                        looping=need[0] in ("revise", "draft-rival"), answered=answered,
+                                        open_critical=failing.get(target, []) if isinstance(target, int) else [])
+    errs += eerrs
+    if choice:
+        need = {"accept": ("promote", None), "extend": need, "upstream": ("reshape", None),
+                "stop": ("stop", None)}[choice]
+    accepted_n = target if choice == "accept" else None
     if action not in pm.vocab("recommend_action"):
         errs.append(f"bad-manifest: recommend.action {action!r} not in {pm.vocab('recommend_action')}")
     else:
@@ -264,7 +285,7 @@ def lint(path: Path, post_promote: bool = False) -> list[str]:
                         f"unfolded {unfolded or 'none'}, handover yes {handover_yes or 'none'}, "
                         f"candidates {sorted(scored)})")
         errs += pm.check_handoff(m, SKILL, pm.contract()["handoff"]["readiness_outcome"][action])
-    if action == "promote" and rn not in handover_yes:
+    if action == "promote" and rn not in handover_yes and rn != accepted_n:
         errs.append(f"wrong-next-step: promote n={rn} is not a handover-yes candidate {handover_yes}")
     if action == "promote":
         pdec = m.get("promote_decision")
@@ -272,7 +293,7 @@ def lint(path: Path, post_promote: bool = False) -> list[str]:
             errs.append("promote-unasked: recommend promote without promote_decision {q, chosen_n, why, answers} "
                         "naming an answered promote question in questions.md")
         else:
-            if pdec.get("chosen_n") not in handover_yes:
+            if pdec.get("chosen_n") not in handover_yes and pdec.get("chosen_n") != accepted_n:
                 errs.append(f"wrong-next-step: the PM chose n={pdec.get('chosen_n')}, not a handover-yes candidate {handover_yes}")
             if pm.blank(pdec.get("why")):
                 errs.append("promote-unasked: promote_decision.why is empty (the PM's words)")

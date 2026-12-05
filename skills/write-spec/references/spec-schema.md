@@ -24,6 +24,7 @@ from **this** PRD, this grounding and this repo.
 {
   "prd": "<id>",
   "grounding": "docs/grounding/<id>/report.md",
+  "round": 1,
   "read": ["../<meta>/docs/prd/<id>.md", "docs/grounding/<id>/report.md"],
   "behaviour": [{"id": "B-01", "req": "REQ-01"}],
   "acceptance": [{"id": "AT-01", "req": "REQ-01", "proof": "unit"}],
@@ -44,6 +45,7 @@ from **this** PRD, this grounding and this repo.
 
 | Key | Rule |
 |---|---|
+| `round` | 1 on the first draft; bumped by each revision after review findings (`references/escalation.md`) |
 | `grounding` | the grounding report: verdict `in`, outcome `pass` (`ungrounded-prd`) |
 | `behaviour[]`, `acceptance[]` | ids defined in their sections; every in-scope REQ has at least one of each (`untraced-req`); `proof` is a contract `proof_kind` |
 | `interfaces[]` | one per grounding contract with role `provider` or `consumer` (`missing-interface`) |

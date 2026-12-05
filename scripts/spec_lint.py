@@ -307,6 +307,8 @@ def lint(path: Path) -> list[str]:
     errs += [f"unresolved-item: grounding item {i} (engineering) is resolved by no decision"
              for i in sorted(eng_items - resolved)]
 
+    if not isinstance(m.get("round"), int) or m["round"] < 1:
+        errs.append("bad-manifest: round must be an int >= 1 (bump it when revising after review findings)")
     errs += pm.check_handoff(m, SKILL, "pass")
     roots = [r.rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
     errs += pm.read_scope(m.get("read"), FIXED_READS + roots, own)

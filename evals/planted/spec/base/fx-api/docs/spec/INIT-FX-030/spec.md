@@ -148,6 +148,7 @@ Wave 1: TASK-W1-01 then TASK-W1-02.
     "stage": "write-spec",
     "outcome": "pass",
     "next": "write-tests"
-  }
+  },
+  "round": 1
 }
 ```

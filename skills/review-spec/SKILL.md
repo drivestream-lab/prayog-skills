@@ -43,14 +43,26 @@ Follow these steps in order. They are not advice.
    `findings` with the lint findings as reasons — do not score rows.
 3. **Read** only what § Read scope allows: the package, the grounding, the
    live PRD, and the code the package names.
-4. **Score S1–S10.** For each row: `PASS`, `FAIL` or `N/A`, a **verbatim
+4. **Ledger** (`prayog-skills/references/escalation.md`). The spec, the
+   test cases and this review are on the same `round`. From the previous
+   `review.md`, copy `history` forward and add last round's entry; **carry**
+   every row that failed last round — `resolved` with a quote of the fix, or
+   `still-open`.
+5. **Score S1–S10.** For each row: `PASS`, `FAIL` or `N/A`, a **verbatim
    quote** from a package file that the verdict rests on, and the severity.
    Check each claim against the code and the grounding, not against the
    spec's own description of itself.
-5. **Recommend** the action the rows derive (§ Next step), with numbered
+6. **Recommend** the action the rows derive (§ Next step), with numbered
    reasons, each citing its row.
-6. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).
-7. **Validate.** Run `python3 prayog-skills/scripts/review_lint.py
+7. **At the cap**, when the rows would send the spec round again
+   (`round` ≥ the workflow's `loop.max-rounds`, plus one extension if one
+   was granted): do not loop. **Ask** the tech lead the escalation question
+   (`prayog-skills/references/question-message.md` § Asking; options accept /
+   extend once / upstream / stop from `escalation.md`, recommendation from
+   the facts there) and record `escalation`; the action follows the choice
+   (`unescalated-exhaustion`).
+8. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).
+9. **Validate.** Run `python3 prayog-skills/scripts/review_lint.py
    docs/spec/{id}/review.md` and fix every finding. Then stop and end the
    run (§ End of run); on `pass` the forge baton follows the NEXT block.
 
@@ -99,6 +111,10 @@ filled (the real ADR paths, never a literal `{adr_dir}`).
   },
   "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "S1 … (the row it comes from)"}]},
   "judge": {"mode": "new-chat"},
+  "round": 2,
+  "history": [{"round": 1, "action": "findings", "failed": ["S8"]}],
+  "carried": [{"row": "S8", "status": "resolved", "quote": "<the fix, verbatim>"}],
+  "escalation": null,
   "handoff": {"stage": "review-spec", "outcome": "pass", "next": "spec-pr-action"}
 }
 ```
@@ -107,6 +123,8 @@ filled (the real ADR paths, never a literal `{adr_dir}`).
 |---|---|
 | `rows` | S1–S10, each with a contract `row_verdict`, a `quote` that occurs verbatim in its `source` file, and a contract `severity`: `none` for `PASS` / `N/A`, `should-fix` or `critical` for `FAIL`; S1, S7 and S10 `FAIL`s are `critical`. S4 `covers` every decision id (`unscored-decision`) |
 | `recommend` | `action` is a contract `review_action`, as derived; numbered `reasons`, each citing a row |
+| `round`, `history`, `carried` | the round ledger (`escalation.md`): same round as the spec and test cases (`round-mismatch`); every earlier round kept (`lost-history`); every finding of last round carried (`dropped-finding`) |
+| `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every open critical row with its risk (`uncovered-risk`); `extend` once (`second-extension`); the action follows the choice: accept → `pass`, extend → `findings`, upstream → `back-to-pm`, stop → `stop` |
 | `judge` | `mode` is a contract `judge_mode`; a `sub-agent` carries exactly the fixed brief of § Sequence step 1 (`leaked-brief`) |
 | `handoff` | `outcome` from the contract `handoff.review_outcome`; `next` from the workflow |
 
