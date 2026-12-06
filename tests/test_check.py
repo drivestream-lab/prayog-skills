@@ -77,8 +77,12 @@ class CheckTest(unittest.TestCase):
             shutil.rmtree(repo / "docs" / "readiness")
             g("add", "-A"); g("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "drop")
             self.assertEqual(json.loads(run("prd", "INIT-FX-030", "--repo", str(repo), "--json").stdout)["verdict"], "FAIL")
-            self.assertEqual(json.loads(run("prd", "INIT-FX-030", "--repo", str(repo), "--ref", sha,
-                                            "--json").stdout)["verdict"], "PASS")
+            after = json.loads(run("prd", "INIT-FX-030", "--repo", str(repo), "--json").stdout)
+            self.assertTrue(all(not f["message"].count(str(repo)) for f in after["findings"]), after["findings"])
+            at = json.loads(run("prd", "INIT-FX-030", "--repo", str(repo), "--ref", sha, "--json").stdout)
+            self.assertEqual(at["verdict"], "PASS")
+            self.assertIn("docs/readiness/INIT-FX-030/", at["drop"])  # repo-relative, not the temp copy
+            self.assertTrue(all(not d.startswith("/") for d in at["drop"]), at["drop"])
 
 
 if __name__ == "__main__":

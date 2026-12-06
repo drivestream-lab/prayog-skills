@@ -121,11 +121,22 @@ def render_text(r: dict) -> str:
     return "\n".join(out)
 
 
+def _relative(text: str, repo: Path) -> str:
+    """Paths inside the repo are shown relative to it (also through /private on macOS)."""
+    for root in {str(repo), str(repo.resolve()), str(repo.resolve()).removeprefix("/private")}:
+        text = text.replace(root.rstrip("/") + "/", "")
+    return text
+
+
 def check(node: str, iid: str, repo: Path) -> dict:
     n = pm.contract()["nodes"].get(node) or {}
     if not n.get("validator"):
         raise KeyError(node)
+    repo = repo.resolve()
     r = check_gate(node, iid, repo) if n.get("type") == "gate" else check_step(node, iid, repo)
+    r["findings"] = [f | {"message": _relative(f["message"], repo)} for f in r["findings"]]
+    r["drop"] = [_relative(str(d), repo) for d in r["drop"]]
+    r["accepted_risks"] = [_relative(x, repo) for x in r["accepted_risks"]]
     return {"schema_version": SCHEMA_VERSION} | r
 
 
