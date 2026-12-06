@@ -64,7 +64,8 @@ prd-pr-action:
   forge:
     action: open_draft_pr
     draft: false
-    apply_labels:
+    apply_labels: []
+    revise_labels:          # only when the PR already exists (an update)
       - prd/revised
     remove_labels: []
     requires:
@@ -89,7 +90,9 @@ wave-done-action:
 
 Rules:
 
-- `apply_labels` / `remove_labels` are **projection** only. Never auto-apply
+- `revise_labels` apply only when the PR already exists — an update after
+  review that needs re-approval; never on the first open.
+- `apply_labels` / `revise_labels` / `remove_labels` are **projection** only. Never auto-apply
   approval labels whose names end in `-lgtm`.
 - `requires` lists instance slots content skills must fill into `handoff.forge`
   (or run context must supply).

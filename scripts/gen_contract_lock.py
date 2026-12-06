@@ -47,7 +47,7 @@ def build() -> dict:
                      for p in sorted((ROOT / "profiles").glob("*.yaml"))},
         "nodes": {name: {k: node[k] for k in ("type", "lane", "decider", "merge", "skill", "outcomes", "loop") if k in node}
                   | ({"forge": {k: v for k, v in (node.get("forge") or {}).items()
-                                if k in ("action", "apply_labels", "commit_workspace")}} if node.get("forge") else {})
+                                if k in ("action", "apply_labels", "revise_labels", "commit_workspace")}} if node.get("forge") else {})
                   for name, node in (workflow.get("nodes") or {}).items()},
         "skill_roles": skill_roles(workflow),
         "item_id": contract["item_id"],

@@ -22,19 +22,19 @@
     "prd-pr-action": {
       "action": "open_draft_pr",
       "draft": false,
-      "apply_labels": ["prd/revised"],
+      "revise_labels": ["prd/revised"],
       "requires": ["title"]
     },
     "spec-pr-action": {
       "action": "open_draft_pr",
       "draft": false,
-      "apply_labels": ["spec/revised"],
+      "revise_labels": ["spec/revised"],
       "requires": ["title"]
     },
     "wave-pr-action": {
       "action": "open_draft_pr",
       "draft": false,
-      "apply_labels": ["wave/revised"],
+      "revise_labels": ["wave/revised"],
       "requires": ["title", "head_ref", "base_ref"]
     }
   },

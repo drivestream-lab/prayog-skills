@@ -157,7 +157,6 @@ handoff:
   forge:
     action: open_draft_pr
     draft: false
-    apply_labels: [spec/revised]
     title: "spec: {id}"
     body-from: docs/spec/{id}/spec.md
     comment-from: docs/spec/{id}/review.md
