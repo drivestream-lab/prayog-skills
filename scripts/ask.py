@@ -32,9 +32,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 import questions_lint  # noqa: E402
 
-BODY = ("total", "title", "question", "scenario", "example", "options", "recommendation", "why")
+BODY = ("total", "title", "question", "scenario", "example", "options", "recommendation", "why", "kind")
 META = ("raiser", "blocks", "round", "applies-to")
-KNOWN = set(BODY) | set(META) | {"n", "checks", "answer"}
+KNOWN = set(BODY) | set(META) | {"n", "checks", "answer", "lane"}
 
 
 def next_id(log: Path | None) -> int:
@@ -65,6 +65,9 @@ def check(q: dict, n: int, need=BODY) -> list[str]:
     said = " ".join([str(q.get("question", "")), str(q.get("scenario", "")),
                      " ".join(f"{o.get('text', '')} {o.get('pros', '')} {o.get('cons', '')}" for o in opts),
                      str(q.get("example", "")), str(q.get("why", ""))])
+    if q.get("kind"):
+        kind = str(q["kind"])
+        errs += pm.kind_problems(kind, str(q.get("lane") or pm.contract()["decision_kinds_lanes"].get(kind, "")))
     named = pm.unnamed_ids(said)
     if named:
         errs.append(f"unnamed-id: {', '.join(named)} without its name on first mention ('contract CTR-03')")
@@ -105,6 +108,7 @@ def parse(text: str) -> tuple[dict, list[str]]:
          "example": label(after, "Example to paste"),
          "recommendation": label(after, "Recommendation").strip("* ").split()[0] if label(after, "Recommendation") else "",
          "why": label(after, "Why"),
+         "kind": (label(after, "Decision").split() or [""])[0].strip("`*"),
          "options": [{"id": r.group(1), "text": r.group(2).strip(), "pros": r.group(3).strip(),
                       "cons": r.group(4).strip()} for r in ROW.finditer(after)]}
     q.update(meta)
@@ -126,6 +130,7 @@ def persisted(q: dict, n: int) -> str:
 {opts}
 - raiser: {q['raiser']}
 - blocks: {blocks}
+- kind: {q['kind']}
 - answer: {cell(q.get('answer', ''))}
 - round: {q['round']}
 - applies-to: {q['applies-to']}
@@ -138,6 +143,8 @@ def main(argv: list[str]) -> int:
         return 2
     log = Path(argv[2])
     q, errs = parse(sys.stdin.read())
+    if log.is_file():
+        q.setdefault("lane", pm.frontmatter(log.read_text(encoding="utf-8")).get("lane") or "")
     n = next_id(log)
     if not errs:
         errs = check(q, n, BODY + META)

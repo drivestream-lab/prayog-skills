@@ -10,6 +10,8 @@ disable-model-invocation: true
 
 # Sign gate
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 Attested approval at a merge gate. Nobody writes digests by hand. Schema
@@ -191,7 +193,12 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     the gate script prints each as `ACCEPTED RISK`. Show every one to the
     decider before signing: signing accepts them; refusing sends the work
     back.
-12. **Then the board.** A gate whose workflow step carries
+12. **Drop order.** Read the facts (the gate script) on the head you sign;
+    submit the attestation on that head; then commit every `drop:` path as
+    the next commit of the same pull request, before it merges. A re-run
+    after the drop reads the facts at the attested head:
+    `prd_gate.py docs {id} --ref <attested-sha>` (or `spec_gate.py . {id} --ref …`).
+13. **Then the board.** A gate whose workflow step carries
     `forge.sync_board` (`prd`, `spec`, `wave`, `closure`) ends with
     `/sync-board {id}` (github profile; Mandate writes tickets itself): the
     initiative ticket after `prd`, wave tickets after `spec`, derived states

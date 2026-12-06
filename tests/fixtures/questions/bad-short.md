@@ -14,6 +14,7 @@ Round 1, candidate n=1.
   - C: Keep the previous reply, or the empty entry, with no waiting state. Failure only when the send finishes with no variety. Pros: nothing new to look at. Cons: the page looks idle, and the finish line is still undefined.
 - raiser: product-manager
 - blocks: true
+- kind: scope
 - answer: B — Show a waiting state. If no variety has come back within 10 seconds, show the failure notice and leave the held variety unchanged.
 - round: 1
 - applies-to: 1
@@ -30,6 +31,7 @@ Round 1, candidate n=1.
   - C: Leave the failure notice on this view, but hold the late variety for the next open. Pros: this view stays a failure and the next visit can continue. Cons: the next open continues from a check this page called a failure.
 - raiser: product-manager
 - blocks: true
+- kind: scope
 - answer: B — Replace the failure notice with the returned variety and hold that variety.
 - round: 1
 - applies-to: 1
@@ -46,6 +48,7 @@ Round 1, candidate n=1.
   - C: Always replace the failure notice and hold the late variety, but never change the entry after the visitor has typed. Pros: their typing stays and the next open still gets the echo. Cons: this view says failure while the next open continues from a success they did not see land.
 - raiser: product-manager
 - blocks: true
+- kind: scope
 - answer: B — Replace the failure notice and the entry only while the entry still shows the name they sent. If they have changed it, leave their text, leave the failure notice, and do not hold the late variety.
 - round: 1
 - applies-to: 1
@@ -62,6 +65,7 @@ Round 1, candidate n=1.
   - C: A reply updates only the page that sent it. The next open holds the variety the visitor sent most recently, even if an older send replies later. Pros: the visitor’s latest send wins. Cons: it throws away the late-success rule from Q2 whenever an older send answers last.
 - raiser: product-manager
 - blocks: true
+- kind: scope
 - answer:
 - round: 1
 - applies-to: 1

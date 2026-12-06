@@ -36,6 +36,12 @@ facts decide**: when the files settle it, act and say so in one line.
    the same full body as Q1 (table with pros and cons, example,
    recommendation and why); a shorter follow-up is a failed run
    (`short-question`).
+**A runtime with no chat** (an orchestrated agent): the walker names the
+channel that stands in for the reply — for example a comment on the work
+item. Post the same full body there and end the turn; the answer comes back
+through that channel, and the answer turn still runs `ask.py record`. The
+body is never skipped or shortened because nobody reads a chat.
+
 6. **Name every id the first time** (`unnamed-id`; `references/ids.md`).
 7. **Resume, never re-ask.** On a re-run, read the questions log first: an
    answered question is settled; continue at the first unanswered one, with
@@ -99,6 +105,7 @@ answer comes back and writes the log.
 
 **Recommendation:** {A|B|C}
 **Why:** {why this option and not the others — two sentences max}
+**Decision:** {kind} — {owner}'s   (a contract decision kind; escalation kinds are never auto-answered)
 
 Reply **A**, **B**, **C**, or your own words. I'll wait.
 ```
@@ -127,3 +134,4 @@ are real; never pad with a strawman.
 | recommendation | option id **and why** (not the letter alone) |
 | answer | the PM's words, or the chosen option's full text; empty until answered |
 | applies-to | the candidate `n` (or `n`s) the question is about, where the skill has candidates (readiness) |
+| kind | the decision kind the question settles (`decision_kinds`; one per question), named when it is asked — a kind the asker's lane may ask (`bad-kind`). A walker never auto-answers an `ask: always` kind, above all `prd-escalation` / `spec-escalation` |

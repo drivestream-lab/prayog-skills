@@ -228,7 +228,7 @@ def after_pass(path: Path) -> list[str]:
     outcome = (m.get("handoff") or {}).get("outcome", "")
     return pm.next_step(SKILL, outcome, own,
                         others=pm.other_repos(prd, repo, m.get("programme_repos")) if outcome == "pass" else None,
-                        questions=f"docs/grounding/{own}/questions.md")
+                        questions=f"docs/grounding/{own}/questions.md") + pm.handoff_line(SKILL, outcome, path)
 
 
 def main(argv: list[str]) -> int:

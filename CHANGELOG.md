@@ -7,6 +7,34 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added / fixed — rc.7 tickets #83–#87, #89–#92
+
+- **#83** Asking on a runtime with no chat: the walker names the channel; the
+  full body goes there and the answer turn still runs `ask.py record`.
+- **#84** Every question names its decision kind (`kind` in
+  `records.question.fields`, `**Decision:**` in the body); `ask.py` and
+  `questions_lint` refuse an unknown kind or one the log's lane does not ask
+  (`missing-kind`, `bad-kind`); `ask: always` kinds, above all escalations, are
+  never auto-answered.
+- **#85** `includable` carries what the step produced plus earlier artifacts the
+  next gate reads and drops (the readiness papers at promote); anything else is
+  `bad-forge`.
+- **#86** Gate drop order: read the facts, sign the attestation on that head,
+  then commit the drop in the same pull request; `prd_gate.py` / `spec_gate.py
+  --ref <attested-sha>` re-read the facts after the drop.
+- **#87** Every skill tells agents to read it and not invoke it as a tool
+  (`disable-model-invocation` only stops automatic triggering); prove checks.
+- **#89** `defaults.max-rounds` removed — each author-judge loop declares its
+  own `loop`; `max-attempts` is per step; prove checks every judge has a loop.
+- **#90** `github.reviewer_met_by`: under github a blocking line is met by a
+  code-owner review; under mandate by the decider's signed attestation
+  (`mandate/gate-decision`); advisory lines never block.
+- **#91** `board_plan.py` output is a versioned interface (`schema_version: 1`,
+  documented in the guide) that a ticket-writing walker applies.
+- **#92** Each pm / spec step names `handoff_from`, the artifact whose manifest
+  carries its handoff (at promote: the live PRD); validators print `Handoff:`
+  with PASS. The lock carries each skill's `produces`.
+
 ### Fixed — the hello_kallu gate findings (prayog) and dead v2 code removed
 
 - **F17** readiness reads the initiative's own outline (`docs/outline/{own}.md`)

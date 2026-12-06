@@ -12,6 +12,8 @@ disable-model-invocation: true
 
 # Write tests
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 The quality engineer decides **what is tested** before anything is built,

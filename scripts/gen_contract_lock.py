@@ -31,6 +31,22 @@ def build() -> dict:
         if node.get("type") == "skill":
             skills.setdefault(name, {"lane": node.get("lane"), "outcomes": {}})
             skills[name]["outcomes"] = dict(node.get("outcomes") or {})
+
+    def steps(graph):
+        for b in graph or []:
+            yield b
+            for key in ("graph", "body", "steps", "branches"):
+                inner = b.get(key)
+                if isinstance(inner, list):
+                    yield from steps(inner)
+                elif isinstance(inner, dict):
+                    for v in inner.values():
+                        yield from steps(v if isinstance(v, list) else [v])
+    for kind in (workflow.get("kinds") or {}).values():
+        for b in steps((kind or {}).get("graph")):
+            if isinstance(b, dict) and b.get("skill") in skills and b.get("produces"):
+                have = skills[b["skill"]].setdefault("produces", [])
+                have += [x for x in b["produces"] if x not in have]
     return {
         "contract": f"{contract['id']}/v{contract['version']}",
         "generated_from": ["delivery-contract.yaml", contract.get("workflow", "workflow.yaml")],
@@ -45,7 +61,7 @@ def build() -> dict:
                       for k, v in contract["artifacts"].items()},
         "profiles": {p.stem: (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("layout") or {}
                      for p in sorted((ROOT / "profiles").glob("*.yaml"))},
-        "nodes": {name: {k: node[k] for k in ("type", "lane", "decider", "merge", "skill", "outcomes", "loop", "blocking") if k in node}
+        "nodes": {name: {k: node[k] for k in ("type", "lane", "decider", "merge", "skill", "outcomes", "loop", "blocking", "handoff_from") if k in node}
                   | ({"forge": {k: v for k, v in (node.get("forge") or {}).items()
                                 if k in ("action", "apply_labels", "revise_labels", "requires", "commit_workspace", "sync_board")}} if node.get("forge") else {})
                   for name, node in (workflow.get("nodes") or {}).items()},
@@ -60,6 +76,8 @@ def build() -> dict:
         "repo_layout": contract["repo_layout"],
         "reviewers": contract["github"]["reviewers"],
         "rulesets": contract["github"]["rulesets"],
+        "reviewer_met_by": contract["github"]["reviewer_met_by"],
+        "decision_kinds_lanes": {k: v["lane"] for k, v in contract["decision_kinds"].items()},
         "forge_actions": contract["forge_actions"],
         "kinds": contract["kinds"],
         "attributes": contract["attributes"],

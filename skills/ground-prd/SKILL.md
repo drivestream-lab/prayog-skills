@@ -11,6 +11,8 @@ disable-model-invocation: true
 
 # Ground PRD
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 The tech lead maps the **approved live PRD** onto **this repo as it

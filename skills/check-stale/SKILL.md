@@ -10,6 +10,8 @@ disable-model-invocation: true
 
 # Check stale
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 Report stale sign-off. Decision name: **stale-signoff**. New v3 job
@@ -48,7 +50,7 @@ Write these fields on the report. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | check-stale |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the repository being checked |

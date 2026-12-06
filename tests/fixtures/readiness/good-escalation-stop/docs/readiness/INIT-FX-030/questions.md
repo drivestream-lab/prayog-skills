@@ -11,6 +11,7 @@
   - B: 10 seconds then failure. Pros: one shared bound. Cons: a slow success shows as failure.
 - raiser: product-manager
 - blocks: true
+- kind: scope
 - answer: B — 10 seconds then failure
 - round: 1
 - applies-to: 1
@@ -28,6 +29,7 @@
   - D: Stop and split. Pros: honest scope. Cons: the item stalls for now.
 - raiser: product-manager
 - blocks: true
+- kind: red-team-skip
 - answer: D — stop; split REQ-02 out
 - round: 5
 - applies-to: 1

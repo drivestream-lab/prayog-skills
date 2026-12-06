@@ -11,6 +11,7 @@
   - B: Status code only. Pros: nothing new. Cons: refusals look alike.
 - raiser: tech-lead
 - blocks: true
+- kind: scope
 - answer: A — typed error body
 - round: 1
 - applies-to: 1
@@ -26,6 +27,7 @@
   - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.
 - raiser: tech-lead
 - blocks: true
+- kind: scope
 - answer: B — tdd-only
 - round: 1
 - applies-to: 1

@@ -13,6 +13,8 @@ disable-model-invocation: true
 
 # Run readiness
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 The product-manager **judges** PRD candidates

@@ -25,6 +25,7 @@ How should the service accept a save with no account?
 
 **Recommendation:** A
 **Why:** one app keeps a single deploy and the rest stays signed
+**Decision:** scope — the product manager's
 
 Reply **A**, **B**, or your own words. I'll wait.
 """
@@ -77,6 +78,18 @@ class AskTest(unittest.TestCase):
             text = log.read_text(encoding="utf-8")
             self.assertIn("## Q2 of 2 — Second", text)
             self.assertIn("  - A: Add the prefix to the public list. Pros: one app. Cons: the prefix is public.", text)
+
+    def test_kind_must_be_one_the_lane_asks(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "q" / "questions.md"
+            log.parent.mkdir()
+            log.write_text("---\nlane: pm\n---\n\n# Questions\n\n", encoding="utf-8")
+            bad = BODY.replace("**Decision:** scope", "**Decision:** interface")
+            self.assertIn("bad-kind", run("record", str(log), text=bad + META.format(answer="A")).stdout)
+            self.assertIn("bad-kind", run("record", str(log), text=BODY.replace("**Decision:** scope", "**Decision:** nonsense")
+                                          + META.format(answer="A")).stdout)
+            self.assertEqual(run("record", str(log), text=BODY + META.format(answer="A")).returncode, 0)
+            self.assertIn("- kind: scope", log.read_text(encoding="utf-8"))
 
     def test_bare_heading_fails_the_lint(self) -> None:
         sys.path.insert(0, str(ROOT / "scripts"))

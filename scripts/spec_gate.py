@@ -16,6 +16,9 @@ Refuses:
 Prints ACCEPTED RISK lines for findings the tech lead accepted at an exhausted
 review loop: the design decider's signature is the second key.
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
+
+--ref SHA reads the facts at that commit (the attested head, before the
+drop), for a re-run after the drop was committed.
 """
 from __future__ import annotations
 
@@ -78,9 +81,20 @@ def accepted_risks(repo: Path, iid: str) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    ref = None
+    if "--ref" in argv:
+        i = argv.index("--ref")
+        ref, argv = argv[i + 1], argv[:i] + argv[i + 2:]
     if len(argv) != 3:
         print(__doc__)
         return 2
+    if ref:  # re-run against the attested head, before the drop (sign-gate drop order)
+        import shutil
+        at, tmp = pm.tree_at(Path(argv[1]), ref)
+        try:
+            return main([argv[0], str(at), argv[2]])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
     refuse, drop = gate(Path(argv[1]), argv[2])
     for r in refuse:
         print(f"REFUSE  {r}")

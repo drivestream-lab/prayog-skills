@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 # Triage item
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 Record **kind** and **attributes**, then follow that kind's graph in

@@ -11,6 +11,7 @@
   - B: 10 seconds then failure. Pros: one shared bound. Cons: a slow success shows as failure.
 - raiser: product-manager
 - blocks: true
+- kind: scope
 - answer: 
 - round: 1
 - applies-to: 1

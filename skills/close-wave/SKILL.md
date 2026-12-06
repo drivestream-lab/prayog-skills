@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 # Close wave
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 Validate a finished wave against its requirements. Check before the wave

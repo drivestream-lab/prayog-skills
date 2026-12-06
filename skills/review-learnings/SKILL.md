@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 # Review learnings
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 Summarise open LEARN rows. Group by `skill` × `skill-version`. Cite

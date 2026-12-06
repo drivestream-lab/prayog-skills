@@ -11,6 +11,7 @@
   - B: 10 seconds then failure. Pros: one shared bound. Cons: a slow success shows as failure.
 - raiser: product-manager
 - blocks: true
+- kind: scope
 - answer: B — 10 seconds then failure
 - round: 1
 - applies-to: 1
@@ -27,6 +28,7 @@
   - C: Neither; revise. Pros: more time. Cons: delay.
 - raiser: product-manager
 - blocks: true
+- kind: promote
 - answer: A — candidate 1, because the shared screen must stay clean
 - round: 2
 - applies-to: 1, 2

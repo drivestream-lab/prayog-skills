@@ -13,6 +13,8 @@ Findings:
   bare-recommendation  recommendation is a letter with no why
   unnamed-id           an id cited without its name on first mention (a person
                        reads these; references/ids.md names every prefix)
+  missing-kind         a question names no decision kind
+  bad-kind             a kind outside the contract, or one the log's lane does not ask
   bad-field            blocks is not true/false, applies-to is not candidate
                        numbers, or recommendation names no option
   bad-numbering        `Q{n} of {total}` headings: ids not in order, a total
@@ -67,14 +69,19 @@ def numbering(text: str, blocks: list[dict]) -> list[str]:
     return errs
 
 
+def _lane(text: str) -> str:
+    return pm.frontmatter(text).get("lane") or "pm"
+
+
 def lint(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     blocks = pm.question_blocks(text)
+    lane = _lane(text)
     readiness = path.resolve().parent.parent.name == "readiness"
     errs: list[str] = numbering(text, blocks)
     for q in blocks:
         qid, fields, opts = q["id"], q["fields"], q["options"]
-        missing = [f for f in pm.contract()["question_fields"] if f not in fields]
+        missing = [f for f in pm.contract()["question_fields"] if f not in fields and f != "kind"]
         if missing:
             errs.append(f"short-question: {qid} lacks {', '.join(missing)}")
         if len(opts) < 2:
@@ -99,6 +106,10 @@ def lint(path: Path) -> list[str]:
         if named:
             errs.append(f"unnamed-id: {qid} cites {', '.join(named)} without its name on first mention "
                         f"(write 'contract CTR-03' or 'CTR-03 (…)'; references/ids.md)")
+        if not fields.get("kind"):
+            errs.append(f"missing-kind: {qid} names no decision kind (kind: <a contract decision kind>)")
+        else:
+            errs += [f"{e} ({qid})" for e in pm.kind_problems(fields["kind"], lane)]
         if "blocks" in fields and fields["blocks"].lower() not in ("true", "false"):
             errs.append(f"bad-field: {qid} blocks must be true or false")
     return errs
