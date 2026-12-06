@@ -303,7 +303,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     missing = [c for c in CHECKS if ch.get(c) not in pm.vocab("challenge_verdict")]
     if missing:
         errs.append(f"missing-challenge: {', '.join(missing)}")
-    if (m.get("supersedes") or None) != (fm.get("supersedes") or None):
+    if (m.get("supersedes") or None) != (None if str(fm.get("supersedes") or "").lower() in ("", "null", "none", "~") else fm.get("supersedes")):
         errs.append(f"missing-supersedes: manifest {m.get('supersedes')!r} vs frontmatter {fm.get('supersedes')!r}")
     lines = [l for l in secs.get("summary", "").splitlines() if l.strip()]
     if len(lines) > 10:

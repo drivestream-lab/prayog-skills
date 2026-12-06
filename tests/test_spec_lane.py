@@ -96,7 +96,10 @@ class SpecLaneTest(unittest.TestCase):
                                 f"then /ground-prd {ID} here"])
         judge = pm.next_step("write-tests", "pass", ID)
         self.assertIn("in a new chat or a sub-agent", judge[0])
-        self.assertEqual(pm.next_step("ground-prd", "pass", ID), [f"Next: /write-spec {ID} — tech-lead, this repo"])
+        self.assertEqual(pm.next_step("ground-prd", "pass", ID),
+                         [f"Next: /commit-workspace → /write-spec {ID} — tech-lead, this repo"])
+        outline = pm.next_step("write-outline", "pass", ID)[0]
+        self.assertIn("(optional: /sign-gate outline (intent-decider) on a pull request)", outline)
 
     def test_other_repos_are_programme_repos_only(self) -> None:
         import prayog_manifest as pm

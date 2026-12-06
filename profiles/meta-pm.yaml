@@ -14,9 +14,6 @@ requirements_skills:
   - eval-skill
   - review-learnings
 
-layout:
-  prd_root: prd/
-  reports_dir: prd/reports/
 
 forge_skills:
   - commit-workspace

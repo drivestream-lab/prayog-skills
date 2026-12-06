@@ -22,24 +22,6 @@ justified no-op case (policy `optional`, clean tree).
 |-------|-------|
 | Reason | policy `required` and nothing includable / policy `disabled` |
 
----
-
-```yaml
-handoff:
-  contract: sdd-delivery/v3
-  stage: commit-workspace
-  outcome: pass | failed
-  artifact:
-    path: null
-  blockers: []
-  signals:
-    published: true | false
-    head_ref: {branch}
-    commit_sha: {sha or null}
-  next_candidates: []
-  human_checkpoint: false
-  external_action: false
-```
 
 Forge skills are not workflow graph nodes — do not invent `next_candidates`
 beyond what the **prior content stage**'s handoff + pinned `workflow.yaml`

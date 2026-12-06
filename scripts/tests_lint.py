@@ -46,10 +46,8 @@ def internal_names(wm: dict) -> set[str]:
         for t in w.get("tasks") or []:
             for f in t.get("files") or []:
                 p = str((f or {}).get("path") or "")
-                if p:
+                if p:  # paths and file names, never a bare stem: a word in a case is not a module
                     names |= {p, Path(p).name}
-                    if len(Path(p).stem) > 3 and Path(p).stem not in ("__init__", "index", "main"):
-                        names.add(Path(p).stem)
     return names
 
 

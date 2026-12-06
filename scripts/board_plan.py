@@ -16,7 +16,8 @@ sets the state. Each body carries the key marker `<!-- prayog-board: KEY -->`,
 which is how a re-run finds the ticket and never duplicates it.
 
 Prints JSON {"tickets": [...]} on stdout. Exit 0, or 1 with findings:
-  bad-source   the PRD or a work-manifest fails its validator
+  bad-source   the PRD is another item's or fails prd_lint; a work-manifest fails spec_lint
+               (before the spec gate) or is not this item's signed manifest (after it)
   no-ticket    a reached step creates no ticket yet (e.g. spec without a manifest)
 Stdlib only.
 """
@@ -72,6 +73,8 @@ def plan(iid: str, prd: Path, manifests: list[tuple[Path, str]], reached: list[s
     board = c["board"]
     errs: list[str] = []
     import prd_lint
+    if pm.initiative_of(prd)[1] != iid:
+        return [], [f"bad-source: {prd} is the PRD of {pm.initiative_of(prd)[1]!r}, not {iid!r}"]
     perrs = prd_lint.lint(prd)
     if perrs:
         return [], [f"bad-source: {prd} fails prd_lint ({perrs[0]})"]
@@ -93,11 +96,18 @@ def plan(iid: str, prd: Path, manifests: list[tuple[Path, str]], reached: list[s
         errs.append("no-ticket: the spec gate is reached but no work-manifest was given")
     import spec_lint
     for mpath, repo in manifests:
-        serrs = spec_lint.lint(mpath.parent / "spec.md")
-        if serrs:
-            errs.append(f"bad-source: {mpath.parent / 'spec.md'} fails spec_lint ({serrs[0]})")
-            continue
-        wm = pm.json_doc(mpath)[0] or {}
+        wm, why = pm.json_doc(mpath)
+        grounded = (mpath.parent.parent.parent / "grounding" / iid / "report.md").is_file()
+        if grounded:  # before the spec gate: the whole package must pass
+            serrs = spec_lint.lint(mpath.parent / "spec.md")
+            if serrs:
+                errs.append(f"bad-source: {mpath.parent / 'spec.md'} fails spec_lint ({serrs[0]})")
+                continue
+        else:  # after the spec gate dropped the grounding: the signed manifest itself
+            tasks = [t.get("id") for w in (wm or {}).get("work") or [] for t in w.get("tasks") or []]
+            if wm is None or wm.get("initiative") != iid or not tasks or not all(pm.TASK_ID.match(str(t)) for t in tasks):
+                errs.append(f"bad-source: {mpath} is not {iid}'s work-manifest ({why or 'initiative or task ids'})")
+                continue
         for wave in wm.get("work") or []:
             if not wstate:
                 break

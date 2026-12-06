@@ -784,17 +784,15 @@ def main() -> int:
     commit_ws = (ROOT / "skills/forge/commit-workspace/SKILL.md").read_text(
         encoding="utf-8"
     )
-    if "sdd-delivery/v3" not in (
-        ROOT / "skills/forge/commit-workspace/references/output-template.md"
-    ).read_text(encoding="utf-8"):
-        fail("commit-workspace: envelope must be sdd-delivery/v3", errors)
+    if "never a handoff block" not in commit_ws:
+        fail("commit-workspace: forge skills never print a handoff block in chat", errors)
     if "includable" not in commit_ws.lower() and "unstaged" not in commit_ws.lower():
         fail("commit-workspace: must leave non-includable files unstaged", errors)
     open_pr_env = (
         ROOT / "skills/forge/open-pr/references/output-template.md"
     ).read_text(encoding="utf-8")
-    if "sdd-delivery/v3" not in open_pr_env:
-        fail("open-pr: envelope must be sdd-delivery/v3", errors)
+    if "Never print a handoff block in chat" not in open_pr_env:
+        fail("open-pr: forge output never prints a handoff block in chat", errors)
     open_pr = (ROOT / "skills/forge/open-pr/SKILL.md").read_text(
         encoding="utf-8"
     )

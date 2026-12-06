@@ -634,6 +634,11 @@ github:
       require_up_to_date: false
       enforcement: active
       bypass: []
+      # Required checks per branch role (the policy workflows launchpad writes
+      # from `branches`), on top of each profile's own checks.
+      role_checks:
+        integration: [policy-branch-name]
+        release: [policy-merge-source]
     github:
       required_approvals: 1
       require_code_owner_reviews: true

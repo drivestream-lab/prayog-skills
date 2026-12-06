@@ -7,6 +7,37 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — the hello_kallu gate findings (prayog) and dead v2 code removed
+
+- **F17** readiness reads the initiative's own outline (`docs/outline/{own}.md`)
+  without a borrowed-answer finding.
+- **F18** review: the sub-agent brief is compared with whitespace normalised;
+  `.harness/profile.yaml` (which defines the source roots) is in scope.
+- **F19** `board_plan` plans wave tickets after the spec gate: before the gate
+  it checks the whole package (spec_lint), after the gate dropped the
+  grounding it checks the signed work-manifest itself.
+- **F20** `board_plan` refuses a PRD of another item.
+- **F21** the contract's rulesets name required checks per branch role
+  (`role_checks`: integration → policy-branch-name, release →
+  policy-merge-source), so a failing policy blocks a merge.
+- **F22** `supersedes: null` in frontmatter matches an absent manifest value.
+- **F23** run endings name `/commit-workspace` first when the step requires it,
+  and mark a non-blocking gate (outline) optional.
+- **F24** a round's total may be raised once mid-round (never a running
+  count); `unnamed-id` follows the chat order of the question body.
+- **F25** `tests_lint` flags file paths and names, never an ordinary word that
+  happens to be a module stem.
+- **F26** the meta profile's v2 `layout` (prd_root, reports_dir) is gone.
+- **Forge skills** show a result table and never print a handoff block.
+- **Dead code removed**: the v2 checks in `check_consistency.py` (1,299 → 74
+  lines), the v2 workflow tests and fixtures (`tests/fixtures/v2`, scenario and
+  policy JSON), the prompt-package mechanism (`prompt_contract.py`, its test,
+  inventory, reference and `open-pr/prompts/`), and eight v2 references nothing
+  in v3 reaches (`artifact-write-contract`, `codegraph-tool-contract`,
+  `forge-side-effects`, `handoff-envelope`, `live-fixture-contract`,
+  `live-verify-coverage-contract`, `prompt-package-contract`,
+  `quality-confidence-ladder`).
+
 ### Changed — the lock carries kinds, attributes and labels
 
 - launchpad generates issue forms (one per kind) and labels from the lock it

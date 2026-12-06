@@ -66,9 +66,8 @@ gate**. Looking at papers happens on the branch before you run this skill.
 
 ## Workflow handoff
 
-1. Emit the envelope from [references/output-template.md](references/output-template.md)
-   in chat; stage id: `open-pr`. `artifact.path: null` — there is no
-   workspace file to persist for this stage.
-2. Dual-write `handoff_path` when bound.
-3. Not a graph node — resume programme from the content handoff’s
-   `next_candidates` after successful PR action (human records auth).
+1. Show the result table from [references/output-template.md](references/output-template.md)
+   in chat — never a handoff block.
+2. Not a graph node: it carries out the pin of the step that names it
+   (`forge.action` or `forge.commit_workspace`); the programme continues on
+   that step's outcome — the `Next:` line the content skill printed.

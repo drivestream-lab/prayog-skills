@@ -690,6 +690,8 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     rs = gh.get("rulesets") or {}
     if set(rs) - {"common"} != set(contract.get("enforcement_profiles") or []):
         fail("github.rulesets has one entry per enforcement profile plus common", errors)
+    if set((rs.get("common") or {}).get("role_checks") or {}) != roles_:
+        fail("github.rulesets.common.role_checks names the required checks of every branch role", errors)
     for prof in contract.get("enforcement_profiles") or []:
         for k in ("required_approvals", "require_code_owner_reviews", "required_status_checks"):
             if k not in (rs.get(prof) or {}):
