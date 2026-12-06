@@ -29,7 +29,7 @@ COMMIT_WORKSPACE_ENUM = frozenset({"disabled", "optional", "required"})
 FORGE_ACTION_ENUM = frozenset(
     {
         "commit_workspace",
-        "open_draft_pr",
+        "open_pr",
         "create_board_tickets",
         "update_board_status",
     }
@@ -326,7 +326,7 @@ REQUIRED_TOKENS = {
         "Preserved task metadata",
         "B1–B8",
     ],
-    "skills/forge/open-draft-pr/references/output-template.md": [
+    "skills/forge/open-pr/references/output-template.md": [
         "no workspace artifact",
         "path: null",
         "pr_url",
@@ -1143,7 +1143,7 @@ def check_v3_clean_tree() -> list[str]:
         if (SKILLS_DIR / banned).is_dir():
             errors.append(f"  v3 pin must not carry skills/{banned}/")
     forge = SKILLS_DIR / "forge"
-    allowed_forge = {"commit-workspace", "open-draft-pr"}
+    allowed_forge = {"commit-workspace", "open-pr"}
     if forge.is_dir():
         found = {p.name for p in forge.iterdir() if p.is_dir()}
         extra = found - allowed_forge

@@ -334,7 +334,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 
 **Person or agent.** Open this `SKILL.md` and `references/checks.md`.
 Follow § Sequence. Never put two questions in one reply. Do not invent
-`answer`. Do not emit `open_draft_pr`.
+`answer`. Do not emit `open_pr`.
 
 **Fresh context.** The judge must not share the author's context. Run
 `/run-readiness` in a new chat or session (or as a sub-agent given only the

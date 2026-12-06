@@ -1,4 +1,4 @@
-prompt_id: open-draft-pr
+prompt_id: open-pr
 revision: 1.2.0
 variables:
   ticket:

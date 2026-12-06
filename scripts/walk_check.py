@@ -214,7 +214,7 @@ def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm:
     gate = next((c for c in checks if c["check"] == "spec_gate"), None)
     if gate and not gate["pass"]:
         return "the gate refuses", gate["findings"][0]
-    return "ready for the spec pull request", "/commit-workspace → /open-draft-pr → /sign-gate spec (design-decider)"
+    return "ready for the spec pull request", "/commit-workspace → /open-pr → /sign-gate spec (design-decider)"
 
 
 def counterparts(repo: Path, iid: str, gm: dict) -> list[str]:

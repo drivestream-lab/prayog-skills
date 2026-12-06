@@ -2,4 +2,4 @@ ticket: FORGE-1001
 initiative: INIT-FORGE-SSOT
 handoff_path: /tmp/handoff-baton.yaml
 workspace: /workspace/example-repo
-skill_id: open-draft-pr
+skill_id: open-pr

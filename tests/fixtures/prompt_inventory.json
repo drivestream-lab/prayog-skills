@@ -19,7 +19,7 @@
     {"area": "development", "skill_id": "ground-spec"},
     {"area": "development", "skill_id": "purge-initiative-artifacts-app"},
     {"area": "forge", "skill_id": "commit-workspace"},
-    {"area": "forge", "skill_id": "open-draft-pr"},
+    {"area": "forge", "skill_id": "open-pr"},
     {"area": "forge", "skill_id": "create-board-tickets"}
   ]
 }

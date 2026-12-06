@@ -50,7 +50,7 @@ handoff:
   human_checkpoint: true
   external_action: true
   forge:
-    action: open_draft_pr
+    action: open_pr
     draft: false
     title: "wave: {id}"
     body-from: docs/spec/{id}/spec.md
@@ -94,7 +94,7 @@ Write these fields on the closeout. `skill` is this skill.
 
 **Person.** Open this `SKILL.md`. Check each task's proof against the
 spec. Write `requirements-met` and `leftover-risk`. Stamp. Emit the
-wave-pr baton. Stop. Next: `/commit-workspace` then `/open-draft-pr`,
+wave-pr baton. Stop. Next: `/commit-workspace` then `/open-pr`,
 then wave `/sign-gate`.
 
 **Agent.** Read this `SKILL.md` and do the same steps.

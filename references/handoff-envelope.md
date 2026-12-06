@@ -95,7 +95,7 @@ handoff:
   human_checkpoint: false
   external_action: true
   forge:
-    action: open_draft_pr
+    action: open_pr
     draft: false
     apply_labels:
       - spec-pending

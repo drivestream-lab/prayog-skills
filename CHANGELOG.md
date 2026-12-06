@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — `open_pr` / `/open-pr` (was `open_draft_pr` / `/open-draft-pr`)
+
+- The action opens a ready pull request (`draft: false`); the name now says
+  so. Renamed everywhere in v3: the forge action, the skill
+  (`skills/forge/open-pr`), the profiles' forge skills, the workflow pins, the
+  run endings and the guide.
+
 ### Added — the programme structure in the contract (launchpad sets it up, decides none of it)
 
 - **Branches**: branch roles `integration` and `release` (defaults `develop`,

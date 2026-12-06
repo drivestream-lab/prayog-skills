@@ -484,8 +484,8 @@ def prove_workflow(workflow: dict, errors: list[str]) -> None:
         if (opener.get("outcomes") or {}).get("pass") != gate:
             fail(f"{action} must pass to {gate}", errors)
         forge = opener.get("forge") or {}
-        if forge.get("action") != "open_draft_pr":
-            fail(f"{action} must open_draft_pr", errors)
+        if forge.get("action") != "open_pr":
+            fail(f"{action} must open_pr", errors)
         if forge.get("draft") is True:
             fail(f"{action} must not set draft: true", errors)
 

@@ -135,7 +135,7 @@ lanes:
     judge: review-code
   ops:
     personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
-    skills: [triage-item, sign-gate, check-stale, eval-skill, review-learnings, sync-tickets, commit-workspace, open-draft-pr]
+    skills: [triage-item, sign-gate, check-stale, eval-skill, review-learnings, sync-tickets, commit-workspace, open-pr]
 
 # Decision ownership. A decision of a kind is made by its owner persona.
 # ask: always — only the owner decides, through a question (`q`) or, for

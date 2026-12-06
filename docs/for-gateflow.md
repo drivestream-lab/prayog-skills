@@ -37,7 +37,7 @@ Orientation for orchestrator / AgentRunner maintainers. Pin SSOT:
    `spec-technical-review` ADR Lint evidence). Do not hard-require a non-null
    `artifact.digest` on every envelope — feasibility/TDD/plan/wave-execution/
    ground-spec/learning-extract hops may send `artifact.path` only. `null`
-   `artifact.path` is also valid on forge-skill notes (`open-draft-pr`,
+   `artifact.path` is also valid on forge-skill notes (`open-pr`,
    `commit-workspace`) that have no workspace artifact. See
    `../references/handoff-envelope.md` (Required fields).
 10. **Tools (optional, never a dependency)** — see `## Tools` section below
@@ -61,7 +61,7 @@ Each lane is **self-contained:** purge → commit → open Draft PR → human me
 | Enter-at / orch after `initiative-closure.pass` | Purge per `wave-signoff` |
 | Bind **app** for eng loop; **meta** for PM loop | Invent a Gateflow-only delete path; couple skill packages to each other |
 | Allowlist delete only; refuse KEEP; **handoff-only** (no `Purge-*.md`) | Authorize-before-delete STOP on purge skills; write new reports under `reports/` |
-| `commit_workspace: required` on purge; automated `open_draft_pr` per repo | Merge via Forge at signoff |
+| `commit_workspace: required` on purge; automated `open_pr` per repo | Merge via Forge at signoff |
 | Treat board + product-spec H1–H4 as long-term identity after purge | Fail closed on missing feas/TDD/plan digests post-purge |
 | Mid-lane freshness = product-spec H1–H3 + tip (light) | Mid-lane digest theatre as staleness SSOT |
 
@@ -84,9 +84,9 @@ PASS 2 — separate walk (API Enter-at learning-extract)
 
 | Do | Don't |
 |----|--------|
-| After `pre-implement`, ForgeClient `commit_workspace` (checklist on `head_ref`) then continue to `loop-spec` | STOP / authorize `open_draft_pr` between pre-implement and loop-spec |
+| After `pre-implement`, ForgeClient `commit_workspace` (checklist on `head_ref`) then continue to `loop-spec` | STOP / authorize `open_pr` between pre-implement and loop-spec |
 | After `loop-spec`, ForgeClient `commit_workspace` (code) then resolve `wave-pr-action` | Auto-merge or invent a merge Forge action |
-| `wave-pr-action` is `authorization: automated` — ForgeClient `open_draft_pr` **without** interactive STOP when requires complete | Wait for human `/forge/authorize` on wave/spec Draft PR when pin says automated |
+| `wave-pr-action` is `authorization: automated` — ForgeClient `open_pr` **without** interactive STOP when requires complete | Wait for human `/forge/authorize` on wave/spec Draft PR when pin says automated |
 | First Draft PR view has checklist + code already on tip | PR-at-start before skills / duplicate open |
 | Stop after authorize at `wave-acceptance` | Auto-run `ground-spec` / `learning-extract` on Pass-1 |
 | Treat unit/`make test` green as agent bar only | Treat unit green as live bar or skip human script run |

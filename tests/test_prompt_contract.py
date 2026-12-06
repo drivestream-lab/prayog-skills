@@ -123,7 +123,7 @@ class PromptPackageInventoryTest(unittest.TestCase):
         }
         self.assertEqual(
             forge_skills,
-            {"commit-workspace", "open-draft-pr", "create-board-tickets"},
+            {"commit-workspace", "open-pr", "create-board-tickets"},
         )
         self.assertTrue(forge_skills.isdisjoint(dispatch_skills))
         self.assertEqual(inventory_skills, content_inventory | forge_skills)

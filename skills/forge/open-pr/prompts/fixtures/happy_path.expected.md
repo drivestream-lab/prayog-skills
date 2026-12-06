@@ -1,13 +1,13 @@
-# Invoke: open-draft-pr
+# Invoke: open-pr
 
-You are executing the **open-draft-pr** skill (Open or update a ready PR + projection labels from handoff.forge.).
+You are executing the **open-pr** skill (Open or update a ready PR + projection labels from handoff.forge.).
 
 ## Bound context
-- ticket: {{ticket}}
-- initiative: {{initiative}}
-- handoff_path: {{handoff_path}}
-- workspace: {{workspace}}
-- skill_id: {{skill_id}}
+- ticket: FORGE-1001
+- initiative: INIT-FORGE-SSOT
+- handoff_path: /tmp/handoff-baton.yaml
+- workspace: /workspace/example-repo
+- skill_id: open-pr
 
 ## Instruction
 Follow the full procedure in this skill's `SKILL.md`. Treat `SKILL.md` as the
@@ -28,11 +28,11 @@ when that resolved next node's `type` is `human-checkpoint`. Prefer re-reading
 the content-skill baton after mutation.
 
 ## Workspace
-Root: `{{workspace}}`.
+Root: `/workspace/example-repo`.
 
 ## Handoff baton (required)
 1. This skill has no workspace artifact — do not create a note file.
    `artifact.path` is `null`; see `references/output-template.md`.
-2. **Overwrite** the file at exactly `{{handoff_path}}` with the `handoff:`
+2. **Overwrite** the file at exactly `/tmp/handoff-baton.yaml` with the `handoff:`
    envelope (plain YAML or a single fenced yaml block).
-3. Do not leave `{{handoff_path}}` empty when bound.
+3. Do not leave `/tmp/handoff-baton.yaml` empty when bound.
