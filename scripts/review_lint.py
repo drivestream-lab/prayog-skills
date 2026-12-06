@@ -53,7 +53,7 @@ ANCHOR = re.compile(r"\b(?:" + "|".join(sorted(ROWS, key=len, reverse=True)) + r
 BRIEF = "Run /review-spec {id}. Read only the files your read scope allows; you have no other context."
 CRITICAL_WHY = {"S1": "a REQ is not built or tested as written", "S7": "a wave cannot prove its REQs",
                 "S10": "a product decision made by engineering"}
-FIXED_READS = ["../*-meta/docs/prd/{own}.md", "docs/spec/{own}/*", "docs/grounding/{own}/*", "tests/*",
+FIXED_READS = ["../*-meta/docs/prd/{own}.md", "docs/spec/{own}/*", "docs/grounding/{own}/*", "tests/*", ".harness/profile.yaml",
                "docs/specification/*"]
 
 
@@ -108,7 +108,7 @@ def lint(path: Path) -> list[str]:
     judge = m.get("judge") if isinstance(m.get("judge"), dict) else {}
     if judge.get("mode") not in pm.vocab("judge_mode"):
         errs.append(f"leaked-brief: judge.mode must be one of {pm.vocab('judge_mode')}")
-    elif judge["mode"] == "sub-agent" and (judge.get("brief") or "").strip() != BRIEF.format(id=own):
+    elif judge["mode"] == "sub-agent" and " ".join(str(judge.get("brief") or "").split()) != BRIEF.format(id=own):
         errs.append(f"leaked-brief: a sub-agent's brief is exactly {BRIEF.format(id=own)!r}; anything more "
                     f"carries the author's context to the judge")
     # ledger: one round across the package, every earlier round kept, every finding carried

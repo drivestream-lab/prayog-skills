@@ -62,8 +62,9 @@ def check(q: dict, n: int, need=BODY) -> list[str]:
         errs.append(f"bad-numbering: Q{q.get('n', n)} of {q['total']} — the total is below the id")
     if q.get("n", n) != n:
         errs.append(f"bad-numbering: this is Q{n} (the log has {n - 1}), not Q{q.get('n')}")
-    said = " ".join(str(q.get(k, "")) for k in ("question", "scenario", "example", "why"))
-    said += " " + " ".join(f"{o.get('text', '')} {o.get('pros', '')} {o.get('cons', '')}" for o in opts)
+    said = " ".join([str(q.get("question", "")), str(q.get("scenario", "")),
+                     " ".join(f"{o.get('text', '')} {o.get('pros', '')} {o.get('cons', '')}" for o in opts),
+                     str(q.get("example", "")), str(q.get("why", ""))])
     named = pm.unnamed_ids(said)
     if named:
         errs.append(f"unnamed-id: {', '.join(named)} without its name on first mention ('contract CTR-03')")

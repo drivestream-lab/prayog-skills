@@ -124,6 +124,8 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
     nodes, roles = c["nodes"], c["skill_roles"]
     target = (nodes.get(stage, {}).get("outcomes") or {}).get(outcome)
     chain: list[str] = []
+    commit_first = ((nodes.get(stage, {}).get("forge") or {}).get("commit_workspace") == "required"
+                    and nodes.get(target or "", {}).get("type") != "external-action" and target != stage)
     while target and len(chain) < 6:
         node = nodes.get(target, {})
         kind = node.get("type")
@@ -145,6 +147,8 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
             break
         if kind == "external-action":
             chain += ["/commit-workspace", "/open-pr"]
+        elif kind == "gate" and node.get("blocking") is False:
+            chain.append(f"(optional: /sign-gate {target} ({node.get('decider')}) on a pull request)")
         elif kind == "gate":
             chain.append(f"/sign-gate {target} ({node.get('decider')})")
         if (node.get("forge") or {}).get("sync_board"):
@@ -153,6 +157,8 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
             chain = [f"nothing for {iid} in this repo"]
             break
         target = (node.get("outcomes") or {}).get("pass")
+    if commit_first:
+        chain.insert(0, "/commit-workspace")
     out = ["Next: " + " → ".join(chain)]
     if others:
         out.append("Also: " + "; ".join(f"/ground-prd {iid} — in {o}" for o in others))

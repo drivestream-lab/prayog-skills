@@ -1,8 +1,7 @@
 # Open PR — result note
 
 This skill mutates GitHub only — it has **no workspace artifact**. Do not
-create a report file to hold this content; present it in chat and emit the
-handoff below. `artifact.path` is `null` on every outcome.
+create a report file to hold this content; present it in chat as the table below. Never print a handoff block in chat. `artifact.path` is `null` on every outcome.
 
 ## Result
 
@@ -25,25 +24,6 @@ handoff below. `artifact.path` is `null` on every outcome.
 | Reason | missing `handoff.forge` required slot / tooling unavailable / user declined confirm |
 | Missing slots | {list} |
 
----
-
-```yaml
-handoff:
-  contract: sdd-delivery/v3
-  stage: open-pr
-  outcome: pass | blocked | failed
-  artifact:
-    path: null
-  blockers: []
-  signals:
-    pr_url: {url}
-    pr_number: {number}
-    action: created | updated
-    labels_applied: [...]
-  next_candidates: []
-  human_checkpoint: false
-  external_action: false
-```
 
 Forge skills are not workflow graph nodes — do not invent `next_candidates`
 beyond what the **prior content stage**'s handoff + pinned `workflow.yaml`

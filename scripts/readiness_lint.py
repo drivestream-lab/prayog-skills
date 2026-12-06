@@ -82,7 +82,7 @@ LINT_ROW = {                                     # prd_lint finding → the row 
     "assumption-open-at-gate": "R8", "adjacent-undecided": "V2", "missing-supersedes": "V2",
     "cites-superseded-prd": "V2", "missing-challenge": "R1",
 }
-READ_SCOPE = ["docs/prd/{own}/*.md", "docs/prd/*.md", "docs/prd/*/*.md",
+READ_SCOPE = ["docs/outline/{own}.md", "docs/prd/{own}/*.md", "docs/prd/*.md", "docs/prd/*/*.md",
               "docs/readiness/{own}/*", "config/service-catalog*.yaml"]
 ITEM_CHECKS = (  # (candidate manifest list, report check list, match keys, finding)
     ("adjacent", "adjacent_checks", ("prd", "line"), "unjudged-adjacent"),

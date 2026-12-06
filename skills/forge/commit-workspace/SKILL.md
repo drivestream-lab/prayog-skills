@@ -55,12 +55,8 @@ Human-walker equivalent of Gateflow `ForgeClient` **commit workspace**
 
 ## Workflow handoff
 
-1. Emit the envelope from [references/output-template.md](references/output-template.md)
-   in chat. Stage id: `commit-workspace`. Prefer `outcome: pass` when publish
-   or justified no-op succeeded. `artifact.path: null` — there is no
-   workspace file to persist for this stage.
-2. When `handoff_path` is bound, **overwrite** that baton with the same
-   envelope.
-3. Forge skills are **not** workflow graph nodes — do not invent
-   `next_candidates` from a missing pin node. If continuing the programme,
-   re-read the **content** stage handoff and pinned transitions.
+1. Show the result table from [references/output-template.md](references/output-template.md)
+   in chat — never a handoff block.
+2. Not a graph node: it carries out the pin of the step that names it
+   (`forge.action` or `forge.commit_workspace`); the programme continues on
+   that step's outcome — the `Next:` line the content skill printed.

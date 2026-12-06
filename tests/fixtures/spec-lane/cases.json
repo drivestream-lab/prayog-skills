@@ -1171,7 +1171,7 @@
   "expect": "internal-detail"
  },
  {
-  "name": "tests internal-detail (module)",
+  "name": "tests internal-detail (module file)",
   "run": "tests_lint",
   "target": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
   "edits": [
@@ -1183,10 +1183,28 @@
      2,
      "then"
     ],
-    "value": "refusals reports 1"
+    "value": "refusals.py reports 1"
    }
   ],
   "expect": "internal-detail"
+ },
+ {
+  "name": "tests good: an ordinary word that is also a module stem",
+  "run": "tests_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/test-cases.md",
+    "path": [
+     "cases",
+     2,
+     "then"
+    ],
+    "value": "the refusals count is 1"
+   }
+  ],
+  "expect": null
  },
  {
   "name": "tests thin-case",

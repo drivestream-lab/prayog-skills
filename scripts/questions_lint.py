@@ -53,10 +53,15 @@ def numbering(text: str, blocks: list[dict]) -> list[str]:
             errs.append(f"bad-numbering: Q{n} of {total} — the total shrank from {prev_total}")
         by_round.setdefault(rnd, set()).add(total)
         prev_n, prev_total = n, total
-    for rnd, totals in by_round.items():
-        if len(totals) > 1:
-            errs.append(f"bad-numbering: round {rnd or '?'} uses totals {sorted(totals)}; one total per round "
-                        f"(earlier questions + this round's list)")
+    by_round_q: dict[str, list[tuple[int, int]]] = {}
+    for (n, total), rnd in zip(heads, rounds):
+        by_round_q.setdefault(rnd, []).append((n, total))
+    for rnd, qs in by_round_q.items():
+        totals = sorted({t for _, t in qs})
+        running = len(qs) > 1 and all(n == t for n, t in qs)
+        if len(totals) > 2 or running:
+            errs.append(f"bad-numbering: round {rnd or '?'} uses totals {totals}; the total is the questions known "
+                        f"once the round's list is set, raised at most once mid-round — never a running count")
     if prev_total < len(heads):
         errs.append(f"bad-numbering: the last total {prev_total} is below the {len(heads)} questions in the log")
     return errs
@@ -88,8 +93,8 @@ def lint(path: Path) -> list[str]:
         if "applies-to" in fields and not re.fullmatch(r"\d+(\s*,\s*\d+)*", fields["applies-to"]):
             errs.append(f"bad-field: {qid} applies-to must be candidate numbers (e.g. 1 or 1, 2)"
                         if readiness else f"bad-field: {qid} applies-to is 1 here (one document, no candidates)")
-        said = " ".join(fields.get(k, "") for k in ("question", "scenario", "example", "recommendation"))
-        said += " " + " ".join(opts.values())
+        said = " ".join([fields.get("question", ""), fields.get("scenario", ""), " ".join(opts.values()),
+                         fields.get("example", ""), fields.get("recommendation", "")])
         named = pm.unnamed_ids(said)
         if named:
             errs.append(f"unnamed-id: {qid} cites {', '.join(named)} without its name on first mention "
