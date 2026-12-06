@@ -86,6 +86,39 @@ branches:
     release:     { default: main,    accepts: [integration] }
   work: '{kind}/{id}'
 
+# Forge actions: the only side effects a workflow step asks of the forge.
+# Each runs from a pin (an external-action step, or a step's `forge:` policy)
+# with a forge skill for a person (`gh`) or the orchestrator's ForgeClient.
+forge_actions: [commit_workspace, open_pr, sync_board]
+
+# The board: GitHub issues on the programme Project, a one-way projection of
+# the validated artifacts — never the source of truth; editing a ticket by
+# hand changes nothing. `sync_board` runs at every step whose `forge:` names
+# it and is safe to repeat: it creates what is missing and moves each ticket
+# to its derived state. In the mandate profile Mandate is the writer.
+board:
+  tickets:
+    initiative:
+      repo_role: meta
+      source: prd
+      key: '{id}'
+      title: '{id}: {title}'
+      labels: ['kind/{kind}']
+    wave:
+      repo_role: service
+      source: work-manifest
+      key: '{id}/W{wave}'
+      title: '{id} wave {wave}: {repo}'
+      parent: initiative
+      body: tasks
+  states: [planned, in-progress, done, stopped]
+  closed: [done, stopped]
+  # The state a ticket takes when a workflow step is reached; the latest
+  # reached step wins. A recorded stop sets `stopped`.
+  derive:
+    initiative: { prd: planned, spec: in-progress, closure: done }
+    wave: { spec: planned, wave-pr-action: in-progress, wave: done }
+
 # Artifact homes per repo role: launchpad creates them on a new repo (empty,
 # with a keep file) and seeds the files. Each folder is the home of an
 # artifact of that role.
@@ -135,7 +168,7 @@ lanes:
     judge: review-code
   ops:
     personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
-    skills: [triage-item, sign-gate, check-stale, eval-skill, review-learnings, sync-tickets, commit-workspace, open-pr]
+    skills: [triage-item, sign-gate, check-stale, eval-skill, review-learnings, commit-workspace, open-pr, sync-board]
 
 # Decision ownership. A decision of a kind is made by its owner persona.
 # ask: always — only the owner decides, through a question (`q`) or, for

@@ -27,14 +27,16 @@ Human-walker equivalent of Gateflow `ForgeClient` **commit workspace**
 7. Use available Forge tooling in this environment (git remote APIs, `gh`, …)
    as examples — tool-neutral. Do not assume a specific CLI exists.
 8. Envelope contract is **`sdd-delivery/v3`**. Do not emit `sdd-delivery/v2`.
-9. **Includable paths only.** If the content handoff has `forge.includable`,
-   stage those paths and nothing else. Dirty harness, pin, submodule,
+9. **Includable paths only.** If the validated manifest's `handoff.forge`
+   has `includable` (the live PRD, `review.md`), stage those paths and nothing
+   else. Dirty harness, pin, submodule,
    `AGENTS.md`, `.gitmodules`, and `config/` stay **unstaged**. Do not
    `git add -A` or `git add .`.
 
 ## Inputs
 
-1. Latest content-skill `handoff:` (artifact and/or `handoff_path` baton)
+1. The content skill's validated manifest `handoff` (and its `forge` baton
+   at a pull-request step) — never a block printed in chat
 2. Pinned root `workflow.yaml`
 3. Workspace root with includable changes
 

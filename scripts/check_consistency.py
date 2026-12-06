@@ -30,8 +30,7 @@ FORGE_ACTION_ENUM = frozenset(
     {
         "commit_workspace",
         "open_pr",
-        "create_board_tickets",
-        "update_board_status",
+        "sync_board",
     }
 )
 
@@ -1143,7 +1142,8 @@ def check_v3_clean_tree() -> list[str]:
         if (SKILLS_DIR / banned).is_dir():
             errors.append(f"  v3 pin must not carry skills/{banned}/")
     forge = SKILLS_DIR / "forge"
-    allowed_forge = {"commit-workspace", "open-pr"}
+    lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
+    allowed_forge = {a.replace("_", "-") for a in lock.get("forge_actions") or []}
     if forge.is_dir():
         found = {p.name for p in forge.iterdir() if p.is_dir()}
         extra = found - allowed_forge

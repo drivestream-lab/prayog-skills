@@ -10,8 +10,7 @@
     "review-code": "optional",
     "close-wave": "required",
     "sign-gate": "optional",
-    "check-stale": "optional",
-    "sync-tickets": "optional"
+    "check-stale": "optional"
   },
   "external_action_authorization": {
     "prd-pr-action": "explicit",
@@ -22,26 +21,40 @@
     "prd-pr-action": {
       "action": "open_pr",
       "draft": false,
-      "revise_labels": ["prd/revised"],
-      "requires": ["title"]
+      "revise_labels": [
+        "prd/revised"
+      ],
+      "requires": [
+        "title"
+      ]
     },
     "spec-pr-action": {
       "action": "open_pr",
       "draft": false,
-      "revise_labels": ["spec/revised"],
-      "requires": ["title"]
+      "revise_labels": [
+        "spec/revised"
+      ],
+      "requires": [
+        "title"
+      ]
     },
     "wave-pr-action": {
       "action": "open_pr",
       "draft": false,
-      "revise_labels": ["wave/revised"],
-      "requires": ["title", "head_ref", "base_ref"]
+      "revise_labels": [
+        "wave/revised"
+      ],
+      "requires": [
+        "title",
+        "head_ref",
+        "base_ref"
+      ]
     }
   },
   "human_forge_skills": {
     "commit_workspace": "commit-workspace",
     "open_pr": "open-pr",
-    "create_board_tickets": "create-board-tickets"
+    "sync_board": "sync-board"
   },
   "forbid_auto_label_suffix": "-lgtm"
 }

@@ -147,6 +147,8 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
             chain += ["/commit-workspace", "/open-pr"]
         elif kind == "gate":
             chain.append(f"/sign-gate {target} ({node.get('decider')})")
+        if (node.get("forge") or {}).get("sync_board"):
+            chain.append("/sync-board")
         elif kind == "stop":
             chain = [f"nothing for {iid} in this repo"]
             break

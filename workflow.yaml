@@ -561,6 +561,8 @@ nodes:
     decider: intent-decider
     skill: sign-gate
     merge: meta-into-integration
+    forge:
+      sync_board: required
     outcomes:
       pass: ground-prd
       failed: stop
@@ -640,6 +642,8 @@ nodes:
     decider: design-decider
     skill: sign-gate
     merge: service-into-integration
+    forge:
+      sync_board: required
     outcomes:
       pass: build-wave
       failed: stop
@@ -685,6 +689,7 @@ nodes:
     provider: github
     authorization: automated
     forge:
+      sync_board: required
       action: open_pr
       draft: false
       revise_labels: [wave/revised]   # only when the PR already exists (an update after review), never on the first open
@@ -701,6 +706,8 @@ nodes:
     skill: sign-gate
     evidence: required
     merge: service-into-integration
+    forge:
+      sync_board: required
     outcomes:
       pass: release
       findings: build-wave
@@ -725,6 +732,8 @@ nodes:
     decider: housekeeping-decider
     skill: sign-gate
     merge: any-into-integration
+    forge:
+      sync_board: required
     outcomes:
       pass: stop
       failed: stop
@@ -774,16 +783,6 @@ nodes:
       pass: stop
       failed: stop
 
-  sync-tickets:
-    type: skill
-    lane: ops
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: optional
-    outcomes:
-      pass: stop
-      skipped: stop
 
   stop:
     type: stop

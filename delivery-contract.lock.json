@@ -58,9 +58,9 @@
         "check-stale",
         "eval-skill",
         "review-learnings",
-        "sync-tickets",
         "commit-workspace",
-        "open-pr"
+        "open-pr",
+        "sync-board"
       ]
     }
   },
@@ -513,12 +513,9 @@
         "failed": "stop"
       }
     },
-    "sync-tickets": {
+    "sync-board": {
       "lane": "ops",
-      "outcomes": {
-        "pass": "stop",
-        "skipped": "stop"
-      }
+      "outcomes": {}
     },
     "triage-item": {
       "lane": "ops",
@@ -961,6 +958,9 @@
       "outcomes": {
         "pass": "ground-prd",
         "failed": "stop"
+      },
+      "forge": {
+        "sync_board": "required"
       }
     },
     "ground-prd": {
@@ -1040,6 +1040,9 @@
       "outcomes": {
         "pass": "build-wave",
         "failed": "stop"
+      },
+      "forge": {
+        "sync_board": "required"
       }
     },
     "build-wave": {
@@ -1083,6 +1086,7 @@
         "failed": "stop"
       },
       "forge": {
+        "sync_board": "required",
         "action": "open_pr",
         "revise_labels": [
           "wave/revised"
@@ -1103,6 +1107,9 @@
         "pass": "release",
         "findings": "build-wave",
         "failed": "stop"
+      },
+      "forge": {
+        "sync_board": "required"
       }
     },
     "release": {
@@ -1123,6 +1130,9 @@
       "outcomes": {
         "pass": "stop",
         "failed": "stop"
+      },
+      "forge": {
+        "sync_board": "required"
       }
     },
     "sign-gate": {
@@ -1164,17 +1174,6 @@
       "outcomes": {
         "pass": "stop",
         "failed": "stop"
-      },
-      "forge": {
-        "commit_workspace": "optional"
-      }
-    },
-    "sync-tickets": {
-      "type": "skill",
-      "lane": "ops",
-      "outcomes": {
-        "pass": "stop",
-        "skipped": "stop"
       },
       "forge": {
         "commit_workspace": "optional"
@@ -1607,6 +1606,54 @@
       "required_status_checks": [
         "mandate/gate-decision"
       ]
+    }
+  },
+  "forge_actions": [
+    "commit_workspace",
+    "open_pr",
+    "sync_board"
+  ],
+  "board": {
+    "tickets": {
+      "initiative": {
+        "repo_role": "meta",
+        "source": "prd",
+        "key": "{id}",
+        "title": "{id}: {title}",
+        "labels": [
+          "kind/{kind}"
+        ]
+      },
+      "wave": {
+        "repo_role": "service",
+        "source": "work-manifest",
+        "key": "{id}/W{wave}",
+        "title": "{id} wave {wave}: {repo}",
+        "parent": "initiative",
+        "body": "tasks"
+      }
+    },
+    "states": [
+      "planned",
+      "in-progress",
+      "done",
+      "stopped"
+    ],
+    "closed": [
+      "done",
+      "stopped"
+    ],
+    "derive": {
+      "initiative": {
+        "prd": "planned",
+        "spec": "in-progress",
+        "closure": "done"
+      },
+      "wave": {
+        "spec": "planned",
+        "wave-pr-action": "in-progress",
+        "wave": "done"
+      }
     }
   },
   "review_roles": {
