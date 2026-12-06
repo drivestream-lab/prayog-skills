@@ -54,7 +54,7 @@ EXPECTED_STAMP = (
     "lane",
     "model",
 )
-ALLOWED_LIFECYCLES = ("walk-time", "keep-on-develop", "evidence-off-tree")
+ALLOWED_LIFECYCLES = ("walk-time", "keep-on-integration", "evidence-off-tree")
 # name -> (role, path, lifecycle, drop-at or None)
 EXPECTED_ARTIFACTS = {
     "outline": ("meta", "docs/outline/{id}.md", "walk-time", "promote"),
@@ -88,7 +88,7 @@ EXPECTED_ARTIFACTS = {
     "grounding-prd": ("service", "docs/grounding/{id}/prd.md", "walk-time", "spec-gate"),
     "spec-questions": ("service", "docs/spec/{id}/questions.md", "walk-time", "spec-gate"),
     "spec-review": ("service", "docs/spec/{id}/review.md", "walk-time", "spec-gate"),
-    "adr": ("service", "{adr_dir}/adr-{nnnn}-{slug}.md", "keep-on-develop", None),
+    "adr": ("service", "{adr_dir}/adr-{nnnn}-{slug}.md", "keep-on-integration", None),
     "test-cases": ("service", "docs/spec/{id}/test-cases.md", "walk-time", "last-wave"),
     "spec": ("service", "docs/spec/{id}/spec.md", "walk-time", "last-wave"),
     "work-manifest": (
@@ -107,7 +107,7 @@ EXPECTED_ARTIFACTS = {
     "domain-tests": (
         "service",
         "tests/acceptance/{area}/",
-        "keep-on-develop",
+        "keep-on-integration",
         None,
     ),
     "learning-log": (
@@ -116,8 +116,8 @@ EXPECTED_ARTIFACTS = {
         "walk-time",
         "harvest",
     ),
-    "quarantine": ("service", "tests/quarantine.yaml", "keep-on-develop", None),
-    "incident": ("service", "docs/incident/{id}.md", "keep-on-develop", None),
+    "quarantine": ("service", "tests/quarantine.yaml", "keep-on-integration", None),
+    "incident": ("service", "docs/incident/{id}.md", "keep-on-integration", None),
 }
 WALK_TIME_ON_DEVELOP_FORBIDDEN = (
     "outline",
@@ -648,6 +648,53 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             fail(f"drop point {key!r} names no workflow step (close.drop_points)", errors)
         elif dp.get("outcome") not in ((nodes.get(dp.get("node")) or {}).get("outcomes") or {}):
             fail(f"drop point {key!r} → {dp.get('node')}/{dp.get('outcome')} is not a workflow outcome", errors)
+    # programme structure: branches, repo layout, reviewers, rulesets
+    roles_ = set((contract.get("branches") or {}).get("roles") or {})
+    if roles_ != {"integration", "release"}:
+        fail("branches.roles must be integration and release", errors)
+    for gate, g in (contract.get("merge_gates") or {}).items():
+        into = str(g.get("merge", "")).rsplit("-into-", 1)[-1]
+        if into not in roles_:
+            fail(f"merge_gates.{gate}.merge must merge into a branch role, not {into!r}", errors)
+    if "{kind}" not in str((contract.get("branches") or {}).get("work")) or "{id}" not in str((contract.get("branches") or {}).get("work")):
+        fail("branches.work names {kind} and {id}", errors)
+    repo_roles = set(contract.get("repo_roles") or [])
+    deciders = set((contract.get("roles") or {}).get("deciders") or [])
+    art_paths = {r: [a["path"] for a in (contract.get("artifacts") or {}).values()
+                     if a.get("role") in ({"meta", "any"} if r == "meta" else {"service", "any"})]
+                 for r in repo_roles}
+    layout = contract.get("repo_layout") or {}
+    if set(layout) != repo_roles:
+        fail("repo_layout covers every repo role", errors)
+    for r, lay in layout.items():
+        for f in (lay or {}).get("folders") or []:
+            if not any(p.startswith(f + "/") for p in art_paths.get(r, [])):
+                fail(f"repo_layout.{r}: {f} is no artifact's home for that role", errors)
+        for f in (lay or {}).get("files") or []:
+            if f not in art_paths.get(r, []):
+                fail(f"repo_layout.{r}: {f} is not an artifact of that role", errors)
+    gh = contract.get("github") or {}
+    revs = gh.get("reviewers") or {}
+    if set(revs) != repo_roles:
+        fail("github.reviewers covers every repo role", errors)
+    for r, rules in revs.items():
+        for rule in rules or []:
+            if rule.get("decider") not in deciders:
+                fail(f"github.reviewers.{r}: {rule.get('decider')!r} is not a decider", errors)
+            if rule.get("mode") not in ("blocking", "advisory"):
+                fail(f"github.reviewers.{r}: mode is blocking or advisory", errors)
+            if rule.get("path") == "*" and rule.get("mode") == "blocking":
+                fail(f"github.reviewers.{r}: a catch-all is advisory only", errors)
+            pth = str(rule.get("path"))
+            if pth not in ("*", ".github/workflows/") and not any(p.startswith(pth) for p in art_paths.get(r, [])):
+                fail(f"github.reviewers.{r}: {pth} is no artifact's home for that role", errors)
+    rs = gh.get("rulesets") or {}
+    if set(rs) - {"common"} != set(contract.get("enforcement_profiles") or []):
+        fail("github.rulesets has one entry per enforcement profile plus common", errors)
+    for prof in contract.get("enforcement_profiles") or []:
+        for k in ("required_approvals", "require_code_owner_reviews", "required_status_checks"):
+            if k not in (rs.get(prof) or {}):
+                fail(f"github.rulesets.{prof} needs {k}", errors)
     ids = contract.get("ids") or {}
     art = ids.get("artifact") or {}
     for prefix, a in art.items():
@@ -732,7 +779,7 @@ def main() -> int:
     print("PASS  docs/guide.md names v3 skills, Claude Code, github, REVIEWERS")
     print("PASS  README and overview are greenfield v3; delta is docs/v2-to-v3.md")
     print("PASS  records field lists and schema fixtures")
-    print("PASS  artifact lifecycle walk-time vs keep-on-develop vs evidence-off-tree")
+    print("PASS  artifact lifecycle walk-time vs keep-on-integration vs evidence-off-tree")
     print("PASS  close is sign-gate, no purge command, fold tests into domain-tests")
     print("PASS  lanes, decision ownership, manifest vocabularies, handoff and the lock agree")
     return 0

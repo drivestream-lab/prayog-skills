@@ -92,6 +92,7 @@ check "prd_lint refuses an id outside the contract item_id pattern" bash -c '"$0
 check "ask.py record checks every answered question and writes the log" "$PYTHON" -m unittest -q tests.test_ask
 check "read scope admits the skill's own files, references and contract" "$PYTHON" -m unittest -q tests.test_read_scope
 check "PM-lane validators print the run ending" "$PYTHON" -m unittest -q tests.test_run_ending
+check "contract programme structure is checked" "$PYTHON" -m unittest -q tests.test_contract_structure
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
 check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').rglob('*.json')) if 'base' not in p.parts]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py

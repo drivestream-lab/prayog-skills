@@ -3,7 +3,7 @@ name: review-code
 description: >-
   Blocking code review of the wave pull-request, never one's own. Use after
   build-wave, before close-wave. New v3 job. Reads REVIEWERS from the base
-  branch (develop). Refuses review-own-change and merge.
+  branch (the integration branch). Refuses review-own-change and merge.
 disable-model-invocation: true
 ---
 
@@ -23,7 +23,7 @@ Blocking code review, never one's own. Recorded decision name:
    `tests/acceptance/{id}/`: every case this task covers has a test named
    with its id that asserts the case's `then` at its boundary; a missing or
    weakened test is a blocking finding.
-4. **REVIEWERS from the base branch (`develop`)**, never from the PR under
+4. **REVIEWERS from the base branch (the integration branch)**, never from the PR under
    review. Blocking vs advisory as written there. Consume generated
    CODEOWNERS; do not author REVIEWERS or CODEOWNERS.
 5. Enforcement profile — `mandate` or `github`.
@@ -76,7 +76,7 @@ Write these fields on the decision. `skill` is this skill.
 ## How to run
 
 **Person.** Open this `SKILL.md`. Confirm you did not author the change.
-Read REVIEWERS from `develop`. Review the diff against the task context.
+Read REVIEWERS from the integration branch. Review the diff against the task context.
 Record the code-review decision. Stamp. Stop. Next: `close-wave`.
 
 **Agent.** Read this `SKILL.md` and do the same steps. If the author is

@@ -45,11 +45,11 @@ artifact.
 | Red-team rival | product-manager | `/write-prd` | `n+1` from the named rival shape (or answer readiness's red-team skip question) |
 | Promote | product-manager | `/run-readiness` asks, `/write-prd` executes | readiness asks the promote question (recommendation, pros/cons, your why); `/write-prd` promote writes live `docs/prd/{id}.md` from that answer |
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
-| Ask PRD | product-manager | `/open-draft-pr` | **ready** PR into `develop`, label `prd/revised` |
+| Ask PRD | product-manager | `/open-draft-pr` | **ready** PR into the integration branch |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
 | Ground PRD | tech-lead | `/ground-prd` | `docs/grounding/{id}/` on **this service** (in/out + as-built + questions) |
 | Revise-live | product-manager | `/write-prd` | fold grounding WHAT answers into `docs/prd/{id}.md` when grounding blocks |
-| Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` (PRD from meta `develop`) |
+| Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` (PRD from meta's integration branch) |
 | Tests | quality-engineer | `/write-tests` | `tests/acceptance/{id}/` |
 | Review spec | tech-lead, not the spec's author | `/review-spec` **in a fresh chat** | `docs/spec/{id}/review.md`, posted on the spec pull-request |
 | Sign spec | design-decider | `/sign-gate` | attestation |
@@ -107,7 +107,7 @@ Same style at **prd**, **spec**, and **wave**:
    `body-from` the live artifact, `includable`. Wave also fills
    `head_ref` and `base_ref`.
 2. `/commit-workspace` stages **only** `includable`.
-3. `/open-draft-pr` opens a **ready** PR into `develop`, label `{gate}/revised`.
+3. `/open-draft-pr` opens a **ready** PR into the integration branch; `{gate}/revised` only when it updates an existing PR.
    GitHub description is composed from `body-from`. No `pr-body.md` in git.
    Human confirms this hop. Mandate ForgeClient does it when the pin says
    `automated` (spec/wave). There is no mark-ready node.
@@ -122,7 +122,7 @@ Same style at **prd**, **spec**, and **wave**:
 ## Sign
 
 `/sign-gate` writes YAML `attestation` on the Approve review. `stamp.repo` and
-`attestation.repo` are both `owner/name`. REVIEWERS is read from `develop`.
+`attestation.repo` are both `owner/name`. REVIEWERS is read from the integration branch.
 Catch-all `* @x blocking` is rejected.
 
 ## Frozen v2

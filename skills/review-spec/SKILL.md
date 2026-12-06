@@ -159,7 +159,7 @@ request body is evidence off-tree; `review.md` is its first comment:
 ```
 
 If this review names reviewers, read **REVIEWERS from the base branch
-(`develop`)**, never from the pull request under review. Consume REVIEWERS
+(the integration branch)**, never from the pull request under review. Consume REVIEWERS
 and generated CODEOWNERS; do not author them.
 
 ## Stamp

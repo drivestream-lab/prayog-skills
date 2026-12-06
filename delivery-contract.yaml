@@ -76,6 +76,29 @@ enforcement_profiles:
   - mandate
   - github
 
+# Branches. The delivery model names branch roles; a programme names the
+# branches themselves (its governance) and launchpad binds them. merge_gates
+# merge into a role. Work branches are `{kind}/{id}` (a kind from `kinds`, a
+# work item id), optionally `-{slug}`.
+branches:
+  roles:
+    integration: { default: develop, accepts: [work] }
+    release:     { default: main,    accepts: [integration] }
+  work: '{kind}/{id}'
+
+# Artifact homes per repo role: launchpad creates them on a new repo (empty,
+# with a keep file) and seeds the files. Each folder is the home of an
+# artifact of that role.
+repo_layout:
+  meta:
+    folders: [docs/outline, docs/prd, docs/readiness, docs/spike]
+    files: []
+  service: &app_layout
+    folders: [docs/grounding, docs/spec, docs/migration, docs/incident, tests/acceptance]
+    files: [tests/quarantine.yaml]
+  frontend: *app_layout
+  infra: *app_layout
+
 roles:
   core:
     - product-manager
@@ -243,33 +266,33 @@ attributes:
 merge_gates:
   prd:
     class: intent
-    merge: meta-into-develop
+    merge: meta-into-integration
     decider: intent-decider
   spec:
     class: design
-    merge: service-into-develop
+    merge: service-into-integration
     decider: design-decider
     upstream: prd
   wave:
     class: verification
-    merge: service-into-develop
+    merge: service-into-integration
     decider: release-decider
     upstream: spec
     evidence: required
   release:
     class: verification
-    merge: any-into-main
+    merge: any-into-release
     decider: release-decider
     upstream: wave
     evidence: required
   rollout:
     class: verification
-    merge: service-into-main
+    merge: service-into-release
     decider: release-decider
     upstream: release
   closure:
     class: housekeeping
-    merge: any-into-develop
+    merge: any-into-integration
     decider: housekeeping-decider
 
 recorded_decisions:
@@ -293,7 +316,7 @@ derived_labels:
   attr_prefix: attr/
   hold: hold
 
-# Papers: walk-time leaves develop at drop-at; keep-on-develop stays;
+# Papers: walk-time leaves develop at drop-at; keep-on-integration stays;
 # evidence-off-tree is never a repo file (GitHub PR / bundle / deployment).
 # No /purge skill. No git file for a pull-request description — that is
 # evidence-off-tree on the PR (`code-change` / `decision`). Forge fills
@@ -364,7 +387,7 @@ artifacts:
   adr:
     role: service
     path: "{adr_dir}/adr-{nnnn}-{slug}.md"
-    lifecycle: keep-on-develop
+    lifecycle: keep-on-integration
     # MADR 4.0 structure. Accepted ADRs are never edited; a new ADR supersedes.
   test-cases:
     role: service
@@ -396,7 +419,7 @@ artifacts:
   domain-tests:
     role: service
     path: tests/acceptance/{area}/
-    lifecycle: keep-on-develop
+    lifecycle: keep-on-integration
   learning-log:
     role: any
     path: docs/records/{id}/learnings.yaml
@@ -405,7 +428,7 @@ artifacts:
   quarantine:
     role: service
     path: tests/quarantine.yaml
-    lifecycle: keep-on-develop
+    lifecycle: keep-on-integration
   code-change:
     role: service
     path: pull-request
@@ -421,7 +444,7 @@ artifacts:
   incident:
     role: service
     path: docs/incident/{id}.md
-    lifecycle: keep-on-develop
+    lifecycle: keep-on-integration
   decision:
     role: any
     path: pull-request
@@ -549,6 +572,43 @@ github:
     - { name: attr/infrastructure, color: D4C5F9, description: attribute infrastructure, profiles: [meta-pm, app] }
     - { name: attr/docs, color: D4C5F9, description: attribute docs, profiles: [meta-pm, app] }
     - { name: hold, color: D73A4A, description: recorded blocking no from a holder or scoped reviewer, profiles: [meta-pm, app] }
+  # Who reviews which path, per repo role: launchpad writes REVIEWERS and
+  # CODEOWNERS from this, binding each decider to the programme's team
+  # (delivery_roles). blocking: a "no" blocks the merge; advisory: recorded.
+  # A catch-all (`*`) is advisory only.
+  reviewers:
+    meta:
+      - { path: docs/outline/, decider: intent-decider, mode: blocking }
+      - { path: docs/prd/, decider: intent-decider, mode: blocking }
+      - { path: .github/workflows/, decider: release-decider, mode: blocking }
+      - { path: '*', decider: intent-decider, mode: advisory }
+    service: &app_reviewers
+      - { path: docs/spec/, decider: design-decider, mode: blocking }
+      - { path: docs/incident/, decider: housekeeping-decider, mode: advisory }
+      - { path: .github/workflows/, decider: release-decider, mode: blocking }
+      - { path: '*', decider: design-decider, mode: advisory }
+    frontend: *app_reviewers
+    infra: *app_reviewers
+  # Branch rulesets on the integration and release branches, per enforcement
+  # profile. launchpad applies them; the programme supplies only app ids.
+  rulesets:
+    common:
+      merge_methods: [merge]
+      required_pull_request: true
+      dismiss_stale_reviews: true
+      block_force_push: true
+      block_deletion: true
+      require_up_to_date: false
+      enforcement: active
+      bypass: []
+    github:
+      required_approvals: 1
+      require_code_owner_reviews: true
+      required_status_checks: []
+    mandate:
+      required_approvals: 0
+      require_code_owner_reviews: false
+      required_status_checks: [mandate/gate-decision]
   review_roles:
     prd:
       role: intent-decider

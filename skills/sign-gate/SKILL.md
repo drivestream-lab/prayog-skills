@@ -4,7 +4,7 @@ description: >-
   Write attested approval at a merge gate (prd, spec, wave, release,
   rollout, closure) onto the pull-request. Use whenever a v3 gate needs a
   sign. Gate helper; default role intent-decider. Reads REVIEWERS from the
-  base branch (develop).
+  base branch (the integration branch).
 disable-model-invocation: true
 ---
 
@@ -23,7 +23,7 @@ decider. Golden / helper default role: **intent-decider**.
 2. Initiative, repo, pull-request, head SHA.
 3. Artifact paths this gate covers (contract paths).
 4. Upstream heads (e.g. spec gate records the approved PRD head).
-5. **REVIEWERS from the base branch (`develop`)**, never from the PR
+5. **REVIEWERS from the base branch (the integration branch)**, never from the PR
    under review. Blocking vs advisory. Consume generated CODEOWNERS; do
    not author REVIEWERS or CODEOWNERS.
 6. Enforcement profile — `mandate` or `github`.
@@ -112,7 +112,7 @@ Refuse a document missing a required section, **naming the gap**:
   refuses `review-not-pass`, `adr-not-accepted`,
   `unanswered-blocking-question`, `missing-artifact`, and `stale-prd` when a
   meta clone is beside the repo. Without a clone, compare
-  `docs/grounding/{id}/prd.md` with the PRD on meta's `develop`, read through
+  `docs/grounding/{id}/prd.md` with the PRD on meta's integration branch, read through
   the forge (`prayog-skills/references/forge-reads.md`; the meta repo is in
   the grounding's `prd_source`), and refuse `stale-prd` if they differ. Then run
   `python3 prayog-skills/scripts/walk_check.py --lane spec . {id}`; refuse
@@ -161,7 +161,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 ## NON-NEGOTIABLE
 
 1. Write every attestation field. Do not skip digests or upstream-heads.
-2. Read REVIEWERS from `develop`, never from the PR under review.
+2. Read REVIEWERS from the integration branch, never from the PR under review.
 3. Distinct decider: under `profile: mandate`, the author of the change
    **must** not be the decider. Refuse `author-is-decider` and stop. Under
    `profile: github`, prefer a distinct decider.
@@ -195,7 +195,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 ## How to run
 
 **Person.** Open this `SKILL.md`. Confirm the document standard. Read
-REVIEWERS from `develop`. If the PR is a draft, stop. Compute digests of
+REVIEWERS from the integration branch. If the PR is a draft, stop. Compute digests of
 artifact-paths from the contract digest rule. Submit an Approve review
 whose body is the YAML attestation, on the attested SHA, with Stamp. Stop.
 

@@ -40,9 +40,9 @@ def main() -> int:
         drop_prd(meta, item)
 
         if (repo / "docs" / "spec" / item).exists():
-            fail("folded item spec dir still on develop", errors)
+            fail("folded item spec dir still on the integration branch", errors)
         if (repo / "tests" / "acceptance" / item).exists():
-            fail("folded item acceptance dir still on develop", errors)
+            fail("folded item acceptance dir still on the integration branch", errors)
         folded = repo / "tests" / "acceptance" / "payments" / "test_retry.py"
         if not folded.is_file():
             fail(f"missing folded domain test {folded}", errors)
@@ -78,7 +78,7 @@ def main() -> int:
             print(f"  {item}")
         return 1
     print("PASS  last-wave fold moves tests to tests/acceptance/{area}/")
-    print("PASS  {id} spec and acceptance dirs leave develop")
+    print("PASS  {id} spec and acceptance dirs leave the integration branch")
     print("PASS  other in-flight ids are untouched")
     print("PASS  meta closure drops the PRD")
     print("PASS  prd gate drops only the superseded PRD")

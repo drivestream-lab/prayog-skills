@@ -73,7 +73,7 @@ initiative-closure
   → workflow-complete
 ```
 
-Closure work branches from `develop`. Skills are independent (eng vs PM);
+Closure work branches from the integration branch. Skills are independent (eng vs PM);
 pin order is orchestration-only. No Gateflow authorize-before-delete; no merge
 by Forge. Handoff-only success (no `Purge-*.md` under reports).
 

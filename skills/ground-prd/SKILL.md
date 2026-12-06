@@ -47,7 +47,7 @@ Follow these steps in order. They are not advice.
      (`prayog-skills/references/forge-reads.md`) — no clone needed
      (`via: pr`);
    - otherwise a **meta clone** beside this repo has `docs/prd/{id}.md` on
-     `develop` → use it (`via: clone`). Record the commit **on the meta
+     the integration branch → use it (`via: clone`). Record the commit **on the meta
      remote** that last changed the PRD (`forge-reads.md`), never the
      clone's local HEAD, so another team can resolve it;
    - neither → **ask** (`question-message.md` § Asking): options built from
@@ -61,7 +61,7 @@ Follow these steps in order. They are not advice.
 3. **Read the repo's layout** from `.harness/profile.yaml`: `source_roots`,
    the tests directories, `adr_dir`, the as-built file if it names one; and
    the **programme's repos** from meta's `config/service-catalog*.yaml` (on
-   the clone, or through the forge on `develop`) into `programme_repos`, this
+   the clone, or through the forge on the integration branch) into `programme_repos`, this
    repo included — the run's ending sends the other ones to `/ground-prd`;
    outside systems a contract names are never repos (`bad-programme`). Read
    only what § Read scope allows.

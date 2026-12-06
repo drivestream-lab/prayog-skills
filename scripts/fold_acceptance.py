@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fold walk-time {id} tests/spec off develop at last sign (rc.3 #53)."""
+"""Fold walk-time {id} tests/spec off the integration branch at last sign (rc.3 #53)."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def fold_item(repo: Path, item_id: str, area: str = "core") -> None:
 
 
 def drop_prd(meta: Path, item_id: str) -> None:
-    """Initiative closure on meta: PRD leaves develop."""
+    """Initiative closure on meta: PRD leaves the integration branch."""
     prd = meta / "docs" / "prd" / f"{item_id}.md"
     if prd.is_file():
         prd.unlink()
