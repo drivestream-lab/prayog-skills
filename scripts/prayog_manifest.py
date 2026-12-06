@@ -514,13 +514,89 @@ def check_forge(h: dict, target: str) -> list[str]:
              if "{" in v or "}" in v]
     if loose:
         errs.append(f"bad-forge: unfilled placeholder in {loose[0]!r}")
+    errs += _includable_problems(h, target, f)
     return list(dict.fromkeys(errs))
+
+
+def _includable_problems(h: dict, target: str, f: dict) -> list[str]:
+    """`includable` carries what the step produced, plus earlier artifacts the gate this pull
+    request leads to reads and drops (references/manifest-core.md § includable)."""
+    c = contract()
+    gate = (c["nodes"].get(target, {}).get("outcomes") or {}).get("pass")
+    dropped = {a for a, v in c["artifacts"].items() if v.get("drop-at") and
+               c["drop_points"].get(v["drop-at"], {}).get("node") == gate}
+    produced = set(((c["skills"].get(h.get("stage")) or {}).get("produces")) or [])
+    iid = str(f.get("title", "")).split(":", 1)[-1].strip()
+    errs = []
+    for p in f.get("includable") or []:
+        art = _artifact_of(str(p), iid)
+        if art and art not in produced and art not in dropped and c["artifacts"][art].get("lifecycle") != "keep-on-integration":
+            errs.append(f"bad-forge: includable {p} ({art}) is neither produced by {h.get('stage')} nor read and "
+                        f"dropped by the {gate} gate")
+    return errs
+
+
+def tree_at(path: Path, ref: str):
+    """A read-only copy of `path`'s repo at `ref` (references: sign-gate drop order), with
+    its sibling repos linked beside it so `../*-meta` still resolves. Returns
+    (the same path inside the copy, the temporary root to remove)."""
+    import shutil
+    import subprocess
+    import tempfile
+    path = path.resolve()
+    top = Path(subprocess.run(["git", "-C", str(path if path.is_dir() else path.parent), "rev-parse",
+                               "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip())
+    tmp = Path(tempfile.mkdtemp(prefix="gate-at-ref-"))
+    dest = tmp / top.name
+    dest.mkdir()
+    archive = subprocess.run(["git", "-C", str(top), "archive", ref], capture_output=True, check=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(dest)], input=archive, check=True)
+    for sib in top.parent.iterdir():
+        if sib != top and sib.is_dir() and not (tmp / sib.name).exists():
+            (tmp / sib.name).symlink_to(sib)
+    sub_mod = top / "prayog-skills"
+    if sub_mod.exists() and not (dest / "prayog-skills" / "delivery-contract.yaml").exists():
+        shutil.rmtree(dest / "prayog-skills", ignore_errors=True)
+        (dest / "prayog-skills").symlink_to(sub_mod)
+    return dest / path.relative_to(top), tmp
+
+
+def kind_problems(kind: str, lane: str) -> list[str]:
+    """A question's decision kind is a contract kind its asker's lane may ask: its own
+    lane's kinds, and product (pm) kinds from a downstream lane."""
+    lanes = contract()["decision_kinds_lanes"]
+    if kind not in lanes:
+        return [f"bad-kind: {kind!r} is not a decision kind ({', '.join(sorted(lanes))})"]
+    if lanes[kind] != lane and not (lanes[kind] == "pm" and lane != "pm"):
+        return [f"bad-kind: the {lane} lane does not ask {kind!r} (a {lanes[kind]} decision)"]
+    return []
+
+
+def handoff_artifact(skill: str, outcome: str) -> str | None:
+    """The artifact whose manifest carries this step's handoff (workflow handoff_from)."""
+    hf = (contract()["nodes"].get(skill) or {}).get("handoff_from")
+    return hf.get(outcome) if isinstance(hf, dict) else hf
+
+
+def handoff_line(skill: str, outcome: str, path: Path) -> list[str]:
+    art = handoff_artifact(skill, outcome)
+    return [f"Handoff: {path} (manifest; {art})"] if art else []
+
+
+def _artifact_of(path: str, iid: str) -> str | None:
+    for name, a in contract()["artifacts"].items():
+        pat = re.escape(str(a["path"])).replace(re.escape("{id}"), re.escape(iid))
+        pat = re.sub(r"\\\{[a-z_]+\\\}", "[^/]+", pat)
+        if re.fullmatch(pat.rstrip("/") + "/?", path.rstrip("/")) or path.rstrip("/") + "/" == str(a["path"]).replace("{id}", iid):
+            return name
+    return None
 
 
 def ending(path: Path, skill: str, iid: str) -> list[str]:
     """The run ending (references/next-step.md) from the validated manifest's handoff outcome."""
     m = manifest(path.read_text(encoding="utf-8"))[0] or {}
-    return next_step(skill, str((m.get("handoff") or {}).get("outcome") or "pass"), iid)
+    outcome = str((m.get("handoff") or {}).get("outcome") or "pass")
+    return next_step(skill, outcome, iid) + handoff_line(skill, outcome, path)
 
 
 def owner_decided(decision: dict | None) -> bool:

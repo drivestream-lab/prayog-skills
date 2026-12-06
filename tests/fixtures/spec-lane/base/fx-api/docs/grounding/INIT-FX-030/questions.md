@@ -11,6 +11,7 @@
   - B: Show a generic failure. Pros: no new copy. Cons: the visitor cannot tell what to fix.
 - raiser: tech-lead
 - blocks: true
+- kind: scope
 - answer: A — the reason under the field
 - round: 1
 - applies-to: 1
@@ -26,6 +27,7 @@
   - B: Keep 30 days. Pros: less data held. Cons: departs from the PRD and needs a revise-live.
 - raiser: tech-lead
 - blocks: false
+- kind: scope
 - answer: A — keep 90 days
 - round: 1
 - applies-to: 1

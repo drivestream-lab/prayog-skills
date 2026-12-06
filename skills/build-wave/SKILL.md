@@ -10,6 +10,8 @@ disable-model-invocation: true
 
 # Build wave
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 Prepare and run the wave. Software-engineer implements one task at a time

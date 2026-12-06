@@ -11,6 +11,7 @@
   - B: 10 s. Pros: p. Cons: c.
 - raiser: product-manager
 - blocks: true
+- kind: scope
 - answer: 
 - round: 1
 - applies-to: 1

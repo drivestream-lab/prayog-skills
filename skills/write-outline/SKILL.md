@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 # Write outline
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 Write an outline against the outline standard. Challenge the brief; do not

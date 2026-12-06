@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 # Eval skill
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 Run the evaluation suite for one skill. Deterministic graders only this
@@ -32,7 +34,7 @@ release of that skill version.
 |---|---|
 | contract-version | 3 |
 | skill | eval-skill |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | chore |
 | repo | `owner/name` of the skills repo |

@@ -766,6 +766,10 @@ def main() -> int:
     if "write-spec" in texts:
         prove_write_spec(texts["write-spec"], errors)
     prove_sync_board(errors)
+    for skill_md in sorted((ROOT / "skills").rglob("SKILL.md")):
+        body = skill_md.read_text(encoding="utf-8")
+        if "disable-model-invocation: true" in body and "Do not invoke it as a tool" not in body:
+            fail(f"{skill_md.parent.name}: agents read this skill; it says 'Do not invoke it as a tool'", errors)
     if "sign-gate" in texts:
         prove_sign_gate(texts["sign-gate"], errors)
     if "check-stale" in texts:

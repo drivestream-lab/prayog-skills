@@ -11,6 +11,8 @@ disable-model-invocation: true
 
 # Write PRD
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 Write the PRD by challenging the brief, following

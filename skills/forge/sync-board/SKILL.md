@@ -11,6 +11,8 @@ disable-model-invocation: true
 
 # Sync board
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 Human-walker equivalent of the forge action **`sync_board`**: GitHub issues on
 the programme Project are a **one-way projection** of the validated artifacts
 (the live PRD, each service's work-manifest). They are never the source of

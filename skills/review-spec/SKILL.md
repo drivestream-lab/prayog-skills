@@ -11,6 +11,8 @@ disable-model-invocation: true
 
 # Review spec
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 A tech lead **who did not write this spec** judges the spec package **as

@@ -553,7 +553,7 @@ records:
   brief:
     fields: [question, options, recommendation, evidence, untrusted-marked]
   question:
-    fields: [question, scenario, example, recommendation, options, raiser, blocks, answer, round, applies-to]
+    fields: [question, scenario, example, recommendation, options, raiser, blocks, answer, round, applies-to, kind]
   deployment:
     fields: [commit, environment, started-at, finished-at, result]
   incident:
@@ -567,7 +567,8 @@ records:
     fields: [skill, skill-version, kind, repo, model, first-pass, fix-rounds, question-rounds, stale, escaped-defect]
 
 defaults:
-  max-rounds: 3
+  # A failing step is retried at most max-attempts times (per step, per
+  # item). Author-judge loops declare their own `loop` on the node.
   max-attempts: 3
   on-exhausted: escalate
 
@@ -609,6 +610,14 @@ github:
   # CODEOWNERS from this, binding each decider to the programme's team
   # (delivery_roles). blocking: a "no" blocks the merge; advisory: recorded.
   # A catch-all (`*`) is advisory only.
+  # How a blocking line is met, per enforcement profile: github — a review by
+  # a member of the decider's team (code-owner review); mandate — the decider's
+  # signed attestation at the gate, posted by the programme's merge App and
+  # enforced by mandate/gate-decision (the decider may be an agent). Advisory
+  # lines never block, in either profile.
+  reviewer_met_by:
+    github: code-owner-review
+    mandate: decider-attestation
   reviewers:
     meta:
       - { path: docs/outline/, decider: intent-decider, mode: blocking }

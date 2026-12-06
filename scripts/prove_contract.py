@@ -145,6 +145,7 @@ EXPECTED_RECORD_FIELDS = {
         "answer",
         "round",
         "applies-to",
+        "kind",
     ),
     "deployment": ("commit", "environment", "started-at", "finished-at", "result"),
     "incident": ("detected-at", "restored-at", "severity", "caused-by"),
@@ -696,6 +697,26 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         for k in ("required_approvals", "require_code_owner_reviews", "required_status_checks"):
             if k not in (rs.get(prof) or {}):
                 fail(f"github.rulesets.{prof} needs {k}", errors)
+    # loops (#89): every judge declares its own loop; defaults carry no max-rounds
+    for lane, spec in (contract.get("lanes") or {}).items():
+        j = spec.get("judge")
+        if j and lane in ("pm", "spec") and not ((workflow.get("nodes") or {}).get(j) or {}).get("loop"):
+            fail(f"workflow node {j} (judge of {lane}) declares its own loop", errors)
+    if "max-rounds" in (contract.get("defaults") or {}) or "max-rounds" in (workflow.get("defaults") or {}):
+        fail("defaults carry no max-rounds: every author-judge loop declares its own loop", errors)
+    # reviewer semantics per profile (#90)
+    if set(((contract.get("github") or {}).get("reviewer_met_by")) or {}) != set(contract.get("enforcement_profiles") or []):
+        fail("github.reviewer_met_by says how a blocking line is met for every enforcement profile", errors)
+    # handoff_from (#92): every pm / spec step names the artifact carrying its handoff
+    arts = set(contract.get("artifacts") or {})
+    for name, n in (workflow.get("nodes") or {}).items():
+        if n.get("type") == "skill" and n.get("lane") in ("pm", "spec"):
+            hf = n.get("handoff_from")
+            vals = list(hf.values()) if isinstance(hf, dict) else [hf]
+            if not hf or any(v not in arts for v in vals):
+                fail(f"workflow node {name} names handoff_from artifact(s) of the contract", errors)
+            if isinstance(hf, dict) and not set(hf) <= set(n.get("outcomes") or {}):
+                fail(f"workflow node {name}: handoff_from keys are its outcomes", errors)
     # forge actions and the board
     actions = set(contract.get("forge_actions") or [])
     used = {n["forge"]["action"] for n in (workflow.get("nodes") or {}).values()

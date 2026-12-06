@@ -15,7 +15,10 @@ match. `--reached` lists the workflow steps that have happened (a signed gate
 sets the state. Each body carries the key marker `<!-- prayog-board: KEY -->`,
 which is how a re-run finds the ticket and never duplicates it.
 
-Prints JSON {"tickets": [...]} on stdout. Exit 0, or 1 with findings:
+Prints JSON {"schema_version": 1, "id", "reached", "tickets": [{key, kind,
+repo_role, repo?, title, body, labels, parent, state, closed}]} on stdout — a
+supported, versioned interface: a walker that writes tickets itself (the
+mandate profile) applies this plan instead of re-deriving the rules. Exit 0, or 1 with findings:
   bad-source   the PRD is another item's or fails prd_lint; a work-manifest fails spec_lint
                (before the spec gate) or is not this item's signed manifest (after it)
   no-ticket    a reached step creates no ticket yet (e.g. spec without a manifest)
@@ -33,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 MARK = "<!-- prayog-board: {key} -->"
+SCHEMA_VERSION = 1  # the output is a supported interface for walkers (docs/guide.md § Board plan)
 
 
 def _title(prd: Path, iid: str) -> str:
@@ -140,7 +144,8 @@ def main(argv: list[str]) -> int:
         for e in errs:
             print(f"      {e}")
         return 1
-    print(json.dumps({"tickets": tickets}, indent=2, ensure_ascii=False))
+    print(json.dumps({"schema_version": SCHEMA_VERSION, "id": a.id, "reached": a.reached.split(","),
+                      "tickets": tickets}, indent=2, ensure_ascii=False))
     return 0
 
 

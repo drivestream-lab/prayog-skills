@@ -132,3 +132,15 @@ Catch-all `* @x blocking` is rejected.
 This pin is a **clean slate**. Frozen packages live on **tag `v0.5.6`**, not
 here. In-flight v0.5.6 programmes stay on that tag. New programmes use this
 walk. Delta: [`v2-to-v3.md`](v2-to-v3.md).
+
+## Board plan (interface for walkers)
+
+`python3 prayog-skills/scripts/board_plan.py --id <id> --prd <meta>/docs/prd/<id>.md
+[--manifest <svc>/docs/spec/<id>/manifest.yaml --repo owner/name …] --reached <steps>`
+prints the board projection as versioned JSON (`schema_version: 1`): every
+ticket's `key` (also in the body as `<!-- prayog-board: KEY -->`), `kind`
+(`initiative` | `wave`), `repo_role`, `repo`, `title`, `body`, `labels`,
+`parent`, `state` and `closed`. `/sync-board` applies it with `gh` in the github
+profile; a walker that writes tickets itself (the mandate profile) applies the
+same plan — the board stays the programme's GitHub Project. A change to the
+shape raises `schema_version`.

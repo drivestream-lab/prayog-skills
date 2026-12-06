@@ -21,6 +21,13 @@ Artifact ids are three letters, a hyphen and two digits (`CAP-01`, `GRI-02`,
 `prayog-skills/references/ids.md`, generated from the contract's `ids`.
 Validators build their id patterns from the same block (`bad-id`).
 
+## includable
+
+A pull-request step's `handoff.forge.includable` carries what the step
+produced, plus earlier artifacts the gate this pull request leads to reads
+and drops — the decider's evidence (at promote: the readiness report and
+question log, dropped at the prd gate). Anything else is `bad-forge`.
+
 ## Shared fields
 
 | Key | Rule |

@@ -11,6 +11,8 @@ disable-model-invocation: true
 
 # Write spec
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 The tech lead turns the approved PRD and this repo's grounding into **how**

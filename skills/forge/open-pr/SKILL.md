@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 # Open PR
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 Human-walker equivalent of Gateflow `ForgeClient` **open/update a ready PR**
 (`forge.action: open_pr`, pin `draft: false`). This hop **asks the
 gate**. Looking at papers happens on the branch before you run this skill.

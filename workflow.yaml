@@ -9,7 +9,8 @@ entrypoints:
   development: write-spec
 
 defaults:
-  max-rounds: 3
+  # A failing step is retried at most max-attempts times (per step, per
+  # item). Author-judge loops declare their own `loop` on the node.
   max-attempts: 3
   on-exhausted: escalate
 
@@ -489,6 +490,7 @@ nodes:
 
   write-outline:
     type: skill
+    handoff_from: outline   # the artifact whose manifest carries this step's handoff
     lane: pm
     profile: meta-pm
     dispatch: manual
@@ -512,6 +514,7 @@ nodes:
 
   write-prd:
     type: skill
+    handoff_from: { pass: prd-candidate, findings: prd-candidate, promoted: prd }   # the artifact whose manifest carries this step's handoff
     lane: pm
     profile: meta-pm
     dispatch: manual
@@ -526,6 +529,7 @@ nodes:
 
   run-readiness:
     type: skill
+    handoff_from: readiness-report   # the artifact whose manifest carries this step's handoff
     lane: pm
     profile: meta-pm
     dispatch: manual
@@ -569,6 +573,7 @@ nodes:
 
   ground-prd:
     type: skill
+    handoff_from: grounding-report   # the artifact whose manifest carries this step's handoff
     lane: spec
     profile: app
     dispatch: manual
@@ -584,6 +589,7 @@ nodes:
 
   write-spec:
     type: skill
+    handoff_from: spec   # the artifact whose manifest carries this step's handoff
     lane: spec
     profile: app
     dispatch: orchestrated
@@ -596,6 +602,7 @@ nodes:
 
   write-tests:
     type: skill
+    handoff_from: test-cases   # the artifact whose manifest carries this step's handoff
     lane: spec
     profile: app
     dispatch: manual
@@ -608,6 +615,7 @@ nodes:
 
   review-spec:
     type: skill
+    handoff_from: spec-review   # the artifact whose manifest carries this step's handoff
     lane: spec
     profile: app
     dispatch: manual

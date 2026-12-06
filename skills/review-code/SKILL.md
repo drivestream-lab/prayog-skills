@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 # Review code
 
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
 ## Job
 
 Blocking code review, never one's own. Recorded decision name:

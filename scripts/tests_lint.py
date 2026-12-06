@@ -110,7 +110,7 @@ def lint(path: Path) -> list[str]:
 
 
 def after_pass(path: Path) -> list[str]:
-    return pm.next_step(SKILL, "pass", path.parent.name)
+    return pm.next_step(SKILL, "pass", path.parent.name) + pm.handoff_line(SKILL, "pass", path)
 
 
 def main(argv: list[str]) -> int:
