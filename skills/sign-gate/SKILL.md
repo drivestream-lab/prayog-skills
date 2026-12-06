@@ -96,29 +96,23 @@ Refuse a document missing a required section, **naming the gap**:
 - outline: problem, users, outcome, out-of-scope, success-measure, job,
   actors, non-goals
 - prd: intent, requirements, journeys, constraints, open-questions, job,
-  actors, non-goals. Run `python3 prayog-skills/scripts/prd_gate.py docs
-  {id}` and refuse on every `REFUSE` line. It reads the manifests: the live
-  PRD (`prd_lint --gate prd`, so `assumption-open-at-gate` for anything due
-  by promote or the prd gate), the readiness report (`promote-without-readiness`,
-  `unred-teamed-prd`), `questions.md` (`unanswered-blocking-question`), and
-  the other live PRDs (`cites-superseded-prd`). `unpromoted-prd` when the
-  live PRD is missing. Then run `python3 prayog-skills/scripts/walk_check.py
-  docs {id}`: it re-runs the gate and checks the readiness record after
-  promote (`readiness_lint --post-promote`: rows, red team, the PM's promote
-  decision, answers folded into the live PRD). Refuse on any `FAIL`, and
-  show the signer its walk record.
-- spec: run `python3 prayog-skills/scripts/spec_gate.py . {id}` in the
-  service repo and refuse on every `REFUSE` line. It runs `spec_lint`
-  (traceability, interfaces, decisions, ADRs, the work-manifest's tasks and
-  proofs), `tests_lint` (test cases: coverage and the boundary rule) and `review_lint`, and
-  refuses `review-not-pass`, `adr-not-accepted`,
-  `unanswered-blocking-question`, `missing-artifact`, and `stale-prd` when a
-  meta clone is beside the repo. Without a clone, compare
+  actors, non-goals. In the meta repo run `python3 prayog-skills/scripts/check.py prd {id}` and refuse
+  on every finding. It runs the gate's validator from the workflow
+  (`prd_gate.py`: the live PRD under `--gate prd`, so `assumption-open-at-gate`;
+  the readiness report, `promote-without-readiness`, `unred-teamed-prd`;
+  `questions.md`, `unanswered-blocking-question`; the other live PRDs,
+  `cites-superseded-prd`; `unpromoted-prd` when the live PRD is missing) and
+  the walk record (`readiness_lint --post-promote`: rows, red team, the PM's
+  promote decision, answers folded into the live PRD), and prints the drop
+  paths and accepted risks. Show the signer the result.
+- spec: in the service repo run `python3 prayog-skills/scripts/check.py spec {id}` and refuse on every
+  finding. It runs `spec_gate.py` (`spec_lint`, `tests_lint`, `review_lint`;
+  `review-not-pass`, `adr-not-accepted`, `unanswered-blocking-question`,
+  `missing-artifact`, and `stale-prd` when a meta clone is beside the repo)
+  and the spec walk record. Without a clone, compare
   `docs/grounding/{id}/prd.md` with the PRD on meta's integration branch, read through
   the forge (`prayog-skills/references/forge-reads.md`; the meta repo is in
-  the grounding's `prd_source`), and refuse `stale-prd` if they differ. Then run
-  `python3 prayog-skills/scripts/walk_check.py --lane spec . {id}`; refuse
-  on any `FAIL`, and show the signer its walk record.
+  the grounding's `prd_source`), and refuse `stale-prd` if they differ.
 
 After spec is signed, the work-manifest is protected: changing it reopens
 spec.
@@ -197,7 +191,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     submit the attestation on that head; then commit every `drop:` path as
     the next commit of the same pull request, before it merges. A re-run
     after the drop reads the facts at the attested head:
-    `prd_gate.py docs {id} --ref <attested-sha>` (or `spec_gate.py . {id} --ref …`).
+    `check.py prd {id} --ref <attested-sha>` (or `check.py spec {id} --ref …`).
 13. **Then the board.** A gate whose workflow step carries
     `forge.sync_board` (`prd`, `spec`, `wave`, `closure`) ends with
     `/sync-board {id}` (github profile; Mandate writes tickets itself): the

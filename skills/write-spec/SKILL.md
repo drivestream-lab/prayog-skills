@@ -104,9 +104,8 @@ Follow these steps in order. They are not advice.
    and the ADR files ([references/spec-schema.md](references/spec-schema.md)).
    `round` is 1 on the first draft; revising after `/review-spec` findings
    bumps it (`prayog-skills/references/escalation.md`).
-12. **Validate.** Run `python3 prayog-skills/scripts/spec_lint.py
-   docs/spec/{id}/spec.md` (it runs `adr_lint.py` on every ADR) and fix
-   every finding. Then stop and end the run (§ End of run).
+12. **Validate.** Run `python3 prayog-skills/scripts/check.py write-spec {id}` (it checks every ADR too)
+   and fix every finding. Then stop and end the run (§ End of run).
 
 If a decision would change what a user sees, stop: it is a product item
 the grounding missed. Re-run `/ground-prd`, which routes it to the PM; do
@@ -137,7 +136,7 @@ recommendation and why); a shorter follow-up is a failed run
 
 Follow `prayog-skills/references/next-step.md`: one line saying what this
 run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
-`spec_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step.
+`check.py` printed after `PASS`, **verbatim**. Never improvise the next step.
 
 ## Manifest
 

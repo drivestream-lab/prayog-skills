@@ -706,6 +706,12 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
                 fail(f"workflow node {name} names handoff_from artifact(s) of the contract", errors)
             if isinstance(hf, dict) and not set(hf) <= set(n.get("outcomes") or {}):
                 fail(f"workflow node {name}: handoff_from keys are its outcomes", errors)
+    # validators (check.py): every pm / spec step and the prd / spec gates name one that exists
+    for name, n in (workflow.get("nodes") or {}).items():
+        needs = (n.get("type") == "skill" and n.get("lane") in ("pm", "spec")) or name in ("prd", "spec")
+        v = n.get("validator")
+        if needs and (not v or not (ROOT / "scripts" / str(v)).is_file()):
+            fail(f"workflow node {name} names a validator script that exists (scripts/check.py runs it)", errors)
     # forge actions and the board
     actions = set(contract.get("forge_actions") or [])
     used = {n["forge"]["action"] for n in (workflow.get("nodes") or {}).values()

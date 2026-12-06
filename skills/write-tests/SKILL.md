@@ -50,8 +50,7 @@ Follow these steps in order. They are not advice.
    listed in `not_covered` with why (`uncovered`).
 5. **Write** `docs/spec/{id}/test-cases.md` with its `## manifest`
    (§ Manifest).
-6. **Validate.** Run `python3 prayog-skills/scripts/tests_lint.py
-   docs/spec/{id}/test-cases.md` and fix every finding. Then stop and end the
+6. **Validate.** Run `python3 prayog-skills/scripts/check.py write-tests {id}` and fix every finding. Then stop and end the
    run (§ End of run).
 
 Do not write test code or production code, and do not edit the spec or the
@@ -70,7 +69,7 @@ file read in the manifest `read` list.
 
 Follow `prayog-skills/references/next-step.md`: one line saying what this
 run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
-`tests_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step.
+`check.py` printed after `PASS`, **verbatim**. Never improvise the next step.
 
 ## Manifest
 

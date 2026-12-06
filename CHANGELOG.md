@@ -7,6 +7,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — one check per step, the same for people and walkers (`check.py`, `validator`)
+
+- Every pm / spec step and the prd / spec gates name their `validator` in
+  `workflow.yaml` (carried in the lock; prove checks each script exists).
+- `scripts/check.py <step-or-gate> <id> [--repo] [--ref] [--json]` looks the
+  validator and its artifact (`handoff_from`) up in the contract, runs it, and
+  renders one result — text for people, versioned JSON (`schema_version: 1`)
+  for walkers — so an agent's PASS can be re-checked by anyone with one
+  command. A gate runs its validator and the walk record and prints its drop
+  paths and accepted risks; `--ref` checks the attested head after the drop.
+- Every skill's Validate step and sign-gate run `check.py <their node> {id}`
+  (prove checks it); no skill names a validator script for its own check.
+- `docs/guide.md` § Checking a step.
+
 ### Fixed — who answers a question (#84 follow-up)
 
 - `question-message.md` § Who answers: an `ask: always` kind is the owner

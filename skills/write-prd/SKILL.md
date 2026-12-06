@@ -36,8 +36,7 @@ Pick the mode, then follow its steps in order. They are not advice.
 ### Draft — `n=1`, or `n+1` when readiness named a rival shape (`n < 4`)
 
 1. **Read** only § Read scope.
-2. **Outline gate** (`n=1`): run `python3 prayog-skills/scripts/outline_lint.py
-   docs/outline/{id}.md`. Any finding → refuse `outline-not-ready` and send the
+2. **Outline gate** (`n=1`): run `python3 prayog-skills/scripts/check.py write-outline {id}`. Any finding → refuse `outline-not-ready` and send the
    PM back to `/write-outline`. For `n+1`: refuse
    `unanswered-blocking-question` if `docs/readiness/{id}/questions.md` has a
    `blocks: true` row with an empty `answer`.
@@ -55,7 +54,7 @@ Pick the mode, then follow its steps in order. They are not advice.
    it. It drops at promote, with the candidates (`drop-at: promote`). Leaving
    outline content with no PRD home is `outline-content-lost`.
 5. **Write the manifest** last in the file, declaring what the prose says.
-6. **Validate**: `python3 prayog-skills/scripts/prd_lint.py docs/prd/{id}/{n}.md`.
+6. **Validate**: `python3 prayog-skills/scripts/check.py write-prd {id}` (the latest candidate).
    Fix every finding in the prose **and** the manifest. Never edit only the
    manifest to pass (`manifest-dishonest`, judged by readiness H1).
 7. **Stop** and end the run (§ End of run): `/run-readiness` runs in a
@@ -70,7 +69,7 @@ Pick the mode, then follow its steps in order. They are not advice.
    a decision row (`source_stage: readiness`, `q`), and every manifest field
    it changes. **Closing an `OPQ-*`:** remove its row and replace **every**
    citation of it with the REQ or D that answers it (`dangling-id`).
-3. **Validate** with `prd_lint.py`; fix prose and manifest together.
+3. **Validate** with `python3 prayog-skills/scripts/check.py write-prd {id}`; fix prose and manifest together.
 4. **Stop** and end the run (§ End of run).
 
 ### Promote — only after readiness recorded the PM's promote decision
@@ -92,7 +91,7 @@ recorded the answer (`promote_decision` in its report manifest).
    and drop `candidate:` from frontmatter.
 4. Close or override every assumption due by `promote`
    (`assumption-open-at-gate`). Write the ≤10-line `summary` last.
-5. **Validate** with `prd_lint.py docs/prd/{id}.md`.
+5. **Validate** with `python3 prayog-skills/scripts/check.py write-prd {id}` (the live PRD once it exists).
 6. Delete the working papers in the same change (`drop-at: promote`): the
    candidates `docs/prd/{id}/` and the outline `docs/outline/{id}.md`. Write
    the manifest `handoff` with **`outcome: promoted`** — `pass` would send
@@ -109,7 +108,7 @@ recorded the answer (`promote_decision` in its report manifest).
    `docs/prd/{id}.md`: prose, and a decision `{source_stage: grounding, q,
    repo}` naming the question and the service (`owner/name`) that raised it,
    so that service's `/ground-prd` sees the PRD carries it. Do not open `n+1`.
-3. Validate with `prd_lint.py`; the manifest keeps its `handoff.forge`.
+3. Validate with `python3 prayog-skills/scripts/check.py write-prd {id}`; the manifest keeps its `handoff.forge`.
 
 If the live PRD exists and this is not revise-live, do not rewrite it; its
 manifest already carries the baton for `/open-pr`.
@@ -129,7 +128,7 @@ every file read in the manifest `read` list.
 
 Follow `prayog-skills/references/next-step.md`: one line saying what this
 run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
-`prd_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step,
+`check.py` printed after `PASS`, **verbatim**. Never improvise the next step,
 and never print a handoff or forge block in chat.
 
 ## Inputs
@@ -213,7 +212,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 3. Every schema section and a complete `## manifest`. The manifest declares
    what the prose says; changing only the manifest to pass the validator is
    a failed run (`manifest-dishonest`).
-4. `prd_lint.py` passes before you stop. Its findings include
+4. `check.py write-prd` passes before you stop. Its findings include
    `manifest-drift`, `dangling-id`, `uncovered-cap`, `negative-path-gap`,
    `decision-without-question`, `outline-answer-lost`,
    `kill-assumption-after-gate`, `assumption-open-at-gate`,
@@ -246,7 +245,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 § Sequence and follow its steps. Do not fill `answer` for the PM. Do not
 draft `n+1` in the same turn as `/run-readiness`. After draft or revise:
 `/run-readiness`. After promote or revise-live: the `Next:` line
-`prd_lint.py` printed (`/commit-workspace` → `/open-pr` → …).
+`check.py write-prd` printed (`/commit-workspace` → `/open-pr` → …).
 
 ## This pin
 
