@@ -131,7 +131,7 @@ Catch-all `* @x blocking` is rejected.
 
 This pin is a **clean slate**. Frozen packages live on **tag `v0.5.6`**, not
 here. In-flight v0.5.6 programmes stay on that tag. New programmes use this
-walk. Delta: [`v2-to-v3.md`](v2-to-v3.md).
+walk.
 
 ## Board plan (interface for walkers)
 

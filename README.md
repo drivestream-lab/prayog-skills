@@ -8,7 +8,6 @@ Contract: **`sdd-delivery/v3`**. Tag: **`v3.0.0-rc.6`** (pre-release on
 
 Walk: [`docs/guide.md`](docs/guide.md).
 Pin: [`delivery-contract.yaml`](delivery-contract.yaml) · [`workflow.yaml`](workflow.yaml).
-Came from v2: [`docs/v2-to-v3.md`](docs/v2-to-v3.md).
 
 | | |
 |---|---|
@@ -94,7 +93,6 @@ prayog-skills/
   delivery-contract.yaml
   workflow.yaml
   docs/guide.md
-  docs/v2-to-v3.md
   profiles/                 # Launchpad skill lists per stack
   skills/{name}/            # v3 packages
 ```

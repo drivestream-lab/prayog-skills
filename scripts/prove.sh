@@ -213,7 +213,6 @@ check "questions_lint fails bad-short" bash -c '! "$0" scripts/questions_lint.py
 # rc.2 — human guide (not Cursor-only)
 check "docs/guide.md exists" test -f docs/guide.md
 check "docs/guide.md names Claude Code" grep -q "Claude Code" docs/guide.md
-check "docs/v2-to-v3.md exists" test -f docs/v2-to-v3.md
 check "README is greenfield v3" grep -q "sdd-delivery/v3" README.md
 
 # rc.2 — nine kinds, spike must not merge
