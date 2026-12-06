@@ -203,12 +203,13 @@ class WorkflowContractTest(unittest.TestCase):
                 self.assertEqual(forge.get("action"), expected["action"])
                 if "draft" in expected:
                     self.assertEqual(forge.get("draft"), expected["draft"])
-                if "apply_labels" in expected:
-                    self.assertEqual(forge.get("apply_labels"), expected["apply_labels"])
+                for key in ("apply_labels", "revise_labels"):
+                    if key in expected:
+                        self.assertEqual(forge.get(key), expected[key])
                 self.assertEqual(forge.get("requires"), expected["requires"])
                 if "status" in expected:
                     self.assertEqual(forge.get("status"), expected["status"])
-                for label in forge.get("apply_labels") or []:
+                for label in (forge.get("apply_labels") or []) + (forge.get("revise_labels") or []):
                     self.assertFalse(str(label).endswith("-lgtm"))
 
     def test_update_board_status_has_no_human_forge_skill(self) -> None:

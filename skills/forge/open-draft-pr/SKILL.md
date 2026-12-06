@@ -20,7 +20,7 @@ gate**. Looking at papers happens on the branch before you run this skill.
    not invent title/labels. Do not write or require `pr-body.md`. The PR
    description is evidence-off-tree on GitHub.
 2. Merge pin policy with handoff: **pin wins** on `action`, `draft`,
-   `apply_labels`, `remove_labels`.
+   `apply_labels`, `revise_labels`, `remove_labels`.
 3. `action` must be `open_draft_pr`. Open or update a **ready PR**
    (reviewable). Pin `draft: false`. Do not open a draft. This hop is the
    ask; there is no second GitHub conversion step.
@@ -49,7 +49,10 @@ gate**. Looking at papers happens on the branch before you run this skill.
    (wave branch → integration base).
 3. Create or update a **ready PR** (title, body from the live artifact).
 4. Apply `apply_labels`; remove `remove_labels` / obsolete projection labels
-   per pin.
+   per pin. Apply `revise_labels` (`prd/revised`, `spec/revised`,
+   `wave/revised`) **only when the PR already exists** — an update after
+   review, which needs re-approval. Never on the first open: a new PR has
+   nothing to re-approve (`revised-on-open`).
 5. Report PR URL; emit forge-step handoff using
    [references/output-template.md](references/output-template.md) —
    `artifact.path` is `null` (this skill has no workspace artifact); do not

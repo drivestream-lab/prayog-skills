@@ -13,7 +13,7 @@ handoff below. `artifact.path` is `null` on every outcome.
 | PR URL | {url} |
 | PR number | {number} |
 | Draft | false |
-| Labels applied | {list from `apply_labels`} |
+| Labels applied | {list from `apply_labels`, plus `revise_labels` when the PR already existed} |
 | Labels removed | {list from `remove_labels`, or none} |
 | Head ref | {branch} |
 | Base ref | {branch} |

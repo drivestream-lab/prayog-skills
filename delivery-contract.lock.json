@@ -945,7 +945,7 @@
       },
       "forge": {
         "action": "open_draft_pr",
-        "apply_labels": [
+        "revise_labels": [
           "prd/revised"
         ]
       }
@@ -1021,7 +1021,7 @@
       },
       "forge": {
         "action": "open_draft_pr",
-        "apply_labels": [
+        "revise_labels": [
           "spec/revised"
         ]
       }
@@ -1078,7 +1078,7 @@
       },
       "forge": {
         "action": "open_draft_pr",
-        "apply_labels": [
+        "revise_labels": [
           "wave/revised"
         ]
       }

@@ -1055,17 +1055,16 @@ def check_workflow_forge() -> list[str]:
                     )
                 if "draft" in expected and forge.get("draft") != expected.get("draft"):
                     errors.append(f"  {stage}: forge.draft mismatch policy")
-                if "apply_labels" in expected and list(forge.get("apply_labels") or []) != list(
-                    expected.get("apply_labels") or []
-                ):
-                    errors.append(f"  {stage}: forge.apply_labels mismatch policy")
+                for key in ("apply_labels", "revise_labels"):
+                    if key in expected and list(forge.get(key) or []) != list(expected.get(key) or []):
+                        errors.append(f"  {stage}: forge.{key} mismatch policy")
                 if list(forge.get("requires") or []) != list(
                     expected.get("requires") or []
                 ):
                     errors.append(f"  {stage}: forge.requires mismatch policy")
                 if "status" in expected and forge.get("status") != expected.get("status"):
                     errors.append(f"  {stage}: forge.status mismatch policy")
-            for label in forge.get("apply_labels") or []:
+            for label in (forge.get("apply_labels") or []) + (forge.get("revise_labels") or []):
                 if str(label).endswith(forbid_suffix):
                     errors.append(
                         f"  {stage}: forbid auto-apply label {label!r} "

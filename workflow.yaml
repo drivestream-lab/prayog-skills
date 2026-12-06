@@ -548,7 +548,7 @@ nodes:
     forge:
       action: open_draft_pr
       draft: false
-      apply_labels: [prd/revised]
+      revise_labels: [prd/revised]   # only when the PR already exists (an update after review), never on the first open
       requires: [title]
     outcomes:
       pass: prd
@@ -627,7 +627,7 @@ nodes:
     forge:
       action: open_draft_pr
       draft: false
-      apply_labels: [spec/revised]
+      revise_labels: [spec/revised]   # only when the PR already exists (an update after review), never on the first open
       requires: [title]
     outcomes:
       pass: spec
@@ -687,7 +687,7 @@ nodes:
     forge:
       action: open_draft_pr
       draft: false
-      apply_labels: [wave/revised]
+      revise_labels: [wave/revised]   # only when the PR already exists (an update after review), never on the first open
       requires: [title, head_ref, base_ref]
     outcomes:
       pass: wave

@@ -52,7 +52,6 @@ handoff:
   forge:
     action: open_draft_pr
     draft: false
-    apply_labels: [wave/revised]
     title: "wave: {id}"
     body-from: docs/spec/{id}/spec.md
     head_ref: {wave-branch}
@@ -70,7 +69,7 @@ Write these fields on the closeout. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | close-wave |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | mandate or github |
 | kind | initiative (or the recorded kind) |
 | repo | the service repo for this wave |

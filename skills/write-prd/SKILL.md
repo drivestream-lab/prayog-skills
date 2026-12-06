@@ -161,7 +161,6 @@ handoff:
   forge:
     action: open_draft_pr
     draft: false
-    apply_labels: [prd/revised]
     title: "prd: {id}"
     body-from: docs/prd/{id}.md
     includable:

@@ -105,11 +105,12 @@ handoff:
 
 Rules:
 
-- Pin wins on `action`, `draft`, `apply_labels`, `remove_labels`.
+- Pin wins on `action`, `draft`, `apply_labels`, `revise_labels`, `remove_labels`;
+  `revise_labels` apply only when the PR already exists.
 - Skill must supply every name listed in the pin’s `forge.requires`.
 - Missing required slots on an outcome that routes to that external-action →
   **incomplete** handoff (fail closed for automate).
-- Never put approval labels (`*-lgtm`) in `apply_labels`.
+- Never put approval labels (`*-lgtm`) in `apply_labels` or `revise_labels`.
 - `forge` does **not** authorize invoke and does not replace `next_candidates`.
 - Chat may repeat the recommendation; handoff is the durable SSOT.
 

@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — `*/revised` only on an update, never on the first PR
+
+- The PR nodes applied `prd/revised`, `spec/revised` and `wave/revised` on
+  every opening, so a first spec PR read "revised; re-approval required"
+  (walk, INIT-ORANGE-023). The pins now carry `revise_labels`, which
+  `/open-draft-pr` applies only when the PR already exists; the content
+  skills' handoffs no longer name the label (the pin owns it).
+
 ### Changed — questions in chat only: no picker
 
 - Every question to a person is asked and answered in chat, on every runtime
