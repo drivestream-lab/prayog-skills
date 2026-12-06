@@ -314,7 +314,7 @@ def lint(path: Path, post_promote: bool = False) -> list[str]:
     else:
         errs += [f"unanchored-reason: reason {r.get('id')} cites no candidate n or row id"
                  for r in reasons if not ANCHOR.search(r.get("text", ""))]
-    errs += pm.read_scope(m.get("read"), READ_SCOPE, own)
+    errs += pm.read_scope(m.get("read"), READ_SCOPE, own, SKILL)
     return list(dict.fromkeys(errs))
 
 

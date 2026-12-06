@@ -315,7 +315,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     elif promote is not None:
         bad("a candidate has no promote block")
 
-    errs += pm.read_scope(get(m, "read", list), READ_SCOPE, own)
+    errs += pm.read_scope(get(m, "read", list), READ_SCOPE, own, SKILL)
     return list(dict.fromkeys(errs))
 
 

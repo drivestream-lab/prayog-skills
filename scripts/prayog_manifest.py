@@ -430,9 +430,20 @@ def external_refs(prose: str, known: set[str], own: str) -> tuple[set[int], list
     return starts, short
 
 
-def read_scope(reads, patterns: list[str], own: str) -> list[str]:
+SKILL_READS = ["prayog-skills/skills/{skill}/*", "prayog-skills/references/*",
+               "prayog-skills/delivery-contract.yaml", "prayog-skills/delivery-contract.lock.json",
+               "prayog-skills/workflow.yaml"]
+
+
+def read_scope(reads, patterns: list[str], own: str, skill: str | None = None) -> list[str]:
+    """Declared reads within the scope. With `skill`, the skill's own package, the
+    shared references and the contract are in scope too: a skill tells the agent
+    to read them and to declare every read. Another skill's package, the skills
+    repo's tests and the validators' source stay out (borrowed-answer)."""
     errs = []
     pats = [p.replace("{own}", own) for p in patterns]
+    if skill:
+        pats += [p.replace("{skill}", skill) for p in SKILL_READS]
     for r in reads if isinstance(reads, list) else []:
         if not isinstance(r, str) or not any(fnmatch.fnmatch(r, p) for p in pats):
             errs.append(f"borrowed-answer: read {r!r} is outside the read scope")

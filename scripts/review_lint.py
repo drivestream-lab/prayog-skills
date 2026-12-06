@@ -160,7 +160,7 @@ def lint(path: Path) -> list[str]:
     else:
         errs += [f"unanchored-reason: reason {r.get('id')} cites no row (S1–S10)"
                  for r in reasons if not ANCHOR.search(r.get("text", "")) and not lint_errs]
-    errs += pm.read_scope(m.get("read"), scope, own)
+    errs += pm.read_scope(m.get("read"), scope, own, SKILL)
     return list(dict.fromkeys(errs))
 
 
