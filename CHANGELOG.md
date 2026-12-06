@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — the lock carries kinds, attributes and labels
+
+- launchpad generates issue forms (one per kind) and labels from the lock it
+  ships, before any repo carries the submodule.
+
 ### Added — the board as a forge action (`sync_board`, `/sync-board`)
 
 - The contract names the forge actions (`commit_workspace`, `open_pr`,

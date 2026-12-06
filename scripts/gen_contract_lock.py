@@ -61,6 +61,9 @@ def build() -> dict:
         "reviewers": contract["github"]["reviewers"],
         "rulesets": contract["github"]["rulesets"],
         "forge_actions": contract["forge_actions"],
+        "kinds": contract["kinds"],
+        "attributes": contract["attributes"],
+        "labels": contract["github"]["labels"],
         "board": contract["board"],
         "review_roles": contract["github"]["review_roles"],
     }
