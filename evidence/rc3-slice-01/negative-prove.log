@@ -1,9 +1,0 @@
-PASS  every expected skill has skills/{name}/SKILL.md
-PASS  frontmatter name matches the skill
-PASS  v2-grep clean on the new tree
-PASS  document standards, manifest task fields, and contract paths
-PASS  gate helpers, sync-tickets refuses, and stamp fields
-PASS  Claude Code frontmatter (name, description, no .cursor/rules)
-
-
-FAIL  prove_skills passed without outline delete

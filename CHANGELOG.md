@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Removed — historical records and stale docs
+
+- `decisions/`, `evidence/`, the rc.2/rc.3 slice reports and progress notes;
+  `docs/v2-to-v3.md` (v3 carries no migration), `docs/for-gateflow.md` (v2
+  vocabulary), `docs/pm-lane-think-first.md` (v0.5.6), `docs/for-launchpad.md`
+  (superseded by the contract lock launchpad reads). Git history keeps them.
+  `reports/v3-skill-mapping.yaml` stays (prove reads it).
+
 ### Added / fixed — rc.7 tickets #83–#87, #89–#92
 
 - **#83** Asking on a runtime with no chat: the walker names the channel; the

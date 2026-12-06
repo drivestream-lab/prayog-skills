@@ -7,5 +7,4 @@ do not fork them.
 |-----|------------|
 | Walk the v3 pin | [guide.md](guide.md) |
 | What this repo is | [overview.md](overview.md) |
-| Knew v0.5.6 | [v2-to-v3.md](v2-to-v3.md) |
-| Launchpad / harness | [for-launchpad.md](for-launchpad.md) |
+| Launchpad / harness | launchpad reads the pinned contract lock (`delivery-contract.lock.json`) |

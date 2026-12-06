@@ -25,7 +25,6 @@ docs/guide.md
 | **Skills** | How to produce the step's artifacts; stamp `skill-version` |
 | **Guide** | What a person runs, in order |
 
-Knew v0.5.6? [`v2-to-v3.md`](v2-to-v3.md). Do not remount that walk on this pin.
 
 ## Two workspaces
 
