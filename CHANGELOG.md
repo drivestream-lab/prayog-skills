@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — check.py shows repo-relative paths
+
+- With `--ref` the drop paths came out as the temporary copy's absolute paths
+  (macOS resolves `/var` to `/private/var`), and findings carried absolute
+  paths. Drop paths, findings and accepted risks are now relative to the repo.
+  Found by the hello_aloo verification walk.
+
 ### Added — one check per step, the same for people and walkers (`check.py`, `validator`)
 
 - Every pm / spec step and the prd / spec gates name their `validator` in
