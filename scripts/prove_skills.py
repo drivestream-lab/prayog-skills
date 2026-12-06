@@ -237,8 +237,8 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: missing handoff.forge baton", errors)
     if "includable" not in text:
         fail("write-prd: missing forge.includable allowlist", errors)
-    if "sdd-delivery/v3" not in text:
-        fail("write-prd: handoff contract must be sdd-delivery/v3", errors)
+    if "never in chat" not in text:
+        fail("write-prd: the forge baton lives in the manifest, never in chat", errors)
     # PM-lane depth (v2 candidate-schema ported as prd-schema module)
     require_all(
         "write-prd",
@@ -283,8 +283,8 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
 def prove_write_prd_baton(text: str, errors: list[str]) -> None:
     """The promote baton's outcome is the workflow outcome that reaches prd-pr-action."""
     import re as _re
-    m = _re.search(r"### Forge baton.*?```yaml\n(.*?)```", text, _re.S)
-    if not m or not _re.search(r"^\s*outcome:\s*promoted\b", m.group(1), _re.M):
+    m = _re.search(r"### Forge baton.*?```json\n(.*?)```", text, _re.S)
+    if not m or not _re.search(r'"outcome":\s*"promoted"', m.group(1)):
         fail("write-prd: the forge baton must say outcome: promoted (workflow write-prd/promoted → prd-pr-action)",
              errors)
 

@@ -947,6 +947,9 @@
         "action": "open_draft_pr",
         "revise_labels": [
           "prd/revised"
+        ],
+        "requires": [
+          "title"
         ]
       }
     },
@@ -1023,6 +1026,9 @@
         "action": "open_draft_pr",
         "revise_labels": [
           "spec/revised"
+        ],
+        "requires": [
+          "title"
         ]
       }
     },
@@ -1080,6 +1086,11 @@
         "action": "open_draft_pr",
         "revise_labels": [
           "wave/revised"
+        ],
+        "requires": [
+          "title",
+          "head_ref",
+          "base_ref"
         ]
       }
     },

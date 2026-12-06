@@ -209,6 +209,10 @@ def lint(path: Path) -> list[str]:
     return list(dict.fromkeys(errs))
 
 
+def after_pass(path: Path) -> list[str]:
+    return pm.ending(path, SKILL, path.stem)
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print(__doc__)
@@ -220,6 +224,9 @@ def main(argv: list[str]) -> int:
         for e in errs:
             print(f"      {e}")
         bad += bool(errs)
+    if not bad and len(argv) == 2:
+        print()
+        print("\n".join(after_pass(Path(argv[1]))))
     return 1 if bad else 0
 
 

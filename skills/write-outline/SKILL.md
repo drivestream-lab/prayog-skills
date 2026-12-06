@@ -50,7 +50,7 @@ Follow these steps in order. They are not advice.
    `questions` section quotes the answer; the `manifest` declares it all.
 6. **Gate.** Run `python3 prayog-skills/scripts/outline_lint.py
    docs/outline/{id}.md` (or `scripts/outline_lint.py` in the skills repo)
-   and fix every finding. Then stop. Next: `write-prd`.
+   and fix every finding. Then stop and end the run (§ End of run).
 
 **Pausing.** If the PM must leave before all answers are in, you may write
 the outline with `status: questions-open` in its frontmatter, the open
@@ -75,6 +75,13 @@ for **every** question — read it before Q1. Q2 and every later question
 carry the same full body as Q1 (table with pros and cons, example,
 recommendation and why); a shorter follow-up is a failed run
 (`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`).
+
+## End of run
+
+Follow `prayog-skills/references/next-step.md`: one line saying what this
+run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
+`outline_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step,
+and never print a handoff or forge block in chat.
 
 ## Inputs
 
@@ -253,7 +260,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 **Person.** Open this `SKILL.md`. Collect Inputs. Follow § Sequence: run
 C1–C7 from `references/challenge.md`, ask every must-ask question one per
 turn, then write `docs/outline/{id}.md` with every required section and
-Stamp, and run `outline_lint.py`. Stop. Next: `write-prd`.
+Stamp, and run `outline_lint.py`. Stop; end the run (§ End of run).
 
 **Agent.** Read this `SKILL.md` and do the same steps, same path, same stamp.
 Do not invent a second outline path.

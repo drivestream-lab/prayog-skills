@@ -478,7 +478,41 @@ def check_handoff(m: dict, skill: str, outcome: str | None = None) -> list[str]:
         errs.append(f"bad-handoff: {skill} has no outcome {h.get('outcome')!r} in the workflow")
     elif h.get("next") != target:
         errs.append(f"bad-handoff: next {h.get('next')!r}; the workflow sends {skill}/{h.get('outcome')} to {target!r}")
+    if target:
+        errs += check_forge(h, target)
     return errs
+
+
+PIN_OWNED = ("action", "draft", "apply_labels", "revise_labels", "remove_labels")
+
+
+def check_forge(h: dict, target: str) -> list[str]:
+    """At a pull-request step the manifest's handoff carries the forge baton
+    (references/next-step.md): every slot the pin requires, `body-from` and
+    `includable`, every placeholder filled; the pin owns action, draft and labels."""
+    node = contract()["nodes"].get(target) or {}
+    if node.get("type") != "external-action":
+        return ["bad-forge: handoff.forge only at a pull-request step"] if "forge" in h else []
+    f = h.get("forge")
+    if not isinstance(f, dict):
+        return [f"bad-forge: handoff.next is {target}; the manifest's handoff carries forge "
+                f"{{title, body-from, includable}} (references/next-step.md)"]
+    need = list((node.get("forge") or {}).get("requires") or []) + ["body-from"]
+    errs = [f"bad-forge: forge.{k} is missing" for k in need if not isinstance(f.get(k), str) or blank(f.get(k))]
+    if not isinstance(f.get("includable"), list) or not f.get("includable"):
+        errs.append("bad-forge: forge.includable lists the paths the pull request carries")
+    errs += [f"bad-forge: forge.{k} — the workflow pin owns it; leave it out" for k in PIN_OWNED if k in f]
+    loose = [v for v in [*(str(x) for x in f.get("includable") or []), *(str(v) for k, v in f.items() if k != "includable")]
+             if "{" in v or "}" in v]
+    if loose:
+        errs.append(f"bad-forge: unfilled placeholder in {loose[0]!r}")
+    return list(dict.fromkeys(errs))
+
+
+def ending(path: Path, skill: str, iid: str) -> list[str]:
+    """The run ending (references/next-step.md) from the validated manifest's handoff outcome."""
+    m = manifest(path.read_text(encoding="utf-8"))[0] or {}
+    return next_step(skill, str((m.get("handoff") or {}).get("outcome") or "pass"), iid)
 
 
 def owner_decided(decision: dict | None) -> bool:

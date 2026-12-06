@@ -67,7 +67,8 @@ Follow these steps in order. They are not advice.
 8. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).
 9. **Validate.** Run `python3 prayog-skills/scripts/review_lint.py
    docs/spec/{id}/review.md` and fix every finding. Then stop and end the
-   run (§ End of run); on `pass` the forge baton follows the NEXT block.
+   run (§ End of run); on `pass` the manifest's `handoff.forge` carries the
+   baton (§ Forge baton).
 
 ### Read scope
 
@@ -94,8 +95,8 @@ Follow `prayog-skills/references/next-step.md`: one line saying what this
 run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
 `review_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step.
 
-At a pass, the forge baton follows for an orchestrator, every placeholder
-filled (the real ADR paths, never a literal `{adr_dir}`).
+Never print a handoff or forge block in chat: at a pass the baton is in the
+manifest (§ Forge baton).
 
 ## Manifest
 
@@ -140,29 +141,21 @@ reviewer. The producing skill does not grade itself.
 
 ### Forge baton (pass)
 
-Emit `handoff.forge`. The pull request body is evidence off-tree; post
-`review.md` as its first comment.
+The manifest `handoff` carries the baton for `/open-draft-pr`, every
+placeholder filled — the real ADR paths, never `{adr_dir}`; the workflow pin
+owns the action, draft and labels, so leave them out (`bad-forge`). The pull
+request body is evidence off-tree; `review.md` is its first comment:
 
-```yaml
-handoff:
-  contract: sdd-delivery/v3
-  stage: review-spec
-  outcome: pass
-  artifact:
-    path: docs/spec/{id}/spec.md
-  next_candidates:
-    - spec-pr-action
-  human_checkpoint: true
-  external_action: true
-  forge:
-    action: open_draft_pr
-    draft: false
-    title: "spec: {id}"
-    body-from: docs/spec/{id}/spec.md
-    comment-from: docs/spec/{id}/review.md
-    includable:
-      - docs/spec/{id}/
-      - "{adr_dir}/adr-{nnnn}-{slug}.md"   # each ADR this spec names, as a real path
+```json
+"handoff": {
+  "stage": "review-spec", "outcome": "pass", "next": "spec-pr-action",
+  "forge": {
+    "title": "spec: <id>",
+    "body-from": "docs/spec/<id>/spec.md",
+    "comment-from": "docs/spec/<id>/review.md",
+    "includable": ["docs/spec/<id>/", "<each ADR this spec names, as a real path>"]
+  }
+}
 ```
 
 If this review names reviewers, read **REVIEWERS from the base branch

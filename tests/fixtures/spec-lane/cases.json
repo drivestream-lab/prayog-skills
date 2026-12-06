@@ -2665,6 +2665,60 @@
   "expect": "lint-overruled"
  },
  {
+  "name": "review bad-forge: no baton at the pull-request step",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "handoff",
+     "forge"
+    ]
+   }
+  ],
+  "expect": "bad-forge"
+ },
+ {
+  "name": "review bad-forge: the pin owns the labels",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "handoff",
+     "forge",
+     "apply_labels"
+    ],
+    "value": [
+     "spec/revised"
+    ]
+   }
+  ],
+  "expect": "bad-forge"
+ },
+ {
+  "name": "review bad-forge: unfilled placeholder",
+  "run": "review_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/review.md",
+  "edits": [
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/spec/INIT-FX-030/review.md",
+    "path": [
+     "handoff",
+     "forge",
+     "includable"
+    ],
+    "value": "{adr_dir}/adr-{nnnn}-{slug}.md"
+   }
+  ],
+  "expect": "bad-forge"
+ },
+ {
   "name": "adr good",
   "run": "adr_lint",
   "target": "fx-api/docs/specification/adr/adr-0001-typed-error-body.md"

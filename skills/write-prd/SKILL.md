@@ -56,8 +56,8 @@ Pick the mode, then follow its steps in order. They are not advice.
 6. **Validate**: `python3 prayog-skills/scripts/prd_lint.py docs/prd/{id}/{n}.md`.
    Fix every finding in the prose **and** the manifest. Never edit only the
    manifest to pass (`manifest-dishonest`, judged by readiness H1).
-7. **Stop.** Next: `/run-readiness`, in a **new chat or session** — the
-   judge must not share this author's context.
+7. **Stop** and end the run (§ End of run): `/run-readiness` runs in a
+   **new chat or session** — the judge must not share this author's context.
 
 ### Revise — default after `/run-readiness` when blocking answers are filled
 
@@ -69,7 +69,7 @@ Pick the mode, then follow its steps in order. They are not advice.
    it changes. **Closing an `OPQ-*`:** remove its row and replace **every**
    citation of it with the REQ or D that answers it (`dangling-id`).
 3. **Validate** with `prd_lint.py`; fix prose and manifest together.
-4. **Stop.** Next: `/run-readiness`.
+4. **Stop** and end the run (§ End of run).
 
 ### Promote — only after readiness recorded the PM's promote decision
 
@@ -92,10 +92,11 @@ recorded the answer (`promote_decision` in its report manifest).
    (`assumption-open-at-gate`). Write the ≤10-line `summary` last.
 5. **Validate** with `prd_lint.py docs/prd/{id}.md`.
 6. Delete the working papers in the same change (`drop-at: promote`): the
-   candidates `docs/prd/{id}/` and the outline `docs/outline/{id}.md`. Emit
-   `handoff.forge` (§ Forge baton) with **`outcome: promoted`** — the same
-   outcome as the manifest `handoff`; `pass` would send the walk back to
-   `run-readiness`. Do not open the PR.
+   candidates `docs/prd/{id}/` and the outline `docs/outline/{id}.md`. Write
+   the manifest `handoff` with **`outcome: promoted`** — `pass` would send
+   the walk back to `run-readiness` — and the forge baton goes in the manifest's `handoff.forge` — never in chat
+(§ Forge baton; `bad-forge`). Do not open
+   the PR. End the run (§ End of run).
 
 ### Revise-live — after promote, when `/ground-prd` raised answered WHAT questions
 
@@ -106,10 +107,10 @@ recorded the answer (`promote_decision` in its report manifest).
    `docs/prd/{id}.md`: prose, and a decision `{source_stage: grounding, q,
    repo}` naming the question and the service (`owner/name`) that raised it,
    so that service's `/ground-prd` sees the PRD carries it. Do not open `n+1`.
-3. Validate with `prd_lint.py`; emit the same forge baton.
+3. Validate with `prd_lint.py`; the manifest keeps its `handoff.forge`.
 
-If the live PRD exists and this is not revise-live, do not rewrite it; emit
-the baton so a human can re-run forge.
+If the live PRD exists and this is not revise-live, do not rewrite it; its
+manifest already carries the baton for `/open-draft-pr`.
 
 ### Read scope
 
@@ -121,6 +122,13 @@ chat and agent transcripts, or the skills repo's `tests/`
 (`borrowed-answer`). Run the validators; do not read their source to learn
 a format — the shapes are in [references/prd-schema.md](references/prd-schema.md). Declare
 every file read in the manifest `read` list.
+
+## End of run
+
+Follow `prayog-skills/references/next-step.md`: one line saying what this
+run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
+`prd_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step,
+and never print a handoff or forge block in chat.
 
 ## Inputs
 
@@ -145,28 +153,19 @@ evidence-off-tree. `/open-draft-pr` composes it from the live PRD
 
 ### Forge baton (promote / live present)
 
-Do not commit, push, or open a PR. Emit this in chat (`sdd-delivery/v3`):
+Do not commit, push, or open a PR. The live PRD's manifest `handoff` carries
+the baton for `/open-draft-pr`, every placeholder filled; the workflow pin
+owns the action, draft and labels, so leave them out (`bad-forge`):
 
-```yaml
-handoff:
-  contract: sdd-delivery/v3
-  stage: write-prd
-  outcome: promoted          # the workflow sends promoted → prd-pr-action; pass would loop to run-readiness
-  artifact:
-    path: docs/prd/{id}.md
-  next_candidates:
-    - prd-pr-action
-  human_checkpoint: true
-  external_action: true
-  forge:
-    action: open_draft_pr
-    draft: false
-    title: "prd: {id}"
-    body-from: docs/prd/{id}.md
-    includable:
-      - docs/prd/{id}.md
-      - docs/readiness/{id}/report.md
-      - docs/readiness/{id}/questions.md
+```json
+"handoff": {
+  "stage": "write-prd", "outcome": "promoted", "next": "prd-pr-action",
+  "forge": {
+    "title": "prd: <id>",
+    "body-from": "docs/prd/<id>.md",
+    "includable": ["docs/prd/<id>.md", "docs/readiness/<id>/report.md", "docs/readiness/<id>/questions.md"]
+  }
+}
 ```
 
 `/commit-workspace` may stage **only** `includable`. Harness, pin,
@@ -244,8 +243,8 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 **Person or agent.** Open this `SKILL.md` and the schema. Pick the mode from
 § Sequence and follow its steps. Do not fill `answer` for the PM. Do not
 draft `n+1` in the same turn as `/run-readiness`. After draft or revise:
-`/run-readiness`. After promote or revise-live: the forge baton, then
-`/commit-workspace` and `/open-draft-pr`.
+`/run-readiness`. After promote or revise-live: the `Next:` line
+`prd_lint.py` printed (`/commit-workspace` → `/open-draft-pr` → …).
 
 ## This pin
 

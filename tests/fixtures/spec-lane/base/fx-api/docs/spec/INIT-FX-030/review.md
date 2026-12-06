@@ -104,14 +104,22 @@ pass.
     "reasons": [
       {
         "id": "1",
-        "text": "S1\u2013S10 pass; S5 cases assert the refusal outcome at CTR-01."
+        "text": "S1–S10 pass; S5 cases assert the refusal outcome at CTR-01."
       }
     ]
   },
   "handoff": {
     "stage": "review-spec",
     "outcome": "pass",
-    "next": "spec-pr-action"
+    "next": "spec-pr-action",
+    "forge": {
+      "title": "spec: INIT-FX-030",
+      "body-from": "docs/spec/INIT-FX-030/spec.md",
+      "includable": [
+        "docs/spec/INIT-FX-030/",
+        "docs/specification/adr/adr-0001-typed-error-body.md"
+      ]
+    }
   },
   "judge": {
     "mode": "new-chat"

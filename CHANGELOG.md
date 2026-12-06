@@ -7,6 +7,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — the PM lane ends runs like the spec lane; the forge baton lives in the manifest
+
+- write-outline, write-prd and run-readiness end with `references/next-step.md`:
+  one line on what the run produced, then the `Next:` line their validator
+  prints after `PASS` (`outline_lint`, `prd_lint`, `readiness_lint` now print
+  it, from the manifest's handoff and the workflow).
+- No handoff or forge block in chat in any lane. At a pull-request step the
+  baton is the validated manifest's `handoff.forge` (title, `body-from`,
+  `includable`, placeholders filled; the pin owns action, draft and labels):
+  the live PRD for `prd-pr-action`, `review.md` for `spec-pr-action`.
+  `/open-draft-pr` reads it there; `bad-forge` when it is missing or loose.
+
 ### Fixed — declaring the skill's own files is not a borrowed answer
 
 - Skills tell the agent to read their own files and the shared references
