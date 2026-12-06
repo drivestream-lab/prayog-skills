@@ -318,6 +318,10 @@ def lint(path: Path, post_promote: bool = False) -> list[str]:
     return list(dict.fromkeys(errs))
 
 
+def after_pass(path: Path) -> list[str]:
+    return pm.ending(path, SKILL, path.parent.name)
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print(__doc__)
@@ -330,6 +334,10 @@ def main(argv: list[str]) -> int:
         for e in errs:
             print(f"      {e}")
         bad += bool(errs)
+    files = [a for a in argv[1:] if a != "--post-promote"]
+    if not bad and not post and len(files) == 1:
+        print()
+        print("\n".join(after_pass(Path(files[0]))))
     return 1 if bad else 0
 
 

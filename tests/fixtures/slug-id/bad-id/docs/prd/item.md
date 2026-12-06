@@ -272,7 +272,14 @@ Web owns the field; API owns the count.
   "handoff": {
     "stage": "write-prd",
     "outcome": "promoted",
-    "next": "prd-pr-action"
+    "next": "prd-pr-action",
+    "forge": {
+      "title": "prd: item",
+      "body-from": "docs/prd/item.md",
+      "includable": [
+        "docs/prd/item.md"
+      ]
+    }
   },
   "promote": {
     "q": "Q2",

@@ -15,7 +15,8 @@ gate**. Looking at papers happens on the branch before you run this skill.
 
 ## NON-NEGOTIABLE
 
-1. Require a complete `handoff.forge` from the **v3 content** skill
+1. Require a complete `handoff.forge` from the **v3 content** skill's
+   manifest (Inputs 1)
    (`title` plus `body-from` the live artifact). Incomplete → block; do
    not invent title/labels. Do not write or require `pr-body.md`. The PR
    description is evidence-off-tree on GitHub.
@@ -35,7 +36,10 @@ gate**. Looking at papers happens on the branch before you run this skill.
 
 ## Inputs
 
-1. Content-skill handoff with `external_action: true` and `forge:`
+1. The forge baton: `handoff.forge` in the manifest of the artifact the
+   content skill validated — the live PRD (`docs/prd/{id}.md`) for
+   `prd-pr-action`, `docs/spec/{id}/review.md` for `spec-pr-action`; for
+   `wave-pr-action`, the `/close-wave` handoff
 2. Pin node for the next `external-action` (`prd-pr-action`, `spec-pr-action`,
    or `wave-pr-action`)
 3. Live artifact named by `forge.body-from` (compose the GitHub body;

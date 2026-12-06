@@ -111,6 +111,13 @@ After this skill stops, the **PM turn** is: **PM answers now** in
 (§ Promote question), so `/write-prd` promote has nothing left to ask. Do not
 call `/write-prd` in this turn. Do not draft or promote here.
 
+## End of run
+
+Follow `prayog-skills/references/next-step.md`: one line saying what this
+run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
+`readiness_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step,
+and never print a handoff or forge block in chat.
+
 ## Promote question
 
 Promote is the PM's decision (`decision_kinds.promote`, `ask: always`); this

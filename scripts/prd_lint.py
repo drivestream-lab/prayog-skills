@@ -368,6 +368,10 @@ def cross_prd(path: Path) -> tuple[list[str], list[str]]:
     return list(dict.fromkeys(errs)), list(dict.fromkeys(warns))
 
 
+def after_pass(path: Path) -> list[str]:
+    return pm.ending(path, SKILL, pm.initiative_of(path)[1])
+
+
 def main(argv: list[str]) -> int:
     args = argv[1:]
     if not args:
@@ -387,6 +391,9 @@ def main(argv: list[str]) -> int:
         for w in warns:
             print(f"WARN  {arg}\n      {w}")
         bad += bool(errs)
+    if not bad and gate is None and len(args) == 1:
+        print()
+        print("\n".join(after_pass(Path(args[0]))))
     return 1 if bad else 0
 
 
