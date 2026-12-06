@@ -105,7 +105,7 @@ answer comes back and writes the log.
 
 **Recommendation:** {A|B|C}
 **Why:** {why this option and not the others — two sentences max}
-**Decision:** {kind} — {owner}'s   (a contract decision kind; escalation kinds are never auto-answered)
+**Decision:** {kind} — {owner}'s   (a contract decision kind; § Who answers)
 
 Reply **A**, **B**, **C**, or your own words. I'll wait.
 ```
@@ -123,6 +123,18 @@ from then on and say so; a total never shrinks (`bad-numbering`).
 leave it out where the skill has none. Two options are allowed when only two
 are real; never pad with a strawman.
 
+## Who answers
+
+The question's `kind` names its owner role (`decision_kinds`). An `ask: always`
+kind is the owner's decision — the lane that asks never settles it alone. The
+owner answers, or a walker answers on the owner's behalf under an answer
+policy the owner recorded for the programme (for example: take the skill's
+recommendation); either way the answer is recorded with the question.
+
+**Escalation kinds (`prd-escalation`, `spec-escalation`) are never answered
+by policy:** a loop at its cap waits for its owner in person, so a review that
+keeps failing can never run on unattended.
+
 ## Fields to persist
 
 | Field | Rule |
@@ -134,4 +146,4 @@ are real; never pad with a strawman.
 | recommendation | option id **and why** (not the letter alone) |
 | answer | the PM's words, or the chosen option's full text; empty until answered |
 | applies-to | the candidate `n` (or `n`s) the question is about, where the skill has candidates (readiness) |
-| kind | the decision kind the question settles (`decision_kinds`; one per question), named when it is asked — a kind the asker's lane may ask (`bad-kind`). A walker never auto-answers an `ask: always` kind, above all `prd-escalation` / `spec-escalation` |
+| kind | the decision kind the question settles (`decision_kinds`; one per question), named when it is asked — a kind the asker's lane may ask (`bad-kind`). Who may answer: see § Who answers |

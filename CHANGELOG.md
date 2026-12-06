@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — who answers a question (#84 follow-up)
+
+- `question-message.md` § Who answers: an `ask: always` kind is the owner
+  role's decision — answered by the owner, or by a walker under an answer
+  policy the owner recorded for the programme; only escalation kinds are never
+  answered by policy. The two lines that disagreed now point to this section.
+
 ### Removed — historical records and stale docs
 
 - `decisions/`, `evidence/`, the rc.2/rc.3 slice reports and progress notes;
