@@ -205,7 +205,7 @@ def lint(path: Path) -> list[str]:
             if not entry or any(empty(entry.get(k)) for k in ("who", "by", "if_no")):
                 errs.append(f"parked-without-owner: {c} needs a parked entry with who, by, if_no")
 
-    errs += pm.read_scope(need("read", list), READ_SCOPE, path.stem)
+    errs += pm.read_scope(need("read", list), READ_SCOPE, path.stem, SKILL)
     return list(dict.fromkeys(errs))
 
 

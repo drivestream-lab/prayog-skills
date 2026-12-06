@@ -25,7 +25,7 @@ Validators build their id patterns from the same block (`bad-id`).
 
 | Key | Rule |
 |---|---|
-| `read` | every file read, within the skill's read scope (`borrowed-answer`) |
+| `read` | every file read, within the skill's read scope (`borrowed-answer`); the skill's own package (`prayog-skills/skills/{skill}/…`), `prayog-skills/references/*` and the contract are always in scope — declare them; another skill's package, the skills repo's `tests/` and the validators' source never are |
 | `decisions[]` | `{id, kind, source_stage, q}`. `kind` is a contract `decision_kinds` key; `source_stage` is a contract `manifest.source_stages` key; `q` names the question that settled it |
 | questions | the skill's question log or `questions[]`: each question carries the contract `records.question.fields`, including `applies-to` (the candidate `n`s an answer binds) |
 | `handoff` | `{stage, outcome, next}` — `stage` is this skill, `outcome` is what the artifact says, `next` is the workflow target for that outcome (`bad-handoff`) |

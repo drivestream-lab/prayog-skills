@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — declaring the skill's own files is not a borrowed answer
+
+- Skills tell the agent to read their own files and the shared references
+  and to declare every read, but no validator's read scope admitted any
+  `prayog-skills/…` path: an honest declaration failed `borrowed-answer`, so
+  runs left them out (Mandate rc.6 request 5; seen in the INIT-ORANGE-023
+  walk). `pm.read_scope` now admits, in every lane, the running skill's own
+  package, `prayog-skills/references/*` and the contract and workflow.
+  Another skill's package, the skills repo's `tests/` and the validators'
+  source stay out.
+
 ### Fixed — `*/revised` only on an update, never on the first PR
 
 - The PR nodes applied `prd/revised`, `spec/revised` and `wave/revised` on

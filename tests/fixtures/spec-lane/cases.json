@@ -408,6 +408,94 @@
   "expect": "borrowed-answer"
  },
  {
+  "name": "ground good: declares its own skill files, the shared references and the contract",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "read"
+    ],
+    "value": "prayog-skills/skills/ground-prd/SKILL.md"
+   },
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "read"
+    ],
+    "value": "prayog-skills/skills/ground-prd/references/grounding.md"
+   },
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "read"
+    ],
+    "value": "prayog-skills/references/question-message.md"
+   },
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "read"
+    ],
+    "value": "prayog-skills/delivery-contract.yaml"
+   }
+  ],
+  "expect": null
+ },
+ {
+  "name": "ground borrowed-answer: another skill's package",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "read"
+    ],
+    "value": "prayog-skills/skills/write-spec/SKILL.md"
+   }
+  ],
+  "expect": "borrowed-answer"
+ },
+ {
+  "name": "ground borrowed-answer: the skills repo's tests",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "read"
+    ],
+    "value": "prayog-skills/tests/fixtures/spec-lane/cases.json"
+   }
+  ],
+  "expect": "borrowed-answer"
+ },
+ {
+  "name": "ground borrowed-answer: validator source",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-append",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "read"
+    ],
+    "value": "prayog-skills/scripts/ground_lint.py"
+   }
+  ],
+  "expect": "borrowed-answer"
+ },
+ {
   "name": "ground good-via-pr",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",

@@ -107,7 +107,7 @@ def lint(path: Path) -> list[str]:
         errs.append(f"round-mismatch: test cases round {m.get('round')}, spec round {sm.get('round')}; "
                     f"revise the cases with the spec")
     errs += pm.check_handoff(m, SKILL, "pass")
-    errs += pm.read_scope(m.get("read"), FIXED_READS, own)
+    errs += pm.read_scope(m.get("read"), FIXED_READS, own, SKILL)
     return list(dict.fromkeys(errs))
 
 
