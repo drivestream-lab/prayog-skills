@@ -804,19 +804,19 @@ def main() -> int:
     if "includable" not in commit_ws.lower() and "unstaged" not in commit_ws.lower():
         fail("commit-workspace: must leave non-includable files unstaged", errors)
     open_pr_env = (
-        ROOT / "skills/forge/open-draft-pr/references/output-template.md"
+        ROOT / "skills/forge/open-pr/references/output-template.md"
     ).read_text(encoding="utf-8")
     if "sdd-delivery/v3" not in open_pr_env:
-        fail("open-draft-pr: envelope must be sdd-delivery/v3", errors)
-    open_pr = (ROOT / "skills/forge/open-draft-pr/SKILL.md").read_text(
+        fail("open-pr: envelope must be sdd-delivery/v3", errors)
+    open_pr = (ROOT / "skills/forge/open-pr/SKILL.md").read_text(
         encoding="utf-8"
     )
     if "mark-ready" in open_pr.lower() or "mark_pr_ready" in open_pr:
-        fail("open-draft-pr: must not run a mark-ready hop", errors)
+        fail("open-pr: must not run a mark-ready hop", errors)
     if "ready PR" not in open_pr and "reviewable" not in open_pr.lower():
-        fail("open-draft-pr: must open a ready/reviewable PR", errors)
+        fail("open-pr: must open a ready/reviewable PR", errors)
     if "draft: true" in open_pr:
-        fail("open-draft-pr: must not instruct draft: true", errors)
+        fail("open-pr: must not instruct draft: true", errors)
 
     meta_profile = ROOT / "profiles" / "meta-pm.yaml"
     app_profile = ROOT / "profiles" / "python-backend.yaml"

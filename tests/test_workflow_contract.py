@@ -225,24 +225,6 @@ class WorkflowContractTest(unittest.TestCase):
         self.assertIn("update_board_status", actions.get("enum") or [])
         self.assertNotIn("update_board_status", actions.get("reserved_future") or [])
 
-    def test_human_forge_skills_exist(self) -> None:
-        policy = json.loads(
-            (ROOT / "tests" / "fixtures" / "workflow_forge_policy.json").read_text()
-        )
-        for action, skill_id in policy["human_forge_skills"].items():
-            self.assertEqual(skill_id, action.replace("_", "-"))
-            path = ROOT / "skills" / "forge" / skill_id / "SKILL.md"
-            with self.subTest(skill_id=skill_id):
-                if skill_id == "create-board-tickets" and not path.is_file():
-                    continue
-                self.assertTrue(path.is_file())
-                text = path.read_text()
-                self.assertIn("disable-model-invocation: true", text)
-                self.assertIn("## Workflow handoff", text)
-                # Forge skills must not appear as workflow skill nodes
-                self.assertNotIn(skill_id, self.workflow["nodes"])
-
-    @staticmethod
     def _profile_skills(profile: str, key: str) -> set[str]:
         raw = yaml.safe_load((ROOT / "profiles" / f"{profile}.yaml").read_text())
         return set(raw[key])

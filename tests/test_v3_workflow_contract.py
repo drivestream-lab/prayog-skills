@@ -106,8 +106,19 @@ class V3WorkflowContractTest(unittest.TestCase):
         ):
             with self.subTest(action=action):
                 self.assertEqual(nodes[action]["outcomes"]["pass"], gate)
-                self.assertEqual(nodes[action]["forge"]["action"], "open_draft_pr")
+                self.assertEqual(nodes[action]["forge"]["action"], "open_pr")
                 self.assertIsNot(nodes[action]["forge"].get("draft"), True)
+
+    def test_forge_skills_exist_for_every_profile(self) -> None:
+        for prof in sorted((ROOT / "profiles").glob("*.yaml")):
+            doc = yaml.safe_load(prof.read_text(encoding="utf-8")) or {}
+            for skill_id in doc.get("forge_skills") or []:
+                path = ROOT / "skills" / "forge" / skill_id / "SKILL.md"
+                with self.subTest(profile=prof.stem, skill=skill_id):
+                    self.assertTrue(path.is_file(), path)
+                    text = path.read_text(encoding="utf-8")
+                    self.assertIn("disable-model-invocation: true", text)
+                    self.assertIn("## Workflow handoff", text)
 
     def test_skill_dispatch_is_valid(self) -> None:
         for stage, node in self.workflow["nodes"].items():

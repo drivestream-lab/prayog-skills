@@ -110,7 +110,7 @@ recorded the answer (`promote_decision` in its report manifest).
 3. Validate with `prd_lint.py`; the manifest keeps its `handoff.forge`.
 
 If the live PRD exists and this is not revise-live, do not rewrite it; its
-manifest already carries the baton for `/open-draft-pr`.
+manifest already carries the baton for `/open-pr`.
 
 ### Read scope
 
@@ -148,13 +148,13 @@ and never print a handoff or forge block in chat.
 - **prd** (promote only) → `docs/prd/{id}.md`
 
 Do **not** write `pr-body.md`. The GitHub PR description is
-evidence-off-tree. `/open-draft-pr` composes it from the live PRD
+evidence-off-tree. `/open-pr` composes it from the live PRD
 (`body-from`).
 
 ### Forge baton (promote / live present)
 
 Do not commit, push, or open a PR. The live PRD's manifest `handoff` carries
-the baton for `/open-draft-pr`, every placeholder filled; the workflow pin
+the baton for `/open-pr`, every placeholder filled; the workflow pin
 owns the action, draft and labels, so leave them out (`bad-forge`):
 
 ```json
@@ -244,7 +244,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 § Sequence and follow its steps. Do not fill `answer` for the PM. Do not
 draft `n+1` in the same turn as `/run-readiness`. After draft or revise:
 `/run-readiness`. After promote or revise-live: the `Next:` line
-`prd_lint.py` printed (`/commit-workspace` → `/open-draft-pr` → …).
+`prd_lint.py` printed (`/commit-workspace` → `/open-pr` → …).
 
 ## This pin
 

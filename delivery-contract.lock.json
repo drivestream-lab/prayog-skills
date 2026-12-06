@@ -60,7 +60,7 @@
         "review-learnings",
         "sync-tickets",
         "commit-workspace",
-        "open-draft-pr"
+        "open-pr"
       ]
     }
   },
@@ -468,7 +468,7 @@
         "failed": "stop"
       }
     },
-    "open-draft-pr": {
+    "open-pr": {
       "lane": "ops",
       "outcomes": {}
     },
@@ -944,7 +944,7 @@
         "failed": "stop"
       },
       "forge": {
-        "action": "open_draft_pr",
+        "action": "open_pr",
         "revise_labels": [
           "prd/revised"
         ],
@@ -1023,7 +1023,7 @@
         "failed": "stop"
       },
       "forge": {
-        "action": "open_draft_pr",
+        "action": "open_pr",
         "revise_labels": [
           "spec/revised"
         ],
@@ -1083,7 +1083,7 @@
         "failed": "stop"
       },
       "forge": {
-        "action": "open_draft_pr",
+        "action": "open_pr",
         "revise_labels": [
           "wave/revised"
         ],

@@ -144,7 +144,7 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
                 chain.append(f"/{target} {iid} — {role}, this repo")
             break
         if kind == "external-action":
-            chain += ["/commit-workspace", "/open-draft-pr"]
+            chain += ["/commit-workspace", "/open-pr"]
         elif kind == "gate":
             chain.append(f"/sign-gate {target} ({node.get('decider')})")
         elif kind == "stop":

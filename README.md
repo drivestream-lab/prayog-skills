@@ -48,7 +48,7 @@ root** and invoke `/<name>`.
 | `/eval-skill` | anyone | `skills/{name}/evals/` |
 | `/review-learnings` | anyone | LEARN clusters × skill-version |
 
-Forge: `/commit-workspace`, `/open-draft-pr` (opens a **ready** PR; that is the ask).
+Forge: `/commit-workspace`, `/open-pr` (opens a **ready** PR; that is the ask).
 
 Cursor / PI / OpenCode: `.agents/skills/<name>/`.
 Claude Code: `.claude/skills/<name>/`.

@@ -141,7 +141,7 @@ reviewer. The producing skill does not grade itself.
 
 ### Forge baton (pass)
 
-The manifest `handoff` carries the baton for `/open-draft-pr`, every
+The manifest `handoff` carries the baton for `/open-pr`, every
 placeholder filled — the real ADR paths, never `{adr_dir}`; the workflow pin
 owns the action, draft and labels, so leave them out (`bad-forge`). The pull
 request body is evidence off-tree; `review.md` is its first comment:

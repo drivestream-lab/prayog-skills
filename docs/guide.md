@@ -28,7 +28,7 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 | pm | product-manager | write-outline, write-prd, run-readiness | run-readiness |
 | spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
 | implement | software-engineer, code-reviewer, quality-engineer, security-engineer | build-wave, review-code, close-wave | review-code |
-| ops | any core role | triage-item, sign-gate, check-stale, eval-skill, review-learnings, sync-tickets, commit-workspace, open-draft-pr | — |
+| ops | any core role | triage-item, sign-gate, check-stale, eval-skill, review-learnings, sync-tickets, commit-workspace, open-pr | — |
 
 Run each judge in a fresh chat or session, never in the one that wrote the
 artifact.
@@ -45,7 +45,7 @@ artifact.
 | Red-team rival | product-manager | `/write-prd` | `n+1` from the named rival shape (or answer readiness's red-team skip question) |
 | Promote | product-manager | `/run-readiness` asks, `/write-prd` executes | readiness asks the promote question (recommendation, pros/cons, your why); `/write-prd` promote writes live `docs/prd/{id}.md` from that answer |
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
-| Ask PRD | product-manager | `/open-draft-pr` | **ready** PR into the integration branch |
+| Ask PRD | product-manager | `/open-pr` | **ready** PR into the integration branch |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
 | Ground PRD | tech-lead | `/ground-prd` | `docs/grounding/{id}/` on **this service** (in/out + as-built + questions) |
 | Revise-live | product-manager | `/write-prd` | fold grounding WHAT answers into `docs/prd/{id}.md` when grounding blocks |
@@ -59,7 +59,7 @@ artifact.
 | Sign wave / release / closure | decider | `/sign-gate` | attestation |
 
 Helpers: `/check-stale`, `/sync-tickets` (github profile writer),
-`/eval-skill`, `/review-learnings`, `/commit-workspace`, `/open-draft-pr`.
+`/eval-skill`, `/review-learnings`, `/commit-workspace`, `/open-pr`.
 
 In-flight work keeps its stamp `skill-version`. A skill bump canaries
 **new items only**.
@@ -107,7 +107,7 @@ Same style at **prd**, **spec**, and **wave**:
    `body-from` the live artifact, `includable`. Wave also fills
    `head_ref` and `base_ref`.
 2. `/commit-workspace` stages **only** `includable`.
-3. `/open-draft-pr` opens a **ready** PR into the integration branch; `{gate}/revised` only when it updates an existing PR.
+3. `/open-pr` opens a **ready** PR into the integration branch; `{gate}/revised` only when it updates an existing PR.
    GitHub description is composed from `body-from`. No `pr-body.md` in git.
    Human confirms this hop. Mandate ForgeClient does it when the pin says
    `automated` (spec/wave). There is no mark-ready node.

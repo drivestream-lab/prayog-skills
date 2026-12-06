@@ -30,7 +30,7 @@ handoff below. `artifact.path` is `null` on every outcome.
 ```yaml
 handoff:
   contract: sdd-delivery/v3
-  stage: open-draft-pr
+  stage: open-pr
   outcome: pass | blocked | failed
   artifact:
     path: null

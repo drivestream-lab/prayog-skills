@@ -1,5 +1,5 @@
 ---
-name: open-draft-pr
+name: open-pr
 description: >-
   Open or update a ready pull request from a v3 handoff.forge baton
   (prd, spec, or wave). Title + body-from the live artifact + includable.
@@ -10,7 +10,7 @@ disable-model-invocation: true
 # Open PR
 
 Human-walker equivalent of Gateflow `ForgeClient` **open/update a ready PR**
-(`forge.action: open_draft_pr`, pin `draft: false`). This hop **asks the
+(`forge.action: open_pr`, pin `draft: false`). This hop **asks the
 gate**. Looking at papers happens on the branch before you run this skill.
 
 ## NON-NEGOTIABLE
@@ -22,7 +22,7 @@ gate**. Looking at papers happens on the branch before you run this skill.
    description is evidence-off-tree on GitHub.
 2. Merge pin policy with handoff: **pin wins** on `action`, `draft`,
    `apply_labels`, `revise_labels`, `remove_labels`.
-3. `action` must be `open_draft_pr`. Open or update a **ready PR**
+3. `action` must be `open_pr`. Open or update a **ready PR**
    (reviewable). Pin `draft: false`. Do not open a draft. This hop is the
    ask; there is no second GitHub conversion step.
 4. Apply only projection labels from policy. **Never** apply `*-lgtm`.
@@ -67,7 +67,7 @@ gate**. Looking at papers happens on the branch before you run this skill.
 ## Workflow handoff
 
 1. Emit the envelope from [references/output-template.md](references/output-template.md)
-   in chat; stage id: `open-draft-pr`. `artifact.path: null` — there is no
+   in chat; stage id: `open-pr`. `artifact.path: null` — there is no
    workspace file to persist for this stage.
 2. Dual-write `handoff_path` when bound.
 3. Not a graph node — resume programme from the content handoff’s

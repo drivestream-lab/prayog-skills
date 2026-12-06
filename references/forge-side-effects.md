@@ -46,7 +46,7 @@ binds the remote ref from run context (wave PR, meta PR, spec branch, …).
 | `forge.action` | Human skill id | Role |
 |----------------|----------------|------|
 | `commit_workspace` | `commit-workspace` | Publish workspace tree |
-| `open_draft_pr` | `open-draft-pr` | Open/update a **ready** PR + projection labels (pin `draft: false`) |
+| `open_pr` | `open-pr` | Open/update a **ready** PR + projection labels (pin `draft: false`) |
 | `create_board_tickets` | `create-board-tickets` | Create epic/wave tickets from readiness |
 | `update_board_status` | *(none — orch only)* | Move board wave ticket column (In Progress / Done) |
 
@@ -55,14 +55,14 @@ Naming rule: human skill id = `action` with `_` → `-` **when** a
 package — keep the AGENTS slash surface thin; Gateflow `ForgeClient` applies
 it from pin nodes only.
 
-Typical `open_draft_pr` pin shape:
+Typical `open_pr` pin shape:
 
 ```yaml
 prd-pr-action:
   type: external-action
   authorization: explicit
   forge:
-    action: open_draft_pr
+    action: open_pr
     draft: false
     apply_labels: []
     revise_labels:          # only when the PR already exists (an update)
@@ -72,7 +72,7 @@ prd-pr-action:
       - title
 ```
 
-v3 has **no** `mark_pr_ready` node. `/open-draft-pr` (or ForgeClient) opens a
+v3 has **no** `mark_pr_ready` node. `/open-pr` (or ForgeClient) opens a
 reviewable PR; `/sign-gate` refuses a draft.
 
 Typical `update_board_status` pin shape (orch process hop):
@@ -108,7 +108,7 @@ Rules:
 Content skill
   → artifacts + complete handoff.forge (fill pin requires)
        │
-       ├─ Human:  /commit-workspace | /open-draft-pr | /create-board-tickets
+       ├─ Human:  /commit-workspace | /open-pr | /create-board-tickets
        └─ Runner: ForgeClient / BoardService (same pin ⋉ handoff)
                   (includes update_board_status — no human slash)
 ```
@@ -141,8 +141,8 @@ execute forge mutations (commit, Draft PR, board tickets).
 4. Align `handoff.forge.action` / labels with the pin. Do not invent approval
    labels (`*-lgtm`) or labels outside pin policy.
 5. Recommend the matching human forge skill in chat **and** handoff
-   (`/open-draft-pr`, `/commit-workspace`, `/create-board-tickets`) using the
-   same action vocabulary (`open_draft_pr` ↔ `open-draft-pr`).
+   (`/open-pr`, `/commit-workspace`, `/create-board-tickets`) using the
+   same action vocabulary (`open_pr` ↔ `open-pr`).
 6. Use agent-/tool-neutral wording. Local CLI (`gh`, git) is an example only.
 
 ### Must not

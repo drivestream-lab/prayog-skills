@@ -546,7 +546,7 @@ nodes:
     provider: github
     authorization: explicit
     forge:
-      action: open_draft_pr
+      action: open_pr
       draft: false
       revise_labels: [prd/revised]   # only when the PR already exists (an update after review), never on the first open
       requires: [title]
@@ -625,7 +625,7 @@ nodes:
     provider: github
     authorization: automated
     forge:
-      action: open_draft_pr
+      action: open_pr
       draft: false
       revise_labels: [spec/revised]   # only when the PR already exists (an update after review), never on the first open
       requires: [title]
@@ -685,7 +685,7 @@ nodes:
     provider: github
     authorization: automated
     forge:
-      action: open_draft_pr
+      action: open_pr
       draft: false
       revise_labels: [wave/revised]   # only when the PR already exists (an update after review), never on the first open
       requires: [title, head_ref, base_ref]
