@@ -93,7 +93,7 @@ PASS 2 — separate walk (API Enter-at learning-extract)
 | Expect human to run co-shipped `live_verify_dir` script + `fixtures_dir` packs (CAP/J) and look-ats at `wave-acceptance`; ack = `wave-accepted` | Invent a `/verify` content skill or auto-dispatch smoke / treat logs as sole opaque pass |
 | Treat `wave-acceptance.pass` as **human approved** (label `wave-accepted`) | Treat `wave-signoff` as a second approve; let content skills apply labels |
 | Validate §9 via pinned WorkManifest contract before board seed / coding | Accept unsupported manifest versions or mutate approved intent at runtime |
-| Apply pin `wave-in-progress-action` / `wave-done-action` via ForgeClient (`update_board_status`) | Invent off-graph board status; add `/update-board-status` human skill |
+| Apply `forge.sync_board` on the steps that carry it via ForgeClient, from `scripts/board_plan.py` | Invent off-graph board status or tickets outside the plan |
 | Require reviewed head SHA + human merge SHA at `wave-signoff.pass` (merge only) | Let Gateflow/Forge merge the wave PR |
 | Start closeout with Enter-at `learning-extract` | Treat `wave-acceptance.pass` as resume into closeout skills (no authorize-resume in this slice) |
 | Ingest Learning-Extract artifact / baton into DB (INIT-007) | Require the skill to HTTP POST as success |

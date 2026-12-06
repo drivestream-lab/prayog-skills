@@ -419,30 +419,18 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
         fail("ground-prd: must not write the spec (name the refuse)", errors)
 
 
-def prove_sync_tickets(text: str, errors: list[str]) -> None:
-    if not (has_ci(text, "ticket-model") or has_ci(text, "ticket model")):
-        fail("sync-tickets: missing ticket-model", errors)
-    if not has_ci(text, "one-way"):
-        fail("sync-tickets: missing one-way", errors)
-    if not has_ci(text, "github profile"):
-        fail("sync-tickets: missing github profile", errors)
-    if not (has_ci(text, "two-way") or has_ci(text, "two-way-sync")):
-        fail("sync-tickets: missing refuse two-way", errors)
-    if "{initiative}/{id}" not in text and "initiative}/{id" not in text:
-        fail("sync-tickets: missing ticket match key {initiative}/{id}", errors)
-    if not has_ci(text, "id alone"):
-        fail("sync-tickets: missing refuse match on id alone", errors)
-    if "CLOSED" not in text and "closed" not in text.lower():
-        fail("sync-tickets: derived done must close the GitHub issue", errors)
-    if "done" not in text.lower():
-        fail("sync-tickets: missing derived state done", errors)
-    if not has_ci(text, "board"):
-        fail("sync-tickets: missing programme board", errors)
-    if not (has_ci(text, "number") or has_ci(text, "project_board.number")):
-        fail("sync-tickets: missing board number", errors)
-    if not has_ci(text, "status"):
-        fail("sync-tickets: missing derived ticket status", errors)
-
+def prove_sync_board(errors: list[str]) -> None:
+    """The board forge skill: plan first, one-way, key match, v2's safeguards."""
+    path = ROOT / "skills" / "forge" / "sync-board" / "SKILL.md"
+    if not path.is_file():
+        fail("sync-board: skills/forge/sync-board/SKILL.md missing", errors)
+        return
+    text = path.read_text(encoding="utf-8")
+    for needle in ("board_plan.py", "one-way", "prayog-board:", "duplicate-ticket", "unbound-board",
+                   "issues-disabled", "Explicit authorization", "issue URL", "closed", "mandate",
+                   "## Workflow handoff", "disable-model-invocation: true"):
+        if needle not in text:
+            fail(f"sync-board: must carry {needle!r}", errors)
 
 def prove_sign_gate(text: str, errors: list[str]) -> None:
     if "cites-superseded-prd" not in text:
@@ -777,8 +765,7 @@ def main() -> int:
         prove_write_prd_baton(texts["write-prd"], errors)
     if "write-spec" in texts:
         prove_write_spec(texts["write-spec"], errors)
-    if "sync-tickets" in texts:
-        prove_sync_tickets(texts["sync-tickets"], errors)
+    prove_sync_board(errors)
     if "sign-gate" in texts:
         prove_sign_gate(texts["sign-gate"], errors)
     if "check-stale" in texts:
@@ -880,7 +867,7 @@ def main() -> int:
     print("PASS  frontmatter name matches the skill")
     print("PASS  v2-grep clean on the new tree")
     print("PASS  document standards, manifest task fields, and contract paths")
-    print("PASS  gate helpers, sync-tickets refuses, and stamp fields")
+    print("PASS  gate helpers, sync-board safeguards, and stamp fields")
     print("PASS  Claude Code frontmatter (name, description, no .cursor/rules)")
     return 0
 

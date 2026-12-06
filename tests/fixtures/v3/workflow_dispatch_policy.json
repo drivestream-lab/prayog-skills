@@ -12,8 +12,7 @@
     "review-spec",
     "review-code",
     "sign-gate",
-    "check-stale",
-    "sync-tickets"
+    "check-stale"
   ],
   "human_checkpoint_purposes": {}
 }

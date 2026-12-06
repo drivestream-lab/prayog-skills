@@ -185,7 +185,6 @@ EXPECTED_SKILLS = {
     "close-wave",
     "sign-gate",
     "check-stale",
-    "sync-tickets",
     "triage-item",
 }
 KIND_REQUIRED_SKILLS = {
@@ -695,6 +694,30 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         for k in ("required_approvals", "require_code_owner_reviews", "required_status_checks"):
             if k not in (rs.get(prof) or {}):
                 fail(f"github.rulesets.{prof} needs {k}", errors)
+    # forge actions and the board
+    actions = set(contract.get("forge_actions") or [])
+    used = {n["forge"]["action"] for n in (workflow.get("nodes") or {}).values()
+            if isinstance(n.get("forge"), dict) and n["forge"].get("action")}
+    if not used <= actions:
+        fail(f"workflow forge actions {sorted(used - actions)} are not in forge_actions", errors)
+    board = contract.get("board") or {}
+    syncing = {name for name, n in (workflow.get("nodes") or {}).items()
+               if isinstance(n.get("forge"), dict) and n["forge"].get("sync_board")}
+    if syncing and "sync_board" not in actions:
+        fail("steps carry sync_board but forge_actions lacks it", errors)
+    states = list(board.get("states") or [])
+    if not set(board.get("closed") or []) <= set(states):
+        fail("board.closed must be board states", errors)
+    for kind, t in (board.get("tickets") or {}).items():
+        if t.get("repo_role") not in repo_roles:
+            fail(f"board.tickets.{kind}: repo_role {t.get('repo_role')!r}", errors)
+        if t.get("source") not in (contract.get("artifacts") or {}):
+            fail(f"board.tickets.{kind}: source {t.get('source')!r} is not an artifact", errors)
+        for step, st in ((board.get("derive") or {}).get(kind) or {}).items():
+            if step not in syncing:
+                fail(f"board.derive.{kind}: step {step!r} does not carry forge.sync_board", errors)
+            if st not in states:
+                fail(f"board.derive.{kind}: {st!r} is not a board state", errors)
     ids = contract.get("ids") or {}
     art = ids.get("artifact") or {}
     for prefix, a in art.items():

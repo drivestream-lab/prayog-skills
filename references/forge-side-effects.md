@@ -47,13 +47,11 @@ binds the remote ref from run context (wave PR, meta PR, spec branch, …).
 |----------------|----------------|------|
 | `commit_workspace` | `commit-workspace` | Publish workspace tree |
 | `open_pr` | `open-pr` | Open/update a **ready** PR + projection labels (pin `draft: false`) |
-| `create_board_tickets` | `create-board-tickets` | Create epic/wave tickets from readiness |
-| `update_board_status` | *(none — orch only)* | Move board wave ticket column (In Progress / Done) |
+| `sync_board` | `sync-board` | Project the work item onto the board from its validated artifacts (`board_plan.py`); one-way, key-matched, safe to repeat; runs where a step's `forge:` names it |
 
-Naming rule: human skill id = `action` with `_` → `-` **when** a
-`skills/forge/<id>/` package exists. `update_board_status` has **no** human
-package — keep the AGENTS slash surface thin; Gateflow `ForgeClient` applies
-it from pin nodes only.
+Naming rule: human skill id = `action` with `_` → `-`; every action has a
+`skills/forge/<id>/` package for the person walking, and ForgeClient applies
+the same pin for an orchestrator.
 
 Typical `open_pr` pin shape:
 
@@ -75,17 +73,15 @@ prd-pr-action:
 v3 has **no** `mark_pr_ready` node. `/open-pr` (or ForgeClient) opens a
 reviewable PR; `/sign-gate` refuses a draft.
 
-Typical `update_board_status` pin shape (orch process hop):
+`sync_board` is a step policy, like `commit_workspace` — the gate (or the wave
+pull-request step) names it, and the board plan comes from the validated
+artifacts (`scripts/board_plan.py`), so the step needs no baton of its own:
 
 ```yaml
-wave-done-action:
-  type: external-action
-  authorization: automated
+spec:
+  type: gate
   forge:
-    action: update_board_status
-    status: done          # pin policy: in_progress | done (column vocabulary)
-    requires:
-      - ticket            # run context / handoff instance
+    sync_board: required   # initiative / wave tickets and their derived states
 ```
 
 Rules:
@@ -108,9 +104,8 @@ Rules:
 Content skill
   → artifacts + complete handoff.forge (fill pin requires)
        │
-       ├─ Human:  /commit-workspace | /open-pr | /create-board-tickets
-       └─ Runner: ForgeClient / BoardService (same pin ⋉ handoff)
-                  (includes update_board_status — no human slash)
+       ├─ Human:  /commit-workspace | /open-pr | /sync-board
+       └─ Runner: ForgeClient (same pin ⋉ handoff; same board plan)
 ```
 
 - Human forge skills live under `skills/forge/`. They are **not** workflow
@@ -125,7 +120,7 @@ Content skill
 ## Content producers
 
 Content skills produce durable artifacts and a complete handoff. They do **not**
-execute forge mutations (commit, Draft PR, board tickets).
+execute forge mutations (commit, pull request, board tickets).
 
 ### Must
 
@@ -141,7 +136,7 @@ execute forge mutations (commit, Draft PR, board tickets).
 4. Align `handoff.forge.action` / labels with the pin. Do not invent approval
    labels (`*-lgtm`) or labels outside pin policy.
 5. Recommend the matching human forge skill in chat **and** handoff
-   (`/open-pr`, `/commit-workspace`, `/create-board-tickets`) using the
+   (`/open-pr`, `/commit-workspace`, `/sync-board`) using the
    same action vocabulary (`open_pr` ↔ `open-pr`).
 6. Use agent-/tool-neutral wording. Local CLI (`gh`, git) is an example only.
 

@@ -28,7 +28,7 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 | pm | product-manager | write-outline, write-prd, run-readiness | run-readiness |
 | spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
 | implement | software-engineer, code-reviewer, quality-engineer, security-engineer | build-wave, review-code, close-wave | review-code |
-| ops | any core role | triage-item, sign-gate, check-stale, eval-skill, review-learnings, sync-tickets, commit-workspace, open-pr | — |
+| ops | any core role | triage-item, sign-gate, check-stale, eval-skill, review-learnings, commit-workspace, open-pr, sync-board | — |
 
 Run each judge in a fresh chat or session, never in the one that wrote the
 artifact.
@@ -58,8 +58,10 @@ artifact.
 | Close wave | software-engineer | `/close-wave` | — |
 | Sign wave / release / closure | decider | `/sign-gate` | attestation |
 
-Helpers: `/check-stale`, `/sync-tickets` (github profile writer),
-`/eval-skill`, `/review-learnings`, `/commit-workspace`, `/open-pr`.
+Helpers: `/check-stale`, `/eval-skill`, `/review-learnings`. Forge:
+`/commit-workspace`, `/open-pr`, `/sync-board` (after each gate that carries
+it: the initiative ticket at the PRD gate, wave tickets at the spec gate,
+states on the wave pull request, wave gate and closure; github profile).
 
 In-flight work keeps its stamp `skill-version`. A skill bump canaries
 **new items only**.

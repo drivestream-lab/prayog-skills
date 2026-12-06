@@ -13,7 +13,6 @@ requirements_skills:
   - check-stale
   - eval-skill
   - review-learnings
-  - sync-tickets
 
 layout:
   prd_root: prd/
@@ -22,3 +21,4 @@ layout:
 forge_skills:
   - commit-workspace
   - open-pr
+  - sync-board

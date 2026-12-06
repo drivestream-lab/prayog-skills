@@ -7,6 +7,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — the board as a forge action (`sync_board`, `/sync-board`)
+
+- The contract names the forge actions (`commit_workspace`, `open_pr`,
+  `sync_board`) and the **board**: an initiative ticket (meta) after the PRD
+  gate, wave tickets (service, tasks in the body, sub-issues of the initiative)
+  after the spec gate, states `planned`, `in-progress`, `done`, `stopped`
+  derived from the steps reached (`done` / `stopped` close the issue).
+- The `prd`, `spec`, `wave` and `closure` gates and the wave pull request carry
+  `forge.sync_board`; the run ending names `/sync-board` after them.
+- `scripts/board_plan.py` decides every ticket (key marker, title, body,
+  labels, parent, state) from the contract and the validated artifacts;
+  `/sync-board` (github profile; Mandate writes tickets itself) applies it with
+  v2's safeguards: board binding from meta governance, Issues enabled, explicit
+  authorization, key-matched and safe to repeat, issue URLs as proof.
+- Removed: `/sync-tickets` (manual, outside the workflow) and the dead
+  `create_board_tickets` / `update_board_status` actions.
+
 ### Changed — `open_pr` / `/open-pr` (was `open_draft_pr` / `/open-draft-pr`)
 
 - The action opens a ready pull request (`draft: false`); the name now says

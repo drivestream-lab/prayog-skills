@@ -191,6 +191,11 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     the gate script prints each as `ACCEPTED RISK`. Show every one to the
     decider before signing: signing accepts them; refusing sends the work
     back.
+12. **Then the board.** A gate whose workflow step carries
+    `forge.sync_board` (`prd`, `spec`, `wave`, `closure`) ends with
+    `/sync-board {id}` (github profile; Mandate writes tickets itself): the
+    initiative ticket after `prd`, wave tickets after `spec`, derived states
+    after `wave` and `closure`.
 
 ## How to run
 

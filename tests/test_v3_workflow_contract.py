@@ -24,7 +24,6 @@ V3_SKILLS = {
     "close-wave",
     "sign-gate",
     "check-stale",
-    "sync-tickets",
     "eval-skill",
     "review-learnings",
 }
