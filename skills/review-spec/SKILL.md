@@ -67,8 +67,7 @@ Follow these steps in order. They are not advice.
    the answer, record `escalation`; the action follows the choice
    (`unescalated-exhaustion`).
 8. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).
-9. **Validate.** Run `python3 prayog-skills/scripts/review_lint.py
-   docs/spec/{id}/review.md` and fix every finding. Then stop and end the
+9. **Validate.** Run `python3 prayog-skills/scripts/check.py review-spec {id}` and fix every finding. Then stop and end the
    run (§ End of run); on `pass` the manifest's `handoff.forge` carries the
    baton (§ Forge baton).
 
@@ -95,7 +94,7 @@ session that wrote this spec — or the skills repo's `tests/`
 
 Follow `prayog-skills/references/next-step.md`: one line saying what this
 run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
-`review_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step.
+`check.py` printed after `PASS`, **verbatim**. Never improvise the next step.
 
 Never print a handoff or forge block in chat: at a pass the baton is in the
 manifest (§ Forge baton).

@@ -50,9 +50,7 @@ Follow these steps in order. They are not advice.
 5. **Write** `docs/outline/{id}.md` only when every listed question has the
    PM's answer. Each `asked` row in `challenge` names its question; the
    `questions` section quotes the answer; the `manifest` declares it all.
-6. **Gate.** Run `python3 prayog-skills/scripts/outline_lint.py
-   docs/outline/{id}.md` (or `scripts/outline_lint.py` in the skills repo)
-   and fix every finding. Then stop and end the run (§ End of run).
+6. **Gate.** Run `python3 prayog-skills/scripts/check.py write-outline {id}` and fix every finding. Then stop and end the run (§ End of run).
 
 **Pausing.** If the PM must leave before all answers are in, you may write
 the outline with `status: questions-open` in its frontmatter, the open
@@ -82,7 +80,7 @@ recommendation and why); a shorter follow-up is a failed run
 
 Follow `prayog-skills/references/next-step.md`: one line saying what this
 run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
-`outline_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step,
+`check.py` printed after `PASS`, **verbatim**. Never improvise the next step,
 and never print a handoff or forge block in chat.
 
 ## Inputs

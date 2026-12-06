@@ -144,3 +144,17 @@ ticket's `key` (also in the body as `<!-- prayog-board: KEY -->`), `kind`
 profile; a walker that writes tickets itself (the mandate profile) applies the
 same plan — the board stays the programme's GitHub Project. A change to the
 shape raises `schema_version`.
+
+## Checking a step (people and walkers)
+
+`python3 prayog-skills/scripts/check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--json]` runs the
+validator the workflow names for that node (`validator:`) on the artifact it
+hands off (`handoff_from`) — the same check the skill's agent ran. Use it to
+verify an agent's PASS: a developer in the IDE terminal, a reviewer, a
+decider, or an automated walker get the same verdict, findings, `Next:` and
+`Handoff:`. For a gate (`prd`, `spec`) it runs the gate's validator and the
+walk record and prints the drop paths and accepted risks; `--ref` checks the
+attested head after the drop. `--json` prints the same result as versioned
+JSON (`schema_version: 1`: node, kind, id, validator, verdict, findings
+`[{code, message}]`, outcome, handoff `{path, artifact}`, next, drop,
+accepted_risks).

@@ -81,8 +81,7 @@ Follow these steps in order. They are not advice.
    handover yes, and the PM has not decided to skip it (§ Red team).
 7. **Recommend** the next step with **numbered** reasons (§ Next step).
 8. **Write** `report.md` (§ Report) ending with `## manifest`, then run
-   `python3 prayog-skills/scripts/readiness_lint.py docs/readiness/{id}/report.md`
-   and fix every finding. Stop.
+   `python3 prayog-skills/scripts/check.py run-readiness {id}` and fix every finding. Stop.
 
 ### Read scope
 
@@ -117,7 +116,7 @@ call `/write-prd` in this turn. Do not draft or promote here.
 
 Follow `prayog-skills/references/next-step.md`: one line saying what this
 run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
-`readiness_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step,
+`check.py` printed after `PASS`, **verbatim**. Never improvise the next step,
 and never print a handoff or forge block in chat.
 
 ## Promote question

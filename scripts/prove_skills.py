@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+import json
 import re
 
 try:
@@ -131,7 +132,7 @@ def prove_review_spec(text: str, errors: list[str]) -> None:
     require_all(
         "review-spec",
         text,
-        ["## Sequence", "### Read scope", "Fresh context", "references/spec-checks.md", "review_lint.py",
+        ["## Sequence", "### Read scope", "Fresh context", "references/spec-checks.md", "check.py review-spec",
          "docs/spec/{id}/review.md", "verbatim", "back-to-pm", "unquoted-verdict", "wrong-next-step",
          "comment-from", "borrowed-answer", "| role | tech-lead |", "not the author", "sub-agent", "leaked-brief",
          "next-step.md", "escalation.md", "carried", "unescalated-exhaustion", "dropped-finding"],
@@ -174,7 +175,7 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
     if "parked-without-owner" not in text:
         fail("write-outline: must refuse parked-without-owner", errors)
     for code in ("unasked-owner-decision", "asked-without-answer", "outline-before-answers",
-                 "borrowed-answer", "outline_lint.py", "## Sequence", "### Read scope",
+                 "borrowed-answer", "check.py write-outline", "## Sequence", "### Read scope",
                  "### Question message", "End your turn", "### Manifest", "prompt-architecture.md",
                  "manifest-core.md", "\"handoff\"",
                  "\"effect\"", "\"exposures\"", "\"thresholds\"", "question-message.md", "\"jobs\"", "bundle-undecided", "bundle-unsplit",
@@ -256,7 +257,7 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
                  "cross-candidate-reference", "self-contained", "Closing an `OPQ-*`",
                  "never a bare `Q{n}`", "## Sequence", "### Draft", "### Revise", "### Promote",
                  "### Revise-live", "### Read scope", "## manifest", "manifest-dishonest",
-                 "prompt-architecture.md", "outline_lint.py", "prd_lint.py", "borrowed-answer",
+                 "prompt-architecture.md", "check.py write-outline", "check.py write-prd", "borrowed-answer",
                  "manifest-drift", "dangling-id", "uncovered-cap", "negative-path-gap",
                  "decision-without-question", "outline-answer-lost", "kill-assumption-after-gate",
                  "assumption-open-at-gate", "success-is-output", "data-flow-undecided", "input-undecided",
@@ -363,7 +364,7 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
         text,
         ["docs/spec/{id}/spec.md", "docs/spec/{id}/manifest.yaml", "docs/spec/{id}/questions.md",
          "{adr_dir}/adr-{nnnn}-{slug}.md", "docs/grounding/{id}/report.md", "## Sequence", "### Read scope",
-         "### Question message", "spec_lint.py", "adr_lint.py", "references/spec-schema.md", "references/adr.md",
+         "### Question message", "check.py write-spec", "checks every ADR", "references/spec-schema.md", "references/adr.md",
          "MADR 4.0", "tech-lead", "ungrounded-prd", "prd-not-from-meta", "untraced-req",
          "missing-interface", "unresolved-item", "unasked-owner-decision", "misrouted", "no-proof",
          "thin-context", "borrowed-answer", "Must-ask triggers", "unasked-disposition", "ADR test",
@@ -399,7 +400,7 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
     require_all(
         "ground-prd",
         text,
-        ["## Sequence", "### Read scope", "### Question message", "ground_lint.py", "question-message.md",
+        ["## Sequence", "### Read scope", "### Question message", "check.py ground-prd", "question-message.md",
          "references/grounding.md", "misrouted", "unasked-product", "uncovered-id", "phantom-symbol",
          "unsearched", "prd-findings", "changes_prd", "prd-not-from-meta", "ungrounded-prd", "borrowed-answer",
          "docs/grounding/{id}/prd.md", "prd_source", "merged PRD pull request", "via: pr", "via: clone",
@@ -574,7 +575,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
     if "borrowed-answer" not in text:
         fail("run-readiness: must limit its read scope (borrowed-answer)", errors)
     for code in ("question-message.md", "short-question", "questions_lint.py", "with the full body again",
-                 "## Sequence", "### Read scope", "## Next step", "### Manifest", "readiness_lint.py",
+                 "## Sequence", "### Read scope", "## Next step", "### Manifest", "check.py run-readiness",
                  "prompt-architecture.md", "H1", "missing-row", "unquoted-verdict", "bad-severity",
                  "lint-overruled", "handover-mismatch", "wrong-next-step", "unnumbered-reasons",
                  "answer-questions", "draft-rival", "\"recommend\"", "body-not-shown",
@@ -705,7 +706,7 @@ def prove_write_tests(text: str, errors: list[str]) -> None:
     require_all(
         "write-tests",
         text,
-        ["## Sequence", "### Read scope", "tests_lint.py", "docs/spec/{id}/test-cases.md", "test cases, not\ntest code",
+        ["## Sequence", "### Read scope", "check.py write-tests", "docs/spec/{id}/test-cases.md", "test cases, not\ntest code",
          "boundary", "internal-detail", "uncovered", "bad-boundary", "bad-cover", "unspecified", "## End of run",
          "borrowed-answer", "| role | quality-engineer |"],
         errors,
@@ -766,6 +767,12 @@ def main() -> int:
     if "write-spec" in texts:
         prove_write_spec(texts["write-spec"], errors)
     prove_sync_board(errors)
+    lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
+    for node, n in lock["nodes"].items():
+        if n.get("type") == "skill" and n.get("validator") and (ROOT / "skills" / node / "SKILL.md").is_file():
+            body = " ".join((ROOT / "skills" / node / "SKILL.md").read_text(encoding="utf-8").split())
+            if f"check.py {node} " not in body:
+                fail(f"{node}: validates through `check.py {node} {{id}}` (the workflow names its validator)", errors)
     for skill_md in sorted((ROOT / "skills").rglob("SKILL.md")):
         body = skill_md.read_text(encoding="utf-8")
         if "disable-model-invocation: true" in body and "Do not invoke it as a tool" not in body:

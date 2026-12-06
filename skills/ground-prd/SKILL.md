@@ -103,8 +103,8 @@ Follow these steps in order. They are not advice.
    says.
 9. **Write** the report and its `## manifest` (§ Manifest); set the verdict
    from the facts (G7).
-10. **Validate.** Run `python3 prayog-skills/scripts/ground_lint.py
-   docs/grounding/{id}/report.md` and fix every finding. Then stop and end
+10. **Validate.** Run `python3 prayog-skills/scripts/check.py ground-prd {id}` (it runs this step's
+   validator from the workflow) and fix every finding. Then stop and end
    the run (§ End of run).
 
 ### Read scope
@@ -149,7 +149,7 @@ evidence off-tree).
 
 Follow `prayog-skills/references/next-step.md`: one line saying what this
 run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
-`ground_lint.py` printed after `PASS`, **verbatim**. Never improvise the next step.
+`check.py` printed after `PASS`, **verbatim**. Never improvise the next step.
 
 ## Manifest
 

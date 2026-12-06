@@ -490,6 +490,7 @@ nodes:
 
   write-outline:
     type: skill
+    validator: outline_lint.py   # check: scripts/check.py write-outline <id>
     handoff_from: outline   # the artifact whose manifest carries this step's handoff
     lane: pm
     profile: meta-pm
@@ -514,6 +515,7 @@ nodes:
 
   write-prd:
     type: skill
+    validator: prd_lint.py   # check: scripts/check.py write-prd <id>
     handoff_from: { pass: prd-candidate, findings: prd-candidate, promoted: prd }   # the artifact whose manifest carries this step's handoff
     lane: pm
     profile: meta-pm
@@ -529,6 +531,7 @@ nodes:
 
   run-readiness:
     type: skill
+    validator: readiness_lint.py   # check: scripts/check.py run-readiness <id>
     handoff_from: readiness-report   # the artifact whose manifest carries this step's handoff
     lane: pm
     profile: meta-pm
@@ -560,6 +563,7 @@ nodes:
 
   prd:
     type: gate
+    validator: prd_gate.py   # check: scripts/check.py prd <id> (with walk_check)
     class: intent
     blocking: true
     decider: intent-decider
@@ -573,6 +577,7 @@ nodes:
 
   ground-prd:
     type: skill
+    validator: ground_lint.py   # check: scripts/check.py ground-prd <id>
     handoff_from: grounding-report   # the artifact whose manifest carries this step's handoff
     lane: spec
     profile: app
@@ -589,6 +594,7 @@ nodes:
 
   write-spec:
     type: skill
+    validator: spec_lint.py   # check: scripts/check.py write-spec <id>
     handoff_from: spec   # the artifact whose manifest carries this step's handoff
     lane: spec
     profile: app
@@ -602,6 +608,7 @@ nodes:
 
   write-tests:
     type: skill
+    validator: tests_lint.py   # check: scripts/check.py write-tests <id>
     handoff_from: test-cases   # the artifact whose manifest carries this step's handoff
     lane: spec
     profile: app
@@ -615,6 +622,7 @@ nodes:
 
   review-spec:
     type: skill
+    validator: review_lint.py   # check: scripts/check.py review-spec <id>
     handoff_from: spec-review   # the artifact whose manifest carries this step's handoff
     lane: spec
     profile: app
@@ -645,6 +653,7 @@ nodes:
 
   spec:
     type: gate
+    validator: spec_gate.py   # check: scripts/check.py spec <id> (with walk_check)
     class: design
     blocking: true
     decider: design-decider
