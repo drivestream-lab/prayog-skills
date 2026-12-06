@@ -30,7 +30,7 @@ A wave closeout recorded on the **pull-request** only (comment or Approve
 body). Required golden sections: `requirements-met`, `leftover-risk`.
 Removing one fails with the section named.
 
-Do **not** write a Ground-Report or a file beside the spec on `develop`.
+Do **not** write a Ground-Report or a file beside the spec on the integration branch.
 When Mandate produced `mandate-verify-bundle`, link it from the PR.
 
 ### Forge baton (pass)
@@ -55,7 +55,7 @@ handoff:
     title: "wave: {id}"
     body-from: docs/spec/{id}/spec.md
     head_ref: {wave-branch}
-    base_ref: develop
+    base_ref: <the integration branch>
     includable:
       - (paths this wave actually changed)
 ```
@@ -102,7 +102,7 @@ then wave `/sign-gate`.
 ## This pin
 
 This skill owns wave closeout on the pull request. Frozen v0.5.6 packages
-are **not** on this tree. Do not write a Ground-Report on `develop`.
+are **not** on this tree. Do not write a Ground-Report on the integration branch.
 
 ## Enforcement profiles
 

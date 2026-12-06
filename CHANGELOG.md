@@ -7,6 +7,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — the programme structure in the contract (launchpad sets it up, decides none of it)
+
+- **Branches**: branch roles `integration` and `release` (defaults `develop`,
+  `main`; a programme names its own), what each accepts, and work branches
+  `{kind}/{id}`. `merge_gates` merge into a role (`meta-into-integration`,
+  `any-into-release`, …); the lifecycle is `keep-on-integration`; skill prose
+  says "the integration branch", never a branch name.
+- **Repo layout** per repo role: the artifact folders and seed files.
+- **Reviewers** per repo role: path → decider → blocking / advisory (a
+  catch-all is advisory only); launchpad writes REVIEWERS / CODEOWNERS from it.
+- **Rulesets** per enforcement profile (plus the common settings).
+- The lock carries them, with repo roles, deciders, enforcement profiles and
+  review roles. prove checks every rule against the artifacts, deciders and
+  repo roles.
+
 ### Changed — the PM lane ends runs like the spec lane; the forge baton lives in the manifest
 
 - write-outline, write-prd and run-readiness end with `references/next-step.md`:

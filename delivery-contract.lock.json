@@ -617,7 +617,7 @@
     },
     "adr": {
       "path": "{adr_dir}/adr-{nnnn}-{slug}.md",
-      "lifecycle": "keep-on-develop",
+      "lifecycle": "keep-on-integration",
       "drop-at": null
     },
     "test-cases": {
@@ -647,7 +647,7 @@
     },
     "domain-tests": {
       "path": "tests/acceptance/{area}/",
-      "lifecycle": "keep-on-develop",
+      "lifecycle": "keep-on-integration",
       "drop-at": null
     },
     "learning-log": {
@@ -657,7 +657,7 @@
     },
     "quarantine": {
       "path": "tests/quarantine.yaml",
-      "lifecycle": "keep-on-develop",
+      "lifecycle": "keep-on-integration",
       "drop-at": null
     },
     "code-change": {
@@ -677,7 +677,7 @@
     },
     "incident": {
       "path": "docs/incident/{id}.md",
-      "lifecycle": "keep-on-develop",
+      "lifecycle": "keep-on-integration",
       "drop-at": null
     },
     "decision": {
@@ -878,7 +878,7 @@
     "rollout": {
       "type": "gate",
       "decider": "release-decider",
-      "merge": "service-into-main",
+      "merge": "service-into-release",
       "skill": "sign-gate",
       "outcomes": {
         "pass": "stop",
@@ -956,7 +956,7 @@
     "prd": {
       "type": "gate",
       "decider": "intent-decider",
-      "merge": "meta-into-develop",
+      "merge": "meta-into-integration",
       "skill": "sign-gate",
       "outcomes": {
         "pass": "ground-prd",
@@ -1035,7 +1035,7 @@
     "spec": {
       "type": "gate",
       "decider": "design-decider",
-      "merge": "service-into-develop",
+      "merge": "service-into-integration",
       "skill": "sign-gate",
       "outcomes": {
         "pass": "build-wave",
@@ -1097,7 +1097,7 @@
     "wave": {
       "type": "gate",
       "decider": "release-decider",
-      "merge": "service-into-develop",
+      "merge": "service-into-integration",
       "skill": "sign-gate",
       "outcomes": {
         "pass": "release",
@@ -1108,7 +1108,7 @@
     "release": {
       "type": "gate",
       "decider": "release-decider",
-      "merge": "any-into-main",
+      "merge": "any-into-release",
       "skill": "sign-gate",
       "outcomes": {
         "pass": "closure",
@@ -1118,7 +1118,7 @@
     "closure": {
       "type": "gate",
       "decider": "housekeeping-decider",
-      "merge": "any-into-develop",
+      "merge": "any-into-integration",
       "skill": "sign-gate",
       "outcomes": {
         "pass": "stop",
@@ -1411,6 +1411,241 @@
     "closure": {
       "node": "closure",
       "outcome": "pass"
+    }
+  },
+  "repo_roles": [
+    "meta",
+    "service",
+    "frontend",
+    "infra"
+  ],
+  "deciders": [
+    "intent-decider",
+    "design-decider",
+    "release-decider",
+    "housekeeping-decider"
+  ],
+  "enforcement_profiles": [
+    "mandate",
+    "github"
+  ],
+  "branches": {
+    "roles": {
+      "integration": {
+        "default": "develop",
+        "accepts": [
+          "work"
+        ]
+      },
+      "release": {
+        "default": "main",
+        "accepts": [
+          "integration"
+        ]
+      }
+    },
+    "work": "{kind}/{id}"
+  },
+  "repo_layout": {
+    "meta": {
+      "folders": [
+        "docs/outline",
+        "docs/prd",
+        "docs/readiness",
+        "docs/spike"
+      ],
+      "files": []
+    },
+    "service": {
+      "folders": [
+        "docs/grounding",
+        "docs/spec",
+        "docs/migration",
+        "docs/incident",
+        "tests/acceptance"
+      ],
+      "files": [
+        "tests/quarantine.yaml"
+      ]
+    },
+    "frontend": {
+      "folders": [
+        "docs/grounding",
+        "docs/spec",
+        "docs/migration",
+        "docs/incident",
+        "tests/acceptance"
+      ],
+      "files": [
+        "tests/quarantine.yaml"
+      ]
+    },
+    "infra": {
+      "folders": [
+        "docs/grounding",
+        "docs/spec",
+        "docs/migration",
+        "docs/incident",
+        "tests/acceptance"
+      ],
+      "files": [
+        "tests/quarantine.yaml"
+      ]
+    }
+  },
+  "reviewers": {
+    "meta": [
+      {
+        "path": "docs/outline/",
+        "decider": "intent-decider",
+        "mode": "blocking"
+      },
+      {
+        "path": "docs/prd/",
+        "decider": "intent-decider",
+        "mode": "blocking"
+      },
+      {
+        "path": ".github/workflows/",
+        "decider": "release-decider",
+        "mode": "blocking"
+      },
+      {
+        "path": "*",
+        "decider": "intent-decider",
+        "mode": "advisory"
+      }
+    ],
+    "service": [
+      {
+        "path": "docs/spec/",
+        "decider": "design-decider",
+        "mode": "blocking"
+      },
+      {
+        "path": "docs/incident/",
+        "decider": "housekeeping-decider",
+        "mode": "advisory"
+      },
+      {
+        "path": ".github/workflows/",
+        "decider": "release-decider",
+        "mode": "blocking"
+      },
+      {
+        "path": "*",
+        "decider": "design-decider",
+        "mode": "advisory"
+      }
+    ],
+    "frontend": [
+      {
+        "path": "docs/spec/",
+        "decider": "design-decider",
+        "mode": "blocking"
+      },
+      {
+        "path": "docs/incident/",
+        "decider": "housekeeping-decider",
+        "mode": "advisory"
+      },
+      {
+        "path": ".github/workflows/",
+        "decider": "release-decider",
+        "mode": "blocking"
+      },
+      {
+        "path": "*",
+        "decider": "design-decider",
+        "mode": "advisory"
+      }
+    ],
+    "infra": [
+      {
+        "path": "docs/spec/",
+        "decider": "design-decider",
+        "mode": "blocking"
+      },
+      {
+        "path": "docs/incident/",
+        "decider": "housekeeping-decider",
+        "mode": "advisory"
+      },
+      {
+        "path": ".github/workflows/",
+        "decider": "release-decider",
+        "mode": "blocking"
+      },
+      {
+        "path": "*",
+        "decider": "design-decider",
+        "mode": "advisory"
+      }
+    ]
+  },
+  "rulesets": {
+    "common": {
+      "merge_methods": [
+        "merge"
+      ],
+      "required_pull_request": true,
+      "dismiss_stale_reviews": true,
+      "block_force_push": true,
+      "block_deletion": true,
+      "require_up_to_date": false,
+      "enforcement": "active",
+      "bypass": []
+    },
+    "github": {
+      "required_approvals": 1,
+      "require_code_owner_reviews": true,
+      "required_status_checks": []
+    },
+    "mandate": {
+      "required_approvals": 0,
+      "require_code_owner_reviews": false,
+      "required_status_checks": [
+        "mandate/gate-decision"
+      ]
+    }
+  },
+  "review_roles": {
+    "prd": {
+      "role": "intent-decider",
+      "profiles": [
+        "meta-pm"
+      ]
+    },
+    "spec": {
+      "role": "design-decider",
+      "profiles": [
+        "app"
+      ]
+    },
+    "wave": {
+      "role": "release-decider",
+      "profiles": [
+        "app"
+      ]
+    },
+    "release": {
+      "role": "release-decider",
+      "profiles": [
+        "app"
+      ]
+    },
+    "rollout": {
+      "role": "release-decider",
+      "profiles": [
+        "app"
+      ]
+    },
+    "closure": {
+      "role": "housekeeping-decider",
+      "profiles": [
+        "meta-pm",
+        "app"
+      ]
     }
   }
 }

@@ -696,7 +696,7 @@ def prove_close_wave(text: str, errors: list[str]) -> None:
     if "pull-request" not in text.lower() and "pull request" not in text.lower():
         fail("close-wave: closeout must live on the pull-request", errors)
     if "ground-report" in text.lower() and "do not" not in text.lower():
-        fail("close-wave: must not keep a Ground-Report on develop", errors)
+        fail("close-wave: must not keep a Ground-Report on the integration branch", errors)
     if "and/or beside the spec" in text.lower():
         fail("close-wave: must not write a file beside the spec", errors)
     if "handoff.forge" not in text or "wave-pr-action" not in text:

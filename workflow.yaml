@@ -46,7 +46,7 @@ kinds:
         blocking: true
         decider: intent-decider
         skill: sign-gate
-        merge: meta-into-develop
+        merge: meta-into-integration
         next: per-repo
       - block: parallel
         id: per-repo
@@ -79,7 +79,7 @@ kinds:
             blocking: true
             decider: design-decider
             skill: sign-gate
-            merge: service-into-develop
+            merge: service-into-integration
             next: wave-loop
           - block: loop
             id: wave-loop
@@ -107,7 +107,7 @@ kinds:
                 decider: release-decider
                 skill: sign-gate
                 evidence: required
-                merge: service-into-develop
+                merge: service-into-integration
       - block: gate
         id: release
         class: verification
@@ -115,7 +115,7 @@ kinds:
         decider: release-decider
         skill: sign-gate
         evidence: required
-        merge: any-into-main
+        merge: any-into-release
         next: closure
       - block: gate
         id: closure
@@ -123,7 +123,7 @@ kinds:
         blocking: true
         decider: housekeeping-decider
         skill: sign-gate
-        merge: any-into-develop
+        merge: any-into-integration
         next: stop
       - block: stop
         id: stop
@@ -160,7 +160,7 @@ kinds:
         blocking: true
         decider: design-decider
         skill: sign-gate
-        merge: service-into-develop
+        merge: service-into-integration
         next: wave-loop
       - block: loop
         id: wave-loop
@@ -188,7 +188,7 @@ kinds:
             decider: release-decider
             skill: sign-gate
             evidence: required
-            merge: service-into-develop
+            merge: service-into-integration
       - block: stop
         id: stop
         reason: enhancement-complete
@@ -219,7 +219,7 @@ kinds:
         blocking: true
         decider: design-decider
         skill: sign-gate
-        merge: service-into-develop
+        merge: service-into-integration
         next: wave-loop
       - block: loop
         id: wave-loop
@@ -247,7 +247,7 @@ kinds:
             decider: release-decider
             skill: sign-gate
             evidence: required
-            merge: service-into-develop
+            merge: service-into-integration
       - block: stop
         id: stop
         reason: bug-complete
@@ -278,7 +278,7 @@ kinds:
         decider: release-decider
         skill: sign-gate
         evidence: required
-        merge: service-into-develop
+        merge: service-into-integration
         next: stop
       - block: stop
         id: stop
@@ -331,7 +331,7 @@ kinds:
         decider: release-decider
         skill: sign-gate
         evidence: required
-        merge: service-into-develop
+        merge: service-into-integration
         next: stop
       - block: stop
         id: stop
@@ -349,7 +349,7 @@ kinds:
         decider: release-decider
         skill: sign-gate
         evidence: required
-        merge: service-into-main
+        merge: service-into-release
         next: stop
       - block: stop
         id: stop
@@ -371,7 +371,7 @@ kinds:
         blocking: true
         decider: design-decider
         skill: sign-gate
-        merge: service-into-develop
+        merge: service-into-integration
         next: wave-loop
       - block: loop
         id: wave-loop
@@ -399,7 +399,7 @@ kinds:
             decider: release-decider
             skill: sign-gate
             evidence: required
-            merge: service-into-develop
+            merge: service-into-integration
       - block: stop
         id: stop
         reason: data-migration-complete
@@ -420,7 +420,7 @@ kinds:
         blocking: true
         decider: design-decider
         skill: sign-gate
-        merge: service-into-develop
+        merge: service-into-integration
         next: wave-loop
       - block: loop
         id: wave-loop
@@ -448,7 +448,7 @@ kinds:
             decider: release-decider
             skill: sign-gate
             evidence: required
-            merge: service-into-develop
+            merge: service-into-integration
       - block: stop
         id: stop
         reason: deprecation-complete
@@ -482,7 +482,7 @@ nodes:
     decider: release-decider
     skill: sign-gate
     evidence: required
-    merge: service-into-main
+    merge: service-into-release
     outcomes:
       pass: stop
       failed: stop
@@ -560,7 +560,7 @@ nodes:
     blocking: true
     decider: intent-decider
     skill: sign-gate
-    merge: meta-into-develop
+    merge: meta-into-integration
     outcomes:
       pass: ground-prd
       failed: stop
@@ -639,7 +639,7 @@ nodes:
     blocking: true
     decider: design-decider
     skill: sign-gate
-    merge: service-into-develop
+    merge: service-into-integration
     outcomes:
       pass: build-wave
       failed: stop
@@ -700,7 +700,7 @@ nodes:
     decider: release-decider
     skill: sign-gate
     evidence: required
-    merge: service-into-develop
+    merge: service-into-integration
     outcomes:
       pass: release
       findings: build-wave
@@ -713,7 +713,7 @@ nodes:
     decider: release-decider
     skill: sign-gate
     evidence: required
-    merge: any-into-main
+    merge: any-into-release
     outcomes:
       pass: closure
       failed: stop
@@ -724,7 +724,7 @@ nodes:
     blocking: true
     decider: housekeeping-decider
     skill: sign-gate
-    merge: any-into-develop
+    merge: any-into-integration
     outcomes:
       pass: stop
       failed: stop

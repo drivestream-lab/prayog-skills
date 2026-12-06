@@ -22,7 +22,7 @@ skill-version.
 
 ## Outputs
 
-A summary on the pull-request or chat. Not a new report on `develop`.
+A summary on the pull-request or chat. Not a new report on the integration branch.
 
 ## Stamp
 
@@ -30,7 +30,7 @@ A summary on the pull-request or chat. Not a new report on `develop`.
 |---|---|
 | contract-version | 3 |
 | skill | review-learnings |
-| skill-version | 3.0.0-rc.6 |
+| skill-version | 3.0.0-rc.7 |
 | profile | github |
 | kind | chore |
 | repo | the repo that holds the LEARN files |

@@ -53,6 +53,14 @@ def build() -> dict:
         "item_id": contract["item_id"],
         "ids": contract["ids"],
         "drop_points": contract["close"]["drop_points"],
+        "repo_roles": contract["repo_roles"],
+        "deciders": contract["roles"]["deciders"],
+        "enforcement_profiles": contract["enforcement_profiles"],
+        "branches": contract["branches"],
+        "repo_layout": contract["repo_layout"],
+        "reviewers": contract["github"]["reviewers"],
+        "rulesets": contract["github"]["rulesets"],
+        "review_roles": contract["github"]["review_roles"],
     }
 
 
