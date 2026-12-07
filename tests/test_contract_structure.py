@@ -45,6 +45,12 @@ class ContractStructureTest(unittest.TestCase):
             "an escalation is asked always": lambda c: c["decision_kinds"]["spec-change"].update(mention="tech-lead"),
             "board.tickets are item, wave and task": lambda c: c["board"]["tickets"].pop("task"),
             "names its scope and default": lambda c: c["governance"]["autonomy"].pop("default"),
+            "a closeout PR never follows task rules": lambda c: c["wave_signoff"]["closeout_pr"]["none"].update(
+                needs=["required-checks", "approval"]),
+            "policy-review applies to task PRs only": lambda c: c["github"]["policy_checks"]["policy-review"].update(
+                applies_to=["task", "closeout"]),
+            "interview asks it": lambda c: c["governance"]["autonomy"].pop("interview"),
+            "is repo-qualified": lambda c: c["board"]["tickets"]["wave"].update(key="{id}/W{wave}"),
             "catch-all is advisory only": lambda c: c["github"]["reviewers"]["meta"].append(
                 {"path": "*", "decider": "intent-decider", "mode": "blocking"}),
             "is not a decider": lambda c: c["github"]["reviewers"]["service"].__setitem__(

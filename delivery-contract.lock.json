@@ -1720,7 +1720,28 @@
       "gate"
     ],
     "label": "wave/accepted",
-    "gate": "wave"
+    "gate": "wave",
+    "closeout_pr": {
+      "none": {
+        "needs": [
+          "required-checks"
+        ]
+      },
+      "label": {
+        "needs": [
+          "required-checks",
+          "wave/accepted"
+        ],
+        "checked_by": "policy-gate"
+      },
+      "gate": {
+        "needs": [
+          "required-checks",
+          "wave"
+        ],
+        "checked_by": "policy-gate"
+      }
+    }
   },
   "agents": {
     "types": [
@@ -1829,7 +1850,8 @@
     "autonomy": {
       "scope": "programme",
       "shape": "act-or-gate: {kind-or-*: human|agent}",
-      "default": "autonomy.default"
+      "default": "autonomy.default",
+      "interview": "ask"
     },
     "verifiers": {
       "scope": "programme",
@@ -1919,6 +1941,7 @@
       "deviations"
     ],
     "closeout": [
+      "repo",
       "wave",
       "reqs",
       "tasks",
@@ -2955,7 +2978,7 @@
       "wave": {
         "repo_role": "service",
         "source": "work-manifest",
-        "key": "{id}/W{wave}",
+        "key": "{id}/{repo}/W{wave}",
         "title": "{id} wave {wave}: {repo}",
         "parent": "item",
         "body": "tasks"
@@ -2963,8 +2986,8 @@
       "task": {
         "repo_role": "service",
         "source": "work-manifest",
-        "key": "{id}/{task}",
-        "title": "{id} {task}: {title}",
+        "key": "{id}/{repo}/{task}",
+        "title": "{id} {repo} {task}: {title}",
         "parent": "wave",
         "link": "task-pr",
         "attributes": [

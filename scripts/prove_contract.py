@@ -174,7 +174,7 @@ EXPECTED_RECORD_FIELDS = {
     "task-context": ("prd-sections", "spec-sections", "adrs", "code-paths"),
     "stop": ("item", "step", "finding", "next", "mention", "actor", "actor-type", "at", "status"),
     "task-record": ("task", "cases", "files", "commits", "deviations"),
-    "closeout": ("wave", "reqs", "tasks", "risks"),
+    "closeout": ("repo", "wave", "reqs", "tasks", "risks"),
     "learning": (
         "id",
         "source-event",
@@ -944,6 +944,22 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
     if ws.get("options") != ["none", "label", "gate"] or ws.get("default") != "none" \
             or ws.get("label") not in labels or ws.get("gate") not in gates:
         fail("wave_signoff: none | label | gate, default none, a declared label and gate", errors)
+    cp = ws.get("closeout_pr") or {}
+    if set(cp) != set(ws.get("options") or []) or (cp.get("none") or {}).get("needs") != ["required-checks"] \
+            or ws.get("label") not in (cp.get("label") or {}).get("needs", []) \
+            or ws.get("gate") not in (cp.get("gate") or {}).get("needs", []) \
+            or any((cp.get(o) or {}).get("checked_by") != "policy-gate" for o in ("label", "gate")):
+        fail("wave_signoff.closeout_pr: none = required checks; label = wave/accepted, gate = the wave gate, "
+             "both checked by policy-gate (a closeout PR never follows task rules)", errors)
+    pchecks = ((contract.get("github") or {}).get("policy_checks")) or {}
+    if (pchecks.get("policy-review") or {}).get("applies_to") != "task":
+        fail("policy-review applies to task PRs only (a closeout PR passes it n/a)", errors)
+    if ((contract.get("governance") or {}).get("autonomy") or {}).get("interview") != "ask":
+        fail("governance.autonomy: launchpad's interview asks it (interview: ask)", errors)
+    board = contract.get("board") or {}
+    for tt in ("wave", "task"):
+        if "{repo}" not in str(((board.get("tickets") or {}).get(tt) or {}).get("key")):
+            fail(f"board.tickets.{tt}.key is repo-qualified ({{repo}})", errors)
     au = contract.get("autonomy") or {}
     if set((au.get("default") or {})) != set(au.get("acts") or []) or au.get("values") != ["human", "agent"]:
         fail("autonomy: a default for every act; values human, agent", errors)

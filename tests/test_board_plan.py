@@ -33,14 +33,14 @@ class BoardPlanTest(unittest.TestCase):
         tickets, errs = self.plan(["prd", "spec"])
         self.assertEqual(errs, [])
         wave = next(t for t in tickets if t["kind"] == "wave")
-        self.assertEqual((wave["key"], wave["parent"], wave["state"]), ("INIT-FX-030/W1", "INIT-FX-030", "planned"))
+        self.assertEqual((wave["key"], wave["parent"], wave["state"]), ("INIT-FX-030/fx-api/W1", "INIT-FX-030", "planned"))
         self.assertIn("TSK-W1-01", wave["body"])
-        self.assertIn("<!-- prayog-board: INIT-FX-030/W1 -->", wave["body"])
+        self.assertIn("<!-- prayog-board: INIT-FX-030/fx-api/W1 -->", wave["body"])
 
     def test_states_follow_the_latest_step(self) -> None:
         tickets, _ = self.plan(["prd", "spec", "task-pr-action", "task", "wave", "integrate", "closure"])
         self.assertEqual({t["key"]: (t["state"], t["closed"]) for t in tickets},
-                         {"INIT-FX-030": ("done", True), "INIT-FX-030/W1": ("done", True)})
+                         {"INIT-FX-030": ("done", True), "INIT-FX-030/fx-api/W1": ("done", True)})
         tickets, _ = self.plan(["prd", "spec"], stopped=True)
         self.assertTrue(all(t["state"] == "stopped" and t["closed"] for t in tickets))
 

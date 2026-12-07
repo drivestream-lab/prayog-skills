@@ -114,8 +114,10 @@ forge_actions: [commit_workspace, open_pr, sync_board]
 # the key marker; no second ticket), `wave` and `task` are sub-issues (a task
 # under its wave, a wave under its item; cross-repo sub-issues allowed).
 # `source` is the artifact a ticket is read from, `key` its marker, `parent`
-# the ticket type it hangs under. A wave number is unique within an item
-# across its repos, so wave and task keys never collide.
+# the ticket type it hangs under. Wave and task keys are repo-qualified
+# (`{repo}` is the repository name, without the owner): wave numbers and task
+# ids are unique per repo within an item, so each repo's spec lane numbers its
+# own waves with no cross-repo coordination.
 board:
   tickets:
     item:
@@ -128,15 +130,15 @@ board:
     wave:
       repo_role: service
       source: work-manifest
-      key: '{id}/W{wave}'
+      key: '{id}/{repo}/W{wave}'
       title: '{id} wave {wave}: {repo}'
       parent: item
       body: tasks
     task:
       repo_role: service
       source: work-manifest
-      key: '{id}/{task}'
-      title: '{id} {task}: {title}'
+      key: '{id}/{repo}/{task}'
+      title: '{id} {repo} {task}: {title}'
       parent: wave
       link: task-pr
       # projected from the task pull request's `task/verified` label: who, when
@@ -432,6 +434,8 @@ gates:
     profiles: [app]
   # The wave gate is optional: it exists for a repo whose wave_signoff is
   # `gate`, and signs the wave's closeout pull request into the feature branch.
+  # A closeout pull request never follows task rules: it merges by the repo's
+  # wave_signoff (wave_signoff.closeout_pr).
   wave:
     class: verification
     decider: design-decider
@@ -556,6 +560,8 @@ kind_flows:
 #   code-owner-approval  an approval as above from a CODEOWNERS owner of every
 #                        path the PR touches
 # On top of every level: the programme's required checks for the role.
+# Task gate levels apply to task pull requests only; a closeout pull request
+# follows wave_signoff (policy-review passes it n/a).
 task_gates:
   default: reviewed
   levels:
@@ -573,16 +579,23 @@ independence:
   verifier: not-an-author
   verify_independent_default: true
 
-# Wave sign-off (governance `wave_signoff` per repo). A wave closes when:
-#   none   its closeout PR merges into the feature branch (task gate rules)
-#   label  `wave/accepted` is on the wave ticket, applied by a member of the
-#          wave gate's decider team or an agent autonomy.accept allows
-#   gate   the wave gate signs its closeout PR (policy-gate)
+# Wave sign-off (governance `wave_signoff` per repo). The wave's closeout PR
+# (`{kind}/{id}-W{wave}` into the feature branch) never follows task rules; it
+# merges, and the wave closes, by this setting:
+#   none   the required checks only (policy-review and policy-gate pass n/a)
+#   label  `wave/accepted` on the wave ticket, applied by a member of the wave
+#          gate's decider team or an agent autonomy.accept allows (policy-gate
+#          reads it)
+#   gate   the wave gate signs the closeout PR (policy-gate)
 wave_signoff:
   default: none
   options: [none, label, gate]
   label: wave/accepted
   gate: wave
+  closeout_pr:
+    none:  { needs: [required-checks] }
+    label: { needs: [required-checks, wave/accepted], checked_by: policy-gate }
+    gate:  { needs: [required-checks, wave], checked_by: policy-gate }
 
 # Mixed teams. Every act is done by a GitHub identity: a person (gh, an
 # editor) or an agent (an App or a machine user). Governance lists the agent
@@ -652,7 +665,11 @@ governance:
   verify_independent: { scope: programme, values: [true, false], default: true }
   kind_flows:         { scope: programme, shape: 'kind: {flow, integrate_decider}', default: kind_flows }
   agents:             { scope: programme, shape: '[{login, type, model}]', default: [] }
-  autonomy:           { scope: programme, shape: 'act-or-gate: {kind-or-*: human|agent}', default: autonomy.default }
+  # interview: ask — launchpad's interview asks it explicitly (never a silent
+  # default). The default `verify: human` with `task_gate: reviewed` means every
+  # task PR waits for a person's `task/verified`; an agent-only programme sets
+  # `verify: agent`.
+  autonomy:           { scope: programme, shape: 'act-or-gate: {kind-or-*: human|agent}', default: autonomy.default, interview: ask }
   verifiers:          { scope: programme, shape: team, default: none }
 
 recorded_decisions:
@@ -911,7 +928,7 @@ records:
   task-record:
     fields: [task, cases, files, commits, deviations]
   closeout:
-    fields: [wave, reqs, tasks, risks]
+    fields: [repo, wave, reqs, tasks, risks]
   online-signal:
     fields: [skill, skill-version, kind, repo, model, first-pass, fix-rounds, question-rounds, stale, escaped-defect]
 
@@ -1027,10 +1044,12 @@ github:
       reads: [head-ref, base-ref, kind_flows]
       passes: the head's branch kind is in the base role's accepts, or accepts_shortcut for a shortcut kind flow
     policy-review:
-      applies_to: task
+      applies_to: task   # task branches only; a closeout branch passes n/a
       reads: [reviews, labels, attestations, governance.task_gate, governance.autonomy, governance.agents, governance.verify_independent, codeowners]
       passes: the repo's task gate level's needs are met on the current head (task_gates, independence)
     policy-gate:
+      # wave: the closeout PR when the repo's wave_signoff is label (wave/accepted
+      # on the wave ticket) or gate (the wave gate's sign); n/a on none
       applies_to: [prd, spec, wave, integrate, release, rollout, closure, harness]
       reads: [reviews, attestations, governance.autonomy, governance.agents, delivery_roles, kind_flows]
       passes: an approval on the current head by a member of the gate's decider team, or an attestation by an agent identity autonomy.sign allows for the gate and kind; digests match; the upstream receipt is present

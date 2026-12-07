@@ -116,7 +116,7 @@ def plan(iid: str, prd: Path, manifests: list[tuple[Path, str]], reached: list[s
         for wave in wm.get("work") or []:
             if not wstate:
                 break
-            key = wspec["key"].format(id=iid, wave=wave.get("wave"))
+            key = wspec["key"].format(id=iid, repo=repo.split("/")[-1], wave=wave.get("wave"))
             tickets.append({
                 "key": key, "kind": "wave", "repo_role": wspec["repo_role"], "repo": repo,
                 "title": wspec["title"].format(id=iid, wave=wave.get("wave"), repo=repo),
