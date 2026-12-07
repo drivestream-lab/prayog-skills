@@ -194,8 +194,3 @@ Write these fields on `review.md`. `contract-version` is 3.
 Follow § Sequence.
 
 **Agent.** Same steps, same paths, same stamp — in a fresh context.
-
-## Enforcement profiles
-
-Works in both `mandate` and `github`. The review is a repo file while the
-item is open and a pull-request comment after.

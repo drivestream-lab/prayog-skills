@@ -34,8 +34,9 @@ Output (contract path, walk-time, dropped by the integrate gate):
 
 Follow these steps in order. They are not advice.
 
-1. **Hold.** If the item carries the `hold` label, stop and say so (§ Stop).
-   Check it again before each forge action.
+1. **Hold.** If the item carries the `hold` label, say it is held and end the
+   run (a pause, not a stop: no stop comment). Check it again before each
+   forge action.
 2. **Receipt.** Check the upstream gate's receipt:
    `python3 prayog-skills/scripts/receipt.py spec {id}`. A refusal stops the
    run; its `/sign-gate spec {id} --repair` is the way back (§ Stop).
@@ -145,7 +146,7 @@ tickets on the forge. Never other items' papers or agent transcripts
 Follow `prayog-skills/references/stop.md`. A stop is never silent, and never
 a refusal to work for someone because of their persona (fluid roles: anyone may run this skill; only independence and
 autonomy limit who signs, reviews or verifies). When a finding needs someone
-else — an open escalation, a broken receipt, an unverified task, `hold`:
+else — an open escalation, a broken receipt, an unverified task:
 
 1. Post a comment on the item's ticket (or the pull request it is about) with
    the finding, mentioning the owning team's handle from governance (the

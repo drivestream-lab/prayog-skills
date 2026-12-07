@@ -3,8 +3,7 @@ name: check-stale
 description: >-
   Report stale-signoff from attested files and git history / upstream heads.
   Use after sign-gate or when a push may have dismissed an approval. Gate
-  helper; stamp is that gate's decider. Warns in the github profile; does
-  not block there.
+  helper; stamp is that gate's decider. Reports; policy-gate enforces.
 disable-model-invocation: true
 ---
 
@@ -24,7 +23,6 @@ git history.
 2. Current head.
 3. Artifact files at contract paths and **git history** (commits since
    the attested head; **upstream** heads of parent gates).
-4. Enforcement profile — `mandate` or `github`.
 
 ## Outputs
 
@@ -62,13 +60,21 @@ closure). Helper default: intent-decider |
 ## NON-NEGOTIABLE
 
 1. Read attestations and git history. Do not guess staleness. Parse the
-   YAML `attestation:` block from the latest **non-dismissed Approve
-   review body** (`sign-gate` example; `records.attestation.location` is
-   `approve-review-body`). Ignore pull-request comments for attestation.
+   YAML `attestation:` block (`sign-gate` example) from the latest
+   **non-dismissed Approve review body** or **pull-request comment**
+   (`records.attestation.location`: `approve-review-body`, `pr-comment`).
+   It counts only if nobody edited it after posting (`unedited`) and its
+   author is an attester autonomy allows (`.github/prayog/policy.json`
+   `gates.<gate>.attesters`: the decider team, or a listed agent where
+   `autonomy.sign.<gate>.<kind>` is `agent`). Ignore any other block.
 2. Name the gate, the attested head, the current head, and any drifted
    artifact-paths or upstream heads.
-3. In the **github** profile: **warns; does not block**. GitHub may
-   dismiss stale approvals natively; this skill still reports.
+3. Report; do not block on your own. `policy-gate` counts an attestation
+   only at the pull request's current head, so a stale sign-off already
+   holds the gate. A stale sign-off is a stop
+   (`prayog-skills/references/stop.md`): mention the gate's decider team,
+   NEXT `/sign-gate <gate> <id>` at the new head. Check the `hold` label at
+   the start and before applying a `*/stale` label.
 4. Do not apply v2 labels. When reporting stale, v3 `*/stale` labels only
    (`prd/stale`, `spec/stale`, `wave/stale`, `release/stale`,
    `rollout/stale`, `closure/stale`).
@@ -79,20 +85,9 @@ closure). Helper default: intent-decider |
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Open the latest non-dismissed Approve
-review and parse its YAML attestation. Diff artifact files and git
+**Person.** Open this `SKILL.md`. Find the latest counting attestation
+(Approve body or pull-request comment; rule 1) and parse its YAML. Diff artifact files and git
 history against attested head and upstream heads. Write the stale-signoff
 report. Stamp. Stop.
 
-**Agent.** Read this `SKILL.md` and do the same steps. In `github`, warn
-only — do not fail the check as a required blocker.
-
-## Enforcement profiles
-
-Works in both `mandate` and `github`. Same report shape.
-
-- `mandate`: staleness may be enforced by Mandate's gate check.
-- `github`: check-stale only warns; enforced staleness is unavailable.
-  Native GitHub "dismiss stale approvals" may still apply.
-
-Do not invent a Mandate-only-only copy of the report.
+**Agent.** Read this `SKILL.md` and do the same steps.

@@ -5,7 +5,9 @@ mentions the owning team's handle, a stop record, the board state `blocked`,
 and fix-and-resume. A stop is never a refusal to work for someone because
 of their persona (fluid roles): only independence and autonomy limit who
 signs, reviews, verifies or accepts. Skills check the `hold` label at the
-start and before each forge action; a held item stops the same way.
+start and before each forge action; a held item is a pause, not a stop: say
+it is held and end the run, with no stop comment and no stop record (the board
+shows it held). Whoever set `hold` removes it, then re-runs the skill.
 
 ## The comment
 

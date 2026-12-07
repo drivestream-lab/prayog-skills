@@ -201,12 +201,6 @@ def check_ledger(m: dict) -> tuple[list[str], int, list[dict]]:
     return errs, rnd, hist
 
 
-# Who answered a question (`answered-by` on the question record): the kind's
-# owner in person, whoever is acting (a person or an agent doing the step), or
-# an answer policy the owner recorded for the programme. The contract's
-# decision_kinds rule: an `escalation: true` kind, and any question raised on a
-# capped loop, is never answered by policy or by whoever is acting.
-ANSWERED_BY = ("owner", "acting", "policy")
 
 
 def loop_node(lane: str) -> str | None:
@@ -220,13 +214,25 @@ def escalation_kinds(lane: str | None = None) -> list[str]:
             if v.get("escalation") and (lane is None or v.get("lane") == lane)]
 
 
+def answered_by() -> list[str]:
+    """Who may answer a question (records.question `answered-by`; manifest.vocab.answered_by).
+    An `escalation: true` kind, and any question raised on a capped loop, is answered by `owner`."""
+    return vocab("answered_by")
+
+
+def dependency_field(kind: str) -> str | None:
+    """The question field a kind names its dependency in (decision_kinds.<kind>.dependency)."""
+    return (decision_kind(kind) or {}).get("dependency")
+
+
 def names_dependency(fields: dict) -> bool:
-    """A `blocked` question names its dependency in `blocks` (contract decision_kinds.blocked)."""
-    return str(fields.get("blocks", "")).strip().lower() not in ("", "true", "false")
+    """A question of a `dependency:` kind names what it waits on in that field, not true/false."""
+    field = dependency_field(str(fields.get("kind") or ""))
+    return bool(field) and str(fields.get(field, "")).strip().lower() not in ("", "true", "false")
 
 
 def is_blocking(fields: dict) -> bool:
-    """A question that holds the step: `blocks: true`, or a `blocked` question naming its dependency."""
+    """A question that holds the step: `blocks: true`, or a `dependency:` kind naming its dependency."""
     return str(fields.get("blocks", "")).strip().lower() == "true" or names_dependency(fields)
 
 

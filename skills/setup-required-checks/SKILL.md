@@ -45,7 +45,7 @@ a task branch. Nothing is written in the skills repo or the launchpad repo.
 Follow these steps in order.
 
 1. **Hold check.** If the item or task carries the contract's `hold` label,
-   stop and say so (`stops` in the contract); do nothing else.
+   say it is held and end the run (a pause, not a stop: no stop comment).
 2. **Read what is required.** From governance, list
    `repos.<repo>.required_checks` per branch role. If the repo has no entry
    or no required checks, stop: there is nothing to wire. Say which file and
