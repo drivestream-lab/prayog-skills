@@ -1,61 +1,253 @@
-"""board_plan.py decides every ticket from the contract and the validated artifacts."""
+"""board_plan.py (schema v2) decides every ticket from the lock's board block, the artifacts and forge facts."""
 
 from __future__ import annotations
 
+import copy
+import json
+import re
 import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import board_plan  # noqa: E402
+import prayog_manifest as pm  # noqa: E402
 
-BASE = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
-PRD = BASE / "fx-meta" / "docs" / "prd" / "INIT-FX-030.md"
-WM = BASE / "fx-api" / "docs" / "spec" / "INIT-FX-030" / "manifest.yaml"
+FX = ROOT / "tests" / "fixtures" / "board"
+PRD = FX / "shop-meta" / "docs" / "prd" / "INIT-SHOP-012.md"
+API = FX / "shop-api" / "docs" / "spec" / "INIT-SHOP-012" / "manifest.yaml"
+WEB = FX / "shop-web" / "docs" / "spec" / "INIT-SHOP-012" / "manifest.yaml"
+BUG = FX / "shop-api" / "docs" / "spec" / "BUG-031" / "manifest.yaml"
+SHOP = [(API, "org/shop-api"), (WEB, "org/shop-web")]
+STOP = {"item": "INIT-SHOP-012", "step": "task", "finding": "unverified-task: TSK-W2-01",
+        "next": "verify TSK-W2-01", "mention": "@shop/qa", "actor": "shop-agent[bot]",
+        "actor-type": "agent", "at": "2026-12-07T10:00:00Z", "status": "open"}
 
 
-class BoardPlanTest(unittest.TestCase):
-    def plan(self, reached, manifests=((WM, "org/fx-api"),), stopped=False):
-        return board_plan.plan("INIT-FX-030", PRD, list(manifests), reached, stopped)
+def facts(name: str) -> dict:
+    return json.loads((FX / f"{name}.facts.json").read_text(encoding="utf-8"))
 
-    def test_item_ticket_after_the_prd_gate(self) -> None:
-        tickets, errs = self.plan(["prd"], manifests=())
+
+def shop(f: dict | None = None, **kw):
+    return board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta",
+                           f if f is not None else facts("INIT-SHOP-012"), PRD, SHOP, **kw)
+
+
+def bug(f: dict | None = None, **kw):
+    return board_plan.plan("BUG-031", "bug", "org/shop-meta", f if f is not None else facts("BUG-031"),
+                           None, [(BUG, "org/shop-api")], **kw)
+
+
+def by_key(out: dict) -> dict:
+    return {t["key"]: t for t in out["tickets"]}
+
+
+class FeatureItemAcrossTwoReposTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.out, errs = shop()
         self.assertEqual(errs, [])
-        self.assertEqual([(t["key"], t["state"], t["closed"]) for t in tickets], [("INIT-FX-030", "planned", False)])
-        self.assertIn("<!-- prayog-board: INIT-FX-030 -->", tickets[0]["body"])
-        self.assertEqual(tickets[0]["labels"], ["kind/initiative"])
+        self.t = by_key(self.out)
 
-    def test_wave_tickets_after_the_spec_gate_carry_their_tasks(self) -> None:
-        tickets, errs = self.plan(["prd", "spec"])
-        self.assertEqual(errs, [])
-        wave = next(t for t in tickets if t["kind"] == "wave")
-        self.assertEqual((wave["key"], wave["parent"], wave["state"]), ("INIT-FX-030/fx-api/W1", "INIT-FX-030", "planned"))
-        self.assertIn("TSK-W1-01", wave["body"])
-        self.assertIn("<!-- prayog-board: INIT-FX-030/fx-api/W1 -->", wave["body"])
+    def test_versioned_shape_and_one_key_map_per_repo(self) -> None:
+        self.assertEqual((self.out["schema_version"], self.out["flow"], self.out["held"]), (2, "feature", False))
+        self.assertEqual(self.out["repos"], {
+            "org/shop-meta": ["INIT-SHOP-012"],
+            "org/shop-api": ["INIT-SHOP-012/shop-api/W1", "INIT-SHOP-012/shop-api/TSK-W1-01",
+                             "INIT-SHOP-012/shop-api/TSK-W1-02", "INIT-SHOP-012/shop-api/W2",
+                             "INIT-SHOP-012/shop-api/TSK-W2-01"],
+            "org/shop-web": ["INIT-SHOP-012/shop-web/W1", "INIT-SHOP-012/shop-web/TSK-W1-01"]})
+        self.assertEqual({tuple(sorted(t)) for t in self.out["tickets"]}, {tuple(sorted(
+            ["key", "kind", "repo_role", "repo", "adopt", "title", "body", "labels", "parent", "state", "closed",
+             "held", "link", "attributes", "progress"]))})
 
-    def test_states_follow_the_latest_step(self) -> None:
-        tickets, _ = self.plan(["prd", "spec", "task-pr-action", "task", "wave", "integrate", "closure"])
-        self.assertEqual({t["key"]: (t["state"], t["closed"]) for t in tickets},
-                         {"INIT-FX-030": ("done", True), "INIT-FX-030/fx-api/W1": ("done", True)})
-        tickets, _ = self.plan(["prd", "spec"], stopped=True)
-        self.assertTrue(all(t["state"] == "stopped" and t["closed"] for t in tickets))
+    def test_the_item_adopts_the_intake_issue(self) -> None:
+        item = self.t["INIT-SHOP-012"]
+        self.assertEqual((item["adopt"], item["body"], item["repo"], item["state"]),
+                         ("intake", None, "org/shop-meta", "in-progress"))
+        self.assertEqual((item["title"], item["labels"]), ("INIT-SHOP-012: Search suggestions", ["kind/initiative"]))
+
+    def test_sub_issue_chain_item_wave_task(self) -> None:
+        self.assertEqual(self.t["INIT-SHOP-012/shop-api/W2"]["parent"], "INIT-SHOP-012")
+        self.assertEqual(self.t["INIT-SHOP-012/shop-web/TSK-W1-01"]["parent"], "INIT-SHOP-012/shop-web/W1")
+        keys = [t["key"] for t in self.out["tickets"]]
+        for t in self.out["tickets"]:
+            if t["parent"]:
+                self.assertLess(keys.index(t["parent"]), keys.index(t["key"]), "parents come first")
+
+    def test_task_links_its_pr_and_shows_verified(self) -> None:
+        task = self.t["INIT-SHOP-012/shop-api/TSK-W1-01"]
+        self.assertEqual((task["state"], task["closed"]), ("done", True))
+        self.assertEqual((task["link"]["type"], task["link"]["number"]), ("task-pr", 31))
+        self.assertEqual(task["attributes"]["verified"],
+                         {"actor": "qa-ana", "actor-type": "human", "at": "2026-12-07T09:10:00Z",
+                          "label": "task/verified"})
+        self.assertIn("<!-- prayog-board: INIT-SHOP-012/shop-api/TSK-W1-01 -->", task["body"])
+        self.assertIn("https://github.com/org/shop-api/pull/31", task["body"])
+        open_task = self.t["INIT-SHOP-012/shop-api/TSK-W2-01"]
+        self.assertEqual((open_task["state"], open_task["attributes"]), ("in-progress", {"verified": None}))
+
+    def test_wave_state_and_progress_come_from_its_tasks(self) -> None:
+        w1, w2, web = (self.t[f"INIT-SHOP-012/{k}"] for k in ("shop-api/W1", "shop-api/W2", "shop-web/W1"))
+        self.assertEqual((w1["state"], w1["progress"]), ("done", {"total": 2, "done": 2, "verified": 2}))
+        self.assertIn("2 of 2 tasks done, 2 verified.", w1["body"])
+        self.assertEqual((w2["state"], web["state"]), ("in-progress", "in-progress"))
+        self.assertEqual(web["progress"], {"total": 1, "done": 0, "verified": 1})
 
     def test_the_same_plan_twice_is_identical(self) -> None:
-        self.assertEqual(self.plan(["prd", "spec"]), self.plan(["prd", "spec"]))
+        self.assertEqual(shop(), shop())
 
-    def test_spec_gate_without_a_manifest_and_bad_sources(self) -> None:
-        _, errs = self.plan(["prd", "spec"], manifests=())
-        self.assertTrue(any(e.startswith("no-ticket") for e in errs))
+    def test_done_at_closure_after_every_repo_integrates(self) -> None:
+        f = facts("INIT-SHOP-012")
+        f["repos"]["org/shop-api"].append("integrate")
+        self.assertEqual(by_key(shop(f)[0])["INIT-SHOP-012"]["state"], "in-progress")
+        f["reached"] += ["release", "closure"]
+        self.assertEqual(by_key(shop(f)[0])["INIT-SHOP-012"]["state"], "done")
+
+    def test_before_the_spec_gate_only_the_item(self) -> None:
+        out, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {"reached": ["prd"]}, PRD, SHOP)
+        self.assertEqual(errs, [])
+        self.assertEqual([(t["key"], t["state"]) for t in out["tickets"]], [("INIT-SHOP-012", "planned")])
+        out, _ = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {}, PRD, SHOP)
+        self.assertEqual(out["tickets"], [])
+
+
+class ShortcutBugTest(unittest.TestCase):
+    def test_single_task_bug_is_a_shortcut_and_closes(self) -> None:
+        out, errs = bug()
+        self.assertEqual(errs, [])
+        self.assertEqual(out["flow"], "shortcut")
+        self.assertEqual([(t["key"], t["state"], t["closed"]) for t in out["tickets"]],
+                         [("BUG-031", "done", True), ("BUG-031/shop-api/W1", "done", True),
+                          ("BUG-031/shop-api/TSK-W1-01", "done", True)])
+        self.assertIsNone(out["tickets"][0]["title"], "no PRD: the intake issue keeps its title")
+        self.assertEqual(out["tickets"][0]["labels"], ["kind/bug"])
+
+    def test_a_feature_flow_override_waits_for_the_wave(self) -> None:
+        out, _ = bug(flow="feature")
+        self.assertEqual(out["flow"], "feature")
+        self.assertEqual(by_key(out)["BUG-031/shop-api/W1"]["state"], "in-progress")
+
+    def test_only_steps_on_the_kind_path_count(self) -> None:
+        out, errs = bug({"reached": ["triage-item", "release"]})  # release is not on the bug path
+        self.assertEqual(errs, [])
+        self.assertEqual([(t["key"], t["state"]) for t in out["tickets"]], [("BUG-031", "planned")])
+        self.assertNotIn("release", board_plan.kind_path(pm.contract(), "bug"))
+        self.assertIn("task-pr-action", board_plan.kind_path(pm.contract(), "bug"))
+
+
+class OverlaysTest(unittest.TestCase):
+    def test_an_open_stop_blocks_every_open_ticket(self) -> None:
+        f = facts("INIT-SHOP-012")
+        f["stops"] = [STOP]
+        t = by_key(shop(f)[0])
+        self.assertEqual(t["INIT-SHOP-012"]["state"], "blocked")
+        self.assertEqual(t["INIT-SHOP-012/shop-api/TSK-W2-01"]["state"], "blocked")
+        self.assertEqual(t["INIT-SHOP-012/shop-api/W1"]["state"], "done")
+        f["stops"] = [dict(STOP, status="resolved")]
+        self.assertEqual(by_key(shop(f)[0])["INIT-SHOP-012"]["state"], "in-progress")
+
+    def test_hold_marks_every_ticket_held_without_moving_it(self) -> None:
+        f = facts("INIT-SHOP-012")
+        f["hold"] = True
+        out, _ = shop(f)
+        self.assertTrue(out["held"] and all(t["held"] for t in out["tickets"]))
+        self.assertEqual([t["state"] for t in out["tickets"]], [t["state"] for t in shop()[0]["tickets"]])
+
+    def test_stopped_stops_what_is_not_done(self) -> None:
+        f = facts("INIT-SHOP-012")
+        f["stopped"] = True
+        t = by_key(shop(f)[0])
+        self.assertEqual((t["INIT-SHOP-012"]["state"], t["INIT-SHOP-012"]["closed"]), ("stopped", True))
+        self.assertEqual(t["INIT-SHOP-012/shop-api/W1"]["state"], "done")
+
+
+class FindingsTest(unittest.TestCase):
+    def test_bad_facts(self) -> None:
+        f = facts("INIT-SHOP-012")
+        f["reached"].append("not-a-step")
+        f["tickets"]["INIT-SHOP-012/shop-api/TSK-W9-01"] = {"reached": []}
+        f["tickets"]["INIT-SHOP-012/shop-web/TSK-W1-01"]["verified"] = {"actor": "qa-ben"}
+        f["stops"] = [{"item": "INIT-SHOP-012"}]
+        _, errs = shop(f)
+        self.assertEqual(len(errs), 4, errs)
+        self.assertTrue(all(e.startswith("bad-facts") for e in errs))
+
+    def test_no_ticket_without_a_manifest(self) -> None:
+        _, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", facts("INIT-SHOP-012"), PRD,
+                                  [(API, "org/shop-api")])
+        self.assertTrue(any(e.startswith("no-ticket: org/shop-web") for e in errs), errs)
+
+    def test_bad_sources(self) -> None:
+        _, errs = board_plan.plan("INIT-SHOP-099", "initiative", "org/shop-meta", {}, PRD)
+        self.assertTrue(errs[0].startswith("bad-source"))
+        _, errs = board_plan.plan("INIT-SHOP-012", "nope", "org/shop-meta", {}, PRD)
+        self.assertTrue(errs[0].startswith("bad-source: unknown kind"))
+        _, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {}, PRD, [(BUG, "org/shop-api")])
+        self.assertTrue(errs[0].startswith("bad-source"))
         with tempfile.TemporaryDirectory() as d:
-            bad = Path(d) / "INIT-FX-030.md"
+            bad = Path(d) / "INIT-SHOP-012.md"
             shutil.copy(PRD, bad)
             bad.write_text(bad.read_text(encoding="utf-8").replace("## summary", "## nothing"), encoding="utf-8")
-            _, errs = board_plan.plan("INIT-FX-030", bad, [], ["prd"])
-            self.assertTrue(any(e.startswith("bad-source") for e in errs))
+            _, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {}, bad)
+            self.assertTrue(errs[0].startswith("bad-source"))
+
+    def test_a_manifest_before_the_spec_gate_must_pass_spec_lint(self) -> None:
+        base = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
+        out, errs = board_plan.plan("INIT-FX-030", "initiative", "org/fx-meta",
+                                    {"reached": ["prd"], "repos": {"org/fx-api": ["spec"]}},
+                                    base / "fx-meta/docs/prd/INIT-FX-030.md",
+                                    [(base / "fx-api/docs/spec/INIT-FX-030/manifest.yaml", "org/fx-api")])
+        self.assertEqual(errs, [])
+        self.assertIn("INIT-FX-030/fx-api/TSK-W1-02", out["repos"]["org/fx-api"])
+
+
+class GenericTicketTypesTest(unittest.TestCase):
+    """Ticket types come from the lock alone: renamed types and a fourth level plan with no code change."""
+
+    def toy_lock(self) -> dict:
+        lock = copy.deepcopy(pm.contract())
+        b = lock["board"]
+        ren = {"item": "epic", "wave": "sprint", "task": "story"}
+        tickets = {}
+        for old, spec in b["tickets"].items():
+            spec = dict(spec, key=spec["key"].replace("{wave}", "{sprint}").replace("{task}", "{story}"),
+                        title=spec["title"].replace("{wave}", "{sprint}").replace("{task}", "{story}"))
+            if spec.get("parent"):
+                spec["parent"] = ren[spec["parent"]]
+            tickets[ren[old]] = spec
+        tickets["sprint"]["key"] = "{id}/{repo}/S{sprint}"
+        tickets["story"]["attributes"] = ["checked"]
+        tickets["file"] = {"repo_role": "service", "source": "work-manifest", "key": "{id}/{repo}/{story}/{path}",
+                           "title": "{story} touches {path}", "parent": "story"}
+        b["tickets"] = tickets
+        b["derive"] = {ren[k]: v for k, v in b["derive"].items()} | {"file": {"spec": "planned"}}
+        lock["labels"] = lock["labels"] + [{"name": "story/checked"}]
+        return lock
+
+    def test_a_toy_ticket_tree_plans(self) -> None:
+        f = {"reached": ["triage-item"], "repos": {"org/shop-api": ["spec"]},
+             "tickets": {"BUG-031/shop-api/TSK-W1-01": {"reached": ["task-pr-action"],
+                                                        "checked": {"actor": "a", "at": "t"}}}}
+        with mock.patch.object(board_plan.pm, "contract", return_value=self.toy_lock()):
+            out, errs = bug(f)
+        self.assertEqual(errs, [])
+        self.assertEqual([(t["kind"], t["key"], t["state"]) for t in out["tickets"]], [
+            ("epic", "BUG-031", "in-progress"),
+            ("sprint", "BUG-031/shop-api/S1", "in-progress"),
+            ("story", "BUG-031/shop-api/TSK-W1-01", "in-progress"),
+            ("file", "BUG-031/shop-api/TSK-W1-01/src/api/suggest.py", "planned")])
+        self.assertEqual(out["tickets"][2]["attributes"]["checked"]["label"], "story/checked")
+        self.assertEqual(out["tickets"][3]["parent"], "BUG-031/shop-api/TSK-W1-01")
+
+    def test_the_script_names_no_ticket_type(self) -> None:
+        code = (ROOT / "scripts" / "board_plan.py").read_text(encoding="utf-8").split('"""', 2)[2]
+        # record fields read with .get() (a stop's `item`, a manifest's `initiative`) are not ticket types
+        self.assertEqual(re.findall(r"""(?<!get\()["'](?:item|wave|task|initiative)["']""", code), [])
 
 
 if __name__ == "__main__":

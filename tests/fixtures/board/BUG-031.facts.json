@@ -1,0 +1,32 @@
+{
+  "reached": [
+    "triage-item"
+  ],
+  "repos": {
+    "org/shop-api": [
+      "spec",
+      "integrate"
+    ]
+  },
+  "tickets": {
+    "BUG-031/shop-api/TSK-W1-01": {
+      "reached": [
+        "task-pr-action",
+        "task"
+      ],
+      "link": {
+        "number": 41,
+        "url": "https://github.com/org/shop-api/pull/41",
+        "state": "merged"
+      },
+      "verified": {
+        "actor": "qa-ana",
+        "actor-type": "human",
+        "at": "2026-12-07T12:00:00Z"
+      }
+    }
+  },
+  "hold": false,
+  "stopped": false,
+  "stops": []
+}

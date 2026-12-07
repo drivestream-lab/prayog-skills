@@ -1,0 +1,140 @@
+{
+  "apiVersion": "prayog/v1",
+  "kind": "WorkManifest",
+  "initiative": "INIT-SHOP-012",
+  "area": "search",
+  "stamp": {
+    "contract-version": "3",
+    "skill": "write-spec",
+    "lane": "spec",
+    "role": "tech-lead"
+  },
+  "work": [
+    {
+      "wave": 1,
+      "tasks": [
+        {
+          "id": "TSK-W1-01",
+          "title": "suggest endpoint GET /suggest",
+          "kind": "feature",
+          "implements": [
+            "REQ-01"
+          ],
+          "files": [
+            {
+              "path": "src/api/suggest.py",
+              "action": "modify"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour",
+              "interfaces"
+            ],
+            "adrs": [],
+            "code-paths": [
+              "src/api/suggest.py"
+            ]
+          },
+          "depends_on": [],
+          "exit": {
+            "criteria": [
+              "the acceptance tests for these REQs pass"
+            ],
+            "proof": {
+              "kind": "unit",
+              "command": "pytest tests/unit",
+              "expected": "all pass"
+            }
+          }
+        },
+        {
+          "id": "TSK-W1-02",
+          "title": "suggestion cache",
+          "kind": "feature",
+          "implements": [
+            "REQ-03"
+          ],
+          "files": [
+            {
+              "path": "src/api/cache.py",
+              "action": "modify"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour",
+              "interfaces"
+            ],
+            "adrs": [],
+            "code-paths": [
+              "src/api/cache.py"
+            ]
+          },
+          "depends_on": [
+            "TSK-W1-01"
+          ],
+          "exit": {
+            "criteria": [
+              "the acceptance tests for these REQs pass"
+            ],
+            "proof": {
+              "kind": "unit",
+              "command": "pytest tests/unit",
+              "expected": "all pass"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "tasks": [
+        {
+          "id": "TSK-W2-01",
+          "title": "rate limit on /suggest",
+          "kind": "feature",
+          "implements": [
+            "REQ-02"
+          ],
+          "files": [
+            {
+              "path": "src/api/suggest.py",
+              "action": "modify"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour",
+              "interfaces"
+            ],
+            "adrs": [],
+            "code-paths": [
+              "src/api/suggest.py"
+            ]
+          },
+          "depends_on": [],
+          "exit": {
+            "criteria": [
+              "the acceptance tests for these REQs pass"
+            ],
+            "proof": {
+              "kind": "unit",
+              "command": "pytest tests/unit",
+              "expected": "all pass"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
