@@ -135,46 +135,36 @@ optional rubric modules chosen from the service catalogue's service type —
 architecture: rows with ids, declared items, coverage checked by the
 validator.
 
-## PM lane (pilot, complete)
+## Lanes in the contract
 
-| Skill | Declares | Validator | Judged by |
-|---|---|---|---|
-| `/write-outline` | outline manifest: shapes, adjacent, exposures, thresholds, parked, challenge, questions | `outline_lint.py` | `/run-readiness` V2 / H1 (carried into the PRD) |
-| `/write-prd` | PRD manifest: id graph, negative paths, success, nfr, adjacent, exposures, assumptions, decisions, promote | `prd_lint.py` | `/run-readiness` R / V / H1 |
-| `/run-readiness` | report manifest: rows with quotes, red team, recommend | `readiness_lint.py` (+ `questions_lint.py`) — recomputes handover and the next step | the PM at promote; Phase 4 evals |
-| `/sign-gate` prd | — (reads the manifests) | `prd_gate.py` — refusals and drop paths; `walk_check.py prd {id}` — the walk record from the files | — |
+Which skills each lane runs, who runs them and which skill judges them are the
+contract's `lanes` (`delivery-contract.yaml`); each skill's validator is its
+node's `validator` in `workflow.yaml`, and each gate's script is `gates.<g>.script`
+([gate-script.md](gate-script.md)). `scripts/check.py <step-or-gate> <id>` runs
+exactly that validator, so a person and an agent get the same verdict.
 
-Shared modules: `references/ids.md` (every id prefix, generated from the
-contract's `ids`; ids carry their name on first mention),
-`references/question-message.md` (every request for input,
-and resuming at the first unanswered question), `references/next-step.md`
-(how every run ends), `references/escalation.md` (round ledger, loop caps and
-the way out of an exhausted loop, with accepted risks as the gate's second
-key), `references/unblock.md` (every stuck state, its owner and its way out),
-this file. Downstream lanes follow the same four layers.
+Shared modules, cited by path from every lane:
+[ids.md](ids.md) (every id prefix, generated from the contract's `ids`; ids
+carry their name on first mention), [question-message.md](question-message.md)
+(every request for input, and resuming at the first unanswered question),
+[next-step.md](next-step.md) (how every run ends),
+[escalation.md](escalation.md) (round ledger, loop caps and the way out of an
+exhausted loop, with accepted risks as the gate's second key),
+[unblock.md](unblock.md) (every stuck state, its owner and its way out),
+[stop.md](stop.md) (the stop comment, record and resume),
+[forge-reads.md](forge-reads.md) (forge commands), and this file.
 
-## Spec lane
+**Ending a run.** Every skill ends as [next-step.md](next-step.md) says: one
+line saying what the run produced, then the validator's `Next:` / `Also:` /
+`Notes:` lines verbatim (derived from the validated manifest `handoff` and the
+workflow), then, at a pull-request step only, the forge baton with every
+placeholder filled.
 
-Runs on each **service** repo after the prd gate. `/ground-prd` takes the
-approved PRD from a meta clone beside the repo **or** from the merged PRD pull
-request (no clone needed) and writes a read-only snapshot,
+**Service lanes read a snapshot.** On each service repo after the prd gate,
+`/ground-prd` takes the approved PRD from a meta clone beside the repo **or**
+from the merged PRD pull request and writes a read-only snapshot,
 `docs/grounding/{id}/prd.md`; every later step reads that snapshot. The repo's
 layout (`source_roots`, `adr_dir`) comes from its profile through the lock.
-
-| Skill | Persona | Declares | Validator | Judged by |
-|---|---|---|---|---|
-| `/ground-prd` | tech-lead | grounding manifest: each PRD CAP/REQ in or out with as-built evidence, every open item routed (product / domain / engineering / auto-fix), PRD escapes, verdict | `ground_lint.py` (+ `questions_lint.py`) — coverage of the PRD ids, cited paths exist, routes, verdict and outcome derived | `/review-spec` S2 |
-| `/write-spec` | tech-lead (decides ADRs through questions) | spec manifest: traces REQ → behaviour → task → acceptance, interfaces per contract, engineering decisions and ADR dispositions; the work-manifest | `spec_lint.py` (+ `adr_lint.py` for every ADR) | `/review-spec` S1–S10 |
-| `/write-tests` | quality-engineer | test-cases manifest: given / when / then at the boundary for every acceptance item and task proof — no code; `/build-task` turns each case into a test first | `tests_lint.py` | `/review-spec` S5 |
-| `/review-spec` | tech-lead, not the author, fresh context | review manifest: rows with quotes, recommendation with numbered reasons | `review_lint.py` — rows complete, next step derived | the design decider at the spec gate |
-| `/sign-gate` spec | — | — | `spec_gate.py` + `walk_check.py spec {id}` | — |
-
-**Ending a run.** Every spec-lane skill ends as
-`references/next-step.md` says: one line saying what the run produced, then
-the validator's `Next:` / `Also:` / `Notes:` lines verbatim — derived from the
-validated manifest `handoff` and the workflow — then, at a pull-request step
-only, the forge baton with every placeholder filled.
-
 Engineering decisions stay in the lane: only items routed `product` or
-`domain` go to the PM. ADRs follow MADR 4.0 (see
-`skills/write-spec/references/adr.md`).
+`domain` go to the PM. ADRs follow MADR 4.0
+(`skills/write-spec/references/adr.md`).

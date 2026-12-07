@@ -20,10 +20,12 @@ policy and keeps its own record (see [A programme's own adoption](#a-programmes-
 
 ## Curated community skills
 
-| Skill | Mode | Upstream | Pin | License | Why |
-|-------|------|----------|-----|---------|-----|
-| `test-driven-development` | vendor | [obra/superpowers](https://github.com/obra/superpowers/tree/v7.0.2/skills/test-driven-development) | `v7.0.2` = `22f0b463e7a5e579904dd6211a520321035526f7` | MIT | Self-contained red-green-refactor discipline; gate-neutral; fits build-task's test-first loop |
-| `two-axis-review` | wrapper | [mattpocock/skills](https://github.com/mattpocock/skills/tree/v1.3.2/skills/engineering/code-review) `code-review` | `v1.3.2` = `d1478fcb140db0b93c0c8df17bcfd311844749d0` | MIT | Standards and Spec reviewed apart. Wrapped: upstream needs its own tracker setup and has no rule against approving; the wrapper makes it findings-only and reads the item's spec and task record |
+Pins, licenses and review notes are in the registry (§5).
+
+| Skill | Mode | Upstream | Why |
+|-------|------|----------|-----|
+| `test-driven-development` | vendor | [obra/superpowers](https://github.com/obra/superpowers/tree/v7.0.2/skills/test-driven-development) `v7.0.2` | Self-contained red-green-refactor discipline; gate-neutral; fits build-task's test-first loop |
+| `two-axis-review` | wrapper | [mattpocock/skills](https://github.com/mattpocock/skills/tree/v1.3.2/skills/engineering/code-review) `code-review` `v1.3.2` | Standards and Spec reviewed apart. Wrapped: upstream needs its own tracker setup and has no rule against approving; the wrapper makes it findings-only and reads the item's spec and task record |
 
 Considered and not chosen for code review: obra/superpowers
 `requesting-code-review` (MIT; tied to that pack's plan files and sub-agent
@@ -92,38 +94,14 @@ records the outcome in `review.notes`:
 
 ### 5. Record
 
-One entry per skill in `skills/community/registry.yaml`:
-
-```yaml
-schema_version: 1
-license_allow: [MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC]
-skills:
-  - name: test-driven-development      # folder under skills/community/, the mount name
-    mode: vendor                       # vendor | wrapper
-    upstream:
-      repo: owner/name
-      tag: v1.2.3                      # for people
-      commit: <40-char sha>            # the pin
-      license: MIT                     # SPDX id, on license_allow
-      url: https://github.com/owner/name/tree/v1.2.3/skills/<skill>
-    files:                             # local path (under the folder): upstream path
-      SKILL.md: skills/<skill>/SKILL.md
-      LICENSE: LICENSE
-    blobs:                             # local path: git blob id at commit
-      SKILL.md: <sha1>
-      LICENSE: <sha1>
-    review:
-      reviewed: 2026-12-07
-      by: skills maintainers
-      gate_neutral: true
-      notes: what it does, what it touches, why it fits, the eval walk
-    status: active                     # active | deprecated
-```
-
-`scripts/prove_community.py` (in `scripts/prove.sh`) checks every entry and
-that every folder under `skills/community/` has one. The product-free prompt
-scan skips vendored files (they are third-party text, pinned by blob id) and
-still scans a wrapper's own `SKILL.md`.
+One entry per skill in
+[`skills/community/registry.yaml`](../skills/community/registry.yaml); its
+header comment defines every field (upstream repo, tag and commit, license,
+files, blob ids, review, status). `scripts/prove_community.py` (in
+`scripts/prove.sh`) checks every entry and that every folder under
+`skills/community/` has one. The product-free prompt scan skips vendored files
+(third-party text, pinned by blob id) and still scans a wrapper's own
+`SKILL.md`.
 
 ### 6. Mount
 
@@ -140,10 +118,9 @@ community_skills:
     skill: two-axis-review
 ```
 
-launchpad pins the source as a submodule under `.harness/community/` and links
-`skills/**/{skill}/` into the agent runtime folders. Mount the curated copy at
-the same release as the core pin, so the review that shipped with that
-release is the one in force.
+Mount the curated copy at the same release as the core pin, so the review
+that shipped with that release is the one in force. launchpad checks each pin
+before it changes anything (its `docs/SCHEMA.md`, `community_skills`).
 
 ### 7. Update
 

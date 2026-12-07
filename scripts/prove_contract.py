@@ -619,7 +619,7 @@ def prove_guide(errors: list[str]) -> None:
 
 
 def prove_front_doors(errors: list[str]) -> None:
-    """README and overview are greenfield v3 (no v2 delta: v3 carries no migration)."""
+    """README is greenfield v3 (no v2 delta: v3 carries no migration); docs/overview.md stays deleted."""
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for needle in ("sdd-delivery/v3", "/write-outline", "Claude Code"):
@@ -632,11 +632,8 @@ def prove_front_doors(errors: list[str]) -> None:
         if banned in readme:
             fail(f"README.md must stay greenfield (found {banned})", errors)
 
-    overview = (ROOT / "docs" / "overview.md").read_text(encoding="utf-8")
-    if "skills/{name}" not in overview and "skills/{name}/" not in overview:
-        fail("overview.md must name skills/{name}/", errors)
-    if "human-checkpoint" in overview or "wave-accepted" in overview:
-        fail("overview.md must stay greenfield v3", errors)
+    if (ROOT / "docs" / "overview.md").exists():
+        fail("docs/overview.md is retired: README and docs/guide.md say what the repo is", errors)
 
 
 def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
@@ -1056,7 +1053,7 @@ def main() -> int:
     print("PASS  initiative workflow uses v3 blocks and named skills; build-task → task → close-wave → integrate")
     print("PASS  gates, kind flows, task gates, wave sign-off, autonomy and governance agree")
     print("PASS  docs/guide.md names v3 skills, Claude Code, github, REVIEWERS")
-    print("PASS  README and overview are greenfield v3")
+    print("PASS  README is greenfield v3; no overview doc")
     print("PASS  records field lists and schema fixtures")
     print("PASS  artifact lifecycle walk-time vs keep-on-integration vs evidence-off-tree")
     print("PASS  close is sign-gate, no purge command, fold tests into domain-tests")

@@ -112,6 +112,6 @@ Each refusal names the repair, from `receipts.repair`:
 
 ## Adding a gate
 
-See docs/guide.md § Extending the workflow: declare the gate in `gates:`, put
+See docs/README.md § Extending the workflow: declare the gate in `gates:`, put
 it on a kind graph, and give it a script with the interface above when it
 judges anything beyond its walk and signed artifacts.

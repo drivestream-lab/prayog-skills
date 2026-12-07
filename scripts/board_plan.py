@@ -56,7 +56,7 @@ Prints JSON {"schema_version": 2, "id", "kind", "flow", "held", "repos":
 {owner/name: [key…]}, "tickets": [{key, kind, repo_role, repo, adopt, title,
 body, labels, parent, state, closed, held, link, attributes, progress}]} on
 stdout (parents before children) — a supported, versioned interface
-(docs/guide.md § Board plan). Exit 0, or 1 with findings:
+(docs/README.md § Board plan). Exit 0, or 1 with findings:
   bad-source   the PRD is another item's or fails prd_lint; a work-manifest fails spec_lint
                (before the spec gate) or is not this item's signed manifest (after it);
                an unknown kind
@@ -78,7 +78,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 MARK = "<!-- prayog-board: {key} -->"
-SCHEMA_VERSION = 2  # the output is a supported interface for walkers (docs/guide.md § Board plan)
+SCHEMA_VERSION = 2  # the output is a supported interface for walkers (docs/README.md § Board plan)
 DONE, STOPPED = "done", "stopped"  # the board.states the overlays name; plan() checks them against the lock
 INTAKE, MANIFEST = "intake", "work-manifest"  # the ticket sources this script can read
 
