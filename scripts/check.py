@@ -42,6 +42,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 SCHEMA_VERSION = 1
+# the artifacts a gate signs — each must be stamped for the repo it is in
+GATE_ARTIFACTS = {"prd": ["docs/prd/{id}.md"],
+                  "spec": ["docs/grounding/{id}/report.md", "docs/spec/{id}/spec.md",
+                           "docs/spec/{id}/test-cases.md", "docs/spec/{id}/review.md"]}
 
 
 def _finding(e: str) -> dict:
@@ -115,6 +119,10 @@ def check_gate(node: str, iid: str, repo: Path) -> dict:
     w = walk_check.walk(root, iid) if node == "prd" else walk_check.walk_spec(repo, iid)
     findings = list(dict.fromkeys(f for ch in w.get("checks") or [] for f in ch.get("findings") or []))
     refuse, drop = gate_mod.gate(root, iid)
+    for rel in GATE_ARTIFACTS.get(node, []):
+        p = repo / rel.format(id=iid)
+        if p.is_file():
+            refuse += _wrong_repo(p, repo)
     drop = [str(Path(d).resolve().relative_to(repo)) + ("/" if str(d).endswith("/") else "")
             if Path(d).is_absolute() and Path(d).resolve().is_relative_to(repo) else str(d) for d in drop]
     findings = list(dict.fromkeys(findings + refuse))

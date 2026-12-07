@@ -7,6 +7,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — forge gate re-run findings
+
+- **`/sync-board` finds tickets by listing, never by search** (R01): GitHub's
+  search index lags behind writes, so a re-run seconds later duplicated the
+  ticket it had just created.
+- **The gates check repo stamps** (R02): `check.py prd` / `spec` fail
+  `wrong-repo` when a signed artifact is stamped for another repo, so a gate is
+  never greener than its own steps. A PRD source the spec gate cannot compare
+  (meta clone not beside the repo) is `prd-source-unchecked` with the fix, not
+  a silent skip.
+- **`attest.py`** (R06) fills the whole stamp from sign-gate § Stamp (version,
+  profile, kind, repo, role, lane) and refuses an unclean tree, a HEAD that is
+  not the pull request's head, and a spec attestation with no `--upstream`.
+
 ### Changed — drop, then sign: one approval per gate (forge gate FG-01)
 
 - Pushing the drop after the attestation dismissed the attested Approve
