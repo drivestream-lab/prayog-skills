@@ -92,7 +92,8 @@ ITEM_CHECKS = (  # (candidate manifest list, report check list, match keys, find
 )
 
 
-def lint(path: Path, post_promote: bool = False) -> list[str]:
+def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> list[str]:
+    post_promote = post_promote or gate is not None  # checked in a gate's walk: the candidates were dropped at promote
     text = path.read_text(encoding="utf-8")
     secs = pm.sections(text)
     errs: list[str] = [f"missing-section: {s}" for s in SECTIONS if s not in secs]
@@ -320,6 +321,42 @@ def lint(path: Path, post_promote: bool = False) -> list[str]:
 
 def after_pass(path: Path) -> list[str]:
     return pm.ending(path, SKILL, path.parent.name)
+
+
+def record(path: Path, item: str, repo: Path, checks: list[dict]) -> dict:
+    """The PM walk record (walk_check): questions and rounds, candidates scored, red team, the promote
+    decision (recommended, chosen, override, the PM's why), and owner decisions made by their owner."""
+    docs = path.resolve().parents[2]
+    live, cand_dir = docs / "prd" / f"{item}.md", docs / "prd" / item
+    outline, qfile = docs / "outline" / f"{item}.md", path.parent / "questions.md"
+
+    def man(p: Path) -> dict:
+        return (pm.manifest(p.read_text(encoding="utf-8"))[0] or {}) if p.is_file() else {}
+    om, rm = man(outline), man(path)
+    blocks = pm.question_blocks(qfile.read_text(encoding="utf-8")) if qfile.is_file() else []
+    rounds = {q["fields"].get("round") for q in blocks if q["fields"].get("round")}
+    rec = rm.get("recommend") if isinstance(rm.get("recommend"), dict) else {}
+    pdec = rm.get("promote_decision") if isinstance(rm.get("promote_decision"), dict) else None
+    rt = rm.get("red_team") if isinstance(rm.get("red_team"), dict) else {}
+    prd = live if live.is_file() else max(cand_dir.glob("*.md"), key=lambda p: int(p.stem) if p.stem.isdigit() else 0,
+                                          default=Path("/nonexistent"))
+    owner = [d for d in man(prd).get("decisions") or []
+             if isinstance(d, dict) and (pm.decision_kind(d.get("kind", "")) or {}).get("ask") == "always"]
+    return {
+        "outline_questions": len(om.get("questions") or []),
+        "readiness_questions": len(blocks),
+        "readiness_rounds": len(rounds),
+        "candidates_scored": len(rm.get("candidates") or []),
+        "red_team": rt.get("verdict"),
+        "recommend": {"action": rec.get("action"), "n": rec.get("n")},
+        "promote": None if pdec is None else {
+            "chosen_n": pdec.get("chosen_n"),
+            "override": pdec.get("chosen_n") != rec.get("n"),
+            "why": pdec.get("why"),
+            "answers": len(pdec.get("answers") or []),
+        },
+        "owner_decisions": {"total": len(owner), "made_by_owner": sum(pm.owner_decided(d) for d in owner)},
+    }
 
 
 def main(argv: list[str]) -> int:

@@ -1,0 +1,12 @@
+[
+  {"name": "the receipt holds", "attested": true, "dropped": true, "merged_head": "attested", "edits": [], "expect": null},
+  {"name": "merged without a gate", "attested": false, "dropped": true, "merged_head": "attested", "edits": [],
+   "expect": "missing-receipt"},
+  {"name": "edited after a gate", "attested": true, "dropped": true, "merged_head": "attested",
+   "edits": [{"file": "docs/spec/INIT-FX-030/test-cases.md", "append": "\nA case added after the sign.\n"}],
+   "expect": "stale-receipt"},
+  {"name": "admin bypass", "attested": true, "dropped": true, "merged_head": "later", "edits": [],
+   "expect": "bypassed-receipt"},
+  {"name": "papers not dropped", "attested": true, "dropped": false, "merged_head": "attested", "edits": [],
+   "expect": "undropped-papers"}
+]

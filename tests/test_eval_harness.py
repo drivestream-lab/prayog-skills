@@ -178,21 +178,21 @@ class ItemIdTest(unittest.TestCase):
 
 class WalkCheckTest(unittest.TestCase):
     def test_post_promote_record(self) -> None:
-        w = walk_check.walk(ROOT / "tests/fixtures/walk/post-promote/docs", "INIT-FX-030")
+        w = walk_check.walk("prd", "INIT-FX-030", ROOT / "tests/fixtures/walk/post-promote")
         self.assertTrue(w["pass"], w)
-        self.assertEqual(w["phase"], "post-promote")
+        self.assertEqual(w["phase"], "at the prd gate")
         self.assertEqual(w["record"]["promote"]["chosen_n"], 1)
         self.assertFalse(w["record"]["promote"]["override"])
 
     def test_report_joins_walk_records(self) -> None:
         import contextlib, io, types
         with tempfile.TemporaryDirectory() as d:
-            w = walk_check.walk(ROOT / "tests/fixtures/walk/post-promote/docs", "INIT-FX-030")
+            w = walk_check.walk("prd", "INIT-FX-030", ROOT / "tests/fixtures/walk/post-promote")
             (Path(d) / "walk.json").write_text(json.dumps(w), encoding="utf-8")
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 run_evals.cmd_report(types.SimpleNamespace(dir=d))
-            self.assertIn("| INIT-FX-030 | post-promote | ✅ |", buf.getvalue())
+            self.assertIn("| INIT-FX-030 | at the prd gate | ✅ |", buf.getvalue())
 
 
 if __name__ == "__main__":

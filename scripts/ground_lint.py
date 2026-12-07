@@ -231,6 +231,110 @@ def after_pass(path: Path) -> list[str]:
                         questions=f"docs/grounding/{own}/questions.md") + pm.handoff_line(SKILL, outcome, path)
 
 
+def record(path: Path, item: str, repo: Path, checks: list[dict]) -> dict:
+    """The spec-lane walk record (walk_check): the grounding verdict, PRD ids in scope, open items by
+    route, questions, decisions by disposition and ADRs, waves and tasks, test cases, the review's
+    action and failed rows, the review loop, counterparts, and where the lane stands (state, unblock)."""
+    sdir = repo / "docs" / "spec" / item
+    spec, review, cov = sdir / "spec.md", sdir / "review.md", sdir / "test-cases.md"
+
+    def man(p: Path) -> dict:
+        return (pm.manifest(p.read_text(encoding="utf-8"))[0] or {}) if p.is_file() else {}
+    gm, sm, cm, rm = (man(p) for p in (path, spec, cov, review))
+    wm = pm.json_doc(sdir / "manifest.yaml")[0] or {}
+    qs = [b for q in (path.parent / "questions.md", sdir / "questions.md") if q.is_file()
+          for b in pm.question_blocks(q.read_text(encoding="utf-8"))]
+    routes: dict[str, int] = {}
+    for it in gm.get("items") or []:
+        routes[it.get("route")] = routes.get(it.get("route"), 0) + 1
+    disp: dict[str, int] = {}
+    for d in sm.get("decisions") or []:
+        disp[d.get("disposition")] = disp.get(d.get("disposition"), 0) + 1
+    rows = rm.get("rows") or {}
+    state, unblock = spec_state(repo, item, checks, gm, sm, rm)
+    return {
+        "grounding_verdict": gm.get("verdict"),
+        "reqs_in": sum(1 for r in gm.get("reqs") or [] if r.get("verdict") == "in"),
+        "reqs_total": len(gm.get("reqs") or []),
+        "items_by_route": routes,
+        "questions": len(qs),
+        "decisions_by_disposition": disp,
+        "adrs": [d.get("adr") for d in sm.get("decisions") or [] if d.get("adr")],
+        "waves": len(wm.get("work") or []),
+        "tasks": sum(len(w.get("tasks") or []) for w in wm.get("work") or []),
+        "test_cases": len(cm.get("cases") or []),
+        "negative_cases": sum(1 for c in cm.get("cases") or [] if c.get("path") == "negative"),
+        "review": (rm.get("recommend") or {}).get("action"),
+        "state": state,
+        "unblock": unblock,
+        "review_round": rm.get("round"),
+        "round_cap": pm.loop_cap("review-spec"),
+        "escalation": (rm.get("escalation") or {}).get("choice"),
+        "accepted_risks": len(((rm.get("escalation") or {}).get("accepted")) or []),
+        "counterparts": counterparts(repo, item, gm),
+        "failed_rows": sorted(k for k, v in rows.items() if isinstance(v, dict) and v.get("verdict") == "FAIL"),
+    }
+
+
+def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm: dict) -> tuple[str, str]:
+    """Where the spec lane stands and the one-line way out (references/unblock.md)."""
+    findings = [f for c in checks for f in c["findings"]]
+    gq = repo / "docs" / "grounding" / iid / "questions.md"
+    sq = repo / "docs" / "spec" / iid / "questions.md"
+
+    def open_in(path: Path) -> bool:
+        return path.is_file() and any(b["fields"].get("blocks", "").lower() == "true" and not b["fields"].get("answer")
+                                      for b in pm.question_blocks(path.read_text(encoding="utf-8")))
+    ground = next((c["findings"] for c in checks if c["check"] == Path(__file__).stem), [])
+    if not gm or any(f.startswith("ungrounded-prd") for f in ground):
+        return "no approved PRD", f"merge the PRD on meta, or run /ground-prd {iid} with the merged pull request"
+    if any("stale-prd" in f for f in findings):
+        return "stale PRD", f"re-run /ground-prd {iid}, then the lane from there"
+    if open_in(gq):
+        return "waiting on the product-manager", f"answer the blocking questions in {gq.relative_to(repo)}, then /ground-prd {iid}"
+    if (gm.get("handoff") or {}).get("outcome") == "findings":
+        return "the PRD must change first", f"/write-prd revise-live {iid} in the meta repo, then /ground-prd {iid}"
+    if open_in(sq):
+        return "waiting on the tech-lead", f"answer the blocking questions in {sq.relative_to(repo)}, then /write-spec {iid}"
+    action = (rm.get("recommend") or {}).get("action")
+    if not sm:
+        return "progressing", f"/write-spec {iid}"
+    if not rm:
+        return "progressing", f"/write-tests {iid}, then /review-spec {iid} in a new chat"
+    rnd, cap = rm.get("round") or 1, pm.loop_cap("review-spec")
+    if action == "back-to-pm":
+        return "a product decision in the spec", f"/write-prd revise-live {iid} in the meta repo, then /ground-prd {iid}"
+    if action == "findings":
+        if rnd >= cap and not rm.get("escalation"):
+            return f"review loop exhausted (round {rnd} of {cap})", "answer the escalation question: accept / extend once / upstream / stop"
+        return f"review loop (round {rnd} of {cap})", f"/write-spec {iid} to revise, then /review-spec {iid} in a new chat"
+    if action == "stop":
+        return "stopped", "the PM may split the item"
+    gate = next((c for c in checks if c.get("gate")), None)
+    if gate and not gate["pass"]:
+        return "the gate refuses", gate["findings"][0]
+    return "ready for the spec pull request", "/commit-workspace → /open-pr → /sign-gate spec (design-decider)"
+
+
+def counterparts(repo: Path, iid: str, gm: dict) -> list[str]:
+    """Other programme repos the PRD's contracts name: grounded on the same PRD version?"""
+    prd = pm.approved_prd(repo, iid)
+    if prd is None:
+        return []
+    prd_m = pm.manifest(prd.read_text(encoding="utf-8"))[0] or {}
+    me = repo.name
+    mine = (gm.get("prd_source") or {}).get("sha")
+    out = []
+    for other in pm.other_repos(prd_m, me, gm.get("programme_repos")):
+        g = repo.parent / other / "docs" / "grounding" / iid / "report.md"
+        if not g.is_file():
+            out.append(f"{other}: not grounded here (no clone, or /ground-prd not run)")
+            continue
+        sha = ((pm.manifest(g.read_text(encoding="utf-8"))[0] or {}).get("prd_source") or {}).get("sha")
+        out.append(f"{other}: {'same PRD version' if sha == mine else 'a different PRD version (' + str(sha)[:7] + ')'}")
+    return out
+
+
 def main(argv: list[str]) -> int:
     return pm.run_main(argv, lint, __doc__, after_pass)
 
