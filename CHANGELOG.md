@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.0.0-rc.7] — 2026-12-07
+
+Pre-release for v3 programmes only (sdd-delivery/v3). Programmes on v2 stay on
+v0.5.x. Paired with launchpad v0.5.40-rc.7.
+
 ### Fixed — forge gate re-check findings
 
 - **`/sync-board` reads issues through GraphQL** (GR-01): the REST issue
