@@ -1,0 +1,9 @@
+item: INIT-SHOP-012
+step: task
+finding: "unverified-task: TSK-W1-02 has no task/verified label after the last push"
+next: "a quality engineer verifies TSK-W1-02 and adds task/verified, then re-run /build-task INIT-SHOP-012"
+mention: "@shop/qa"
+actor: shop-agent[bot]
+actor-type: agent
+at: "2026-12-07T10:00:00Z"
+status: open

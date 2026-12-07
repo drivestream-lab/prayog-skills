@@ -12,7 +12,7 @@ except ImportError:
     print("FAIL  PyYAML is required for prove_evals.py")
     sys.exit(1)
 
-from prove_contract import EXPECTED_SKILLS, load_yaml
+from prove_contract import EXPECTED_SKILLS, PENDING, load_yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 MAPPING = ROOT / "reports" / "v3-skill-mapping.yaml"
@@ -260,7 +260,7 @@ def main() -> int:
     contract = load_yaml(contract_path)
     workflow = load_yaml(workflow_path)
     skill_meta = workflow_skill_meta(workflow)
-    for name in sorted(EXPECTED_SKILLS):
+    for name in sorted(EXPECTED_SKILLS - PENDING["skills"] - PENDING["rewrite"]):
         prove_golden(name, contract, skill_meta, errors)
     for name in ADVERSARIAL_REQUIRED:
         prove_adversarial(name, errors)

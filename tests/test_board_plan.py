@@ -22,7 +22,7 @@ class BoardPlanTest(unittest.TestCase):
     def plan(self, reached, manifests=((WM, "org/fx-api"),), stopped=False):
         return board_plan.plan("INIT-FX-030", PRD, list(manifests), reached, stopped)
 
-    def test_initiative_ticket_after_the_prd_gate(self) -> None:
+    def test_item_ticket_after_the_prd_gate(self) -> None:
         tickets, errs = self.plan(["prd"], manifests=())
         self.assertEqual(errs, [])
         self.assertEqual([(t["key"], t["state"], t["closed"]) for t in tickets], [("INIT-FX-030", "planned", False)])
@@ -38,7 +38,7 @@ class BoardPlanTest(unittest.TestCase):
         self.assertIn("<!-- prayog-board: INIT-FX-030/W1 -->", wave["body"])
 
     def test_states_follow_the_latest_step(self) -> None:
-        tickets, _ = self.plan(["prd", "spec", "wave-pr-action", "wave", "closure"])
+        tickets, _ = self.plan(["prd", "spec", "task-pr-action", "task", "wave", "integrate", "closure"])
         self.assertEqual({t["key"]: (t["state"], t["closed"]) for t in tickets},
                          {"INIT-FX-030": ("done", True), "INIT-FX-030/W1": ("done", True)})
         tickets, _ = self.plan(["prd", "spec"], stopped=True)

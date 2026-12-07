@@ -1,4 +1,4 @@
-"""The contract's programme structure (branches, repo layout, reviewers, rulesets) is checked."""
+"""The contract's programme structure (branches, gates, kind flows, task gates, labels, rulesets) is checked."""
 
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ def errors_for(mutate) -> list[str]:
     c = copy.deepcopy(CONTRACT)
     mutate(c)
     errs: list[str] = []
+    prove_contract.prove_contract(c, errs)
     prove_contract.prove_lanes(c, WORKFLOW, errs)
     return errs
 
@@ -32,14 +33,28 @@ class ContractStructureTest(unittest.TestCase):
 
     def test_bad_structures_fail(self) -> None:
         cases = {
-            "merge into a branch role": lambda c: c["merge_gates"]["prd"].update(merge="meta-into-develop"),
+            "{from: a branch kind, into: a branch role}": lambda c: c["gates"]["prd"].update(
+                merge={"from": "work", "into": "develop"}),
+            "does not accept": lambda c: c["gates"]["integrate"]["merge"].update({"from": "task"}),
+            "not a branch kind": lambda c: c["branches"]["roles"]["feature"]["accepts"].append("wave"),
+            "is not a decider": lambda c: c["gates"]["integrate"].update(decider="tech-lead"),
+            "kind_flows covers every kind": lambda c: c["kind_flows"].pop("bug"),
+            "levels are cumulative": lambda c: c["task_gates"]["levels"]["code-owner"].update(needs=["approval"]),
+            "neither a gate id": lambda c: c["artifacts"]["spec"].update({"drop-at": "last-wave"}),
+            "only a source carries": lambda c: c["github"]["labels"][0].update(cleared_by="remove-verified-on-push"),
+            "an escalation is asked always": lambda c: c["decision_kinds"]["spec-change"].update(mention="tech-lead"),
+            "board.tickets are item, wave and task": lambda c: c["board"]["tickets"].pop("task"),
+            "names its scope and default": lambda c: c["governance"]["autonomy"].pop("default"),
             "catch-all is advisory only": lambda c: c["github"]["reviewers"]["meta"].append(
                 {"path": "*", "decider": "intent-decider", "mode": "blocking"}),
             "is not a decider": lambda c: c["github"]["reviewers"]["service"].__setitem__(
                 0, {"path": "docs/spec/", "decider": "tech-lead", "mode": "blocking"}),
             "is no artifact's home": lambda c: c["repo_layout"]["meta"]["folders"].append("docs/spec"),
             "covers every repo role": lambda c: c["github"]["reviewers"].pop("infra"),
-            "needs required_approvals": lambda c: c["github"]["rulesets"]["github"].pop("required_approvals"),
+            "keeps native approvals off": lambda c: c["github"]["rulesets"]["common"].update(required_approvals=1),
+            "checks are generated policy checks": lambda c: c["github"]["rulesets"]["roles"]["feature"]["checks"]
+            .append("mandate/gate-decision"),
+            "one entry per branch role": lambda c: c["github"]["rulesets"]["roles"].pop("feature"),
         }
         for want, mutate in cases.items():
             with self.subTest(case=want):

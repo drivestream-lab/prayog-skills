@@ -72,35 +72,56 @@ repo_roles:
   - frontend
   - infra
 
-enforcement_profiles:
-  - mandate
-  - github
-
-# Branches. The delivery model names branch roles; a programme names the
-# branches themselves (its governance) and launchpad binds them. merge_gates
-# merge into a role. Work branches are `{kind}/{id}` (a kind from `kinds`, a
-# work item id), optionally `-{slug}`.
+# Branches (gitflow). The delivery model names branch roles; a programme names
+# the integration and release branches (its governance) and launchpad binds
+# them. Branch kinds a role accepts:
+#   work     `{kind}/{id}` — a paper pull request (PRD, spec) for one item
+#   feature  `feature/{id}` — in-progress code of one item (the feature role)
+#   task     `{kind}/{id}-{task}` — one build task; {task} is a TSK id
+#            (ids.artifact.TSK), so a task branch is never read as a work branch
+#   closeout `{kind}/{id}-W{wave}` — the closeout of one wave
+#   integration — the integration branch itself (a release pull request)
+# There is no wave branch: waves are planning units. Task pull requests go
+# into `feature/{id}`; feature → integration always passes the integrate gate.
+# `accepts_shortcut` is accepted only for an item whose kind flow is a
+# shortcut (kind_flows); that pull request carries the task and integrate
+# gates. Task, closeout and feature branches are deleted when they merge.
 branches:
   roles:
-    integration: { default: develop, accepts: [work] }
-    release:     { default: main,    accepts: [integration] }
+    integration: { default: develop, accepts: [work, feature], accepts_shortcut: [task] }
+    feature:     { default: 'feature/{id}', accepts: [task, closeout] }
+    release:     { default: main, accepts: [integration] }
   work: '{kind}/{id}'
+  feature: 'feature/{id}'
+  task: '{kind}/{id}-{task}'
+  closeout: '{kind}/{id}-W{wave}'
+  delete_on_merge: [task, closeout, feature]
 
 # Forge actions: the only side effects a workflow step asks of the forge.
 # Each runs from a pin (an external-action step, or a step's `forge:` policy)
-# with a forge skill for a person (`gh`) or the orchestrator's ForgeClient.
+# with a forge skill for a person (`gh`) or an agent's forge client. gh
+# parity: every forge action the flow depends on can be done by a person
+# with gh (labels, comments, reviews, attestation records, commit statuses);
+# nothing the flow depends on is App-only.
 forge_actions: [commit_workspace, open_pr, sync_board]
 
 # The board: GitHub issues on the programme Project, a one-way projection of
-# the validated artifacts — never the source of truth; editing a ticket by
-# hand changes nothing. `sync_board` runs at every step whose `forge:` names
-# it and is safe to repeat: it creates what is missing and moves each ticket
-# to its derived state. In the mandate profile Mandate is the writer.
+# the validated artifacts and the source labels — never the source of truth;
+# editing a projected field by hand changes nothing. `sync_board` runs at
+# every step whose `forge:` names it and is safe to repeat: it creates what is
+# missing and moves each ticket to its derived state.
+# Ticket types: `item` adopts the intake issue (triage writes the item id and
+# the key marker; no second ticket), `wave` and `task` are sub-issues (a task
+# under its wave, a wave under its item; cross-repo sub-issues allowed).
+# `source` is the artifact a ticket is read from, `key` its marker, `parent`
+# the ticket type it hangs under. A wave number is unique within an item
+# across its repos, so wave and task keys never collide.
 board:
   tickets:
-    initiative:
+    item:
       repo_role: meta
-      source: prd
+      source: intake
+      adopt: intake
       key: '{id}'
       title: '{id}: {title}'
       labels: ['kind/{kind}']
@@ -109,15 +130,30 @@ board:
       source: work-manifest
       key: '{id}/W{wave}'
       title: '{id} wave {wave}: {repo}'
-      parent: initiative
+      parent: item
       body: tasks
-  states: [planned, in-progress, done, stopped]
+    task:
+      repo_role: service
+      source: work-manifest
+      key: '{id}/{task}'
+      title: '{id} {task}: {title}'
+      parent: wave
+      link: task-pr
+      # projected from the task pull request's `task/verified` label: who, when
+      attributes: [verified]
+  states: [planned, in-progress, blocked, done, stopped]
   closed: [done, stopped]
+  # `blocked`: an open stop record on the ticket's item (fix-and-resume);
+  # `stopped`: the owner chose stop (escalation_choice stop). An item carrying
+  # the `hold` label shows as held; its state does not move while held.
+  blocked_by: stop
   # The state a ticket takes when a workflow step is reached; the latest
-  # reached step wins. A recorded stop sets `stopped`.
+  # reached step wins. Only the steps on the item's kind path count. An item
+  # is done at the step its kind flow names (kind_flows.<kind>.done_at).
   derive:
-    initiative: { prd: planned, spec: in-progress, closure: done }
-    wave: { spec: planned, wave-pr-action: in-progress, wave: done }
+    item: { triage-item: planned, prd: planned, spec: in-progress, integrate: in-progress, release: in-progress }
+    wave: { spec: planned, task-pr-action: in-progress, wave: done }
+    task: { spec: planned, task-pr-action: in-progress, task: done }
 
 # Artifact homes per repo role: launchpad creates them on a new repo (empty,
 # with a keep file) and seeds the files. Each folder is the home of an
@@ -150,6 +186,9 @@ roles:
     - security-engineer
 
 # Roles do the work and own a lane's decisions; deciders (above) sign gates.
+# A role is a hat for one act (fluid roles): one identity, human or agent, may
+# code one task and review another. Skills never refuse by persona — only on
+# independence (below) or a gate signer the autonomy config does not allow.
 # Lanes: persona-scoped skill sets. Personas are roles from `roles` above.
 # Each skill belongs to one lane (workflow.yaml nodes carry `lane:`). The judge
 # skill grades the lane's artifacts in a fresh context.
@@ -162,10 +201,16 @@ lanes:
     personas: [tech-lead, quality-engineer]
     skills: [ground-prd, write-spec, write-tests, review-spec]
     judge: review-spec
-  implement:
-    personas: [software-engineer, code-reviewer, quality-engineer, security-engineer]
-    skills: [build-wave, review-code, close-wave]
-    judge: review-code
+  # build: one task at a time on its task branch, into the feature branch
+  build:
+    personas: [software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead]
+    skills: [build-task, review-change]
+    judge: review-change
+  # integrate: close each wave (REQ → task PR trace), then bring the feature
+  # branch to the integration branch through the integrate gate
+  integrate:
+    personas: [tech-lead, software-engineer, quality-engineer]
+    skills: [close-wave]
   ops:
     personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
     skills: [triage-item, sign-gate, check-stale, eval-skill, review-learnings, commit-workspace, open-pr, sync-board]
@@ -184,9 +229,13 @@ decision_kinds:
   promote:          { lane: pm, owner: product-manager, ask: always }
   red-team-skip:    { lane: pm, owner: product-manager, ask: always }
   # a review loop that reached its cap (workflow node loop.max-rounds) is
-  # never looped again silently: its owner chooses the way out
-  prd-escalation:   { lane: pm, owner: product-manager, ask: always }
-  spec-escalation:  { lane: spec, owner: tech-lead, ask: always }
+  # never looped again silently: its owner chooses the way out. A node's loop
+  # names the escalation kind it raises (`loop.kind`). `escalation: true`
+  # marks a kind that is never answered by policy or by whoever is acting,
+  # and a question raised on a capped loop is an escalation of the loop's
+  # kind whatever kind its record names.
+  prd-escalation:   { lane: pm, owner: product-manager, ask: always, escalation: true, mention: intent-decider }
+  spec-escalation:  { lane: spec, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   user-visible:     { lane: pm, owner: product-manager, ask: on-fail }
   scope:            { lane: pm, owner: product-manager, ask: on-fail }
   interface:        { lane: spec, owner: tech-lead, ask: on-fail }
@@ -195,10 +244,19 @@ decision_kinds:
   adr:              { lane: spec, owner: tech-lead, ask: always }
   test-policy:      { lane: spec, owner: tech-lead, ask: on-fail }
   wave-split:       { lane: spec, owner: tech-lead, ask: on-fail }
-  task-scope:       { lane: implement, owner: software-engineer, ask: on-fail }
-  acceptance-change: { lane: implement, owner: quality-engineer, ask: always }
-  test-evidence:    { lane: implement, owner: quality-engineer, ask: on-fail }
-  security-handling: { lane: implement, owner: security-engineer, ask: on-fail }
+  task-scope:       { lane: build, owner: software-engineer, ask: on-fail }
+  acceptance-change: { lane: build, owner: quality-engineer, ask: always }
+  test-evidence:    { lane: build, owner: quality-engineer, ask: on-fail }
+  security-handling: { lane: build, owner: security-engineer, ask: on-fail }
+  # Escalation kinds (mid-build discoveries). Never answered by policy or by
+  # whoever is acting: the owner decides, and the stop comment mentions the
+  # team handle of `mention` (a decider, bound to a team in governance).
+  # spec-change reopens the spec lane (the spec PR becomes spec/stale);
+  # blocked names its dependency (`blocks` on the question record);
+  # reclassify moves the item to another kind.
+  spec-change:      { lane: build, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
+  blocked:          { lane: build, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
+  reclassify:       { lane: pm, owner: product-manager, ask: always, escalation: true, mention: intent-decider }
 
 # Shared manifest vocabularies (references/manifest-core.md). Validators read
 # them from delivery-contract.lock.json; prompts quote them.
@@ -256,6 +314,9 @@ manifest:
     case_path: [happy, negative]
     review_action: [pass, findings, back-to-pm, stop]
     judge_mode: [new-chat, sub-agent]
+    # mixed teams: the act a stamp records and who did it
+    act: [code, review, verify, sign, accept]
+    actor_type: [human, agent]
 
 # Every manifest ends with a handoff. `next` must be the workflow target of
 # (stage, outcome). Readiness maps its recommend.action to an outcome.
@@ -281,6 +342,7 @@ handoff:
 
 kinds:
   - initiative
+  - harness
   - enhancement
   - bug
   - incident-fix
@@ -296,37 +358,302 @@ attributes:
   - infrastructure
   - docs
 
-merge_gates:
+# Gates, declared once. workflow.yaml keeps the order only (a gate node there
+# names its id); every rule of a gate lives here.
+#   class        intent | design | verification | housekeeping
+#   decider      the decider role that signs (bound to a team in governance);
+#                `decider_from` names a per-kind override
+#   blocking     false: a recorded, non-blocking checkpoint
+#   repo_role    where the gate's pull request lives (service = every app
+#                repo role, as in `artifacts`)
+#   merge        {from, into}: the branch kind (see `branches`) and the branch
+#                role the signed pull request merges into; none for a gate
+#                that merges nothing
+#   signs        artifacts the attestation digests (kept after the gate);
+#                for spec, `adr` means the ADRs the spec manifest names
+#   upstream     the gate whose head the attestation records in
+#                `upstream-heads` when that gate is on the item's kind path
+#   script       the gate validator (scripts/; refusals only); check.py and
+#                attest.py run it. The walk record it checks is derived from
+#                the item's kind path: the steps since the previous gate
+#   enforced_by  the generated policy check that guards the merge
+#   labels       true: the gate has {gate}/approved|revised|stale labels
+#   profiles     the skill profiles whose repos carry those labels
+#   evidence     required: the gate reads off-tree evidence
+# What a gate drops is every artifact whose `drop-at` is the gate's id; the
+# drop rides in the gate's own pull request, before the sign. Every gate has a
+# receipt (its attestation; see `receipts`).
+gates:
+  outline:
+    class: intent
+    decider: intent-decider
+    blocking: false
+    repo_role: meta
+    merge: none
+    signs: [outline]
+    profiles: [meta-pm]
   prd:
     class: intent
-    merge: meta-into-integration
     decider: intent-decider
+    blocking: true
+    repo_role: meta
+    merge: { from: work, into: integration }
+    signs: [prd]
+    script: prd_gate.py
+    enforced_by: policy-gate
+    labels: true
+    profiles: [meta-pm]
   spec:
     class: design
-    merge: service-into-integration
     decider: design-decider
+    blocking: true
+    repo_role: service
+    merge: { from: work, into: integration }
+    signs: [spec, work-manifest, test-cases, adr]
     upstream: prd
+    script: spec_gate.py
+    enforced_by: policy-gate
+    labels: true
+    profiles: [app]
+  # The task gate: one task pull request into the feature branch (or into
+  # the integration branch on a shortcut). Its rule is the repo's task gate
+  # level (task_gates); no decider signs it.
+  task:
+    class: verification
+    decider: none
+    level_from: task_gates
+    blocking: true
+    repo_role: service
+    merge: { from: task, into: feature }
+    signs: [task-record]
+    upstream: spec
+    script: task_gate.py
+    enforced_by: policy-review
+    profiles: [app]
+  # The wave gate is optional: it exists for a repo whose wave_signoff is
+  # `gate`, and signs the wave's closeout pull request into the feature branch.
   wave:
     class: verification
-    merge: service-into-integration
-    decider: release-decider
+    decider: design-decider
+    optional_by: wave_signoff
+    blocking: true
+    repo_role: service
+    merge: { from: closeout, into: feature }
+    signs: [closeout]
     upstream: spec
-    evidence: required
+    script: wave_gate.py
+    enforced_by: policy-gate
+    labels: true
+    profiles: [app]
+  # The one strict gate where code reaches the integration branch: the
+  # feature branch (or a shortcut task branch) with the closeouts of all its
+  # waves, up to date with the integration branch (drift guard).
+  integrate:
+    class: verification
+    decider: release-decider
+    decider_from: kind_flows.integrate_decider
+    blocking: true
+    repo_role: service
+    merge: { from: feature, into: integration }
+    signs: [closeout]
+    upstream: spec
+    script: integrate_gate.py
+    enforced_by: policy-gate
+    up_to_date: required
+    labels: true
+    profiles: [app]
   release:
     class: verification
-    merge: any-into-release
     decider: release-decider
-    upstream: wave
+    blocking: true
+    repo_role: any
+    merge: { from: integration, into: release }
+    signs: []
+    upstream: integrate
+    enforced_by: policy-gate
     evidence: required
+    labels: true
+    profiles: [app]
   rollout:
     class: verification
-    merge: service-into-release
     decider: release-decider
+    blocking: true
+    repo_role: service
+    merge: { from: integration, into: release }
+    signs: []
     upstream: release
+    enforced_by: policy-gate
+    evidence: required
+    labels: true
+    profiles: [app]
   closure:
     class: housekeeping
-    merge: any-into-integration
     decider: housekeeping-decider
+    blocking: true
+    repo_role: any
+    merge: { from: work, into: integration }
+    signs: []
+    enforced_by: policy-gate
+    labels: true
+    profiles: [meta-pm, app]
+  # A harness change (launchpad's pin move or harness files): one work pull
+  # request `harness/{id}` straight into the integration branch, signed by the
+  # housekeeping decider — an approval by that team or an attestation by an
+  # agent autonomy.sign allows (policy-gate). Nothing is built; no papers.
+  harness:
+    class: housekeeping
+    decider: housekeeping-decider
+    blocking: true
+    repo_role: any
+    merge: { from: work, into: integration }
+    signs: []
+    enforced_by: policy-gate
+    profiles: [meta-pm, app]
+  spike-record:
+    class: intent
+    decider: intent-decider
+    blocking: false
+    repo_role: meta
+    merge: none
+    signs: [finding]
+    profiles: [meta-pm]
+
+# Kind flows: how each kind's code reaches the integration branch, and who
+# signs its integrate gate. Governance may override `flow` and
+# `integrate_decider` per kind (never below the integrate gate).
+#   feature                  task PRs → feature/{id}; feature → integration
+#                            through the integrate gate
+#   shortcut                 every task PR targets the integration branch
+#                            and carries the task and integrate gates
+#   shortcut-if-single-task  shortcut while the item has one task, feature
+#                            otherwise (a second task moves it to feature/{id})
+#   none                     the kind builds no code
+# `done_at`: the step at which the item ticket is done.
+kind_flows:
+  initiative:     { flow: feature, integrate_decider: release-decider, done_at: closure }
+  harness:        { flow: none, done_at: harness }
+  enhancement:    { flow: feature, integrate_decider: release-decider, done_at: integrate }
+  bug:            { flow: shortcut-if-single-task, integrate_decider: release-decider, done_at: integrate }
+  incident-fix:   { flow: shortcut, integrate_decider: release-decider, done_at: integrate }
+  chore:          { flow: shortcut-if-single-task, integrate_decider: release-decider, done_at: integrate }
+  spike:          { flow: none, done_at: spike-record }
+  rollout:        { flow: none, done_at: rollout }
+  data-migration: { flow: feature, integrate_decider: release-decider, done_at: integrate }
+  deprecation:    { flow: feature, integrate_decider: release-decider, done_at: integrate }
+
+# Task gate levels: the rigour a repo chooses for task PRs (governance
+# `task_gate` per repo). Levels are cumulative: each needs what the one before
+# needs. The strict floor at the integration branch (integrate gate) never
+# moves. Enforced by the generated `policy-review` check, not by native
+# approval counts (a ruleset cannot express "approval OR attestation").
+#   verified             `task/verified` on the PR, applied after the last
+#                        push by an identity autonomy.verify allows
+#   approval             an APPROVED review on the current head by an
+#                        identity that is not an author of the PR (a person,
+#                        or an agent autonomy.review allows), or an Approve
+#                        review carrying an attestation (gate task) from such
+#                        an agent
+#   code-owner-approval  an approval as above from a CODEOWNERS owner of every
+#                        path the PR touches
+# On top of every level: the programme's required checks for the role.
+task_gates:
+  default: reviewed
+  levels:
+    open:       { needs: [] }
+    verified:   { needs: [verified] }
+    reviewed:   { needs: [verified, approval] }
+    code-owner: { needs: [verified, code-owner-approval] }
+
+# Independence, per task across all authors of the task PR: the reviewer and
+# the verifier are not any author. Governance `verify_independent` (default
+# true) may switch it off for the verifier; GitHub refuses self-approval.
+independence:
+  per: task
+  reviewer: not-an-author
+  verifier: not-an-author
+  verify_independent_default: true
+
+# Wave sign-off (governance `wave_signoff` per repo). A wave closes when:
+#   none   its closeout PR merges into the feature branch (task gate rules)
+#   label  `wave/accepted` is on the wave ticket, applied by a member of the
+#          wave gate's decider team or an agent autonomy.accept allows
+#   gate   the wave gate signs its closeout PR (policy-gate)
+wave_signoff:
+  default: none
+  options: [none, label, gate]
+  label: wave/accepted
+  gate: wave
+
+# Mixed teams. Every act is done by a GitHub identity: a person (gh, an
+# editor) or an agent (an App or a machine user). Governance lists the agent
+# identities; any identity not listed is a person, and `status` warns on an
+# unlisted bot identity. An agent identity never holds admin or ruleset
+# bypass rights.
+agents:
+  types: [app, machine-user]
+  fields: [login, type, model]
+  unlisted: human
+  forbidden_rights: [admin, bypass]
+
+# Autonomy: who may do each act, per gate and kind (governance `autonomy`;
+# keys are a gate id or act, then a kind or '*'). `human`: only a person of
+# the owning team; `agent`: a listed agent identity may do it too.
+#   sign    sign a gate (policy-gate accepts the decider team's approval, or
+#           an attestation by an agent the rule allows)
+#   review  approve a task PR      verify  apply task/verified
+#   accept  apply wave/accepted
+autonomy:
+  values: [human, agent]
+  acts: [sign, review, verify, accept]
+  default:
+    sign: { '*': { '*': human } }
+    review: { '*': agent }
+    verify: { '*': human }
+    accept: { '*': human }
+
+# Receipts: every step checks the receipt of the gate before it on the item's
+# kind path — the attestation exists, its digests match, its papers were
+# dropped. Missing or stale: stop with a NEXT that rejoins the flow;
+# `/sign-gate <gate> <id> --repair` opens a repair PR that restores the
+# receipt (e.g. a pull request merged by admin bypass).
+receipts:
+  checks: [attestation, digests, dropped]
+  on_missing: stop
+  repair: '/sign-gate {gate} {id} --repair'
+
+# Stops and holds. A stop is a comment on the pull request or ticket with the
+# finding and the NEXT, mentioning the owning team's handle (governance binds
+# roles and deciders to teams; teams are created visible so they can be
+# mentioned). It writes a stop record and the item shows `blocked`. The
+# default is fix-and-resume: someone fixes it directly (a label, an answer, a
+# file → commit, push) or fixes the agent, and the agent re-reads state and
+# continues. `hold` (a source label on the item) pauses it: skills check it at
+# start and before each forge action.
+stops:
+  comment: required
+  mention: owning-team
+  record: stop
+  board_state: blocked
+  resume: fix-and-resume
+hold:
+  label: hold
+  checked: [start, before-forge-action]
+teams:
+  visibility: visible
+
+# Programme governance keys (launchpad's governance file). Each names its
+# scope, its values (or the contract block that holds them) and its default;
+# launchpad validates governance against this block and generates rulesets
+# and policy checks from it.
+governance:
+  task_gate:          { scope: repo, values: task_gates.levels, default: reviewed }
+  wave_signoff:       { scope: repo, values: wave_signoff.options, default: none }
+  required_checks:    { scope: repo, shape: 'branch-role: [check-name]', default: {} }
+  verify_independent: { scope: programme, values: [true, false], default: true }
+  kind_flows:         { scope: programme, shape: 'kind: {flow, integrate_decider}', default: kind_flows }
+  agents:             { scope: programme, shape: '[{login, type, model}]', default: [] }
+  autonomy:           { scope: programme, shape: 'act-or-gate: {kind-or-*: human|agent}', default: autonomy.default }
+  verifiers:          { scope: programme, shape: team, default: none }
 
 recorded_decisions:
   tech-review:
@@ -343,13 +670,9 @@ recorded_decisions:
   incident-review:
     class: housekeeping
 
-derived_labels:
-  gates: [approved, revised, stale]
-  kind_prefix: kind/
-  attr_prefix: attr/
-  hold: hold
-
-# Papers: walk-time leaves develop at drop-at; keep-on-integration stays;
+# Papers: walk-time leaves the integration branch at drop-at — a gate id
+# (the drop rides in that gate's pull request) or a step drop point
+# (close.step_drops); keep-on-integration stays;
 # evidence-off-tree is never a repo file (GitHub PR / bundle / deployment).
 # No /purge skill. No git file for a pull-request description — that is
 # evidence-off-tree on the PR (`code-change` / `decision`). Forge fills
@@ -367,8 +690,10 @@ artifacts:
     lifecycle: walk-time
     drop-at: closure
     # A PRD that replaces another sets frontmatter `supersedes: INIT-…`.
-    # The superseded PRD leaves docs/prd/ at the new PRD's prd gate.
+    # The superseded PRD leaves docs/prd/ at the new PRD's prd gate
+    # (superseded-drop-at).
     supersedes-field: supersedes
+    superseded-drop-at: prd
   prd-candidate:
     role: meta
     path: docs/prd/{id}/{n}.md
@@ -380,27 +705,27 @@ artifacts:
     role: meta
     path: docs/readiness/{id}/report.md
     lifecycle: walk-time
-    drop-at: prd-gate
+    drop-at: prd
   question-log:
     role: meta
     path: docs/readiness/{id}/questions.md
     lifecycle: walk-time
-    drop-at: prd-gate
+    drop-at: prd
   grounding-report:
     role: service
     path: docs/grounding/{id}/report.md
     lifecycle: walk-time
-    drop-at: spec-gate
+    drop-at: spec
   grounding-questions:
     role: service
     path: docs/grounding/{id}/questions.md
     lifecycle: walk-time
-    drop-at: spec-gate
+    drop-at: spec
   grounding-prd:
     role: service
     path: docs/grounding/{id}/prd.md
     lifecycle: walk-time
-    drop-at: spec-gate
+    drop-at: spec
     # read-only snapshot of the approved PRD; its source is in the grounding manifest
   finding:
     role: meta
@@ -411,12 +736,12 @@ artifacts:
     role: service
     path: docs/spec/{id}/questions.md
     lifecycle: walk-time
-    drop-at: spec-gate
+    drop-at: spec
   spec-review:
     role: service
     path: docs/spec/{id}/review.md
     lifecycle: walk-time
-    drop-at: spec-gate
+    drop-at: spec
   adr:
     role: service
     path: "{adr_dir}/adr-{nnnn}-{slug}.md"
@@ -426,28 +751,28 @@ artifacts:
     role: service
     path: docs/spec/{id}/test-cases.md
     lifecycle: walk-time
-    drop-at: last-wave
-    # the quality engineer's acceptance test cases; /build-wave turns each into a test
+    drop-at: integrate
+    # the quality engineer's acceptance test cases; /build-task turns each into a test
   spec:
     role: service
     path: docs/spec/{id}/spec.md
     lifecycle: walk-time
-    drop-at: last-wave
+    drop-at: integrate
   work-manifest:
     role: service
     path: docs/spec/{id}/manifest.yaml
     lifecycle: walk-time
-    drop-at: last-wave
+    drop-at: integrate
   migration-plan:
     role: service
     path: docs/migration/{id}.md
     lifecycle: walk-time
-    drop-at: last-wave
+    drop-at: integrate
   tests:
     role: service
     path: tests/acceptance/{id}/
     lifecycle: walk-time
-    drop-at: last-wave
+    drop-at: integrate
     fold-into: domain-tests
   domain-tests:
     role: service
@@ -462,6 +787,26 @@ artifacts:
     role: service
     path: tests/quarantine.yaml
     lifecycle: keep-on-integration
+  # what one build task built: cases → tests, files touched, commits,
+  # deviations as question ids (records.task-record); on the task branch
+  task-record:
+    role: service
+    path: docs/spec/{id}/tasks/{task}.md
+    lifecycle: walk-time
+    drop-at: integrate
+  # one wave's closeout: every REQ the wave implements → its merged task PR,
+  # who coded / reviewed / verified each (human or agent), leftover risk
+  # (records.closeout)
+  closeout:
+    role: service
+    path: docs/spec/{id}/closeout/W{wave}.md
+    lifecycle: walk-time
+    drop-at: integrate
+  # the intake issue an item ticket adopts (triage writes the item id and key)
+  intake:
+    role: meta
+    path: github-issue
+    lifecycle: evidence-off-tree
   code-change:
     role: service
     path: pull-request
@@ -491,36 +836,31 @@ close:
   area-field: area
   area-default: core
   # drop-at is the only purge. Same PR as that sign, touched repo only.
-  # Each drop point is carried out by one workflow step and outcome.
-  drop_points:
+  # A drop-at that is a gate id is carried out by that gate's pull request
+  # (outcome pass); the step drop points below are carried out by one
+  # workflow step and outcome.
+  step_drops:
     promote: { node: write-prd, outcome: promoted }
-    prd-gate: { node: prd, outcome: pass }
-    spec-gate: { node: spec, outcome: pass }
-    last-wave: { node: wave, outcome: pass }
     harvest: { node: review-learnings, outcome: pass }
-    closure: { node: closure, outcome: pass }
-  drop:
-    promote: [outline, prd-candidate]
-    prd-gate: [readiness-report, question-log, superseded-prd]
-    spec-gate: [grounding-report, grounding-questions, grounding-prd, spec-questions, spec-review]
-    last-wave: [spec, work-manifest, test-cases, migration-plan, tests]
-    harvest: [learning-log]
-    closure: [prd, finding]
 
 canary:
   in-flight: keep-stamp
   new-items: recorded-pin
 
+# Stamps record the act and the actor: `act` (manifest.vocab.act), `actor`
+# (the GitHub login), `actor-type` (human | agent) and, for an agent, `model`.
 stamp:
   fields:
     - contract-version
     - skill
     - skill-version
-    - profile
     - kind
     - repo
     - role
     - lane
+    - act
+    - actor
+    - actor-type
     - model
 
 records:
@@ -530,7 +870,7 @@ records:
     top-level-key: attestation
     extra-keys: closed
     pull-request: number
-    gate: merge-gate-id
+    gate: gate-id
     digest:
       algorithm: sha256
       encoding: hex
@@ -551,7 +891,7 @@ records:
       item: [repo, pull-request, head]
     # head: the commit the decider approves (after the drop, the one that merges);
     # facts-head: the commit the gate's facts were read at (before the drop).
-    fields: [initiative, gate, repo, pull-request, head, facts-head, digests, artifact-paths, upstream-heads, stamp]
+    fields: [item, kind, gate, repo, pull-request, head, facts-head, digests, artifact-paths, upstream-heads, stamp]
   brief:
     fields: [question, options, recommendation, evidence, untrusted-marked]
   question:
@@ -565,6 +905,13 @@ records:
   learning:
     fields: [id, source-event, artifact, skill, skill-version, category, evidence, human-artifact]
     path: docs/records/{id}/learnings.yaml
+  # a stop: the comment it posted, who it mentioned, and whether it is open
+  stop:
+    fields: [item, step, finding, next, mention, actor, actor-type, at, status]
+  task-record:
+    fields: [task, cases, files, commits, deviations]
+  closeout:
+    fields: [wave, reqs, tasks, risks]
   online-signal:
     fields: [skill, skill-version, kind, repo, model, first-pass, fix-rounds, question-rounds, stale, escaped-defect]
 
@@ -575,51 +922,57 @@ defaults:
   on-exhausted: escalate
 
 github:
+  # The label registry. type source: set by a person or an agent and true as
+  # set; nobody undoes a source except by its declared `cleared_by` rule (an
+  # agent never reverts a person's change to a source). type projection:
+  # computed by `set_by` from sources and artifacts; never set by hand.
+  # set_by names a skill, or an act of `autonomy` (verify, accept), or
+  # anyone. target: the object it sits on (pr, or the item / wave ticket).
   labels:
-    - { name: prd/approved, color: 0E8A16, description: prd gate approved on the current head, profiles: [meta-pm] }
-    - { name: prd/revised, color: FBCA04, description: prd revised; re-approval required, profiles: [meta-pm] }
-    - { name: prd/stale, color: E99695, description: prd approval is stale, profiles: [meta-pm] }
-    - { name: spec/approved, color: 0E8A16, description: spec gate approved on the current head, profiles: [app] }
-    - { name: spec/revised, color: FBCA04, description: spec revised; re-approval required, profiles: [app] }
-    - { name: spec/stale, color: E99695, description: spec approval is stale, profiles: [app] }
-    - { name: wave/approved, color: 0E8A16, description: wave gate approved on the current head, profiles: [app] }
-    - { name: wave/revised, color: FBCA04, description: wave revised; re-approval required, profiles: [app] }
-    - { name: wave/stale, color: E99695, description: wave approval is stale, profiles: [app] }
-    - { name: release/approved, color: 0E8A16, description: release gate approved on the current head, profiles: [app] }
-    - { name: release/revised, color: FBCA04, description: release revised; re-approval required, profiles: [app] }
-    - { name: release/stale, color: E99695, description: release approval is stale, profiles: [app] }
-    - { name: rollout/approved, color: 0E8A16, description: rollout step approved on the current head, profiles: [app] }
-    - { name: rollout/revised, color: FBCA04, description: rollout revised; re-approval required, profiles: [app] }
-    - { name: rollout/stale, color: E99695, description: rollout approval is stale, profiles: [app] }
-    - { name: closure/approved, color: 0E8A16, description: closure gate approved on the current head, profiles: [meta-pm, app] }
-    - { name: closure/revised, color: FBCA04, description: closure revised; re-approval required, profiles: [meta-pm, app] }
-    - { name: closure/stale, color: E99695, description: closure approval is stale, profiles: [meta-pm, app] }
-    - { name: kind/initiative, color: BFD4F2, description: kind initiative, profiles: [meta-pm, app] }
-    - { name: kind/enhancement, color: BFD4F2, description: kind enhancement, profiles: [meta-pm, app] }
-    - { name: kind/bug, color: BFD4F2, description: kind bug, profiles: [meta-pm, app] }
-    - { name: kind/incident-fix, color: BFD4F2, description: kind incident-fix, profiles: [meta-pm, app] }
-    - { name: kind/chore, color: BFD4F2, description: kind chore, profiles: [meta-pm, app] }
-    - { name: kind/spike, color: BFD4F2, description: kind spike, profiles: [meta-pm, app] }
-    - { name: kind/rollout, color: BFD4F2, description: kind rollout, profiles: [meta-pm, app] }
-    - { name: kind/data-migration, color: BFD4F2, description: kind data-migration, profiles: [meta-pm, app] }
-    - { name: kind/deprecation, color: BFD4F2, description: kind deprecation, profiles: [meta-pm, app] }
-    - { name: attr/security, color: D4C5F9, description: attribute security, profiles: [meta-pm, app] }
-    - { name: attr/performance, color: D4C5F9, description: attribute performance, profiles: [meta-pm, app] }
-    - { name: attr/infrastructure, color: D4C5F9, description: attribute infrastructure, profiles: [meta-pm, app] }
-    - { name: attr/docs, color: D4C5F9, description: attribute docs, profiles: [meta-pm, app] }
-    - { name: hold, color: D73A4A, description: recorded blocking no from a holder or scoped reviewer, profiles: [meta-pm, app] }
+    - { name: prd/approved, color: 0E8A16, description: prd gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
+    - { name: prd/revised, color: FBCA04, description: prd revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
+    - { name: prd/stale, color: E99695, description: prd approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
+    - { name: spec/approved, color: 0E8A16, description: spec gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+    - { name: spec/revised, color: FBCA04, description: spec revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+    - { name: spec/stale, color: E99695, description: spec approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+    - { name: wave/approved, color: 0E8A16, description: wave gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+    - { name: wave/revised, color: FBCA04, description: wave revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+    - { name: wave/stale, color: E99695, description: wave approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+    - { name: integrate/approved, color: 0E8A16, description: integrate gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+    - { name: integrate/revised, color: FBCA04, description: integrate revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+    - { name: integrate/stale, color: E99695, description: integrate approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+    - { name: release/approved, color: 0E8A16, description: release gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+    - { name: release/revised, color: FBCA04, description: release revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+    - { name: release/stale, color: E99695, description: release approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+    - { name: rollout/approved, color: 0E8A16, description: rollout step approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+    - { name: rollout/revised, color: FBCA04, description: rollout revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+    - { name: rollout/stale, color: E99695, description: rollout approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+    - { name: closure/approved, color: 0E8A16, description: closure gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm, app] }
+    - { name: closure/revised, color: FBCA04, description: closure revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm, app] }
+    - { name: closure/stale, color: E99695, description: closure approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm, app] }
+    - { name: kind/initiative, color: BFD4F2, description: kind initiative, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: kind/harness, color: BFD4F2, description: kind harness, type: source, set_by: launchpad, target: pr, profiles: [meta-pm, app] }
+    - { name: kind/enhancement, color: BFD4F2, description: kind enhancement, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: kind/bug, color: BFD4F2, description: kind bug, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: kind/incident-fix, color: BFD4F2, description: kind incident-fix, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: kind/chore, color: BFD4F2, description: kind chore, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: kind/spike, color: BFD4F2, description: kind spike, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: kind/rollout, color: BFD4F2, description: kind rollout, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: kind/data-migration, color: BFD4F2, description: kind data-migration, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: kind/deprecation, color: BFD4F2, description: kind deprecation, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: attr/security, color: D4C5F9, description: attribute security, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: attr/performance, color: D4C5F9, description: attribute performance, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: attr/infrastructure, color: D4C5F9, description: attribute infrastructure, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: attr/docs, color: D4C5F9, description: attribute docs, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+    - { name: hold, color: D73A4A, description: pauses the item; skills check it at start and before each forge action, type: source, set_by: anyone, target: item, profiles: [meta-pm, app] }
+    - { name: task/verified, color: 0E8A16, description: verified by the identity that applied it; removed on any push, type: source, set_by: verify, cleared_by: remove-verified-on-push, target: pr, profiles: [app] }
+    - { name: wave/accepted, color: 0E8A16, description: wave accepted (wave_signoff label), type: source, set_by: accept, target: wave, profiles: [app] }
   # Who reviews which path, per repo role: launchpad writes REVIEWERS and
   # CODEOWNERS from this, binding each decider to the programme's team
-  # (delivery_roles). blocking: a "no" blocks the merge; advisory: recorded.
+  # (delivery_roles). blocking: a "no" blocks the merge — met through the
+  # generated policy-gate check (the decider team's approval, or an
+  # attestation by an agent the autonomy config allows); advisory: recorded.
   # A catch-all (`*`) is advisory only.
-  # How a blocking line is met, per enforcement profile: github — a review by
-  # a member of the decider's team (code-owner review); mandate — the decider's
-  # signed attestation at the gate, posted by the programme's merge App and
-  # enforced by mandate/gate-decision (the decider may be an agent). Advisory
-  # lines never block, in either profile.
-  reviewer_met_by:
-    github: code-owner-review
-    mandate: decider-attestation
   reviewers:
     meta:
       - { path: docs/outline/, decider: intent-decider, mode: blocking }
@@ -633,47 +986,56 @@ github:
       - { path: '*', decider: design-decider, mode: advisory }
     frontend: *app_reviewers
     infra: *app_reviewers
-  # Branch rulesets on the integration and release branches, per enforcement
-  # profile. launchpad applies them; the programme supplies only app ids.
+  # Branch rulesets per branch role. launchpad applies them; native approval
+  # counts and code-owner reviews stay off — the generated policy checks
+  # carry review and sign rules (a ruleset cannot express OR). Each role
+  # requires its `checks` plus the programme's governance
+  # `required_checks.<role>` for the repo.
   rulesets:
     common:
       merge_methods: [merge]
       required_pull_request: true
+      required_approvals: 0
+      require_code_owner_reviews: false
       dismiss_stale_reviews: true
       block_force_push: true
       block_deletion: true
-      require_up_to_date: false
       enforcement: active
       bypass: []
-      # Required checks per branch role (the policy workflows launchpad writes
-      # from `branches`), on top of each profile's own checks.
-      role_checks:
-        integration: [policy-branch-name]
-        release: [policy-merge-source]
-    github:
-      required_approvals: 1
-      require_code_owner_reviews: true
-      required_status_checks: []
-    mandate:
-      required_approvals: 0
-      require_code_owner_reviews: false
-      required_status_checks: [mandate/gate-decision]
-  review_roles:
-    prd:
-      role: intent-decider
-      profiles: [meta-pm]
-    spec:
-      role: design-decider
-      profiles: [app]
-    wave:
-      role: release-decider
-      profiles: [app]
-    release:
-      role: release-decider
-      profiles: [app]
-    rollout:
-      role: release-decider
-      profiles: [app]
-    closure:
-      role: housekeeping-decider
-      profiles: [meta-pm, app]
+    roles:
+      integration:
+        checks: [policy-branch-name, policy-merge-source, policy-gate, policy-review]
+        require_up_to_date: true
+        merge_queue: optional
+      feature:
+        checks: [policy-branch-name, policy-merge-source, policy-gate, policy-review]
+        require_up_to_date: false
+        block_deletion: false
+      release:
+        checks: [policy-merge-source, policy-gate]
+        require_up_to_date: true
+  # Generated policy checks (launchpad writes each as a GitHub Actions
+  # workflow; the job name is the check name). Each passes `n/a` on a pull
+  # request it does not apply to. Inputs are things a person can produce
+  # with gh — reviews, labels, comments, commit statuses — never an App-only
+  # check run.
+  policy_checks:
+    policy-branch-name:
+      reads: [head-ref]
+      passes: the head branch matches a branch kind the base role accepts (branches)
+    policy-merge-source:
+      reads: [head-ref, base-ref, kind_flows]
+      passes: the head's branch kind is in the base role's accepts, or accepts_shortcut for a shortcut kind flow
+    policy-review:
+      applies_to: task
+      reads: [reviews, labels, attestations, governance.task_gate, governance.autonomy, governance.agents, governance.verify_independent, codeowners]
+      passes: the repo's task gate level's needs are met on the current head (task_gates, independence)
+    policy-gate:
+      applies_to: [prd, spec, wave, integrate, release, rollout, closure, harness]
+      reads: [reviews, attestations, governance.autonomy, governance.agents, delivery_roles, kind_flows]
+      passes: an approval on the current head by a member of the gate's decider team, or an attestation by an agent identity autonomy.sign allows for the gate and kind; digests match; the upstream receipt is present
+  # Generated workflows that keep a source honest by a declared rule.
+  workflows:
+    remove-verified-on-push:
+      trigger: pull_request.synchronize
+      removes: task/verified

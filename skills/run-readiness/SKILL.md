@@ -290,7 +290,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 |---|---|
 | contract-version | 3 |
 | skill | run-readiness |
-| skill-version | 3.0.0-rc.7 |
+| skill-version | 3.0.0-rc.8 |
 | profile | mandate or github |
 | kind | a contract kind (`initiative` on this walk). Never `feature`. |
 | repo | `owner/name` of the meta repo |
@@ -328,7 +328,7 @@ counts, handover, comparison, recommendation with numbered reasons),
     (`log-before-answer`). Each is a failed run.
 7. Do not map as-built code from meta (`codebase-map-from-meta`).
 8. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.
-9. `sign-gate` at `prd` deletes `docs/readiness/{id}/` (`drop-at: prd-gate`).
+9. `sign-gate` at `prd` deletes `docs/readiness/{id}/` (`drop-at: prd`).
 10. Same skill for a person and an agent.
 
 ## How to run

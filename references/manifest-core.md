@@ -54,7 +54,8 @@ and are put to the owner when the judge finds them wrong.
 |---|---|---|
 | `pm` | product-manager | run-readiness |
 | `spec` | tech-lead, quality-engineer | review-spec |
-| `implement` | software-engineer, code-reviewer, quality-engineer, security-engineer | review-code |
+| `build` | software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead | review-change |
+| `integrate` | tech-lead, software-engineer, quality-engineer | — |
 | `ops` | any core role | — |
 
 The contract is the source; this table is a reading aid.

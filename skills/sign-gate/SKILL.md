@@ -65,7 +65,8 @@ non-dismissed Approve.
 
 ```yaml
 attestation:
-  initiative: INIT-1
+  item: INIT-1
+  kind: initiative
   gate: spec
   repo: acme/payments
   pull-request: 12
@@ -85,10 +86,13 @@ attestation:
     contract-version: "3"
     skill: sign-gate
     skill-version: <this skill's skill-version from § Stamp>
-    profile: github
     kind: initiative
     repo: acme/payments
     role: design-decider
+    lane: ops
+    act: sign
+    actor: the signer's GitHub login
+    actor-type: human
     model: recorded-at-run-time
 ```
 
@@ -128,7 +132,7 @@ ok (already gone). Do not add a purge skill.
 | Gate | Delete if present |
 |---|---|
 | `prd` | Every `drop:` path `prd_gate.py` prints: `docs/readiness/{id}/`, a leftover `docs/prd/{id}/` or `docs/outline/{id}.md`, and — when the live PRD's manifest and frontmatter set `supersedes: INIT-…` — the superseded PRD (`superseded-prd`), named in the attestation `artifact-paths`. **Keep** `docs/prd/{id}.md` until `closure`. |
-| `spec` | Every `drop:` path `spec_gate.py` prints (`drop-at: spec-gate`): the grounding report and questions, `docs/spec/{id}/questions.md` and `docs/spec/{id}/review.md`. **Keep** the spec, the work-manifest, the tests and the ADRs. |
+| `spec` | Every `drop:` path `spec_gate.py` prints (`drop-at: spec`): the grounding report and questions, `docs/spec/{id}/questions.md` and `docs/spec/{id}/review.md`. **Keep** the spec, the work-manifest, the tests and the ADRs. |
 | `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/`, then delete the `{id}` spec, work-manifest, test cases and `{id}` test dir. |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
 
@@ -149,13 +153,15 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | sign-gate |
-| skill-version | 3.0.0-rc.7 |
-| profile | mandate or github |
+| skill-version | 3.0.0-rc.8 |
 | kind | initiative (or the recorded kind) |
 | repo | the repository of this pull-request |
 | role | the gate's decider (`intent-decider` at prd; `design-decider` at spec; `release-decider` at wave/release/rollout; `housekeeping-decider` at closure). Helper default: intent-decider |
 | lane | ops (from `delivery-contract.yaml` lanes) |
-| model | recorded at run time; this skill does not name a model |
+| act | sign |
+| actor | the signer's GitHub login |
+| actor-type | human or agent (agent: an identity governance lists under `agents`) |
+| model | recorded at run time for an agent; n/a for a person |
 
 ## NON-NEGOTIABLE
 

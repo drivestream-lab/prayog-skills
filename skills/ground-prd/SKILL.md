@@ -169,7 +169,7 @@ Write these fields on both files. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | ground-prd |
-| skill-version | 3.0.0-rc.7 |
+| skill-version | 3.0.0-rc.8 |
 | profile | mandate or github |
 | kind | a contract kind (`initiative` on this walk) |
 | repo | `owner/name` of **this** service repo |
@@ -192,7 +192,7 @@ Write these fields on both files. `contract-version` is 3.
 7. Do not require a code-graph tool; read the code.
 8. Same skill for a person and an agent.
 9. `sign-gate` at the spec gate deletes `docs/grounding/{id}/`
-   (`drop-at: spec-gate`).
+   (`drop-at: spec`).
 
 ## How to run
 

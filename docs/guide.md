@@ -27,7 +27,8 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 |---|---|---|---|
 | pm | product-manager | write-outline, write-prd, run-readiness | run-readiness |
 | spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
-| implement | software-engineer, code-reviewer, quality-engineer, security-engineer | build-wave, review-code, close-wave | review-code |
+| build | software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead | build-task, review-change | review-change |
+| integrate | tech-lead, software-engineer, quality-engineer | close-wave | — |
 | ops | any core role | triage-item, sign-gate, check-stale, eval-skill, review-learnings, commit-workspace, open-pr, sync-board | — |
 
 Run each judge in a fresh chat or session, never in the one that wrote the
@@ -53,10 +54,11 @@ artifact.
 | Tests | quality-engineer | `/write-tests` | `tests/acceptance/{id}/` |
 | Review spec | tech-lead, not the spec's author | `/review-spec` **in a fresh chat** | `docs/spec/{id}/review.md`, posted on the spec pull-request |
 | Sign spec | design-decider | `/sign-gate` | attestation |
-| Build wave | software-engineer | `/build-wave` | code-change |
-| Review code | code-reviewer | `/review-code` | pull-request |
-| Close wave | software-engineer | `/close-wave` | — |
-| Sign wave / release / closure | decider | `/sign-gate` | attestation |
+| Build task | software-engineer | `/build-task` | task branch `{kind}/{id}-{task}`, `docs/spec/{id}/tasks/{task}.md`; task PR into `feature/{id}` |
+| Review task | code-reviewer, not an author | `/review-change` | GitHub review on the task PR |
+| Verify task | whoever verified, not an author | `task/verified` label | removed on any push |
+| Close wave | tech-lead | `/close-wave` | `docs/spec/{id}/closeout/W{wave}.md` (REQ → task PR) |
+| Sign integrate / release / closure | decider | `/sign-gate` | attestation (`feature/{id}` → integration at integrate) |
 
 Helpers: `/check-stale`, `/eval-skill`, `/review-learnings`. Forge:
 `/commit-workspace`, `/open-pr`, `/sync-board` (after each gate that carries
@@ -76,6 +78,7 @@ Start with `/triage-item` (kind + attributes). Then:
 | bug | failing test first → wave → sign-gate |
 | chore | wave + existing tests; no new PRD |
 | spike | `docs/spike/{id}.md`; **no merge** |
+| harness | launchpad opens `harness/{id}` (a pin move or harness files) into the integration branch; the housekeeping decider signs (no build, no papers) |
 | initiative | table above; first programme initiative is the walking skeleton |
 
 ## Papers vs evidence
@@ -92,8 +95,8 @@ on meta.
 | Readiness + questions | `docs/readiness/{id}/` | no | `/sign-gate` **prd** |
 | Grounding (per service) | `docs/grounding/{id}/` | no | `/sign-gate` **spec** |
 | Live PRD | `docs/prd/{id}.md` | until close | `/sign-gate` **closure** on meta |
-| Spec + manifest | `docs/spec/{id}/` | no | last-wave sign |
-| `{id}` tests | `tests/acceptance/{id}/` | fold then drop | last-wave sign → `tests/acceptance/{area}/` |
+| Spec + manifest, task records, closeouts | `docs/spec/{id}/` | no | `/sign-gate` **integrate** |
+| `{id}` tests | `tests/acceptance/{id}/` | fold then drop | `/sign-gate` **integrate** → `tests/acceptance/{area}/` |
 | LEARN | `docs/records/{id}/learnings.yaml` | no | harvest |
 | Spike | `docs/spike/{id}.md` | until close | closure |
 | Domain tests, quarantine, incidents | as contracted | **yes** | — |

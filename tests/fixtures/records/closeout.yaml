@@ -1,0 +1,8 @@
+wave: 1
+reqs:
+  - { req: REQ-01, tasks: [TSK-W1-01], pull-requests: [31] }
+  - { req: REQ-02, tasks: [TSK-W1-02], pull-requests: [32] }
+tasks:
+  - { task: TSK-W1-01, pull-request: 31, merged: true, coded: { actor: "shop-agent[bot]", actor-type: agent }, reviewed: { actor: arjun, actor-type: human }, verified: { actor: priya, actor-type: human } }
+  - { task: TSK-W1-02, pull-request: 32, merged: true, coded: { actor: "shop-agent[bot]", actor-type: agent }, reviewed: { actor: "shop-agent[bot]", actor-type: agent }, verified: { actor: priya, actor-type: human } }
+risks: ["cache cold start: the first suggest call after a deploy is slow"]

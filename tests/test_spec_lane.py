@@ -88,7 +88,7 @@ class SpecLaneTest(unittest.TestCase):
         import prayog_manifest as pm
         review = pm.next_step("review-spec", "pass", ID, others=["fx-web"], notes=["S8 should-fix"])
         self.assertEqual(review[0], f"Next: /commit-workspace → /open-pr → /sign-gate spec (design-decider) "
-                                    f"→ /sync-board → /build-wave {ID} (software-engineer)")
+                                    f"→ /sync-board → /build-task {ID} (software-engineer)")
         self.assertEqual(review[1], f"Also: /ground-prd {ID} — in fx-web")
         self.assertEqual(review[2], "Notes: S8 should-fix")
         back = pm.next_step("review-spec", "product", ID)
