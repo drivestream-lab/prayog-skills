@@ -569,12 +569,20 @@ task_gates:
     verified:   { needs: [verified] }
     reviewed:   { needs: [verified, approval] }
     code-owner: { needs: [verified, code-owner-approval] }
+  # At every level, open included: a pull request that touches a guarded path
+  # (the policy machinery) also needs an independent approval on the current
+  # head by a decider of that path's reviewers line.
+  guarded_paths:
+    - { path: .github/, decider: release-decider }
 
 # Independence, per task across all authors of the task PR: the reviewer and
 # the verifier are not any author. Governance `verify_independent` (default
 # true) may switch it off for the verifier; GitHub refuses self-approval.
+# Authors are the opener and every non-merge commit author (GitHub natively
+# blocks only the opener, so the evaluator checks the rest).
 independence:
   per: task
+  authors: [opener, commit-authors]
   reviewer: not-an-author
   verifier: not-an-author
   verify_independent_default: true
@@ -671,6 +679,14 @@ governance:
   # `verify: agent`.
   autonomy:           { scope: programme, shape: 'act-or-gate: {kind-or-*: human|agent}', default: autonomy.default, interview: ask }
   verifiers:          { scope: programme, shape: team, default: none }
+  # identities apply-rulesets writes into every ruleset's bypass list and
+  # never drops (launchpad#140); each is a recorded decision. An agent
+  # identity may not appear (agents.forbidden_rights).
+  bypass:             { scope: programme, shape: '[{actor, type: team|user|integration|org-admin, mode: always|pull-request}]', default: [] }
+  # launchpad preflight: rulesets (and so every gate) are enforced only on a
+  # public repo or a paid-plan org; otherwise launchpad refuses the repo,
+  # naming the fix (make it public or move the org to a paid plan).
+  repo_visibility:    { scope: programme, requirement: public-repo-or-paid-plan, default: required, preflight: launchpad }
 
 recorded_decisions:
   tech-review:
@@ -882,8 +898,17 @@ stamp:
 
 records:
   attestation:
-    location: approve-review-body
-    format: yaml
+    # A fenced ```yaml block whose top key is `attestation:`, in an Approve
+    # review body or a pull-request comment. It counts only when (accept):
+    #   attester    the author is in policy.json gates.<gate>.attesters
+    #   gate        its `gate` is the gate this pull request leads to
+    #   head        its `head` is the pull request's current head
+    #   independent the author is not among the pull request's authors
+    #   unedited    nobody edited it after posting (GraphQL `editor`; a write
+    #               collaborator can edit another's comment)
+    location: [approve-review-body, pr-comment]
+    format: fenced-yaml
+    accept: [attester, gate, head, independent, unedited]
     top-level-key: attestation
     extra-keys: closed
     pull-request: number
@@ -982,7 +1007,7 @@ github:
     - { name: attr/infrastructure, color: D4C5F9, description: attribute infrastructure, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
     - { name: attr/docs, color: D4C5F9, description: attribute docs, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
     - { name: hold, color: D73A4A, description: pauses the item; skills check it at start and before each forge action, type: source, set_by: anyone, target: item, profiles: [meta-pm, app] }
-    - { name: task/verified, color: 0E8A16, description: verified by the identity that applied it; removed on any push, type: source, set_by: verify, cleared_by: remove-verified-on-push, target: pr, profiles: [app] }
+    - { name: task/verified, color: 0E8A16, description: verified by the identity that applied it; removed on any push, type: source, set_by: verify, cleared_by: policy, target: pr, profiles: [app] }
     - { name: wave/accepted, color: 0E8A16, description: wave accepted (wave_signoff label), type: source, set_by: accept, target: wave, profiles: [app] }
   # Who reviews which path, per repo role: launchpad writes REVIEWERS and
   # CODEOWNERS from this, binding each decider to the programme's team
@@ -1021,7 +1046,7 @@ github:
       bypass: []
     roles:
       integration:
-        checks: [policy-branch-name, policy-merge-source, policy-gate, policy-review]
+        checks: [policy-branch-name, policy-merge-source, policy-gate, policy-review, policy-audit]
         require_up_to_date: true
         merge_queue: optional
       feature:
@@ -1029,13 +1054,15 @@ github:
         require_up_to_date: false
         block_deletion: false
       release:
-        checks: [policy-merge-source, policy-gate]
+        checks: [policy-merge-source, policy-gate, policy-audit]
         require_up_to_date: true
-  # Generated policy checks (launchpad writes each as a GitHub Actions
-  # workflow; the job name is the check name). Each passes `n/a` on a pull
-  # request it does not apply to. Inputs are things a person can produce
-  # with gh — reviews, labels, comments, commit statuses — never an App-only
-  # check run.
+  # Generated policy checks. policy-review, policy-gate and policy-audit are
+  # commit statuses (context = the check name) posted by github-actions[bot]
+  # from the generated workflows below; policy-branch-name and
+  # policy-merge-source are jobs of the same evaluator. Each passes `n/a` on
+  # a pull request it does not apply to. Inputs are things a person can
+  # produce with gh — reviews, labels, comments, commit statuses — never an
+  # App-only check run. A status counts only with provenance (`provenance`).
   policy_checks:
     policy-branch-name:
       reads: [head-ref]
@@ -1045,16 +1072,76 @@ github:
       passes: the head's branch kind is in the base role's accepts, or accepts_shortcut for a shortcut kind flow
     policy-review:
       applies_to: task   # task branches only; a closeout branch passes n/a
-      reads: [reviews, labels, attestations, governance.task_gate, governance.autonomy, governance.agents, governance.verify_independent, codeowners]
-      passes: the repo's task gate level's needs are met on the current head (task_gates, independence)
+      posted_by: policy
+      reads: [reviews, labels, attestations, commits, files, policy-json]
+      passes: the repo's task gate level's needs are met on the current head (task_gates, guarded_paths, independence)
     policy-gate:
       # wave: the closeout PR when the repo's wave_signoff is label (wave/accepted
       # on the wave ticket) or gate (the wave gate's sign); n/a on none
       applies_to: [prd, spec, wave, integrate, release, rollout, closure, harness]
-      reads: [reviews, attestations, governance.autonomy, governance.agents, delivery_roles, kind_flows]
-      passes: an approval on the current head by a member of the gate's decider team, or an attestation by an agent identity autonomy.sign allows for the gate and kind; digests match; the upstream receipt is present
-  # Generated workflows that keep a source honest by a declared rule.
+      posted_by: policy
+      reads: [reviews, attestations, commits, files, policy-json, audit-findings]
+      passes: an approval on the current head by a decider of the gate (policy.json gates.<gate>.deciders), or an accepted attestation (records.attestation.accept); guarded_paths met; digests match; the upstream receipt is present; and no open policy-audit finding on the head branch
+    policy-audit:
+      applies_to: [integration, feature]   # pushes it audits
+      posted_by: [policy-audit, policy]
+      reads: [pushes, merged-pull-requests, commit-statuses, workflow-runs]
+      passes: every commit pushed to an integration or feature branch arrived through a merged pull request whose policy status passed on its head with provenance; a finding opens an issue with a NEXT line (repair with /sign-gate --repair, or revert). On a pull request into integration or release the evaluator posts the head branch's audit result (n/a for a head that is not an audited branch)
+  # A policy status counts only if github-actions[bot] posted it from the
+  # generated evaluator workflow on a trusted event (code from the base or
+  # default branch). Anything else — a hand-posted status, a status from a
+  # workflow the pull request controls — is a policy-audit finding.
+  provenance:
+    creator: github-actions[bot]
+    workflow: .github/workflows/policy.yml
+    events: [pull_request_target, issue_comment, workflow_run]
+  # Where the evaluator learns who the deciders are. GITHUB_TOKEN cannot read
+  # team membership, so the default is a decider list launchpad generates into
+  # policy.json and `status` drift-checks against the bound teams; with an
+  # optional App token secret the evaluator reads team membership live.
+  decider_source:
+    default: policy-json
+    options: [policy-json, app-token]
+    app_token_secret: PRAYOG_POLICY_TOKEN
+    drift_check: launchpad-status
+  # The evaluator's config, generated by launchpad from governance and read
+  # through the API at the pull request's BASE ref (never from PR code).
+  policy_json:
+    path: .github/prayog/policy.json
+    read_at: base-ref
+    shape:
+      task_gate: a task_gates level
+      independent: governance verify_independent
+      wave_signoff: a wave_signoff option
+      verified_label: task/verified
+      guarded_paths: '[{path, deciders: [login]}]'
+      owners: '[{path, deciders: [login]}] — the code-owner map, from github.reviewers'
+      gates: '{<gate>: {decider_team: slug, deciders: [login], attesters: [login]}}'
+  # The generated workflows. The evaluator never checks out pull-request code;
+  # plain pull_request / pull_request_review triggers are never used (they run
+  # workflow code the pull request controls). Reviews reach the evaluator
+  # through the no-permission policy-trigger workflow and a workflow_run
+  # bridge. On synchronize the evaluator removes task/verified in the same
+  # job (a label removed with GITHUB_TOKEN triggers no further workflow).
   workflows:
-    remove-verified-on-push:
-      trigger: pull_request.synchronize
-      removes: task/verified
+    policy:
+      file: .github/workflows/policy.yml
+      triggers:
+        pull_request_target: [opened, synchronize, reopened, labeled, unlabeled, edited, ready_for_review]
+        issue_comment: [created, edited, deleted]
+        workflow_run: { workflows: [policy-trigger], types: [completed] }
+      permissions: { contents: read, pull-requests: write, issues: write, statuses: write }
+      checks_out_pr_code: false
+      posts: [policy-review, policy-gate, policy-audit]
+      removes_on_synchronize: [task/verified]
+    policy-trigger:
+      file: .github/workflows/policy-trigger.yml
+      triggers:
+        pull_request_review: [submitted, dismissed, edited]
+      permissions: {}
+    policy-audit:
+      file: .github/workflows/policy-audit.yml
+      triggers:
+        push: [integration, feature]
+      permissions: { contents: read, pull-requests: read, issues: write, statuses: write }
+      posts: [policy-audit]

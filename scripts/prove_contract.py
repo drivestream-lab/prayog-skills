@@ -395,10 +395,12 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
             fail(f"label {name} is a source", errors)
 
     attestation = (contract.get("records") or {}).get("attestation") or {}
-    if attestation.get("location") != "approve-review-body":
-        fail("attestation.location must be approve-review-body", errors)
-    if attestation.get("format") != "yaml":
-        fail("attestation.format must be yaml", errors)
+    if attestation.get("location") != ["approve-review-body", "pr-comment"]:
+        fail("attestation.location must be approve-review-body and pr-comment", errors)
+    if attestation.get("format") != "fenced-yaml":
+        fail("attestation.format must be fenced-yaml", errors)
+    if attestation.get("accept") != ["attester", "gate", "head", "independent", "unedited"]:
+        fail("attestation accepts an attestation only when attester, gate, head, independent and unedited hold", errors)
     if attestation.get("top-level-key") != "attestation":
         fail("attestation.top-level-key must be attestation", errors)
     if attestation.get("extra-keys") != "closed":
@@ -869,6 +871,11 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     for kind in (contract.get("decision_kinds") or {}):
         if kind.lower() in banned:
             fail(f"decision kind {kind!r} is a product or walk term", errors)
+    import json
+    lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
+    missing_graphs = [k for k in lock.get("kinds") or [] if not (lock.get("kind_graphs") or {}).get(k)]
+    if missing_graphs:
+        fail(f"lock.kind_graphs has no graph for {missing_graphs}", errors)
     import subprocess
     res = subprocess.run([sys.executable, str(ROOT / "scripts" / "gen_contract_lock.py"), "--check"],
                          capture_output=True, text=True)
@@ -954,6 +961,35 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
     pchecks = ((contract.get("github") or {}).get("policy_checks")) or {}
     if (pchecks.get("policy-review") or {}).get("applies_to") != "task":
         fail("policy-review applies to task PRs only (a closeout PR passes it n/a)", errors)
+    gh = contract.get("github") or {}
+    wf = gh.get("workflows") or {}
+    pol = wf.get("policy") or {}
+    trig = set(pol.get("triggers") or {})
+    if trig != {"pull_request_target", "issue_comment", "workflow_run"} or pol.get("checks_out_pr_code") is not False:
+        fail("github.workflows.policy: triggers pull_request_target, issue_comment, workflow_run (never pull_request "
+             "or pull_request_review) and never checks out PR code", errors)
+    if (wf.get("policy-trigger") or {}).get("permissions") != {} or \
+            "policy-trigger" not in str(((pol.get("triggers") or {}).get("workflow_run") or {}).get("workflows")):
+        fail("github.workflows.policy-trigger: no permissions; bridged to policy by workflow_run", errors)
+    if "task/verified" not in (pol.get("removes_on_synchronize") or []):
+        fail("github.workflows.policy removes task/verified itself on synchronize", errors)
+    if set(pol.get("posts") or []) != {"policy-review", "policy-gate", "policy-audit"}:
+        fail("github.workflows.policy posts policy-review, policy-gate, policy-audit", errors)
+    if (gh.get("provenance") or {}).get("creator") != "github-actions[bot]" or \
+            set((gh.get("provenance") or {}).get("events") or []) != trig:
+        fail("github.provenance: github-actions[bot] from the evaluator on its trusted events", errors)
+    if (gh.get("decider_source") or {}).get("default") != "policy-json" or \
+            (gh.get("policy_json") or {}).get("read_at") != "base-ref" or \
+            not {"task_gate", "independent", "gates"} <= set((gh.get("policy_json") or {}).get("shape") or {}):
+        fail("github.decider_source defaults to policy.json, read at the base ref, with task_gate, independent, gates", errors)
+    for role in ("integration", "release"):
+        if "policy-audit" not in ((((gh.get("rulesets") or {}).get("roles") or {}).get(role) or {}).get("checks") or []):
+            fail(f"policy-audit is required on the {role} ruleset", errors)
+    if not any(g.get("path") == ".github/" and g.get("decider") in ((contract.get("roles") or {}).get("deciders") or [])
+               for g in tg.get("guarded_paths") or []):
+        fail("task_gates.guarded_paths: a .github/ change needs a decider approval at every level (guarded path)", errors)
+    if not {"bypass", "repo_visibility"} <= set(contract.get("governance") or {}):
+        fail("governance declares bypass and repo_visibility", errors)
     if ((contract.get("governance") or {}).get("autonomy") or {}).get("interview") != "ask":
         fail("governance.autonomy: launchpad's interview asks it (interview: ask)", errors)
     board = contract.get("board") or {}

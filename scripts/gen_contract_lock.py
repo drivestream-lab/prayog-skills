@@ -91,9 +91,15 @@ def build() -> dict:
         "rulesets": contract["github"]["rulesets"],
         "policy_checks": contract["github"]["policy_checks"],
         "generated_workflows": contract["github"]["workflows"],
+        "provenance": contract["github"]["provenance"],
+        "decider_source": contract["github"]["decider_source"],
+        "policy_json": contract["github"]["policy_json"],
         "decision_kinds_lanes": {k: v["lane"] for k, v in contract["decision_kinds"].items()},
         "forge_actions": contract["forge_actions"],
         "kinds": contract["kinds"],
+        # each kind's path, verbatim from workflow.yaml (nested blocks kept): readers derive walk
+        # records, upstream gates and drops from it
+        "kind_graphs": {k: (v or {}).get("graph") or [] for k, v in (workflow.get("kinds") or {}).items()},
         "attributes": contract["attributes"],
         "labels": contract["github"]["labels"],
         "board": contract["board"],

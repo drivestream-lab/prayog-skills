@@ -41,7 +41,7 @@ class ContractStructureTest(unittest.TestCase):
             "kind_flows covers every kind": lambda c: c["kind_flows"].pop("bug"),
             "levels are cumulative": lambda c: c["task_gates"]["levels"]["code-owner"].update(needs=["approval"]),
             "neither a gate id": lambda c: c["artifacts"]["spec"].update({"drop-at": "last-wave"}),
-            "only a source carries": lambda c: c["github"]["labels"][0].update(cleared_by="remove-verified-on-push"),
+            "only a source carries": lambda c: c["github"]["labels"][0].update(cleared_by="policy"),
             "an escalation is asked always": lambda c: c["decision_kinds"]["spec-change"].update(mention="tech-lead"),
             "board.tickets are item, wave and task": lambda c: c["board"]["tickets"].pop("task"),
             "names its scope and default": lambda c: c["governance"]["autonomy"].pop("default"),
@@ -49,6 +49,12 @@ class ContractStructureTest(unittest.TestCase):
                 needs=["required-checks", "approval"]),
             "policy-review applies to task PRs only": lambda c: c["github"]["policy_checks"]["policy-review"].update(
                 applies_to=["task", "closeout"]),
+            "never pull_request": lambda c: c["github"]["workflows"]["policy"]["triggers"].update(pull_request=["opened"]),
+            "removes task/verified itself": lambda c: c["github"]["workflows"]["policy"].pop("removes_on_synchronize"),
+            "accepts an attestation only": lambda c: c["records"]["attestation"]["accept"].remove("unedited"),
+            "policy-audit is required": lambda c: c["github"]["rulesets"]["roles"]["integration"]["checks"].remove("policy-audit"),
+            "guarded path": lambda c: c["task_gates"].pop("guarded_paths"),
+            "bypass and repo_visibility": lambda c: c["governance"].pop("bypass"),
             "interview asks it": lambda c: c["governance"]["autonomy"].pop("interview"),
             "is repo-qualified": lambda c: c["board"]["tickets"]["wave"].update(key="{id}/W{wave}"),
             "catch-all is advisory only": lambda c: c["github"]["reviewers"]["meta"].append(
