@@ -49,6 +49,12 @@ root** and invoke `/<name>`.
 
 Forge: `/commit-workspace`, `/open-pr` (opens a **ready** PR; that is the ask).
 
+Enabler: `/setup-required-checks` wires a repo's CI to the check names its
+governance requires (on app profiles). Curated community skills
+(`skills/community/`: `test-driven-development`, `two-axis-review`) are
+opt-in per programme. Tiers, policy and sources:
+[docs/community-skills.md](docs/community-skills.md).
+
 Cursor / PI / OpenCode: `.agents/skills/<name>/`.
 Claude Code: `.claude/skills/<name>/`.
 

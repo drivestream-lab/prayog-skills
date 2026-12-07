@@ -24,5 +24,9 @@ Do not put `/ground-prd` on meta. `/eval-skill`, `/review-learnings`, and
 | [android-kotlin.yaml](android-kotlin.yaml) | Android / Kotlin apps | `development_skills` |
 | [ios-swift.yaml](ios-swift.yaml) | iOS / Swift apps | `development_skills` |
 
+App profiles also list the enabler `/setup-required-checks`. Curated
+community skills are not on profile lists: a programme mounts them through
+launchpad `community_skills` (see `docs/community-skills.md`).
+
 Domain/team names (e.g. `data-platform-devs`) are **not** prayog profile names.
 There is no `data-platform` or `frontend` profile.

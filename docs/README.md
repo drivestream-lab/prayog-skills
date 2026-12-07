@@ -7,6 +7,7 @@ do not fork them.
 |-----|------------|
 | Walk the v3 pin | [guide.md](guide.md) |
 | What this repo is | [overview.md](overview.md) |
+| Skills catalog (core, enabler, curated community) and the community skill policy | [community-skills.md](community-skills.md) |
 | Launchpad / harness | launchpad reads the pinned contract lock (`delivery-contract.lock.json`) |
 
 ## Releasing
