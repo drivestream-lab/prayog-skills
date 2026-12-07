@@ -7,6 +7,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — drop, then sign: one approval per gate (forge gate FG-01)
+
+- Pushing the drop after the attestation dismissed the attested Approve
+  (rulesets dismiss stale reviews), so every gate needed a second approval and
+  check-stale lost the record. sign-gate now drops first, re-checks the facts
+  with `check.py <gate> {id} --ref <facts-head>`, and signs the drop commit —
+  the one that merges. The attestation gains `facts-head` (contract
+  `records.attestation.fields`). Supersedes the #86 order (sign, then drop).
+- New `scripts/attest.py <gate> <id> --pr N --facts-ref SHA` prints the
+  attestation with every digest computed (nobody writes digests by hand).
+- On signing, `{gate}/approved` is added and `{gate}/revised` and
+  `{gate}/stale` are removed (FG-12).
+- The prd / spec gate `Next:` line names the order and `/sync-board` where the
+  gate carries it (FG-13).
+
+### Fixed — validators know which repo they are in (FG-11)
+
+- `check.py` fails `wrong-repo` when a step's artifact is stamped for another
+  repo (a package copied across repos).
+- `stale-prd` finds the meta clone from the grounding's `prd_source.repo`
+  instead of globbing `../*-meta`.
+- A step whose artifact a gate already dropped says so and points at `--ref`.
+
 ### Fixed — check.py shows repo-relative paths
 
 - With `--ref` the drop paths came out as the temporary copy's absolute paths

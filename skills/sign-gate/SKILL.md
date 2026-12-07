@@ -39,7 +39,9 @@ in the body of a GitHub **Approve** review on the attested SHA. Top-level
 key: `attestation`. Extra keys are closed. `gate` is the merge-gate id
 (`prd`, `spec`, `wave`, `release`, `rollout`, `closure`) — not a label.
 `pull-request` is the GitHub PR **number**. `repo` is `owner/name`. `head`
-is a 40-character commit SHA.
+is the 40-character SHA of the commit the decider approves — after the drop,
+the one that merges; `facts-head` is the SHA the gate's facts were read at,
+before the drop (§ Drop, then sign).
 
 Refuse if the pull request is still a **draft**. The PR must be
 reviewable. This pin opens ready PRs; this skill does not convert a
@@ -68,6 +70,7 @@ attestation:
   repo: acme/payments
   pull-request: 12
   head: 0123456789abcdef0123456789abcdef01234567
+  facts-head: fedcba9876543210fedcba9876543210fedcba98
   artifact-paths:
     - docs/spec/INIT-1/spec.md
     - docs/spec/INIT-1/manifest.yaml
@@ -187,12 +190,20 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     the gate script prints each as `ACCEPTED RISK`. Show every one to the
     decider before signing: signing accepts them; refusing sends the work
     back.
-12. **Drop order.** Read the facts (the gate script) on the head you sign;
-    submit the attestation on that head; then commit every `drop:` path as
-    the next commit of the same pull request, before it merges. A re-run
-    after the drop reads the facts at the attested head:
-    `check.py prd {id} --ref <attested-sha>` (or `check.py spec {id} --ref …`).
-13. **Then the board.** A gate whose workflow step carries
+12. **Drop, then sign** — one approval per gate, never dismissed:
+    (a) read the facts on the pull request's head H: `check.py <gate> {id}`;
+    (b) commit every `drop:` path as the next commit of the same pull request
+    (head H′); (c) re-check the facts at H: `check.py <gate> {id} --ref H`;
+    (d) submit the attestation on **H′** with `facts-head: H` —
+    `python3 prayog-skills/scripts/attest.py <gate> {id} --pr <number>
+    --facts-ref H` prints it with every digest computed. A push after the
+    approval dismisses it (stale reviews are dismissed), so nothing is pushed
+    between the attestation and the merge. A later re-run reads the facts with
+    `--ref <facts-head>`.
+13. **Labels.** On signing, the gate's projection labels follow the
+    attestation: add `{gate}/approved`, remove `{gate}/revised` and
+    `{gate}/stale`.
+14. **Then the board.** A gate whose workflow step carries
     `forge.sync_board` (`prd`, `spec`, `wave`, `closure`) ends with
     `/sync-board {id}` (github profile; Mandate writes tickets itself): the
     initiative ticket after `prd`, wave tickets after `spec`, derived states
