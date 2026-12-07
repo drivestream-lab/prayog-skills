@@ -14,11 +14,11 @@ Usage: check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND]
   --kind KIND     the item's kind (default: the `kind:` stamp on its
                   artifacts; an unstamped item without --kind is refused
                   as unknown-kind)
-  --task, --wave  which one of an artifact several of which run in parallel
-                  (a task record, a wave closeout); default: the one the
-                  checked-out branch names (`branches`, e.g. {kind}/{id}-{task}),
-                  else the only one; several and none named is refused
-                  (ambiguous-task)
+  --task, --wave  which task record / wave closeout to read; default: the
+                  one the checked-out branch names (`branches`, e.g.
+                  {kind}/{id}-{task}), else the only one. Several tasks (a
+                  parallel block) and none named is refused (ambiguous-task);
+                  several waves (a sequential loop) read the latest
   --json          print the result as JSON (schema_version 1) instead of text
 
 The contract decides which validator judges the node (`validator`) and which
@@ -104,11 +104,28 @@ def _from_branch(repo: Path, iid: str, key: str) -> str | None:
     return None
 
 
+def _parallel_over(node: str) -> set[str]:
+    """What the node runs in parallel over: the `of` of every `parallel` block holding it in a kind graph
+    (a task-loop: several records at once). A sequential `loop` (the wave loop) has one current instance."""
+    out: set[str] = set()
+
+    def walk(blocks, over: set[str]) -> None:
+        for b in blocks or []:
+            if isinstance(b, dict):
+                if node in (b.get("skill"), b.get("id")):
+                    out.update(over)
+                walk(b.get("body"), over | ({b.get("of")} if b.get("block") == "parallel" else set()))
+    for graph in pm.contract()["kind_graphs"].values():
+        walk(graph, set())
+    return out
+
+
 def handoff_path(node: str, iid: str, repo: Path,
                  at: dict | None = None) -> tuple[Path | None, list[str], str | None]:
     """The step's handoff artifact, (path, artifacts, problem): the live one over a candidate ({n}: the latest
-    candidate). An artifact several of which run in parallel ({task}, {wave}) is the one `at` names (--task),
-    else the one the checked-out branch names, else the only one; several is a problem naming the fix."""
+    candidate). An artifact with a {task} or {wave} is the one `at` names (--task / --wave), else the one the
+    checked-out branch names, else the only one. Several in a parallel block (tasks) is a problem naming the
+    fix; several of a sequential loop (waves) is the latest."""
     c = pm.contract()
     hf = c["nodes"][node].get("handoff_from")
     arts = sorted(set(hf.values()) if isinstance(hf, dict) else {hf},
@@ -131,8 +148,8 @@ def handoff_path(node: str, iid: str, repo: Path,
                 return repo / rel, arts, None
             if any(given.values()):  # asked for by name: that one or nothing
                 return None, arts, None
-        if len(found) == 1:
-            return repo / found[0], arts, None
+        if len(found) == 1 or (found and not set(keys) & _parallel_over(node)):
+            return repo / found[-1], arts, None  # one, or the current one of a sequential loop (the latest)
         if found:
             names = ", ".join(Path(f).stem for f in found)
             k = keys[0]

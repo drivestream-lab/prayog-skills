@@ -185,7 +185,8 @@ decider and an automated walker all get the same verdict, findings, `Next:` and
 Tasks run in parallel, so an item can have several task records. A step whose artifact
 has a `{task}` (or `{wave}`) reads the one `--task` names. Without `--task` it reads the
 one the checked-out branch names (`{kind}/{id}-{task}`), or the only one. When several
-exist and none is named, it refuses `ambiguous-task` and names the fix. A gate that no
+tasks exist and none is named, it refuses `ambiguous-task` and names the fix. Waves run
+one after another, so it reads the latest wave unless `--wave` names one. A gate that no
 one signs (the task gate) ends with what its policy check needs at the repo's level,
 not with a sign. It prints the drop paths and the accepted risks. `--ref` checks the attestation's
 `facts-head` after the drop. `--json` prints the same result as versioned JSON
