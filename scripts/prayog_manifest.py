@@ -201,9 +201,67 @@ def check_ledger(m: dict) -> tuple[list[str], int, list[dict]]:
     return errs, rnd, hist
 
 
+# Who answered a question (`answered-by` on the question record): the kind's
+# owner in person, whoever is acting (a person or an agent doing the step), or
+# an answer policy the owner recorded for the programme. The contract's
+# decision_kinds rule: an `escalation: true` kind, and any question raised on a
+# capped loop, is never answered by policy or by whoever is acting.
+ANSWERED_BY = ("owner", "acting", "policy")
+
+
+def loop_node(lane: str) -> str | None:
+    """The workflow node whose author-judge loop the lane runs (`loop:` on a node of that lane)."""
+    return next((n for n, v in contract()["nodes"].items() if v.get("loop") and v.get("lane") == lane), None)
+
+
+def escalation_kinds(lane: str | None = None) -> list[str]:
+    """Decision kinds marked `escalation: true` (of one lane, when given)."""
+    return [k for k, v in contract()["decision_kinds"].items()
+            if v.get("escalation") and (lane is None or v.get("lane") == lane)]
+
+
+def names_dependency(fields: dict) -> bool:
+    """A `blocked` question names its dependency in `blocks` (contract decision_kinds.blocked)."""
+    return str(fields.get("blocks", "")).strip().lower() not in ("", "true", "false")
+
+
+def is_blocking(fields: dict) -> bool:
+    """A question that holds the step: `blocks: true`, or a `blocked` question naming its dependency."""
+    return str(fields.get("blocks", "")).strip().lower() == "true" or names_dependency(fields)
+
+
+def escalation_problems(fields: dict, qid: str, *, capped_loop: str | None = None) -> list[str]:
+    """An escalation (an `escalation: true` kind, or any question raised on the capped loop of
+    node `capped_loop`) is answered by its owner in person, never by a policy or by whoever is
+    acting; on a capped loop its kind is an escalation kind of that loop's lane."""
+    kind = str(fields.get("kind") or "")
+    dk = decision_kind(kind) or {}
+    if not (dk.get("escalation") or capped_loop):
+        return []
+    errs = []
+    if capped_loop:
+        node = contract()["nodes"].get(capped_loop) or {}
+        lane, want = node.get("lane"), (node.get("loop") or {}).get("kind")
+        if kind not in escalation_kinds(lane):
+            errs.append(f"bad-escalation-kind: {qid} is raised on the capped {capped_loop} loop, so it is an "
+                        f"escalation; its kind is {kind or 'missing'!r}, not an escalation kind of the {lane} "
+                        f"lane — write kind: {want}")
+        dk = dk if dk.get("escalation") else decision_kind(str(want)) or {}
+    answer, by = str(fields.get("answer") or "").strip(), str(fields.get("answered-by") or "").strip()
+    if answer and by != "owner":
+        team = f"the {dk['mention']} team" if dk.get("mention") else "the owner"
+        errs.append(f"policy-answered-escalation: {qid} is an escalation answered-by {by or 'nobody named'!r}; "
+                    f"only its owner ({dk.get('owner', 'the owner')}) answers it in person (answered-by: owner), "
+                    f"never a policy or whoever is acting — clear the answer and ask {team}")
+    return errs
+
+
 def check_escalation(m: dict, *, rnd: int, hist: list[dict], cap: int, looping: bool,
-                     answered: set[str], open_critical: list[str]) -> tuple[list[str], str | None]:
-    """At the cap, a loop that would go round again asks its owner (escalation)."""
+                     answered: dict[str, dict], open_critical: list[str],
+                     node: str) -> tuple[list[str], str | None]:
+    """At the cap, a loop that would go round again asks its owner (escalation). `answered` maps
+    each answered question id to its fields; the escalation question is raised on node's capped
+    loop, so it is an escalation of the loop's kind whatever kind its record names."""
     errs: list[str] = []
     extended = [h for h in hist if h.get("choice") == "extend"]
     effective = cap + sum(int(h.get("extra_rounds") or 0) for h in extended)
@@ -216,6 +274,8 @@ def check_escalation(m: dict, *, rnd: int, hist: list[dict], cap: int, looping: 
     choice = esc.get("choice")
     if esc.get("q") not in answered:
         errs.append("unescalated-exhaustion: escalation names no answered question in the questions log")
+    else:
+        errs += escalation_problems(answered[esc["q"]], esc["q"], capped_loop=node)
     if choice not in vocab("escalation_choice"):
         errs.append(f"bad-manifest: escalation.choice {choice!r} not in {vocab('escalation_choice')}")
         return errs, None
@@ -573,6 +633,25 @@ def kind_problems(kind: str, lane: str) -> list[str]:
     if lanes[kind] != lane and not (lanes[kind] == "pm" and lane != "pm"):
         return [f"bad-kind: the {lane} lane does not ask {kind!r} (a {lanes[kind]} decision)"]
     return []
+
+
+def artifact_at(path: Path) -> str | None:
+    """The contract artifact whose path pattern a file's path ends with (any item id), or None."""
+    parts = path.resolve().parts
+    for name, a in contract()["artifacts"].items():
+        tpl = str(a["path"]).rstrip("/")
+        if "/" not in tpl:
+            continue
+        pat = re.compile(PLACEHOLDER.sub("[^/]+", re.escape(tpl).replace(r"\{", "{").replace(r"\}", "}")))
+        if any(pat.fullmatch("/".join(parts[i:])) for i in range(len(parts))):
+            return name
+    return None
+
+
+def producer_lane(path: Path) -> str | None:
+    """The lane of the skill that produces the artifact at this path (lock skills.<s>.produces)."""
+    art = artifact_at(path)
+    return next((v.get("lane") for v in contract()["skills"].values() if art and art in (v.get("produces") or [])), None)
 
 
 def handoff_artifact(skill: str, outcome: str) -> str | None:

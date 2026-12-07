@@ -236,7 +236,7 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
                 and latest in pm.applies_to(q, latest) and q["id"] not in folded   # executed, not folded
                 and q["id"] not in executed]
 
-    answered = {q["id"] for q in qblocks if q["fields"].get("answer")}
+    answered = {q["id"]: q["fields"] for q in qblocks if q["fields"].get("answer")}
     rts = m.get("red_team_skip") if isinstance(m.get("red_team_skip"), dict) else None
     skip = bool(rts) and rts.get("q") in answered and not pm.blank(rts.get("why"))
     rt = m.get("red_team")
@@ -272,7 +272,8 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     target = pdec0.get("chosen_n", rn)
     eerrs, choice = pm.check_escalation(m, rnd=rnd, hist=hist, cap=pm.loop_cap(SKILL),
                                         looping=need[0] in ("revise", "draft-rival"), answered=answered,
-                                        open_critical=failing.get(target, []) if isinstance(target, int) else [])
+                                        open_critical=failing.get(target, []) if isinstance(target, int) else [],
+                                        node=SKILL)
     errs += eerrs
     if choice:
         need = {"accept": ("promote", None), "extend": need, "upstream": ("reshape", None),

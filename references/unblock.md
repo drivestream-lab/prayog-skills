@@ -1,4 +1,4 @@
-# Stuck and how to unblock (spec lane; later lanes add their rows)
+# Stuck and how to unblock (spec and integrate lanes; later lanes add their rows)
 
 Every stuck state is detectable from the files, has a named owner, and has a
 one-line way out. `walk_check.py spec {id}` names the state and prints the
@@ -17,3 +17,9 @@ one-line way out. `walk_check.py spec {id}` names the state and prints the
 | **the gate refuses** | `spec_gate.py` REFUSE lines | design-decider, tech-lead | each refusal names its fix |
 | **the other repo is not aligned** | the walk record's counterparts: not grounded, or on a different PRD version | both tech-leads | ground the counterpart on the same PRD version before either spec gate |
 | **a session ended mid-interview** | answered questions in the log, some unanswered | whoever re-runs | re-run the skill — it resumes at the first unanswered question, never asking again |
+| **a mid-build discovery waits on its owner** | an unanswered `spec-change`, `blocked` or `reclassify` question in a task record; `open-escalation` | the kind's owner (the stop comment mentions its decider team) | the owner answers in person (`answered-by: owner`); a spec-change reopens the spec lane; then re-run `/close-wave` |
+| **a wave task merged unverified** | `unverified-task` in `closeout_lint` | the verifiers team | verify the task (or record who did), then re-run `/close-wave` |
+| **a requirement has no task pull request** | `untraced-req` | tech-lead | trace it, or raise a `spec-change` when no task implements it |
+| **the feature branch is behind** | `feature-behind` (integrate gate drift guard) | whoever opened the integrate pull request | merge the integration branch into `feature/{id}`, push, re-run `check.py integrate {id}` |
+| **a wave has no closeout** | `missing-closeout` | tech-lead | `/close-wave {id}` for that wave |
+| **merged without its gate** | `missing-receipt` / `bypassed-receipt` (`receipt.py`) | the gate's decider team | `/sign-gate <gate> {id} --repair` |

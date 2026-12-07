@@ -39,8 +39,8 @@ PENDING = {
     "skills": set(),
     # skills on the tree whose rewrite to the rc.8 node shape (validator, produces, role) is
     # pending; done once SKILL.md validates through `check.py {name}`
-    "rewrite": {"close-wave"},
-    "scripts": {"closeout_lint.py", "wave_gate.py", "integrate_gate.py"},
+    "rewrite": set(),
+    "scripts": set(),
 }
 RETIRED = ("build-wave", "review-code", "wave-pr-action")
 BRANCH_KINDS = {"work", "feature", "task", "closeout", "integration"}
@@ -980,8 +980,10 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
         fail("github.provenance: github-actions[bot] from the evaluator on its trusted events", errors)
     if (gh.get("decider_source") or {}).get("default") != "policy-json" or \
             (gh.get("policy_json") or {}).get("read_at") != "base-ref" or \
-            not {"task_gate", "independent", "gates"} <= set((gh.get("policy_json") or {}).get("shape") or {}):
-        fail("github.decider_source defaults to policy.json, read at the base ref, with task_gate, independent, gates", errors)
+            not {"org", "task_gate", "independent", "gates", "agents", "autonomy", "verifiers", "kind_flows"} \
+            <= set((gh.get("policy_json") or {}).get("shape") or {}):
+        fail("github.decider_source defaults to policy.json, read at the base ref, with org, task_gate, independent, "
+             "gates, agents, autonomy, verifiers, kind_flows", errors)
     for role in ("integration", "release"):
         if "policy-audit" not in ((((gh.get("rulesets") or {}).get("roles") or {}).get(role) or {}).get("checks") or []):
             fail(f"policy-audit is required on the {role} ruleset", errors)

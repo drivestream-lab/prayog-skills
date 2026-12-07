@@ -12,8 +12,10 @@ declaration (references/gate-script.md). No gate name is written here:
 
   head            the current commit (the one that merges)
   facts-head      the commit the gate's facts were read at (before the drop)
-  artifact-paths  what the gate `signs`, resolved as check.py resolves it
-  digests         the contract's digest rule for each of those paths
+  artifact-paths  what the gate `signs`, resolved as check.py resolves it, read
+                  at facts-head (a gate may sign what it drops: integrate signs
+                  the closeouts and drops them in the same pull request)
+  digests         the contract's digest rule for each of those paths at facts-head
   upstream-heads  required when the gate's `upstream` gate is on the item's
                   kind path (`--upstream owner/name#PR@SHA`)
   stamp           stamp_fields: sign-gate's skill-version, role = the gate's
@@ -38,6 +40,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -151,12 +154,18 @@ def main(argv: list[str]) -> int:
             print(f"FAIL  --upstream {u!r} is not owner/name#PR@SHA")
             return 1
         ups.append(m.groups())
-    paths = pm.signed_paths(gate, iid, repo)
+    facts = git(repo, "rev-parse", opts["--facts-ref"])
+    src, tmp = (repo, None) if facts == head else pm.tree_at(repo, facts)
+    try:
+        paths = pm.signed_paths(gate, iid, src)
+        digests = {p: digest(src, p) for p in paths}
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
     if pm.gates()[gate].get("signs") and not paths:
         print(f"FAIL  no artifact the {gate} gate signs ({', '.join(pm.gates()[gate]['signs'])}) exists for {iid} "
-              f"in {repo.name}")
+              f"in {repo.name} at {facts[:7]}")
         return 1
-    facts = git(repo, "rev-parse", opts["--facts-ref"])
     slug = re.sub(r"\.git$", "", re.sub(r"^.*github\.com[:/]", "", git(repo, "config", "--get", "remote.origin.url")))
     skill = pm.contract()["nodes"][gate].get("skill") or "sign-gate"
     ver = re.search(r"^\| skill-version \| (\S+) \|$",
@@ -168,7 +177,7 @@ def main(argv: list[str]) -> int:
     out = ["attestation:", f"  item: {iid}", f"  kind: {kind}", f"  gate: {gate}", f"  repo: {slug}",
            f"  pull-request: {int(opts['--pr'])}", f"  head: {head}", f"  facts-head: {facts}",
            "  artifact-paths:" + ("" if paths else " []")] + [f"    - {p}" for p in paths]
-    out += ["  digests:" + ("" if paths else " {}")] + [f"    {p}: {digest(repo, p)}" for p in paths]
+    out += ["  digests:" + ("" if paths else " {}")] + [f"    {p}: {digests[p]}" for p in paths]
     out += ["  upstream-heads:" + ("" if ups else " []")]
     out += [f"    - repo: {r}\n      pull-request: {n}\n      head: {h}" for r, n, h in ups]
     out += ["  stamp:"] + [f"    {k}: {stamp[k]}" for k in pm.contract()["stamp_fields"]]

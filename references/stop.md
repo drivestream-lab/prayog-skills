@@ -1,0 +1,56 @@
+# Stop (every skill that stops)
+
+Contract `stops`: a stop is a comment with the finding and a NEXT that
+mentions the owning team's handle, a stop record, the board state `blocked`,
+and fix-and-resume. A stop is never a refusal to work for someone because
+of their persona (fluid roles): only independence and autonomy limit who
+signs, reviews, verifies or accepts. Skills check the `hold` label at the
+start and before each forge action; a held item stops the same way.
+
+## The comment
+
+Post it on the pull request the step is about (the task, closeout or gate
+pull request), or on the ticket when there is none yet (the task ticket
+`{id}/{repo}/{task}`, the wave ticket `{id}/{repo}/W{wave}`, or the item
+ticket):
+
+````markdown
+@<org>/<team> — <one line: what stopped and why it is the team's call>
+
+NEXT: <the fix, then the command that resumes>
+
+```yaml
+stop:
+  item: <id>
+  step: <the step or gate that stopped: build-task, close-wave, integrate, …>
+  finding: "<code>: <the finding as the script printed it>"
+  next: "<the same NEXT>"
+  mention: "@<org>/<team>"
+  actor: <your login>
+  actor-type: human | agent
+  at: "<UTC time, ISO 8601>"
+  status: open
+```
+````
+
+## Who is mentioned
+
+| Stop | Team |
+|---|---|
+| a missing or stale receipt | the team of that gate's decider (the repair is `/sign-gate <gate> <id> --repair`) |
+| build-task: a grown shortcut, a check you cannot fix in the task | the design decider's team (`mention:` from `task_lint.py plan`) |
+| an escalation (`prd-escalation`, `spec-escalation`, `spec-change`, `blocked`, `reclassify`) | the team its decision kind names (`decision_kinds.<kind>.mention`) |
+| close-wave: an unverified or unreviewed task | the verifiers team (governance `verifiers`), or the reviewers |
+| sign-gate: a refusal, or a signer autonomy does not allow | the gate's decider team (integrate: `kind_flows.<kind>.integrate_decider`) |
+
+The handle comes from the bound teams governance writes into
+`.github/prayog/policy.json` (`gates.<gate>.decider_team`). With no bound team,
+name the decider role and say the binding is missing.
+
+## Resume
+
+Fix-and-resume is the default. Whoever fixes the cause (an answer, a label, a
+file, a repaired receipt) re-runs the skill. The run re-reads the state, edits
+the stop record to `status: resolved` (or posts a short comment with the
+resolved record), runs `/sync-board`, and continues from the step that
+stopped. A stop is never resolved by the actor deciding the finding away.
