@@ -310,9 +310,12 @@ def approved_prd(repo: Path, iid: str) -> Path | None:
 
 
 def meta_clone_prd(repo: Path, iid: str) -> Path | None:
-    """The PRD on a sibling meta clone (`../*-meta/docs/prd/{id}.md`), when one exists."""
-    hits = sorted(repo.parent.glob(f"*-meta/docs/prd/{iid}.md"))
-    return hits[0] if hits else None
+    """The PRD on the meta clone beside the repo, named by the grounding's `prd_source.repo`."""
+    g = repo / "docs" / "grounding" / iid / "report.md"
+    src = ((manifest(g.read_text(encoding="utf-8"))[0] or {}).get("prd_source") or {}) if g.is_file() else {}
+    name = str(src.get("repo") or "").split("/")[-1]
+    p = repo.parent / name / "docs" / "prd" / f"{iid}.md" if name else None
+    return p if p is not None and p.is_file() else None
 
 
 def prd_ids(m: dict) -> dict[str, set[str]]:
@@ -537,7 +540,7 @@ def _includable_problems(h: dict, target: str, f: dict) -> list[str]:
 
 
 def tree_at(path: Path, ref: str):
-    """A read-only copy of `path`'s repo at `ref` (references: sign-gate drop order), with
+    """A read-only copy of `path`'s repo at `ref` (references: sign-gate § Drop, then sign), with
     its sibling repos linked beside it so `../*-meta` still resolves. Returns
     (the same path inside the copy, the temporary root to remove)."""
     import shutil

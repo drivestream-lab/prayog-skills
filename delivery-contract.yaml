@@ -549,7 +549,9 @@ records:
         digest: 53b59f4608081cf3c7ae486be0d76284b8f1a3a1a3f3d56a473cfb438e0753cb
     upstream-heads:
       item: [repo, pull-request, head]
-    fields: [initiative, gate, repo, pull-request, head, digests, artifact-paths, upstream-heads, stamp]
+    # head: the commit the decider approves (after the drop, the one that merges);
+    # facts-head: the commit the gate's facts were read at (before the drop).
+    fields: [initiative, gate, repo, pull-request, head, facts-head, digests, artifact-paths, upstream-heads, stamp]
   brief:
     fields: [question, options, recommendation, evidence, untrusted-marked]
   question:

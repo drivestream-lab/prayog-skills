@@ -154,7 +154,7 @@ verify an agent's PASS: a developer in the IDE terminal, a reviewer, a
 decider, or an automated walker get the same verdict, findings, `Next:` and
 `Handoff:`. For a gate (`prd`, `spec`) it runs the gate's validator and the
 walk record and prints the drop paths and accepted risks; `--ref` checks the
-attested head after the drop. `--json` prints the same result as versioned
+attestation's `facts-head` after the drop. `--json` prints the same result as versioned
 JSON (`schema_version: 1`: node, kind, id, validator, verdict, findings
 `[{code, message}]`, outcome, handoff `{path, artifact}`, next, drop,
 accepted_risks).

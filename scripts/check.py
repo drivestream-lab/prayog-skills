@@ -11,7 +11,7 @@ Usage: check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--json]
                   pm steps and the prd gate, the service repo for spec steps
                   and the spec gate
   --ref SHA       check the repo as it was at that commit (a gate re-run after
-                  its drop: the attested head)
+                  its drop: the attestation's facts-head)
   --json          print the result as JSON (schema_version 1) instead of text
 
 The contract decides which validator judges the node (`validator`) and which
@@ -58,6 +58,22 @@ def _artifact_path(repo: Path, art: str, iid: str) -> Path | None:
     return repo / pattern
 
 
+def _wrong_repo(path: Path, repo: Path) -> list[str]:
+    """The artifact's stamp names the repo it is in (a package copied from another repo is not)."""
+    import subprocess
+    stamped = pm.frontmatter(path.read_text(encoding="utf-8")).get("repo", "")
+    top = subprocess.run(["git", "-C", str(repo), "rev-parse", "--show-toplevel"],
+                         capture_output=True, text=True).stdout.strip()
+    if not top or Path(top).resolve() != repo.resolve():  # a folder inside another repo (a fixture)
+        return []
+    url = subprocess.run(["git", "-C", str(repo), "config", "--get", "remote.origin.url"],
+                         capture_output=True, text=True).stdout.strip()
+    here = re.sub(r"\.git$", "", re.sub(r"^.*github\.com[:/]", "", url))
+    if stamped and here and stamped != here:
+        return [f"wrong-repo: {path.name} is stamped for {stamped}, but this repo is {here}"]
+    return []
+
+
 def check_step(node: str, iid: str, repo: Path) -> dict:
     c = pm.contract()
     n = c["nodes"][node]
@@ -73,10 +89,13 @@ def check_step(node: str, iid: str, repo: Path) -> dict:
             break
     res = {"node": node, "kind": "step", "id": iid, "validator": n["validator"]}
     if path is None:
+        dropped = sorted({c["artifacts"][a].get("drop-at") for a in arts if c["artifacts"][a].get("drop-at")})
+        hint = (f" — if the {', '.join(dropped)} gate already dropped it (by design), check the step at a commit "
+                f"before the drop: --ref <sha>") if dropped else ""
         return res | {"verdict": "FAIL", "outcome": None, "handoff": None, "next": [], "drop": [],
                       "accepted_risks": [], "findings": [_finding(
-                          f"missing-artifact: no {' / '.join(sorted(set(arts)))} for {iid} in {repo}")]}
-    errs = mod.lint(path)
+                          f"missing-artifact: no {' / '.join(sorted(set(arts)))} for {iid} in {repo}{hint}")]}
+    errs = mod.lint(path) + _wrong_repo(path, repo)
     m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
     outcome = (m.get("handoff") or {}).get("outcome")
     lines = mod.after_pass(path) if not errs else []
@@ -104,8 +123,19 @@ def check_gate(node: str, iid: str, repo: Path) -> dict:
     return {"node": node, "kind": "gate", "id": iid, "validator": n["validator"],
             "verdict": "PASS" if ok else "FAIL", "findings": [_finding(e) for e in findings],
             "outcome": "pass" if ok else None, "handoff": None,
-            "next": [f"Next: sign the {node} gate ({n.get('decider')}), commit the drop, then /{nxt} {iid}"] if ok else [],
+            "next": [_gate_next(node, n, nxt, iid)] if ok else [],
             "drop": drop, "accepted_risks": gate_mod.accepted_risks(root, iid)}
+
+
+def _gate_next(node: str, n: dict, nxt: str | None, iid: str) -> str:
+    """sign-gate § Drop, then sign — and the board where the gate carries it."""
+    steps = ["commit the drop", f"check.py {node} {iid} --ref <this head>",
+             f"sign on the new head ({n.get('decider')}; attest.py prints the attestation)"]
+    if (n.get("forge") or {}).get("sync_board"):
+        steps.append(f"/sync-board {iid}")
+    if nxt:
+        steps.append(f"/{nxt} {iid}")
+    return "Next: " + " → ".join(steps)
 
 
 def render_text(r: dict) -> str:
