@@ -1,0 +1,11 @@
+{
+  "apiVersion": "prayog/v1",
+  "kind": "WorkManifest",
+  "initiative": "BUG-031",
+  "area": "search",
+  "work": [
+    {"wave": 1, "tasks": [
+      {"id": "TSK-W1-01", "title": "match suggestions case-insensitively", "implements": ["REQ-01"], "depends_on": []}
+    ]}
+  ]
+}

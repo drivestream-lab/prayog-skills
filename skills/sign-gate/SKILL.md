@@ -1,10 +1,12 @@
 ---
 name: sign-gate
 description: >-
-  Write attested approval at a merge gate (prd, spec, wave, release,
-  rollout, closure) onto the pull-request. Use whenever a v3 gate needs a
-  sign. Gate helper; default role intent-decider. Reads REVIEWERS from the
-  base branch (the integration branch).
+  Write attested approval at a gate (prd, spec, wave, integrate, release,
+  rollout, closure, harness) onto the pull request: the decider team's
+  approval, or an attestation by a person or an agent the programme's
+  autonomy allows. Use whenever a v3 gate needs a sign, and for
+  /sign-gate {gate} {id} --repair. Gate helper; default role intent-decider.
+  Reads REVIEWERS from the base branch (the integration branch).
 disable-model-invocation: true
 ---
 
@@ -20,24 +22,33 @@ decider. Golden / helper default role: **intent-decider**.
 
 ## Inputs
 
-1. Gate id: `prd` | `spec` | `wave` | `release` | `rollout` | `closure`
-   (and advisory `outline`).
-2. Initiative, repo, pull-request, head SHA.
+1. Gate id: `prd` | `spec` | `wave` | `integrate` | `release` | `rollout` |
+   `closure` | `harness` (and advisory `outline`). The task gate has no
+   decider: `policy-review` guards it, never an attestation.
+2. Item id, its kind, repo, pull-request, head SHA.
 3. Artifact paths this gate covers (contract paths).
 4. Upstream heads (e.g. spec gate records the approved PRD head).
 5. **REVIEWERS from the base branch (the integration branch)**, never from the PR
    under review. Blocking vs advisory. Consume generated CODEOWNERS; do
    not author REVIEWERS or CODEOWNERS.
-6. Enforcement profile — `mandate` or `github`.
+6. Who may sign: the gate's decider (§ Who signs) and the programme's
+   `autonomy.sign.<gate>.<kind>` (governance; contract default `human`).
 
 ## Outputs
 
 - **decision** → `pull-request`
 
-Write an attestation (all `records.attestation` fields) as a **YAML** block
-in the body of a GitHub **Approve** review on the attested SHA. Top-level
-key: `attestation`. Extra keys are closed. `gate` is the merge-gate id
-(`prd`, `spec`, `wave`, `release`, `rollout`, `closure`) — not a label.
+Write an attestation (all `records.attestation` fields) as a fenced **YAML**
+block, either in the body of a GitHub **Approve** review on the attested SHA
+or in a **pull-request comment** (`records.attestation.location`:
+`approve-review-body`, `pr-comment`). Top-level key: `attestation`. Extra
+keys are closed. `gate` is the gate id (`prd`, `spec`, `wave`, `integrate`,
+`release`, `rollout`, `closure`, `harness`) — not a label. `policy-gate`
+counts it only when (`records.attestation.accept`): its author is an attester
+of the gate (`.github/prayog/policy.json` `gates.<gate>.attesters`), its `gate`
+is the gate this pull request leads to, its `head` is the pull request's
+current head, its author is not among the change's authors, and nobody edited
+it after posting.
 `pull-request` is the GitHub PR **number**. `repo` is `owner/name`. `head`
 is the 40-character SHA of the commit the decider approves — after the drop,
 the one that merges; `facts-head` is the SHA the gate's facts were read at,
@@ -56,10 +67,10 @@ worked folder example as the shared test.
 records the approved PRD in the meta repo that way. Empty list when the
 gate has no upstream.
 
-Do not invent a Mandate-only copy of the attestation as the only record.
-The Approve review body is the record. Do not use a pull-request comment
-as the attestation. `check-stale` parses this same block from the latest
-non-dismissed Approve.
+The attestation on the pull request is the record; there is no second copy
+elsewhere. A person who signs by approving uses the Approve review body; an
+agent identity (an App or a machine user) that cannot approve posts it as a
+pull-request comment. `check-stale` and `receipt.py` parse this same block.
 
 ### Example (spec gate)
 
@@ -121,8 +132,26 @@ Refuse a document missing a required section, **naming the gap**:
   the forge (`prayog-skills/references/forge-reads.md`; the meta repo is in
   the grounding's `prd_source`), and refuse `stale-prd` if they differ.
 
+- wave (only when the repo's `wave_signoff` is `gate`): in the service repo
+  run `python3 prayog-skills/scripts/check.py wave {id}` on the closeout pull
+  request and refuse on every finding. It runs the walk (`closeout_lint` on
+  the wave's closeout: `untraced-req`, `unmerged-task`, `unverified-task`,
+  `open-escalation`, …) and `wave_gate.py` (`missing-closeout` for an earlier
+  wave, `shortcut-closeout`, `wave-signoff-not-gate`, `undropped-papers`).
+  With `wave_signoff: label` the wave closes on `wave/accepted` on the wave
+  ticket (the accept act), with `none` on the required checks: nothing to sign.
+- integrate: in the service repo run `python3 prayog-skills/scripts/check.py integrate {id}`
+  on the integrate pull request (`feature/{id}` → the integration branch; on a
+  shortcut, the task pull request) and refuse on every finding. It runs
+  `integrate_gate.py`: the drift guard (`feature-behind`: the head branch must
+  contain the integration branch — merge it in and re-run), every wave of the
+  work-manifest with its closeout (`missing-closeout`), every closeout clean
+  (`closeout-lint`), and the upstream receipt's papers (`undropped-papers`).
+  Run `receipt.py spec {id}` too (the spec gate's attestation and digests on
+  the forge) and, when the repo's `wave_signoff` is `gate`, `receipt.py wave {id}`.
+
 After spec is signed, the work-manifest is protected: changing it reopens
-spec.
+spec (a `spec-change` question; the spec pull request shows `spec/stale`).
 
 ### Walk-time papers this sign must drop
 
@@ -133,7 +162,8 @@ ok (already gone). Do not add a purge skill.
 |---|---|
 | `prd` | Every `drop:` path `check.py prd {id}` prints (derived from `drop-at`; `prd_gate.py` refuses): `docs/readiness/{id}/`, a leftover `docs/prd/{id}/` or `docs/outline/{id}.md`, and — when the live PRD's manifest and frontmatter set `supersedes: INIT-…` — the superseded PRD (`superseded-prd`, from the contract's `superseded-drop-at`). **Keep** `docs/prd/{id}.md` until `closure`. |
 | `spec` | Every `drop:` path `check.py spec {id}` prints (`drop-at: spec`; `spec_gate.py` refuses): the grounding folder, `docs/spec/{id}/questions.md` and `docs/spec/{id}/review.md`. **Keep** the spec, the work-manifest, the tests and the ADRs. |
-| `wave` (last sign on this service) | fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/`, then delete the `{id}` spec, work-manifest, test cases and `{id}` test dir. |
+| `wave` | nothing: the closeout stays on the feature branch until integrate. |
+| `integrate` | Every `drop:` path `check.py integrate {id}` prints (`drop-at: integrate`): first fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/` (`fold_acceptance.py`), then delete `docs/spec/{id}/` (spec, work-manifest, test cases, task records, closeouts) and `tests/acceptance/{id}/`. The attestation digests the closeouts at `facts-head`, before the drop. |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
 
 ### LEARN clerk (walk-time)
@@ -186,7 +216,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 | skill-version | 3.0.0-rc.8 |
 | kind | initiative (or the recorded kind) |
 | repo | the repository of this pull-request |
-| role | the gate's decider (`intent-decider` at prd; `design-decider` at spec; `release-decider` at wave/release/rollout; `housekeeping-decider` at closure). Helper default: intent-decider |
+| role | the gate's decider (§ Who signs: `intent-decider` at prd; `design-decider` at spec and wave; the kind's integrate decider at integrate; `release-decider` at release/rollout; `housekeeping-decider` at closure and harness). Helper default: intent-decider |
 | lane | ops (from `delivery-contract.yaml` lanes) |
 | act | sign |
 | actor | the signer's GitHub login |
@@ -197,15 +227,18 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 
 1. Write every attestation field. Do not skip digests or upstream-heads.
 2. Read REVIEWERS from the integration branch, never from the PR under review.
-3. Distinct decider: under `profile: mandate`, the author of the change
-   **must** not be the decider. Refuse `author-is-decider` and stop. Under
-   `profile: github`, prefer a distinct decider.
+3. Distinct decider: the signer **must** not be an author of the change (the
+   pull request's opener or any commit author; `independence`). Refuse
+   `author-is-decider` and stop; `attest.py` refuses it too. Never refuse a
+   signer for their persona: only the decider team, autonomy and
+   independence decide who may sign (§ Who signs).
 4. Refuse a draft pull request. The PR must already be reviewable.
-5. Post the YAML as the Approve review body on the attested SHA. Do not
-   treat a pull-request comment as the attestation.
+5. Post the YAML as the Approve review body on the attested SHA, or as a
+   pull-request comment (an agent identity that cannot approve). Never edit
+   it after posting: an edited attestation does not count (`unedited`).
 6. Do not apply v2 labels. On pass, v3 gate labels only
-   (`prd/approved`, `spec/approved`, `wave/approved`, `release/approved`,
-   `rollout/approved`, `closure/approved`). On revise: `*/revised`. Never
+   (`prd/approved`, `spec/approved`, `wave/approved`, `integrate/approved`,
+   `release/approved`, `rollout/approved`, `closure/approved`). On revise: `*/revised`. Never
    invent extra label vocabularies.
 7. Do not author REVIEWERS or CODEOWNERS.
 8. Same skill for a person and an agent.
@@ -213,7 +246,8 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    `walk_check.py prd {id}` must pass. The gate refuses
    `unpromoted-prd`, `unanswered-blocking-question`,
    `assumption-open-at-gate` (`prd_lint --gate prd`),
-   `promote-without-readiness`, `unred-teamed-prd`, and
+   `promote-without-readiness`, `unred-teamed-prd`, `bad-supersedes`
+   (`supersedes:` names no PRD under `docs/prd/`), and
    `cites-superseded-prd` (another live PRD still touches the PRD being
    dropped; fix it first with `/write-prd revise-live`). Drop every `drop:`
    path in the same change, including the PRD named by `supersedes:`
@@ -242,30 +276,60 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     attestation: add `{gate}/approved`, remove `{gate}/revised` and
     `{gate}/stale`.
 14. **Then the board.** A gate whose workflow step carries
-    `forge.sync_board` (`prd`, `spec`, `wave`, `closure`) ends with
-    `/sync-board {id}` (github profile; Mandate writes tickets itself): the
-    initiative ticket after `prd`, wave tickets after `spec`, derived states
-    after `wave` and `closure`.
+    `forge.sync_board` ends with `/sync-board {id}`, which writes the tickets
+    for every programme (board v2): the item ticket (it adopts the intake
+    issue) after `prd`; the wave and task sub-issues (`{id}/{repo}/W{wave}`,
+    `{id}/{repo}/{task}`) after `spec`; their derived states after `task`,
+    `wave`, `integrate` and `closure`.
+15. **At `wave` and `integrate`:** `check.py wave {id}` / `check.py integrate {id}`
+    must print `PASS`. Sign `wave` only when the repo's `wave_signoff` is
+    `gate`. Sign `integrate` only on a head that contains the integration
+    branch (drift guard), with every wave's closeout present and clean.
 
 ## How to run
 
 **Person.** Open this `SKILL.md`. Confirm the document standard. Read
-REVIEWERS from the integration branch. If the PR is a draft, stop. Compute digests of
-artifact-paths from the contract digest rule. Submit an Approve review
-whose body is the YAML attestation, on the attested SHA, with Stamp. Stop.
+REVIEWERS from the integration branch. If the PR is a draft, stop. Run
+`attest.py` (digests of artifact-paths from the contract digest rule).
+Submit an Approve review whose body is the YAML attestation, on the attested
+SHA, with Stamp. Stop.
 
 **Agent.** Read this `SKILL.md` and do the same steps. Do not ask anyone
 to paste digests by hand.
 
-## Enforcement profiles
+## Who signs
 
-Works in both `mandate` and `github`. Same attestation shape.
+| Gate | Decider (a team, bound in governance) |
+|---|---|
+| `prd`, `outline`, `spike-record` | intent-decider |
+| `spec`, `wave` | design-decider |
+| `integrate` | `kind_flows.<kind>.integrate_decider` (release-decider by default; governance may override per kind) |
+| `release`, `rollout` | release-decider |
+| `closure`, `harness` | housekeeping-decider |
 
-- `mandate`: required check mandate/gate-decision; REVIEWERS enforced in
-  full (blocking, advisory, thresholds).
-- `github`: no Mandate; GitHub required approvals, generated CODEOWNERS,
-  dismiss stale approvals. Thresholds, enforced staleness, recorded-no
-  blocking, blind calls, earned autonomy, and the bypass sweep are
-  unavailable. Switching profile is a recorded decision.
+`autonomy.sign.<gate>.<kind>` (governance; default `human` everywhere) says
+who of that team may sign:
 
-Do not invent a Mandate-only-only copy of the attestation.
+- `human`: a person of the decider team approves the pull request (`policy-gate`
+  accepts the approval) and posts the attestation in the Approve body, signing
+  with `attest.py … --signer <login> --actor-type human`.
+- `agent`: a person as above, **or** an agent identity governance lists under
+  `agents` posts the attestation (`--signer <agent login> --actor-type agent
+  --model <model id>`). An unlisted bot counts as a person and is not allowed
+  where only an agent rule would admit it.
+
+An agent attestation where autonomy says `human` does not pass `policy-gate`:
+stop (§ Stop) and mention the decider team. The stamp records the act (`sign`),
+the actor, its type and, for an agent, the model.
+
+## Stop
+
+Follow `prayog-skills/references/stop.md`. A refusal is a stop, never silence. Post a comment on the pull request with
+each finding and its fix, mentioning the decider team's handle from governance
+(the integrate gate's: the kind's integrate decider). Write the stop record in
+that comment as a fenced `yaml` block with the `records.stop` fields (`item`,
+`step: <gate>`, `finding`, `next`, `mention`, `actor`, `actor-type`, `at`,
+`status: open`); the board shows the item `blocked`. End with one `Next:`
+line. Check the `hold` label at the start and before posting the attestation:
+a held item is not signed. Fix-and-resume: once the finding is fixed
+(a push, a merged dependency, an answer), re-run the sign from § Drop, then sign.

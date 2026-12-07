@@ -50,8 +50,7 @@ Write these fields on the report. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | check-stale |
-| skill-version | 3.0.0-rc.7 |
-| profile | mandate or github |
+| skill-version | 3.0.0-rc.8 |
 | kind | initiative (or the recorded kind) |
 | repo | the repository being checked |
 | role | the gate's decider (`intent-decider` at prd; `design-decider`

@@ -32,8 +32,7 @@ A summary on the pull-request or chat. Not a new report on the integration branc
 |---|---|
 | contract-version | 3 |
 | skill | review-learnings |
-| skill-version | 3.0.0-rc.7 |
-| profile | github |
+| skill-version | 3.0.0-rc.8 |
 | kind | chore |
 | repo | the repo that holds the LEARN files |
 | role | platform-engineer |

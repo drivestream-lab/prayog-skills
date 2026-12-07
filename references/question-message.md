@@ -129,11 +129,46 @@ The question's `kind` names its owner role (`decision_kinds`). An `ask: always`
 kind is the owner's decision — the lane that asks never settles it alone. The
 owner answers, or a walker answers on the owner's behalf under an answer
 policy the owner recorded for the programme (for example: take the skill's
-recommendation); either way the answer is recorded with the question.
+recommendation); either way the answer is recorded with the question, and
+`answered-by` says who answered:
 
-**Escalation kinds (`prd-escalation`, `spec-escalation`) are never answered
-by policy:** a loop at its cap waits for its owner in person, so a review that
-keeps failing can never run on unattended.
+| `answered-by` | Who |
+|---|---|
+| `owner` | the kind's owner in person (a person of the owning team) |
+| `acting` | whoever is doing the step, a person or an agent (routine questions only) |
+| `policy` | an answer policy the owner recorded (routine questions only) |
+
+**Escalations are answered by their owner in person, never by a policy or by
+whoever is acting.** An escalation is a kind marked `escalation: true` in the
+contract (`prd-escalation`, `spec-escalation`, `spec-change`, `blocked`,
+`reclassify`), and **any question raised on a capped loop** (the round has
+reached the loop node's `loop.max-rounds`), whatever kind its record names:
+a loop at its cap waits for its owner, so a review that keeps failing can
+never run on unattended. On a capped loop the kind is the loop's own
+(`loop.kind`, an escalation kind of that lane). `questions_lint`, `ask.py` and
+the judges' `check_escalation` refuse an escalation answered any other way
+(`policy-answered-escalation`) or labelled with a routine kind on a capped
+loop (`bad-escalation-kind`).
+
+When an agent stops on an escalation it posts the full body as a comment on
+the pull request or ticket and mentions the team of the kind's `mention`
+decider (the handle governance binds to it), writes the stop record, and
+ends with a `Next:` line. The owner answers there; the answer is recorded
+with `ask.py record` (`answered-by: owner`) and committed; the agent re-reads
+the record and resumes (fix-and-resume).
+
+### Mid-build escalation kinds (build lane)
+
+| Kind | Owner | Mentions | What it does |
+|---|---|---|---|
+| `spec-change` | tech-lead | design-decider | the signed spec is wrong or incomplete: the spec lane reopens (`/write-spec` revise → review → spec gate) and the spec pull request shows `spec/stale` (`/check-stale`); the build does not patch around it |
+| `blocked` | tech-lead | design-decider | the task cannot go on until something else lands: `blocks` names the dependency (an item, a task, a pull request or a repo), not true / false (`unnamed-dependency`) |
+| `reclassify` | product-manager | intent-decider | the item is another kind than triage recorded (a "bug" that is a feature): the owner moves it, and the walk continues on the new kind's path |
+
+A build-lane question is recorded in the task record of the task that raised
+it (`docs/spec/{id}/tasks/{task}.md`, same persisted shape). An unanswered
+escalation or blocking question holds the wave: `closeout_lint` and the
+integrate gate refuse `open-escalation` until it is answered.
 
 ## Fields to persist
 
@@ -145,5 +180,7 @@ keeps failing can never run on unattended.
 | options | A/B/C, each with text, pros, cons |
 | recommendation | option id **and why** (not the letter alone) |
 | answer | the PM's words, or the chosen option's full text; empty until answered |
+| answered-by | `owner`, `acting` or `policy` (§ Who answers); `owner` for every escalation |
+| blocks | `true` / `false`; a `blocked` question names its dependency here instead |
 | applies-to | the candidate `n` (or `n`s) the question is about, where the skill has candidates (readiness) |
 | kind | the decision kind the question settles (`decision_kinds`; one per question), named when it is asked — a kind the asker's lane may ask (`bad-kind`). Who may answer: see § Who answers |

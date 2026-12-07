@@ -1,0 +1,9 @@
+{
+  "task_gate": "reviewed",
+  "independent": true,
+  "wave_signoff": "none",
+  "verified_label": "task/verified",
+  "guarded_paths": [],
+  "owners": [],
+  "gates": {}
+}

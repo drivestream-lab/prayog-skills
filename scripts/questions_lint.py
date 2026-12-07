@@ -16,7 +16,17 @@ Findings:
   missing-kind         a question names no decision kind
   bad-kind             a kind outside the contract, or one the log's lane does not ask
   bad-field            blocks is not true/false, applies-to is not candidate
-                       numbers, or recommendation names no option
+                       numbers, recommendation names no option, or answered-by
+                       is not owner, acting or policy
+  unnamed-dependency   a `blocked` question does not name its dependency in
+                       `blocks` (an item, task, pull request or repo it waits on)
+  bad-escalation-kind  a question raised on the lane's capped loop (round at the
+                       loop's max-rounds) names a kind that is not an escalation
+                       kind of that lane — it is an escalation whatever its label
+  policy-answered-escalation  an escalation (an `escalation: true` kind, or a
+                       question raised on a capped loop) answered by policy or by
+                       whoever is acting; only its owner answers it in person
+                       (answered-by: owner)
   bad-numbering        `Q{n} of {total}` headings: ids not in order, a total
                        below its id, totals that differ inside one round or
                        shrink, or a final total below the number of questions
@@ -69,14 +79,17 @@ def numbering(text: str, blocks: list[dict]) -> list[str]:
     return errs
 
 
-def _lane(text: str) -> str:
-    return pm.frontmatter(text).get("lane") or "pm"
+def _lane(text: str, path: Path) -> str:
+    """The asker's lane: the log's `lane:` stamp, else the lane of the skill that produces the
+    artifact at this path (a spec questions log is the spec lane's, a task record the build lane's)."""
+    return pm.frontmatter(text).get("lane") or pm.producer_lane(path) or "pm"
 
 
 def lint(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     blocks = pm.question_blocks(text)
-    lane = _lane(text)
+    lane = _lane(text, path)
+    loop = pm.loop_node(lane)
     readiness = path.resolve().parent.parent.name == "readiness"
     errs: list[str] = numbering(text, blocks)
     for q in blocks:
@@ -110,9 +123,26 @@ def lint(path: Path) -> list[str]:
             errs.append(f"missing-kind: {qid} names no decision kind (kind: <a contract decision kind>)")
         else:
             errs += [f"{e} ({qid})" for e in pm.kind_problems(fields["kind"], lane)]
-        if "blocks" in fields and fields["blocks"].lower() not in ("true", "false"):
+        blocked = fields.get("kind") in DEPENDENCY_KINDS
+        if blocked and not pm.names_dependency(fields):
+            errs.append(f"unnamed-dependency: {qid} is a {fields['kind']} question; blocks names what it waits on "
+                        f"(an item, task, pull request or repo), not {fields.get('blocks') or 'nothing'!r}")
+        elif not blocked and "blocks" in fields and fields["blocks"].lower() not in ("true", "false"):
             errs.append(f"bad-field: {qid} blocks must be true or false")
+        if fields.get("answered-by") and fields["answered-by"] not in pm.ANSWERED_BY:
+            errs.append(f"bad-field: {qid} answered-by is one of {', '.join(pm.ANSWERED_BY)}")
+        errs += pm.escalation_problems(fields, qid, capped_loop=capped(fields, loop))
     return errs
+
+
+# a decision kind whose question names its dependency in `blocks` (contract decision_kinds: blocked)
+DEPENDENCY_KINDS = ("blocked",)
+
+
+def capped(fields: dict, loop: str | None) -> str | None:
+    """The loop node when the question was raised on that loop at its cap (round >= max-rounds)."""
+    rnd = re.match(r"\d+", fields.get("round", ""))
+    return loop if loop and rnd and int(rnd.group(0)) >= pm.loop_cap(loop) else None
 
 
 def main(argv: list[str]) -> int:
