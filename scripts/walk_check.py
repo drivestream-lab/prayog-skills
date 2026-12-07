@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the walk to one gate from the files alone, and write the walk record.
 
-Usage: walk_check.py <gate> <id> [--repo DIR] [--kind KIND] [--json]
+Usage: walk_check.py <gate> <id> [--repo DIR] [--kind KIND] [--task TSK-…] [--wave N] [--json]
 
 The walk is derived from the item's kind path (contract `kind_graphs`): the
 steps since the previous gate, up to <gate>. No chat transcript is needed, so
@@ -35,7 +35,7 @@ import check  # noqa: E402
 import prayog_manifest as pm  # noqa: E402
 
 
-def walk(gate: str, item: str, repo: Path, kind: str | None = None) -> dict:
+def walk(gate: str, item: str, repo: Path, kind: str | None = None, at: dict | None = None) -> dict:
     repo = repo.resolve()
     kind, bad = pm.resolve_kind(repo, item, kind)
     if bad:
@@ -44,20 +44,22 @@ def walk(gate: str, item: str, repo: Path, kind: str | None = None) -> dict:
                 "next": f"walk_check.py {gate} {item} --kind <kind>"}
     nodes = pm.contract()["nodes"]
     steps = [s for s in pm.walk_steps(kind, gate) if (nodes.get(s) or {}).get("validator")]
-    reached = [(s, p) for s in steps for p in [check.handoff_path(s, item, repo)[0]] if p is not None]
+    found = {s: check.handoff_path(s, item, repo, at) for s in steps}
+    reached = [(s, found[s][0]) for s in steps if found[s][0] is not None]
+    problems = [found[s][2] for s in steps if found[s][2]]
     signs = pm.gates()[gate].get("signs") or []
     at_gate = bool(reached) and reached[-1][0] == steps[-1] and \
         all(pm.artifact_files(a, item, repo) or not pm.item_scoped(a) for a in signs)
-    checks: list[dict] = []
+    checks: list[dict] = [{"check": "instance", "pass": False, "findings": problems}] if problems else []
     for step, _ in reached:
-        r = check.check_step(step, item, repo, gate if at_gate else None)
+        r = check.check_step(step, item, repo, gate if at_gate else None, at)
         checks.append({"check": Path(nodes[step]["validator"]).stem, "pass": r["verdict"] == "PASS",
                        "findings": [f["message"] for f in r["findings"]]})
     if at_gate:
-        refuse = check.gate_refusals(gate, item, kind, repo, walk=False)[0]
+        refuse = check.gate_refusals(gate, item, kind, repo, walk=False, at=at)[0]
         checks.append({"check": Path(pm.gates()[gate].get("script") or f"{gate} gate").stem, "gate": True,
                        "pass": not refuse, "findings": refuse})
-    if not reached:
+    if not reached and not problems:
         checks.append({"check": "files", "pass": False, "findings": [
             f"no walk to the {gate} gate for {item} under {repo}: none of {', '.join(steps) or 'its steps'} "
             f"has its artifact"]})
@@ -98,14 +100,15 @@ def main(argv: list[str]) -> int:
     args, opts = [], {}
     it = iter(argv[1:])
     for a in it:
-        if a in ("--repo", "--kind"):
+        if a in ("--repo", "--kind", *check.INSTANCE_FLAGS):
             opts[a] = next(it, "")
         elif a != "--json":
             args.append(a)
     if len(args) != 2 or args[0] not in pm.gates():
         print(__doc__)
         return 2
-    w = walk(args[0], args[1], Path(opts.get("--repo", ".")), opts.get("--kind"))
+    w = walk(args[0], args[1], Path(opts.get("--repo", ".")), opts.get("--kind"),
+             {f[2:]: opts[f] for f in check.INSTANCE_FLAGS if opts.get(f)})
     print(json.dumps(w, indent=2) if "--json" in argv else markdown(w))
     return 0 if w["pass"] else 1
 

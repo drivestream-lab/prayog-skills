@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check one workflow step or gate — the same check for a person and a walker.
 
-Usage: check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND] [--json]
+Usage: check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND]
+                [--task TSK-W{wave}-{nn}] [--wave N] [--json]
 
   <step-or-gate>  a workflow node that names a validator (workflow.yaml
                   `validator:`), or any contract gate (`gates:`)
@@ -13,6 +14,11 @@ Usage: check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND] [--js
   --kind KIND     the item's kind (default: the `kind:` stamp on its
                   artifacts; an unstamped item without --kind is refused
                   as unknown-kind)
+  --task, --wave  which one of an artifact several of which run in parallel
+                  (a task record, a wave closeout); default: the one the
+                  checked-out branch names (`branches`, e.g. {kind}/{id}-{task}),
+                  else the only one; several and none named is refused
+                  (ambiguous-task)
   --json          print the result as JSON (schema_version 1) instead of text
 
 The contract decides which validator judges the node (`validator`) and which
@@ -71,17 +77,69 @@ def _wrong_repo(path: Path, repo: Path) -> list[str]:
     return []
 
 
-def handoff_path(node: str, iid: str, repo: Path) -> tuple[Path | None, list[str]]:
-    """The step's handoff artifact: the live one over a candidate ({n}: the latest candidate)."""
+INSTANCE_FLAGS = ("--task", "--wave")  # an artifact several of which run in parallel per item ({task}, {wave})
+
+
+def _branch(repo: Path) -> str:
+    import subprocess
+    r = subprocess.run(["git", "-C", str(repo), "symbolic-ref", "--short", "-q", "HEAD"], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def _from_branch(repo: Path, iid: str, key: str) -> str | None:
+    """The {key} value named by the checked-out branch, from the contract's branch patterns (`{kind}/{id}-{task}`)."""
+    br = _branch(repo)
+    for pat in pm.contract()["branches"].values():
+        if not (isinstance(pat, str) and "{" + key + "}" in pat):
+            continue
+        rx, pos = "", 0
+        for m in pm.PLACEHOLDER.finditer(pat):
+            rx += re.escape(pat[pos:m.start()])
+            name = m.group(1)
+            rx += re.escape(iid) if name == "id" else "(?P<v>.+)" if name == key else "[^/]+"
+            pos = m.end()
+        hit = re.fullmatch(rx + re.escape(pat[pos:]), br)
+        if hit:
+            return hit.group("v")
+    return None
+
+
+def handoff_path(node: str, iid: str, repo: Path,
+                 at: dict | None = None) -> tuple[Path | None, list[str], str | None]:
+    """The step's handoff artifact, (path, artifacts, problem): the live one over a candidate ({n}: the latest
+    candidate). An artifact several of which run in parallel ({task}, {wave}) is the one `at` names (--task),
+    else the one the checked-out branch names, else the only one; several is a problem naming the fix."""
     c = pm.contract()
     hf = c["nodes"][node].get("handoff_from")
     arts = sorted(set(hf.values()) if isinstance(hf, dict) else {hf},
                   key=lambda a: "{n}" in str(c["artifacts"][a]["path"]))
     for art in arts:
+        tpl = str(c["artifacts"][art]["path"])
+        keys = [m.group(1) for m in pm.PLACEHOLDER.finditer(tpl) if f"--{m.group(1)}" in INSTANCE_FLAGS]
         found = pm.artifact_files(art, iid, repo)
+        if not keys:
+            if found:
+                return repo / found[-1], arts, None
+            continue
+        given = {k: (at or {}).get(k) for k in keys}
+        vals = {k: given[k] or _from_branch(repo, iid, k) for k in keys}
+        if all(vals.values()):
+            rel = tpl.replace("{id}", iid)
+            for k, v in vals.items():
+                rel = rel.replace("{" + k + "}", v)
+            if rel in found:
+                return repo / rel, arts, None
+            if any(given.values()):  # asked for by name: that one or nothing
+                return None, arts, None
+        if len(found) == 1:
+            return repo / found[0], arts, None
         if found:
-            return repo / found[-1], arts
-    return None, arts
+            names = ", ".join(Path(f).stem for f in found)
+            k = keys[0]
+            return None, arts, (f"ambiguous-{k}: {len(found)} {art} files for {iid} ({names}) and the branch "
+                                f"names none of them; pass --{k} <one of them>, or run on its branch "
+                                f"({c['branches'].get(k, '')})")
+    return None, arts, None
 
 
 def _lint(mod, path: Path, gate: str | None) -> list[str]:
@@ -89,7 +147,7 @@ def _lint(mod, path: Path, gate: str | None) -> list[str]:
     return mod.lint(path, gate=gate) if gate and "gate" in inspect.signature(mod.lint).parameters else mod.lint(path)
 
 
-def check_step(node: str, iid: str, repo: Path, gate: str | None = None) -> dict:
+def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dict | None = None) -> dict:
     c = pm.contract()
     n = c["nodes"][node]
     res = {"node": node, "kind": "step", "id": iid, "validator": n["validator"]}
@@ -98,7 +156,9 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None) -> dict
         return res | empty | {"verdict": "FAIL", "findings": [_finding(
             f"missing-validator: {node} names {n['validator']}, which is not in prayog-skills/scripts/")]}
     mod = importlib.import_module(Path(n["validator"]).stem)
-    path, arts = handoff_path(node, iid, repo)
+    path, arts, problem = handoff_path(node, iid, repo, at)
+    if problem:
+        return res | empty | {"verdict": "FAIL", "findings": [_finding(problem)]}
     if path is None:
         dropped = sorted({c["artifacts"][a].get("drop-at") for a in arts if c["artifacts"][a].get("drop-at")})
         hint = (f" — if the {', '.join(dropped)} gate already dropped it (by design), check the step at a commit "
@@ -115,18 +175,18 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None) -> dict
                           if art else None, "next": [ln for ln in lines if not ln.startswith("Handoff:")]}
 
 
-def walk_findings(gate: str, iid: str, kind: str, repo: Path) -> list[str]:
+def walk_findings(gate: str, iid: str, kind: str, repo: Path, at: dict | None = None) -> list[str]:
     """The walk a gate checks: every step on the kind path since the previous gate that names a validator."""
     nodes = pm.contract()["nodes"]
     out: list[str] = []
     for step in pm.walk_steps(kind, gate):
         if (nodes.get(step) or {}).get("validator"):
-            out += [f["message"] for f in check_step(step, iid, repo, gate)["findings"]]
+            out += [f["message"] for f in check_step(step, iid, repo, gate, at)["findings"]]
     return out
 
 
 def gate_refusals(gate: str, iid: str, kind: str, repo: Path,
-                  walk: bool = True) -> tuple[list[str], list[str], list[str]]:
+                  walk: bool = True, at: dict | None = None) -> tuple[list[str], list[str], list[str]]:
     """(refusals, drops, accepted risks) of a gate, from its contract declaration (walk_check runs
     the walk's steps itself: walk=False)."""
     g = pm.gates()[gate]
@@ -140,7 +200,7 @@ def gate_refusals(gate: str, iid: str, kind: str, repo: Path,
     if want != "any" and role and role != want:
         refuse.append(f"wrong-repo: the {gate} gate runs in a {want} repo; {repo.name} is a {role} repo "
                       f"(run it there: --repo <the {want} repo>)")
-    steps = walk_findings(gate, iid, kind, repo) if walk else []
+    steps = walk_findings(gate, iid, kind, repo, at) if walk else []
     mod = pm.gate_script(gate)
     own = mod.gate(iid, kind, repo, gate) if mod else []
     refuse += [f for f in steps if not any(r.endswith(": " + f) for r in own)] + own
@@ -160,23 +220,43 @@ def gate_refusals(gate: str, iid: str, kind: str, repo: Path,
     return list(dict.fromkeys(refuse)), drops, risks
 
 
-def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list[str]) -> dict:
+def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list[str],
+               at: dict | None = None) -> dict:
     n = pm.contract()["nodes"][node]
-    refuse, drop, risks = (bad_kind, [], []) if bad_kind else gate_refusals(node, iid, kind, repo)
+    refuse, drop, risks = (bad_kind, [], []) if bad_kind else gate_refusals(node, iid, kind, repo, at=at)
     ok = not refuse
     nxt = (n.get("outcomes") or {}).get("pass")
     return {"node": node, "kind": "gate", "id": iid, "validator": pm.gates()[node].get("script") or "",
             "verdict": "PASS" if ok else "FAIL", "findings": [_finding(e) for e in refuse],
             "outcome": "pass" if ok else None, "handoff": None,
-            "next": [_gate_next(node, n, nxt, iid, kind)] if ok else [],
+            "next": [_gate_next(node, n, nxt, iid, kind, repo)] if ok else [],
             "drop": drop if ok else [],  # nothing is dropped from a gate that fails
             "accepted_risks": risks}
 
 
-def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str) -> str:
-    """sign-gate § Drop, then sign — and the board where the gate carries it."""
-    steps = ["commit the drop", f"check.py {node} {iid} --ref <this head>",
-             f"sign on the new head ({pm.gate_decider(node, kind)}; attest.py prints the attestation)"]
+def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: Path) -> str:
+    """sign-gate § Drop, then sign — and the board where the gate carries it. A gate no decider signs
+    (decider none) names what its policy check needs instead: the repo's level (`level_from`)."""
+    g = pm.gates()[node]
+    if pm.gate_decider(node, kind) in ("", "none"):
+        table = g.get("level_from")
+        key = next((k for k, v in pm.contract()["governance"].items() if v.get("values") == f"{table}.levels"), None)
+        pol = repo / pm.contract()["policy_json"]["path"]
+        try:
+            doc = json.loads(pol.read_text(encoding="utf-8")) if pol.is_file() else {}
+        except json.JSONDecodeError:
+            doc = {}
+        level = str((doc if isinstance(doc, dict) else {}).get(key) or pm.contract()["governance"][key]["default"]) \
+            if key else ""
+        needs = ((pm.contract().get(table) or {}).get("levels") or {}).get(level, {}).get("needs") if table else None
+        what = (f"level {level}: " + (", ".join(needs) if needs else "the required checks only")
+                if needs is not None else "its required checks")
+        steps = [f"no one signs the {node} gate; {g.get('enforced_by', 'its policy check')} merges the pull request "
+                 f"once it has {what} ({table}.levels.{level}.needs)" if needs is not None else
+                 f"no one signs the {node} gate; {g.get('enforced_by', 'its policy check')} merges it on {what}"]
+    else:
+        steps = ["commit the drop", f"check.py {node} {iid} --ref <this head>",
+                 f"sign on the new head ({pm.gate_decider(node, kind)}; attest.py prints the attestation)"]
     if (n.get("forge") or {}).get("sync_board"):
         steps.append(f"/sync-board {iid}")
     if nxt and nxt in pm.kind_path(kind):
@@ -206,13 +286,13 @@ def _relative(text: str, repo: Path) -> str:
     return text
 
 
-def check(node: str, iid: str, repo: Path, kind: str | None = None) -> dict:
+def check(node: str, iid: str, repo: Path, kind: str | None = None, at: dict | None = None) -> dict:
     repo = repo.resolve()
     if node in pm.gates():
         k, bad = pm.resolve_kind(repo, iid, kind)
-        r = check_gate(node, iid, repo, k, bad)
+        r = check_gate(node, iid, repo, k, bad, at)
     elif (pm.contract()["nodes"].get(node) or {}).get("validator"):
-        r = check_step(node, iid, repo)
+        r = check_step(node, iid, repo, at=at)
     else:
         raise KeyError(node)
     r["findings"] = [f | {"message": _relative(f["message"], repo)} for f in r["findings"]]
@@ -226,7 +306,7 @@ def main(argv: list[str]) -> int:
     as_json = "--json" in args
     args = [a for a in args if a != "--json"]
     opts = {}
-    for flag in ("--repo", "--ref", "--kind"):
+    for flag in ("--repo", "--ref", "--kind", *INSTANCE_FLAGS):
         if flag in args:
             i = args.index(flag)
             opts[flag] = args[i + 1]
@@ -240,7 +320,8 @@ def main(argv: list[str]) -> int:
     try:
         if opts.get("--ref"):
             repo, tmp = pm.tree_at(repo, opts["--ref"])
-        r = check(node, iid, repo, opts.get("--kind"))
+        r = check(node, iid, repo, opts.get("--kind"),
+                  {f[2:]: opts[f] for f in INSTANCE_FLAGS if opts.get(f)})
     except KeyError:
         names = sorted({k for k, v in pm.contract()["nodes"].items() if v.get("validator")} | set(pm.gates()))
         print(f"no validator for {node!r} — one of: {', '.join(names)}")
