@@ -160,14 +160,75 @@ A change to the shape raises `schema_version`.
 
 ## Checking a step (people and walkers)
 
-`python3 prayog-skills/scripts/check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--json]` runs the
+`python3 prayog-skills/scripts/check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND] [--json]` runs the
 validator the workflow names for that node (`validator:`) on the artifact it
-hands off (`handoff_from`) — the same check the skill's agent ran. Use it to
-verify an agent's PASS: a developer in the IDE terminal, a reviewer, a
-decider, or an automated walker get the same verdict, findings, `Next:` and
-`Handoff:`. For a gate (`prd`, `spec`) it runs the gate's validator and the
-walk record and prints the drop paths and accepted risks; `--ref` checks the
-attestation's `facts-head` after the drop. `--json` prints the same result as versioned
-JSON (`schema_version: 1`: node, kind, id, validator, verdict, findings
+hands off (`handoff_from`). That is the same check the skill's agent ran. Use it
+to verify an agent's PASS: a developer in the IDE terminal, a reviewer, a
+decider and an automated walker all get the same verdict, findings, `Next:` and
+`Handoff:`. For any gate it checks the gate from its contract declaration
+(`prayog-skills/references/gate-script.md`):
+
+- the item's kind path;
+- the repo role;
+- the walk (the steps since the previous gate);
+- the gate script's refusals;
+- the signed artifacts;
+- the drop paths, derived from `drop-at` and confined to their declared folders.
+
+It prints the drop paths and the accepted risks. `--ref` checks the attestation's
+`facts-head` after the drop. `--json` prints the same result as versioned JSON
+(`schema_version: 1`: node, kind, id, validator, verdict, findings
 `[{code, message}]`, outcome, handoff `{path, artifact}`, next, drop,
 accepted_risks).
+
+`walk_check.py <gate> <id> [--repo DIR] [--json]` checks the walk to a gate as
+far as it has got and writes the walk record. `attest.py <gate> <id> --pr N
+--facts-ref SHA --signer LOGIN --actor-type human|agent` prints the
+attestation. `receipt.py <gate> <id>` checks a gate's receipt (attestation,
+digests, drops). A broken receipt names `/sign-gate <gate> <id> --repair`.
+
+## Extending the workflow (a step, a gate, a ticket type, a kind)
+
+Each extension is YAML plus, at most, one validator or gate script. No tool
+changes: `check.py`, `attest.py`, `walk_check.py`, `receipt.py` and
+`board_plan.py` name no step, gate or ticket type. After editing the YAML,
+regenerate the lock with `scripts/gen_contract_lock.py`. `tests/test_extension_yaml_only.py`
+walks a toy of each through every tool.
+
+**Add a step.**
+
+1. In `delivery-contract.yaml` `artifacts`, declare what the step writes: `role`,
+   `path` (built from `{id}`; `{n}`, `{task}`, `{wave}` for several per item),
+   `lifecycle` and `drop-at` (the gate id that drops it, or a step drop point).
+2. In `workflow.yaml` `nodes`, add the step: `type: skill`, `lane`, `validator`
+   (a script in `scripts/` with `lint(path) -> [findings]`, and optionally
+   `after_pass(path)`, a `gate` keyword for its check inside a gate's walk, and
+   `record(path, item, repo, checks)` for the walk record), `handoff_from` (the
+   artifact whose manifest carries the handoff), and `outcomes`.
+3. Put it on a kind graph (`kinds.<kind>.graph`, `block: step`). Every gate
+   after it now checks it in its walk.
+
+**Add a gate.**
+
+1. In `delivery-contract.yaml` `gates`, declare it once: `decider` (or
+   `decider_from`), `repo_role`, `merge`, `signs`, `upstream`, `script`,
+   `enforced_by`, `labels`, `profiles`.
+2. Point artifacts' `drop-at` at the gate id. The drop list is derived from them.
+3. In `workflow.yaml`, add a `nodes.<gate>` entry with `type: gate`, `outcomes`
+   and `forge`. Put it on a kind graph as `{block: gate, id: <gate>}`.
+4. Write a script only for the judgement the walk and the signed artifacts do
+   not cover: `gate(item, kind, repo, gate) -> [refusals]`. It never computes
+   drops. Give it the shared CLI: `sys.exit(pm.gate_main(sys.argv, __file__, __doc__))`.
+
+**Add a ticket type.** In `board.tickets`, declare `repo_role`, `source`
+(`intake` or `work-manifest`), `key`, `title`, `parent`, and optionally
+`labels`, `body`, `link` and `attributes`. In `board.derive.<type>`, map each
+step to the state it sets. Only steps on the item's kind path count.
+
+**Add a kind.** List it in `kinds` and give it a `kind_flows` entry (`flow`,
+`integrate_decider`, `done_at`). Give it a graph in `workflow.yaml` `kinds`. A
+kind can pass through any shared gate. Its walk to that gate is its own steps,
+and an `upstream` gate that is not on its path is not required (for example,
+the spec gate of a kind without a PRD).
+
+The item's kind is the `kind:` stamp on its artifacts. `--kind` overrides it.

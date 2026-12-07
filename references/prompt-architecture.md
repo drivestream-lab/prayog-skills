@@ -142,7 +142,7 @@ validator.
 | `/write-outline` | outline manifest: shapes, adjacent, exposures, thresholds, parked, challenge, questions | `outline_lint.py` | `/run-readiness` V2 / H1 (carried into the PRD) |
 | `/write-prd` | PRD manifest: id graph, negative paths, success, nfr, adjacent, exposures, assumptions, decisions, promote | `prd_lint.py` | `/run-readiness` R / V / H1 |
 | `/run-readiness` | report manifest: rows with quotes, red team, recommend | `readiness_lint.py` (+ `questions_lint.py`) — recomputes handover and the next step | the PM at promote; Phase 4 evals |
-| `/sign-gate` prd | — (reads the manifests) | `prd_gate.py` — refusals and drop paths; `walk_check.py` — the walk record from the files (post-promote) | — |
+| `/sign-gate` prd | — (reads the manifests) | `prd_gate.py` — refusals and drop paths; `walk_check.py prd {id}` — the walk record from the files | — |
 
 Shared modules: `references/ids.md` (every id prefix, generated from the
 contract's `ids`; ids carry their name on first mention),
@@ -167,7 +167,7 @@ layout (`source_roots`, `adr_dir`) comes from its profile through the lock.
 | `/write-spec` | tech-lead (decides ADRs through questions) | spec manifest: traces REQ → behaviour → task → acceptance, interfaces per contract, engineering decisions and ADR dispositions; the work-manifest | `spec_lint.py` (+ `adr_lint.py` for every ADR) | `/review-spec` S1–S10 |
 | `/write-tests` | quality-engineer | test-cases manifest: given / when / then at the boundary for every acceptance item and task proof — no code; `/build-wave` turns each case into a test first | `tests_lint.py` | `/review-spec` S5 |
 | `/review-spec` | tech-lead, not the author, fresh context | review manifest: rows with quotes, recommendation with numbered reasons | `review_lint.py` — rows complete, next step derived | the design decider at the spec gate |
-| `/sign-gate` spec | — | — | `spec_gate.py` + `walk_check.py --lane spec` | — |
+| `/sign-gate` spec | — | — | `spec_gate.py` + `walk_check.py spec {id}` | — |
 
 **Ending a run.** Every spec-lane skill ends as
 `references/next-step.md` says: one line saying what the run produced, then

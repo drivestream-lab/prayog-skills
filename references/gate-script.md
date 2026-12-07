@@ -98,7 +98,8 @@ python3 prayog-skills/scripts/receipt.py <gate> <id> [--repo DIR] [--pr N]
 ```
 
 It reads the gate's attestation from the merged pull request's reviews (`--pr`
-narrows the search). It refuses when:
+narrows the search). `--attestation FILE --pr-json FILE` gives the same inputs
+without gh, for a walker that already fetched them. It refuses when:
 
 - there is no attestation (`missing-receipt`, for example merged without the gate);
 - the attestation's head is not the merged head (`bypassed-receipt`, for

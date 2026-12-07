@@ -1,7 +1,7 @@
 # Stuck and how to unblock (spec lane; later lanes add their rows)
 
 Every stuck state is detectable from the files, has a named owner, and has a
-one-line way out. `walk_check.py --lane spec` names the state and prints the
+one-line way out. `walk_check.py spec {id}` names the state and prints the
 `Unblock:` line; the run's `Next:` line names the same owner and action.
 
 | State | Detected by | Owner | Unblock |
