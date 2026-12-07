@@ -1,0 +1,60 @@
+skill: build-task
+role: software-engineer
+produces: [code-change, tests, task-record]
+cases:
+  - id: feature-task-record
+    type: golden
+    grader: deterministic
+    inputs:
+      initiative_id: INIT-WS-001
+      task: TSK-W1-01
+      manifest_path: docs/spec/INIT-WS-001/manifest.yaml
+      test_cases_path: docs/spec/INIT-WS-001/test-cases.md
+    required_properties:
+      - kind: artifact-path
+        artifact: code-change
+        path: pull-request
+      - kind: artifact-path
+        artifact: tests
+        path: tests/acceptance/{id}/
+      - kind: artifact-path
+        artifact: task-record
+        path: docs/spec/{id}/tasks/{task}.md
+      - kind: stamp-field
+        field: skill
+        equals: build-task
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: stamp-field
+        field: act
+        equals: code
+      - kind: schema
+        validator: task_lint.py
+      - kind: decision
+        handoff: task-pr-action
+  - id: single-task-shortcut
+    type: golden
+    grader: deterministic
+    inputs:
+      initiative_id: BUG-WS-031
+      kind: bug
+      task: TSK-W1-01
+    required_properties:
+      - kind: artifact-path
+        artifact: code-change
+        path: pull-request
+      - kind: artifact-path
+        artifact: tests
+        path: tests/acceptance/{id}/
+      - kind: artifact-path
+        artifact: task-record
+        path: docs/spec/{id}/tasks/{task}.md
+      - kind: stamp-field
+        field: skill
+        equals: build-task
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: decision
+        handoff: close-wave

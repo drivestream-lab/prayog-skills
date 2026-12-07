@@ -19,7 +19,8 @@ MAPPING = ROOT / "reports" / "v3-skill-mapping.yaml"
 ADVERSARIAL_REQUIRED = (
     "sign-gate",
     "write-tests",
-    "review-code",
+    "build-task",
+    "review-change",
     "triage-item",
     "write-prd",
     "run-readiness",
@@ -273,7 +274,7 @@ def main() -> int:
     print("PASS  every walking-skeleton skill has skills/{skill}/evals/golden.yaml")
     print("PASS  golden cases match workflow produces and contract paths")
     print("PASS  #47 mapping note is provisional; v0.5.6 sources are off this tree")
-    print("PASS  adversarial cases refuse cheats on sign-gate write-prd run-readiness ground-prd write-spec write-tests review-code triage-item")
+    print("PASS  adversarial cases refuse cheats on sign-gate write-prd run-readiness ground-prd write-spec write-tests build-task review-change triage-item")
     return 0
 
 

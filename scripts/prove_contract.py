@@ -36,11 +36,11 @@ EXPECTED_GATES = LABELLED_GATES + ("outline", "task", "spike-record")
 # scripts/*). Listed here only until they exist: a listed path that exists fails, so the
 # list empties itself.
 PENDING = {
-    "skills": {"build-task", "review-change"},
+    "skills": set(),
     # skills on the tree whose rewrite to the rc.8 node shape (validator, produces, role) is
     # pending; done once SKILL.md validates through `check.py {name}`
     "rewrite": set(),
-    "scripts": {"task_lint.py", "task_gate.py"},
+    "scripts": set(),
 }
 RETIRED = ("build-wave", "review-code", "wave-pr-action")
 BRANCH_KINDS = {"work", "feature", "task", "closeout", "integration"}

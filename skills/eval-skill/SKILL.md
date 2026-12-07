@@ -21,7 +21,7 @@ pin. No rubric, no pairwise, no model-as-judge.
 1. Skill name (`write-prd`, `sign-gate`, …).
 2. Suite files under `skills/{name}/evals/`: `golden.yaml` required;
    `adversarial.yaml` required for sign-gate, write-prd, run-readiness,
-   write-tests, review-code, triage-item; `regression/` harvested from LEARN rows.
+   write-tests, build-task, review-change, triage-item; `regression/` harvested from LEARN rows.
 
 ## Outputs
 
@@ -34,8 +34,7 @@ release of that skill version.
 |---|---|
 | contract-version | 3 |
 | skill | eval-skill |
-| skill-version | 3.0.0-rc.7 |
-| profile | mandate or github |
+| skill-version | 3.0.0-rc.8 |
 | kind | chore |
 | repo | `owner/name` of the skills repo |
 | role | platform-engineer |

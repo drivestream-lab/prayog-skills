@@ -170,7 +170,6 @@ Write these fields on both files. `contract-version` is 3.
 | contract-version | 3 |
 | skill | ground-prd |
 | skill-version | 3.0.0-rc.8 |
-| profile | mandate or github |
 | kind | a contract kind (`initiative` on this walk) |
 | repo | `owner/name` of **this** service repo |
 | role | tech-lead |
