@@ -38,15 +38,21 @@ class GateAtRefTest(unittest.TestCase):  # #86
             self.assertIn("PASS  prd gate", run(gate, str(repo / "docs"), "INIT-FX-010", "--ref", signed).stdout)
 
 
-class BoardPlanInterfaceTest(unittest.TestCase):  # #91
+class BoardPlanInterfaceTest(unittest.TestCase):  # #91, #114
     def test_versioned_shape(self) -> None:
-        base = FIX / "spec-lane" / "base"
-        out = run(str(ROOT / "scripts" / "board_plan.py"), "--id", "INIT-FX-030",
-                  "--prd", str(base / "fx-meta/docs/prd/INIT-FX-030.md"), "--reached", "prd").stdout
+        board = FIX / "board"
+        out = run(str(ROOT / "scripts" / "board_plan.py"), "--id", "INIT-SHOP-012", "--kind", "initiative",
+                  "--meta", "org/shop-meta", "--facts", str(board / "INIT-SHOP-012.facts.json"),
+                  "--prd", str(board / "shop-meta/docs/prd/INIT-SHOP-012.md"),
+                  "--manifest", str(board / "shop-api/docs/spec/INIT-SHOP-012/manifest.yaml"), "--repo", "org/shop-api",
+                  "--manifest", str(board / "shop-web/docs/spec/INIT-SHOP-012/manifest.yaml"), "--repo", "org/shop-web",
+                  ).stdout
         plan = json.loads(out)
-        self.assertEqual((plan["schema_version"], plan["id"], plan["reached"]), (1, "INIT-FX-030", ["prd"]))
-        self.assertEqual(set(plan["tickets"][0]), {"key", "kind", "repo_role", "title", "body", "labels", "parent",
-                                                    "state", "closed"})
+        self.assertEqual((plan["schema_version"], plan["id"], plan["kind"]), (2, "INIT-SHOP-012", "initiative"))
+        self.assertEqual(set(plan), {"schema_version", "id", "kind", "flow", "held", "repos", "tickets"})
+        self.assertEqual(set(plan["tickets"][0]), {"key", "kind", "repo_role", "repo", "adopt", "title", "body",
+                                                    "labels", "parent", "state", "closed", "held", "link",
+                                                    "attributes", "progress"})
 
 
 class HandoffAndIncludableTest(unittest.TestCase):  # #92, #85
