@@ -17,8 +17,7 @@ is gitignored.
 Gates are enforced by generated checks, not native approval counts: a task PR
 merges at its repo's `task_gates` level (`policy-review`); a gate PR merges on
 a decider-team approval or an attestation `autonomy` allows (`policy-gate`).
-Enforcement profiles and `mandate/gate-decision` are gone. rc.8, in progress:
-launchpad generates these checks.
+launchpad generates both checks in every governed repo.
 
 ## Lanes
 
@@ -138,32 +137,13 @@ PR comment (`item`, `kind`, `gate`, …). `stamp.repo` and
 `attestation.repo` are both `owner/name`. REVIEWERS is read from the integration branch.
 Catch-all `* @x blocking` is rejected.
 
-## Frozen v2
+## Stops and holds
 
-This pin is a **clean slate**. Frozen packages live on **tag `v0.5.6`**, not
-here. In-flight v0.5.6 programmes stay on that tag. New programmes use this
-walk.
-
-## Board plan (interface for walkers)
-
-`python3 prayog-skills/scripts/board_plan.py --id <id> --kind <kind> --meta <owner/meta>
---facts <facts.json> [--prd <meta>/docs/prd/<id>.md] [--manifest <repo>/docs/spec/<id>/manifest.yaml
---repo owner/name …] [--flow <override>]` prints the board projection as versioned
-JSON (`schema_version: 2`): `id`, `kind`, `flow` (`shortcut` when the kind flow
-resolves to one), `held`, `repos` (owner/name → keys: one key map per repo per
-run) and `tickets`, parents before children. Each ticket has `key` (also in a
-created body as `<!-- prayog-board: KEY -->`), `kind` (a `board.tickets` type:
-`item`, `wave`, `task`), `repo_role`, `repo`, `adopt` (`intake`: the item is the
-intake issue, never created, body untouched), `title` (null: keep the issue's),
-`body`, `labels`, `parent` (the key it is a sub-issue of), `state` (`planned`,
-`in-progress`, `blocked`, `done`, `stopped`), `closed`, `held`, `link` (a task's
-pull request), `attributes` (a task's `verified`: actor, actor-type, at, label)
-and `progress` (children total, done, per attribute). The facts file is what
-happened on the forge (reached steps per item, repo and ticket key; hold;
-stop records); the script's help documents it. Every ticket type is read from
-the lock, so a new type in `board.tickets` needs no code. `/sync-board` applies
-the plan with `gh`; a walker that writes tickets itself applies the same plan.
-A change to the shape raises `schema_version`.
+A skill that cannot go on stops: it posts a comment on the pull request (or
+the ticket) that mentions the owning team, names the fix and the command that
+resumes (`NEXT:`), and the board shows the item `blocked`. Fix it and run the
+step again. A `hold` label on the item stops skills the same way (they check
+it at the start and before each forge action). Detail: [`references/stop.md`](../references/stop.md).
 
 ## Checking a step (people and walkers)
 
@@ -199,49 +179,3 @@ far as it has got and writes the walk record. `attest.py <gate> <id> --pr N
 --facts-ref SHA --signer LOGIN --actor-type human|agent` prints the
 attestation. `receipt.py <gate> <id>` checks a gate's receipt (attestation,
 digests, drops). A broken receipt names `/sign-gate <gate> <id> --repair`.
-
-## Extending the workflow (a step, a gate, a ticket type, a kind)
-
-Each extension is YAML plus, at most, one validator or gate script. No tool
-changes: `check.py`, `attest.py`, `walk_check.py`, `receipt.py` and
-`board_plan.py` name no step, gate or ticket type. After editing the YAML,
-regenerate the lock with `scripts/gen_contract_lock.py`. `tests/test_extension_yaml_only.py`
-walks a toy of each through every tool.
-
-**Add a step.**
-
-1. In `delivery-contract.yaml` `artifacts`, declare what the step writes: `role`,
-   `path` (built from `{id}`; `{n}`, `{task}`, `{wave}` for several per item),
-   `lifecycle` and `drop-at` (the gate id that drops it, or a step drop point).
-2. In `workflow.yaml` `nodes`, add the step: `type: skill`, `lane`, `validator`
-   (a script in `scripts/` with `lint(path) -> [findings]`, and optionally
-   `after_pass(path)`, a `gate` keyword for its check inside a gate's walk, and
-   `record(path, item, repo, checks)` for the walk record), `handoff_from` (the
-   artifact whose manifest carries the handoff), and `outcomes`.
-3. Put it on a kind graph (`kinds.<kind>.graph`, `block: step`). Every gate
-   after it now checks it in its walk.
-
-**Add a gate.**
-
-1. In `delivery-contract.yaml` `gates`, declare it once: `decider` (or
-   `decider_from`), `repo_role`, `merge`, `signs`, `upstream`, `script`,
-   `enforced_by`, `labels`, `profiles`.
-2. Point artifacts' `drop-at` at the gate id. The drop list is derived from them.
-3. In `workflow.yaml`, add a `nodes.<gate>` entry with `type: gate`, `outcomes`
-   and `forge`. Put it on a kind graph as `{block: gate, id: <gate>}`.
-4. Write a script only for the judgement the walk and the signed artifacts do
-   not cover: `gate(item, kind, repo, gate) -> [refusals]`. It never computes
-   drops. Give it the shared CLI: `sys.exit(pm.gate_main(sys.argv, __file__, __doc__))`.
-
-**Add a ticket type.** In `board.tickets`, declare `repo_role`, `source`
-(`intake` or `work-manifest`), `key`, `title`, `parent`, and optionally
-`labels`, `body`, `link` and `attributes`. In `board.derive.<type>`, map each
-step to the state it sets. Only steps on the item's kind path count.
-
-**Add a kind.** List it in `kinds` and give it a `kind_flows` entry (`flow`,
-`integrate_decider`, `done_at`). Give it a graph in `workflow.yaml` `kinds`. A
-kind can pass through any shared gate. Its walk to that gate is its own steps,
-and an `upstream` gate that is not on its path is not required (for example,
-the spec gate of a kind without a PRD).
-
-The item's kind is the `kind:` stamp on its artifacts. `--kind` overrides it. An unstamped item without `--kind` is refused (`unknown-kind`), never guessed.
