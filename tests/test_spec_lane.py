@@ -86,10 +86,10 @@ def apply(root: Path, edit: dict) -> None:
 class SpecLaneTest(unittest.TestCase):
     def test_next_block_follows_the_workflow(self) -> None:
         import prayog_manifest as pm
-        review = pm.next_step("review-spec", "pass", ID, others=["orange-man-web"], notes=["S8 should-fix"])
+        review = pm.next_step("review-spec", "pass", ID, others=["fx-web"], notes=["S8 should-fix"])
         self.assertEqual(review[0], f"Next: /commit-workspace → /open-pr → /sign-gate spec (design-decider) "
                                     f"→ /sync-board → /build-wave {ID} (software-engineer)")
-        self.assertEqual(review[1], f"Also: /ground-prd {ID} — in orange-man-web")
+        self.assertEqual(review[1], f"Also: /ground-prd {ID} — in fx-web")
         self.assertEqual(review[2], "Notes: S8 should-fix")
         back = pm.next_step("review-spec", "product", ID)
         self.assertEqual(back, [f"Next: /write-prd revise-live {ID} — product-manager, in the meta repo; "

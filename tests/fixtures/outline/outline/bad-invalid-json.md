@@ -38,7 +38,7 @@ INIT-FX-000 "No suggestions." is read as site-made suggestions only (Q2).
 Fails if fewer than 5% of submits are picked in 30 days (Q3).
 
 ## success-measure
-Submits picked from a suggestion / all submits; 15% in 30 days (Q3); lands in orange-man-api totals.
+Submits picked from a suggestion / all submits; 15% in 30 days (Q3); lands in fx-api totals.
 
 ## challenge
 | Check | Verdict | Q | Evidence |

@@ -133,7 +133,7 @@ Q1 — what a visitor sees when the name is refused.
   ],
   "programme_repos": [
     "fx-api",
-    "orange-man-web"
+    "fx-web"
   ],
   "harness": {
     "command": "pytest tests",

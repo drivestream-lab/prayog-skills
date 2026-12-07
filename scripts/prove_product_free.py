@@ -11,6 +11,9 @@ Scans skills/**/SKILL.md, skills/**/references/*.md and references/*.md
     forge commands from references/forge-reads.md
   - a real initiative id (INIT-<PROG>-<nnn>) other than the placeholder
     programme XXX (INIT-XXX-001 …) or an elided id (INIT-…)
+And it scans everything the repo ships (docs, changelog, scripts, tests,
+fixtures, evals) for tests/programme-terms.txt: our own throwaway test
+programmes never appear in what we ship.
 Usage: prove_product_free.py [root]   (root defaults to the skills repo)
 Exit 0 when clean, 1 otherwise.
 """
@@ -63,12 +66,26 @@ def main(argv: list[str]) -> int:
             for m in INIT.finditer(line):
                 if m.group(1) != "XXX":
                     hits.append(f"{p.relative_to(root)}:{n}: real initiative id {m.group(0)!r} (use INIT-XXX-nnn)")
+    programmes = terms_of("programme-terms.txt")
+    lists = {"tests/programme-terms.txt", "tests/product-terms.txt"}
+    for p in sorted(root.rglob("*")):
+        rel = p.relative_to(root)
+        if (not p.is_file() or rel.parts[0] in {".git", ".venv"} or "__pycache__" in rel.parts
+                or rel.as_posix() in lists):
+            continue
+        try:
+            text = p.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        for n, line in enumerate(text.splitlines(), 1):
+            for m in programmes.finditer(line):
+                hits.append(f"{rel}:{n}: test programme name {m.group(0)!r} (use fx-meta / fx-api / fx-web)")
     if hits:
-        print("FAIL  skill prompts are product-free")
+        print("FAIL  skill prompts are product-free; shipped files name no test programme")
         for h in hits:
             print(f"      {h}")
         return 1
-    print("PASS  skill prompts are product-free")
+    print("PASS  skill prompts are product-free; shipped files name no test programme")
     return 0
 
 
