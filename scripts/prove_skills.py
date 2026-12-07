@@ -488,9 +488,21 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
     if "prd/approved" not in text:
         fail("sign-gate: missing v3 gate label prd/approved", errors)
     if "author-is-decider" not in text:
-        fail("sign-gate: missing refuse author-is-decider on mandate", errors)
+        fail("sign-gate: missing refuse author-is-decider (independence)", errors)
     if not has_ci(text, "must"):
-        fail("sign-gate: mandate distinct decider must be a must", errors)
+        fail("sign-gate: distinct decider must be a must", errors)
+    require_all(
+        "sign-gate",
+        text,
+        ["pr-comment", "autonomy.sign.<gate>.<kind>", "--actor-type human", "--actor-type agent", "--model",
+         "check.py integrate {id}", "check.py wave {id}", "feature-behind", "integrate_decider", "wave_signoff",
+         "## Repair", "--repair", "records.stop", "adopts the intake", "sub-issues", "bad-supersedes"],
+        errors,
+        label="rc.8 sign",
+    )
+    for retired in ("mandate", "profile", "initiative ticket"):
+        if retired in text.lower():
+            fail(f"sign-gate: still names the retired {retired!r} (profiles retired; board v2)", errors)
     if "docs/readiness/{id}/" not in text:
         fail("sign-gate: prd gate must delete docs/readiness/{id}/", errors)
     if "unpromoted-prd" not in text:
@@ -679,18 +691,22 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
 
 
 def prove_close_wave(text: str, errors: list[str]) -> None:
-    if not has_ci(text, "requirements-met"):
-        fail("close-wave: missing requirements-met", errors)
-    if not has_ci(text, "leftover-risk"):
-        fail("close-wave: missing leftover-risk", errors)
-    if "pull-request" not in text.lower() and "pull request" not in text.lower():
-        fail("close-wave: closeout must live on the pull-request", errors)
-    if "ground-report" in text.lower() and "do not" not in text.lower():
-        fail("close-wave: must not keep a Ground-Report on the integration branch", errors)
-    if "and/or beside the spec" in text.lower():
-        fail("close-wave: must not write a file beside the spec", errors)
-    if "handoff.forge" not in text or "wave-pr-action" not in text:
-        fail("close-wave: missing v3 wave-pr forge baton", errors)
+    """close-wave (#111, #113, #119): the closeout record, its trace and actors, the closeout PR by
+    wave_signoff, the shortcut order, and the stop that mentions the owning team."""
+    require_all(
+        "close-wave",
+        text,
+        ["requirements-met", "leftover-risk", "docs/spec/{id}/closeout/W{wave}.md", "check.py close-wave {id}",
+         "closeout-pr-action", "task-pr-action", "{kind}/{id}-W{wave}", "feature/{id}", "wave_signoff",
+         "wave/accepted", "/sign-gate wave {id}", "never follows task rules", "on the task branch",
+         "before the task pull request opens", "coded", "reviewed", "verified", "actor-type", "untraced-req",
+         "unverified-task", "open-escalation", "receipt.py spec {id}", "records.stop", "mentioning",
+         "Fix-and-resume", "hold", "| act | close-wave |", "| skill-version | 3.0.0-rc.8 |"],
+        errors,
+        label="rc.8 node shape",
+    )
+    if "wave-pr-action" in text or "| profile |" in text:
+        fail("close-wave: the retired wave-pr-action and the profile stamp field are gone", errors)
     if "mark-ready" in text.lower():
         fail("close-wave: must not require a mark-ready hop", errors)
 

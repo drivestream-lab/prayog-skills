@@ -39,8 +39,8 @@ PENDING = {
     "skills": {"build-task", "review-change"},
     # skills on the tree whose rewrite to the rc.8 node shape (validator, produces, role) is
     # pending; done once SKILL.md validates through `check.py {name}`
-    "rewrite": {"close-wave"},
-    "scripts": {"task_lint.py", "closeout_lint.py", "task_gate.py", "wave_gate.py", "integrate_gate.py"},
+    "rewrite": set(),
+    "scripts": {"task_lint.py", "task_gate.py"},
 }
 RETIRED = ("build-wave", "review-code", "wave-pr-action")
 BRANCH_KINDS = {"work", "feature", "task", "closeout", "integration"}

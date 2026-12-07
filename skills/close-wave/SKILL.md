@@ -1,9 +1,13 @@
 ---
 name: close-wave
 description: >-
-  Validate a finished wave against its requirements before the wave gate.
-  Use after review-code. Composes v0.5.6 ground-spec as a tool. Evidence
-  path is mandate-verify-bundle when the profile supplies it.
+  Close one wave in one service repo: write the closeout record that traces
+  every requirement the wave implements to its merged task pull requests,
+  records who coded, reviewed and verified each task (human or agent) and
+  names the leftover risk, then open the closeout pull request into the
+  feature branch. On a single-task shortcut it writes the closeout on the task
+  branch before the task pull request opens. Use after the wave's last task
+  gate. One skill for a person and an agent.
 disable-model-invocation: true
 ---
 
@@ -13,100 +17,194 @@ disable-model-invocation: true
 
 ## Job
 
-Validate a finished wave against its requirements. Check before the wave
-gate. Record leftover risk. Do not merge.
+The integrate lane's first step. A wave is a planning unit of the spec's
+work-manifest; it is done when every task in it has merged into
+`feature/{id}` through its task gate. This skill writes the record the
+deciders read before code reaches the integration branch: **every
+requirement → the task pull requests that delivered it**, **who did each act**
+on each task, and **what risk is left**. It does not merge and does not judge
+the code (`/review-change` did, per task).
 
-## Inputs
+Output (contract path, walk-time, dropped by the integrate gate):
 
-1. Initiative id (`{id}`), wave id.
-2. Spec at `docs/spec/{id}/spec.md` and manifest at
-   `docs/spec/{id}/manifest.yaml` (this wave's tasks, exit-criteria, proof).
-3. Merged-ready pull-request(s) for the wave's tasks.
-4. Evidence: `mandate-verify-bundle` when the `mandate` profile produced
-   one; in `github`, the same proof commands and pull-request checks.
-5. Enforcement profile — `mandate` or `github`.
+- **closeout** → `docs/spec/{id}/closeout/W{wave}.md` (`records.closeout`:
+  `repo`, `wave`, `reqs`, `tasks`, `risks`)
 
-## Outputs
+## Sequence (every model, every runtime)
 
-A wave closeout recorded on the **pull-request** only (comment or Approve
-body). Required golden sections: `requirements-met`, `leftover-risk`.
-Removing one fails with the section named.
+Follow these steps in order. They are not advice.
 
-Do **not** write a Ground-Report or a file beside the spec on the integration branch.
-When Mandate produced `mandate-verify-bundle`, link it from the PR.
+1. **Hold.** If the item carries the `hold` label, stop and say so (§ Stop).
+   Check it again before each forge action.
+2. **Receipt.** Check the upstream gate's receipt:
+   `python3 prayog-skills/scripts/receipt.py spec {id}`. A refusal stops the
+   run; its `/sign-gate spec {id} --repair` is the way back (§ Stop).
+3. **The wave.** Read `docs/spec/{id}/manifest.yaml`: the wave's tasks and
+   the `REQ-nn` each `implements`. Read the repo's
+   `.github/prayog/policy.json` (`task_gate`, `independent`, `wave_signoff`;
+   the contract defaults when it is absent).
+4. **Each task** (`TSK-W{wave}-nn`): its task pull request (number, merged
+   or not), and the actor of each act, read from the forge:
+   - `coded`: the pull request's author (and commit authors);
+   - `reviewed`: the approving review on the merged head;
+   - `verified`: who applied `task/verified` after the last push (the label
+     event's actor).
 
-### Forge baton (pass)
+   `actor-type` is `agent` for an identity governance lists under `agents`,
+   `human` for any other. A task the level needs verified or reviewed that
+   has no such actor is a finding, not a gap to paper over
+   (`unverified-task`, `unreviewed-task`).
+5. **Questions.** Read the question blocks in the wave's task records
+   (`docs/spec/{id}/tasks/{task}.md`). An unanswered escalation
+   (`spec-change`, `blocked`, `reclassify`, …) or blocking question holds the
+   wave (`open-escalation`): stop and mention the owning team (§ Stop). An
+   escalation is answered by its owner in person, never by a policy
+   (the question message reference, § Who answers).
+6. **Write** `docs/spec/{id}/closeout/W{wave}.md` (§ Closeout).
+7. **Validate.** Run `python3 prayog-skills/scripts/check.py close-wave {id}`
+   and fix every finding. Then end the run (§ End of run).
 
-Emit `handoff.forge`. Same style as `/write-prd`. Closeout stays on the
-pull-request. Do not write `pr-body.md`.
+### Shortcut (one task, kind flow `shortcut` or `shortcut-if-single-task`)
 
-```yaml
-handoff:
-  contract: sdd-delivery/v3
-  stage: close-wave
-  outcome: pass
-  artifact:
-    path: null
-  next_candidates:
-    - wave-pr-action
-  human_checkpoint: true
-  external_action: true
-  forge:
-    action: open_pr
-    draft: false
-    title: "wave: {id}"
-    body-from: docs/spec/{id}/spec.md
-    head_ref: {wave-branch}
-    base_ref: <the integration branch>
-    includable:
-      - (paths this wave actually changed)
+`/build-task` hands over with outcome `shortcut` before any pull request
+exists. Write the closeout **on the task branch** `{kind}/{id}-{task}`,
+commit it, and only then open the task pull request into the integration
+branch, so a later push cannot clear `task/verified`. The task's
+`pull-request` is `null` and `merged` is `false`; the trace cites the pull
+request as "to be opened", and the integrate gate re-reads it against the
+open pull request. Handoff outcome `shortcut` → `task-pr-action`.
+
+### The closeout pull request and the wave sign-off
+
+Outcome `pass` → `closeout-pr-action`: the closeout goes on
+`{kind}/{id}-W{wave}` into `feature/{id}`. It **never follows task rules**;
+it merges, and the wave closes, by the repo's `wave_signoff`:
+
+| `wave_signoff` | The closeout pull request merges on |
+|---|---|
+| `none` (default) | the required checks only |
+| `label` | `wave/accepted` on the wave ticket `{id}/{repo}/W{wave}`, applied by the wave decider's team (design-decider) or an agent `autonomy.accept` allows |
+| `gate` | the wave gate: `/sign-gate wave {id}` on the closeout pull request |
+
+After the last wave, the integrate pull request (`feature/{id}` → the
+integration branch) carries every closeout to `/sign-gate integrate {id}`.
+`check.py close-wave` prints the right chain.
+
+### Read scope
+
+Read only: `docs/spec/{id}/` (work-manifest, task records), this repo's
+`.github/prayog/policy.json`, and the wave's pull requests and the item's
+tickets on the forge. Never other items' papers or agent transcripts
+(`borrowed-answer`).
+
+## Closeout
+
+`docs/spec/{id}/closeout/W{wave}.md` has the sections `requirements-met`
+(the trace as a table a person reads), `leftover-risk` (one line each;
+`none: <why>` when there is none) and `manifest`:
+
+```json
+{
+  "repo": "shop-api",
+  "wave": 1,
+  "reqs": [
+    {"req": "REQ-01", "tasks": ["TSK-W1-01"], "pull-requests": [31]},
+    {"req": "REQ-02", "tasks": ["TSK-W1-02"], "pull-requests": [32]}
+  ],
+  "tasks": [
+    {"task": "TSK-W1-01", "pull-request": 31, "merged": true,
+     "coded": {"actor": "shop-agent[bot]", "actor-type": "agent"},
+     "reviewed": {"actor": "reviewer-a", "actor-type": "human"},
+     "verified": {"actor": "qa-b", "actor-type": "human"}}
+  ],
+  "risks": ["cache cold start: the first suggest call after a deploy is slow"],
+  "handoff": {
+    "stage": "close-wave", "outcome": "pass", "next": "closeout-pr-action",
+    "forge": {
+      "title": "closeout W1: INIT-XXX-012",
+      "body-from": "docs/spec/INIT-XXX-012/closeout/W1.md",
+      "head_ref": "initiative/INIT-XXX-012-W1",
+      "base_ref": "feature/INIT-XXX-012",
+      "includable": ["docs/spec/INIT-XXX-012/closeout/W1.md"]
+    }
+  }
+}
 ```
+
+| Key | Rule |
+|---|---|
+| `repo` | the repository name without the owner; the stamp's repo (`wrong-repo`) |
+| `wave` | the wave number; the file is `W{wave}.md` and the wave is in the work-manifest (`unknown-wave`) |
+| `reqs[]` | every `REQ-nn` the wave's tasks implement, with tasks that implement it and their pull requests (`untraced-req`, `bad-trace`) |
+| `tasks[]` | every wave task (`missing-task`), with a task record (`missing-task-record`); merged on the feature flow (`unmerged-task`); `coded`, `reviewed`, `verified` as `{actor, actor-type: human or agent}` (`bad-actor`); reviewed and verified where the repo's task gate level needs them (`unreviewed-task`, `unverified-task`); the reviewer and the verifier are not the coder (`not-independent`) |
+| `risks` | at least one line (`missing-risk`) |
+| `handoff` | `pass` → `closeout-pr-action` (`head_ref` `{kind}/{id}-W{wave}`, `base_ref` `feature/{id}`), or `shortcut` → `task-pr-action` (`head_ref` `{kind}/{id}-{task}`, `base_ref` the integration branch); the outcome follows the kind's flow (`wrong-flow`) |
+
+## Stop
+
+A stop is never silent, and never a refusal to work for someone because of
+their persona (fluid roles: anyone may run this skill; only independence and
+autonomy limit who signs, reviews or verifies). When a finding needs someone
+else — an open escalation, a broken receipt, an unverified task, `hold`:
+
+1. Post a comment on the item's ticket (or the pull request it is about) with
+   the finding, mentioning the owning team's handle from governance (the
+   escalation kind's `mention` decider; the verifiers for `task/verified`;
+   the gate's decider for a receipt).
+2. Write the stop record in that comment as a fenced `yaml` block with the
+   `records.stop` fields: `item`, `step: close-wave`, `finding`, `next`,
+   `mention`, `actor`, `actor-type`, `at`, `status: open`. The board shows the
+   item `blocked`.
+3. End with one `Next:` line: what the owner does, then `/close-wave {id}`
+   again.
+
+Fix-and-resume: the owner fixes it directly (an answer recorded in the task
+record, a label, a merge, a repair pull request); the next run
+re-reads the state, sets the stop record's `status: resolved` and continues.
+
+## End of run
+
+Follow `prayog-skills/references/next-step.md`: one line saying what this
+run produced, then the `Next:` line `check.py` printed after `PASS`,
+**verbatim**. Never improvise the next step.
 
 ## Stamp
 
-Write these fields on the closeout. `skill` is this skill.
-`contract-version` is 3.
+Write these fields on the closeout. `contract-version` is 3.
 
 | Field | Value |
 |---|---|
 | contract-version | 3 |
 | skill | close-wave |
-| skill-version | 3.0.0-rc.7 |
-| profile | mandate or github |
-| kind | initiative (or the recorded kind) |
-| repo | the service repo for this wave |
-| role | software-engineer |
-| lane | implement (from `delivery-contract.yaml` lanes) |
-| model | recorded at run time; this skill does not name a model |
+| skill-version | 3.0.0-rc.8 |
+| kind | the item's kind (initiative, bug, …) |
+| repo | `owner/name` of this service repo |
+| role | tech-lead |
+| lane | integrate (from `delivery-contract.yaml` lanes) |
+| act | close-wave |
+| actor | the GitHub login that ran this step |
+| actor-type | human or agent (agent: an identity governance lists under `agents`) |
+| model | recorded at run time for an agent; n/a for a person |
 
 ## NON-NEGOTIABLE
 
-1. Do not merge. Wave merge is `sign-gate` at the wave gate.
-2. Include `requirements-met` and `leftover-risk`. Name any gap. Closeout
-   is on the pull-request, never a repo markdown next to the spec.
-3. Evidence required at the wave gate (`delivery-contract.yaml` wave
-   `evidence: required`). Point at `mandate-verify-bundle` or the github
-   proof that stands in for it — same facts, not a second standard.
-4. Do not apply v2 labels. v3 only (`wave/approved`, `wave/revised`,
-   `wave/stale`, `kind/*`, `attr/*`, `hold`).
-5. Do not author REVIEWERS or CODEOWNERS.
-6. Same skill for a person and an agent.
+1. Write only `docs/spec/{id}/closeout/W{wave}.md`. Do not merge: the
+   closeout pull request merges by `wave_signoff`, the feature branch by the
+   integrate gate.
+2. Trace every requirement the wave implements to its task pull requests;
+   record the actor of each act; name the leftover risk. Never fill in a
+   missing verifier or reviewer: stop instead.
+3. An open escalation holds the wave. An escalation is answered by its owner
+   in person, never by a policy or by whoever is acting.
+4. The closeout pull request never follows task rules (no `task/verified`, no
+   task review); it follows `wave_signoff`.
+5. Do not apply v2 labels. v3 only (`wave/revised` on an update,
+   `wave/accepted` by the accept act, `kind/*`, `attr/*`, `hold`).
+6. Do not author REVIEWERS or CODEOWNERS.
+7. Same skill for a person and an agent.
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Check each task's proof against the
-spec. Write `requirements-met` and `leftover-risk`. Stamp. Emit the
-wave-pr baton. Stop. Next: `/commit-workspace` then `/open-pr`,
-then wave `/sign-gate`.
+**Person.** Open this `SKILL.md` in the service repo. Follow § Sequence.
 
-**Agent.** Read this `SKILL.md` and do the same steps.
-
-## This pin
-
-This skill owns wave closeout on the pull request. Frozen v0.5.6 packages
-are **not** on this tree. Do not write a Ground-Report on the integration branch.
-
-## Enforcement profiles
-
-Works in both `mandate` and `github`. Same requirements, same leftover
-risk. Do not invent a Mandate-only-only copy of the closeout.
+**Agent.** Same steps, same paths, same stamp.

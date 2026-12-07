@@ -17,8 +17,16 @@ The meta block, after the body:
   round: 1
   applies-to: 1
   answer: the person's words or the chosen option's full text
+  answered-by: owner          (owner in person | acting: whoever does the step |
+                               policy: an answer policy the owner recorded)
   changes_prd: false          (any further skill field is persisted as is)
   -->
+
+An escalation (an `escalation: true` kind such as prd-escalation, spec-change,
+blocked or reclassify, or any question raised on a capped loop) is recorded
+only with `answered-by: owner`: a policy or whoever is acting never answers
+it (policy-answered-escalation). A `blocked` question names its dependency in
+`blocks` instead of true / false.
 
 Exit 0 when recorded and the log is clean, 1 with the findings otherwise. Stdlib only.
 """
@@ -34,7 +42,7 @@ import questions_lint  # noqa: E402
 
 BODY = ("total", "title", "question", "scenario", "example", "options", "recommendation", "why", "kind")
 META = ("raiser", "blocks", "round", "applies-to")
-KNOWN = set(BODY) | set(META) | {"n", "checks", "answer", "lane"}
+KNOWN = set(BODY) | set(META) | {"n", "checks", "answer", "answered-by", "lane"}
 
 
 def next_id(log: Path | None) -> int:
@@ -118,7 +126,9 @@ def parse(text: str) -> tuple[dict, list[str]]:
 def persisted(q: dict, n: int) -> str:
     opts = "\n".join(f"  - {o['id']}: {cell(o['text'])}. Pros: {cell(o['pros'])}. Cons: {cell(o['cons'])}."
                      for o in q["options"])
-    blocks = "true" if str(q["blocks"]).lower() == "true" else "false"
+    blocks = str(q["blocks"]).strip() if pm.names_dependency(q) and q.get("kind") in questions_lint.DEPENDENCY_KINDS \
+        else "true" if str(q["blocks"]).lower() == "true" else "false"
+    by = f"- answered-by: {q['answered-by']}\n" if q.get("answered-by") else ""
     extra = "".join(f"- {k}: {v}\n" for k, v in q.items() if k not in KNOWN)
     return f"""## Q{n} of {q['total']} — {q['title']}
 
@@ -132,7 +142,7 @@ def persisted(q: dict, n: int) -> str:
 - blocks: {blocks}
 - kind: {q['kind']}
 - answer: {cell(q.get('answer', ''))}
-- round: {q['round']}
+{by}- round: {q['round']}
 - applies-to: {q['applies-to']}
 {extra}"""
 
@@ -150,6 +160,13 @@ def main(argv: list[str]) -> int:
         errs = check(q, n, BODY + META)
     if pm.blank(str(q.get("answer", ""))):
         errs.append("missing: answer in the meta block (record only an answered question)")
+    if q.get("answered-by") and q["answered-by"] not in pm.ANSWERED_BY:
+        errs.append(f"bad-field: answered-by is one of {', '.join(pm.ANSWERED_BY)}")
+    if not errs:
+        lane = str(q.get("lane") or pm.producer_lane(log) or "pm")
+        errs += pm.escalation_problems({k: str(v) for k, v in q.items() if k != "options"}, f"Q{n}",
+                                       capped_loop=questions_lint.capped({"round": str(q.get("round", ""))},
+                                                                         pm.loop_node(lane)))
     if errs:
         print("FAIL  the question is not complete — fix the body or the meta block and run again:")
         for e in errs:
