@@ -84,6 +84,20 @@ class CheckTest(unittest.TestCase):
             self.assertIn("docs/readiness/INIT-FX-030/", at["drop"])  # repo-relative, not the temp copy
             self.assertTrue(all(not d.startswith("/") for d in at["drop"]), at["drop"])
 
+    def test_an_unstamped_item_is_refused_not_guessed(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d) / "x-meta"
+            shutil.copytree(FIX / "walk" / "post-promote", repo)
+            for p in (repo / "docs").rglob("*.md"):
+                p.write_text(p.read_text(encoding="utf-8").replace("kind: initiative\n", ""), encoding="utf-8")
+            text = run("prd", "INIT-FX-030", "--repo", str(repo))
+            self.assertEqual(text.returncode, 1)
+            self.assertIn("unknown-kind: INIT-FX-030 has no kind stamp; pass --kind <one of: initiative", text.stdout)
+            self.assertIn("Next: check.py prd INIT-FX-030 --kind <kind>", text.stdout)
+            self.assertEqual(json.loads(run("prd", "INIT-FX-030", "--repo", str(repo), "--json").stdout)["drop"], [])
+            self.assertEqual(json.loads(run("prd", "INIT-FX-030", "--repo", str(repo), "--kind", "initiative",
+                                            "--json").stdout)["verdict"], "PASS")
+
 
 if __name__ == "__main__":
     unittest.main()

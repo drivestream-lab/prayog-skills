@@ -768,13 +768,19 @@ def item_kind(repo: Path, iid: str) -> tuple[str | None, list[str]]:
     return (next(iter(seen)) if len(seen) == 1 else None), bad
 
 
-def resolve_kind(repo: Path, iid: str, override: str | None = None) -> tuple[str, list[str]]:
-    """--kind, else the stamp, else the contract's first kind (the walking skeleton)."""
+def resolve_kind(repo: Path, iid: str, override: str | None = None) -> tuple[str | None, list[str]]:
+    """--kind, else the `kind:` stamp on the item's artifacts; never a guess (a wrong kind picks the wrong
+    path and gates). (kind or None, refusals naming the fix)."""
+    kinds = ", ".join(contract()["kind_graphs"])
     if override:
-        ok = override in contract()["kind_graphs"]
-        return override, [] if ok else [f"unknown-kind: {override!r} is not a contract kind"]
+        if override in contract()["kind_graphs"]:
+            return override, []
+        return None, [f"unknown-kind: {override!r} is not a contract kind; pass --kind <one of: {kinds}>"]
     k, bad = item_kind(repo, iid)
-    return k or contract()["kinds"][0], bad
+    if k is None and not bad:
+        bad = [f"unknown-kind: {iid} has no kind stamp; pass --kind <one of: {kinds}> or stamp kind: in the "
+               f"item's artifacts"]
+    return (k if not bad else None), bad
 
 
 def repo_role(repo: Path) -> str | None:
@@ -867,14 +873,16 @@ def gate_main(argv: list[str], script: str, doc: str) -> int:
             repo, tmp = tree_at(repo, opts["--ref"])
         kind, refuse = resolve_kind(repo, iid, opts.get("--kind"))
         mod = gate_script(gate)
-        refuse += mod.gate(iid, kind, repo, gate)
-        drops, unconfined = gate_drops(gate, iid, kind, repo)
-        refuse += unconfined
+        drops = []
+        if kind:
+            refuse += mod.gate(iid, kind, repo, gate)
+            drops, unconfined = gate_drops(gate, iid, kind, repo)
+            refuse += unconfined
         for r in refuse:
             print(f"REFUSE  {r}")
         for d in drops if not refuse else []:
             print(f"drop: {d}")
-        for r in (mod.accepted_risks(iid, kind, repo, gate) if hasattr(mod, "accepted_risks") else []):
+        for r in (mod.accepted_risks(iid, kind, repo, gate) if kind and hasattr(mod, "accepted_risks") else []):
             print(f"ACCEPTED RISK  {r} — signing this gate accepts it")
         print(f"{'FAIL' if refuse else 'PASS'}  {gate} gate")
         return 1 if refuse else 0

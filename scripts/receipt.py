@@ -122,13 +122,16 @@ def main(argv: list[str]) -> int:
     gate, iid = args
     repo = Path(opts.get("--repo", ".")).resolve()
     kind, bad = pm.resolve_kind(repo, iid, opts.get("--kind"))
+    if bad:
+        print(f"REFUSE  {bad[0]}\nFAIL  {gate} receipt for {iid}\n\nNext: receipt.py {gate} {iid} --kind <kind>")
+        return 1
     if "--attestation" in opts:
         att = parse_attestation(Path(opts["--attestation"]).read_text(encoding="utf-8"))
         pr = json.loads(Path(opts["--pr-json"]).read_text(encoding="utf-8"))
         att = att if att and att.get("gate") == gate and att.get("item") == iid else None
     else:
         att, pr = fetch(gate, iid, repo, opts.get("--pr"))
-    refuse = bad + check(gate, iid, kind, repo, att, pr)
+    refuse = check(gate, iid, kind, repo, att, pr)
     for r in refuse:
         print(f"REFUSE  {r}")
     print(f"{'FAIL' if refuse else 'PASS'}  {gate} receipt for {iid}")

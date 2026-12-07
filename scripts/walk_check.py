@@ -7,7 +7,7 @@ The walk is derived from the item's kind path (contract `kind_graphs`): the
 steps since the previous gate, up to <gate>. No chat transcript is needed, so
 the check is independent of how the walk was run. --repo is the repo the
 gate's pull request lives in (default: .); the kind is the `kind:` stamp on
-the item's artifacts, or --kind.
+the item's artifacts, or --kind (an unstamped item without --kind is refused).
 
 Each step that names a validator and whose handoff artifact exists is
 checked (the walk as far as it has got). Once the last step is reached and
@@ -38,6 +38,10 @@ import prayog_manifest as pm  # noqa: E402
 def walk(gate: str, item: str, repo: Path, kind: str | None = None) -> dict:
     repo = repo.resolve()
     kind, bad = pm.resolve_kind(repo, item, kind)
+    if bad:
+        return {"item": item, "kind": kind, "gate": gate, "phase": "not started", "pass": False,
+                "checks": [{"check": "kind", "pass": False, "findings": bad}], "record": {},
+                "next": f"walk_check.py {gate} {item} --kind <kind>"}
     nodes = pm.contract()["nodes"]
     steps = [s for s in pm.walk_steps(kind, gate) if (nodes.get(s) or {}).get("validator")]
     reached = [(s, p) for s in steps for p in [check.handoff_path(s, item, repo)[0]] if p is not None]
@@ -45,8 +49,6 @@ def walk(gate: str, item: str, repo: Path, kind: str | None = None) -> dict:
     at_gate = bool(reached) and reached[-1][0] == steps[-1] and \
         all(pm.artifact_files(a, item, repo) or not pm.item_scoped(a) for a in signs)
     checks: list[dict] = []
-    if bad:
-        checks.append({"check": "kind", "pass": False, "findings": bad})
     for step, _ in reached:
         r = check.check_step(step, item, repo, gate if at_gate else None)
         checks.append({"check": Path(nodes[step]["validator"]).stem, "pass": r["verdict"] == "PASS",
@@ -87,6 +89,8 @@ def markdown(w: dict) -> str:
     for k in ("state", "unblock"):
         if w["record"].get(k):
             out += ["", f"**{k.capitalize()}:** {w['record'][k]}"]
+    if w.get("next"):
+        out += ["", f"Next: {w['next']}"]
     return "\n".join(out)
 
 

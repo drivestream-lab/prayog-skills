@@ -1,6 +1,7 @@
 ---
 contract-version: 3
 skill: write-prd
+kind: initiative
 skill-version: 3.0.0-rc.6
 role: product-manager
 lane: pm

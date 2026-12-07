@@ -134,7 +134,7 @@ def main(argv: list[str]) -> int:
     repo = Path(opts.get("--repo", ".")).resolve()
     kind, bad = pm.resolve_kind(repo, iid, opts.get("--kind"))
     if bad:
-        print(f"FAIL  {bad[0]}")
+        print(f"FAIL  {bad[0]}\n\nNext: attest.py {gate} {iid} … --kind <kind>")
         return 1
     if gate not in pm.kind_path(kind):
         print(f"FAIL  the {kind} path has no {gate} gate")

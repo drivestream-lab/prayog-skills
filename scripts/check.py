@@ -11,7 +11,8 @@ Usage: check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND] [--js
   --ref SHA       check the repo as it was at that commit (a gate re-run after
                   its drop: the attestation's facts-head)
   --kind KIND     the item's kind (default: the `kind:` stamp on its
-                  artifacts, else the contract's first kind)
+                  artifacts; an unstamped item without --kind is refused
+                  as unknown-kind)
   --json          print the result as JSON (schema_version 1) instead of text
 
 The contract decides which validator judges the node (`validator`) and which
@@ -159,10 +160,9 @@ def gate_refusals(gate: str, iid: str, kind: str, repo: Path,
     return list(dict.fromkeys(refuse)), drops, risks
 
 
-def check_gate(node: str, iid: str, repo: Path, kind: str, bad_kind: list[str]) -> dict:
+def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list[str]) -> dict:
     n = pm.contract()["nodes"][node]
-    refuse, drop, risks = gate_refusals(node, iid, kind, repo)
-    refuse = bad_kind + refuse
+    refuse, drop, risks = (bad_kind, [], []) if bad_kind else gate_refusals(node, iid, kind, repo)
     ok = not refuse
     nxt = (n.get("outcomes") or {}).get("pass")
     return {"node": node, "kind": "gate", "id": iid, "validator": pm.gates()[node].get("script") or "",
@@ -187,6 +187,8 @@ def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str) -> str:
 def render_text(r: dict) -> str:
     out = [f"{r['verdict']}  {r['node']} {r['id']}  ({r['validator']})"]
     out += [f"      {f['message']}" for f in r["findings"]]
+    if any(f["code"] == "unknown-kind" for f in r["findings"]):
+        out += ["", f"Next: check.py {r['node']} {r['id']} --kind <kind>"]
     out += [f"drop: {d}" for d in r["drop"]]
     out += [f"ACCEPTED RISK  {a} — signing this gate accepts it" for a in r["accepted_risks"]]
     if r["next"] or r["handoff"]:

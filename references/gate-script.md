@@ -21,7 +21,7 @@ def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:
 | Argument | Value |
 |---|---|
 | `item` | the work item id. `check.py` has already checked it against `item_id` |
-| `kind` | the item's kind: the `kind:` stamp on the item's artifacts in this repo (`--kind` overrides it; an unstamped item is the contract's first kind, the walking skeleton) |
+| `kind` | the item's kind: the `kind:` stamp on the item's artifacts in this repo (`--kind` overrides it). An unstamped item without `--kind` is refused as `unknown-kind`, never guessed |
 | `repo` | the root of the repo where the gate's pull request lives (`gates.<gate>.repo_role`): the meta repo root for a meta gate, never `docs/` |
 | `gate` | the gate id, so one script can serve several gates |
 

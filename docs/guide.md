@@ -231,4 +231,4 @@ kind can pass through any shared gate. Its walk to that gate is its own steps,
 and an `upstream` gate that is not on its path is not required (for example,
 the spec gate of a kind without a PRD).
 
-The item's kind is the `kind:` stamp on its artifacts. `--kind` overrides it.
+The item's kind is the `kind:` stamp on its artifacts. `--kind` overrides it. An unstamped item without `--kind` is refused (`unknown-kind`), never guessed.
