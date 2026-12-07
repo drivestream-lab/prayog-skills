@@ -43,7 +43,7 @@ root** and invoke `/<name>`.
 | `/close-wave` | software-engineer | closeout on the pull request |
 | `/sign-gate` | decider | attestation on the Approve review body |
 | `/check-stale` | anyone | stale-signoff report |
-| `/sync-board` | github profile, after a gate that carries it | board projection from the validated artifacts (`board_plan.py`); one-way, key-matched, safe to repeat; `done`/`stopped` closes the issue |
+| `/sync-board` | after a step that carries it | board projection from the validated artifacts and forge facts (`board_plan.py`, schema v2): adopted intake issue, wave and task sub-issues, task PR link and verified; one-way, key-matched, safe to repeat; `done`/`stopped` closes the issue |
 | `/eval-skill` | anyone | `skills/{name}/evals/` |
 | `/review-learnings` | anyone | LEARN clusters × skill-version |
 

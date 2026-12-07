@@ -421,7 +421,7 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
 
 
 def prove_sync_board(errors: list[str]) -> None:
-    """The board forge skill: plan first, one-way, key match, v2's safeguards."""
+    """The board forge skill: plan first, one-way, key match, adopt the intake, sub-issues, hold."""
     path = ROOT / "skills" / "forge" / "sync-board" / "SKILL.md"
     if not path.is_file():
         fail("sync-board: skills/forge/sync-board/SKILL.md missing", errors)
@@ -429,7 +429,8 @@ def prove_sync_board(errors: list[str]) -> None:
     text = path.read_text(encoding="utf-8")
     for needle in ("board_plan.py", "one-way", "prayog-board:", "duplicate-ticket", "unbound-board",
                    "issues-disabled", "Explicit authorization", "issue URL", "closed", "mandate",
-                   "## Workflow handoff", "disable-model-invocation: true"):
+                   "## Workflow handoff", "disable-model-invocation: true", "adopt: intake", "no-intake",
+                   "sub_issues", "held", "Find again", "one key map per repo", "schema_version: 2"):
         if needle not in text:
             fail(f"sync-board: must carry {needle!r}", errors)
 

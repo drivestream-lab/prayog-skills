@@ -1,0 +1,58 @@
+{
+  "apiVersion": "prayog/v1",
+  "kind": "WorkManifest",
+  "initiative": "INIT-SHOP-012",
+  "area": "search",
+  "stamp": {
+    "contract-version": "3",
+    "skill": "write-spec",
+    "lane": "spec",
+    "role": "tech-lead"
+  },
+  "work": [
+    {
+      "wave": 1,
+      "tasks": [
+        {
+          "id": "TSK-W1-01",
+          "title": "suggestion list under the search field",
+          "kind": "feature",
+          "implements": [
+            "REQ-01",
+            "REQ-02"
+          ],
+          "files": [
+            {
+              "path": "src/web/search.tsx",
+              "action": "modify"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour",
+              "interfaces"
+            ],
+            "adrs": [],
+            "code-paths": [
+              "src/web/search.tsx"
+            ]
+          },
+          "depends_on": [],
+          "exit": {
+            "criteria": [
+              "the acceptance tests for these REQs pass"
+            ],
+            "proof": {
+              "kind": "unit",
+              "command": "pytest tests/unit",
+              "expected": "all pass"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

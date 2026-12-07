@@ -1,0 +1,80 @@
+{
+  "reached": [
+    "prd"
+  ],
+  "repos": {
+    "org/shop-api": [
+      "spec"
+    ],
+    "org/shop-web": [
+      "spec"
+    ]
+  },
+  "tickets": {
+    "INIT-SHOP-012/shop-api/W1": {
+      "reached": [
+        "wave"
+      ]
+    },
+    "INIT-SHOP-012/shop-api/TSK-W1-01": {
+      "reached": [
+        "task-pr-action",
+        "task"
+      ],
+      "link": {
+        "number": 31,
+        "url": "https://github.com/org/shop-api/pull/31",
+        "state": "merged"
+      },
+      "verified": {
+        "actor": "qa-ana",
+        "actor-type": "human",
+        "at": "2026-12-07T09:10:00Z"
+      }
+    },
+    "INIT-SHOP-012/shop-api/TSK-W1-02": {
+      "reached": [
+        "task-pr-action",
+        "task"
+      ],
+      "link": {
+        "number": 32,
+        "url": "https://github.com/org/shop-api/pull/32",
+        "state": "merged"
+      },
+      "verified": {
+        "actor": "qa-ana",
+        "actor-type": "human",
+        "at": "2026-12-07T09:40:00Z"
+      }
+    },
+    "INIT-SHOP-012/shop-api/TSK-W2-01": {
+      "reached": [
+        "task-pr-action"
+      ],
+      "link": {
+        "number": 35,
+        "url": "https://github.com/org/shop-api/pull/35",
+        "state": "open"
+      }
+    },
+    "INIT-SHOP-012/shop-web/TSK-W1-01": {
+      "reached": [
+        "task-pr-action"
+      ],
+      "link": {
+        "number": 12,
+        "url": "https://github.com/org/shop-web/pull/12",
+        "state": "open"
+      },
+      "verified": {
+        "actor": "qa-ben",
+        "actor-type": "human",
+        "at": "2026-12-07T11:00:00Z"
+      }
+    }
+  },
+  "hold": false,
+  "stopped": false,
+  "stops": []
+}
