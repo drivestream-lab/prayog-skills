@@ -66,18 +66,23 @@ and say so.
    <meta>/docs/prd/{id}.md [--manifest <svc>/docs/spec/{id}/manifest.yaml
    --repo owner/name …] --reached <steps>` — fix every finding first.
 3. **Preflight.** Board binding (rule 3), hosting gate (rule 4).
-4. **Find.** For each planned ticket, list its repo's issues and match the key
-   marker in the body: `gh api "repos/{owner}/{repo}/issues?state=all&per_page=100"
-   --paginate --jq '.[] | select(.body // "" | contains("prayog-board: KEY")) | .number'`.
-   Never use issue search (`--search`): GitHub's search index lags behind
-   writes, so a re-run seconds later misses the ticket it just created and
-   duplicates it.
+4. **Find.** For each planned ticket, read its repo's issues through GraphQL
+   and match the **whole** key marker `<!-- prayog-board: KEY -->` (a bare
+   `KEY` would also match `KEY1`, `KEY2`):
+   `gh api graphql --paginate -F owner={owner} -F name={repo} -f query='query($owner:String!,$name:String!,$endCursor:String){repository(owner:$owner,name:$name){issues(first:100,after:$endCursor,states:[OPEN,CLOSED],orderBy:{field:CREATED_AT,direction:DESC}){nodes{number body} pageInfo{hasNextPage endCursor}}}}' --jq '.data.repository.issues.nodes[] | select(.body | contains("<!-- prayog-board: KEY -->")) | .number'`.
+   Never use issue search (`--search`) or the REST issue listing: both lag
+   behind writes by seconds, so a re-run right after a create misses the
+   ticket and duplicates it.
 5. **Authorize** (rule 5).
-6. **Apply.** Create the missing issues (title, body, labels from the plan); a
+6. **Apply.** Find again (step 4) immediately before each create, so a run
+   started seconds after another does not duplicate. Create the missing issues (title, body, labels from the plan); a
    wave issue becomes a sub-issue of the initiative issue. Add every issue to
    the Project and set its status column to the ticket's state. Close `done` /
    `stopped`; reopen anything else that was closed by hand.
-7. **Prove** (rule 6) and end the run.
+7. **Prove** (rule 6): find every key once more; exactly one issue per key.
+   If a key has two, keep the oldest, close the newer as a duplicate of it
+   (`gh issue close N --reason "not planned" --comment "Duplicate of #M"`),
+   and say so. Then end the run.
 
 ## End of run
 
