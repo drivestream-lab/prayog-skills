@@ -36,8 +36,8 @@ RUN = {
     "tests_lint": lambda p: tests_lint.lint(p),
     "review_lint": lambda p: review_lint.lint(p),
     "adr_lint": lambda p: adr_lint.lint(p),
-    "spec_gate": lambda p: spec_gate.gate(p, ID)[0],
-    "walk_spec": lambda p: [f for c in walk_check.walk_spec(p, ID)["checks"] for f in c["findings"]],
+    "spec_gate": lambda p: spec_gate.gate(ID, "initiative", p, "spec"),
+    "walk_spec": lambda p: [f for c in walk_check.walk("spec", ID, p)["checks"] for f in c["findings"]],
 }
 
 
@@ -115,8 +115,8 @@ class SpecLaneTest(unittest.TestCase):
             shutil.copytree(FIX / "base", root)
             for e in case["edits"]:
                 apply(root, e)
-            self.assertEqual(spec_gate.gate(root / "fx-api", ID)[0], [])
-            risks = spec_gate.accepted_risks(root / "fx-api", ID)
+            self.assertEqual(spec_gate.gate(ID, "initiative", root / "fx-api", "spec"), [])
+            risks = spec_gate.accepted_risks(ID, "initiative", root / "fx-api", "spec")
             self.assertEqual(len(risks), 1)
             self.assertTrue(risks[0].startswith("S8:"), risks)
 
@@ -129,12 +129,12 @@ class SpecLaneTest(unittest.TestCase):
                 shutil.copytree(FIX / "base", root)
                 for e in cases[name]["edits"]:
                     apply(root, e)
-                rec = walk_check.walk_spec(root / "fx-api", ID)["record"]
+                rec = walk_check.walk("spec", ID, root / "fx-api")["record"]
                 self.assertEqual(rec["state"], state, rec)
                 self.assertTrue(rec["unblock"])
 
     def test_walk_record(self) -> None:
-        w = walk_check.walk_spec(FIX / "base" / "fx-api", ID)
+        w = walk_check.walk("spec", ID, FIX / "base" / "fx-api")
         self.assertTrue(w["pass"], w)
         self.assertEqual((w["record"]["review"], w["record"]["test_cases"], w["record"]["negative_cases"]), ("pass", 3, 2))
 

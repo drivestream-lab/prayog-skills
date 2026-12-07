@@ -67,28 +67,28 @@ check "prd_lint passes a prd-gate assumption before the gate" "$PYTHON" scripts/
 check "prd_lint --gate prd fails an open prd-gate assumption" bash -c '! "$0" scripts/prd_lint.py --gate prd tests/fixtures/prd/gate/INIT-FX-010.md' "$PYTHON"
 check "prd_lint fails touching a PRD a live PRD supersedes" bash -c '! "$0" scripts/prd_lint.py tests/fixtures/prd/cross-live/INIT-FX-002.md' "$PYTHON"
 check "prd_lint warns when only a candidate supersedes" bash -c '"$0" scripts/prd_lint.py tests/fixtures/prd/cross-candidate/INIT-FX-002.md | grep -q WARN' "$PYTHON"
-check "prd_gate refuses bad-blocking-open" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-blocking-open/docs INIT-FX-010' "$PYTHON"
-check "prd_gate refuses bad-cites-superseded" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-cites-superseded/docs INIT-FX-010' "$PYTHON"
-check "prd_gate refuses bad-not-promote" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-not-promote/docs INIT-FX-010' "$PYTHON"
-check "prd_gate refuses bad-open-assumption" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-open-assumption/docs INIT-FX-010' "$PYTHON"
-check "prd_gate refuses bad-supersedes-path" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-supersedes-path/docs INIT-FX-010' "$PYTHON"
-check "prd_gate refuses bad-unpromoted" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-unpromoted/docs INIT-FX-010' "$PYTHON"
-check "prd_gate refuses bad-unred-teamed" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-unred-teamed/docs INIT-FX-010' "$PYTHON"
-check "prd_gate passes good" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good/docs INIT-FX-010
-check "prd_gate passes good-skip" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good-skip/docs INIT-FX-010
-check "prd_gate passes good-supersede" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good-supersede/docs INIT-FX-010
-check "prd_gate drops the superseded PRD" bash -c '"$0" scripts/prd_gate.py tests/fixtures/gate/good-supersede/docs INIT-FX-010 | grep -q "drop: .*INIT-FX-000.md"' "$PYTHON"
+check "prd_gate refuses bad-blocking-open" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-blocking-open INIT-FX-010' "$PYTHON"
+check "prd_gate refuses bad-cites-superseded" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-cites-superseded INIT-FX-010' "$PYTHON"
+check "prd_gate refuses bad-not-promote" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-not-promote INIT-FX-010' "$PYTHON"
+check "prd_gate refuses bad-open-assumption" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-open-assumption INIT-FX-010' "$PYTHON"
+check "prd_gate refuses bad-supersedes-path" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-supersedes-path INIT-FX-010' "$PYTHON"
+check "prd_gate refuses bad-unpromoted" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-unpromoted INIT-FX-010' "$PYTHON"
+check "prd_gate refuses bad-unred-teamed" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-unred-teamed INIT-FX-010' "$PYTHON"
+check "prd_gate passes good" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good INIT-FX-010
+check "prd_gate passes good-skip" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good-skip INIT-FX-010
+check "prd_gate passes good-supersede" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good-supersede INIT-FX-010
+check "prd_gate drops the superseded PRD" bash -c '"$0" scripts/prd_gate.py tests/fixtures/gate/good-supersede INIT-FX-010 | grep -q "drop: .*INIT-FX-000.md"' "$PYTHON"
 check "readiness_lint --post-promote passes a promoted walk" "$PYTHON" scripts/readiness_lint.py --post-promote tests/fixtures/walk/post-promote/docs/readiness/INIT-FX-030/report.md
 check "readiness_lint without --post-promote needs the candidates" bash -c '! "$0" scripts/readiness_lint.py tests/fixtures/walk/post-promote/docs/readiness/INIT-FX-030/report.md' "$PYTHON"
-check "walk_check passes a promoted walk" "$PYTHON" scripts/walk_check.py tests/fixtures/walk/post-promote/docs INIT-FX-030
-check "walk_check passes a walk before promote" "$PYTHON" scripts/walk_check.py tests/fixtures/readiness/good-promote/docs INIT-FX-030
-check "walk_check fails a promote the PM was not asked" bash -c '! "$0" scripts/walk_check.py tests/fixtures/walk/bad-post-promote-unasked/docs INIT-FX-030' "$PYTHON"
-check "walk_check fails when there is no walk" bash -c '! "$0" scripts/walk_check.py tests/fixtures/walk/post-promote/docs INIT-FX-999' "$PYTHON"
+check "walk_check passes a promoted walk" "$PYTHON" scripts/walk_check.py prd INIT-FX-030 --repo tests/fixtures/walk/post-promote
+check "walk_check passes a walk before promote" "$PYTHON" scripts/walk_check.py prd INIT-FX-030 --repo tests/fixtures/readiness/good-promote
+check "walk_check fails a promote the PM was not asked" bash -c '! "$0" scripts/walk_check.py prd INIT-FX-030 --repo tests/fixtures/walk/bad-post-promote-unasked' "$PYTHON"
+check "walk_check fails when there is no walk" bash -c '! "$0" scripts/walk_check.py prd INIT-FX-999 --repo tests/fixtures/walk/post-promote' "$PYTHON"
 check "spec-lane validators: base package + cases (ground, spec, tests, review, adr, gate, walk)" "$PYTHON" -m unittest -q tests.test_spec_lane
 check "prd_lint passes a candidate with a lowercase slug id" "$PYTHON" scripts/prd_lint.py tests/fixtures/slug-id/pre-promote/docs/prd/demo-item-a1b2/1.md
 check "prd_lint passes a live PRD with a lowercase slug id" "$PYTHON" scripts/prd_lint.py tests/fixtures/slug-id/post-promote/docs/prd/demo-item-a1b2.md
 check "readiness_lint passes a slug-id walk" "$PYTHON" scripts/readiness_lint.py tests/fixtures/slug-id/pre-promote/docs/readiness/demo-item-a1b2/report.md
-check "walk_check passes a slug-id walk after promote" "$PYTHON" scripts/walk_check.py tests/fixtures/slug-id/post-promote/docs demo-item-a1b2
+check "walk_check passes a slug-id walk after promote" "$PYTHON" scripts/walk_check.py prd demo-item-a1b2 --repo tests/fixtures/slug-id/post-promote
 check "prd_lint refuses an id outside the contract item_id pattern" bash -c '"$0" scripts/prd_lint.py tests/fixtures/slug-id/bad-id/docs/prd/item.md | grep -q bad-item-id' "$PYTHON"
 check "ask.py record checks every answered question and writes the log" "$PYTHON" -m unittest -q tests.test_ask
 check "read scope admits the skill's own files, references and contract" "$PYTHON" -m unittest -q tests.test_read_scope

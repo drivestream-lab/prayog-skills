@@ -1,4 +1,4 @@
-"""#143: a `supersedes` value is an item id; the prd gate never drops a path outside docs/prd/."""
+"""#143: a `supersedes` value is an item id; no gate drops a path outside its artifact's declared folder."""
 
 from __future__ import annotations
 
@@ -11,8 +11,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import check  # noqa: E402
 import prd_gate  # noqa: E402
 import prd_lint  # noqa: E402
+import prayog_manifest as pm  # noqa: E402
 
 GOOD = ROOT / "tests" / "fixtures" / "gate" / "good-supersede"
 BAD = ROOT / "tests" / "fixtures" / "gate" / "bad-supersedes-path"
@@ -37,9 +39,10 @@ class SupersedesPathTest(unittest.TestCase):
             docs = with_supersedes(Path(d) / "repo", value)
             lint = prd_lint.lint(docs / "prd" / f"{IID}.md", "prd")
             self.assertTrue(any(e.startswith("bad-supersedes:") and "item id" in e for e in lint), lint)
-            refuse, drop = prd_gate.gate(docs, IID)
-            self.assertTrue(any(r.startswith("bad-supersedes:") for r in refuse), refuse)
-            self.assertFalse([p for p in drop if "README" in p or not p.startswith(str(docs))], drop)
+            self.assertTrue(any(r.startswith("bad-supersedes:") for r in prd_gate.gate(IID, "initiative", docs.parent, "prd")))
+            r = check.check("prd", IID, docs.parent)
+            self.assertIn("unconfined-drop", [f["code"] for f in r["findings"]])
+            self.assertEqual(r["drop"], [])
             self.assertTrue((Path(d) / "repo" / "README.md").is_file())
 
     def test_traversal_is_refused(self) -> None:
@@ -57,9 +60,10 @@ class SupersedesPathTest(unittest.TestCase):
             docs = with_supersedes(Path(d) / "repo", "INIT-FX-000")
             self.assertEqual([e for e in prd_lint.lint(docs / "prd" / f"{IID}.md", "prd")
                               if e.startswith("bad-supersedes")], [])
-            refuse, drop = prd_gate.gate(docs, IID)
-            self.assertEqual(refuse, [])
-            self.assertIn(str(docs / "prd" / "INIT-FX-000.md"), drop)
+            self.assertEqual(prd_gate.gate(IID, "initiative", docs.parent, "prd"), [])
+            drop, unconfined = pm.gate_drops("prd", IID, "initiative", docs.parent)
+            self.assertEqual(unconfined, [])
+            self.assertIn("docs/prd/INIT-FX-000.md", drop)
 
     def test_gate_confines_the_path_even_for_an_id_shaped_value(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -70,8 +74,9 @@ class SupersedesPathTest(unittest.TestCase):
             self.assertFalse(prd_gate.superseded_path_ok(docs, 7))
 
     def test_bad_fixture_fails_the_gate(self) -> None:
-        refuse, drop = prd_gate.gate(BAD / "docs", IID)
+        refuse, drop, _ = check.gate_refusals("prd", IID, "initiative", BAD)
         self.assertTrue(any(r.startswith("bad-supersedes:") for r in refuse), refuse)
+        self.assertTrue(any(r.startswith("unconfined-drop:") for r in refuse), refuse)
         self.assertFalse([p for p in drop if "README" in p], drop)
 
 

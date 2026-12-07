@@ -614,3 +614,270 @@ def owner_decided(decision: dict | None) -> bool:
         return True
     return decision.get("source_stage") in ("outline", "readiness", "grounding") and isinstance(decision.get("q"), str) \
         and bool(QID.match(decision["q"]))
+
+
+# --- gates, kinds and the walk (contract `gates`, `kind_graphs`; references/gate-script.md) ----
+
+PLACEHOLDER = re.compile(r"\{([a-z_]+)\}")
+
+
+def gates() -> dict:
+    return contract()["gates"]
+
+
+def _flat(blocks) -> list[dict]:
+    out = []
+    for b in blocks or []:
+        if isinstance(b, dict):
+            out.append(b)
+            out += _flat(b.get("body"))
+    return out
+
+
+def kind_path(kind: str) -> list[str]:
+    """The item's path: its kind graph's steps and gates in order, nested blocks included."""
+    return [b.get("skill") or b.get("id") for b in _flat(contract()["kind_graphs"].get(kind))
+            if b.get("block") in ("step", "review", "gate")]
+
+
+def walk_steps(kind: str, gate: str) -> list[str]:
+    """The steps on the kind path since the previous gate: the walk record a gate checks."""
+    path = kind_path(kind)
+    if gate not in path:
+        return []
+    before = path[:path.index(gate)]
+    last = max((i for i, n in enumerate(before) if n in gates()), default=-1)
+    return [n for n in before[last + 1:] if n not in gates()]
+
+
+def gate_decider(gate: str, kind: str) -> str:
+    """The gate's decider, or the kind's own when the gate has `decider_from` (kind_flows.<key>)."""
+    g = gates()[gate]
+    src = g.get("decider_from")
+    if src:
+        table, key = src.split(".", 1)
+        return (contract()[table].get(kind) or {}).get(key) or g.get("decider", "")
+    return g.get("decider", "")
+
+
+def _layout_keys() -> set[str]:
+    return {k for lay in contract()["profiles"].values() for k in lay}
+
+
+def _template_regex(tpl: str, iid: str) -> re.Pattern:
+    out, pos = "", 0
+    for m in PLACEHOLDER.finditer(tpl):
+        out += re.escape(tpl[pos:m.start()])
+        name = m.group(1)
+        out += (re.escape(iid) if name == "id" else r"\d+" if name in ("n", "nnnn", "wave")
+                else r"[a-z0-9][a-z0-9-]*" if name in ("slug", "area")
+                else r"[^\0]+?" if name in _layout_keys() else r"[A-Za-z0-9][A-Za-z0-9._-]*")
+        pos = m.end()
+    return re.compile(out + re.escape(tpl[pos:].rstrip("/")))
+
+
+def _template_root(tpl: str, iid: str) -> str:
+    """The declared folder an artifact lives under: its path up to the first placeholder other than {id}."""
+    m = next((m for m in PLACEHOLDER.finditer(tpl) if m.group(1) != "id"), None)
+    head = (tpl[:m.start()] if m else tpl).replace("{id}", iid)
+    return head.rsplit("/", 1)[0] if "/" in head else ""
+
+
+def confined(repo: Path, art: str, iid: str, rel: str) -> bool:
+    """rel resolves inside the repo, under the artifact's declared folder, and matches its path pattern."""
+    tpl = str(contract()["artifacts"][art]["path"])
+    repo = repo.resolve()
+    root = (repo / _template_root(tpl, iid)).resolve()
+    p = (repo / rel).resolve()
+    return p.is_relative_to(root) and p.is_relative_to(repo) and \
+        _template_regex(tpl, iid).fullmatch(rel.rstrip("/")) is not None
+
+
+def item_scoped(art: str) -> bool:
+    """An artifact the item owns: its path is built from the item id."""
+    return "{id}" in str(contract()["artifacts"][art]["path"])
+
+
+def artifact_files(art: str, iid: str, repo: Path) -> list[str]:
+    """Repo-relative paths of the item's instances of an artifact that exist ({n}/{task}/{wave}: every match).
+    A repo-level artifact (a layout folder, e.g. an ADR) is never globbed; see signed_paths."""
+    tpl = str(contract()["artifacts"][art]["path"])
+    if not item_scoped(art) or any(m.group(1) in _layout_keys() for m in PLACEHOLDER.finditer(tpl)):
+        return []
+    pattern = PLACEHOLDER.sub(lambda m: iid if m.group(1) == "id" else "*", tpl).rstrip("/")
+    hits = sorted(repo.glob(pattern)) if "*" in pattern else [repo / pattern]
+    out = []
+    for h in hits:
+        if h.exists() and h.is_relative_to(repo):
+            rel = h.relative_to(repo).as_posix() + ("/" if tpl.endswith("/") else "")
+            if confined(repo, art, iid, rel):
+                out.append(rel)
+    return sorted(out, key=lambda r: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", r)])
+
+
+def artifact_doc(path: Path) -> dict:
+    """An artifact's manifest: the `## manifest` json of a markdown file, or a json/yaml document."""
+    if not path.is_file():
+        return {}
+    if path.suffix == ".md":
+        return manifest(path.read_text(encoding="utf-8"))[0] or {}
+    return json_doc(path)[0] or {}
+
+
+def _named(obj, key: str) -> list[str]:
+    if isinstance(obj, dict):
+        return [v for k, v in obj.items() if k == key and isinstance(v, str)] + \
+            [x for v in obj.values() for x in _named(v, key)]
+    if isinstance(obj, list):
+        return [x for v in obj for x in _named(v, key)]
+    return []
+
+
+def signed_paths(gate: str, iid: str, repo: Path) -> list[str]:
+    """What the gate signs (gates.<gate>.signs) for this item: the item's artifacts, and a repo-level
+    artifact (an ADR) wherever the other signed artifacts' manifests name it under its own name."""
+    signs = gates()[gate].get("signs") or []
+    own = [p for a in signs for p in artifact_files(a, iid, repo)]
+    out = []
+    for a in signs:
+        if item_scoped(a) and not any(m.group(1) in _layout_keys()
+                                      for m in PLACEHOLDER.finditer(str(contract()["artifacts"][a]["path"]))):
+            out += artifact_files(a, iid, repo)
+        else:
+            out += [n for p in own for n in _named(artifact_doc(repo / p), a)
+                    if (repo / n).exists() and confined(repo, a, iid, n)]
+    return list(dict.fromkeys(out))
+
+
+def item_kind(repo: Path, iid: str) -> tuple[str | None, list[str]]:
+    """The item's kind from the `kind:` stamp on its markdown artifacts in this repo:
+    (kind or None when unstamped, refusals for an unknown or mixed kind)."""
+    seen = {}
+    for art in contract()["artifacts"]:
+        for rel in artifact_files(art, iid, repo):
+            p = repo / rel
+            if p.is_file() and p.suffix == ".md":
+                k = frontmatter(p.read_text(encoding="utf-8")).get("kind")
+                if k:
+                    seen.setdefault(k, rel)
+    bad = [f"unknown-kind: {rel} is stamped kind {k!r}, not a contract kind ({', '.join(contract()['kind_graphs'])})"
+           for k, rel in seen.items() if k not in contract()["kind_graphs"]]
+    if len(seen) > 1:
+        bad.append("mixed-kind: the item's artifacts name different kinds: " +
+                   ", ".join(f"{rel} {k}" for k, rel in seen.items()))
+    return (next(iter(seen)) if len(seen) == 1 else None), bad
+
+
+def resolve_kind(repo: Path, iid: str, override: str | None = None) -> tuple[str, list[str]]:
+    """--kind, else the stamp, else the contract's first kind (the walking skeleton)."""
+    if override:
+        ok = override in contract()["kind_graphs"]
+        return override, [] if ok else [f"unknown-kind: {override!r} is not a contract kind"]
+    k, bad = item_kind(repo, iid)
+    return k or contract()["kinds"][0], bad
+
+
+def repo_role(repo: Path) -> str | None:
+    """meta, service (any app repo) or None, from the layout folders the repo holds (repo_layout)."""
+    lay = contract()["repo_layout"]
+    meta = set(lay.get("meta", {}).get("folders") or [])
+    app = {f for r, v in lay.items() if r != "meta" for f in v.get("folders") or []} - meta
+    has_meta = any((repo / f).is_dir() for f in meta)
+    has_app = any((repo / f).is_dir() for f in app)
+    return "meta" if has_meta and not has_app else "service" if has_app and not has_meta else None
+
+
+def gate_drops(gate: str, iid: str, kind: str, repo: Path) -> tuple[list[str], list[str]]:
+    """The paths a passing gate drops, derived from the contract (never from a gate script), and
+    refusals for a drop that would leave its declared folder (unconfined-drop)."""
+    c = contract()
+    arts = c["artifacts"]
+    path = kind_path(kind)
+    before = set(path[:path.index(gate)]) if gate in path else set()
+    step_points = {p for p, v in c["drop_points"].items() if p not in gates() and v["node"] in before}
+    here = {a for a, v in arts.items() if v.get("drop-at") == gate}
+    leftovers = {a for a, v in arts.items() if v.get("drop-at") in step_points}
+    gone = here | leftovers | {a for a, v in arts.items() if v.get("drop-at") in before}
+    drops, refuse = [], []
+    for a in sorted(here | leftovers):
+        for rel in artifact_files(a, iid, repo):
+            folder = _item_folder(str(arts[a]["path"]))
+            if folder and all(x in gone for x, v in arts.items() if str(v["path"]).startswith(folder)):
+                rel = folder.replace("{id}", iid)
+            drops.append(rel)
+    for a, v in arts.items():
+        if v.get("superseded-drop-at") != gate:
+            continue
+        for live in artifact_files(a, iid, repo):
+            p = repo / live
+            sup = artifact_doc(p).get(v.get("supersedes-field")) or frontmatter(p.read_text(encoding="utf-8")).get(
+                v.get("supersedes-field") or "")
+            if not sup:
+                continue
+            rel = str(v["path"]).replace("{id}", str(sup))
+            if not (isinstance(sup, str) and item_id_ok(sup) and confined(repo, a, str(sup), rel)):
+                refuse.append(f"unconfined-drop: {live} supersedes {sup!r}, which leaves {_template_root(str(v['path']), iid)}/; "
+                              f"nothing is dropped for it")
+            elif (repo / rel).exists():
+                drops.append(rel)
+    return sorted(dict.fromkeys(drops)), refuse
+
+
+def _item_folder(tpl: str) -> str | None:
+    """The folder an item owns in an artifact path (`docs/readiness/{id}/`), or None."""
+    parts = tpl.split("/")
+    for i, part in enumerate(parts[:-1]):
+        if part == "{id}":
+            return "/".join(parts[:i + 1]) + "/"
+    return None
+
+
+def gate_script(gate: str):
+    """The gate's script module (gates.<gate>.script), or None for a gate without one."""
+    import importlib
+    import sys
+    name = gates()[gate].get("script")
+    if not name:
+        return None
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    return importlib.import_module(Path(name).stem)
+
+
+def gate_main(argv: list[str], script: str, doc: str) -> int:
+    """The shared gate-script CLI: REPO ID [--kind KIND] [--gate GATE] [--ref SHA]."""
+    import shutil
+    opts, args = {}, []
+    it = iter(argv[1:])
+    for a in it:
+        if a in ("--kind", "--gate", "--ref"):
+            opts[a] = next(it, "")
+        else:
+            args.append(a)
+    served = [g for g, v in gates().items() if v.get("script") == Path(script).name]
+    gate = opts.get("--gate") or (served[0] if len(served) == 1 else None)
+    if len(args) != 2 or gate not in served:
+        print(doc)
+        return 2
+    repo, iid = Path(args[0]).resolve(), args[1]
+    tmp = None
+    try:
+        if opts.get("--ref"):
+            repo, tmp = tree_at(repo, opts["--ref"])
+        kind, refuse = resolve_kind(repo, iid, opts.get("--kind"))
+        mod = gate_script(gate)
+        refuse += mod.gate(iid, kind, repo, gate)
+        drops, unconfined = gate_drops(gate, iid, kind, repo)
+        refuse += unconfined
+        for r in refuse:
+            print(f"REFUSE  {r}")
+        for d in drops if not refuse else []:
+            print(f"drop: {d}")
+        for r in (mod.accepted_risks(iid, kind, repo, gate) if hasattr(mod, "accepted_risks") else []):
+            print(f"ACCEPTED RISK  {r} — signing this gate accepts it")
+        print(f"{'FAIL' if refuse else 'PASS'}  {gate} gate")
+        return 1 if refuse else 0
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)

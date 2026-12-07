@@ -34,24 +34,60 @@ class AttestTest(unittest.TestCase):
             g("add", "-A"); g("commit", "-qm", "facts")
             facts = g("rev-parse", "HEAD")
             g("commit", "-q", "--allow-empty", "-m", "drop")
-            run = lambda *extra: subprocess.run([sys.executable, str(ROOT / "scripts" / "attest.py"), "spec",
-                                                 "INIT-FX-030", "--pr", "8", "--facts-ref", facts,
-                                                 "--repo", str(repo), *extra], capture_output=True, text=True)
+            head = g("rev-parse", "HEAD")
+            pr = {"headRefOid": head, "isDraft": False, "author": {"login": "builder"},
+                  "commits": [{"authors": [{"login": "builder"}, {"login": ""}]}]}
+            run = lambda *extra, pr=pr, rc=0, signer="decider": fake_gh_run(  # noqa: E731
+                tmp, pr, rc, "spec", "INIT-FX-030", "--pr", "8", "--facts-ref", facts, "--signer", signer,
+                "--actor-type", "human", "--repo", str(repo), *extra)
             self.assertIn("--upstream", run().stdout)  # a spec attestation names its PRD
+            up = f"acme/hello-meta#4@{facts}"
             (repo / "stray.txt").write_text("x")
-            self.assertIn("uncommitted", run("--upstream", f"acme/hello-meta#4@{facts}").stdout)
+            self.assertIn("uncommitted", run("--upstream", up).stdout)
             (repo / "stray.txt").unlink()
-            out = run("--upstream", f"acme/hello-meta#4@{facts}")
+            # #144: the pull request cannot be read -> fail closed
+            out = run("--upstream", up, rc=1)
+            self.assertEqual(out.returncode, 1)
+            self.assertIn("cannot read pull request #8's head", out.stdout)
+            # #145: a draft, and a signer among the authors
+            self.assertIn("draft", run("--upstream", up, pr=pr | {"isDraft": True}).stdout)
+            out = run("--upstream", up, signer="Builder")
+            self.assertEqual(out.returncode, 1)
+            self.assertIn("among pull request #8's authors", out.stdout)
+            self.assertIn("not pull request #8's head", run("--upstream", up, pr=pr | {"headRefOid": facts}).stdout)
+            out = run("--upstream", up)
             self.assertEqual(out.returncode, 0, out.stdout)
             self.assertIn(f"facts-head: {facts}", out.stdout)
-            self.assertIn(f"head: {g('rev-parse', 'HEAD')}", out.stdout)
+            self.assertIn(f"head: {head}", out.stdout)
+            self.assertIn("item: INIT-FX-030", out.stdout)
+            self.assertIn("kind: initiative", out.stdout)
             self.assertIn("repo: acme/hello-api", out.stdout)
             self.assertIn("docs/spec/INIT-FX-030/spec.md:", out.stdout)
+            self.assertIn("docs/specification/adr/adr-0001-typed-error-body.md", out.stdout)
             self.assertIn("role: design-decider", out.stdout)
             self.assertIn("skill-version: 3.0.0-rc", out.stdout)
             self.assertIn("lane: ops", out.stdout)
+            self.assertIn("actor: decider", out.stdout)
+            self.assertIn("model: n/a", out.stdout)
+            # the upstream is required only when its gate is on the kind path (bug: no prd)
+            self.assertEqual(run("--kind", "bug").returncode, 0)
         finally:
             shutil.rmtree(tmp)
+
+
+def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.py") -> subprocess.CompletedProcess:
+    """Run a script with a fake `gh` on PATH that prints `pr` as JSON (or fails with rc)."""
+    import json
+    import os
+    bin_dir = tmp / "fake-bin"
+    bin_dir.mkdir(exist_ok=True)
+    (bin_dir / "pr.json").write_text(json.dumps(pr))
+    gh = bin_dir / "gh"
+    gh.write_text(f"#!/bin/sh\n[ {rc} -eq 0 ] || exit {rc}\ncat '{bin_dir / 'pr.json'}'\n")
+    gh.chmod(0o755)
+    env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+    return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], capture_output=True, text=True,
+                          env=env)
 
 
 class CheckTest(unittest.TestCase):
