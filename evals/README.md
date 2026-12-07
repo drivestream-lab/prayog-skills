@@ -39,7 +39,7 @@ python3 scripts/eval/run_evals.py grade-transcript <transcript.jsonl> --skill wr
     --id INIT-XXX-001 --expect shape,adjacent-change,exposure,data-flow,success
 
 # check a walk from its files (any phase) and keep the record for the report
-python3 scripts/walk_check.py <meta>/docs INIT-XXX-001 --json > runs/walk-001/walk.json
+python3 scripts/walk_check.py prd INIT-XXX-001 --repo <meta> --json > runs/walk-001/walk.json
 
 # matrix of every result.json (and walk.json) under runs/
 python3 scripts/eval/run_evals.py report runs

@@ -34,8 +34,8 @@ class GateAtRefTest(unittest.TestCase):  # #86
             shutil.rmtree(repo / "docs" / "readiness")
             g("add", "-A"); g("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "drop")
             gate = str(ROOT / "scripts" / "prd_gate.py")
-            self.assertIn("FAIL  prd gate", run(gate, str(repo / "docs"), "INIT-FX-010").stdout)
-            self.assertIn("PASS  prd gate", run(gate, str(repo / "docs"), "INIT-FX-010", "--ref", signed).stdout)
+            self.assertIn("FAIL  prd gate", run(gate, str(repo), "INIT-FX-010").stdout)
+            self.assertIn("PASS  prd gate", run(gate, str(repo), "INIT-FX-010", "--ref", signed).stdout)
 
 
 class BoardPlanInterfaceTest(unittest.TestCase):  # #91, #114

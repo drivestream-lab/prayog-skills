@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Check the prd gate for one initiative from the manifests (sign-gate).
+"""The prd gate for one item: refusals only (references/gate-script.md).
 
-Usage: prd_gate.py docs {id}
+Usage: prd_gate.py REPO ID [--kind KIND] [--ref SHA]
 
-Reads the live PRD manifest, the readiness manifest and questions.md, and the
-manifests of the other live PRDs. Prints one line per refusal, then the paths
-the gate drops. Exit 0 when the gate may be signed, 1 otherwise.
+REPO is the meta repo root. Reads the live PRD manifest, the readiness manifest
+and questions.md, and the manifests of the other live PRDs. Prints one line per
+refusal, the paths the gate drops (derived from the contract's drop-at by the
+shared gate CLI) and PASS / FAIL. Exit 0 when the gate may be signed, 1 otherwise.
 
 Refusals:
   unpromoted-prd                no live docs/prd/{id}.md
@@ -16,8 +17,6 @@ Refusals:
   cites-superseded-prd          another live PRD still touches the PRD this one supersedes
   bad-supersedes                supersedes is not an item id, or its PRD path leaves docs/prd/
                                 (nothing is dropped for it)
-Drops (printed as `drop: <path>`): docs/readiness/{id}/, a leftover outline or
-docs/prd/{id}/, and the superseded PRD.
 
 --ref SHA reads the facts at that commit (the attestation's facts-head, before the
 drop), for a re-run after the drop was committed.
@@ -40,16 +39,16 @@ def superseded_path_ok(docs: Path, sup: object) -> bool:
     return (prd / f"{sup}.md").resolve().parent == prd
 
 
-def gate(docs: Path, iid: str) -> tuple[list[str], list[str]]:
+def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
+    docs = repo / "docs"
     refuse: list[str] = []
-    drop: list[str] = []
-    live = docs / "prd" / f"{iid}.md"
+    live = docs / "prd" / f"{item}.md"
     if not live.is_file():
-        return [f"unpromoted-prd: {live} is missing"], drop
-    refuse += [f"prd-lint: {e}" for e in prd_lint.lint(live, "prd")]
+        return [f"unpromoted-prd: {live} is missing"]
+    refuse += [f"prd-lint: {e}" for e in prd_lint.lint(live, gate)]
     lm, _ = pm.manifest(live.read_text(encoding="utf-8"))
 
-    rdir = docs / "readiness" / iid
+    rdir = docs / "readiness" / item
     report, qfile = rdir / "report.md", rdir / "questions.md"
     if not report.is_file():
         refuse.append(f"promote-without-readiness: {report} is missing")
@@ -61,38 +60,30 @@ def gate(docs: Path, iid: str) -> tuple[list[str], list[str]]:
         rt = rm.get("red_team") if isinstance(rm.get("red_team"), dict) else {}
         if len(rm.get("candidates") or []) < 2 and rt.get("verdict") != "SKIP":
             refuse.append("unred-teamed-prd: one candidate scored and no clerked red-team skip")
-        drop.append(str(rdir) + "/")
     if qfile.is_file():
         for q in pm.question_blocks(qfile.read_text(encoding="utf-8")):
             if q["fields"].get("blocks", "").lower() == "true" and not q["fields"].get("answer"):
                 refuse.append(f"unanswered-blocking-question: {q['id']}")
 
-    if (docs / "prd" / iid).is_dir():                # leftovers promote should have dropped
-        drop.append(str(docs / "prd" / iid) + "/")
-    if (docs / "outline" / f"{iid}.md").is_file():
-        drop.append(str(docs / "outline" / f"{iid}.md"))
     sup = (lm or {}).get("supersedes")
     if sup and not superseded_path_ok(docs, sup):
         refuse.append(f"bad-supersedes: {sup!r} does not name a PRD in {docs / 'prd'}/; set supersedes "
                       f"to the superseded item id (/write-prd revise-live) before this gate drops anything")
     elif sup:
-        old = docs / "prd" / f"{sup}.md"
-        if old.is_file():
-            drop.append(str(old))
         for other in sorted(p for p in (docs / "prd").glob("*.md") if pm.item_id_ok(p.stem)):
-            if other.stem in (iid, sup):
+            if other.stem in (item, sup):
                 continue
             om, _ = pm.manifest(other.read_text(encoding="utf-8"))
             touched = {a.get("prd") for a in (om or {}).get("adjacent") or [] if isinstance(a, dict)}
             if sup in touched:
                 refuse.append(f"cites-superseded-prd: {other.stem} still touches {sup}; "
                               f"revise it (/write-prd revise-live) before this gate drops {sup}")
-    return refuse, drop
+    return refuse
 
 
-def accepted_risks(docs: Path, iid: str) -> list[str]:
+def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     """Rows the PM accepted at an exhausted readiness loop; the intent decider signs knowing them."""
-    report = docs / "readiness" / iid / "report.md"
+    report = repo / "docs" / "readiness" / item / "report.md"
     esc = ((pm.manifest(report.read_text(encoding="utf-8"))[0] or {}).get("escalation") or {}) \
         if report.is_file() else {}
     if esc.get("choice") != "accept":
@@ -101,31 +92,5 @@ def accepted_risks(docs: Path, iid: str) -> list[str]:
             if isinstance(a, dict)]
 
 
-def main(argv: list[str]) -> int:
-    ref = None
-    if "--ref" in argv:
-        i = argv.index("--ref")
-        ref, argv = argv[i + 1], argv[:i] + argv[i + 2:]
-    if len(argv) != 3:
-        print(__doc__)
-        return 2
-    if ref:  # re-run at the facts-head, before the drop (sign-gate § Drop, then sign)
-        import shutil
-        at, tmp = pm.tree_at(Path(argv[1]), ref)
-        try:
-            return main([argv[0], str(at), argv[2]])
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-    refuse, drop = gate(Path(argv[1]), argv[2])
-    for r in refuse:
-        print(f"REFUSE  {r}")
-    for d in drop:
-        print(f"drop: {d}")
-    for r in accepted_risks(Path(argv[1]), argv[2]):
-        print(f"ACCEPTED RISK  {r} — signing this gate accepts it")
-    print("PASS  prd gate" if not refuse else "FAIL  prd gate")
-    return 1 if refuse else 0
-
-
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(pm.gate_main(sys.argv, __file__, __doc__))

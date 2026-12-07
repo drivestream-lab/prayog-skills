@@ -1,5 +1,6 @@
 ---
 skill: run-readiness
+kind: initiative
 lane: pm
 ---
 
