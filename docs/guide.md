@@ -14,8 +14,11 @@ Works with **Cursor**, **Claude Code**, PI, and OpenCode. After
 Open the **repo root**. Clone + apply-harness is required; `.claude/skills/*`
 is gitignored.
 
-Enforcement **github profile** (this guide’s default): GitHub CODEOWNERS + 1
-approval. No Mandate App. `sign-gate` still writes the attestation.
+Gates are enforced by generated checks, not native approval counts: a task PR
+merges at its repo's `task_gates` level (`policy-review`); a gate PR merges on
+a decider-team approval or an attestation `autonomy` allows (`policy-gate`).
+Enforcement profiles and `mandate/gate-decision` are gone. rc.8, in progress:
+launchpad generates these checks.
 
 ## Lanes
 
@@ -51,13 +54,14 @@ artifact.
 | Ground PRD | tech-lead | `/ground-prd` | `docs/grounding/{id}/` on **this service** (in/out + as-built + questions) |
 | Revise-live | product-manager | `/write-prd` | fold grounding WHAT answers into `docs/prd/{id}.md` when grounding blocks |
 | Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` (PRD from meta's integration branch) |
-| Tests | quality-engineer | `/write-tests` | `tests/acceptance/{id}/` |
+| Tests | quality-engineer | `/write-tests` | `docs/spec/{id}/test-cases.md` (cases, no code) |
 | Review spec | tech-lead, not the spec's author | `/review-spec` **in a fresh chat** | `docs/spec/{id}/review.md`, posted on the spec pull-request |
 | Sign spec | design-decider | `/sign-gate` | attestation |
-| Build task | software-engineer | `/build-task` | task branch `{kind}/{id}-{task}`, `docs/spec/{id}/tasks/{task}.md`; task PR into `feature/{id}` |
-| Review task | code-reviewer, not an author | `/review-change` | GitHub review on the task PR |
+| Build task | software-engineer | `/build-task` (rc.8, in progress; replaces `/build-wave`) | task branch `{kind}/{id}-{task}`, `docs/spec/{id}/tasks/{task}.md`; task PR into `feature/{id}` |
+| Review task | code-reviewer, not an author | `/review-change` (rc.8, in progress; replaces `/review-code`) | GitHub review on the task PR |
 | Verify task | whoever verified, not an author | `task/verified` label | removed on any push |
-| Close wave | tech-lead | `/close-wave` | `docs/spec/{id}/closeout/W{wave}.md` (REQ → task PR) |
+| Close wave | tech-lead | `/close-wave` | `docs/spec/{id}/closeout/W{wave}.md` (REQ → task PR) on the closeout PR into `feature/{id}` |
+| Accept wave | design-decider | per repo `wave_signoff` | `none`: required checks; `label`: `wave/accepted` on the wave ticket; `gate`: `/sign-gate wave` |
 | Sign integrate / release / closure | decider | `/sign-gate` | attestation (`feature/{id}` → integration at integrate) |
 
 Helpers: `/check-stale`, `/eval-skill`, `/review-learnings`. Forge:
@@ -75,12 +79,14 @@ Start with `/triage-item` (kind + attributes). Then:
 
 | Kind | Path |
 |---|---|
-| enhancement | `/ground-prd` → spec for one repo → tests → one wave → sign-gate |
-| bug | failing test first → wave → sign-gate |
-| chore | wave + existing tests; no new PRD |
+| enhancement | `/ground-prd` → spec for one repo → tests → tasks → integrate |
+| bug | failing test first → tasks → integrate; one task takes the shortcut (task PR straight into the integration branch) |
+| chore | tasks + existing tests; no new PRD; one task takes the shortcut |
 | spike | `docs/spike/{id}.md`; **no merge** |
 | harness | launchpad opens `harness/{id}` (a pin move or harness files) into the integration branch; the housekeeping decider signs (no build, no papers) |
 | initiative | table above; first programme initiative is the walking skeleton |
+
+Each kind's flow and integrate decider are in the contract's `kind_flows`.
 
 ## Papers vs evidence
 
@@ -107,16 +113,16 @@ Do not add `pr-body.md`. Forge composes the PR body from the live artifact.
 
 ## Forge pull requests
 
-Same style at **prd**, **spec**, and **wave**:
+Same style for every pull request (prd, spec, task, closeout, integrate):
 
 1. Content skill emits `sdd-delivery/v3` `handoff.forge`: `title`,
-   `body-from` the live artifact, `includable`. Wave also fills
-   `head_ref` and `base_ref`.
+   `body-from` the live artifact, `includable`. Task, closeout and
+   integrate also fill `head_ref` and `base_ref`.
 2. `/commit-workspace` stages **only** `includable`.
-3. `/open-pr` opens a **ready** PR into the integration branch; `{gate}/revised` only when it updates an existing PR.
+3. `/open-pr` opens a **ready** PR into its base (`feature/{id}` for task and closeout PRs, else the integration branch); `{gate}/revised` only when it updates an existing PR.
    GitHub description is composed from `body-from`. No `pr-body.md` in git.
-   Human confirms this hop. Mandate ForgeClient does it when the pin says
-   `automated` (spec/wave). There is no mark-ready node.
+   A person confirms the prd hop (`authorization: explicit`); the others are
+   `automated` (forge nodes: `provider: github`). There is no mark-ready node.
 4. `/sign-gate` on that reviewable PR. A draft (hand-made) is refused.
 
 | Gate | Baton from | `body-from` | Label |
@@ -127,7 +133,8 @@ Same style at **prd**, **spec**, and **wave**:
 
 ## Sign
 
-`/sign-gate` writes YAML `attestation` on the Approve review. `stamp.repo` and
+`/sign-gate` writes a fenced YAML `attestation` on the Approve review body or a
+PR comment (`item`, `kind`, `gate`, …). `stamp.repo` and
 `attestation.repo` are both `owner/name`. REVIEWERS is read from the integration branch.
 Catch-all `* @x blocking` is rejected.
 

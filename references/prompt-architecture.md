@@ -67,7 +67,7 @@ A skill prompt makes behaviour concrete, so model habits have no room:
 
 ## Lanes and ownership
 
-A **lane** is a persona-scoped set of skills: `pm`, `spec`, `implement`, and
+A **lane** is a persona-scoped set of skills: `pm`, `spec`, `build`, `integrate`, and
 the cross-lane `ops` utilities. Personas are the contract's existing `roles`.
 `delivery-contract.yaml` is the single source for:
 
@@ -165,7 +165,7 @@ layout (`source_roots`, `adr_dir`) comes from its profile through the lock.
 |---|---|---|---|---|
 | `/ground-prd` | tech-lead | grounding manifest: each PRD CAP/REQ in or out with as-built evidence, every open item routed (product / domain / engineering / auto-fix), PRD escapes, verdict | `ground_lint.py` (+ `questions_lint.py`) — coverage of the PRD ids, cited paths exist, routes, verdict and outcome derived | `/review-spec` S2 |
 | `/write-spec` | tech-lead (decides ADRs through questions) | spec manifest: traces REQ → behaviour → task → acceptance, interfaces per contract, engineering decisions and ADR dispositions; the work-manifest | `spec_lint.py` (+ `adr_lint.py` for every ADR) | `/review-spec` S1–S10 |
-| `/write-tests` | quality-engineer | test-cases manifest: given / when / then at the boundary for every acceptance item and task proof — no code; `/build-wave` turns each case into a test first | `tests_lint.py` | `/review-spec` S5 |
+| `/write-tests` | quality-engineer | test-cases manifest: given / when / then at the boundary for every acceptance item and task proof — no code; `/build-task` turns each case into a test first | `tests_lint.py` | `/review-spec` S5 |
 | `/review-spec` | tech-lead, not the author, fresh context | review manifest: rows with quotes, recommendation with numbered reasons | `review_lint.py` — rows complete, next step derived | the design decider at the spec gate |
 | `/sign-gate` spec | — | — | `spec_gate.py` + `walk_check.py --lane spec` | — |
 

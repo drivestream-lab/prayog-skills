@@ -10,7 +10,7 @@ reach the validators through `delivery-contract.lock.json`.
 ## Stamp
 
 The frontmatter carries the contract `stamp.fields`, including **`lane`** —
-the lane of the skill that wrote the artifact (`pm`, `spec`, `implement`,
+the lane of the skill that wrote the artifact (`pm`, `spec`, `build`, `integrate`,
 `ops`). A stamp whose `skill` or `lane` disagrees with the contract is
 `bad-stamp-lane`.
 
