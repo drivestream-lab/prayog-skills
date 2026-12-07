@@ -38,8 +38,8 @@ root** and invoke `/<name>`.
 | `/write-spec` | tech-lead (decides ADRs through questions) | `docs/spec/{id}/` spec, work-manifest, questions; MADR 4.0 ADRs in `adr_dir` |
 | `/write-tests` | quality-engineer | `docs/spec/{id}/test-cases.md`: acceptance test cases at the boundary (no code) |
 | `/review-spec` | tech-lead, not the author, fresh context | `docs/spec/{id}/review.md` (not the producer) |
-| `/build-task` (rc.8, in progress; today `/build-wave`) | software-engineer | one task: task branch, `docs/spec/{id}/tasks/{task}.md`, task PR into `feature/{id}` |
-| `/review-change` (rc.8, in progress; today `/review-code`) | code-reviewer | review on the task PR, not by an author |
+| `/build-task` | the task's assignee (software-engineer hat) | one task: tests first, task branch, `docs/spec/{id}/tasks/{task}.md`, task PR into `feature/{id}` (or the integration branch on the single-task shortcut) |
+| `/review-change` | any reviewer who is not an author | findings on the task PR as a comment review (never an approval) |
 | `/close-wave` | tech-lead | `docs/spec/{id}/closeout/W{wave}.md` on the closeout PR into `feature/{id}` |
 | `/sign-gate` | decider | attestation on the Approve review body or a PR comment |
 | `/check-stale` | anyone | stale-signoff report |

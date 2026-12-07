@@ -1,0 +1,25 @@
+{
+  "number": 31,
+  "headRefName": "initiative/INIT-SHOP-012-TSK-W1-01",
+  "baseRefName": "feature/INIT-SHOP-012",
+  "headRefOid": "2222222222222222222222222222222222222222",
+  "isDraft": false,
+  "author": {"login": "dev-c"},
+  "labels": [{"name": "task/verified"}],
+  "commits": [
+    {"oid": "1111111111111111111111111111111111111111", "committedDate": "2026-12-07T09:00:00Z", "authors": [{"login": "dev-c"}]},
+    {"oid": "2222222222222222222222222222222222222222", "committedDate": "2026-12-07T09:30:00Z", "authors": [{"login": "dev-c"}]}
+  ],
+  "reviews": [
+    {"author": {"login": "rev-d"}, "state": "APPROVED", "commit": {"oid": "2222222222222222222222222222222222222222"}, "body": "REQ-01 and REQ-02 hold; TCS-01, TCS-02 tested."}
+  ],
+  "files": [
+    {"path": "docs/spec/INIT-SHOP-012/tasks/TSK-W1-01.md"},
+    {"path": "src/api/routes.py"},
+    {"path": "src/api/suggest.py"},
+    {"path": "tests/acceptance/INIT-SHOP-012/test_suggest.py"}
+  ],
+  "labelEvents": [
+    {"event": "labeled", "label": "task/verified", "actor": "qa-b", "created_at": "2026-12-07T10:00:00Z"}
+  ]
+}

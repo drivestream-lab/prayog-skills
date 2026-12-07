@@ -31,7 +31,7 @@ docs/guide.md
 | Lane | Repo | First skills |
 |------|------|----------------|
 | **PM** | `*-meta` | `/write-outline`, `/write-prd`, `/run-readiness`, `/sign-gate` |
-| **Dev** | App repos | `/write-spec`, `/write-tests`, `/build-task`, `/sign-gate` |
+| **Dev** | App repos | `/write-spec`, `/write-tests`, `/build-task`, `/review-change`, `/sign-gate` |
 
 Do not mix trees. Meta does not implement; the app repo does not own the PRD.
 

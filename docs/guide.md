@@ -57,8 +57,8 @@ artifact.
 | Tests | quality-engineer | `/write-tests` | `docs/spec/{id}/test-cases.md` (cases, no code) |
 | Review spec | tech-lead, not the spec's author | `/review-spec` **in a fresh chat** | `docs/spec/{id}/review.md`, posted on the spec pull-request |
 | Sign spec | design-decider | `/sign-gate` | attestation |
-| Build task | software-engineer | `/build-task` (rc.8, in progress; replaces `/build-wave`) | task branch `{kind}/{id}-{task}`, `docs/spec/{id}/tasks/{task}.md`; task PR into `feature/{id}` |
-| Review task | code-reviewer, not an author | `/review-change` (rc.8, in progress; replaces `/review-code`) | GitHub review on the task PR |
+| Build task | software-engineer | `/build-task` | task branch `{kind}/{id}-{task}`, tests first, `docs/spec/{id}/tasks/{task}.md`; task PR into `feature/{id}` (integration branch on the single-task shortcut) |
+| Review task | code-reviewer, not an author | `/review-change` | findings as a comment review on the task PR (never an approval) |
 | Verify task | whoever verified, not an author | `task/verified` label | removed on any push |
 | Close wave | tech-lead | `/close-wave` | `docs/spec/{id}/closeout/W{wave}.md` (REQ → task PR) on the closeout PR into `feature/{id}` |
 | Accept wave | design-decider | per repo `wave_signoff` | `none`: required checks; `label`: `wave/accepted` on the wave ticket; `gate`: `/sign-gate wave` |

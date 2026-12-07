@@ -1,0 +1,211 @@
+---
+name: build-task
+description: >-
+  Build one task of a work item on its task branch, from the spec's
+  work-manifest and the test cases that cover it: tests first, then only the
+  task's declared files. Writes the task record docs/spec/{id}/tasks/{task}.md
+  (cases to tests, files, commits, deviations) and hands the task pull request
+  to /open-pr, or to /close-wave on the single-task shortcut. Use after the
+  spec gate (or triage for a kind with no spec). One skill for a person and
+  an agent.
+disable-model-invocation: true
+---
+
+# Build task
+
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
+## Job
+
+The assignee of one task builds it. A task is one entry in the work-manifest
+(`docs/spec/{id}/manifest.yaml`): its files, the context a builder loads,
+the test cases that cover it (`docs/spec/{id}/test-cases.md`, written by the
+quality engineer) and its proof. You turn each case into a test first, see it
+fail, build until it passes, and record what you built. prayog does not
+police how you work; it records what was built, by whom, and checks the
+record against the spec.
+
+Output (contract paths):
+
+- **tests** → `tests/acceptance/{id}/` (one test per case, named with the case id)
+- **code-change** → `pull-request` (the task pull request, `{kind}/{id}-{task}`)
+- **task-record** → `docs/spec/{id}/tasks/{task}.md`
+  ([references/task-record.md](references/task-record.md); dropped at the
+  integrate gate)
+
+## Roles are hats
+
+Whoever holds the task builds it: a person or an agent identity, whatever
+their title. This skill never refuses because of who is acting. Only the
+contract's rules can stop an act: `independence` (whoever built a task never
+verifies or approves it) and `autonomy` (whether an agent may do an act for
+this kind). A task is **claimed by its assignee** on the task ticket
+(`{id}/{repo}/{task}`): assign yourself when it has no assignee; when another
+identity holds it, say so in one line and end the run (the assignee owns the
+task branch).
+
+## Sequence (every model, every runtime)
+
+Follow these steps in order. They are not advice.
+
+1. **Read** only § Read scope, plus `prayog-skills/references/question-message.md`
+   — every question in this run uses it.
+2. **Hold.** If the item ticket carries the contract's `hold` label (`hold.label`;
+   "The labels on the item ticket" in `prayog-skills/references/forge-reads.md`), say the item is
+   held and end the run. A hold is a pause, not a stop: no stop comment.
+3. **Claim.** Check the task ticket's assignee (§ Roles are hats).
+4. **Receipt.** When the task gate's upstream gate (`gates.task.upstream`,
+   the spec gate) is on the item's kind path, run
+   `python3 prayog-skills/scripts/receipt.py spec {id}`. A refusal is a stop
+   (§ Stop) whose NEXT is the repair line it printed
+   (`/sign-gate spec {id} --repair`). A kind with no spec on its path (a
+   chore) has no receipt to check.
+5. **Plan.** Run `python3 prayog-skills/scripts/task_lint.py plan . {id} {task}`.
+   It prints the task branch, its base, the flow, the cases, the declared
+   files and the team handle a stop mentions. Use them verbatim.
+   - **Flow.** The kind flow (`kind_flows`) decides the base. `feature`: the
+     task pull request goes into `feature/{id}`; the first task of the item
+     cuts `feature/{id}` from the integration branch when it does not exist.
+     `shortcut` (a single-task item of a `shortcut-if-single-task` kind, or
+     a `shortcut` kind): the pull request goes straight into the integration
+     branch and carries the task and integrate gates; `/close-wave` writes the
+     closeout on this branch before the pull request opens.
+   - **Grown shortcut.** `grown-shortcut` means the item took the shortcut
+     with one task and the spec now has more. Stop (§ Stop) with the commands
+     the finding prints (cut `feature/{id}`, retarget the open pull request).
+6. **Branch.** Create the task branch from its base and work only there.
+7. **Tests first.** For each case that covers the task, write its test under
+   `tests/acceptance/{id}/`, named with the case id, asserting the case's
+   `then` at its boundary. Run it and see it fail. Never change a case to fit
+   the code: a case that looks wrong is an `acceptance-change` question to the
+   quality engineer.
+8. **Build** until the tests pass, touching only the task's declared files
+   (tests are always in scope). Load only the task's `context`.
+   - A file outside the declared files is a `task-scope` question (you may
+     propose it; record the answer as a deviation with its `files`).
+   - A change the spec does not allow is a `spec-change` escalation, a
+     dependency you cannot build past is `blocked`, a different kind of work
+     is `reclassify`: stop (§ Stop). Escalations are never deviations.
+   - Questions follow `question-message.md` § Asking: write the full body in
+     your reply (the person never sees tool output), the person replies in
+     chat, Never call a question tool, No tool call in a question turn, End
+     your turn. Record each answer in the record's `deviations` (`q`,
+     `kind`, `decision`, and `answered_by` for an owner's decision).
+9. **Proof.** Run the task's `exit.proof` command and every test of the task.
+10. **Commit** the code and tests (`/commit-workspace`).
+11. **Write** the task record ([references/task-record.md](references/task-record.md)):
+    cases → tests, files touched, the commits from step 10, deviations, the
+    flow, branch and base, and the handoff (`pass` → the forge baton for the
+    task pull request; `shortcut` → `/close-wave`). Stamp it (§ Stamp).
+12. **Validate.** Run `python3 prayog-skills/scripts/check.py build-task {id}`
+    and fix every finding. Commit the record.
+13. **Hold again**, then the forge step: the `Next:` line `check.py` printed
+    (`/commit-workspace → /open-pr` with the record's `handoff.forge`, then
+    `/sync-board`), or `/close-wave {id}` on the shortcut. End the run
+    (§ End of run).
+
+## task/verified
+
+`task/verified` is a source label on the task pull request: the identity that
+verified the change says so, attributably, on the current head. prayog does
+not check how they verified.
+
+- **Who may verify:** an identity `autonomy.verify` allows for the kind (by
+  default a person; a listed agent when governance says `agent`), in the
+  governance `verifiers` team when one is named, and never an author of the
+  task pull request (the opener or any commit author) while
+  `verify_independent` is on (the default). The builder never verifies the
+  task it built.
+- **Removed on push:** the generated policy evaluator removes it on every
+  push to the pull request (`cleared_by: policy`), for people, agents and
+  plain git alike. A fix after review therefore needs a new verify. Never
+  re-add a label a push removed without verifying again, and never remove a
+  label someone else set.
+- **On the task ticket:** `/sync-board` shows the task's `verified`
+  attribute from the label event: who (human or agent) and when; a removed
+  label shows as unverified.
+- **At the gate:** the repo's task gate level (`task_gates`) decides whether
+  it is needed: `verified`, `reviewed` and `code-owner` need it, `open` does
+  not. `task_gate.py` and the `policy-review` check refuse without it.
+
+## Stop
+
+When this skill stops (a missing receipt, a grown shortcut, an escalation, a
+proof or check finding you cannot fix inside the task), it does three things
+([references/stop.md](references/stop.md)):
+
+1. **A comment** on the task pull request (or the task ticket when there is
+   no pull request yet) with the finding, a `NEXT` line naming the fix and the
+   command that resumes, and the owning team's handle (`mention:` from
+   `task_lint.py plan`: the decider team governance binds; escalations
+   mention the team their decision kind names).
+2. **A stop record** in that comment (`records.stop`), `status: open`; the
+   board shows the task `blocked` after `/sync-board`.
+3. **The NEXT** as the last line of your reply.
+
+Fix-and-resume is the default: someone fixes the cause (an answer, a label, a
+file), anyone re-runs `/build-task {id} {task}`, the run re-reads the state,
+marks the stop record `resolved` and continues where it stopped.
+
+### Read scope
+
+Read only: this task's entry in `docs/spec/{id}/manifest.yaml`, the spec
+sections and ADRs its `context` names (`docs/spec/{id}/spec.md`), the cases
+that cover it in `docs/spec/{id}/test-cases.md`, its declared files and
+`code-paths`, `tests/`, `.harness/profile.yaml`, `.github/prayog/policy.json`,
+`AGENTS.md` and `README.md`. Never another task's record, other items'
+specs, chat or agent transcripts, or the skills repo's `tests/`
+(`borrowed-answer`). Run the validators; do not read their source. Declare
+every file read in the record's `read` list.
+
+### Question message
+
+Use `prayog-skills/references/question-message.md` for every question: the
+full body in chat (the decision, an example built from this task and repo,
+options with pros and cons, the recommendation and why), then end the turn.
+Do not ask what the files decide.
+
+## End of run
+
+Follow `prayog-skills/references/next-step.md`: one line saying what this run
+built, then the `Next:` line `check.py` printed after `PASS`, verbatim.
+
+## Stamp
+
+Write these fields in the task record's frontmatter. `contract-version` is 3.
+
+| Field | Value |
+|---|---|
+| contract-version | 3 |
+| skill | build-task |
+| skill-version | 3.0.0-rc.8 |
+| kind | the item's kind |
+| repo | `owner/name` of this service repo |
+| role | software-engineer |
+| lane | build (from `delivery-contract.yaml` lanes) |
+| act | code |
+| actor | the login that built the task |
+| actor-type | human or agent |
+| model | the agent's model; n/a for a person |
+
+## NON-NEGOTIABLE
+
+1. Tests first, one per case, named with its case id; never weaken a case
+   (`untested-case`, `unnamed-case-test`).
+2. Only the task's declared files, plus tests and answered `task-scope`
+   deviations (`out-of-scope-file`).
+3. Check the upstream receipt and `hold` before starting, and `hold` before
+   each forge action.
+4. Never verify, approve or sign your own task. Never set or remove
+   `task/verified` on a task you built.
+5. Do not edit the work-manifest or the test cases: changing them reopens the
+   spec (`spec-change`).
+6. Every stop comments the finding with a NEXT and the owning team's handle,
+   and writes a stop record.
+7. Same skill for a person and an agent.
+
+## How to run
+
+**Person.** Open this `SKILL.md` in the service repo. Follow § Sequence.
+
+**Agent.** Same steps, same paths, same stamp; `actor-type: agent` and your model.
