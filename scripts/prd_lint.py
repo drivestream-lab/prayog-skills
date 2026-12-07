@@ -43,6 +43,7 @@ Findings:
   conflicting-decisions      two live (not replaced) `shape` decisions
   missing-challenge          a C1–C7 verdict is absent
   missing-supersedes         manifest supersedes differs from frontmatter supersedes
+  bad-supersedes             supersedes is not an item id (a path or other text)
   summary-too-long           summary over 10 non-blank lines
   promote-unasked            readiness recorded no promote_decision (the PM's answer)
   promote-mismatch           the promote block is not a copy of readiness's
@@ -305,6 +306,10 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         errs.append(f"missing-challenge: {', '.join(missing)}")
     if (m.get("supersedes") or None) != (None if str(fm.get("supersedes") or "").lower() in ("", "null", "none", "~") else fm.get("supersedes")):
         errs.append(f"missing-supersedes: manifest {m.get('supersedes')!r} vs frontmatter {fm.get('supersedes')!r}")
+    sup = m.get("supersedes")
+    if sup is not None and not (isinstance(sup, str) and pm.item_id_ok(sup)):
+        errs.append(f"bad-supersedes: {sup!r} is not an item id; name the superseded PRD by its "
+                    f"item id (the file stem in docs/prd/, e.g. INIT-SHOP-011), never a path")
     lines = [l for l in secs.get("summary", "").splitlines() if l.strip()]
     if len(lines) > 10:
         errs.append(f"summary-too-long: {len(lines)} lines (max 10)")

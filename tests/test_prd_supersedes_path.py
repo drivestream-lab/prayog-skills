@@ -1,0 +1,79 @@
+"""#143: a `supersedes` value is an item id; the prd gate never drops a path outside docs/prd/."""
+
+from __future__ import annotations
+
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import prd_gate  # noqa: E402
+import prd_lint  # noqa: E402
+
+GOOD = ROOT / "tests" / "fixtures" / "gate" / "good-supersede"
+BAD = ROOT / "tests" / "fixtures" / "gate" / "bad-supersedes-path"
+IID = "INIT-FX-010"
+
+
+def with_supersedes(dst: Path, value: str) -> Path:
+    """A copy of good-supersede whose live PRD supersedes `value` (frontmatter and manifest agree)."""
+    shutil.copytree(GOOD, dst)
+    prd = dst / "docs" / "prd" / f"{IID}.md"
+    text = prd.read_text(encoding="utf-8")
+    text = text.replace("supersedes: INIT-FX-000", f"supersedes: {value}")
+    text = text.replace('"supersedes": "INIT-FX-000"', f'"supersedes": "{value}"')
+    prd.write_text(text, encoding="utf-8")
+    (dst / "README.md").write_text("# outside docs/prd\n", encoding="utf-8")
+    return dst / "docs"
+
+
+class SupersedesPathTest(unittest.TestCase):
+    def check_refused(self, value: str) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            docs = with_supersedes(Path(d) / "repo", value)
+            lint = prd_lint.lint(docs / "prd" / f"{IID}.md", "prd")
+            self.assertTrue(any(e.startswith("bad-supersedes:") and "item id" in e for e in lint), lint)
+            refuse, drop = prd_gate.gate(docs, IID)
+            self.assertTrue(any(r.startswith("bad-supersedes:") for r in refuse), refuse)
+            self.assertFalse([p for p in drop if "README" in p or not p.startswith(str(docs))], drop)
+            self.assertTrue((Path(d) / "repo" / "README.md").is_file())
+
+    def test_traversal_is_refused(self) -> None:
+        self.check_refused("../../README")
+
+    def test_absolute_path_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            self.check_refused(str(Path(d) / "README"))
+
+    def test_non_id_value_is_refused(self) -> None:
+        self.check_refused("the old search PRD")
+
+    def test_valid_id_is_dropped(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            docs = with_supersedes(Path(d) / "repo", "INIT-FX-000")
+            self.assertEqual([e for e in prd_lint.lint(docs / "prd" / f"{IID}.md", "prd")
+                              if e.startswith("bad-supersedes")], [])
+            refuse, drop = prd_gate.gate(docs, IID)
+            self.assertEqual(refuse, [])
+            self.assertIn(str(docs / "prd" / "INIT-FX-000.md"), drop)
+
+    def test_gate_confines_the_path_even_for_an_id_shaped_value(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            docs = Path(d) / "docs"
+            self.assertTrue(prd_gate.superseded_path_ok(docs, "INIT-FX-000"))
+            self.assertFalse(prd_gate.superseded_path_ok(docs, "../../README"))
+            self.assertFalse(prd_gate.superseded_path_ok(docs, "/etc/passwd"))
+            self.assertFalse(prd_gate.superseded_path_ok(docs, 7))
+
+    def test_bad_fixture_fails_the_gate(self) -> None:
+        refuse, drop = prd_gate.gate(BAD / "docs", IID)
+        self.assertTrue(any(r.startswith("bad-supersedes:") for r in refuse), refuse)
+        self.assertFalse([p for p in drop if "README" in p], drop)
+
+
+if __name__ == "__main__":
+    unittest.main()
