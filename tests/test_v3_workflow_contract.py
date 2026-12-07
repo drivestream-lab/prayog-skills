@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import sys
 import unittest
 from pathlib import Path
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from prove_contract import PENDING  # noqa: E402
 
 
 ROOT = Path(__file__).parent.parent
@@ -19,8 +23,8 @@ V3_SKILLS = {
     "write-spec",
     "write-tests",
     "review-spec",
-    "build-wave",
-    "review-code",
+    "build-task",
+    "review-change",
     "close-wave",
     "sign-gate",
     "check-stale",
@@ -57,7 +61,7 @@ class V3WorkflowContractTest(unittest.TestCase):
         nodes = self.workflow["nodes"]
         found = {stage for stage, node in nodes.items() if node.get("type") == "skill"}
         self.assertEqual(found, V3_SKILLS)
-        for name in sorted(V3_SKILLS):
+        for name in sorted(V3_SKILLS - PENDING["skills"]):
             with self.subTest(skill=name):
                 path = ROOT / "skills" / name / "SKILL.md"
                 self.assertTrue(path.is_file(), path)
@@ -83,16 +87,21 @@ class V3WorkflowContractTest(unittest.TestCase):
                 "outline",
                 "prd",
                 "spec",
+                "task",
                 "wave",
+                "integrate",
                 "release",
                 "closure",
                 "spike-record",
                 "rollout",
+                "harness",
             },
         )
+        self.assertEqual(gates, set(self.contract["gates"]))
         for stage in gates:
             with self.subTest(stage=stage):
-                self.assertIn("decider", nodes[stage])
+                self.assertIn("decider", self.contract["gates"][stage])
+                self.assertEqual(set(nodes[stage]) - {"type", "outcomes", "forge"}, set())
 
     def test_pr_action_opens_ready_onto_gate(self) -> None:
         nodes = self.workflow["nodes"]
@@ -101,7 +110,9 @@ class V3WorkflowContractTest(unittest.TestCase):
         for action, gate in (
             ("prd-pr-action", "prd"),
             ("spec-pr-action", "spec"),
-            ("wave-pr-action", "wave"),
+            ("closeout-pr-action", "wave"),
+            ("integrate-pr-action", "integrate"),
+            ("task-pr-action", "review-change"),
         ):
             with self.subTest(action=action):
                 self.assertEqual(nodes[action]["outcomes"]["pass"], gate)

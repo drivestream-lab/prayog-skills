@@ -10,8 +10,8 @@ every ticket — key, kind, repo role, title, body, labels, parent and derived
 state — from the contract and the artifacts, so `/sync-board` (or the
 orchestrator's ForgeClient) only finds each ticket by its key and makes GitHub
 match. `--reached` lists the workflow steps that have happened (a signed gate
-`prd`, `spec`, `wave`, `closure`; an opened wave pull request
-`wave-pr-action`); the latest reached step in the contract's `derive` order
+`prd`, `spec`, `wave`, `integrate`; an opened task pull request
+`task-pr-action`); the latest reached step in the contract's `derive` order
 sets the state. Each body carries the key marker `<!-- prayog-board: KEY -->`,
 which is how a re-run finds the ticket and never duplicates it.
 
@@ -50,10 +50,10 @@ def _title(prd: Path, iid: str) -> str:
     return re.sub(r"\s*\([A-Z]{3}-\d{2}(?:,\s*[A-Z]{3}-\d{2})*\)", "", first)[:80] or iid
 
 
-def _state(kind: str, reached: list[str], stopped: bool, board: dict) -> str:
+def _state(kind: str, reached: list[str], stopped: bool, board: dict, done_at: str | None = None) -> str:
     if stopped:
         return "stopped"
-    order = board["derive"][kind]
+    order = dict(board["derive"][kind]) | ({done_at: "done"} if done_at else {})
     state = None
     for step, st in order.items():
         if step in reached:
@@ -83,16 +83,17 @@ def plan(iid: str, prd: Path, manifests: list[tuple[Path, str]], reached: list[s
     if perrs:
         return [], [f"bad-source: {prd} fails prd_lint ({perrs[0]})"]
     fm = pm.frontmatter(prd.read_text(encoding="utf-8"))
-    spec = board["tickets"]["initiative"]
+    spec = board["tickets"]["item"]
     tickets: list[dict] = []
-    st = _state("initiative", reached, stopped, board)
+    item_kind = fm.get("kind") or "initiative"
+    st = _state("item", reached, stopped, board, (c["kind_flows"].get(item_kind) or {}).get("done_at"))
     if st:
         key = spec["key"].format(id=iid)
         tickets.append({
-            "key": key, "kind": "initiative", "repo_role": spec["repo_role"],
+            "key": key, "kind": "item", "repo_role": spec["repo_role"],
             "title": spec["title"].format(id=iid, title=_title(prd, iid)),
             "body": f"{MARK.format(key=key)}\nLive PRD: `docs/prd/{iid}.md`.",
-            "labels": [x.format(kind=fm.get("kind") or "initiative") for x in spec.get("labels") or []],
+            "labels": [x.format(kind=item_kind) for x in spec.get("labels") or []],
             "parent": None, "state": st, "closed": st in board["closed"]})
     wspec = board["tickets"]["wave"]
     wstate = _state("wave", reached, stopped, board)
@@ -115,12 +116,12 @@ def plan(iid: str, prd: Path, manifests: list[tuple[Path, str]], reached: list[s
         for wave in wm.get("work") or []:
             if not wstate:
                 break
-            key = wspec["key"].format(id=iid, wave=wave.get("wave"))
+            key = wspec["key"].format(id=iid, repo=repo.split("/")[-1], wave=wave.get("wave"))
             tickets.append({
                 "key": key, "kind": "wave", "repo_role": wspec["repo_role"], "repo": repo,
                 "title": wspec["title"].format(id=iid, wave=wave.get("wave"), repo=repo),
                 "body": f"{MARK.format(key=key)}\n{_tasks_body(wave)}",
-                "labels": [], "parent": board["tickets"]["initiative"]["key"].format(id=iid),
+                "labels": [], "parent": board["tickets"]["item"]["key"].format(id=iid),
                 "state": wstate, "closed": wstate in board["closed"]})
     return tickets, errs
 

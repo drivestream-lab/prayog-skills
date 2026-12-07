@@ -4,7 +4,7 @@
 Usage: spec_gate.py REPO INIT-ID
 
 REPO is the service repo root (the meta clone beside it). Prints REFUSE lines,
-drop: paths (contract close.drop spec-gate) and PASS / FAIL.
+drop: paths (contract artifacts with drop-at spec) and PASS / FAIL.
 
 Refuses:
   spec-lint / tests-lint / review-lint   a validator fails the package
@@ -69,7 +69,7 @@ def gate(repo: Path, iid: str) -> tuple[list[str], list[str]]:
                     refuse.append(f"unanswered-blocking-question: {q.relative_to(repo)} {b['id']}")
     drop = []
     for art in pm.contract()["artifacts"].values():
-        if art.get("drop-at") == "spec-gate":
+        if art.get("drop-at") == "spec":
             p = repo / art["path"].replace("{id}", iid)
             if p.is_file():
                 drop.append(str(p.relative_to(repo)))

@@ -1,0 +1,7 @@
+task: TSK-W1-01
+cases:
+  - { case: TCS-03, test: tests/acceptance/INIT-SHOP-012/test_suggest.py::test_prefix }
+  - { case: TCS-04, test: tests/acceptance/INIT-SHOP-012/test_suggest.py::test_empty }
+files: [src/api/routes.py, src/api/suggest.py]
+commits: [0123456789abcdef0123456789abcdef01234567]
+deviations: []

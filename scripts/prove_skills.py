@@ -14,7 +14,7 @@ except ImportError:
     print("FAIL  PyYAML is required for prove_skills.py")
     sys.exit(1)
 
-from prove_contract import EXPECTED_SKILLS
+from prove_contract import EXPECTED_SKILLS, PENDING
 
 ROOT = Path(__file__).resolve().parent.parent
 V2_SUBSTRINGS = (
@@ -414,8 +414,8 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
         fail("ground-prd: must not require a code-graph tool", errors)
     if "ungrounded-prd" not in text:
         fail("ground-prd: must name ungrounded-prd for write-spec", errors)
-    if "spec-gate" not in text:
-        fail("ground-prd: must drop at spec-gate", errors)
+    if "drop-at: spec`" not in text:
+        fail("ground-prd: must drop at the spec gate (drop-at: spec)", errors)
     if "write-spec" not in text.lower() and "/write-spec" not in text:
         fail("ground-prd: must not write the spec (name the refuse)", errors)
 
@@ -498,8 +498,8 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
         fail("sign-gate: missing refuse unanswered-blocking-question", errors)
     if "unred-teamed-prd" not in text:
         fail("sign-gate: missing refuse unred-teamed-prd", errors)
-    if "drop-at: spec-gate" not in text or "docs/spec/{id}/review.md" not in text:
-        fail("sign-gate: spec gate must drop the spec-gate papers spec_gate.py prints", errors)
+    if "drop-at: spec`" not in text or "docs/spec/{id}/review.md" not in text:
+        fail("sign-gate: spec gate must drop the drop-at spec papers spec_gate.py prints", errors)
     if "spec_lint" not in text:
         fail("sign-gate: spec gate must run spec_lint (which refuses ungrounded-prd)", errors)
     if "docs/prd/{id}/" not in text:
@@ -738,7 +738,7 @@ def prove_stamp(name: str, text: str, errors: list[str]) -> None:
 def main() -> int:
     errors: list[str] = []
     texts: dict[str, str] = {}
-    for name in sorted(EXPECTED_SKILLS):
+    for name in sorted(EXPECTED_SKILLS - PENDING["skills"]):
         text = prove_present_and_named(name, errors)
         prove_v2_grep(name, errors)
         if text is None:
@@ -769,7 +769,8 @@ def main() -> int:
     prove_sync_board(errors)
     lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
     for node, n in lock["nodes"].items():
-        if n.get("type") == "skill" and n.get("validator") and (ROOT / "skills" / node / "SKILL.md").is_file():
+        if n.get("type") == "skill" and n.get("validator") and node not in PENDING["rewrite"] \
+                and (ROOT / "skills" / node / "SKILL.md").is_file():
             body = " ".join((ROOT / "skills" / node / "SKILL.md").read_text(encoding="utf-8").split())
             if f"check.py {node} " not in body:
                 fail(f"{node}: validates through `check.py {node} {{id}}` (the workflow names its validator)", errors)

@@ -27,8 +27,8 @@ and say so.
    state — from the contract's `board` block and the validated artifacts. Do
    not add, rename or re-shape a ticket the plan does not list.
 2. **Match by key, never by title.** Every body carries
-   `<!-- prayog-board: KEY -->` (`{id}` for the initiative, `{id}/W{n}` for a
-   wave). Find an existing issue by that marker; create only what is missing.
+   `<!-- prayog-board: KEY -->` (`{id}` for the item, `{id}/{repo}/W{n}` for a
+   wave, `{id}/{repo}/{task}` for a task). Find an existing issue by that marker; create only what is missing.
    A re-run creates nothing new (`duplicate-ticket`).
 3. **Board binding from meta governance** (read-only):
    `config/governance-*.yaml` → `project_board` (number, url). Missing → print
@@ -106,7 +106,7 @@ initiative issue). `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | sync-board |
-| skill-version | 3.0.0-rc.7 |
+| skill-version | 3.0.0-rc.8 |
 | profile | github (writer). mandate: skip — Mandate writes tickets |
 | kind | the work item's kind |
 | repo | meta `owner/name` |

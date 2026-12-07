@@ -14,7 +14,11 @@ defaults:
   max-attempts: 3
   on-exhausted: escalate
 
-# Nine kinds. Initiative is the walking skeleton; daily kinds skip PRD.
+# Ten kinds. Initiative is the walking skeleton; daily kinds skip PRD. Gate
+# blocks name a gate id only: every rule of a gate is in the contract's
+# `gates`. Every kind that builds code goes build-task → task PR → close-wave
+# → integrate; its kind flow (contract kind_flows) decides whether task PRs go
+# to feature/{id} or, on a shortcut, straight to the integration branch.
 kinds:
   initiative:
     first_of_programme: walking-skeleton
@@ -26,9 +30,6 @@ kinds:
         next: outline
       - block: gate
         id: outline
-        class: intent
-        blocking: false
-        decider: intent-decider
         next: write-prd
       - block: step
         skill: write-prd
@@ -43,11 +44,6 @@ kinds:
         next: prd
       - block: gate
         id: prd
-        class: intent
-        blocking: true
-        decider: intent-decider
-        skill: sign-gate
-        merge: meta-into-integration
         next: per-repo
       - block: parallel
         id: per-repo
@@ -76,55 +72,42 @@ kinds:
             next: spec
           - block: gate
             id: spec
-            class: design
-            blocking: true
-            decider: design-decider
-            skill: sign-gate
-            merge: service-into-integration
             next: wave-loop
           - block: loop
             id: wave-loop
-            max-attempts: 3
-            on-exhausted: escalate
+            of: wave
+            next: integrate
             body:
-              - block: step
-                skill: build-wave
-                role: software-engineer
-                produces: [code-change, tests]
-                next: review-code
-              - block: review
-                skill: review-code
-                role: code-reviewer
-                blocking: true
+              - block: parallel
+                id: task-loop
+                of: task
                 next: close-wave
+                body:
+                  - block: step
+                    skill: build-task
+                    role: software-engineer
+                    produces: [code-change, tests, task-record]
+                    next: review-change
+                  - block: review
+                    skill: review-change
+                    role: code-reviewer
+                    next: task
+                  - block: gate
+                    id: task
               - block: step
                 skill: close-wave
-                role: software-engineer
+                role: tech-lead
+                produces: [closeout]
                 next: wave
               - block: gate
                 id: wave
-                class: verification
-                blocking: true
-                decider: release-decider
-                skill: sign-gate
-                evidence: required
-                merge: service-into-integration
+          - block: gate
+            id: integrate
       - block: gate
         id: release
-        class: verification
-        blocking: true
-        decider: release-decider
-        skill: sign-gate
-        evidence: required
-        merge: any-into-release
         next: closure
       - block: gate
         id: closure
-        class: housekeeping
-        blocking: true
-        decider: housekeeping-decider
-        skill: sign-gate
-        merge: any-into-integration
         next: stop
       - block: stop
         id: stop
@@ -157,39 +140,38 @@ kinds:
         next: spec
       - block: gate
         id: spec
-        class: design
-        blocking: true
-        decider: design-decider
-        skill: sign-gate
-        merge: service-into-integration
         next: wave-loop
       - block: loop
         id: wave-loop
-        max-attempts: 3
-        on-exhausted: escalate
+        of: wave
+        next: integrate
         body:
-          - block: step
-            skill: build-wave
-            role: software-engineer
-            produces: [code-change, tests]
-            next: review-code
-          - block: review
-            skill: review-code
-            role: code-reviewer
-            blocking: true
+          - block: parallel
+            id: task-loop
+            of: task
             next: close-wave
+            body:
+              - block: step
+                skill: build-task
+                role: software-engineer
+                produces: [code-change, tests, task-record]
+                next: review-change
+              - block: review
+                skill: review-change
+                role: code-reviewer
+                next: task
+              - block: gate
+                id: task
           - block: step
             skill: close-wave
-            role: software-engineer
+            role: tech-lead
+            produces: [closeout]
             next: wave
           - block: gate
             id: wave
-            class: verification
-            blocking: true
-            decider: release-decider
-            skill: sign-gate
-            evidence: required
-            merge: service-into-integration
+      - block: gate
+        id: integrate
+        next: stop
       - block: stop
         id: stop
         reason: enhancement-complete
@@ -216,39 +198,38 @@ kinds:
         next: spec
       - block: gate
         id: spec
-        class: design
-        blocking: true
-        decider: design-decider
-        skill: sign-gate
-        merge: service-into-integration
         next: wave-loop
       - block: loop
         id: wave-loop
-        max-attempts: 3
-        on-exhausted: escalate
+        of: wave
+        next: integrate
         body:
-          - block: step
-            skill: build-wave
-            role: software-engineer
-            produces: [code-change, tests]
-            next: review-code
-          - block: review
-            skill: review-code
-            role: code-reviewer
-            blocking: true
+          - block: parallel
+            id: task-loop
+            of: task
             next: close-wave
+            body:
+              - block: step
+                skill: build-task
+                role: software-engineer
+                produces: [code-change, tests, task-record]
+                next: review-change
+              - block: review
+                skill: review-change
+                role: code-reviewer
+                next: task
+              - block: gate
+                id: task
           - block: step
             skill: close-wave
-            role: software-engineer
+            role: tech-lead
+            produces: [closeout]
             next: wave
           - block: gate
             id: wave
-            class: verification
-            blocking: true
-            decider: release-decider
-            skill: sign-gate
-            evidence: required
-            merge: service-into-integration
+      - block: gate
+        id: integrate
+        next: stop
       - block: stop
         id: stop
         reason: bug-complete
@@ -257,33 +238,50 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
-        next: build-wave
-      - block: step
-        skill: build-wave
-        role: software-engineer
-        produces: [code-change, tests]
-        next: review-code
-      - block: review
-        skill: review-code
-        role: code-reviewer
-        blocking: true
-        next: close-wave
-      - block: step
-        skill: close-wave
-        role: software-engineer
-        next: wave
+        next: wave-loop
+      - block: loop
+        id: wave-loop
+        of: wave
+        next: integrate
+        body:
+          - block: parallel
+            id: task-loop
+            of: task
+            next: close-wave
+            body:
+              - block: step
+                skill: build-task
+                role: software-engineer
+                produces: [code-change, tests, task-record]
+                next: review-change
+              - block: review
+                skill: review-change
+                role: code-reviewer
+                next: task
+              - block: gate
+                id: task
+          - block: step
+            skill: close-wave
+            role: tech-lead
+            produces: [closeout]
+            next: wave
+          - block: gate
+            id: wave
       - block: gate
-        id: wave
-        class: verification
-        blocking: true
-        decider: release-decider
-        skill: sign-gate
-        evidence: required
-        merge: service-into-integration
+        id: integrate
         next: stop
       - block: stop
         id: stop
         reason: chore-complete
+  # a harness change: launchpad opens the work PR; the housekeeping decider signs
+  harness:
+    graph:
+      - block: gate
+        id: harness
+        next: stop
+      - block: stop
+        id: stop
+        reason: harness-complete
   spike:
     graph:
       - block: review
@@ -292,10 +290,6 @@ kinds:
         next: spike-record
       - block: gate
         id: spike-record
-        class: intent
-        blocking: false
-        decider: intent-decider
-        skill: sign-gate
         next: stop
       - block: stop
         id: stop
@@ -310,29 +304,37 @@ kinds:
         skill: write-tests
         role: quality-engineer
         produces: [test-cases]
-        next: build-wave
-      - block: step
-        skill: build-wave
-        role: software-engineer
-        produces: [code-change, tests]
-        next: review-code
-      - block: review
-        skill: review-code
-        role: code-reviewer
-        blocking: true
-        next: close-wave
-      - block: step
-        skill: close-wave
-        role: software-engineer
-        next: wave
+        next: wave-loop
+      - block: loop
+        id: wave-loop
+        of: wave
+        next: integrate
+        body:
+          - block: parallel
+            id: task-loop
+            of: task
+            next: close-wave
+            body:
+              - block: step
+                skill: build-task
+                role: software-engineer
+                produces: [code-change, tests, task-record]
+                next: review-change
+              - block: review
+                skill: review-change
+                role: code-reviewer
+                next: task
+              - block: gate
+                id: task
+          - block: step
+            skill: close-wave
+            role: tech-lead
+            produces: [closeout]
+            next: wave
+          - block: gate
+            id: wave
       - block: gate
-        id: wave
-        class: verification
-        blocking: true
-        decider: release-decider
-        skill: sign-gate
-        evidence: required
-        merge: service-into-integration
+        id: integrate
         next: stop
       - block: stop
         id: stop
@@ -345,12 +347,6 @@ kinds:
         next: rollout
       - block: gate
         id: rollout
-        class: verification
-        blocking: true
-        decider: release-decider
-        skill: sign-gate
-        evidence: required
-        merge: service-into-release
         next: stop
       - block: stop
         id: stop
@@ -368,39 +364,38 @@ kinds:
         next: spec
       - block: gate
         id: spec
-        class: design
-        blocking: true
-        decider: design-decider
-        skill: sign-gate
-        merge: service-into-integration
         next: wave-loop
       - block: loop
         id: wave-loop
-        max-attempts: 3
-        on-exhausted: escalate
+        of: wave
+        next: integrate
         body:
-          - block: step
-            skill: build-wave
-            role: software-engineer
-            produces: [code-change, tests]
-            next: review-code
-          - block: review
-            skill: review-code
-            role: code-reviewer
-            blocking: true
+          - block: parallel
+            id: task-loop
+            of: task
             next: close-wave
+            body:
+              - block: step
+                skill: build-task
+                role: software-engineer
+                produces: [code-change, tests, task-record]
+                next: review-change
+              - block: review
+                skill: review-change
+                role: code-reviewer
+                next: task
+              - block: gate
+                id: task
           - block: step
             skill: close-wave
-            role: software-engineer
+            role: tech-lead
+            produces: [closeout]
             next: wave
           - block: gate
             id: wave
-            class: verification
-            blocking: true
-            decider: release-decider
-            skill: sign-gate
-            evidence: required
-            merge: service-into-integration
+      - block: gate
+        id: integrate
+        next: stop
       - block: stop
         id: stop
         reason: data-migration-complete
@@ -417,39 +412,38 @@ kinds:
         next: spec
       - block: gate
         id: spec
-        class: design
-        blocking: true
-        decider: design-decider
-        skill: sign-gate
-        merge: service-into-integration
         next: wave-loop
       - block: loop
         id: wave-loop
-        max-attempts: 3
-        on-exhausted: escalate
+        of: wave
+        next: integrate
         body:
-          - block: step
-            skill: build-wave
-            role: software-engineer
-            produces: [code-change, tests]
-            next: review-code
-          - block: review
-            skill: review-code
-            role: code-reviewer
-            blocking: true
+          - block: parallel
+            id: task-loop
+            of: task
             next: close-wave
+            body:
+              - block: step
+                skill: build-task
+                role: software-engineer
+                produces: [code-change, tests, task-record]
+                next: review-change
+              - block: review
+                skill: review-change
+                role: code-reviewer
+                next: task
+              - block: gate
+                id: task
           - block: step
             skill: close-wave
-            role: software-engineer
+            role: tech-lead
+            produces: [closeout]
             next: wave
           - block: gate
             id: wave
-            class: verification
-            blocking: true
-            decider: release-decider
-            skill: sign-gate
-            evidence: required
-            merge: service-into-integration
+      - block: gate
+        id: integrate
+        next: stop
       - block: stop
         id: stop
         reason: deprecation-complete
@@ -462,28 +456,28 @@ nodes:
     dispatch: manual
     forge:
       commit_workspace: required
+      sync_board: required
     outcomes:
       pass: stop
       failed: stop
 
+  # Gate nodes name only their outcomes and forge policy; every rule of a
+  # gate (decider, merge, signs, script, enforcement) is in the contract's
+  # `gates`, and the lock carries the two merged.
   spike-record:
     type: gate
-    class: intent
-    blocking: false
-    decider: intent-decider
-    skill: sign-gate
     outcomes:
       pass: stop
       skipped: stop
 
+  harness:
+    type: gate
+    outcomes:
+      pass: stop
+      failed: stop
+
   rollout:
     type: gate
-    class: verification
-    blocking: true
-    decider: release-decider
-    skill: sign-gate
-    evidence: required
-    merge: service-into-release
     outcomes:
       pass: stop
       failed: stop
@@ -505,10 +499,6 @@ nodes:
 
   outline:
     type: gate
-    class: intent
-    blocking: false
-    decider: intent-decider
-    skill: sign-gate
     outcomes:
       pass: write-prd
       skipped: write-prd
@@ -539,7 +529,7 @@ nodes:
     forge:
       commit_workspace: required
     produces: [readiness-report, question-log]
-    loop: { max-rounds: 5, on-exhausted: escalate }
+    loop: { max-rounds: 5, on-exhausted: escalate, kind: prd-escalation }
     outcomes:
       pass: write-prd
       findings: write-prd
@@ -562,13 +552,7 @@ nodes:
       failed: stop
 
   prd:
-    type: gate
-    validator: prd_gate.py   # check: scripts/check.py prd <id> (with walk_check)
-    class: intent
-    blocking: true
-    decider: intent-decider
-    skill: sign-gate
-    merge: meta-into-integration
+    type: gate   # check: scripts/check.py prd <id> (with walk_check)
     forge:
       sync_board: required
     outcomes:
@@ -630,7 +614,7 @@ nodes:
     produces: [spec-review]
     forge:
       commit_workspace: optional
-    loop: { max-rounds: 5, on-exhausted: escalate }
+    loop: { max-rounds: 5, on-exhausted: escalate, kind: spec-escalation }
     outcomes:
       pass: spec-pr-action
       findings: write-spec
@@ -652,55 +636,34 @@ nodes:
       failed: stop
 
   spec:
-    type: gate
-    validator: spec_gate.py   # check: scripts/check.py spec <id> (with walk_check)
-    class: design
-    blocking: true
-    decider: design-decider
-    skill: sign-gate
-    merge: service-into-integration
+    type: gate   # check: scripts/check.py spec <id> (with walk_check)
     forge:
       sync_board: required
     outcomes:
-      pass: build-wave
+      pass: build-task
       failed: stop
 
-  build-wave:
+  # build lane: one task on its task branch `{kind}/{id}-{task}`. On a
+  # shortcut kind flow the task's closeout is written on the task branch
+  # before its pull request opens, and that one pull request carries the task
+  # and integrate gates.
+  build-task:
     type: skill
-    lane: implement
+    validator: task_lint.py   # check: scripts/check.py build-task <id>
+    handoff_from: task-record   # the artifact whose manifest carries this step's handoff
+    lane: build
     profile: app
     dispatch: orchestrated
     forge:
       commit_workspace: required
-    produces: [code-change, tests]
+    produces: [code-change, tests, task-record]
     outcomes:
-      pass: review-code
+      pass: task-pr-action
+      shortcut: close-wave
+      needs-input: build-task
       failed: stop
 
-  review-code:
-    type: skill
-    lane: implement
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: optional
-    outcomes:
-      pass: close-wave
-      findings: build-wave
-      failed: stop
-
-  close-wave:
-    type: skill
-    lane: implement
-    profile: app
-    dispatch: orchestrated
-    forge:
-      commit_workspace: required
-    outcomes:
-      pass: wave-pr-action
-      failed: stop
-
-  wave-pr-action:
+  task-pr-action:
     type: external-action
     owner: engineering
     provider: github
@@ -709,46 +672,111 @@ nodes:
       sync_board: required
       action: open_pr
       draft: false
+      requires: [title, head_ref, base_ref]
+    outcomes:
+      pass: review-change
+      failed: stop
+
+  # helper: guides a reviewer (person or agent) through the task PR; the
+  # GitHub review is the record
+  review-change:
+    type: skill
+    lane: build
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: optional
+    outcomes:
+      pass: task
+      findings: build-task
+      failed: stop
+
+  task:
+    type: gate   # policy-review at the repo's task gate level
+    forge:
+      sync_board: required
+    outcomes:
+      pass: build-task
+      wave-done: close-wave
+      shortcut: integrate
+      findings: build-task
+      failed: stop
+
+  # integrate lane
+  close-wave:
+    type: skill
+    validator: closeout_lint.py   # check: scripts/check.py close-wave <id>
+    handoff_from: closeout   # the artifact whose manifest carries this step's handoff
+    lane: integrate
+    profile: app
+    dispatch: orchestrated
+    forge:
+      commit_workspace: required
+    produces: [closeout]
+    outcomes:
+      pass: closeout-pr-action
+      shortcut: task-pr-action
+      failed: stop
+
+  closeout-pr-action:
+    type: external-action
+    owner: engineering
+    provider: github
+    authorization: automated
+    forge:
+      action: open_pr
+      draft: false
       revise_labels: [wave/revised]   # only when the PR already exists (an update after review), never on the first open
       requires: [title, head_ref, base_ref]
     outcomes:
       pass: wave
       failed: stop
 
+  # passes on the closeout merge (wave_signoff none), on wave/accepted
+  # (label) or on the wave gate's sign (gate)
   wave:
     type: gate
-    class: verification
-    blocking: true
-    decider: release-decider
-    skill: sign-gate
-    evidence: required
-    merge: service-into-integration
+    forge:
+      sync_board: required
+    outcomes:
+      pass: build-task
+      last-wave: integrate-pr-action
+      findings: build-task
+      failed: stop
+
+  integrate-pr-action:
+    type: external-action
+    owner: engineering
+    provider: github
+    authorization: automated
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [integrate/revised]   # only when the PR already exists (an update after review), never on the first open
+      requires: [title, head_ref, base_ref]
+    outcomes:
+      pass: integrate
+      failed: stop
+
+  integrate:
+    type: gate   # check: scripts/check.py integrate <id>
     forge:
       sync_board: required
     outcomes:
       pass: release
-      findings: build-wave
+      findings: build-task
       failed: stop
 
   release:
     type: gate
-    class: verification
-    blocking: true
-    decider: release-decider
-    skill: sign-gate
-    evidence: required
-    merge: any-into-release
+    forge:
+      sync_board: required
     outcomes:
       pass: closure
       failed: stop
 
   closure:
     type: gate
-    class: housekeeping
-    blocking: true
-    decider: housekeeping-decider
-    skill: sign-gate
-    merge: any-into-integration
     forge:
       sync_board: required
     outcomes:

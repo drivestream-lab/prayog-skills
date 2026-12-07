@@ -72,8 +72,8 @@ skills:
     job: Judge the spec package row by row in a fresh context
     baseline: unevaluated
     from: []
-  build-wave:
-    job: Prepare and run the wave
+  build-task:
+    job: Build one task on its task branch and record what was built
     baseline: unevaluated
     from:
       - id: pre-implement
@@ -82,12 +82,12 @@ skills:
       - id: loop-spec
         pin: v0.5.6
         path: skills/development/loop-spec/SKILL.md
-  review-code:
-    job: Blocking code review, never one's own
+  review-change:
+    job: Guide a review of a task PR against its spec, never one's own
     baseline: unevaluated
     from: []
   close-wave:
-    job: Validate a finished wave against its requirements
+    job: Close a wave with a REQ → task PR trace and leftover risk
     baseline: unevaluated
     from:
       - id: ground-spec

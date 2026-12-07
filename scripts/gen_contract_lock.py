@@ -62,38 +62,81 @@ def build() -> dict:
         "profiles": {p.stem: (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("layout") or {}
                      for p in sorted((ROOT / "profiles").glob("*.yaml"))},
         "nodes": {name: {k: node[k] for k in ("type", "lane", "decider", "merge", "skill", "outcomes", "loop", "blocking", "handoff_from", "validator") if k in node}
+                  | gate_rules(contract, name, node)
                   | ({"forge": {k: v for k, v in (node.get("forge") or {}).items()
                                 if k in ("action", "apply_labels", "revise_labels", "requires", "commit_workspace", "sync_board")}} if node.get("forge") else {})
                   for name, node in (workflow.get("nodes") or {}).items()},
+        "gates": contract["gates"],
+        "kind_flows": contract["kind_flows"],
+        "task_gates": contract["task_gates"],
+        "independence": contract["independence"],
+        "wave_signoff": contract["wave_signoff"],
+        "agents": contract["agents"],
+        "autonomy": contract["autonomy"],
+        "receipts": contract["receipts"],
+        "stops": contract["stops"],
+        "hold": contract["hold"],
+        "teams": contract["teams"],
+        "governance": contract["governance"],
+        "records": {k: v["fields"] for k, v in contract["records"].items() if "fields" in v},
         "skill_roles": skill_roles(workflow),
         "item_id": contract["item_id"],
         "ids": contract["ids"],
-        "drop_points": contract["close"]["drop_points"],
+        "drop_points": drop_points(contract),
         "repo_roles": contract["repo_roles"],
         "deciders": contract["roles"]["deciders"],
-        "enforcement_profiles": contract["enforcement_profiles"],
         "branches": contract["branches"],
         "repo_layout": contract["repo_layout"],
         "reviewers": contract["github"]["reviewers"],
         "rulesets": contract["github"]["rulesets"],
-        "reviewer_met_by": contract["github"]["reviewer_met_by"],
+        "policy_checks": contract["github"]["policy_checks"],
+        "generated_workflows": contract["github"]["workflows"],
         "decision_kinds_lanes": {k: v["lane"] for k, v in contract["decision_kinds"].items()},
         "forge_actions": contract["forge_actions"],
         "kinds": contract["kinds"],
         "attributes": contract["attributes"],
         "labels": contract["github"]["labels"],
         "board": contract["board"],
-        "review_roles": contract["github"]["review_roles"],
     }
 
 
+def gate_rules(contract: dict, name: str, node: dict) -> dict:
+    """A gate node's rules come from the contract's `gates` (workflow.yaml keeps order only):
+    its decider, merge, blocking and validator script; a gate a decider signs runs sign-gate."""
+    g = (contract.get("gates") or {}).get(name) if node.get("type") == "gate" else None
+    if g is None:
+        return {}
+    out = {k: g[k] for k in ("decider", "merge", "blocking") if k in g}
+    if g.get("decider") not in (None, "none"):
+        out["skill"] = contract["close"]["skill"]
+    if g.get("script"):
+        out["validator"] = g["script"]
+    return out
+
+
+def drop_points(contract: dict) -> dict:
+    """Every drop-at value → the workflow step and outcome that carries the drop: a gate id is
+    its own gate's pass; a step drop point is declared in close.step_drops."""
+    points = {}
+    for a in contract["artifacts"].values():
+        at = a.get("drop-at")
+        if at in contract["gates"]:
+            points[at] = {"node": at, "outcome": "pass"}
+    return dict(sorted(points.items())) | contract["close"]["step_drops"]
+
+
 def skill_roles(workflow: dict) -> dict[str, str]:
-    """The role each skill runs as, from the initiative graph (first role seen)."""
+    """The role each skill runs as, from the kind graphs, nested blocks included (first role seen)."""
     roles: dict[str, str] = {}
+
+    def walk(blocks):
+        for step in blocks or []:
+            if isinstance(step, dict):
+                if step.get("skill") and step.get("role"):
+                    roles.setdefault(step["skill"], step["role"])
+                walk(step.get("body"))
     for kind in (workflow.get("kinds") or {}).values():
-        for step in (kind or {}).get("graph") or []:
-            if isinstance(step, dict) and step.get("skill") and step.get("role"):
-                roles.setdefault(step["skill"], step["role"])
+        walk((kind or {}).get("graph"))
     return dict(sorted(roles.items()))
 
 
