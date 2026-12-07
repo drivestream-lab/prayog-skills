@@ -23,6 +23,14 @@ V2_SUBSTRINGS = (
     "wave-accepted",
     "human-checkpoint",
 )
+# rc.8 (#142): one model for everyone; autonomy decides who may act,
+# policy-gate enforces. These words name the retired enforcement profiles.
+RETIRED_WORDS = (
+    "enforcement profile",
+    "profile: mandate",
+    "profile: github",
+    "mandate/gate-decision",
+)
 FRONTMATTER_DELIM = "---"
 
 
@@ -534,8 +542,10 @@ def prove_check_stale(text: str, errors: list[str]) -> None:
         fail("check-stale: missing stale-signoff", errors)
     if not (has_ci(text, "git history") or has_ci(text, "upstream")):
         fail("check-stale: missing git history / upstream", errors)
-    if "approve-review-body" not in text and "approve review" not in text.lower():
-        fail("check-stale: missing attestation location approve-review-body", errors)
+    for needle in ("approve-review-body", "pr-comment", "unedited", "autonomy"):
+        if needle not in text:
+            fail(f"check-stale: an attestation is read from an Approve body or a pull-request comment, "
+                 f"unedited, by an attester autonomy allows (missing {needle!r})", errors)
 
 
 def prove_build_task(text: str, errors: list[str]) -> None:
@@ -574,6 +584,20 @@ def prove_no_retired(errors: list[str]) -> None:
         for name in retired:
             if re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text):
                 fail(f"{p.relative_to(ROOT)}: names the retired {name}", errors)
+
+
+def prove_no_retired_words(errors: list[str]) -> None:
+    """#142: no file under skills/ names the retired enforcement profiles."""
+    for p in sorted((ROOT / "skills").rglob("*")):
+        if not p.is_file():
+            continue
+        try:
+            text = p.read_text(encoding="utf-8").lower()
+        except UnicodeDecodeError:
+            continue
+        for word in RETIRED_WORDS:
+            if word in text:
+                fail(f"{p.relative_to(ROOT)}: names the retired {word!r} (one model; autonomy decides who acts)", errors)
 
 
 def prove_reference(rel: str, needles: list[str], errors: list[str]) -> None:
@@ -829,6 +853,7 @@ def main() -> int:
     if "review-change" in texts:
         prove_review_change(texts["review-change"], errors)
     prove_no_retired(errors)
+    prove_no_retired_words(errors)
     if "write-tests" in texts:
         prove_write_tests(texts["write-tests"], errors)
     if "run-readiness" in texts:

@@ -28,7 +28,6 @@ bug still runs this skill; the stamp is tech-lead, not a fake PM).
    the person replies in chat. **Never call a question tool** (no picker) (`picker-call`); **No tool call in a question turn**
    after the body (`tool-in-question-turn`).
 2. Enough of the ask to choose a kind. Do not invent a kind to skip a gate.
-3. Enforcement profile — `mandate` or `github`.
 
 ## Outputs
 
@@ -84,6 +83,7 @@ kinds in a service repo (enhancement, bug, chore, spike, …) |
    labels already on the work).
 5. Do not author REVIEWERS or CODEOWNERS.
 6. Same skill for a person and an agent.
+7. Check the item's `hold` label at the start and again before applying labels; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
 
 ## How to run
 

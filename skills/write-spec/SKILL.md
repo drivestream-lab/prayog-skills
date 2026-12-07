@@ -189,7 +189,3 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
 **Person.** Open this `SKILL.md` in the service repo. Follow § Sequence.
 
 **Agent.** Same steps, same paths, same stamp.
-
-## Enforcement profiles
-
-Works in both `mandate` and `github`. Spec, manifest and ADRs are repo files.

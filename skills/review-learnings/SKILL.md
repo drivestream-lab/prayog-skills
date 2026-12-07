@@ -2,7 +2,7 @@
 name: review-learnings
 description: >-
   Cluster docs/records/{id}/learnings.yaml by skill and skill-version.
-  Use on Friday or before a skill PR. Helper; github-profile; no Mandate.
+  Use on Friday or before a skill PR. Helper; no Mandate.
   Does not grade; humans already graded via human-artifact.
 disable-model-invocation: true
 ---

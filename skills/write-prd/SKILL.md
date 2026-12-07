@@ -141,7 +141,6 @@ and never print a handoff or forge block in chat.
    (revise, draft `n>1`, promote).
 5. Promote: the PM's named `n` (may differ from the recommendation).
 6. Revise-live: the service's `docs/grounding/{id}/questions.md`.
-7. Enforcement profile — `mandate` or `github`.
 
 ## Outputs
 
@@ -250,8 +249,3 @@ draft `n+1` in the same turn as `/run-readiness`. After draft or revise:
 
 This skill owns the PRD job. Frozen v0.5.6 packages are **not** on this
 tree (they live on tag `v0.5.6`).
-
-## Enforcement profiles
-
-Works in both `mandate` and `github`. The PRD is the repo file. Do not
-invent a Mandate-only-only copy.

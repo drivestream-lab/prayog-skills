@@ -128,7 +128,3 @@ Write these fields on `test-cases.md`. `contract-version` is 3.
 **Person.** Open this `SKILL.md` in the service repo. Follow § Sequence.
 
 **Agent.** Same steps, same paths, same stamp.
-
-## Enforcement profiles
-
-Works in both `mandate` and `github`. Test cases are a repo file.

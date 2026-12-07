@@ -349,7 +349,3 @@ tree. Community `grilling` is optional compose: when installed, this
 skill **starts** it. Red team is compose of virtual-product-factory
 `@red-team` (MIT): the five tests plus one alternative path. Not a v2
 remount of `/prd-think`.
-
-## Enforcement profiles
-
-Works in both `mandate` and `github`. Artifacts are the repo files.

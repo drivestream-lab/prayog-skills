@@ -35,6 +35,7 @@ gate**. Looking at papers happens on the branch before you run this skill.
    ForgeClient** may open/update the ready PR without interactive STOP —
    that path does not invoke this skill. This skill remains human-confirm.
 6. Tool-neutral Forge tooling (`gh`, REST, …) — examples only.
+7. Check the item's `hold` label at the start and again before opening or updating the pull request; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
 
 ## Inputs
 

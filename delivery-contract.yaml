@@ -254,10 +254,11 @@ decision_kinds:
   # whoever is acting: the owner decides, and the stop comment mentions the
   # team handle of `mention` (a decider, bound to a team in governance).
   # spec-change reopens the spec lane (the spec PR becomes spec/stale);
-  # blocked names its dependency (`blocks` on the question record);
+  # blocked names its dependency (`dependency: blocks`: the question
+  # record's `blocks` field names an item, task, pull request or repo);
   # reclassify moves the item to another kind.
   spec-change:      { lane: build, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
-  blocked:          { lane: build, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
+  blocked:          { lane: build, owner: tech-lead, ask: always, escalation: true, mention: design-decider, dependency: blocks }
   reclassify:       { lane: pm, owner: product-manager, ask: always, escalation: true, mention: intent-decider }
 
 # Shared manifest vocabularies (references/manifest-core.md). Validators read
@@ -319,6 +320,10 @@ manifest:
     # mixed teams: the act a stamp records and who did it
     act: [code, review, verify, sign, accept]
     actor_type: [human, agent]
+    # who answered a question (records.question answered-by): the kind's
+    # owner in person, whoever is acting (a person or an agent doing the
+    # step), or an answer policy the owner recorded for the programme
+    answered_by: [owner, acting, policy]
 
 # Every manifest ends with a handoff. `next` must be the workflow target of
 # (stage, outcome). Readiness maps its recommend.action to an outcome.
@@ -937,7 +942,8 @@ records:
   brief:
     fields: [question, options, recommendation, evidence, untrusted-marked]
   question:
-    fields: [question, scenario, example, recommendation, options, raiser, blocks, answer, round, applies-to, kind]
+    # answered-by is written with the answer (manifest.vocab.answered_by)
+    fields: [question, scenario, example, recommendation, options, raiser, blocks, answer, answered-by, round, applies-to, kind]
   deployment:
     fields: [commit, environment, started-at, finished-at, result]
   incident:

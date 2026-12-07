@@ -90,8 +90,7 @@ and never print a handoff or forge block in chat.
    `docs/outline/`, an id the brief names), with your recommendation. Do not
    invent a programme prefix.
 2. Brief — notes, spoken ask, or a file the user points at.
-3. Enforcement profile — `mandate` or `github` (same artifacts either way).
-4. Live PRDs in `docs/prd/*.md` — read for C5 (adjacent constraints,
+3. Live PRDs in `docs/prd/*.md` — read for C5 (adjacent constraints,
    requirements, and non-goals this initiative may change). Nothing outside
    § Read scope.
 
@@ -263,8 +262,3 @@ Stamp, and run `outline_lint.py`. Stop; end the run (§ End of run).
 
 **Agent.** Read this `SKILL.md` and do the same steps, same path, same stamp.
 Do not invent a second outline path.
-
-## Enforcement profiles
-
-Works in both `mandate` and `github`. The outline is the repo file. Do not
-invent a Mandate-only-only copy of the outline.

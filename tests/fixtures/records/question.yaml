@@ -14,6 +14,7 @@ options:
 raiser: tech-lead
 blocks: true
 answer: payments owns it
+answered-by: owner
 round: 1
 applies-to: 1
 kind: scope
