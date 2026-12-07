@@ -818,7 +818,7 @@ def main() -> int:
     print("PASS  artifact paths and stamp fields")
     print("PASS  initiative workflow uses v3 blocks and named skills")
     print("PASS  docs/guide.md names v3 skills, Claude Code, github, REVIEWERS")
-    print("PASS  README and overview are greenfield v3; delta is docs/v2-to-v3.md")
+    print("PASS  README and overview are greenfield v3")
     print("PASS  records field lists and schema fixtures")
     print("PASS  artifact lifecycle walk-time vs keep-on-integration vs evidence-off-tree")
     print("PASS  close is sign-gate, no purge command, fold tests into domain-tests")

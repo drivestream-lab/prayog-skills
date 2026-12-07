@@ -3,8 +3,8 @@
 **Agent skills for specification-driven delivery.** Launchpad pins this repo
 into a programme. Same pin in **Cursor**, **Claude Code**, PI, and OpenCode.
 
-Contract: **`sdd-delivery/v3`**. Tag: **`v3.0.0-rc.6`** (pre-release on
-`contract-v3`, not `main`). rc.6 includes rc.5 through rc.1.
+Contract: **`sdd-delivery/v3`**. Tag: **`v3.0.0-rc.7`** (pre-release on
+`contract-v3`, not `main`). rc.7 includes rc.6 through rc.1.
 
 Walk: [`docs/guide.md`](docs/guide.md).
 Pin: [`delivery-contract.yaml`](delivery-contract.yaml) · [`workflow.yaml`](workflow.yaml).
@@ -12,9 +12,9 @@ Pin: [`delivery-contract.yaml`](delivery-contract.yaml) · [`workflow.yaml`](wor
 | | |
 |---|---|
 | **License** | [MIT](LICENSE) |
-| **Version** | [`VERSION`](VERSION) — **3.0.0-rc.6** |
+| **Version** | [`VERSION`](VERSION) — **3.0.0-rc.7** |
 | **Install** | `launchpad apply-harness --apply` (required). Skills are gitignored until clone + apply. |
-| **Pairs with** | [launchpad](https://github.com/drivestream-lab/launchpad) `@v0.5.40-rc.6` |
+| **Pairs with** | [launchpad](https://github.com/drivestream-lab/launchpad) `@v0.5.40-rc.7` |
 
 Not BMAD-compliant. Artifacts answer why / capabilities / constraints /
 non-goals / success under **our** headings. DORA charts are not this repo;
