@@ -32,8 +32,9 @@ four choices below are its options; the kind is the loop node's
 lead). A question raised on a capped loop is an escalation of that kind
 whatever kind its record names (`bad-escalation-kind`), and only its owner
 answers it, in person — never an answer policy or whoever is acting
-(`answered-by: owner`; `policy-answered-escalation`). The stop comment that
-asks it mentions the team of the kind's `mention` decider.
+(`answered-by: owner`; `policy-answered-escalation`). When the owner is not
+in the conversation, it is a stop (`stop.md`): the comment that asks it
+mentions the team of the kind's `mention` decider.
 
 | Choice | When it fits | What follows |
 |---|---|---|

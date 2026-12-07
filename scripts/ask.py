@@ -126,7 +126,7 @@ def parse(text: str) -> tuple[dict, list[str]]:
 def persisted(q: dict, n: int) -> str:
     opts = "\n".join(f"  - {o['id']}: {cell(o['text'])}. Pros: {cell(o['pros'])}. Cons: {cell(o['cons'])}."
                      for o in q["options"])
-    blocks = str(q["blocks"]).strip() if pm.names_dependency(q) and q.get("kind") in questions_lint.DEPENDENCY_KINDS \
+    blocks = str(q["blocks"]).strip() if pm.names_dependency(q) \
         else "true" if str(q["blocks"]).lower() == "true" else "false"
     by = f"- answered-by: {q['answered-by']}\n" if q.get("answered-by") else ""
     extra = "".join(f"- {k}: {v}\n" for k, v in q.items() if k not in KNOWN)
@@ -160,8 +160,8 @@ def main(argv: list[str]) -> int:
         errs = check(q, n, BODY + META)
     if pm.blank(str(q.get("answer", ""))):
         errs.append("missing: answer in the meta block (record only an answered question)")
-    if q.get("answered-by") and q["answered-by"] not in pm.ANSWERED_BY:
-        errs.append(f"bad-field: answered-by is one of {', '.join(pm.ANSWERED_BY)}")
+    if q.get("answered-by") and q["answered-by"] not in pm.answered_by():
+        errs.append(f"bad-field: answered-by is one of {', '.join(pm.answered_by())}")
     if not errs:
         lane = str(q.get("lane") or pm.producer_lane(log) or "pm")
         errs += pm.escalation_problems({k: str(v) for k, v in q.items() if k != "options"}, f"Q{n}",

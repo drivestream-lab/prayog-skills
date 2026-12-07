@@ -318,6 +318,14 @@ class EscalationTest(unittest.TestCase):
             self.assertTrue(dk[kind]["escalation"], kind)
             self.assertEqual(dk[kind]["mention"], mention)
 
+    def test_answered_by_and_dependency_come_from_the_lock(self) -> None:
+        lock = pm.contract()
+        self.assertEqual(pm.answered_by(), lock["manifest"]["vocab"]["answered_by"])
+        self.assertIn("answered-by", lock["question_fields"])
+        self.assertEqual([k for k, v in lock["decision_kinds"].items() if v.get("dependency")], ["blocked"])
+        self.assertEqual(pm.dependency_field("blocked"), "blocks")
+        self.assertIsNone(pm.dependency_field("scope"))
+
     def test_blocked_names_its_dependency(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             rec = Path(d) / "docs" / "spec" / ID / "tasks" / "TSK-W1-01.md"

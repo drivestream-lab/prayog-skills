@@ -94,7 +94,7 @@ def lint(path: Path) -> list[str]:
     errs: list[str] = numbering(text, blocks)
     for q in blocks:
         qid, fields, opts = q["id"], q["fields"], q["options"]
-        missing = [f for f in pm.contract()["question_fields"] if f not in fields and f != "kind"]
+        missing = [f for f in pm.contract()["question_fields"] if f not in fields and f not in ("kind", "answered-by")]
         if missing:
             errs.append(f"short-question: {qid} lacks {', '.join(missing)}")
         if len(opts) < 2:
@@ -123,20 +123,16 @@ def lint(path: Path) -> list[str]:
             errs.append(f"missing-kind: {qid} names no decision kind (kind: <a contract decision kind>)")
         else:
             errs += [f"{e} ({qid})" for e in pm.kind_problems(fields["kind"], lane)]
-        blocked = fields.get("kind") in DEPENDENCY_KINDS
-        if blocked and not pm.names_dependency(fields):
-            errs.append(f"unnamed-dependency: {qid} is a {fields['kind']} question; blocks names what it waits on "
-                        f"(an item, task, pull request or repo), not {fields.get('blocks') or 'nothing'!r}")
-        elif not blocked and "blocks" in fields and fields["blocks"].lower() not in ("true", "false"):
+        dep = pm.dependency_field(fields.get("kind", ""))
+        if dep and not pm.names_dependency(fields):
+            errs.append(f"unnamed-dependency: {qid} is a {fields['kind']} question; {dep} names what it waits on "
+                        f"(an item, task, pull request or repo), not {fields.get(dep) or 'nothing'!r}")
+        elif not dep and "blocks" in fields and fields["blocks"].lower() not in ("true", "false"):
             errs.append(f"bad-field: {qid} blocks must be true or false")
-        if fields.get("answered-by") and fields["answered-by"] not in pm.ANSWERED_BY:
-            errs.append(f"bad-field: {qid} answered-by is one of {', '.join(pm.ANSWERED_BY)}")
+        if fields.get("answered-by") and fields["answered-by"] not in pm.answered_by():
+            errs.append(f"bad-field: {qid} answered-by is one of {', '.join(pm.answered_by())}")
         errs += pm.escalation_problems(fields, qid, capped_loop=capped(fields, loop))
     return errs
-
-
-# a decision kind whose question names its dependency in `blocks` (contract decision_kinds: blocked)
-DEPENDENCY_KINDS = ("blocked",)
 
 
 def capped(fields: dict, loop: str | None) -> str | None:

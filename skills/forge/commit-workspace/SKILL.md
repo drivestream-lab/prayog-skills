@@ -34,6 +34,7 @@ Human-walker equivalent of Gateflow `ForgeClient` **commit workspace**
    else. Dirty harness, pin, submodule,
    `AGENTS.md`, `.gitmodules`, and `config/` stay **unstaged**. Do not
    `git add -A` or `git add .`.
+10. Check the item's `hold` label at the start and again before the push; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
 
 ## Inputs
 

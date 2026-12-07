@@ -199,7 +199,3 @@ Write these fields on both files. `contract-version` is 3.
 clone beside it or the merged PRD pull request's link. Follow § Sequence.
 
 **Agent.** Same steps, same paths, same stamp.
-
-## Enforcement profiles
-
-Works in both `mandate` and `github`. Artifacts are the repo files.
