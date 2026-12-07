@@ -1,0 +1,57 @@
+{
+  "apiVersion": "prayog/v1",
+  "kind": "WorkManifest",
+  "initiative": "BUG-031",
+  "area": "search",
+  "stamp": {
+    "contract-version": "3",
+    "skill": "write-spec",
+    "lane": "spec",
+    "role": "tech-lead"
+  },
+  "work": [
+    {
+      "wave": 1,
+      "tasks": [
+        {
+          "id": "TSK-W1-01",
+          "title": "empty query returns 400, not 500",
+          "kind": "feature",
+          "implements": [
+            "REQ-01"
+          ],
+          "files": [
+            {
+              "path": "src/api/suggest.py",
+              "action": "modify"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour",
+              "interfaces"
+            ],
+            "adrs": [],
+            "code-paths": [
+              "src/api/suggest.py"
+            ]
+          },
+          "depends_on": [],
+          "exit": {
+            "criteria": [
+              "the acceptance tests for these REQs pass"
+            ],
+            "proof": {
+              "kind": "unit",
+              "command": "pytest tests/unit",
+              "expected": "all pass"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

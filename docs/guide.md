@@ -61,9 +61,10 @@ artifact.
 | Sign integrate / release / closure | decider | `/sign-gate` | attestation (`feature/{id}` → integration at integrate) |
 
 Helpers: `/check-stale`, `/eval-skill`, `/review-learnings`. Forge:
-`/commit-workspace`, `/open-pr`, `/sync-board` (after each gate that carries
-it: the initiative ticket at the PRD gate, wave tickets at the spec gate,
-states on the wave pull request, wave gate and closure; github profile).
+`/commit-workspace`, `/open-pr`, `/sync-board` (after each step that carries
+it: the adopted intake issue from triage or the PRD gate, wave and task
+sub-issues at the spec gate, states and the verified attribute on each task
+pull request, task and wave gate, integrate and closure).
 
 In-flight work keeps its stamp `skill-version`. A skill bump canaries
 **new items only**.
@@ -138,15 +139,24 @@ walk.
 
 ## Board plan (interface for walkers)
 
-`python3 prayog-skills/scripts/board_plan.py --id <id> --prd <meta>/docs/prd/<id>.md
-[--manifest <svc>/docs/spec/<id>/manifest.yaml --repo owner/name …] --reached <steps>`
-prints the board projection as versioned JSON (`schema_version: 1`): every
-ticket's `key` (also in the body as `<!-- prayog-board: KEY -->`), `kind`
-(`initiative` | `wave`), `repo_role`, `repo`, `title`, `body`, `labels`,
-`parent`, `state` and `closed`. `/sync-board` applies it with `gh` in the github
-profile; a walker that writes tickets itself (the mandate profile) applies the
-same plan — the board stays the programme's GitHub Project. A change to the
-shape raises `schema_version`.
+`python3 prayog-skills/scripts/board_plan.py --id <id> --kind <kind> --meta <owner/meta>
+--facts <facts.json> [--prd <meta>/docs/prd/<id>.md] [--manifest <repo>/docs/spec/<id>/manifest.yaml
+--repo owner/name …] [--flow <override>]` prints the board projection as versioned
+JSON (`schema_version: 2`): `id`, `kind`, `flow` (`shortcut` when the kind flow
+resolves to one), `held`, `repos` (owner/name → keys: one key map per repo per
+run) and `tickets`, parents before children. Each ticket has `key` (also in a
+created body as `<!-- prayog-board: KEY -->`), `kind` (a `board.tickets` type:
+`item`, `wave`, `task`), `repo_role`, `repo`, `adopt` (`intake`: the item is the
+intake issue, never created, body untouched), `title` (null: keep the issue's),
+`body`, `labels`, `parent` (the key it is a sub-issue of), `state` (`planned`,
+`in-progress`, `blocked`, `done`, `stopped`), `closed`, `held`, `link` (a task's
+pull request), `attributes` (a task's `verified`: actor, actor-type, at, label)
+and `progress` (children total, done, per attribute). The facts file is what
+happened on the forge (reached steps per item, repo and ticket key; hold;
+stop records); the script's help documents it. Every ticket type is read from
+the lock, so a new type in `board.tickets` needs no code. `/sync-board` applies
+the plan with `gh`; a walker that writes tickets itself applies the same plan.
+A change to the shape raises `schema_version`.
 
 ## Checking a step (people and walkers)
 
