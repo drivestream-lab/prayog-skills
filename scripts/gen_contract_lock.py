@@ -57,8 +57,7 @@ def build() -> dict:
         "stamp_fields": contract["stamp"]["fields"],
         "question_fields": contract["records"]["question"]["fields"],
         "skills": dict(sorted(skills.items())),
-        "artifacts": {k: {"path": v["path"], "lifecycle": v["lifecycle"], "drop-at": v.get("drop-at")}
-                      for k, v in contract["artifacts"].items()},
+        "artifacts": {k: dict(v) | {"drop-at": v.get("drop-at")} for k, v in contract["artifacts"].items()},
         "profiles": {p.stem: (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("layout") or {}
                      for p in sorted((ROOT / "profiles").glob("*.yaml"))},
         "nodes": {name: {k: node[k] for k in ("type", "lane", "decider", "merge", "skill", "outcomes", "loop", "blocking", "handoff_from", "validator") if k in node}

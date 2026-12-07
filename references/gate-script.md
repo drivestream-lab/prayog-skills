@@ -1,0 +1,116 @@
+# Gate scripts
+
+A gate is declared once, in the contract's `gates:` (decider, repo role, merge,
+`signs`, `upstream`, `script`, …). Its order is the kind graph in
+`workflow.yaml`. A gate script (`gates.<gate>.script`, in `scripts/`) holds only
+the judgement that is particular to that gate. `check.py`, `attest.py` and
+`walk_check.py` do everything else from the lock, and no gate name appears in
+their code.
+
+## The interface
+
+```python
+def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
+    """Refusals only. Each is '<code>: <message that names the fix>'.
+    An empty list means the gate may be signed."""
+
+def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:
+    """Optional. Lines the decider's signature accepts (an exhausted loop's accepted rows)."""
+```
+
+| Argument | Value |
+|---|---|
+| `item` | the work item id. `check.py` has already checked it against `item_id` |
+| `kind` | the item's kind: the `kind:` stamp on the item's artifacts in this repo (`--kind` overrides it; an unstamped item is the contract's first kind, the walking skeleton) |
+| `repo` | the root of the repo where the gate's pull request lives (`gates.<gate>.repo_role`): the meta repo root for a meta gate, never `docs/` |
+| `gate` | the gate id, so one script can serve several gates |
+
+A gate script never computes drops, never reads another gate's rules, and never
+prints. Its CLI is shared (`prayog_manifest.gate_main`):
+
+```
+python3 prayog-skills/scripts/<script> REPO ID [--kind KIND] [--ref SHA]
+```
+
+It prints `REFUSE` lines, the derived `drop:` lines, `ACCEPTED RISK` lines and
+`PASS` / `FAIL` for the gate. `--ref` reads the tree at that commit.
+
+## What check.py does around the script
+
+`check.py <gate> <id>` runs these checks in order. Every finding is a refusal,
+and nothing is dropped from a gate that refuses.
+
+1. **Item and kind.** The id matches `item_id`. The kind is a contract kind, and
+   the gate is on that kind's path (`kind_graphs.<kind>`); otherwise it refuses
+   `gate-not-on-path`.
+2. **Repo.** The repo's role (the layout folders it holds, `repo_layout`) is the
+   gate's `repo_role` (`service` = any app repo, `any` = every repo); otherwise
+   it refuses `wrong-repo`. Each signed artifact's `repo:` stamp must name this
+   repo (`wrong-repo`).
+3. **Walk.** The walk is the steps on the kind path since the previous gate,
+   derived from `kind_graphs` and never listed per gate. Each step that names a
+   `validator` is checked on its handoff artifact. A validator whose `lint` takes
+   a `gate` keyword is called with `gate=<gate id>` (for example, readiness after
+   promote, or the PRD under its gate rules).
+4. **Script.** `gate(item, kind, repo, gate)` above.
+5. **Signs.** Every artifact in `gates.<gate>.signs` that the item has.
+   An artifact whose path cannot be built from the item (for example an ADR) is
+   whatever the other signed artifacts' manifests name under that artifact's name.
+6. **Drops** are derived and never written by a script:
+   - every artifact whose `drop-at` is this gate;
+   - leftovers of a step drop point (`drop_points`, for example promote) whose
+     step is before this gate on the kind path;
+   - for an artifact with `superseded-drop-at: <this gate>`: the artifact named by
+     the live artifact's `supersedes-field`.
+
+   An item folder (a folder named by `{id}`) is dropped whole when every
+   artifact declared in it is dropped here or before. Each drop path must
+   resolve inside the repo, under its artifact's declared folder, and match its
+   artifact's path pattern. Otherwise it refuses `unconfined-drop` and drops
+   nothing for it.
+
+## What attest.py does
+
+`attest.py <gate> <id> --pr N --facts-ref SHA --signer LOGIN --actor-type human|agent [--model M] [--kind K] [--upstream owner/name#PR@SHA ...]`
+
+- It digests what the gate `signs`, using the same path resolution as check.py.
+- It requires `--upstream` only when `gates.<gate>.upstream` is on the item's
+  kind path.
+- It fails closed when the pull request cannot be read
+  (`FAIL  cannot read pull request #N's head`).
+- It refuses a draft pull request, and a HEAD that is not the pull request's head.
+- It refuses a signer who is among the change's authors (the pull request
+  author or any commit author) when `independence.reviewer` is `not-an-author`.
+- It refuses a gate whose decider is `none` (policy-review guards it, not an attestation).
+- It prints `item`, `kind`, `gate`, `repo`, `pull-request`, `head`,
+  `facts-head`, `artifact-paths`, `digests`, `upstream-heads`, and the `stamp`
+  (`stamp_fields`). The role is the gate's decider, or the kind's decider when
+  the gate has `decider_from`. The actor is `--signer`, with `actor-type`, and
+  `model` (n/a for a person).
+
+## Receipts
+
+Every step checks its upstream gate's receipt (`receipts.checks`: attestation,
+digests, dropped):
+
+```
+python3 prayog-skills/scripts/receipt.py <gate> <id> [--repo DIR] [--pr N]
+```
+
+It reads the gate's attestation from the merged pull request's reviews (`--pr`
+narrows the search). It refuses when:
+
+- there is no attestation (`missing-receipt`, for example merged without the gate);
+- the attestation's head is not the merged head (`bypassed-receipt`, for
+  example an admin bypass or a push after the sign);
+- a signed path's digest differs from the tree (`stale-receipt`, edited after the gate);
+- a paper the gate drops is still there (`undropped-papers`).
+
+Each refusal names the repair, from `receipts.repair`:
+`/sign-gate <gate> <id> --repair`.
+
+## Adding a gate
+
+See docs/guide.md § Extending the workflow: declare the gate in `gates:`, put
+it on a kind graph, and give it a script with the interface above when it
+judges anything beyond its walk and signed artifacts.
