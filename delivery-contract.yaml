@@ -682,7 +682,7 @@ governance:
   # identities apply-rulesets writes into every ruleset's bypass list and
   # never drops (launchpad#140); each is a recorded decision. An agent
   # identity may not appear (agents.forbidden_rights).
-  bypass:             { scope: programme, shape: '[{actor, type: team|user|integration|org-admin, mode: always|pull-request}]', default: [] }
+  bypass:             { scope: programme, shape: '[{actor, type: team|repository-role|integration|org-admin, mode: always|pull-request}]', default: [] }
   # launchpad preflight: rulesets (and so every gate) are enforced only on a
   # public repo or a paid-plan org; otherwise launchpad refuses the repo,
   # naming the fix (make it public or move the org to a paid plan).
