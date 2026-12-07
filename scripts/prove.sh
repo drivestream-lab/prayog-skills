@@ -71,6 +71,7 @@ check "prd_gate refuses bad-blocking-open" bash -c '! "$0" scripts/prd_gate.py t
 check "prd_gate refuses bad-cites-superseded" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-cites-superseded/docs INIT-FX-010' "$PYTHON"
 check "prd_gate refuses bad-not-promote" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-not-promote/docs INIT-FX-010' "$PYTHON"
 check "prd_gate refuses bad-open-assumption" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-open-assumption/docs INIT-FX-010' "$PYTHON"
+check "prd_gate refuses bad-supersedes-path" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-supersedes-path/docs INIT-FX-010' "$PYTHON"
 check "prd_gate refuses bad-unpromoted" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-unpromoted/docs INIT-FX-010' "$PYTHON"
 check "prd_gate refuses bad-unred-teamed" bash -c '! "$0" scripts/prd_gate.py tests/fixtures/gate/bad-unred-teamed/docs INIT-FX-010' "$PYTHON"
 check "prd_gate passes good" "$PYTHON" scripts/prd_gate.py tests/fixtures/gate/good/docs INIT-FX-010

@@ -14,6 +14,8 @@ Refusals:
   promote-without-readiness     readiness does not recommend promote
   unred-teamed-prd              readiness scored one candidate without RIVAL or SKIP
   cites-superseded-prd          another live PRD still touches the PRD this one supersedes
+  bad-supersedes                supersedes is not an item id, or its PRD path leaves docs/prd/
+                                (nothing is dropped for it)
 Drops (printed as `drop: <path>`): docs/readiness/{id}/, a leftover outline or
 docs/prd/{id}/, and the superseded PRD.
 
@@ -28,6 +30,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 import prd_lint  # noqa: E402
+
+
+def superseded_path_ok(docs: Path, sup: object) -> bool:
+    """supersedes is an item id and docs/prd/{sup}.md resolves to a file directly in docs/prd/."""
+    if not (isinstance(sup, str) and pm.item_id_ok(sup)):
+        return False
+    prd = (docs / "prd").resolve()
+    return (prd / f"{sup}.md").resolve().parent == prd
 
 
 def gate(docs: Path, iid: str) -> tuple[list[str], list[str]]:
@@ -62,7 +72,10 @@ def gate(docs: Path, iid: str) -> tuple[list[str], list[str]]:
     if (docs / "outline" / f"{iid}.md").is_file():
         drop.append(str(docs / "outline" / f"{iid}.md"))
     sup = (lm or {}).get("supersedes")
-    if sup:
+    if sup and not superseded_path_ok(docs, sup):
+        refuse.append(f"bad-supersedes: {sup!r} does not name a PRD in {docs / 'prd'}/; set supersedes "
+                      f"to the superseded item id (/write-prd revise-live) before this gate drops anything")
+    elif sup:
         old = docs / "prd" / f"{sup}.md"
         if old.is_file():
             drop.append(str(old))
