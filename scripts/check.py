@@ -127,6 +127,8 @@ def check_gate(node: str, iid: str, repo: Path) -> dict:
             if Path(d).is_absolute() and Path(d).resolve().is_relative_to(repo) else str(d) for d in drop]
     findings = list(dict.fromkeys(findings + refuse))
     ok = not findings
+    if not ok:  # nothing is dropped from a gate that fails (a signer must not drop a failing package)
+        drop = []
     nxt = (c["nodes"][node].get("outcomes") or {}).get("pass")
     return {"node": node, "kind": "gate", "id": iid, "validator": n["validator"],
             "verdict": "PASS" if ok else "FAIL", "findings": [_finding(e) for e in findings],

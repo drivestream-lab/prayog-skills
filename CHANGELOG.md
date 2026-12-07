@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — forge gate re-check findings
+
+- **`/sync-board` reads issues through GraphQL** (GR-01): the REST issue
+  listing lags behind writes like search does, so a quick re-run could still
+  duplicate a ticket. It also finds again right before each create, and its
+  proof closes a duplicate as "Duplicate of #N" if one ever appears.
+- **The whole marker is matched** (GR-07): `<!-- prayog-board: KEY -->`, so
+  `INIT-1` never matches `INIT-12`.
+- **A failing gate prints no drop paths** (GR-08): nothing is dropped from a
+  package that fails.
+
 ### Fixed — forge gate re-run findings
 
 - **`/sync-board` finds tickets by listing, never by search** (R01): GitHub's
