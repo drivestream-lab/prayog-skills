@@ -38,10 +38,10 @@ root** and invoke `/<name>`.
 | `/write-spec` | tech-lead (decides ADRs through questions) | `docs/spec/{id}/` spec, work-manifest, questions; MADR 4.0 ADRs in `adr_dir` |
 | `/write-tests` | quality-engineer | `docs/spec/{id}/test-cases.md`: acceptance test cases at the boundary (no code) |
 | `/review-spec` | tech-lead, not the author, fresh context | `docs/spec/{id}/review.md` (not the producer) |
-| `/build-task` | the task's assignee (software-engineer hat) | tests, code-change (task PR), `docs/spec/{id}/tasks/{task}.md` |
-| `/review-change` | any reviewer who is not an author | findings on the task PR (never an approval) |
-| `/close-wave` | software-engineer | closeout on the pull request |
-| `/sign-gate` | decider | attestation on the Approve review body |
+| `/build-task` | the task's assignee (software-engineer hat) | one task: tests first, task branch, `docs/spec/{id}/tasks/{task}.md`, task PR into `feature/{id}` (or the integration branch on the single-task shortcut) |
+| `/review-change` | any reviewer who is not an author | findings on the task PR as a comment review (never an approval) |
+| `/close-wave` | tech-lead | `docs/spec/{id}/closeout/W{wave}.md` on the closeout PR into `feature/{id}` |
+| `/sign-gate` | decider | attestation on the Approve review body or a PR comment |
 | `/check-stale` | anyone | stale-signoff report |
 | `/sync-board` | after a step that carries it | board projection from the validated artifacts and forge facts (`board_plan.py`, schema v2): adopted intake issue, wave and task sub-issues, task PR link and verified; one-way, key-matched, safe to repeat; `done`/`stopped` closes the issue |
 | `/eval-skill` | anyone | `skills/{name}/evals/` |
@@ -62,20 +62,7 @@ Claude Code: `.claude/skills/<name>/`.
 
 ## Walk
 
-Initiative: outline → PRD → readiness (PM) → **sign prd** → per repo
-`/ground-prd` → spec + tests → review-spec → **sign spec** →
-per task: build-task → task PR → review-change → **task gate** (`task/verified`, approval per
-level) → close-wave → **wave** (per `wave_signoff`) → **integrate**.
-
-Last `/sign-gate` on a touched repo folds tests into
-`tests/acceptance/{area}/` (`area:` on the manifest, default `core`) and drops
-`{id}` papers from `develop`. PRD leaves at **initiative closure** on meta.
-
-Daily kinds skip PRD: `/triage-item`, then enhancement / bug / chore / spike
-(spike does **not** merge).
-
-Github profile (default): CODEOWNERS + 1 approval. No Mandate App.
-`/sign-gate` still writes the attestation.
+The walk, the daily kinds and what each gate drops: [`docs/guide.md`](docs/guide.md).
 
 ---
 
@@ -108,8 +95,10 @@ prayog-skills/
 
 ## Release
 
-Pre-release tags on `contract-v3`. `main` is not moved until KD says so.
-New programmes pin `v3.0.0-rc.4` and re-run `apply-harness`.
+Pre-release tags on `contract-v3`; `main` is not moved. Maintainers release
+with `scripts/release.py` ([docs/README.md](docs/README.md#releasing)). A
+programme that pins an rc tag sets `channel: pre-release` in its launchpad
+harness config.
 
 ## License
 

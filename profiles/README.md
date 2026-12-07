@@ -11,10 +11,6 @@ filename stem, YAML `profile:` field, Launchpad harness profile name, and
 | Profile | Consumer repos | Skill list key |
 |---------|----------------|----------------|
 | [meta-pm.yaml](meta-pm.yaml) | `<slug>-meta` (PM lane: outline, PRD, `/run-readiness`) | `requirements_skills` |
-
-App profiles install `/ground-prd` (tech-lead, spec lane) then `/write-spec`.
-Do not put `/ground-prd` on meta. `/eval-skill`, `/review-learnings`, and
-`/sync-tickets` stay on both lists (platform clerks, not delivery personas).
 | [python-backend.yaml](python-backend.yaml) | FastAPI microservices | `development_skills` |
 | [nextjs-frontend.yaml](nextjs-frontend.yaml) | Next.js BFF portals | `development_skills` |
 | [terraform-iac.yaml](terraform-iac.yaml) | Terraform IaC | `development_skills` |
@@ -23,6 +19,11 @@ Do not put `/ground-prd` on meta. `/eval-skill`, `/review-learnings`, and
 | [edge-inference-engine.yaml](edge-inference-engine.yaml) | Edge inference engine | `development_skills` |
 | [android-kotlin.yaml](android-kotlin.yaml) | Android / Kotlin apps | `development_skills` |
 | [ios-swift.yaml](ios-swift.yaml) | iOS / Swift apps | `development_skills` |
+| [rust-device.yaml](rust-device.yaml) | Rust device daemons | `development_skills` |
+
+App profiles install `/ground-prd` (tech-lead, spec lane) then `/write-spec`.
+Do not put `/ground-prd` on meta. `/eval-skill` and `/review-learnings` are on
+every skill list, and `/sync-board` on every `forge_skills` list.
 
 App profiles also list the enabler `/setup-required-checks`. Curated
 community skills are not on profile lists: a programme mounts them through

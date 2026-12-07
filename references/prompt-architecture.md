@@ -67,7 +67,7 @@ A skill prompt makes behaviour concrete, so model habits have no room:
 
 ## Lanes and ownership
 
-A **lane** is a persona-scoped set of skills: `pm`, `spec`, `implement`, and
+A **lane** is a persona-scoped set of skills: `pm`, `spec`, `build`, `integrate`, and
 the cross-lane `ops` utilities. Personas are the contract's existing `roles`.
 `delivery-contract.yaml` is the single source for:
 
