@@ -27,3 +27,7 @@ browser-suggestions
 one-action-send
 register licence
 recent-checks
+hello_aloo
+hello-aloo
+hello_kallu
+hello-kallu

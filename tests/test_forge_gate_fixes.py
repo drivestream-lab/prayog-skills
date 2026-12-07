@@ -1,4 +1,4 @@
-"""Forge gate findings FG-01/11/13 (hello_aloo, 2026-12-07)."""
+"""Forge gate findings FG-01/11/13 (pre-release forge gate)."""
 import shutil
 import subprocess
 import sys

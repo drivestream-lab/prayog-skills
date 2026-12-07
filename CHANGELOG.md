@@ -35,7 +35,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - With `--ref` the drop paths came out as the temporary copy's absolute paths
   (macOS resolves `/var` to `/private/var`), and findings carried absolute
   paths. Drop paths, findings and accepted risks are now relative to the repo.
-  Found by the hello_aloo verification walk.
+  Found by the pre-release gate walk.
 
 ### Added — one check per step, the same for people and walkers (`check.py`, `validator`)
 
@@ -94,7 +94,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   carries its handoff (at promote: the live PRD); validators print `Handoff:`
   with PASS. The lock carries each skill's `produces`.
 
-### Fixed — the hello_kallu gate findings (prayog) and dead v2 code removed
+### Fixed — pre-release gate findings (prayog) and dead v2 code removed
 
 - **F17** readiness reads the initiative's own outline (`docs/outline/{own}.md`)
   without a borrowed-answer finding.

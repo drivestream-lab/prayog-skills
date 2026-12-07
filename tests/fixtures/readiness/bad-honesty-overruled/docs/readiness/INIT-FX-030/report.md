@@ -6,7 +6,7 @@ lane: pm
 # Readiness — INIT-FX-030
 
 ## impact
-orange-man-web, orange-man-api.
+fx-web, fx-api.
 
 ## grounding
 Not done from meta.

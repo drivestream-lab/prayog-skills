@@ -6,7 +6,7 @@ lane: pm
 # Readiness — demo-item-a1b2
 
 ## impact
-orange-man-web, orange-man-api.
+fx-web, fx-api.
 
 ## grounding
 Not done from meta.
