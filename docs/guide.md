@@ -167,7 +167,7 @@ A change to the shape raises `schema_version`.
 
 ## Checking a step (people and walkers)
 
-`python3 prayog-skills/scripts/check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND] [--json]` runs the
+`python3 prayog-skills/scripts/check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND] [--task TSK-…] [--json]` runs the
 validator the workflow names for that node (`validator:`) on the artifact it
 hands off (`handoff_from`). That is the same check the skill's agent ran. Use it
 to verify an agent's PASS: a developer in the IDE terminal, a reviewer, a
@@ -182,7 +182,13 @@ decider and an automated walker all get the same verdict, findings, `Next:` and
 - the signed artifacts;
 - the drop paths, derived from `drop-at` and confined to their declared folders.
 
-It prints the drop paths and the accepted risks. `--ref` checks the attestation's
+Tasks run in parallel, so an item can have several task records. A step whose artifact
+has a `{task}` (or `{wave}`) reads the one `--task` names. Without `--task` it reads the
+one the checked-out branch names (`{kind}/{id}-{task}`), or the only one. When several
+tasks exist and none is named, it refuses `ambiguous-task` and names the fix. Waves run
+one after another, so it reads the latest wave unless `--wave` names one. A gate that no
+one signs (the task gate) ends with what its policy check needs at the repo's level,
+not with a sign. It prints the drop paths and the accepted risks. `--ref` checks the attestation's
 `facts-head` after the drop. `--json` prints the same result as versioned JSON
 (`schema_version: 1`: node, kind, id, validator, verdict, findings
 `[{code, message}]`, outcome, handoff `{path, artifact}`, next, drop,
