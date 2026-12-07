@@ -1,0 +1,373 @@
+"""Close side (#111, #112, #113, #115, #146): the wave closeout, the wave and integrate gates, and
+escalation questions.
+
+Fixtures: tests/fixtures/close-side/feature (INIT-SHOP-012, two waves, feature flow) and
+tests/fixtures/close-side/shortcut (BUG-031, one task, shortcut flow). Each case copies a fixture,
+edits it, and reads the refusals.
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
+
+import check  # noqa: E402
+import closeout_lint  # noqa: E402
+import integrate_gate  # noqa: E402
+import prayog_manifest as pm  # noqa: E402
+import questions_lint  # noqa: E402
+import receipt  # noqa: E402
+import wave_gate  # noqa: E402
+from test_forge_gate_fixes import fake_gh_run  # noqa: E402
+
+FX = ROOT / "tests" / "fixtures"
+ID, BUG = "INIT-SHOP-012", "BUG-031"
+
+
+def git(repo: Path, *a: str) -> str:
+    return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
+
+
+def codes(errs: list[str]) -> set[str]:
+    return {re.match(r"([a-z-]+):", e).group(1) for e in errs if re.match(r"([a-z-]+):", e)}
+
+
+def edit_manifest(path: Path, fn) -> None:
+    """Apply fn to the closeout's manifest json and write it back."""
+    text = path.read_text(encoding="utf-8")
+    m = re.search(r"```json\n(.*?)\n```", text, re.S)
+    data = json.loads(m.group(1))
+    fn(data)
+    path.write_text(text[:m.start(1)] + json.dumps(data, indent=2) + text[m.end(1):], encoding="utf-8")
+
+
+QUESTION = """
+## Q1 of 1 — The spec says case-sensitive; suggestions must ignore case
+
+- question: Spec behaviour BEH-01 (suggest by prefix) says case-sensitive; do we change the spec?
+- scenario: building task TSK-W1-01 (suggest endpoint), a request for "Sh" must return "shoes".
+- example: GET /suggest?q=Sh returns ["shoes", "shirts"].
+- recommendation: A — change the spec, so the signed scope stays true for every later task.
+- options:
+  - A: Reopen the spec lane. Pros: the spec stays true. Cons: one more spec round.
+  - B: Patch it in the code only. Pros: fast. Cons: the spec and the code disagree.
+- raiser: software-engineer
+- blocks: true
+- kind: spec-change
+- answer: {answer}
+- round: 1
+- applies-to: 1
+{by}"""
+
+
+class Fixture:
+    def __init__(self, name: str, repo: str = "shop-api"):
+        self.tmp = Path(tempfile.mkdtemp())
+        shutil.copytree(FX / "close-side" / name, self.tmp / name)
+        self.repo = self.tmp / name / repo
+
+    def path(self, iid: str, rel: str) -> Path:
+        return self.repo / "docs" / "spec" / iid / rel
+
+    def policy(self, **kv) -> None:
+        p = self.repo / ".github" / "prayog" / "policy.json"
+        data = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+        data.update(kv)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(data), encoding="utf-8")
+
+    def close(self) -> None:
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+
+class CloseoutLintTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.fx = Fixture("feature")
+        self.w1 = self.fx.path(ID, "closeout/W1.md")
+
+    def tearDown(self) -> None:
+        self.fx.close()
+
+    def test_complete_wave_passes_and_names_how_the_wave_closes(self) -> None:
+        self.assertEqual(closeout_lint.lint(self.w1), [])
+        self.assertEqual(closeout_lint.lint(self.fx.path(ID, "closeout/W2.md")), [])
+        r = check.check("close-wave", ID, self.fx.repo)
+        self.assertEqual(r["verdict"], "PASS", r["findings"])
+        for setting, needle in (("none", "merge on the required checks"), ("label", "wave/accepted on the wave ticket "
+                                f"{ID}/shop-api/W1"), ("gate", f"/sign-gate wave {ID} (design-decider)")):
+            self.fx.policy(wave_signoff=setting)
+            self.assertIn(needle, closeout_lint.after_pass(self.w1)[0])
+        self.assertIn("/build-task", closeout_lint.after_pass(self.w1)[0])
+        self.assertIn("/sign-gate integrate", closeout_lint.after_pass(self.fx.path(ID, "closeout/W2.md"))[0])
+
+    def test_untraced_requirement(self) -> None:
+        edit_manifest(self.w1, lambda m: m.update(reqs=[r for r in m["reqs"] if r["req"] != "REQ-02"]))
+        errs = closeout_lint.lint(self.w1)
+        self.assertIn("untraced-req", codes(errs))
+        self.assertTrue(any("REQ-02" in e for e in errs), errs)
+
+    def test_trace_to_a_task_that_does_not_implement_it(self) -> None:
+        edit_manifest(self.w1, lambda m: m["reqs"][0].update(tasks=["TSK-W1-02"], **{"pull-requests": [32]}))
+        self.assertIn("bad-trace", codes(closeout_lint.lint(self.w1)))
+
+    def test_unverified_task_where_the_level_needs_verification(self) -> None:
+        edit_manifest(self.w1, lambda m: m["tasks"][1].pop("verified"))
+        self.assertIn("unverified-task", codes(closeout_lint.lint(self.w1)))
+        self.fx.policy(task_gate="open")
+        self.assertNotIn("unverified-task", codes(closeout_lint.lint(self.w1)))
+
+    def test_unmerged_task(self) -> None:
+        edit_manifest(self.w1, lambda m: m["tasks"][0].update(merged=False))
+        self.assertIn("unmerged-task", codes(closeout_lint.lint(self.w1)))
+
+    def test_actor_per_act(self) -> None:
+        edit_manifest(self.w1, lambda m: m["tasks"][0].update(reviewed={"actor": "x", "actor-type": "robot"}))
+        self.assertIn("bad-actor", codes(closeout_lint.lint(self.w1)))
+        edit_manifest(self.w1, lambda m: m["tasks"][0].update(
+            reviewed={"actor": "shop-agent[bot]", "actor-type": "agent"}))
+        self.assertIn("not-independent", codes(closeout_lint.lint(self.w1)))
+
+    def test_leftover_risk_is_required(self) -> None:
+        edit_manifest(self.w1, lambda m: m.update(risks=[]))
+        self.assertIn("missing-risk", codes(closeout_lint.lint(self.w1)))
+        self.w1.write_text(self.w1.read_text(encoding="utf-8").replace("## leftover-risk", "## notes"), encoding="utf-8")
+        self.assertIn("missing-section", codes(closeout_lint.lint(self.w1)))
+
+    def test_repo_field_and_closeout_branch(self) -> None:
+        edit_manifest(self.w1, lambda m: m.update(repo="shop-web"))
+        self.assertIn("wrong-repo", codes(closeout_lint.lint(self.w1)))
+        edit_manifest(self.w1, lambda m: (m.update(repo="shop-api"),
+                                          m["handoff"]["forge"].update(head_ref="initiative/INIT-SHOP-012")))
+        self.assertIn("bad-forge", codes(closeout_lint.lint(self.w1)))
+
+    def test_open_spec_change_blocks_close_wave(self) -> None:
+        task = self.fx.path(ID, "tasks/TSK-W1-01.md")
+        base = task.read_text(encoding="utf-8")
+        task.write_text(base + QUESTION.format(answer="", by=""), encoding="utf-8")
+        errs = closeout_lint.lint(self.w1)
+        self.assertIn("open-escalation", codes(errs))
+        self.assertTrue(any("design-decider team" in e for e in errs), errs)
+        task.write_text(base + QUESTION.format(answer="A — reopen the spec lane", by="- answered-by: policy\n"),
+                        encoding="utf-8")
+        self.assertIn("policy-answered-escalation", codes(closeout_lint.lint(self.w1)))
+        task.write_text(base + QUESTION.format(answer="A — reopen the spec lane", by="- answered-by: owner\n"),
+                        encoding="utf-8")
+        self.assertEqual(closeout_lint.lint(self.w1), [])
+
+    def test_shortcut_closeout_on_the_task_branch(self) -> None:
+        fx = Fixture("shortcut")
+        try:
+            w1 = fx.path(BUG, "closeout/W1.md")
+            self.assertEqual(closeout_lint.lint(w1), [])
+            line = closeout_lint.after_pass(w1)[0]
+            self.assertIn("task PR bug/BUG-031-TSK-W1-01 → develop", line)
+            self.assertLess(line.index("/commit-workspace"), line.index("/open-pr"))
+            edit_manifest(w1, lambda m: m["handoff"]["forge"].update(base_ref="feature/BUG-031"))
+            self.assertIn("bad-forge", codes(closeout_lint.lint(w1)))
+        finally:
+            fx.close()
+        # a feature-flow item never takes the shortcut
+        edit_manifest(self.w1, lambda m: m["handoff"].update(outcome="shortcut", next="task-pr-action"))
+        self.assertIn("wrong-flow", codes(closeout_lint.lint(self.w1)))
+
+
+class GateTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.fx = Fixture("feature")
+
+    def tearDown(self) -> None:
+        self.fx.close()
+
+    def test_wave_signoff_settings(self) -> None:
+        for setting, refused in (("none", True), ("label", True), ("gate", False)):
+            self.fx.policy(wave_signoff=setting)
+            r = check.check("wave", ID, self.fx.repo)
+            self.assertEqual("wave-signoff-not-gate" in {f["code"] for f in r["findings"]}, refused, (setting, r))
+        self.assertEqual(r["verdict"], "PASS", r["findings"])
+        self.assertEqual(r["drop"], [])  # the wave gate drops nothing; integrate drops the closeouts
+
+    def test_default_wave_signoff_is_none(self) -> None:
+        (self.fx.repo / ".github" / "prayog" / "policy.json").unlink()
+        self.assertEqual(closeout_lint.policy(self.fx.repo)["wave_signoff"], "none")
+        self.assertEqual(closeout_lint.policy(self.fx.repo)["task_gate"], "reviewed")
+
+    def test_integrate_passes_and_drops_the_papers(self) -> None:
+        r = check.check("integrate", ID, self.fx.repo)
+        self.assertEqual(r["verdict"], "PASS", r["findings"])
+        self.assertEqual(r["drop"], [f"docs/spec/{ID}/", f"tests/acceptance/{ID}/"])
+
+    def test_integrate_refuses_an_incomplete_wave(self) -> None:
+        self.fx.path(ID, "closeout/W2.md").unlink()
+        self.assertIn("missing-closeout", codes(integrate_gate.gate(ID, "initiative", self.fx.repo, "integrate")))
+        self.assertEqual(check.check("integrate", ID, self.fx.repo)["drop"], [])  # nothing dropped from a refusal
+
+    def test_integrate_refuses_an_unverified_task_in_any_wave(self) -> None:
+        edit_manifest(self.fx.path(ID, "closeout/W1.md"), lambda m: m["tasks"][0].pop("verified"))
+        refuse = integrate_gate.gate(ID, "initiative", self.fx.repo, "integrate")
+        self.assertTrue(any(e.startswith("closeout-lint: W1.md: unverified-task") for e in refuse), refuse)
+
+    def test_upstream_papers_left_name_the_repair(self) -> None:
+        q = self.fx.repo / "docs" / "spec" / ID / "review.md"
+        q.write_text("# leftover\n", encoding="utf-8")
+        refuse = integrate_gate.gate(ID, "initiative", self.fx.repo, "integrate")
+        self.assertIn(f"undropped-papers: docs/spec/{ID}/review.md should have left with the spec gate — repair: "
+                      f"/sign-gate spec {ID} --repair", refuse)
+
+    def test_integrate_refused_when_the_feature_branch_is_behind(self) -> None:
+        repo = self.fx.repo
+        git(repo, "init", "-q", "-b", "develop")
+        git(repo, "config", "user.email", "t@t"); git(repo, "config", "user.name", "t")
+        git(repo, "remote", "add", "origin", "https://github.com/acme/shop-api.git")
+        git(repo, "add", "-A"); git(repo, "commit", "-qm", "base")
+        git(repo, "checkout", "-qb", f"feature/{ID}")
+        self.assertEqual(integrate_gate.drift(repo), [])
+        git(repo, "checkout", "-q", "develop")
+        (repo / "README.md").write_text("another item landed\n", encoding="utf-8")
+        git(repo, "add", "-A"); git(repo, "commit", "-qm", "other item")
+        git(repo, "checkout", "-q", f"feature/{ID}")
+        refuse = integrate_gate.drift(repo)
+        self.assertEqual(codes(refuse), {"feature-behind"})
+        self.assertIn(f"feature/{ID} is 1 commit(s) behind develop", refuse[0])
+        self.assertIn("feature-behind", {f["code"] for f in check.check("integrate", ID, repo)["findings"]})
+        git(repo, "merge", "-q", "--no-edit", "develop")
+        self.assertEqual(integrate_gate.drift(repo), [])
+        self.assertEqual(check.check("integrate", ID, repo)["verdict"], "PASS")
+
+    def test_shortcut_integrate_on_the_task_pull_request(self) -> None:
+        fx = Fixture("shortcut")
+        try:
+            r = check.check("integrate", BUG, fx.repo)
+            self.assertEqual(r["verdict"], "PASS", r["findings"])
+            self.assertEqual(r["drop"], [f"docs/spec/{BUG}/"])
+            self.assertIn("shortcut-closeout", codes(wave_gate.gate(BUG, "bug", fx.repo, "wave")))
+        finally:
+            fx.close()
+
+    def test_mistaken_human_merge_then_the_repair_path(self) -> None:
+        """A person merged feature → develop without the integrate sign (admin bypass): the receipt is
+        missing and names the repair; the repair pull request is signed with attest.py and the receipt holds."""
+        repo = self.fx.repo
+        git(repo, "init", "-q", "-b", "develop")
+        git(repo, "config", "user.email", "t@t"); git(repo, "config", "user.name", "t")
+        git(repo, "remote", "add", "origin", "https://github.com/acme/shop-api.git")
+        git(repo, "add", "-A"); git(repo, "commit", "-qm", "feature merged by a person, unsigned")
+        merged = git(repo, "rev-parse", "HEAD")
+        kind = "initiative"
+        refuse = receipt.check("integrate", ID, kind, repo, None, {"number": 40, "headRefOid": merged})
+        self.assertEqual(codes(refuse), {"missing-receipt"})
+        self.assertIn(f"/sign-gate integrate {ID} --repair", refuse[0])
+        # the repair: a pull request from the feature role that drops the papers, then a full sign
+        facts = merged
+        for d in check.check("integrate", ID, repo)["drop"]:
+            git(repo, "rm", "-rq", d)
+        git(repo, "commit", "-qm", f"repair: integrate receipt for {ID}")
+        head = git(repo, "rev-parse", "HEAD")
+        pr = {"headRefOid": head, "isDraft": False, "author": {"login": "lead-a"}, "commits": []}
+        out = fake_gh_run(self.fx.tmp, pr, 0, "integrate", ID, "--pr", "41", "--facts-ref", facts, "--signer",
+                          "release-lead", "--actor-type", "human", "--repo", str(repo), "--kind", kind,
+                          "--upstream", f"acme/shop-api#12@{facts}")
+        self.assertEqual(out.returncode, 0, out.stdout)
+        att = receipt.parse_attestation(out.stdout)
+        self.assertIn(f"docs/spec/{ID}/closeout/W1.md", att["digests"])  # signed at facts-head, then dropped
+        self.assertEqual(att["stamp"]["role"], "release-decider")
+        self.assertEqual(receipt.check("integrate", ID, kind, repo, att, {"number": 41, "headRefOid": head}), [])
+        # the same attestation on a head it does not sign is a bypass
+        self.assertEqual(codes(receipt.check("integrate", ID, kind, repo, att, {"number": 41, "headRefOid": "f" * 40})),
+                         {"bypassed-receipt"})
+
+
+class EscalationTest(unittest.TestCase):
+    def test_capped_loop_question_answered_by_policy_is_refused(self) -> None:
+        src = FX / "readiness" / "good-escalation-stop" / "docs" / "readiness" / "INIT-FX-030" / "questions.md"
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "docs" / "readiness" / "INIT-FX-030" / "questions.md"
+            log.parent.mkdir(parents=True)
+            text = src.read_text(encoding="utf-8")
+            self.assertEqual(questions_lint.lint(src), [])
+            log.write_text(text.replace("- answered-by: owner", "- answered-by: policy"), encoding="utf-8")
+            self.assertIn("policy-answered-escalation", codes(questions_lint.lint(log)))
+            # labelled with a routine kind on the capped loop: still an escalation, and the label is refused
+            log.write_text(text.replace("- kind: prd-escalation", "- kind: scope"), encoding="utf-8")
+            self.assertIn("bad-escalation-kind", codes(questions_lint.lint(log)))
+
+    def test_check_escalation_reads_the_question(self) -> None:
+        m = {"escalation": {"q": "Q2", "choice": "stop", "why": "the owner stops it"}}
+        fields = {"kind": "scope", "answer": "D — stop", "answered-by": "acting"}
+        errs, _ = pm.check_escalation(m, rnd=5, hist=[], cap=5, looping=True, answered={"Q2": fields},
+                                      open_critical=[], node="review-spec")
+        self.assertEqual(codes(errs), {"bad-escalation-kind", "policy-answered-escalation"})
+        self.assertTrue(any("write kind: spec-escalation" in e for e in errs), errs)
+        fields.update(kind="spec-escalation", **{"answered-by": "owner"})
+        errs, choice = pm.check_escalation(m, rnd=5, hist=[], cap=5, looping=True, answered={"Q2": fields},
+                                           open_critical=[], node="review-spec")
+        self.assertEqual((errs, choice), ([], "stop"))
+
+    def test_question_kinds_declared(self) -> None:
+        dk = pm.contract()["decision_kinds"]
+        for kind, mention in (("spec-change", "design-decider"), ("blocked", "design-decider"),
+                              ("reclassify", "intent-decider")):
+            self.assertTrue(dk[kind]["escalation"], kind)
+            self.assertEqual(dk[kind]["mention"], mention)
+
+    def test_blocked_names_its_dependency(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            rec = Path(d) / "docs" / "spec" / ID / "tasks" / "TSK-W1-01.md"
+            rec.parent.mkdir(parents=True)
+            q = QUESTION.format(answer="", by="").replace("- kind: spec-change", "- kind: blocked")
+            rec.write_text("# Task record\n" + q, encoding="utf-8")
+            self.assertIn("unnamed-dependency", codes(questions_lint.lint(rec)))
+            rec.write_text("# Task record\n" + q.replace("- blocks: true", "- blocks: shop-web#41"), encoding="utf-8")
+            self.assertNotIn("unnamed-dependency", codes(questions_lint.lint(rec)))
+            self.assertTrue(pm.is_blocking(pm.question_blocks(rec.read_text(encoding="utf-8"))[0]["fields"]))
+
+    def test_ask_refuses_an_escalation_answered_by_policy(self) -> None:
+        body = """## Q1 of 1 — The spec says case-sensitive; suggestions must ignore case
+
+Spec behaviour BEH-01 (suggest by prefix) says case-sensitive; do we change the spec?
+
+**When:** building task TSK-W1-01 (suggest endpoint), a request for "Sh" must return "shoes".
+
+| | Choice | Pros | Cons |
+|---|---|---|---|
+| **A** | Reopen the spec lane | the spec stays true | one more spec round |
+| **B** | Patch it in the code only | fast | the spec and the code disagree |
+
+**Example to paste:** GET /suggest?q=Sh returns ["shoes", "shirts"].
+
+**Recommendation:** A
+**Why:** the signed scope stays true for every later task, and the reviewer reads one spec.
+**Decision:** spec-change — tech-lead's
+
+<!-- meta
+raiser: software-engineer
+blocks: true
+round: 1
+applies-to: 1
+answer: A — reopen the spec lane
+answered-by: {by}
+-->
+"""
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "docs" / "spec" / ID / "tasks" / "TSK-W1-01.md"
+            log.parent.mkdir(parents=True)
+            log.write_text("---\nlane: build\n---\n\n# Task record\n", encoding="utf-8")
+            for by, rc in (("policy", 1), ("acting", 1), ("owner", 0)):
+                r = subprocess.run([sys.executable, str(ROOT / "scripts" / "ask.py"), "record", str(log)],
+                                   input=body.format(by=by), capture_output=True, text=True)
+                self.assertEqual(r.returncode, rc, (by, r.stdout))
+                if rc:
+                    self.assertIn("policy-answered-escalation", r.stdout)
+            self.assertIn("- answered-by: owner", log.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -29,7 +29,8 @@
   - D: Stop and split. Pros: honest scope. Cons: the item stalls for now.
 - raiser: product-manager
 - blocks: true
-- kind: red-team-skip
+- kind: prd-escalation
 - answer: D — stop; split REQ-02 out
+- answered-by: owner
 - round: 5
 - applies-to: 1

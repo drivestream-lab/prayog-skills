@@ -1,15 +1,19 @@
 skill: close-wave
-role: software-engineer
-produces: []
+role: tech-lead
+produces: [closeout]
 cases:
   - id: required-wave-close
     type: golden
     grader: deterministic
     inputs:
-      initiative_id: INIT-WS-001
-      spec_path: docs/spec/INIT-WS-001/spec.md
-      evidence_path: mandate-verify-bundle
+      item_id: INIT-SHOP-012
+      repo: acme/shop-api
+      wave: 1
+      work_manifest: docs/spec/INIT-SHOP-012/manifest.yaml
     required_properties:
+      - kind: artifact-path
+        artifact: closeout
+        path: docs/spec/{id}/closeout/W{wave}.md
       - kind: stamp-field
         field: skill
         equals: close-wave

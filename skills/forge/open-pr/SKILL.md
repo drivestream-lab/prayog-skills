@@ -2,7 +2,7 @@
 name: open-pr
 description: >-
   Open or update a ready pull request from a v3 handoff.forge baton
-  (prd, spec, or wave). Title + body-from the live artifact + includable.
+  (prd, spec, task, closeout or integrate). Title + body-from the live artifact + includable.
   Do not commit a pr-body.md. Orchestrators use ForgeClient instead.
 disable-model-invocation: true
 ---
@@ -31,7 +31,7 @@ gate**. Looking at papers happens on the branch before you run this skill.
 5. When **you** (human) run this skill: explicit user confirmation before
    mutate (chat yes / UI). Content skill recommendation is not authorization
    by itself. When the pin sets `authorization: automated` on the matching
-   `external-action` (`spec-pr-action`, `wave-pr-action`), **Gateflow
+   `external-action` (for example `spec-pr-action`), **Gateflow
    ForgeClient** may open/update the ready PR without interactive STOP —
    that path does not invoke this skill. This skill remains human-confirm.
 6. Tool-neutral Forge tooling (`gh`, REST, …) — examples only.
@@ -40,10 +40,11 @@ gate**. Looking at papers happens on the branch before you run this skill.
 
 1. The forge baton: `handoff.forge` in the manifest of the artifact the
    content skill validated — the live PRD (`docs/prd/{id}.md`) for
-   `prd-pr-action`, `docs/spec/{id}/review.md` for `spec-pr-action`; for
-   `wave-pr-action`, the `/close-wave` handoff
+   `prd-pr-action`, `docs/spec/{id}/review.md` for `spec-pr-action`, the
+   task record for `task-pr-action` (or, on a shortcut, the closeout), and
+   the closeout `docs/spec/{id}/closeout/W{wave}.md` for `closeout-pr-action`
 2. Pin node for the next `external-action` (`prd-pr-action`, `spec-pr-action`,
-   or `wave-pr-action`)
+   `task-pr-action`, `closeout-pr-action` or `integrate-pr-action`)
 3. Live artifact named by `forge.body-from` (compose the GitHub body;
    do not add a git file for it)
 
@@ -51,12 +52,15 @@ gate**. Looking at papers happens on the branch before you run this skill.
 
 1. Validate `handoff.forge` against pin `requires` and label policy.
 2. Ensure branch exists / matches readiness (without inventing policy).
-   For `wave-pr-action`, require `head_ref` and `base_ref` from the handoff
-   (wave branch → integration base).
+   For `task-pr-action`, `closeout-pr-action` and `integrate-pr-action`,
+   require `head_ref` and `base_ref` from the handoff: the task branch
+   `{kind}/{id}-{task}` → `feature/{id}` (on a shortcut, → the integration
+   branch); the closeout branch `{kind}/{id}-W{wave}` → `feature/{id}`;
+   `feature/{id}` → the integration branch.
 3. Create or update a **ready PR** (title, body from the live artifact).
 4. Apply `apply_labels`; remove `remove_labels` / obsolete projection labels
    per pin. Apply `revise_labels` (`prd/revised`, `spec/revised`,
-   `wave/revised`) **only when the PR already exists** — an update after
+   `wave/revised`, `integrate/revised`) **only when the PR already exists** — an update after
    review, which needs re-approval. Never on the first open: a new PR has
    nothing to re-approve (`revised-on-open`).
 5. Report PR URL; emit forge-step handoff using

@@ -66,8 +66,7 @@ ticket body or pull-request comment the person can open).
 |---|---|
 | contract-version | 3 |
 | skill | triage-item |
-| skill-version | 3.0.0-rc.7 |
-| profile | mandate or github |
+| skill-version | 3.0.0-rc.8 |
 | kind | the recorded kind |
 | repo | the repo that holds this item |
 | role | product-manager on **initiative** (meta). **tech-lead** on daily

@@ -6,8 +6,8 @@ Usage: receipt.py <gate> <id> [--repo DIR] [--kind KIND] [--pr N]
 
 A gate's receipt (contract `receipts`) is three facts on the repo the gate's
 pull request merged into:
-  attestation  the gate's attestation (attest.py) is the Approve review of the
-               merged pull request, on its merged head
+  attestation  the gate's attestation (attest.py) is on the merged pull request
+               (an Approve review body or a pull-request comment), on its merged head
   digests      every signed path still has the digest the attestation recorded
   dropped      nothing the gate drops (check.py's drop list) is still there
 
@@ -80,8 +80,9 @@ def fetch(gate: str, iid: str, repo: Path, pr: str | None) -> tuple[dict | None,
     nums = [pr] if pr else [str(p["number"]) for p in _gh(repo, "pr", "list", "--state", "merged", "--search", iid,
                                                        "--json", "number") or []]
     for n in nums:
-        view = _gh(repo, "pr", "view", n, "--json", "number,headRefOid,state,reviews") or {}
-        for rv in reversed(view.get("reviews") or []):
+        view = _gh(repo, "pr", "view", n, "--json", "number,headRefOid,state,reviews,comments") or {}
+        posts = (view.get("reviews") or []) + (view.get("comments") or [])  # records.attestation.location
+        for rv in reversed(posts):
             att = parse_attestation(rv.get("body") or "")
             if att and att.get("gate") == gate and att.get("item") == iid:
                 return att, view
@@ -99,6 +100,9 @@ def check(gate: str, iid: str, kind: str, repo: Path, att: dict | None, pr: dict
                    f"— repair: {fix}")
     digests = att.get("digests") if isinstance(att.get("digests"), dict) else {}
     for rel, want in digests.items():
+        art = pm.artifact_at(repo / rel)
+        if art and pm.contract()["artifacts"][art].get("drop-at") == gate and not (repo / rel).exists():
+            continue  # the gate signed it and dropped it in the same pull request (integrate: the closeouts)
         if not (repo / rel).exists():
             out.append(f"stale-receipt: {rel} is gone since the {gate} gate signed it — repair: {fix}")
         elif attest.digest(repo, rel) != want:

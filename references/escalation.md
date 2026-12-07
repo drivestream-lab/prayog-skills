@@ -27,8 +27,13 @@ Each loop's workflow node sets `loop.max-rounds` (5 for both lanes) and
 again at the cap, the judge does **not** loop: it asks the loop's owner the
 **escalation question** — asked like every question (`question-message.md`
 § Asking: the full body in the reply, the reply in chat, no question tool; the
-four choices below are its options; decision kinds
-`prd-escalation` for the PM, `spec-escalation` for the tech lead):
+four choices below are its options; the kind is the loop node's
+`loop.kind` — `prd-escalation` for the PM, `spec-escalation` for the tech
+lead). A question raised on a capped loop is an escalation of that kind
+whatever kind its record names (`bad-escalation-kind`), and only its owner
+answers it, in person — never an answer policy or whoever is acting
+(`answered-by: owner`; `policy-answered-escalation`). The stop comment that
+asks it mentions the team of the kind's `mention` decider.
 
 | Choice | When it fits | What follows |
 |---|---|---|

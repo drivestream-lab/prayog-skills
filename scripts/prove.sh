@@ -98,6 +98,11 @@ check "board_plan decides every ticket" "$PYTHON" -m unittest -q tests.test_boar
 check "rc.7 tickets: gate at a ref, board-plan interface, handoff, includable" "$PYTHON" -m unittest -q tests.test_rc7_tickets
 check "check.py: one check per node, text and JSON agree" "$PYTHON" -m unittest -q tests.test_check
 check "eval harness unit tests" "$PYTHON" -m unittest -q tests.test_eval_harness
+check "close side: closeout trace and actors, wave and integrate gates, escalation answered in person" "$PYTHON" -m unittest -q tests.test_close_side
+check "closeout_lint passes a complete wave" "$PYTHON" scripts/closeout_lint.py tests/fixtures/close-side/feature/shop-api/docs/spec/INIT-SHOP-012/closeout/W1.md
+check "check.py integrate passes when every wave has its closeout" "$PYTHON" scripts/check.py integrate INIT-SHOP-012 --repo tests/fixtures/close-side/feature/shop-api
+check "check.py wave refuses a repo whose wave_signoff is none" bash -c '! "$0" scripts/check.py wave INIT-SHOP-012 --repo tests/fixtures/close-side/feature/shop-api' "$PYTHON"
+check "closeout_lint passes a shortcut closeout on the task branch" "$PYTHON" scripts/closeout_lint.py tests/fixtures/close-side/shortcut/shop-api/docs/spec/BUG-031/closeout/W1.md
 check "eval planted defects stay lint-clean" "$PYTHON" -c "import sys,json,tempfile;sys.path[:0]=['scripts/eval','scripts'];import planted;from pathlib import Path;[planted.build(json.loads(p.read_text()),Path('.'),Path(tempfile.mkdtemp())) for p in sorted(Path('evals/planted').rglob('*.json')) if 'base' not in p.parts]"
 check "skill prompts are product-free" "$PYTHON" scripts/prove_product_free.py
 check "product-free guard fails a stack name in a skill prompt" bash -c '! "$0" scripts/prove_product_free.py tests/fixtures/tech-term' "$PYTHON"
