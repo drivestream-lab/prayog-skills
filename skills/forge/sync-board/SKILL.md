@@ -66,8 +66,12 @@ and say so.
    <meta>/docs/prd/{id}.md [--manifest <svc>/docs/spec/{id}/manifest.yaml
    --repo owner/name …] --reached <steps>` — fix every finding first.
 3. **Preflight.** Board binding (rule 3), hosting gate (rule 4).
-4. **Find.** For each planned ticket, search its repo's issues for the key
-   marker (`gh issue list --repo … --search "prayog-board: KEY in:body" --state all`).
+4. **Find.** For each planned ticket, list its repo's issues and match the key
+   marker in the body: `gh api "repos/{owner}/{repo}/issues?state=all&per_page=100"
+   --paginate --jq '.[] | select(.body // "" | contains("prayog-board: KEY")) | .number'`.
+   Never use issue search (`--search`): GitHub's search index lags behind
+   writes, so a re-run seconds later misses the ticket it just created and
+   duplicates it.
 5. **Authorize** (rule 5).
 6. **Apply.** Create the missing issues (title, body, labels from the plan); a
    wave issue becomes a sub-issue of the initiative issue. Add every issue to

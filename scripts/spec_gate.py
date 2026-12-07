@@ -56,6 +56,12 @@ def gate(repo: Path, iid: str) -> tuple[list[str], list[str]]:
     snap, clone = pm.approved_prd(repo, iid), pm.meta_clone_prd(repo, iid)
     if snap and clone and snap.read_text(encoding="utf-8") != clone.read_text(encoding="utf-8"):
         refuse.append("stale-prd: the approved PRD changed after grounding; re-run /ground-prd and the spec lane")
+    elif snap and clone is None:
+        g = repo / "docs" / "grounding" / iid / "report.md"
+        src = ((pm.manifest(g.read_text(encoding="utf-8"))[0] or {}).get("prd_source") or {}) if g.is_file() else {}
+        name = str(src.get("repo") or "?").split("/")[-1]
+        refuse.append(f"prd-source-unchecked: the meta clone {name} (grounding prd_source) is not beside this repo "
+                      f"with docs/prd/{iid}.md — clone it to ../{name} on its integration branch and re-run")
     for q in (repo / "docs" / "grounding" / iid / "questions.md", sdir / "questions.md"):
         if q.is_file():
             for b in pm.question_blocks(q.read_text(encoding="utf-8")):
