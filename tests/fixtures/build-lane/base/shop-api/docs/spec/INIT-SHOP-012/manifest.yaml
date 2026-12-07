@@ -1,0 +1,36 @@
+{
+  "apiVersion": "prayog/v1",
+  "kind": "WorkManifest",
+  "initiative": "INIT-SHOP-012",
+  "area": "search",
+  "work": [
+    {
+      "wave": 1,
+      "tasks": [
+        {
+          "id": "TSK-W1-01",
+          "title": "suggest endpoint",
+          "kind": "feature",
+          "implements": ["REQ-01", "REQ-02"],
+          "files": [
+            {"path": "src/api/routes.py", "action": "modify"},
+            {"path": "src/api/suggest.py", "action": "create"}
+          ],
+          "context": {"spec-sections": ["behaviour", "interfaces"], "code-paths": ["src/api/routes.py"]},
+          "depends_on": [],
+          "exit": {"criteria": ["TCS-01 and TCS-02 pass"], "proof": {"kind": "acceptance", "command": "run the acceptance tests", "expected": "all pass"}}
+        },
+        {
+          "id": "TSK-W1-02",
+          "title": "suggest cache",
+          "kind": "feature",
+          "implements": ["REQ-03"],
+          "files": [{"path": "src/api/cache.py", "action": "create"}],
+          "context": {"spec-sections": ["behaviour"], "code-paths": ["src/api/suggest.py"]},
+          "depends_on": ["TSK-W1-01"],
+          "exit": {"criteria": ["TCS-03 passes"], "proof": {"kind": "acceptance", "command": "run the acceptance tests", "expected": "all pass"}}
+        }
+      ]
+    }
+  ]
+}

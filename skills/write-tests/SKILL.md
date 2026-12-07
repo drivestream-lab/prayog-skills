@@ -4,7 +4,7 @@ description: >-
   Write this initiative's acceptance test cases from the spec and
   work-manifest, owned outside the coder: given / when / then at the
   service's boundary for every acceptance item and task proof. Writes
-  docs/spec/{id}/test-cases.md; /build-wave turns each case into a test
+  docs/spec/{id}/test-cases.md; /build-task turns each case into a test
   first. Use after write-spec, before review-spec. One skill for a person and
   an agent.
 disable-model-invocation: true
@@ -23,8 +23,8 @@ what happens, and what must be observed there — whatever kind of interface
 the spec defines (a call and its result, a message, a scheduled run, a file),
 and the state another caller can see. Cases never name
 modules, classes or functions: that is the build's design, not the test's.
-In the implement lane `/build-wave` turns each case into an executable test
-**first**, then writes the code; `/review-code` checks every case has a test
+In the build lane `/build-task` turns each case into an executable test
+**first**, then writes the code; `/review-change` checks every case has a test
 that matches it.
 
 Output (contract path, walk-time, dropped at the last wave):
@@ -107,8 +107,7 @@ Write these fields on `test-cases.md`. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | write-tests |
-| skill-version | 3.0.0-rc.7 |
-| profile | mandate or github |
+| skill-version | 3.0.0-rc.8 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | quality-engineer |

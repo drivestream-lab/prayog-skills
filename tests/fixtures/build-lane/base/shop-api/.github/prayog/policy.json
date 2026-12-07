@@ -1,0 +1,14 @@
+{
+  "org": "example-org",
+  "task_gate": "reviewed",
+  "independent": true,
+  "wave_signoff": "none",
+  "verified_label": "task/verified",
+  "guarded_paths": [{"path": ".github/", "deciders": ["rel-lead"]}],
+  "owners": [{"path": "*", "deciders": ["api-owner"]}, {"path": "src/api/", "deciders": ["api-owner", "cache-owner"]}],
+  "gates": {
+    "spec": {"decider_team": "shop-api-design", "deciders": ["tech-lead-a"], "attesters": []},
+    "wave": {"decider_team": "shop-api-design", "deciders": ["tech-lead-a"], "attesters": []},
+    "integrate": {"decider_team": "shop-release", "deciders": ["rel-lead"], "attesters": []}
+  }
+}

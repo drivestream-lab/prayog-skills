@@ -32,8 +32,8 @@ development_skills:
   - write-tests
   - triage-item
   - review-spec
-  - build-wave
-  - review-code
+  - build-task
+  - review-change
   - close-wave
   - sign-gate
   - check-stale

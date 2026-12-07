@@ -526,17 +526,43 @@ def prove_check_stale(text: str, errors: list[str]) -> None:
         fail("check-stale: missing attestation location approve-review-body", errors)
 
 
-def prove_review_code(text: str, errors: list[str]) -> None:
-    if not has_ci(text, "review-own-change"):
-        fail("review-code: missing refuse review-own-change", errors)
-    if not has_ci(text, "merge"):
-        fail("review-code: missing refuse merge", errors)
-    if "REVIEWERS" not in text:
-        fail("review-code: missing REVIEWERS", errors)
-    if not (has_ci(text, "base branch") or has_ci(text, "develop")):
-        fail("review-code: missing REVIEWERS from base branch", errors)
-    if "human-artifact" not in text or "learnings.yaml" not in text:
-        fail("review-code: LEARN clerk needs learnings.yaml and human-artifact", errors)
+def prove_build_task(text: str, errors: list[str]) -> None:
+    """The build lane's core skill (#108, #109, #142)."""
+    require_all("build-task", text, [
+        "## Sequence", "### Read scope", "check.py build-task", "task_lint.py plan", "receipt.py spec",
+        "docs/spec/{id}/tasks/{task}.md", "tests/acceptance/{id}/", "assignee", "`hold`", "single-task shortcut",
+        "grown-shortcut", "feature/{id}", "task/verified", "autonomy.verify", "verifiers", "verify_independent",
+        "evaluator removes it", "/sync-board", "who (human or agent) and when", "never refuses because of who",
+        "Fix-and-resume", "stop record", "NEXT", "team's handle", "| act | code |", "| actor-type |",
+        "| role | software-engineer |", "## End of run",
+    ], errors, label="build-task")
+
+
+def prove_review_change(text: str, errors: list[str]) -> None:
+    """The build lane's review helper (#110): findings only, never one's own change."""
+    require_all("review-change", text, [
+        "not-independent", "Findings only", "never approves", "COMMENT", "REQ", "TCS", "task record",
+        "two-axis-review", "Load only the task's context", "learnings.yaml", "human-artifact", "task/verified",
+        "never refuses because of who", "Fix-and-resume", "act: review",
+    ], errors, label="review-change")
+    if "APPROVE" in text and "Never submit `APPROVE`" not in text:
+        fail("review-change: must never submit an approving review", errors)
+
+
+def prove_no_retired(errors: list[str]) -> None:
+    """#119: no shipped prompt, profile or doc names a retired skill or node (skills pending a rewrite aside)."""
+    from prove_contract import RETIRED
+    # wave-pr-action joins once the forge skills that still name it are rewritten with close-wave
+    retired = [n for n in RETIRED if n != "wave-pr-action"]
+    pending = {ROOT / "skills" / n for n in PENDING["rewrite"]}
+    files = [p for p in sorted((ROOT / "skills").rglob("*.md")) if not any(p.is_relative_to(d) for d in pending)]
+    files += sorted((ROOT / "profiles").glob("*.yaml")) + sorted((ROOT / "references").glob("*.md"))
+    files += [ROOT / "README.md"] + sorted((ROOT / "docs").rglob("*.md"))
+    for p in files:
+        text = p.read_text(encoding="utf-8")
+        for name in retired:
+            if re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text):
+                fail(f"{p.relative_to(ROOT)}: names the retired {name}", errors)
 
 
 def prove_reference(rel: str, needles: list[str], errors: list[str]) -> None:
@@ -783,8 +809,11 @@ def main() -> int:
         prove_sign_gate(texts["sign-gate"], errors)
     if "check-stale" in texts:
         prove_check_stale(texts["check-stale"], errors)
-    if "review-code" in texts:
-        prove_review_code(texts["review-code"], errors)
+    if "build-task" in texts:
+        prove_build_task(texts["build-task"], errors)
+    if "review-change" in texts:
+        prove_review_change(texts["review-change"], errors)
+    prove_no_retired(errors)
     if "write-tests" in texts:
         prove_write_tests(texts["write-tests"], errors)
     if "run-readiness" in texts:
@@ -842,8 +871,8 @@ def main() -> int:
             "write-spec",
             "write-tests",
             "review-spec",
-            "build-wave",
-            "review-code",
+            "build-task",
+            "review-change",
             "close-wave",
             "eval-skill",
             "review-learnings",

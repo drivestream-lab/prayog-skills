@@ -1,0 +1,24 @@
+skill: review-change
+role: code-reviewer
+cases:
+  - id: findings-on-task-pr
+    type: golden
+    grader: deterministic
+    inputs:
+      initiative_id: INIT-WS-001
+      task: TSK-W1-01
+      pull_request: task pull request into feature/INIT-WS-001
+    required_properties:
+      - kind: stamp-field
+        field: skill
+        equals: review-change
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: stamp-field
+        field: act
+        equals: review
+      - kind: section
+        name: findings
+      - kind: decision
+        handoff: build-task
