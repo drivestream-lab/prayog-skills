@@ -219,8 +219,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 |---|---|
 | contract-version | 3 |
 | skill | write-outline |
-| skill-version | 3.0.0-rc.7 |
-| profile | mandate or github |
+| skill-version | 3.0.0-rc.8 |
 | kind | initiative (or the recorded kind) |
 | repo | the meta repo that holds the outline |
 | role | product-manager |

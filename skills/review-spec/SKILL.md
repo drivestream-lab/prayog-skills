@@ -171,8 +171,7 @@ Write these fields on `review.md`. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | review-spec |
-| skill-version | 3.0.0-rc.7 |
-| profile | mandate or github |
+| skill-version | 3.0.0-rc.8 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |

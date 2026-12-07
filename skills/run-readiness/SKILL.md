@@ -291,7 +291,6 @@ counts, handover, comparison, recommendation with numbered reasons),
 | contract-version | 3 |
 | skill | run-readiness |
 | skill-version | 3.0.0-rc.8 |
-| profile | mandate or github |
 | kind | a contract kind (`initiative` on this walk). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |

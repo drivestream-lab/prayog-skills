@@ -6,8 +6,8 @@ description: >-
   records who coded, reviewed and verified each task (human or agent) and
   names the leftover risk, then open the closeout pull request into the
   feature branch. On a single-task shortcut it writes the closeout on the task
-  branch before the task pull request opens. Use after the wave's last task
-  gate. One skill for a person and an agent.
+  branch before the task pull request opens. Use after the wave's last
+  task gate (build-task → review-change → task). One skill for a person and an agent.
 disable-model-invocation: true
 ---
 
@@ -142,8 +142,8 @@ tickets on the forge. Never other items' papers or agent transcripts
 
 ## Stop
 
-A stop is never silent, and never a refusal to work for someone because of
-their persona (fluid roles: anyone may run this skill; only independence and
+Follow `prayog-skills/references/stop.md`. A stop is never silent, and never
+a refusal to work for someone because of their persona (fluid roles: anyone may run this skill; only independence and
 autonomy limit who signs, reviews or verifies). When a finding needs someone
 else — an open escalation, a broken receipt, an unverified task, `hold`:
 

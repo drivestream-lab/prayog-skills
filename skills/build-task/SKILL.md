@@ -132,7 +132,7 @@ not check how they verified.
 
 When this skill stops (a missing receipt, a grown shortcut, an escalation, a
 proof or check finding you cannot fix inside the task), it does three things
-([references/stop.md](references/stop.md)):
+(`prayog-skills/references/stop.md`):
 
 1. **A comment** on the task pull request (or the task ticket when there is
    no pull request yet) with the finding, a `NEXT` line naming the fix and the

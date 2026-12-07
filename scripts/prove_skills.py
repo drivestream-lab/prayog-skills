@@ -564,8 +564,7 @@ def prove_review_change(text: str, errors: list[str]) -> None:
 def prove_no_retired(errors: list[str]) -> None:
     """#119: no shipped prompt, profile or doc names a retired skill or node (skills pending a rewrite aside)."""
     from prove_contract import RETIRED
-    # wave-pr-action joins once the forge skills that still name it are rewritten with close-wave
-    retired = [n for n in RETIRED if n != "wave-pr-action"]
+    retired = list(RETIRED)
     pending = {ROOT / "skills" / n for n in PENDING["rewrite"]}
     files = [p for p in sorted((ROOT / "skills").rglob("*.md")) if not any(p.is_relative_to(d) for d in pending)]
     files += sorted((ROOT / "profiles").glob("*.yaml")) + sorted((ROOT / "references").glob("*.md"))

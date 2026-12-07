@@ -324,7 +324,7 @@ the actor, its type and, for an agent, the model.
 
 ## Stop
 
-A refusal is a stop, never silence. Post a comment on the pull request with
+Follow `prayog-skills/references/stop.md`. A refusal is a stop, never silence. Post a comment on the pull request with
 each finding and its fix, mentioning the decider team's handle from governance
 (the integrate gate's: the kind's integrate decider). Write the stop record in
 that comment as a fenced `yaml` block with the `records.stop` fields (`item`,
