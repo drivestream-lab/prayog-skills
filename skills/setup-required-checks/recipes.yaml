@@ -1,0 +1,148 @@
+# Toolchain recipes for setup-required-checks.
+#
+# Data, not policy: the programme's governance names the checks
+# (repos.<repo>.required_checks); the team picks the tool behind each name.
+# These are starting points the skill offers, keyed by the toolchain it
+# detects from the repo's manifest files. `profiles` maps a harness profile to
+# the toolchain to try first; the manifest files always win.
+#
+# Each purpose lists options; the first is the recommendation. `run` is the
+# step command; `setup` is the setup action the job uses first.
+
+profiles:
+  python-backend: python
+  nextjs-frontend: node
+  terraform-iac: terraform
+  flink: jvm
+  android-kotlin: android
+  ios-swift: swift
+  rust-device: rust
+  edge-agent: detect
+  edge-inference-engine: detect
+  meta-pm: docs
+
+detect:
+  python: [pyproject.toml, setup.cfg, requirements.txt]
+  node: [package.json]
+  terraform: ["*.tf"]
+  jvm: [pom.xml, build.gradle, build.gradle.kts]
+  android: [app/build.gradle, app/build.gradle.kts]
+  swift: [Package.swift, "*.xcodeproj"]
+  rust: [Cargo.toml]
+  go: [go.mod]
+  docs: ["docs/**/*.md"]
+
+toolchains:
+  python:
+    setup: actions/setup-python@v5 (python-version from pyproject requires-python)
+    install: pip install -e '.[dev]' (or the repo's lock tool)
+    purposes:
+      tests:
+        - { tool: pytest, run: "pytest -q" }
+      lint:
+        - { tool: ruff, run: "ruff check ." }
+        - { tool: flake8, run: "flake8" }
+      format:
+        - { tool: ruff format, run: "ruff format --check ." }
+        - { tool: black, run: "black --check ." }
+      types:
+        - { tool: mypy, run: "mypy src" }
+      security-scan:
+        - { tool: bandit, run: "bandit -r src -q" }
+        - { tool: pip-audit, run: "pip-audit" }
+  node:
+    setup: actions/setup-node@v4 (node-version from .nvmrc or engines)
+    install: npm ci
+    purposes:
+      tests:
+        - { tool: the package's test script, run: "npm test -- --ci" }
+      lint:
+        - { tool: eslint, run: "npm run lint" }
+      types:
+        - { tool: tsc, run: "npx tsc --noEmit" }
+      build:
+        - { tool: the package's build script, run: "npm run build" }
+      security-scan:
+        - { tool: npm audit, run: "npm audit --audit-level=high" }
+  terraform:
+    setup: hashicorp/setup-terraform@v3
+    install: terraform init -backend=false
+    purposes:
+      format:
+        - { tool: terraform fmt, run: "terraform fmt -check -recursive" }
+      validate:
+        - { tool: terraform validate, run: "terraform validate" }
+      lint:
+        - { tool: tflint, run: "tflint --recursive" }
+      security-scan:
+        - { tool: checkov, run: "checkov -d ." }
+        - { tool: trivy config, run: "trivy config ." }
+  jvm:
+    setup: actions/setup-java@v4 (distribution temurin, the repo's java version)
+    install: ""
+    purposes:
+      tests:
+        - { tool: maven, run: "mvn -B verify" }
+        - { tool: gradle, run: "./gradlew test" }
+      lint:
+        - { tool: spotless, run: "mvn -B spotless:check" }
+      security-scan:
+        - { tool: OWASP dependency-check, run: "mvn -B org.owasp:dependency-check-maven:check" }
+  android:
+    setup: actions/setup-java@v4 (temurin 17)
+    install: ""
+    purposes:
+      tests:
+        - { tool: gradle unit tests, run: "./gradlew testDebugUnitTest" }
+      lint:
+        - { tool: android lint, run: "./gradlew lintDebug" }
+        - { tool: detekt, run: "./gradlew detekt" }
+      format:
+        - { tool: ktlint, run: "./gradlew ktlintCheck" }
+  swift:
+    setup: runs-on macos-latest
+    install: ""
+    purposes:
+      tests:
+        - { tool: swift test, run: "swift test" }
+        - { tool: xcodebuild, run: "xcodebuild test -scheme <scheme> -destination 'platform=iOS Simulator,name=iPhone 15'" }
+      lint:
+        - { tool: swiftlint, run: "swiftlint --strict" }
+  rust:
+    setup: dtolnay/rust-toolchain@stable (components clippy, rustfmt)
+    install: ""
+    purposes:
+      tests:
+        - { tool: cargo test, run: "cargo test --all-features" }
+      lint:
+        - { tool: clippy, run: "cargo clippy --all-targets -- -D warnings" }
+      format:
+        - { tool: rustfmt, run: "cargo fmt --check" }
+      security-scan:
+        - { tool: cargo-audit, run: "cargo audit" }
+  go:
+    setup: actions/setup-go@v5 (go-version-file go.mod)
+    install: ""
+    purposes:
+      tests:
+        - { tool: go test, run: "go test ./..." }
+      lint:
+        - { tool: golangci-lint, run: "golangci-lint run" }
+      security-scan:
+        - { tool: govulncheck, run: "govulncheck ./..." }
+  docs:
+    setup: ""
+    install: ""
+    purposes:
+      lint:
+        - { tool: markdownlint, run: "npx markdownlint-cli2 '**/*.md'" }
+
+# Map a check name to a purpose when the name says it. Anything else: ask.
+names:
+  tests: [test, tests, unit, proof, pytest, unit-tests]
+  lint: [lint, linter, eslint, ruff, clippy, swiftlint]
+  format: [format, fmt, style]
+  types: [types, typecheck, type-check, mypy, tsc]
+  build: [build, compile]
+  validate: [validate]
+  security-scan: [security, security-scan, sast, bandit, audit, vuln, vulnerability]

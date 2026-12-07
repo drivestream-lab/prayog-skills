@@ -212,6 +212,12 @@ check "questions_lint fails bad-no-pros" bash -c '! "$0" scripts/questions_lint.
 check "questions_lint fails bad-one-option" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-one-option.md' "$PYTHON"
 check "questions_lint fails bad-short" bash -c '! "$0" scripts/questions_lint.py tests/fixtures/questions/bad-short.md' "$PYTHON"
 
+# rc.8 — skills catalog: enabler and curated community skills
+check "scripts/prove_community.py is executable" test -x scripts/prove_community.py
+check "curated community skills match their provenance record" "$PYTHON" scripts/prove_community.py
+check "scripts/required_checks.py is executable" test -x scripts/required_checks.py
+check "skills catalog: required checks wiring and community provenance" "$PYTHON" -m unittest -q tests.test_skills_catalog
+
 # rc.2 — human guide (not Cursor-only)
 check "docs/guide.md exists" test -f docs/guide.md
 check "docs/guide.md names Claude Code" grep -q "Claude Code" docs/guide.md

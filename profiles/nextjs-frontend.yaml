@@ -42,6 +42,7 @@ development_skills:
   - check-stale
   - eval-skill
   - review-learnings
+  - setup-required-checks
 
 forge_skills:
   - commit-workspace

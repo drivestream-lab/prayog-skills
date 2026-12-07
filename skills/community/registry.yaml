@@ -1,0 +1,80 @@
+# Curated community skills: provenance record.
+#
+# Policy: docs/community-skills.md. scripts/prove_community.py checks every
+# entry: the license is on the allow list, the pin is a full commit, every
+# vendored file is byte-for-byte the upstream blob (git blob id), the upstream
+# LICENSE travels with it, and the skill folder is mountable by name.
+#
+# Fields
+#   name         the skill folder under skills/community/ (and the mount name)
+#   mode         vendor   upstream files copied verbatim, used as the skill
+#                wrapper  our SKILL.md over verbatim upstream files
+#   upstream     repo (owner/name), tag, commit (the full sha the tag pointed
+#                at when reviewed), license (SPDX id), url
+#   files        {local path under the skill folder: upstream path}
+#   blobs        {local path: git blob id of the upstream file at commit}
+#   review       reviewed (date), by (team), gate_neutral, notes
+#   status       active | deprecated (removed in the next release)
+
+schema_version: 1
+license_allow: [MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC]
+
+skills:
+  - name: test-driven-development
+    mode: vendor
+    upstream:
+      repo: obra/superpowers
+      tag: v7.0.2
+      commit: 22f0b463e7a5e579904dd6211a520321035526f7
+      license: MIT
+      url: https://github.com/obra/superpowers/tree/v7.0.2/skills/test-driven-development
+    files:
+      SKILL.md: skills/test-driven-development/SKILL.md
+      writing-good-tests.md: skills/test-driven-development/writing-good-tests.md
+      LICENSE: LICENSE
+    blobs:
+      SKILL.md: 46838cc9e893c06259e3bdad0fc2425b36242f15
+      writing-good-tests.md: d3c4482fd30b4f9084bb61545fe73939a7502c28
+      LICENSE: abf0390320aa14406af7a520b9b0739fdda9bf08
+    review:
+      reviewed: 2026-12-07
+      by: skills maintainers
+      gate_neutral: true
+      notes: >-
+        Self-contained red-green-refactor discipline (no tool calls, no
+        network, no forge acts). Fits the build lane: write-tests decides
+        what is tested, build-task turns each case into a failing test first;
+        this skill keeps that loop honest. Its examples name one stack; the
+        rule is stack-neutral. One prose mention of another upstream skill
+        is not needed to use it.
+    status: active
+
+  - name: two-axis-review
+    mode: wrapper
+    upstream:
+      repo: mattpocock/skills
+      tag: v1.3.2
+      commit: d1478fcb140db0b93c0c8df17bcfd311844749d0
+      license: MIT
+      url: https://github.com/mattpocock/skills/tree/v1.3.2/skills/engineering/code-review
+    files:
+      upstream/code-review.md: skills/engineering/code-review/SKILL.md
+      upstream/LICENSE: LICENSE
+    blobs:
+      upstream/code-review.md: 83183e0ad36fd0eef25d37c7e483284b7e34c1f0
+      upstream/LICENSE: f1dd2c09108dde1a5f56097cee8461b3ea834499
+    review:
+      reviewed: 2026-12-07
+      by: skills maintainers
+      gate_neutral: true
+      notes: >-
+        Wrapped, not vendored as-is: upstream asks for its own tracker setup
+        skill, and has no rule against approving. The wrapper drops the setup
+        step, points the Spec axis at the item's spec and task record, and
+        makes the skill findings-only (no approval, no gate, no label), so it
+        cannot stand in for review-change or policy-review. Chosen over
+        obra/superpowers requesting-code-review (tied to that pack's plan
+        files and sub-agent flow) and addyosmani/agent-skills
+        code-review-and-quality (tells the reviewer to approve, which would
+        act on a gate).
+    status: active

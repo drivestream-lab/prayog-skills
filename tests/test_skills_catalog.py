@@ -1,0 +1,240 @@
+"""Skills catalog: the setup-required-checks enabler and curated community skills."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import prove_community  # noqa: E402
+import required_checks  # noqa: E402
+
+LOCK = required_checks.load_lock()
+GOVERNANCE = {
+    "repos": {
+        "shop-api": {
+            "stack": "python-backend",
+            "required_checks": {"integration": ["tests", "security-scan"], "release": ["tests"]},
+        }
+    }
+}
+GOOD = """
+name: ci
+on:
+  pull_request:
+    branches: [develop, main, 'feature/**']
+  merge_group:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps: [{run: run-the-tests}]
+  security-scan:
+    runs-on: ubuntu-latest
+    steps: [{run: run-the-scan}]
+"""
+
+
+def run(files: dict[str, str], governance: dict | None = None, repo: str = "shop-api",
+        overrides: dict | None = None) -> dict:
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, body in files.items():
+            (Path(tmp) / name).write_text(textwrap.dedent(body), encoding="utf-8")
+        jobs = required_checks.load_workflows(Path(tmp))
+    return required_checks.check(governance or GOVERNANCE, repo, jobs, LOCK, overrides or {})
+
+
+def codes(result: dict) -> set[str]:
+    return {f["code"] for f in result["findings"]}
+
+
+class RequiredChecksTest(unittest.TestCase):
+    def test_good_wiring_passes(self) -> None:
+        result = run({"ci.yml": GOOD})
+        self.assertEqual(result["verdict"], "PASS", result)
+        self.assertEqual(result["checks"], {"integration": ["tests", "security-scan"], "release": ["tests"]})
+        self.assertEqual(result["warnings"], [])
+
+    def test_missing_check(self) -> None:
+        body = GOOD.replace("  security-scan:\n    runs-on: ubuntu-latest\n    steps: [{run: run-the-scan}]\n", "")
+        self.assertEqual(codes(run({"ci.yml": body})), {"missing-check"})
+
+    def test_job_not_on_pull_request(self) -> None:
+        body = GOOD.replace("pull_request:\n    branches: [develop, main, 'feature/**']", "push:")
+        self.assertIn("missing-check", codes(run({"ci.yml": body})))
+
+    def test_not_on_branch(self) -> None:
+        body = GOOD.replace("[develop, main, 'feature/**']", "[main]")
+        self.assertEqual(codes(run({"ci.yml": body})), {"not-on-branch"})
+
+    def test_branch_override(self) -> None:
+        body = GOOD.replace("[develop, main, 'feature/**']", "[dev, main]")
+        self.assertEqual(codes(run({"ci.yml": body})), {"not-on-branch"})
+        self.assertEqual(run({"ci.yml": body}, overrides={"integration": "dev"})["verdict"], "PASS")
+
+    def test_negated_branch_filter(self) -> None:
+        body = GOOD.replace("[develop, main, 'feature/**']", "['**', '!develop']")
+        self.assertEqual(codes(run({"ci.yml": body})), {"not-on-branch"})
+
+    def test_job_if_can_skip(self) -> None:
+        body = GOOD.replace("  tests:\n", "  tests:\n    if: github.actor != 'bot'\n")
+        self.assertEqual(codes(run({"ci.yml": body})), {"can-skip"})
+
+    def test_continue_on_error(self) -> None:
+        body = GOOD.replace("steps: [{run: run-the-tests}]", "steps: [{run: run-the-tests, continue-on-error: true}]")
+        self.assertEqual(codes(run({"ci.yml": body})), {"always-passes"})
+
+    def test_matrix_name(self) -> None:
+        body = GOOD.replace("  tests:\n", "  tests:\n    strategy: {matrix: {v: [a, b]}}\n")
+        self.assertEqual(codes(run({"ci.yml": body})), {"matrix-name"})
+
+    def test_needs_without_always_is_refused(self) -> None:
+        body = GOOD.replace("  tests:\n", "  unit:\n    runs-on: ubuntu-latest\n    steps: [{run: x}]\n  tests:\n    needs: [unit]\n")
+        self.assertEqual(codes(run({"ci.yml": body})), {"skip-on-failed-needs"})
+
+    def test_needs_with_always_passes_with_warning(self) -> None:
+        body = GOOD.replace("  tests:\n", "  unit:\n    runs-on: ubuntu-latest\n    steps: [{run: x}]\n"
+                            "  tests:\n    needs: [unit]\n    if: always()\n")
+        result = run({"ci.yml": body})
+        self.assertEqual(result["verdict"], "PASS", result)
+        self.assertIn("needs-result", {w["code"] for w in result["warnings"]})
+
+    def test_reserved_job_name(self) -> None:
+        body = GOOD + "  policy-gate:\n    runs-on: ubuntu-latest\n    steps: [{run: exit 0}]\n"
+        self.assertEqual(codes(run({"ci.yml": body})), {"reserved-name"})
+
+    def test_generated_policy_workflow_is_exempt(self) -> None:
+        policy = "on: pull_request_target\njobs:\n  policy-gate:\n    runs-on: ubuntu-latest\n    steps: [{run: x}]\n"
+        self.assertEqual(run({"ci.yml": GOOD, "policy.yml": policy})["verdict"], "PASS")
+
+    def test_reserved_required(self) -> None:
+        gov = {"repos": {"shop-api": {"required_checks": {"integration": ["policy-gate"]}}}}
+        self.assertEqual(codes(run({"ci.yml": GOOD}, governance=gov)), {"reserved-required"})
+
+    def test_unknown_repo_and_role(self) -> None:
+        self.assertEqual(codes(run({"ci.yml": GOOD}, repo="shop-web")), {"unknown-repo"})
+        gov = {"repos": {"shop-api": {"required_checks": {"staging": ["tests"]}}}}
+        self.assertEqual(codes(run({"ci.yml": GOOD}, governance=gov)), {"unknown-role"})
+
+    def test_duplicate_check(self) -> None:
+        other = "on: pull_request\njobs:\n  quick:\n    name: tests\n    runs-on: ubuntu-latest\n    steps: [{run: exit 0}]\n"
+        self.assertEqual(codes(run({"ci.yml": GOOD, "quick.yml": other})), {"duplicate-check"})
+
+    def test_pull_request_target(self) -> None:
+        body = GOOD.replace("  merge_group:\n", "  merge_group:\n  pull_request_target:\n")
+        self.assertIn("pull-request-target", codes(run({"ci.yml": body})))
+
+    def test_dynamic_name(self) -> None:
+        body = GOOD.replace("  tests:\n", "  t:\n    name: ${{ github.workflow }}-x\n")
+        self.assertEqual(codes(run({"ci.yml": body})), {"dynamic-name"})
+
+    def test_paths_filter_and_merge_group_warn(self) -> None:
+        body = GOOD.replace("  merge_group:\n", "").replace("'feature/**']", "'feature/**']\n    paths: ['src/**']")
+        result = run({"ci.yml": body})
+        self.assertEqual(result["verdict"], "PASS")
+        self.assertEqual({w["code"] for w in result["warnings"]}, {"paths-filter", "merge-group"})
+
+    def test_cli_exit_codes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            wf = Path(tmp) / "wf"
+            wf.mkdir()
+            (wf / "ci.yml").write_text(GOOD, encoding="utf-8")
+            gov = Path(tmp) / "governance.yaml"
+            gov.write_text(yaml.safe_dump(GOVERNANCE), encoding="utf-8")
+            script = str(ROOT / "scripts" / "required_checks.py")
+            ok = subprocess.run([sys.executable, script, "--governance", str(gov), "--repo", "shop-api",
+                                 "--workflows", str(wf)], capture_output=True, text=True)
+            self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+            self.assertIn("next:", ok.stdout)
+            bad = subprocess.run([sys.executable, script, "--governance", str(gov), "--repo", "nope",
+                                  "--workflows", str(wf)], capture_output=True, text=True)
+            self.assertEqual(bad.returncode, 1)
+            self.assertIn("fix:", bad.stdout)
+            usage = subprocess.run([sys.executable, script, "--governance", str(gov), "--repo", "shop-api",
+                                    "--workflows", str(Path(tmp) / "absent")], capture_output=True, text=True)
+            self.assertEqual(usage.returncode, 2)
+
+
+class SetupRequiredChecksSkillTest(unittest.TestCase):
+    def test_skill_is_flat_stamped_and_on_app_profiles(self) -> None:
+        text = (ROOT / "skills" / "setup-required-checks" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("name: setup-required-checks", text)
+        self.assertIn("| skill-version | 3.0.0-rc.8 |", text)
+        self.assertIn("scripts/required_checks.py", text)
+        for profile in sorted((ROOT / "profiles").glob("*.yaml")):
+            data = yaml.safe_load(profile.read_text(encoding="utf-8"))
+            with self.subTest(profile=profile.stem):
+                if "development_skills" in data:
+                    self.assertIn("setup-required-checks", data["development_skills"])
+
+    def test_recipes_cover_every_profile(self) -> None:
+        recipes = yaml.safe_load((ROOT / "skills" / "setup-required-checks" / "recipes.yaml").read_text())
+        for profile in sorted((ROOT / "profiles").glob("*.yaml")):
+            with self.subTest(profile=profile.stem):
+                chain = recipes["profiles"].get(profile.stem)
+                self.assertIsNotNone(chain)
+                self.assertTrue(chain == "detect" or chain in recipes["toolchains"])
+        for chain in recipes["detect"]:
+            self.assertIn(chain, recipes["toolchains"])
+
+
+class CommunitySkillsTest(unittest.TestCase):
+    def test_tree_matches_registry(self) -> None:
+        self.assertEqual(prove_community.prove(ROOT), [])
+
+    def test_each_curated_skill_mounts_by_name(self) -> None:
+        """launchpad finds a community skill at skills/**/{name}/SKILL.md in the pinned source."""
+        reg = yaml.safe_load((ROOT / "skills" / "community" / "registry.yaml").read_text())
+        self.assertGreaterEqual(len(reg["skills"]), 2)
+        for entry in reg["skills"]:
+            name = entry["name"]
+            hits = [p for p in ROOT.glob(f"skills/**/{name}/SKILL.md") if p.parent.name == name]
+            self.assertEqual(len(hits), 1, name)
+
+    def _copy(self) -> Path:
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        shutil.copytree(ROOT / "skills", tmp / "skills")
+        return tmp
+
+    def test_edited_vendored_file_fails(self) -> None:
+        root = self._copy()
+        md = root / "skills" / "community" / "test-driven-development" / "SKILL.md"
+        md.write_text(md.read_text(encoding="utf-8") + "\nlocal edit\n", encoding="utf-8")
+        self.assertTrue(any("differs from upstream blob" in e for e in prove_community.prove(root)))
+
+    def test_unlisted_folder_fails(self) -> None:
+        root = self._copy()
+        (root / "skills" / "community" / "stray").mkdir()
+        self.assertTrue(any("no registry entry" in e for e in prove_community.prove(root)))
+
+    def test_license_not_allowed_fails(self) -> None:
+        root = self._copy()
+        reg_path = root / "skills" / "community" / "registry.yaml"
+        reg = yaml.safe_load(reg_path.read_text())
+        reg["skills"][0]["upstream"]["license"] = "GPL-3.0-only"
+        reg["skills"][1]["upstream"]["commit"] = "v1.3.2"
+        reg["skills"][1]["review"]["gate_neutral"] = False
+        reg_path.write_text(yaml.safe_dump(reg), encoding="utf-8")
+        errors = prove_community.prove(root)
+        self.assertTrue(any("not on license_allow" in e for e in errors))
+        self.assertTrue(any("full 40-character sha" in e for e in errors))
+        self.assertTrue(any("gate_neutral" in e for e in errors))
+
+    def test_nested_skill_md_fails(self) -> None:
+        root = self._copy()
+        up = root / "skills" / "community" / "two-axis-review" / "upstream"
+        shutil.copy(up / "code-review.md", up / "SKILL.md")
+        self.assertTrue(any("nested" in e for e in prove_community.prove(root)))
+
+
+if __name__ == "__main__":
+    unittest.main()

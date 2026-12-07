@@ -11,6 +11,9 @@ Scans skills/**/SKILL.md, skills/**/references/*.md and references/*.md
     forge commands from references/forge-reads.md
   - a real initiative id (INIT-<PROG>-<nnn>) other than the placeholder
     programme XXX (INIT-XXX-001 …) or an elided id (INIT-…)
+Vendored community files (skills/community/registry.yaml `files`) are
+verbatim upstream text, pinned by blob id in prove_community.py; the prompt
+scans skip them. A wrapper's own SKILL.md is scanned like any skill.
 And it scans everything the repo ships (docs, changelog, scripts, tests,
 fixtures, evals) for tests/programme-terms.txt: our own throwaway test
 programmes never appear in what we ship.
@@ -27,9 +30,12 @@ INIT = re.compile(r"\bINIT-([A-Z][A-Z0-9]*)-\d{3}\b")
 
 
 def prompt_files(root: Path) -> list[Path]:
+    from prove_community import vendored_paths
+
+    vendored = vendored_paths(root)
     out = []
     for p in sorted(root.glob("skills/**/*.md")):
-        if "evals" in p.parts:
+        if "evals" in p.parts or p in vendored:
             continue
         if p.name == "SKILL.md" or "references" in p.parts:
             out.append(p)
