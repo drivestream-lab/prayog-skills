@@ -27,7 +27,7 @@ CASES = [  # node, id, repo, verdict
     ("spec", "INIT-FX-030", BASE / "fx-api", "PASS"),
 ]
 KEYS = {"schema_version", "node", "kind", "id", "validator", "verdict", "findings", "outcome", "handoff", "next",
-        "drop", "accepted_risks"}
+        "drop", "accepted_risks", "warnings"}
 
 
 def run(*args: str) -> subprocess.CompletedProcess:

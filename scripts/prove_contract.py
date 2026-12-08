@@ -1022,10 +1022,11 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
             set((gh.get("provenance") or {}).get("events") or []) != trig:
         fail("github.provenance: github-actions[bot] from the evaluator on its trusted events", errors)
     if (gh.get("decider_source") or {}).get("default") != "policy-json" or \
-            (gh.get("policy_json") or {}).get("read_at") != "base-ref" or \
-            not {"org", "task_gate", "independent", "gates", "agents", "autonomy", "verifiers", "kind_flows"} \
+            (gh.get("policy_json") or {}).get("read_at") != "the commit the evaluator runs from" or \
+            not {"schema_version", "org", "task_gate", "independent", "gates", "agents", "autonomy", "verifiers", "kind_flows"} \
             <= set((gh.get("policy_json") or {}).get("shape") or {}):
-        fail("github.decider_source defaults to policy.json, read at the base ref, with org, task_gate, independent, "
+        fail("github.decider_source defaults to policy.json, read at the commit the evaluator runs from, with "
+             "schema_version, org, task_gate, independent, "
              "gates, agents, autonomy, verifiers, kind_flows", errors)
     for role in ("integration", "release"):
         if "policy-audit" not in ((((gh.get("rulesets") or {}).get("roles") or {}).get(role) or {}).get("checks") or []):

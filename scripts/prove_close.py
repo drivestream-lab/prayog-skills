@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -30,6 +31,12 @@ def main() -> int:
         shutil.copytree(FIXTURE / "meta", work / "meta")
         repo = work / "repo"
         meta = work / "meta"
+        (repo / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
+        for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.email=p@p", "-c", "user.name=p", "commit", "-qm", "f"]):
+            subprocess.run(["git", "-C", str(repo), *cmd], check=True, capture_output=True)
+        cache = repo / "tests" / "acceptance" / "INIT-FOLD-001" / "__pycache__" / "test_retry.pyc"
+        cache.parent.mkdir()
+        cache.write_bytes(b"ignored")  # ignored build output: never folded, removed with the drop
         item = "INIT-FOLD-001"
         other = "INIT-OTHER"
         manifest = repo / "docs" / "spec" / item / "manifest.yaml"
@@ -43,6 +50,8 @@ def main() -> int:
             fail("folded item spec dir still on the integration branch", errors)
         if (repo / "tests" / "acceptance" / item).exists():
             fail("folded item acceptance dir still on the integration branch", errors)
+        if (repo / "tests" / "acceptance" / "payments" / "__pycache__").exists():
+            fail("the fold moved an untracked __pycache__ file", errors)
         folded = repo / "tests" / "acceptance" / "payments" / "test_retry.py"
         if not folded.is_file():
             fail(f"missing folded domain test {folded}", errors)

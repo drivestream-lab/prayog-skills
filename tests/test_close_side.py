@@ -277,7 +277,19 @@ class GateTest(unittest.TestCase):
         edit_manifest(w1, lambda m: m.update(learnings=[{"skill": "build-task"}]))
         self.assertIn("bad-learning", codes(closeout_lint.lint(w1)))
         edit_manifest(w1, lambda m: m.pop("learnings"))
+        # #172 PB-J1: learnings became required mid rc.8 (stamp.since closeout.learnings): a closeout stamped
+        # before that only warns, so an in-flight item still integrates; a newer one fails
+        pm.warnings()
+        self.assertEqual(closeout_lint.lint(w1), [])
+        self.assertIn("the closeout record lacks learnings", " ".join(pm.warnings()))
+        r = check.check("close-wave", ID, self.fx.repo, at={"wave": "1"})
+        self.assertEqual(r["verdict"], "PASS", r["findings"])
+        self.assertTrue(any("lacks learnings" in w for w in r["warnings"]), r)
+        self.assertIn("WARN  ", check.render_text(r))
+        w1.write_text(w1.read_text(encoding="utf-8").replace("skill-version: 3.0.0-rc.8", "skill-version: 3.0.0-rc.9"),
+                      encoding="utf-8")
         self.assertIn("bad-manifest", codes(closeout_lint.lint(w1)))
+        self.assertEqual(pm.warnings(), [])
 
     def test_walk_check_wave_without_a_wave_gate_is_na(self) -> None:
         """#167 PB-I10: wave_signoff none or label has no wave gate: the walk reports n/a, not a failure."""
@@ -309,13 +321,26 @@ class GateTest(unittest.TestCase):
         """#167: fold_acceptance.py ID folds into the work-manifest's area (a JSON manifest), not core."""
         import fold_acceptance
         repo = self.fx.repo
+        (repo / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
+        git(repo, "init", "-q"); git(repo, "add", "-A")
+        git(repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "papers")
+        # #172 PB-J5: ignored and untracked files are never folded
+        acc = repo / "tests" / "acceptance" / ID
+        (acc / "__pycache__").mkdir()
+        (acc / "__pycache__" / "test_suggest.pyc").write_bytes(b"ignored")
+        (acc / "scratch.txt").write_text("untracked", encoding="utf-8")
         self.assertEqual(fold_acceptance.area_from_manifest(repo / "docs" / "spec" / ID / "manifest.yaml"), "search")
         out = subprocess.run([sys.executable, str(ROOT / "scripts" / "fold_acceptance.py"), ID, "--repo", str(repo)],
                              capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn("into tests/acceptance/search/", out.stdout)
+        self.assertIn("folded 1 tracked file(s) into tests/acceptance/search/", out.stdout)
+        self.assertIn(f"1 untracked file(s) left behind: tests/acceptance/{ID}/scratch.txt", out.stdout)
         self.assertIn("commit the drop on the integrate branch", out.stdout)
         self.assertTrue((repo / "tests" / "acceptance" / "search" / "test_suggest.py").is_file())
+        self.assertFalse((repo / "tests" / "acceptance" / "search" / "__pycache__").exists())
+        self.assertFalse((repo / "tests" / "acceptance" / "search" / "scratch.txt").exists())
+        self.assertEqual(sorted(p.name for p in acc.rglob("*")), ["scratch.txt"])  # the ignored cache went with it
+        (acc / "scratch.txt").unlink(); acc.rmdir()
         self.assertFalse((repo / "tests" / "acceptance" / ID).exists())
         self.assertFalse((repo / "docs" / "spec" / ID).exists())
         # the manifest is gone now: no area, and no silent core

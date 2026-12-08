@@ -81,5 +81,41 @@ class ContractStructureTest(unittest.TestCase):
                 self.assertTrue(any(want in e for e in errors_for(mutate)), errors_for(mutate))
 
 
+
+# records fields every validator has required since before stamp.since existed: a field added to a record
+# after these declares its since-version as stamp.since `<record>.<field>` (#172 PB-J1), so a skill bump
+# warns on an artifact stamped before it instead of failing an in-flight item
+RECORD_FIELDS_BEFORE_SINCE = {
+    "attestation": ["item", "kind", "gate", "repo", "pull-request", "head", "facts-head", "digest-algorithm",
+                    "digests", "artifact-paths", "upstream-heads", "stamp"],
+    "brief": ["question", "options", "recommendation", "evidence", "untrusted-marked"],
+    "question": ["question", "scenario", "example", "recommendation", "options", "raiser", "blocks", "answer",
+                 "answered-by", "round", "applies-to", "kind"],
+    "deployment": ["commit", "environment", "started-at", "finished-at", "result"],
+    "incident": ["detected-at", "restored-at", "severity", "caused-by"],
+    "task-context": ["prd-sections", "spec-sections", "adrs", "code-paths"],
+    "learning": ["id", "source-event", "artifact", "skill", "skill-version", "category", "evidence",
+                 "human-artifact"],
+    "stop": ["item", "step", "finding", "next", "mention", "actor", "actor-type", "at", "status"],
+    "task-record": ["task", "cases", "files", "commits", "deviations"],
+    "closeout": ["repo", "wave", "reqs", "tasks", "risks"],
+    "online-signal": ["skill", "skill-version", "kind", "repo", "model", "first-pass", "fix-rounds",
+                      "question-rounds", "stale", "escaped-defect"],
+}
+
+
+class RequiredFieldsSinceTest(unittest.TestCase):
+    def test_every_later_required_field_declares_its_since_version(self) -> None:
+        since = CONTRACT["stamp"]["since"]
+        for record, spec in CONTRACT["records"].items():
+            for field in spec.get("fields") or []:
+                if field in RECORD_FIELDS_BEFORE_SINCE.get(record, []):
+                    continue
+                with self.subTest(field=f"{record}.{field}"):
+                    self.assertIn(f"{record}.{field}", since,
+                                  f"records.{record} gained {field}: declare stamp.since "
+                                  f"'{record}.{field}: <the first skill-version whose artifacts carry it>'")
+
+
 if __name__ == "__main__":
     unittest.main()

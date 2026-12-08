@@ -134,8 +134,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     m, why = pm.manifest(text)
     if m is None:
         return errs + [f"bad-manifest: {why}"]
-    fields = pm.contract()["records"]["closeout"]
-    missing = [f for f in fields if f not in m]
+    missing = pm.missing_fields("closeout", m, fm)
     if missing:
         return errs + [f"bad-manifest: the closeout record lacks {', '.join(missing)} (records.closeout)"]
     wave, kind = m.get("wave"), fm.get("kind", "")
@@ -231,7 +230,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     risks = m.get("risks")
     if not isinstance(risks, list) or not [x for x in risks if isinstance(x, str) and x.strip()]:
         errs.append("missing-risk: risks lists the leftover risk, one line each (\"none: <why>\" when there is none)")
-    errs += learning_problems(m.get("learnings"))
+    if "learnings" in m:  # absent only where stamp.since lets it be (missing_fields warned)
+        errs += learning_problems(m.get("learnings"))
     errs += question_problems([repo / "docs" / "spec" / iid / "tasks" / f"{t}.md" for t in tasks_here] + [path], repo)
     return list(dict.fromkeys(errs))
 

@@ -7,15 +7,18 @@ Run by the integrate pull request's opener (or its agent), never the signer, on
 the integrate branch `{kind}/{id}-integrate` after `check.py integrate ID`
 passes (sign-gate § Walk-time papers): tests/acceptance/{id}/ moves into
 tests/acceptance/{area}/, and docs/spec/{id}/ (spec, work-manifest, test cases,
-task records, closeouts) leaves the tree. The area is the work-manifest's
+task records, closeouts) leaves the tree. Only tracked files move (git ls-files):
+untracked and ignored files (__pycache__, .gitignore) never do; ignored ones are
+removed with the dropped folders, other untracked ones are left and named. The area is the work-manifest's
 `area` (docs/spec/{id}/manifest.yaml, a JSON document), or --area. Nothing is
 committed: commit the result as the next commit of the integrate pull request.
-Exit 0 when folded, 1 when the area is unknown, 2 on a usage error. Stdlib only.
+Exit 0 when folded, 1 when the area is unknown or the repo is not a git work tree, 2 on a usage error. Stdlib only.
 """
 
 from __future__ import annotations
 
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -23,25 +26,52 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 
-def fold_item(repo: Path, item_id: str, area: str) -> None:
-    """Move tests/acceptance/{id}/ into tests/acceptance/{area}/; drop spec dir."""
-    src_tests = repo / "tests" / "acceptance" / item_id
+def _git_files(repo: Path, rel: str, *flags: str) -> list[str]:
+    """Repo-relative files under rel from `git ls-files` (tracked by default; --others --exclude-standard
+    for untracked, not ignored). Raises CalledProcessError outside a git work tree."""
+    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", *flags, "--", rel],
+                         capture_output=True, text=True, check=True).stdout
+    return sorted(f for f in out.split("\0") if f)
+
+
+def _drop_dir(repo: Path, rel: str) -> list[str]:
+    """Remove rel's tracked files, and the ignored ones with them (__pycache__ and the like, .gitignore);
+    leave untracked files that are not ignored (someone's work) and return them."""
+    d = repo / rel
+    if not d.is_dir():
+        return []
+    left = _git_files(repo, rel, "--others", "--exclude-standard")
+    for f in _git_files(repo, rel):
+        (repo / f).unlink(missing_ok=True)
+    if not left:
+        shutil.rmtree(d)
+        return []
+    keep = {repo / f for f in left}
+    for p in sorted(d.rglob("*"), key=lambda p: len(p.parts), reverse=True):
+        if p.is_dir() and not any(k.is_relative_to(p) for k in keep):
+            shutil.rmtree(p)
+        elif p.is_file() and p not in keep:
+            p.unlink()
+    return left
+
+
+def fold_item(repo: Path, item_id: str, area: str) -> tuple[list[str], list[str]]:
+    """Move the tracked files of tests/acceptance/{id}/ into tests/acceptance/{area}/ and drop
+    docs/spec/{id}/ and docs/migration/{id}.md. Untracked and ignored files are never moved
+    (git ls-files: .gitignore holds). (moved files relative to tests/acceptance/{id}/, untracked files left)."""
+    src = f"tests/acceptance/{item_id}"
     dest = repo / "tests" / "acceptance" / area
-    if src_tests.is_dir():
-        dest.mkdir(parents=True, exist_ok=True)
-        for path in src_tests.rglob("*"):
-            if not path.is_file():
-                continue
-            target = dest / path.relative_to(src_tests)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(path), str(target))
-        shutil.rmtree(src_tests)
-    spec_dir = repo / "docs" / "spec" / item_id
-    if spec_dir.is_dir():
-        shutil.rmtree(spec_dir)
-    migration = repo / "docs" / "migration" / f"{item_id}.md"
-    if migration.is_file():
-        migration.unlink()
+    moved = []
+    for rel in _git_files(repo, src):
+        target = dest / Path(rel).relative_to(src)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(repo / rel), str(target))
+        moved.append(Path(rel).relative_to(src).as_posix())
+    left = _drop_dir(repo, src) + _drop_dir(repo, f"docs/spec/{item_id}")
+    migration = f"docs/migration/{item_id}.md"
+    if _git_files(repo, migration):
+        (repo / migration).unlink()
+    return moved, left
 
 
 def drop_prd(meta: Path, item_id: str) -> None:
@@ -109,11 +139,17 @@ def main(argv: list[str]) -> int:
     if not area:
         print(f"FAIL  {item}: no area — {manifest.relative_to(repo)} names none (or is gone); pass --area <area>")
         return 1
-    tests = repo / "tests" / "acceptance" / item
-    moved = sorted(p.relative_to(tests).as_posix() for p in tests.rglob("*") if p.is_file()) if tests.is_dir() else []
-    fold_item(repo, item, area)
-    print(f"PASS  {item}: folded {len(moved)} file(s) into tests/acceptance/{area}/; dropped docs/spec/{item}/ "
-          f"and tests/acceptance/{item}/")
+    try:
+        moved, left = fold_item(repo, item, area)
+    except subprocess.CalledProcessError:
+        print(f"FAIL  {item}: {repo} is not a git work tree — run it in the clone, on the integrate branch")
+        return 1
+    print(f"PASS  {item}: folded {len(moved)} tracked file(s) into tests/acceptance/{area}/; dropped "
+          f"docs/spec/{item}/ and tests/acceptance/{item}/ (untracked and ignored files are not moved)")
+    if left:
+        more = f" (+{len(left) - 5} more)" if len(left) > 5 else ""
+        print(f"WARN  {len(left)} untracked file(s) left behind: {', '.join(left[:5])}{more} — commit them before "
+              f"the fold, add them to .gitignore, or remove them (attest.py refuses while they are there)")
     print("")
     print(f"Next: run the tests → commit the drop on the integrate branch (the opener or its agent, never the "
           f"signer) → push → check.py integrate {item} --ref <the head before the drop>")

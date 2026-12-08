@@ -21,7 +21,7 @@ def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:
 | Argument | Value |
 |---|---|
 | `item` | the work item id. `check.py` has already checked it against `item_id` and its kind's id format |
-| `kind` | the item's kind: the `kind:` stamp on the item's artifacts in this repo (`--kind` overrides it). An unstamped item without `--kind` is refused as `unknown-kind`, never guessed |
+| `kind` | the item's kind: the `kind:` stamp on the item's artifacts in this repo (`--kind` overrides it). Once a gate dropped the papers: the checked-out branch (`{kind}/{id}-integrate`), the papers before the drop, the facts-head, or the merged pull request's branch and attestation (`prayog_manifest.resolve_kind`). Sources that disagree are `ambiguous-kind`; none is `unknown-kind`. Never guessed |
 | `repo` | the root of the repo where the gate's pull request lives (`gates.<gate>.repo_role`): the meta repo root for a meta gate, never `docs/` |
 | `gate` | the gate id, so one script can serve several gates |
 
@@ -113,8 +113,14 @@ refuses when:
   without the gate; each ignored attestation is named with why);
 - the only otherwise-valid attestation's head is not the merged head
   (`bypassed-receipt`, for example an admin bypass or a push after the sign);
-- a signed path's digest differs from the tree (`stale-receipt`, edited after the gate);
+- a signed path's digest differs from the tree (`stale-receipt`, edited after the gate).
+  A signed path a later gate on the kind path drops by design (`drop-at`, e.g. the
+  spec package at integrate) is not stale while that gate's receipt holds;
 - a paper the gate drops is still there (`undropped-papers`).
+
+A GraphQL error from GitHub is `graphql-error`, never `missing-receipt`. On PASS it
+prints `upstream: owner/name#PR@head`, the `--upstream` value a downstream
+attestation names.
 
 Each refusal names the repair, from `receipts.repair`:
 `/sign-gate <gate> <id> --repair`.

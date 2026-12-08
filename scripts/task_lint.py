@@ -319,9 +319,7 @@ def lint(path: Path) -> list[str]:
     m, why = pm.manifest(text)
     if m is None:
         return errs + [f"bad-manifest: {why}"]
-    for k in pm.contract()["records"]["task-record"]:
-        if k not in m:
-            errs.append(f"bad-manifest: no {k!r} (records.task-record)")
+    errs += [f"bad-manifest: no {k!r} (records.task-record)" for k in pm.missing_fields("task-record", m, fm)]
     repo, iid, task, kind = repo_of(path), path.parent.parent.name, str(m.get("task", "")), fm.get("kind", "")
     if not pm.id_ok("TSK", task) or task != path.stem:
         return errs + [f"bad-task: task {task!r} is a TSK-W<wave>-<nn> id and the file's name ({path.stem})"]
