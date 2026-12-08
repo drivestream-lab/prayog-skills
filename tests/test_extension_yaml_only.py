@@ -24,6 +24,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from intake_grounding import ground_on_intake  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 FX = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
 ID = "INIT-FX-030"
@@ -126,9 +129,8 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         self.work = Path(tempfile.mkdtemp())
         for d in ("fx-api", "fx-meta"):
             shutil.copytree(FX / d, self.work / d)
-        self.repo = self.work / "fx-api"
-        for p in (self.repo / "docs").rglob("*.md"):  # the item is a toy
-            p.write_text(re.sub(r"^kind: initiative$", "kind: toy", p.read_text(encoding="utf-8"), flags=re.M))
+        # the item is a toy: no prd gate on its path, so its spec grounds on the triaged intake issue
+        self.repo = ground_on_intake(self.work, ID, "toy")
         toy = self.repo / "docs" / "toy" / ID
         toy.mkdir(parents=True)
         (toy / "record.md").write_text(STAMP.format(status="final"))
@@ -169,7 +171,7 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         self.assertEqual(g["verdict"], "PASS", g["findings"])
         self.assertIn(f"docs/toy/{ID}/", g["drop"])  # everything in the toy folder is dropped at or before spec
         w = json.loads(self.run_script("walk_check.py", "spec", ID, "--repo", str(self.repo), "--json").stdout)
-        self.assertEqual([c["check"] for c in w["checks"]], ["tests_lint", "spec_lint", "review_lint", "spec_gate"])  # the bug order, from the toy graph
+        self.assertEqual([c["check"] for c in w["checks"]], ["spec_lint", "tests_lint", "review_lint", "spec_gate"])  # the bug order, from the toy graph
         self.assertEqual(w["kind"], "toy")
         self.assertEqual(self.check("prd")["findings"][0]["code"], "gate-not-on-path")
 
@@ -190,10 +192,15 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         for line in ("gate: toy-gate", "kind: toy", f"- docs/toy/{ID}/record.md", "role: design-decider",
                      "upstream-heads: []", "actor-type: agent", "model: toy-model"):
             self.assertIn(line, out.stdout)
-        # spec on the toy path: prd is not on it, so no upstream is needed
-        sp = self.run_script("attest.py", "spec", ID, "--pr", "5", "--facts-ref", facts, "--signer", "lead",
-                             "--actor-type", "human", "--repo", str(self.repo), env=env)
+        # spec on the toy path: prd is not on it, so the upstream is the triaged intake issue (upstream_else)
+        sign = ("attest.py", "spec", ID, "--pr", "5", "--facts-ref", facts, "--signer", "lead",
+                "--actor-type", "human", "--repo", str(self.repo))
+        sp = self.run_script(*sign, env=env)
+        self.assertEqual(sp.returncode, 1, sp.stdout)
+        self.assertIn("--upstream owner/name#ISSUE", sp.stdout)
+        sp = self.run_script(*sign, "--upstream", "drivestream-lab/fx-api#31", env=env)
         self.assertEqual(sp.returncode, 0, sp.stdout)
+        self.assertIn("    - repo: drivestream-lab/fx-api\n      issue: 31", sp.stdout)
         (self.work / "pr.json").write_text(json.dumps({
             "number": 5, "headRefOid": head, "state": "MERGED", "author": {"login": "builder"}, "commits": [],
             "reviews": [], "comments": [{"author": {"login": "lead"}, "body": out.stdout,
@@ -206,7 +213,7 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         (self.work / "facts.json").write_text(json.dumps({
             "reached": [], "repos": {"drivestream-lab/fx-api": ["toy-gate"]}, "tickets": {},
             "hold": False, "stopped": False, "stops": []}))
-        out = self.run_script("board_plan.py", "--id", ID, "--kind", "toy", "--meta", "drivestream-lab/fx-meta",
+        out = self.run_script("board_plan.py", "--id", ID, "--kind", "toy", "--intake", "drivestream-lab/fx-meta",
                               "--facts", str(self.work / "facts.json"),
                               "--manifest", str(self.repo / "docs" / "spec" / ID / "manifest.yaml"),
                               "--repo", "drivestream-lab/fx-api")

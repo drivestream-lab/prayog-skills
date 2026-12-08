@@ -54,6 +54,7 @@ example from **this** PRD and this repo; this file states rules only.
 | Key | Rule |
 |---|---|
 | `prd` | the initiative id |
+| `intake_source` | instead of `prd_source`, for a kind with no prd gate on its path: `{repo: <owner/name of the repo holding the intake issue>, issue: <number>}`; the snapshot `docs/grounding/{id}/intake.md` is of that issue (`ungrounded-intake`), its body carries the board marker (`unmarked-intake`), its triage record is a triage-item stamp of the kind (`untriaged-intake`), and each REQ it mints quotes the body (`unquoted-req`) |
 | `prd_source` | where the snapshot `docs/grounding/{id}/prd.md` came from: `repo` (owner/name of meta), `via` (contract `prd_via`: `clone` or `pr`), the 40-hex commit `sha`, and `pr` when via `pr` (`ungrounded-prd`). Where a meta clone is beside the repo, the snapshot must equal it (`stale-prd`) |
 | `caps[]`, `reqs[]`, `contracts[]` | one entry per PRD id (`uncovered-id`); `verdict` is a contract `cap_verdict`; `role` a `contract_role` |
 | `evidence[]` | `{path, symbol}`: the path exists in this clone (`missing-path`) and the symbol occurs in that file (`phantom-symbol`) |

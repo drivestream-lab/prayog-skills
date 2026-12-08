@@ -182,7 +182,7 @@ def after_pass(path: Path) -> list[str]:
     notes = [f"{rid} should-fix" for rid, r in sorted((m.get("rows") or {}).items(),
                                                        key=lambda kv: int(kv[0][1:]))
              if isinstance(r, dict) and r.get("severity") == "should-fix"] if action == "pass" else None
-    prd_path = pm.approved_prd(root, own)
+    prd_path = pm.grounding_snapshot(root, own)
     prd = (pm.manifest(prd_path.read_text(encoding="utf-8"))[0] or {}) if prd_path else {}
     g = root / "docs" / "grounding" / own / "report.md"
     programme = (pm.manifest(g.read_text(encoding="utf-8"))[0] or {}).get("programme_repos") if g.is_file() else None

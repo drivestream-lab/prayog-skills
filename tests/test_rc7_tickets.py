@@ -42,7 +42,7 @@ class BoardPlanInterfaceTest(unittest.TestCase):  # #91, #114
     def test_versioned_shape(self) -> None:
         board = FIX / "board"
         out = run(str(ROOT / "scripts" / "board_plan.py"), "--id", "INIT-SHOP-012", "--kind", "initiative",
-                  "--meta", "org/shop-meta", "--facts", str(board / "INIT-SHOP-012.facts.json"),
+                  "--intake", "org/shop-meta", "--facts", str(board / "INIT-SHOP-012.facts.json"),
                   "--prd", str(board / "shop-meta/docs/prd/INIT-SHOP-012.md"),
                   "--manifest", str(board / "shop-api/docs/spec/INIT-SHOP-012/manifest.yaml"), "--repo", "org/shop-api",
                   "--manifest", str(board / "shop-web/docs/spec/INIT-SHOP-012/manifest.yaml"), "--repo", "org/shop-web",

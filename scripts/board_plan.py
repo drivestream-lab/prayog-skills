@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plan the board projection for one work item (references: delivery-contract.yaml `board`).
 
-Usage: board_plan.py --id ID --kind KIND --meta owner/name --facts FACTS.json
+Usage: board_plan.py --id ID --kind KIND --intake owner/name --facts FACTS.json
                      [--prd META/docs/prd/ID.md]
                      [--manifest SVC/docs/spec/ID/manifest.yaml --repo owner/name ...]
                      [--flow FLOW]
@@ -10,7 +10,10 @@ The board is a one-way projection of validated artifacts and forge facts.
 Every ticket type is read from the lock's `board.tickets`; this script names
 none. A type's declaration says everything:
 
-  source      `intake`: one ticket per item, in the meta repo (`--meta`).
+  source      `intake`: one ticket per item, in the repo that holds the
+              intake issue (`--intake`: the repo whose issue carries the
+              board marker; meta for an initiative, the service repo a daily
+              kind was filed on).
               `work-manifest`: one ticket per manifest entry, per repo. The
               first such type under a non-manifest parent takes the
               manifest's top-level list (`work`); its child type takes the
@@ -30,7 +33,7 @@ none. A type's declaration says everything:
   attributes  facts the ticket shows, each from the source label
               `{type}/{attribute}` in the label registry (who and when).
 
-Each created ticket's body carries `<!-- prayog-board: KEY -->`; a re-run
+Each created ticket's body carries the contract's `board.marker` (`<!-- prayog-board: KEY -->`); a re-run
 finds the ticket by that marker and never duplicates it.
 
 FACTS.json is what has happened on the forge (sync-board gathers it):
@@ -80,7 +83,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
-MARK = "<!-- prayog-board: {key} -->"
 SCHEMA_VERSION = 2  # the output is a supported interface for walkers (docs/README.md § Board plan)
 DONE, STOPPED = "done", "stopped"  # the board.states the overlays name; plan() checks them against the lock
 INTAKE, MANIFEST = "intake", "work-manifest"  # the ticket sources this script can read
@@ -167,9 +169,9 @@ def _manifest(mpath: Path, iid: str) -> tuple[dict | None, str | None]:
 
 
 class _Planner:
-    def __init__(self, c: dict, iid: str, kind: str, meta: str, facts: dict, title: str | None,
+    def __init__(self, c: dict, iid: str, kind: str, intake: str, facts: dict, title: str | None,
                  manifests: dict[str, dict], path: set[str]) -> None:
-        self.c, self.iid, self.kind, self.meta, self.facts = c, iid, kind, meta, facts
+        self.c, self.iid, self.kind, self.intake, self.facts = c, iid, kind, intake, facts
         self.title, self.manifests, self.path = title, manifests, path
         self.shortcut = False
         b = c["board"]
@@ -196,7 +198,7 @@ class _Planner:
         src = self.types[t].get("source")
         base = {"id": self.iid, "kind": self.kind}
         if src == INTAKE:
-            return [{"repo": self.meta, "entry": None, "values": base | {"title": self.title}}]
+            return [{"repo": self.intake, "entry": None, "values": base | {"title": self.title}}]
         if src != MANIFEST:
             raise SystemExit(f"board_plan: board.tickets.{t}.source {src!r} is not one this script reads")
         if parent is None or parent["entry"] is None:  # first manifest type: each repo's top-level list
@@ -240,7 +242,7 @@ class _Planner:
                 progress[a] = sum(bool(k["attrs"].get(a)) for k in listed)
         body = None
         if not spec.get("adopt"):
-            lines = [MARK.format(key=key)]
+            lines = [pm.contract()["board"]["marker"].format(key=key)]
             if inst["entry"] is not None and _entry_line(inst["entry"]):
                 lines.append(_entry_line(inst["entry"]))
             if link:
@@ -312,7 +314,7 @@ def _facts_problems(c: dict, facts: dict, keys: set[str], attrs: set[str]) -> li
     return errs
 
 
-def plan(iid: str, kind: str, meta: str, facts: dict, prd: Path | None = None,
+def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
          manifests: list[tuple[Path, str]] = (), flow: str | None = None) -> tuple[dict, list[str]]:
     c = pm.contract()
     board = c["board"]
@@ -347,7 +349,7 @@ def plan(iid: str, kind: str, meta: str, facts: dict, prd: Path | None = None,
 
     kf = c["kind_flows"].get(kind) or {}
     flow = flow or kf.get("flow")
-    p = _Planner(c, iid, kind, meta, facts, title, docs, kind_path(c, kind))
+    p = _Planner(c, iid, kind, intake, facts, title, docs, kind_path(c, kind))
     # `shortcut-if-single-task`: the item has one ticket of the leaf type (a task) across every repo
     p.shortcut = flow == "shortcut" or (flow == "shortcut-if-single-task" and p.leaves() == 1)
     shortcut = p.shortcut
@@ -378,7 +380,9 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--id", required=True)
     ap.add_argument("--kind", required=True)
-    ap.add_argument("--meta", required=True, help="the meta repo owner/name (holds the intake issue)")
+    ap.add_argument("--intake", required=True,
+                    help="owner/name of the repo that holds the intake issue (its board marker): meta for an "
+                         "initiative, the service repo a daily kind was filed on")
     ap.add_argument("--facts", required=True, help="forge facts JSON (see above)")
     ap.add_argument("--prd")
     ap.add_argument("--manifest", action="append", default=[])
@@ -392,7 +396,7 @@ def main(argv: list[str]) -> int:
     if facts is None:
         print(f"FAIL  board plan\n      bad-facts: {a.facts} ({why})")
         return 1
-    out, errs = plan(a.id, a.kind, a.meta, facts, Path(a.prd) if a.prd else None,
+    out, errs = plan(a.id, a.kind, a.intake, facts, Path(a.prd) if a.prd else None,
                      list(zip(map(Path, a.manifest), a.repo)), a.flow)
     for w in pm.warnings():  # a source rule newer than the source's stamp (stamp.since): stdout stays the plan
         print(f"WARN  {w}", file=sys.stderr)

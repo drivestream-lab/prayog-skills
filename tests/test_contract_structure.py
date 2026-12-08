@@ -86,7 +86,7 @@ class ContractStructureTest(unittest.TestCase):
 # after these declares its since-version as stamp.since `<record>.<field>` (#172 PB-J1), so a skill bump
 # warns on an artifact stamped before it instead of failing an in-flight item
 RECORD_FIELDS_BEFORE_SINCE = {
-    "attestation": ["item", "kind", "gate", "repo", "pull-request", "head", "facts-head", "digest-algorithm",
+    "attestation": ["item", "kind", "gate", "repo", "pull-request", "head", "facts-head",
                     "digests", "artifact-paths", "upstream-heads", "stamp"],
     "brief": ["question", "options", "recommendation", "evidence", "untrusted-marked"],
     "question": ["question", "scenario", "example", "recommendation", "options", "raiser", "blocks", "answer",

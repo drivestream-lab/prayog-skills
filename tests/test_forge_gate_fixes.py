@@ -84,8 +84,11 @@ class AttestTest(unittest.TestCase):
             self.assertIn("lane: ops", out.stdout)
             self.assertIn("actor: decider", out.stdout)
             self.assertIn("model: n/a", out.stdout)
-            # the upstream is required only when its gate is on the kind path (bug: no prd)
-            self.assertEqual(run("--kind", "bug").returncode, 0)
+            # no prd gate on the bug path: the upstream is the triaged intake issue (spec upstream_else)
+            self.assertIn("--upstream owner/name#ISSUE", run("--kind", "bug").stdout)
+            out = run("--kind", "bug", "--upstream", "acme/hello-api#31")
+            self.assertEqual(out.returncode, 0, out.stdout)
+            self.assertIn("issue: 31", out.stdout)
         finally:
             shutil.rmtree(tmp)
 

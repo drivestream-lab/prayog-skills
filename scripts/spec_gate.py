@@ -14,6 +14,10 @@ Refuses:
   unanswered-blocking-question           a blocking grounding or spec question is open
   missing-artifact                       spec, work-manifest, test cases or review is missing
   stale-prd                              the PRD snapshot differs from a meta clone beside the repo
+  prd-source-unchecked                   no meta clone beside the repo to check the PRD snapshot against
+The PRD checks apply only when the prd gate is on the item's kind path
+(pm.grounding_source, from kind_graphs); a kind without it grounds on the
+triaged intake issue, which ground_lint checks in the walk.
 Prints ACCEPTED RISK lines for findings the tech lead accepted at an exhausted
 review loop: the design decider's signature is the second key.
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
@@ -54,6 +58,10 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
             if status != "accepted":
                 refuse.append(f"adr-not-accepted: {d['adr']} is {status!r}; the tech lead's answer "
                               f"makes it accepted")
+    if pm.grounding_source(kind) not in (None, *pm.gates()):
+        # no prd gate on the kind path: the spec grounds on the triaged intake issue (ground_lint checks the
+        # snapshot; the attestation's upstream-heads names the issue), there is no PRD source to check
+        return refuse + open_questions(item, repo, sdir)
     snap, clone = pm.approved_prd(repo, item), pm.meta_clone_prd(repo, item)
     if snap and clone and snap.read_text(encoding="utf-8") != clone.read_text(encoding="utf-8"):
         refuse.append("stale-prd: the approved PRD changed after grounding; re-run /ground-prd and the spec lane")
@@ -63,12 +71,17 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         name = str(src.get("repo") or "?").split("/")[-1]
         refuse.append(f"prd-source-unchecked: the meta clone {name} (grounding prd_source) is not beside this repo "
                       f"with docs/prd/{item}.md — clone it to ../{name} on its integration branch and re-run")
+    return refuse + open_questions(item, repo, sdir)
+
+
+def open_questions(item: str, repo: Path, sdir: Path) -> list[str]:
+    out = []
     for q in (repo / "docs" / "grounding" / item / "questions.md", sdir / "questions.md"):
         if q.is_file():
             for b in pm.question_blocks(q.read_text(encoding="utf-8")):
                 if b["fields"].get("blocks", "").lower() == "true" and not b["fields"].get("answer"):
-                    refuse.append(f"unanswered-blocking-question: {q.relative_to(repo)} {b['id']}")
-    return refuse
+                    out.append(f"unanswered-blocking-question: {q.relative_to(repo)} {b['id']}")
+    return out
 
 
 def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:

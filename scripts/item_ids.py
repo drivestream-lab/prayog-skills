@@ -10,10 +10,16 @@ Usage: item_ids.py propose --kind KIND [--repo NAME] [--issue N]
   --repo NAME          the repo that holds the intake issue ({repo} is its code)
   --issue N            the intake issue number ({issue})
   --existing ID        an item id already in use (repeatable)
-  --existing-text F    text to scan for ids in use, '-' for stdin (for example
-                       the bodies of the programme's intake issues, which carry
-                       <!-- prayog-board: ID -->); the next free {nnn} of the
-                       kind comes from the ids of that kind found in it
+  --existing-text F    text to scan for ids in use, '-' for stdin; the next
+                       free {nnn} of the kind is one more than the highest id of
+                       that kind found in it. {nnn} is counted programme-wide
+                       (contract item_id.nnn_scope / nnn_sources): give it, from
+                       every programme repo, the intake issues' board markers
+                       (<!-- prayog-board: ID -->), the branch names
+                       (git ls-remote --heads) and the integration branch's merge
+                       subjects (git log --merges --format=%s)
+  --programme SLUG     the programme slug a missing code is recommended from
+                       (default: the common prefix of the repo names)
   --policy DIR         a repo whose .github/prayog/policy.json (contract
                        policy_json.path) holds item_ids, programme_code and
                        repo_codes, as launchpad writes them (default: .)
@@ -61,6 +67,7 @@ def from_governance(path: Path) -> dict:
              if isinstance(r, dict) and r.get("code")}
     if codes:
         ids["repo_codes"] = codes
+    ids["repo_names"] = list(raw.get("repos") or {})  # the programme slug a missing code is recommended from
     return ids
 
 
@@ -80,6 +87,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--issue", type=int)
     ap.add_argument("--existing", action="append", default=[])
     ap.add_argument("--existing-text")
+    ap.add_argument("--programme", help="the programme slug a missing code is recommended from (default: the "
+                                        "common prefix of the programme's repo names)")
     src = ap.add_mutually_exclusive_group()
     src.add_argument("--policy", default=".")
     src.add_argument("--governance")
@@ -98,7 +107,7 @@ def main(argv: list[str]) -> int:
             text = sys.stdin.read() if a.existing_text == "-" else Path(a.existing_text).read_text(encoding="utf-8")
         try:
             out["id"] = pm.render_item_id(a.kind, ids, a.repo, a.issue,
-                                          existing_ids(a.kind, ids, a.existing, text))
+                                          existing_ids(a.kind, ids, a.existing, text), a.programme)
         except pm.ItemIdError as e:
             out["findings"] = [str(e)]
     else:

@@ -3,7 +3,7 @@
 
 Usage: attest.py <gate> <id> --pr NUMBER --facts-ref SHA --signer LOGIN
                  --actor-type human|agent [--model MODEL] [--kind KIND]
-                 [--repo DIR] [--upstream owner/name#PR@SHA ...]
+                 [--repo DIR] [--upstream owner/name#PR@SHA | owner/name#ISSUE ...]
 
 --kind is needed only when the kind is ambiguous: by default it is the `kind:`
 stamp on the item's artifacts, and after the drop the stamp at --facts-ref,
@@ -23,7 +23,11 @@ declaration (references/gate-script.md). No gate name is written here:
                   the closeouts and drops them in the same pull request)
   digests         the contract's digest rule for each of those paths at facts-head
   upstream-heads  required when the gate's `upstream` gate is on the item's
-                  kind path (`--upstream owner/name#PR@SHA`)
+                  kind path (`--upstream owner/name#PR@SHA`: its merged pull
+                  request and attested head); when it is not and the gate
+                  declares `upstream_else: intake`, the triaged intake issue
+                  the walk grounded on (`--upstream owner/name#ISSUE`, the
+                  grounding's intake_source)
   stamp           stamp_fields: sign-gate's skill-version, role = the gate's
                   decider (or the kind's, `decider_from`), act = sign, actor =
                   --signer, actor-type, model (n/a for a person)
@@ -39,7 +43,8 @@ It refuses (FAIL, exit 1):
   - a signer among the change's authors (the pull request's opener, or a
     commit's git author or committer; never a Co-Authored-By co-author) when
     the contract's independence rule names the reviewer `not-an-author`
-  - a missing --upstream when the upstream gate is on the kind path
+  - a missing --upstream when the upstream gate is on the kind path, or, with
+    no upstream gate there, the intake issue under `upstream_else: intake`
   - a gate that signs artifacts of which none exists for the item
 
 Exit 0, 1 with a reason, 2 on a usage error. Stdlib only.
@@ -175,11 +180,19 @@ def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -
     if c["independence"].get("reviewer") == "not-an-author" and opts["--signer"].lower() in authors(pr):
         return f"{opts['--signer']} is among pull request #{n}'s authors; the signer must not be an author " \
                f"(independence) — another member of the {pm.gate_decider(gate, kind)} team signs"
-    up = pm.gates()[gate].get("upstream")
-    if up and up in pm.kind_path(kind) and not opts.get("--upstream"):
+    up, ups = pm.gates()[gate].get("upstream"), opts.get("--upstream") or []
+    if up and up in pm.kind_path(kind) and not any(UP_GATE.fullmatch(u) for u in ups):
         return f"a {gate} attestation names the signed {up} gate — add --upstream owner/name#PR@SHA " \
                f"(the merged {up} pull request and its attested head)"
+    alt = pm.gates()[gate].get("upstream_else")
+    if up and up not in pm.kind_path(kind) and alt and not any(UP_INTAKE.fullmatch(u) for u in ups):
+        return f"the {kind} path has no {up} gate, so a {gate} attestation names the {alt} it grounded on — add " \
+               f"--upstream owner/name#ISSUE (the triaged intake issue: the grounding's intake_source)"
     return None
+
+
+UP_GATE = re.compile(r"([\w.-]+/[\w.-]+)#(\d+)@([0-9a-f]{40})")  # upstream-heads.item: a gate's merged PR and head
+UP_INTAKE = re.compile(r"([\w.-]+/[\w.-]+)#(\d+)")  # upstream-heads.intake: the triaged intake issue
 
 
 def main(argv: list[str]) -> int:
@@ -221,9 +234,10 @@ def main(argv: list[str]) -> int:
         return 1
     ups = []
     for u in opts["--upstream"]:
-        m = re.fullmatch(r"([\w.-]+/[\w.-]+)#(\d+)@([0-9a-f]{40})", u)
+        m = UP_GATE.fullmatch(u) or UP_INTAKE.fullmatch(u)
         if not m:
-            print(f"FAIL  --upstream {u!r} is not owner/name#PR@SHA")
+            print(f"FAIL  --upstream {u!r} is not owner/name#PR@SHA (an upstream gate) or owner/name#ISSUE "
+                  f"(the intake issue)")
             return 1
         ups.append(m.groups())
     facts = git(repo, "rev-parse", opts["--facts-ref"])
@@ -252,7 +266,8 @@ def main(argv: list[str]) -> int:
            "  artifact-paths:" + ("" if paths else " []")] + [f"    - {p}" for p in paths]
     out += ["  digests:" + ("" if paths else " {}")] + [f"    {p}: {digests[p]}" for p in paths]
     out += ["  upstream-heads:" + ("" if ups else " []")]
-    out += [f"    - repo: {r}\n      pull-request: {n}\n      head: {h}" for r, n, h in ups]
+    out += [f"    - repo: {u[0]}\n      pull-request: {u[1]}\n      head: {u[2]}" if len(u) == 3 else
+            f"    - repo: {u[0]}\n      issue: {u[1]}" for u in ups]
     out += ["  stamp:"] + [f"    {k}: {stamp[k]}" for k in pm.contract()["stamp_fields"]]
     print("\n".join(out))
     return 0

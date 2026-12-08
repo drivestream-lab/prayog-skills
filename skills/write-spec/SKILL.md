@@ -43,7 +43,10 @@ Follow these steps in order. They are not advice.
    run uses it.
 2. **Gate.** Read the grounding report `docs/grounding/{id}/report.md`. It
    must pass `ground_lint.py` with verdict `in` and outcome `pass`; anything
-   else is `ungrounded-prd` — stop. Read the PRD from the grounding's
+   else is `ungrounded-prd` — stop. For a kind with no prd gate on its path
+   the grounding is on the triaged intake issue (`docs/grounding/{id}/intake.md`,
+   its REQs minted there): that satisfies this gate, and every "PRD" below
+   means that snapshot. Read the PRD from the grounding's
    snapshot `docs/grounding/{id}/prd.md`, so the spec and the grounding use
    the same version (never `docs/prd/{id}.md` in this repo:
    `prd-not-from-meta`).

@@ -67,8 +67,11 @@ newline, SHA-256 hex; `digest-algorithm` names it). Map `digests` by
 artifact-path. Use the contract's worked folder example as the shared test.
 
 `upstream-heads` is a list of `{repo, pull-request, head}`. A spec gate
-records the approved PRD in the meta repo that way. Empty list when the
-gate has no upstream.
+records the approved PRD in the meta repo that way. When the kind's path has
+no prd gate, the spec grounded on the triaged intake issue instead
+(`gates.spec.upstream_else: intake`), recorded as `{repo, issue}`
+(`attest.py --upstream owner/name#ISSUE`, the grounding's `intake_source`;
+`check.py spec` prints it). Empty list when the gate has no upstream.
 
 A gate that signs artifacts (`gates.<gate>.signs` not empty: outline, prd,
 spec, wave, integrate, spike-record) needs this attestation: `policy-gate`
@@ -139,7 +142,10 @@ Refuse a document missing a required section, **naming the gap**:
   finding. It runs `spec_gate.py` (`spec_lint`, `tests_lint`, `review_lint`;
   `review-not-pass`, `adr-not-accepted`, `unanswered-blocking-question`,
   `missing-artifact`, and `stale-prd` when a meta clone is beside the repo)
-  and the spec walk record. Without a clone, compare
+  and the spec walk record. The PRD checks apply only when the prd gate is on
+  the item's kind path; a kind without it is checked on its intake snapshot
+  (`ungrounded-intake`, `unmarked-intake`, `untriaged-intake`, `unquoted-req`
+  in the walk). Without a clone, compare
   `docs/grounding/{id}/prd.md` with the PRD on meta's integration branch, read through
   the forge (`prayog-skills/references/forge-reads.md`; the meta repo is in
   the grounding's `prd_source`), and refuse `stale-prd` if they differ.
@@ -155,7 +161,8 @@ Refuse a document missing a required section, **naming the gap**:
 - integrate: in the service repo run `python3 prayog-skills/scripts/check.py integrate {id}`
   on the integrate pull request (the integrate branch `{kind}/{id}-integrate`,
   cut from the tip of `feature/{id}`, → the integration branch; on a shortcut,
-  the task pull request) and refuse on every finding. It runs
+  the task pull request, whose task gate `task_gate.py` still checks after the
+  drop: it reads the task record at the facts-head) and refuse on every finding. It runs
   `integrate_gate.py`: the branch checks (`feature-head`: the pull request is
   from `feature/{id}` itself, which never merges into the integration branch;
   `integrate-behind`: the integrate branch must contain the integration branch

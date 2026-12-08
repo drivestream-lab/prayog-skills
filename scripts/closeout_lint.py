@@ -6,8 +6,9 @@ Usage: closeout_lint.py docs/spec/{id}/closeout/W{wave}.md [...]
 The closeout traces every requirement the wave implements to the task pull
 requests that delivered it, records who did each act on each task (coded,
 reviewed, verified: the actor and human or agent) and the leftover risk. It
-is read against the work-manifest beside it (docs/spec/{id}/manifest.yaml),
-the wave's task records, and the repo's policy file (.github/prayog/policy.json:
+is read against the work-manifest beside it (docs/spec/{id}/manifest.yaml;
+for a kind whose path writes none, a chore, the wave's tasks are its task
+records), the wave's task records, and the repo's policy file (.github/prayog/policy.json:
 task_gate, independent, wave_signoff; contract defaults when absent).
 
 Findings:
@@ -65,23 +66,16 @@ def policy(repo: Path) -> dict:
             "wave_signoff": data.get("wave_signoff") or c["wave_signoff"]["default"]}
 
 
-def work_waves(repo: Path, iid: str) -> dict[int, list[dict]]:
-    """The work-manifest's waves: {wave: [task]} (empty when it is missing or unreadable)."""
-    wm = repo / "docs" / "spec" / iid / "manifest.yaml"
-    data = pm.json_doc(wm)[0] if wm.is_file() else None
-    out: dict[int, list[dict]] = {}
-    for w in (data or {}).get("work") or []:
-        if isinstance(w, dict) and isinstance(w.get("wave"), int):
-            out[w["wave"]] = [t for t in w.get("tasks") or [] if isinstance(t, dict)]
-    return out
+def work_waves(repo: Path, iid: str, kind: str | None = None) -> dict[int, list[dict]]:
+    """The item's waves: {wave: [task]} — the work-manifest's, or for a kind whose path writes none (a chore)
+    the task records' (pm.item_waves); empty when neither is there."""
+    return pm.item_waves(repo, iid, kind)
 
 
-def flow(kind: str, waves: dict[int, list[dict]]) -> str:
-    """feature or shortcut for this item (kind_flows; shortcut-if-single-task: one task in all)."""
-    f = (pm.contract()["kind_flows"].get(kind) or {}).get("flow", "feature")
-    if f == "shortcut-if-single-task":
-        return "shortcut" if sum(len(t) for t in waves.values()) == 1 else "feature"
-    return f
+def flow(kind: str, waves: dict[int, list[dict]], repo: Path | None = None, iid: str = "") -> str:
+    """feature or shortcut for this item (pm.item_flow; shortcut-if-single-task: one task in all and no
+    feature/{id})."""
+    return pm.item_flow(repo or Path("/nonexistent"), kind, iid, sum(len(t) for t in waves.values()))
 
 
 def branch(name: str, **values) -> str:
@@ -96,8 +90,9 @@ def item_of(path: Path) -> tuple[Path, str]:
     return p.parents[4], p.parents[1].name
 
 
-def question_problems(paths: list[Path], repo: Path) -> list[str]:
-    """Open escalations and blocking questions, and escalations answered other than in person."""
+def question_problems(paths: list[Path], repo: Path, rerun: str = "/close-wave") -> list[str]:
+    """Open escalations and blocking questions, and escalations answered other than in person; each names the
+    run to repeat once the owner answers (`rerun`)."""
     errs = []
     for p in paths:
         if not p.is_file():
@@ -105,15 +100,15 @@ def question_problems(paths: list[Path], repo: Path) -> list[str]:
         lane = questions_lint._lane(p.read_text(encoding="utf-8"), p)
         loop = pm.loop_node(lane)
         for b in pm.question_blocks(p.read_text(encoding="utf-8")):
-            f, rel = b["fields"], p.relative_to(repo).as_posix()
+            f, rel = b["fields"], p.resolve().relative_to(repo.resolve()).as_posix()
             esc = (pm.decision_kind(f.get("kind", "")) or {}).get("escalation") or questions_lint.capped(f, loop)
             if not f.get("answer") and esc:
                 dk = pm.decision_kind(f.get("kind", "")) or {}
                 errs.append(f"open-escalation: {rel} {b['id']} ({f.get('kind')}) is unanswered — the "
                             f"{dk.get('owner', 'owner')} answers it in person (the stop comment mentions the "
-                            f"{dk.get('mention', 'decider')} team), then re-run /close-wave")
+                            f"{dk.get('mention', 'decider')} team), then re-run {rerun}")
             elif not f.get("answer") and pm.is_blocking(f):
-                errs.append(f"unanswered-blocking-question: {rel} {b['id']} — answer it, then re-run /close-wave")
+                errs.append(f"unanswered-blocking-question: {rel} {b['id']} — answer it, then re-run {rerun}")
             errs += [f"{e} ({rel})" for e in pm.escalation_problems(f, b["id"], capped_loop=questions_lint.capped(f, loop))]
     return errs
 
@@ -139,13 +134,16 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         return errs + [f"bad-manifest: the closeout record lacks {', '.join(missing)} (records.closeout)"]
     wave, kind = m.get("wave"), fm.get("kind", "")
     fname = FILE.match(path.name)
-    waves = work_waves(repo, iid)
+    waves = work_waves(repo, iid, kind)
     if not isinstance(wave, int) or not fname or int(fname.group(1)) != wave:
         errs.append(f"unknown-wave: {path.name} records wave {wave!r}; the file is W{{wave}}.md for an int wave")
     if not waves:
-        return errs + [f"missing-artifact: no work-manifest docs/spec/{iid}/manifest.yaml beside the closeout"]
+        return errs + [f"missing-artifact: no work-manifest docs/spec/{iid}/manifest.yaml beside the closeout"
+                       + ("" if pm.produces_on_path(kind, "work-manifest") else
+                          f" and no task record under docs/spec/{iid}/tasks/ (a {kind} path writes no manifest: "
+                          f"the wave's tasks are its task records)")]
     if wave not in waves:
-        return errs + [f"unknown-wave: the work-manifest has waves {sorted(waves)}, not {wave!r}"]
+        return errs + [f"unknown-wave: the item has waves {sorted(waves)}, not {wave!r}"]
     stamped_repo = fm.get("repo", "").split("/")[-1]
     if stamped_repo and m.get("repo") != stamped_repo:
         errs.append(f"wrong-repo: the record names repo {m.get('repo')!r}; the stamp is for {stamped_repo!r} "
@@ -153,7 +151,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
 
     h = m.get("handoff") if isinstance(m.get("handoff"), dict) else {}
     outcome = h.get("outcome")
-    want = flow(kind, waves)
+    want = flow(kind, waves, repo, iid)
     shortcut = outcome == "shortcut"
     if outcome in ("pass", "shortcut") and shortcut != (want == "shortcut"):
         errs.append(f"wrong-flow: the {kind} item flows {want}; the outcome is {outcome!r} "
@@ -275,7 +273,7 @@ def after_pass(path: Path) -> list[str]:
              "label": f"{pm.contract()['wave_signoff']['label']} on the wave ticket {iid}/{m.get('repo')}/W{wave} "
                       f"({pm.gate_decider('wave', kind)} team, or an agent autonomy.accept allows) → merge",
              "gate": f"/sign-gate wave {iid} ({pm.gate_decider('wave', kind)}) → merge"}[sign]
-    last = wave == max(work_waves(repo, iid), default=wave)
+    last = wave == max(work_waves(repo, iid, kind), default=wave)
     integ = branch("integrate", kind=kind, id=iid)
     then = (f"cut {integ} from the tip of {branch('feature', id=iid)} → /open-pr (integrate PR {integ} → "
             f"{branch('integration')}) → /sign-gate integrate {iid} ({pm.gate_decider('integrate', kind)})") \

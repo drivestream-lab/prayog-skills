@@ -50,10 +50,15 @@ the kind upper-cased.
 1. Propose the id from the format. Run it in the repo that holds the intake
    issue (or pass `--policy DIR`):
    `python3 prayog-skills/scripts/item_ids.py propose --kind {kind} --repo {repo} --issue {n} --existing-text -`
-   with the programme's intake issue bodies on stdin (for example
-   `gh search issues "prayog-board" --owner {org} --json body`), so `{nnn}`
-   is the next free number. A refusal names its fix (a missing code is set
-   in governance, then launchpad); stop there and say it.
+   with the ids already in use across the whole programme on stdin, so
+   `{nnn}` is the next free number programme-wide (contract
+   `item_id.nnn_sources`): the intake issue bodies of every programme repo
+   (`gh search issues "prayog-board" --owner {org} --json body`), plus every
+   repo's branch names (`git ls-remote --heads origin`) and its integration
+   branch's merge subjects (`git log --merges --format=%s origin/<integration>`).
+   A refusal names its fix (a missing code is set in governance, then
+   launchpad; the refusal recommends one from the programme's name); stop
+   there and say it.
 2. Offer the proposed id as the **recommended** option when you ask the
    person to confirm the kind (`question-message.md` § Asking). They, or an
    agent, may name another id **within the format** (for example
@@ -70,11 +75,12 @@ the kind upper-cased.
 
 ## Outputs
 
-A recorded triage on the intake issue (the item's GitHub issue in the meta
-repo):
+A recorded triage on the intake issue (the item's GitHub issue in the repo
+that owns the item: meta for an initiative, the service repo a daily kind was
+filed on; `/sync-board` adopts it there):
 
 1. Labels `kind/{kind}` and `attr/{attr}`.
-2. The item key marker `<!-- prayog-board: {id} -->` appended to the issue
+2. The item key marker (contract `board.marker`: `<!-- prayog-board: {id} -->`) appended to the issue
    body (once; keep the rest of the body as it is). `/sync-board` adopts the
    issue by this marker as the item ticket; without it sync-board stops
    `no-intake`.
@@ -97,12 +103,17 @@ Then dispatch:
 
 | Kind | Path |
 |---|---|
-| enhancement | write-spec → write-tests → one wave → sign-gate |
-| bug | failing write-tests first → spec → wave → sign-gate |
+| enhancement | ground-prd (on this intake issue) → write-spec → write-tests → review-spec → spec → waves → integrate |
+| bug | ground-prd (on this intake issue) → write-spec → write-tests → review-spec → spec → wave (the build writes the failing test first) → integrate |
 | chore | wave + existing tests; no new PRD |
 | spike | `docs/spike/{id}.md`; **no merge** |
 | initiative | write-outline → write-prd → run-readiness → prd … (the first is the walking skeleton) |
 | incident-fix / rollout / data-migration / deprecation | declared graph in `workflow.yaml` |
+
+A kind with no prd gate on its path grounds its spec on this issue: the issue
+body (with the marker) and the stamp comment are what `/ground-prd`
+snapshots, so state the problem, the expected behaviour and how to see it in
+the issue body.
 
 ## Stamp
 

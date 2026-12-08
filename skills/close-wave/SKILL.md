@@ -41,7 +41,9 @@ Follow these steps in order. They are not advice.
    `python3 prayog-skills/scripts/receipt.py spec {id}`. A refusal stops the
    run; its `/sign-gate spec {id} --repair` is the way back (§ Stop).
 3. **The wave.** Read `docs/spec/{id}/manifest.yaml`: the wave's tasks and
-   the `REQ-nn` each `implements`. Read the repo's
+   the `REQ-nn` each `implements`. A kind whose path writes no work-manifest
+   (a chore) has none: the wave's tasks are its task records
+   (`docs/spec/{id}/tasks/`), they implement no `REQ-nn`, and `reqs` is `[]`. Read the repo's
    `.github/prayog/policy.json` (`task_gate`, `independent`, `wave_signoff`;
    the contract defaults when it is absent).
 4. **Each task** (`TSK-W{wave}-nn`): its task pull request (number, merged
