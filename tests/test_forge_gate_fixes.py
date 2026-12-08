@@ -97,6 +97,29 @@ class CheckTest(unittest.TestCase):
         self.assertLess(line.index("commit the drop"), line.index("sign on the new head"))
         self.assertIn("/sync-board INIT-FX-030", line)
 
+    def test_after_the_drop_commit_next_is_sign_on_head(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            shutil.copytree(FX / "spec-lane" / "base", tmp / "base")
+            repo = tmp / "base" / "fx-api"
+            g = ["git", "-C", str(repo), "-c", "user.name=a", "-c", "user.email=a@example.com"]
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            subprocess.run([*g, "add", "-A"], check=True)
+            subprocess.run([*g, "commit", "-qm", "facts"], check=True)
+            facts = subprocess.run([*g, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+            run = lambda: subprocess.run([sys.executable, str(ROOT / "scripts" / "check.py"), "spec", "INIT-FX-030",
+                                          "--repo", str(repo), "--ref", facts], capture_output=True, text=True)
+            self.assertIn("commit the drop", run().stdout)
+            for d in check.check("spec", "INIT-FX-030", repo)["drop"]:
+                subprocess.run([*g, "rm", "-rqf", d.rstrip("/")], check=True)
+            subprocess.run([*g, "commit", "-qm", "drop"], check=True)
+            out = run().stdout
+            self.assertNotIn("commit the drop", out)
+            self.assertIn("sign on HEAD", out)
+            self.assertIn(f"--facts-ref {facts}", out)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_a_package_stamped_for_another_repo_fails(self):
         tmp = Path(tempfile.mkdtemp())
         try:

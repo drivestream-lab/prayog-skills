@@ -55,7 +55,10 @@ Write these fields on the report. `skill` is this skill.
 at spec; `release-decider` at wave/release; `housekeeping-decider` at
 closure). Helper default: intent-decider |
 | lane | ops (from `delivery-contract.yaml` lanes) |
-| model | recorded at run time; this skill does not name a model |
+| act | judge |
+| actor | the GitHub login that ran this skill |
+| actor-type | human or agent (agent: an identity governance lists under `agents`) |
+| model | recorded at run time for an agent; n/a for a person |
 
 ## NON-NEGOTIABLE
 

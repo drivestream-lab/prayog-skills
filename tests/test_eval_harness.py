@@ -182,6 +182,7 @@ class WalkCheckTest(unittest.TestCase):
         self.assertTrue(w["pass"], w)
         self.assertEqual(w["phase"], "at the prd gate")
         self.assertEqual(w["record"]["promote"]["chosen_n"], 1)
+        self.assertEqual(w["record"]["outline_questions"], 3)  # from the live PRD: the outline is dropped
         self.assertFalse(w["record"]["promote"]["override"])
 
     def test_report_joins_walk_records(self) -> None:

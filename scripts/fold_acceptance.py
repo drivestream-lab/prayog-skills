@@ -4,7 +4,11 @@
 from __future__ import annotations
 
 import shutil
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prayog_manifest as pm  # noqa: E402
 
 
 def fold_item(repo: Path, item_id: str, area: str = "core") -> None:
@@ -47,18 +51,14 @@ def drop_prd(meta: Path, item_id: str) -> None:
 
 
 def superseded_by(meta: Path, item_id: str) -> str | None:
-    """The id named in docs/prd/{item_id}.md frontmatter `supersedes:`."""
+    """The id docs/prd/{item_id}.md supersedes: the manifest value when the key is present, else the
+    frontmatter value; null, ~, empty and none are absent."""
     prd = meta / "docs" / "prd" / f"{item_id}.md"
     if not prd.is_file():
         return None
-    text = prd.read_text(encoding="utf-8")
-    if not text.startswith("---"):
-        return None
-    for line in text.split("\n---\n", 1)[0].splitlines():
-        if line.strip().startswith("supersedes:"):
-            value = line.split(":", 1)[1].strip()
-            return value or None
-    return None
+    doc = pm.artifact_doc(prd)
+    return pm.scalar(doc["supersedes"] if "supersedes" in doc
+                     else pm.frontmatter(prd.read_text(encoding="utf-8")).get("supersedes"))
 
 
 def drop_superseded(meta: Path, item_id: str) -> str | None:

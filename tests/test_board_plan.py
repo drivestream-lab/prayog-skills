@@ -108,6 +108,12 @@ class FeatureItemAcrossTwoReposTest(unittest.TestCase):
         f["reached"] += ["release", "closure"]
         self.assertEqual(by_key(shop(f)[0])["INIT-SHOP-012"]["state"], "done")
 
+    def test_an_initiative_is_planned_from_triage(self) -> None:
+        out, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {"reached": ["triage-item"]})
+        self.assertEqual(errs, [])
+        self.assertEqual([(t["key"], t["state"], t["adopt"]) for t in out["tickets"]],
+                         [("INIT-SHOP-012", "planned", "intake")])
+
     def test_before_the_spec_gate_only_the_item(self) -> None:
         out, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {"reached": ["prd"]}, PRD, SHOP)
         self.assertEqual(errs, [])

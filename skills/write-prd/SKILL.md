@@ -168,7 +168,9 @@ owns the action, draft and labels, so leave them out (`bad-forge`):
 }
 ```
 
-`/commit-workspace` may stage **only** `includable`. Harness, pin,
+`/commit-workspace` may stage **only** `includable`, plus the promote drops
+(the deletions of `docs/prd/<id>/` and `docs/outline/<id>.md`, `drop-at:
+promote`), which ride in the same commit. Harness, pin,
 submodule, and `AGENTS.md` stay unstaged. If `pr-body.md` is already in
 the tree, do not add it; `/sign-gate` prd deletes the readiness folder.
 
@@ -197,7 +199,10 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 | repo | `owner/name` of the meta repo |
 | role | product-manager |
 | lane | pm (from `delivery-contract.yaml` lanes) |
-| model | recorded at run time; this skill does not name a model |
+| act | author |
+| actor | the GitHub login that ran this skill |
+| actor-type | human or agent (agent: an identity governance lists under `agents`) |
+| model | recorded at run time for an agent; n/a for a person |
 
 ## NON-NEGOTIABLE
 

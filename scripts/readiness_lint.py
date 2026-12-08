@@ -344,7 +344,8 @@ def record(path: Path, item: str, repo: Path, checks: list[dict]) -> dict:
     owner = [d for d in man(prd).get("decisions") or []
              if isinstance(d, dict) and (pm.decision_kind(d.get("kind", "")) or {}).get("ask") == "always"]
     return {
-        "outline_questions": len(om.get("questions") or []),
+        # after promote the outline is dropped; the live PRD keeps its question ids (outline_questions)
+        "outline_questions": len(om.get("questions") or man(prd).get("outline_questions") or []),
         "readiness_questions": len(blocks),
         "readiness_rounds": len(rounds),
         "candidates_scored": len(rm.get("candidates") or []),

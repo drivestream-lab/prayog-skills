@@ -11,7 +11,8 @@ the wave's task records, and the repo's policy file (.github/prayog/policy.json:
 task_gate, independent, wave_signoff; contract defaults when absent).
 
 Findings:
-  missing-stamp         a stamp field is missing, or actor-type is not human / agent
+  missing-stamp         a stamp field is missing
+  bad-stamp             act is not close, or actor-type is not human / agent
   bad-stamp-lane        the stamp names another skill or lane
   bad-manifest          the manifest lacks a records.closeout field or has the wrong shape
   wrong-repo            the record's repo is not the stamp's repo name
@@ -126,8 +127,6 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     repo, iid = item_of(path)
     errs = [f"missing-stamp: stamp field {f} is missing" for f in pm.contract()["stamp_fields"] if pm.blank(fm.get(f))]
     errs += pm.check_stamp(fm, SKILL)
-    if fm.get("actor-type") and fm["actor-type"] not in pm.contract()["autonomy"]["values"]:
-        errs.append(f"missing-stamp: actor-type {fm['actor-type']!r} is human or agent")
     secs = pm.sections(text)
     errs += [f"missing-section: ## {s} is required" for s in ("requirements-met", "leftover-risk") if s not in secs]
     m, why = pm.manifest(text)

@@ -681,10 +681,10 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: missing eval section", errors)
     if "do not call" not in text.lower():
         fail("run-readiness: must stop and not call write-prd in the same turn", errors)
-    if "PM answers now" not in text and "answers in `questions.md`" not in text:
-        fail("run-readiness: missing PM-answers-now stop line", errors)
-    if "start the interview" not in text.lower() and "start that interview" not in text.lower():
-        fail("run-readiness: must start grilling interview when installed", errors)
+    if "There is one path: ask in chat, one question per turn" not in text or "with empty answers and stop" in text:
+        fail("run-readiness: one question path (chat, one per turn, ask.py); no questions.md-and-stop branch", errors)
+    if "start that interview" not in text.lower():
+        fail("run-readiness: must start the interview in this turn", errors)
     if "why" not in text.lower():
         fail("run-readiness: recommendation must include why", errors)
     if "**Why:**" not in text:
@@ -750,7 +750,7 @@ def prove_close_wave(text: str, errors: list[str]) -> None:
          "wave/accepted", "/sign-gate wave {id}", "never follows task rules", "on the task branch",
          "before the task pull request opens", "coded", "reviewed", "verified", "actor-type", "untraced-req",
          "unverified-task", "open-escalation", "receipt.py spec {id}", "records.stop", "mentioning",
-         "Fix-and-resume", "hold", "| act | close-wave |", "| skill-version | 3.0.0-rc.8 |"],
+         "Fix-and-resume", "hold", "| act | close |", "| skill-version | 3.0.0-rc.8 |"],
         errors,
         label="rc.8 node shape",
     )
@@ -799,6 +799,18 @@ def prove_stamp(name: str, text: str, errors: list[str]) -> None:
         fail(f"{name}: missing stamp field skill", errors)
     if not (has_ci(text, "contract-version") or has_ci(text, "contract version 3")):
         fail(f"{name}: missing stamp field contract-version", errors)
+    table = text.split("\n## Stamp", 1)[1].split("\n## ", 1)[0] if "\n## Stamp" in text else ""
+    if not table:
+        return
+    lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
+    rows = dict(re.findall(r"^\| ([a-z-]+) \| (.*?) \|$", table, re.M))
+    missing = [f for f in lock["stamp_fields"] if not re.search(rf"^\| {f} \|", table, re.M)]
+    if missing:
+        fail(f"{name}: § Stamp lists every stamp field; missing {', '.join(missing)}", errors)
+    want = lock["stamp_acts"].get(name)
+    if rows.get("act") != want or want not in lock["manifest"]["vocab"]["act"]:
+        fail(f"{name}: § Stamp act is {rows.get('act')!r}; stamp.acts says {want!r} (a manifest.vocab.act value)",
+             errors)
 
 
 def main() -> int:

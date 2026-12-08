@@ -58,6 +58,10 @@ class AskTest(unittest.TestCase):
                 self.assertIn(code, r.stdout)
             self.assertIn("unnamed-id", run("record", str(log), text=BODY.replace("contract CTR-01", "CTR-01")
                                             + META.format(answer="A")).stdout)
+            both = run("record", str(log), text=BODY.replace("contract CTR-01", "CTR-01 and REQ-02")
+                       + META.format(answer="A")).stdout
+            self.assertIn("unnamed-id: CTR-01, REQ-02", both)
+            self.assertIn("'contract CTR-01', 'requirement REQ-02'", both)
             self.assertIn("missing: answer", run("record", str(log), text=BODY).stdout)
             self.assertFalse(log.exists())
 

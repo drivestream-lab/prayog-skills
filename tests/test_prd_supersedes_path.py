@@ -65,6 +65,20 @@ class SupersedesPathTest(unittest.TestCase):
             self.assertEqual(unconfined, [])
             self.assertIn("docs/prd/INIT-FX-000.md", drop)
 
+    def test_null_in_manifest_and_frontmatter_is_absent(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            docs = with_supersedes(Path(d) / "repo", "INIT-FX-000")
+            prd = docs / "prd" / f"{IID}.md"
+            text = prd.read_text(encoding="utf-8").replace("supersedes: INIT-FX-000", "supersedes: null")
+            prd.write_text(text.replace('"supersedes": "INIT-FX-000"', '"supersedes": null'), encoding="utf-8")
+            self.assertEqual([e for e in prd_lint.lint(prd, "prd") if "supersedes" in e], [])
+            self.assertEqual([r for r in prd_gate.gate(IID, "initiative", docs.parent, "prd") if "supersedes" in r], [])
+            drop, unconfined = pm.gate_drops("prd", IID, "initiative", docs.parent)
+            self.assertEqual(unconfined, [])
+            self.assertNotIn("docs/prd/INIT-FX-000.md", drop)
+            r = check.check("prd", IID, docs.parent)
+            self.assertNotIn("unconfined-drop", [f["code"] for f in r["findings"]])
+
     def test_gate_confines_the_path_even_for_an_id_shaped_value(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             docs = Path(d) / "docs"

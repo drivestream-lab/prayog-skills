@@ -117,8 +117,8 @@ def lint(path: Path) -> list[str]:
                          fields.get("example", ""), fields.get("recommendation", "")])
         named = pm.unnamed_ids(said)
         if named:
-            errs.append(f"unnamed-id: {qid} cites {', '.join(named)} without its name on first mention "
-                        f"(write 'contract CTR-03' or 'CTR-03 (…)'; references/ids.md)")
+            errs.append(f"unnamed-id: {qid} cites {', '.join(named)} without its name on first mention — "
+                        f"{pm.name_them(named)}")
         if not fields.get("kind"):
             errs.append(f"missing-kind: {qid} names no decision kind (kind: <a contract decision kind>)")
         else:

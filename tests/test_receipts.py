@@ -80,6 +80,41 @@ class ReceiptTest(unittest.TestCase):
             self.assertEqual(att["upstream-heads"][0]["pull-request"], "3")
             self.assertEqual(att["stamp"]["actor-type"], "human")
 
+            self.assertEqual(att["digest-algorithm"], "sha256")
+
+
+class PlainApprovalReceiptTest(unittest.TestCase):
+    """L4: a gate that signs nothing (harness) takes a decider's plain approval as its receipt; a gate
+    that signs artifacts still needs the attestation."""
+    HEAD = "a" * 40
+
+    def pr(self, approver: str, oid: str | None = None, opener: str = "agent-bot") -> dict:
+        return {"number": 1, "headRefOid": self.HEAD, "state": "MERGED", "author": {"login": opener},
+                "commits": [{"authors": [{"login": opener}]}],
+                "reviews": [{"author": {"login": approver}, "state": "APPROVED", "commit": {"oid": oid or self.HEAD}}]}
+
+    def repo(self, d: str) -> Path:
+        pol = Path(d) / ".github" / "prayog" / "policy.json"
+        pol.parent.mkdir(parents=True)
+        pol.write_text(json.dumps({"gates": {"harness": {"deciders": ["keeper"]}, "spec": {"deciders": ["keeper"]}}}))
+        return Path(d)
+
+    def test_harness_decider_approval_is_the_receipt(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(receipt.check("harness", "PIN-89716fd", "harness", self.repo(d), None, self.pr("keeper")), [])
+
+    def test_harness_without_a_valid_approval_is_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            repo = self.repo(d)
+            for pr in (self.pr("someone"), self.pr("keeper", oid="b" * 40), self.pr("keeper", opener="keeper")):
+                out = receipt.check("harness", "PIN-89716fd", "harness", repo, None, pr)
+                self.assertTrue(out and out[0].startswith("missing-receipt:"), out)
+
+    def test_signing_gate_needs_the_attestation(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            out = receipt.check("spec", ID, "initiative", self.repo(d), None, self.pr("keeper"))
+            self.assertTrue(out and out[0].startswith("missing-receipt:"), out)
+
 
 if __name__ == "__main__":
     unittest.main()

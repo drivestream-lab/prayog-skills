@@ -12,6 +12,7 @@ declaration (references/gate-script.md). No gate name is written here:
 
   head            the current commit (the one that merges)
   facts-head      the commit the gate's facts were read at (before the drop)
+  digest-algorithm  the contract's digest algorithm (records.attestation.digest)
   artifact-paths  what the gate `signs`, resolved as check.py resolves it, read
                   at facts-head (a gate may sign what it drops: integrate signs
                   the closeouts and drops them in the same pull request)
@@ -51,17 +52,22 @@ import prayog_manifest as pm  # noqa: E402
 FLAGS = ("--pr", "--facts-ref", "--repo", "--upstream", "--signer", "--actor-type", "--model", "--kind")
 
 
+def _hash(data: bytes) -> str:
+    return hashlib.new(pm.contract()["attestation_digest"]["algorithm"], data).hexdigest()
+
+
 def file_digest(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    return _hash(p.read_bytes())
 
 
 def digest(repo: Path, rel: str) -> str:
-    """The contract's digest: a file's sha256, or a folder's sorted `{path} {file-digest}` lines."""
+    """The contract's digest (attestation_digest): a file's hash, or a folder's sorted
+    `{path} {file-digest}` lines."""
     p = repo / rel
     if p.is_file():
         return file_digest(p)
     lines = sorted(f"{f.relative_to(repo).as_posix()} {file_digest(f)}" for f in p.rglob("*") if f.is_file())
-    return hashlib.sha256(("\n".join(lines) + "\n").encode("utf-8")).hexdigest()
+    return _hash(("\n".join(lines) + "\n").encode("utf-8"))
 
 
 def git(repo: Path, *args: str) -> str:
@@ -176,6 +182,7 @@ def main(argv: list[str]) -> int:
              "model": opts.get("--model") or "n/a"}
     out = ["attestation:", f"  item: {iid}", f"  kind: {kind}", f"  gate: {gate}", f"  repo: {slug}",
            f"  pull-request: {int(opts['--pr'])}", f"  head: {head}", f"  facts-head: {facts}",
+           f"  digest-algorithm: {pm.contract()['attestation_digest']['algorithm']}",
            "  artifact-paths:" + ("" if paths else " []")] + [f"    - {p}" for p in paths]
     out += ["  digests:" + ("" if paths else " {}")] + [f"    {p}: {digests[p]}" for p in paths]
     out += ["  upstream-heads:" + ("" if ups else " []")]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the walk to one gate from the files alone, and write the walk record.
+"""Check the walk to one gate from the files alone, and print the walk record.
 
 Usage: walk_check.py <gate> <id> [--repo DIR] [--kind KIND] [--task TSK-…] [--wave N] [--json]
 
@@ -20,6 +20,7 @@ The record is what the reached steps' validators add (`record(path, item,
 repo, checks)`), e.g. questions and rounds, candidates, the promote
 decision, waves and tasks, the review loop, and where the lane stands.
 
+It prints the record (nothing is written); keep it by saving the output.
 Markdown by default, JSON with --json. Exit 0 when every check passes, 1
 otherwise. Stdlib only.
 """
