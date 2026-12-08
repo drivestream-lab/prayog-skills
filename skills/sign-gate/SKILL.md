@@ -276,7 +276,8 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     (b) the pull request's opener or its agent — **never the signer** — commits
     every `drop:` path as the next commit of the same pull request (head H′);
     a signer who commits the drop becomes an author and cannot sign
-    (independence); (c) re-check the facts at H: `check.py <gate> {id} --ref H`
+    (independence) — the same holds for every earlier commit of the pull
+    request (the spec's `review.md` included: the opener commits it); (c) re-check the facts at H: `check.py <gate> {id} --ref H`
     (its Next then reads "sign on HEAD");
     (d) submit the attestation on **H′** with `facts-head: H` —
     `python3 prayog-skills/scripts/attest.py <gate> {id} --pr <number>

@@ -19,6 +19,7 @@ import board_plan  # noqa: E402
 import prd_lint  # noqa: E402
 import spec_lint  # noqa: E402
 import prayog_manifest as pm  # noqa: E402
+import review_lint  # noqa: E402
 
 PRD = ROOT / "tests" / "fixtures" / "board" / "shop-meta" / "docs" / "prd" / "INIT-SHOP-012.md"
 SPEC = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
@@ -170,6 +171,18 @@ class AdrContextTopLevelFileTest(unittest.TestCase):
             self.assertFalse([e for e in adr_lint.lint(adr) if e.startswith("uncontextual-adr")])
             adr.write_text(adr.read_text(encoding="utf-8").replace("`README.md`", "`NOTES.md`"), encoding="utf-8")
             self.assertTrue([e for e in adr_lint.lint(adr) if e.startswith("uncontextual-adr")])
+
+
+class JudgeBriefTest(unittest.TestCase):
+    """P8: the review-spec sub-agent brief may name where the repo is, and nothing more."""
+
+    def test_the_repo_location_is_the_only_variable_part(self) -> None:
+        tail = ". Read only the files your read scope allows; you have no other context."
+        self.assertTrue(review_lint.brief_ok(f"Run /review-spec {FX_ID}{tail}", FX_ID))
+        self.assertTrue(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail}", FX_ID))
+        self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail} "
+                                              f"SDC-01 is settled.", FX_ID))
+        self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at a b{tail}", FX_ID))
 
 
 if __name__ == "__main__":
