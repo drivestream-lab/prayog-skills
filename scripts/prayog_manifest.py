@@ -191,8 +191,41 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
     return out
 
 
-def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None) -> list[str]:
-    """Programme repos besides this one that the PRD's contracts name (never outside systems)."""
+def open_pr(repo: Path) -> int | None:
+    """The number of the open pull request from the repo's current branch (one gh read, no retry), or None
+    when there is none or it cannot be read (no gh, no network, not a GitHub repo)."""
+    import subprocess
+    br = subprocess.run(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True)
+    if br.returncode != 0 or br.stdout.strip() in ("", "HEAD"):
+        return None
+    try:
+        r = subprocess.run(["gh", "pr", "list", "--state", "open", "--head", br.stdout.strip(), "--json", "number"],
+                           cwd=repo, capture_output=True, text=True, timeout=20)
+        prs = json.loads(r.stdout) if r.returncode == 0 else []
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
+        return None
+    return int(prs[0]["number"]) if prs else None
+
+
+def grounded_beside(root: Path, name: str, iid: str) -> bool:
+    """True when a clone of programme repo `name` beside this repo has grounded the item: its grounding
+    report (or, after the spec gate dropped it, its spec) is on any branch of the clone."""
+    import subprocess
+    sib = root.resolve().parent / name
+    if not (sib / ".git").exists():
+        return False
+    paths = [f"docs/grounding/{iid}/report.md", f"docs/spec/{iid}/spec.md"]
+    if any((sib / p).is_file() for p in paths):
+        return True
+    r = subprocess.run(["git", "-C", str(sib), "log", "--all", "-1", "--format=%H", "--", *paths],
+                       capture_output=True, text=True)
+    return r.returncode == 0 and bool(r.stdout.strip())
+
+
+def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None, *, root: Path | None = None,
+                iid: str = "") -> list[str]:
+    """Programme repos besides this one that the PRD's contracts name (never outside systems), less those a
+    clone beside this repo (`root`) shows already grounded for the item."""
     me = repo.split("/")[-1]
     keep = {p.split("/")[-1] for p in programme or []} - {me}
     names = set()
@@ -202,7 +235,7 @@ def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None) -> l
                 n = str(ctr.get(side) or "").split("/")[-1]
                 if n in keep:
                     names.add(n)
-    return sorted(names)
+    return sorted(n for n in names if not (root and iid and grounded_beside(root, n, iid)))
 
 
 # --- rounds and escalation (references/escalation.md) --------------------------

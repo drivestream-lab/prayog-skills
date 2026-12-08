@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -16,6 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import adr_lint  # noqa: E402
 import board_plan  # noqa: E402
+import ground_lint  # noqa: E402
 import prd_lint  # noqa: E402
 import spec_lint  # noqa: E402
 import prayog_manifest as pm  # noqa: E402
@@ -183,6 +185,40 @@ class JudgeBriefTest(unittest.TestCase):
         self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail} "
                                               f"SDC-01 is settled.", FX_ID))
         self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at a b{tail}", FX_ID))
+
+
+class StaleAdviceTest(unittest.TestCase):
+    """P9 and P10: no `Also: /ground-prd` for a repo already grounded, and no `/open-pr` once it is open."""
+    PRD = {"ids": {"contracts": [{"id": "CTR-01", "provider": "acme/fx-api", "consumer": "acme/fx-web"}]}}
+
+    def test_also_skips_a_counterpart_already_grounded(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            web = Path(d) / "fx-web"
+            (web / "docs" / "spec" / FX_ID).mkdir(parents=True)
+            api = Path(d) / "fx-api"
+            api.mkdir()
+            prog = ["acme/fx-api", "acme/fx-web"]
+            self.assertEqual(pm.other_repos(self.PRD, "acme/fx-api", prog, root=api, iid=FX_ID), ["fx-web"])
+            subprocess.run(["git", "init", "-q", str(web)], check=True)
+            # grounded on a branch, then dropped at the spec gate: the clone's history still shows it
+            g = ["git", "-C", str(web), "-c", "user.name=a", "-c", "user.email=a@example.com"]
+            (web / "docs" / "grounding" / FX_ID).mkdir(parents=True)
+            (web / "docs" / "grounding" / FX_ID / "report.md").write_text("r\n")
+            subprocess.run([*g, "add", "-A"], check=True)
+            subprocess.run([*g, "commit", "-qm", "grounding"], check=True)
+            subprocess.run([*g, "rm", "-rq", "docs/grounding"], check=True)
+            subprocess.run([*g, "commit", "-qm", "drop"], check=True)
+            self.assertEqual(pm.other_repos(self.PRD, "acme/fx-api", prog, root=api, iid=FX_ID), [])
+
+    def test_unblock_names_the_open_pull_request(self) -> None:
+        sm, rm = {"x": 1}, {"recommend": {"action": "pass"}}
+        with mock.patch.object(pm, "open_pr", return_value=6):
+            state, unblock = ground_lint.spec_state(SPEC / "fx-api", FX_ID, [], {"verdict": "in"}, sm, rm)
+        self.assertEqual(state, "the spec pull request #6 is open")
+        self.assertNotIn("/open-pr", unblock)
+        self.assertIn("/sign-gate spec", unblock)
+        with mock.patch.object(pm, "open_pr", return_value=None):
+            self.assertIn("/open-pr", ground_lint.spec_state(SPEC / "fx-api", FX_ID, [], {"verdict": "in"}, sm, rm)[1])
 
 
 if __name__ == "__main__":

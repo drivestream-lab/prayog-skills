@@ -187,7 +187,7 @@ def after_pass(path: Path) -> list[str]:
     g = root / "docs" / "grounding" / own / "report.md"
     programme = (pm.manifest(g.read_text(encoding="utf-8"))[0] or {}).get("programme_repos") if g.is_file() else None
     return pm.next_step(SKILL, outcome, own, notes=notes,
-                        others=pm.other_repos(prd, repo, programme) if action == "pass" else None) + pm.handoff_line(SKILL, outcome, path)
+                        others=pm.other_repos(prd, repo, programme, root=root, iid=own) if action == "pass" else None) + pm.handoff_line(SKILL, outcome, path)
 
 
 def main(argv: list[str]) -> int:
