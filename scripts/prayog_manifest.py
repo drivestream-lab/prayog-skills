@@ -560,6 +560,18 @@ def read_scope(reads, patterns: list[str], own: str, skill: str | None = None) -
     return errs
 
 
+def consumer_reads(repo: Path, own: str) -> list[str]:
+    """Read-scope patterns a consumer repo adds for the contracts it consumes (write-spec and review-spec
+    § Read scope): the provider repo's spec, where the provider decided the CTR's interface, from a clone
+    beside this repo or through the forge (`owner/name:path`). Empty unless the grounding names a consumer
+    contract. The meta PRD's CTR row is in every spec-lane scope already."""
+    gm = manifest((repo / "docs" / "grounding" / own / "report.md").read_text(encoding="utf-8"))[0] \
+        if (repo / "docs" / "grounding" / own / "report.md").is_file() else None
+    if not any(isinstance(c, dict) and c.get("role") == "consumer" for c in (gm or {}).get("contracts") or []):
+        return []
+    return [f"../*/docs/spec/{own}/spec.md", f"*/*:docs/spec/{own}/spec.md"]
+
+
 # --- shared checks ----------------------------------------------------------
 
 _WARNINGS: list[str] = []

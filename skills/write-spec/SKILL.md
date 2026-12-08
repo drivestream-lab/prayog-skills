@@ -95,7 +95,14 @@ Follow these steps in order. They are not advice.
    trigger fires on is asked the same way (steps 5–6), raising `{total}`.
 8. **Interfaces and data.** One interface per contract this repo provides
    or consumes, as decided; the data this initiative adds or changes, with
-   ownership, lifetime and migrations.
+   ownership, lifetime and migrations. For a contract this repo **consumes**,
+   the provider repo's spec decided its shape: read the provider's
+   `docs/spec/{id}/spec.md` § interfaces (a clone beside this repo, or a file
+   on its integration branch through the forge,
+   `prayog-skills/references/forge-reads.md`) and the meta PRD's `CTR-*` row,
+   and **cite** the provider's interface (repo, path, `CTR-*`) instead of
+   restating it; this repo's interface says only how it calls and what it
+   does on each answer.
 9. **Acceptance tests.** At least one `ACT-nn` per in-scope REQ: given /
    when / then and the proof kind.
 10. **Waves and tasks.** Self-contained tasks: each names the files it
@@ -117,7 +124,11 @@ not decide it here.
 Read only: `docs/grounding/{id}/` (the report, questions and the PRD snapshot), this
 repo's `source_roots`, tests, `docs/specification/` (as-built and ADRs),
 `.harness/profile.yaml`, `AGENTS.md`, `README.md`, its build manifest, and
-this initiative's own `docs/spec/{id}/`. Never other initiatives' specs,
+this initiative's own `docs/spec/{id}/`. When the grounding names a
+contract this repo consumes: the provider repo's `docs/spec/{id}/spec.md`
+for that contract's interface (declare it as `../<provider>/docs/spec/{id}/spec.md`
+from a clone, or `<owner>/<provider>:docs/spec/{id}/spec.md` through the
+forge). Never other initiatives' specs,
 chat or agent transcripts, or the skills repo's `tests/`
 (`borrowed-answer`). Run the validators; do not read their source. Declare
 every file read in the manifest `read` list.

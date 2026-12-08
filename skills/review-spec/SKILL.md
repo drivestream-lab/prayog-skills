@@ -75,7 +75,10 @@ Follow these steps in order. They are not advice.
 
 Read only: `docs/spec/{id}/` (spec, work-manifest, test cases), the ADR files the
 spec names, `docs/grounding/{id}/` (with the PRD snapshot), and the
-files under `source_roots` and `tests/` that the package names. Never other
+files under `source_roots` and `tests/` that the package names. When the
+grounding names a contract this repo consumes, the provider repo's
+`docs/spec/{id}/spec.md` that the spec cites for it (as write-spec declares
+it: `../<provider>/…` or `<owner>/<provider>:…`). Never other
 initiatives' papers, chat or agent transcripts — including the
 session that wrote this spec — or the skills repo's `tests/`
 (`borrowed-answer`). Declare every file read in the manifest `read` list.

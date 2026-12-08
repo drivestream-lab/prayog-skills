@@ -72,7 +72,7 @@ def lint(path: Path) -> list[str]:
     own = path.parent.name
     repo = path.resolve().parents[3]
     roots = [r.rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
-    scope = FIXED_READS + roots
+    scope = FIXED_READS + roots + pm.consumer_reads(repo, own)
 
     lint_errs = spec_lint.lint(repo / "docs" / "spec" / own / "spec.md")
     cases = repo / "docs" / "spec" / own / "test-cases.md"

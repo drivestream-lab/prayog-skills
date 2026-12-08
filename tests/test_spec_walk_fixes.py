@@ -15,9 +15,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import board_plan  # noqa: E402
 import prd_lint  # noqa: E402
+import spec_lint  # noqa: E402
 import prayog_manifest as pm  # noqa: E402
 
 PRD = ROOT / "tests" / "fixtures" / "board" / "shop-meta" / "docs" / "prd" / "INIT-SHOP-012.md"
+SPEC = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
+FX_ID = "INIT-FX-030"
 
 
 def stamped(dst: Path, version: str, act: str) -> Path:
@@ -61,6 +64,33 @@ class StampRuleSinceTest(unittest.TestCase):
         self.assertLess(k("3.0.0-rc.9"), k("3.0.0-rc.10"))
         self.assertLess(k("3.0.0-rc.10"), k("3.0.0"))
         self.assertIsNone(k("n/a"))
+
+
+class ConsumerReadsProviderSpecTest(unittest.TestCase):
+    """P3: a consumer's write-spec may read the provider repo's spec for the CTR it consumes."""
+    PROVIDER = f"../fx-api/docs/spec/{FX_ID}/spec.md"
+
+    def package(self, d: str, role: str) -> Path:
+        shutil.copytree(SPEC, Path(d) / "base")
+        repo = Path(d) / "base" / "fx-api"
+        report = repo / "docs" / "grounding" / FX_ID / "report.md"
+        report.write_text(report.read_text(encoding="utf-8").replace('"role": "provider"', f'"role": "{role}"'),
+                          encoding="utf-8")
+        spec = repo / "docs" / "spec" / FX_ID / "spec.md"
+        spec.write_text(spec.read_text(encoding="utf-8").replace(
+            '    "src/app/routes.py"\n', f'    "src/app/routes.py",\n    "{self.PROVIDER}",\n'
+            f'    "acme/fx-api:docs/spec/{FX_ID}/spec.md"\n', 1), encoding="utf-8")
+        return spec
+
+    def test_a_consumer_may_read_the_provider_spec(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            errs = spec_lint.lint(self.package(d, "consumer"))
+            self.assertFalse([e for e in errs if e.startswith("borrowed-answer")], errs)
+
+    def test_a_provider_may_not(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            errs = spec_lint.lint(self.package(d, "provider"))
+            self.assertIn(f"borrowed-answer: read {self.PROVIDER!r} is outside the read scope", errs)
 
 
 if __name__ == "__main__":
