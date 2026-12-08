@@ -10,7 +10,8 @@ hardcodes one.
 | A file at a commit | `gh api repos/<owner>/<repo>/contents/<path>?ref=<sha> -q .content \| base64 -d` |
 | A file on a branch | `gh api repos/<owner>/<repo>/contents/<path>?ref=<branch> -q .content \| base64 -d` |
 | The commit that last changed a file on a branch | `gh api "repos/<owner>/<repo>/commits?path=<path>&sha=<branch>&per_page=1" -q '.[0].sha'` |
-| The labels on the item ticket (`hold`) | `gh issue list -R <owner>/<meta repo> --state all --search '"prayog-board: <id> -->" in:body' --json number,labels,body` (the issue whose body has the whole marker `<!-- prayog-board: <id> -->`) |
+| The labels on the item ticket (`hold`) | `gh search issues "prayog-board: <id>" --owner <owner> --include-prs=false --json number,labels,body,repository` (the issue whose body has the whole marker `<!-- prayog-board: <id> -->`, in whichever repo holds the intake: meta for an initiative, the service repo for a daily kind). `check.py` and `task_lint.py plan` read it the same way and, for a held item, print only `HELD …` and exit 3 (never 0, so a hold is never read as PASS) |
+| The head branch of every pull request, in any state (`item_id.nnn_sources` `pr-heads`) | `gh pr list -R <owner>/<repo> --state all --limit 1000 --json headRefName -q '.[].headRefName'` |
 | A task pull request's facts for the task gate | `python3 prayog-skills/scripts/task_gate.py . <id> --pr <n>` reads them (`gh pr view` plus the issue timeline's label events) |
 
 With a clone beside the repo, the same reads are local: `git -C <clone> log -1

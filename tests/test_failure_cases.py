@@ -372,7 +372,7 @@ class BoardAndIdsTest(unittest.TestCase):
     def test_nnn_is_counted_programme_wide(self) -> None:
         import item_ids
         self.assertEqual((pm.contract()["item_id"]["nnn_scope"], pm.contract()["item_id"]["nnn_sources"]),
-                         ("programme", ["intake-markers", "branches", "merge-subjects"]))
+                         ("programme", ["intake-markers", "branches", "pr-heads", "merge-subjects"]))
         ids = {"programme_code": "OD", "repo_codes": {"order-desk-meta": "META", "order-desk-api": "API"}}
         # what every repo shows: meta's harness branch, api's merge subject of another harness change
         seen = ("refs/heads/harness/HARNESS-OD-001\n"

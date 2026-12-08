@@ -726,30 +726,48 @@ def render_item_id(kind: str, ids: dict, repo: str | None = None, issue: int | N
     return iid
 
 
-def item_id_example(kind: str, ids: dict) -> str:
-    """A sample id of the kind's format, for refusals (the programme's codes where it declares them)."""
+def item_id_example(kind: str, ids: dict, repo: str | None = None, issue: int | None = None) -> str:
+    """A sample id of the kind's format, for refusals: the programme's codes where it declares them, the
+    given repo's code and intake issue number when known."""
     fmt = id_format(kind, ids)
-    repos = list((ids.get("repo_codes") or {}).values())
-    sample = {"prog": ids.get("programme_code") or "PROG", "repo": repos[0] if repos else "REPO",
-              "issue": "31", "KIND": kind.upper()}
+    codes = ids.get("repo_codes") or {}
+    repos = list(codes.values())
+    sample = {"prog": ids.get("programme_code") or "PROG",
+              "repo": codes.get(repo or "") or (repos[0] if repos else "REPO"),
+              "issue": str(issue) if issue else "31", "KIND": kind.upper()}
     return ID_SLOT.sub(lambda m: sample.get(m.group(1)) or "1".zfill(_nnn(m.group(1)) or 3), fmt)
 
 
-def item_id_problems(iid: str, kind: str | None, ids: dict) -> list[str]:
+def item_id_problems(iid: str, kind: str | None, ids: dict, repo: str | None = None,
+                     issue: int | None = None) -> list[str]:
     """Refusals for an item id: the outer item_id rule, then (when the programme's formats are written,
-    `ids` from id_policy or a governance file) the kind's format. Each names the expected format."""
+    `ids` from id_policy or a governance file) the kind's format. `repo` (the repo that holds the intake
+    issue) pins {repo} to its code and `issue` pins {issue}, so an id of another repo or issue is refused.
+    Each names the expected format."""
     if not item_id_ok(iid):
         return [f"bad-item-id: {iid!r} does not match the contract's item_id"]
     if not kind or not ids.get("item_ids"):
         return []
+    fixed = {}
+    code = (ids.get("repo_codes") or {}).get(repo or "")
+    if code:
+        fixed["repo"] = code
+    if issue:
+        fixed["issue"] = str(int(issue))
     try:
         ok = item_id_regex(kind, ids).fullmatch(iid)
+        pinned = item_id_regex(kind, ids, fixed).fullmatch(iid) if ok and fixed else ok
     except ItemIdError as e:
         return [str(e)]
-    if ok:
+    if pinned:
         return []
+    example = item_id_example(kind, ids, repo, issue)
+    if ok:
+        bound = " and ".join(([f"{{repo}} {code} ({repo})"] if code else []) + ([f"{{issue}} {issue}"] if issue else []))
+        return [f"bad-item-id: {iid!r} has the {kind} id format {id_format(kind, ids)} but not this intake's "
+                f"{bound} (e.g. {example}); triage-item proposes one: item_ids.py propose --kind {kind}"]
     return [f"bad-item-id: {iid!r} does not match the {kind} id format {id_format(kind, ids)} "
-            f"(e.g. {item_id_example(kind, ids)}); triage-item proposes one: item_ids.py propose --kind {kind}"]
+            f"(e.g. {example}); triage-item proposes one: item_ids.py propose --kind {kind}"]
 
 
 def initiative_of(path: Path) -> tuple[Path, str]:
@@ -1293,12 +1311,66 @@ def dropped_kind(repo: Path, iid: str) -> tuple[str, str] | None:
     return (k, sha) if k else None
 
 
+def item_hold(repo: Path, iid: str) -> str | None:
+    """Where the item is held: 'owner/name#N carries hold' when the item ticket (the issue whose body has
+    the whole board marker, in any repo of the checkout's GitHub owner) carries the contract's hold label;
+    None when it does not, or when the forge cannot be read (no GitHub origin, no gh): the skills check the
+    hold label themselves at start and before each forge action."""
+    import subprocess
+    m = re.search(r"github\.com[:/]([\w.-]+)/", _git(repo, "config", "--get", "remote.origin.url") or "")
+    if not m:
+        return None
+    marker = contract()["board"]["marker"].format(key=iid)
+    label = contract()["hold"]["label"]
+    try:  # the search finds the item's and its wave/task tickets' markers; only the whole item marker counts
+        r = subprocess.run(["gh", "search", "issues", f"prayog-board: {iid}", "--owner", m.group(1),
+                            "--include-prs=false", "--json", "number,labels,body,repository", "--limit", "50"],
+                           cwd=repo, capture_output=True, text=True, timeout=30)
+        hits = json.loads(r.stdout) if r.returncode == 0 else []
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return None
+    for issue in hits if isinstance(hits, list) else []:
+        if marker in (issue.get("body") or "") and label in {x.get("name") for x in issue.get("labels") or []}:
+            return f"{(issue.get('repository') or {}).get('nameWithOwner', '?')}#{issue.get('number')} carries {label}"
+    return None
+
+
+HELD_EXIT = 3  # check.py and task_lint.py plan on a held item: never 0, so no caller reads a hold as PASS
+
+
+def held_line(where: str) -> str:
+    """What a script prints, alone, for a held item (stop.md: a hold is a pause, not a stop)."""
+    return (f"HELD  {where} — a hold is a pause: nothing is checked or planned, no stop comment; whoever set "
+            f"{contract()['hold']['label']} removes it, then re-run this")
+
+
+def kind_from_id(repo: Path, iid: str) -> str | None:
+    """The one kind whose id format (the repo's policy.json item_ids) the id matches, or None (no formats
+    written, no match, or more than one: the `*` format alone never decides)."""
+    ids = id_policy(repo)
+    if not ids.get("item_ids"):
+        return None
+    formats = id_formats(ids)
+    hits = []
+    for kind in contract()["kind_graphs"]:
+        if kind not in formats:
+            continue
+        try:
+            if item_id_regex(kind, ids).fullmatch(iid):
+                hits.append(kind)
+        except ItemIdError:
+            continue
+    return hits[0] if len(hits) == 1 else None
+
+
 def resolve_kind(repo: Path, iid: str, override: str | None = None,
                  hints: dict[str, str | None] | None = None) -> tuple[str | None, list[str]]:
     """The item's kind, never a guess (a wrong kind picks the wrong path and gates): --kind; else the
-    `kind:` stamp on the item's artifacts in the repo; else, once a gate dropped them, what still names
-    it: the checked-out branch (`{kind}/{id}-integrate`), the artifacts as they were before the drop, and
-    the caller's hints ({source: kind}: the facts-head, the merged pull request's branch, its attestation).
+    `kind:` stamp on the item's artifacts in the repo; else (before anything is stamped, e.g. a chore's
+    first task, or once a gate dropped them) what still names it: the checked-out branch
+    (`{kind}/{id}-…`), the artifacts as they were before the drop, the caller's hints ({source: kind}: the
+    facts-head, the merged pull request's branch, its attestation), and the one kind whose id format
+    (policy.json item_ids) the id matches.
     Sources that disagree are ambiguous-kind. (kind or None, refusals naming the fix)."""
     kinds = ", ".join(contract()["kind_graphs"])
     if override:
@@ -1316,6 +1388,9 @@ def resolve_kind(repo: Path, iid: str, override: str | None = None,
     if dropped:
         found[f"the artifacts before {dropped[1][:7]}"] = dropped[0]
     found.update({src: v for src, v in (hints or {}).items() if v in contract()["kind_graphs"]})
+    by_id = kind_from_id(repo, iid)
+    if by_id:
+        found[f"the id format {id_format(by_id, id_policy(repo))}"] = by_id
     if len(set(found.values())) == 1:
         return next(iter(found.values())), []
     if found:

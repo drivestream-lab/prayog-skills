@@ -54,8 +54,10 @@ Follow these steps in order. They are not advice.
 2. **Hold.** If the item ticket carries the contract's `hold` label ("The
    labels on the item ticket" in `prayog-skills/references/forge-reads.md`),
    say the item is held and end the run.
-3. **Independence.** Read the pull request's opener and commit authors. If
-   you are one of them, refuse `not-independent` (§ Roles are hats).
+3. **Independence.** Read the pull request's opener and commit authors,
+   merge commits included (a conflict resolution makes its author an author;
+   only a web-flow "Update branch" merge does not). If you are one of them,
+   refuse `not-independent` (§ Roles are hats).
 4. **Receipt.** When the spec gate is on the item's kind path, run
    `python3 prayog-skills/scripts/receipt.py spec {id}`. A refusal is a stop
    (§ Stop).

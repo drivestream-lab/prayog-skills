@@ -177,7 +177,12 @@ Refuse a document missing a required section, **naming the gap**:
   delete `feature/{id}` (the integrate branch is deleted on merge; check.py's
   Next names it).
   Run `receipt.py spec {id}` too (the spec gate's attestation and digests on
-  the forge) and, when the repo's `wave_signoff` is `gate`, `receipt.py wave {id}`.
+  the forge) and, when the repo's `wave_signoff` is `gate`, `receipt.py wave {id}`,
+  **before the drop commit** (on the integrate branch's pre-drop commit, the
+  facts-head: `git switch --detach <facts-head>`). On the drop head the spec
+  papers are gone and no integrate receipt holds until this pull request
+  merges, so it refuses `stale-receipt … the integrate gate drops it by
+  design`; after the merge it passes again.
 
 After spec is signed, the work-manifest is protected: changing it reopens
 spec (a `spec-change` question; the spec pull request shows `spec/stale`).
@@ -192,7 +197,7 @@ ok (already gone). Do not add a purge skill.
 | `prd` | Every `drop:` path `check.py prd {id}` prints (derived from `drop-at`; `prd_gate.py` refuses): `docs/readiness/{id}/`, a leftover `docs/prd/{id}/` or `docs/outline/{id}.md`, and — when the live PRD's manifest and frontmatter set `supersedes: INIT-…` — the superseded PRD (`superseded-prd`, from the contract's `superseded-drop-at`). **Keep** `docs/prd/{id}.md` until `closure`. |
 | `spec` | Every `drop:` path `check.py spec {id}` prints (`drop-at: spec`; `spec_gate.py` refuses): the grounding folder, `docs/spec/{id}/questions.md` and `docs/spec/{id}/review.md`. **Keep** the spec, the work-manifest, the tests and the ADRs. |
 | `wave` | nothing: the closeout stays on the feature branch until integrate. |
-| `integrate` | On the integrate branch `{kind}/{id}-integrate`: every `drop:` path `check.py integrate {id}` prints (`drop-at: integrate`): first fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/` (`python3 prayog-skills/scripts/fold_acceptance.py {id}`; the area is the work-manifest's `area`), then delete `docs/spec/{id}/` (spec, work-manifest, test cases, task records, closeouts) and `tests/acceptance/{id}/`. The attestation digests the closeouts at `facts-head`, before the drop. |
+| `integrate` | On the integrate branch `{kind}/{id}-integrate`: every `drop:` path `check.py integrate {id}` prints (`drop-at: integrate`): first fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/` (`python3 prayog-skills/scripts/fold_acceptance.py {id}`; the area is the work-manifest's `area`; a case-id test file takes the item id in its name, and a file the area already has with other content refuses `fold-conflict`), then delete `docs/spec/{id}/` (spec, work-manifest, test cases, task records, closeouts) and `tests/acceptance/{id}/`. The attestation digests the closeouts at `facts-head`, before the drop. |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
 
 ### LEARN clerk (walk-time)

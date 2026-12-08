@@ -41,7 +41,8 @@ It refuses (FAIL, exit 1):
   - a draft pull request, or a HEAD that is not the pull request's head
     (both reads are retried briefly first: the forge lags right after a push)
   - a signer among the change's authors (the pull request's opener, or a
-    commit's git author or committer; never a Co-Authored-By co-author) when
+    commit's git author or committer, merge commits included except a
+    web-flow "Update branch" merge; never a Co-Authored-By co-author) when
     the contract's independence rule names the reviewer `not-an-author`
   - a missing --upstream when the upstream gate is on the kind path, or, with
     no upstream gate there, the intake issue under `upstream_else: intake`
@@ -128,13 +129,22 @@ def read_pr(repo: Path, number: str) -> dict | None:
             "commits": [commit_of(n.get("commit") or {}) for n in (d.get("commits") or {}).get("nodes") or []]}
 
 
+def exempt_merge(c: dict) -> bool:
+    """A merge commit (two or more parents) whose committer is one of the contract's
+    `independence.merge_exempt_committers` (GitHub's `web-flow`: the "Update branch" button). A commit read
+    without its parents (gh's shape) is never exempt, so the rule fails closed."""
+    exempt = {x.lower() for x in pm.contract()["independence"].get("merge_exempt_committers") or []}
+    return int(c.get("parents") or 0) >= 2 and ((c.get("committer") or {}).get("login") or "").lower() in exempt
+
+
 def authors(pr: dict) -> set[str]:
-    """The change's authors (independence.authors): the pull request's opener and, for every commit that is
-    not a merge (`parents` < 2), its git author (the first of GitHub's `authors`) and its committer.
+    """The change's authors (independence.authors): the pull request's opener and every commit's git author
+    (the first of GitHub's `authors`) and committer, merge commits included (`merge_commits: count`: a merge
+    can carry a conflict resolution); the one exception is a web-flow "Update branch" merge (exempt_merge).
     Co-Authored-By co-authors (the rest of `authors`) never count."""
     logins = {(pr.get("author") or {}).get("login", "")}
     for c in pr.get("commits") or []:
-        if int(c.get("parents") or 0) >= 2:
+        if exempt_merge(c):
             continue
         logins.add(((c.get("authors") or [{}])[0] or {}).get("login", ""))
         logins.add((c.get("committer") or {}).get("login", ""))

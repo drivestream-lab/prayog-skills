@@ -72,11 +72,14 @@ item_id:
   # programme (a harness change in three repos takes three numbers). The
   # sources, read in every programme repo: the board markers on intake issues
   # (`<!-- prayog-board: ID -->`), branch names (`branches`: `{kind}/{id}`,
-  # `{kind}/{id}-…`), and merge commit subjects on the integration branch
-  # (`Merge pull request #N from owner/{kind}/{id}…`). The next number is one
-  # more than the highest found; item_ids.py propose and launchpad count alike.
+  # `{kind}/{id}-…`), the head branch of every pull request in any state
+  # (`pr-heads`: open, merged, and closed unmerged, whose branch may be gone,
+  # so an abandoned pull request's id is not issued again), and merge commit
+  # subjects on the integration branch (`Merge pull request #N from
+  # owner/{kind}/{id}…`). The next number is one more than the highest found;
+  # item_ids.py propose and launchpad count alike.
   nnn_scope: programme
-  nnn_sources: [intake-markers, branches, merge-subjects]
+  nnn_sources: [intake-markers, branches, pr-heads, merge-subjects]
   formats:
     initiative:   'INIT-{prog}-{nnn}'
     enhancement:  'ENH-{prog}-{nnn}'
@@ -650,15 +653,24 @@ task_gates:
 # Independence, per task across all authors of the task PR: the reviewer and
 # the verifier are not any author. Governance `verify_independent` (default
 # true) may switch it off for the verifier; GitHub refuses self-approval.
-# Authors are the opener and every non-merge commit's git author and
-# committer (GitHub natively blocks only the opener, so the evaluator checks
-# the rest). A Co-Authored-By trailer never makes an author: GitHub lists the
-# git author first in a commit's `authors`, then the trailers' co-authors,
-# and only the first counts (`not_authors`). policy_eval, attest.py,
-# receipt.py and task_gate.py apply the same rule.
+# Authors are the opener and every commit's git author and committer, merge
+# commits included: a merge commit can carry a hand conflict resolution or any
+# other change, so whoever makes one is an author (GitHub natively blocks only
+# the opener, so the evaluator checks the rest). The one exception
+# (`merge_exempt_committers`): a merge commit (two or more parents) whose
+# committer is GitHub's `web-flow`, which is what the "Update branch" button
+# makes; neither its author nor its committer counts. Detecting a clean merge
+# (its tree equals a clean merge of its parents) so that other clean merges are
+# exempt too is rc.9 (prayog-skills#175); until then every other merge commit
+# counts. A Co-Authored-By trailer never makes an author: GitHub lists the git
+# author first in a commit's `authors`, then the trailers' co-authors, and only
+# the first counts (`not_authors`). policy_eval, attest.py, receipt.py and
+# task_gate.py apply the same rule.
 independence:
   per: task
   authors: [opener, commit-authors, commit-committers]
+  merge_commits: count
+  merge_exempt_committers: [web-flow]
   not_authors: [co-authors]
   reviewer: not-an-author
   verifier: not-an-author

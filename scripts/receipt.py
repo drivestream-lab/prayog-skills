@@ -355,7 +355,9 @@ def check(gate: str, iid: str, kind: str, repo: Path, att: dict | None, pr: dict
             if later_holds[drop_at]:
                 continue  # a later gate dropped it by design (drop-at), and its own receipt holds
             out.append(f"stale-receipt: {rel} is gone; the {drop_at} gate drops it by design, but no {drop_at} "
-                       f"receipt holds for {iid} (receipt.py {drop_at} {iid}) — repair: {fix}")
+                       f"receipt holds for {iid} (receipt.py {drop_at} {iid}); while the {drop_at} pull request is "
+                       f"open, run this check on its pre-drop commit (git switch --detach <facts-head>) — once it "
+                       f"merged, repair: {fix}")
             continue
         if not (repo / rel).exists():
             out.append(f"stale-receipt: {rel} is gone since the {gate} gate signed it — repair: {fix}")

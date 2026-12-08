@@ -7,7 +7,8 @@ of their persona (fluid roles): only independence and autonomy limit who
 signs, reviews, verifies or accepts. Skills check the `hold` label at the
 start and before each forge action; a held item is a pause, not a stop: say
 it is held and end the run, with no stop comment and no stop record (the board
-shows it held). Whoever set `hold` removes it, then re-runs the skill.
+shows it held). `check.py` and `task_lint.py plan` exit 3 (`HELD …`) on a held
+item: treat exit 3 as held, never as a pass. Whoever set `hold` removes it, then re-runs the skill.
 
 ## The comment
 

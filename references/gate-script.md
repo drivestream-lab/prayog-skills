@@ -82,7 +82,8 @@ and nothing is dropped from a gate that refuses.
   (`FAIL  cannot read pull request #N's head`).
 - It refuses a draft pull request, and a HEAD that is not the pull request's head.
 - It refuses a signer who is among the change's authors (the pull request
-  author or any commit author) when `independence.reviewer` is `not-an-author`.
+  author or any commit's author or committer, merge commits included except a
+  web-flow "Update branch" merge) when `independence.reviewer` is `not-an-author`.
 - It refuses a gate whose decider is `none` (policy-review guards it, not an attestation).
 - It prints `item`, `kind`, `gate`, `repo`, `pull-request`, `head`,
   `facts-head`, `artifact-paths`, `digests`, `upstream-heads`, and the `stamp`

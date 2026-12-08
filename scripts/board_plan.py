@@ -4,6 +4,7 @@
 Usage: board_plan.py --id ID --kind KIND --intake owner/name --facts FACTS.json
                      [--prd META/docs/prd/ID.md]
                      [--manifest SVC/docs/spec/ID/manifest.yaml --repo owner/name ...]
+                     [--manifest SVC/docs/spec/ID/tasks --repo owner/name ...]
                      [--flow FLOW]
 
 The board is a one-way projection of validated artifacts and forge facts.
@@ -18,6 +19,13 @@ none. A type's declaration says everything:
               first such type under a non-manifest parent takes the
               manifest's top-level list (`work`); its child type takes the
               first list of objects inside each entry (`tasks`), and so on.
+              For a kind whose path writes no work-manifest (a chore),
+              `--manifest` names the repo's task records directory
+              (`docs/spec/ID/tasks`) instead: the waves and tasks come from
+              the records (each record's task id and wave; the title is the
+              first line of its `built` section), as close-wave reads them.
+              After the integrate drop, read that directory at the integrate
+              pull request's facts-head (e.g. a `git worktree` of it).
   key, title  formats; placeholders `{id}`, `{kind}`, `{repo}` (repository
               name without the owner), `{title}` (the entry's, or the live
               PRD's for an intake ticket), `{<type>}` for the type and every
@@ -53,14 +61,16 @@ and is done at `kind_flows.<kind>.done_at` (a per-repo step once every repo
 reached it). On a shortcut flow a ticket whose children are all done is done.
 Overlays: `stopped` stops every ticket not done; an open stop record shows
 every open ticket as `stops.board_state`; `hold` marks every ticket `held`
-(sync-board does not move a held ticket).
+(sync-board writes nothing for a held item).
 
 Prints JSON {"schema_version": 2, "id", "kind", "flow", "held", "repos":
 {owner/name: [key…]}, "tickets": [{key, kind, repo_role, repo, adopt, title,
 body, labels, parent, state, closed, held, link, attributes, progress}]} on
 stdout (parents before children) — a supported, versioned interface
 (docs/README.md § Board plan). Exit 0, or 1 with findings:
-  bad-source   the PRD is another item's (only its id and title are read: a merged PRD is
+  bad-source   a task records directory for a kind whose path writes a work-manifest, or
+               one with no record of this item;
+               the PRD is another item's (only its id and title are read: a merged PRD is
                never re-linted for the board); a work-manifest fails spec_lint
                (before the spec gate) or is not this item's signed manifest (after it);
                an unknown kind. A rule newer than the source's stamp skill-version
@@ -166,6 +176,26 @@ def _manifest(mpath: Path, iid: str) -> tuple[dict | None, str | None]:
     if wm is None or wm.get("initiative") != iid or not tasks or not all(pm.TASK_ID.match(str(t)) for t in tasks):
         return None, f"bad-source: {mpath} is not {iid}'s work-manifest ({why or 'initiative or task ids'})"
     return wm, None
+
+
+def _records(tasks_dir: Path, iid: str, kind: str) -> tuple[dict | None, str | None]:
+    """A work-manifest-shaped plan ({work: [{number, tasks: [{id, title}]}]}) from the item's task records,
+    for a kind whose path writes no work-manifest."""
+    if pm.produces_on_path(kind, "work-manifest"):
+        return None, (f"bad-source: {tasks_dir} is a task records directory, but the {kind} path writes a "
+                      f"work-manifest — give --manifest <repo>/docs/spec/{iid}/manifest.yaml")
+    waves: dict[int, list[dict]] = {}
+    for rec in sorted(tasks_dir.glob("*.md")):
+        m = pm.TASK_ID.match(rec.stem)
+        doc = pm.manifest(rec.read_text(encoding="utf-8"))[0] if m else None
+        if not m or not isinstance(doc, dict) or doc.get("task") != rec.stem or iid not in str(doc.get("branch", "")):
+            continue
+        built = pm.sections(rec.read_text(encoding="utf-8")).get("built", "").strip().splitlines()
+        waves.setdefault(int(m.group(1)), []).append({"id": rec.stem, "title": (built[0].strip() if built else "")[:80]})
+    if not waves:
+        return None, f"bad-source: {tasks_dir} holds no task record of {iid} (docs/spec/{iid}/tasks/TSK-W<n>-<nn>.md)"
+    # the work-manifest's shape (an entry's identifier is its first scalar field; its children its first list)
+    return {"work": [{"number": n, "tasks": ts} for n, ts in sorted(waves.items())]}, None
 
 
 class _Planner:
@@ -333,7 +363,7 @@ def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
     errs: list[str] = []
     docs: dict[str, dict] = {}
     for mpath, repo in manifests:
-        wm, why = _manifest(mpath, iid)
+        wm, why = _records(mpath, iid, kind) if mpath.is_dir() else _manifest(mpath, iid)
         if why:
             errs.append(why)
         else:
@@ -343,7 +373,8 @@ def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
     for repo, got in (facts.get("repos") or {}).items():
         hit = sorted(set(got or []) & manifest_steps)
         if repo not in docs and hit and not errs:
-            errs.append(f"no-ticket: {repo} reached {', '.join(hit)} but no work-manifest was given for it")
+            errs.append(f"no-ticket: {repo} reached {', '.join(hit)} but no work-manifest (or, for a kind "
+                        f"with none, task records directory) was given for it")
     if errs:
         return {}, errs
 

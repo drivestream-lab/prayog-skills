@@ -4,10 +4,12 @@
 Usage: item_ids.py propose --kind KIND [--repo NAME] [--issue N]
                            [--existing ID ...] [--existing-text FILE|-]
                            [--policy DIR | --governance FILE] [--json]
-       item_ids.py check ID --kind KIND [--policy DIR | --governance FILE] [--json]
+       item_ids.py check ID --kind KIND [--repo NAME] [--issue N]
+                           [--policy DIR | --governance FILE] [--json]
 
   --kind KIND          the item's kind (a contract kind)
-  --repo NAME          the repo that holds the intake issue ({repo} is its code)
+  --repo NAME          the repo that holds the intake issue ({repo} is its code;
+                       default: the --policy repo's GitHub origin name)
   --issue N            the intake issue number ({issue})
   --existing ID        an item id already in use (repeatable)
   --existing-text F    text to scan for ids in use, '-' for stdin; the next
@@ -16,8 +18,11 @@ Usage: item_ids.py propose --kind KIND [--repo NAME] [--issue N]
                        (contract item_id.nnn_scope / nnn_sources): give it, from
                        every programme repo, the intake issues' board markers
                        (<!-- prayog-board: ID -->), the branch names
-                       (git ls-remote --heads) and the integration branch's merge
-                       subjects (git log --merges --format=%s)
+                       (git ls-remote --heads), the head branch of every pull
+                       request in any state, closed and unmerged included
+                       (gh pr list --state all --json headRefName), and the
+                       integration branch's merge subjects (git log --merges
+                       --format=%s)
   --programme SLUG     the programme slug a missing code is recommended from
                        (default: the common prefix of the repo names)
   --policy DIR         a repo whose .github/prayog/policy.json (contract
@@ -36,7 +41,9 @@ pattern (the outer rule).
 
 propose prints the id the format gives (triage-item offers it as the
 recommended option). check refuses an id outside its kind's format, naming
-the format and an example; with no formats written (no policy.json item_ids,
+the format and an example; {repo} must be the intake repo's code and, with
+--issue, {issue} the intake issue (a BUG-WEB-48 is refused in the api repo, a
+BUG-API-31 for issue 48). With no formats written (no policy.json item_ids,
 no --governance) only the outer rule applies.
 
 Exit 0 on a proposal or a valid id, 1 on a refusal, 2 on a usage error.
@@ -46,6 +53,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -71,10 +79,22 @@ def from_governance(path: Path) -> dict:
     return ids
 
 
+def origin_name(repo: Path) -> str | None:
+    """The repository name (without the owner) of the checkout's GitHub origin, or None."""
+    r = subprocess.run(["git", "-C", str(repo), "config", "--get", "remote.origin.url"], capture_output=True, text=True)
+    m = re.search(r"github\.com[:/][\w.-]+/([\w.-]+?)(?:\.git)?$", r.stdout.strip())
+    return m.group(1) if m else None
+
+
 def existing_ids(kind: str, ids: dict, given: list[str], text: str) -> list[str]:
-    """The ids in use: the given ones plus every id of the kind's format found in the text."""
+    """The ids in use: the given ones plus every id of the kind's format found in the text, also where a
+    suffix follows it (a task branch `{kind}/{id}-{task}`, `{kind}/{id}-integrate`): the longest leading
+    run of a word's hyphen-joined parts that is an id counts."""
     rx = pm.item_id_regex(kind, ids)
-    found = [m.group(0) for m in re.finditer(r"[A-Za-z][A-Za-z0-9-]*", text) if rx.fullmatch(m.group(0))]
+    found = []
+    for m in re.finditer(r"[A-Za-z][A-Za-z0-9-]*", text):
+        parts = m.group(0).split("-")
+        found += [c for c in ("-".join(parts[:i]) for i in range(len(parts), 0, -1)) if rx.fullmatch(c)][:1]
     return list(dict.fromkeys([*given, *found]))
 
 
@@ -99,19 +119,20 @@ def main(argv: list[str]) -> int:
     if (a.action == "check") != bool(a.id):
         ap.error("check takes the id to check; propose takes none")
     ids = from_governance(Path(a.governance)) if a.governance else pm.id_policy(Path(a.policy))
-    fmt, example = pm.id_format(a.kind, ids), pm.item_id_example(a.kind, ids)
+    repo = a.repo or origin_name(Path(a.policy))
+    fmt, example = pm.id_format(a.kind, ids), pm.item_id_example(a.kind, ids, repo, a.issue)
     out = {"kind": a.kind, "format": fmt, "example": example, "id": a.id, "findings": []}
     if a.action == "propose":
         text = ""
         if a.existing_text:
             text = sys.stdin.read() if a.existing_text == "-" else Path(a.existing_text).read_text(encoding="utf-8")
         try:
-            out["id"] = pm.render_item_id(a.kind, ids, a.repo, a.issue,
+            out["id"] = pm.render_item_id(a.kind, ids, repo, a.issue,
                                           existing_ids(a.kind, ids, a.existing, text), a.programme)
         except pm.ItemIdError as e:
             out["findings"] = [str(e)]
     else:
-        out["findings"] = pm.item_id_problems(a.id, a.kind, ids)
+        out["findings"] = pm.item_id_problems(a.id, a.kind, ids, repo, a.issue)
     out["verdict"] = "FAIL" if out["findings"] else "PASS"
     if a.json:
         print(json.dumps(out, indent=2))

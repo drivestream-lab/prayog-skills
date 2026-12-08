@@ -54,8 +54,11 @@ the kind upper-cased.
    `{nnn}` is the next free number programme-wide (contract
    `item_id.nnn_sources`): the intake issue bodies of every programme repo
    (`gh search issues "prayog-board" --owner {org} --json body`), plus every
-   repo's branch names (`git ls-remote --heads origin`) and its integration
-   branch's merge subjects (`git log --merges --format=%s origin/<integration>`).
+   repo's branch names (`git ls-remote --heads origin`), the head branch of
+   every pull request in any state, so an id an abandoned pull request used is
+   not issued again ("The head branch of every pull request" in
+   `prayog-skills/references/forge-reads.md`), and its integration branch's
+   merge subjects (`git log --merges --format=%s origin/<integration>`).
    A refusal names its fix (a missing code is set in governance, then
    launchpad; the refusal recommends one from the programme's name); stop
    there and say it.
@@ -69,8 +72,8 @@ the kind upper-cased.
    (`tool-in-question-turn`). An agent running without a person takes the
    proposed id.
 3. Check the chosen id before you write the marker:
-   `python3 prayog-skills/scripts/item_ids.py check {id} --kind {kind}`. A refusal names the format and an
-   example; pick an id inside it. The gates (`check.py`, `walk_check.py`)
+   `python3 prayog-skills/scripts/item_ids.py check {id} --kind {kind} --repo {repo} --issue {n}`. A refusal
+   names the format and an example (an id of another repo or issue is refused too); pick an id inside it. The gates (`check.py`, `walk_check.py`)
    refuse an id outside its kind's format the same way.
 
 ## Outputs

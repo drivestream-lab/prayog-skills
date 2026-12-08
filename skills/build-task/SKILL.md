@@ -53,6 +53,8 @@ Follow these steps in order. They are not advice.
 2. **Hold.** If the item ticket carries the contract's `hold` label (`hold.label`;
    "The labels on the item ticket" in `prayog-skills/references/forge-reads.md`), say the item is
    held and end the run. A hold is a pause, not a stop: no stop comment.
+   `task_lint.py plan` and `check.py` exit 3 with `HELD …` on a held item:
+   that is this case, never a pass.
 3. **Claim.** Check the task ticket's assignee (§ Roles are hats).
 4. **Receipt.** When the task gate's upstream gate (`gates.task.upstream`,
    the spec gate) is on the item's kind path, run
@@ -175,9 +177,15 @@ that cover it in `docs/spec/{id}/test-cases.md`, its declared files and
 `code-paths`, the files the item's earlier tasks create (every task of an
 earlier wave and every task it `depends_on`, transitively: they are merged
 on `feature/{id}`, and the conventions they set are yours to follow), `tests/`, `.harness/profile.yaml`, `.github/prayog/policy.json`,
-`AGENTS.md` and `README.md`. Never another task's record, other items'
-specs, chat or agent transcripts, or the skills repo's `tests/`
-(`borrowed-answer`). Run the validators; do not read their source. Declare
+`AGENTS.md` and `README.md`. A kind with no spec (a chore) also reads the
+files its record lists, the source roots, the repo's root files (build
+manifests such as `package.json`, tool config) and `.github/workflows/`.
+Learn the test harness (the app factory, clients, fixtures) from `tests/`
+only: a source module outside the task's files and `code-paths` is out of
+scope even to build a test client; when a case needs one, ask a task-scope
+question so the spec's `context.code-paths` names it. Never another task's
+record, other items' specs, chat or agent transcripts, or the skills repo's
+`tests/` (`borrowed-answer`). Run the validators; do not read their source. Declare
 every file read in the record's `read` list.
 
 ### Question message

@@ -33,12 +33,16 @@ artifacts and their stamps, and the drop paths derived from `drop-at` — each
 confined to its artifact's declared folder. No gate name is written here.
 
 JSON (schema_version 1):
-  {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL,
+  {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL|HELD,
    findings: [{code, message}], outcome, handoff: {path, artifact} | null,
    next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines]}
   warnings: a rule newer than the artifact's stamp (stamp.since) — not a finding
 
-Exit 0 on PASS, 1 on FAIL, 2 on a usage error. Stdlib only.
+When the item ticket carries the hold label (read through gh; contract
+`hold`), nothing is checked: it prints only `HELD  …` (JSON: verdict HELD,
+`held`) and exits 3.
+
+Exit 0 on PASS, 1 on FAIL, 2 on a usage error, 3 on HELD (a pause: never read it as PASS). Stdlib only.
 """
 from __future__ import annotations
 
@@ -423,6 +427,11 @@ def main(argv: list[str]) -> int:
         return 2
     node, iid = args
     repo = live = Path(opts.get("--repo", ".")).resolve()
+    held = pm.item_hold(live, iid)
+    if held:
+        print(json.dumps({"schema_version": SCHEMA_VERSION, "node": node, "id": iid, "verdict": "HELD",
+                          "held": held, "findings": []}, indent=2) if as_json else pm.held_line(held))
+        return pm.HELD_EXIT
     tmp, kind = None, None
     try:
         if opts.get("--ref"):
