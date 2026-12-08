@@ -324,7 +324,8 @@ def check_escalation(m: dict, *, rnd: int, hist: list[dict], cap: int, looping: 
     return errs, choice
 
 
-PATHLIKE = re.compile(r"[\w.-]+(?:/[\w.-]+)+")
+# a repo path: with a folder (src/app/routes.py), or a top-level file with an extension (README.md)
+PATHLIKE = re.compile(r"[\w.-]+(?:/[\w.-]+)+|(?<![\w./-])[\w-]+(?:\.[\w-]+)+(?![\w/-])")
 
 
 def cites_context(text: str, repo: Path | None = None) -> bool:

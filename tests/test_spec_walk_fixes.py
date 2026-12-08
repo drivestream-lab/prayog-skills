@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import adr_lint  # noqa: E402
 import board_plan  # noqa: E402
 import prd_lint  # noqa: E402
 import spec_lint  # noqa: E402
@@ -153,6 +154,22 @@ class GroundingQuestionTest(unittest.TestCase):
             self.assertNotIn("- actor:", text)  # the stamp's, not the question's
             self.assertIn("PASS", subprocess.run([sys.executable, str(ROOT / "scripts" / "questions_lint.py"),
                                                   str(log)], capture_output=True, text=True).stdout)
+
+
+class AdrContextTopLevelFileTest(unittest.TestCase):
+    """P6: a top-level file (README.md, no slash) is a path of this repo for an ADR's context."""
+
+    def test_readme_counts_and_a_missing_file_does_not(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copytree(SPEC, Path(d) / "base")
+            repo = Path(d) / "base" / "fx-api"
+            adr = repo / "docs" / "specification" / "adr" / "adr-0001-typed-error-body.md"
+            (repo / "README.md").write_text("# fx-api\n", encoding="utf-8")
+            adr.write_text(adr.read_text(encoding="utf-8").replace("`src/app/routes.py`", "`README.md`"),
+                           encoding="utf-8")
+            self.assertFalse([e for e in adr_lint.lint(adr) if e.startswith("uncontextual-adr")])
+            adr.write_text(adr.read_text(encoding="utf-8").replace("`README.md`", "`NOTES.md`"), encoding="utf-8")
+            self.assertTrue([e for e in adr_lint.lint(adr) if e.startswith("uncontextual-adr")])
 
 
 if __name__ == "__main__":
