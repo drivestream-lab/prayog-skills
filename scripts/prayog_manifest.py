@@ -361,6 +361,8 @@ def run_main(argv: list[str], lint, doc: str, after_pass=None) -> int:
         print(("FAIL  " if errs else "PASS  ") + arg)
         for e in errs:
             print(f"      {e}")
+        for w in warnings():
+            print(f"WARN  {arg}\n      {w}")
         bad += bool(errs)
     if not bad and after_pass and len(argv) == 2:
         print()
@@ -560,6 +562,37 @@ def read_scope(reads, patterns: list[str], own: str, skill: str | None = None) -
 
 # --- shared checks ----------------------------------------------------------
 
+_WARNINGS: list[str] = []
+
+
+def warnings() -> list[str]:
+    """The warnings the validators raised since the last call (and clears them)."""
+    out = list(dict.fromkeys(_WARNINGS))
+    _WARNINGS.clear()
+    return out
+
+
+def version_key(v) -> tuple:
+    """A skill-version as a sortable key: 3.0.0-rc.7 < 3.0.0-rc.8 < 3.0.0. None when it is not one."""
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?", str(v or "").strip())
+    if not m:
+        return None
+    a, b, c, rc = m.groups()
+    return int(a), int(b), int(c), int(rc) if rc else float("inf")
+
+
+def judged(rule: str, fm: dict, errs: list[str], msg: str) -> None:
+    """Add msg to errs, or WARN when the artifact's stamp skill-version is before the version that introduced
+    the rule (stamp.since): a skill bump never fails an artifact stamped before it."""
+    since = contract()["stamp_since"].get(rule)
+    have, want = version_key(fm.get("skill-version")), version_key(since)
+    if since and have is not None and want is not None and have < want:
+        _WARNINGS.append(f"{msg} — stamped {fm.get('skill-version')}, before {since} introduced the rule: "
+                         f"a warning for this artifact, a failure for a new one")
+    else:
+        errs.append(msg)
+
+
 def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
     """The artifact's stamp names this skill and its lane from the contract."""
     errs = []
@@ -570,9 +603,9 @@ def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
         errs.append(f"bad-stamp-lane: stamp lane {fm.get('lane')!r}; {skill} is in lane {want!r}")
     act = contract()["stamp_acts"].get(skill)
     if fm.get("act") and fm["act"] != act:
-        errs.append(f"bad-stamp: act {fm['act']!r}; {skill} records the act {act!r} (stamp.acts)")
+        judged("act", fm, errs, f"bad-stamp: act {fm['act']!r}; {skill} records the act {act!r} (stamp.acts)")
     if fm.get("actor-type") and fm["actor-type"] not in contract()["autonomy"]["values"]:
-        errs.append(f"bad-stamp: actor-type {fm['actor-type']!r} is human or agent")
+        judged("actor-type", fm, errs, f"bad-stamp: actor-type {fm['actor-type']!r} is human or agent")
     return errs
 
 

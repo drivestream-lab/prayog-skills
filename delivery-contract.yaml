@@ -924,13 +924,27 @@ stamp:
     sign-gate: sign
     sync-board: sync
     setup-required-checks: configure
+  # A skill bump canaries new items only (canary.in-flight: keep-stamp). Each
+  # validator rule added after the first v3 release candidates names the
+  # skill-version that introduced it; on an artifact whose stamp skill-version
+  # is earlier, the rule WARNs instead of failing, so an artifact merged before
+  # the bump still passes (prd_lint, spec_lint, board_plan's sources).
+  since:
+    act: 3.0.0-rc.8             # stamp act (stamp.acts)
+    actor-type: 3.0.0-rc.8      # stamp actor-type (autonomy.values)
+    bad-supersedes: 3.0.0-rc.8  # prd_lint: supersedes is an item id
 
 records:
   attestation:
     # A fenced ```yaml block whose top key is `attestation:`, in an Approve
-    # review body or a pull-request comment. It counts only when (accept):
-    #   attester    the author is in policy.json gates.<gate>.attesters
+    # review body or a pull-request comment (a COMMENTED review body does not
+    # count). It counts only when (accept):
+    #   attester    the author is a decider of the gate (policy.json
+    #               gates.<gate>.deciders) or listed in gates.<gate>.attesters,
+    #               and autonomy.sign[gate][kind] allows it (an agent identity
+    #               only where the value is `agent`)
     #   gate        its `gate` is the gate this pull request leads to
+    #   item        its `item` is the item the head branch names
     #   head        its `head` is the pull request's current head
     #   independent the author is not among the pull request's authors
     #   unedited    nobody edited it after posting (GraphQL `editor`; a write
@@ -945,7 +959,7 @@ records:
     #               and its receipt.
     location: [approve-review-body, pr-comment]
     format: fenced-yaml
-    accept: [attester, gate, head, independent, unedited, digests]
+    accept: [attester, gate, item, head, independent, unedited, digests]
     top-level-key: attestation
     extra-keys: closed
     pull-request: number
@@ -1156,7 +1170,7 @@ github:
       verified_label: task/verified
       guarded_paths: '[{path, deciders: [login]}]'
       owners: '[{path, deciders: [login]}] — the code-owner map, from github.reviewers'
-      gates: '{<gate>: {decider_team: slug, deciders: [login], attesters: [login], signs: [artifact path template], sign: "/sign-gate <gate> {id}"}} — signs empty: a decider approval is the sign; signs set: an accepted attestation (records.attestation.accept)'
+      gates: '{<gate>: {decider_team: slug, deciders: [login], attesters: [login], signs: [artifact path template], drops: [artifact path template], sign: "/sign-gate <gate> {id}"}} — drops: the artifacts whose drop-at is the gate — signs empty: a decider approval is the sign; signs set: an accepted attestation (records.attestation.accept)'
       attestation_digest: 'the lock attestation_digest (records.attestation.digest without the example): the rule the evaluator verifies digests with'
       agents: '[login] — governance agents (any other identity is a person)'
       autonomy: '{sign|review|verify|accept: {<gate>|<kind>|*: human|agent}} — governance autonomy (sign: {<gate>: {<kind>|*: …}})'
