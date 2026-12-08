@@ -43,7 +43,7 @@ PENDING = {
     "scripts": set(),
 }
 RETIRED = ("build-wave", "review-code", "wave-pr-action")
-BRANCH_KINDS = {"work", "feature", "task", "closeout", "integration"}
+BRANCH_KINDS = {"work", "feature", "task", "closeout", "integrate", "integration"}
 FLOWS = {"feature", "shortcut", "shortcut-if-single-task", "none"}
 TASK_NEEDS = {"verified", "approval", "code-owner-approval"}
 EXPECTED_KINDS = (
@@ -720,9 +720,12 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             if k not in BRANCH_KINDS:
                 fail(f"branches.roles.{role} accepts {k!r}, not a branch kind", errors)
     for k, need in (("work", ("{kind}", "{id}")), ("feature", ("{id}",)), ("task", ("{kind}", "{id}", "{task}")),
-                    ("closeout", ("{kind}", "{id}", "{wave}"))):
+                    ("closeout", ("{kind}", "{id}", "{wave}")), ("integrate", ("{kind}", "{id}"))):
         if not all(n in str(br.get(k)) for n in need):
             fail(f"branches.{k} names {', '.join(need)}", errors)
+    for k in br.get("delete_on_merge") or []:
+        if k not in BRANCH_KINDS - {"integration", "feature"}:
+            fail(f"branches.delete_on_merge: {k!r} is not a branch kind that merges and goes away", errors)
     repo_roles = set(contract.get("repo_roles") or [])
     deciders = set((contract.get("roles") or {}).get("deciders") or [])
     prove_gates(contract, workflow, deciders, repo_roles, roles_, errors)
@@ -915,6 +918,17 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
         if isinstance(m, dict) and m.get("from") not in (((contract.get("branches") or {}).get("roles") or {})
                                                          .get(m.get("into")) or {}).get("accepts", []):
             fail(f"gates.{gid}: {m.get('into')} does not accept {m.get('from')} branches", errors)
+        cont = g.get("contains")
+        if cont is not None:
+            if not isinstance(cont, dict) or not all(cont.get(k) for k in ("rule", "branch", "applies_to", "passes", "refuses")):
+                fail(f"gates.{gid}.contains declares rule, branch, applies_to, passes and refuses", errors)
+            elif cont["branch"] not in BRANCH_KINDS or not isinstance(m, dict) or cont["applies_to"] != m.get("from"):
+                fail(f"gates.{gid}.contains: branch is a branch kind and applies_to is the gate's merge.from", errors)
+            elif not re.match(r"^[a-z][a-z-]+: \S", str(cont["refuses"])):
+                fail(f"gates.{gid}.contains.refuses is '<code>: <message naming the fix>'", errors)
+        for k in g.get("deletes_after_merge") or []:
+            if k not in BRANCH_KINDS - {"integration"} or k in ((contract.get("branches") or {}).get("delete_on_merge") or []):
+                fail(f"gates.{gid}.deletes_after_merge: {k!r} is a branch kind that does not merge itself", errors)
         for a in g.get("signs") or []:
             if a not in arts:
                 fail(f"gates.{gid}: signs {a!r}, not an artifact", errors)
