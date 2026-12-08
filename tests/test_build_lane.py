@@ -226,6 +226,15 @@ class TaskLintTest(Base):
         found = task_lint.lint(rec)
         self.assertFalse([f for f in found if f.startswith("out-of-scope-file")], found)
 
+    def test_a_case_that_passed_first_says_why(self) -> None:
+        """#167 PB-I13: a test that never failed first is recorded with failed-first: false and a why."""
+        self.edit_manifest(lambda m: m["cases"][1].update({"failed-first": False}))
+        self.assertIn("unexplained-pass-first", codes(task_lint.lint(self.record())))
+        self.edit_manifest(lambda m: m["cases"][1].update({"why": "the router already returns [] for an empty prefix"}))
+        self.assertEqual(task_lint.lint(self.record()), [])
+        self.edit_manifest(lambda m: m["cases"][1].update({"failed-first": "no"}))
+        self.assertIn("bad-manifest", codes(task_lint.lint(self.record())))
+
     def test_named_case_test_function_must_exist(self) -> None:
         self.edit_manifest(lambda m: m["cases"][0].update(
             test=f"tests/acceptance/{ID}/test_suggest.py::test_nope"))

@@ -3,6 +3,11 @@
 
 Usage: walk_check.py <gate> <id> [--repo DIR] [--kind KIND] [--task TSK-…] [--wave N] [--json]
 
+--task names the task on a branch that is not the task's own (on feature/{id}
+several task records exist: without it the walk is `ambiguous-task`); --wave
+names the wave the same way. An optional gate the repo does not have (the wave
+gate under wave_signoff none or label) is reported n/a, not a failure.
+
 The walk is derived from the item's kind path (contract `kind_graphs`): the
 steps since the previous gate, up to <gate>. No chat transcript is needed, so
 the check is independent of how the walk was run. --repo is the repo the
@@ -58,7 +63,11 @@ def walk(gate: str, item: str, repo: Path, kind: str | None = None, at: dict | N
         r = check.check_step(step, item, repo, gate if at_gate else None, at)
         checks.append({"check": Path(nodes[step]["validator"]).stem, "pass": r["verdict"] == "PASS",
                        "findings": [f["message"] for f in r["findings"]]})
-    if at_gate:
+    off = optional_off(gate, repo)
+    if at_gate and off:
+        checks.append({"check": Path(pm.gates()[gate].get("script") or f"{gate} gate").stem, "gate": True,
+                       "pass": True, "na": True, "findings": [off]})
+    elif at_gate:
         refuse = check.gate_refusals(gate, item, kind, repo, walk=False, at=at)[0]
         checks.append({"check": Path(pm.gates()[gate].get("script") or f"{gate} gate").stem, "gate": True,
                        "pass": not refuse, "findings": refuse})
@@ -80,6 +89,19 @@ def walk(gate: str, item: str, repo: Path, kind: str | None = None, at: dict | N
             "pass": all(c["pass"] for c in checks), "checks": checks, "record": record}
 
 
+def optional_off(gate: str, repo: Path) -> str | None:
+    """Why an optional gate (`optional_by`, e.g. the wave gate by wave_signoff) does not exist in this repo,
+    or None: the repo's setting (policy.json, else the contract default) does not name the gate."""
+    key = pm.gates()[gate].get("optional_by")
+    if not key:
+        return None
+    import closeout_lint
+    val = closeout_lint.policy(repo).get(key) or pm.contract()[key].get("default")
+    if pm.contract()[key].get(val) == gate:
+        return None
+    return f"n/a: no {gate} gate ({key} {val}) — nothing to sign; the walk itself is checked above"
+
+
 def _cell(v) -> str:
     if isinstance(v, dict):
         return ", ".join(f"{k} {_cell(x)}" for k, x in v.items()) or "—"
@@ -91,7 +113,8 @@ def _cell(v) -> str:
 def markdown(w: dict) -> str:
     out = [f"# Walk check — {w['item']} to the {w['gate']} gate ({w['kind']}; {w['phase']}): "
            f"{'PASS' if w['pass'] else 'FAIL'}", "", "| Check | Result |", "|---|---|"]
-    out += [f"| {c['check']} | {'PASS' if c['pass'] else 'FAIL — ' + '; '.join(c['findings'])} |" for c in w["checks"]]
+    out += [f"| {c['check']} | {'; '.join(c['findings']) if c.get('na') else 'PASS' if c['pass'] else 'FAIL — ' + '; '.join(c['findings'])} |"
+            for c in w["checks"]]
     rec = {k: v for k, v in w["record"].items() if k not in ("state", "unblock")}
     if rec:
         out += ["", "| Walk | |", "|---|---|"] + [f"| {k.replace('_', ' ')} | {_cell(v)} |" for k, v in rec.items()]

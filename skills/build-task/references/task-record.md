@@ -25,7 +25,7 @@ Frontmatter: the stamp (`SKILL.md` § Stamp). Sections, in order:
 | `flow` | `feature` or `shortcut`, as `task_lint.py plan` printed (`wrong-flow`) |
 | `branch` | the task branch, `{kind}/{id}-{task}` (`bad-branch`) |
 | `base` | `feature/{id}`, or the integration branch on the shortcut (`bad-base`) |
-| `cases[]` | `{case, test}` for every case that covers the task; `test` is `tests/acceptance/{id}/<file>::<test>` and the file names the case id (`untested-case`, `missing-case-test`, `unnamed-case-test`, `bad-case`) |
+| `cases[]` | `{case, test}` for every case that covers the task; `test` is `tests/acceptance/{id}/<file>::<test>` and the file names the case id (`untested-case`, `missing-case-test`, `unnamed-case-test`, `bad-case`). A test that passed before the code (it never failed first, e.g. an earlier task's generic behaviour already meets the case) says so: `"failed-first": false` with a `why` (`unexplained-pass-first`); omitted means it failed first. `/review-change` checks each such case |
 | `files[]` | every file the task touched, tests included; each in the task's declared files, under `tests/`, or in an answered `task-scope` deviation's `files` (`out-of-scope-file`, `unrecorded-file`) |
 | `commits[]` | the task's commits (shas); in a checkout, every file they change is in `files` (`unknown-commit`, `unrecorded-file`) |
 | `deviations[]` | `{q, kind, decision, answered_by?, files?}`: `q` the question id, `kind` a build-lane (or product) decision kind; an `ask: always` kind names the owner who answered (`answered_by`, `unasked-owner-decision`); an escalation kind is never a deviation (`escalation-not-deviation`) |

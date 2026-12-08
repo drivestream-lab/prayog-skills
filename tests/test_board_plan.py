@@ -122,6 +122,18 @@ class FeatureItemAcrossTwoReposTest(unittest.TestCase):
         self.assertEqual(out["tickets"], [])
 
 
+    def test_a_merged_prd_is_read_for_its_title_only(self) -> None:
+        """#167 PB-I11: a PRD stamped under older rules (act: write-prd at the same rc) never fails the board."""
+        with tempfile.TemporaryDirectory() as d:
+            prd = Path(d) / "docs" / "prd" / "INIT-SHOP-012.md"
+            prd.parent.mkdir(parents=True)
+            prd.write_text(PRD.read_text(encoding="utf-8").replace(
+                "skill-version: 3.0.0-rc.6\n", "skill-version: 3.0.0-rc.8\nact: write-prd\n"), encoding="utf-8")
+            out, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {"reached": ["prd"]}, prd, SHOP)
+            self.assertEqual(errs, [])
+            self.assertEqual(out["tickets"][0]["title"], "INIT-SHOP-012: Search suggestions")
+
+
 class ShortcutBugTest(unittest.TestCase):
     def test_single_task_bug_is_a_shortcut_and_closes(self) -> None:
         out, errs = bug()
@@ -199,8 +211,9 @@ class FindingsTest(unittest.TestCase):
             bad = Path(d) / "INIT-SHOP-012.md"
             shutil.copy(PRD, bad)
             bad.write_text(bad.read_text(encoding="utf-8").replace("## summary", "## nothing"), encoding="utf-8")
+            # the board reads the merged PRD's id and title only; prd_lint's rules belong to the prd gate
             _, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {}, bad)
-            self.assertTrue(errs[0].startswith("bad-source"))
+            self.assertEqual(errs, [])
 
     def test_a_manifest_before_the_spec_gate_must_pass_spec_lint(self) -> None:
         base = ROOT / "tests" / "fixtures" / "spec-lane" / "base"

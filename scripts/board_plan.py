@@ -57,7 +57,8 @@ Prints JSON {"schema_version": 2, "id", "kind", "flow", "held", "repos":
 body, labels, parent, state, closed, held, link, attributes, progress}]} on
 stdout (parents before children) — a supported, versioned interface
 (docs/README.md § Board plan). Exit 0, or 1 with findings:
-  bad-source   the PRD is another item's or fails prd_lint; a work-manifest fails spec_lint
+  bad-source   the PRD is another item's (only its id and title are read: a merged PRD is
+               never re-linted for the board); a work-manifest fails spec_lint
                (before the spec gate) or is not this item's signed manifest (after it);
                an unknown kind. A rule newer than the source's stamp skill-version
                (contract stamp.since) only WARNs, on stderr: a skill bump never
@@ -322,12 +323,10 @@ def plan(iid: str, kind: str, meta: str, facts: dict, prd: Path | None = None,
         return {}, [f"bad-source: unknown kind {kind!r} (lock kinds: {', '.join(c['kinds'])})"]
     title = None
     if prd is not None:
-        import prd_lint
+        # the board reads only the item id and the title: the PRD merged through its gate, so it is not
+        # re-linted here (a later skill's rules never fail an already-merged PRD)
         if pm.initiative_of(prd)[1] != iid:
             return {}, [f"bad-source: {prd} is the PRD of {pm.initiative_of(prd)[1]!r}, not {iid!r}"]
-        perrs = prd_lint.lint(prd)
-        if perrs:
-            return {}, [f"bad-source: {prd} fails prd_lint ({perrs[0]})"]
         title = _title(prd, iid)
     errs: list[str] = []
     docs: dict[str, dict] = {}
