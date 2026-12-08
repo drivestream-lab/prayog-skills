@@ -193,15 +193,6 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         for line in ("gate: toy-gate", "kind: toy", f"- docs/toy/{ID}/record.md", "role: design-decider",
                      "upstream-heads: []", "actor-type: agent", "model: toy-model"):
             self.assertIn(line, out.stdout)
-        # spec on the toy path: prd is not on it, so the upstream is the triaged intake issue (upstream_else)
-        sign = ("attest.py", "spec", ID, "--pr", "5", "--facts-ref", facts, "--signer", "tl",
-                "--actor-type", "human", "--repo", str(self.repo))
-        sp = self.run_script(*sign, env=env)
-        self.assertEqual(sp.returncode, 1, sp.stdout)
-        self.assertIn("--upstream owner/name#ISSUE", sp.stdout)
-        sp = self.run_script(*sign, "--upstream", "drivestream-lab/fx-api#31", env=env)
-        self.assertEqual(sp.returncode, 0, sp.stdout)
-        self.assertIn("    - repo: drivestream-lab/fx-api\n      issue: 31", sp.stdout)
         (self.work / "pr.json").write_text(json.dumps({
             "number": 5, "headRefOid": head, "state": "MERGED", "author": {"login": "builder"}, "commits": [],
             "reviews": [], "comments": [{"author": {"login": "lead"}, "body": out.stdout,
@@ -209,6 +200,25 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         r = self.run_script("receipt.py", "toy-gate", ID, "--repo", str(self.repo), "--pr-json",
                             str(self.work / "pr.json"))
         self.assertEqual(r.returncode, 0, r.stdout)
+        # spec on the toy path: prd is not on it, so the upstream is the triaged intake issue (upstream_else);
+        # it signs once its own drop is committed (papers not dropped otherwise)
+        sign = ("attest.py", "spec", ID, "--pr", "5", "--facts-ref", facts, "--signer", "tl",
+                "--actor-type", "human", "--repo", str(self.repo))
+        sp = self.run_script(*sign, env=env)
+        self.assertEqual(sp.returncode, 1, sp.stdout)
+        self.assertIn("FAIL  papers not dropped: ", sp.stdout)
+        for d in self.check("spec")["drop"]:
+            git(self.repo, "rm", "-rq", d)
+        git(self.repo, "commit", "-qm", "spec drop")
+        (bin_dir / "pr.json").write_text(json.dumps({"data": {"repository": {"pullRequest": {
+            "headRefOid": git(self.repo, "rev-parse", "HEAD"), "isDraft": False, "author": {"login": "builder"},
+            "commits": {"nodes": []}}}}}))
+        sp = self.run_script(*sign, env=env)
+        self.assertEqual(sp.returncode, 1, sp.stdout)
+        self.assertIn("--upstream owner/name#ISSUE", sp.stdout)
+        sp = self.run_script(*sign, "--upstream", "drivestream-lab/fx-api#31", env=env)
+        self.assertEqual(sp.returncode, 0, sp.stdout)
+        self.assertIn("    - repo: drivestream-lab/fx-api\n      issue: 31", sp.stdout)
 
     def test_toy_ticket_type_through_board_plan(self) -> None:
         (self.work / "facts.json").write_text(json.dumps({

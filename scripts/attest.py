@@ -42,6 +42,9 @@ It refuses (FAIL, exit 1):
   - uncommitted changes: a changed tracked file, or an untracked file inside
     what the gate signs or drops (other untracked files, e.g. build output,
     and ignored files do not count); the refusal names them
+  - papers not dropped: a path the gate drops (its `drop-at` artifacts) is
+    still at the head it would attest; policy-gate refuses the same, so the
+    drop is committed before anyone signs
   - a pull request it cannot read (fails closed: no head, no attestation)
   - a draft pull request, or a HEAD that is not the pull request's head
     (both reads are retried briefly first: the forge lags right after a push)
@@ -231,6 +234,9 @@ def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -
         more = f" (+{len(dirty) - 5} more)" if len(dirty) > 5 else ""
         return f"uncommitted changes ({', '.join(dirty[:5])}{more}) — commit the drop and push it, then attest " \
                f"the pushed head"
+    undropped = pm.gate_drops(gate, iid, kind, repo)[0]  # the tree is HEAD now: what policy-gate reads
+    if undropped:
+        return f"papers not dropped: {', '.join(undropped)} — commit the drop (the PR's opener or agent), then sign"
     n = opts["--pr"]
     # the forge lags right after a push: re-read briefly until the head shows (pm.retry)
     pr = pm.retry(lambda: read_pr(repo, n), lambda p: p is not None and p["headRefOid"] == head)

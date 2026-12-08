@@ -37,7 +37,9 @@ class AttestTest(unittest.TestCase):
             g("remote", "add", "origin", "https://github.com/acme/hello-api.git")
             g("add", "-A"); g("commit", "-qm", "facts")
             facts = g("rev-parse", "HEAD")
-            g("commit", "-q", "--allow-empty", "-m", "drop")
+            for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # attest.py signs after the drop
+                g("rm", "-rq", d)
+            g("commit", "-q", "-m", "drop")
             head = g("rev-parse", "HEAD")
             pr = {"headRefOid": head, "isDraft": False, "author": {"login": "builder"},
                   "commits": [{"authors": [{"login": "builder"}, {"login": ""}]}]}
@@ -54,10 +56,10 @@ class AttestTest(unittest.TestCase):
             (repo / "node_modules" / "x").mkdir(parents=True); (repo / "node_modules" / "x" / "i.js").write_text("x")
             (repo / ".next").mkdir(); (repo / ".next" / "build.json").write_text("{}")
             self.assertNotIn("uncommitted", run("--upstream", up).stdout)
-            stray = repo / "docs" / "grounding" / "INIT-FX-030" / "stray.md"  # inside a folder the spec gate drops
+            stray = repo / "docs" / "grounding" / "INIT-FX-030" / "report.md"  # a paper the spec gate drops, back untracked
             stray.parent.mkdir(parents=True, exist_ok=True)
             stray.write_text("x")
-            self.assertIn("uncommitted changes (docs/grounding/INIT-FX-030/stray.md)", run("--upstream", up).stdout)
+            self.assertIn("uncommitted changes (docs/grounding/INIT-FX-030/report.md)", run("--upstream", up).stdout)
             stray.unlink()
             # #144: the pull request cannot be read -> fail closed
             out = run("--upstream", up, rc=1)
@@ -141,7 +143,7 @@ class CheckTest(unittest.TestCase):
             run = lambda: subprocess.run([sys.executable, str(ROOT / "scripts" / "check.py"), "spec", "INIT-FX-030",
                                           "--repo", str(repo), "--ref", facts], capture_output=True, text=True)
             self.assertIn("commit the drop", run().stdout)
-            for d in check.check("spec", "INIT-FX-030", repo)["drop"]:
+            for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # attest.py signs after the drop
                 subprocess.run([*g, "rm", "-rqf", d.rstrip("/")], check=True)
             subprocess.run([*g, "commit", "-qm", "drop"], check=True)
             out = run().stdout

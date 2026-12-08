@@ -21,7 +21,8 @@ Refuses:
   feature-not-contained       the head does not contain the tip of feature/{id}
                               (gates.integrate.contains; feature flow only)
   unknown-integration-branch  the integration branch is not in the clone (fetch it)
-  missing-artifact            no work-manifest
+  missing-artifact            no work-manifest (a kind whose path writes none, e.g. a chore,
+                              takes its waves from its task records: none of those)
   missing-closeout            a wave of the work-manifest has no closeout
   closeout-lint               a closeout fails closeout_lint (untraced REQ, unmerged or
                               unverified task, open escalation, …)
@@ -91,7 +92,10 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     refuse = drift(repo, item, kind)
     waves = cl.work_waves(repo, item, kind)
     if not waves:
-        return refuse + [f"missing-artifact: no work-manifest docs/spec/{item}/manifest.yaml"]
+        if pm.produces_on_path(kind, "work-manifest"):
+            return refuse + [f"missing-artifact: no work-manifest docs/spec/{item}/manifest.yaml"]
+        return refuse + [f"missing-artifact: no task record under docs/spec/{item}/tasks/ (a {kind} path writes no "
+                         f"work-manifest: its waves are its task records)"]
     refuse += wave_gate.wave_problems(item, sorted(waves), wave_gate.closeouts(item, repo))
     return refuse + wave_gate.upstream_receipt(item, kind, repo, gate)
 

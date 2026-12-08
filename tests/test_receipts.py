@@ -59,15 +59,17 @@ class ReceiptTest(unittest.TestCase):
         pol.write_text(json.dumps(POLICY))
         git(repo, "add", "-A"); git(repo, "commit", "-qm", "papers")
         facts = git(repo, "rev-parse", "HEAD")
-        if dropped:
-            for d in check.check("spec", ID, repo)["drop"]:
-                git(repo, "rm", "-rq", d)
-            git(repo, "commit", "-qm", "drop")
+        drops = check.check("spec", ID, repo)["drop"]
+        for d in drops:
+            git(repo, "rm", "-rq", d)
+        git(repo, "commit", "-qm", "drop")  # attest.py signs only once the drop is committed
         head = git(repo, "rev-parse", "HEAD")
         pr = {"headRefOid": head, "isDraft": False, "author": {"login": "builder"}, "commits": []}
         out = fake_gh_run(tmp, pr, 0, "spec", ID, "--pr", "9", "--facts-ref", facts, "--signer", "decider",
                           "--actor-type", "human", "--repo", str(repo), "--upstream", f"acme/fx-meta#3@{facts}")
         self.assertEqual(out.returncode, 0, out.stdout)
+        if not dropped:  # the papers came back on the merged tree (e.g. a later merge restored them)
+            git(repo, "checkout", facts, "--", *[d.rstrip("/") for d in drops])
         return repo, out.stdout, head
 
     def test_corner_cases(self) -> None:
