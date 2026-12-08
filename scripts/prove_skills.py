@@ -128,6 +128,9 @@ def prove_triage_item(text: str, errors: list[str]) -> None:
         fail("triage-item: missing spike no merge", errors)
     if "tech-lead" not in text.lower():
         fail("triage-item: daily kinds on a service stamp tech-lead", errors)
+    if not all(n in text for n in ("item_ids.py propose", "item_ids.py check", "recommended", "within the format")):
+        fail("triage-item: proposes the id from the kind's format (item_ids.py propose) as the recommended option, "
+             "allows an override within the format and checks it (item_ids.py check)", errors)
 
 
 def prove_review_spec(text: str, errors: list[str]) -> None:

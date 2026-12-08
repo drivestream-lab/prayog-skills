@@ -9,7 +9,7 @@
     ]
   },
   "tickets": {
-    "BUG-031/shop-api/TSK-W1-01": {
+    "BUG-API-31/shop-api/TSK-W1-01": {
       "reached": [
         "task-pr-action",
         "task"

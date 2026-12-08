@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Propose or check a work item id from its kind's id format.
+
+Usage: item_ids.py propose --kind KIND [--repo NAME] [--issue N]
+                           [--existing ID ...] [--existing-text FILE|-]
+                           [--policy DIR | --governance FILE] [--json]
+       item_ids.py check ID --kind KIND [--policy DIR | --governance FILE] [--json]
+
+  --kind KIND          the item's kind (a contract kind)
+  --repo NAME          the repo that holds the intake issue ({repo} is its code)
+  --issue N            the intake issue number ({issue})
+  --existing ID        an item id already in use (repeatable)
+  --existing-text F    text to scan for ids in use, '-' for stdin (for example
+                       the bodies of the programme's intake issues, which carry
+                       <!-- prayog-board: ID -->); the next free {nnn} of the
+                       kind comes from the ids of that kind found in it
+  --policy DIR         a repo whose .github/prayog/policy.json (contract
+                       policy_json.path) holds item_ids, programme_code and
+                       repo_codes, as launchpad writes them (default: .)
+  --governance FILE    read them from the programme's governance file instead
+                       (item_ids, programme_code, repos.<name>.code)
+  --json               print {verdict, id, kind, format, example, findings}
+
+The formats are the contract's item_id.formats with governance item_ids over
+them; a kind with no format of its own takes '*'. Placeholders: {prog}
+programme_code, {repo} repos.<repo>.code, {issue} the intake issue number,
+{nnn} the next free number of the kind (zero-padded to the count of n),
+{KIND} the kind upper-cased. Every id also matches the contract's item_id
+pattern (the outer rule).
+
+propose prints the id the format gives (triage-item offers it as the
+recommended option). check refuses an id outside its kind's format, naming
+the format and an example; with no formats written (no policy.json item_ids,
+no --governance) only the outer rule applies.
+
+Exit 0 on a proposal or a valid id, 1 on a refusal, 2 on a usage error.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prayog_manifest as pm  # noqa: E402
+
+
+def from_governance(path: Path) -> dict:
+    """item_ids (merged over the contract formats), programme_code and repo_codes from a governance file."""
+    try:
+        import yaml
+    except ImportError:  # pragma: no cover
+        raise SystemExit("FAIL  PyYAML is required to read --governance")
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    ids = {"item_ids": pm.id_formats({"item_ids": raw.get("item_ids") or {}})}
+    if raw.get("programme_code"):
+        ids["programme_code"] = str(raw["programme_code"])
+    codes = {name: str(r["code"]) for name, r in (raw.get("repos") or {}).items()
+             if isinstance(r, dict) and r.get("code")}
+    if codes:
+        ids["repo_codes"] = codes
+    return ids
+
+
+def existing_ids(kind: str, ids: dict, given: list[str], text: str) -> list[str]:
+    """The ids in use: the given ones plus every id of the kind's format found in the text."""
+    rx = pm.item_id_regex(kind, ids)
+    found = [m.group(0) for m in re.finditer(r"[A-Za-z][A-Za-z0-9-]*", text) if rx.fullmatch(m.group(0))]
+    return list(dict.fromkeys([*given, *found]))
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description="Propose or check a work item id from its kind's id format.")
+    ap.add_argument("action", choices=["propose", "check"])
+    ap.add_argument("id", nargs="?")
+    ap.add_argument("--kind", required=True)
+    ap.add_argument("--repo")
+    ap.add_argument("--issue", type=int)
+    ap.add_argument("--existing", action="append", default=[])
+    ap.add_argument("--existing-text")
+    src = ap.add_mutually_exclusive_group()
+    src.add_argument("--policy", default=".")
+    src.add_argument("--governance")
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args(argv)
+    if a.kind not in pm.contract()["kinds"]:
+        ap.error(f"--kind {a.kind!r} is not a contract kind (one of: {', '.join(pm.contract()['kinds'])})")
+    if (a.action == "check") != bool(a.id):
+        ap.error("check takes the id to check; propose takes none")
+    ids = from_governance(Path(a.governance)) if a.governance else pm.id_policy(Path(a.policy))
+    fmt, example = pm.id_format(a.kind, ids), pm.item_id_example(a.kind, ids)
+    out = {"kind": a.kind, "format": fmt, "example": example, "id": a.id, "findings": []}
+    if a.action == "propose":
+        text = ""
+        if a.existing_text:
+            text = sys.stdin.read() if a.existing_text == "-" else Path(a.existing_text).read_text(encoding="utf-8")
+        try:
+            out["id"] = pm.render_item_id(a.kind, ids, a.repo, a.issue,
+                                          existing_ids(a.kind, ids, a.existing, text))
+        except pm.ItemIdError as e:
+            out["findings"] = [str(e)]
+    else:
+        out["findings"] = pm.item_id_problems(a.id, a.kind, ids)
+    out["verdict"] = "FAIL" if out["findings"] else "PASS"
+    if a.json:
+        print(json.dumps(out, indent=2))
+    elif out["findings"]:
+        for f in out["findings"]:
+            print(f"FAIL  {f}")
+    elif a.action == "propose":
+        print(f"PASS  {out['id']} — the {a.kind} id format {fmt}")
+        print(f"Next: offer {out['id']} as the recommended id (any id the format allows can replace it); "
+              f"item_ids.py check <id> --kind {a.kind} before you mark the intake issue")
+    else:
+        print(f"PASS  {a.id} matches the {a.kind} id format {fmt}" if ids.get("item_ids")
+              else f"PASS  {a.id} matches the contract's item_id (no id formats written in policy.json yet)")
+    return 1 if out["findings"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

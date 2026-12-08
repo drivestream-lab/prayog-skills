@@ -1,7 +1,7 @@
 {
   "apiVersion": "prayog/v1",
   "kind": "WorkManifest",
-  "initiative": "BUG-031",
+  "initiative": "BUG-API-31",
   "area": "search",
   "work": [
     {"wave": 1, "tasks": [

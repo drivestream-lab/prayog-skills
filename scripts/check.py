@@ -207,8 +207,9 @@ def gate_refusals(gate: str, iid: str, kind: str, repo: Path,
     """(refusals, drops, accepted risks) of a gate, from its contract declaration (walk_check runs
     the walk's steps itself: walk=False)."""
     g = pm.gates()[gate]
-    if not pm.item_id_ok(iid):
-        return [f"bad-item-id: {iid!r} does not match the contract's item_id"], [], []
+    bad_id = pm.item_id_problems(iid, kind, pm.id_policy(repo))
+    if bad_id:
+        return bad_id, [], []
     path = pm.kind_path(kind)
     if gate not in path:
         return [f"gate-not-on-path: the {kind} path has no {gate} gate ({' → '.join(path)})"], [], []

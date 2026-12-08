@@ -20,7 +20,7 @@ def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:
 
 | Argument | Value |
 |---|---|
-| `item` | the work item id. `check.py` has already checked it against `item_id` |
+| `item` | the work item id. `check.py` has already checked it against `item_id` and its kind's id format |
 | `kind` | the item's kind: the `kind:` stamp on the item's artifacts in this repo (`--kind` overrides it). An unstamped item without `--kind` is refused as `unknown-kind`, never guessed |
 | `repo` | the root of the repo where the gate's pull request lives (`gates.<gate>.repo_role`): the meta repo root for a meta gate, never `docs/` |
 | `gate` | the gate id, so one script can serve several gates |
@@ -40,7 +40,9 @@ It prints `REFUSE` lines, the derived `drop:` lines, `ACCEPTED RISK` lines and
 `check.py <gate> <id>` runs these checks in order. Every finding is a refusal,
 and nothing is dropped from a gate that refuses.
 
-1. **Item and kind.** The id matches `item_id`. The kind is a contract kind, and
+1. **Item and kind.** The id matches `item_id`, and its kind's id format
+   when the repo's policy.json carries `item_ids` (`bad-item-id` names the
+   format and an example). The kind is a contract kind, and
    the gate is on that kind's path (`kind_graphs.<kind>`); otherwise it refuses
    `gate-not-on-path`.
 2. **Repo.** The repo's role (the layout folders it holds, `repo_layout`) is the
