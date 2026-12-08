@@ -3,10 +3,14 @@
 
 Usage: ground_lint.py docs/grounding/{id}/report.md
 
-The report lives in a service repo (three levels below its root). The
-approved PRD is the snapshot /ground-prd wrote beside it (from a meta clone or
-the merged PRD pull request); the repo's layout comes from its profile
-through the lock. The script checks the declaration against the facts it can
+The report lives in a service repo (three levels below its root). What it
+grounds on is derived from the item's kind path (the stamp's `kind`,
+pm.grounding_source): with the prd gate on the path, the approved PRD, the
+snapshot /ground-prd wrote beside it (from a meta clone or the merged PRD
+pull request); without it, the triaged intake issue, snapshot beside it as
+docs/grounding/{id}/intake.md (the issue body with the board marker, the
+triage record, and the REQs minted from the issue, each quoting it). The
+repo's layout comes from its profile through the lock. The script checks the declaration against the facts it can
 compute: coverage of the PRD ids, that cited paths and symbols exist, routing,
 the questions log, and the verdict and outcome.
 
@@ -19,6 +23,14 @@ Findings:
                      prd_source {repo, via, sha[, pr]} naming where it came from
   stale-prd          the snapshot differs from the PRD on a meta clone beside
                      this repo
+  ungrounded-intake  (no prd gate on the kind path) no intake snapshot
+                     docs/grounding/{id}/intake.md, no intake_source {repo,
+                     issue}, a snapshot of another issue, or one that mints no REQ
+  unmarked-intake    the snapshot's issue body lacks the board marker
+                     (board.marker, `<!-- prayog-board: {id} -->`; triage writes it)
+  untriaged-intake   the snapshot's triage record is not a triage-item stamp
+                     of this kind
+  unquoted-req       an intake REQ whose quote is not in the issue body
   uncovered-id       a PRD CAP, REQ or CTR missing from the manifest
   missing-path       an evidence or searched path that does not exist
   phantom-symbol     an evidence symbol that does not occur in its file
@@ -95,21 +107,30 @@ def lint(path: Path) -> list[str]:
     repo = path.resolve().parents[3]
     if (repo / "docs" / "prd" / f"{own}.md").exists():
         errs.append(f"prd-not-from-meta: docs/prd/{own}.md exists inside this service repo")
-    prd = pm.approved_prd(repo, own)
-    if prd is None:
-        return errs + [f"ungrounded-prd: no PRD snapshot docs/grounding/{own}/prd.md"]
-    src = m.get("prd_source") if isinstance(m.get("prd_source"), dict) else {}
-    if not re.fullmatch(r"[\w.-]+/[\w.-]+", str(src.get("repo", ""))) or src.get("via") not in pm.vocab("prd_via") \
-            or not re.fullmatch(r"[0-9a-f]{40}", str(src.get("sha", ""))) \
-            or (src.get("via") == "pr" and not isinstance(src.get("pr"), int)):
-        errs.append("ungrounded-prd: prd_source needs repo (owner/name), via (clone | pr), the 40-hex commit sha, "
-                    "and pr (number) when via is pr")
-    clone = pm.meta_clone_prd(repo, own)
-    if clone is not None and clone.read_text(encoding="utf-8") != prd.read_text(encoding="utf-8"):
-        errs.append(f"stale-prd: the snapshot differs from {clone.parent.parent.parent.name}'s PRD; re-run /ground-prd")
-    prd_m, why = pm.manifest(prd.read_text(encoding="utf-8"))
-    if prd_m is None:
-        return errs + [f"ungrounded-prd: the live PRD has no manifest ({why})"]
+    kind = fm.get("kind", "")
+    src_of = pm.grounding_source(kind)
+    on_prd = src_of is None or src_of in pm.gates()  # None: an unknown or spec-less kind (a stamp finding)
+    if on_prd:
+        prd = pm.approved_prd(repo, own)
+        if prd is None:
+            return errs + [f"ungrounded-prd: no PRD snapshot docs/grounding/{own}/prd.md"]
+        src = m.get("prd_source") if isinstance(m.get("prd_source"), dict) else {}
+        if not re.fullmatch(r"[\w.-]+/[\w.-]+", str(src.get("repo", ""))) or src.get("via") not in pm.vocab("prd_via") \
+                or not re.fullmatch(r"[0-9a-f]{40}", str(src.get("sha", ""))) \
+                or (src.get("via") == "pr" and not isinstance(src.get("pr"), int)):
+            errs.append("ungrounded-prd: prd_source needs repo (owner/name), via (clone | pr), the 40-hex commit sha, "
+                        "and pr (number) when via is pr")
+        clone = pm.meta_clone_prd(repo, own)
+        if clone is not None and clone.read_text(encoding="utf-8") != prd.read_text(encoding="utf-8"):
+            errs.append(f"stale-prd: the snapshot differs from {clone.parent.parent.parent.name}'s PRD; re-run /ground-prd")
+        prd_m, why = pm.manifest(prd.read_text(encoding="utf-8"))
+        if prd_m is None:
+            return errs + [f"ungrounded-prd: the live PRD has no manifest ({why})"]
+    else:
+        prd_m, bad = intake_snapshot(repo, own, kind, m)
+        if prd_m is None:
+            return errs + bad
+        errs += bad
     ids = pm.prd_ids(prd_m)
 
     # coverage and evidence --------------------------------------------------
@@ -167,6 +188,8 @@ def lint(path: Path) -> list[str]:
                 errs.append(f"unasked-product: {route} item {label} names no question in questions.md")
                 continue
             asked_by.add(q["id"])
+            if not on_prd:  # no live PRD to carry the answer: the answered question is the record
+                continue
             if not isinstance(it.get("changes_prd"), bool):
                 errs.append(f"bad-manifest: {route} item {label} needs changes_prd true/false")
             elif it["changes_prd"] and q["fields"].get("answer") and (q["id"], fm.get("repo")) not in carried:
@@ -220,11 +243,66 @@ def lint(path: Path) -> list[str]:
     return list(dict.fromkeys(errs))
 
 
+INTAKE_SECTIONS = ("triage", "issue", "manifest")
+
+
+def _norm(s: str) -> str:
+    return " ".join(str(s).split()).lower()
+
+
+def intake_snapshot(repo: Path, own: str, kind: str, m: dict) -> tuple[dict | None, list[str]]:
+    """(the intake snapshot's manifest, findings) for a kind with no prd gate on its path: the snapshot is of
+    the intake issue intake_source names, its issue body carries the board marker, its triage record is a
+    triage-item stamp of this kind, and every REQ it mints quotes the issue body."""
+    snap = repo / str(pm.contract()["artifacts"]["grounding-intake"]["path"]).replace("{id}", own)
+    why = f"{kind} has no prd gate on its path, so the spec grounds on the triaged intake issue"
+    if not snap.is_file():
+        return None, [f"ungrounded-intake: no intake snapshot {snap.relative_to(repo)} ({why}) — /ground-prd "
+                      f"snapshots the issue body and its triage record"]
+    errs: list[str] = []
+    if "prd_source" in m:
+        errs.append(f"bad-manifest: prd_source names a PRD; {why} (intake_source)")
+    src = m.get("intake_source") if isinstance(m.get("intake_source"), dict) else {}
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", str(src.get("repo", ""))) or not isinstance(src.get("issue"), int):
+        errs.append("ungrounded-intake: intake_source needs repo (owner/name of the repo that holds the intake "
+                    "issue) and issue (its number)")
+    text = snap.read_text(encoding="utf-8")
+    secs = pm.sections(text)
+    errs += [f"missing-section: intake snapshot ## {s}" for s in INTAKE_SECTIONS if s not in secs]
+    sm, bad = pm.manifest(text)
+    if sm is None:
+        return None, errs + [f"ungrounded-intake: the intake snapshot has no manifest ({bad})"]
+    got = sm.get("intake") if isinstance(sm.get("intake"), dict) else {}
+    if src and (got.get("repo") != src.get("repo") or got.get("issue") != src.get("issue")):
+        errs.append(f"ungrounded-intake: the snapshot is of {got.get('repo')}#{got.get('issue')}, not intake_source "
+                    f"{src.get('repo')}#{src.get('issue')}; snapshot the item's intake issue again")
+    issue = secs.get("issue", "")
+    marker = pm.contract()["board"]["marker"].format(key=own)
+    if marker not in issue:
+        errs.append(f"unmarked-intake: the snapshot's issue body has no board marker {marker}; /triage-item {own} "
+                    f"writes it, then snapshot the issue again")
+    stamp = dict(re.findall(r"^[\s|]*([a-z][a-z-]*)\s*[:|]\s*([^|\n]*?)\s*\|?\s*$", secs.get("triage", ""), re.M))
+    if stamp.get("skill") != "triage-item" or stamp.get("kind") != kind:
+        errs.append(f"untriaged-intake: the snapshot's triage record is not a triage-item stamp of kind {kind} "
+                    f"(skill {stamp.get('skill')!r}, kind {stamp.get('kind')!r}); copy the triage stamp comment, "
+                    f"or run /triage-item {own}")
+    reqs = [r for r in (sm.get("ids") or {}).get("reqs") or [] if isinstance(r, dict)]
+    if not reqs:
+        errs.append("ungrounded-intake: the snapshot mints no REQ (ids.reqs: {id, text, quote}); each requirement "
+                    "the issue states becomes one, quoting the issue")
+    errs += pm.bad_ids("REQ", [r.get("id") for r in reqs])
+    for r in reqs:
+        if pm.blank(r.get("text")) or pm.blank(r.get("quote")) or _norm(r["quote"]) not in _norm(issue):
+            errs.append(f"unquoted-req: {r.get('id')} needs text and a quote of the issue body it comes from "
+                        f"(verbatim); a requirement the issue does not state is a question to its owner")
+    return sm, errs
+
+
 def after_pass(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     m, own = pm.manifest(text)[0] or {}, path.parent.name
     repo, root = pm.frontmatter(text).get("repo", ""), path.resolve().parents[3]
-    prd = pm.manifest(pm.approved_prd(root, own).read_text(encoding="utf-8"))[0] or {}
+    prd = pm.manifest(pm.grounding_snapshot(root, own).read_text(encoding="utf-8"))[0] or {}
     outcome = (m.get("handoff") or {}).get("outcome", "")
     return pm.next_step(SKILL, outcome, own,
                         others=pm.other_repos(prd, repo, m.get("programme_repos"), root=root, iid=own) if outcome == "pass" else None,
@@ -286,6 +364,8 @@ def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm:
         return path.is_file() and any(b["fields"].get("blocks", "").lower() == "true" and not b["fields"].get("answer")
                                       for b in pm.question_blocks(path.read_text(encoding="utf-8")))
     ground = next((c["findings"] for c in checks if c["check"] == Path(__file__).stem), [])
+    if any(f.startswith("ungrounded-intake") for f in ground):
+        return "no intake snapshot", f"/ground-prd {iid} (it snapshots the triaged intake issue)"
     if not gm or any(f.startswith("ungrounded-prd") for f in ground):
         return "no approved PRD", f"merge the PRD on meta, or run /ground-prd {iid} with the merged pull request"
     if any("stale-prd" in f for f in findings):
@@ -321,7 +401,7 @@ def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm:
 
 def counterparts(repo: Path, iid: str, gm: dict) -> list[str]:
     """Other programme repos the PRD's contracts name: grounded on the same PRD version?"""
-    prd = pm.approved_prd(repo, iid)
+    prd = pm.grounding_snapshot(repo, iid)
     if prd is None:
         return []
     prd_m = pm.manifest(prd.read_text(encoding="utf-8"))[0] or {}

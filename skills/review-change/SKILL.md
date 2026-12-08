@@ -36,8 +36,14 @@ Anyone may review: a code reviewer, a tech lead, a quality or security
 engineer, an agent. This skill never refuses because of who is acting. It
 refuses only what the contract refuses: an identity that is an author of the
 task pull request (the opener or any commit author, `independence.reviewer:
-not-an-author`) does not review it (`not-independent`). Say so in one line,
-with `Next: /review-change {id} {task} — by an identity that is not an author`,
+not-an-author`) does not review it (`not-independent`). Then run
+`python3 prayog-skills/scripts/task_gate.py . {id} --pr <n>`: when it prints
+`no-eligible-reviewer` or `no-eligible-verifier`, nobody who may review or
+verify remains, so post a stop (§ Stop, `prayog-skills/references/stop.md`)
+whose comment names who may act, as the finding prints it (a person who is
+not an author, added to the team, or an agent identity autonomy allows that
+is not an author) and mentions that team. Otherwise say it in one line, with
+`Next: /review-change {id} {task} — by an identity that is not an author`,
 and end the run. GitHub also refuses self-approval.
 
 ## Sequence (every model, every runtime)
@@ -144,8 +150,9 @@ approval are needed (`task_gates`); `task_gate.py` checks both.
 
 ## Stop
 
-A stop (a missing receipt, or a finding that is not the builder's to fix,
-such as a spec that contradicts itself) is a comment on the pull request with
+A stop (a missing receipt, nobody left who may review or verify, or a
+finding that is not the builder's to fix, such as a spec that contradicts
+itself) is a comment on the pull request with
 the finding, a `NEXT` line and the owning team's handle (the design decider's
 team, from `.github/prayog/policy.json` `gates.spec.decider_team`), with a
 stop record in a fenced yaml block (`records.stop`: item, step, finding,

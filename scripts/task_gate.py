@@ -26,7 +26,10 @@ Levels are cumulative (task_gates.levels.<level>.needs):
 Refuses:
   no-task-pr / not-a-task-pr   no pull request, or its head is not this item's task branch
   missing-task-record          docs/spec/{id}/tasks/{task}.md is not at the pull request's head
-                               (read at headRefOid: the clone's checkout does not matter)
+                               (read at headRefOid: the clone's checkout does not matter); on the
+                               single-task shortcut, whose integrate drop removes it on the same
+                               pull request, nor at the facts-head (the newest earlier commit of
+                               the pull request that has it)
   unreadable-head              the head commit is not in the clone and the forge read failed
   wrong-flow / wrong-base      the kind builds nothing / the base is not feature/{id}
                                (or the integration branch on the single-task shortcut)
@@ -43,6 +46,10 @@ Refuses:
   needs-approval / needs-code-owner-approval / no-code-owner
   needs-guarded-approval       a guarded path (task_gates.guarded_paths, e.g. .github/)
                                without a fresh independent approval by its deciders, at every level
+  no-eligible-verifier / no-eligible-reviewer
+                               the gate still needs a verify / an approval and no identity that may
+                               give it remains (each is an author, or autonomy does not allow it): a
+                               stop (references/stop.md) naming who may act and mentioning the team
   stale-record                 the task record names a commit that is not on the pull request
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
 """
@@ -73,7 +80,9 @@ def _gh(repo: Path, *args: str) -> str | None:
 
 
 def fetch(repo: Path, pr: str | None) -> tuple[dict | None, str]:
-    """The pull request's facts from the forge: (facts, why not)."""
+    """The pull request's facts from the forge: (facts, why not). gh runs in the live clone (PRAYOG_LIVE_REPO,
+    set by main), never in the temporary tree --ref checks out."""
+    repo = Path(os.environ.get("PRAYOG_LIVE_REPO") or repo)
     view = _gh(repo, "pr", "view", *([pr] if pr else []), "--json", FIELDS)
     if not view:
         return None, (f"cannot read pull request {pr}" if pr else "no open pull request for the checked-out branch") + \
@@ -130,6 +139,28 @@ def head_text(repo: Path, facts: dict, rel: str) -> tuple[str | None, str]:
                   f"and the forge read failed) — git fetch origin {facts.get('headRefName')} and re-run")
 
 
+def facts_head_text(repo: Path, facts: dict, rel: str) -> str | None:
+    """`rel` at the newest commit of the pull request (before its head) that still has it — the facts-head of
+    a drop committed on the same pull request — read through git, else the forge; None when no commit has it."""
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)  # noqa: E731
+    head = str(facts.get("headRefOid") or "")
+    oids = [str(c.get("oid") or "") for c in facts.get("commits") or []]
+    nwo = None
+    for oid in reversed([o for o in oids if o and o != head]):
+        if task_lint._own_checkout(repo) and git("cat-file", "-e", f"{oid}^{{commit}}").returncode == 0:
+            r = git("show", f"{oid}:{rel}")
+            if r.returncode == 0:
+                return r.stdout
+            continue
+        nwo = nwo if nwo is not None else (_gh(repo, "repo", "view", "--json", "nameWithOwner", "-q",
+                                                ".nameWithOwner") or "").strip()
+        out = _gh(repo, "api", "-H", "Accept: application/vnd.github.raw", f"repos/{nwo}/contents/{rel}?ref={oid}") \
+            if nwo else None
+        if out is not None:
+            return out
+    return None
+
+
 def _t(s) -> datetime | None:
     try:
         return datetime.fromisoformat(str(s).replace("Z", "+00:00"))
@@ -174,6 +205,52 @@ def owners_of(path: str, entries: list[dict]) -> list[str] | None:
     return hit
 
 
+def known_identities(pol: dict) -> set[str]:
+    """Every identity policy.json names: the gates' deciders and attesters, the code owners, the guarded
+    paths' deciders, the verifiers and the agents."""
+    out = {x for g in (pol.get("gates") or {}).values() if isinstance(g, dict)
+           for x in [*(g.get("deciders") or []), *(g.get("attesters") or [])]}
+    out |= {x for e in [*(pol.get("owners") or []), *(pol.get("guarded_paths") or [])] if isinstance(e, dict)
+            for x in e.get("deciders") or []}
+    more = [*(pol.get("verifiers") or []), *(pol.get("agents") or [])]
+    return {str(_login(x)) for x in [*out, *more] if _login(x)}
+
+
+def eligible(act: str, kind: str, pol: dict, authors: set[str], independent: bool, agents: set) -> list[str]:
+    """Who may still do the act (verify | review) on this task: the verifiers team for verify when governance
+    names one, else every identity policy.json names; never an author where independence applies, and an
+    agent only where autonomy.<act> allows it."""
+    pool = {str(_login(x)) for x in pol.get("verifiers") or []} if act == "verify" and pol.get("verifiers") \
+        else known_identities(pol)
+    indep = independent if act == "verify" else pm.contract()["independence"]["reviewer"] == "not-an-author"
+    return sorted(x for x in pool if not (indep and x.lower() in authors)
+                  and not (x in agents and allowed(act, kind, pol) != "agent"))
+
+
+def nobody_left(repo: Path, kind: str, task: str, pol: dict, needs: list[str], authors: set[str],
+                independent: bool, agents: set, refuse: list[str]) -> list[str]:
+    """A stop finding when the task gate still needs a verify or an approval and no identity that may give it
+    remains (every one is an author, or autonomy does not allow it): the run posts a stop (references/stop.md)
+    naming who may act, mentioning the team."""
+    out = []
+    team = task_lint.mention(repo) or "the design-decider team (no bound team in policy.json)"
+    for act, need, codes in (("verify", "verified", ("unverified", "not-independent", "verifier-not-allowed")),
+                             ("review", "approval", ("needs-approval", "not-independent", "reviewer-not-allowed"))):
+        if need not in needs or not any(r.split(":", 1)[0] in codes for r in refuse):
+            continue
+        if eligible(act, kind, pol, authors, independent, agents):
+            continue
+        agent_way = ("an agent identity that is not an author (autonomy." + act + " for " + kind + " is agent)"
+                     if allowed(act, kind, pol) == "agent" else
+                     f"an agent once autonomy.{act} for {kind} is agent (a recorded decision)")
+        team_of = "the verifiers team (governance verifiers)" if act == "verify" and pol.get("verifiers") else team
+        out.append(f"no-eligible-{'verifier' if act == 'verify' else 'reviewer'}: nobody left to {act} {task}: every "
+                   f"identity that may (policy.json: {', '.join(sorted(known_identities(pol))) or 'none'}) is an author "
+                   f"({', '.join(sorted(authors))}) or not allowed — stop (references/stop.md) mentioning {team}; who "
+                   f"may act: a person who is not an author, added to {team_of}, or {agent_way}")
+    return out
+
+
 def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     facts, why = load_facts(repo)
     if facts is None:
@@ -187,13 +264,18 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     task = m.group(1)
     refuse: list[str] = []
     rel = f"docs/spec/{item}/tasks/{task}.md"
+    fl = task_lint.flow(repo, kind, item, also=task)
     record, problem = head_text(repo, facts, rel)
+    if record is None and not problem and fl == "shortcut":
+        # the shortcut pull request carries the integrate gate, whose drop removes the record at the head: read
+        # it at the facts-head, the newest commit of the pull request that still has it
+        record = facts_head_text(repo, facts, rel)
     if problem:
         refuse.append(problem)
     elif record is None:
-        refuse.append(f"missing-task-record: {rel} is not on {head_ref} at {str(facts.get('headRefOid', ''))[:7]}; "
-                      f"run /build-task {item} {task} and commit its record")
-    fl = task_lint.flow(repo, kind, item)
+        refuse.append(f"missing-task-record: {rel} is not on {head_ref} at {str(facts.get('headRefOid', ''))[:7]}"
+                      + (" nor at any earlier commit of the pull request (the integrate drop's facts-head)"
+                         if fl == "shortcut" else "") + f"; run /build-task {item} {task} and commit its record")
     if fl == "none":
         return refuse + [f"wrong-flow: a {kind} item builds no tasks (kind_flows.{kind}.flow none)"]
     want = task_lint.base(kind, item, fl)
@@ -271,6 +353,8 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
             refuse.append(f"needs-guarded-approval: {', '.join(hit)} is under {gp.get('path')}; it needs an "
                           f"independent approval on {head[:7]} by a decider of that path, at every level")
 
+    refuse += nobody_left(repo, kind, task, pol, needs, authors, independent, agents, refuse)
+
     if record is not None:
         oids = [str(cm.get("oid", "")) for cm in facts.get("commits") or []]
         for sha in (pm.manifest(record)[0] or {}).get("commits") or []:
@@ -287,6 +371,9 @@ def main(argv: list[str]) -> int:
             os.environ["PRAYOG_PR" if a == "--pr" else "PRAYOG_PR_JSON"] = next(it, "")
         else:
             rest.append(a)
+    pos = [a for i, a in enumerate(rest[1:], 1) if not a.startswith("--") and rest[i - 1] not in ("--kind", "--gate", "--ref")]
+    if pos:
+        os.environ["PRAYOG_LIVE_REPO"] = str(Path(pos[0]).resolve())
     return pm.gate_main(rest, __file__, __doc__)
 
 

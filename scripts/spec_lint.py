@@ -4,8 +4,9 @@
 Usage: spec_lint.py docs/spec/{id}/spec.md
 
 Reads, beside the spec: manifest.yaml (the work-manifest, JSON form) and
-questions.md; in the repo: the grounding report and the ADR files; on the
-sibling meta clone: the live PRD. Rules: skills/write-spec/references/.
+questions.md; in the repo: the grounding report, its snapshot of what the
+spec grounds on (the approved PRD, or the triaged intake issue for a kind with
+no prd gate on its path) and the ADR files. Rules: skills/write-spec/references/.
 
 Findings:
   bad-manifest           missing / invalid manifest, key, type or vocabulary
@@ -199,7 +200,7 @@ def lint(path: Path) -> list[str]:
     if gerrs or gm.get("verdict") != "in" or (gm.get("handoff") or {}).get("outcome") != "pass":
         return errs + [f"ungrounded-prd: grounding is not in / pass "
                        f"({gerrs[0] if gerrs else gm.get('verdict')})"]
-    prd = pm.approved_prd(repo, own)
+    prd = pm.grounding_snapshot(repo, own)  # the approved PRD, or the triaged intake issue (no prd gate)
     prd_secs = pm.sections(prd.read_text(encoding="utf-8")) if prd else {}
     prd_m = (pm.manifest(prd.read_text(encoding="utf-8"))[0] or {}) if prd else {}
     in_reqs = {r["id"] for r in gm.get("reqs") or [] if r.get("verdict") == "in"}

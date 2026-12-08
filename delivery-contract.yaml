@@ -18,6 +18,8 @@ naming:
 # Ids minted inside artifacts, questions and rubric rows (references/ids.md is
 # generated from this block). Artifact ids are three uppercase letters, a
 # hyphen and two digits; validators build every id pattern from here.
+# For a kind with no prd gate on its path, /ground-prd mints the REQs in the
+# intake snapshot (grounding-intake), each quoting the intake issue.
 ids:
   artifact:
     CAP: { name: capability,       namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: caps }
@@ -55,7 +57,9 @@ ids:
 #   {prog}   governance programme_code
 #   {repo}   governance repos.<repo>.code of the repo that holds the intake issue
 #   {issue}  the intake issue number (digits, not padded)
-#   {nnn}    the next free number for the kind, zero-padded to the count of n
+#   {nnn}    the next free number for the kind, zero-padded to the count of n,
+#            counted programme-wide (`nnn_scope`): over every id of the kind
+#            in use in any programme repo, read from each of `nnn_sources`
 #   {KIND}   the kind upper-cased (data-migration -> DATA-MIGRATION)
 # A code (programme_code, repos.<repo>.code) matches `code_pattern`.
 # Validators read ids from here, never from a hardcoded shape.
@@ -64,6 +68,15 @@ item_id:
   max_length: 64
   code_pattern: '^[A-Z][A-Z0-9]{1,9}$'
   placeholders: [prog, repo, issue, nnn, KIND]
+  # {nnn} is never counted per repo: one number names one item across the
+  # programme (a harness change in three repos takes three numbers). The
+  # sources, read in every programme repo: the board markers on intake issues
+  # (`<!-- prayog-board: ID -->`), branch names (`branches`: `{kind}/{id}`,
+  # `{kind}/{id}-…`), and merge commit subjects on the integration branch
+  # (`Merge pull request #N from owner/{kind}/{id}…`). The next number is one
+  # more than the highest found; item_ids.py propose and launchpad count alike.
+  nnn_scope: programme
+  nnn_sources: [intake-markers, branches, merge-subjects]
   formats:
     initiative:   'INIT-{prog}-{nnn}'
     enhancement:  'ENH-{prog}-{nnn}'
@@ -148,9 +161,16 @@ forge_actions: [commit_workspace, open_pr, sync_board]
 # ids are unique per repo within an item, so each repo's spec lane numbers its
 # own waves with no cross-repo coordination.
 board:
+  # the key marker every ticket body carries (triage writes it on the intake
+  # issue; sync-board writes it on wave and task tickets): a re-run finds a
+  # ticket by its whole marker, never by title. {key} is the ticket's key.
+  marker: '<!-- prayog-board: {key} -->'
   tickets:
+    # the item ticket lives in the repo that holds the intake issue (the board
+    # marker `<!-- prayog-board: {id} -->` triage wrote): meta for an
+    # initiative, the service repo a daily kind was filed on (repo_role any)
     item:
-      repo_role: meta
+      repo_role: any
       source: intake
       adopt: intake
       key: '{id}'
@@ -410,6 +430,11 @@ attributes:
 #                for spec, `adr` means the ADRs the spec manifest names
 #   upstream     the gate whose head the attestation records in
 #                `upstream-heads` when that gate is on the item's kind path
+#   upstream_else  the artifact the gate's walk grounds on, and its
+#                attestation records in `upstream-heads`, when the upstream
+#                gate is not on the kind path (spec: the triaged intake issue
+#                for a kind with no prd gate; derived from kind_graphs, never
+#                from a kind name)
 #   script       the gate validator (scripts/; refusals only); check.py and
 #                attest.py run it. The walk record it checks is derived from
 #                the item's kind path: the steps since the previous gate
@@ -448,6 +473,7 @@ gates:
     merge: { from: work, into: integration }
     signs: [spec, work-manifest, test-cases, adr]
     upstream: prd
+    upstream_else: intake
     script: spec_gate.py
     enforced_by: policy-gate
     labels: true
@@ -823,6 +849,15 @@ artifacts:
     lifecycle: walk-time
     drop-at: spec
     # read-only snapshot of the approved PRD; its source is in the grounding manifest
+  # read-only snapshot of the triaged intake issue (its body with the board
+  # marker, and the triage record) for a kind with no prd gate on its path:
+  # the spec grounds on it instead of a PRD (gates.spec.upstream_else); its
+  # source is the grounding manifest's intake_source
+  grounding-intake:
+    role: service
+    path: docs/grounding/{id}/intake.md
+    lifecycle: walk-time
+    drop-at: spec
   finding:
     role: meta
     path: docs/spike/{id}.md
@@ -898,9 +933,10 @@ artifacts:
     path: docs/spec/{id}/closeout/W{wave}.md
     lifecycle: walk-time
     drop-at: integrate
-  # the intake issue an item ticket adopts (triage writes the item id and key)
+  # the intake issue an item ticket adopts (triage writes the item id and key):
+  # in meta for an initiative, in the service repo a daily kind was filed on
   intake:
-    role: meta
+    role: any
     path: github-issue
     lifecycle: evidence-off-tree
   code-change:
@@ -991,6 +1027,9 @@ stamp:
     actor-type: 3.0.0-rc.8      # stamp actor-type (autonomy.values)
     bad-supersedes: 3.0.0-rc.8  # prd_lint: supersedes is an item id
     closeout.learnings: 3.0.0-rc.9  # records.closeout learnings (landed mid rc.8)
+    # records.attestation digest-algorithm (landed mid rc.8): an attestation stamped before it that
+    # records none was computed with records.attestation.digest.algorithm (receipts warn, never fail)
+    attestation.digest-algorithm: 3.0.0-rc.9
 
 records:
   attestation:
@@ -1038,8 +1077,12 @@ records:
           tests/fixtures/attestation-digest/hello.txt: 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03
           tests/fixtures/attestation-digest/nested/world.txt: e258d248fda94c63753607f7c4494ee0fcbe92f1a76bfdac795c9d84101eb317
         digest: 53b59f4608081cf3c7ae486be0d76284b8f1a3a1a3f3d56a473cfb438e0753cb
+    # each entry of upstream-heads: an upstream gate's merged pull request
+    # and attested head (item), or, under the gate's `upstream_else: intake`,
+    # the triaged intake issue the walk grounded on (intake)
     upstream-heads:
       item: [repo, pull-request, head]
+      intake: [repo, issue]
     # head: the commit the decider approves (after the drop, the one that merges);
     # facts-head: the commit the gate's facts were read at (before the drop).
     # digest-algorithm: the `digest.algorithm` the digests were computed with.

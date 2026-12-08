@@ -307,11 +307,31 @@ def _attest_flags(node: str, iid: str, kind: str, repo: Path, facts: str | None)
             out += f" --kind {kind}"
     else:
         out += f" --kind {kind}" if pm.kind_from_branch(_branch(repo), iid) != kind else ""
-    up = pm.gates()[node].get("upstream")
+    up, alt = pm.gates()[node].get("upstream"), pm.gates()[node].get("upstream_else")
     if up and up in pm.kind_path(kind):
         out += (f" --upstream <owner/name>#<PR>@<head> (the merged {up} pull request and its attested head: "
                 f"receipt.py {up} {iid} --repo <its repo> prints it)")
+    elif up and alt:
+        src = _intake_source(repo, iid, facts)
+        out += (f" --upstream {src} (the triaged intake issue the spec grounded on: the {kind} path has no {up} gate)"
+                if src else f" --upstream <owner/name>#<issue> (the triaged intake issue the spec grounded on: the "
+                            f"grounding's intake_source; the {kind} path has no {up} gate)")
     return out
+
+
+def _intake_source(repo: Path, iid: str, facts: str | None) -> str | None:
+    """owner/name#issue from the grounding report's intake_source (at facts-head when given), or None."""
+    import subprocess
+    rel = f"docs/grounding/{iid}/report.md"
+    if facts:
+        r = subprocess.run(["git", "-C", str(repo), "show", f"{facts}:{rel}"], capture_output=True, text=True)
+        text = r.stdout if r.returncode == 0 else ""
+    else:
+        text = (repo / rel).read_text(encoding="utf-8") if (repo / rel).is_file() else ""
+    src = (pm.manifest(text)[0] or {}).get("intake_source") if text else None
+    ok = isinstance(src, dict) and re.fullmatch(r"[\w.-]+/[\w.-]+", str(src.get("repo", ""))) \
+        and isinstance(src.get("issue"), int)
+    return f"{src['repo']}#{src['issue']}" if ok else None
 
 
 def _branch_of(name: str, iid: str, kind: str) -> str:
@@ -324,7 +344,7 @@ def _has_branch(name: str, iid: str, kind: str, repo: Path) -> bool:
     if name != "feature":
         return True
     import closeout_lint as cl
-    return cl.flow(kind, cl.work_waves(repo, iid)) == "feature"
+    return cl.flow(kind, cl.work_waves(repo, iid, kind), repo, iid) == "feature"
 
 
 def render_text(r: dict) -> str:

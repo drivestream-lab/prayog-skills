@@ -14,7 +14,9 @@ defaults:
   max-attempts: 3
   on-exhausted: escalate
 
-# Ten kinds. Initiative is the walking skeleton; daily kinds skip PRD. Gate
+# Ten kinds. Initiative is the walking skeleton; daily kinds skip PRD: a kind
+# with no prd gate on its path grounds its spec on the triaged intake issue
+# (/ground-prd snapshots it; contract gates.spec.upstream_else). Gate
 # blocks name a gate id only: every rule of a gate is in the contract's
 # `gates`. Every kind that builds code goes build-task → task PR → close-wave
 # → integrate; its kind flow (contract kind_flows) decides whether task PRs go
@@ -125,7 +127,7 @@ kinds:
       - block: review
         skill: ground-prd
         role: tech-lead
-        produces: [grounding-report, grounding-questions, grounding-prd]
+        produces: [grounding-report, grounding-questions, grounding-intake]
         next: write-spec
       - block: step
         skill: write-spec
@@ -184,16 +186,21 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
-        next: write-tests
-      - block: step
-        skill: write-tests
-        role: quality-engineer
-        produces: [test-cases]
+        next: ground-prd
+      - block: review
+        skill: ground-prd
+        role: tech-lead
+        produces: [grounding-report, grounding-questions, grounding-intake]
         next: write-spec
       - block: step
         skill: write-spec
         role: tech-lead
         produces: [spec, work-manifest, spec-questions, adr]
+        next: write-tests
+      - block: step
+        skill: write-tests
+        role: quality-engineer
+        produces: [test-cases]
         next: review-spec
       - block: review
         skill: review-spec
@@ -360,11 +367,26 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        next: ground-prd
+      - block: review
+        skill: ground-prd
+        role: tech-lead
+        produces: [grounding-report, grounding-questions, grounding-intake]
         next: write-spec
       - block: step
         skill: write-spec
         role: tech-lead
         produces: [spec, work-manifest, migration-plan]
+        next: write-tests
+      - block: step
+        skill: write-tests
+        role: quality-engineer
+        produces: [test-cases]
+        next: review-spec
+      - block: review
+        skill: review-spec
+        role: tech-lead
+        decision: tech-review
         next: spec
       - block: gate
         id: spec
@@ -408,11 +430,26 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        next: ground-prd
+      - block: review
+        skill: ground-prd
+        role: tech-lead
+        produces: [grounding-report, grounding-questions, grounding-intake]
         next: write-spec
       - block: step
         skill: write-spec
         role: tech-lead
         produces: [spec, work-manifest, spec-questions, adr]
+        next: write-tests
+      - block: step
+        skill: write-tests
+        role: quality-engineer
+        produces: [test-cases]
+        next: review-spec
+      - block: review
+        skill: review-spec
+        role: tech-lead
+        decision: tech-review
         next: spec
       - block: gate
         id: spec
@@ -572,7 +609,9 @@ nodes:
     dispatch: manual
     forge:
       commit_workspace: required
-    produces: [grounding-report, grounding-questions, grounding-prd]
+    # grounding-prd when the prd gate is on the item's kind path, else
+    # grounding-intake (the triaged intake issue; gates.spec.upstream_else)
+    produces: [grounding-report, grounding-questions, grounding-prd, grounding-intake]
     outcomes:
       pass: write-spec
       out: stop

@@ -435,6 +435,31 @@ def approved_prd(repo: Path, iid: str) -> Path | None:
     return p if p.is_file() else None
 
 
+def grounding_source(kind: str) -> str | None:
+    """What the spec lane grounds on for the kind, derived from its kind path (never from a kind name): a gate
+    on the path that declares `upstream_else` (the spec gate) grounds on its `upstream` gate's signed artifact
+    when that gate is on the path too (`prd`), otherwise on the `upstream_else` artifact (`intake`: the triaged
+    intake issue). None when no gate on the path declares one (the kind writes no spec)."""
+    path = kind_path(kind)
+    for g in path:
+        alt = (gates().get(g) or {}).get("upstream_else")
+        if alt:
+            up = gates()[g].get("upstream")
+            return up if up in path else alt
+    return None
+
+
+def grounding_snapshot(repo: Path, iid: str) -> Path | None:
+    """The snapshot every later spec-lane step reads what it grounds on from: the approved PRD
+    (`docs/grounding/{id}/prd.md`) or, for a kind with no prd gate, the triaged intake issue
+    (`docs/grounding/{id}/intake.md`)."""
+    for art in ("grounding-prd", "grounding-intake"):
+        p = repo / str(contract()["artifacts"][art]["path"]).replace("{id}", iid)
+        if p.is_file():
+            return p
+    return None
+
+
 def meta_clone_prd(repo: Path, iid: str) -> Path | None:
     """The PRD on the meta clone beside the repo, named by the grounding's `prd_source.repo`."""
     g = repo / "docs" / "grounding" / iid / "report.md"
@@ -616,24 +641,66 @@ def item_id_regex(kind: str, ids: dict, fixed: dict | None = None) -> re.Pattern
     return re.compile("".join(out))
 
 
+def suggest_code(name: str, prefix: str = "") -> str:
+    """A code recommended from a name (launchpad recommends alike): the initials of its hyphen-joined words,
+    or the one word upper-cased, after dropping the programme prefix (`shop-api` with prefix `shop` → API;
+    `order-desk` → OD); '' when none fits item_id.code_pattern."""
+    rest = name[len(prefix) + 1:] if prefix and name.startswith(prefix + "-") else name
+    words = [w for w in re.split(r"[^A-Za-z0-9]+", rest) if w]
+    while words and not words[0][0].isalpha():
+        words.pop(0)
+    if not words:
+        return ""
+    code = ("".join(w[0] for w in words) if len(words) > 1 else words[0]).upper()
+    if len(code) < 2:
+        code = (code + words[0][1:2].upper()) if len(words[0]) > 1 else ""
+    code = code[:10]
+    return code if re.fullmatch(contract()["item_id"]["code_pattern"], code) else ""
+
+
+def programme_slug(repos) -> str:
+    """The programme's slug from its repo names: the hyphen-joined words every name starts with (`shop-meta`,
+    `shop-api` → shop); with one name, that name without its last word. '' when there is none."""
+    split = [str(n).split("/")[-1].split("-") for n in dict.fromkeys(repos or []) if n]
+    if not split:
+        return ""
+    if len(split) == 1:
+        return "-".join(split[0][:-1])
+    out = []
+    for words in zip(*split):
+        if len(set(words)) != 1:
+            break
+        out.append(words[0])
+    return "-".join(out) if all(len(s) > len(out) for s in split) else ""
+
+
+def _code_hint(name: str, prefix: str = "") -> str:
+    code = suggest_code(name, prefix) if name else ""
+    return f" (recommended: {code}, from {name})" if code else ""
+
+
 def render_item_id(kind: str, ids: dict, repo: str | None = None, issue: int | None = None,
-                   existing=()) -> str:
+                   existing=(), programme: str | None = None) -> str:
     """The id the kind's format gives an item filed on `repo` (its short code) from intake issue `issue`,
     with the next free number of the kind among `existing` ids. Raises ItemIdError naming the fix."""
     fmt = id_format(kind, ids)
     _slot_check(kind, fmt)
     where = f"the {kind} id format {fmt}"
     vals: dict[str, str] = {}
+    slug = programme or programme_slug([*(ids.get("repo_codes") or {}), *(ids.get("repo_names") or []),
+                                        *([repo] if repo else [])])
     for slot in ID_SLOT.findall(fmt):
         if slot == "prog":
             if not ids.get("programme_code"):
-                raise ItemIdError(f"no-programme-code: {where} needs {{prog}}: set programme_code in the "
-                                  f"governance file and run launchpad (it writes policy.json)")
+                raise ItemIdError(f"no-programme-code: {where} needs {{prog}}: set programme_code"
+                                  f"{_code_hint(slug)} in the governance file and run launchpad (it writes "
+                                  f"policy.json)")
             vals[slot] = ids["programme_code"]
         elif slot == "repo":
             code = (ids.get("repo_codes") or {}).get(repo or "")
             if not code:
-                raise ItemIdError(f"no-repo-code: {where} needs {{repo}}: set repos.{repo or '<repo>'}.code in "
+                raise ItemIdError(f"no-repo-code: {where} needs {{repo}}: set repos.{repo or '<repo>'}.code"
+                                  f"{_code_hint(repo or '', slug)} in "
                                   f"the governance file and run launchpad (it writes policy.json)"
                                   + ("" if repo else "; name the repo that holds the intake issue (--repo)"))
             vals[slot] = code
@@ -996,6 +1063,59 @@ def kind_path(kind: str) -> list[str]:
     """The item's path: its kind graph's steps and gates in order, nested blocks included."""
     return [b.get("skill") or b.get("id") for b in _flat(contract()["kind_graphs"].get(kind))
             if b.get("block") in ("step", "review", "gate")]
+
+
+def produces_on_path(kind: str, art: str) -> bool:
+    """A step on the kind's graph produces the artifact (e.g. a chore's path writes no work-manifest)."""
+    return any(art in (b.get("produces") or []) for b in _flat(contract()["kind_graphs"].get(kind)))
+
+
+def _own_checkout(repo: Path) -> bool:
+    top = _git(repo, "rev-parse", "--show-toplevel")
+    return bool(top) and Path(top).resolve() == repo.resolve()
+
+
+def item_waves(repo: Path, iid: str, kind: str | None = None, also: str | None = None) -> dict[int, list[dict]]:
+    """The item's waves, {wave: [task]}: the work-manifest's; for a kind whose path writes no work-manifest (a
+    chore), the task records' (each record's task and wave; `also` adds a task about to start), so close-wave,
+    the flow and the integrate gate need no hand-written manifest."""
+    data = json_doc(repo / "docs" / "spec" / iid / "manifest.yaml")[0] if \
+        (repo / "docs" / "spec" / iid / "manifest.yaml").is_file() else None
+    out: dict[int, list[dict]] = {}
+    for w in (data or {}).get("work") or []:
+        if isinstance(w, dict) and isinstance(w.get("wave"), int):
+            out[w["wave"]] = [t for t in w.get("tasks") or [] if isinstance(t, dict)]
+    if out or not kind or produces_on_path(kind, "work-manifest"):
+        return out
+    names = [Path(rel).stem for rel in artifact_files("task-record", iid, repo)] + ([also] if also else [])
+    for task in dict.fromkeys(names):
+        m = TASK_ID.match(task or "")
+        if m:
+            out.setdefault(int(m.group(1)), []).append({"id": task, "implements": []})
+    return dict(sorted(out.items()))
+
+
+def feature_branch_exists(repo: Path, iid: str) -> bool:
+    """feature/{id} is in this checkout (a local branch or origin's): the item moved to the feature flow."""
+    if not _own_checkout(repo):
+        return False
+    br = contract()["branches"]["feature"].replace("{id}", iid)
+    return any(_git(repo, "rev-parse", "--verify", "-q", ref) for ref in (f"refs/heads/{br}", f"refs/remotes/origin/{br}"))
+
+
+def item_flow(repo: Path, kind: str, iid: str, tasks: int) -> str:
+    """feature | shortcut | none for the item now: the kind flow (governance overrides it through policy.json
+    kind_flows). shortcut-if-single-task is the shortcut while the item has one task and no feature/{id}; a
+    second task, or feature/{id} once it is cut (a grown shortcut moved), makes it feature."""
+    try:
+        pol = json.loads((repo / contract()["policy_json"]["path"]).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pol = {}
+    over = (((pol if isinstance(pol, dict) else {}).get("kind_flows") or {}).get(kind) or {}).get("flow")
+    f = over or (contract()["kind_flows"].get(kind) or {}).get("flow", "none")
+    if f == "shortcut-if-single-task":
+        return "shortcut" if tasks <= 1 and not feature_branch_exists(repo, iid) else "feature"
+    return f
 
 
 def walk_steps(kind: str, gate: str) -> list[str]:

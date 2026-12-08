@@ -43,6 +43,8 @@ stop:
 | build-task: a grown shortcut, a check you cannot fix in the task | the design decider's team (`mention:` from `task_lint.py plan`) |
 | an escalation (`prd-escalation`, `spec-escalation`, `spec-change`, `blocked`, `reclassify`) | the team its decision kind names (`decision_kinds.<kind>.mention`) |
 | close-wave: an unverified or unreviewed task | the verifiers team (governance `verifiers`), or the reviewers |
+| build-task / review-change: `no-eligible-verifier` or `no-eligible-reviewer` (every identity that may verify or approve is an author of the task, or autonomy does not allow it) | the verifiers team (governance `verifiers`), else the design decider's team; the comment names who may act: a person who is not an author added to that team, or an agent identity autonomy allows that is not an author |
+| build-task: `open-escalation` in the task record | the team its decision kind names (`decision_kinds.<kind>.mention`) |
 | sign-gate: a refusal, or a signer autonomy does not allow | the gate's decider team (integrate: `kind_flows.<kind>.integrate_decider`) |
 
 The handle comes from the bound teams governance writes into

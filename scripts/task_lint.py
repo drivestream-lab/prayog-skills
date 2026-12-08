@@ -3,6 +3,7 @@
 
 Usage: task_lint.py docs/spec/{id}/tasks/{task}.md
        task_lint.py plan REPO ID TASK [--kind KIND]
+       task_lint.py to-feature REPO ID
 
 The record (contract `records.task-record`: task, cases, files, commits,
 deviations) says what one task built. It is checked against the work-manifest
@@ -37,6 +38,12 @@ Findings:
   bad-deviation       a deviation without a question id, kind or decision
   escalation-not-deviation  an escalation kind recorded as a deviation (stop
                       and escalate instead)
+  open-escalation     an escalation question in the record (spec-change, blocked,
+                      reclassify, …) is unanswered: stop (references/stop.md),
+                      mentioning the team its kind names; the owner answers
+  unanswered-blocking-question / policy-answered-escalation
+                      a blocking question is unanswered; an escalation answered
+                      by policy or by whoever is acting
   unasked-owner-decision    an ask-always deviation without the owner's answer
   wrong-flow          the record's flow or outcome is not the kind flow's
   grown-shortcut      a single-task shortcut grew to more tasks; move to
@@ -46,6 +53,11 @@ Findings:
   borrowed-answer     a declared read outside the task's read scope (the scope
                       includes the files earlier tasks create: an earlier wave,
                       or a transitive depends_on)
+
+`to-feature` moves a grown shortcut onto the feature flow (the grown-shortcut
+finding's step 2): on the first task's branch it rewrites every task record
+that took the shortcut (flow feature, base feature/{id}, the pass handoff,
+forge base_ref) and removes the shortcut closeout.
 
 `plan` prints what a task builds before it starts: the task branch, its base,
 the flow (feature or the single-task shortcut), the cases and files, and the
@@ -96,16 +108,17 @@ def work_tasks(repo: Path, iid: str) -> list[dict]:
             for t in w.get("tasks") or [] if isinstance(t, dict)]
 
 
-def task_count(repo: Path, iid: str) -> int:
-    """The item's tasks: the work-manifest's, or (a kind with no spec) its task records, at least one."""
-    return len(work_tasks(repo, iid)) or max(1, len(pm.artifact_files("task-record", iid, repo)))
+def task_count(repo: Path, iid: str, kind: str | None = None, also: str | None = None) -> int:
+    """The item's tasks: the work-manifest's, or (a kind whose path writes none, a chore) its task records
+    and `also`, the task about to start; at least one."""
+    return max(1, sum(len(t) for t in pm.item_waves(repo, iid, kind, also).values()))
 
 
 def task_spec(repo: Path, iid: str, kind: str, task: str) -> dict | None:
-    """The task as the work-manifest declares it. A kind whose path has no spec (a chore) has no
-    work-manifest: its task is the one the record names, with no declared files (files: None)."""
+    """The task as the work-manifest declares it. A kind whose path writes no work-manifest (a chore): its
+    task is the one the record names, with no declared files (files: None)."""
     tasks = work_tasks(repo, iid)
-    if tasks or "spec" in pm.kind_path(kind):
+    if tasks or pm.produces_on_path(kind, "work-manifest"):
         return next((t for t in tasks if t.get("id") == task), None)
     w = pm.TASK_ID.match(task)
     return {"id": task, "wave": int(w.group(1)) if w else None, "files": None}
@@ -138,14 +151,10 @@ def earlier_creates(repo: Path, iid: str, task: str) -> list[str]:
                    if isinstance(f, dict) and f.get("action") == "create" and f.get("path")})
 
 
-def flow(repo: Path, kind: str, iid: str) -> str:
-    """feature | shortcut | none for this item now: the kind flow (governance may override it through
-    policy.json kind_flows), with shortcut-if-single-task resolved by the work-manifest's task count."""
-    f = ((policy(repo).get("kind_flows") or {}).get(kind) or {}).get("flow") or \
-        (pm.contract()["kind_flows"].get(kind) or {}).get("flow", "none")
-    if f == "shortcut-if-single-task":
-        return "shortcut" if task_count(repo, iid) <= 1 else "feature"
-    return f
+def flow(repo: Path, kind: str, iid: str, also: str | None = None) -> str:
+    """feature | shortcut | none for this item now (pm.item_flow: the kind flow, governance's override, and
+    shortcut-if-single-task resolved by the task count and whether feature/{id} was cut)."""
+    return pm.item_flow(repo, kind, iid, task_count(repo, iid, kind, also))
 
 
 def branch(kind: str, iid: str, task: str) -> str:
@@ -168,8 +177,10 @@ def mention(repo: Path, decider: str = "design-decider") -> str | None:
 
 
 def grown(repo: Path, iid: str, kind: str, task: str) -> list[str]:
-    """A single-task shortcut that grew: another task's record already took the shortcut."""
-    if flow(repo, kind, iid) != "feature" or \
+    """A single-task shortcut that grew: another task's record still took the shortcut. The finding gives
+    every command that resumes: cut feature/{id}, rewrite that record onto it (to-feature), retarget its
+    pull request, then re-run build-task."""
+    if flow(repo, kind, iid, also=task) != "feature" or \
             (pm.contract()["kind_flows"].get(kind) or {}).get("flow") != "shortcut-if-single-task":
         return []
     for rel in pm.artifact_files("task-record", iid, repo):
@@ -177,11 +188,50 @@ def grown(repo: Path, iid: str, kind: str, task: str) -> list[str]:
         if p.stem != task and (pm.manifest(p.read_text(encoding="utf-8"))[0] or {}).get("flow") == "shortcut":
             feat = pm.contract()["branches"]["feature"].format(id=iid)
             integ = pm.contract()["branches"]["roles"]["integration"]["default"]
+            first = branch(kind, iid, p.stem)
             return [f"grown-shortcut: {p.stem} took the single-task shortcut, but {iid} now has "
-                    f"{task_count(repo, iid)} tasks, so the flow is feature — cut {feat} from {integ} "
-                    f"(git switch -c {feat} origin/{integ} && git push -u origin {feat}), retarget an open "
-                    f"{p.stem} pull request to {feat}, then re-run /build-task {iid} {task}"]
+                    f"{task_count(repo, iid, kind, task)} tasks, so the flow is feature — "
+                    f"(1) cut {feat} from {integ}: git switch -c {feat} origin/{integ} && git push -u origin {feat}; "
+                    f"(2) on {first}: git switch {first} && python3 prayog-skills/scripts/task_lint.py to-feature . "
+                    f"{iid} (rewrites {p.stem}'s record onto {feat}: flow, base, handoff and forge base_ref, and "
+                    f"removes the shortcut closeout), then commit and push it (the record's author or agent); "
+                    f"(3) retarget its pull request: gh pr edit <{p.stem} pull request> --base {feat}; "
+                    f"(4) git switch -c {branch(kind, iid, task)} origin/{feat} and re-run /build-task {iid} {task}"]
     return []
+
+
+def to_feature(repo: Path, iid: str) -> list[str]:
+    """Move a grown shortcut onto the feature flow on the first task's branch: every task record that took the
+    shortcut gets flow feature, base feature/{id}, the build-task pass handoff and that forge base_ref; every
+    shortcut closeout (written on the task branch) is removed — the feature flow closes its wave in its own
+    closeout pull request. Returns the paths changed."""
+    feat = pm.contract()["branches"]["feature"].format(id=iid)
+    nxt = pm.outcome_target(SKILL, "pass")
+    changed = []
+    for rel in pm.artifact_files("task-record", iid, repo):
+        p = repo / rel
+        text = p.read_text(encoding="utf-8")
+        m = pm.manifest(text)[0] or {}
+        if m.get("flow") != "shortcut":
+            continue
+        m.update(flow="feature", base=feat)
+        h = m.setdefault("handoff", {})
+        h.update(stage=SKILL, outcome="pass", next=nxt)
+        # the pass hands the task pull request to open-pr (a shortcut handoff carried none)
+        f = h["forge"] if isinstance(h.get("forge"), dict) else {
+            "title": f"{m.get('task')}: {iid}", "body-from": rel,
+            "includable": [rel, *[str(x) for x in m.get("files") or []]]}
+        h["forge"] = f | {"head_ref": m.get("branch"), "base_ref": feat}
+        body = json.dumps(m, indent=2, ensure_ascii=False)
+        sec = re.search(r"(^##\s+manifest\s*$.*?```json\s*\n)(.*?)(\n```)", text, re.M | re.S)
+        p.write_text(text[:sec.start(2)] + body + text[sec.end(2):], encoding="utf-8")
+        changed.append(rel)
+    for rel in pm.artifact_files("closeout", iid, repo):
+        m = pm.manifest((repo / rel).read_text(encoding="utf-8"))[0] or {}
+        if (m.get("handoff") or {}).get("outcome") == "shortcut":
+            (repo / rel).unlink()
+            changed.append(rel)
+    return changed
 
 
 # --- case tests and the proof ----------------------------------------------------
@@ -397,11 +447,11 @@ def lint(path: Path) -> list[str]:
                      for f in r.stdout.split() if f not in files and f not in own
                      and not f.startswith(f"docs/spec/{iid}/")]
 
-    fl, outcome = flow(repo, kind, iid), ((m.get("handoff") or {}).get("outcome"))
+    fl, outcome = flow(repo, kind, iid, also=task), ((m.get("handoff") or {}).get("outcome"))
     if fl == "none":
         errs.append(f"wrong-flow: a {kind} item builds no tasks (kind_flows.{kind}.flow none)")
     elif m.get("flow") != fl:
-        errs.append(f"wrong-flow: flow {m.get('flow')!r}; {iid} ({kind}, {task_count(repo, iid)} task(s)) "
+        errs.append(f"wrong-flow: flow {m.get('flow')!r}; {iid} ({kind}, {task_count(repo, iid, kind)} task(s)) "
                     f"follows {fl}")
     want_out = {"feature": "pass", "shortcut": "shortcut"}.get(fl)
     if outcome in ("pass", "shortcut") and want_out and outcome != want_out:
@@ -412,6 +462,10 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-branch: branch {m.get('branch')!r}; the task branch is {branch(kind, iid, task)}")
         if m.get("base") != base(kind, iid, fl):
             errs.append(f"bad-base: base {m.get('base')!r}; the {fl} flow merges {task} into {base(kind, iid, fl)}")
+    # an escalation the build raised stops the task here, not a wave later (stop.md: the stop comment
+    # mentions the kind's team; the owner answers in person)
+    import closeout_lint
+    errs += closeout_lint.question_problems([path], repo, rerun=f"/build-task {iid} {task}")
     errs += pm.check_handoff(m, SKILL)
     forge = (m.get("handoff") or {}).get("forge")
     if isinstance(forge, dict):
@@ -446,7 +500,7 @@ def plan(repo: Path, iid: str, task: str, kind: str | None) -> tuple[list[str], 
     if spec is None:
         return [], [f"unknown-task: {task} is not in docs/spec/{iid}/manifest.yaml "
                     f"({', '.join(t.get('id', '?') for t in work_tasks(repo, iid))})"]
-    fl = flow(repo, kind, iid)
+    fl = flow(repo, kind, iid, also=task)
     if fl == "none":
         return [], [f"wrong-flow: a {kind} item builds no tasks (kind_flows.{kind}.flow none)"]
     refuse = grown(repo, iid, kind, task)
@@ -455,7 +509,7 @@ def plan(repo: Path, iid: str, task: str, kind: str | None) -> tuple[list[str], 
              f"base:    {base(kind, iid, fl)}" + ("  (single-task shortcut: the PR carries the task and integrate "
                                                     "gates; close-wave writes the closeout on this branch first)"
                                                     if fl == "shortcut" else ""),
-             f"flow:    {fl} ({kind}, {task_count(repo, iid)} task(s))",
+             f"flow:    {fl} ({kind}, {task_count(repo, iid, kind, task)} task(s))",
              f"cases:   {', '.join(task_cases(repo, iid, task)) or 'none'}",
              "files:   " + (", ".join(str((f or {}).get("path")) for f in spec.get("files") or []) if
                               spec.get("files") is not None else "not declared (no spec on the kind path)"),
@@ -472,6 +526,20 @@ def plan(repo: Path, iid: str, task: str, kind: str | None) -> tuple[list[str], 
 
 
 def main(argv: list[str]) -> int:
+    if len(argv) >= 2 and argv[1] == "to-feature":
+        if len(argv) != 4:
+            print(__doc__)
+            return 2
+        repo, iid = Path(argv[2]).resolve(), argv[3]
+        changed = to_feature(repo, iid)
+        if not changed:
+            print(f"PASS  {iid}: no task record took the shortcut; nothing to move")
+            return 0
+        print(f"PASS  {iid} moved onto {pm.contract()['branches']['feature'].format(id=iid)}: " + ", ".join(changed))
+        print(f"\nNext: git add -A docs/spec/{iid} && git commit -m \"{iid}: move to the feature flow\" && git push → "
+              f"gh pr edit <the pull request> --base {pm.contract()['branches']['feature'].format(id=iid)} → "
+              f"check.py build-task {iid}")
+        return 0
     if len(argv) >= 2 and argv[1] == "plan":
         args, kind = [], None
         it = iter(argv[2:])

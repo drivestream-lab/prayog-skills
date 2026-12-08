@@ -105,6 +105,7 @@ EXPECTED_ARTIFACTS = {
     ),
     "finding": ("meta", "docs/spike/{id}.md", "walk-time", "closure"),
     "grounding-prd": ("service", "docs/grounding/{id}/prd.md", "walk-time", "spec"),
+    "grounding-intake": ("service", "docs/grounding/{id}/intake.md", "walk-time", "spec"),
     "spec-questions": ("service", "docs/spec/{id}/questions.md", "walk-time", "spec"),
     "spec-review": ("service", "docs/spec/{id}/review.md", "walk-time", "spec"),
     "adr": ("service", "{adr_dir}/adr-{nnnn}-{slug}.md", "keep-on-integration", None),
@@ -137,7 +138,7 @@ EXPECTED_ARTIFACTS = {
     ),
     "task-record": ("service", "docs/spec/{id}/tasks/{task}.md", "walk-time", "integrate"),
     "closeout": ("service", "docs/spec/{id}/closeout/W{wave}.md", "walk-time", "integrate"),
-    "intake": ("meta", "github-issue", "evidence-off-tree", None),
+    "intake": ("any", "github-issue", "evidence-off-tree", None),
     "quarantine": ("service", "tests/quarantine.yaml", "keep-on-integration", None),
     "incident": ("service", "docs/incident/{id}.md", "keep-on-integration", None),
 }
@@ -149,6 +150,7 @@ WALK_TIME_ON_DEVELOP_FORBIDDEN = (
     "question-log",
     "grounding-report",
     "grounding-questions",
+    "grounding-intake",
     "spec",
     "work-manifest",
     "tests",
@@ -452,6 +454,8 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
     upstream = attestation.get("upstream-heads") or {}
     if list(upstream.get("item") or []) != ["repo", "pull-request", "head"]:
         fail("attestation.upstream-heads.item must be repo, pull-request, head", errors)
+    if list(upstream.get("intake") or []) != ["repo", "issue"]:
+        fail("attestation.upstream-heads.intake must be repo, issue (gates.<gate>.upstream_else: intake)", errors)
 
     records = contract.get("records") or {}
     for name, fields in EXPECTED_RECORD_FIELDS.items():
@@ -823,6 +827,8 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     states = list(board.get("states") or [])
     if not set(board.get("closed") or []) <= set(states):
         fail("board.closed must be board states", errors)
+    if "{key}" not in str(board.get("marker") or ""):
+        fail("board.marker is the ticket key marker and names {key}", errors)
     if set(board.get("tickets") or {}) != {"item", "wave", "task"}:
         fail("board.tickets are item, wave and task", errors)
     if "blocked" not in states or "blocked" in (board.get("closed") or []):
@@ -830,7 +836,8 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     for kind, t in (board.get("tickets") or {}).items():
         if t.get("parent") and t["parent"] not in (board.get("tickets") or {}):
             fail(f"board.tickets.{kind}: parent {t['parent']!r} is not a ticket type", errors)
-        if t.get("repo_role") not in repo_roles:
+        # any: the ticket lives where its source is (the intake issue's repo)
+        if t.get("repo_role") not in repo_roles | ({"any"} if t.get("source") == "intake" else set()):
             fail(f"board.tickets.{kind}: repo_role {t.get('repo_role')!r}", errors)
         if t.get("source") not in (contract.get("artifacts") or {}):
             fail(f"board.tickets.{kind}: source {t.get('source')!r} is not an artifact", errors)
@@ -954,6 +961,11 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
                 fail(f"gates.{gid}: signs {a!r}, not an artifact", errors)
         if g.get("upstream") and g["upstream"] not in gates:
             fail(f"gates.{gid}: upstream {g['upstream']!r} is not a gate", errors)
+        if g.get("upstream_else") and (not g.get("upstream") or g["upstream_else"] not in arts
+                                       or g["upstream_else"] not in ((contract.get("records") or {}).get("attestation")
+                                                                     or {}).get("upstream-heads", {})):
+            fail(f"gates.{gid}: upstream_else {g['upstream_else']!r} is an artifact with an upstream-heads entry, "
+                 f"beside an upstream gate", errors)
         s = g.get("script")
         if s and not (ROOT / "scripts" / s).is_file() and s not in PENDING["scripts"]:
             fail(f"gates.{gid}: script {s} does not exist", errors)

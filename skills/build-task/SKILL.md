@@ -71,8 +71,15 @@ Follow these steps in order. They are not advice.
      branch and carries the task and integrate gates; `/close-wave` writes the
      closeout on this branch before the pull request opens.
    - **Grown shortcut.** `grown-shortcut` means the item took the shortcut
-     with one task and the spec now has more. Stop (§ Stop) with the commands
-     the finding prints (cut `feature/{id}`, retarget the open pull request).
+     with one task and now has more. Stop (§ Stop) with the four commands the
+     finding prints, verbatim: (1) cut `feature/{id}` from the integration
+     branch and push it; (2) on the first task's branch run
+     `task_lint.py to-feature . {id}` (it rewrites that record's flow, base,
+     handoff and forge `base_ref` onto `feature/{id}` and removes the
+     shortcut closeout), commit and push; (3) retarget its pull request to
+     `feature/{id}`; (4) cut this task's branch from `feature/{id}` and re-run
+     `/build-task`. Once `feature/{id}` exists the item is on the feature flow,
+     so the re-run passes.
 6. **Branch.** Create the task branch from its base and work only there.
 7. **Tests first.** For each case that covers the task, write its test under
    `tests/acceptance/{id}/`, named with the case id, asserting the case's
@@ -100,7 +107,10 @@ Follow these steps in order. They are not advice.
     flow, branch and base, and the handoff (`pass` → the forge baton for the
     task pull request; `shortcut` → `/close-wave`). Stamp it (§ Stamp).
 12. **Validate.** Run `python3 prayog-skills/scripts/check.py build-task {id}`
-    and fix every finding. Commit the record.
+    and fix every finding. Commit the record. An `open-escalation` (a
+    `spec-change`, `blocked` or `reclassify` question in the record with no
+    answer) is never fixed by you: stop (§ Stop) mentioning the team the
+    finding names; the owner answers in person, then re-run.
 13. **Hold again**, then the forge step: the `Next:` line `check.py` printed
     (`/commit-workspace → /open-pr` with the record's `handoff.forge`, then
     `/sync-board`), or `/close-wave {id}` on the shortcut. End the run
@@ -133,7 +143,9 @@ not check how they verified.
 ## Stop
 
 When this skill stops (a missing receipt, a grown shortcut, an escalation, a
-proof or check finding you cannot fix inside the task), it does three things
+proof or check finding you cannot fix inside the task, or `task_gate.py`'s
+`no-eligible-verifier` / `no-eligible-reviewer`: nobody who is not an author
+of the task may still verify or approve it), it does three things
 (`prayog-skills/references/stop.md`):
 
 1. **A comment** on the task pull request (or the task ticket when there is
@@ -144,6 +156,12 @@ proof or check finding you cannot fix inside the task), it does three things
 2. **A stop record** in that comment (`records.stop`), `status: open`; the
    board shows the task `blocked` after `/sync-board`.
 3. **The NEXT** as the last line of your reply.
+
+For `no-eligible-verifier` / `no-eligible-reviewer` the comment names who may
+act, as the finding prints it: a person who is not an author, added to the
+team (the verifiers team, or the decider team), or an agent identity that is
+not an author where autonomy allows it. It mentions that team. Never remove
+someone's commit from the task to get past independence.
 
 Fix-and-resume is the default: someone fixes the cause (an answer, a label, a
 file), anyone re-runs `/build-task {id} {task}`, the run re-reads the state,

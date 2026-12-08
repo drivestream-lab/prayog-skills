@@ -1,6 +1,6 @@
 skill: ground-prd
 role: tech-lead
-produces: [grounding-report, grounding-questions, grounding-prd]
+produces: [grounding-report, grounding-questions, grounding-prd, grounding-intake]
 cases:
   - id: required-grounding
     type: golden
@@ -19,6 +19,9 @@ cases:
       - kind: artifact-path
         artifact: grounding-prd
         path: docs/grounding/{id}/prd.md
+      - kind: artifact-path
+        artifact: grounding-intake
+        path: docs/grounding/{id}/intake.md
       - kind: stamp-field
         field: skill
         equals: ground-prd

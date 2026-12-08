@@ -79,7 +79,7 @@ def drift(repo: Path, item: str, kind: str) -> list[str]:
                       f"(the integrate branch {integ}: its opener or agent commits the merge), push, and re-run (the "
                       f"integration branch requires an up-to-date head)")
     rule = pm.gates()["integrate"].get("contains") or {}
-    fref = _ref(repo, feature) if rule and cl.flow(kind, cl.work_waves(repo, item)) == "feature" else None
+    fref = _ref(repo, feature) if rule and cl.flow(kind, cl.work_waves(repo, item, kind), repo, item) == "feature" else None
     if fref and _git(repo, "merge-base", "--is-ancestor", fref, "HEAD").returncode != 0:
         sha = _git(repo, "rev-parse", "--short=12", fref).stdout.strip()
         refuse.append(pm.PLACEHOLDER.sub(lambda m: {"head": head, "id": item, "sha": sha}.get(m.group(1), m.group(0)),
@@ -89,7 +89,7 @@ def drift(repo: Path, item: str, kind: str) -> list[str]:
 
 def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     refuse = drift(repo, item, kind)
-    waves = cl.work_waves(repo, item)
+    waves = cl.work_waves(repo, item, kind)
     if not waves:
         return refuse + [f"missing-artifact: no work-manifest docs/spec/{item}/manifest.yaml"]
     refuse += wave_gate.wave_problems(item, sorted(waves), wave_gate.closeouts(item, repo))

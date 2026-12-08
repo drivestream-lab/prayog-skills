@@ -30,13 +30,17 @@ applies the same plan with its own client; it never re-derives the rules.
    labels, parent, link, attributes, state, held — from the contract's
    `board` block. Do not add, rename or re-shape a ticket the plan does not
    list.
-2. **Match by key, never by title.** Every ticket carries
-   `<!-- prayog-board: KEY -->` (`{id}` for the item, `{id}/{repo}/W{n}` for a
+2. **Match by key, never by title.** Every ticket carries the contract's
+   board marker (`board.marker` in the lock: `<!-- prayog-board: KEY -->`;
+   `{id}` for the item, `{id}/{repo}/W{n}` for a
    wave, `{id}/{repo}/{task}` for a task; `{repo}` is the repository name
    without the owner). Find an existing issue by that marker; create only
    what is missing. A re-run creates nothing new (`duplicate-ticket`).
 3. **Adopt, never duplicate, the item.** A ticket with `adopt: intake` is the
-   intake issue that triage marked with the item key. Never create it and
+   intake issue that triage marked with the item key. It lives in the repo
+   that holds the intake (the repo whose issue carries the marker): meta for
+   an initiative, the service repo a bug, chore or other daily kind was filed
+   on. Look for its marker there, never in meta only. Never create it and
    never rewrite its body; set its title only when the plan gives one. Not
    found → print `/triage-item {id}` (it writes the marker) and stop
    (`no-intake`).
@@ -65,8 +69,10 @@ applies the same plan with its own client; it never re-derives the rules.
 ## Inputs
 
 1. Work item id (`{id}`), its kind, and the step just reached.
-2. Meta `owner/name` (the intake issue lives there) and the live PRD on
-   meta's integration branch (`docs/prd/{id}.md`), when the kind has one.
+2. The intake repo's `owner/name`: the repo whose issue carries the item's
+   board marker (meta for an initiative, the service repo a daily kind was
+   filed on; the triage stamp's `repo` names it). And the live PRD on meta's
+   integration branch (`docs/prd/{id}.md`), when the kind has one.
 3. Each repo's work-manifest (`docs/spec/{id}/manifest.yaml`) once its spec
    gate is signed, with that repo's `owner/name`.
 4. Meta governance: `project_board`, and a `kind_flows.<kind>.flow` override
@@ -88,13 +94,13 @@ applies the same plan with its own client; it never re-derives the rules.
    - `hold` (the item issue carries `hold`), `stopped` (the owner chose
      stop), `stops` (stop records on the item, with their `status`).
 2. **Plan.** `python3 prayog-skills/scripts/board_plan.py --id {id} --kind {kind}
-   --meta {owner}/{meta} --facts facts.json [--prd <meta>/docs/prd/{id}.md]
+   --intake {owner}/{intake repo} --facts facts.json [--prd <meta>/docs/prd/{id}.md]
    [--manifest <repo>/docs/spec/{id}/manifest.yaml --repo owner/name …]
    [--flow <governance override>]` — fix every finding first.
 3. **Preflight.** Board binding (rule 4), hosting gate (rule 5), hold (rule 7).
-4. **Find — one key map per repo.** For each repo in the plan's `repos`, read
-   its issues once through GraphQL and map every **whole** key marker
-   `<!-- prayog-board: KEY -->` found in a body to its issue (a bare `KEY`
+4. **Find — one key map per repo.** For each repo in the plan's `repos` (the
+   intake repo included), read its issues once through GraphQL and map every
+   **whole** key marker (`board.marker`) found in a body to its issue (a bare `KEY`
    would also match `KEY1`, `KEY2`):
    `gh api graphql --paginate -F owner={owner} -F name={repo} -f query='query($owner:String!,$name:String!,$endCursor:String){repository(owner:$owner,name:$name){issues(first:100,after:$endCursor,states:[OPEN,CLOSED],orderBy:{field:CREATED_AT,direction:DESC}){nodes{number state body parent{number repository{nameWithOwner}}} pageInfo{hasNextPage endCursor}}}}'`.
    Never use issue search (`--search`) or the REST issue listing: both lag
