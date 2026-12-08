@@ -26,7 +26,7 @@ search index, which lags): a merged repair pull request (`receipts.repair_title`
 else the latest merged pull request that carries an attestation for the gate
 and item. The forge reads are retried briefly (it lags right after a merge).
 --pr-json FILE gives the merged pull request without gh: number, headRefOid,
-author, commits (authors: the git author first, committer, parents), reviews (author, body, state, submittedAt,
+headRefName, author, commits (authors: the git author first, committer, parents), reviews (author, body, state, submittedAt,
 editor, commit) and comments (author, body, createdAt, editor).
 
 Refusals, each naming the repair `/sign-gate <gate> <id> --repair`:
@@ -36,6 +36,15 @@ Refusals, each naming the repair `/sign-gate <gate> <id> --repair`:
                     not the merged head (an admin bypass, or a push after the sign)
   stale-receipt     a signed path changed or went after the gate (edited after it)
   undropped-papers  a paper the gate drops is still on the tree
+
+The kind is --kind, else the `kind:` stamp on the item's artifacts, else (the
+papers are dropped or merged away) the branch, the artifacts before the drop,
+and the merged pull request's head branch and attestation (pm.resolve_kind).
+A signed path that a later gate on the kind path drops by design (its
+`drop-at`, e.g. the spec package at integrate) is not stale while that later
+gate's own receipt holds. On PASS it prints `upstream: owner/name#PR@head`,
+what a downstream attestation names as attest.py --upstream. A GraphQL error
+from GitHub is a refusal of its own (graphql-error), never missing-receipt.
 
 Exit 0 when the receipt holds, 1 otherwise, 2 on a usage error. Stdlib only.
 """
@@ -82,13 +91,22 @@ def parse_attestation(text: str) -> dict | None:
     return out
 
 
+class GraphQLError(RuntimeError):
+    """GitHub answered the query with `errors` (a malformed query, or a field the token cannot read)."""
+
+
 def _gh(repo: Path, *args: str) -> dict | list | None:
+    """gh's JSON answer, retried briefly while it is empty; a GraphQL `errors` answer raises GraphQLError
+    (never read as "no pull request": that would turn every receipt into missing-receipt)."""
     def read():
         r = subprocess.run(["gh", *args], cwd=repo, capture_output=True, text=True)
         try:
-            return json.loads(r.stdout) if r.returncode == 0 else None
+            out = json.loads(r.stdout)
         except json.JSONDecodeError:
             return None
+        if isinstance(out, dict) and out.get("errors"):
+            raise GraphQLError("; ".join(str((e or {}).get("message") or e) for e in out["errors"]))
+        return out if r.returncode == 0 else None
     return pm.retry(read)
 
 
@@ -104,8 +122,8 @@ def _slug(repo: Path) -> tuple[str, str] | None:
 LIST_Q = ("query($o:String!,$r:String!){repository(owner:$o,name:$r){pullRequests(states:MERGED,first:100,"
           "orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title headRefName mergedAt}}}}")
 VIEW_Q = ("query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){"
-          "number title state mergedAt headRefOid author{login} "
-          "commits(first:100){nodes{commit{oid parents{totalCount} authors(first:20){nodes{user{login}}} committer{user{login}}}}}} "
+          "number title state mergedAt headRefOid headRefName author{login} "
+          "commits(first:100){nodes{commit{oid parents{totalCount} authors(first:20){nodes{user{login}}} committer{user{login}}}}} "
           "reviews(last:100){nodes{author{login} body state submittedAt editor{login} commit{oid}}} "
           "comments(last:100){nodes{author{login} body createdAt editor{login}}}}}}")
 
@@ -128,7 +146,8 @@ def view(repo: Path, number: int) -> dict | None:
     login = lambda o: {"login": (o or {}).get("login") or ""}  # noqa: E731
     return {
         "number": d.get("number"), "title": d.get("title") or "", "state": d.get("state"),
-        "mergedAt": d.get("mergedAt"), "headRefOid": d.get("headRefOid"), "author": login(d.get("author")),
+        "mergedAt": d.get("mergedAt"), "headRefOid": d.get("headRefOid"), "headRefName": d.get("headRefName") or "",
+        "author": login(d.get("author")),
         "commits": [attest.commit_of(c.get("commit") or {}) for c in nodes("commits")],
         "reviews": [{"author": login(r.get("author")), "body": r.get("body") or "", "state": r.get("state"),
                      "submittedAt": r.get("submittedAt") or "", "editor": login(r.get("editor")),
@@ -316,10 +335,22 @@ def check(gate: str, iid: str, kind: str, repo: Path, att: dict | None, pr: dict
                    f"{gate} attestation signs {str(att.get('head'))[:7]} (an admin bypass or a push after the sign) "
                    f"— repair: {fix}")
     digests = att.get("digests") if isinstance(att.get("digests"), dict) else {}
+    path = pm.kind_path(kind)
+    later_holds: dict[str, bool] = {}
     for rel, want in digests.items():
         art = pm.artifact_at(repo / rel)
-        if art and pm.contract()["artifacts"][art].get("drop-at") == gate and not (repo / rel).exists():
+        drop_at = pm.contract()["artifacts"][art].get("drop-at") if art else None
+        if drop_at == gate and not (repo / rel).exists():
             continue  # the gate signed it and dropped it in the same pull request (integrate: the closeouts)
+        if not (repo / rel).exists() and drop_at in pm.gates() and drop_at in path \
+                and gate in path and path.index(drop_at) > path.index(gate):
+            if drop_at not in later_holds:
+                later_holds[drop_at] = later_receipt_holds(drop_at, iid, kind, repo)
+            if later_holds[drop_at]:
+                continue  # a later gate dropped it by design (drop-at), and its own receipt holds
+            out.append(f"stale-receipt: {rel} is gone; the {drop_at} gate drops it by design, but no {drop_at} "
+                       f"receipt holds for {iid} (receipt.py {drop_at} {iid}) — repair: {fix}")
+            continue
         if not (repo / rel).exists():
             out.append(f"stale-receipt: {rel} is gone since the {gate} gate signed it — repair: {fix}")
         elif attest.digest(repo, rel) != want:
@@ -327,6 +358,14 @@ def check(gate: str, iid: str, kind: str, repo: Path, att: dict | None, pr: dict
     drops, _ = pm.gate_drops(gate, iid, kind, repo)
     out += [f"undropped-papers: {d} should have left with the {gate} gate — repair: {fix}" for d in drops]
     return out
+
+
+def later_receipt_holds(gate: str, iid: str, kind: str, repo: Path) -> bool:
+    """A later gate's receipt holds: its merged pull request carries an accepted attestation and nothing
+    is wrong with it (the drop that removed an earlier gate's signed paths went through that gate)."""
+    pr = fetch(gate, iid, kind, repo, None)
+    att, ignored = choose(gate, iid, kind, repo, pr)
+    return att is not None and not check(gate, iid, kind, repo, att, pr, ignored)
 
 
 def main(argv: list[str]) -> int:
@@ -342,20 +381,46 @@ def main(argv: list[str]) -> int:
         return 2
     gate, iid = args
     repo = Path(opts.get("--repo", ".")).resolve()
-    kind, bad = pm.resolve_kind(repo, iid, opts.get("--kind"))
-    if bad:
-        print(f"REFUSE  {bad[0]}\nFAIL  {gate} receipt for {iid}\n\nNext: receipt.py {gate} {iid} --kind <kind>")
+    try:
+        kind, bad = pm.resolve_kind(repo, iid, opts.get("--kind"))
+        pr = json.loads(Path(opts["--pr-json"]).read_text(encoding="utf-8")) if "--pr-json" in opts else None
+        if bad and bad[0].startswith("unknown-kind:") and not opts.get("--kind"):
+            # the papers are gone (dropped, merged): the merged pull request still names the kind
+            pr = pr or fetch(gate, iid, None, repo, opts.get("--pr"))
+            kind, bad = pm.resolve_kind(repo, iid, None, pr_kinds(gate, iid, pr))
+        if bad:
+            print(f"REFUSE  {bad[0]}\nFAIL  {gate} receipt for {iid}\n\nNext: receipt.py {gate} {iid} --kind <kind>")
+            return 1
+        if pr is None:
+            pr = fetch(gate, iid, kind, repo, opts.get("--pr"))
+        att, ignored = choose(gate, iid, kind, repo, pr)
+        refuse = check(gate, iid, kind, repo, att, pr, ignored)
+    except GraphQLError as e:
+        print(f"REFUSE  graphql-error: GitHub refused the query ({e}) — check gh auth; if it names the query, "
+              f"report it against receipt.py\nFAIL  {gate} receipt for {iid}")
         return 1
-    if "--pr-json" in opts:
-        pr = json.loads(Path(opts["--pr-json"]).read_text(encoding="utf-8"))
-    else:
-        pr = fetch(gate, iid, kind, repo, opts.get("--pr"))
-    att, ignored = choose(gate, iid, kind, repo, pr)
-    refuse = check(gate, iid, kind, repo, att, pr, ignored)
     for r in refuse:
         print(f"REFUSE  {r}")
     print(f"{'FAIL' if refuse else 'PASS'}  {gate} receipt for {iid}")
+    if not refuse and att and pr and pr.get("number"):
+        slug = _slug(repo)
+        if slug:  # what a downstream attestation names as --upstream
+            print(f"upstream: {slug[0]}/{slug[1]}#{pr['number']}@{att.get('head')}")
     return 1 if refuse else 0
+
+
+def pr_kinds(gate: str, iid: str, pr: dict | None) -> dict[str, str | None]:
+    """The kind the merged pull request names: its head branch ({kind}/{id}…) and its attestations for
+    the gate and item (pm.resolve_kind hints)."""
+    if not pr:
+        return {}
+    out = {f"pull request #{pr.get('number')} branch {pr.get('headRefName')}":
+           pm.kind_from_branch(pr.get("headRefName") or "", iid)}
+    for post in posts(pr):
+        att = parse_attestation(post.get("body") or "")
+        if att and att.get("gate") == gate and att.get("item") == iid:
+            out[f"pull request #{pr.get('number')} {gate} attestation by {_login(post)}"] = att.get("kind")
+    return out
 
 
 if __name__ == "__main__":

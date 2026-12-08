@@ -174,7 +174,10 @@ not with a sign. It prints the drop paths and the accepted risks. `--ref` checks
 `facts-head` after the drop. `--json` prints the same result as versioned JSON
 (`schema_version: 1`: node, kind, id, validator, verdict, findings
 `[{code, message}]`, outcome, handoff `{path, artifact}`, next, drop,
-accepted_risks).
+accepted_risks, warnings). A warning is a rule newer than the artifact's stamp
+(`stamp.since`), not a finding. After a gate drops the papers, the kind comes
+from the checked-out branch (`{kind}/{id}-integrate`) or the papers as they were
+before the drop, so `--kind` is needed only when those disagree.
 
 `walk_check.py <gate> <id> [--repo DIR] [--task TSK-…] [--wave N] [--json]` checks the walk to a gate as
 far as it has got and writes the walk record. On `feature/{id}`, where several task records

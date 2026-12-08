@@ -35,7 +35,8 @@ confined to its artifact's declared folder. No gate name is written here.
 JSON (schema_version 1):
   {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL,
    findings: [{code, message}], outcome, handoff: {path, artifact} | null,
-   next: [lines], drop: [paths], accepted_risks: [lines]}
+   next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines]}
+  warnings: a rule newer than the artifact's stamp (stamp.since) — not a finding
 
 Exit 0 on PASS, 1 on FAIL, 2 on a usage error. Stdlib only.
 """
@@ -253,10 +254,10 @@ def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list
 
 
 def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: Path,
-               dropped_at: tuple[str, str] | None = None) -> str:
+               dropped_at: tuple[str, str, Path] | None = None) -> str:
     """sign-gate § Drop, then sign — and the board where the gate carries it. A gate no decider signs
     (decider none) names what its policy check needs instead: the repo's level (`level_from`).
-    dropped_at = (head, facts-head) when the drop is already committed at head: sign there."""
+    dropped_at = (head, facts-head, the live clone) when the drop is already committed at head: sign there."""
     g = pm.gates()[node]
     if pm.gate_decider(node, kind) in ("", "none"):
         table = g.get("level_from")
@@ -275,14 +276,16 @@ def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: P
                  f"once it has {what} ({table}.levels.{level}.needs)" if needs is not None else
                  f"no one signs the {node} gate; {g.get('enforced_by', 'its policy check')} merges it on {what}"]
     elif dropped_at:
-        head, facts = dropped_at
+        head, facts, live = dropped_at
         steps = [f"sign on HEAD {head[:12]} ({pm.gate_decider(node, kind)}, not an author of the change): "
                  f"attest.py {node} {iid} --pr <number> --facts-ref {facts} --signer <login> "
-                 f"--actor-type human|agent"]
+                 f"--actor-type human|agent{_attest_flags(node, iid, kind, live, facts)}"]
     else:
         steps = ["commit the drop (the pull request's opener or its agent, never the signer: a commit author "
                  "cannot sign)", f"check.py {node} {iid} --ref <this head>",
-                 f"sign on the new head ({pm.gate_decider(node, kind)}; attest.py prints the attestation)"]
+                 f"sign on the new head ({pm.gate_decider(node, kind)}): attest.py {node} {iid} --pr <number> "
+                 f"--facts-ref <this head> --signer <login> --actor-type human|agent"
+                 f"{_attest_flags(node, iid, kind, repo, None)}"]
     gone = [_branch_of(b, iid, kind) for b in g.get("deletes_after_merge") or [] if _has_branch(b, iid, kind, repo)]
     if gone:
         steps.append("after the merge: delete " + ", ".join(f"{b} (git push origin --delete {b})" for b in gone))
@@ -291,6 +294,24 @@ def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: P
     if nxt and nxt in pm.kind_path(kind):
         steps.append(f"/{nxt} {iid}")
     return "Next: " + " → ".join(steps)
+
+
+def _attest_flags(node: str, iid: str, kind: str, repo: Path, facts: str | None) -> str:
+    """The attest.py flags the sign still needs: --kind when attest.py cannot tell the kind after the drop
+    on its own (pm.resolve_kind with the facts-head), and --upstream when the gate's upstream gate is on
+    the kind path (the merged upstream pull request and its attested head: receipt.py prints it)."""
+    out = ""
+    if facts is not None:
+        hint = {f"facts-head {facts[:7]}": pm.kind_at(repo, facts, iid)}
+        if pm.resolve_kind(repo, iid, None, hint)[0] != kind:
+            out += f" --kind {kind}"
+    else:
+        out += f" --kind {kind}" if pm.kind_from_branch(_branch(repo), iid) != kind else ""
+    up = pm.gates()[node].get("upstream")
+    if up and up in pm.kind_path(kind):
+        out += (f" --upstream <owner/name>#<PR>@<head> (the merged {up} pull request and its attested head: "
+                f"receipt.py {up} {iid} --repo <its repo> prints it)")
+    return out
 
 
 def _branch_of(name: str, iid: str, kind: str) -> str:
@@ -309,7 +330,8 @@ def _has_branch(name: str, iid: str, kind: str, repo: Path) -> bool:
 def render_text(r: dict) -> str:
     out = [f"{r['verdict']}  {r['node']} {r['id']}  ({r['validator']})"]
     out += [f"      {f['message']}" for f in r["findings"]]
-    if any(f["code"] == "unknown-kind" for f in r["findings"]):
+    out += [f"WARN  {w}" for w in r.get("warnings") or []]
+    if any(f["code"] in ("unknown-kind", "ambiguous-kind") for f in r["findings"]):
         out += ["", f"Next: check.py {r['node']} {r['id']} --kind <kind>"]
     out += [f"drop: {d}" for d in r["drop"]]
     out += [f"ACCEPTED RISK  {a} — signing this gate accepts it" for a in r["accepted_risks"]]
@@ -330,9 +352,14 @@ def _relative(text: str, repo: Path) -> str:
 
 def check(node: str, iid: str, repo: Path, kind: str | None = None, at: dict | None = None) -> dict:
     repo = repo.resolve()
+    pm.warnings()  # start clean: the warnings below are this run's (stamp.since)
     if node in pm.gates():
         k, bad = pm.resolve_kind(repo, iid, kind)
         r = check_gate(node, iid, repo, k, bad, at)
+        dropped = pm.dropped_kind(repo, iid) if r["verdict"] == "FAIL" and not bad else None
+        if dropped and pm.item_kind(repo, iid) == (None, []):
+            r["next"] = [f"Next: the papers left in {dropped[1][:12]} (the drop): check the gate where they were, "
+                         f"check.py {node} {iid} --ref {dropped[1][:12]}^"]
     elif (pm.contract()["nodes"].get(node) or {}).get("validator"):
         r = check_step(node, iid, repo, at=at)
     else:
@@ -340,6 +367,7 @@ def check(node: str, iid: str, repo: Path, kind: str | None = None, at: dict | N
     r["findings"] = [f | {"message": _relative(f["message"], repo)} for f in r["findings"]]
     r["drop"] = [_relative(str(d), repo) for d in r["drop"]]
     r["accepted_risks"] = [_relative(x, repo) for x in r["accepted_risks"]]
+    r["warnings"] = [_relative(w, repo) for w in pm.warnings()]
     return {"schema_version": SCHEMA_VERSION} | r
 
 
@@ -374,18 +402,21 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     node, iid = args
-    repo = Path(opts.get("--repo", ".")).resolve()
-    tmp = None
+    repo = live = Path(opts.get("--repo", ".")).resolve()
+    tmp, kind = None, None
     try:
         if opts.get("--ref"):
             repo, tmp = pm.tree_at(repo, opts["--ref"])
-        r = check(node, iid, repo, opts.get("--kind"),
+        if tmp and node in pm.gates() and not opts.get("--kind") and pm.item_kind(repo, iid) == (None, []):
+            kind = pm.resolve_kind(live, iid)[0]  # no stamp at --ref: the branch or the drop names the kind
+        r = check(node, iid, repo, kind or opts.get("--kind"),
                   {f[2:]: opts[f] for f in INSTANCE_FLAGS if opts.get(f)})
-        head = _dropped_at_head(Path(opts.get("--repo", ".")).resolve(), opts.get("--ref"), r)
+        head = _dropped_at_head(live, opts.get("--ref"), r)
         if head:
             n = pm.contract()["nodes"][node]
             r["next"] = [_gate_next(node, n, (n.get("outcomes") or {}).get("pass"), iid,
-                                    pm.resolve_kind(repo, iid, opts.get("--kind"))[0], repo, (head, opts["--ref"]))]
+                                    pm.resolve_kind(repo, iid, kind or opts.get("--kind"))[0], repo,
+                                    (head, opts["--ref"], live))]
     except KeyError:
         names = sorted({k for k, v in pm.contract()["nodes"].items() if v.get("validator")} | set(pm.gates()))
         print(f"no validator for {node!r} — one of: {', '.join(names)}")

@@ -783,6 +783,20 @@ def judged(rule: str, fm: dict, errs: list[str], msg: str) -> None:
         errs.append(msg)
 
 
+def missing_fields(record: str, m: dict, fm: dict) -> list[str]:
+    """The records.<record> fields missing from manifest m that fail. A field made required after the
+    first v3 release candidates declares its since-version in stamp.since as `<record>.<field>`; on an
+    artifact stamped before it, its absence only WARNs (judged), so a skill bump never fails an artifact
+    merged before it (tests/test_contract_structure.py keeps every new field declaring one)."""
+    failing: list[str] = []
+    for f in contract()["records"][record]:
+        hit: list[str] = []
+        if f not in m:
+            judged(f"{record}.{f}", fm, hit, f"bad-manifest: the {record} record lacks {f} (records.{record})")
+        failing += [f] if hit else []
+    return failing
+
+
 def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
     """The artifact's stamp names this skill and its lane from the contract."""
     errs = []
@@ -1112,19 +1126,83 @@ def item_kind(repo: Path, iid: str) -> tuple[str | None, list[str]]:
     return (next(iter(seen)) if len(seen) == 1 else None), bad
 
 
-def resolve_kind(repo: Path, iid: str, override: str | None = None) -> tuple[str | None, list[str]]:
-    """--kind, else the `kind:` stamp on the item's artifacts; never a guess (a wrong kind picks the wrong
-    path and gates). (kind or None, refusals naming the fix)."""
+def kind_from_branch(branch: str, iid: str) -> str | None:
+    """The contract kind a branch name carries for this item (`{kind}/{id}`, `{kind}/{id}-integrate`, …), or None."""
+    for pat in contract()["branches"].values():
+        if not (isinstance(pat, str) and "{kind}" in pat and "{id}" in pat):
+            continue
+        rx, pos = "", 0
+        for m in PLACEHOLDER.finditer(pat):
+            rx += re.escape(pat[pos:m.start()])
+            rx += {"kind": "(?P<kind>[a-z][a-z0-9-]*)", "id": re.escape(iid)}.get(m.group(1), "[^/]+")
+            pos = m.end()
+        hit = re.fullmatch(rx + re.escape(pat[pos:]), branch or "")
+        if hit and hit.group("kind") in contract()["kind_graphs"]:
+            return hit.group("kind")
+    return None
+
+
+def _git(repo: Path, *args: str) -> str | None:
+    import subprocess
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def kind_at(repo: Path, ref: str, iid: str) -> str | None:
+    """The `kind:` stamp of the item's markdown artifacts at a commit (read through git, no checkout);
+    None when there is none there or they disagree."""
+    names = (_git(repo, "ls-tree", "-r", "--name-only", ref) or "").splitlines()
+    tpls = [str(a["path"]) for n, a in contract()["artifacts"].items() if item_scoped(n)]
+    seen = set()
+    for rel in names:
+        if rel.endswith(".md") and any(_template_regex(t, iid).fullmatch(rel) for t in tpls):
+            k = frontmatter(_git(repo, "show", f"{ref}:{rel}") or "").get("kind")
+            if k:
+                seen.add(k)
+    return next(iter(seen)) if len(seen) == 1 else None
+
+
+def dropped_kind(repo: Path, iid: str) -> tuple[str, str] | None:
+    """(kind, sha) from the item's artifacts as they were just before the latest commit that removed them
+    (a gate's drop), or None. Lets a step after the drop know the kind its dropped papers carried."""
+    specs = sorted({":(glob)" + PLACEHOLDER.sub(lambda m: iid if m.group(1) == "id" else "*", str(a["path"]))
+                    .rstrip("/") + ("/**" if str(a["path"]).endswith("/") else "")
+                    for n, a in contract()["artifacts"].items() if item_scoped(n)})
+    sha = _git(repo, "log", "-1", "--diff-filter=D", "--format=%H", "HEAD", "--", *specs)
+    k = kind_at(repo, f"{sha}^", iid) if sha else None
+    return (k, sha) if k else None
+
+
+def resolve_kind(repo: Path, iid: str, override: str | None = None,
+                 hints: dict[str, str | None] | None = None) -> tuple[str | None, list[str]]:
+    """The item's kind, never a guess (a wrong kind picks the wrong path and gates): --kind; else the
+    `kind:` stamp on the item's artifacts in the repo; else, once a gate dropped them, what still names
+    it: the checked-out branch (`{kind}/{id}-integrate`), the artifacts as they were before the drop, and
+    the caller's hints ({source: kind}: the facts-head, the merged pull request's branch, its attestation).
+    Sources that disagree are ambiguous-kind. (kind or None, refusals naming the fix)."""
     kinds = ", ".join(contract()["kind_graphs"])
     if override:
         if override in contract()["kind_graphs"]:
             return override, []
         return None, [f"unknown-kind: {override!r} is not a contract kind; pass --kind <one of: {kinds}>"]
     k, bad = item_kind(repo, iid)
-    if k is None and not bad:
-        bad = [f"unknown-kind: {iid} has no kind stamp; pass --kind <one of: {kinds}> or stamp kind: in the "
-               f"item's artifacts"]
-    return (k if not bad else None), bad
+    if k or bad:
+        return (k if not bad else None), bad
+    found: dict[str, str] = {}
+    branch = _git(repo, "symbolic-ref", "--short", "-q", "HEAD") or ""
+    if kind_from_branch(branch, iid):
+        found[f"branch {branch}"] = kind_from_branch(branch, iid)
+    dropped = dropped_kind(repo, iid)
+    if dropped:
+        found[f"the artifacts before {dropped[1][:7]}"] = dropped[0]
+    found.update({src: v for src, v in (hints or {}).items() if v in contract()["kind_graphs"]})
+    if len(set(found.values())) == 1:
+        return next(iter(found.values())), []
+    if found:
+        return None, [f"ambiguous-kind: {iid}'s kind differs by source (" +
+                      ", ".join(f"{src}: {v}" for src, v in found.items()) + f"); pass --kind <one of: {kinds}>"]
+    return None, [f"unknown-kind: {iid} has no kind stamp; pass --kind <one of: {kinds}> or stamp kind: in the "
+                  f"item's artifacts"]
 
 
 def repo_role(repo: Path) -> str | None:

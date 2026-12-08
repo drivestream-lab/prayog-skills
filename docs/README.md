@@ -82,7 +82,7 @@ kind can pass through any shared gate. Its walk to that gate is its own steps,
 and an `upstream` gate that is not on its path is not required (for example,
 the spec gate of a kind without a PRD).
 
-The item's kind is the `kind:` stamp on its artifacts. `--kind` overrides it. An unstamped item without `--kind` is refused (`unknown-kind`), never guessed.
+The item's kind is the `kind:` stamp on its artifacts. `--kind` overrides it. After a gate drops the papers, the branch (`{kind}/{id}-integrate`), the papers before the drop, or the merged pull request names it; sources that disagree are refused (`ambiguous-kind`). An item nothing names without `--kind` is refused (`unknown-kind`), never guessed.
 
 ## Board plan (interface for walkers)
 

@@ -5,6 +5,11 @@ Usage: attest.py <gate> <id> --pr NUMBER --facts-ref SHA --signer LOGIN
                  --actor-type human|agent [--model MODEL] [--kind KIND]
                  [--repo DIR] [--upstream owner/name#PR@SHA ...]
 
+--kind is needed only when the kind is ambiguous: by default it is the `kind:`
+stamp on the item's artifacts, and after the drop the stamp at --facts-ref,
+the checked-out branch ({kind}/{id}-integrate) or the dropped artifacts
+(prayog_manifest.resolve_kind).
+
 Nobody writes digests by hand (sign-gate). Run it in the repo the gate's pull
 request lives in, on the head you approve, after the drop is committed
 (sign-gate § Drop, then sign). Everything comes from the gate's contract
@@ -201,7 +206,8 @@ def main(argv: list[str]) -> int:
         print(f"FAIL  {gate!r} is not a contract gate ({', '.join(pm.gates())})")
         return 1
     repo = Path(opts.get("--repo", ".")).resolve()
-    kind, bad = pm.resolve_kind(repo, iid, opts.get("--kind"))
+    facts_kind = pm.kind_at(repo, opts["--facts-ref"], iid)
+    kind, bad = pm.resolve_kind(repo, iid, opts.get("--kind"), {f"facts-head {opts['--facts-ref'][:7]}": facts_kind})
     if bad:
         print(f"FAIL  {bad[0]}\n\nNext: attest.py {gate} {iid} … --kind <kind>")
         return 1
