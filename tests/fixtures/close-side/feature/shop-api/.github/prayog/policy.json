@@ -5,5 +5,9 @@
   "verified_label": "task/verified",
   "guarded_paths": [],
   "owners": [],
-  "gates": {}
+  "gates": {},
+  "item_ids": {"initiative": "INIT-{prog}-{nnn}", "enhancement": "ENH-{prog}-{nnn}", "bug": "BUG-{repo}-{issue}",
+               "chore": "CHR-{repo}-{issue}", "incident-fix": "INC-{repo}-{issue}", "*": "{KIND}-{prog}-{nnn}"},
+  "programme_code": "SHOP",
+  "repo_codes": {"shop-meta": "META", "shop-api": "API", "shop-web": "WEB"}
 }

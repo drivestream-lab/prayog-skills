@@ -158,10 +158,20 @@ IDS_DOC = ROOT / "references" / "ids.md"
 
 def render_ids() -> str:
     """references/ids.md: the v3 id registry as a reading aid (generated; edit the contract)."""
-    ids = yaml.safe_load((ROOT / "delivery-contract.yaml").read_text(encoding="utf-8"))["ids"]
+    contract = yaml.safe_load((ROOT / "delivery-contract.yaml").read_text(encoding="utf-8"))
+    ids, item = contract["ids"], contract["item_id"]
     out = ["# Ids (v3)", "",
-           "Generated from `delivery-contract.yaml` `ids` by `scripts/gen_contract_lock.py` — edit the contract,",
+           "Generated from `delivery-contract.yaml` `item_id` and `ids` by `scripts/gen_contract_lock.py` — edit the contract,",
            "not this file. Validators build every id pattern from the same block.", "",
+           "## Item ids — one format per kind", "",
+           f"Every item id matches `{item['pattern']}` (at most {item['max_length']} characters). Inside it",
+           "each kind has a format: governance `item_ids` over these defaults; a kind without one takes `*`.",
+           "`/triage-item` proposes the id (`scripts/item_ids.py`); the gates refuse one outside its format.", "",
+           "| Kind | Default format |", "|---|---|"]
+    out += [f"| {k} | `{f}` |" for k, f in item["formats"].items()]
+    out += ["", "`{prog}` governance programme_code · `{repo}` the intake repo's `repos.<repo>.code` · "
+            "`{issue}` the intake issue number · `{nnn}` the next free number of the kind, zero-padded · "
+            "`{KIND}` the kind upper-cased.", "",
            "## Artifact ids — three letters, a hyphen, two digits", "",
            "| Id | Name | Namespace | Minted by | Lives in |", "|---|---|---|---|---|"]
     for prefix, a in ids["artifact"].items():

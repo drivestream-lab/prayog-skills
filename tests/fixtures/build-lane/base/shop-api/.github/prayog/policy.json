@@ -10,5 +10,9 @@
     "spec": {"decider_team": "shop-api-design", "deciders": ["tech-lead-a"], "attesters": []},
     "wave": {"decider_team": "shop-api-design", "deciders": ["tech-lead-a"], "attesters": []},
     "integrate": {"decider_team": "shop-release", "deciders": ["rel-lead"], "attesters": []}
-  }
+  },
+  "item_ids": {"initiative": "INIT-{prog}-{nnn}", "enhancement": "ENH-{prog}-{nnn}", "bug": "BUG-{repo}-{issue}",
+               "chore": "CHR-{repo}-{issue}", "incident-fix": "INC-{repo}-{issue}", "*": "{KIND}-{prog}-{nnn}"},
+  "programme_code": "SHOP",
+  "repo_codes": {"shop-meta": "META", "shop-api": "API", "shop-web": "WEB"}
 }

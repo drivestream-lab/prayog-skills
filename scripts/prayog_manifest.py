@@ -541,6 +541,150 @@ def item_id_ok(iid: str) -> bool:
     return len(iid) <= int(c.get("max_length", 64)) and re.fullmatch(c["pattern"], iid) is not None
 
 
+# --- item id formats (contract item_id.formats; governance item_ids) --------------------------
+
+ID_SLOT = re.compile(r"\{([A-Za-z]+)\}")
+ID_KEYS = ("item_ids", "programme_code", "repo_codes")
+
+
+class ItemIdError(ValueError):
+    """An id that cannot be rendered; the message names the fix."""
+
+
+def id_policy(repo: Path) -> dict:
+    """The id settings launchpad writes into the repo's policy.json (contract policy_json.path):
+    item_ids, programme_code, repo_codes. {} when the file is missing (only the outer rule applies)."""
+    try:
+        data = json.loads((repo / contract()["policy_json"]["path"]).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {k: data[k] for k in ID_KEYS if k in data} if isinstance(data, dict) else {}
+
+
+def id_formats(ids: dict) -> dict[str, str]:
+    """The effective formats: the contract's item_id.formats with the programme's item_ids over them."""
+    return {**contract()["item_id"]["formats"], **(ids.get("item_ids") or {})}
+
+
+def id_format(kind: str, ids: dict) -> str:
+    """The kind's id format, else the '*' format."""
+    f = id_formats(ids)
+    return f.get(kind) or f["*"]
+
+
+def _nnn(slot: str) -> int:
+    """The width of an {nnn} slot (the count of n), 0 when the slot is not one."""
+    return len(slot) if re.fullmatch(r"n{3,}", slot) else 0
+
+
+def _code_re() -> str:
+    return contract()["item_id"]["code_pattern"].lstrip("^").rstrip("$")
+
+
+def _slot_check(kind: str, fmt: str) -> None:
+    held = set(contract()["item_id"]["placeholders"])
+    for slot in ID_SLOT.findall(fmt):
+        if slot not in held and not _nnn(slot):
+            raise ItemIdError(f"bad-format: the {kind} id format {fmt} names {{{slot}}}, which is not a placeholder "
+                              f"(item_id.placeholders: {', '.join(sorted(held))}); fix governance item_ids.{kind}")
+
+
+def item_id_regex(kind: str, ids: dict, fixed: dict | None = None) -> re.Pattern:
+    """The kind's format as a regex: codes are the programme's (any declared repo code for {repo}), an
+    {issue} is digits, an {nnn} is the group `nnn` (zero-padded to its width). `fixed` pins slot values."""
+    fmt, fixed = id_format(kind, ids), fixed or {}
+    _slot_check(kind, fmt)
+    repos = sorted(set((ids.get("repo_codes") or {}).values()))
+    out, pos = [], 0
+    for m in ID_SLOT.finditer(fmt):
+        out.append(re.escape(fmt[pos:m.start()]))
+        slot, pos = m.group(1), m.end()
+        if slot in fixed:
+            out.append(re.escape(str(fixed[slot])))
+        elif slot == "prog":
+            out.append(re.escape(ids["programme_code"]) if ids.get("programme_code") else _code_re())
+        elif slot == "repo":
+            out.append("(?:" + "|".join(map(re.escape, repos)) + ")" if repos else _code_re())
+        elif slot == "issue":
+            out.append("[1-9][0-9]*")
+        elif slot == "KIND":
+            out.append(re.escape(kind.upper()))
+        else:
+            w = _nnn(slot)
+            out.append(f"(?P<nnn>[0-9]{{{w}}}|[1-9][0-9]{{{w},}})")
+    out.append(re.escape(fmt[pos:]))
+    return re.compile("".join(out))
+
+
+def render_item_id(kind: str, ids: dict, repo: str | None = None, issue: int | None = None,
+                   existing=()) -> str:
+    """The id the kind's format gives an item filed on `repo` (its short code) from intake issue `issue`,
+    with the next free number of the kind among `existing` ids. Raises ItemIdError naming the fix."""
+    fmt = id_format(kind, ids)
+    _slot_check(kind, fmt)
+    where = f"the {kind} id format {fmt}"
+    vals: dict[str, str] = {}
+    for slot in ID_SLOT.findall(fmt):
+        if slot == "prog":
+            if not ids.get("programme_code"):
+                raise ItemIdError(f"no-programme-code: {where} needs {{prog}}: set programme_code in the "
+                                  f"governance file and run launchpad (it writes policy.json)")
+            vals[slot] = ids["programme_code"]
+        elif slot == "repo":
+            code = (ids.get("repo_codes") or {}).get(repo or "")
+            if not code:
+                raise ItemIdError(f"no-repo-code: {where} needs {{repo}}: set repos.{repo or '<repo>'}.code in "
+                                  f"the governance file and run launchpad (it writes policy.json)"
+                                  + ("" if repo else "; name the repo that holds the intake issue (--repo)"))
+            vals[slot] = code
+        elif slot == "issue":
+            if not issue or int(issue) < 1:
+                raise ItemIdError(f"no-issue: {where} needs {{issue}}: pass the intake issue number (--issue N)")
+            vals[slot] = str(int(issue))
+        elif slot == "KIND":
+            vals[slot] = kind.upper()
+    taken = set(existing)
+    pinned = item_id_regex(kind, ids, vals)
+    for slot in ID_SLOT.findall(fmt):
+        if _nnn(slot):
+            used = [int(m.group("nnn")) for e in taken if (m := pinned.fullmatch(e))]
+            vals[slot] = str(max(used, default=0) + 1).zfill(_nnn(slot))
+    iid = ID_SLOT.sub(lambda m: vals[m.group(1)], fmt)
+    if iid in taken:
+        raise ItemIdError(f"taken: {iid} is already an item id ({where}); the intake issue already has an item, "
+                          f"so triage that item instead of minting a second id")
+    if not item_id_ok(iid):
+        raise ItemIdError(f"bad-format: {where} renders {iid!r}, outside the contract's item_id pattern; "
+                          f"fix governance item_ids.{kind}")
+    return iid
+
+
+def item_id_example(kind: str, ids: dict) -> str:
+    """A sample id of the kind's format, for refusals (the programme's codes where it declares them)."""
+    fmt = id_format(kind, ids)
+    repos = list((ids.get("repo_codes") or {}).values())
+    sample = {"prog": ids.get("programme_code") or "PROG", "repo": repos[0] if repos else "REPO",
+              "issue": "31", "KIND": kind.upper()}
+    return ID_SLOT.sub(lambda m: sample.get(m.group(1)) or "1".zfill(_nnn(m.group(1)) or 3), fmt)
+
+
+def item_id_problems(iid: str, kind: str | None, ids: dict) -> list[str]:
+    """Refusals for an item id: the outer item_id rule, then (when the programme's formats are written,
+    `ids` from id_policy or a governance file) the kind's format. Each names the expected format."""
+    if not item_id_ok(iid):
+        return [f"bad-item-id: {iid!r} does not match the contract's item_id"]
+    if not kind or not ids.get("item_ids"):
+        return []
+    try:
+        ok = item_id_regex(kind, ids).fullmatch(iid)
+    except ItemIdError as e:
+        return [str(e)]
+    if ok:
+        return []
+    return [f"bad-item-id: {iid!r} does not match the {kind} id format {id_format(kind, ids)} "
+            f"(e.g. {item_id_example(kind, ids)}); triage-item proposes one: item_ids.py propose --kind {kind}"]
+
+
 def initiative_of(path: Path) -> tuple[Path, str]:
     """(docs/prd root, item id): a candidate docs/prd/{id}/{n}.md takes its folder's name."""
     if path.stem.isdigit():

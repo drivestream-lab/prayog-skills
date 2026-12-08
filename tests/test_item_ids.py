@@ -1,0 +1,143 @@
+"""Item id formats per kind (contract item_id.formats, governance item_ids): render, validate, the
+item_ids.py CLI triage-item runs, and the gates' refusal of an id outside its kind's format."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import prayog_manifest as pm  # noqa: E402
+
+CLI = str(ROOT / "scripts" / "item_ids.py")
+CHECK = str(ROOT / "scripts" / "check.py")
+FX_API = ROOT / "tests" / "fixtures" / "spec-lane" / "base" / "fx-api"
+
+IDS = {"item_ids": pm.id_formats({}), "programme_code": "SHOP",
+       "repo_codes": {"shop-meta": "META", "shop-api": "API", "shop-web": "WEB"}}
+
+
+def cli(*args: str, stdin: str = "") -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, CLI, *args], capture_output=True, text=True, input=stdin)
+
+
+class RenderTest(unittest.TestCase):
+    def test_default_formats_render(self) -> None:
+        self.assertEqual(pm.render_item_id("initiative", IDS), "INIT-SHOP-001")
+        self.assertEqual(pm.render_item_id("enhancement", IDS, existing=["ENH-SHOP-004", "ENH-SHOP-009", "INIT-SHOP-020"]),
+                         "ENH-SHOP-010")
+        self.assertEqual(pm.render_item_id("bug", IDS, "shop-api", 31), "BUG-API-31")
+        self.assertEqual(pm.render_item_id("chore", IDS, "shop-web", 58), "CHR-WEB-58")
+        self.assertEqual(pm.render_item_id("incident-fix", IDS, "shop-api", 77), "INC-API-77")
+        self.assertEqual(pm.render_item_id("data-migration", IDS, existing=["DATA-MIGRATION-SHOP-002"]),
+                         "DATA-MIGRATION-SHOP-003")
+
+    def test_every_rendered_id_matches_the_outer_rule(self) -> None:
+        for kind in pm.contract()["kinds"]:
+            self.assertTrue(pm.item_id_ok(pm.render_item_id(kind, IDS, "shop-api", 31)), kind)
+
+    def test_governance_overrides_merge_over_the_defaults(self) -> None:
+        ids = dict(IDS, item_ids={"spike": "SPK-{repo}-{issue}", "*": "{KIND}-{prog}-{nnnn}"})
+        self.assertEqual(pm.render_item_id("spike", ids, "shop-api", 9), "SPK-API-9")
+        self.assertEqual(pm.render_item_id("rollout", ids), "ROLLOUT-SHOP-0001")
+        self.assertEqual(pm.render_item_id("initiative", ids), "INIT-SHOP-001")  # the default stays
+
+    def test_refusals_name_the_fix(self) -> None:
+        for kind, ids, kw, code in (("initiative", {"repo_codes": IDS["repo_codes"]}, {}, "no-programme-code"),
+                                    ("bug", {"programme_code": "SHOP"}, {"issue": 3}, "no-repo-code"),
+                                    ("bug", IDS, {"repo": "shop-api"}, "no-issue")):
+            with self.assertRaises(pm.ItemIdError) as e:
+                pm.render_item_id(kind, ids, **kw)
+            self.assertTrue(str(e.exception).startswith(code + ":"), str(e.exception))
+        with self.assertRaisesRegex(pm.ItemIdError, "^taken:"):
+            pm.render_item_id("bug", IDS, "shop-api", 31, existing=["BUG-API-31"])
+        with self.assertRaisesRegex(pm.ItemIdError, "^bad-format:.*\\{team\\}"):
+            pm.render_item_id("bug", dict(IDS, item_ids={"bug": "BUG-{team}-{issue}"}), "shop-api", 1)
+
+
+class ValidateTest(unittest.TestCase):
+    def test_ids_inside_the_format_pass(self) -> None:
+        for iid, kind in (("INIT-SHOP-012", "initiative"), ("INIT-SHOP-1234", "initiative"),
+                          ("BUG-API-31", "bug"), ("BUG-WEB-7", "bug"), ("SPIKE-SHOP-002", "spike")):
+            self.assertEqual(pm.item_id_problems(iid, kind, IDS), [], iid)
+
+    def test_ids_outside_the_format_are_refused_with_format_and_example(self) -> None:
+        for iid, kind in (("rk-bug-7", "bug"), ("BUG-031", "bug"), ("INIT-SHOP-12", "initiative"),
+                          ("INIT-FX-012", "initiative"), ("BUG-OPS-3", "bug"), ("ENH-SHOP-004", "initiative")):
+            (msg,) = pm.item_id_problems(iid, kind, IDS)
+            self.assertTrue(msg.startswith("bad-item-id:"), msg)
+            self.assertIn(pm.id_format(kind, IDS), msg)
+            self.assertIn("e.g. " + pm.item_id_example(kind, IDS), msg)
+
+    def test_without_written_formats_only_the_outer_rule_applies(self) -> None:
+        self.assertEqual(pm.item_id_problems("demo-item-a1b2", "initiative", {}), [])
+        self.assertTrue(pm.item_id_problems("not an id", "initiative", {})[0].startswith("bad-item-id:"))
+
+    def test_policy_is_read_from_the_lock_path(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / pm.contract()["policy_json"]["path"]
+            p.parent.mkdir(parents=True)
+            p.write_text(json.dumps({"org": "o", **IDS}), encoding="utf-8")
+            self.assertEqual(pm.id_policy(Path(d)), IDS)
+            self.assertEqual(pm.id_policy(Path(d) / "nowhere"), {})
+
+
+class CliTest(unittest.TestCase):
+    def test_propose_scans_existing_ids_and_check_refuses(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            gov = Path(d) / "governance.yaml"
+            gov.write_text("org: o\nprogramme_code: SHOP\nrepos:\n  shop-api: {stack: s, teams: [t], code: API}\n",
+                           encoding="utf-8")
+            r = cli("propose", "--kind", "initiative", "--governance", str(gov), "--existing-text", "-", "--json",
+                    stdin="<!-- prayog-board: INIT-SHOP-012 -->\nINIT-SHOP-003/shop-api/W1\n")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(json.loads(r.stdout)["id"], "INIT-SHOP-013")
+            r = cli("propose", "--kind", "bug", "--repo", "shop-api", "--issue", "31", "--governance", str(gov))
+            self.assertEqual(r.returncode, 0)
+            self.assertIn("BUG-API-31", r.stdout)
+            self.assertIn("Next:", r.stdout)
+            r = cli("check", "rk-bug-7", "--kind", "bug", "--governance", str(gov))
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("BUG-{repo}-{issue} (e.g. BUG-API-31)", r.stdout)
+            r = cli("propose", "--kind", "bug", "--repo", "shop-web", "--issue", "4", "--governance", str(gov))
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("set repos.shop-web.code", r.stdout)
+
+    def test_usage_errors(self) -> None:
+        self.assertEqual(cli("propose", "--kind", "nope").returncode, 2)
+        self.assertEqual(cli("check", "--kind", "bug").returncode, 2)
+
+
+class GateTest(unittest.TestCase):
+    """check.py refuses an id outside its kind's format once policy.json carries the formats."""
+
+    def gate(self, code: str) -> dict:
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d) / "fx-api"
+            shutil.copytree(FX_API, repo)
+            p = repo / pm.contract()["policy_json"]["path"]
+            p.parent.mkdir(parents=True, exist_ok=True)
+            data = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+            p.write_text(json.dumps(data | IDS | {"programme_code": code}), encoding="utf-8")
+            r = subprocess.run([sys.executable, CHECK, "spec", "INIT-FX-030", "--repo", str(repo), "--json"],
+                               capture_output=True, text=True)
+            return json.loads(r.stdout)
+
+    def test_gate_refuses_an_id_outside_the_format(self) -> None:
+        out = self.gate("SHOP")
+        self.assertEqual(out["verdict"], "FAIL")
+        self.assertEqual([f["code"] for f in out["findings"]], ["bad-item-id"])
+        self.assertIn("INIT-{prog}-{nnn} (e.g. INIT-SHOP-001)", out["findings"][0]["message"])
+
+    def test_gate_takes_an_id_inside_the_format(self) -> None:
+        self.assertNotIn("bad-item-id", [f["code"] for f in self.gate("FX")["findings"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

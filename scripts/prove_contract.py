@@ -859,6 +859,26 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     for sample in ("INIT-FX-030", "INIT-SHOP-012", "demo-item-a1b2"):
         if not item.fullmatch(sample):
             fail(f"item_id.pattern rejects {sample!r}", errors)
+    fmt = (contract.get("item_id") or {}).get("formats") or {}
+    held = set((contract.get("item_id") or {}).get("placeholders") or [])
+    code = re.compile((contract.get("item_id") or {}).get("code_pattern") or "^$")
+    if "*" not in fmt or set(fmt) - set(contract.get("kinds") or []) - {"*"}:
+        fail("item_id.formats: one format per contract kind, plus '*'", errors)
+    if held != {"prog", "repo", "issue", "nnn", "KIND"} or not code.fullmatch("SHOP"):
+        fail("item_id: placeholders prog, repo, issue, nnn, KIND; code_pattern takes SHOP", errors)
+    for kind, f in fmt.items():
+        names = re.findall(r"\{([^}]+)\}", f)
+        if any(n not in held and not re.fullmatch(r"n{3,}", n) for n in names):
+            fail(f"item_id.formats.{kind}: {f!r} names a placeholder outside item_id.placeholders", errors)
+        sample = re.sub(r"\{(n+)\}", lambda m: "7".zfill(len(m.group(1))), f)
+        sample = sample.replace("{prog}", "SHOP").replace("{repo}", "API").replace("{issue}", "31") \
+            .replace("{KIND}", ("DATA-MIGRATION" if kind == "*" else kind.upper()))
+        if not item.fullmatch(sample):
+            fail(f"item_id.formats.{kind}: {sample!r} does not match item_id.pattern", errors)
+    ig = (contract.get("governance") or {})
+    if (ig.get("item_ids") or {}).get("default") != "item_id.formats" or \
+            (ig.get("programme_code") or {}).get("scope") != "programme" or (ig.get("code") or {}).get("scope") != "repo":
+        fail("governance: item_ids (programme, default item_id.formats), programme_code (programme), code (repo)", errors)
     vocab = (contract.get("manifest") or {}).get("vocab") or {}
     # each judge / verdict vocabulary maps to outcomes the workflow node has
     for key, vocab_key, extra, node in (("readiness_outcome", "recommend_action", set(), "run-readiness"),

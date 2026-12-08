@@ -1,7 +1,24 @@
 # Ids (v3)
 
-Generated from `delivery-contract.yaml` `ids` by `scripts/gen_contract_lock.py` — edit the contract,
+Generated from `delivery-contract.yaml` `item_id` and `ids` by `scripts/gen_contract_lock.py` — edit the contract,
 not this file. Validators build every id pattern from the same block.
+
+## Item ids — one format per kind
+
+Every item id matches `^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+$` (at most 64 characters). Inside it
+each kind has a format: governance `item_ids` over these defaults; a kind without one takes `*`.
+`/triage-item` proposes the id (`scripts/item_ids.py`); the gates refuse one outside its format.
+
+| Kind | Default format |
+|---|---|
+| initiative | `INIT-{prog}-{nnn}` |
+| enhancement | `ENH-{prog}-{nnn}` |
+| bug | `BUG-{repo}-{issue}` |
+| chore | `CHR-{repo}-{issue}` |
+| incident-fix | `INC-{repo}-{issue}` |
+| * | `{KIND}-{prog}-{nnn}` |
+
+`{prog}` governance programme_code · `{repo}` the intake repo's `repos.<repo>.code` · `{issue}` the intake issue number · `{nnn}` the next free number of the kind, zero-padded · `{KIND}` the kind upper-cased.
 
 ## Artifact ids — three letters, a hyphen, two digits
 

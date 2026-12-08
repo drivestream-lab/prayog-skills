@@ -40,7 +40,7 @@ artifact.
 
 | Step | Who | Skill | Artifact |
 |---|---|---|---|
-| Triage | product-manager | `/triage-item` | `kind/initiative` and the board marker `<!-- prayog-board: {id} -->` on the intake issue |
+| Triage | product-manager | `/triage-item` | `kind/initiative`, the item id from the kind's format (INIT-SHOP-012) and the board marker `<!-- prayog-board: {id} -->` on the intake issue |
 | Outline | product-manager | `/write-outline` | `docs/outline/{id}.md` |
 | PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4) |
 | Readiness | product-manager | `/run-readiness` | score; grilling interview; after handover yes on one `n`, **red-team** a rival shape. Catalogue seams only — not as-built |
@@ -75,7 +75,8 @@ In-flight work keeps its stamp `skill-version`. A skill bump canaries
 
 ## Daily kinds (P2)
 
-Start with `/triage-item` (kind + attributes). Then:
+Start with `/triage-item` (kind + attributes + the item id from the kind's
+format, such as BUG-API-31 for a bug filed as shop-api issue 31). Then:
 
 | Kind | Path |
 |---|---|

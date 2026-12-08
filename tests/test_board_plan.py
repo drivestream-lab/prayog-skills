@@ -22,7 +22,7 @@ FX = ROOT / "tests" / "fixtures" / "board"
 PRD = FX / "shop-meta" / "docs" / "prd" / "INIT-SHOP-012.md"
 API = FX / "shop-api" / "docs" / "spec" / "INIT-SHOP-012" / "manifest.yaml"
 WEB = FX / "shop-web" / "docs" / "spec" / "INIT-SHOP-012" / "manifest.yaml"
-BUG = FX / "shop-api" / "docs" / "spec" / "BUG-031" / "manifest.yaml"
+BUG = FX / "shop-api" / "docs" / "spec" / "BUG-API-31" / "manifest.yaml"
 SHOP = [(API, "org/shop-api"), (WEB, "org/shop-web")]
 STOP = {"item": "INIT-SHOP-012", "step": "task", "finding": "unverified-task: TSK-W2-01",
         "next": "verify TSK-W2-01", "mention": "@shop/qa", "actor": "shop-agent[bot]",
@@ -39,7 +39,7 @@ def shop(f: dict | None = None, **kw):
 
 
 def bug(f: dict | None = None, **kw):
-    return board_plan.plan("BUG-031", "bug", "org/shop-meta", f if f is not None else facts("BUG-031"),
+    return board_plan.plan("BUG-API-31", "bug", "org/shop-meta", f if f is not None else facts("BUG-API-31"),
                            None, [(BUG, "org/shop-api")], **kw)
 
 
@@ -140,20 +140,20 @@ class ShortcutBugTest(unittest.TestCase):
         self.assertEqual(errs, [])
         self.assertEqual(out["flow"], "shortcut")
         self.assertEqual([(t["key"], t["state"], t["closed"]) for t in out["tickets"]],
-                         [("BUG-031", "done", True), ("BUG-031/shop-api/W1", "done", True),
-                          ("BUG-031/shop-api/TSK-W1-01", "done", True)])
+                         [("BUG-API-31", "done", True), ("BUG-API-31/shop-api/W1", "done", True),
+                          ("BUG-API-31/shop-api/TSK-W1-01", "done", True)])
         self.assertIsNone(out["tickets"][0]["title"], "no PRD: the intake issue keeps its title")
         self.assertEqual(out["tickets"][0]["labels"], ["kind/bug"])
 
     def test_a_feature_flow_override_waits_for_the_wave(self) -> None:
         out, _ = bug(flow="feature")
         self.assertEqual(out["flow"], "feature")
-        self.assertEqual(by_key(out)["BUG-031/shop-api/W1"]["state"], "in-progress")
+        self.assertEqual(by_key(out)["BUG-API-31/shop-api/W1"]["state"], "in-progress")
 
     def test_only_steps_on_the_kind_path_count(self) -> None:
         out, errs = bug({"reached": ["triage-item", "release"]})  # release is not on the bug path
         self.assertEqual(errs, [])
-        self.assertEqual([(t["key"], t["state"]) for t in out["tickets"]], [("BUG-031", "planned")])
+        self.assertEqual([(t["key"], t["state"]) for t in out["tickets"]], [("BUG-API-31", "planned")])
         self.assertNotIn("release", board_plan.kind_path(pm.contract(), "bug"))
         self.assertIn("task-pr-action", board_plan.kind_path(pm.contract(), "bug"))
 
@@ -250,18 +250,18 @@ class GenericTicketTypesTest(unittest.TestCase):
 
     def test_a_toy_ticket_tree_plans(self) -> None:
         f = {"reached": ["triage-item"], "repos": {"org/shop-api": ["spec"]},
-             "tickets": {"BUG-031/shop-api/TSK-W1-01": {"reached": ["task-pr-action"],
+             "tickets": {"BUG-API-31/shop-api/TSK-W1-01": {"reached": ["task-pr-action"],
                                                         "checked": {"actor": "a", "at": "t"}}}}
         with mock.patch.object(board_plan.pm, "contract", return_value=self.toy_lock()):
             out, errs = bug(f)
         self.assertEqual(errs, [])
         self.assertEqual([(t["kind"], t["key"], t["state"]) for t in out["tickets"]], [
-            ("epic", "BUG-031", "in-progress"),
-            ("sprint", "BUG-031/shop-api/S1", "in-progress"),
-            ("story", "BUG-031/shop-api/TSK-W1-01", "in-progress"),
-            ("file", "BUG-031/shop-api/TSK-W1-01/src/api/suggest.py", "planned")])
+            ("epic", "BUG-API-31", "in-progress"),
+            ("sprint", "BUG-API-31/shop-api/S1", "in-progress"),
+            ("story", "BUG-API-31/shop-api/TSK-W1-01", "in-progress"),
+            ("file", "BUG-API-31/shop-api/TSK-W1-01/src/api/suggest.py", "planned")])
         self.assertEqual(out["tickets"][2]["attributes"]["checked"]["label"], "story/checked")
-        self.assertEqual(out["tickets"][3]["parent"], "BUG-031/shop-api/TSK-W1-01")
+        self.assertEqual(out["tickets"][3]["parent"], "BUG-API-31/shop-api/TSK-W1-01")
 
     def test_the_script_names_no_ticket_type(self) -> None:
         code = (ROOT / "scripts" / "board_plan.py").read_text(encoding="utf-8").split('"""', 2)[2]

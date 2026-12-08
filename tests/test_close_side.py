@@ -2,7 +2,7 @@
 escalation questions.
 
 Fixtures: tests/fixtures/close-side/feature (INIT-SHOP-012, two waves, feature flow) and
-tests/fixtures/close-side/shortcut (BUG-031, one task, shortcut flow). Each case copies a fixture,
+tests/fixtures/close-side/shortcut (BUG-API-31, one task, shortcut flow). Each case copies a fixture,
 edits it, and reads the refusals.
 """
 from __future__ import annotations
@@ -31,7 +31,7 @@ import wave_gate  # noqa: E402
 from test_forge_gate_fixes import fake_gh_run  # noqa: E402
 
 FX = ROOT / "tests" / "fixtures"
-ID, BUG = "INIT-SHOP-012", "BUG-031"
+ID, BUG = "INIT-SHOP-012", "BUG-API-31"
 
 
 def git(repo: Path, *a: str) -> str:
@@ -170,9 +170,9 @@ class CloseoutLintTest(unittest.TestCase):
             w1 = fx.path(BUG, "closeout/W1.md")
             self.assertEqual(closeout_lint.lint(w1), [])
             line = closeout_lint.after_pass(w1)[0]
-            self.assertIn("task PR bug/BUG-031-TSK-W1-01 → develop", line)
+            self.assertIn("task PR bug/BUG-API-31-TSK-W1-01 → develop", line)
             self.assertLess(line.index("/commit-workspace"), line.index("/open-pr"))
-            edit_manifest(w1, lambda m: m["handoff"]["forge"].update(base_ref="feature/BUG-031"))
+            edit_manifest(w1, lambda m: m["handoff"]["forge"].update(base_ref="feature/BUG-API-31"))
             self.assertIn("bad-forge", codes(closeout_lint.lint(w1)))
         finally:
             fx.close()

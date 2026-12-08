@@ -12,7 +12,7 @@ actor-type: agent
 model: fixture-model
 ---
 
-# Task record — BUG-031 TSK-W1-01
+# Task record — BUG-API-31 TSK-W1-01
 
 ## manifest
 

@@ -44,13 +44,33 @@ ids:
   file:
     adr: { name: architecture decision record, format: 'adr-{nnnn}-{slug}.md' }
 
-# Work item ids (initiatives and the folders named after them): a programme's
-# own scheme, such as INIT-<PROG>-<nnn> or a lowercase slug; letters and
-# digits in hyphen-joined parts, at least two parts. Validators read ids from
-# this pattern, never from a hardcoded shape.
+# Work item ids (items and the folders named after them). The outer rule:
+# letters and digits in hyphen-joined parts, at least two parts, at most
+# max_length; every id, whatever its kind, matches it. Inside it each kind has
+# an id format (governance `item_ids` merged over `formats`; a kind with no
+# format of its own takes '*'). triage-item proposes the id from the kind's
+# format; validators refuse an id that does not match it, once launchpad has
+# written the formats into the repo's policy.json (without it only the outer
+# rule applies). Placeholders:
+#   {prog}   governance programme_code
+#   {repo}   governance repos.<repo>.code of the repo that holds the intake issue
+#   {issue}  the intake issue number (digits, not padded)
+#   {nnn}    the next free number for the kind, zero-padded to the count of n
+#   {KIND}   the kind upper-cased (data-migration -> DATA-MIGRATION)
+# A code (programme_code, repos.<repo>.code) matches `code_pattern`.
+# Validators read ids from here, never from a hardcoded shape.
 item_id:
   pattern: '^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+$'
   max_length: 64
+  code_pattern: '^[A-Z][A-Z0-9]{1,9}$'
+  placeholders: [prog, repo, issue, nnn, KIND]
+  formats:
+    initiative:   'INIT-{prog}-{nnn}'
+    enhancement:  'ENH-{prog}-{nnn}'
+    bug:          'BUG-{repo}-{issue}'
+    chore:        'CHR-{repo}-{issue}'
+    incident-fix: 'INC-{repo}-{issue}'
+    '*':          '{KIND}-{prog}-{nnn}'
 
 versioning:
   pin: commit-on-base-branch
@@ -709,6 +729,13 @@ governance:
   verify_independent: { scope: programme, values: [true, false], default: true }
   kind_flows:         { scope: programme, shape: 'kind: {flow, integrate_decider}', default: kind_flows }
   agents:             { scope: programme, shape: '[{login, type, model}]', default: [] }
+  # item ids (item_id): per-kind formats merged over item_id.formats; each
+  # format names only item_id.placeholders and renders an id that matches
+  # item_id.pattern. A code is required when an effective format names its
+  # placeholder ({prog} -> programme_code, {repo} -> the repo's code).
+  item_ids:           { scope: programme, shape: 'kind-or-*: format', default: item_id.formats }
+  programme_code:     { scope: programme, shape: code, pattern: item_id.code_pattern, default: none, required_when: '{prog}' }
+  code:               { scope: repo, shape: code, pattern: item_id.code_pattern, default: none, required_when: '{repo}' }
   # interview: ask — launchpad's interview asks it explicitly (never a silent
   # default). The default `verify: human` with `task_gate: reviewed` means every
   # task PR waits for a person's `task/verified`; an agent-only programme sets
@@ -1206,6 +1233,9 @@ github:
       autonomy: '{sign|review|verify|accept: {<gate>|<kind>|*: human|agent}} — governance autonomy (sign: {<gate>: {<kind>|*: …}})'
       verifiers: '[login] — the verifiers team, or absent'
       kind_flows: '{<kind>: {flow, integrate_decider}} — governance overrides of kind_flows'
+      item_ids: '{<kind>|*: format} — the effective id formats: item_id.formats merged with governance item_ids'
+      programme_code: governance programme_code, or absent
+      repo_codes: '{<repo>: code} — governance repos.<name>.code of every programme repo that sets one'
   # The generated workflows. The evaluator never checks out pull-request code;
   # plain pull_request / pull_request_review triggers are never used (they run
   # workflow code the pull request controls). Reviews reach the evaluator

@@ -22,12 +22,51 @@ bug still runs this skill; the stamp is tech-lead, not a fake PM).
 
 ## Inputs
 
-1. Work item id (`{id}`). If missing, ask (`question-message.md` § Asking):
-   options from what exists, with your recommendation. Write the full body
-   in your reply (the person never sees tool output) and **End your turn** —
-   the person replies in chat. **Never call a question tool** (no picker) (`picker-call`); **No tool call in a question turn**
-   after the body (`tool-in-question-turn`).
-2. Enough of the ask to choose a kind. Do not invent a kind to skip a gate.
+1. Enough of the ask to choose a kind. Do not invent a kind to skip a gate.
+2. Work item id (`{id}`), minted from the kind's **id format** (§ Item id)
+   once the kind is chosen. An id already on the intake issue (its
+   `prayog-board:` marker) is kept; check it against the format.
+
+## Item id
+
+Each kind has an id format: governance `item_ids` over the contract's
+`item_id.formats` (a kind without its own takes `*`), written by launchpad
+into `.github/prayog/policy.json`. The defaults:
+
+| Kind | Format | Example |
+|---|---|---|
+| initiative | `INIT-{prog}-{nnn}` | INIT-XXX-012 |
+| enhancement | `ENH-{prog}-{nnn}` | ENH-XXX-004 |
+| bug | `BUG-{repo}-{issue}` | BUG-API-31 |
+| chore | `CHR-{repo}-{issue}` | CHR-WEB-58 |
+| incident-fix | `INC-{repo}-{issue}` | INC-API-77 |
+| any other kind (`*`) | `{KIND}-{prog}-{nnn}` | SPIKE-XXX-002 |
+
+`{prog}` is governance `programme_code`, `{repo}` the code of the repo that
+holds the intake issue (`repos.<repo>.code`), `{issue}` the intake issue
+number, `{nnn}` the next free number for the kind (zero-padded), `{KIND}`
+the kind upper-cased.
+
+1. Propose the id from the format. Run it in the repo that holds the intake
+   issue (or pass `--policy DIR`):
+   `python3 prayog-skills/scripts/item_ids.py propose --kind {kind} --repo {repo} --issue {n} --existing-text -`
+   with the programme's intake issue bodies on stdin (for example
+   `gh search issues "prayog-board" --owner {org} --json body`), so `{nnn}`
+   is the next free number. A refusal names its fix (a missing code is set
+   in governance, then launchpad); stop there and say it.
+2. Offer the proposed id as the **recommended** option when you ask the
+   person to confirm the kind (`question-message.md` § Asking). They, or an
+   agent, may name another id **within the format** (for example
+   INIT-XXX-020 to keep a number from an older tracker). Write the full
+   body in your reply (the person never sees tool output) and **End your
+   turn** — the person replies in chat. **Never call a question tool** (no
+   picker) (`picker-call`); **No tool call in a question turn** after the body
+   (`tool-in-question-turn`). An agent running without a person takes the
+   proposed id.
+3. Check the chosen id before you write the marker:
+   `python3 prayog-skills/scripts/item_ids.py check {id} --kind {kind}`. A refusal names the format and an
+   example; pick an id inside it. The gates (`check.py`, `walk_check.py`)
+   refuse an id outside its kind's format the same way.
 
 ## Outputs
 
@@ -90,18 +129,21 @@ kinds in a service repo (enhancement, bug, chore, spike, …) |
 
 1. Choose exactly one kind from the list above. Name attributes from the
    list or none.
-2. Spike never merges. Do not open a merge gate for a spike.
-3. Do not write a PRD from this skill.
-4. Do not apply v2 labels. v3 only (`kind/*`, `attr/*`, `hold`, and gate
+2. The item id matches its kind's id format (§ Item id). Never mint one
+   outside it, and never give a second id to an intake issue that has one.
+3. Spike never merges. Do not open a merge gate for a spike.
+4. Do not write a PRD from this skill.
+5. Do not apply v2 labels. v3 only (`kind/*`, `attr/*`, `hold`, and gate
    labels already on the work).
-5. Do not author REVIEWERS or CODEOWNERS.
-6. Same skill for a person and an agent.
-7. Check the item's `hold` label at the start and again before applying labels; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
+6. Do not author REVIEWERS or CODEOWNERS.
+7. Same skill for a person and an agent.
+8. Check the item's `hold` label at the start and again before applying labels; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Record kind and attributes, write the
-board marker and the stamp on the intake issue, run `/sync-board {id}`. For
+**Person.** Open this `SKILL.md`. Record kind and attributes, take the
+proposed id (or one within the format), write the board marker and the stamp
+on the intake issue, run `/sync-board {id}`. For
 spike, write `docs/spike/{id}.md` and stop. Else follow the kind table.
 
 **Agent.** Read this `SKILL.md` and do the same steps.
