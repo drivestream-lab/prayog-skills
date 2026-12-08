@@ -65,6 +65,21 @@ class AskTest(unittest.TestCase):
             self.assertIn("missing: answer", run("record", str(log), text=BODY).stdout)
             self.assertFalse(log.exists())
 
+    def test_a_pause_records_open_and_the_next_run_fills_it(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "q" / "questions.md"
+            log.parent.mkdir()
+            unanswered = META.replace("answer: {answer}\n", "")
+            r = run("record", str(log), "--open", text=BODY + unanswered)
+            self.assertIn("PASS  recorded open Q1", r.stdout)
+            self.assertIn("- answer: \n", log.read_text(encoding="utf-8"))
+            self.assertIn("bad-field", run("record", str(log), "--open", text=BODY + META.format(answer="A")).stdout)
+            r = run("record", str(log), text=BODY + META.format(answer="A — one app"))
+            self.assertIn("PASS  answered open Q1", r.stdout)
+            text = log.read_text(encoding="utf-8")
+            self.assertEqual(text.count("## Q"), 1)
+            self.assertIn("- answer: A — one app", text)
+
     def test_help_prints_usage(self) -> None:
         r = run("record", "--help", text="")
         self.assertEqual(r.returncode, 2)

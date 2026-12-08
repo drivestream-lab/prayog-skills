@@ -83,6 +83,7 @@ Follow these steps in order. They are not advice.
    question **with the full body again**, exactly like Q1 — body in your
    reply, **End your turn**. Q2 and every later question carry the same full
    body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
+   If the tech lead pauses, record each open question with `ask.py record docs/spec/{id}/questions.md --open` (empty `answer`) and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
    When every listed question is answered, name each answer in its
    decision's `q` (`unasked-disposition`, `unasked-owner-decision`). An
    `adr-required` answer means an ADR file with its `concern`; first read the

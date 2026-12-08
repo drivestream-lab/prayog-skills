@@ -99,6 +99,7 @@ Follow these steps in order. They are not advice.
    question **with the full body again**, exactly like Q1 — body in your
    reply, **End your turn**. Q2 and every later question carry the same full
    body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
+   If the PM pauses, record each open question with `ask.py record docs/grounding/{id}/questions.md --open` (empty `answer`) and stop (`needs-input`); the next run asks them in chat, one per turn, and its answer fills the open question in place.
    Mark the item `changes_prd: true` when the answer changes what the PRD
    says.
 9. **Write** the report and its `## manifest` (§ Manifest); set the verdict
@@ -137,7 +138,7 @@ same ones.
 | Facts (in this order) | `verdict` | Outcome → next |
 |---|---|---|
 | no PRD id is in for this repo | `out` | `out` → stop; this repo writes no spec |
-| a `blocks: true` question has an empty `answer` | `needs-input` | `needs-input` → the PM answers in `questions.md`, then re-run this skill |
+| a `blocks: true` question has an empty `answer` | `needs-input` | `needs-input` → re-run this skill: it asks the open questions in chat, one per turn (step 8) |
 | an answered item says `changes_prd: true` and the live PRD carries no `{source_stage: grounding, q, repo}` decision for it | `in` | `prd-findings` → the PM runs `/write-prd` revise-live on meta, then re-run this skill |
 | otherwise | `in` | `pass` → `/write-spec` |
 
