@@ -175,8 +175,11 @@ not with a sign. It prints the drop paths and the accepted risks. `--ref` checks
 `[{code, message}]`, outcome, handoff `{path, artifact}`, next, drop,
 accepted_risks).
 
-`walk_check.py <gate> <id> [--repo DIR] [--json]` checks the walk to a gate as
-far as it has got and writes the walk record. `attest.py <gate> <id> --pr N
+`walk_check.py <gate> <id> [--repo DIR] [--task TSK-…] [--wave N] [--json]` checks the walk to a gate as
+far as it has got and writes the walk record. On `feature/{id}`, where several task records
+exist, name the task with `--task` (else `ambiguous-task`); `--wave` names a wave the same way.
+The wave gate in a repo whose `wave_signoff` is `none` or `label` is reported n/a (no wave
+gate), not a failure. `attest.py <gate> <id> --pr N
 --facts-ref SHA --signer LOGIN --actor-type human|agent` prints the
 attestation. `receipt.py <gate> <id>` checks a gate's receipt (attestation,
 digests, drops). A broken receipt names `/sign-gate <gate> <id> --repair`.

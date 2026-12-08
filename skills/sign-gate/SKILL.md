@@ -190,11 +190,19 @@ ok (already gone). Do not add a purge skill.
 
 ### LEARN clerk (walk-time)
 
-On `*/revised`, append `docs/records/{id}/learnings.yaml` if a human
-comment or label exists. Refuse a LEARN row without `human-artifact`.
-`skill` is the producer of the artifact, **not** `sign-gate` grading
-itself. No questionnaire. Harvest later copies the row into
-`skills/{producer}/evals/regression/`.
+On `*/revised`, when a human comment or label exists, write one LEARN row
+(`records.learning`) as a fenced `yaml` block with the top key `learnings:`
+in the body of your revise review (or a pull-request comment) — never
+inside the `attestation` block (its keys are closed). **The signer never
+commits it:** a commit makes the signer an author of the change, and an
+author cannot sign (independence). The pull request's opener (or its agent)
+appends the row to `docs/records/{id}/learnings.yaml` in the next commit of
+the same pull request — the revision or the drop commit (§ NON-NEGOTIABLE
+12). In the build lane the rows land in the closeout's `learnings` instead
+(`/close-wave` copies them). Refuse a LEARN row without `human-artifact`
+(the review's URL). `skill` is the producer of the artifact, **not**
+`sign-gate` grading itself. No questionnaire. Harvest (`/review-learnings`)
+later copies the row into `skills/{producer}/evals/regression/`.
 
 ## Repair (`/sign-gate <gate> {id} --repair`)
 

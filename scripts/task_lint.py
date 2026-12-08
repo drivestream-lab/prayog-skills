@@ -24,6 +24,8 @@ Findings:
   untested-case       a case the task covers has no test in the record
   missing-case-test   the test file is not in the repo, or not under tests/
   unnamed-case-test   the test file does not name its case id
+  unexplained-pass-first  a case test that did not fail before the code
+                      (failed-first: false) without a why
   unknown-case-test   the test file defines no test of the name the record gives
                       (`file::name`: a def/class, or a quoted Vitest/Jest title)
   proof-misses-case   the task's exit.proof command does not run a case test
@@ -347,6 +349,12 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-manifest: case {c!r} is {{case, test}}")
             continue
         got[c["case"]] = str(c.get("test") or "")
+        if "failed-first" in c and not isinstance(c["failed-first"], bool):
+            errs.append(f"bad-manifest: {c['case']} failed-first is true or false")
+        elif c.get("failed-first") is False and pm.blank(c.get("why")):
+            errs.append(f"unexplained-pass-first: {c['case']}'s test passed before the code (failed-first: false) "
+                        f"with no why; say why it could not fail first (e.g. an earlier task's behaviour already "
+                        f"meets it), or make the test fail first")
         if c["case"] not in need:
             errs.append(f"bad-case: {c['case']} does not cover {task} (test cases: {', '.join(need) or 'none'})")
     for case in need:

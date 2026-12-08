@@ -53,15 +53,15 @@ class StampRuleSinceTest(unittest.TestCase):
             # board_plan reads the same PRD as its source: no bad-source
             out, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {"reached": ["prd"]}, prd, [])
             self.assertEqual(errs, [])
-            self.assertTrue(any("bad-stamp: act 'write-prd'" in w for w in pm.warnings()))
 
     def test_a_new_stamp_still_fails(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             prd = stamped(Path(d) / "meta", "3.0.0-rc.8", "write-prd")
             self.assertIn("bad-stamp: act 'write-prd'; write-prd records the act 'author' (stamp.acts)",
                           prd_lint.lint(prd))
+            # the board reads a merged PRD's id and title only (#167 PB-I11): prd_lint belongs to the prd gate
             out, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {"reached": ["prd"]}, prd, [])
-            self.assertTrue(errs and errs[0].startswith("bad-source:"), errs)
+            self.assertEqual(errs, [])
 
     def test_version_order(self) -> None:
         k = pm.version_key

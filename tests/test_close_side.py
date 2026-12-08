@@ -279,6 +279,19 @@ class GateTest(unittest.TestCase):
         edit_manifest(w1, lambda m: m.pop("learnings"))
         self.assertIn("bad-manifest", codes(closeout_lint.lint(w1)))
 
+    def test_walk_check_wave_without_a_wave_gate_is_na(self) -> None:
+        """#167 PB-I10: wave_signoff none or label has no wave gate: the walk reports n/a, not a failure."""
+        for setting in ("none", "label"):
+            self.fx.policy(wave_signoff=setting)
+            w = walk_check.walk("wave", ID, self.fx.repo)
+            self.assertTrue(w["pass"], w["checks"])
+            self.assertTrue(w["checks"][-1].get("na"))
+            self.assertIn(f"no wave gate (wave_signoff {setting})", walk_check.markdown(w))
+        self.fx.policy(wave_signoff="gate")
+        w = walk_check.walk("wave", ID, self.fx.repo)
+        self.assertTrue(w["pass"], w["checks"])
+        self.assertFalse(w["checks"][-1].get("na"))
+
     def test_walk_check_integrate_is_a_gate_only_walk(self) -> None:
         """#167: no validated step lies between the last wave and integrate; the walk is the gate."""
         self.assertEqual([s for s in pm.walk_steps("initiative", "integrate")

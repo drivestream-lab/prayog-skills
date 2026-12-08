@@ -68,6 +68,9 @@ Follow these steps in order. They are not advice.
      requirement, including the negative paths;
    - the record is true: its files are the diff's files, its cases point at
      real tests, its deviations name answered questions;
+   - each case recorded `"failed-first": false`: its `why` holds (the case
+     really is met by earlier code) and the test still asserts the case's
+     `then`; a test that could never fail is a blocking finding;
    - nothing outside the task's declared files (an answered `task-scope`
      deviation aside); anything else is a finding against the record.
    The curated `two-axis-review` skill (`skills/community/two-axis-review/`),

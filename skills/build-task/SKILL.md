@@ -76,7 +76,9 @@ Follow these steps in order. They are not advice.
 6. **Branch.** Create the task branch from its base and work only there.
 7. **Tests first.** For each case that covers the task, write its test under
    `tests/acceptance/{id}/`, named with the case id, asserting the case's
-   `then` at its boundary. Run it and see it fail. Never change a case to fit
+   `then` at its boundary. Run it and see it fail. A test that passes before
+   any code (an earlier task already meets the case) is recorded honestly:
+   `"failed-first": false` and a `why` in its `cases[]` entry. Never change a case to fit
    the code: a case that looks wrong is an `acceptance-change` question to the
    quality engineer.
 8. **Build** until the tests pass, touching only the task's declared files
