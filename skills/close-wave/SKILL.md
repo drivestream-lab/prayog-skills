@@ -87,9 +87,11 @@ it merges, and the wave closes, by the repo's `wave_signoff`:
 | `label` | `wave/accepted` on the wave ticket `{id}/{repo}/W{wave}`, applied by the wave decider's team (design-decider) or an agent `autonomy.accept` allows |
 | `gate` | the wave gate: `/sign-gate wave {id}` on the closeout pull request |
 
-After the last wave, the integrate pull request (`feature/{id}` → the
-integration branch) carries every closeout to `/sign-gate integrate {id}`.
-`check.py close-wave` prints the right chain.
+After the last wave, cut the integrate branch `{kind}/{id}-integrate` from
+the tip of `feature/{id}`; its pull request into the integration branch
+carries every closeout to `/sign-gate integrate {id}`. `feature/{id}` never
+merges into the integration branch itself, and after the integrate merge it
+is deleted. `check.py close-wave` prints the right chain.
 
 ### Read scope
 
@@ -190,8 +192,8 @@ Write these fields on the closeout. `contract-version` is 3.
 ## NON-NEGOTIABLE
 
 1. Write only `docs/spec/{id}/closeout/W{wave}.md`. Do not merge: the
-   closeout pull request merges by `wave_signoff`, the feature branch by the
-   integrate gate.
+   closeout pull request merges by `wave_signoff`, the integrate branch
+   (cut from the feature branch) by the integrate gate.
 2. Trace every requirement the wave implements to its task pull requests;
    record the actor of each act; name the leftover risk. Never fill in a
    missing verifier or reviewer: stop instead.

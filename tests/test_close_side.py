@@ -222,25 +222,55 @@ class GateTest(unittest.TestCase):
         self.assertIn(f"undropped-papers: docs/spec/{ID}/review.md should have left with the spec gate — repair: "
                       f"/sign-gate spec {ID} --repair", refuse)
 
-    def test_integrate_refused_when_the_feature_branch_is_behind(self) -> None:
-        repo = self.fx.repo
+    def test_integrate_branch_drift_guard_and_feature_containment(self) -> None:
+        """#167: the integrate branch {kind}/{id}-integrate carries the gate. It must contain the
+        integration branch (integrate-behind) and the tip of feature/{id} (feature-tip-contained);
+        feature/{id} itself is never the head."""
+        repo, integ, feat = self.fx.repo, f"initiative/{ID}-integrate", f"feature/{ID}"
         git(repo, "init", "-q", "-b", "develop")
         git(repo, "config", "user.email", "t@t"); git(repo, "config", "user.name", "t")
         git(repo, "remote", "add", "origin", "https://github.com/acme/shop-api.git")
         git(repo, "add", "-A"); git(repo, "commit", "-qm", "base")
-        git(repo, "checkout", "-qb", f"feature/{ID}")
-        self.assertEqual(integrate_gate.drift(repo), [])
+        git(repo, "checkout", "-qb", feat)
+        self.assertEqual(codes(integrate_gate.drift(repo, ID, "initiative")), {"feature-head"})
+        self.assertIn(f"git switch -c {integ} origin/{feat}", integrate_gate.drift(repo, ID, "initiative")[0])
+        git(repo, "checkout", "-qb", integ)
+        self.assertEqual(integrate_gate.drift(repo, ID, "initiative"), [])
+        # develop moves: the drift fix is a merge committed on the integrate branch
         git(repo, "checkout", "-q", "develop")
         (repo / "README.md").write_text("another item landed\n", encoding="utf-8")
         git(repo, "add", "-A"); git(repo, "commit", "-qm", "other item")
-        git(repo, "checkout", "-q", f"feature/{ID}")
-        refuse = integrate_gate.drift(repo)
-        self.assertEqual(codes(refuse), {"feature-behind"})
-        self.assertIn(f"feature/{ID} is 1 commit(s) behind develop", refuse[0])
-        self.assertIn("feature-behind", {f["code"] for f in check.check("integrate", ID, repo)["findings"]})
+        git(repo, "checkout", "-q", integ)
+        refuse = integrate_gate.drift(repo, ID, "initiative")
+        self.assertEqual(codes(refuse), {"integrate-behind"})
+        self.assertIn(f"{integ} is 1 commit(s) behind develop — git merge develop into {integ}", refuse[0])
+        self.assertIn("integrate-behind", {f["code"] for f in check.check("integrate", ID, repo)["findings"]})
         git(repo, "merge", "-q", "--no-edit", "develop")
-        self.assertEqual(integrate_gate.drift(repo), [])
+        self.assertEqual(integrate_gate.drift(repo, ID, "initiative"), [])
+        # a late task lands on feature/{id}: the integrate branch no longer holds the feature tip
+        git(repo, "checkout", "-q", feat)
+        (repo / "late.txt").write_text("late task\n", encoding="utf-8")
+        git(repo, "add", "-A"); git(repo, "commit", "-qm", "late task")
+        git(repo, "checkout", "-q", integ)
+        refuse = integrate_gate.drift(repo, ID, "initiative")
+        self.assertEqual(codes(refuse), {"feature-not-contained"})
+        self.assertIn(f"{integ} does not contain the tip of {feat} (", refuse[0])
+        self.assertIn(f"merge {feat} into {integ}", refuse[0])
+        git(repo, "merge", "-q", "--no-edit", feat)
         self.assertEqual(check.check("integrate", ID, repo)["verdict"], "PASS")
+        # after the integrate merge the feature branch is deleted: nothing left to contain
+        git(repo, "branch", "-qD", feat)
+        self.assertEqual(integrate_gate.drift(repo, ID, "initiative"), [])
+
+    def test_last_wave_next_cuts_the_integrate_branch(self) -> None:
+        line = closeout_lint.after_pass(self.fx.path(ID, "closeout/W2.md"))[0]
+        self.assertIn(f"cut initiative/{ID}-integrate from the tip of feature/{ID} → /open-pr (integrate PR "
+                      f"initiative/{ID}-integrate → develop)", line)
+
+    def test_integrate_next_deletes_the_feature_branch(self) -> None:
+        nxt = check._gate_next("integrate", pm.contract()["nodes"]["integrate"], "release", ID, "initiative",
+                               self.fx.repo)
+        self.assertIn(f"after the merge: delete feature/{ID} (git push origin --delete feature/{ID})", nxt)
 
     def test_shortcut_integrate_on_the_task_pull_request(self) -> None:
         fx = Fixture("shortcut")

@@ -57,7 +57,16 @@ gate**. Looking at papers happens on the branch before you run this skill.
    require `head_ref` and `base_ref` from the handoff: the task branch
    `{kind}/{id}-{task}` → `feature/{id}` (on a shortcut, → the integration
    branch); the closeout branch `{kind}/{id}-W{wave}` → `feature/{id}`;
-   `feature/{id}` → the integration branch.
+   the integrate branch `{kind}/{id}-integrate` → the integration branch.
+   **Integrate PR:** cut `{kind}/{id}-integrate` from the tip of
+   `feature/{id}` (`git fetch origin; git switch -c {kind}/{id}-integrate
+   origin/feature/{id}; git push -u origin {kind}/{id}-integrate`) once the
+   last closeout has merged, and open the pull request from it. Never open
+   `feature/{id}` → the integration branch: the integration branch does not
+   accept it (`branches.roles.integration.accepts`). The integrate branch is
+   unprotected: the drop and any merge of the integration branch are its
+   opener's (or its agent's) commits, and it must keep containing the tip of
+   `feature/{id}` (`gates.integrate.contains`).
 3. Create or update a **ready PR** (title, body from the live artifact).
 4. Apply `apply_labels`; remove `remove_labels` / obsolete projection labels
    per pin. Apply `revise_labels` (`prd/revised`, `spec/revised`,

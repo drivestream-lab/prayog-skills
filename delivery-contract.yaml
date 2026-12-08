@@ -480,7 +480,7 @@ gates:
       rule: feature-tip-contained
       branch: feature
       applies_to: integrate   # the head branch kind it binds (a shortcut task branch has no feature branch)
-      passes: the integrate branch contains the tip of feature/{id} (every commit on feature/{id} is in the head)
+      passes: the integrate branch contains the tip of feature/{id} (every commit on feature/{id} is in the head); once feature/{id} is gone (deleted after the integrate merge, then a repair) there is nothing to contain
       refuses: 'feature-not-contained: {head} does not contain the tip of feature/{id} ({sha}) — merge feature/{id} into {head}, push, and re-run'
     deletes_after_merge: [feature]
     signs: [closeout]

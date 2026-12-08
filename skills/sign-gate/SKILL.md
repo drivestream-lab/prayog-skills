@@ -153,12 +153,22 @@ Refuse a document missing a required section, **naming the gap**:
   With `wave_signoff: label` the wave closes on `wave/accepted` on the wave
   ticket (the accept act), with `none` on the required checks: nothing to sign.
 - integrate: in the service repo run `python3 prayog-skills/scripts/check.py integrate {id}`
-  on the integrate pull request (`feature/{id}` → the integration branch; on a
-  shortcut, the task pull request) and refuse on every finding. It runs
-  `integrate_gate.py`: the drift guard (`feature-behind`: the head branch must
-  contain the integration branch — merge it in and re-run), every wave of the
+  on the integrate pull request (the integrate branch `{kind}/{id}-integrate`,
+  cut from the tip of `feature/{id}`, → the integration branch; on a shortcut,
+  the task pull request) and refuse on every finding. It runs
+  `integrate_gate.py`: the branch checks (`feature-head`: the pull request is
+  from `feature/{id}` itself, which never merges into the integration branch;
+  `integrate-behind`: the integrate branch must contain the integration branch
+  — merge it into the integrate branch and re-run; `feature-not-contained`:
+  the integrate branch must contain the tip of `feature/{id}`, the contract's
+  `gates.integrate.contains` rule `feature-tip-contained`), every wave of the
   work-manifest with its closeout (`missing-closeout`), every closeout clean
   (`closeout-lint`), and the upstream receipt's papers (`undropped-papers`).
+  The drop and any merge of the integration branch are commits on the
+  integrate branch, by its opener or its agent (never the signer):
+  `feature/{id}` takes task and closeout pull requests only. After the merge,
+  delete `feature/{id}` (the integrate branch is deleted on merge; check.py's
+  Next names it).
   Run `receipt.py spec {id}` too (the spec gate's attestation and digests on
   the forge) and, when the repo's `wave_signoff` is `gate`, `receipt.py wave {id}`.
 
@@ -175,7 +185,7 @@ ok (already gone). Do not add a purge skill.
 | `prd` | Every `drop:` path `check.py prd {id}` prints (derived from `drop-at`; `prd_gate.py` refuses): `docs/readiness/{id}/`, a leftover `docs/prd/{id}/` or `docs/outline/{id}.md`, and — when the live PRD's manifest and frontmatter set `supersedes: INIT-…` — the superseded PRD (`superseded-prd`, from the contract's `superseded-drop-at`). **Keep** `docs/prd/{id}.md` until `closure`. |
 | `spec` | Every `drop:` path `check.py spec {id}` prints (`drop-at: spec`; `spec_gate.py` refuses): the grounding folder, `docs/spec/{id}/questions.md` and `docs/spec/{id}/review.md`. **Keep** the spec, the work-manifest, the tests and the ADRs. |
 | `wave` | nothing: the closeout stays on the feature branch until integrate. |
-| `integrate` | Every `drop:` path `check.py integrate {id}` prints (`drop-at: integrate`): first fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/` (`fold_acceptance.py`), then delete `docs/spec/{id}/` (spec, work-manifest, test cases, task records, closeouts) and `tests/acceptance/{id}/`. The attestation digests the closeouts at `facts-head`, before the drop. |
+| `integrate` | On the integrate branch `{kind}/{id}-integrate`: every `drop:` path `check.py integrate {id}` prints (`drop-at: integrate`): first fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/` (`python3 prayog-skills/scripts/fold_acceptance.py {id}`; the area is the work-manifest's `area`), then delete `docs/spec/{id}/` (spec, work-manifest, test cases, task records, closeouts) and `tests/acceptance/{id}/`. The attestation digests the closeouts at `facts-head`, before the drop. |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
 
 ### LEARN clerk (walk-time)
@@ -301,8 +311,10 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     `wave`, `integrate` and `closure`.
 15. **At `wave` and `integrate`:** `check.py wave {id}` / `check.py integrate {id}`
     must print `PASS`. Sign `wave` only when the repo's `wave_signoff` is
-    `gate`. Sign `integrate` only on a head that contains the integration
-    branch (drift guard), with every wave's closeout present and clean.
+    `gate`. Sign `integrate` only on the integrate branch `{kind}/{id}-integrate`
+    (or a shortcut task branch), on a head that contains the integration
+    branch (drift guard) and the tip of `feature/{id}`, with every wave's
+    closeout present and clean.
 
 ## How to run
 

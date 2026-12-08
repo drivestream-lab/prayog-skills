@@ -503,7 +503,7 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
         "sign-gate",
         text,
         ["pr-comment", "autonomy.sign.<gate>.<kind>", "--actor-type human", "--actor-type agent", "--model",
-         "check.py integrate {id}", "check.py wave {id}", "feature-behind", "integrate_decider", "wave_signoff",
+         "check.py integrate {id}", "check.py wave {id}", "integrate-behind", "feature-not-contained", "{kind}/{id}-integrate", "integrate_decider", "wave_signoff",
          "## Repair", "--repair", "records.stop", "adopts the intake", "sub-issues", "bad-supersedes"],
         errors,
         label="rc.8 sign",

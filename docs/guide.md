@@ -62,7 +62,7 @@ artifact.
 | Verify task | whoever verified, not an author | `task/verified` label | removed on any push |
 | Close wave | tech-lead | `/close-wave` | `docs/spec/{id}/closeout/W{wave}.md` (REQ → task PR) on the closeout PR into `feature/{id}` |
 | Accept wave | design-decider | per repo `wave_signoff` | `none`: required checks; `label`: `wave/accepted` on the wave ticket; `gate`: `/sign-gate wave` |
-| Sign integrate / release / closure | decider | `/sign-gate` | attestation (`feature/{id}` → integration at integrate) |
+| Sign integrate / release / closure | decider | `/sign-gate` | attestation (integrate branch `{kind}/{id}-integrate`, cut from the tip of `feature/{id}`, → integration at integrate; the drop is committed on it; `feature/{id}` is deleted after the merge) |
 
 Helpers: `/check-stale`, `/eval-skill`, `/review-learnings`. Forge:
 `/commit-workspace`, `/open-pr`, `/sync-board` (after each step that carries
@@ -119,7 +119,7 @@ Same style for every pull request (prd, spec, task, closeout, integrate):
    `body-from` the live artifact, `includable`. Task, closeout and
    integrate also fill `head_ref` and `base_ref`.
 2. `/commit-workspace` stages **only** `includable`.
-3. `/open-pr` opens a **ready** PR into its base (`feature/{id}` for task and closeout PRs, else the integration branch); `{gate}/revised` only when it updates an existing PR.
+3. `/open-pr` opens a **ready** PR into its base (`feature/{id}` for task and closeout PRs, else the integration branch; the integrate PR is from `{kind}/{id}-integrate`, cut from the tip of `feature/{id}`); `{gate}/revised` only when it updates an existing PR.
    GitHub description is composed from `body-from`. No `pr-body.md` in git.
    A person confirms the prd hop (`authorization: explicit`); the others are
    `automated` (forge nodes: `provider: github`). There is no mark-ready node.

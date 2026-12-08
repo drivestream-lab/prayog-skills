@@ -256,8 +256,10 @@ def after_pass(path: Path) -> list[str]:
                       f"({pm.gate_decider('wave', kind)} team, or an agent autonomy.accept allows) → merge",
              "gate": f"/sign-gate wave {iid} ({pm.gate_decider('wave', kind)}) → merge"}[sign]
     last = wave == max(work_waves(repo, iid), default=wave)
-    then = (f"/open-pr (integrate PR {branch('feature', id=iid)} → {branch('integration')}) → /sign-gate integrate "
-            f"{iid} ({pm.gate_decider('integrate', kind)})") if last else f"/build-task {iid} (software-engineer, wave {wave + 1})"
+    integ = branch("integrate", kind=kind, id=iid)
+    then = (f"cut {integ} from the tip of {branch('feature', id=iid)} → /open-pr (integrate PR {integ} → "
+            f"{branch('integration')}) → /sign-gate integrate {iid} ({pm.gate_decider('integrate', kind)})") \
+        if last else f"/build-task {iid} (software-engineer, wave {wave + 1})"
     line = (f"Next: /commit-workspace → /open-pr (closeout PR {f.get('head_ref')} → {f.get('base_ref')}) → {close} "
             f"→ /sync-board {iid} → {then}")
     return [line] + pm.handoff_line(SKILL, "pass", path)

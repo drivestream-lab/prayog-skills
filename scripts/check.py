@@ -282,11 +282,27 @@ def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: P
         steps = ["commit the drop (the pull request's opener or its agent, never the signer: a commit author "
                  "cannot sign)", f"check.py {node} {iid} --ref <this head>",
                  f"sign on the new head ({pm.gate_decider(node, kind)}; attest.py prints the attestation)"]
+    gone = [_branch_of(b, iid, kind) for b in g.get("deletes_after_merge") or [] if _has_branch(b, iid, kind, repo)]
+    if gone:
+        steps.append("after the merge: delete " + ", ".join(f"{b} (git push origin --delete {b})" for b in gone))
     if (n.get("forge") or {}).get("sync_board"):
         steps.append(f"/sync-board {iid}")
     if nxt and nxt in pm.kind_path(kind):
         steps.append(f"/{nxt} {iid}")
     return "Next: " + " → ".join(steps)
+
+
+def _branch_of(name: str, iid: str, kind: str) -> str:
+    return pm.PLACEHOLDER.sub(lambda m: {"id": iid, "kind": kind}.get(m.group(1), m.group(0)),
+                              pm.contract()["branches"][name])
+
+
+def _has_branch(name: str, iid: str, kind: str, repo: Path) -> bool:
+    """The item's flow has this branch: the feature branch exists on the feature flow only."""
+    if name != "feature":
+        return True
+    import closeout_lint as cl
+    return cl.flow(kind, cl.work_waves(repo, iid)) == "feature"
 
 
 def render_text(r: dict) -> str:
