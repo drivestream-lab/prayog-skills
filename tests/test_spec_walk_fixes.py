@@ -93,5 +93,34 @@ class ConsumerReadsProviderSpecTest(unittest.TestCase):
             self.assertIn(f"borrowed-answer: read {self.PROVIDER!r} is outside the read scope", errs)
 
 
+class LaterTaskUsesAnEarlierCreateTest(unittest.TestCase):
+    """P4: a later task may modify or reference a file an earlier task creates."""
+
+    def task(self, tid: str, files: list[dict], paths: list[str]) -> dict:
+        return {"id": tid, "title": "t", "kind": "feature", "implements": ["REQ-01"], "files": files,
+                "context": {"spec-sections": ["behaviour"], "code-paths": paths},
+                "exit": {"criteria": ["c"], "proof": {"kind": "unit", "command": "pytest"}}}
+
+    def errs(self, work: list[dict]) -> list[str]:
+        wm = {"apiVersion": "prayog/v1", "kind": "WorkManifest", "initiative": FX_ID, "area": "names", "work": work}
+        out, _ = spec_lint.check_work_manifest(wm, FX_ID, SPEC / "fx-api", {"behaviour": ""}, {}, {"REQ-01"})
+        return [e for e in out if e.startswith(("bad-file-action", "thin-context"))]
+
+    def test_earlier_wave_and_earlier_in_the_same_wave(self) -> None:
+        new = "src/app/queue.py"
+        make = self.task("TSK-W1-01", [{"path": new, "action": "create"}], [])
+        same = self.task("TSK-W1-02", [{"path": new, "action": "modify"}], [new])
+        later = self.task("TSK-W2-01", [{"path": new, "action": "modify"}], [new])
+        self.assertEqual(self.errs([{"wave": 1, "tasks": [make, same]}, {"wave": 2, "tasks": [later]}]), [])
+
+    def test_a_task_before_the_create_still_fails(self) -> None:
+        new = "src/app/queue.py"
+        first = self.task("TSK-W1-01", [{"path": new, "action": "modify"}], [new])
+        make = self.task("TSK-W1-02", [{"path": new, "action": "create"}], [])
+        errs = self.errs([{"wave": 1, "tasks": [first, make]}])
+        self.assertTrue(any(e.startswith("bad-file-action: TSK-W1-01 action modify") for e in errs), errs)
+        self.assertTrue(any(e.startswith("thin-context: TSK-W1-01 context path") for e in errs), errs)
+
+
 if __name__ == "__main__":
     unittest.main()
