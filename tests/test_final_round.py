@@ -212,11 +212,12 @@ class HoldTest(unittest.TestCase):
         run = lambda *a: subprocess.run([sys.executable, *a], capture_output=True, text=True, env=env, cwd=repo)  # noqa: E731
         for out in (run(str(ROOT / "scripts" / "task_lint.py"), "plan", ".", SHOP, "TSK-W1-01"),
                     run(str(ROOT / "scripts" / "check.py"), "build-task", SHOP)):
-            self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+            self.assertEqual(out.returncode, 3, out.stdout + out.stderr)
             self.assertTrue(out.stdout.startswith("HELD  example-org/shop-meta#3 carries hold"), out.stdout)
             self.assertNotIn("PASS", out.stdout)
-        j = json.loads(run(str(ROOT / "scripts" / "check.py"), "build-task", SHOP, "--json").stdout)
-        self.assertEqual(j["verdict"], "HELD")
+        out = run(str(ROOT / "scripts" / "check.py"), "build-task", SHOP, "--json")
+        self.assertEqual((out.returncode, json.loads(out.stdout)["verdict"]), (pm.HELD_EXIT, "HELD"))
+        self.assertEqual(pm.HELD_EXIT, 3)
         # only a wave ticket carries hold: the item is not held
         from unittest import mock
         with mock.patch.dict(os.environ, fake_gh(tmp, f"print({json.dumps(hits[:1])!r})")):

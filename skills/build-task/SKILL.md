@@ -53,6 +53,8 @@ Follow these steps in order. They are not advice.
 2. **Hold.** If the item ticket carries the contract's `hold` label (`hold.label`;
    "The labels on the item ticket" in `prayog-skills/references/forge-reads.md`), say the item is
    held and end the run. A hold is a pause, not a stop: no stop comment.
+   `task_lint.py plan` and `check.py` exit 3 with `HELD …` on a held item:
+   that is this case, never a pass.
 3. **Claim.** Check the task ticket's assignee (§ Roles are hats).
 4. **Receipt.** When the task gate's upstream gate (`gates.task.upstream`,
    the spec gate) is on the item's kind path, run

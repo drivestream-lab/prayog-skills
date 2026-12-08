@@ -65,9 +65,9 @@ forge base_ref) and removes the shortcut closeout.
 the flow (feature or the single-task shortcut), the cases and files, and the
 team handle a stop mentions (from the bound teams in .github/prayog/policy.json).
 When the item ticket carries the hold label (read through gh), it prints only
-`HELD  …` and exits 0.
+`HELD  …` and exits 3.
 
-Exit 0 when clean, 1 otherwise, 2 on a usage error. Stdlib only.
+Exit 0 when clean, 1 otherwise, 2 on a usage error, 3 when plan finds the item held. Stdlib only.
 """
 from __future__ import annotations
 
@@ -563,7 +563,7 @@ def main(argv: list[str]) -> int:
         held = pm.item_hold(repo, iid)
         if held:
             print(pm.held_line(held))
-            return 0
+            return pm.HELD_EXIT
         lines, refuse = plan(repo, iid, task, kind)
         print(f"{'FAIL' if refuse else 'PLAN'}  {iid} {task}")
         print("\n".join(lines + [f"REFUSE  {r}" for r in refuse]))

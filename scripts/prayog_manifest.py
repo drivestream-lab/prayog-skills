@@ -1335,6 +1335,9 @@ def item_hold(repo: Path, iid: str) -> str | None:
     return None
 
 
+HELD_EXIT = 3  # check.py and task_lint.py plan on a held item: never 0, so no caller reads a hold as PASS
+
+
 def held_line(where: str) -> str:
     """What a script prints, alone, for a held item (stop.md: a hold is a pause, not a stop)."""
     return (f"HELD  {where} — a hold is a pause: nothing is checked or planned, no stop comment; whoever set "

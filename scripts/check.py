@@ -40,9 +40,9 @@ JSON (schema_version 1):
 
 When the item ticket carries the hold label (read through gh; contract
 `hold`), nothing is checked: it prints only `HELD  …` (JSON: verdict HELD,
-`held`) and exits 0.
+`held`) and exits 3.
 
-Exit 0 on PASS or HELD, 1 on FAIL, 2 on a usage error. Stdlib only.
+Exit 0 on PASS, 1 on FAIL, 2 on a usage error, 3 on HELD (a pause: never read it as PASS). Stdlib only.
 """
 from __future__ import annotations
 
@@ -431,7 +431,7 @@ def main(argv: list[str]) -> int:
     if held:
         print(json.dumps({"schema_version": SCHEMA_VERSION, "node": node, "id": iid, "verdict": "HELD",
                           "held": held, "findings": []}, indent=2) if as_json else pm.held_line(held))
-        return 0
+        return pm.HELD_EXIT
     tmp, kind = None, None
     try:
         if opts.get("--ref"):
