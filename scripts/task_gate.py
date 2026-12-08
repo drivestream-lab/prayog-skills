@@ -16,9 +16,9 @@ the `gh pr view --json number,headRefName,baseRefName,headRefOid,isDraft,
 author,labels,commits,reviews,files` object plus `labelEvents` (the
 issue timeline's labeled / unlabeled / head_ref_force_pushed events as
 {event, label, actor, created_at}); each commit may add `parents` (a count)
-and `committer` ({login}), which the forge read adds from GraphQL (without
-them a commit is never a web-flow "Update branch" merge, so its author
-counts). check.py and walk_check.py pass the
+`committer` ({login, name, email}) and `github_signed`, which the forge
+read adds from GraphQL (without them a commit is never a merge GitHub
+committed and signed, so its author counts). check.py and walk_check.py pass the
 same through the environment: PRAYOG_PR_JSON=FILE or PRAYOG_PR=N.
 
 Levels are cumulative (task_gates.levels.<level>.needs):
@@ -42,7 +42,7 @@ Refuses:
                                no label event names who applied it
   not-independent              the verifier or the approver is an author (the opener, or a
                                commit's git author or committer, merge commits included
-                               except a web-flow "Update branch" merge; never a
+                               except one GitHub committed; never a
                                Co-Authored-By co-author) where independence applies
   verifier-not-allowed / reviewer-not-allowed
                                an agent where autonomy says human, or a verifier outside
@@ -104,12 +104,12 @@ def fetch(repo: Path, pr: str | None) -> tuple[dict | None, str]:
             events.append({"event": e["event"], "label": (e.get("label") or {}).get("name"),
                            "actor": (e.get("actor") or {}).get("login"), "created_at": e.get("created_at")})
     facts["labelEvents"] = events
-    # gh's commits carry no parents or committer; the independence rule needs both (attest.authors)
+    # gh's commits carry no parents, committer or signature; the independence rule needs them (attest.authors)
     gql = {c["oid"]: c for c in (attest.read_pr(repo, str(facts["number"])) or {}).get("commits") or []}
     for cm in facts.get("commits") or []:
         g = gql.get(cm.get("oid"))
         if g:
-            cm["parents"], cm["committer"] = g["parents"], g["committer"]
+            cm["parents"], cm["committer"], cm["github_signed"] = g["parents"], g["committer"], g["github_signed"]
     return facts, ""
 
 

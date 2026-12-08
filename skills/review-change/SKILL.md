@@ -56,7 +56,8 @@ Follow these steps in order. They are not advice.
    say the item is held and end the run.
 3. **Independence.** Read the pull request's opener and commit authors,
    merge commits included (a conflict resolution makes its author an author;
-   only a web-flow "Update branch" merge does not). If you are one of them,
+   only a merge GitHub committed and signed, by its merge or "Update
+   branch" button, does not). If you are one of them,
    refuse `not-independent` (§ Roles are hats).
 4. **Receipt.** When the spec gate is on the item's kind path, run
    `python3 prayog-skills/scripts/receipt.py spec {id}`. A refusal is a stop

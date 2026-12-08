@@ -28,6 +28,10 @@ class AttestTest(unittest.TestCase):
         try:
             repo = tmp / "hello-api"
             shutil.copytree(FX / "spec-lane" / "base" / "fx-api", repo)
+            (repo / ".github" / "prayog").mkdir(parents=True)
+            (repo / ".github" / "prayog" / "policy.json").write_text(  # attest.py reads the spec signers here
+                '{"gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider", "builder", "merger"], '
+                '"attesters": []}}}')
             g = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
             g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t")
             g("remote", "add", "origin", "https://github.com/acme/hello-api.git")
@@ -104,7 +108,9 @@ def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.
     gql = {"headRefOid": pr.get("headRefOid"), "isDraft": pr.get("isDraft"), "author": pr.get("author"),
            "commits": {"nodes": [{"commit": {"oid": c.get("oid"), "parents": {"totalCount": c.get("parents", 1)},
                                               "authors": {"nodes": [user(a) for a in c.get("authors") or []]},
-                                              "committer": user(c.get("committer"))}}
+                                              "committer": user(c.get("committer")),
+                                              "signature": {"isValid": bool(c.get("github_signed")),
+                                                            "wasSignedByGitHub": bool(c.get("github_signed"))}}}
                                  for c in pr.get("commits") or []]}}
     (bin_dir / "pr.json").write_text(json.dumps({"data": {"repository": {"pullRequest": gql}}}))
     gh = bin_dir / "gh"

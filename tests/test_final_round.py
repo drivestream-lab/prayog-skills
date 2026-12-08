@@ -34,7 +34,7 @@ MERGE = "4444444444444444444444444444444444444444"
 def merge_commit(committer: str, author: str = "qa-b") -> dict:
     """A merge commit on the task pull request (two parents) between its two commits."""
     return {"oid": MERGE, "committedDate": "2026-12-07T09:15:00Z", "parents": 2,
-            "authors": [{"login": author}], "committer": {"login": committer}}
+            "authors": [{"login": author}], "committer": {"login": committer}, "github_signed": committer == "web-flow"}
 
 
 def fake_gh(tmp: Path, script: str) -> dict:
@@ -66,7 +66,8 @@ class MergeAuthorsTest(unittest.TestCase):
 
     def test_the_contract_counts_merge_commits_but_web_flow(self) -> None:
         ind = pm.contract()["independence"]
-        self.assertEqual((ind["merge_commits"], ind["merge_exempt_committers"]), ("count", ["web-flow"]))
+        self.assertEqual((ind["merge_commits"], ind["merge_exempt_committers"]), ("count", ["web-flow", "noreply@github.com"]))
+        self.assertEqual(ind["merge_exempt_requires"], "github-signature")
         pr = {"author": {"login": "dev-c"}, "commits": [merge_commit("qa-b")]}
         self.assertEqual(attest.authors(pr), {"dev-c", "qa-b"})
         pr["commits"] = [merge_commit("web-flow", author="qa-b")]
@@ -93,6 +94,9 @@ class MergeAuthorsTest(unittest.TestCase):
     def test_attest_refuses_a_signer_who_made_a_merge_commit(self) -> None:
         repo = self.tmp / "fx-api"
         shutil.copytree(ROOT / "tests" / "fixtures" / "spec-lane" / "base" / "fx-api", repo)
+        (repo / ".github" / "prayog").mkdir(parents=True)
+        (repo / ".github" / "prayog" / "policy.json").write_text(  # attest.py reads the spec signers here
+            '{"gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider"], "attesters": []}}}')
         git(repo, "init", "-q")
         git(repo, "remote", "add", "origin", "https://github.com/acme/fx-api.git")
         git(repo, "add", "-A"); git(repo, "commit", "-qm", "facts")
@@ -106,7 +110,7 @@ class MergeAuthorsTest(unittest.TestCase):
         out = run(pr)
         self.assertEqual(out.returncode, 1, out.stdout)
         self.assertIn("decider is among pull request #8's authors", out.stdout)
-        pr["commits"][1] = merge | {"committer": {"login": "web-flow"}}
+        pr["commits"][1] = merge | {"committer": {"login": "web-flow"}, "github_signed": True}
         out = run(pr)
         self.assertEqual(out.returncode, 0, out.stdout)
 
@@ -120,6 +124,7 @@ class MergeAuthorsTest(unittest.TestCase):
             "headRefOid": view["headRefOid"], "isDraft": False, "author": {"login": "dev-c"},
             "commits": {"nodes": [{"commit": {"oid": c["oid"], "parents": {"totalCount": 2 if c["oid"] == MERGE else 1},
                                               "authors": {"nodes": [{"user": {"login": c["authors"][0]["login"]}}]},
+                                              "signature": {"isValid": True, "wasSignedByGitHub": c["oid"] == MERGE},
                                               "committer": {"user": {"login": "web-flow" if c["oid"] == MERGE
                                                                      else c["authors"][0]["login"]}}}}
                                   for c in view["commits"]]}}}}}
@@ -137,7 +142,7 @@ else: sys.exit(1)""")
             facts, why = task_gate.fetch(self.repo, "31")
         self.assertEqual(why, "")
         m = next(c for c in facts["commits"] if c["oid"] == MERGE)
-        self.assertEqual((m["parents"], m["committer"]), (2, {"login": "web-flow"}))
+        self.assertEqual((m["parents"], m["committer"]["login"]), (2, "web-flow"))
         self.assertNotIn("qa-b", attest.authors(facts))  # the "Update branch" merge: qa-b may verify
 
 

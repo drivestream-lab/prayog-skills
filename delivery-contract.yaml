@@ -657,9 +657,17 @@ task_gates:
 # commits included: a merge commit can carry a hand conflict resolution or any
 # other change, so whoever makes one is an author (GitHub natively blocks only
 # the opener, so the evaluator checks the rest). The one exception
-# (`merge_exempt_committers`): a merge commit (two or more parents) whose
-# committer is GitHub's `web-flow`, which is what the "Update branch" button
-# makes; neither its author nor its committer counts. Detecting a clean merge
+# (`merge_exempt_committers`): a merge commit (two or more parents) that
+# GitHub itself committed — its "Merge pull request" and "Update branch"
+# buttons; neither its author nor its committer counts. Each entry matches the
+# committer's login or its git email, case-insensitively: REST reports such a
+# commit's committer as login `web-flow`; GraphQL returns no committer user
+# for it, only the git identity `GitHub <noreply@github.com>`. Anyone can
+# write that identity into a local commit, so the merge must also carry
+# GitHub's signature (`merge_exempt_requires: github-signature`: GraphQL
+# signature.isValid and signature.wasSignedByGitHub both true; REST
+# verification.verified with GitHub's key). An unsigned merge, or one signed
+# by anyone else, counts (fail closed). Detecting a clean merge
 # (its tree equals a clean merge of its parents) so that other clean merges are
 # exempt too is rc.9 (prayog-skills#175); until then every other merge commit
 # counts. A Co-Authored-By trailer never makes an author: GitHub lists the git
@@ -670,7 +678,8 @@ independence:
   per: task
   authors: [opener, commit-authors, commit-committers]
   merge_commits: count
-  merge_exempt_committers: [web-flow]
+  merge_exempt_committers: [web-flow, noreply@github.com]
+  merge_exempt_requires: github-signature
   not_authors: [co-authors]
   reviewer: not-an-author
   verifier: not-an-author
@@ -1251,7 +1260,7 @@ github:
       applies_to: [prd, spec, wave, integrate, release, rollout, closure, harness]
       posted_by: policy
       reads: [reviews, attestations, commits, files, policy-json, audit-findings]
-      passes: for a gate that signs nothing (signs empty), an approval on the current head by a decider of the gate (policy.json gates.<gate>.deciders); for a gate that signs artifacts, an accepted attestation (records.attestation.accept, digests included) posted by a decider in its Approve review on the current head or by an agent autonomy.sign allows; guarded_paths met; the upstream receipt is present; and no open policy-audit finding on the head branch (for an integrate head, on the feature branch it contains)
+      passes: for a gate that signs nothing (signs empty), an approval on the current head by a decider of the gate (policy.json gates.<gate>.deciders); for a gate that signs artifacts, an accepted attestation (records.attestation.accept, digests included) posted by a decider in its Approve review on the current head or by an agent autonomy.sign allows; guarded_paths met; the upstream receipt is present; no path the gate drops (policy.json gates.<gate>.drops, resolved for the item) exists at the head (refusal undropped-papers — commit the drop, then sign); and no open policy-audit finding on the head branch (for an integrate head, on the feature branch it contains)
     policy-audit:
       applies_to: [integration, feature]   # pushes it audits
       posted_by: [policy-audit, policy]

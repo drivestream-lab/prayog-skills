@@ -84,12 +84,12 @@ class ReceiptQueryTest(unittest.TestCase):
                       "reviews", "comments"):
             self.assertIn(field, pr)
         commit = pr["commits"]["nodes"]["commit"]
-        self.assertEqual(set(commit), {"oid", "parents", "authors", "committer"})
+        self.assertEqual(set(commit), {"oid", "parents", "authors", "committer", "signature"})
         self.assertIn("editor", pr["reviews"]["nodes"])
         self.assertEqual(set(selections(attest.PR_Q)["query"]["repository"]["pullRequest"]),
                          {"headRefOid", "isDraft", "author", "commits"})
         with self.assertRaises(ValueError):  # the shipped bug: one brace too many after committer{…}
-            selections(receipt.VIEW_Q.replace("committer{user{login}}}}}", "committer{user{login}}}}}}"))
+            selections(receipt.VIEW_Q.replace("signature{isValid wasSignedByGitHub}}}}", "signature{isValid wasSignedByGitHub}}}}}"))
 
     def test_view_through_a_gh_that_parses_the_query(self) -> None:
         answer = {"data": {"repository": {"pullRequest": {
@@ -113,7 +113,7 @@ class ReceiptQueryTest(unittest.TestCase):
                 pr = receipt.view(repo, 28)
                 self.assertEqual((pr["number"], pr["headRefName"]), (28, f"initiative/{ID}-integrate"))
                 # a parse error is loud, never "no pull request" (that read as missing-receipt everywhere)
-                bad = receipt.VIEW_Q.replace("committer{user{login}}}}}", "committer{user{login}}}}}}")
+                bad = receipt.VIEW_Q.replace("signature{isValid wasSignedByGitHub}}}}", "signature{isValid wasSignedByGitHub}}}}}")
                 with mock.patch.object(receipt, "VIEW_Q", bad), self.assertRaises(receipt.GraphQLError):
                     receipt.view(repo, 28)
                 out = subprocess.run([sys.executable, str(ROOT / "scripts" / "receipt.py"), "spec", ID,
@@ -180,11 +180,11 @@ class KindAfterTheDropTest(unittest.TestCase):
     def test_attest_after_the_drop_needs_no_kind(self) -> None:
         pr = {"headRefOid": self.head, "isDraft": False, "author": {"login": "agent-bot"}, "commits": []}
         out = fake_gh_run(self.tmp, pr, 0, "integrate", ID, "--pr", "28", "--facts-ref", self.facts,
-                          "--signer", "decider", "--actor-type", "human", "--repo", str(self.repo))
+                          "--signer", "release-lead", "--actor-type", "human", "--repo", str(self.repo))
         self.assertNotIn("unknown-kind", out.stdout)
         self.assertIn("add --upstream", out.stdout)  # the one flag it still needs, named
         out = fake_gh_run(self.tmp, pr, 0, "integrate", ID, "--pr", "28", "--facts-ref", self.facts,
-                          "--signer", "decider", "--actor-type", "human", "--repo", str(self.repo),
+                          "--signer", "release-lead", "--actor-type", "human", "--repo", str(self.repo),
                           "--upstream", f"acme/shop-api#7@{self.facts}")
         self.assertEqual(out.returncode, 0, out.stdout)
         self.assertIn("  kind: initiative", out.stdout)

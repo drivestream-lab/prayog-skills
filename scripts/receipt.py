@@ -123,7 +123,7 @@ LIST_Q = ("query($o:String!,$r:String!){repository(owner:$o,name:$r){pullRequest
           "orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title headRefName mergedAt}}}}")
 VIEW_Q = ("query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){"
           "number title state mergedAt headRefOid headRefName author{login} "
-          "commits(first:100){nodes{commit{oid parents{totalCount} authors(first:20){nodes{user{login}}} committer{user{login}}}}} "
+          "commits(first:100){nodes{commit{oid parents{totalCount} authors(first:20){nodes{user{login}}} committer{name email user{login}} signature{isValid wasSignedByGitHub}}}} "
           "reviews(last:100){nodes{author{login} body state submittedAt editor{login} commit{oid}}} "
           "comments(last:100){nodes{author{login} body createdAt editor{login}}}}}}")
 
@@ -179,14 +179,22 @@ def gate_rule(pol: dict, gate: str, kind: str) -> dict:
     return rule
 
 
-def allowed(pol: dict, act: str, kind: str, login: str, gate: str) -> bool:
-    """An agent identity acts only where autonomy lets an agent do the act; people always may (policy-gate)."""
-    if login not in {a.lower() for a in pol.get("agents") or []}:
-        return True
+def autonomy(pol: dict, act: str, kind: str, gate: str) -> str:
+    """human | agent: who may do the act for this gate and kind (policy.json autonomy; sign is keyed by gate,
+    then kind; '*' and then human when unset)."""
     rule = (pol.get("autonomy") or {}).get(act) or {}
     if any(isinstance(v, dict) for v in rule.values()):
         rule = rule.get(gate) or rule.get("*") or {}
-    return str(rule.get(kind, rule.get("*", "human"))) == "agent"
+    return str(rule.get(kind, rule.get("*", "human")))
+
+
+def is_agent(pol: dict, login: str) -> bool:
+    return login.lower() in {a.lower() for a in pol.get("agents") or []}
+
+
+def allowed(pol: dict, act: str, kind: str, login: str, gate: str) -> bool:
+    """An agent identity acts only where autonomy lets an agent do the act; people always may (policy-gate)."""
+    return not is_agent(pol, login) or autonomy(pol, act, kind, gate) == "agent"
 
 
 def _login(post: dict, key: str = "author") -> str:
