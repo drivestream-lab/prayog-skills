@@ -65,7 +65,9 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
    replies in chat**; never call a question tool (`picker-call`). **Do not write the log in a question turn**:
    the question and the answer are written to the log together, in the turn
    that receives the answer (`log-before-answer`). Only when the person
-   pauses the interview are open questions written with an empty answer.
+   pauses the interview are open questions written with an empty answer
+   (`ask.py record LOG --open`); the next run asks them in chat, one per
+   turn, and the answer fills the open question in place.
 4. **End your turn after the question**, and wait for the answer. Do not
    write the artifact in the same turn as a question.
 5. **On the answer:** restate it in one sentence, record it in the skill's

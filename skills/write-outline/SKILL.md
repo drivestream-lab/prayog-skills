@@ -54,8 +54,9 @@ Follow these steps in order. They are not advice.
 
 **Pausing.** If the PM must leave before all answers are in, you may write
 the outline with `status: questions-open` in its frontmatter, the open
-questions with empty `answer`, and stop. `write-prd` refuses it until every
-answer is filled and the status line is removed.
+questions with empty `answer`, and stop. The next `/write-outline` run asks
+the open questions in chat, one per turn, fills each answer and removes the
+status line; `write-prd` refuses the outline until then.
 
 ### Read scope
 

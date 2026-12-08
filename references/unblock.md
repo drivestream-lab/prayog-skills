@@ -7,10 +7,10 @@ one-line way out. `walk_check.py spec {id}` names the state and prints the
 | State | Detected by | Owner | Unblock |
 |---|---|---|---|
 | **no approved PRD** | no `docs/grounding/{id}/prd.md`; `ungrounded-prd` | product-manager, tech-lead | merge the PRD on meta, or give `/ground-prd` the merged pull request |
-| **waiting on the PM** | `needs-input`; an empty blocking `answer` in `docs/grounding/{id}/questions.md` | product-manager | answer, then re-run `/ground-prd` — it resumes at the first unanswered question |
+| **waiting on the PM** | `needs-input`; an empty blocking `answer` in `docs/grounding/{id}/questions.md` | product-manager | re-run `/ground-prd` — it asks the open questions in chat, one per turn, from the first unanswered |
 | **the PRD must change first** | outcome `prd-findings` | product-manager (meta repo) | `/write-prd revise-live`, then `/ground-prd` here |
 | **the PRD changed after grounding** | `stale-prd` | tech-lead | re-run `/ground-prd`, then the lane from there |
-| **waiting on the tech lead** | an empty blocking `answer` in `docs/spec/{id}/questions.md` | tech-lead | answer, then re-run `/write-spec` — it resumes |
+| **waiting on the tech lead** | an empty blocking `answer` in `docs/spec/{id}/questions.md` | tech-lead | re-run `/write-spec` — it asks the open questions in chat, one per turn |
 | **the review loop does not converge** | `round` at the cap with findings | tech-lead (accepted risks: + design-decider) | the escalation question (`escalation.md`): accept / extend once / upstream / stop |
 | **a product decision in the spec** | review `back-to-pm` | product-manager | `/write-prd revise-live`, then `/ground-prd` |
 | **a finding the agent cannot fix** | the same lint finding in two runs | tech-lead | make it an engineering item with a decision, or fix the repo |

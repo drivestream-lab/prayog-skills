@@ -75,9 +75,10 @@ Follow these steps in order. They are not advice.
    every finding; then ask the next
    question **with the full body again**, exactly like Q1 — body in your
    reply, **End your turn**. Q2 and every later question carry the same full
-   body as Q1 (`short-question`). **One question per turn**: never two questions in one message. Cap 10. If the PM pauses, record the open
-   questions with an empty `answer` (`ask.py record`) and stop
-   (`answer-questions`); the next run asks them in chat, one per turn.
+   body as Q1 (`short-question`). **One question per turn**: never two questions in one message. Cap 10. If the PM pauses, record each open
+   question with `ask.py record docs/readiness/{id}/questions.md --open`
+   (empty `answer`) and stop (`answer-questions`); the next run asks them in
+   chat, one per turn, and its answer fills the open question in place.
 6. **Red team** — only when the latest candidate is the only one, it is
    handover yes, and the PM has not decided to skip it (§ Red team).
 7. **Recommend** the next step with **numbered** reasons (§ Next step).

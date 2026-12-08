@@ -9,6 +9,14 @@ and its why, ids named), appends it to the log in the persisted shape and
 runs questions_lint on the log.
 
   ask.py record LOG < answered.md
+  ask.py record LOG --open < asked.md   (a pause: the question was asked and
+                                         not yet answered; the meta block has
+                                         no answer)
+
+A pause records each open question with an empty answer (--open). The next
+run asks it again in chat, one question per turn, and records the answer the
+usual way: an answered question whose text matches an open one in the log
+fills that question in place (same number) instead of adding a new one.
 
 The meta block, after the body:
   <!-- meta
@@ -147,19 +155,36 @@ def persisted(q: dict, n: int) -> str:
 {extra}"""
 
 
+def open_block(log: Path, q: dict) -> re.Match | None:
+    """The log's open (unanswered) block that asks the same question, or None."""
+    if not log.is_file():
+        return None
+    text = log.read_text(encoding="utf-8")
+    for b in pm.question_blocks(text):
+        if pm.blank(b["fields"].get("answer", "")) and b["fields"].get("question") == cell(q.get("question", "")):
+            return re.search(rf"^##\s+{b['id']}\b.*?(?=^##\s+Q\d+\b|\Z)", text, re.M | re.S)
+    return None
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) < 3 or argv[1] != "record" or any(a in ("-h", "--help") for a in argv[1:]):
+    args = [a for a in argv[1:] if a != "--open"]
+    is_open = "--open" in argv[1:]
+    if len(args) < 2 or args[0] != "record" or any(a in ("-h", "--help") for a in args):
         print(__doc__)
         return 2
-    log = Path(argv[2])
+    log = Path(args[1])
     q, errs = parse(sys.stdin.read())
     if log.is_file():
         q.setdefault("lane", pm.frontmatter(log.read_text(encoding="utf-8")).get("lane") or "")
-    n = next_id(log)
+    resume = None if errs or is_open else open_block(log, q)
+    n = int(resume.group(0)[4:].split()[0]) if resume else next_id(log)
     if not errs:
         errs = check(q, n, BODY + META)
-    if pm.blank(str(q.get("answer", ""))):
-        errs.append("missing: answer in the meta block (record only an answered question)")
+    if is_open and not pm.blank(str(q.get("answer", ""))):
+        errs.append("bad-field: --open records an unanswered question; drop the answer, or record without --open")
+    if not is_open and pm.blank(str(q.get("answer", ""))):
+        errs.append("missing: answer in the meta block (record only an answered question; on a pause, "
+                    "record the open question with --open)")
     if q.get("answered-by") and q["answered-by"] not in pm.answered_by():
         errs.append(f"bad-field: answered-by is one of {', '.join(pm.answered_by())}")
     if not errs:
@@ -173,10 +198,15 @@ def main(argv: list[str]) -> int:
             print(f"      {e}")
         return 1
     text = log.read_text(encoding="utf-8") if log.is_file() else f"# Questions — {log.parent.name}\n\n"
-    sep = "" if text.endswith("\n\n") else ("\n" if text.endswith("\n") else "\n\n")
-    log.write_text(text + sep + persisted(q, n), encoding="utf-8")
+    if resume:
+        tail = "\n" if resume.end() < len(text) else ""
+        log.write_text(text[:resume.start()] + persisted(q, n) + tail + text[resume.end():], encoding="utf-8")
+    else:
+        sep = "" if text.endswith("\n\n") else ("\n" if text.endswith("\n") else "\n\n")
+        log.write_text(text + sep + persisted(q, n), encoding="utf-8")
     lerrs = questions_lint.lint(log)
-    print(("FAIL  " if lerrs else "PASS  ") + f"recorded Q{n} in {log}")
+    what = "answered open" if resume else "recorded open" if is_open else "recorded"
+    print(("FAIL  " if lerrs else "PASS  ") + f"{what} Q{n} in {log}")
     for e in lerrs:
         print(f"      {e}")
     return 1 if lerrs else 0

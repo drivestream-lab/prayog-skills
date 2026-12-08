@@ -794,6 +794,21 @@ def prove_claude_frontmatter(name: str, text: str, errors: list[str]) -> None:
         fail(f"{name}: v3 skill must not require .cursor/rules", errors)
 
 
+OFF_PATH = re.compile(r"answers? (now )?in `?questions\.md|empty answers and stop|edit `questions\.md`|"
+                      r"answer, then re-run", re.I)
+
+
+def prove_one_question_path(name: str, text: str, errors: list[str]) -> None:
+    """One question path everywhere: ask in chat, one question per turn, record with ask.py; a pause
+    records the open questions (ask.py record --open) for the next run to ask in chat."""
+    m = OFF_PATH.search(text)
+    if m:
+        fail(f"{name}: '{m.group(0)}' — the person answers in chat, never in questions.md "
+             f"(one question per turn, ask.py record)", errors)
+    if "ask.py" in text and "record" in text and "One question per turn" in text and "--open" not in text:
+        fail(f"{name}: a pause records the open questions with ask.py record --open", errors)
+
+
 def prove_stamp(name: str, text: str, errors: list[str]) -> None:
     if not has_ci(text, "skill"):
         fail(f"{name}: missing stamp field skill", errors)
@@ -840,6 +855,9 @@ def main() -> int:
         prove_asks_cite_the_module(skill_name, skill_text, errors)
         prove_followups_keep_the_body(skill_name, skill_text, errors)
         prove_one_renderer(skill_name, skill_text, errors)
+        prove_one_question_path(skill_name, skill_text, errors)
+    for ref in sorted((ROOT / "references").glob("*.md")):
+        prove_one_question_path(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
     if "write-prd" in texts:
         prove_write_prd_baton(texts["write-prd"], errors)
     if "write-spec" in texts:
