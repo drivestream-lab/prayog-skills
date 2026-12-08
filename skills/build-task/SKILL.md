@@ -152,7 +152,9 @@ marks the stop record `resolved` and continues where it stopped.
 Read only: this task's entry in `docs/spec/{id}/manifest.yaml`, the spec
 sections and ADRs its `context` names (`docs/spec/{id}/spec.md`), the cases
 that cover it in `docs/spec/{id}/test-cases.md`, its declared files and
-`code-paths`, `tests/`, `.harness/profile.yaml`, `.github/prayog/policy.json`,
+`code-paths`, the files the item's earlier tasks create (every task of an
+earlier wave and every task it `depends_on`, transitively: they are merged
+on `feature/{id}`, and the conventions they set are yours to follow), `tests/`, `.harness/profile.yaml`, `.github/prayog/policy.json`,
 `AGENTS.md` and `README.md`. Never another task's record, other items'
 specs, chat or agent transcripts, or the skills repo's `tests/`
 (`borrowed-answer`). Run the validators; do not read their source. Declare

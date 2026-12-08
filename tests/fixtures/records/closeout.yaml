@@ -7,3 +7,5 @@ tasks:
   - { task: TSK-W1-01, pull-request: 31, merged: true, coded: { actor: "shop-agent[bot]", actor-type: agent }, reviewed: { actor: arjun, actor-type: human }, verified: { actor: priya, actor-type: human } }
   - { task: TSK-W1-02, pull-request: 32, merged: true, coded: { actor: "shop-agent[bot]", actor-type: agent }, reviewed: { actor: "shop-agent[bot]", actor-type: agent }, verified: { actor: priya, actor-type: human } }
 risks: ["cache cold start: the first suggest call after a deploy is slow"]
+learnings:
+  - { id: LEARN-1, source-event: review-findings, artifact: docs/spec/INIT-SHOP-012/tasks/TSK-W1-02.md, skill: build-task, skill-version: 3.0.0-rc.8, category: skill, evidence: "REQ-03 blocking: no test for the cache expiry", human-artifact: "https://github.com/example-org/shop-api/pull/32#pullrequestreview-1" }

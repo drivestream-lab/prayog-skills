@@ -748,6 +748,9 @@ nodes:
       findings: build-task
       failed: stop
 
+  # the integrate pull request: the integrate branch `{kind}/{id}-integrate`,
+  # cut from the tip of feature/{id}, into the integration branch (the
+  # feature branch never merges into it itself; contract branches)
   integrate-pr-action:
     type: external-action
     owner: engineering

@@ -177,6 +177,85 @@ class TaskLintTest(Base):
         self.assertIn("unknown-commit", codes(found))
 
 
+    # --- #167: read scope, case tests, the proof, later modifies ---------------------------------
+
+    def edit_work_manifest(self, fn) -> None:
+        wm = self.repo / "docs" / "spec" / ID / "manifest.yaml"
+        doc = json.loads(wm.read_text(encoding="utf-8"))
+        fn(doc)
+        wm.write_text(json.dumps(doc, indent=2), encoding="utf-8")
+
+    def test_read_scope_includes_files_earlier_tasks_create(self) -> None:
+        self.edit_work_manifest(lambda d: d["work"].append({"wave": 2, "tasks": [{
+            "id": "TSK-W2-01", "title": "ranking", "kind": "feature", "implements": ["REQ-03"],
+            "files": [{"path": "src/api/rank.py", "action": "create"}], "context": {"spec-sections": ["behaviour"]},
+            "depends_on": [], "exit": {"criteria": ["x"], "proof": {"kind": "unit", "command": "x", "expected": "x"}}}]}))
+        self.assertEqual(task_lint.earlier_creates(self.repo, ID, "TSK-W1-02"), ["src/api/suggest.py"])
+        self.assertEqual(task_lint.earlier_creates(self.repo, ID, "TSK-W2-01"), ["src/api/cache.py", "src/api/suggest.py"])
+        self.assertEqual(task_lint.earlier_creates(self.repo, ID, "TSK-W1-01"), [])
+        # TSK-W1-01 has no earlier task: reading what a later task creates is borrowed
+        self.edit_manifest(lambda m: m["read"].append("src/api/cache.py"))
+        self.assertIn("borrowed-answer", codes(task_lint.lint(self.record())))
+
+    def test_a_later_task_reads_an_earlier_tasks_file(self) -> None:
+        # TSK-W1-02 depends on TSK-W1-01, which creates src/api/suggest.py: in its read scope without a code-path
+        self.edit_work_manifest(lambda d: d["work"][0]["tasks"][1]["context"].update({"code-paths": []}))
+        rec = self.repo / "docs" / "spec" / ID / "tasks" / "TSK-W1-02.md"
+        text = self.record().read_text(encoding="utf-8").replace("TSK-W1-01", "TSK-W1-02")
+        rec.write_text(text, encoding="utf-8")
+        self.edit_manifest(lambda m: m.update(read=["src/api/suggest.py"]), rel=f"docs/spec/{ID}/tasks/TSK-W1-02.md")
+        found = task_lint.lint(rec)
+        self.assertFalse([f for f in found if f.startswith("borrowed-answer")], found)
+
+    def test_a_later_task_modifies_a_file_an_earlier_task_creates(self) -> None:
+        """A page an earlier task creates may be modified by a later one: spec_lint accepts the manifest
+        and task_lint the record, with no task-scope deviation."""
+        import spec_lint
+        self.edit_work_manifest(lambda d: d["work"][0]["tasks"][1]["files"].append(
+            {"path": "src/api/suggest.py", "action": "modify"}))
+        (self.repo / "src" / "api" / "suggest.py").unlink()  # spec time: TSK-W1-01 has not built it yet
+        wm = json.loads((self.repo / "docs" / "spec" / ID / "manifest.yaml").read_text(encoding="utf-8"))
+        errs, _ = spec_lint.check_work_manifest(wm, ID, self.repo, {"behaviour": "", "interfaces": ""}, {},
+                                                {"REQ-01", "REQ-02", "REQ-03"})
+        self.assertFalse([e for e in errs if "suggest.py" in e], errs)
+        # build time: TSK-W1-02's record lists the earlier task's file; no deviation, no out-of-scope-file
+        rec = self.repo / "docs" / "spec" / ID / "tasks" / "TSK-W1-02.md"
+        rec.write_text(self.record().read_text(encoding="utf-8").replace("TSK-W1-01", "TSK-W1-02"), encoding="utf-8")
+        self.edit_manifest(lambda m: m.update(files=["src/api/cache.py", "src/api/suggest.py"] + m["files"][2:]),
+                           rel=f"docs/spec/{ID}/tasks/TSK-W1-02.md")
+        found = task_lint.lint(rec)
+        self.assertFalse([f for f in found if f.startswith("out-of-scope-file")], found)
+
+    def test_named_case_test_function_must_exist(self) -> None:
+        self.edit_manifest(lambda m: m["cases"][0].update(
+            test=f"tests/acceptance/{ID}/test_suggest.py::test_nope"))
+        found = task_lint.lint(self.record())
+        self.assertIn("unknown-case-test", codes(found))
+        self.assertTrue(any("'test_nope'" in f for f in found), found)
+
+    def test_vitest_titles_and_parametrize_ids_count_as_defined(self) -> None:
+        js = 'describe("ordering page", () => {\n  it("TCS-01 shows the menu", () => {});\n});\n'
+        self.assertTrue(task_lint.defines_test(js, "TCS-01 shows the menu"))
+        self.assertTrue(task_lint.defines_test(js, "ordering page"))
+        self.assertTrue(task_lint.defines_test("def test_tcs_01(x):\n", "test_tcs_01[a-b]"))
+        self.assertFalse(task_lint.defines_test(js, "TCS-02 hides it"))
+
+    def test_proof_filter_must_select_each_case_test(self) -> None:
+        test = f"tests/acceptance/{ID}/test_suggest.py::test_tcs_01_prefix_returns_matches"
+        self.assertIsNone(task_lint.proof_misses("pytest -k suggest", test, self.repo))  # the file name matches
+        self.assertIsNone(task_lint.proof_misses("pytest -k 'tcs_01 or tcs_02'", test, self.repo))
+        self.assertIn("does not select", task_lint.proof_misses("pytest -k order", test, self.repo))
+        self.assertIn("does not select", task_lint.proof_misses("pytest -k 'suggest and not prefix'", test, self.repo))
+        self.assertIsNone(task_lint.proof_misses(f"pytest tests/acceptance/{ID}/", test, self.repo))
+        (self.repo / "tests" / "unit").mkdir()
+        self.assertIn("do not include", task_lint.proof_misses("pytest tests/unit", test, self.repo))
+        self.assertIn("does not match", task_lint.proof_misses("npx vitest run -t 'pantry'", test, self.repo))
+        self.edit_work_manifest(lambda d: d["work"][0]["tasks"][0]["exit"]["proof"].update(command="pytest -k order"))
+        found = task_lint.lint(self.record())
+        self.assertIn("proof-misses-case", codes(found))
+        self.assertTrue(any("name the test or its file so the proof selects it" in f for f in found), found)
+
+
 class PlanTest(Base):
     def test_feature_plan(self) -> None:
         lines, refuse = task_lint.plan(self.repo, ID, "TSK-W1-01", None)
@@ -234,6 +313,30 @@ class TaskGateTest(Base):
         facts["reviews"].append({"author": {"login": "rev-d"}, "state": "APPROVED", "commit": {"oid": "4" * 40}})
         self.assertEqual(self.gate(facts), [])
 
+    def test_record_is_read_at_the_pr_head_not_the_checkout(self) -> None:
+        """#167: run from another task's checkout, task_gate reads the record at the PR's headRefOid."""
+        run = lambda *a: subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=t", "-c",
+                                         "user.email=t@example.com", *a], capture_output=True, text=True, check=True)
+        run("init", "-q", "-b", "initiative/INIT-SHOP-012-TSK-W1-01")
+        run("add", "."); run("commit", "-qm", "W1-01 with its record")
+        head = run("rev-parse", "HEAD").stdout.strip()
+        rec = self.repo / REC
+        oids = [c for c in (task_lint.pm.manifest(rec.read_text(encoding="utf-8"))[0] or {})["commits"]]
+        run("switch", "-q", "-c", "initiative/INIT-SHOP-012-TSK-W1-02")
+        rec.unlink(); run("commit", "-qam", "another task's checkout, without W1-01's record")
+        facts = copy.deepcopy(HAPPY)
+        facts["headRefOid"] = head
+        facts["commits"] = [dict(c, oid=o) for c, o in zip(facts["commits"] * 2, oids + [head])]
+        facts["reviews"] = [dict(r, commit={"oid": head}) for r in facts["reviews"]]
+        found = self.gate(facts)
+        self.assertNotIn("missing-task-record", codes(found), found)
+        self.assertEqual(found, [])
+        # the head lacks the record: refused, naming the head, wherever it runs from
+        run("switch", "-q", "initiative/INIT-SHOP-012-TSK-W1-01")
+        facts["headRefOid"] = run("rev-parse", "initiative/INIT-SHOP-012-TSK-W1-02").stdout.strip()
+        found = self.gate(facts)
+        self.assertIn("missing-task-record", codes(found))
+
     def test_label_older_than_the_last_push(self) -> None:
         facts = copy.deepcopy(HAPPY)
         facts["labelEvents"][0]["created_at"] = "2026-12-07T09:10:00Z"
@@ -248,8 +351,18 @@ class TaskGateTest(Base):
 
     def test_commit_author_who_approves_is_refused(self) -> None:
         facts = copy.deepcopy(HAPPY)
-        facts["commits"][0]["authors"].append({"login": "rev-d"})
+        facts["commits"][0]["authors"].insert(0, {"login": "rev-d"})  # the git author (GitHub lists it first)
         self.assertIn("not-independent", codes(self.gate(facts)))
+        facts = copy.deepcopy(HAPPY)
+        facts["commits"][0]["committer"] = {"login": "rev-d"}
+        self.assertIn("not-independent", codes(self.gate(facts)))
+
+    def test_co_author_trailer_is_not_an_author(self) -> None:
+        """#167: a Co-Authored-By co-author (GitHub lists it after the git author) never counts."""
+        facts = copy.deepcopy(HAPPY)
+        facts["commits"][0]["authors"].append({"login": "rev-d"})
+        facts["commits"][-1]["authors"].append({"login": "qa-b"})
+        self.assertEqual(self.gate(facts), [])
 
     def test_verify_independent_off(self) -> None:
         self.policy(independent=False)

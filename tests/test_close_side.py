@@ -26,6 +26,7 @@ import integrate_gate  # noqa: E402
 import prayog_manifest as pm  # noqa: E402
 import questions_lint  # noqa: E402
 import receipt  # noqa: E402
+import walk_check  # noqa: E402
 import wave_gate  # noqa: E402
 from test_forge_gate_fixes import fake_gh_run  # noqa: E402
 
@@ -222,25 +223,103 @@ class GateTest(unittest.TestCase):
         self.assertIn(f"undropped-papers: docs/spec/{ID}/review.md should have left with the spec gate — repair: "
                       f"/sign-gate spec {ID} --repair", refuse)
 
-    def test_integrate_refused_when_the_feature_branch_is_behind(self) -> None:
-        repo = self.fx.repo
+    def test_integrate_branch_drift_guard_and_feature_containment(self) -> None:
+        """#167: the integrate branch {kind}/{id}-integrate carries the gate. It must contain the
+        integration branch (integrate-behind) and the tip of feature/{id} (feature-tip-contained);
+        feature/{id} itself is never the head."""
+        repo, integ, feat = self.fx.repo, f"initiative/{ID}-integrate", f"feature/{ID}"
         git(repo, "init", "-q", "-b", "develop")
         git(repo, "config", "user.email", "t@t"); git(repo, "config", "user.name", "t")
         git(repo, "remote", "add", "origin", "https://github.com/acme/shop-api.git")
         git(repo, "add", "-A"); git(repo, "commit", "-qm", "base")
-        git(repo, "checkout", "-qb", f"feature/{ID}")
-        self.assertEqual(integrate_gate.drift(repo), [])
+        git(repo, "checkout", "-qb", feat)
+        self.assertEqual(codes(integrate_gate.drift(repo, ID, "initiative")), {"feature-head"})
+        self.assertIn(f"git switch -c {integ} origin/{feat}", integrate_gate.drift(repo, ID, "initiative")[0])
+        git(repo, "checkout", "-qb", integ)
+        self.assertEqual(integrate_gate.drift(repo, ID, "initiative"), [])
+        # develop moves: the drift fix is a merge committed on the integrate branch
         git(repo, "checkout", "-q", "develop")
         (repo / "README.md").write_text("another item landed\n", encoding="utf-8")
         git(repo, "add", "-A"); git(repo, "commit", "-qm", "other item")
-        git(repo, "checkout", "-q", f"feature/{ID}")
-        refuse = integrate_gate.drift(repo)
-        self.assertEqual(codes(refuse), {"feature-behind"})
-        self.assertIn(f"feature/{ID} is 1 commit(s) behind develop", refuse[0])
-        self.assertIn("feature-behind", {f["code"] for f in check.check("integrate", ID, repo)["findings"]})
+        git(repo, "checkout", "-q", integ)
+        refuse = integrate_gate.drift(repo, ID, "initiative")
+        self.assertEqual(codes(refuse), {"integrate-behind"})
+        self.assertIn(f"{integ} is 1 commit(s) behind develop — git merge develop into {integ}", refuse[0])
+        self.assertIn("integrate-behind", {f["code"] for f in check.check("integrate", ID, repo)["findings"]})
         git(repo, "merge", "-q", "--no-edit", "develop")
-        self.assertEqual(integrate_gate.drift(repo), [])
+        self.assertEqual(integrate_gate.drift(repo, ID, "initiative"), [])
+        # a late task lands on feature/{id}: the integrate branch no longer holds the feature tip
+        git(repo, "checkout", "-q", feat)
+        (repo / "late.txt").write_text("late task\n", encoding="utf-8")
+        git(repo, "add", "-A"); git(repo, "commit", "-qm", "late task")
+        git(repo, "checkout", "-q", integ)
+        refuse = integrate_gate.drift(repo, ID, "initiative")
+        self.assertEqual(codes(refuse), {"feature-not-contained"})
+        self.assertIn(f"{integ} does not contain the tip of {feat} (", refuse[0])
+        self.assertIn(f"merge {feat} into {integ}", refuse[0])
+        git(repo, "merge", "-q", "--no-edit", feat)
         self.assertEqual(check.check("integrate", ID, repo)["verdict"], "PASS")
+        # after the integrate merge the feature branch is deleted: nothing left to contain
+        git(repo, "branch", "-qD", feat)
+        self.assertEqual(integrate_gate.drift(repo, ID, "initiative"), [])
+
+    def test_closeout_carries_the_reviews_learnings(self) -> None:
+        """#167: LEARN rows from review-change review blocks land in the closeout, never on the task branch."""
+        w1 = self.fx.path(ID, "closeout/W1.md")
+        row = {"id": "LEARN-1", "source-event": "review-findings", "artifact": f"docs/spec/{ID}/tasks/TSK-W1-01.md",
+               "skill": "build-task", "skill-version": "3.0.0-rc.8", "category": "skill",
+               "evidence": "REQ-01 blocking: no test for the empty prefix",
+               "human-artifact": "https://github.com/example-org/shop-api/pull/31#pullrequestreview-1"}
+        edit_manifest(w1, lambda m: m.update(learnings=[row]))
+        self.assertEqual(closeout_lint.lint(w1), [])
+        edit_manifest(w1, lambda m: m.update(learnings=[row | {"skill": "review-change"}]))
+        self.assertIn("bad-learning", codes(closeout_lint.lint(w1)))
+        edit_manifest(w1, lambda m: m.update(learnings=[{"skill": "build-task"}]))
+        self.assertIn("bad-learning", codes(closeout_lint.lint(w1)))
+        edit_manifest(w1, lambda m: m.pop("learnings"))
+        self.assertIn("bad-manifest", codes(closeout_lint.lint(w1)))
+
+    def test_walk_check_integrate_is_a_gate_only_walk(self) -> None:
+        """#167: no validated step lies between the last wave and integrate; the walk is the gate."""
+        self.assertEqual([s for s in pm.walk_steps("initiative", "integrate")
+                          if pm.contract()["nodes"][s].get("validator")], [])
+        w = walk_check.walk("integrate", ID, self.fx.repo)
+        self.assertTrue(w["pass"], w["checks"])
+        self.assertEqual(w["phase"], "at the integrate gate")
+        self.assertIn("gate only", w["record"]["walk"])
+        shutil.rmtree(self.fx.path(ID, "closeout"))
+        w = walk_check.walk("integrate", ID, self.fx.repo)
+        self.assertFalse(w["pass"])
+        self.assertIn("the walk is the gate alone", w["checks"][-1]["findings"][0])
+
+    def test_fold_acceptance_cli_reads_the_json_area(self) -> None:
+        """#167: fold_acceptance.py ID folds into the work-manifest's area (a JSON manifest), not core."""
+        import fold_acceptance
+        repo = self.fx.repo
+        self.assertEqual(fold_acceptance.area_from_manifest(repo / "docs" / "spec" / ID / "manifest.yaml"), "search")
+        out = subprocess.run([sys.executable, str(ROOT / "scripts" / "fold_acceptance.py"), ID, "--repo", str(repo)],
+                             capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn("into tests/acceptance/search/", out.stdout)
+        self.assertIn("commit the drop on the integrate branch", out.stdout)
+        self.assertTrue((repo / "tests" / "acceptance" / "search" / "test_suggest.py").is_file())
+        self.assertFalse((repo / "tests" / "acceptance" / ID).exists())
+        self.assertFalse((repo / "docs" / "spec" / ID).exists())
+        # the manifest is gone now: no area, and no silent core
+        out = subprocess.run([sys.executable, str(ROOT / "scripts" / "fold_acceptance.py"), ID, "--repo", str(repo)],
+                             capture_output=True, text=True)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("pass --area", out.stdout)
+
+    def test_last_wave_next_cuts_the_integrate_branch(self) -> None:
+        line = closeout_lint.after_pass(self.fx.path(ID, "closeout/W2.md"))[0]
+        self.assertIn(f"cut initiative/{ID}-integrate from the tip of feature/{ID} → /open-pr (integrate PR "
+                      f"initiative/{ID}-integrate → develop)", line)
+
+    def test_integrate_next_deletes_the_feature_branch(self) -> None:
+        nxt = check._gate_next("integrate", pm.contract()["nodes"]["integrate"], "release", ID, "initiative",
+                               self.fx.repo)
+        self.assertIn(f"after the merge: delete feature/{ID} (git push origin --delete feature/{ID})", nxt)
 
     def test_shortcut_integrate_on_the_task_pull_request(self) -> None:
         fx = Fixture("shortcut")

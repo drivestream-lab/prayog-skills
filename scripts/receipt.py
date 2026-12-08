@@ -26,7 +26,7 @@ search index, which lags): a merged repair pull request (`receipts.repair_title`
 else the latest merged pull request that carries an attestation for the gate
 and item. The forge reads are retried briefly (it lags right after a merge).
 --pr-json FILE gives the merged pull request without gh: number, headRefOid,
-author, commits (authors, parents), reviews (author, body, state, submittedAt,
+author, commits (authors: the git author first, committer, parents), reviews (author, body, state, submittedAt,
 editor, commit) and comments (author, body, createdAt, editor).
 
 Refusals, each naming the repair `/sign-gate <gate> <id> --repair`:
@@ -105,7 +105,7 @@ LIST_Q = ("query($o:String!,$r:String!){repository(owner:$o,name:$r){pullRequest
           "orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title headRefName mergedAt}}}}")
 VIEW_Q = ("query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){"
           "number title state mergedAt headRefOid author{login} "
-          "commits(first:100){nodes{commit{oid parents{totalCount} authors(first:20){nodes{user{login}}}}}} "
+          "commits(first:100){nodes{commit{oid parents{totalCount} authors(first:20){nodes{user{login}}} committer{user{login}}}}}} "
           "reviews(last:100){nodes{author{login} body state submittedAt editor{login} commit{oid}}} "
           "comments(last:100){nodes{author{login} body createdAt editor{login}}}}}}")
 
@@ -129,9 +129,7 @@ def view(repo: Path, number: int) -> dict | None:
     return {
         "number": d.get("number"), "title": d.get("title") or "", "state": d.get("state"),
         "mergedAt": d.get("mergedAt"), "headRefOid": d.get("headRefOid"), "author": login(d.get("author")),
-        "commits": [{"oid": c["commit"].get("oid"), "parents": (c["commit"].get("parents") or {}).get("totalCount", 0),
-                     "authors": [login(a.get("user")) for a in (c["commit"].get("authors") or {}).get("nodes") or []]}
-                    for c in nodes("commits")],
+        "commits": [attest.commit_of(c.get("commit") or {}) for c in nodes("commits")],
         "reviews": [{"author": login(r.get("author")), "body": r.get("body") or "", "state": r.get("state"),
                      "submittedAt": r.get("submittedAt") or "", "editor": login(r.get("editor")),
                      "commit": {"oid": (r.get("commit") or {}).get("oid")}} for r in nodes("reviews")],

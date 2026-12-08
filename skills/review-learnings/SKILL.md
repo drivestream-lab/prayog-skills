@@ -19,7 +19,11 @@ skill-version.
 
 ## Inputs
 
-1. `docs/records/{id}/learnings.yaml` files still on the branch (walk-time).
+1. `docs/records/{id}/learnings.yaml` files still on the branch (walk-time),
+   and the `learnings` rows of the closeouts `docs/spec/{id}/closeout/W{wave}.md`
+   (the build lane's rows: `/close-wave` copies them from the `review-change`
+   review blocks; read them on the feature branch or the merged closeout pull
+   requests, since the integrate gate drops the closeouts).
 2. Optional: `skills/{name}/evals/`.
 
 ## Outputs

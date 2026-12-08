@@ -24,6 +24,10 @@ Findings:
   untested-case       a case the task covers has no test in the record
   missing-case-test   the test file is not in the repo, or not under tests/
   unnamed-case-test   the test file does not name its case id
+  unknown-case-test   the test file defines no test of the name the record gives
+                      (`file::name`: a def/class, or a quoted Vitest/Jest title)
+  proof-misses-case   the task's exit.proof command does not run a case test
+                      (its paths, pytest -k, or Vitest/Jest -t leave it out)
   unrecorded-file     a test file, or a file a recorded commit changed, is not
                       in the record's files
   bad-commit          a commit is not a commit sha
@@ -37,7 +41,9 @@ Findings:
                       feature/{id} (the finding prints the commands)
   bad-branch / bad-base     the task branch or its base is not the contract's
   bad-handoff / bad-forge   handoff does not match the workflow / forge baton
-  borrowed-answer     a declared read outside the task's read scope
+  borrowed-answer     a declared read outside the task's read scope (the scope
+                      includes the files earlier tasks create: an earlier wave,
+                      or a transitive depends_on)
 
 `plan` prints what a task builds before it starts: the task branch, its base,
 the flow (feature or the single-task shortcut), the cases and files, and the
@@ -49,6 +55,7 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -110,6 +117,25 @@ def task_cases(repo: Path, iid: str, task: str) -> list[str]:
     return [c["id"] for c in m.get("cases") or [] if isinstance(c, dict) and (whole or task in (c.get("covers") or []))]
 
 
+def earlier_creates(repo: Path, iid: str, task: str) -> list[str]:
+    """Files the item's earlier tasks create: every task of an earlier wave and every task this one
+    depends on (transitively). They exist on the feature branch when this task starts, so reading one
+    (the convention it set) is in this task's read scope."""
+    tasks = {t.get("id"): t for t in work_tasks(repo, iid)}
+    me = tasks.get(task) or {}
+    before = {tid for tid, t in tasks.items() if isinstance(t.get("wave"), int) and isinstance(me.get("wave"), int)
+              and t["wave"] < me["wave"]}
+    todo = list(me.get("depends_on") or [])
+    while todo:
+        d = todo.pop()
+        if d in tasks and d not in before | {task}:
+            before.add(d)
+            todo += tasks[d].get("depends_on") or []
+    before.discard(task)
+    return sorted({str(f.get("path")) for tid in before for f in tasks[tid].get("files") or []
+                   if isinstance(f, dict) and f.get("action") == "create" and f.get("path")})
+
+
 def flow(repo: Path, kind: str, iid: str) -> str:
     """feature | shortcut | none for this item now: the kind flow (governance may override it through
     policy.json kind_flows), with shortcut-if-single-task resolved by the work-manifest's task count."""
@@ -154,6 +180,78 @@ def grown(repo: Path, iid: str, kind: str, task: str) -> list[str]:
                     f"(git switch -c {feat} origin/{integ} && git push -u origin {feat}), retarget an open "
                     f"{p.stem} pull request to {feat}, then re-run /build-task {iid} {task}"]
     return []
+
+
+# --- case tests and the proof ----------------------------------------------------
+
+def defines_test(text: str, name: str) -> bool:
+    """`name` (one `::` segment of a case test, a parametrize id `[...]` dropped) is defined in the test
+    file: a `def`/`class` (pytest, unittest) or a quoted test title (Vitest/Jest `it("…")`, `test("…")`,
+    `describe("…")`)."""
+    name = re.sub(r"\[.*\]$", "", name).strip()
+    if not name:
+        return False
+    if re.search(rf"^\s*(?:async\s+)?(?:def|class)\s+{re.escape(name)}\b", text, re.M):
+        return True
+    return any(f"{q}{name}{q}" in text for q in ("\"", "'", "`"))
+
+
+def _k_selects(expr: str, words: list[str]) -> bool | None:
+    """pytest -k: a case-insensitive substring match of each name against the test's keywords (file stem,
+    classes, function, parametrize ids), combined with and/or/not and parentheses. None: not an expression
+    this reads."""
+    hay = [w.lower() for w in words]
+    out = []
+    for tok in re.findall(r"\(|\)|[^\s()]+", expr):
+        if tok in ("(", ")", "and", "or", "not"):
+            out.append(tok)
+        elif re.fullmatch(r"[\w.\[\]-]+", tok):
+            out.append(str(any(tok.lower() in h for h in hay)))
+        else:
+            return None
+    try:
+        return bool(eval(" ".join(out), {"__builtins__": {}}, {}))  # only True/False/and/or/not/()
+    except SyntaxError:
+        return None
+
+
+def proof_misses(command: str, test: str, repo: Path) -> str | None:
+    """Why the task's exit.proof command does not run the case test `file::name`, or None (it does, or the
+    command is not one this reads). Reads path arguments (the test file must be one of them or under
+    one), pytest `-k` and Vitest/Jest `-t`/`--testNamePattern`."""
+    try:
+        argv = shlex.split(command)
+    except ValueError:
+        return None
+    tfile, _, name = test.partition("::")
+    segs = [s for s in name.split("::") if s]
+    paths, k, t = [], None, None
+    it = iter(range(len(argv)))
+    for i in it:
+        a = argv[i]
+        if a == "-k" and i + 1 < len(argv):
+            k = argv[i + 1]; next(it, None)
+        elif a.startswith("-k") and len(a) > 2:
+            k = a[2:]
+        elif a in ("-t", "--testNamePattern") and i + 1 < len(argv):
+            t = argv[i + 1]; next(it, None)
+        elif a.startswith("--testNamePattern="):
+            t = a.split("=", 1)[1]
+        elif not a.startswith("-") and "/" in a and (repo / a.split("::")[0]).exists():
+            paths.append(a.split("::")[0].rstrip("/"))
+    if paths and not any(tfile == p or tfile.startswith(p + "/") for p in paths):
+        return f"its paths ({', '.join(paths)}) do not include {tfile}"
+    if k is not None and segs:
+        words = [*Path(tfile).parts, *segs, *re.findall(r"\[(.*)\]", segs[-1])]  # pytest: every parent node
+        if _k_selects(k, words) is False:
+            return f"-k {k!r} does not select {segs[-1]}"
+    if t is not None and segs:
+        try:
+            if not re.search(t, " ".join(segs)):
+                return f"-t {t!r} does not match {' '.join(segs)!r}"
+        except re.error:
+            return None
+    return None
 
 
 # --- the record ---------------------------------------------------------------
@@ -262,9 +360,19 @@ def lint(path: Path) -> list[str]:
         if not tfile.startswith("tests/") or not tp.is_file():
             errs.append(f"missing-case-test: {case} names {tfile}, which is not a file under tests/")
             continue
-        words = tp.read_text(encoding="utf-8", errors="replace").lower()
+        body = tp.read_text(encoding="utf-8", errors="replace")
+        words = body.lower()
         if case.lower() not in words and case.lower().replace("-", "_") not in words:
             errs.append(f"unnamed-case-test: {tfile} does not name {case}; name the test with its case id")
+        gone = [s for s in test.split("::")[1:] if s and not defines_test(body, s)]
+        if gone:
+            errs.append(f"unknown-case-test: {case} names {test}, but {tfile} defines no test {gone[0]!r}; name "
+                        f"the test as the file defines it")
+        cmd = str(((spec.get("exit") or {}).get("proof") or {}).get("command") or "")
+        why = proof_misses(cmd, test, repo) if cmd else None
+        if why:
+            errs.append(f"proof-misses-case: the task's proof `{cmd}` does not run {case}'s test ({why}); name the "
+                        f"test or its file so the proof selects it, then run the proof again")
         if tfile not in files:
             errs.append(f"unrecorded-file: {tfile} (the test for {case}) is not in files")
 
@@ -308,6 +416,7 @@ def lint(path: Path) -> list[str]:
     scope = FIXED_READS + [f"docs/spec/{{own}}/tasks/{task}.md"] + sorted(declared | extra)
     ctx = spec.get("context") or {}
     scope += [str(p) for k in ("code-paths", "adrs") for p in ctx.get(k) or []]
+    scope += earlier_creates(repo, iid, task)
     if spec.get("files") is None:  # no spec: the repo's source roots are the task's scope
         scope += [str(r).rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
     errs += pm.read_scope(m.get("read"), scope, iid, SKILL)

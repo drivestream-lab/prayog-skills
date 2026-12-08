@@ -67,6 +67,14 @@ class ContractStructureTest(unittest.TestCase):
             "checks are generated policy checks": lambda c: c["github"]["rulesets"]["roles"]["feature"]["checks"]
             .append("mandate/gate-decision"),
             "one entry per branch role": lambda c: c["github"]["rulesets"]["roles"].pop("feature"),
+            # the integrate branch (#167): only it merges into integration, containing the feature tip
+            "does not accept feature": lambda c: c["gates"]["integrate"]["merge"].update({"from": "feature"}),
+            "branches.integrate names": lambda c: c["branches"].update(integrate="integrate/{id}"),
+            "applies_to is the gate's merge.from": lambda c: c["gates"]["integrate"]["contains"].update(applies_to="task"),
+            "declares rule, branch": lambda c: c["gates"]["integrate"]["contains"].pop("refuses"),
+            "<code>: <message": lambda c: c["gates"]["integrate"]["contains"].update(refuses="no colon here"),
+            "does not merge itself": lambda c: c["gates"]["integrate"]["deletes_after_merge"].append("task"),
+            "merges and goes away": lambda c: c["branches"]["delete_on_merge"].append("feature"),
         }
         for want, mutate in cases.items():
             with self.subTest(case=want):

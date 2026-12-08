@@ -179,8 +179,8 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         head = git(self.repo, "rev-parse", "HEAD")
         bin_dir = self.work / "bin"
         bin_dir.mkdir()
-        (bin_dir / "pr.json").write_text(json.dumps({"headRefOid": head, "isDraft": False,
-                                                     "author": {"login": "builder"}, "commits": []}))
+        (bin_dir / "pr.json").write_text(json.dumps({"data": {"repository": {"pullRequest": {
+            "headRefOid": head, "isDraft": False, "author": {"login": "builder"}, "commits": {"nodes": []}}}}}))
         (bin_dir / "gh").write_text(f"#!/bin/sh\ncat '{bin_dir / 'pr.json'}'\n")
         (bin_dir / "gh").chmod(0o755)
         env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}

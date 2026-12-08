@@ -80,22 +80,31 @@ repo_roles:
 #   task     `{kind}/{id}-{task}` — one build task; {task} is a TSK id
 #            (ids.artifact.TSK), so a task branch is never read as a work branch
 #   closeout `{kind}/{id}-W{wave}` — the closeout of one wave
+#   integrate `{kind}/{id}-integrate` — the integrate branch: cut from the tip
+#            of `feature/{id}` once every wave is closed; unprotected, so its
+#            opener (or its agent) commits the drop and any merge of the
+#            integration branch on it
 #   integration — the integration branch itself (a release pull request)
 # There is no wave branch: waves are planning units. Task pull requests go
-# into `feature/{id}`; feature → integration always passes the integrate gate.
+# into `feature/{id}`; the feature branch never merges into the integration
+# branch itself: the integrate branch does, through the integrate gate, and
+# only while it contains the tip of `feature/{id}` (gates.integrate.contains).
 # `accepts_shortcut` is accepted only for an item whose kind flow is a
 # shortcut (kind_flows); that pull request carries the task and integrate
-# gates. Task, closeout and feature branches are deleted when they merge.
+# gates. Task, closeout and integrate branches are deleted when they merge;
+# the feature branch is deleted after the integrate merge
+# (gates.integrate.deletes_after_merge).
 branches:
   roles:
-    integration: { default: develop, accepts: [work, feature], accepts_shortcut: [task] }
+    integration: { default: develop, accepts: [work, integrate], accepts_shortcut: [task] }
     feature:     { default: 'feature/{id}', accepts: [task, closeout] }
     release:     { default: main, accepts: [integration] }
   work: '{kind}/{id}'
   feature: 'feature/{id}'
   task: '{kind}/{id}-{task}'
   closeout: '{kind}/{id}-W{wave}'
-  delete_on_merge: [task, closeout, feature]
+  integrate: '{kind}/{id}-integrate'
+  delete_on_merge: [task, closeout, integrate]
 
 # Forge actions: the only side effects a workflow step asks of the forge.
 # Each runs from a pin (an external-action step, or a step's `forge:` policy)
@@ -209,7 +218,8 @@ lanes:
     skills: [build-task, review-change]
     judge: review-change
   # integrate: close each wave (REQ → task PR trace), then bring the feature
-  # branch to the integration branch through the integrate gate
+  # branch's tip to the integration branch on the integrate branch, through
+  # the integrate gate
   integrate:
     personas: [tech-lead, software-engineer, quality-engineer]
     skills: [close-wave]
@@ -455,15 +465,25 @@ gates:
     labels: true
     profiles: [app]
   # The one strict gate where code reaches the integration branch: the
-  # feature branch (or a shortcut task branch) with the closeouts of all its
-  # waves, up to date with the integration branch (drift guard).
+  # integrate branch `{kind}/{id}-integrate` (or a shortcut task branch) with
+  # the closeouts of all its waves, up to date with the integration branch
+  # (drift guard) and containing the tip of the feature branch (`contains`).
+  # The drop and any merge of the integration branch are commits on the
+  # integrate branch. After the merge the feature branch is deleted.
   integrate:
     class: verification
     decider: release-decider
     decider_from: kind_flows.integrate_decider
     blocking: true
     repo_role: service
-    merge: { from: feature, into: integration }
+    merge: { from: integrate, into: integration }
+    contains:
+      rule: feature-tip-contained
+      branch: feature
+      applies_to: integrate   # the head branch kind it binds (a shortcut task branch has no feature branch)
+      passes: the integrate branch contains the tip of feature/{id} (every commit on feature/{id} is in the head); once feature/{id} is gone (deleted after the integrate merge, then a repair) there is nothing to contain
+      refuses: 'feature-not-contained: {head} does not contain the tip of feature/{id} ({sha}) — merge feature/{id} into {head}, push, and re-run'
+    deletes_after_merge: [feature]
     signs: [closeout]
     upstream: spec
     script: integrate_gate.py
@@ -530,8 +550,9 @@ gates:
 # Kind flows: how each kind's code reaches the integration branch, and who
 # signs its integrate gate. Governance may override `flow` and
 # `integrate_decider` per kind (never below the integrate gate).
-#   feature                  task PRs → feature/{id}; feature → integration
-#                            through the integrate gate
+#   feature                  task PRs → feature/{id}; its integrate branch
+#                            {kind}/{id}-integrate → integration through the
+#                            integrate gate
 #   shortcut                 every task PR targets the integration branch
 #                            and carries the task and integrate gates
 #   shortcut-if-single-task  shortcut while the item has one task, feature
@@ -583,11 +604,16 @@ task_gates:
 # Independence, per task across all authors of the task PR: the reviewer and
 # the verifier are not any author. Governance `verify_independent` (default
 # true) may switch it off for the verifier; GitHub refuses self-approval.
-# Authors are the opener and every non-merge commit author (GitHub natively
-# blocks only the opener, so the evaluator checks the rest).
+# Authors are the opener and every non-merge commit's git author and
+# committer (GitHub natively blocks only the opener, so the evaluator checks
+# the rest). A Co-Authored-By trailer never makes an author: GitHub lists the
+# git author first in a commit's `authors`, then the trailers' co-authors,
+# and only the first counts (`not_authors`). policy_eval, attest.py,
+# receipt.py and task_gate.py apply the same rule.
 independence:
   per: task
-  authors: [opener, commit-authors]
+  authors: [opener, commit-authors, commit-committers]
+  not_authors: [co-authors]
   reviewer: not-an-author
   verifier: not-an-author
   verify_independent_default: true
@@ -1005,8 +1031,12 @@ records:
     fields: [item, step, finding, next, mention, actor, actor-type, at, status]
   task-record:
     fields: [task, cases, files, commits, deviations]
+  # learnings: the LEARN rows (records.learning) the wave's review-change
+  # reviews posted in their review blocks, copied by close-wave ([] when no
+  # review had a blocking finding). The reviewer never commits them: a commit
+  # would make the reviewer an author of the task (independence).
   closeout:
-    fields: [repo, wave, reqs, tasks, risks]
+    fields: [repo, wave, reqs, tasks, risks, learnings]
   online-signal:
     fields: [skill, skill-version, kind, repo, model, first-pass, fix-rounds, question-rounds, stale, escaped-defect]
 
@@ -1121,8 +1151,8 @@ github:
       reads: [head-ref]
       passes: the head branch matches a branch kind the base role accepts (branches)
     policy-merge-source:
-      reads: [head-ref, base-ref, kind_flows]
-      passes: the head's branch kind is in the base role's accepts, or accepts_shortcut for a shortcut kind flow
+      reads: [head-ref, base-ref, kind_flows, compare]
+      passes: the head's branch kind is in the base role's accepts, or accepts_shortcut for a shortcut kind flow; an integrate head also passes the integrate gate's containment rule (gates.integrate.contains, read through the compare API)
     policy-review:
       applies_to: task   # task branches only; a closeout branch passes n/a
       posted_by: policy
@@ -1134,12 +1164,12 @@ github:
       applies_to: [prd, spec, wave, integrate, release, rollout, closure, harness]
       posted_by: policy
       reads: [reviews, attestations, commits, files, policy-json, audit-findings]
-      passes: for a gate that signs nothing (signs empty), an approval on the current head by a decider of the gate (policy.json gates.<gate>.deciders); for a gate that signs artifacts, an accepted attestation (records.attestation.accept, digests included) posted by a decider in its Approve review on the current head or by an agent autonomy.sign allows; guarded_paths met; the upstream receipt is present; and no open policy-audit finding on the head branch
+      passes: for a gate that signs nothing (signs empty), an approval on the current head by a decider of the gate (policy.json gates.<gate>.deciders); for a gate that signs artifacts, an accepted attestation (records.attestation.accept, digests included) posted by a decider in its Approve review on the current head or by an agent autonomy.sign allows; guarded_paths met; the upstream receipt is present; and no open policy-audit finding on the head branch (for an integrate head, on the feature branch it contains)
     policy-audit:
       applies_to: [integration, feature]   # pushes it audits
       posted_by: [policy-audit, policy]
       reads: [pushes, merged-pull-requests, commit-statuses, workflow-runs]
-      passes: every commit pushed to an integration or feature branch arrived through a merged pull request whose policy status passed on its head with provenance; a finding opens an issue with a NEXT line (repair with /sign-gate --repair, or revert). On a pull request into integration or release the evaluator posts the head branch's audit result (n/a for a head that is not an audited branch)
+      passes: every commit pushed to an integration or feature branch arrived through a merged pull request whose policy status passed on its head with provenance; a finding opens an issue with a NEXT line (repair with /sign-gate --repair, or revert). On a pull request into integration or release the evaluator posts the head branch's audit result (for an integrate head, the result of the feature branch it contains; n/a for any other head that is not an audited branch)
   # A policy status counts only if github-actions[bot] posted it from the
   # generated evaluator workflow on a trusted event (code from the base or
   # default branch). Anything else — a hand-posted status, a status from a
