@@ -41,12 +41,15 @@ decider. Golden / helper default role: **intent-decider**.
 Write an attestation (all `records.attestation` fields) as a fenced **YAML**
 block, either in the body of a GitHub **Approve** review on the attested SHA
 or in a **pull-request comment** (`records.attestation.location`:
-`approve-review-body`, `pr-comment`). Top-level key: `attestation`. Extra
+`approve-review-body`, `pr-comment`; a Comment review's body does not
+count). Top-level key: `attestation`. Extra
 keys are closed. `gate` is the gate id (`prd`, `spec`, `wave`, `integrate`,
 `release`, `rollout`, `closure`, `harness`) — not a label. `policy-gate`
-counts it only when (`records.attestation.accept`): its author is an attester
-of the gate (`.github/prayog/policy.json` `gates.<gate>.attesters`), its `gate`
-is the gate this pull request leads to, its `head` is the pull request's
+counts it only when (`records.attestation.accept`): its author is a decider
+of the gate or listed in its attesters (`.github/prayog/policy.json`
+`gates.<gate>.deciders` / `attesters`) and `autonomy.sign.<gate>.<kind>`
+allows them, its `gate` is the gate this pull request leads to, its `item`
+is the item the head branch names, its `head` is the pull request's
 current head, its author is not among the change's authors, nobody edited
 it after posting, and its digests verify (below).
 `pull-request` is the GitHub PR **number**. `repo` is `owner/name`. `head`
