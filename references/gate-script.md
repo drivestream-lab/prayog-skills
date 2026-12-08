@@ -97,13 +97,20 @@ digests, dropped):
 python3 prayog-skills/scripts/receipt.py <gate> <id> [--repo DIR] [--pr N]
 ```
 
-It reads the gate's attestation from the merged pull request's reviews (`--pr`
-narrows the search). `--attestation FILE --pr-json FILE` gives the same inputs
-without gh, for a walker that already fetched them. It refuses when:
+It reads the gate's attestations from the merged pull request's Approve
+reviews and comments together, in time order, and takes the latest one that
+passes policy-gate's accept rules (`records.attestation.accept`, read from
+`.github/prayog/policy.json`) on the merged head; an ignored attestation never
+counts. A merged repair pull request (`receipts.repair_title`,
+`repair: <gate> <id>`) supersedes the original. `--pr` reads one pull request;
+`--pr-json FILE` gives it without gh, for a walker that already fetched it.
+The forge reads are retried briefly (GitHub lags right after a merge). It
+refuses when:
 
-- there is no attestation (`missing-receipt`, for example merged without the gate);
-- the attestation's head is not the merged head (`bypassed-receipt`, for
-  example an admin bypass or a push after the sign);
+- there is no accepted attestation (`missing-receipt`, for example merged
+  without the gate; each ignored attestation is named with why);
+- the only otherwise-valid attestation's head is not the merged head
+  (`bypassed-receipt`, for example an admin bypass or a push after the sign);
 - a signed path's digest differs from the tree (`stale-receipt`, edited after the gate);
 - a paper the gate drops is still there (`undropped-papers`).
 

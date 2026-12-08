@@ -36,8 +36,10 @@ Follow these steps in order. They are not advice.
    its memory, not the files. If this chat wrote the spec or the test cases,
    launch the judge as a **sub-agent** when the runtime can, with exactly this
    brief and nothing else — no summary, no reasons, no view of the package:
-   `Run /review-spec {id}. Read only the files your read scope allows; you
-   have no other context.` Otherwise end with `Next: /review-spec {id} — in a
+   `Run /review-spec {id} in the repo at <path>. Read only the files your
+   read scope allows; you have no other context.` (`<path>` is the repo's
+   absolute path, so a sub-agent that does not start in the repo finds it;
+   it is the brief's only variable part.) Otherwise end with `Next: /review-spec {id} — in a
    new chat`. Record `judge {mode: new-chat | sub-agent, brief}` in the
    manifest (`leaked-brief`).
 2. **Gate.** `spec_lint.py` on `docs/spec/{id}/spec.md` and `tests_lint.py`
@@ -67,6 +69,10 @@ Follow these steps in order. They are not advice.
    the answer, record `escalation`; the action follows the choice
    (`unescalated-exhaustion`).
 8. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).
+   The spec pull request's opener (or its agent) commits it, **never the
+   identity that will sign the spec gate**: a commit makes its author an
+   author of the change, and an author cannot sign (`independence`). A judge
+   running as the signing identity hands the file over uncommitted.
 9. **Validate.** Run `python3 prayog-skills/scripts/check.py review-spec {id}` and fix every finding. Then stop and end the
    run (§ End of run); on `pass` the manifest's `handoff.forge` carries the
    baton (§ Forge baton).
@@ -74,8 +80,12 @@ Follow these steps in order. They are not advice.
 ### Read scope
 
 Read only: `docs/spec/{id}/` (spec, work-manifest, test cases), the ADR files the
-spec names, `docs/grounding/{id}/` (with the PRD snapshot), and the
-files under `source_roots` and `tests/` that the package names. Never other
+spec names, `docs/grounding/{id}/` (with the PRD snapshot), the
+files under `source_roots` and `tests/` that the package names, and
+`AGENTS.md` / `README.md` when a task context names them. When the
+grounding names a contract this repo consumes, the provider repo's
+`docs/spec/{id}/spec.md` that the spec cites for it (as write-spec declares
+it: `../<provider>/…` or `<owner>/<provider>:…`). Never other
 initiatives' papers, chat or agent transcripts — including the
 session that wrote this spec — or the skills repo's `tests/`
 (`borrowed-answer`). Declare every file read in the manifest `read` list.

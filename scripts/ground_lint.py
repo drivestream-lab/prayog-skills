@@ -227,7 +227,7 @@ def after_pass(path: Path) -> list[str]:
     prd = pm.manifest(pm.approved_prd(root, own).read_text(encoding="utf-8"))[0] or {}
     outcome = (m.get("handoff") or {}).get("outcome", "")
     return pm.next_step(SKILL, outcome, own,
-                        others=pm.other_repos(prd, repo, m.get("programme_repos")) if outcome == "pass" else None,
+                        others=pm.other_repos(prd, repo, m.get("programme_repos"), root=root, iid=own) if outcome == "pass" else None,
                         questions=f"docs/grounding/{own}/questions.md") + pm.handoff_line(SKILL, outcome, path)
 
 
@@ -313,6 +313,9 @@ def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm:
     gate = next((c for c in checks if c.get("gate")), None)
     if gate and not gate["pass"]:
         return "the gate refuses", gate["findings"][0]
+    pr = pm.open_pr(repo)
+    if pr:
+        return f"the spec pull request #{pr} is open", f"/sign-gate spec {iid} (design-decider) on pull request #{pr}"
     return "ready for the spec pull request", "/commit-workspace → /open-pr → /sign-gate spec (design-decider)"
 
 

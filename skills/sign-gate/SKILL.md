@@ -41,12 +41,15 @@ decider. Golden / helper default role: **intent-decider**.
 Write an attestation (all `records.attestation` fields) as a fenced **YAML**
 block, either in the body of a GitHub **Approve** review on the attested SHA
 or in a **pull-request comment** (`records.attestation.location`:
-`approve-review-body`, `pr-comment`). Top-level key: `attestation`. Extra
+`approve-review-body`, `pr-comment`; a Comment review's body does not
+count). Top-level key: `attestation`. Extra
 keys are closed. `gate` is the gate id (`prd`, `spec`, `wave`, `integrate`,
 `release`, `rollout`, `closure`, `harness`) — not a label. `policy-gate`
-counts it only when (`records.attestation.accept`): its author is an attester
-of the gate (`.github/prayog/policy.json` `gates.<gate>.attesters`), its `gate`
-is the gate this pull request leads to, its `head` is the pull request's
+counts it only when (`records.attestation.accept`): its author is a decider
+of the gate or listed in its attesters (`.github/prayog/policy.json`
+`gates.<gate>.deciders` / `attesters`) and `autonomy.sign.<gate>.<kind>`
+allows them, its `gate` is the gate this pull request leads to, its `item`
+is the item the head branch names, its `head` is the pull request's
 current head, its author is not among the change's authors, nobody edited
 it after posting, and its digests verify (below).
 `pull-request` is the GitHub PR **number**. `repo` is `owner/name`. `head`
@@ -208,8 +211,9 @@ repair restores the receipt; it never edits history.
    this skill's sign on it as usual: `check.py <gate> {id}` must pass, then
    drop, then sign, and `attest.py` prints the attestation (§ NON-NEGOTIABLE 12).
    The gate's policy check guards the merge like any other signing of this gate.
-4. After the merge, `receipt.py <gate> {id} --pr <repair PR>` must print
-   `PASS`. Then resume the stopped step (fix-and-resume).
+4. After the merge, `receipt.py <gate> {id}` must print `PASS`: the latest
+   merged repair pull request for the gate and item supersedes the original.
+   Then resume the stopped step (fix-and-resume).
 
 A repair is a full sign. The same decider rules, independence and autonomy
 apply, and an author of the edit that broke the receipt does not sign its repair.
@@ -275,7 +279,8 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     (b) the pull request's opener or its agent — **never the signer** — commits
     every `drop:` path as the next commit of the same pull request (head H′);
     a signer who commits the drop becomes an author and cannot sign
-    (independence); (c) re-check the facts at H: `check.py <gate> {id} --ref H`
+    (independence) — the same holds for every earlier commit of the pull
+    request (the spec's `review.md` included: the opener commits it); (c) re-check the facts at H: `check.py <gate> {id} --ref H`
     (its Next then reads "sign on HEAD");
     (d) submit the attestation on **H′** with `facts-head: H` —
     `python3 prayog-skills/scripts/attest.py <gate> {id} --pr <number>

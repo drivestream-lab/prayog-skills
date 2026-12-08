@@ -400,8 +400,8 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
         fail("attestation.location must be approve-review-body and pr-comment", errors)
     if attestation.get("format") != "fenced-yaml":
         fail("attestation.format must be fenced-yaml", errors)
-    if attestation.get("accept") != ["attester", "gate", "head", "independent", "unedited", "digests"]:
-        fail("attestation accepts an attestation only when attester, gate, head, independent, unedited and digests "
+    if attestation.get("accept") != ["attester", "gate", "item", "head", "independent", "unedited", "digests"]:
+        fail("attestation accepts an attestation only when attester, gate, item, head, independent, unedited and digests "
              "hold", errors)
     if not {"digest-algorithm", "digests", "artifact-paths", "facts-head"} <= set(attestation.get("fields") or []):
         fail("attestation.fields carry digest-algorithm, digests, artifact-paths and facts-head (the evaluator "

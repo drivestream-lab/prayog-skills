@@ -23,12 +23,20 @@ The meta block, after the body:
   raiser: tech-lead
   blocks: true
   round: 1
-  applies-to: 1
+  applies-to: 1               (candidate numbers in a readiness log; elsewhere
+                               one document: 1, the default when left out)
+  actor: the asker's GitHub login, actor-type: human | agent, model: the
+                               agent's model (n/a for a person) — the stamp of
+                               a new log (below); not stored on the question
   answer: the person's words or the chosen option's full text
   answered-by: owner          (owner in person | acting: whoever does the step |
                                policy: an answer policy the owner recorded)
   changes_prd: false          (any further skill field is persisted as is)
   -->
+
+The first record into a grounding, spec or readiness questions log writes
+the log's stamp (contract stamp fields) from the skill that produces it, the
+item's kind, the repo and the meta block's actor, actor-type and model.
 
 An escalation (an `escalation: true` kind such as prd-escalation, spec-change,
 blocked or reclassify, or any question raised on a capped loop) is recorded
@@ -41,6 +49,7 @@ Exit 0 when recorded and the log is clean, 1 with the findings otherwise. Stdlib
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -51,6 +60,38 @@ import questions_lint  # noqa: E402
 BODY = ("total", "title", "question", "scenario", "example", "options", "recommendation", "why", "kind")
 META = ("raiser", "blocks", "round", "applies-to")
 KNOWN = set(BODY) | set(META) | {"n", "checks", "answer", "answered-by", "lane"}
+STAMP_META = ("actor", "actor-type", "model")  # the log's stamp, never stored on a question
+
+
+def producer(log: Path) -> str | None:
+    """The skill that produces the questions log at this path (lock skills.<s>.produces), or None."""
+    art = pm.artifact_at(log)
+    return next((s for s, v in pm.contract()["skills"].items() if art and art in (v.get("produces") or [])), None)
+
+
+def stamp(log: Path, skill: str, q: dict) -> tuple[str, list[str]]:
+    """The frontmatter a new log carries (contract stamp fields), or the fields the meta block lacks."""
+    if pm.blank(q.get("actor")) or q.get("actor-type") not in pm.contract()["autonomy"]["values"] \
+            or (q.get("actor-type") == "agent" and pm.blank(q.get("model"))):
+        return "", [f"missing: actor, actor-type (human or agent) and, for an agent, model in the meta block — "
+                    f"the stamp of the new log {log.name}"]
+    md = (pm.ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+    row = lambda k: (re.search(rf"^\| {k} \| ([^|]+?) \|$", md, re.M) or [None, ""])[1]  # noqa: E731
+    git = lambda *a: subprocess.run(["git", "-C", str(log.parent), *a], capture_output=True,  # noqa: E731
+                                    text=True).stdout.strip()
+    top = git("rev-parse", "--show-toplevel")
+    repo = pm.find_repo(log) or (Path(top) if top else None)
+    iid = log.parent.name
+    slug = re.sub(r"\.git$", "", re.sub(r"^.*github\.com[:/]", "", git("config", "--get", "remote.origin.url")))
+    kind = pm.item_kind(repo, iid)[0] if repo else None
+    if not kind:
+        return "", [f"missing: the item's kind for the stamp of {log.name} — no `kind:` stamp on {iid}'s artifacts "
+                    f"in this repo (write the grounding's PRD snapshot or the PRD first)"]
+    fields = {"contract-version": '"3"', "skill": skill, "skill-version": row("skill-version"), "kind": kind,
+              "repo": slug, "role": row("role").split()[0] if row("role") else "", "lane": pm.lane_of(skill) or "",
+              "act": pm.contract()["stamp_acts"].get(skill, ""), "actor": q["actor"],
+              "actor-type": q["actor-type"], "model": q.get("model") or "n/a"}
+    return "---\n" + "".join(f"{k}: {fields[k]}\n" for k in pm.contract()["stamp_fields"]) + "---\n\n", []
 
 
 def next_id(log: Path | None) -> int:
@@ -137,7 +178,7 @@ def persisted(q: dict, n: int) -> str:
     blocks = str(q["blocks"]).strip() if pm.names_dependency(q) \
         else "true" if str(q["blocks"]).lower() == "true" else "false"
     by = f"- answered-by: {q['answered-by']}\n" if q.get("answered-by") else ""
-    extra = "".join(f"- {k}: {v}\n" for k, v in q.items() if k not in KNOWN)
+    extra = "".join(f"- {k}: {v}\n" for k, v in q.items() if k not in KNOWN and k not in STAMP_META)
     return f"""## Q{n} of {q['total']} — {q['title']}
 
 - question: {cell(q['question'])}
@@ -176,6 +217,8 @@ def main(argv: list[str]) -> int:
     q, errs = parse(sys.stdin.read())
     if log.is_file():
         q.setdefault("lane", pm.frontmatter(log.read_text(encoding="utf-8")).get("lane") or "")
+    if not log.resolve().parent.parent.name == "readiness" and pm.blank(str(q.get("applies-to", ""))):
+        q["applies-to"] = "1"  # one document, no candidates (questions_lint)
     resume = None if errs or is_open else open_block(log, q)
     n = int(resume.group(0)[4:].split()[0]) if resume else next_id(log)
     if not errs:
@@ -192,12 +235,17 @@ def main(argv: list[str]) -> int:
         errs += pm.escalation_problems({k: str(v) for k, v in q.items() if k != "options"}, f"Q{n}",
                                        capped_loop=questions_lint.capped({"round": str(q.get("round", ""))},
                                                                          pm.loop_node(lane)))
+    skill = producer(log)
+    head = ""
+    if not errs and skill and not (log.is_file() and pm.frontmatter(log.read_text(encoding="utf-8"))):
+        head, serrs = stamp(log, skill, q)
+        errs += serrs
     if errs:
         print("FAIL  the question is not complete — fix the body or the meta block and run again:")
         for e in errs:
             print(f"      {e}")
         return 1
-    text = log.read_text(encoding="utf-8") if log.is_file() else f"# Questions — {log.parent.name}\n\n"
+    text = head + (log.read_text(encoding="utf-8") if log.is_file() else f"# Questions — {log.parent.name}\n\n")
     if resume:
         tail = "\n" if resume.end() < len(text) else ""
         log.write_text(text[:resume.start()] + persisted(q, n) + tail + text[resume.end():], encoding="utf-8")

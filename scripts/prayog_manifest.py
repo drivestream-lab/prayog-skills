@@ -28,6 +28,24 @@ def contract() -> dict:
     return json.loads(LOCK.read_text(encoding="utf-8"))
 
 
+# --- forge reads -------------------------------------------------------------
+
+def retry(read, ok=lambda result: result is not None):
+    """read() until ok(result), a few times with a short backoff: GitHub's API lags right after a merge or a
+    push (search index, head ref). The delays (seconds, comma separated) come from PRAYOG_GH_RETRY_DELAYS
+    (default 2,5: three tries). Returns the last result."""
+    import os
+    import time
+    delays = [float(x) for x in os.environ.get("PRAYOG_GH_RETRY_DELAYS", "2,5").split(",") if x.strip()]
+    result = read()
+    for d in delays:
+        if ok(result):
+            break
+        time.sleep(d)
+        result = read()
+    return result
+
+
 # --- ids (contract `ids`, references/ids.md) ----------------------------------
 
 def _artifact_ids() -> dict:
@@ -173,8 +191,41 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
     return out
 
 
-def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None) -> list[str]:
-    """Programme repos besides this one that the PRD's contracts name (never outside systems)."""
+def open_pr(repo: Path) -> int | None:
+    """The number of the open pull request from the repo's current branch (one gh read, no retry), or None
+    when there is none or it cannot be read (no gh, no network, not a GitHub repo)."""
+    import subprocess
+    br = subprocess.run(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True)
+    if br.returncode != 0 or br.stdout.strip() in ("", "HEAD"):
+        return None
+    try:
+        r = subprocess.run(["gh", "pr", "list", "--state", "open", "--head", br.stdout.strip(), "--json", "number"],
+                           cwd=repo, capture_output=True, text=True, timeout=20)
+        prs = json.loads(r.stdout) if r.returncode == 0 else []
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
+        return None
+    return int(prs[0]["number"]) if prs else None
+
+
+def grounded_beside(root: Path, name: str, iid: str) -> bool:
+    """True when a clone of programme repo `name` beside this repo has grounded the item: its grounding
+    report (or, after the spec gate dropped it, its spec) is on any branch of the clone."""
+    import subprocess
+    sib = root.resolve().parent / name
+    if not (sib / ".git").exists():
+        return False
+    paths = [f"docs/grounding/{iid}/report.md", f"docs/spec/{iid}/spec.md"]
+    if any((sib / p).is_file() for p in paths):
+        return True
+    r = subprocess.run(["git", "-C", str(sib), "log", "--all", "-1", "--format=%H", "--", *paths],
+                       capture_output=True, text=True)
+    return r.returncode == 0 and bool(r.stdout.strip())
+
+
+def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None, *, root: Path | None = None,
+                iid: str = "") -> list[str]:
+    """Programme repos besides this one that the PRD's contracts name (never outside systems), less those a
+    clone beside this repo (`root`) shows already grounded for the item."""
     me = repo.split("/")[-1]
     keep = {p.split("/")[-1] for p in programme or []} - {me}
     names = set()
@@ -184,7 +235,7 @@ def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None) -> l
                 n = str(ctr.get(side) or "").split("/")[-1]
                 if n in keep:
                     names.add(n)
-    return sorted(names)
+    return sorted(n for n in names if not (root and iid and grounded_beside(root, n, iid)))
 
 
 # --- rounds and escalation (references/escalation.md) --------------------------
@@ -306,7 +357,8 @@ def check_escalation(m: dict, *, rnd: int, hist: list[dict], cap: int, looping: 
     return errs, choice
 
 
-PATHLIKE = re.compile(r"[\w.-]+(?:/[\w.-]+)+")
+# a repo path: with a folder (src/app/routes.py), or a top-level file with an extension (README.md)
+PATHLIKE = re.compile(r"[\w.-]+(?:/[\w.-]+)+|(?<![\w./-])[\w-]+(?:\.[\w-]+)+(?![\w/-])")
 
 
 def cites_context(text: str, repo: Path | None = None) -> bool:
@@ -343,6 +395,8 @@ def run_main(argv: list[str], lint, doc: str, after_pass=None) -> int:
         print(("FAIL  " if errs else "PASS  ") + arg)
         for e in errs:
             print(f"      {e}")
+        for w in warnings():
+            print(f"WARN  {arg}\n      {w}")
         bad += bool(errs)
     if not bad and after_pass and len(argv) == 2:
         print()
@@ -540,7 +594,50 @@ def read_scope(reads, patterns: list[str], own: str, skill: str | None = None) -
     return errs
 
 
+def consumer_reads(repo: Path, own: str) -> list[str]:
+    """Read-scope patterns a consumer repo adds for the contracts it consumes (write-spec and review-spec
+    § Read scope): the provider repo's spec, where the provider decided the CTR's interface, from a clone
+    beside this repo or through the forge (`owner/name:path`). Empty unless the grounding names a consumer
+    contract. The meta PRD's CTR row is in every spec-lane scope already."""
+    gm = manifest((repo / "docs" / "grounding" / own / "report.md").read_text(encoding="utf-8"))[0] \
+        if (repo / "docs" / "grounding" / own / "report.md").is_file() else None
+    if not any(isinstance(c, dict) and c.get("role") == "consumer" for c in (gm or {}).get("contracts") or []):
+        return []
+    return [f"../*/docs/spec/{own}/spec.md", f"*/*:docs/spec/{own}/spec.md"]
+
+
 # --- shared checks ----------------------------------------------------------
+
+_WARNINGS: list[str] = []
+
+
+def warnings() -> list[str]:
+    """The warnings the validators raised since the last call (and clears them)."""
+    out = list(dict.fromkeys(_WARNINGS))
+    _WARNINGS.clear()
+    return out
+
+
+def version_key(v) -> tuple:
+    """A skill-version as a sortable key: 3.0.0-rc.7 < 3.0.0-rc.8 < 3.0.0. None when it is not one."""
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?", str(v or "").strip())
+    if not m:
+        return None
+    a, b, c, rc = m.groups()
+    return int(a), int(b), int(c), int(rc) if rc else float("inf")
+
+
+def judged(rule: str, fm: dict, errs: list[str], msg: str) -> None:
+    """Add msg to errs, or WARN when the artifact's stamp skill-version is before the version that introduced
+    the rule (stamp.since): a skill bump never fails an artifact stamped before it."""
+    since = contract()["stamp_since"].get(rule)
+    have, want = version_key(fm.get("skill-version")), version_key(since)
+    if since and have is not None and want is not None and have < want:
+        _WARNINGS.append(f"{msg} — stamped {fm.get('skill-version')}, before {since} introduced the rule: "
+                         f"a warning for this artifact, a failure for a new one")
+    else:
+        errs.append(msg)
+
 
 def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
     """The artifact's stamp names this skill and its lane from the contract."""
@@ -552,9 +649,9 @@ def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
         errs.append(f"bad-stamp-lane: stamp lane {fm.get('lane')!r}; {skill} is in lane {want!r}")
     act = contract()["stamp_acts"].get(skill)
     if fm.get("act") and fm["act"] != act:
-        errs.append(f"bad-stamp: act {fm['act']!r}; {skill} records the act {act!r} (stamp.acts)")
+        judged("act", fm, errs, f"bad-stamp: act {fm['act']!r}; {skill} records the act {act!r} (stamp.acts)")
     if fm.get("actor-type") and fm["actor-type"] not in contract()["autonomy"]["values"]:
-        errs.append(f"bad-stamp: actor-type {fm['actor-type']!r} is human or agent")
+        judged("actor-type", fm, errs, f"bad-stamp: actor-type {fm['actor-type']!r} is human or agent")
     return errs
 
 

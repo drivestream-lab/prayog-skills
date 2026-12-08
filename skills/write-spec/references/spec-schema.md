@@ -84,8 +84,8 @@ Written as **JSON** (JSON is valid YAML), so stdlib tools read it:
 | identity | `apiVersion: prayog/v1`, `kind: WorkManifest`, `initiative` is this id; `area` names the fold destination `tests/acceptance/{area}/`; `stamp` carries the contract stamp fields |
 | task `id` | `TSK-W{wave}-{nn}`, unique; the ticket key is `{initiative}/{id}` |
 | `implements` | in-scope REQ ids |
-| `files` | `action` is a contract `file_action`; `modify`, `delete` and `inspect` paths exist in this repo; `create` paths do not yet (`bad-file-action`) |
-| `context` | what the builder loads, and only that: `spec-sections` exist in `spec.md`, `prd-sections` in the PRD, `code-paths` and `adrs` in this repo (`thin-context`) |
+| `files` | `action` is a contract `file_action`; `modify`, `delete` and `inspect` paths exist in this repo or an earlier task creates them (an earlier wave, or listed before it in the same wave); `create` paths do not exist yet (`bad-file-action`) |
+| `context` | what the builder loads, and only that: `spec-sections` exist in `spec.md`, `prd-sections` in the PRD, `code-paths` and `adrs` in this repo, or created by this task or an earlier one (`thin-context`) |
 | `depends_on` | task ids in this or an earlier wave; no cycles (`bad-dependency`) |
 | `exit` | at least one observable criterion; `proof.kind` a `proof_kind`, with `command` and `expected` (`no-proof`) |
 

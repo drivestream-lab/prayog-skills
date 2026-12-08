@@ -31,9 +31,12 @@ Findings:
                          superseding it
   adr                    an ADR file fails adr_lint
   bad-work-manifest      work-manifest identity or task shape
-  bad-file-action        modify/delete/inspect of a missing path, or create of an
-                         existing one, or a path outside the repo
+  bad-file-action        modify/delete/inspect of a path that neither exists nor is
+                         created by an earlier task (an earlier wave, or listed
+                         before it in the same wave), or create of an existing
+                         one, or a path outside the repo
   thin-context           task context naming sections or paths that do not exist
+                         (a path an earlier task creates counts as existing)
   bad-dependency         an unknown, later-wave or cyclic dependency
   no-proof               a task without exit criteria or a full proof
   question-log           questions.md fails questions_lint
@@ -92,7 +95,16 @@ def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_sec
             tasks[tid], wave_of[tid] = t, wave
     if not tasks:
         errs.append("bad-work-manifest: no tasks")
+    # a path an earlier task (an earlier wave, or listed before it in the same wave) creates exists for every
+    # later task: it may modify, delete, inspect or name it in its context
+    order = sorted(tasks, key=lambda x: (wave_of[x], list(tasks).index(x)))
+    planned: dict[str, set[str]] = {}
+    made: set[str] = set()
+    for tid in order:
+        planned[tid] = set(made)
+        made |= {f.get("path") for f in tasks[tid].get("files") or [] if isinstance(f, dict) and f.get("action") == "create"}
     for tid, t in tasks.items():
+        exists = lambda rel: (repo / rel).exists() or rel in planned[tid]  # noqa: E731
         if pm.blank(t.get("title")) or pm.blank(t.get("kind")):
             errs.append(f"bad-work-manifest: {tid} needs title and kind")
         impl = t.get("implements") or []
@@ -104,8 +116,9 @@ def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_sec
                 errs.append(f"bad-file-action: {tid} file {path!r} action {action!r}")
             elif action == "create" and (repo / path).exists():
                 errs.append(f"bad-file-action: {tid} creates {path}, which already exists")
-            elif action != "create" and not (repo / path).exists():
-                errs.append(f"bad-file-action: {tid} action {action} on {path}, which does not exist")
+            elif action != "create" and not exists(path):
+                errs.append(f"bad-file-action: {tid} action {action} on {path}, which does not exist and no "
+                            f"earlier task creates")
         if not t.get("files"):
             errs.append(f"bad-file-action: {tid} names no files")
         ctx = t.get("context") or {}
@@ -120,7 +133,7 @@ def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_sec
         if missing:
             errs.append(f"thin-context: {tid} modifies {missing} but its context code-paths omit them")
         for p in (ctx.get("code-paths") or []) + (ctx.get("adrs") or []):
-            if not inside(p) or not (repo / p).exists():
+            if not inside(p) or not exists(p):
                 creates = {f.get("path") for f in t.get("files") or [] if f.get("action") == "create"}
                 if p not in creates:
                     errs.append(f"thin-context: {tid} context path {p!r} does not exist")
@@ -314,7 +327,7 @@ def lint(path: Path) -> list[str]:
         errs.append("bad-manifest: round must be an int >= 1 (bump it when revising after review findings)")
     errs += pm.check_handoff(m, SKILL, "pass")
     roots = [r.rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
-    errs += pm.read_scope(m.get("read"), FIXED_READS + roots, own, SKILL)
+    errs += pm.read_scope(m.get("read"), FIXED_READS + roots + pm.consumer_reads(repo, own), own, SKILL)
     return list(dict.fromkeys(errs))
 
 

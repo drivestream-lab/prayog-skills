@@ -1,29 +1,39 @@
 #!/usr/bin/env python3
 """Check a gate's receipt for one item: the check every step runs on its upstream gate.
 
-Usage: receipt.py <gate> <id> [--repo DIR] [--kind KIND] [--pr N]
-                  [--attestation FILE --pr-json FILE]
+Usage: receipt.py <gate> <id> [--repo DIR] [--kind KIND] [--pr N] [--pr-json FILE]
 
 A gate's receipt (contract `receipts`) is three facts on the repo the gate's
 pull request merged into:
-  attestation  the gate's attestation (attest.py) is on the merged pull request
-               (an Approve review body or a pull-request comment), on its merged head.
-               A gate that signs nothing (`signs: []`, e.g. harness) takes a plain
-               approval instead: an APPROVED review on the merged head by a decider
-               of the gate (.github/prayog/policy.json gates.<gate>.deciders) who is
-               not an author of the change
+  attestation  the latest attestation for the gate and item, in an Approve
+               review body or a pull-request comment (read together, in time
+               order), that passes the same accept rules as policy-gate
+               (records.attestation.accept, from .github/prayog/policy.json):
+               its author is a decider or attester of the gate whom autonomy
+               lets sign this kind, it is not among the change's authors, it
+               was not edited by someone else, its digests are valid, and its
+               head is the merged head. An ignored attestation never counts.
+               A gate that signs nothing (`signs: []`, e.g. harness) takes a
+               plain approval instead: an APPROVED review on the merged head
+               by a decider of the gate who is not an author of the change
   digests      every signed path still has the digest the attestation recorded
   dropped      nothing the gate drops (check.py's drop list) is still there
 
-The attestation is read with gh from the merged pull requests that mention the
-item (--pr N reads that one). --attestation FILE (a review body) and --pr-json
-FILE (`gh pr view N --json number,headRefOid,state,author,commits,reviews`)
-give the same inputs without gh.
+Which pull request: --pr N reads that one. Otherwise the merged pull requests
+that name the item (title or head branch; listed directly, not through the
+search index, which lags): a merged repair pull request (`receipts.repair_title`,
+`repair: <gate> <id>`) supersedes the original, so the latest one is checked;
+else the latest merged pull request that carries an attestation for the gate
+and item. The forge reads are retried briefly (it lags right after a merge).
+--pr-json FILE gives the merged pull request without gh: number, headRefOid,
+author, commits (authors, parents), reviews (author, body, state, submittedAt,
+editor, commit) and comments (author, body, createdAt, editor).
 
 Refusals, each naming the repair `/sign-gate <gate> <id> --repair`:
-  missing-receipt   no attestation for this gate and item (merged without the gate)
-  bypassed-receipt  the attestation's head is not the merged head (an admin
-                    bypass, or a push after the sign)
+  missing-receipt   no accepted attestation for this gate and item (merged
+                    without the gate; each ignored one is named with why)
+  bypassed-receipt  the only otherwise-valid attestation signs a head that is
+                    not the merged head (an admin bypass, or a push after the sign)
   stale-receipt     a signed path changed or went after the gate (edited after it)
   undropped-papers  a paper the gate drops is still on the tree
 
@@ -33,6 +43,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -72,56 +83,235 @@ def parse_attestation(text: str) -> dict | None:
 
 
 def _gh(repo: Path, *args: str) -> dict | list | None:
-    r = subprocess.run(["gh", *args], cwd=repo, capture_output=True, text=True)
+    def read():
+        r = subprocess.run(["gh", *args], cwd=repo, capture_output=True, text=True)
+        try:
+            return json.loads(r.stdout) if r.returncode == 0 else None
+        except json.JSONDecodeError:
+            return None
+    return pm.retry(read)
+
+
+def _slug(repo: Path) -> tuple[str, str] | None:
     try:
-        return json.loads(r.stdout) if r.returncode == 0 else None
-    except json.JSONDecodeError:
+        url = attest.git(repo, "config", "--get", "remote.origin.url")
+    except subprocess.CalledProcessError:
         return None
+    m = re.search(r"github\.com[:/]([\w.-]+)/([\w.-]+?)(?:\.git)?$", url)
+    return m.groups() if m else None
 
 
-def fetch(gate: str, iid: str, repo: Path, pr: str | None) -> tuple[dict | None, dict | None]:
-    """(the latest attestation for gate+item, its merged pull request) from the forge."""
-    nums = [pr] if pr else [str(p["number"]) for p in _gh(repo, "pr", "list", "--state", "merged", "--search", iid,
-                                                       "--json", "number") or []]
-    for n in nums:
-        view = _gh(repo, "pr", "view", n, "--json", "number,headRefOid,state,author,commits,reviews,comments") or {}
-        posts = (view.get("reviews") or []) + (view.get("comments") or [])  # records.attestation.location
-        for rv in reversed(posts):
-            att = parse_attestation(rv.get("body") or "")
-            if att and att.get("gate") == gate and att.get("item") == iid:
-                return att, view
-        if view and (pr or (not pm.gates()[gate].get("signs") and approved_by_decider(gate, repo, view))):
-            return None, view
-    return None, None
+LIST_Q = ("query($o:String!,$r:String!){repository(owner:$o,name:$r){pullRequests(states:MERGED,first:100,"
+          "orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title headRefName mergedAt}}}}")
+VIEW_Q = ("query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){"
+          "number title state mergedAt headRefOid author{login} "
+          "commits(first:100){nodes{commit{oid parents{totalCount} authors(first:20){nodes{user{login}}}}}} "
+          "reviews(last:100){nodes{author{login} body state submittedAt editor{login} commit{oid}}} "
+          "comments(last:100){nodes{author{login} body createdAt editor{login}}}}}}")
 
 
-def approved_by_decider(gate: str, repo: Path, pr: dict | None) -> str | None:
-    """The login of a decider of the gate (policy.json gates.<gate>.deciders) who approved the
-    pull request's merged head and is not an author of it (independence), or None."""
-    if not pr or not pr.get("headRefOid"):
+def _graphql(repo: Path, query: str, **ints: int) -> dict:
+    slug = _slug(repo)
+    if not slug:
+        return {}
+    args = ["api", "graphql", "-f", f"query={query}", "-f", f"o={slug[0]}", "-f", f"r={slug[1]}"]
+    args += [f"-F{k}={v}" for k, v in ints.items()]
+    return (((_gh(repo, *args) or {}).get("data") or {}).get("repository") or {})
+
+
+def view(repo: Path, number: int) -> dict | None:
+    """The merged pull request in --pr-json's shape (see the module doc), or None."""
+    d = _graphql(repo, VIEW_Q, n=number).get("pullRequest")
+    if not d:
         return None
+    nodes = lambda k: (d.get(k) or {}).get("nodes") or []  # noqa: E731
+    login = lambda o: {"login": (o or {}).get("login") or ""}  # noqa: E731
+    return {
+        "number": d.get("number"), "title": d.get("title") or "", "state": d.get("state"),
+        "mergedAt": d.get("mergedAt"), "headRefOid": d.get("headRefOid"), "author": login(d.get("author")),
+        "commits": [{"oid": c["commit"].get("oid"), "parents": (c["commit"].get("parents") or {}).get("totalCount", 0),
+                     "authors": [login(a.get("user")) for a in (c["commit"].get("authors") or {}).get("nodes") or []]}
+                    for c in nodes("commits")],
+        "reviews": [{"author": login(r.get("author")), "body": r.get("body") or "", "state": r.get("state"),
+                     "submittedAt": r.get("submittedAt") or "", "editor": login(r.get("editor")),
+                     "commit": {"oid": (r.get("commit") or {}).get("oid")}} for r in nodes("reviews")],
+        "comments": [{"author": login(c.get("author")), "body": c.get("body") or "", "createdAt": c.get("createdAt") or "",
+                      "editor": login(c.get("editor"))} for c in nodes("comments")],
+    }
+
+
+def merged_prs(repo: Path, iid: str) -> list[dict]:
+    """The merged pull requests that name the item in their title or head branch, latest merge first."""
+    nodes = (_graphql(repo, LIST_Q).get("pullRequests") or {}).get("nodes") or []
+    hits = [p for p in nodes if iid in (p.get("title") or "") or iid in (p.get("headRefName") or "")]
+    return sorted(hits, key=lambda p: p.get("mergedAt") or "", reverse=True)
+
+
+def policy(repo: Path) -> dict | None:
     try:
-        pol = json.loads((repo / pm.contract()["policy_json"]["path"]).read_text(encoding="utf-8"))
+        return json.loads((repo / pm.contract()["policy_json"]["path"]).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
-    deciders = {d.lower() for d in ((pol.get("gates") or {}).get(gate) or {}).get("deciders") or []}
+
+
+def gate_rule(pol: dict, gate: str, kind: str) -> dict:
+    """policy.json gates.<gate>, with the kind's own deciders / attesters when they differ (as policy-gate)."""
+    base = dict((pol.get("gates") or {}).get(gate) or {})
+    over = (base.pop("kinds", None) or {}).get(kind) or {}
+    rule = {"decider_team": "", "deciders": [], "attesters": [], **base, **over}
+    return rule
+
+
+def allowed(pol: dict, act: str, kind: str, login: str, gate: str) -> bool:
+    """An agent identity acts only where autonomy lets an agent do the act; people always may (policy-gate)."""
+    if login not in {a.lower() for a in pol.get("agents") or []}:
+        return True
+    rule = (pol.get("autonomy") or {}).get(act) or {}
+    if any(isinstance(v, dict) for v in rule.values()):
+        rule = rule.get(gate) or rule.get("*") or {}
+    return str(rule.get(kind, rule.get("*", "human"))) == "agent"
+
+
+def _login(post: dict, key: str = "author") -> str:
+    return ((post.get(key) or {}).get("login") or "").lower()
+
+
+def digest_problem(att: dict, gate: str, repo: Path) -> str:
+    """'' when the attestation's digests are valid (accept `digests`), else why: the contract's algorithm;
+    for a gate that signs artifacts, artifact-paths are exactly the digests' paths and, where facts-head is
+    in the local clone, it is an ancestor of the signed head and each digest is the content there."""
+    algo = pm.contract()["attestation_digest"]["algorithm"]
+    if str(att.get("digest-algorithm") or "") != algo:
+        return f"digest-algorithm {att.get('digest-algorithm') or '?'} is not {algo}"
+    if not pm.gates()[gate].get("signs"):
+        return ""
+    paths, digests = att.get("artifact-paths"), att.get("digests")
+    if not isinstance(paths, list) or not paths:
+        return "it lists no artifact-paths"
+    if not isinstance(digests, dict) or set(digests) != set(paths):
+        return "its artifact-paths are not the paths of its digests"
+    facts, head = str(att.get("facts-head") or ""), str(att.get("head") or "")
+    have = lambda ref: re.fullmatch(r"[0-9a-f]{40}", ref) and subprocess.run(  # noqa: E731
+        ["git", "-C", str(repo), "cat-file", "-e", f"{ref}^{{commit}}"], capture_output=True).returncode == 0
+    if not have(facts):
+        return ""  # not fetched here: the stale check reads the merged tree
+    if have(head) and subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", facts, head],
+                                     capture_output=True).returncode != 0:
+        return f"facts-head {facts[:7]} is not {head[:7]} or an ancestor of it"
+    src, tmp = pm.tree_at(repo, facts)
+    try:
+        for rel in paths:
+            if not (src / rel).exists():
+                return f"{rel} is not in the repo at facts-head {facts[:7]}"
+            if attest.digest(src, rel) != str(digests.get(rel)):
+                return f"digest mismatch: {rel} at {facts[:7]} is not the signed content"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return ""
+
+
+def accept_problem(gate: str, kind: str, repo: Path, pol: dict | None, post: dict, att: dict, pr: dict) -> str:
+    """'' when the attestation passes records.attestation.accept apart from `head`, else why it is ignored."""
+    who = _login(post)
+    if pol is None:
+        return f"no {pm.contract()['policy_json']['path']} to read the {gate} deciders from"
+    rule = gate_rule(pol, gate, kind)
+    if who not in {x.lower() for x in [*rule["deciders"], *rule["attesters"]]}:
+        return f"{who} is not a {rule['decider_team'] or gate} decider"
+    if not allowed(pol, "sign", kind, who, gate):
+        return f"{gate} needs a human signer; {who} is an agent"
+    editor = _login(post, "editor")
+    if editor and editor != who:
+        return f"edited by {editor}"
+    if pol.get("independent", True) and who in attest.authors(pr):
+        return f"{who} is an author"
+    return digest_problem(att, gate, repo)
+
+
+def posts(pr: dict) -> list[dict]:
+    """Attestation sources in time order: Approve review bodies and pull-request comments together."""
+    out = [dict(r, at=r.get("submittedAt") or "") for r in pr.get("reviews") or [] if r.get("state") == "APPROVED"]
+    out += [dict(c, at=c.get("createdAt") or "") for c in pr.get("comments") or []]
+    return sorted(out, key=lambda p: p["at"])
+
+
+def choose(gate: str, iid: str, kind: str, repo: Path, pr: dict | None) -> tuple[dict | None, list[str]]:
+    """(the receipt's attestation, why each other one for this gate and item was ignored).
+
+    The latest accepted attestation on the merged head; when there is none, the latest one that fails only
+    `head` (check() reports it as bypassed-receipt); else None."""
+    if not pr:
+        return None, []
+    pol = policy(repo)
+    accepted, off_head, ignored = [], [], []
+    for post in posts(pr):
+        att = parse_attestation(post.get("body") or "")
+        if not att or att.get("gate") != gate or att.get("item") != iid:
+            continue
+        why = accept_problem(gate, kind, repo, pol, post, att, pr)
+        if why:
+            ignored.append(f"{_login(post) or '?'}: {why}")
+        elif att.get("head") == pr.get("headRefOid"):
+            accepted.append(att)
+        else:
+            off_head.append(att)
+            ignored.append(f"{_login(post)}: head {str(att.get('head'))[:7]} is not the merged head "
+                           f"{str(pr.get('headRefOid'))[:7]}")
+    return (accepted or off_head or [None])[-1], ignored
+
+
+def is_repair(gate: str, iid: str, title: str) -> bool:
+    return title.strip() == pm.contract()["receipts"]["repair_title"].format(gate=gate, id=iid)
+
+
+def fetch(gate: str, iid: str, kind: str, repo: Path, pr: str | None) -> dict | None:
+    """The merged pull request that holds the receipt (see the module doc), or None."""
+    if pr:
+        return pm.retry(lambda: view(repo, int(pr)))
+
+    def find() -> dict | None:
+        found = merged_prs(repo, iid)
+        repairs = [p for p in found if is_repair(gate, iid, p.get("title") or "")]
+        for p in repairs[:1] or found:
+            v = view(repo, int(p["number"]))
+            if not v:
+                continue
+            if repairs or any((a := parse_attestation(x.get("body") or "")) and a.get("gate") == gate
+                              and a.get("item") == iid for x in posts(v)) \
+                    or (not pm.gates()[gate].get("signs") and approved_by_decider(gate, kind, repo, v)):
+                return v
+        return None
+    return pm.retry(find)
+
+
+def approved_by_decider(gate: str, kind: str, repo: Path, pr: dict | None) -> str | None:
+    """The login of a decider of the gate (policy.json gates.<gate>.deciders) whom autonomy lets sign, who
+    approved the pull request's merged head and is not an author of it (independence), or None."""
+    pol = policy(repo)
+    if not pr or not pr.get("headRefOid") or pol is None:
+        return None
+    deciders = {d.lower() for d in gate_rule(pol, gate, kind)["deciders"]}
     for rv in pr.get("reviews") or []:
-        who = ((rv.get("author") or {}).get("login") or "").lower()
+        who = _login(rv)
         if rv.get("state") == "APPROVED" and (rv.get("commit") or {}).get("oid") == pr["headRefOid"] \
-                and who in deciders and who not in attest.authors(pr):
+                and who in deciders and allowed(pol, "sign", kind, who, gate) \
+                and not (pol.get("independent", True) and who in attest.authors(pr)):
             return who
     return None
 
 
-def check(gate: str, iid: str, kind: str, repo: Path, att: dict | None, pr: dict | None) -> list[str]:
+def check(gate: str, iid: str, kind: str, repo: Path, att: dict | None, pr: dict | None,
+          ignored: list[str] | None = None) -> list[str]:
     fix = pm.contract()["receipts"]["repair"].format(gate=gate, id=iid)
-    if att is None and not pm.gates()[gate].get("signs") and approved_by_decider(gate, repo, pr):
+    if att is None and not pm.gates()[gate].get("signs") and approved_by_decider(gate, kind, repo, pr):
         drops, _ = pm.gate_drops(gate, iid, kind, repo)
         return [f"undropped-papers: {d} should have left with the {gate} gate — repair: {fix}" for d in drops]
     if att is None:
         plain = "" if pm.gates()[gate].get("signs") else \
             f" and no approval of the merged head by a {gate} decider who is not an author"
-        return [f"missing-receipt: no {gate} attestation for {iid}{plain} (merged without the gate?) — repair: {fix}"]
+        why = f"; ignored: {'; '.join(ignored)}" if ignored else ""
+        return [f"missing-receipt: no accepted {gate} attestation for {iid}{plain} (merged without the gate?){why} "
+                f"— repair: {fix}"]
     out = []
     if pr and pr.get("headRefOid") and pr["headRefOid"] != att.get("head"):
         out.append(f"bypassed-receipt: pull request #{pr.get('number')} merged at {pr['headRefOid'][:7]}, but the "
@@ -145,11 +335,11 @@ def main(argv: list[str]) -> int:
     args, opts = [], {}
     it = iter(argv[1:])
     for a in it:
-        if a in ("--repo", "--kind", "--pr", "--attestation", "--pr-json"):
+        if a in ("--repo", "--kind", "--pr", "--pr-json"):
             opts[a] = next(it, "")
         else:
             args.append(a)
-    if len(args) != 2 or args[0] not in pm.gates() or ("--attestation" in opts) != ("--pr-json" in opts):
+    if len(args) != 2 or args[0] not in pm.gates():
         print(__doc__)
         return 2
     gate, iid = args
@@ -158,13 +348,12 @@ def main(argv: list[str]) -> int:
     if bad:
         print(f"REFUSE  {bad[0]}\nFAIL  {gate} receipt for {iid}\n\nNext: receipt.py {gate} {iid} --kind <kind>")
         return 1
-    if "--attestation" in opts:
-        att = parse_attestation(Path(opts["--attestation"]).read_text(encoding="utf-8"))
+    if "--pr-json" in opts:
         pr = json.loads(Path(opts["--pr-json"]).read_text(encoding="utf-8"))
-        att = att if att and att.get("gate") == gate and att.get("item") == iid else None
     else:
-        att, pr = fetch(gate, iid, repo, opts.get("--pr"))
-    refuse = check(gate, iid, kind, repo, att, pr)
+        pr = fetch(gate, iid, kind, repo, opts.get("--pr"))
+    att, ignored = choose(gate, iid, kind, repo, pr)
+    refuse = check(gate, iid, kind, repo, att, pr, ignored)
     for r in refuse:
         print(f"REFUSE  {r}")
     print(f"{'FAIL' if refuse else 'PASS'}  {gate} receipt for {iid}")

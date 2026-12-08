@@ -26,7 +26,8 @@ Findings:
                     the loop reached its cap without the owner's escalation, was
                     extended twice, or accepts a critical finding without its risk
   leaked-brief      judge mode missing, or a sub-agent brief carrying more than
-                    the fixed brief (the author's reasoning must not reach the judge)
+                    the fixed brief and the repo location (the author's reasoning
+                    must not reach the judge)
   lint-overruled    the recommendation is pass while spec_lint or tests_lint fail
   wrong-next-step   recommend.action differs from what the rows require
   unnumbered-reasons / unanchored-reason
@@ -50,11 +51,19 @@ SKILL = "review-spec"
 SECTIONS = ("summary", "rows", "recommendation", "manifest")
 ROWS = pm.check_rows("S")
 ANCHOR = re.compile(r"\b(?:" + "|".join(sorted(ROWS, key=len, reverse=True)) + r")\b")
-BRIEF = "Run /review-spec {id}. Read only the files your read scope allows; you have no other context."
+BRIEF = "Run /review-spec {id}{at}. Read only the files your read scope allows; you have no other context."
+AT = " in the repo at <path>"  # the one variable part: where the repo is (a judge that does not start in it)
 CRITICAL_WHY = {"S1": "a REQ is not built or tested as written", "S7": "a wave cannot prove its REQs",
                 "S10": "a product decision made by engineering"}
 FIXED_READS = ["../*-meta/docs/prd/{own}.md", "docs/spec/{own}/*", "docs/grounding/{own}/*", "tests/*", ".harness/profile.yaml",
-               "docs/specification/*"]
+               "docs/specification/*", "AGENTS.md", "README.md"]
+
+
+def brief_ok(brief: str, own: str) -> bool:
+    """The fixed brief, with or without the repo location (` in the repo at <one path>`)."""
+    said = " ".join(str(brief or "").split())
+    head, tail = BRIEF.format(id=own, at="\0").split("\0")
+    return said == head + tail or re.fullmatch(re.escape(head) + r" in the repo at \S+" + re.escape(tail), said) is not None
 
 
 def squash(s: str) -> str:
@@ -72,7 +81,7 @@ def lint(path: Path) -> list[str]:
     own = path.parent.name
     repo = path.resolve().parents[3]
     roots = [r.rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
-    scope = FIXED_READS + roots
+    scope = FIXED_READS + roots + pm.consumer_reads(repo, own)
 
     lint_errs = spec_lint.lint(repo / "docs" / "spec" / own / "spec.md")
     cases = repo / "docs" / "spec" / own / "test-cases.md"
@@ -108,9 +117,9 @@ def lint(path: Path) -> list[str]:
     judge = m.get("judge") if isinstance(m.get("judge"), dict) else {}
     if judge.get("mode") not in pm.vocab("judge_mode"):
         errs.append(f"leaked-brief: judge.mode must be one of {pm.vocab('judge_mode')}")
-    elif judge["mode"] == "sub-agent" and " ".join(str(judge.get("brief") or "").split()) != BRIEF.format(id=own):
-        errs.append(f"leaked-brief: a sub-agent's brief is exactly {BRIEF.format(id=own)!r}; anything more "
-                    f"carries the author's context to the judge")
+    elif judge["mode"] == "sub-agent" and not brief_ok(judge.get("brief"), own):
+        errs.append(f"leaked-brief: a sub-agent's brief is exactly {BRIEF.format(id=own, at=AT)!r} (the repo "
+                    f"location optional); anything more carries the author's context to the judge")
     # ledger: one round across the package, every earlier round kept, every finding carried
     cases_m = pm.manifest(cases.read_text(encoding="utf-8"))[0] or {} if cases.is_file() else {}
     lerrs, rnd, hist = pm.check_ledger(m)
@@ -178,7 +187,7 @@ def after_pass(path: Path) -> list[str]:
     g = root / "docs" / "grounding" / own / "report.md"
     programme = (pm.manifest(g.read_text(encoding="utf-8"))[0] or {}).get("programme_repos") if g.is_file() else None
     return pm.next_step(SKILL, outcome, own, notes=notes,
-                        others=pm.other_repos(prd, repo, programme) if action == "pass" else None) + pm.handoff_line(SKILL, outcome, path)
+                        others=pm.other_repos(prd, repo, programme, root=root, iid=own) if action == "pass" else None) + pm.handoff_line(SKILL, outcome, path)
 
 
 def main(argv: list[str]) -> int:

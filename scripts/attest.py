@@ -28,6 +28,7 @@ It refuses (FAIL, exit 1):
   - uncommitted changes
   - a pull request it cannot read (fails closed: no head, no attestation)
   - a draft pull request, or a HEAD that is not the pull request's head
+    (both reads are retried briefly first: the forge lags right after a push)
   - a signer among the change's authors (the pull request author or a commit
     author) when the contract's independence rule names the reviewer
     `not-an-author`
@@ -86,8 +87,11 @@ def read_pr(repo: Path, number: str) -> dict | None:
 
 
 def authors(pr: dict) -> set[str]:
+    """The change's authors (independence.authors): the opener and every commit author, a merge
+    commit's excepted when the read says so (`parents` count)."""
     logins = {(pr.get("author") or {}).get("login", "")}
-    logins |= {a.get("login", "") for c in pr.get("commits") or [] for a in c.get("authors") or []}
+    logins |= {a.get("login", "") for c in pr.get("commits") or [] if int(c.get("parents") or 0) < 2
+               for a in c.get("authors") or []}
     return {x.lower() for x in logins if x}
 
 
@@ -99,7 +103,8 @@ def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -
     if git(repo, "status", "--porcelain"):
         return "uncommitted changes — commit the drop and push it, then attest the pushed head"
     n = opts["--pr"]
-    pr = read_pr(repo, n)
+    # the forge lags right after a push: re-read briefly until the head shows (pm.retry)
+    pr = pm.retry(lambda: read_pr(repo, n), lambda p: p is not None and p["headRefOid"] == head)
     if pr is None:
         return f"cannot read pull request #{n}'s head — check gh auth and the network, then re-run (nothing is attested)"
     if pr.get("isDraft"):

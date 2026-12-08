@@ -92,6 +92,11 @@ def lint(path: Path) -> list[str]:
     loop = pm.loop_node(lane)
     readiness = path.resolve().parent.parent.name == "readiness"
     errs: list[str] = numbering(text, blocks)
+    fm = pm.frontmatter(text)
+    art = pm.artifact_at(path)
+    skill = next((k for k, v in pm.contract()["skills"].items() if art and art in (v.get("produces") or [])), None)
+    if skill and fm.get("skill"):  # the stamp ask.py writes on a new log
+        errs += pm.check_stamp(fm, skill)
     for q in blocks:
         qid, fields, opts = q["id"], q["fields"], q["options"]
         missing = [f for f in pm.contract()["question_fields"] if f not in fields and f not in ("kind", "answered-by")]
