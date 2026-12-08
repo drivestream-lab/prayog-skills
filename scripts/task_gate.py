@@ -15,7 +15,10 @@ checked-out branch, or --pr N). --pr-json FILE gives the same facts without gh:
 the `gh pr view --json number,headRefName,baseRefName,headRefOid,isDraft,
 author,labels,commits,reviews,files` object plus `labelEvents` (the
 issue timeline's labeled / unlabeled / head_ref_force_pushed events as
-{event, label, actor, created_at}). check.py and walk_check.py pass the
+{event, label, actor, created_at}); each commit may add `parents` (a count)
+and `committer` ({login}), which the forge read adds from GraphQL (without
+them a commit is never a web-flow "Update branch" merge, so its author
+counts). check.py and walk_check.py pass the
 same through the environment: PRAYOG_PR_JSON=FILE or PRAYOG_PR=N.
 
 Levels are cumulative (task_gates.levels.<level>.needs):
@@ -38,8 +41,9 @@ Refuses:
                                no task/verified, or applied before the last push, or
                                no label event names who applied it
   not-independent              the verifier or the approver is an author (the opener, or a
-                               commit's git author or committer; never a Co-Authored-By
-                               co-author) where independence applies
+                               commit's git author or committer, merge commits included
+                               except a web-flow "Update branch" merge; never a
+                               Co-Authored-By co-author) where independence applies
   verifier-not-allowed / reviewer-not-allowed
                                an agent where autonomy says human, or a verifier outside
                                the verifiers team
@@ -100,6 +104,12 @@ def fetch(repo: Path, pr: str | None) -> tuple[dict | None, str]:
             events.append({"event": e["event"], "label": (e.get("label") or {}).get("name"),
                            "actor": (e.get("actor") or {}).get("login"), "created_at": e.get("created_at")})
     facts["labelEvents"] = events
+    # gh's commits carry no parents or committer; the independence rule needs both (attest.authors)
+    gql = {c["oid"]: c for c in (attest.read_pr(repo, str(facts["number"])) or {}).get("commits") or []}
+    for cm in facts.get("commits") or []:
+        g = gql.get(cm.get("oid"))
+        if g:
+            cm["parents"], cm["committer"] = g["parents"], g["committer"]
     return facts, ""
 
 

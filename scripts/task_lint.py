@@ -52,7 +52,9 @@ Findings:
   bad-handoff / bad-forge   handoff does not match the workflow / forge baton
   borrowed-answer     a declared read outside the task's read scope (the scope
                       includes the files earlier tasks create: an earlier wave,
-                      or a transitive depends_on)
+                      or a transitive depends_on; for a kind with no spec, a
+                      chore, the files its record lists, the source roots, the
+                      repo's root files and .github/workflows/)
 
 `to-feature` moves a grown shortcut onto the feature flow (the grown-shortcut
 finding's step 2): on the first task's branch it rewrites every task record
@@ -62,6 +64,8 @@ forge base_ref) and removes the shortcut closeout.
 `plan` prints what a task builds before it starts: the task branch, its base,
 the flow (feature or the single-task shortcut), the cases and files, and the
 team handle a stop mentions (from the bound teams in .github/prayog/policy.json).
+When the item ticket carries the hold label (read through gh), it prints only
+`HELD  …` and exits 0.
 
 Exit 0 when clean, 1 otherwise, 2 on a usage error. Stdlib only.
 """
@@ -82,6 +86,9 @@ SECTIONS = ("built", "cases", "deviations", "manifest")
 SHA = re.compile(r"^[0-9a-f]{7,40}$")
 FIXED_READS = ["docs/spec/{own}/spec.md", "docs/spec/{own}/manifest.yaml", "docs/spec/{own}/test-cases.md",
                "tests/*", "AGENTS.md", "README.md", ".harness/profile.yaml", ".github/prayog/policy.json"]
+# A kind with no spec (a chore) also reads the repo's root files (build manifests such as package.json or
+# pyproject.toml, tool config) and its CI config: a chore's work is often there.
+SPECLESS_READS = [".github/workflows/*"]
 RETIRED_STAMP = ("profile",)
 
 
@@ -477,8 +484,9 @@ def lint(path: Path) -> list[str]:
     ctx = spec.get("context") or {}
     scope += [str(p) for k in ("code-paths", "adrs") for p in ctx.get(k) or []]
     scope += earlier_creates(repo, iid, task)
-    if spec.get("files") is None:  # no spec: the repo's source roots are the task's scope
+    if spec.get("files") is None:  # no spec (a chore): the task declares its own files in the record
         scope += [str(r).rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
+        scope += files + SPECLESS_READS + sorted(f.name for f in repo.iterdir() if f.is_file())
     errs += pm.read_scope(m.get("read"), scope, iid, SKILL)
     return list(dict.fromkeys(errs))
 
@@ -552,6 +560,10 @@ def main(argv: list[str]) -> int:
             print(__doc__)
             return 2
         repo, iid, task = Path(args[0]).resolve(), args[1], args[2]
+        held = pm.item_hold(repo, iid)
+        if held:
+            print(pm.held_line(held))
+            return 0
         lines, refuse = plan(repo, iid, task, kind)
         print(f"{'FAIL' if refuse else 'PLAN'}  {iid} {task}")
         print("\n".join(lines + [f"REFUSE  {r}" for r in refuse]))

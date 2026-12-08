@@ -54,9 +54,11 @@ applies the same plan with its own client; it never re-derives the rules.
    existing vs state change vs sub-issue link, per ticket, with the board URL.
    Act only after the person says yes. Same skill for a person and an agent:
    an agent stops at the plan unless its run grants the forge action.
-7. **Hold.** Check the item's `hold` label at start and before each write. A
-   `held` ticket is not moved: create what is missing, but leave every held
-   ticket's column and open/closed state as they are, and say so.
+7. **Hold.** Check the item's `hold` label at start and before each write
+   (the plan's `held`). A held item is a pause (`references/stop.md`): say it
+   is held and end the run, with no write at all (no ticket created, moved,
+   opened or closed). The first sync after the hold is removed projects
+   everything.
 8. **Proof.** After acting, print every issue URL
    (`https://github.com/{owner}/{repo}/issues/{n}`) and confirm each is on the
    programme Project, in its derived state's column, under its parent, and
@@ -74,7 +76,10 @@ applies the same plan with its own client; it never re-derives the rules.
    filed on; the triage stamp's `repo` names it). And the live PRD on meta's
    integration branch (`docs/prd/{id}.md`), when the kind has one.
 3. Each repo's work-manifest (`docs/spec/{id}/manifest.yaml`) once its spec
-   gate is signed, with that repo's `owner/name`.
+   gate is signed, with that repo's `owner/name`. A kind whose path writes no
+   work-manifest (a chore) gives the repo's task records directory
+   (`docs/spec/{id}/tasks`) instead; after the integrate drop, read it at the
+   integrate pull request's facts-head (`git worktree add <dir> <facts-head>`).
 4. Meta governance: `project_board`, and a `kind_flows.<kind>.flow` override
    if it sets one.
 
@@ -96,6 +101,7 @@ applies the same plan with its own client; it never re-derives the rules.
 2. **Plan.** `python3 prayog-skills/scripts/board_plan.py --id {id} --kind {kind}
    --intake {owner}/{intake repo} --facts facts.json [--prd <meta>/docs/prd/{id}.md]
    [--manifest <repo>/docs/spec/{id}/manifest.yaml --repo owner/name …]
+   [--manifest <repo>/docs/spec/{id}/tasks --repo owner/name …  (no work-manifest on the kind path)]
    [--flow <governance override>]` — fix every finding first.
 3. **Preflight.** Board binding (rule 4), hosting gate (rule 5), hold (rule 7).
 4. **Find — one key map per repo.** For each repo in the plan's `repos` (the
@@ -124,7 +130,7 @@ applies the same plan with its own client; it never re-derives the rules.
      so GitHub cross-links them; the `verified` line shows who and when.
    - Add every issue to the Project and set its status column to the
      ticket's state (`planned`, `in-progress`, `blocked`, `done`,
-     `stopped`), unless `held`. Close `closed: true` tickets; reopen any
+     `stopped`). Close `closed: true` tickets; reopen any
      other ticket that was closed by hand.
 7. **Prove** (rule 8): build the key maps once more; exactly one issue per
    key. If a key has two, keep the oldest, close the newer as a duplicate of
@@ -133,8 +139,8 @@ applies the same plan with its own client; it never re-derives the rules.
 
 ## End of run
 
-One line: what was created, linked, moved and left as is (held), with the
-board URL. Then the issue URLs. Never print a handoff block in chat.
+One line: what was created, linked and moved (or that the item is held and
+nothing was written), with the board URL. Then the issue URLs. Never print a handoff block in chat.
 
 ## Workflow handoff
 
