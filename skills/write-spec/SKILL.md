@@ -77,7 +77,8 @@ Follow these steps in order. They are not advice.
    **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
    the body (`tool-in-question-turn`).
 6. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer, `raiser`,
-   `blocks`, `round`, `applies-to`) to `python3 prayog-skills/scripts/ask.py
+   `blocks`, `round`; `applies-to: 1`, the default: one document; and, for
+   the log's stamp on the first record, `actor`, `actor-type`, `model`) to `python3 prayog-skills/scripts/ask.py
    record docs/spec/{id}/questions.md` — it checks the body and runs `questions_lint.py` — and fix
    every finding; then ask the next
    question **with the full body again**, exactly like Q1 — body in your

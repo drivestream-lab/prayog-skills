@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -120,6 +121,38 @@ class LaterTaskUsesAnEarlierCreateTest(unittest.TestCase):
         errs = self.errs([{"wave": 1, "tasks": [first, make]}])
         self.assertTrue(any(e.startswith("bad-file-action: TSK-W1-01 action modify") for e in errs), errs)
         self.assertTrue(any(e.startswith("thin-context: TSK-W1-01 context path") for e in errs), errs)
+
+
+ASK_BODY = (ROOT / "tests" / "test_ask.py").read_text(encoding="utf-8").split('BODY = """', 1)[1].split('"""', 1)[0]
+
+
+class GroundingQuestionTest(unittest.TestCase):
+    """P5 and P12: a grounding question needs no applies-to (one document: 1), and the first record writes
+    the log's stamp."""
+
+    def ask(self, log: Path, meta: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(ROOT / "scripts" / "ask.py"), "record", str(log)],
+                              input=ASK_BODY + f"\n<!-- meta\nraiser: tech-lead\nblocks: true\nround: 1\n{meta}"
+                                                  f"answer: A\n-->\n", capture_output=True, text=True)
+
+    def test_first_record_stamps_the_log_and_defaults_applies_to(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copytree(SPEC, Path(d) / "base")
+            log = Path(d) / "base" / "fx-api" / "docs" / "grounding" / FX_ID / "questions.md"
+            log.unlink(missing_ok=True)
+            r = self.ask(log, "")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("missing: actor, actor-type", r.stdout)
+            r = self.ask(log, "actor: lead-a\nactor-type: human\n")
+            self.assertEqual(r.returncode, 0, r.stdout)
+            text = log.read_text(encoding="utf-8")
+            fm = pm.frontmatter(text)
+            self.assertEqual((fm["skill"], fm["lane"], fm["act"], fm["role"], fm["kind"], fm["actor"], fm["model"]),
+                             ("ground-prd", "spec", "judge", "tech-lead", "initiative", "lead-a", "n/a"))
+            self.assertIn("- applies-to: 1", text)
+            self.assertNotIn("- actor:", text)  # the stamp's, not the question's
+            self.assertIn("PASS", subprocess.run([sys.executable, str(ROOT / "scripts" / "questions_lint.py"),
+                                                  str(log)], capture_output=True, text=True).stdout)
 
 
 if __name__ == "__main__":
