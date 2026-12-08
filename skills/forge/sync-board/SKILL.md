@@ -153,7 +153,7 @@ Write these fields on the sync record (a comment on the item issue).
 | repo | meta `owner/name` |
 | role | the decider who signed the step, or platform-engineer |
 | lane | ops (from `delivery-contract.yaml` lanes) |
-| act | sync-board |
+| act | sync |
 | actor | the login that ran the sync |
 | actor-type | human or agent |
 | model | the agent's model; blank for a person |

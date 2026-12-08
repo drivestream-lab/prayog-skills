@@ -158,6 +158,7 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
       "recommendation": "B \u2014 fits the job with the least exposure",
       "answer": "B \u2014 browser suggestions",
       "scenario": "A returning visitor opens the page again.",
+      "example": "A visitor who searched yesterday sees their last three searches first.",
       "options": [
         {
           "id": "A",
@@ -183,6 +184,7 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
       "recommendation": "A \u2014 fits the job with the least exposure",
       "answer": "A \u2014 accept both",
       "scenario": "A returning visitor opens the page again.",
+      "example": "A visitor who searched yesterday sees their last three searches first.",
       "options": [
         {
           "id": "A",
@@ -208,6 +210,7 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
       "recommendation": "A \u2014 fits the job with the least exposure",
       "answer": "use your number",
       "scenario": "A returning visitor opens the page again.",
+      "example": "A visitor who searched yesterday sees their last three searches first.",
       "options": [
         {
           "id": "A",

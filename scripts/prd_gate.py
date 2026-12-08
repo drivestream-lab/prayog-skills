@@ -65,7 +65,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
             if q["fields"].get("blocks", "").lower() == "true" and not q["fields"].get("answer"):
                 refuse.append(f"unanswered-blocking-question: {q['id']}")
 
-    sup = (lm or {}).get("supersedes")
+    sup = pm.scalar((lm or {}).get("supersedes"))
     if sup and not superseded_path_ok(docs, sup):
         refuse.append(f"bad-supersedes: {sup!r} does not name a PRD in {docs / 'prd'}/; set supersedes "
                       f"to the superseded item id (/write-prd revise-live) before this gate drops anything")

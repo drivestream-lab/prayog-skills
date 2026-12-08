@@ -179,7 +179,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
     "C7": {"verdict": "asked", "q": "Q4"}
   },
   "questions": [
-    {"id": "Q1", "checks": ["C3"], "question": "…", "scenario": "…",
+    {"id": "Q1", "checks": ["C3"], "question": "…", "scenario": "…", "example": "…",
      "options": [
        {"id": "A", "text": "…", "pros": "…", "cons": "…"},
        {"id": "B", "text": "…", "pros": "…", "cons": "…"}
@@ -204,7 +204,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `thresholds[].for` | `success` (C7) / `kill` (C6); each names its `q` |
 | `challenge.C*.verdict` | `settled` / `asked` / `parked`; `asked` names its `q` |
 | `questions[].checks` | the C-checks this question settles |
-| `questions[]` fields | `question`, `scenario`, `options[]` (≥2, each `id`/`text`/`pros`/`cons`), `recommendation` (letter **and** why), `answer` |
+| `questions[]` fields | `question`, `scenario`, `example` (the **Example to paste**), `options[]` (≥2, each `id`/`text`/`pros`/`cons`), `recommendation` (letter **and** why), `answer` |
 
 Declare honestly: `stands` for a line you changed, or `[]` exposures for a
 shape that exposes something, is the same failure as answering for the PM.
@@ -223,7 +223,10 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 | repo | the meta repo that holds the outline |
 | role | product-manager |
 | lane | pm (from `delivery-contract.yaml` lanes) |
-| model | recorded at run time; this skill does not name a model |
+| act | author |
+| actor | the GitHub login that ran this skill |
+| actor-type | human or agent (agent: an identity governance lists under `agents`) |
+| model | recorded at run time for an agent; n/a for a person |
 
 ## NON-NEGOTIABLE
 

@@ -124,7 +124,7 @@ Write these fields as a comment block at the top of the workflow file.
 | repo | `owner/name` of this repo |
 | role | platform-engineer |
 | lane | none (enabler; not on a delivery lane) |
-| act | wire-required-checks |
+| act | configure |
 | actor | the identity that ran the skill |
 | actor-type | human or agent |
 | model | recorded at run time; this skill does not name a model |

@@ -72,6 +72,12 @@ def unnamed_ids(text: str) -> list[str]:
     return out
 
 
+def name_them(ids: list[str]) -> str:
+    """The fix for every unnamed id at once: `write 'requirement REQ-11', 'decision PDC-08'`."""
+    return "write " + ", ".join(f"'{id_name(t) or ''} {t}'".replace("' ", "'") for t in ids) + \
+        " (or 'ID (…)'; references/ids.md)"
+
+
 def check_rows(*letters: str) -> list[str]:
     """Rubric row ids from the registry (`check_rows("R", "V")`)."""
     return [r for k in letters for r in contract()["ids"]["checks"][k]["rows"]]
@@ -414,6 +420,13 @@ def frontmatter(text: str) -> dict[str, str]:
     return out
 
 
+def scalar(value):
+    """A manifest or frontmatter value, with null, ~, empty and none read as absent (None)."""
+    if value is None or (isinstance(value, str) and value.strip().lower() in ("", "null", "~", "none")):
+        return None
+    return value
+
+
 def body(text: str) -> str:
     return text.split("\n---\n", 1)[-1] if text.startswith("---") else text
 
@@ -537,6 +550,11 @@ def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
     want = lane_of(skill)
     if fm.get("lane") != want:
         errs.append(f"bad-stamp-lane: stamp lane {fm.get('lane')!r}; {skill} is in lane {want!r}")
+    act = contract()["stamp_acts"].get(skill)
+    if fm.get("act") and fm["act"] != act:
+        errs.append(f"bad-stamp: act {fm['act']!r}; {skill} records the act {act!r} (stamp.acts)")
+    if fm.get("actor-type") and fm["actor-type"] not in contract()["autonomy"]["values"]:
+        errs.append(f"bad-stamp: actor-type {fm['actor-type']!r} is human or agent")
     return errs
 
 
@@ -901,8 +919,8 @@ def gate_drops(gate: str, iid: str, kind: str, repo: Path) -> tuple[list[str], l
             continue
         for live in artifact_files(a, iid, repo):
             p = repo / live
-            sup = artifact_doc(p).get(v.get("supersedes-field")) or frontmatter(p.read_text(encoding="utf-8")).get(
-                v.get("supersedes-field") or "")
+            field, doc = v.get("supersedes-field") or "", artifact_doc(p)
+            sup = scalar(doc[field] if field in doc else frontmatter(p.read_text(encoding="utf-8")).get(field))
             if not sup:
                 continue
             rel = str(v["path"]).replace("{id}", str(sup))

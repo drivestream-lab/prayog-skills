@@ -47,8 +47,8 @@ keys are closed. `gate` is the gate id (`prd`, `spec`, `wave`, `integrate`,
 counts it only when (`records.attestation.accept`): its author is an attester
 of the gate (`.github/prayog/policy.json` `gates.<gate>.attesters`), its `gate`
 is the gate this pull request leads to, its `head` is the pull request's
-current head, its author is not among the change's authors, and nobody edited
-it after posting.
+current head, its author is not among the change's authors, nobody edited
+it after posting, and its digests verify (below).
 `pull-request` is the GitHub PR **number**. `repo` is `owner/name`. `head`
 is the 40-character SHA of the commit the decider approves — after the drop,
 the one that merges; `facts-head` is the SHA the gate's facts were read at,
@@ -60,12 +60,20 @@ draft. A hand-made draft is a failed sign.
 
 Digests follow `records.attestation.digest` in the contract (repo-root
 paths, UTF-8, `{path} {file-digest}` lines sorted, newline-joined, trailing
-newline, SHA-256 hex). Map `digests` by artifact-path. Use the contract's
-worked folder example as the shared test.
+newline, SHA-256 hex; `digest-algorithm` names it). Map `digests` by
+artifact-path. Use the contract's worked folder example as the shared test.
 
 `upstream-heads` is a list of `{repo, pull-request, head}`. A spec gate
 records the approved PRD in the meta repo that way. Empty list when the
 gate has no upstream.
+
+A gate that signs artifacts (`gates.<gate>.signs` not empty: outline, prd,
+spec, wave, integrate, spike-record) needs this attestation: `policy-gate`
+verifies its digests at `facts-head` (`digest-algorithm`, the paths in
+`artifact-paths`) and the receipt reads it. A gate that signs nothing
+(`signs: []`: release, rollout, closure, harness) needs no attestation: a
+decider's approval on the head, by someone who is not an author, is its sign
+and its receipt (`receipt.py` accepts it).
 
 The attestation on the pull request is the record; there is no second copy
 elsewhere. A person who signs by approving uses the Approve review body; an
@@ -83,6 +91,7 @@ attestation:
   pull-request: 12
   head: 0123456789abcdef0123456789abcdef01234567
   facts-head: fedcba9876543210fedcba9876543210fedcba98
+  digest-algorithm: sha256
   artifact-paths:
     - docs/spec/INIT-1/spec.md
     - docs/spec/INIT-1/manifest.yaml
@@ -184,15 +193,16 @@ repair restores the receipt; it never edits history.
 
 | Refusal | What happened | The repair pull request |
 |---|---|---|
-| `missing-receipt` | the change merged without the gate's attestation | re-sign the item's papers as they are on the integration branch |
+| `missing-receipt` | the change merged without the gate's attestation (a gate that signs nothing: without a decider's approval on the merged head) | re-sign the item's papers as they are on the integration branch |
 | `bypassed-receipt` | it merged at a head the attestation does not sign (an admin bypass, or a push after the sign) | re-sign the merged head |
 | `stale-receipt` | a signed path changed or went after the gate | revert the edit, or keep it and re-sign the new content |
 | `undropped-papers` | a paper the gate drops is still on the tree | commit the drop |
 
 1. Run `receipt.py <gate> {id}` and name each refusal to the decider team.
 2. Branch from the integration branch as the gate's own pull request would
-   (`gates.<gate>.merge.from`). Commit the fix: the revert or the drop. When
-   nothing changes on the tree (a re-sign), make one empty commit,
+   (`gates.<gate>.merge.from`). The opener (or its agent), never the signer,
+   commits the fix: the revert or the drop. When nothing changes on the tree
+   (a re-sign), make one empty commit,
    `repair: <gate> receipt for {id}`.
 3. Open the pull request ready, with the title `repair: <gate> {id}`, and run
    this skill's sign on it as usual: `check.py <gate> {id}` must pass, then
@@ -262,8 +272,11 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     back.
 12. **Drop, then sign** — one approval per gate, never dismissed:
     (a) read the facts on the pull request's head H: `check.py <gate> {id}`;
-    (b) commit every `drop:` path as the next commit of the same pull request
-    (head H′); (c) re-check the facts at H: `check.py <gate> {id} --ref H`;
+    (b) the pull request's opener or its agent — **never the signer** — commits
+    every `drop:` path as the next commit of the same pull request (head H′);
+    a signer who commits the drop becomes an author and cannot sign
+    (independence); (c) re-check the facts at H: `check.py <gate> {id} --ref H`
+    (its Next then reads "sign on HEAD");
     (d) submit the attestation on **H′** with `facts-head: H` —
     `python3 prayog-skills/scripts/attest.py <gate> {id} --pr <number>
     --facts-ref H --signer <your login> --actor-type human|agent [--model <id>]`

@@ -57,7 +57,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 SKILL = "build-task"
-ACT = "code"
 SECTIONS = ("built", "cases", "deviations", "manifest")
 SHA = re.compile(r"^[0-9a-f]{7,40}$")
 FIXED_READS = ["docs/spec/{own}/spec.md", "docs/spec/{own}/manifest.yaml", "docs/spec/{own}/test-cases.md",
@@ -162,12 +161,12 @@ def grown(repo: Path, iid: str, kind: str, task: str) -> list[str]:
 def _stamp(fm: dict[str, str]) -> list[str]:
     errs = pm.check_stamp(fm, SKILL)
     c = pm.contract()
-    if fm.get("act") != ACT:
-        errs.append(f"bad-stamp: act {fm.get('act')!r}; building a task is the act {ACT!r}")
+    if pm.blank(fm.get("act")):
+        errs.append(f"bad-stamp: act is missing; building a task is the act {c['stamp_acts'][SKILL]!r}")
     if pm.blank(fm.get("actor")):
         errs.append("bad-stamp: actor names the identity that built the task (a login)")
-    if fm.get("actor-type") not in ("human", "agent"):
-        errs.append(f"bad-stamp: actor-type {fm.get('actor-type')!r} is human or agent")
+    if pm.blank(fm.get("actor-type")):
+        errs.append("bad-stamp: actor-type is missing (human or agent)")
     if fm.get("actor-type") == "agent" and fm.get("model", "n/a") in ("", "n/a"):
         errs.append("bad-stamp: an agent's stamp records its model")
     if fm.get("kind") not in c["kind_graphs"]:

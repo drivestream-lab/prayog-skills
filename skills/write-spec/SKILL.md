@@ -162,7 +162,10 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
 | repo | `owner/name` of this service repo |
 | role | tech-lead |
 | lane | spec (from `delivery-contract.yaml` lanes) |
-| model | recorded at run time; this skill does not name a model |
+| act | author |
+| actor | the GitHub login that ran this skill |
+| actor-type | human or agent (agent: an identity governance lists under `agents`) |
+| model | recorded at run time for an agent; n/a for a person |
 
 ## NON-NEGOTIABLE
 

@@ -182,7 +182,7 @@ Write these fields on the closeout. `contract-version` is 3.
 | repo | `owner/name` of this service repo |
 | role | tech-lead |
 | lane | integrate (from `delivery-contract.yaml` lanes) |
-| act | close-wave |
+| act | close |
 | actor | the GitHub login that ran this step |
 | actor-type | human or agent (agent: an identity governance lists under `agents`) |
 | model | recorded at run time for an agent; n/a for a person |

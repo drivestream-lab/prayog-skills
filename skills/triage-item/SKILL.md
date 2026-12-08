@@ -1,9 +1,9 @@
 ---
 name: triage-item
 description: >-
-  Record kind and attributes for a work item, then dispatch the kind graph.
-  Use before any daily kind (enhancement, bug, chore, spike) and when the
-  kind is not already recorded. Does not write a PRD.
+  Record kind and attributes for a work item, mark its intake issue with the
+  board key, then dispatch the kind graph. The first step of every kind with
+  an intake issue (initiative included). Does not write a PRD.
 disable-model-invocation: true
 ---
 
@@ -31,8 +31,18 @@ bug still runs this skill; the stamp is tech-lead, not a fake PM).
 
 ## Outputs
 
-A recorded triage on the work (labels `kind/{kind}` and `attr/{attr}` on
-the ticket or pull-request). For **spike**, also write the finding:
+A recorded triage on the intake issue (the item's GitHub issue in the meta
+repo):
+
+1. Labels `kind/{kind}` and `attr/{attr}`.
+2. The item key marker `<!-- prayog-board: {id} -->` appended to the issue
+   body (once; keep the rest of the body as it is). `/sync-board` adopts the
+   issue by this marker as the item ticket; without it sync-board stops
+   `no-intake`.
+3. The stamp (§ Stamp) as a comment on the issue.
+
+Then `/sync-board {id}`: the item ticket shows `planned` from triage on.
+For **spike**, also write the finding:
 
 - **finding** → `docs/spike/{id}.md`
 
@@ -52,13 +62,13 @@ Then dispatch:
 | bug | failing write-tests first → spec → wave → sign-gate |
 | chore | wave + existing tests; no new PRD |
 | spike | `docs/spike/{id}.md`; **no merge** |
-| initiative | walking-skeleton (write-outline …) |
+| initiative | write-outline → write-prd → run-readiness → prd … (the first is the walking skeleton) |
 | incident-fix / rollout / data-migration / deprecation | declared graph in `workflow.yaml` |
 
 ## Stamp
 
 Write these fields on the triage record (finding for spike, otherwise the
-ticket body or pull-request comment the person can open).
+stamp comment on the intake issue).
 `skill` is this skill. `contract-version` is 3.
 
 | Field | Value |
@@ -71,7 +81,10 @@ ticket body or pull-request comment the person can open).
 | role | product-manager on **initiative** (meta). **tech-lead** on daily
 kinds in a service repo (enhancement, bug, chore, spike, …) |
 | lane | ops (from `delivery-contract.yaml` lanes) |
-| model | recorded at run time; this skill does not name a model |
+| act | triage |
+| actor | the GitHub login that ran the triage |
+| actor-type | human or agent (agent: an identity governance lists under `agents`) |
+| model | recorded at run time for an agent; n/a for a person |
 
 ## NON-NEGOTIABLE
 
@@ -87,7 +100,8 @@ kinds in a service repo (enhancement, bug, chore, spike, …) |
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Record kind and attributes. For spike,
-write `docs/spike/{id}.md` and stop. Else follow the kind table.
+**Person.** Open this `SKILL.md`. Record kind and attributes, write the
+board marker and the stamp on the intake issue, run `/sync-board {id}`. For
+spike, write `docs/spike/{id}.md` and stop. Else follow the kind table.
 
 **Agent.** Read this `SKILL.md` and do the same steps.

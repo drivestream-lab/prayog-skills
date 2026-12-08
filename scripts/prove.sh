@@ -125,6 +125,7 @@ check "outline_lint fails bad-effect-vocab" bash -c '! "$0" scripts/outline_lint
 check "outline_lint fails bad-handoff" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-handoff.md' "$PYTHON"
 check "outline_lint fails bad-invalid-json" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-invalid-json.md' "$PYTHON"
 check "outline_lint fails bad-no-answer" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-no-answer.md' "$PYTHON"
+check "outline_lint fails bad-no-example" bash -c '"$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-no-example.md | grep -q "short-question: Q1 has no example"' "$PYTHON"
 check "outline_lint fails bad-no-manifest" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-no-manifest.md' "$PYTHON"
 check "outline_lint fails bad-no-questions-section" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-no-questions-section.md' "$PYTHON"
 check "outline_lint fails bad-parked" bash -c '! "$0" scripts/outline_lint.py tests/fixtures/outline/outline/bad-parked.md' "$PYTHON"

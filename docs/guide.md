@@ -40,14 +40,15 @@ artifact.
 
 | Step | Who | Skill | Artifact |
 |---|---|---|---|
+| Triage | product-manager | `/triage-item` | `kind/initiative` and the board marker `<!-- prayog-board: {id} -->` on the intake issue |
 | Outline | product-manager | `/write-outline` | `docs/outline/{id}.md` |
 | PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4) |
 | Readiness | product-manager | `/run-readiness` | score; grilling interview; after handover yes on one `n`, **red-team** a rival shape. Catalogue seams only — not as-built |
-| Answer questions | product-manager | grilling chat, or edit `questions.md` | fill `answer` on every `blocks: true` row (options, example, rec + why) |
+| Answer questions | product-manager | chat, one question per turn | readiness records each answer with `ask.py` (options, example, rec + why) |
 | Fold answers | product-manager | `/write-prd` | **revise** latest `n` from those answers |
 | Red-team rival | product-manager | `/write-prd` | `n+1` from the named rival shape (or answer readiness's red-team skip question) |
 | Promote | product-manager | `/run-readiness` asks, `/write-prd` executes | readiness asks the promote question (recommendation, pros/cons, your why); `/write-prd` promote writes live `docs/prd/{id}.md` from that answer |
-| Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
+| Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` plus the promote drops (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-pr` | **ready** PR into the integration branch |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
 | Ground PRD | tech-lead | `/ground-prd` | `docs/grounding/{id}/` on **this service** (in/out + as-built + questions) |
@@ -65,7 +66,7 @@ artifact.
 
 Helpers: `/check-stale`, `/eval-skill`, `/review-learnings`. Forge:
 `/commit-workspace`, `/open-pr`, `/sync-board` (after each step that carries
-it: the adopted intake issue from triage or the PRD gate, wave and task
+it: the adopted intake issue from triage, wave and task
 sub-issues at the spec gate, states and the verified attribute on each task
 pull request, task and wave gate, integrate and closure).
 

@@ -31,7 +31,12 @@ Human-walker equivalent of Gateflow `ForgeClient` **commit workspace**
 8. Envelope contract is **`sdd-delivery/v3`**. Do not emit `sdd-delivery/v2`.
 9. **Includable paths only.** If the validated manifest's `handoff.forge`
    has `includable` (the live PRD, `review.md`), stage those paths and nothing
-   else. Dirty harness, pin, submodule,
+   else — except the step's own drops: when the step's handoff (`stage`,
+   `outcome`) is a contract step drop point (`drop_points`, e.g. write-prd
+   `promoted`), also stage the deletion of every artifact whose `drop-at` is
+   that point (at promote: `docs/prd/{id}/` and `docs/outline/{id}.md`) with
+   `git add -u -- <path>`, which stages deletions and never adds a file.
+   Dirty harness, pin, submodule,
    `AGENTS.md`, `.gitmodules`, and `config/` stay **unstaged**. Do not
    `git add -A` or `git add .`.
 10. Check the item's `hold` label at the start and again before the push; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
@@ -49,7 +54,7 @@ Human-walker equivalent of Gateflow `ForgeClient` **commit workspace**
 2. Determine includable paths: `handoff.forge.includable` if present,
    else the content stage's contract artifact paths. Never the rest of
    the dirty tree.
-3. `git add` only those paths. Publish to the bound head when policy
+3. `git add` only those paths (plus `git add -u` of the step's drops, NON-NEGOTIABLE 9). Publish to the bound head when policy
    allows. Leave every other local file unstaged.
 4. Report the result and emit `handoff:` for this forge step using
    [references/output-template.md](references/output-template.md) —

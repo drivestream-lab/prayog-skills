@@ -304,9 +304,9 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     missing = [c for c in CHECKS if ch.get(c) not in pm.vocab("challenge_verdict")]
     if missing:
         errs.append(f"missing-challenge: {', '.join(missing)}")
-    if (m.get("supersedes") or None) != (None if str(fm.get("supersedes") or "").lower() in ("", "null", "none", "~") else fm.get("supersedes")):
+    if pm.scalar(m.get("supersedes")) != pm.scalar(fm.get("supersedes")):
         errs.append(f"missing-supersedes: manifest {m.get('supersedes')!r} vs frontmatter {fm.get('supersedes')!r}")
-    sup = m.get("supersedes")
+    sup = pm.scalar(m.get("supersedes"))
     if sup is not None and not (isinstance(sup, str) and pm.item_id_ok(sup)):
         errs.append(f"bad-supersedes: {sup!r} is not an item id; name the superseded PRD by its "
                     f"item id (the file stem in docs/prd/, e.g. INIT-SHOP-011), never a path")

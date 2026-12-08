@@ -78,7 +78,7 @@ def check(q: dict, n: int, need=BODY) -> list[str]:
         errs += pm.kind_problems(kind, str(q.get("lane") or pm.contract()["decision_kinds_lanes"].get(kind, "")))
     named = pm.unnamed_ids(said)
     if named:
-        errs.append(f"unnamed-id: {', '.join(named)} without its name on first mention ('contract CTR-03')")
+        errs.append(f"unnamed-id: {', '.join(named)} without its name on first mention — {pm.name_them(named)}")
     return errs
 
 

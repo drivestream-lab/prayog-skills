@@ -23,7 +23,7 @@ Every section is required. A section that does not apply says **N/A** and
 | `requirements` | Table: `REQ-{nn}`, CAP, condition/event, observable result, evidence (`unit` / `live` / `inspection`). | No observable result |
 | `journeys` | Table: `JRN-{nn}`, numbered steps, CAPs. | — |
 | `negative-paths` | Table: REQ, condition, required behaviour, **why it matters**, for error, empty, unavailable, waiting, repeat, unauthorized, partial. **Waiting** has its own visible state and a bound after which it becomes failure. | Waiting folded into failure |
-| `contracts` | `CTR-{nn}`: provider, consumer, logical operation, field meaning, invariants, errors — or "no new boundary" with why. | Cross-repo or new data destination with no CTR |
+| `contracts` | Table: `CTR-{nn}`, provider, consumer, logical operation, field meaning, invariants, errors — or "no new boundary" with why. A CTR defined only in a paragraph is not counted (`manifest-drift`). | Cross-repo or new data destination with no CTR |
 | `nfr` | Security, reliability, performance, observability, privacy, migration/compatibility, rollback, operations: each specified or N/A with why. Every **untrusted input** (anything a user, another system or a file supplies) that is rendered, stored or forwarded states its **handling**. Every **data flow** — data kept or sent anywhere beyond the request (client storage, a server store, a log, a URL, a message to a person, a third party, another repo) — states who can see it, how long it is kept, and its **basis**. | A vague bound ("fast"); an input or a flow with no handling or basis |
 | `constraints` | Hard limits. | — |
 | `non-goals` | Adjacent surface + why not; each adjacent live-PRD line with its effect. | A reversed line not named |

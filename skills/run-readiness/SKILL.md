@@ -75,8 +75,9 @@ Follow these steps in order. They are not advice.
    every finding; then ask the next
    question **with the full body again**, exactly like Q1 — body in your
    reply, **End your turn**. Q2 and every later question carry the same full
-   body as Q1 (`short-question`). **One question per turn**: never two questions in one message. Cap 10. If the PM pauses, write the open
-   questions with an empty `answer` and stop (`answer-questions`).
+   body as Q1 (`short-question`). **One question per turn**: never two questions in one message. Cap 10. If the PM pauses, record the open
+   questions with an empty `answer` (`ask.py record`) and stop
+   (`answer-questions`); the next run asks them in chat, one per turn.
 6. **Red team** — only when the latest candidate is the only one, it is
    handover yes, and the PM has not decided to skip it (§ Red team).
 7. **Recommend** the next step with **numbered** reasons (§ Next step).
@@ -99,15 +100,15 @@ this skill. Declare every file read in manifest `read`.
 
 | Facts (checked in this order) | `recommend.action` | `n` |
 |---|---|---|
-| a `blocks: true` question has an empty `answer` | `answer-questions` — the PM answers in `questions.md` | latest |
+| a `blocks: true` question has an empty `answer` | `answer-questions` — the next run asks it in chat (§ Sequence 4–5) | latest |
 | an answered question whose `applies-to` includes the latest candidate is not yet a decision (`source_stage: readiness`, `q`) in it | `revise` — `/write-prd` revise | latest |
 | the latest candidate is handover **no** | `revise` (at `n=4` too; never invent `n=5`) | latest |
 | two or more candidates scored, or the PM decided to skip the red team | `promote` — ask the **promote question** (§ Promote question) | a handover-yes `n` |
 | one handover-yes candidate, `n < 4` | `draft-rival` — after the red team, ask the **red-team skip question**; on "skip", the facts become `promote` | latest + 1 |
 | **at the cap** — the facts above say `revise` or `draft-rival` and `round` ≥ the workflow's `loop.max-rounds` (plus one granted extension) | ask the PM the **escalation question** (`prayog-skills/references/escalation.md`; asked like every question, step 4): accept → `promote` (the candidate's failing rows recorded as accepted risks), extend once → the action above, upstream → `reshape` (`/write-outline`), stop → `stop` | as chosen |
 
-After this skill stops, the **PM turn** is: **PM answers now** in
-`questions.md` if a blocking row is empty; else `/write-prd` revise, draft
+After this skill stops, the **PM turn** is: re-run `/run-readiness` to
+answer the open blocking questions in chat if a blocking row is empty; else `/write-prd` revise, draft
 `n+1`, or promote — the promote decision is already taken in this run
 (§ Promote question), so `/write-prd` promote has nothing left to ask. Do not
 call `/write-prd` in this turn. Do not draft or promote here.
@@ -156,7 +157,7 @@ Each row in `questions.md`:
 | raiser | product-manager |
 | blocks | **true** when spec would guess a user-visible product outcome of this job; **false** for spec HOW (protocol, field names, retry, exact notice text) |
 | answer | the PM's words or the chosen option's full text; empty until answered |
-| round | 1-based, matches candidate `n` |
+| round | the 1-based readiness round (`references/escalation.md` round ledger); a later round may judge the same candidate again |
 | applies-to | the candidate `n` (or comma-separated `n`s) the answer must be folded into. A question about candidate 1 does not bind a rival unless it lists it |
 
 Literal shape (neutral example):
@@ -186,10 +187,12 @@ question uses the full body of `question-message.md` in chat. Q2 and every
 later question carry the same full body as Q1 (table with pros and cons,
 example, recommendation and why); a shorter follow-up is a failed run
 (`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`).
-If `grilling` is installed (`.harness/skills/grilling/SKILL.md`), use its
-design tree to choose the next question; **this skill overrides grilling's
-"ask the whole frontier in one round"** — one question per turn. Start that interview in this turn. If grilling is not installed, write `questions.md`
-with empty answers and stop: **PM answers now** in `questions.md`.
+There is one path: ask in chat, one question per turn, and record each
+answer with `ask.py` (§ Sequence 4–5). Start that interview in this turn.
+`grilling` only shapes the order: if it is installed
+(`.harness/skills/grilling/SKILL.md`), its design tree picks the next
+question, and **this skill overrides grilling's "ask the whole frontier in
+one round"**; without it, use the priority above.
 
 `blocks: true` holds `/write-prd` revise, draft `n>1`, promote, and
 `/sign-gate` prd until `answer` is filled in `questions.md`. A chat-only
@@ -295,7 +298,10 @@ counts, handover, comparison, recommendation with numbered reasons),
 | repo | `owner/name` of the meta repo |
 | role | product-manager |
 | lane | pm (from `delivery-contract.yaml` lanes) |
-| model | recorded at run time; this skill does not name a model |
+| act | judge |
+| actor | the GitHub login that ran this skill |
+| actor-type | human or agent (agent: an identity governance lists under `agents`) |
+| model | recorded at run time for an agent; n/a for a person |
 
 ## NON-NEGOTIABLE
 
@@ -345,7 +351,7 @@ reasoning, not the document.
 ## This pin
 
 This skill owns readiness. Frozen v0.5.6 packages are **not** on this
-tree. Community `grilling` is optional compose: when installed, this
-skill **starts** it. Red team is compose of virtual-product-factory
+tree. Community `grilling` is optional compose: when installed, it
+orders the questions. Red team is compose of virtual-product-factory
 `@red-team` (MIT): the five tests plus one alternative path. Not a v2
 remount of `/prd-think`.

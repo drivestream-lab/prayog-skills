@@ -55,6 +55,7 @@ def build() -> dict:
         "manifest": contract["manifest"],
         "handoff": contract["handoff"],
         "stamp_fields": contract["stamp"]["fields"],
+        "stamp_acts": contract["stamp"]["acts"],
         "question_fields": contract["records"]["question"]["fields"],
         "skills": dict(sorted(skills.items())),
         "artifacts": {k: dict(v) | {"drop-at": v.get("drop-at")} for k, v in contract["artifacts"].items()},
@@ -78,6 +79,8 @@ def build() -> dict:
         "teams": contract["teams"],
         "governance": contract["governance"],
         "records": {k: v["fields"] for k, v in contract["records"].items() if "fields" in v},
+        "attestation_digest": {k: v for k, v in contract["records"]["attestation"]["digest"].items()
+                               if k != "example"},
         "skill_roles": skill_roles(workflow),
         "item_id": contract["item_id"],
         "ids": contract["ids"],

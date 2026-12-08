@@ -7,14 +7,18 @@ Usage: receipt.py <gate> <id> [--repo DIR] [--kind KIND] [--pr N]
 A gate's receipt (contract `receipts`) is three facts on the repo the gate's
 pull request merged into:
   attestation  the gate's attestation (attest.py) is on the merged pull request
-               (an Approve review body or a pull-request comment), on its merged head
+               (an Approve review body or a pull-request comment), on its merged head.
+               A gate that signs nothing (`signs: []`, e.g. harness) takes a plain
+               approval instead: an APPROVED review on the merged head by a decider
+               of the gate (.github/prayog/policy.json gates.<gate>.deciders) who is
+               not an author of the change
   digests      every signed path still has the digest the attestation recorded
   dropped      nothing the gate drops (check.py's drop list) is still there
 
 The attestation is read with gh from the merged pull requests that mention the
 item (--pr N reads that one). --attestation FILE (a review body) and --pr-json
-FILE (`gh pr view N --json number,headRefOid,state`) give the same inputs
-without gh.
+FILE (`gh pr view N --json number,headRefOid,state,author,commits,reviews`)
+give the same inputs without gh.
 
 Refusals, each naming the repair `/sign-gate <gate> <id> --repair`:
   missing-receipt   no attestation for this gate and item (merged without the gate)
@@ -80,19 +84,44 @@ def fetch(gate: str, iid: str, repo: Path, pr: str | None) -> tuple[dict | None,
     nums = [pr] if pr else [str(p["number"]) for p in _gh(repo, "pr", "list", "--state", "merged", "--search", iid,
                                                        "--json", "number") or []]
     for n in nums:
-        view = _gh(repo, "pr", "view", n, "--json", "number,headRefOid,state,reviews,comments") or {}
+        view = _gh(repo, "pr", "view", n, "--json", "number,headRefOid,state,author,commits,reviews,comments") or {}
         posts = (view.get("reviews") or []) + (view.get("comments") or [])  # records.attestation.location
         for rv in reversed(posts):
             att = parse_attestation(rv.get("body") or "")
             if att and att.get("gate") == gate and att.get("item") == iid:
                 return att, view
+        if view and (pr or (not pm.gates()[gate].get("signs") and approved_by_decider(gate, repo, view))):
+            return None, view
     return None, None
+
+
+def approved_by_decider(gate: str, repo: Path, pr: dict | None) -> str | None:
+    """The login of a decider of the gate (policy.json gates.<gate>.deciders) who approved the
+    pull request's merged head and is not an author of it (independence), or None."""
+    if not pr or not pr.get("headRefOid"):
+        return None
+    try:
+        pol = json.loads((repo / pm.contract()["policy_json"]["path"]).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    deciders = {d.lower() for d in ((pol.get("gates") or {}).get(gate) or {}).get("deciders") or []}
+    for rv in pr.get("reviews") or []:
+        who = ((rv.get("author") or {}).get("login") or "").lower()
+        if rv.get("state") == "APPROVED" and (rv.get("commit") or {}).get("oid") == pr["headRefOid"] \
+                and who in deciders and who not in attest.authors(pr):
+            return who
+    return None
 
 
 def check(gate: str, iid: str, kind: str, repo: Path, att: dict | None, pr: dict | None) -> list[str]:
     fix = pm.contract()["receipts"]["repair"].format(gate=gate, id=iid)
+    if att is None and not pm.gates()[gate].get("signs") and approved_by_decider(gate, repo, pr):
+        drops, _ = pm.gate_drops(gate, iid, kind, repo)
+        return [f"undropped-papers: {d} should have left with the {gate} gate — repair: {fix}" for d in drops]
     if att is None:
-        return [f"missing-receipt: no {gate} attestation for {iid} (merged without the gate?) — repair: {fix}"]
+        plain = "" if pm.gates()[gate].get("signs") else \
+            f" and no approval of the merged head by a {gate} decider who is not an author"
+        return [f"missing-receipt: no {gate} attestation for {iid}{plain} (merged without the gate?) — repair: {fix}"]
     out = []
     if pr and pr.get("headRefOid") and pr["headRefOid"] != att.get("head"):
         out.append(f"bypassed-receipt: pull request #{pr.get('number')} merged at {pr['headRefOid'][:7]}, but the "

@@ -37,7 +37,10 @@ A summary on the pull-request or chat. Not a new report on the integration branc
 | repo | the repo that holds the LEARN files |
 | role | platform-engineer |
 | lane | ops (from `delivery-contract.yaml` lanes) |
-| model | recorded at run time; this skill does not name a model |
+| act | judge |
+| actor | the GitHub login that ran this skill |
+| actor-type | human or agent (agent: an identity governance lists under `agents`) |
+| model | recorded at run time for an agent; n/a for a person |
 
 ## NON-NEGOTIABLE
 

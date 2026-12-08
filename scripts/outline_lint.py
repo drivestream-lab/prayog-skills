@@ -24,7 +24,7 @@ Findings:
   asked-without-answer   an asked check or trigger item points at a question
                          that does not list that check, or has no answer
   short-question / thin-option / bare-recommendation
-                         a question without scenario, two options with pros and
+                         a question without scenario and example, two options with pros and
                          cons, or a recommendation with a why
   bundle-undecided       two or more jobs and C1 is not asked (the PM decides the bundle)
   bundle-unsplit         two or more jobs but no shape does a strict subset of them
@@ -99,7 +99,7 @@ def lint(path: Path) -> list[str]:
         qs[q["id"]] = q
         if empty(q.get("answer")):
             errs.append(f"asked-without-answer: {q['id']} has no answer")
-        for f in ("question", "scenario"):
+        for f in ("question", "scenario", "example"):
             if empty(q.get(f)):
                 errs.append(f"short-question: {q['id']} has no {f}")
         opts = q.get("options")

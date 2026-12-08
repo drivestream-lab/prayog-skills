@@ -251,9 +251,11 @@ def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list
             "accepted_risks": risks}
 
 
-def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: Path) -> str:
+def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: Path,
+               dropped_at: tuple[str, str] | None = None) -> str:
     """sign-gate § Drop, then sign — and the board where the gate carries it. A gate no decider signs
-    (decider none) names what its policy check needs instead: the repo's level (`level_from`)."""
+    (decider none) names what its policy check needs instead: the repo's level (`level_from`).
+    dropped_at = (head, facts-head) when the drop is already committed at head: sign there."""
     g = pm.gates()[node]
     if pm.gate_decider(node, kind) in ("", "none"):
         table = g.get("level_from")
@@ -271,8 +273,14 @@ def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: P
         steps = [f"no one signs the {node} gate; {g.get('enforced_by', 'its policy check')} merges the pull request "
                  f"once it has {what} ({table}.levels.{level}.needs)" if needs is not None else
                  f"no one signs the {node} gate; {g.get('enforced_by', 'its policy check')} merges it on {what}"]
+    elif dropped_at:
+        head, facts = dropped_at
+        steps = [f"sign on HEAD {head[:12]} ({pm.gate_decider(node, kind)}, not an author of the change): "
+                 f"attest.py {node} {iid} --pr <number> --facts-ref {facts} --signer <login> "
+                 f"--actor-type human|agent"]
     else:
-        steps = ["commit the drop", f"check.py {node} {iid} --ref <this head>",
+        steps = ["commit the drop (the pull request's opener or its agent, never the signer: a commit author "
+                 "cannot sign)", f"check.py {node} {iid} --ref <this head>",
                  f"sign on the new head ({pm.gate_decider(node, kind)}; attest.py prints the attestation)"]
     if (n.get("forge") or {}).get("sync_board"):
         steps.append(f"/sync-board {iid}")
@@ -318,6 +326,23 @@ def check(node: str, iid: str, repo: Path, kind: str | None = None, at: dict | N
     return {"schema_version": SCHEMA_VERSION} | r
 
 
+def _dropped_at_head(repo: Path, ref: str | None, r: dict) -> str | None:
+    """HEAD's sha when a gate checked at --ref passed and HEAD is a later commit on which every drop
+    path is already gone (sign-gate § Drop, then sign: the drop is committed; sign on HEAD)."""
+    import subprocess
+
+    def git(*a: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
+    if not ref or r.get("kind") != "gate" or r["verdict"] != "PASS" or not r["drop"]:
+        return None
+    head, at = git("rev-parse", "HEAD").stdout.strip(), git("rev-parse", ref + "^{commit}").stdout.strip()
+    if not head or not at or head == at or git("merge-base", "--is-ancestor", at, head).returncode:
+        return None
+    if any(git("cat-file", "-e", f"HEAD:./{d.rstrip('/')}").returncode == 0 for d in r["drop"]):
+        return None
+    return head
+
+
 def main(argv: list[str]) -> int:
     args = argv[1:]
     as_json = "--json" in args
@@ -339,6 +364,11 @@ def main(argv: list[str]) -> int:
             repo, tmp = pm.tree_at(repo, opts["--ref"])
         r = check(node, iid, repo, opts.get("--kind"),
                   {f[2:]: opts[f] for f in INSTANCE_FLAGS if opts.get(f)})
+        head = _dropped_at_head(Path(opts.get("--repo", ".")).resolve(), opts.get("--ref"), r)
+        if head:
+            n = pm.contract()["nodes"][node]
+            r["next"] = [_gate_next(node, n, (n.get("outcomes") or {}).get("pass"), iid,
+                                    pm.resolve_kind(repo, iid, opts.get("--kind"))[0], repo, (head, opts["--ref"]))]
     except KeyError:
         names = sorted({k for k, v in pm.contract()["nodes"].items() if v.get("validator")} | set(pm.gates()))
         print(f"no validator for {node!r} — one of: {', '.join(names)}")

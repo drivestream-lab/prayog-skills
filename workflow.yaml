@@ -5,7 +5,7 @@ id: sdd-delivery
 contract: sdd-delivery/v3
 
 entrypoints:
-  meta-pm: write-outline
+  meta-pm: triage-item
   development: write-spec
 
 defaults:
@@ -23,6 +23,10 @@ kinds:
   initiative:
     first_of_programme: walking-skeleton
     graph:
+      - block: review
+        skill: triage-item
+        role: product-manager
+        next: write-outline
       - block: step
         skill: write-outline
         role: product-manager
