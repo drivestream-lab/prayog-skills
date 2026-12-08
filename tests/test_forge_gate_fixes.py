@@ -108,7 +108,9 @@ def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.
     gql = {"headRefOid": pr.get("headRefOid"), "isDraft": pr.get("isDraft"), "author": pr.get("author"),
            "commits": {"nodes": [{"commit": {"oid": c.get("oid"), "parents": {"totalCount": c.get("parents", 1)},
                                               "authors": {"nodes": [user(a) for a in c.get("authors") or []]},
-                                              "committer": user(c.get("committer"))}}
+                                              "committer": user(c.get("committer")),
+                                              "signature": {"isValid": bool(c.get("github_signed")),
+                                                            "wasSignedByGitHub": bool(c.get("github_signed"))}}}
                                  for c in pr.get("commits") or []]}}
     (bin_dir / "pr.json").write_text(json.dumps({"data": {"repository": {"pullRequest": gql}}}))
     gh = bin_dir / "gh"

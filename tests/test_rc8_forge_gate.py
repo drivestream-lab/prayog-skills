@@ -1,6 +1,6 @@
-"""#179: the rc.8 forge gate findings. PK-1: a merge GitHub committed (its "Merge pull request" or "Update
-branch" button) makes no author, in the shape GraphQL really returns it (no committer user; the git identity
-`GitHub <noreply@github.com>`). PK-2: attest.py refuses a signer policy-gate would not accept (autonomy.sign,
+"""#179: the rc.8 forge gate findings. PK-1: a merge GitHub committed and signed (its "Merge pull request" or
+"Update branch" button) makes no author, in the shape GraphQL really returns it (no committer user; the git
+identity `GitHub <noreply@github.com>`; GitHub's signature); the same identity without GitHub's signature counts. PK-2: attest.py refuses a signer policy-gate would not accept (autonomy.sign,
 the governance agents list, the gate's deciders) and names who may sign. LP-2: the contract says policy-gate
 refuses while a path the gate drops is still at the head."""
 from __future__ import annotations
@@ -40,11 +40,14 @@ def nodes() -> list[dict]:
 
 class GitHubMergeTest(unittest.TestCase):
     def test_the_contract_declares_the_github_committer_identities(self) -> None:
-        self.assertEqual(pm.contract()["independence"]["merge_exempt_committers"], ["web-flow", "noreply@github.com"])
+        ind = pm.contract()["independence"]
+        self.assertEqual(ind["merge_exempt_committers"], ["web-flow", "noreply@github.com"])
+        self.assertEqual(ind["merge_exempt_requires"], "github-signature")
 
     def test_a_merge_github_committed_reads_with_no_committer_user(self) -> None:
         merge = attest.commit_of(nodes()[1])
         self.assertEqual(merge["committer"], {"login": "", "name": "GitHub", "email": "noreply@github.com"})
+        self.assertTrue(merge["github_signed"])
         self.assertTrue(attest.exempt_merge(merge))
         # the person who pressed the merge button is the merge's git author; it does not make them an author
         pr = {"author": {"login": "agent-bot"}, "commits": [attest.commit_of(c) for c in nodes()]}
@@ -52,15 +55,26 @@ class GitHubMergeTest(unittest.TestCase):
 
     def test_only_a_merge_github_committed_is_exempt(self) -> None:
         github = {"login": "", "name": "GitHub", "email": "NoReply@GitHub.com"}
-        self.assertTrue(attest.exempt_merge({"parents": 2, "committer": github}))
-        self.assertTrue(attest.exempt_merge({"parents": 2, "committer": {"login": "web-flow"}}))  # the REST shape
+        self.assertTrue(attest.exempt_merge({"parents": 2, "committer": github, "github_signed": True}))
+        self.assertTrue(attest.exempt_merge({"parents": 2, "committer": {"login": "web-flow"}, "github_signed": True}))
         # a web edit (one parent), a commit read without parents, and a merge a person committed all count
-        self.assertFalse(attest.exempt_merge({"parents": 1, "committer": github}))
-        self.assertFalse(attest.exempt_merge({"committer": github}))
+        self.assertFalse(attest.exempt_merge({"parents": 1, "committer": github, "github_signed": True}))
+        self.assertFalse(attest.exempt_merge({"committer": github, "github_signed": True}))
         person = {"login": "release-lead", "name": "Release Lead", "email": "lead@example.com"}
-        self.assertFalse(attest.exempt_merge({"parents": 2, "committer": person}))
+        self.assertFalse(attest.exempt_merge({"parents": 2, "committer": person, "github_signed": True}))
         self.assertIn("release-lead", attest.authors({"commits": [{"parents": 2, "authors": [{"login": "x"}],
                                                                   "committer": person}]}))
+
+
+    def test_a_local_merge_with_githubs_identity_but_no_github_signature_counts(self) -> None:
+        # `git -c user.name=GitHub -c user.email=noreply@github.com merge …` pushed by hand: same committer, but
+        # unsigned, or signed by someone else, so its author is an author (fail closed)
+        node = dict(nodes()[1])
+        for sig in (None, {"isValid": False, "wasSignedByGitHub": False}, {"isValid": True, "wasSignedByGitHub": False},
+                    {"isValid": False, "wasSignedByGitHub": True}):
+            c = attest.commit_of(node | {"signature": sig})
+            self.assertFalse(attest.exempt_merge(c), sig)
+            self.assertIn("release-lead", attest.authors({"author": {"login": "agent-bot"}, "commits": [c]}))
 
 
 class IntegrateSignTest(unittest.TestCase):
@@ -97,6 +111,15 @@ class IntegrateSignTest(unittest.TestCase):
         out = self.sign("release-lead", "human")
         self.assertEqual(out.returncode, 0, out.stdout)
         self.assertIn("actor: release-lead", out.stdout)
+
+    def test_a_hand_made_merge_with_githubs_identity_makes_the_signer_an_author(self) -> None:
+        pr = Path(self.env["PATH"].split(os.pathsep)[0]) / "pr.json"
+        d = json.loads(pr.read_text())
+        d["data"]["repository"]["pullRequest"]["commits"]["nodes"][3]["commit"]["signature"] = None
+        pr.write_text(json.dumps(d))
+        out = self.sign("release-lead", "human")
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("release-lead is among pull request #28's authors", out.stdout)
 
     def test_an_agent_where_autonomy_says_human_is_refused_naming_who_may_sign(self) -> None:
         out = self.sign("agent-bot", "agent", "--model", "m-1")

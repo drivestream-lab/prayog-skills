@@ -47,8 +47,8 @@ It refuses (FAIL, exit 1):
     (both reads are retried briefly first: the forge lags right after a push)
   - a signer among the change's authors (the pull request's opener, or a
     commit's git author or committer, merge commits included except one
-    GitHub committed (independence.merge_exempt_committers: its merge and
-    "Update branch" buttons); never a Co-Authored-By co-author) when
+    GitHub committed and signed (independence.merge_exempt_committers and
+    merge_exempt_requires: its merge and "Update branch" buttons); never a Co-Authored-By co-author) when
     the contract's independence rule names the reviewer `not-an-author`
   - a missing --upstream when the upstream gate is on the kind path, or, with
     no upstream gate there, the intake issue under `upstream_else: intake`
@@ -96,7 +96,7 @@ def git(repo: Path, *args: str) -> str:
 
 PR_Q = ("query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){"
         "headRefOid isDraft author{login} commits(first:100){nodes{commit{oid parents{totalCount} "
-        "authors(first:20){nodes{user{login}}} committer{name email user{login}}}}}}}}")
+        "authors(first:20){nodes{user{login}}} committer{name email user{login}} signature{isValid wasSignedByGitHub}}}}}}}")
 
 
 def slug(repo: Path) -> tuple[str, str] | None:
@@ -108,13 +108,15 @@ def slug(repo: Path) -> tuple[str, str] | None:
 
 def commit_of(c: dict) -> dict:
     """A GraphQL commit node → {oid, parents, authors: [{login}] (the git author first, then Co-Authored-By
-    trailers, as GitHub lists them), committer: {login, name, email}}. A merge GitHub makes on the web has no
-    committer user (login ''): its committer is the git identity `GitHub <noreply@github.com>`."""
+    trailers, as GitHub lists them), committer: {login, name, email}, github_signed}. A merge GitHub makes on
+    the web has no committer user (login ''): its committer is the git identity `GitHub <noreply@github.com>`,
+    and GitHub signs it (github_signed: the signature is valid and was signed by GitHub)."""
     login = lambda o: {"login": ((o or {}).get("user") or {}).get("login") or ""}  # noqa: E731
-    cm = c.get("committer") or {}
+    cm, sig = c.get("committer") or {}, c.get("signature") or {}
     return {"oid": c.get("oid"), "parents": (c.get("parents") or {}).get("totalCount", 0),
             "authors": [login(a) for a in (c.get("authors") or {}).get("nodes") or []],
-            "committer": login(cm) | {"name": cm.get("name") or "", "email": cm.get("email") or ""}}
+            "committer": login(cm) | {"name": cm.get("name") or "", "email": cm.get("email") or ""},
+            "github_signed": bool(sig.get("isValid") and sig.get("wasSignedByGitHub"))}
 
 
 def read_pr(repo: Path, number: str) -> dict | None:
@@ -140,13 +142,16 @@ def read_pr(repo: Path, number: str) -> dict | None:
 def exempt_merge(c: dict) -> bool:
     """A merge commit (two or more parents) that GitHub itself committed: its committer's login (REST:
     `web-flow`) or git email (GraphQL, where a GitHub merge has no committer user: `noreply@github.com`) is one
-    of the contract's `independence.merge_exempt_committers`. That covers the "Merge pull request" and
-    "Update branch" buttons. A commit read without its parents (gh's shape) is never exempt, so the rule fails
-    closed."""
-    exempt = {x.lower() for x in pm.contract()["independence"].get("merge_exempt_committers") or []}
+    of the contract's `independence.merge_exempt_committers`, and (`merge_exempt_requires: github-signature`)
+    GitHub signed it — anyone can write that email into a local commit, nobody but GitHub can sign it so.
+    That covers the "Merge pull request" and "Update branch" buttons. A commit read without its parents or
+    its signature (gh's shape) is never exempt, so the rule fails closed."""
+    ind = pm.contract()["independence"]
+    exempt = {x.lower() for x in ind.get("merge_exempt_committers") or []}
     cm = c.get("committer") or {}
-    return int(c.get("parents") or 0) >= 2 and bool({(cm.get("login") or "").lower(),
-                                                     (cm.get("email") or "").lower()} & exempt)
+    signed = c.get("github_signed") is True or ind.get("merge_exempt_requires") != "github-signature"
+    return int(c.get("parents") or 0) >= 2 and signed and bool({(cm.get("login") or "").lower(),
+                                                                (cm.get("email") or "").lower()} & exempt)
 
 
 def authors(pr: dict) -> set[str]:

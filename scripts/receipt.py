@@ -123,7 +123,7 @@ LIST_Q = ("query($o:String!,$r:String!){repository(owner:$o,name:$r){pullRequest
           "orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title headRefName mergedAt}}}}")
 VIEW_Q = ("query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){"
           "number title state mergedAt headRefOid headRefName author{login} "
-          "commits(first:100){nodes{commit{oid parents{totalCount} authors(first:20){nodes{user{login}}} committer{name email user{login}}}}} "
+          "commits(first:100){nodes{commit{oid parents{totalCount} authors(first:20){nodes{user{login}}} committer{name email user{login}} signature{isValid wasSignedByGitHub}}}} "
           "reviews(last:100){nodes{author{login} body state submittedAt editor{login} commit{oid}}} "
           "comments(last:100){nodes{author{login} body createdAt editor{login}}}}}}")
 

@@ -83,8 +83,10 @@ and nothing is dropped from a gate that refuses.
 - It refuses a draft pull request, and a HEAD that is not the pull request's head.
 - It refuses a signer who is among the change's authors (the pull request
   author or any commit's author or committer, merge commits included except a
-  merge GitHub committed — its merge or "Update branch" button, committer
-  `web-flow` / `noreply@github.com`, `independence.merge_exempt_committers`)
+  merge GitHub committed and signed — its merge or "Update branch" button,
+  committer `web-flow` / `noreply@github.com` in
+  `independence.merge_exempt_committers`, with GitHub's signature,
+  `merge_exempt_requires: github-signature`)
   when `independence.reviewer` is `not-an-author`.
 - It refuses a gate whose decider is `none` (policy-review guards it, not an attestation).
 - It prints `item`, `kind`, `gate`, `repo`, `pull-request`, `head`,

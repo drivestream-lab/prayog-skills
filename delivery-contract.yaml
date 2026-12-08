@@ -662,7 +662,12 @@ task_gates:
 # buttons; neither its author nor its committer counts. Each entry matches the
 # committer's login or its git email, case-insensitively: REST reports such a
 # commit's committer as login `web-flow`; GraphQL returns no committer user
-# for it, only the git identity `GitHub <noreply@github.com>`. Detecting a clean merge
+# for it, only the git identity `GitHub <noreply@github.com>`. Anyone can
+# write that identity into a local commit, so the merge must also carry
+# GitHub's signature (`merge_exempt_requires: github-signature`: GraphQL
+# signature.isValid and signature.wasSignedByGitHub both true; REST
+# verification.verified with GitHub's key). An unsigned merge, or one signed
+# by anyone else, counts (fail closed). Detecting a clean merge
 # (its tree equals a clean merge of its parents) so that other clean merges are
 # exempt too is rc.9 (prayog-skills#175); until then every other merge commit
 # counts. A Co-Authored-By trailer never makes an author: GitHub lists the git
@@ -674,6 +679,7 @@ independence:
   authors: [opener, commit-authors, commit-committers]
   merge_commits: count
   merge_exempt_committers: [web-flow, noreply@github.com]
+  merge_exempt_requires: github-signature
   not_authors: [co-authors]
   reviewer: not-an-author
   verifier: not-an-author

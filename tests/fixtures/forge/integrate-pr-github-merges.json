@@ -5,15 +5,19 @@
   "commits": {"nodes": [
     {"commit": {"oid": "1111111111111111111111111111111111111111", "parents": {"totalCount": 1},
                 "authors": {"nodes": [{"user": {"login": "agent-bot"}}]},
-                "committer": {"name": "agent-bot", "email": "agent-bot@users.noreply.github.com", "user": {"login": "agent-bot"}}}},
+                "committer": {"name": "agent-bot", "email": "agent-bot@users.noreply.github.com", "user": {"login": "agent-bot"}},
+                "signature": null}},
     {"commit": {"oid": "2222222222222222222222222222222222222222", "parents": {"totalCount": 2},
                 "authors": {"nodes": [{"user": {"login": "release-lead"}}]},
-                "committer": {"name": "GitHub", "email": "noreply@github.com", "user": null}}},
+                "committer": {"name": "GitHub", "email": "noreply@github.com", "user": null},
+                "signature": {"isValid": true, "wasSignedByGitHub": true}}},
     {"commit": {"oid": "3333333333333333333333333333333333333333", "parents": {"totalCount": 1},
                 "authors": {"nodes": [{"user": {"login": "agent-bot"}}]},
-                "committer": {"name": "agent-bot", "email": "agent-bot@users.noreply.github.com", "user": {"login": "agent-bot"}}}},
+                "committer": {"name": "agent-bot", "email": "agent-bot@users.noreply.github.com", "user": {"login": "agent-bot"}},
+                "signature": null}},
     {"commit": {"oid": "4444444444444444444444444444444444444444", "parents": {"totalCount": 2},
                 "authors": {"nodes": [{"user": {"login": "release-lead"}}]},
-                "committer": {"name": "GitHub", "email": "noreply@github.com", "user": null}}}
+                "committer": {"name": "GitHub", "email": "noreply@github.com", "user": null},
+                "signature": {"isValid": true, "wasSignedByGitHub": true}}}
   ]}
 }}}}
