@@ -34,6 +34,11 @@ declaration (references/gate-script.md). No gate name is written here:
 
 It refuses (FAIL, exit 1):
   - a gate whose decider is none (policy-review guards it, not an attestation)
+  - a signer policy-gate would not accept, read from the repo's policy.json
+    (no file refuses too): one who is not a decider or attester of the gate,
+    an --actor-type that does not match the governance agents list, or an
+    agent where autonomy.sign.<gate>.<kind> is human; the refusal names who
+    may sign
   - uncommitted changes: a changed tracked file, or an untracked file inside
     what the gate signs or drops (other untracked files, e.g. build output,
     and ignored files do not count); the refusal names them
@@ -41,8 +46,9 @@ It refuses (FAIL, exit 1):
   - a draft pull request, or a HEAD that is not the pull request's head
     (both reads are retried briefly first: the forge lags right after a push)
   - a signer among the change's authors (the pull request's opener, or a
-    commit's git author or committer, merge commits included except a
-    web-flow "Update branch" merge; never a Co-Authored-By co-author) when
+    commit's git author or committer, merge commits included except one
+    GitHub committed (independence.merge_exempt_committers: its merge and
+    "Update branch" buttons); never a Co-Authored-By co-author) when
     the contract's independence rule names the reviewer `not-an-author`
   - a missing --upstream when the upstream gate is on the kind path, or, with
     no upstream gate there, the intake issue under `upstream_else: intake`
@@ -90,7 +96,7 @@ def git(repo: Path, *args: str) -> str:
 
 PR_Q = ("query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){"
         "headRefOid isDraft author{login} commits(first:100){nodes{commit{oid parents{totalCount} "
-        "authors(first:20){nodes{user{login}}} committer{user{login}}}}}}}}")
+        "authors(first:20){nodes{user{login}}} committer{name email user{login}}}}}}}}")
 
 
 def slug(repo: Path) -> tuple[str, str] | None:
@@ -102,11 +108,13 @@ def slug(repo: Path) -> tuple[str, str] | None:
 
 def commit_of(c: dict) -> dict:
     """A GraphQL commit node → {oid, parents, authors: [{login}] (the git author first, then Co-Authored-By
-    trailers, as GitHub lists them), committer: {login}}."""
+    trailers, as GitHub lists them), committer: {login, name, email}}. A merge GitHub makes on the web has no
+    committer user (login ''): its committer is the git identity `GitHub <noreply@github.com>`."""
     login = lambda o: {"login": ((o or {}).get("user") or {}).get("login") or ""}  # noqa: E731
+    cm = c.get("committer") or {}
     return {"oid": c.get("oid"), "parents": (c.get("parents") or {}).get("totalCount", 0),
             "authors": [login(a) for a in (c.get("authors") or {}).get("nodes") or []],
-            "committer": login(c.get("committer"))}
+            "committer": login(cm) | {"name": cm.get("name") or "", "email": cm.get("email") or ""}}
 
 
 def read_pr(repo: Path, number: str) -> dict | None:
@@ -130,17 +138,21 @@ def read_pr(repo: Path, number: str) -> dict | None:
 
 
 def exempt_merge(c: dict) -> bool:
-    """A merge commit (two or more parents) whose committer is one of the contract's
-    `independence.merge_exempt_committers` (GitHub's `web-flow`: the "Update branch" button). A commit read
-    without its parents (gh's shape) is never exempt, so the rule fails closed."""
+    """A merge commit (two or more parents) that GitHub itself committed: its committer's login (REST:
+    `web-flow`) or git email (GraphQL, where a GitHub merge has no committer user: `noreply@github.com`) is one
+    of the contract's `independence.merge_exempt_committers`. That covers the "Merge pull request" and
+    "Update branch" buttons. A commit read without its parents (gh's shape) is never exempt, so the rule fails
+    closed."""
     exempt = {x.lower() for x in pm.contract()["independence"].get("merge_exempt_committers") or []}
-    return int(c.get("parents") or 0) >= 2 and ((c.get("committer") or {}).get("login") or "").lower() in exempt
+    cm = c.get("committer") or {}
+    return int(c.get("parents") or 0) >= 2 and bool({(cm.get("login") or "").lower(),
+                                                     (cm.get("email") or "").lower()} & exempt)
 
 
 def authors(pr: dict) -> set[str]:
     """The change's authors (independence.authors): the pull request's opener and every commit's git author
     (the first of GitHub's `authors`) and committer, merge commits included (`merge_commits: count`: a merge
-    can carry a conflict resolution); the one exception is a web-flow "Update branch" merge (exempt_merge).
+    can carry a conflict resolution); the one exception is a merge GitHub committed (exempt_merge).
     Co-Authored-By co-authors (the rest of `authors`) never count."""
     logins = {(pr.get("author") or {}).get("login", "")}
     for c in pr.get("commits") or []:
@@ -167,11 +179,48 @@ def uncommitted(gate: str, iid: str, kind: str, repo: Path) -> list[str]:
     return dirty
 
 
+def signer_refusal(gate: str, kind: str, opts: dict, repo: Path) -> str | None:
+    """Why policy-gate would not accept this signer's attestation, from the repo's policy.json (the same
+    rules as records.attestation.accept): the signer is a decider or attester of the gate, --actor-type
+    matches the governance agents list, and an agent signs only where autonomy.sign.<gate>.<kind> is agent.
+    The refusal names who may sign."""
+    import receipt  # receipt imports this module; read the shared policy rules lazily
+    path = pm.contract()["policy_json"]["path"]
+    pol = receipt.policy(repo)
+    if pol is None:
+        return f"no {path} in {repo.name} to read the {gate} signers from — run launchpad apply-harness on the " \
+               f"repo (it writes the file), then re-run"
+    who, kind_of = opts["--signer"].lower(), opts["--actor-type"]
+    rule, mode = receipt.gate_rule(pol, gate, kind), receipt.autonomy(pol, "sign", kind, gate)
+    agents = {a.lower() for a in pol.get("agents") or []}
+    people = sorted(d for d in rule["deciders"] if d.lower() not in agents)
+    bots = sorted({a for a in [*rule["deciders"], *rule["attesters"]] if a.lower() in agents}) if mode == "agent" else []
+    team = rule["decider_team"] or pm.gate_decider(gate, kind)
+    may = (", ".join(people) or f"nobody (the {team} team has no members in {path})") + \
+        (f"; agents: {', '.join(bots)}" if bots else "")
+    if kind_of == "agent" and mode != "agent":
+        return f"the {gate} gate needs a human signer for kind {kind} (autonomy.sign.{gate}.{kind}: {mode}) — " \
+               f"a person of the {team} team signs: {may}"
+    if kind_of == "agent" and who not in agents:
+        return f"{opts['--signer']} is not a governance agent ({path} agents) — sign as --actor-type human, or list " \
+               f"the identity in governance agents and re-run launchpad; who may sign: {may}"
+    if kind_of == "human" and who in agents:
+        return f"{opts['--signer']} is a governance agent — sign with --actor-type agent --model <id>, or a person " \
+               f"signs; who may sign: {may}"
+    if who not in {x.lower() for x in [*rule["deciders"], *rule["attesters"]]}:
+        return f"{opts['--signer']} is not a signer of the {gate} gate ({path} gates.{gate} deciders and " \
+               f"attesters) — who may sign: {may}"
+    return None
+
+
 def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -> str | None:
     c = pm.contract()
     if pm.gate_decider(gate, kind) in ("", "none"):
         return f"the {gate} gate has no decider ({pm.gates()[gate].get('enforced_by', 'its policy check')} guards it); " \
                f"there is nothing to attest"
+    why = signer_refusal(gate, kind, opts, repo)
+    if why:
+        return why
     dirty = uncommitted(gate, iid, kind, repo)
     if dirty:
         more = f" (+{len(dirty) - 5} more)" if len(dirty) > 5 else ""

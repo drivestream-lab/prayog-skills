@@ -307,8 +307,10 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 12. **Drop, then sign** — one approval per gate, never dismissed:
     (a) read the facts on the pull request's head H: `check.py <gate> {id}`;
     (b) the pull request's opener or its agent — **never the signer** — commits
-    every `drop:` path as the next commit of the same pull request (head H′);
-    a signer who commits the drop becomes an author and cannot sign
+    every `drop:` path as the next commit of the same pull request (head H′) —
+    policy-gate refuses while any `drop:` path (policy.json
+    `gates.<gate>.drops`) is still at the head (`undropped-papers`), so the
+    drop is never skipped; a signer who commits the drop becomes an author and cannot sign
     (independence) — the same holds for every earlier commit of the pull
     request (the spec's `review.md` included: the opener commits it); (c) re-check the facts at H: `check.py <gate> {id} --ref H`
     (its Next then reads "sign on HEAD");
@@ -316,7 +318,11 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     `python3 prayog-skills/scripts/attest.py <gate> {id} --pr <number>
     --facts-ref H --signer <your login> --actor-type human|agent [--model <id>]`
     prints it with every digest computed. It refuses a draft, a head it cannot
-    read, and a signer who is among the change's authors. A push after the
+    read, a signer who is among the change's authors, and a signer policy-gate
+    would not accept (not a decider or attester of the gate in policy.json,
+    an `--actor-type` that does not match the governance agents list, or an
+    agent where `autonomy.sign.<gate>.<kind>` is human); the refusal names
+    who may sign. A push after the
     approval dismisses it (stale reviews are dismissed), so nothing is pushed
     between the attestation and the merge. A later re-run reads the facts with
     `--ref <facts-head>`.

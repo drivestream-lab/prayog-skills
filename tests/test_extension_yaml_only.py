@@ -138,7 +138,8 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         pol = self.repo / ".github" / "prayog" / "policy.json"  # receipt.py reads the toy gate's signers here
         pol.parent.mkdir(parents=True)
         pol.write_text(json.dumps({"agents": ["lead"], "autonomy": {"sign": {"toy-gate": {"*": "agent"}}},
-                                   "gates": {"toy-gate": {"deciders": ["lead"], "attesters": ["lead"]}}}))
+                                   "gates": {"toy-gate": {"deciders": ["lead"], "attesters": ["lead"]},
+                                             "spec": {"deciders": ["tl"], "attesters": []}}}))
         git(self.repo, "init", "-q"); git(self.repo, "config", "user.email", "t@t"); git(self.repo, "config", "user.name", "t")
         git(self.repo, "remote", "add", "origin", "https://github.com/drivestream-lab/fx-api.git")
         git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "papers")
@@ -193,7 +194,7 @@ class YamlOnlyExtensionTest(unittest.TestCase):
                      "upstream-heads: []", "actor-type: agent", "model: toy-model"):
             self.assertIn(line, out.stdout)
         # spec on the toy path: prd is not on it, so the upstream is the triaged intake issue (upstream_else)
-        sign = ("attest.py", "spec", ID, "--pr", "5", "--facts-ref", facts, "--signer", "lead",
+        sign = ("attest.py", "spec", ID, "--pr", "5", "--facts-ref", facts, "--signer", "tl",
                 "--actor-type", "human", "--repo", str(self.repo))
         sp = self.run_script(*sign, env=env)
         self.assertEqual(sp.returncode, 1, sp.stdout)

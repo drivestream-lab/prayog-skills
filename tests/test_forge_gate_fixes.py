@@ -28,6 +28,10 @@ class AttestTest(unittest.TestCase):
         try:
             repo = tmp / "hello-api"
             shutil.copytree(FX / "spec-lane" / "base" / "fx-api", repo)
+            (repo / ".github" / "prayog").mkdir(parents=True)
+            (repo / ".github" / "prayog" / "policy.json").write_text(  # attest.py reads the spec signers here
+                '{"gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider", "builder", "merger"], '
+                '"attesters": []}}}')
             g = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
             g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t")
             g("remote", "add", "origin", "https://github.com/acme/hello-api.git")
