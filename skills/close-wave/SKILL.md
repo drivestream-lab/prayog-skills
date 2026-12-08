@@ -51,6 +51,11 @@ Follow these steps in order. They are not advice.
    - `verified`: who applied `task/verified` after the last push (the label
      event's actor).
 
+   - `learnings`: the LEARN rows under `learnings:` in the `review-change`
+     blocks of the task's reviews, copied as they are (`records.learning`).
+     Reviewers never commit them (a commit would make the reviewer an
+     author); the closeout is where they land on the tree.
+
    `actor-type` is `agent` for an identity governance lists under `agents`,
    `human` for any other. A task the level needs verified or reviewed that
    has no such actor is a finding, not a gap to paper over
@@ -121,6 +126,7 @@ tickets on the forge. Never other items' papers or agent transcripts
      "verified": {"actor": "qa-b", "actor-type": "human"}}
   ],
   "risks": ["cache cold start: the first suggest call after a deploy is slow"],
+  "learnings": [],
   "handoff": {
     "stage": "close-wave", "outcome": "pass", "next": "closeout-pr-action",
     "forge": {
@@ -141,6 +147,7 @@ tickets on the forge. Never other items' papers or agent transcripts
 | `reqs[]` | every `REQ-nn` the wave's tasks implement, with tasks that implement it and their pull requests (`untraced-req`, `bad-trace`) |
 | `tasks[]` | every wave task (`missing-task`), with a task record (`missing-task-record`); merged on the feature flow (`unmerged-task`); `coded`, `reviewed`, `verified` as `{actor, actor-type: human or agent}` (`bad-actor`); reviewed and verified where the repo's task gate level needs them (`unreviewed-task`, `unverified-task`); the reviewer and the verifier are not the coder (`not-independent`) |
 | `risks` | at least one line (`missing-risk`) |
+| `learnings` | the LEARN rows (`records.learning`) from the wave's `review-change` review blocks, `[]` when none had a blocking finding; `skill` is the producer that missed, never `review-change` (`bad-learning`) |
 | `handoff` | `pass` → `closeout-pr-action` (`head_ref` `{kind}/{id}-W{wave}`, `base_ref` `feature/{id}`), or `shortcut` → `task-pr-action` (`head_ref` `{kind}/{id}-{task}`, `base_ref` the integration branch); the outcome follows the kind's flow (`wrong-flow`) |
 
 ## Stop

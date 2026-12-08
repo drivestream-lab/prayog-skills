@@ -25,13 +25,15 @@ declaration (references/gate-script.md). No gate name is written here:
 
 It refuses (FAIL, exit 1):
   - a gate whose decider is none (policy-review guards it, not an attestation)
-  - uncommitted changes
+  - uncommitted changes: a changed tracked file, or an untracked file inside
+    what the gate signs or drops (other untracked files, e.g. build output,
+    and ignored files do not count); the refusal names them
   - a pull request it cannot read (fails closed: no head, no attestation)
   - a draft pull request, or a HEAD that is not the pull request's head
     (both reads are retried briefly first: the forge lags right after a push)
-  - a signer among the change's authors (the pull request author or a commit
-    author) when the contract's independence rule names the reviewer
-    `not-an-author`
+  - a signer among the change's authors (the pull request's opener, or a
+    commit's git author or committer; never a Co-Authored-By co-author) when
+    the contract's independence rule names the reviewer `not-an-author`
   - a missing --upstream when the upstream gate is on the kind path
   - a gate that signs artifacts of which none exists for the item
 
@@ -75,24 +77,74 @@ def git(repo: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True).stdout.strip()
 
 
+PR_Q = ("query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){"
+        "headRefOid isDraft author{login} commits(first:100){nodes{commit{oid parents{totalCount} "
+        "authors(first:20){nodes{user{login}}} committer{user{login}}}}}}}}")
+
+
+def slug(repo: Path) -> tuple[str, str] | None:
+    """(owner, name) of the repo's GitHub origin, or None."""
+    r = subprocess.run(["git", "-C", str(repo), "config", "--get", "remote.origin.url"], capture_output=True, text=True)
+    m = re.search(r"github\.com[:/]([\w.-]+)/([\w.-]+?)(?:\.git)?$", r.stdout.strip())
+    return m.groups() if m else None
+
+
+def commit_of(c: dict) -> dict:
+    """A GraphQL commit node → {oid, parents, authors: [{login}] (the git author first, then Co-Authored-By
+    trailers, as GitHub lists them), committer: {login}}."""
+    login = lambda o: {"login": ((o or {}).get("user") or {}).get("login") or ""}  # noqa: E731
+    return {"oid": c.get("oid"), "parents": (c.get("parents") or {}).get("totalCount", 0),
+            "authors": [login(a) for a in (c.get("authors") or {}).get("nodes") or []],
+            "committer": login(c.get("committer"))}
+
+
 def read_pr(repo: Path, number: str) -> dict | None:
-    """The pull request's head, draft state and authors, or None when it cannot be read."""
-    r = subprocess.run(["gh", "pr", "view", number, "--json", "headRefOid,isDraft,author,commits"],
-                       cwd=repo, capture_output=True, text=True)
-    try:
-        pr = json.loads(r.stdout) if r.returncode == 0 else None
-    except json.JSONDecodeError:
+    """The pull request's head, draft state, opener and commits (author and committer), or None when it
+    cannot be read."""
+    s = slug(repo)
+    if not s or not str(number).isdigit():
         return None
-    return pr if isinstance(pr, dict) and pr.get("headRefOid") else None
+    r = subprocess.run(["gh", "api", "graphql", "-f", f"query={PR_Q}", "-f", f"o={s[0]}", "-f", f"r={s[1]}",
+                        f"-Fn={number}"], cwd=repo, capture_output=True, text=True)
+    try:
+        d = ((json.loads(r.stdout).get("data") or {}).get("repository") or {}).get("pullRequest") \
+            if r.returncode == 0 else None
+    except (json.JSONDecodeError, AttributeError):
+        return None
+    if not isinstance(d, dict) or not d.get("headRefOid"):
+        return None
+    return {"headRefOid": d["headRefOid"], "isDraft": bool(d.get("isDraft")),
+            "author": {"login": (d.get("author") or {}).get("login") or ""},
+            "commits": [commit_of(n.get("commit") or {}) for n in (d.get("commits") or {}).get("nodes") or []]}
 
 
 def authors(pr: dict) -> set[str]:
-    """The change's authors (independence.authors): the opener and every commit author, a merge
-    commit's excepted when the read says so (`parents` count)."""
+    """The change's authors (independence.authors): the pull request's opener and, for every commit that is
+    not a merge (`parents` < 2), its git author (the first of GitHub's `authors`) and its committer.
+    Co-Authored-By co-authors (the rest of `authors`) never count."""
     logins = {(pr.get("author") or {}).get("login", "")}
-    logins |= {a.get("login", "") for c in pr.get("commits") or [] if int(c.get("parents") or 0) < 2
-               for a in c.get("authors") or []}
+    for c in pr.get("commits") or []:
+        if int(c.get("parents") or 0) >= 2:
+            continue
+        logins.add(((c.get("authors") or [{}])[0] or {}).get("login", ""))
+        logins.add((c.get("committer") or {}).get("login", ""))
     return {x.lower() for x in logins if x}
+
+
+def uncommitted(gate: str, iid: str, kind: str, repo: Path) -> list[str]:
+    """Changes that make the working tree differ from HEAD for this attestation: every change to a tracked
+    file, and an untracked file only inside what the gate signs or drops (it would change a digest or
+    hide a drop). Ignored files never show (git respects .gitignore); other untracked files, such as build
+    output a .gitignore does not list, do not matter to the attestation."""
+    out = subprocess.run(["git", "-C", str(repo), "status", "--porcelain", "--untracked-files=all"],
+                         capture_output=True, text=True, check=True).stdout.splitlines()
+    scope = [p.rstrip("/") for p in pm.signed_paths(gate, iid, repo) + pm.gate_drops(gate, iid, kind, repo)[0]]
+    dirty = []
+    for line in out:
+        status, path = line[:2], line[3:].strip().strip('"')
+        if status != "??" or any(path == s or path.startswith(s + "/") for s in scope):
+            dirty.append(path)
+    return dirty
 
 
 def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -> str | None:
@@ -100,8 +152,11 @@ def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -
     if pm.gate_decider(gate, kind) in ("", "none"):
         return f"the {gate} gate has no decider ({pm.gates()[gate].get('enforced_by', 'its policy check')} guards it); " \
                f"there is nothing to attest"
-    if git(repo, "status", "--porcelain"):
-        return "uncommitted changes — commit the drop and push it, then attest the pushed head"
+    dirty = uncommitted(gate, iid, kind, repo)
+    if dirty:
+        more = f" (+{len(dirty) - 5} more)" if len(dirty) > 5 else ""
+        return f"uncommitted changes ({', '.join(dirty[:5])}{more}) — commit the drop and push it, then attest " \
+               f"the pushed head"
     n = opts["--pr"]
     # the forge lags right after a push: re-read briefly until the head shows (pm.retry)
     pr = pm.retry(lambda: read_pr(repo, n), lambda p: p is not None and p["headRefOid"] == head)

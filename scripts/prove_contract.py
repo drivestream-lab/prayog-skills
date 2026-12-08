@@ -175,7 +175,7 @@ EXPECTED_RECORD_FIELDS = {
     "task-context": ("prd-sections", "spec-sections", "adrs", "code-paths"),
     "stop": ("item", "step", "finding", "next", "mention", "actor", "actor-type", "at", "status"),
     "task-record": ("task", "cases", "files", "commits", "deviations"),
-    "closeout": ("repo", "wave", "reqs", "tasks", "risks"),
+    "closeout": ("repo", "wave", "reqs", "tasks", "risks", "learnings"),
     "learning": (
         "id",
         "source-event",

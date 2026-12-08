@@ -25,15 +25,18 @@ Levels are cumulative (task_gates.levels.<level>.needs):
 
 Refuses:
   no-task-pr / not-a-task-pr   no pull request, or its head is not this item's task branch
-  missing-task-record          docs/spec/{id}/tasks/{task}.md is not on the branch
+  missing-task-record          docs/spec/{id}/tasks/{task}.md is not at the pull request's head
+                               (read at headRefOid: the clone's checkout does not matter)
+  unreadable-head              the head commit is not in the clone and the forge read failed
   wrong-flow / wrong-base      the kind builds nothing / the base is not feature/{id}
                                (or the integration branch on the single-task shortcut)
   draft-pr                     a draft pull request
   unverified / stale-verified / unattributed-verified
                                no task/verified, or applied before the last push, or
                                no label event names who applied it
-  not-independent              the verifier or the approver is an author (the opener or a
-                               commit author) where independence applies
+  not-independent              the verifier or the approver is an author (the opener, or a
+                               commit's git author or committer; never a Co-Authored-By
+                               co-author) where independence applies
   verifier-not-allowed / reviewer-not-allowed
                                an agent where autonomy says human, or a verifier outside
                                the verifiers team
@@ -54,6 +57,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import attest  # noqa: E402
 import prayog_manifest as pm  # noqa: E402
 import task_lint  # noqa: E402
 
@@ -98,6 +102,32 @@ def load_facts(repo: Path) -> tuple[dict | None, str]:
         except (OSError, json.JSONDecodeError) as e:
             return None, f"cannot read {src} ({e})"
     return fetch(repo, os.environ.get("PRAYOG_PR"))
+
+
+def head_text(repo: Path, facts: dict, rel: str) -> tuple[str | None, str]:
+    """(text of `rel` at the pull request's head, or None when it is not there; a problem when it cannot be
+    read). The head is the PR's headRefOid, never whatever this clone has checked out: the local tree when
+    it is that commit (or a plain copy with no git), else git at that commit, else the forge's contents API."""
+    head = str(facts.get("headRefOid") or "")
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)  # noqa: E731
+    local = repo / rel
+    if not task_lint._own_checkout(repo) or not head or git("rev-parse", "HEAD").stdout.strip() == head:
+        return (local.read_text(encoding="utf-8") if local.is_file() else None), ""
+    if git("cat-file", "-e", f"{head}^{{commit}}").returncode == 0:
+        r = git("show", f"{head}:{rel}")
+        return (r.stdout if r.returncode == 0 else None), ""
+    nwo = (_gh(repo, "repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner") or "").strip()
+    try:
+        r = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw",
+                            f"repos/{nwo}/contents/{rel}?ref={head}"], cwd=repo, capture_output=True, text=True)
+    except FileNotFoundError:
+        r = None
+    if r is not None and r.returncode == 0:
+        return r.stdout, ""
+    if r is not None and nwo and ("404" in r.stderr or "Not Found" in r.stderr):
+        return None, ""
+    return None, (f"unreadable-head: cannot read {rel} at the pull request's head {head[:7]} (not in this clone, "
+                  f"and the forge read failed) — git fetch origin {facts.get('headRefName')} and re-run")
 
 
 def _t(s) -> datetime | None:
@@ -156,8 +186,12 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                 f"({task_lint.branch(kind, item, '<task>')})"]
     task = m.group(1)
     refuse: list[str] = []
-    if not (repo / "docs" / "spec" / item / "tasks" / f"{task}.md").is_file():
-        refuse.append(f"missing-task-record: docs/spec/{item}/tasks/{task}.md is not on {head_ref}; "
+    rel = f"docs/spec/{item}/tasks/{task}.md"
+    record, problem = head_text(repo, facts, rel)
+    if problem:
+        refuse.append(problem)
+    elif record is None:
+        refuse.append(f"missing-task-record: {rel} is not on {head_ref} at {str(facts.get('headRefOid', ''))[:7]}; "
                       f"run /build-task {item} {task} and commit its record")
     fl = task_lint.flow(repo, kind, item)
     if fl == "none":
@@ -176,9 +210,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                          f"({', '.join(c['task_gates']['levels'])}); re-run launchpad apply"]
     needs = c["task_gates"]["levels"][level]["needs"]
     head = str(facts.get("headRefOid", ""))
-    authors = {_login(facts.get("author"))} | {_login(a) for cm in facts.get("commits") or []
-                                                for a in cm.get("authors") or [] if _login(a)}
-    authors.discard(None)
+    authors = attest.authors(facts)  # the opener, git authors and committers; never Co-Authored-By co-authors
     independent = bool(pol.get("independent", c["independence"]["verify_independent_default"]))
     agents = {_login(a) for a in pol.get("agents") or []}
     label = pol.get("verified_label") or next(lb["name"] for lb in c["labels"] if lb.get("set_by") == "verify")
@@ -186,7 +218,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     fresh, stale = fresh_approvers(facts)
     ok_approvers = []
     for a in fresh:
-        if a in authors:
+        if str(a).lower() in authors:
             refuse.append(f"not-independent: {a} approved but is an author of {task} (the opener or a commit "
                           f"author); another identity reviews (independence.reviewer)")
         elif a in agents and allowed("review", kind, pol) != "agent":
@@ -211,7 +243,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
             elif at and pushes and at < max(pushes):
                 refuse.append(f"stale-verified: {by} added {label} before the last push to {head[:7]}; verify "
                               f"again and re-add it")
-            elif independent and by in authors:
+            elif independent and str(by).lower() in authors:
                 refuse.append(f"not-independent: {by} added {label} but is an author of {task} (the opener or a "
                               f"commit author); someone else verifies (independence.verifier)")
             elif by in agents and allowed("verify", kind, pol) != "agent":
@@ -239,10 +271,9 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
             refuse.append(f"needs-guarded-approval: {', '.join(hit)} is under {gp.get('path')}; it needs an "
                           f"independent approval on {head[:7]} by a decider of that path, at every level")
 
-    rec = repo / "docs" / "spec" / item / "tasks" / f"{task}.md"
-    if rec.is_file():
+    if record is not None:
         oids = [str(cm.get("oid", "")) for cm in facts.get("commits") or []]
-        for sha in (pm.manifest(rec.read_text(encoding="utf-8"))[0] or {}).get("commits") or []:
+        for sha in (pm.manifest(record)[0] or {}).get("commits") or []:
             if not any(o.startswith(str(sha)) for o in oids):
                 refuse.append(f"stale-record: the task record names {str(sha)[:7]}, which is not on #"
                               f"{facts.get('number')}; re-run /build-task {item} {task}")

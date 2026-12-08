@@ -49,8 +49,10 @@ def walk(gate: str, item: str, repo: Path, kind: str | None = None, at: dict | N
     reached = [(s, found[s][0]) for s in steps if found[s][0] is not None]
     problems = [found[s][2] for s in steps if found[s][2]]
     signs = pm.gates()[gate].get("signs") or []
-    at_gate = bool(reached) and reached[-1][0] == steps[-1] and \
-        all(pm.artifact_files(a, item, repo) or not pm.item_scoped(a) for a in signs)
+    signed = all(pm.artifact_files(a, item, repo) or not pm.item_scoped(a) for a in signs)
+    # a gate-only walk (no validated step since the previous gate, e.g. integrate after the last wave
+    # gate) is at its gate once the artifacts it signs exist; the gate's own checks are the walk
+    at_gate = signed and (not steps or (bool(reached) and reached[-1][0] == steps[-1]))
     checks: list[dict] = [{"check": "instance", "pass": False, "findings": problems}] if problems else []
     for step, _ in reached:
         r = check.check_step(step, item, repo, gate if at_gate else None, at)
@@ -60,11 +62,15 @@ def walk(gate: str, item: str, repo: Path, kind: str | None = None, at: dict | N
         refuse = check.gate_refusals(gate, item, kind, repo, walk=False, at=at)[0]
         checks.append({"check": Path(pm.gates()[gate].get("script") or f"{gate} gate").stem, "gate": True,
                        "pass": not refuse, "findings": refuse})
-    if not reached and not problems:
+    if not steps and not at_gate:
         checks.append({"check": "files", "pass": False, "findings": [
-            f"no walk to the {gate} gate for {item} under {repo}: none of {', '.join(steps) or 'its steps'} "
-            f"has its artifact"]})
-    record: dict = {}
+            f"no walk to the {gate} gate for {item} under {repo}: the walk is the gate alone (no validated step "
+            f"since the previous gate) and {', '.join(signs)} (what it signs) is missing"]})
+    elif not reached and not problems and steps:
+        checks.append({"check": "files", "pass": False, "findings": [
+            f"no walk to the {gate} gate for {item} under {repo}: none of {', '.join(steps)} has its artifact"]})
+    record: dict = {"walk": f"gate only: no validated step since the previous gate; the {gate} gate checks "
+                            f"{', '.join(signs) or 'its rules'}"} if not steps else {}
     for step, path in reached:
         mod = importlib.import_module(Path(nodes[step]["validator"]).stem)
         if hasattr(mod, "record"):

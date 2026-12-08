@@ -42,9 +42,19 @@ class AttestTest(unittest.TestCase):
                 "--actor-type", "human", "--repo", str(repo), *extra)
             self.assertIn("--upstream", run().stdout)  # a spec attestation names its PRD
             up = f"acme/hello-meta#4@{facts}"
-            (repo / "stray.txt").write_text("x")
-            self.assertIn("uncommitted", run("--upstream", up).stdout)
-            (repo / "stray.txt").unlink()
+            (repo / "README.md").write_text("edited\n")  # a tracked file changed (or added)
+            g("add", "README.md")
+            self.assertIn("uncommitted changes (README.md)", run("--upstream", up).stdout)
+            g("rm", "-q", "--cached", "README.md"); (repo / "README.md").unlink()
+            # #167: untracked build output (no .gitignore entry) does not count; inside a signed path it does
+            (repo / "node_modules" / "x").mkdir(parents=True); (repo / "node_modules" / "x" / "i.js").write_text("x")
+            (repo / ".next").mkdir(); (repo / ".next" / "build.json").write_text("{}")
+            self.assertNotIn("uncommitted", run("--upstream", up).stdout)
+            stray = repo / "docs" / "grounding" / "INIT-FX-030" / "stray.md"  # inside a folder the spec gate drops
+            stray.parent.mkdir(parents=True, exist_ok=True)
+            stray.write_text("x")
+            self.assertIn("uncommitted changes (docs/grounding/INIT-FX-030/stray.md)", run("--upstream", up).stdout)
+            stray.unlink()
             # #144: the pull request cannot be read -> fail closed
             out = run("--upstream", up, rc=1)
             self.assertEqual(out.returncode, 1)
@@ -54,6 +64,11 @@ class AttestTest(unittest.TestCase):
             out = run("--upstream", up, signer="Builder")
             self.assertEqual(out.returncode, 1)
             self.assertIn("among pull request #8's authors", out.stdout)
+            # #167: a committer is an author; a Co-Authored-By co-author is not
+            two = pr | {"author": {"login": "opener"},
+                        "commits": [{"authors": [{"login": "builder"}, {"login": "decider"}], "committer": {"login": "merger"}}]}
+            self.assertEqual(run("--upstream", up, pr=two).returncode, 0)
+            self.assertIn("among pull request #8's authors", run("--upstream", up, pr=two, signer="merger").stdout)
             self.assertIn("not pull request #8's head", run("--upstream", up, pr=pr | {"headRefOid": facts}).stdout)
             out = run("--upstream", up)
             self.assertEqual(out.returncode, 0, out.stdout)
@@ -81,7 +96,14 @@ def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.
     import os
     bin_dir = tmp / "fake-bin"
     bin_dir.mkdir(exist_ok=True)
-    (bin_dir / "pr.json").write_text(json.dumps(pr))
+    # attest.py reads the pull request through GraphQL: the same facts in the API's shape
+    user = lambda a: {"user": {"login": (a or {}).get("login", "")}}  # noqa: E731
+    gql = {"headRefOid": pr.get("headRefOid"), "isDraft": pr.get("isDraft"), "author": pr.get("author"),
+           "commits": {"nodes": [{"commit": {"oid": c.get("oid"), "parents": {"totalCount": c.get("parents", 1)},
+                                              "authors": {"nodes": [user(a) for a in c.get("authors") or []]},
+                                              "committer": user(c.get("committer"))}}
+                                 for c in pr.get("commits") or []]}}
+    (bin_dir / "pr.json").write_text(json.dumps({"data": {"repository": {"pullRequest": gql}}}))
     gh = bin_dir / "gh"
     gh.write_text(f"#!/bin/sh\n[ {rc} -eq 0 ] || exit {rc}\ncat '{bin_dir / 'pr.json'}'\n")
     gh.chmod(0o755)

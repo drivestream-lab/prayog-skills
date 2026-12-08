@@ -218,7 +218,8 @@ lanes:
     skills: [build-task, review-change]
     judge: review-change
   # integrate: close each wave (REQ → task PR trace), then bring the feature
-  # branch to the integration branch through the integrate gate
+  # branch's tip to the integration branch on the integrate branch, through
+  # the integrate gate
   integrate:
     personas: [tech-lead, software-engineer, quality-engineer]
     skills: [close-wave]
@@ -549,8 +550,9 @@ gates:
 # Kind flows: how each kind's code reaches the integration branch, and who
 # signs its integrate gate. Governance may override `flow` and
 # `integrate_decider` per kind (never below the integrate gate).
-#   feature                  task PRs → feature/{id}; feature → integration
-#                            through the integrate gate
+#   feature                  task PRs → feature/{id}; its integrate branch
+#                            {kind}/{id}-integrate → integration through the
+#                            integrate gate
 #   shortcut                 every task PR targets the integration branch
 #                            and carries the task and integrate gates
 #   shortcut-if-single-task  shortcut while the item has one task, feature
@@ -602,11 +604,16 @@ task_gates:
 # Independence, per task across all authors of the task PR: the reviewer and
 # the verifier are not any author. Governance `verify_independent` (default
 # true) may switch it off for the verifier; GitHub refuses self-approval.
-# Authors are the opener and every non-merge commit author (GitHub natively
-# blocks only the opener, so the evaluator checks the rest).
+# Authors are the opener and every non-merge commit's git author and
+# committer (GitHub natively blocks only the opener, so the evaluator checks
+# the rest). A Co-Authored-By trailer never makes an author: GitHub lists the
+# git author first in a commit's `authors`, then the trailers' co-authors,
+# and only the first counts (`not_authors`). policy_eval, attest.py,
+# receipt.py and task_gate.py apply the same rule.
 independence:
   per: task
-  authors: [opener, commit-authors]
+  authors: [opener, commit-authors, commit-committers]
+  not_authors: [co-authors]
   reviewer: not-an-author
   verifier: not-an-author
   verify_independent_default: true
@@ -1024,8 +1031,12 @@ records:
     fields: [item, step, finding, next, mention, actor, actor-type, at, status]
   task-record:
     fields: [task, cases, files, commits, deviations]
+  # learnings: the LEARN rows (records.learning) the wave's review-change
+  # reviews posted in their review blocks, copied by close-wave ([] when no
+  # review had a blocking finding). The reviewer never commits them: a commit
+  # would make the reviewer an author of the task (independence).
   closeout:
-    fields: [repo, wave, reqs, tasks, risks]
+    fields: [repo, wave, reqs, tasks, risks, learnings]
   online-signal:
     fields: [skill, skill-version, kind, repo, model, first-pass, fix-rounds, question-rounds, stale, escaped-defect]
 

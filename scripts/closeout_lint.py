@@ -15,6 +15,8 @@ Findings:
   bad-stamp             act is not close, or actor-type is not human / agent
   bad-stamp-lane        the stamp names another skill or lane
   bad-manifest          the manifest lacks a records.closeout field or has the wrong shape
+  bad-learning          a learnings row is not a records.learning row, or names the reviewer's
+                        skill instead of the producer that missed
   wrong-repo            the record's repo is not the stamp's repo name
   unknown-wave          the wave is not in the work-manifest, or the file name is not W{wave}
   untraced-req          a requirement the wave implements has no task pull request
@@ -229,8 +231,26 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     risks = m.get("risks")
     if not isinstance(risks, list) or not [x for x in risks if isinstance(x, str) and x.strip()]:
         errs.append("missing-risk: risks lists the leftover risk, one line each (\"none: <why>\" when there is none)")
+    errs += learning_problems(m.get("learnings"))
     errs += question_problems([repo / "docs" / "spec" / iid / "tasks" / f"{t}.md" for t in tasks_here] + [path], repo)
     return list(dict.fromkeys(errs))
+
+
+def learning_problems(rows) -> list[str]:
+    """The LEARN rows copied from the wave's review blocks: records.learning rows whose skill is the
+    producer that missed (never the reviewer's skill) and whose human-artifact is the review."""
+    if not isinstance(rows, list):
+        return ["bad-learning: learnings lists the LEARN rows of the wave's review-change reviews ([] when none "
+                "had a blocking finding)"]
+    errs, fields = [], pm.contract()["records"]["learning"]
+    for i, r in enumerate(rows):
+        if not isinstance(r, dict) or [f for f in fields if pm.blank(r.get(f))]:
+            missing = [f for f in fields if not isinstance(r, dict) or pm.blank(r.get(f))]
+            errs.append(f"bad-learning: learnings[{i}] lacks {', '.join(missing)} (records.learning)")
+        elif r.get("skill") in ("review-change", SKILL):
+            errs.append(f"bad-learning: learnings[{i}] names {r['skill']}; skill is the producer that missed "
+                        f"(build-task), never the reviewer or this skill")
+    return errs
 
 
 def req_not_in(req, task: dict | None) -> bool:

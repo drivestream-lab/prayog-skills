@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
-"""Fold walk-time {id} tests/spec off the integration branch at last sign (rc.3 #53)."""
+"""Fold an item's acceptance tests into its area and drop its walk-time papers (the integrate drop).
+
+Usage: fold_acceptance.py ID [--repo DIR] [--area AREA]
+
+Run by the integrate pull request's opener (or its agent), never the signer, on
+the integrate branch `{kind}/{id}-integrate` after `check.py integrate ID`
+passes (sign-gate § Walk-time papers): tests/acceptance/{id}/ moves into
+tests/acceptance/{area}/, and docs/spec/{id}/ (spec, work-manifest, test cases,
+task records, closeouts) leaves the tree. The area is the work-manifest's
+`area` (docs/spec/{id}/manifest.yaml, a JSON document), or --area. Nothing is
+committed: commit the result as the next commit of the integrate pull request.
+Exit 0 when folded, 1 when the area is unknown, 2 on a usage error. Stdlib only.
+"""
 
 from __future__ import annotations
 
@@ -11,9 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 
-def fold_item(repo: Path, item_id: str, area: str = "core") -> None:
+def fold_item(repo: Path, item_id: str, area: str) -> None:
     """Move tests/acceptance/{id}/ into tests/acceptance/{area}/; drop spec dir."""
-    area = (area or "core").strip() or "core"
     src_tests = repo / "tests" / "acceptance" / item_id
     dest = repo / "tests" / "acceptance" / area
     if src_tests.is_dir():
@@ -72,10 +83,42 @@ def drop_superseded(meta: Path, item_id: str) -> str | None:
     return old
 
 
-def area_from_manifest(manifest: Path) -> str:
-    text = manifest.read_text(encoding="utf-8") if manifest.is_file() else ""
-    for line in text.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("area:"):
-            return stripped.split(":", 1)[1].strip() or "core"
-    return "core"
+def area_from_manifest(manifest: Path) -> str | None:
+    """The work-manifest's `area` (read as the JSON document spec_lint validates), or None."""
+    area = (pm.json_doc(manifest)[0] or {}).get("area") if manifest.is_file() else None
+    return str(area).strip() if isinstance(area, str) and area.strip() else None
+
+
+def main(argv: list[str]) -> int:
+    args, opts = [], {}
+    it = iter(argv[1:])
+    for a in it:
+        if a in ("--repo", "--area"):
+            opts[a] = next(it, "")
+        elif a.startswith("-"):
+            print(__doc__)
+            return 2
+        else:
+            args.append(a)
+    if len(args) != 1:
+        print(__doc__)
+        return 2
+    item, repo = args[0], Path(opts.get("--repo", ".")).resolve()
+    manifest = repo / "docs" / "spec" / item / "manifest.yaml"
+    area = opts.get("--area") or area_from_manifest(manifest)
+    if not area:
+        print(f"FAIL  {item}: no area — {manifest.relative_to(repo)} names none (or is gone); pass --area <area>")
+        return 1
+    tests = repo / "tests" / "acceptance" / item
+    moved = sorted(p.relative_to(tests).as_posix() for p in tests.rglob("*") if p.is_file()) if tests.is_dir() else []
+    fold_item(repo, item, area)
+    print(f"PASS  {item}: folded {len(moved)} file(s) into tests/acceptance/{area}/; dropped docs/spec/{item}/ "
+          f"and tests/acceptance/{item}/")
+    print("")
+    print(f"Next: run the tests → commit the drop on the integrate branch (the opener or its agent, never the "
+          f"signer) → push → check.py integrate {item} --ref <the head before the drop>")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
