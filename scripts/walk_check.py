@@ -63,10 +63,11 @@ def walk(gate: str, item: str, repo: Path, kind: str | None = None, at: dict | N
         r = check.check_step(step, item, repo, gate if at_gate else None, at)
         checks.append({"check": Path(nodes[step]["validator"]).stem, "pass": r["verdict"] == "PASS",
                        "findings": [f["message"] for f in r["findings"]]})
-    off = optional_off(gate, repo)
+    off = pm.optional_gate_off(gate, repo)
     if at_gate and off:
         checks.append({"check": Path(pm.gates()[gate].get("script") or f"{gate} gate").stem, "gate": True,
-                       "pass": True, "na": True, "findings": [off]})
+                       "pass": True, "na": True,
+                       "findings": [f"n/a: {off} — nothing to sign; the walk itself is checked above"]})
     elif at_gate:
         refuse = check.gate_refusals(gate, item, kind, repo, walk=False, at=at)[0]
         checks.append({"check": Path(pm.gates()[gate].get("script") or f"{gate} gate").stem, "gate": True,
@@ -87,19 +88,6 @@ def walk(gate: str, item: str, repo: Path, kind: str | None = None, at: dict | N
     return {"item": item, "kind": kind, "gate": gate,
             "phase": f"at the {gate} gate" if at_gate else (reached[-1][0] if reached else "not started"),
             "pass": all(c["pass"] for c in checks), "checks": checks, "record": record}
-
-
-def optional_off(gate: str, repo: Path) -> str | None:
-    """Why an optional gate (`optional_by`, e.g. the wave gate by wave_signoff) does not exist in this repo,
-    or None: the repo's setting (policy.json, else the contract default) does not name the gate."""
-    key = pm.gates()[gate].get("optional_by")
-    if not key:
-        return None
-    import closeout_lint
-    val = closeout_lint.policy(repo).get(key) or pm.contract()[key].get("default")
-    if pm.contract()[key].get(val) == gate:
-        return None
-    return f"n/a: no {gate} gate ({key} {val}) — nothing to sign; the walk itself is checked above"
 
 
 def _cell(v) -> str:

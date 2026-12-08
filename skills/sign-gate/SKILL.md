@@ -177,7 +177,8 @@ Refuse a document missing a required section, **naming the gap**:
   delete `feature/{id}` (the integrate branch is deleted on merge; check.py's
   Next names it).
   Run `receipt.py spec {id}` too (the spec gate's attestation and digests on
-  the forge) and, when the repo's `wave_signoff` is `gate`, `receipt.py wave {id}`,
+  the forge) and, when the repo's `wave_signoff` is `gate`, `receipt.py wave {id}`
+  (under none or label it prints `N/A` and exits 0: there is no wave gate),
   **before the drop commit** (on the integrate branch's pre-drop commit, the
   facts-head: `git switch --detach <facts-head>`). On the drop head the spec
   papers are gone and no integrate receipt holds until this pull request
@@ -317,8 +318,9 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     (d) submit the attestation on **H′** with `facts-head: H` —
     `python3 prayog-skills/scripts/attest.py <gate> {id} --pr <number>
     --facts-ref H --signer <your login> --actor-type human|agent [--model <id>]`
-    prints it with every digest computed. It refuses a draft, a head it cannot
-    read, a signer who is among the change's authors, and a signer policy-gate
+    prints it with every digest computed. It refuses while a paper the gate
+    drops is still at the head (`papers not dropped`, as policy-gate), a draft,
+    a head it cannot read, a signer who is among the change's authors, and a signer policy-gate
     would not accept (not a decider or attester of the gate in policy.json,
     an `--actor-type` that does not match the governance agents list, or an
     agent where `autonomy.sign.<gate>.<kind>` is human); the refusal names

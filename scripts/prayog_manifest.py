@@ -1410,6 +1410,20 @@ def repo_role(repo: Path) -> str | None:
     return "meta" if has_meta and not has_app else "service" if has_app and not has_meta else None
 
 
+def optional_gate_off(gate: str, repo: Path) -> str | None:
+    """Why an optional gate (`optional_by`, e.g. the wave gate by wave_signoff) does not exist in this repo
+    ("no wave gate (wave_signoff none)"), or None: the repo's setting (policy.json, else the contract default)
+    does not name the gate."""
+    key = gates()[gate].get("optional_by")
+    if not key:
+        return None
+    import closeout_lint
+    val = closeout_lint.policy(repo).get(key) or contract()[key].get("default")
+    if contract()[key].get(val) == gate:
+        return None
+    return f"no {gate} gate ({key} {val})"
+
+
 def gate_drops(gate: str, iid: str, kind: str, repo: Path) -> tuple[list[str], list[str]]:
     """The paths a passing gate drops, derived from the contract (never from a gate script), and
     refusals for a drop that would leave its declared folder (unconfined-drop)."""

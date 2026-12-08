@@ -100,13 +100,17 @@ class MergeAuthorsTest(unittest.TestCase):
         git(repo, "init", "-q")
         git(repo, "remote", "add", "origin", "https://github.com/acme/fx-api.git")
         git(repo, "add", "-A"); git(repo, "commit", "-qm", "facts")
+        facts = git(repo, "rev-parse", "HEAD")
+        for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # attest.py signs after the drop
+            git(repo, "rm", "-rq", d)
+        git(repo, "commit", "-qm", "drop")
         head = git(repo, "rev-parse", "HEAD")
         merge = {"oid": head, "parents": 2, "authors": [{"login": "decider"}], "committer": {"login": "decider"}}
         pr = {"headRefOid": head, "isDraft": False, "author": {"login": "builder"},
               "commits": [{"authors": [{"login": "builder"}], "committer": {"login": "builder"}}, merge]}
-        run = lambda pr: fake_gh_run(self.tmp, pr, 0, "spec", "INIT-FX-030", "--pr", "8", "--facts-ref", head,  # noqa: E731
+        run = lambda pr: fake_gh_run(self.tmp, pr, 0, "spec", "INIT-FX-030", "--pr", "8", "--facts-ref", facts,  # noqa: E731
                                      "--signer", "decider", "--actor-type", "human", "--repo", str(repo),
-                                     "--upstream", f"acme/fx-meta#4@{head}")
+                                     "--upstream", f"acme/fx-meta#4@{facts}")
         out = run(pr)
         self.assertEqual(out.returncode, 1, out.stdout)
         self.assertIn("decider is among pull request #8's authors", out.stdout)

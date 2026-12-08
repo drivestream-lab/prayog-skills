@@ -46,7 +46,12 @@ gate's own receipt holds. On PASS it prints `upstream: owner/name#PR@head`,
 what a downstream attestation names as attest.py --upstream. A GraphQL error
 from GitHub is a refusal of its own (graphql-error), never missing-receipt.
 
-Exit 0 when the receipt holds, 1 otherwise, 2 on a usage error. Stdlib only.
+An optional gate the repo does not have (`optional_by`: the wave gate under
+wave_signoff none or label) has no receipt: it prints `N/A` with the setting
+and exits 0, never missing-receipt with a repair nobody can make.
+
+Exit 0 when the receipt holds (or the gate is n/a), 1 otherwise, 2 on a usage
+error. Stdlib only.
 """
 from __future__ import annotations
 
@@ -397,6 +402,11 @@ def main(argv: list[str]) -> int:
         return 2
     gate, iid = args
     repo = Path(opts.get("--repo", ".")).resolve()
+    off = pm.optional_gate_off(gate, repo)
+    if off:
+        print(f"N/A   {gate} receipt for {iid}: {off} in {repo.name} — nothing signs the {gate} gate here, so "
+              f"there is no receipt to check (and nothing to repair)")
+        return 0
     try:
         kind, bad = pm.resolve_kind(repo, iid, opts.get("--kind"))
         pr = json.loads(Path(opts["--pr-json"]).read_text(encoding="utf-8")) if "--pr-json" in opts else None
