@@ -85,7 +85,7 @@ def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.
     gh = bin_dir / "gh"
     gh.write_text(f"#!/bin/sh\n[ {rc} -eq 0 ] || exit {rc}\ncat '{bin_dir / 'pr.json'}'\n")
     gh.chmod(0o755)
-    env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+    env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
     return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], capture_output=True, text=True,
                           env=env)
 

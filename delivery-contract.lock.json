@@ -1868,7 +1868,8 @@
       "dropped"
     ],
     "on_missing": "stop",
-    "repair": "/sign-gate {gate} {id} --repair"
+    "repair": "/sign-gate {gate} {id} --repair",
+    "repair_title": "repair: {gate} {id}"
   },
   "stops": {
     "comment": "required",

@@ -28,6 +28,24 @@ def contract() -> dict:
     return json.loads(LOCK.read_text(encoding="utf-8"))
 
 
+# --- forge reads -------------------------------------------------------------
+
+def retry(read, ok=lambda result: result is not None):
+    """read() until ok(result), a few times with a short backoff: GitHub's API lags right after a merge or a
+    push (search index, head ref). The delays (seconds, comma separated) come from PRAYOG_GH_RETRY_DELAYS
+    (default 2,5: three tries). Returns the last result."""
+    import os
+    import time
+    delays = [float(x) for x in os.environ.get("PRAYOG_GH_RETRY_DELAYS", "2,5").split(",") if x.strip()]
+    result = read()
+    for d in delays:
+        if ok(result):
+            break
+        time.sleep(d)
+        result = read()
+    return result
+
+
 # --- ids (contract `ids`, references/ids.md) ----------------------------------
 
 def _artifact_ids() -> dict:

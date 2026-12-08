@@ -208,8 +208,9 @@ repair restores the receipt; it never edits history.
    this skill's sign on it as usual: `check.py <gate> {id}` must pass, then
    drop, then sign, and `attest.py` prints the attestation (§ NON-NEGOTIABLE 12).
    The gate's policy check guards the merge like any other signing of this gate.
-4. After the merge, `receipt.py <gate> {id} --pr <repair PR>` must print
-   `PASS`. Then resume the stopped step (fix-and-resume).
+4. After the merge, `receipt.py <gate> {id}` must print `PASS`: the latest
+   merged repair pull request for the gate and item supersedes the original.
+   Then resume the stopped step (fix-and-resume).
 
 A repair is a full sign. The same decider rules, independence and autonomy
 apply, and an author of the edit that broke the receipt does not sign its repair.

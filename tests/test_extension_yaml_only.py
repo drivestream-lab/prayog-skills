@@ -133,6 +133,10 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         toy.mkdir(parents=True)
         (toy / "record.md").write_text(STAMP.format(status="final"))
         (toy / "notes.md").write_text("notes\n")
+        pol = self.repo / ".github" / "prayog" / "policy.json"  # receipt.py reads the toy gate's signers here
+        pol.parent.mkdir(parents=True)
+        pol.write_text(json.dumps({"agents": ["lead"], "autonomy": {"sign": {"toy-gate": {"*": "agent"}}},
+                                   "gates": {"toy-gate": {"deciders": ["lead"], "attesters": ["lead"]}}}))
         git(self.repo, "init", "-q"); git(self.repo, "config", "user.email", "t@t"); git(self.repo, "config", "user.name", "t")
         git(self.repo, "remote", "add", "origin", "https://github.com/drivestream-lab/fx-api.git")
         git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "papers")
@@ -179,7 +183,7 @@ class YamlOnlyExtensionTest(unittest.TestCase):
                                                      "author": {"login": "builder"}, "commits": []}))
         (bin_dir / "gh").write_text(f"#!/bin/sh\ncat '{bin_dir / 'pr.json'}'\n")
         (bin_dir / "gh").chmod(0o755)
-        env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+        env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
         out = self.run_script("attest.py", "toy-gate", ID, "--pr", "5", "--facts-ref", facts, "--signer", "lead",
                               "--actor-type", "agent", "--model", "toy-model", "--repo", str(self.repo), env=env)
         self.assertEqual(out.returncode, 0, out.stdout)
@@ -190,10 +194,12 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         sp = self.run_script("attest.py", "spec", ID, "--pr", "5", "--facts-ref", facts, "--signer", "lead",
                              "--actor-type", "human", "--repo", str(self.repo), env=env)
         self.assertEqual(sp.returncode, 0, sp.stdout)
-        (self.work / "att.md").write_text(out.stdout)
-        (self.work / "pr.json").write_text(json.dumps({"number": 5, "headRefOid": head, "state": "MERGED"}))
-        r = self.run_script("receipt.py", "toy-gate", ID, "--repo", str(self.repo), "--attestation",
-                            str(self.work / "att.md"), "--pr-json", str(self.work / "pr.json"))
+        (self.work / "pr.json").write_text(json.dumps({
+            "number": 5, "headRefOid": head, "state": "MERGED", "author": {"login": "builder"}, "commits": [],
+            "reviews": [], "comments": [{"author": {"login": "lead"}, "body": out.stdout,
+                                         "createdAt": "2026-12-01T10:00:00Z"}]}))
+        r = self.run_script("receipt.py", "toy-gate", ID, "--repo", str(self.repo), "--pr-json",
+                            str(self.work / "pr.json"))
         self.assertEqual(r.returncode, 0, r.stdout)
 
     def test_toy_ticket_type_through_board_plan(self) -> None:

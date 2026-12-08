@@ -641,11 +641,16 @@ autonomy:
 # kind path — the attestation exists, its digests match, its papers were
 # dropped. Missing or stale: stop with a NEXT that rejoins the flow;
 # `/sign-gate <gate> <id> --repair` opens a repair PR that restores the
-# receipt (e.g. a pull request merged by admin bypass).
+# receipt (e.g. a pull request merged by admin bypass). The receipt is the
+# latest attestation on the merged head that passes records.attestation.accept
+# (the same rules as policy-gate; an ignored one never counts). A merged
+# repair pull request (titled `repair_title`) for the same gate and item
+# supersedes the original: the latest one is the receipt.
 receipts:
   checks: [attestation, digests, dropped]
   on_missing: stop
   repair: '/sign-gate {gate} {id} --repair'
+  repair_title: 'repair: {gate} {id}'
 
 # Stops and holds. A stop is a comment on the pull request or ticket with the
 # finding and the NEXT, mentioning the owning team's handle (governance binds
