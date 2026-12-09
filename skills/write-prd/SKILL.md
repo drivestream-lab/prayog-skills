@@ -222,6 +222,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    `success-is-output`, `data-flow-undecided`, `input-undecided`,
    `adjacent-undecided`,
    `exposure-undecided`, `missing-challenge`, `missing-supersedes`,
+   `bad-supersedes`,
    `summary-too-long`, `promote-unasked`, `promote-mismatch`,
    `promote-without-readiness`,
    `unasked-owner-decision`, `bad-stamp-lane`, `bad-handoff`,

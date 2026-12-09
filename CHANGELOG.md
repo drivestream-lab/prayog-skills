@@ -7,6 +7,109 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.0.0-rc.8] — 2026-12-09
+
+Pre-release for v3 programmes only (sdd-delivery/v3). Programmes on v2 stay on
+v0.5.x. Paired with launchpad v0.5.40-rc.8; needs `channel: pre-release`.
+`main` and the Latest release are unchanged.
+
+### Added — build and integrate, one repo on contract
+
+- **The implement lane is split into build and integrate** (#155, #157).
+  Build: `/build-task` (tests first, one task PR) and `/review-change`.
+  Integrate: `/close-wave` and the integrate gate. `build-wave`,
+  `review-code` and `wave-pr-action` are retired.
+- **Task PRs go straight to `feature/{id}`.** The task gate level is set per
+  repo: `open`, `verified`, `reviewed` (default) or `code-owner`.
+  `task/verified` is added by whoever verified and removed on every push.
+- **Wave sign-off** is `none`, `label` or `gate` per repo.
+- **Integrate branch** `{kind}/{id}-integrate`, cut from the feature tip
+  (#168). The drop and any develop merge are committed there, so
+  `feature/{id}` stays PR-only and is deleted after the merge.
+- **Kind flows** (#149): `feature` for initiative and enhancement; `shortcut`
+  (one PR into develop) for bug and chore while they have one task, and always
+  for incident-fix. A kind with no PRD grounds its spec on the triaged intake
+  issue (`/ground-prd` intake mode).
+
+### Added — a declarative contract
+
+- **Gates, ticket types (item / wave / task), labels, kind flows, task
+  gates, autonomy, agents, stops, hold and receipts are declared once** in
+  `delivery-contract.yaml` / `workflow.yaml` and compiled into the lock
+  (#149, #150, #156). The scripts read them, so a new step, gate, ticket type
+  or kind is added in YAML alone.
+- **Generic `check.py`, `attest.py` and `walk_check.py`** (#153). Every gate
+  leaves a receipt; `/sign-gate --repair` (`receipt.py --repair`) restores a
+  missing one.
+- **Item ids per kind** (#171), e.g. `INIT-{prog}-{nnn}`,
+  `BUG-{repo}-{issue}`. `/triage-item` proposes the id, and the gates refuse an
+  id that doesn't match its kind.
+
+### Added — mixed teams
+
+- **Autonomy** decides, per gate and kind, whether a human or an agent may
+  sign, review, verify or accept (#149, #160). Stamps record the act, the
+  actor, the actor type and the model.
+- **Independence:** reviewers, verifiers and signers are never authors. Merge
+  commits count as authorship, except merges GitHub made and signed (#178,
+  #180).
+- **Attestations carry digests** that the forge verifies (`item`, `kind`,
+  `digest-algorithm`, `digests`, `artifact-paths`). `attest.py` refuses a
+  signer the gate doesn't allow (#180).
+- **Stops** mention the owning team, write a stop record and give a NEXT.
+  `hold` pauses an item and the forge enforces it.
+- **Question records** carry `answered-by` (`owner`, `acting`, `policy`).
+  Escalations and any question on a capped loop are answered by their owner
+  in person (#160, #164).
+
+### Added — board v2 and the skills catalog
+
+- **Board v2** (#151): the intake issue becomes the item ticket, with wave
+  and task tickets as sub-issues. States: planned, in-progress, blocked, done,
+  stopped. `board_plan.py` is schema v2 with `--intake`.
+- **`setup-required-checks`** enabler skill, a community-skill policy, and
+  curated TDD and two-axis review skills (#152).
+- **`scripts/release.py`** with production guards (#147): an rc is never
+  Latest and never touches main.
+
+### Fixed
+
+- **`supersedes` is confined to an item id** under `docs/prd/` (#148), and
+  the prd gate refuses `bad-supersedes` (a path escape reported on rc.7).
+- Fail-closed attestation checks, draft and author checks, and escalation
+  markers (reports on rc.7).
+- Walk findings across the PM, spec, build, integrate and failure-case walks
+  (#163, #164, #166, #169, #173, #176, #178), and the forge gate
+  (#180, #183): receipts after a GitHub merge, policy-gate drops,
+  wave receipts n/a, undropped papers refused by `attest.py`.
+
+### Changed
+
+- **Docs consolidated** to one purpose each (#154, #161).
+- **Renamed:** `initiative` → `item` + `kind` in records and the board.
+- **Retired:** enforcement profiles and `mandate/gate-decision`; the forge
+  side is launchpad's generated `policy-review`, `policy-gate` and
+  `policy-audit` checks.
+
+### For programmes on rc.7
+
+Re-run the interview or edit governance (autonomy, agents,
+`programme_code`, repo `code`, `item_ids`; `policy.default_branch` is now
+`policy.release_branch`, and the default branch becomes develop). Then run
+`apply-harness`, `apply-rulesets` and `status` on each repo with launchpad
+v0.5.40-rc.8.
+
+### Known issues (planned for rc.9)
+
+- Independence skips a commit whose git email is linked to no GitHub account.
+  Set `git config user.email` to an address linked to the committing account
+  (#184).
+- Readiness question headings (`Qn of n`) and round tags aren't reliable
+  (#185).
+- A step check run after its gate dropped the papers can fail a correct walk;
+  use `walk_check.py <gate>` at the gate (#186).
+- `answered-by: policy` is accepted with no recorded policy (#187).
+
 ## [3.0.0-rc.7] — 2026-12-07
 
 Pre-release for v3 programmes only (sdd-delivery/v3). Programmes on v2 stay on
