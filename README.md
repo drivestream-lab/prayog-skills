@@ -7,8 +7,8 @@ Launchpad pins this repo into a programme; the same pin runs in **Cursor**,
 
 | | |
 |---|---|
-| **Tag** | **`v3.0.0-rc.7`** (pre-release on `contract-v3`, not `main`); [`VERSION`](VERSION) |
-| **Pairs with** | [launchpad](https://github.com/drivestream-lab/launchpad) `@v0.5.40-rc.7` |
+| **Tag** | **`v3.0.0-rc.8`** (pre-release on `contract-v3`, not `main`); [`VERSION`](VERSION) |
+| **Pairs with** | [launchpad](https://github.com/drivestream-lab/launchpad) `@v0.5.40-rc.8` |
 | **Contract** | [`delivery-contract.yaml`](delivery-contract.yaml) and [`workflow.yaml`](workflow.yaml): the rules; these pages do not restate them |
 | **License** | [MIT](LICENSE) |
 
