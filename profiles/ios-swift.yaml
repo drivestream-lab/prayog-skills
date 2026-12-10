@@ -40,6 +40,8 @@ development_skills:
   - eval-skill
   - review-learnings
   - setup-required-checks
+  - write-contract
+  - review-contract
 
 forge_skills:
   - commit-workspace
