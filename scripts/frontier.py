@@ -487,6 +487,14 @@ class Frontier:
             return {"state": "runnable", "reason": f"re-review: revised after round {rnd}"}
         if author:
             author.update(state="runnable", reason=f"revise: {node} round {rnd} → {h.get('outcome')}")
+        elif h.get("next") in (self.c.get("nodes") or {}):  # sent back across lanes (a grounding → the live PRD)
+            where = (self.repos_for(h["next"], {"at": {}}) or [None])[0]
+            cmd = f"/{h['next']}" + (f" {h['mode']}" if h.get("mode") else "")
+            if not any(x.get("step") == h["next"] and x.get("state") == "runnable" for x in self.entries):
+                self.entries.append({"state": "runnable", "type": "step", "step": h["next"], "command": cmd,
+                                     "lane": (self.c["nodes"][h["next"]] or {}).get("lane"),
+                                     **({"repo": where.name} if where else {}),
+                                     "reason": f"{node} in {e.get('repo')} sent it back ({h.get('outcome')})"})
         return {"state": "waiting", "reason": f"after /{h.get('next')} revises (round {rnd} {h.get('outcome')})"}
 
     def gate(self, gid: str, ctx: dict) -> str:
