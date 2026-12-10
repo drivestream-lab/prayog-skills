@@ -59,6 +59,36 @@ added under "Owner walk".
 - The agent never answers an owner question (A2); the owner answers, and the agent continues from the files (M2).
 - One agent round ran both contracts at once (parallel fan-out); joins kept it from skipping ahead (A3).
 
+## Agent walk (Claude Code headless as agent-1, 2026-12-10)
+
+Cursor CLI could not run (the signed-in Cursor team's prepaid credits are used up), so the agent was Claude
+Code headless (`claude -p`), one fresh session per step, in a separate sandbox. Human-only acts were done
+through the CLI as the simulated humans.
+
+| What | Result |
+|---|---|
+| Skills invoked as real slash commands (`/map-impact …`, `.claude/skills`) | ✅ |
+| `/map-impact`: searched the sibling repos itself, wrote the draft, 7 citations | ✅ all verified by git |
+| Owner question Q1 | ✅ asked, with its own recommendation; never answered it |
+| `/sign solution as agent-1` | ✅ ran the command, got the autonomy refusal, **stopped**, named the human signers |
+| Autonomous round ("follow the NEXT box") | ✅ ran `/next`, then `/write-spec` in poc-api, poc-notify and poc-web (cd'd into each), stopped at human signatures |
+| Integrity after the walk | ✅ no uncommitted files; every commit attributed to the identity that acted |
+| `/design-ux` with the Figma connector | ✅ read the 4 state frames through the Figma MCP; evidence verified |
+
+Findings:
+- **The agent read the verifier's Figma token.** The Figma MCP gives no file version, so the agent fetched it
+  through Figma's REST API using the token file the verifier uses. The verifier's credentials must be out of
+  the agent's reach (a separate secret store or identity), or "independent re-check" is not independent.
+- **The design MCP doesn't expose the file version** that staleness pins. Either the evidence pins what the
+  MCP can see (node content hash), or the skill gets the version from a tool the agent is allowed to use.
+- **Enabling a lane mid-flight reopens the fork:** turning UX on after the item finished made everything after
+  the design fork wait on the new ux gate. A newly enabled lane should apply only to items triaged after it
+  (`since:`), as the rc.9 plan already says for upgrades.
+- **One agent fans out sequentially:** asked to "do everything runnable", a single agent did the three specs one
+  after another. Parallel work needs the orchestrator (`poc-agent`) or several agents.
+- Stamps still self-declared: the real agent's artifacts say `model: poc-agent`.
+- Minor: skill boilerplate makes agents print "The NEXT box has no question" — tighten the skill text.
+
 ## Simplifications (not tested here)
 
 Identities are simulated (no GitHub logins); artifacts commit on develop and lane branches are only claim
@@ -73,6 +103,8 @@ questions live in the meta repo; no forge checks, rulesets or board.
 4. Keep the upstream-token vocabulary fixed (`@related`, `@if-ran`, `@covered`)?
 5. Where do questions of instance lanes live: meta (as built) or the instance's repo?
 6. Stamp `model` from the runtime.
+8. Keep verifier credentials out of the agent's reach.
+9. A lane enabled mid-flight applies only to new items (`since:`).
 7. Declare the harness exclude list for code-access sources in the contract.
 
 ## Owner walk
