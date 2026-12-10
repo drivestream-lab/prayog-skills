@@ -674,7 +674,7 @@ gates:
     decider: design-decider
     blocking: true
     repo_role: meta
-    merge: { from: lane, into: integration }
+    merge: { from: lane, into: integration, lane: solution }
     signs: [impact, solution]
     upstream: prd
     script: solution_gate.py
@@ -700,7 +700,7 @@ gates:
     decider: release-decider
     blocking: true
     repo_role: meta
-    merge: { from: lane, into: integration }
+    merge: { from: lane, into: integration, lane: plan }
     signs: [plan]
     upstream: spec
     script: plan_gate.py
@@ -713,7 +713,7 @@ gates:
     status: provisioned
     blocking: true
     repo_role: meta
-    merge: { from: lane, into: integration }
+    merge: { from: lane, into: integration, lane: ux }
     signs: [ux]
     upstream: prd
     enforced_by: policy-gate
