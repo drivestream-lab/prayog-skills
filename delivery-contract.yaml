@@ -194,6 +194,11 @@ board:
   # issue; sync-board writes it on wave and task tickets): a re-run finds a
   # ticket by its whole marker, never by title. {key} is the ticket's key.
   marker: '<!-- prayog-board: {key} -->'
+  # rc.9 (#185): fields the board carries beside Status; launchpad creates them,
+  # /sync-board fills them. options_from: lanes = the contract's lane names.
+  fields:
+    Lane: { type: single_select, options_from: lanes }
+    Contract: { type: text }
   tickets:
     # the item ticket lives in the repo that holds the intake issue (the board
     # marker `<!-- prayog-board: {id} -->` triage wrote): meta for an
