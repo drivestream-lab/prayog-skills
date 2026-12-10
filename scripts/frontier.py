@@ -133,6 +133,8 @@ class Frontier:
         into = ((g.get("merge") or {}) if isinstance(g.get("merge"), dict) else {}).get("into", "integration")
         tree = self.p.tree(repo, self.p.ref_for(repo, self.iid, into))
         for art in signs:
+            if not pm.item_scoped(art) and "{contract}" not in str(self.c["artifacts"][art]["path"]):
+                continue  # a repo-level artifact the gate signs when present (an ADR): not the item's to have
             tpl = str(self.c["artifacts"][art]["path"])
             for k, v in (at or {}).items():
                 tpl = tpl.replace("{" + k + "}", str(v))

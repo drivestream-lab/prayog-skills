@@ -232,3 +232,14 @@ class ReviewLoop(unittest.TestCase):
                                                     {"repo": "r", "instance": "i"})["state"], "runnable")
             finally:
                 check.handoff_path = real
+
+
+class GateSignedWithoutAnAdr(unittest.TestCase):
+    def test_an_optional_repo_level_artifact_does_not_keep_a_gate_open(self):
+        with tempfile.TemporaryDirectory() as d:
+            meta = repo(Path(d), "tst-meta", {"config/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
+            api = repo(Path(d), "tst-api", {f"docs/spec/{ID}/spec.md": "x", f"docs/spec/{ID}/manifest.yaml": "x",
+                                             f"docs/spec/{ID}/test-cases.md": "x"})
+            f = frontier.Frontier(meta, ID)
+            f.run()
+            self.assertTrue(f.signed_on("spec", api, {}))  # no ADR in the repo, the spec gate's papers are there
