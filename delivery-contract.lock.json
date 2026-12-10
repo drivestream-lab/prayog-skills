@@ -1885,7 +1885,7 @@
       },
       "decider": "design-decider",
       "merge": {
-        "from": "work",
+        "from": "lane",
         "into": "integration"
       },
       "blocking": true,
@@ -1961,7 +1961,7 @@
       },
       "decider": "design-decider",
       "merge": {
-        "from": "work",
+        "from": "contract_lane",
         "into": "integration"
       },
       "blocking": true,
@@ -2014,7 +2014,7 @@
       },
       "decider": "release-decider",
       "merge": {
-        "from": "work",
+        "from": "lane",
         "into": "integration"
       },
       "blocking": true,
@@ -2067,7 +2067,7 @@
       },
       "decider": "design-decider",
       "merge": {
-        "from": "work",
+        "from": "lane",
         "into": "integration"
       },
       "blocking": true,
@@ -2295,7 +2295,7 @@
       "blocking": true,
       "repo_role": "meta",
       "merge": {
-        "from": "work",
+        "from": "lane",
         "into": "integration"
       },
       "signs": [
@@ -2318,7 +2318,7 @@
       "blocking": true,
       "repo_role": "service",
       "merge": {
-        "from": "work",
+        "from": "contract_lane",
         "into": "integration"
       },
       "signs": [
@@ -2338,7 +2338,7 @@
       "blocking": true,
       "repo_role": "meta",
       "merge": {
-        "from": "work",
+        "from": "lane",
         "into": "integration"
       },
       "signs": [
@@ -2359,7 +2359,7 @@
       "blocking": true,
       "repo_role": "meta",
       "merge": {
-        "from": "work",
+        "from": "lane",
         "into": "integration"
       },
       "signs": [
