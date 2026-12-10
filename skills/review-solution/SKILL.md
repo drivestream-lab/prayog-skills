@@ -68,6 +68,7 @@ At the loop's cap (5 rounds) the owner decides the way out
   "handoff": {
     "stage": "review-solution", "outcome": "pass", "next": "solution-pr-action",
     "forge": {"title": "solution: <id>", "body-from": "docs/solution/<id>.md",
+              "head_ref": "<kind>/<id>-solution", "base_ref": "develop",
               "comment-from": "docs/solution/<id>-review.md",
               "includable": ["docs/impact/", "docs/solution/", "docs/contracts/ledger.yaml"]}
   }

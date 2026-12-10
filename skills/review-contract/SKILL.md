@@ -53,6 +53,7 @@ repo's**. At the loop's cap (5 rounds) the owner decides the way out (kind
   "handoff": {
     "stage": "review-contract", "outcome": "pass", "next": "contract-pr-action",
     "forge": {"title": "contract: CTR-01 v2 for <id>", "body-from": "contracts/CTR-01/v2/contract.md",
+              "head_ref": "<kind>/<id>-contract-CTR-01", "base_ref": "develop",
               "comment-from": "docs/contracts/<id>/CTR-01-review.md", "includable": ["contracts/CTR-01/v2/"]}
   }
 }
