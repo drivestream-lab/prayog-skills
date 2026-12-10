@@ -37,12 +37,11 @@ EXPECTED_GATES = LABELLED_GATES + ("outline", "task", "spike-record")
 # list empties itself.
 PENDING = {
     # rc.9 lanes declared by #191; each lane ticket removes its own entries as it lands
-    "skills": {"plan-build", "correct-course"},
+    "skills": {"correct-course"},
     # skills on the tree whose rewrite to the rc.8 node shape (validator, produces, role) is
     # pending; done once SKILL.md validates through `check.py {name}`
     "rewrite": set(),
-    "scripts": {"plan_gate.py", 
-                "plan_lint.py"},
+    "scripts": set(),
 }
 RETIRED = ("build-wave", "review-code", "wave-pr-action")
 BRANCH_KINDS = {"work", "feature", "task", "closeout", "integrate", "integration"}
