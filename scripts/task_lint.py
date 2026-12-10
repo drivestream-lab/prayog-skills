@@ -486,7 +486,7 @@ def lint(path: Path) -> list[str]:
     scope += [str(p) for k in ("code-paths", "adrs") for p in ctx.get(k) or []]
     scope += earlier_creates(repo, iid, task)
     if spec.get("files") is None:  # no spec (a chore): the task declares its own files in the record
-        scope += [str(r).rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
+        scope += pm.source_scope(repo)
         scope += files + SPECLESS_READS + sorted(f.name for f in repo.iterdir() if f.is_file())
     errs += pm.read_scope(m.get("read"), scope, iid, SKILL)
     return list(dict.fromkeys(errs))

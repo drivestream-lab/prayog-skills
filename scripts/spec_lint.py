@@ -359,7 +359,7 @@ def lint(path: Path) -> list[str]:
     if not isinstance(m.get("round"), int) or m["round"] < 1:
         errs.append("bad-manifest: round must be an int >= 1 (bump it when revising after review findings)")
     errs += pm.check_handoff(m, SKILL, "pass")
-    roots = [r.rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
+    roots = pm.source_scope(repo)
     errs += pm.read_scope(m.get("read"), FIXED_READS + roots + pm.DESIGN_READS + pm.consumer_reads(repo, own), own, SKILL)
     return list(dict.fromkeys(errs))
 

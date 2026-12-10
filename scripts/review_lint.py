@@ -80,7 +80,7 @@ def lint(path: Path) -> list[str]:
         return errs + [f"bad-manifest: {why}"]
     own = path.parent.name
     repo = path.resolve().parents[3]
-    roots = [r.rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
+    roots = pm.source_scope(repo)
     scope = FIXED_READS + roots + pm.DESIGN_READS + pm.consumer_reads(repo, own)
 
     lint_errs = spec_lint.lint(repo / "docs" / "spec" / own / "spec.md")

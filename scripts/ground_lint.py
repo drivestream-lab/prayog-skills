@@ -238,7 +238,7 @@ def lint(path: Path) -> list[str]:
                     f"decision for them; outcome is {outcome} (the PM runs /write-prd revise-live)")
     errs += pm.check_handoff(m, SKILL, outcome)
 
-    roots = [r.rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
+    roots = pm.source_scope(repo)
     errs += pm.read_scope(m.get("read"), FIXED_READS + roots + pm.DESIGN_READS, own, SKILL)
     return list(dict.fromkeys(errs))
 

@@ -461,6 +461,12 @@ def layout(repo: Path) -> dict:
     return {**base, **own}
 
 
+def source_scope(repo: Path) -> list[str]:
+    """Read-scope patterns for the repo's source roots: a folder (`app/`) and everything under it, or one file
+    (`openapi.yaml`)."""
+    return [x for r in layout(repo).get("source_roots") or [] for x in (str(r).rstrip("/"), str(r).rstrip("/") + "/*")]
+
+
 def approved_prd(repo: Path, iid: str) -> Path | None:
     """The approved PRD snapshot /ground-prd wrote (`docs/grounding/{id}/prd.md`).
 
