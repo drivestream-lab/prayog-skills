@@ -47,7 +47,10 @@ def holder(repo: Path, iid: str, step: str, inst: str | None = None) -> str | No
 
 
 def me(repo: Path) -> str:
-    return _git(repo, "config", "user.name")[1] or "unknown"
+    """The session's identity, as stamp.py gives it: the person, or `<agent runtime> for <person>`."""
+    import stamp
+    st, _ = stamp.identity(repo, model="-")
+    return f"{st['actor']} for {st['on-behalf-of']}" if st["actor-type"] == "agent" else st["actor"]
 
 
 def claim(repo: Path, iid: str, step: str, inst: str | None = None) -> tuple[bool, str]:

@@ -7,6 +7,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import frontier  # noqa: E402
+import stamp  # noqa: E402
+
+for _v in ("AI_AGENT", "CLAUDECODE", "CURSOR_AGENT"):  # a test run inside an agent session is not an agent's claim
+    __import__("os").environ.pop(_v, None)
+# the tests switch people by git user.name; the session's GitHub login is not theirs
+stamp.person = lambda repo: subprocess.run(["git", "-C", str(repo), "config", "user.name"], capture_output=True,
+                                           text=True).stdout.strip()
 
 ID = "INIT-TST-001"
 
@@ -197,3 +204,31 @@ class ContractFiles(unittest.TestCase):
                 p.parent.mkdir(parents=True)
                 p.write_text(f'# x\n\n## manifest\n\n```json\n{{"item": "{item}", "contract": "{c}"}}\n```\n')
             self.assertEqual(pm.artifact_files("contract", ID, r), ["contracts/CTR-01/v1/contract.md"])
+
+
+class ReviewLoop(unittest.TestCase):
+    """A review that does not pass sends the work back; the gate is never offered on a failed review."""
+    def test_findings_send_the_work_back_and_a_revision_asks_for_a_re_review(self):
+        import os
+        import time
+        f = frontier.Frontier.__new__(frontier.Frontier)
+        f.iid, f.entries = ID, [{"step": "write-contract", "repo": "r", "instance": "i", "state": "done"}]
+        with tempfile.TemporaryDirectory() as d:
+            work, review = Path(d) / "contract.md", Path(d) / "review.md"
+            work.write_text("x")
+            review.write_text('## manifest\n\n```json\n{"round": 1, "handoff": {"outcome": "findings", '
+                              '"next": "write-contract"}}\n```\n')
+            os.utime(work, (time.time() - 60, time.time() - 60))
+            import check
+            real = check.handoff_path
+            check.handoff_path = lambda n, *a, **k: (review if n == "review-contract" else work, [], None)
+            try:
+                got = f.review_sent_back("review-contract", Path(d), {}, {"repo": "r", "instance": "i"})
+                self.assertEqual(got["state"], "waiting")
+                self.assertEqual(f.entries[0]["state"], "runnable")
+                os.utime(work, None)
+                f.entries[0]["state"] = "done"
+                self.assertEqual(f.review_sent_back("review-contract", Path(d), {},
+                                                    {"repo": "r", "instance": "i"})["state"], "runnable")
+            finally:
+                check.handoff_path = real

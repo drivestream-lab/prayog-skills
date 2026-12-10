@@ -461,10 +461,32 @@ class Frontier:
                 e["reason"] = why
             if claim:
                 e["by"] = claim
+            if st == "done" and b.get("block") == "review" and not self.after_done(node, repo, at):
+                back = self.review_sent_back(node, repo, at, e)
+                if back:
+                    e.update(back)
             self.entries.append(e)
-            if st != "done":
+            if e["state"] != "done":
                 out = "open"
         return out
+
+    def review_sent_back(self, node: str, repo: Path, at: dict, e: dict) -> dict | None:
+        """A review whose outcome is not pass sends the work back (its handoff.next): the authoring step runs
+        again, and the review again once the work is newer than it — never the gate on a failed review."""
+        import check
+        path = check.handoff_path(node, self.iid, repo, at)[0]
+        h = (pm.artifact_doc(path).get("handoff") or {}) if path else {}
+        if not h or h.get("outcome") == "pass":
+            return None
+        rnd = pm.artifact_doc(path).get("round") or 1
+        author = next((x for x in reversed(self.entries) if x.get("step") == h.get("next")
+                       and x.get("repo") == e.get("repo") and x.get("instance") == e.get("instance")), None)
+        work = check.handoff_path(h["next"], self.iid, repo, at)[0] if author else None
+        if work and work.is_file() and work.stat().st_mtime > path.stat().st_mtime:
+            return {"state": "runnable", "reason": f"re-review: revised after round {rnd}"}
+        if author:
+            author.update(state="runnable", reason=f"revise: {node} round {rnd} → {h.get('outcome')}")
+        return {"state": "waiting", "reason": f"after /{h.get('next')} revises (round {rnd} {h.get('outcome')})"}
 
     def gate(self, gid: str, ctx: dict) -> str:
         why_off = None
