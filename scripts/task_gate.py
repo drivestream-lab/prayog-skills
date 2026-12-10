@@ -304,6 +304,9 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     head = str(facts.get("headRefOid", ""))
     authors = attest.authors(facts)  # the opener, git authors and committers; never Co-Authored-By co-authors
     independent = bool(pol.get("independent", c["independence"]["verify_independent_default"]))
+    lost = attest.unattributed(facts) if independent else []
+    if lost:  # #184: fail closed — an unattributed commit could be the verifier's own
+        refuse.append("unattributed-commit: " + attest.UNATTRIBUTED.format(shas=", ".join(lost)))
     agents = {_login(a) for a in pol.get("agents") or []}
     label = pol.get("verified_label") or next(lb["name"] for lb in c["labels"] if lb.get("set_by") == "verify")
 

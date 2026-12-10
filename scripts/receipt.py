@@ -261,6 +261,8 @@ def accept_problem(gate: str, kind: str, repo: Path, pol: dict | None, post: dic
         return f"edited by {editor}"
     if pol.get("independent", True) and who in attest.authors(pr):
         return f"{who} is an author"
+    if pol.get("independent", True) and attest.unattributed(pr):
+        return "unattributed commits: " + ", ".join(attest.unattributed(pr))
     return digest_problem(att, gate, repo)
 
 

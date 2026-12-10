@@ -281,8 +281,8 @@ class TaskGateTest(unittest.TestCase):
         head = git(self.repo, "rev-parse", "HEAD")
         facts = json.loads(json.dumps(self.happy))
         facts.update(headRefName=f"bug/{SHOP}-TSK-W1-01", baseRefName="develop", headRefOid=head)
-        facts["commits"] += [{"oid": facts_head, "committedDate": "2026-12-07T09:40:00Z"},
-                             {"oid": head, "committedDate": "2026-12-07T09:50:00Z"}]
+        facts["commits"] += [{"oid": facts_head, "committedDate": "2026-12-07T09:40:00Z", "authors": [{"login": "dev-c"}]},
+                             {"oid": head, "committedDate": "2026-12-07T09:50:00Z", "authors": [{"login": "dev-c"}]}]
         facts["reviews"][0]["commit"]["oid"] = head
         facts["labelEvents"][0]["created_at"] = "2026-12-07T10:00:00Z"
         self.facts(facts)

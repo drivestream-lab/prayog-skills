@@ -52,3 +52,14 @@ class SessionIdentity(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Unattributed(unittest.TestCase):
+    """#184: a commit whose git author has no GitHub login fails independence closed."""
+
+    def test_an_unlinked_author_is_named(self):
+        import attest
+        pr = {"commits": [{"oid": "a" * 40, "authors": [{"login": "dev-c"}]},
+                          {"oid": "b" * 40, "authors": [{"login": ""}]}]}
+        self.assertEqual(attest.unattributed(pr), ["b" * 12])
+        self.assertEqual(attest.unattributed({"commits": [{"oid": "a" * 40, "authors": [{"login": "x"}]}]}), [])

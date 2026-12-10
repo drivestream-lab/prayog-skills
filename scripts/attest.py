@@ -171,6 +171,19 @@ def authors(pr: dict) -> set[str]:
     return {x.lower() for x in logins if x}
 
 
+def unattributed(pr: dict) -> list[str]:
+    """Commits independence cannot attribute (#184, fail closed): a non-exempt commit whose git author — who
+    wrote it — has no GitHub login. Its author could be anyone, the signer included, so the check refuses
+    instead of skipping it."""
+    return [str(c.get("oid") or "?")[:12] for c in pr.get("commits") or []
+            if not exempt_merge(c) and not ((c.get("authors") or [{}])[0] or {}).get("login")]
+
+
+UNATTRIBUTED = ("commit(s) {shas} have no GitHub author — independence cannot tell who wrote them; set git "
+                "user.email to an address linked to the committing account, rewrite or re-make the commits, push, "
+                "then re-run")
+
+
 def uncommitted(gate: str, iid: str, kind: str, repo: Path) -> list[str]:
     """Changes that make the working tree differ from HEAD for this attestation: every change to a tracked
     file, and an untracked file only inside what the gate signs or drops (it would change a digest or
@@ -255,6 +268,9 @@ def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -
     if pr["headRefOid"] != head:
         return f"HEAD {head[:7]} is not pull request #{n}'s head {pr['headRefOid'][:7]} — push the drop (git push), " \
                f"then re-run"
+    if c["independence"].get("reviewer") == "not-an-author" and unattributed(pr) \
+            and opts["--signer"].lower() not in authors(pr):
+        return UNATTRIBUTED.format(shas=", ".join(unattributed(pr)))
     if c["independence"].get("reviewer") == "not-an-author" and opts["--signer"].lower() in authors(pr):
         return f"{opts['--signer']} is among pull request #{n}'s authors; the signer must not be an author " \
                f"(independence) — another member of the {pm.gate_decider(gate, kind)} team signs"
