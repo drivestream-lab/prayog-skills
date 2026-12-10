@@ -1465,9 +1465,19 @@ def optional_gate_off(gate: str, repo: Path) -> str | None:
     return f"no {gate} gate ({key} {val})"
 
 
-def gate_drops(gate: str, iid: str, kind: str, repo: Path) -> tuple[list[str], list[str]]:
+def _instance_match(tpl: str, rel: str, iid: str, instance: dict) -> bool:
+    """`rel` is the instance's file of an artifact template (its {contract} etc. as given; others any)."""
+    rx = "".join(re.escape(part) if i % 2 == 0 else
+                 (re.escape(iid) if part == "id" else re.escape(str(instance[part])) if part in instance else "[^/]+")
+                 for i, part in enumerate(PLACEHOLDER.split(tpl)))
+    return re.fullmatch(rx.rstrip("/") + "/?", rel) is not None
+
+
+def gate_drops(gate: str, iid: str, kind: str, repo: Path,
+               instance: dict | None = None) -> tuple[list[str], list[str]]:
     """The paths a passing gate drops, derived from the contract (never from a gate script), and
-    refusals for a drop that would leave its declared folder (unconfined-drop)."""
+    refusals for a drop that would leave its declared folder (unconfined-drop). A gate per instance (one
+    contract) drops only that instance's papers."""
     c = contract()
     arts = c["artifacts"]
     import graph
@@ -1479,8 +1489,11 @@ def gate_drops(gate: str, iid: str, kind: str, repo: Path) -> tuple[list[str], l
     drops, refuse = [], []
     for a in sorted(here | leftovers):
         for rel in artifact_files(a, iid, repo):
+            if instance and not _instance_match(str(arts[a]["path"]), rel, iid, instance):
+                continue
             folder = _item_folder(str(arts[a]["path"]))
-            if folder and all(x in gone for x, v in arts.items() if str(v["path"]).startswith(folder)):
+            if not instance and folder and all(x in gone for x, v in arts.items()
+                                               if str(v["path"]).startswith(folder)):
                 rel = folder.replace("{id}", iid)
             drops.append(rel)
     for a, v in arts.items():
@@ -1524,12 +1537,13 @@ def gate_script(gate: str):
 
 
 def gate_main(argv: list[str], script: str, doc: str) -> int:
-    """The shared gate-script CLI: REPO ID [--kind KIND] [--gate GATE] [--ref SHA]."""
+    """The shared gate-script CLI: REPO ID [--kind KIND] [--gate GATE] [--ref SHA] [--contract CTR-nn]. A gate
+    per instance (gates.<gate>.instance: contract) checks one contract: --contract, else the branch's."""
     import shutil
     opts, args = {}, []
     it = iter(argv[1:])
     for a in it:
-        if a in ("--kind", "--gate", "--ref"):
+        if a in ("--kind", "--gate", "--ref", "--contract"):
             opts[a] = next(it, "")
         else:
             args.append(a)
@@ -1546,9 +1560,20 @@ def gate_main(argv: list[str], script: str, doc: str) -> int:
         kind, refuse = resolve_kind(repo, iid, opts.get("--kind"))
         mod = gate_script(gate)
         drops = []
-        if kind:
-            refuse += mod.gate(iid, kind, repo, gate)
-            drops, unconfined = gate_drops(gate, iid, kind, repo)
+        key = gates()[gate].get("instance")
+        instance = None
+        if key:
+            import check
+            val = opts.get(f"--{key}") or check._from_branch(Path(args[0]).resolve(), iid, key)
+            if not val:
+                refuse.append(f"which-{key}: the {gate} gate is per {key} — pass --{key} <id>, or run on its "
+                              f"branch ({contract()['branches'].get(key + '_lane', '')})")
+            instance = {key: val} if val else None
+        if kind and (instance or not key):
+            import inspect
+            per = instance and "instance" in inspect.signature(mod.gate).parameters
+            refuse += mod.gate(iid, kind, repo, gate, instance=instance) if per else mod.gate(iid, kind, repo, gate)
+            drops, unconfined = gate_drops(gate, iid, kind, repo, instance)
             refuse += unconfined
         for r in refuse:
             print(f"REFUSE  {r}")

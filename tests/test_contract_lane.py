@@ -109,3 +109,13 @@ class SpecWaves(unittest.TestCase):
             self.assertEqual(sorted(codes), ["undeclared-need", "unknown-contract"])
             wm["work"][1]["needs"] = ["CTR-05@v1"]
             self.assertEqual(spec_lint.contract_waves(wm, ID, api), [])
+
+
+class PerContractDrops(unittest.TestCase):
+    def test_a_contract_gate_drops_only_its_own_review(self):
+        import prayog_manifest as pm
+        tpl = "docs/contracts/{id}/{contract}-review.md"
+        self.assertTrue(pm._instance_match(tpl, "docs/contracts/INIT-A-001/CTR-03-review.md", "INIT-A-001",
+                                           {"contract": "CTR-03"}))
+        self.assertFalse(pm._instance_match(tpl, "docs/contracts/INIT-A-001/CTR-02-review.md", "INIT-A-001",
+                                            {"contract": "CTR-03"}))

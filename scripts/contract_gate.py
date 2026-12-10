@@ -1,6 +1,6 @@
 """The contract gate for one contract version, in its provider repo: refusals only (references/gate-script.md).
 
-Usage: contract_gate.py REPO ID [--kind KIND] [--ref SHA]
+Usage: contract_gate.py REPO ID [--kind KIND] [--ref SHA] [--contract CTR-nn]
 
 REPO is the provider repo root (the meta clone beside it). One gate per contract the
 solution names that this repo provides. The provider's design decider and every
@@ -35,14 +35,17 @@ def meta_clone(repo: Path, item: str) -> Path | None:
     return None
 
 
-def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
+def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = None) -> list[str]:
     meta = meta_clone(repo, item)
     if meta is None:
         return [f"solution-unchecked: no meta clone beside {repo.name} with docs/solution/{item}.md — clone it "
                 f"beside this repo on its integration branch and re-run"]
     sol = pm.manifest((meta / "docs" / "solution" / f"{item}.md").read_text(encoding="utf-8"))[0] or {}
     mine = [c for c in sol.get("contracts") or [] if isinstance(c, dict)
-            and str(c.get("provider")).split("/")[-1] == repo.name]
+            and str(c.get("provider")).split("/")[-1] == repo.name
+            and (not instance or c.get("id") == instance.get("contract"))]
+    if instance and not mine:
+        return [f"not-provided-here: the signed solution has no {instance.get('contract')} provided by {repo.name}"]
     claims = {(str(c.get("contract")), str(c.get("version")), str(c.get("item")))
               for c in solution_lint.ledger_claims(meta)}
     refuse: list[str] = []
