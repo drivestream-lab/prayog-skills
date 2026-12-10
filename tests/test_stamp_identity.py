@@ -63,3 +63,20 @@ class Unattributed(unittest.TestCase):
                           {"oid": "b" * 40, "authors": [{"login": ""}]}]}
         self.assertEqual(attest.unattributed(pr), ["b" * 12])
         self.assertEqual(attest.unattributed({"commits": [{"oid": "a" * 40, "authors": [{"login": "x"}]}]}), [])
+
+
+class PolicyAnswers(unittest.TestCase):
+    """#187: a policy never answers a blocking question or an ask-always decision; it is not the owner's."""
+
+    def test_unrecorded_policy(self):
+        f = {"answered-by": "policy", "blocks": "true", "kind": "user-visible", "skill-version": "3.0.0-rc.9"}
+        self.assertTrue(any(e.startswith("unrecorded-policy") for e in pm.policy_problems(f, "Q1")))
+        f = {"answered-by": "policy", "blocks": "false", "kind": "red-team-skip", "skill-version": "3.0.0-rc.9"}
+        self.assertTrue(pm.policy_problems(f, "Q4"))
+        self.assertEqual(pm.policy_problems({"answered-by": "owner", "blocks": "true"}, "Q1"), [])
+
+    def test_a_policy_answer_is_not_the_owners_decision(self):
+        d = {"source_stage": "readiness", "q": "Q4", "kind": "red-team-skip"}
+        self.assertTrue(pm.owner_decided(d))
+        self.assertFalse(pm.owner_decided(d, {"Q4": "policy"}))
+        self.assertTrue(pm.owner_decided(d, {"Q4": "owner"}))

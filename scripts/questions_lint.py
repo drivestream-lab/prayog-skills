@@ -137,6 +137,7 @@ def lint(path: Path) -> list[str]:
         if fields.get("answered-by") and fields["answered-by"] not in pm.answered_by():
             errs.append(f"bad-field: {qid} answered-by is one of {', '.join(pm.answered_by())}")
         errs += pm.escalation_problems(fields, qid, capped_loop=capped(fields, loop))
+        errs += pm.policy_problems(fields, qid)
     return errs
 
 

@@ -357,7 +357,8 @@ def record(path: Path, item: str, repo: Path, checks: list[dict]) -> dict:
             "why": pdec.get("why"),
             "answers": len(pdec.get("answers") or []),
         },
-        "owner_decisions": {"total": len(owner), "made_by_owner": sum(pm.owner_decided(d) for d in owner)},
+        "owner_decisions": {"total": len(owner), "made_by_owner": sum(pm.owner_decided(d, {
+            q["id"]: q["fields"].get("answered-by", "") for q in blocks}) for d in owner)},
     }
 
 

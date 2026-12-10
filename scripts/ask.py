@@ -235,6 +235,8 @@ def main(argv: list[str]) -> int:
         errs += pm.escalation_problems({k: str(v) for k, v in q.items() if k != "options"}, f"Q{n}",
                                        capped_loop=questions_lint.capped({"round": str(q.get("round", ""))},
                                                                          pm.loop_node(lane)))
+    if not errs:  # the escalation rule names its own finding first; then: no unrecorded answer policy (#187)
+        errs += pm.policy_problems({k: str(v) for k, v in q.items() if k != "options"}, f"Q{n}")
     skill = producer(log)
     head = ""
     if not errs and skill and not (log.is_file() and pm.frontmatter(log.read_text(encoding="utf-8"))):

@@ -128,17 +128,19 @@ are real; never pad with a strawman.
 ## Who answers
 
 The question's `kind` names its owner role (`decision_kinds`). An `ask: always`
-kind is the owner's decision — the lane that asks never settles it alone. The
-owner answers, or a walker answers on the owner's behalf under an answer
-policy the owner recorded for the programme (for example: take the skill's
-recommendation); either way the answer is recorded with the question, and
+kind is the owner's decision — the lane that asks never settles it alone, and
+the owner answers it in person. A routine, non-blocking question may be
+answered by whoever is acting, or under an answer policy the owner recorded
+for the programme (for example: take the skill's recommendation); a policy
+never answers a `blocks: true` question or an `ask: always` decision
+(`unrecorded-policy`). The answer is recorded with the question, and
 `answered-by` says who answered:
 
 | `answered-by` | Who |
 |---|---|
 | `owner` | the kind's owner in person (a person of the owning team) |
 | `acting` | whoever is doing the step, a person or an agent (routine questions only) |
-| `policy` | an answer policy the owner recorded (routine questions only) |
+| `policy` | an answer policy the owner recorded — routine, non-blocking questions only; never a `blocks: true` question or an `ask: always` owner decision (`unrecorded-policy`) |
 
 **Escalations are answered by their owner in person, never by a policy or by
 whoever is acting.** An escalation is a kind marked `escalation: true` in the

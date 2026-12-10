@@ -288,6 +288,22 @@ def names_dependency(fields: dict) -> bool:
     return bool(field) and str(fields.get(field, "")).strip().lower() not in ("", "true", "false")
 
 
+def policy_problems(fields: dict, qid: str) -> list[str]:
+    """`answered-by: policy` names an answer policy the owner recorded; rc.9 records none, so a policy may not
+    answer a question that holds the step (`blocks: true`) or an `ask: always` owner decision (#187)."""
+    if str(fields.get("answered-by") or "").strip() != "policy":
+        return []
+    kind = decision_kind(str(fields.get("kind") or "")) or {}
+    if is_blocking(fields) or kind.get("ask") == "always":
+        errs: list[str] = []
+        judged("answered-by-policy", fields, errs,
+               f"unrecorded-policy: {qid} is answered by policy, but no answer policy is recorded for it and it "
+               f"{'holds the step' if is_blocking(fields) else 'is an owner decision (ask: always)'} — its owner "
+               f"answers (answered-by: owner)")
+        return errs
+    return []
+
+
 def is_blocking(fields: dict) -> bool:
     """A question that holds the step: `blocks: true`, or a `dependency:` kind naming its dependency."""
     return str(fields.get("blocks", "")).strip().lower() == "true" or names_dependency(fields)
@@ -1064,16 +1080,20 @@ def ending(path: Path, skill: str, iid: str) -> list[str]:
     return next_step(skill, outcome, iid) + handoff_line(skill, outcome, path)
 
 
-def owner_decided(decision: dict | None) -> bool:
+def owner_decided(decision: dict | None, answered_by: dict[str, str] | None = None) -> bool:
     """A decision the owner made: answered through a question, or the PM's promote.
 
     `grounding` is the PM's answer to a question a service's /ground-prd raised
-    (it also names that service's `repo`).
+    (it also names that service's `repo`). With `answered_by` ({Q: answered-by} from the
+    question log), a question answered by a policy or by whoever was acting is not the
+    owner's decision (#187).
     """
     if not isinstance(decision, dict):
         return False
     if decision.get("source_stage") == "promote":
         return True
+    if answered_by is not None and answered_by.get(str(decision.get("q"))) not in (None, "", "owner"):
+        return False
     return decision.get("source_stage") in ("outline", "readiness", "grounding") and isinstance(decision.get("q"), str) \
         and bool(QID.match(decision["q"]))
 
