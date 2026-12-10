@@ -383,6 +383,7 @@ manifest:
     write-prd: pm
     promote: pm
     grounding: spec
+    spec-review: spec
   vocab:
     outline_status: [complete, questions-open]
     challenge_verdict: [settled, asked, parked]

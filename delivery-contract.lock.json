@@ -286,7 +286,8 @@
       "red-team": "pm",
       "write-prd": "pm",
       "promote": "pm",
-      "grounding": "spec"
+      "grounding": "spec",
+      "spec-review": "spec"
     },
     "vocab": {
       "outline_status": [

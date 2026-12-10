@@ -23,7 +23,8 @@ Findings:
   uncovered-cap              a CAP with no REQ or no journey
   negative-path-gap          a CAP missing a negative-path category, or waiting
                              without a bound
-  decision-without-question  an outline / readiness decision with no Q id
+  decision-without-question  an outline / readiness / grounding decision with no Q id (a spec-review
+                             decision names its review row S<n> and repo instead)
   outline-answer-lost        an outline question not carried into decisions
   unasked-owner-decision     a decision of a kind its owner must make (contract
                              decision_kinds, ask: always) that the owner did not
@@ -56,6 +57,7 @@ Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -69,7 +71,10 @@ SECTIONS = ["summary", "intent", "job", "why-now", "success-measure", "actors", 
 CHECKS = ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
 READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/*.md",
               "docs/prd/{own}/*.md", "docs/prd/*/*.md", "docs/readiness/{own}/*",
-              "config/service-catalog*.yaml"]
+              "config/service-catalog*.yaml",
+              # revise-live folds answers raised in the service repos (clones beside meta)
+              "../*/docs/grounding/{own}/questions.md", "../*/docs/grounding/{own}/report.md",
+              "../*/docs/spec/{own}/questions.md", "../*/docs/spec/{own}/review.md"]
 ITEM_KIND = {"exposures": "exposure", "data_flows": "data-flow", "adjacent": "adjacent-change"}
 
 
@@ -194,6 +199,10 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             bad(f"{d['id']}.source_stage {src!r} not in {pm.source_stages()}")
         elif src in ("outline", "readiness", "grounding") and not (isinstance(d.get("q"), str) and pm.QID.match(d["q"])):
             errs.append(f"decision-without-question: {d['id']} from {src} names no Q id")
+        elif src == "spec-review" and not (re.fullmatch(r"S\d+", str(d.get("row") or ""))
+                                           and not pm.blank(d.get("repo"))):
+            errs.append(f"decision-without-question: {d['id']} from spec-review names no review row (S<n>) and "
+                        f"repo (whose review.md)")
         elif src == "grounding" and pm.blank(d.get("repo")):
             errs.append(f"decision-without-question: {d['id']} from grounding names no repo (whose questions.md)")
         kind = pm.decision_kind(d.get("kind", ""))

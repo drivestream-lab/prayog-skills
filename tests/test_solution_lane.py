@@ -169,3 +169,15 @@ class RepoLayout(unittest.TestCase):
             got = pm.layout(Path(d))
             self.assertEqual(got["source_roots"], ["notify/"])
             self.assertIn("adr_dir", got)  # the rest from the stack default
+
+
+class PrdFromSpecReview(unittest.TestCase):
+    def test_a_spec_review_decision_names_its_row_and_repo(self):
+        import prd_lint
+        import inspect
+        src = inspect.getsource(prd_lint)
+        self.assertIn('src == "spec-review"', src)
+        import prayog_manifest as pm
+        self.assertIn("spec-review", pm.source_stages())
+        self.assertEqual(pm.read_scope(["../x-web/docs/spec/INIT-TST-001/review.md"], prd_lint.READ_SCOPE,
+                                       "INIT-TST-001"), [])
