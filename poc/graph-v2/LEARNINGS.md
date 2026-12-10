@@ -107,6 +107,26 @@ questions live in the meta repo; no forge checks, rulesets or board.
 9. A lane enabled mid-flight applies only to new items (`since:`).
 7. Declare the harness exclude list for code-access sources in the contract.
 
-## Owner walk
+## Owner walk (Cursor IDE, 2026-12-10)
 
-_Pending: notes from `poc-graph-v2/FINDINGS.md` go here._
+Walked H1 → impact → solution gate in Cursor (Cursor's agent did `/map-impact`); contracts → plan were covered by
+the agent walk and the headless suite.
+
+- **A wrong "out" slipped through.** Cursor's agent searched for `item.bought`, missed poc-analytics'
+  `@subscribe("item.*")`, and marked it `out`. An `out` row carried no evidence, so nothing caught it.
+- The stamp said `actor: nikd10x, human` although Cursor's agent did the search.
+- Typing `INIT-POC-001 CTR-01 as poc-architect` is a PoC shortcut, not the design.
+- The approach (frontier, NEXT box, human choosing among open steps and answering their own questions) worked.
+
+## Decisions (2026-12-10)
+
+| # | Decision | rc.9 ticket |
+|---|---|---|
+| 1 | No `/next` skill; every skill ends with the NEXT box from the frontier | 9.0b (#204) |
+| 2 | launchpad is the factory: no item progress in launchpad; `status` setup-only | launchpad 9.5 (#189) |
+| 3 | Agent work under a person: `actor-type: agent, on-behalf-of`, model from the runtime; identity from the session | 9.0c (#205) |
+| 4 | Catch wrong outs: checkable out-searches + changed-contract consumers become maybes + catalog-drift flag (in prayog) | 9.1 (#192), 9.2 (#193) |
+| 5 | Branch per lane, claim per step | 9.0b (#204) |
+| 6 | Arguments optional: infer from branch, repo and frontier; ask when ambiguous | 9.0b (#204) |
+| 7 | Graph v2 grammar with downstream `needs:` (replaces `join: each`); drop `nodes:` | 9.0a (#203) |
+| 8 | Board ticket fan-out is delivery (`/sync-board`), launchpad only creates the board and its fields | 9.6 (#121), launchpad 9.4 (#185) |
