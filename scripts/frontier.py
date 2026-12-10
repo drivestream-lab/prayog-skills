@@ -1,0 +1,378 @@
+#!/usr/bin/env python3
+"""The item's frontier (rc.9, #204): what can run now, what waits and on what, what is done.
+
+Usage: frontier.py [ID] [--repo DIR] [--kind KIND] [--json] [--all] [--step SKILL]
+
+One calculation behind every NEXT box, the agents' JSON and the refusals: it walks
+the item's kind graph (scripts/graph.py) against the state in files — the item's
+artifacts and their validators, question logs, the integration and feature branch
+tips (a gate has passed when the artifacts it signs are on the branch it merges
+into), skip records and step claims. A step is done once a gate after it is done
+(so papers a gate dropped never make a correct walk look undone). The programme is
+the folder holding the repo: the meta repo and the service repos side by side, the
+layout launchpad sets up. Nothing here reads the forge; a receipt check stays
+receipt.py's.
+
+ID may be left out: it is inferred from the checked-out branch, else from the only
+item with artifacts in the repo; several → the choices are listed (exit 2).
+--step SKILL prints only whether that step can run here, and why not.
+
+Text output is the NEXT box; --json is the schema-versioned frontier for agents.
+Exit 0, or 2 when the item cannot be determined. Stdlib only (+ the repo's helpers).
+"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import graph                      # noqa: E402
+import prayog_manifest as pm      # noqa: E402
+
+SCHEMA = 1
+ICON = {"runnable": "▶", "taken": "⧗", "blocked": "?", "stale": "⟳", "waiting": "⏸", "skipped": "–", "done": "✓"}
+
+
+def _git(repo: Path, *args: str) -> str:
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+class Programme:
+    """The repos side by side: the meta repo (has config/harness-*.yaml or docs/prd) and the service repos."""
+
+    def __init__(self, repo: Path):
+        self.repo = repo.resolve()
+        root = self.repo.parent
+        sibs = [d for d in sorted(root.iterdir()) if (d / ".git").exists() and d.name != "prayog-skills"]
+        self.meta = next((d for d in sibs if list((d / "config").glob("harness-*.yaml"))), None) or \
+            next((d for d in sibs if d.name.endswith("-meta")), None)
+        self.services = [d for d in sibs if d != self.meta]
+        self._trees: dict[tuple[str, str], set[str]] = {}
+
+    def role(self, repo: Path) -> str:
+        return "meta" if repo == self.meta else "service"
+
+    def integration(self, repo: Path) -> str:
+        head = _git(repo, "symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD")
+        for ref in ([head] if head else []) + ["origin/develop", "develop", "origin/main", "main"]:
+            if _git(repo, "rev-parse", "--verify", "-q", ref):
+                return ref
+        return "HEAD"
+
+    def tree(self, repo: Path, ref: str) -> set[str]:
+        key = (str(repo), ref)
+        if key not in self._trees:
+            out = _git(repo, "ls-tree", "-r", "--name-only", ref) if ref else ""
+            self._trees[key] = set(out.splitlines())
+        return self._trees[key]
+
+    def ref_for(self, repo: Path, iid: str, into: str) -> str:
+        if into == "feature":
+            br = pm.contract()["branches"]["feature"].replace("{id}", iid)
+            for ref in (f"origin/{br}", br):
+                if _git(repo, "rev-parse", "--verify", "-q", ref):
+                    return ref
+            return ""
+        return self.integration(repo)
+
+
+class Frontier:
+    def __init__(self, repo: Path, iid: str, kind: str | None = None):
+        self.c = pm.contract()
+        self.p = Programme(repo)
+        self.iid = iid
+        self.kind = kind or self._kind()
+        self.entries: list[dict] = []
+
+    # -------------------------------------------------------------- facts
+    def _kind(self) -> str | None:
+        for r in [self.p.repo, self.p.meta, *self.p.services]:
+            if r:
+                k, _ = pm.item_kind(r, self.iid)
+                if k:
+                    return k
+        return pm.kind_from_branch(_git(self.p.repo, "branch", "--show-current"), self.iid)
+
+    def node_repo_role(self, node: str) -> str:
+        if node in self.c["gates"]:
+            return self.c["gates"][node].get("repo_role") or "meta"
+        prof = (self.c["nodes"].get(node) or {}).get("profile", "app")
+        return "meta" if prof.startswith("meta") else "service"
+
+    def signed_on(self, gate: str, repo: Path, at: dict) -> bool:
+        """The gate's signed artifacts are on the branch it merges into."""
+        g = self.c["gates"][gate]
+        signs = g.get("signs") or []
+        if not signs:
+            return False
+        into = ((g.get("merge") or {}) if isinstance(g.get("merge"), dict) else {}).get("into", "integration")
+        tree = self.p.tree(repo, self.p.ref_for(repo, self.iid, into))
+        for art in signs:
+            tpl = str(self.c["artifacts"][art]["path"])
+            for k, v in (at or {}).items():
+                tpl = tpl.replace("{" + k + "}", str(v))
+            rx = pm._template_regex(tpl, self.iid)
+            if not any(rx.fullmatch(p) or rx.match(p) for p in tree):
+                return False
+        return True
+
+    def open_questions(self, node: str, repo: Path) -> list[dict]:
+        out = []
+        for art in (self.c["nodes"].get(node) or {}).get("produces") or []:
+            if "question" not in art:
+                continue
+            for rel in pm.artifact_files(art, self.iid, repo) if art in self.c["artifacts"] else []:
+                for q in pm.question_blocks((repo / rel).read_text(encoding="utf-8")):
+                    f = q["fields"]
+                    if pm.is_blocking(f) and not f.get("answer"):
+                        out.append({"q": q["id"], "question": f.get("question", ""), "kind": f.get("kind", ""),
+                                    "file": rel})
+        return out
+
+    def step_state(self, node: str, repo: Path, at: dict) -> tuple[str, str]:
+        import check
+        if not (self.c["nodes"].get(node) or {}).get("handoff_from"):
+            return "runnable", ""  # a step that leaves no artifact of its own: done once a later gate is
+        path, _arts, problem = check.handoff_path(node, self.iid, repo, at)
+        if problem:
+            return "blocked", problem
+        if not path:
+            return "runnable", ""
+        qs = self.open_questions(node, repo)
+        if qs:
+            return "blocked", "waiting on " + ", ".join(f"{q['q']} ({q['kind']})" for q in qs)
+        res = check.check_step(node, self.iid, repo, at=at)
+        if res["verdict"] != "PASS":
+            return "runnable", f"revise: {len(res['findings'])} findings (check.py {node} {self.iid})"
+        return "done", ""
+
+    # -------------------------------------------------------------- the walk
+    def run(self) -> dict:
+        if not self.kind or self.kind not in self.c["kind_graphs"]:
+            return {"schema_version": SCHEMA, "item": self.iid, "kind": self.kind, "done": False, "entries": [],
+                    "error": f"no kind for {self.iid}: stamp its artifacts or pass --kind"}
+        g = self.c["kind_graphs"][self.kind]
+        self.graph = g
+        self.done_gates: set[tuple[str, str, str]] = set()
+        state = self.seq(g, {"lane": None, "at": {}, "repo": None}, top=True)
+        return {"schema_version": SCHEMA, "item": self.iid, "kind": self.kind, "done": state == "done",
+                "entries": self.entries}
+
+    def repos_for(self, node: str, ctx: dict) -> list[Path]:
+        if ctx.get("repo"):
+            return [ctx["repo"]]
+        if self.node_repo_role(node) == "meta":
+            return [self.p.meta] if self.p.meta else [self.p.repo]
+        return [self.p.repo] if self.p.role(self.p.repo) == "service" else self.p.services[:1]
+
+    def seq(self, blocks, ctx: dict, top: bool = False) -> str:
+        status = "done"
+        for i, b in enumerate(blocks or []):
+            s = self.block(b, ctx)
+            if s == "open":
+                for rest in blocks[i + 1:]:
+                    if rest.get("block") != "stop":
+                        self.entries.append({"state": "waiting", "type": rest.get("block"),
+                                             "name": graph.node_name(rest) or rest.get("id"),
+                                             "instance": self._inst(ctx), "reason": f"after {graph.node_name(b) or b.get('id')}"})
+                return "open"
+            if s == "partial":
+                status = "partial"
+        return status
+
+    def _inst(self, ctx: dict) -> str | None:
+        at = ctx.get("at") or {}
+        parts = [ctx["repo"].name] if ctx.get("repo") and self.p.role(ctx["repo"]) == "service" else []
+        parts += [f"{k} {v}" for k, v in at.items()]
+        return " · ".join(parts) or None
+
+    def block(self, b: dict, ctx: dict) -> str:
+        t = b.get("block")
+        if t in ("step", "review"):
+            return self.step(b, ctx)
+        if t == "gate":
+            return self.gate(b["id"], ctx)
+        if t == "stop":
+            return "done"
+        if t == "fork":
+            states = [self.seq(br.get("body"), {**ctx, "lane": br.get("lane")}) for br in b.get("branches") or []]
+            return "done" if all(s == "done" for s in states) else "open"
+        if t in ("parallel", "loop"):
+            return self.parallel(b, ctx)
+        return "done"
+
+    def parallel(self, b: dict, ctx: dict) -> str:
+        of = b.get("of")
+        if of == "repo":
+            items = [r for r in self.p.services if any(pm.artifact_files(a, self.iid, r)
+                                                      for a in self.c["artifacts"] if "{" not in a)]
+            items = items or ([self.p.repo] if self.p.role(self.p.repo) == "service" else self.p.services)
+            res = [self.seq(b.get("body"), {**ctx, "repo": r}) for r in items]
+        elif of == "wave":
+            repo = ctx.get("repo") or self.p.repo
+            waves = pm.item_waves(repo, self.iid, self.kind)
+            if not waves:
+                self.entries.append({"state": "waiting", "type": "loop", "name": b.get("id"),
+                                     "instance": self._inst(ctx), "reason": "no waves yet (the spec plans them)"})
+                return "open"
+            res = []
+            for w in sorted(waves):
+                s = self.seq(b.get("body"), {**ctx, "at": {**ctx.get("at", {}), "wave": str(w)}})
+                res.append(s)
+                # a wave's tasks may start once every task of the earlier waves is merged (build-task), even
+                # while the earlier wave is still being closed; stop at a wave with an unmerged task
+                if s != "done" and not all(self.signed_on("task", repo, {"task": t.get("id")})
+                                           for t in waves[w] if t.get("id")):
+                    break
+            return "done" if len(res) == len(waves) and all(r == "done" for r in res) else "open"
+        elif of == "task":
+            repo = ctx.get("repo") or self.p.repo
+            wave = int((ctx.get("at") or {}).get("wave", 0) or 0)
+            tasks = [t.get("id") for t in pm.item_waves(repo, self.iid, self.kind).get(wave, []) if t.get("id")]
+            res = [self.seq(b.get("body"), {**ctx, "at": {**ctx.get("at", {}), "task": t}}) for t in tasks]
+        else:
+            res = [self.seq(b.get("body"), ctx)]
+        done = sum(r == "done" for r in res)
+        if res and done == len(res):
+            return "done"
+        return "partial" if b.get("join") == "incremental" and done else "open"
+
+    def after_done(self, node: str, repo: Path, at: dict) -> bool:
+        """A gate downstream of the node (on its path) is done: the node is done, even if its papers were dropped."""
+        for g in self.c["gates"]:
+            if node in graph.ancestors(self.graph, g) and self.signed_on(g, repo, at):
+                return True
+        return False
+
+    def step(self, b: dict, ctx: dict) -> str:
+        node = b.get("skill")
+        out = "done"
+        for repo in self.repos_for(node, ctx):
+            at = {k: v for k, v in (ctx.get("at") or {}).items() if k in ("task", "wave")}
+            if self.after_done(node, repo, at):
+                st, why = "done", ""
+            else:
+                st, why = self.step_state(node, repo, at)
+            claim = _git(repo, "config", "--get", f"prayog.claim.{self.iid}.{node}") if st == "runnable" else ""
+            e = {"state": "taken" if claim else st, "type": "step", "step": node,
+                 "lane": (self.c["nodes"].get(node) or {}).get("lane"), "repo": repo.name,
+                 "instance": self._inst({**ctx, "repo": repo}), "command": f"/{node}"}
+            if why:
+                e["reason"] = why
+            if claim:
+                e["by"] = claim
+            self.entries.append(e)
+            if st != "done":
+                out = "open"
+        return out
+
+    def gate(self, gid: str, ctx: dict) -> str:
+        why_off = None
+        out = "done"
+        for repo in self.repos_for(gid, ctx):
+            try:
+                why_off = pm.optional_gate_off(gid, repo)
+            except Exception:
+                why_off = None
+            at = {k: v for k, v in (ctx.get("at") or {}).items() if k in ("task", "wave")}
+            if why_off:
+                self.entries.append({"state": "skipped", "type": "gate", "gate": gid, "repo": repo.name,
+                                     "instance": self._inst({**ctx, "repo": repo}), "reason": why_off})
+                continue
+            done = self.signed_on(gid, repo, at) or self.after_done(gid, repo, at)
+            decider = pm.gate_decider(gid, self.kind) if gid in self.c["gates"] else ""
+            e = {"state": "done" if done else "runnable", "type": "gate", "gate": gid, "repo": repo.name,
+                 "instance": self._inst({**ctx, "repo": repo}), "command": f"/sign-gate {gid}",
+                 "who": decider or "per task gate level"}
+            self.entries.append(e)
+            if not done:
+                out = "open"
+        return out
+
+
+# ------------------------------------------------------------------ inference and rendering
+def infer_item(repo: Path) -> tuple[str | None, list[str]]:
+    """The item from the checked-out branch, else the only item with artifacts here; else the choices."""
+    br = _git(repo, "branch", "--show-current")
+    m = re.match(r"^[a-z][a-z0-9-]*/([A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+?)(?:-(?:TSK-|W\d|integrate|[a-z]).*)?$", br or "")
+    if m:
+        return m.group(1), []
+    ids = set()
+    for art, spec in pm.contract()["artifacts"].items():
+        root = str(spec["path"]).split("{id}")[0]
+        d = repo / root
+        if root and d.is_dir():
+            for p in d.iterdir():
+                hit = re.match(r"^([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)", p.name)
+                if hit:
+                    ids.add(hit.group(1))
+    ids = sorted(ids)
+    return (ids[0], []) if len(ids) == 1 else (None, ids)
+
+
+def _name(e: dict) -> str:
+    if e.get("step"):
+        return f"/{e['step']}"
+    if e.get("gate"):
+        return f"{e['gate']} gate"
+    return f"{e.get('name')} gate" if e.get("type") == "gate" else f"{e.get('name')}"
+
+
+def render(fr: dict, full: bool = False) -> str:
+    """The NEXT box: what can run now (and where, and by whom), what is blocked or taken, the skips; the
+    steps waiting behind those are summarised in one line (all of them with full=True)."""
+    if fr.get("error"):
+        return f"NEXT — {fr['item']}: {fr['error']}"
+    lines = [f"NEXT — {fr['item']} ({fr['kind']})" + ("  ✓ complete" if fr["done"] else "")]
+    order = ["stale", "runnable", "blocked", "taken", "skipped"] + (["waiting"] if full else [])
+    for st in order:
+        for e in [x for x in fr["entries"] if x["state"] == st]:
+            where = f"in {e['repo']}" if e.get("repo") else ""
+            inst = e.get("instance") or ""
+            inst = inst[len(e.get("repo", "")):].lstrip(" ·") if e.get("repo") and inst.startswith(e["repo"]) else inst
+            label = _name(e) + (f" ({inst})" if inst else "")
+            tail = {"runnable": (f"signer: {e.get('who')}" if e.get("gate") else "") +
+                                (f"  {e['reason']}" if e.get("reason") else ""),
+                    "taken": f"taken by {e.get('by')}", "blocked": e.get("reason", ""),
+                    "waiting": e.get("reason", ""), "skipped": e.get("reason", ""), "stale": e.get("reason", "")}[st]
+            lines.append(f"  {ICON[st]} {label:<42} {where:<18} {tail}".rstrip())
+    waiting = [x for x in fr["entries"] if x["state"] == "waiting"]
+    if waiting and not full:
+        tops = [_name(w) for w in waiting if not w.get("instance")]
+        lines.append(f"  ⏸ {len(waiting)} more wait behind these" + (f" (then {', '.join(dict.fromkeys(tops))})"
+                                                                       if tops else ""))
+    done = [x for x in fr["entries"] if x["state"] == "done"]
+    if done:
+        names = [(f"/{d['step']}" if d.get("step") else f"{d.get('gate')} gate") for d in done]
+        lines.append("  ✓ done: " + ", ".join(dict.fromkeys(names)))
+    return "\n".join(lines)
+
+
+def main(argv: list[str]) -> int:
+    args = [a for a in argv if not a.startswith("--")]
+    opt = {argv[i]: argv[i + 1] for i in range(len(argv) - 1) if argv[i] in ("--repo", "--kind", "--step")}
+    repo = Path(opt.get("--repo", ".")).resolve()
+    iid = args[0] if args and not args[0].startswith("-") and args[0] not in opt.values() else None
+    if not iid:
+        iid, choices = infer_item(repo)
+        if not iid:
+            print("Which item? " + (", ".join(choices) if choices else "none found here — pass the item id"))
+            return 2
+    fr = Frontier(repo, iid, opt.get("--kind")).run()
+    if "--step" in opt:
+        hits = [e for e in fr["entries"] if e.get("step") == opt["--step"]]
+        print(json.dumps(hits, indent=1) if "--json" in argv else
+              "\n".join(f"{e['state']}: /{e['step']} in {e['repo']}" + (f" — {e['reason']}" if e.get("reason") else "")
+                        for e in hits) or f"/{opt['--step']} is not on {iid}'s path yet")
+        return 0
+    print(json.dumps(fr, indent=1) if "--json" in argv else render(fr, full="--all" in argv))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

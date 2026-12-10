@@ -1031,6 +1031,7 @@
     "triage-item": {
       "type": "skill",
       "lane": "ops",
+      "profile": "meta-pm",
       "outcomes": {
         "pass": "stop",
         "failed": "stop"
@@ -1082,6 +1083,7 @@
     "write-outline": {
       "type": "skill",
       "lane": "pm",
+      "profile": "meta-pm",
       "outcomes": {
         "pass": "outline",
         "needs-input": "stop",
@@ -1107,6 +1109,7 @@
     "write-prd": {
       "type": "skill",
       "lane": "pm",
+      "profile": "meta-pm",
       "outcomes": {
         "pass": "run-readiness",
         "promoted": "prd-pr-action",
@@ -1126,6 +1129,7 @@
     "run-readiness": {
       "type": "skill",
       "lane": "pm",
+      "profile": "meta-pm",
       "outcomes": {
         "pass": "write-prd",
         "findings": "write-prd",
@@ -1181,6 +1185,7 @@
     "ground-prd": {
       "type": "skill",
       "lane": "spec",
+      "profile": "app",
       "outcomes": {
         "pass": "write-spec",
         "out": "stop",
@@ -1197,6 +1202,7 @@
     "write-spec": {
       "type": "skill",
       "lane": "spec",
+      "profile": "app",
       "outcomes": {
         "pass": "write-tests",
         "failed": "stop"
@@ -1210,6 +1216,7 @@
     "write-tests": {
       "type": "skill",
       "lane": "spec",
+      "profile": "app",
       "outcomes": {
         "pass": "review-spec",
         "failed": "stop"
@@ -1223,6 +1230,7 @@
     "review-spec": {
       "type": "skill",
       "lane": "spec",
+      "profile": "app",
       "outcomes": {
         "pass": "spec-pr-action",
         "findings": "write-spec",
@@ -1277,6 +1285,7 @@
     "build-task": {
       "type": "skill",
       "lane": "build",
+      "profile": "app",
       "outcomes": {
         "pass": "task-pr-action",
         "shortcut": "close-wave",
@@ -1308,6 +1317,7 @@
     "review-change": {
       "type": "skill",
       "lane": "build",
+      "profile": "app",
       "outcomes": {
         "pass": "task",
         "findings": "build-task",
@@ -1340,6 +1350,7 @@
     "close-wave": {
       "type": "skill",
       "lane": "integrate",
+      "profile": "app",
       "outcomes": {
         "pass": "closeout-pr-action",
         "shortcut": "task-pr-action",
@@ -1463,6 +1474,7 @@
     "sign-gate": {
       "type": "skill",
       "lane": "ops",
+      "profile": "app",
       "outcomes": {
         "pass": "check-stale",
         "failed": "stop"
@@ -1474,6 +1486,7 @@
     "check-stale": {
       "type": "skill",
       "lane": "ops",
+      "profile": "app",
       "outcomes": {
         "pass": "stop",
         "failed": "stop"
@@ -1485,6 +1498,7 @@
     "eval-skill": {
       "type": "skill",
       "lane": "ops",
+      "profile": "app",
       "outcomes": {
         "pass": "stop",
         "failed": "stop"
@@ -1496,6 +1510,7 @@
     "review-learnings": {
       "type": "skill",
       "lane": "ops",
+      "profile": "app",
       "outcomes": {
         "pass": "stop",
         "failed": "stop"

@@ -1,0 +1,86 @@
+"""The frontier (#204): state from files and branch tips, done-by-a-later-gate, inference, the NEXT box."""
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import frontier  # noqa: E402
+
+ID = "INIT-TST-001"
+
+
+def git(repo, *a):
+    subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
+
+
+def repo(root: Path, name: str, files: dict[str, str]) -> Path:
+    r = root / name
+    r.mkdir()
+    git(r, "init", "-q", "-b", "develop")
+    for rel, text in files.items():
+        (r / rel).parent.mkdir(parents=True, exist_ok=True)
+        (r / rel).write_text(text)
+    (r / ".keep").write_text("")
+    git(r, "add", "-A")
+    git(r, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "seed")
+    return r
+
+
+PRD = f"---\nkind: initiative\n---\n# {ID}\n"
+
+
+class Programme(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.meta = repo(root, "tst-meta", {"config/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
+        self.api = repo(root, "tst-api", {"README.md": "api\n"})
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_prd_on_develop_means_the_pm_lane_is_done(self):
+        fr = frontier.Frontier(self.meta, ID).run()
+        done = {e.get("step") or e.get("gate") for e in fr["entries"] if e["state"] == "done"}
+        self.assertTrue({"triage-item", "write-outline", "write-prd", "run-readiness", "prd"} <= done, done)
+        nxt = [e for e in fr["entries"] if e["state"] == "runnable"]
+        self.assertEqual([(e["step"], e["repo"]) for e in nxt], [("ground-prd", "tst-api")])
+
+    def test_waiting_entries_name_what_they_wait_for(self):
+        fr = frontier.Frontier(self.meta, ID).run()
+        waits = [e for e in fr["entries"] if e["state"] == "waiting"]
+        self.assertTrue(waits and all(e["reason"].startswith("after ") for e in waits))
+
+    def test_box_is_compact_and_names_the_repo(self):
+        box = frontier.render(frontier.Frontier(self.meta, ID).run())
+        self.assertIn("▶ /ground-prd", box)
+        self.assertIn("in tst-api", box)
+        self.assertIn("more wait behind these", box)
+        self.assertLess(len(box.splitlines()), 8)
+
+    def test_json_is_schema_versioned(self):
+        fr = frontier.Frontier(self.meta, ID).run()
+        self.assertEqual(fr["schema_version"], frontier.SCHEMA)
+        self.assertEqual(fr["kind"], "initiative")
+
+    def test_the_item_is_inferred_from_the_branch_or_the_only_item(self):
+        self.assertEqual(frontier.infer_item(self.meta)[0], ID)
+        git(self.api, "switch", "-q", "-c", f"initiative/{ID}-TSK-W1-01")
+        self.assertEqual(frontier.infer_item(self.api)[0], ID)
+
+    def test_several_items_are_listed_not_guessed(self):
+        (self.meta / "docs/prd/INIT-TST-002.md").write_text(PRD)
+        iid, choices = frontier.infer_item(self.meta)
+        self.assertIsNone(iid)
+        self.assertEqual(choices, [ID, "INIT-TST-002"])
+
+    def test_a_claim_shows_the_step_as_taken(self):
+        git(self.api, "config", f"prayog.claim.{ID}.ground-prd", "nikd10x")
+        e = [x for x in frontier.Frontier(self.meta, ID).run()["entries"] if x.get("step") == "ground-prd"][0]
+        self.assertEqual((e["state"], e["by"]), ("taken", "nikd10x"))
+
+
+if __name__ == "__main__":
+    unittest.main()
