@@ -35,7 +35,7 @@ artifacts and their stamps, and the drop paths derived from `drop-at` — each
 confined to its artifact's declared folder. No gate name is written here.
 
 JSON (schema_version 1):
-  {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL|HELD,
+  {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL|HELD|N/A,
    findings: [{code, message}], outcome, handoff: {path, artifact} | null,
    next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines],
    frontier: the item's frontier (scripts/frontier.py) after a PASS, or null}
@@ -188,6 +188,11 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
         return res | empty | {"verdict": "FAIL", "findings": [_finding(problem)]}
     if path is None:
         dropped = sorted({c["artifacts"][a].get("drop-at") for a in arts if c["artifacts"][a].get("drop-at")})
+        passed = _passed_since(node, iid, repo, at)
+        if passed:  # #186: the papers were dropped by a gate that passed — the step is done, not missing
+            return res | empty | {"verdict": "N/A", "findings": [], "next": [
+                f"N/A: {node} for {iid} is done — its papers were dropped at the {passed} gate, which passed "
+                f"(check the gate, or this step at a commit before the drop: --ref <sha>)"]}
         hint = (f" — if the {', '.join(dropped)} gate already dropped it (by design), check the step at a commit "
                 f"before the drop: --ref <sha>") if dropped else ""
         return res | empty | {"verdict": "FAIL", "findings": [_finding(
@@ -200,6 +205,23 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
     return res | empty | {"verdict": "FAIL" if errs else "PASS", "findings": [_finding(e) for e in errs],
                           "outcome": outcome, "handoff": {"path": path.relative_to(repo).as_posix(), "artifact": art}
                           if art else None, "next": [ln for ln in lines if not ln.startswith("Handoff:")]}
+
+
+def _passed_since(node: str, iid: str, repo: Path, at: dict | None) -> str | None:
+    """The gate after the node whose signed artifacts are on the branch it merges into, or None."""
+    try:
+        import frontier
+        f = frontier.Frontier(repo, iid)
+        if not f.kind or f.kind not in pm.contract()["kind_graphs"]:
+            return None
+        f.graph = pm.contract()["kind_graphs"][f.kind]
+        import graph
+        for g in pm.gates():
+            if node in graph.ancestors(f.graph, g) and f.signed_on(g, repo, at or {}):
+                return g
+    except Exception:
+        return None
+    return None
 
 
 def walk_findings(gate: str, iid: str, kind: str, repo: Path, at: dict | None = None) -> list[str]:
@@ -475,7 +497,7 @@ def main(argv: list[str]) -> int:
     r["frontier"] = box
     print(json.dumps(r, indent=2, ensure_ascii=False) if as_json else
           render_text(r) + (("\n\n" + _frontier_text(box, live)) if box else ""))
-    return 0 if r["verdict"] == "PASS" else 1
+    return 0 if r["verdict"] in ("PASS", "N/A") else 1
 
 
 def _frontier(repo: Path, iid: str, kind: str | None) -> dict | None:

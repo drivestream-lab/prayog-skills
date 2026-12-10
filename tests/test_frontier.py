@@ -110,3 +110,17 @@ class Claims(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DroppedPapers(unittest.TestCase):
+    """#186: a step checked after its gate dropped the papers is N/A, not a failure."""
+
+    def test_a_step_after_a_passed_gate_is_not_applicable(self):
+        import check
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            meta = repo(root, "tst-meta", {"config/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
+            repo(root, "tst-api", {"README.md": "x"})
+            r = check.check("run-readiness", ID, meta)
+            self.assertEqual(r["verdict"], "N/A", r)
+            self.assertIn("dropped at the prd gate", r["next"][0])
