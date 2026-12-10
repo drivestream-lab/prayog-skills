@@ -581,7 +581,8 @@
     "attestation.digest-algorithm": "3.0.0-rc.9",
     "on-behalf-of": "3.0.0-rc.9",
     "agent-model": "3.0.0-rc.9",
-    "answered-by-policy": "3.0.0-rc.9"
+    "answered-by-policy": "3.0.0-rc.9",
+    "question-heading": "3.0.0-rc.9"
   },
   "stamp_agent_fields": [
     "on-behalf-of",

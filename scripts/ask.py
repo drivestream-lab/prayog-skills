@@ -59,7 +59,7 @@ import questions_lint  # noqa: E402
 
 BODY = ("total", "title", "question", "scenario", "example", "options", "recommendation", "why", "kind")
 META = ("raiser", "blocks", "round", "applies-to")
-KNOWN = set(BODY) | set(META) | {"n", "checks", "answer", "answered-by", "lane"}
+KNOWN = set(BODY) | set(META) | {"n", "checks", "answer", "answered-by", "lane", "i", "k", "total"}
 STAMP_META = ("actor", "actor-type", "model")  # the log's stamp, never stored on a question
 
 
@@ -136,6 +136,9 @@ def cell(text) -> str:
 
 
 HEAD = re.compile(r"^##\s+Q(\d+)\s+of\s+(\d+)\s+[—–-]\s+(.+?)(?:\s+\(checks:\s*([^)]*)\))?\s*$", re.M)
+# rc.9 (#185): `## Q{id} — {title} · round {r}, {i} of {k} (checks: …)`
+ROUND_HEAD = re.compile(r"^##\s+Q(\d+)\s+[—–-]\s+(.+?)\s+·\s+round\s+(\d+),\s+(\d+)\s+of\s+(\d+)"
+                        r"(?:\s+\(checks:\s*([^)]*)\))?\s*$", re.M)
 ROW = re.compile(r"^\|\s*\*\*([A-E])\*\*\s*\|(.*?)\|(.*?)\|(.*?)\|\s*$", re.M)
 
 
@@ -154,14 +157,19 @@ def parse(text: str) -> tuple[dict, list[str]]:
                 k, v = line.split(":", 1)
                 meta[k.strip()] = v.strip()
         text = text[:mm.start()] + text[mm.end():]
-    h = HEAD.search(text)
+    rh = ROUND_HEAD.search(text)
+    h = rh or HEAD.search(text)
     if not h:
-        return {}, ["bad-numbering: the body starts with '## Q{n} of {total} — {title}'"]
+        return {}, ["bad-numbering: the body starts with '## Q{id} — {title} · round {r}, {i} of {k}'"]
     after = text[h.end():]
     question = next((l.strip() for l in after.splitlines()
                      if l.strip() and not l.lstrip().startswith(("**", "|"))), "")
-    q = {"n": int(h.group(1)), "total": int(h.group(2)), "title": h.group(3).strip(),
-         "checks": h.group(4) or "", "question": question, "scenario": label(after, "When"),
+    if rh:
+        head = {"n": int(rh.group(1)), "title": rh.group(2).strip(), "round": rh.group(3), "i": int(rh.group(4)),
+                "k": int(rh.group(5)), "total": int(rh.group(1)), "checks": rh.group(6) or ""}
+    else:
+        head = {"n": int(h.group(1)), "total": int(h.group(2)), "title": h.group(3).strip(), "checks": h.group(4) or ""}
+    q = {**head, "question": question, "scenario": label(after, "When"),
          "example": label(after, "Example to paste"),
          "recommendation": label(after, "Recommendation").strip("* ").split()[0] if label(after, "Recommendation") else "",
          "why": label(after, "Why"),
@@ -179,7 +187,7 @@ def persisted(q: dict, n: int) -> str:
         else "true" if str(q["blocks"]).lower() == "true" else "false"
     by = f"- answered-by: {q['answered-by']}\n" if q.get("answered-by") else ""
     extra = "".join(f"- {k}: {v}\n" for k, v in q.items() if k not in KNOWN and k not in STAMP_META)
-    return f"""## Q{n} of {q['total']} — {q['title']}
+    return f"""## Q{n} — {q['title']} · round {q['round']}, {q['i']} of {q['k']}
 
 - question: {cell(q['question'])}
 - scenario: {cell(q['scenario'])}
@@ -223,6 +231,18 @@ def main(argv: list[str]) -> int:
     n = int(resume.group(0)[4:].split()[0]) if resume else next_id(log)
     if not errs:
         errs = check(q, n, BODY + META)
+    if not errs:  # rc.9 (#185): the round never goes down; i of k counts within the round
+        logged = pm.question_blocks(log.read_text(encoding="utf-8")) if log.is_file() else []
+        if resume:
+            logged = [b for b in logged if b["id"] != f"Q{n}"]
+        rnds = [int(m.group(0)) for b in logged for m in [re.match(r"\d+", str(b["fields"].get("round", "")))] if m]
+        r = re.match(r"\d+", str(q.get("round", "")))
+        if r and rnds and int(r.group(0)) < max(rnds):
+            errs.append(f"bad-numbering: round {r.group(0)} after round {max(rnds)} in this log; rounds only go up "
+                        f"(the round is the report's current round)")
+        same = sum(1 for x in rnds if r and x == int(r.group(0)))
+        q["i"] = same + 1
+        q["k"] = max(int(q.get("k") or 0), q["i"])
     if is_open and not pm.blank(str(q.get("answer", ""))):
         errs.append("bad-field: --open records an unanswered question; drop the answer, or record without --open")
     if not is_open and pm.blank(str(q.get("answer", ""))):

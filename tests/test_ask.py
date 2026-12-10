@@ -95,7 +95,7 @@ class AskTest(unittest.TestCase):
             r = run("record", str(log), text=second + META.format(answer="B"))
             self.assertEqual(r.returncode, 0, r.stdout)
             text = log.read_text(encoding="utf-8")
-            self.assertIn("## Q2 of 2 — Second", text)
+            self.assertIn("## Q2 — Second · round 1, 2 of 2", text)  # rc.9 (#185): i of k within the round
             self.assertIn("  - A: Add the prefix to the public list. Pros: one app. Cons: the prefix is public.", text)
 
     def test_kind_must_be_one_the_lane_asks(self) -> None:
@@ -117,9 +117,32 @@ class AskTest(unittest.TestCase):
             log = Path(d) / "q" / "questions.md"
             log.parent.mkdir()
             run("record", str(log), text=BODY + META.format(answer="A"))
-            log.write_text(log.read_text(encoding="utf-8").replace("## Q1 of 2 — How the save skips sign-in", "## Q1"),
+            log.write_text(log.read_text(encoding="utf-8").replace(
+                "## Q1 — How the save skips sign-in · round 1, 1 of 1", "## Q1"),
                            encoding="utf-8")
             self.assertTrue(any(e.startswith("bad-numbering") for e in questions_lint.lint(log)))
+
+
+class RoundNumbering(unittest.TestCase):
+    """#185: a log that recorded Q6–Q8 as round 4 after Q5's round 5 is refused."""
+
+    def test_rounds_only_go_up(self) -> None:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import questions_lint
+        blocks = [{"id": f"Q{i}", "fields": {"round": r}} for i, r in enumerate(["1", "2", "5", "4"], 1)]
+        errs = questions_lint.rounds_go_up(blocks)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("Q4 is round 4 after round 5", errs[0])
+
+    def test_i_of_k_counts_within_the_round(self) -> None:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import questions_lint
+        text = ("## Q1 — a · round 1, 1 of 1\n\n## Q2 — b · round 2, 1 of 2\n\n## Q3 — c · round 2, 2 of 2\n\n"
+                "## Q4 — d · round 2, 1 of 1\n")
+        blocks = [{"id": f"Q{i}", "fields": {"round": r}} for i, r in enumerate(["1", "2", "2", "2"], 1)]
+        errs = questions_lint.round_numbering(text, blocks)
+        self.assertTrue(any("Q4 is 1 of round 2; it should be 3" in e for e in errs), errs)
+        self.assertTrue(any("never below i or shrinking" in e for e in errs), errs)
 
 
 if __name__ == "__main__":

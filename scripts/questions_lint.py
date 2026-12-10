@@ -43,10 +43,59 @@ import prayog_manifest as pm  # noqa: E402
 
 
 HEAD = re.compile(r"^##\s+Q(\d+)\s+of\s+(\d+)\b", re.M)
+# rc.9 (#185): the id is global; "i of k" counts within the round the heading names
+ROUND_HEAD = re.compile(r"^##\s+Q(\d+)\s+[—–-]\s+.+?\s+·\s+round\s+(\d+),\s+(\d+)\s+of\s+(\d+)\s*$", re.M)
+
+
+def round_numbering(text: str, blocks: list[dict]) -> list[str]:
+    """The rc.9 heading `## Q{id} — {title} · round {r}, {i} of {k}`: ids run on, rounds only go up (a round's
+    questions sit together), the heading's round is the question's, and i counts 1.. within the round with
+    k never below i nor shrinking."""
+    errs: list[str] = []
+    heads = [tuple(int(x) for x in m.groups()) for m in ROUND_HEAD.finditer(text)]
+    prev = (0, 0, 0, 0)
+    for (n, rnd, i, k), b in zip(heads, blocks):
+        if n != prev[0] + 1:
+            errs.append(f"bad-numbering: Q{n} follows Q{prev[0]}; ids run on without gaps across rounds")
+        if str(b["fields"].get("round", "")).strip() not in ("", str(rnd)):
+            errs.append(f"bad-numbering: Q{n}'s heading says round {rnd}, its record says round {b['fields']['round']}")
+        if rnd < prev[1]:
+            errs.append(f"bad-numbering: Q{n} is round {rnd} after round {prev[1]}; rounds only go up")
+        same = rnd == prev[1]
+        if i != (prev[2] + 1 if same else 1):
+            errs.append(f"bad-numbering: Q{n} is {i} of round {rnd}; it should be {prev[2] + 1 if same else 1}")
+        if k < i or (same and k < prev[3]):
+            errs.append(f"bad-numbering: Q{n} '{i} of {k}' — k is the round's questions known, never below i or "
+                        f"shrinking")
+        prev = (n, rnd, i, k)
+    return errs
+
+
+def rounds_go_up(blocks: list[dict]) -> list[str]:
+    """Whatever the heading, a log's rounds never go down (a walk recorded Q6–Q8 as round 4 after Q5's
+    round 5)."""
+    errs, top = [], 0
+    for b in blocks:
+        m = re.match(r"\d+", str(b["fields"].get("round", "")))
+        if not m:
+            continue
+        r = int(m.group(0))
+        if r < top:
+            errs.append(f"bad-numbering: {b['id']} is round {r} after round {top}; rounds only go up")
+        top = max(top, r)
+    return errs
 
 
 def numbering(text: str, blocks: list[dict]) -> list[str]:
-    errs: list[str] = []
+    if ROUND_HEAD.search(text):
+        return round_numbering(text, blocks)
+    errs: list[str] = rounds_go_up(blocks)
+    fm = pm.frontmatter(text)
+    have = pm.version_key(fm.get("skill-version"))
+    if HEAD.search(text) and have is not None and have >= pm.version_key(
+            pm.contract()["stamp_since"]["question-heading"]):  # only a log stamped by an rc.9+ skill
+        errs.append("legacy-heading: write `## Q{id} — {title} · round {r}, {i} of {k}` "
+                    "(references/question-message.md § Numbering)")
     heads = [(int(m.group(1)), int(m.group(2))) for m in HEAD.finditer(text)]
     bare = [m.group(1) for m in re.finditer(r"^##\s+(Q\d+)\b(?!\s+of\s+\d+\s+[—–-]\s+\S)", text, re.M)]
     errs += [f"bad-numbering: {q} heading must read 'Q{{n}} of {{total}} — {{title}}' (references/question-message.md)"

@@ -91,7 +91,7 @@ anything, with no exception; `scripts/ask.py record` checks it when the
 answer comes back and writes the log.
 
 ```markdown
-## Q{n} of {total-known} — {short title}   (checks: C3)
+## Q{id} — {short title} · round {r}, {i} of {k}   (checks: C3)
 
 {the question, one line}
 
@@ -112,14 +112,16 @@ answer comes back and writes the log.
 Reply **A**, **B**, **C**, or your own words. I'll wait.
 ```
 
-**Numbering.** `Q{n}` ids are unique across the whole log and continue from
-round to round (round 2 starts after the last id of round 1). `{total-known}`
-is the number of questions known once this round's list is set: every earlier
-question plus every question you listed for this round before asking. It is
-the same for every question of the round — round 2 with five questions after
-one in round 1 reads `Q2 of 6` … `Q6 of 6`, never `Q2 of 2`, `Q3 of 3`. If a new
-question appears mid-round (a promote question after a skip), raise the total
-from then on and say so; a total never shrinks (`bad-numbering`).
+**Numbering.** `Q{id}` is unique across the whole log and continues from round
+to round (round 2 starts after the last id of round 1). `round {r}` is the
+round the question is asked in — the report's current round; `ask.py record`
+refuses a round below one already in the log: rounds only go up, and a
+round's questions sit together. `{i} of {k}` counts within that round: `i` is
+1, 2, … for its questions in order, and `k` is how many the round has once its
+list is set (raise it, and say so, if a question appears mid-round; it never
+shrinks). Round 2 with three questions after one in round 1 reads
+`Q2 — … · round 2, 1 of 3` … `Q4 — … · round 2, 3 of 3` (`bad-numbering`).
+A log stamped before rc.9 keeps its `Q{n} of {total}` headings (a warning).
 
 `(checks: …)` names the challenge checks the question settles (outline);
 leave it out where the skill has none. Two options are allowed when only two
