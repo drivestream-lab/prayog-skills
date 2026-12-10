@@ -28,7 +28,7 @@ contract gate, so write what they need, not how this repo builds it.
 
 Follow `prayog-skills/references/next-step.md` § Start (the contract comes from
 where you are: this repo provides it; several → choose), then
-`claim.py write-contract`.
+`claim.py write-contract --contract CTR-nn`.
 
 ## Sequence
 

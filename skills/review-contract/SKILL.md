@@ -23,7 +23,7 @@ the files**.
 ## Start
 
 Follow `prayog-skills/references/next-step.md` § Start, then
-`claim.py review-contract`.
+`claim.py review-contract --contract CTR-nn`.
 
 ## Rows
 

@@ -13,6 +13,11 @@ session's identity (git user.name), never typed.
   claim.py write-spec            claim it (refused, naming the holder, if someone else has it)
   claim.py write-spec --release  release your claim (or a stale one)
   claim.py write-spec --who      print who holds it
+  claim.py write-contract --contract CTR-01   a contract step names its contract (its branch is per contract)
+Claiming a lane step on the integration or release branch is refused, naming the
+lane's branch to switch to: the papers go to their pull request, never straight
+to develop (solution/plan/ux: {kind}/{id}-{lane}; contract:
+{kind}/{id}-contract-{contract}; pm and spec: {kind}/{id}).
 
 The item id is optional (inferred like check.py). Exit 0, 1 when refused, 2 on usage.
 """
@@ -58,6 +63,32 @@ def release(repo: Path, iid: str, step: str) -> str:
     return f"released /{step} for {iid} in {repo.name}"
 
 
+def lane_branch(step: str, iid: str, kind: str, contract: str | None = None) -> str | None:
+    """The branch a step's papers go on (contract branches + the step's lane), or None when the step has no
+    paper branch of this kind (build and integrate steps pick task/closeout/integrate branches themselves)."""
+    import prayog_manifest as pm
+    c = pm.contract()
+    lane = ((c.get("nodes") or {}).get(step) or {}).get("lane")
+    b = c["branches"]
+    if lane in (b.get("lanes") or []):
+        pat = b["lane"].replace("{lane}", lane)
+    elif lane == "contract":
+        if not contract:
+            return None
+        pat = b["contract_lane"].replace("{contract}", contract)
+    elif lane in ("pm", "spec"):
+        pat = b["work"]
+    else:
+        return None
+    return pat.replace("{kind}", kind).replace("{id}", iid)
+
+
+def protected(repo: Path) -> set[str]:
+    import prayog_manifest as pm
+    roles = pm.contract()["branches"]["roles"]
+    return {str(r.get("default")) for r in roles.values() if "{" not in str(r.get("default"))}
+
+
 def main(argv: list[str]) -> int:
     args = [a for a in argv if not a.startswith("--")]
     repo = Path(argv[argv.index("--repo") + 1]).resolve() if "--repo" in argv else Path(".").resolve()
@@ -80,7 +111,21 @@ def main(argv: list[str]) -> int:
     if "--release" in argv:
         print(release(repo, iid, step))
         return 0
+    contract = argv[argv.index("--contract") + 1] if "--contract" in argv else None
+    if contract:
+        args = [a for a in args if a != contract]
+    import frontier
+    kind = frontier.Frontier(repo, iid).run().get("kind") or "initiative"
+    want = lane_branch(step, iid, kind, contract)
+    here = _git(repo, "branch", "--show-current")[1]
+    if want and here in protected(repo):
+        exists = _git(repo, "rev-parse", "--verify", "-q", want)[0] == 0
+        print(f"REFUSED  on {here}: /{step} papers go on {want} (their pull request), never straight to {here} — "
+              f"git switch {'' if exists else '-c '}{want}, then claim again")
+        return 1
     ok, msg = claim(repo, iid, step)
+    if ok and want and here != want:
+        msg += f" — note: this lane's branch is {want}; you are on {here}"
     print(msg if ok else f"REFUSED  {msg}")
     return 0 if ok else 1
 

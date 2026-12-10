@@ -10,8 +10,10 @@ work the same step at once.
 1. **The item comes from where you are.** Leave the id out when the branch or
    the repo names it (`check.py <step>` and `claim.py <step>` infer it; several
    items → they list the choices and you ask the person which one). Never guess.
-2. **Claim the step:** `claim.py <step>`. If it says `REFUSED taken by …`,
-   stop and tell the person who holds it. The claim is the session's identity,
+2. **Claim the step:** `claim.py <step>` (a contract step: `--contract CTR-nn`).
+   If it says `REFUSED taken by …`, stop and tell the person who holds it. If it
+   says `REFUSED on develop`, switch to the branch it names (the lane's papers
+   go to their own pull request) and claim again. The claim is the session's identity,
    held only while this step is in progress.
 
 ## End

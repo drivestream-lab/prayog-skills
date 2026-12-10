@@ -124,3 +124,36 @@ class DroppedPapers(unittest.TestCase):
             r = check.check("run-readiness", ID, meta)
             self.assertEqual(r["verdict"], "N/A", r)
             self.assertIn("dropped at the prd gate", r["next"][0])
+
+
+class LaneBranch(unittest.TestCase):
+    """A lane step is never claimed on the integration branch: its papers go to their own pull request."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.meta = repo(root, "tst-meta", {"config/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
+        repo(root, "tst-api", {"README.md": "api\n"})
+        import claim
+        self.claim = claim
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_branches_per_lane(self):
+        lb = self.claim.lane_branch
+        self.assertEqual(lb("map-impact", ID, "initiative"), f"initiative/{ID}-solution")
+        self.assertEqual(lb("plan-build", ID, "initiative"), f"initiative/{ID}-plan")
+        self.assertEqual(lb("write-contract", ID, "initiative", "CTR-01"), f"initiative/{ID}-contract-CTR-01")
+        self.assertEqual(lb("write-spec", ID, "initiative"), f"initiative/{ID}")
+        self.assertIsNone(lb("build-task", ID, "initiative"))
+
+    def test_claim_on_develop_is_refused_naming_the_branch(self):
+        import contextlib, io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = self.claim.main(["map-impact", "--repo", str(self.meta)])
+        self.assertEqual(rc, 1)
+        self.assertIn(f"git switch -c initiative/{ID}-solution", out.getvalue())
+        git(self.meta, "switch", "-q", "-c", f"initiative/{ID}-solution")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.claim.main(["map-impact", "--repo", str(self.meta)]), 0)
