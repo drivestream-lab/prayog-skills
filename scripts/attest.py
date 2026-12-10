@@ -234,6 +234,14 @@ def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -
         more = f" (+{len(dirty) - 5} more)" if len(dirty) > 5 else ""
         return f"uncommitted changes ({', '.join(dirty[:5])}{more}) — commit the drop and push it, then attest " \
                f"the pushed head"
+    who = opts["--signer"].lower()
+    for art in pm.gates()[gate].get("signs") or []:  # independence reads the stamps too (#205)
+        for rel in pm.artifact_files(art, iid, repo):
+            p = repo / rel
+            if p.suffix == ".md" and p.is_file() and who in pm.stamp_people(pm.frontmatter(p.read_text(encoding="utf-8"))):
+                return f"{opts['--signer']} is named in {rel}'s stamp (actor or on-behalf-of): an agent's work for " \
+                       f"a person is that person's work, and they never sign it (independence) — another member " \
+                       f"of the {pm.gate_decider(gate, kind)} team signs"
     undropped = pm.gate_drops(gate, iid, kind, repo)[0]  # the tree is HEAD now: what policy-gate reads
     if undropped:
         return f"papers not dropped: {', '.join(undropped)} — commit the drop (the PR's opener or agent), then sign"

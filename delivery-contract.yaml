@@ -1029,6 +1029,11 @@ stamp:
     - actor
     - actor-type
     - model
+  # rc.9 (#205): identity comes from the session, never typed. Work an agent does
+  # in a person's session names that person (`on-behalf-of`), and its `model`
+  # comes from the runtime (never n/a). Independence reads both: the person an
+  # agent worked for never signs that work.
+  agent_fields: [on-behalf-of, model]
   # the act each skill's stamp records (manifest.vocab.act)
   acts:
     triage-item: triage
@@ -1065,6 +1070,8 @@ stamp:
     # records.attestation digest-algorithm (landed mid rc.8): an attestation stamped before it that
     # records none was computed with records.attestation.digest.algorithm (receipts warn, never fail)
     attestation.digest-algorithm: 3.0.0-rc.9
+    on-behalf-of: 3.0.0-rc.9    # an agent's stamp names the person it worked for (#205)
+    agent-model: 3.0.0-rc.9     # an agent's stamp names its model, never n/a (#205)
 
 records:
   attestation:

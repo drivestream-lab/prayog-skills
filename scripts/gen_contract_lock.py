@@ -57,6 +57,7 @@ def build() -> dict:
         "stamp_fields": contract["stamp"]["fields"],
         "stamp_acts": contract["stamp"]["acts"],
         "stamp_since": contract["stamp"]["since"],
+        "stamp_agent_fields": contract["stamp"].get("agent_fields") or [],
         "question_fields": contract["records"]["question"]["fields"],
         "skills": dict(sorted(skills.items())),
         "artifacts": {k: dict(v) | {"drop-at": v.get("drop-at")} for k, v in contract["artifacts"].items()},

@@ -753,7 +753,7 @@ def prove_close_wave(text: str, errors: list[str]) -> None:
          "wave/accepted", "/sign-gate wave {id}", "never follows task rules", "on the task branch",
          "before the task pull request opens", "coded", "reviewed", "verified", "actor-type", "untraced-req",
          "unverified-task", "open-escalation", "receipt.py spec {id}", "records.stop", "mentioning",
-         "Fix-and-resume", "hold", "| act | close |", "| skill-version | 3.0.0-rc.8 |"],
+         "Fix-and-resume", "hold", "| act | close |", "| skill-version | 3.0.0-rc.9 |"],
         errors,
         label="rc.8 node shape",
     )

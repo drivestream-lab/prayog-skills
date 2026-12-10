@@ -895,7 +895,26 @@ def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
         judged("act", fm, errs, f"bad-stamp: act {fm['act']!r}; {skill} records the act {act!r} (stamp.acts)")
     if fm.get("actor-type") and fm["actor-type"] not in contract()["autonomy"]["values"]:
         judged("actor-type", fm, errs, f"bad-stamp: actor-type {fm['actor-type']!r} is human or agent")
+    errs += agent_stamp_problems(fm)
     return errs
+
+
+def agent_stamp_problems(fm: dict) -> list[str]:
+    """An agent's stamp names the person it worked for and its runtime model (#205; stamp.agent_fields)."""
+    errs: list[str] = []
+    if str(fm.get("actor-type") or "") != "agent":
+        return errs
+    if not str(fm.get("on-behalf-of") or "").strip():
+        judged("on-behalf-of", fm, errs, "bad-stamp: an agent's stamp names the person it worked for "
+                                         "(on-behalf-of: <login>) — identity comes from the session")
+    if str(fm.get("model") or "").strip().lower() in ("", "n/a", "none", "unknown"):
+        judged("agent-model", fm, errs, "bad-stamp: an agent's stamp names its model from the runtime, never n/a")
+    return errs
+
+
+def stamp_people(fm: dict) -> set[str]:
+    """Who a stamp makes responsible for the work: its actor and the person an agent worked for."""
+    return {str(fm.get(k)).lower() for k in ("actor", "on-behalf-of") if fm.get(k)}
 
 
 def check_handoff(m: dict, skill: str, outcome: str | None = None) -> list[str]:

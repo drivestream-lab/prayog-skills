@@ -208,15 +208,16 @@ Write these fields in the task record's frontmatter. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | build-task |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | the item's kind |
 | repo | `owner/name` of this service repo |
 | role | software-engineer |
 | lane | build (from `delivery-contract.yaml` lanes) |
 | act | code |
-| actor | the login that built the task |
-| actor-type | human or agent |
-| model | the agent's model; n/a for a person |
+| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

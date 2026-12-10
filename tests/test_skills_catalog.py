@@ -167,7 +167,7 @@ class SetupRequiredChecksSkillTest(unittest.TestCase):
     def test_skill_is_flat_stamped_and_on_app_profiles(self) -> None:
         text = (ROOT / "skills" / "setup-required-checks" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("name: setup-required-checks", text)
-        self.assertIn("| skill-version | 3.0.0-rc.8 |", text)
+        self.assertIn("| skill-version | 3.0.0-rc.9 |", text)
         self.assertIn("scripts/required_checks.py", text)
         for profile in sorted((ROOT / "profiles").glob("*.yaml")):
             data = yaml.safe_load(profile.read_text(encoding="utf-8"))
