@@ -1,29 +1,42 @@
-# Next step (every skill that ends a run)
+# Next step (how every skill starts and ends a run)
 
-One shape for how every run ends, as `question-message.md` is one shape for
-every question. The person should know in one glance what to run next, who
-runs it and where.
+One shape for how every run starts and ends, as `question-message.md` is one
+shape for every question. The person should know in one glance what to run
+next, who runs it and where — and two people (or a person and an agent) never
+work the same step at once.
 
-## Rules
+## Start
 
-1. **One line saying what this run produced** — the artifact and its verdict.
-2. **The validator's ending, verbatim.** After `PASS`, the lane's validator
-   prints the ending from the validated manifest `handoff` and the workflow.
-   Copy it; never write your own next step.
+1. **The item comes from where you are.** Leave the id out when the branch or
+   the repo names it (`check.py <step>` and `claim.py <step>` infer it; several
+   items → they list the choices and you ask the person which one). Never guess.
+2. **Claim the step:** `claim.py <step>`. If it says `REFUSED taken by …`,
+   stop and tell the person who holds it. The claim is the session's identity,
+   held only while this step is in progress.
+
+## End
+
+3. **One line saying what this run produced** — the artifact and its verdict.
+4. **The NEXT box, verbatim.** Run `check.py <step>`; after `PASS` it releases
+   your claim and ends with the NEXT box from the item's frontier
+   (`scripts/frontier.py`): every step that can run now with the repo it runs
+   in, the gates waiting for a signer, what is blocked or taken and by whom,
+   the skips, and one line for what waits behind them. Copy it; never write
+   your own next step. A gate's check keeps its signing procedure (commit the
+   drop, check at the head, attest) above the box. Where no programme is
+   around the repo (a bare checkout), the validator's own line stays:
    ```
    Next: <command> — <role>, <where>
-   Also: <command> — in <other programme repo>      (only when there is one)
-   Notes: <row> should-fix; …                        (only when there are some)
    ```
-   - When the next authoring step sits behind a pull request and a gate, `Next:`
-     is one chain: `/commit-workspace → /open-pr → /sign-gate <gate>
-     (<decider>) → /<next skill> <id> (<role>)`.
    - A judge runs `in a new chat or a sub-agent given only the files`.
    - A loop names the file to answer in and the skill to re-run.
-3. **No handoff or forge block in chat.** At a pull-request step the forge
+5. **No handoff or forge block in chat.** At a pull-request step the forge
    baton lives in the validated manifest's `handoff.forge` (title,
-   `body-from`, `includable`, every placeholder filled; the workflow pin owns
-   action, draft and labels) — `/open-pr` reads it from there
-   (`bad-forge`).
-4. Nothing else: no recap of the workflow, no list of dropped files (the gate
+   `body-from`, `includable`, every placeholder filled; the contract pins
+   action, draft and labels) — `/open-pr` reads it from there (`bad-forge`).
+6. Nothing else: no recap of the workflow, no list of dropped files (the gate
    names those when it runs).
+
+There is no `/next` skill: the NEXT box at the end of every skill is where a
+person sees the item's progress, and the board shows it for everyone. Agents
+read the same frontier as JSON: `frontier.py --json`.

@@ -466,12 +466,15 @@ def main(argv: list[str]) -> int:
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
+    if r["verdict"] == "PASS" and not opts.get("--ref") and r.get("kind") != "gate":
+        import claim  # the step is done: its claim is released (#204)
+        claim.release(live, iid, node)
     box = _frontier(live, iid, kind or opts.get("--kind")) if r["verdict"] == "PASS" and not opts.get("--ref") else None
     if box and r.get("kind") != "gate":  # a step's skill-to-skill hop is the frontier's job now
         r["next"] = [ln for ln in r["next"] if not ln.startswith("Next:")]
     r["frontier"] = box
     print(json.dumps(r, indent=2, ensure_ascii=False) if as_json else
-          render_text(r) + (("\n\n" + _frontier_text(box)) if box else ""))
+          render_text(r) + (("\n\n" + _frontier_text(box, live)) if box else ""))
     return 0 if r["verdict"] == "PASS" else 1
 
 
@@ -485,9 +488,10 @@ def _frontier(repo: Path, iid: str, kind: str | None) -> dict | None:
         return None
 
 
-def _frontier_text(fr: dict) -> str:
+def _frontier_text(fr: dict, repo: Path | None = None) -> str:
     import frontier
-    return frontier.render(fr)
+    me = frontier._git(repo, "config", "user.name") if repo else None
+    return frontier.render(fr, me=me or None)
 
 
 if __name__ == "__main__":

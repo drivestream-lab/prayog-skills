@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Claim a step of an item while you work on it, so nobody (person or agent) starts the same step.
+
+Usage: claim.py <step> [<id>] [--repo DIR] [--release] [--who]
+
+The branch belongs to the lane (one pull request); the claim belongs to the step:
+it is held only while the step is in progress, so a lane passes between people step
+by step (the tech lead writes the spec, QA takes write-tests). check.py releases the
+claim when the step passes. A claim is recorded in the repo's git config
+(`prayog.claim.<id>.<step>`), the checkout the step runs in; the claimer is the
+session's identity (git user.name), never typed.
+
+  claim.py write-spec            claim it (refused, naming the holder, if someone else has it)
+  claim.py write-spec --release  release your claim (or a stale one)
+  claim.py write-spec --who      print who holds it
+
+The item id is optional (inferred like check.py). Exit 0, 1 when refused, 2 on usage.
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+
+def _git(repo: Path, *a: str) -> tuple[int, str]:
+    r = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
+    return r.returncode, r.stdout.strip()
+
+
+def key(iid: str, step: str) -> str:
+    return f"prayog.claim.{iid}.{step}"
+
+
+def holder(repo: Path, iid: str, step: str) -> str | None:
+    rc, out = _git(repo, "config", "--get", key(iid, step))
+    return out if rc == 0 and out else None
+
+
+def me(repo: Path) -> str:
+    return _git(repo, "config", "user.name")[1] or "unknown"
+
+
+def claim(repo: Path, iid: str, step: str) -> tuple[bool, str]:
+    who, mine = holder(repo, iid, step), me(repo)
+    if who and who != mine:
+        return False, (f"taken by {who}: /{step} for {iid} in {repo.name} — ask {who}, or release a stale claim "
+                       f"with `claim.py {step} {iid} --release`")
+    _git(repo, "config", key(iid, step), mine)
+    return True, f"claimed /{step} for {iid} in {repo.name} ({mine})"
+
+
+def release(repo: Path, iid: str, step: str) -> str:
+    _git(repo, "config", "--unset", key(iid, step))
+    return f"released /{step} for {iid} in {repo.name}"
+
+
+def main(argv: list[str]) -> int:
+    args = [a for a in argv if not a.startswith("--")]
+    repo = Path(argv[argv.index("--repo") + 1]).resolve() if "--repo" in argv else Path(".").resolve()
+    if "--repo" in argv:
+        args = [a for a in args if a != argv[argv.index("--repo") + 1]]
+    if not args:
+        print(__doc__)
+        return 2
+    step = args[0]
+    iid = args[1] if len(args) > 1 else None
+    if not iid:
+        import frontier
+        iid, choices = frontier.infer_item(repo)
+        if not iid:
+            print(f"Which item? {', '.join(choices) if choices else 'none found here'} — claim.py {step} <id>")
+            return 2
+    if "--who" in argv:
+        print(holder(repo, iid, step) or "unclaimed")
+        return 0
+    if "--release" in argv:
+        print(release(repo, iid, step))
+        return 0
+    ok, msg = claim(repo, iid, step)
+    print(msg if ok else f"REFUSED  {msg}")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

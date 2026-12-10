@@ -323,11 +323,13 @@ def _name(e: dict) -> str:
     return f"{e.get('name')} gate" if e.get("type") == "gate" else f"{e.get('name')}"
 
 
-def render(fr: dict, full: bool = False) -> str:
+def render(fr: dict, full: bool = False, me: str | None = None) -> str:
     """The NEXT box: what can run now (and where, and by whom), what is blocked or taken, the skips; the
     steps waiting behind those are summarised in one line (all of them with full=True)."""
     if fr.get("error"):
         return f"NEXT — {fr['item']}: {fr['error']}"
+    fr = dict(fr, entries=[dict(e, state="runnable", reason="your claim") if e["state"] == "taken" and me and
+                           e.get("by") == me else e for e in fr["entries"]])
     lines = [f"NEXT — {fr['item']} ({fr['kind']})" + ("  ✓ complete" if fr["done"] else "")]
     order = ["stale", "runnable", "blocked", "taken", "skipped"] + (["waiting"] if full else [])
     for st in order:
@@ -370,7 +372,7 @@ def main(argv: list[str]) -> int:
               "\n".join(f"{e['state']}: /{e['step']} in {e['repo']}" + (f" — {e['reason']}" if e.get("reason") else "")
                         for e in hits) or f"/{opt['--step']} is not on {iid}'s path yet")
         return 0
-    print(json.dumps(fr, indent=1) if "--json" in argv else render(fr, full="--all" in argv))
+    print(json.dumps(fr, indent=1) if "--json" in argv else render(fr, full="--all" in argv, me=_git(repo, "config", "user.name") or None))
     return 0
 
 

@@ -82,5 +82,31 @@ class Programme(unittest.TestCase):
         self.assertEqual((e["state"], e["by"]), ("taken", "nikd10x"))
 
 
+
+class Claims(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.r = repo(Path(self.tmp.name), "tst-api", {"README.md": "x"})
+        import claim
+        self.claim = claim
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def as_(self, name):
+        git(self.r, "config", "user.name", name)
+
+    def test_one_step_one_holder_and_release(self):
+        self.as_("tech-lead")
+        self.assertTrue(self.claim.claim(self.r, ID, "write-spec")[0])
+        self.as_("qa")
+        ok, msg = self.claim.claim(self.r, ID, "write-spec")
+        self.assertFalse(ok)
+        self.assertIn("taken by tech-lead", msg)
+        self.assertTrue(self.claim.claim(self.r, ID, "write-tests")[0])  # the next step of the lane is free
+        self.claim.release(self.r, ID, "write-spec")
+        self.assertIsNone(self.claim.holder(self.r, ID, "write-spec"))
+
+
 if __name__ == "__main__":
     unittest.main()
