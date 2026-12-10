@@ -50,11 +50,76 @@ kinds:
         next: prd
       - block: gate
         id: prd
+        next: design
+      # rc.9: the design fork — ux (provisioned, off) beside solution; both join before contracts
+      - block: fork
+        id: design
+        join: all
+        next: contracts
+        branches:
+          - lane: ux
+            when: lanes.ux.enabled
+            body:
+              - block: step
+                skill: design-ux
+                role: product-manager
+                produces: [ux]
+                next: review-ux
+              - block: review
+                skill: review-ux
+                role: product-manager
+                next: ux
+              - block: gate
+                id: ux
+          - lane: solution
+            when: catalog.services_gt_1
+            body:
+              - block: review
+                skill: map-impact
+                role: tech-lead
+                produces: [impact, impact-questions]
+                next: write-solution
+              - block: step
+                skill: write-solution
+                role: tech-lead
+                produces: [solution]
+                next: review-solution
+              - block: review
+                skill: review-solution
+                role: tech-lead
+                produces: [solution-review]
+                next: solution
+              - block: gate
+                id: solution
+      # one contract lane per contract the solution names, in its provider repo
+      - block: parallel
+        id: contracts
+        lane: contract
+        of: contract
+        from: solution.contracts
+        when: solution.has_contracts
         next: per-repo
+        body:
+          - block: step
+            skill: write-contract
+            role: tech-lead
+            produces: [contract]
+            next: review-contract
+          - block: review
+            skill: review-contract
+            role: tech-lead
+            produces: [contract-review]
+            next: contract
+          - block: gate
+            id: contract
+      # the spec lane in every impacted repo; each waits only for its own contracts
       - block: parallel
         id: per-repo
         of: repo
-        next: release
+        from: impact.in
+        join: incremental
+        needs: { each: contracts, match: [provider, consumers] }
+        next: plan-build
         body:
           - block: review
             skill: ground-prd
@@ -78,7 +143,24 @@ kinds:
             next: spec
           - block: gate
             id: spec
-            next: wave-loop
+      # the cross-repo plan, re-run as more specs land
+      - block: step
+        skill: plan-build
+        role: tech-lead
+        produces: [plan]
+        covers: per-repo
+        when: catalog.services_gt_1
+        next: plan
+      - block: gate
+        id: plan
+        when: catalog.services_gt_1
+        next: build
+      - block: parallel
+        id: build
+        of: repo
+        from: impact.in
+        next: release
+        body:
           - block: loop
             id: wave-loop
             of: wave

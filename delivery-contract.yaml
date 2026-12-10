@@ -282,7 +282,27 @@ lanes:
     skills: [close-wave]
   ops:
     personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
-    skills: [triage-item, sign-gate, check-stale, eval-skill, review-learnings, commit-workspace, open-pr, sync-board]
+    skills: [triage-item, sign-gate, check-stale, eval-skill, review-learnings, commit-workspace, open-pr, sync-board, correct-course]
+
+  # rc.9: many repos. solution decides which repos and which contracts (meta, PRD + code);
+  # contract fixes each promise between teams (the provider repo; provider and consumers sign);
+  # plan reconciles every repo's waves (meta). ux is provisioned: declared, off until its skills ship.
+  solution:
+    personas: [tech-lead]
+    skills: [map-impact, write-solution, review-solution]
+    judge: review-solution
+  contract:
+    personas: [tech-lead, quality-engineer]
+    skills: [write-contract, review-contract]
+    judge: review-contract
+  plan:
+    personas: [tech-lead]
+    skills: [plan-build]
+  ux:
+    personas: [product-manager]
+    skills: [design-ux, review-ux]
+    judge: review-ux
+    status: provisioned
 
 # Decision ownership. A decision of a kind is made by its owner persona.
 # ask: always — only the owner decides, through a question (`q`) or, for
@@ -304,6 +324,14 @@ decision_kinds:
   # and a question raised on a capped loop is an escalation of the loop's
   # kind whatever kind its record names.
   prd-escalation:   { lane: pm, owner: product-manager, ask: always, escalation: true, mention: intent-decider }
+  # rc.9 lanes: a repo the impact search cannot settle is the tech lead's call; the
+  # solution loop escalates at its cap; a contract's scope is the provider's unless
+  # the judge finds it wrong; the cross-repo order is the tech leads' call.
+  impact:              { lane: solution, owner: tech-lead, ask: always }
+  solution-escalation: { lane: solution, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
+  contract-scope:      { lane: contract, owner: tech-lead, ask: on-fail }
+  contract-escalation: { lane: contract, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
+  plan-order:          { lane: plan, owner: tech-lead, ask: always, mention: release-decider }
   spec-escalation:  { lane: spec, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   user-visible:     { lane: pm, owner: product-manager, ask: on-fail }
   scope:            { lane: pm, owner: product-manager, ask: on-fail }
@@ -622,6 +650,59 @@ gates:
 #                            otherwise (a second task moves it to feature/{id})
 #   none                     the kind builds no code
 # `done_at`: the step at which the item ticket is done.
+  # rc.9 lanes. The contract gate is one per contract, in its provider repo; the provider's
+  # design decider and every consumer repo's design decider sign it (consumers_sign).
+  solution:
+    class: design
+    decider: design-decider
+    blocking: true
+    repo_role: meta
+    merge: { from: work, into: integration }
+    signs: [impact, solution]
+    upstream: prd
+    script: solution_gate.py
+    enforced_by: policy-gate
+    labels: true
+    profiles: [meta-pm]
+  contract:
+    class: design
+    decider: design-decider
+    consumers_sign: true
+    instance: contract
+    blocking: true
+    repo_role: service
+    merge: { from: work, into: integration }
+    signs: [contract]
+    upstream: solution
+    script: contract_gate.py
+    enforced_by: policy-gate
+    labels: true
+    profiles: [app]
+  plan:
+    class: release
+    decider: release-decider
+    blocking: true
+    repo_role: meta
+    merge: { from: work, into: integration }
+    signs: [plan]
+    upstream: spec
+    script: plan_gate.py
+    enforced_by: policy-gate
+    labels: true
+    profiles: [meta-pm]
+  ux:
+    class: design
+    decider: design-decider
+    status: provisioned
+    blocking: true
+    repo_role: meta
+    merge: { from: work, into: integration }
+    signs: [ux]
+    upstream: prd
+    enforced_by: policy-gate
+    labels: true
+    profiles: [meta-pm]
+
 kind_flows:
   initiative:     { flow: feature, integrate_decider: release-decider, done_at: closure }
   harness:        { flow: none, done_at: harness }
@@ -995,6 +1076,51 @@ artifacts:
     path: pull-request
     lifecycle: evidence-off-tree
 
+  # rc.9 lanes. {contract} and {version} come from the solution's contract envelopes.
+  impact:
+    role: meta
+    path: docs/impact/{id}.md
+    lifecycle: walk-time
+    drop-at: closure
+  impact-questions:
+    role: meta
+    path: docs/impact/{id}-questions.md
+    lifecycle: walk-time
+    drop-at: solution
+  solution:
+    role: meta
+    path: docs/solution/{id}.md
+    lifecycle: walk-time
+    drop-at: closure
+  solution-review:
+    role: meta
+    path: docs/solution/{id}-review.md
+    lifecycle: walk-time
+    drop-at: solution
+  contract:
+    role: service
+    path: contracts/{contract}/v{version}/contract.md
+    lifecycle: keep-on-integration
+  contract-review:
+    role: service
+    path: docs/contracts/{id}/{contract}-review.md
+    lifecycle: walk-time
+    drop-at: contract
+  ledger:
+    role: meta
+    path: docs/contracts/ledger.yaml
+    lifecycle: keep-on-integration
+  plan:
+    role: meta
+    path: docs/plan/{id}.md
+    lifecycle: walk-time
+    drop-at: closure
+  ux:
+    role: meta
+    path: docs/ux/{id}.md
+    lifecycle: walk-time
+    drop-at: closure
+
 close:
   skill: sign-gate
   purge-command: false
@@ -1053,6 +1179,15 @@ stamp:
     sign-gate: sign
     sync-board: sync
     setup-required-checks: configure
+    map-impact: author
+    write-solution: author
+    review-solution: judge
+    write-contract: author
+    review-contract: judge
+    plan-build: author
+    correct-course: triage
+    design-ux: author
+    review-ux: judge
   # A skill bump canaries new items only (canary.in-flight: keep-stamp). Each
   # validator rule added after the first v3 release candidates names the
   # skill-version that introduced it; on an artifact whose stamp skill-version
@@ -1177,6 +1312,18 @@ github:
     - { name: spec/approved, color: 0E8A16, description: spec gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
     - { name: spec/revised, color: FBCA04, description: spec revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
     - { name: spec/stale, color: E99695, description: spec approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+    - { name: solution/approved, color: 0E8A16, description: solution gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
+    - { name: solution/revised, color: FBCA04, description: solution revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
+    - { name: solution/stale, color: E99695, description: solution approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
+    - { name: contract/approved, color: 0E8A16, description: contract gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+    - { name: contract/revised, color: FBCA04, description: contract revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+    - { name: contract/stale, color: E99695, description: contract approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+    - { name: plan/approved, color: 0E8A16, description: plan gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
+    - { name: plan/revised, color: FBCA04, description: plan revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
+    - { name: plan/stale, color: E99695, description: plan approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
+    - { name: ux/approved, color: 0E8A16, description: ux gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
+    - { name: ux/revised, color: FBCA04, description: ux revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
+    - { name: ux/stale, color: E99695, description: ux approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
     - { name: wave/approved, color: 0E8A16, description: wave gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
     - { name: wave/revised, color: FBCA04, description: wave revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
     - { name: wave/stale, color: E99695, description: wave approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
@@ -1752,3 +1899,194 @@ steps:
   stop:
     type: stop
     reason: recorded
+
+  # rc.9 lanes ----------------------------------------------------------------------------------
+  map-impact:
+    type: skill
+    validator: impact_lint.py   # check: scripts/check.py map-impact <id>
+    handoff_from: impact
+    lane: solution
+    profile: meta-pm
+    dispatch: manual
+    needs: code-access
+    forge:
+      commit_workspace: required
+    produces: [impact, impact-questions]
+    outcomes:
+      pass: write-solution
+      needs-input: map-impact
+      failed: stop
+  write-solution:
+    type: skill
+    validator: solution_lint.py   # check: scripts/check.py write-solution <id>
+    handoff_from: solution
+    lane: solution
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [solution]
+    outcomes:
+      pass: review-solution
+      findings: write-solution
+      failed: stop
+  review-solution:
+    type: skill
+    validator: solution_review_lint.py   # check: scripts/check.py review-solution <id>
+    handoff_from: solution-review
+    lane: solution
+    profile: meta-pm
+    dispatch: manual
+    produces: [solution-review]
+    forge:
+      commit_workspace: optional
+    loop: { max-rounds: 5, on-exhausted: escalate, kind: solution-escalation }
+    outcomes:
+      pass: solution-pr-action
+      findings: write-solution
+      impact: map-impact
+      failed: stop
+  solution-pr-action:
+    type: external-action
+    owner: engineering
+    provider: github
+    authorization: automated
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [solution/revised]
+      requires: [title]
+    outcomes:
+      pass: solution
+      failed: stop
+  solution:
+    type: gate   # check: scripts/check.py solution <id>
+    forge:
+      sync_board: required
+    outcomes:
+      pass: write-contract
+      skipped: ground-prd
+      failed: stop
+  write-contract:
+    type: skill
+    validator: contract_lint.py   # check: scripts/check.py write-contract <id>
+    handoff_from: contract
+    lane: contract
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [contract]
+    outcomes:
+      pass: review-contract
+      findings: write-contract
+      failed: stop
+  review-contract:
+    type: skill
+    validator: contract_review_lint.py   # check: scripts/check.py review-contract <id>
+    handoff_from: contract-review
+    lane: contract
+    profile: app
+    dispatch: manual
+    produces: [contract-review]
+    forge:
+      commit_workspace: optional
+    loop: { max-rounds: 5, on-exhausted: escalate, kind: contract-escalation }
+    outcomes:
+      pass: contract-pr-action
+      findings: write-contract
+      failed: stop
+  contract-pr-action:
+    type: external-action
+    owner: engineering
+    provider: github
+    authorization: automated
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [contract/revised]
+      requires: [title]
+    outcomes:
+      pass: contract
+      failed: stop
+  contract:
+    type: gate   # check: scripts/check.py contract <id>
+    forge:
+      sync_board: required
+    outcomes:
+      pass: ground-prd
+      skipped: ground-prd
+      failed: stop
+  plan-build:
+    type: skill
+    validator: plan_lint.py   # check: scripts/check.py plan-build <id>
+    handoff_from: plan
+    lane: plan
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [plan]
+    outcomes:
+      pass: plan-pr-action
+      needs-input: plan-build
+      failed: stop
+  plan-pr-action:
+    type: external-action
+    owner: engineering
+    provider: github
+    authorization: automated
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [plan/revised]
+      requires: [title]
+    outcomes:
+      pass: plan
+      failed: stop
+  plan:
+    type: gate   # check: scripts/check.py plan <id>
+    forge:
+      sync_board: required
+    outcomes:
+      pass: build-task
+      skipped: build-task
+      failed: stop
+  correct-course:
+    type: skill
+    lane: ops
+    profile: meta-pm
+    dispatch: manual
+    outcomes:
+      pass: stop
+      failed: stop
+  design-ux:
+    type: skill
+    status: provisioned
+    lane: ux
+    profile: meta-pm
+    dispatch: manual
+    needs: design-access
+    produces: [ux]
+    outcomes:
+      pass: review-ux
+      failed: stop
+  review-ux:
+    type: skill
+    status: provisioned
+    lane: ux
+    profile: meta-pm
+    dispatch: manual
+    outcomes:
+      pass: ux
+      findings: design-ux
+      failed: stop
+  ux:
+    type: gate
+    forge:
+      sync_board: required
+    outcomes:
+      pass: write-contract
+      skipped: write-contract
+      failed: stop
+

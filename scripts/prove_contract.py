@@ -30,17 +30,20 @@ V2_LABELS = {
     "wave-accepted",
 }
 # gates that carry {gate}/approved|revised|stale labels; every gate the workflow names
-LABELLED_GATES = ("prd", "spec", "wave", "integrate", "release", "rollout", "closure")
+LABELLED_GATES = ("prd", "spec", "wave", "integrate", "release", "rollout", "closure", "solution", "contract", "plan", "ux")
 EXPECTED_GATES = LABELLED_GATES + ("outline", "task", "spike-record")
 # skills the build lanes name that another rc.8 change lands (skills/{name}/SKILL.md and
 # scripts/*). Listed here only until they exist: a listed path that exists fails, so the
 # list empties itself.
 PENDING = {
-    "skills": set(),
+    # rc.9 lanes declared by #191; each lane ticket removes its own entries as it lands
+    "skills": {"map-impact", "write-solution", "review-solution", "write-contract", "review-contract",
+               "plan-build", "correct-course"},
     # skills on the tree whose rewrite to the rc.8 node shape (validator, produces, role) is
     # pending; done once SKILL.md validates through `check.py {name}`
     "rewrite": set(),
-    "scripts": set(),
+    "scripts": {"solution_gate.py", "contract_gate.py", "plan_gate.py", "impact_lint.py", "solution_lint.py",
+                "solution_review_lint.py", "contract_lint.py", "contract_review_lint.py", "plan_lint.py"},
 }
 RETIRED = ("build-wave", "review-code", "wave-pr-action")
 BRANCH_KINDS = {"work", "feature", "task", "closeout", "integrate", "integration"}
@@ -654,8 +657,9 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     """Lanes reuse roles; ownership stays inside lanes; workflow and lock agree."""
     roles = set((contract.get("roles") or {}).get("core") or []) | set((contract.get("roles") or {}).get("optional") or [])
     lanes = contract.get("lanes") or {}
-    if set(lanes) != {"pm", "spec", "build", "integrate", "ops"}:
-        fail(f"lanes are {sorted(lanes)}, expected pm, spec, build, integrate, ops", errors)
+    want_lanes = {"pm", "spec", "build", "integrate", "ops", "solution", "contract", "plan", "ux"}
+    if set(lanes) != want_lanes:
+        fail(f"lanes are {sorted(lanes)}, expected {', '.join(sorted(want_lanes))}", errors)
     skill_dirs = {p.parent.name for p in (ROOT / "skills").rglob("SKILL.md")}
     for name in PENDING["skills"] & skill_dirs:
         fail(f"skills/{name}/ exists: remove it from prove_contract PENDING", errors)
@@ -674,7 +678,8 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             if persona not in roles:
                 fail(f"lane {lane} persona {persona!r} is not a contract role", errors)
         for skill in spec.get("skills") or []:
-            if skill not in skill_dirs:
+            # a provisioned lane is declared and off: its skills ship later (rc.9 ux → rc.11)
+            if skill not in skill_dirs and spec.get("status") != "provisioned":
                 fail(f"lane {lane} skill {skill!r} has no skills/**/{skill}/SKILL.md", errors)
             if skill in lane_of:
                 fail(f"skill {skill} is in lanes {lane_of[skill]} and {lane}", errors)

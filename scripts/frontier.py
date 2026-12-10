@@ -57,6 +57,27 @@ class Programme:
     def role(self, repo: Path) -> str:
         return "meta" if repo == self.meta else "service"
 
+    def config(self, prefix: str) -> dict:
+        """config/<prefix>-*.yaml in the meta repo (PyYAML when present; {} without it or the file)."""
+        files = sorted((self.meta / "config").glob(f"{prefix}-*.yaml")) if self.meta else []
+        if not files:
+            return {}
+        try:
+            import yaml
+            return yaml.safe_load(files[0].read_text(encoding="utf-8")) or {}
+        except Exception:
+            return {}
+
+    def service_names(self) -> list[str]:
+        cat = (self.config("service-catalog").get("services") or {})
+        named = [n for n, s in cat.items() if isinstance(s, dict) and s.get("type", "service") != "meta"
+                 and (s.get("stack") or "") != "meta-pm" and (self.meta is None or n != self.meta.name)]
+        return named or [d.name for d in self.services]
+
+    def by_name(self, name: str) -> Path | None:
+        d = self.repo.parent / name.split("/")[-1]
+        return d if (d / ".git").exists() else None
+
     def integration(self, repo: Path) -> str:
         head = _git(repo, "symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD")
         for ref in ([head] if head else []) + ["origin/develop", "develop", "origin/main", "main"]:
@@ -134,6 +155,63 @@ class Frontier:
                                     "file": rel})
         return out
 
+    # -------------------------------------------------------------- conditions and sources (graph v2)
+    def cond(self, name: str | None) -> bool:
+        if not name:
+            return True
+        if name == "lanes.ux.enabled":
+            lanes = self.p.config("governance").get("lanes") or {}
+            return bool((lanes.get("ux") or {}).get("enabled"))
+        if name == "catalog.services_gt_1":
+            return len(self.p.service_names()) > 1
+        if name == "solution.has_contracts":
+            return bool(self.instances("solution.contracts"))
+        if name == "prd.user_visible":
+            m = self.meta_manifest("prd")
+            return bool(m and (m.get("user_visible") or m.get("user-visible")))
+        raise KeyError(f"unknown condition {name}")
+
+    def meta_manifest(self, art: str) -> dict | None:
+        if not self.p.meta:
+            return None
+        for rel in pm.artifact_files(art, self.iid, self.p.meta):
+            m = pm.manifest((self.p.meta / rel).read_text(encoding="utf-8"))[0]
+            if m is not None:
+                return m
+        return None
+
+    def instances(self, source: str):
+        """[(key, instance)] for a `from:` source, or None while the artifact that lists them is not written."""
+        src = (self.c.get("sources") or {})[source]
+        m = self.meta_manifest(src["artifact"])
+        if m is None:
+            return None
+        rows = [r for r in m.get(src["field"]) or [] if isinstance(r, dict)]
+        if src.get("select") == "in":
+            answers = self.answers(f"{src['artifact']}-questions")
+            rows = [r for r in rows if r.get("verdict") == "in" or
+                    (r.get("verdict") == "maybe" and answers.get(str(r.get("q"))) == "in")]
+        return [(str(r[src["key"]]), r) for r in rows if r.get(src["key"])]
+
+    def answers(self, art: str) -> dict[str, str]:
+        """{Q: the chosen option's text} from a question log in the meta repo."""
+        out: dict[str, str] = {}
+        if not self.p.meta or art not in self.c["artifacts"]:
+            return out
+        for rel in pm.artifact_files(art, self.iid, self.p.meta):
+            for q in pm.question_blocks((self.p.meta / rel).read_text(encoding="utf-8")):
+                a = str(q["fields"].get("answer") or "").strip()
+                letter = a[:1] if a else ""
+                out[q["id"]] = (q["options"].get(letter) or a).split(".")[0].strip().lower() if a else ""
+        return out
+
+    def skip(self, lane: str, block: str, cond: str) -> None:
+        self.entries.append({"state": "skipped", "type": "lane", "lane": lane, "name": block,
+                             "reason": f"{cond} is false", "condition": cond})
+
+    def lane_skipped(self, lane: str) -> bool:
+        return any(e["state"] == "skipped" and e.get("lane") == lane for e in self.entries)
+
     def step_state(self, node: str, repo: Path, at: dict) -> tuple[str, str]:
         import check
         if not (self.c["nodes"].get(node) or {}).get("handoff_from"):
@@ -193,6 +271,10 @@ class Frontier:
 
     def block(self, b: dict, ctx: dict) -> str:
         t = b.get("block")
+        if b.get("when") and t != "fork" and not self.cond(b["when"]):
+            self.skip(b.get("lane") or (self.c["nodes"].get(graph.node_name(b) or "") or {}).get("lane") or "",
+                      graph.node_name(b) or b.get("id"), b["when"])
+            return "done"
         if t in ("step", "review"):
             return self.step(b, ctx)
         if t == "gate":
@@ -200,7 +282,13 @@ class Frontier:
         if t == "stop":
             return "done"
         if t == "fork":
-            states = [self.seq(br.get("body"), {**ctx, "lane": br.get("lane")}) for br in b.get("branches") or []]
+            states = []
+            for br in b.get("branches") or []:
+                if br.get("when") and not self.cond(br["when"]):
+                    self.skip(br.get("lane"), b.get("id"), br["when"])
+                    states.append("done")
+                else:
+                    states.append(self.seq(br.get("body"), {**ctx, "lane": br.get("lane")}))
             return "done" if all(s == "done" for s in states) else "open"
         if t in ("parallel", "loop"):
             return self.parallel(b, ctx)
@@ -208,6 +296,8 @@ class Frontier:
 
     def parallel(self, b: dict, ctx: dict) -> str:
         of = b.get("of")
+        if b.get("from"):
+            return self.parallel_from(b, ctx)
         if of == "repo":
             items = [r for r in self.p.services if any(pm.artifact_files(a, self.iid, r)
                                                       for a in self.c["artifacts"] if "{" not in a)]
@@ -242,6 +332,75 @@ class Frontier:
             return "done"
         return "partial" if b.get("join") == "incremental" and done else "open"
 
+    def parallel_from(self, b: dict, ctx: dict) -> str:
+        """Instances named by an artifact (graph v2): contracts from the solution, repos from the impact map."""
+        of, insts = b.get("of"), self.instances(b["from"])
+        if insts is None:
+            producer = (self.c.get("sources") or {})[b["from"]]["artifact"]
+            producer_lane = next((v.get("lane") for v in self.c["nodes"].values()
+                                  if producer in (v.get("produces") or [])), None)
+            if producer_lane and self.lane_skipped(producer_lane):  # e.g. one service repo: no solution lane
+                insts = [(n, {"repo": n}) for n in self.p.service_names()] if of == "repo" else []
+            else:
+                self.entries.append({"state": "waiting", "type": "parallel", "name": b.get("id"),
+                                     "reason": f"its {of}s come from the {producer}, not written yet"})
+                return "open"
+        res = []
+        for key, inst in insts:
+            if of == "contract":
+                repo = self.p.by_name(str(inst.get("provider") or ""))
+                at = {"contract": key, "version": str(inst.get("version") or "")}
+            else:
+                repo, at = self.p.by_name(key), {}
+            if repo is None:
+                self.entries.append({"state": "waiting", "type": "parallel", "name": b.get("id"), "instance": key,
+                                     "reason": f"clone {inst.get('provider') or key} beside the meta repo"})
+                res.append("open")
+                continue
+            unmet = self.needs_unmet(b.get("needs"), key)
+            if unmet:
+                self.entries.append({"state": "waiting", "type": "parallel", "name": b.get("id"), "repo": repo.name,
+                                     "instance": key, "reason": f"waiting for {', '.join(unmet)}"})
+                res.append("open")
+                continue
+            res.append(self.seq(b.get("body"), {**ctx, "repo": repo, "at": {**(ctx.get("at") or {}), **at}}))
+        done = sum(r == "done" for r in res)
+        if done == len(res):
+            return "done"
+        return "partial" if b.get("join") == "incremental" and done else "open"
+
+    def needs_unmet(self, needs: dict | None, key: str) -> list[str]:
+        """The upstream instances this instance waits for (`needs: {each: <parallel>, match: [fields]}`)."""
+        if not needs:
+            return []
+        up = next((x for x in graph.flat(self.graph) if x.get("id") == needs["each"]), None)
+        if not up or (up.get("when") and not self.cond(up["when"])):
+            return []
+        gid = next((x["id"] for x in graph.flat(up.get("body")) if x.get("block") == "gate"), None)
+        out = []
+        for k, inst in self.instances(up["from"]) or []:
+            vals = []
+            for f in needs["match"]:
+                v = inst.get(f)
+                vals += v if isinstance(v, list) else [v]
+            if key in [str(x) for x in vals if x]:
+                repo = self.p.by_name(str(inst.get("provider") or "")) or self.p.repo
+                if not self.signed_on(gid, repo, {"contract": k, "version": str(inst.get("version") or "")}):
+                    out.append(f"{gid} {k}")
+        return out
+
+    def covered(self, b: dict) -> tuple[bool, str]:
+        """A `covers:` step is done when its artifact lists every instance whose gate is done."""
+        up = next((x for x in graph.flat(self.graph) if x.get("id") == b["covers"]), None)
+        gid = next((x["id"] for x in graph.flat((up or {}).get("body")) if x.get("block") == "gate"), None)
+        ready = [k for k, _ in (self.instances(up["from"]) or []) if self.p.by_name(k)
+                 and self.signed_on(gid, self.p.by_name(k), {})] if up and up.get("from") else []
+        m = self.meta_manifest((b.get("produces") or [""])[0]) or {}
+        have = [str(x) for x in m.get("covers") or []]
+        if m and set(ready) <= set(have):
+            return True, ""
+        return False, (f"re-run: covers {have}, ready now {ready}" if m else f"covers the ready ones: {ready}")
+
     def after_done(self, node: str, repo: Path, at: dict) -> bool:
         """A gate downstream of the node (on its path) is done: the node is done, even if its papers were dropped."""
         for g in self.c["gates"]:
@@ -252,6 +411,17 @@ class Frontier:
     def step(self, b: dict, ctx: dict) -> str:
         node = b.get("skill")
         out = "done"
+        if b.get("covers"):
+            repo = self.p.meta or self.p.repo
+            ok, why = self.covered(b)
+            if ok:
+                self.entries.append({"state": "done", "type": "step", "step": node, "repo": repo.name})
+                return "done"
+            claim = _git(repo, "config", "--get", f"prayog.claim.{self.iid}.{node}")
+            self.entries.append({"state": "taken" if claim else "runnable", "type": "step", "step": node,
+                                 "lane": (self.c["nodes"].get(node) or {}).get("lane"), "repo": repo.name,
+                                 "command": f"/{node}", "reason": why, **({"by": claim} if claim else {})})
+            return "open"
         for repo in self.repos_for(node, ctx):
             at = {k: v for k, v in (ctx.get("at") or {}).items() if k in ("task", "wave")}
             if self.after_done(node, repo, at):

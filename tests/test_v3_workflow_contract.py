@@ -30,6 +30,16 @@ V3_SKILLS = {
     "check-stale",
     "eval-skill",
     "review-learnings",
+    # rc.9 lanes (#191); ux's skills are provisioned (declared, shipped in rc.11)
+    "map-impact",
+    "write-solution",
+    "review-solution",
+    "write-contract",
+    "review-contract",
+    "plan-build",
+    "correct-course",
+    "design-ux",
+    "review-ux",
 }
 
 
@@ -63,7 +73,8 @@ class V3WorkflowContractTest(unittest.TestCase):
         nodes = self.workflow["nodes"]
         found = {stage for stage, node in nodes.items() if node.get("type") == "skill"}
         self.assertEqual(found, V3_SKILLS)
-        for name in sorted(V3_SKILLS - PENDING["skills"]):
+        provisioned = {s for s, n in nodes.items() if n.get("status") == "provisioned"}
+        for name in sorted(V3_SKILLS - PENDING["skills"] - provisioned):
             with self.subTest(skill=name):
                 path = ROOT / "skills" / name / "SKILL.md"
                 self.assertTrue(path.is_file(), path)
@@ -97,6 +108,10 @@ class V3WorkflowContractTest(unittest.TestCase):
                 "spike-record",
                 "rollout",
                 "harness",
+                "solution",
+                "contract",
+                "plan",
+                "ux",
             },
         )
         self.assertEqual(gates, set(self.contract["gates"]))

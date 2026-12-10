@@ -87,7 +87,7 @@ def _wrong_repo(path: Path, repo: Path) -> list[str]:
     return []
 
 
-INSTANCE_FLAGS = ("--task", "--wave")  # an artifact several of which run in parallel per item ({task}, {wave})
+INSTANCE_FLAGS = ("--task", "--wave", "--contract", "--version")  # several per item ({task}, {wave}, {contract} v{version})
 
 
 def _branch(repo: Path) -> str:
