@@ -116,6 +116,13 @@ sources:
   solution.contracts: {artifact: solution, field: contracts, key: id}
   impact.in: {artifact: impact, field: repos, key: repo, select: in}
 
+# Code access (rc.9, #192): where the solution lane reads the programme's code, and
+# what never counts as evidence. A step that `needs: code-access` names the source it
+# used; its citations are re-checked with git (impact_lint), never taken on its word.
+code_access:
+  sources: [workspace, github-search, code-graph]
+  exclude: [.cursor, .claude, .agents, .harness, .github/prayog, prayog-skills, node_modules, vendor]
+
 repo_roles:
   - meta
   - service

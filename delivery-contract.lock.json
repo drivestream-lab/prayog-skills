@@ -4467,6 +4467,23 @@
       "select": "in"
     }
   },
+  "code_access": {
+    "sources": [
+      "workspace",
+      "github-search",
+      "code-graph"
+    ],
+    "exclude": [
+      ".cursor",
+      ".claude",
+      ".agents",
+      ".harness",
+      ".github/prayog",
+      "prayog-skills",
+      "node_modules",
+      "vendor"
+    ]
+  },
   "attributes": [
     "security",
     "performance",

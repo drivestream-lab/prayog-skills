@@ -13,6 +13,7 @@ requirements_skills:
   - check-stale
   - eval-skill
   - review-learnings
+  - map-impact
 
 
 forge_skills:

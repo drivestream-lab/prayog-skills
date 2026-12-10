@@ -107,6 +107,7 @@ def build() -> dict:
         "blocks": contract["blocks"],
         "conditions": contract.get("conditions") or {},
         "sources": contract.get("sources") or {},
+        "code_access": contract.get("code_access") or {},
         "attributes": contract["attributes"],
         "labels": contract["github"]["labels"],
         "board": contract["board"],
