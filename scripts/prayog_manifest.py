@@ -863,6 +863,12 @@ def read_scope(reads, patterns: list[str], own: str, skill: str | None = None) -
     return errs
 
 
+# rc.9: what the spec lane grounds on beside the PRD — the signed solution and impact map at meta, the contract
+# ledger, and the signed contracts (this repo's own and those it consumes, from a provider clone beside it)
+DESIGN_READS = ["../*-meta/docs/solution/{own}.md", "../*-meta/docs/impact/{own}.md",
+                "../*-meta/docs/contracts/ledger.yaml", "contracts/*", "../*/contracts/*"]
+
+
 def consumer_reads(repo: Path, own: str) -> list[str]:
     """Read-scope patterns a consumer repo adds for the contracts it consumes (write-spec and review-spec
     § Read scope): the provider repo's spec, where the provider decided the CTR's interface, from a clone

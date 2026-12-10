@@ -239,7 +239,7 @@ def lint(path: Path) -> list[str]:
     errs += pm.check_handoff(m, SKILL, outcome)
 
     roots = [r.rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
-    errs += pm.read_scope(m.get("read"), FIXED_READS + roots, own, SKILL)
+    errs += pm.read_scope(m.get("read"), FIXED_READS + roots + pm.DESIGN_READS, own, SKILL)
     return list(dict.fromkeys(errs))
 
 

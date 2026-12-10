@@ -480,7 +480,8 @@ def lint(path: Path) -> list[str]:
             if forge.get(k) and forge.get(k) != want:
                 errs.append(f"bad-forge: forge.{k} {forge.get(k)!r} is not the record's {want!r}")
 
-    scope = FIXED_READS + [f"docs/spec/{{own}}/tasks/{task}.md"] + sorted(declared | extra)
+    scope = FIXED_READS + [f"docs/spec/{{own}}/tasks/{task}.md"] + sorted(declared | extra) + ["contracts/*",
+                                                                                                "../*/contracts/*"]
     ctx = spec.get("context") or {}
     scope += [str(p) for k in ("code-paths", "adrs") for p in ctx.get(k) or []]
     scope += earlier_creates(repo, iid, task)

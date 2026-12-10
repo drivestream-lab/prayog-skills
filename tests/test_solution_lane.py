@@ -148,3 +148,11 @@ class Lane(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SpecLaneReads(unittest.TestCase):
+    def test_the_spec_lane_may_read_what_it_is_told_to_ground_on(self):
+        import prayog_manifest as pm
+        reads = ["../tst-meta/docs/solution/INIT-TST-001.md", "../tst-meta/docs/contracts/ledger.yaml",
+                 "contracts/CTR-01/v1/contract.md", "../tst-api/contracts/CTR-02/v1/openapi.yaml"]
+        self.assertEqual(pm.read_scope(reads, pm.DESIGN_READS, "INIT-TST-001"), [])
