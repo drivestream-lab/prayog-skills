@@ -1069,12 +1069,9 @@ def gates() -> dict:
 
 
 def _flat(blocks) -> list[dict]:
-    out = []
-    for b in blocks or []:
-        if isinstance(b, dict):
-            out.append(b)
-            out += _flat(b.get("body"))
-    return out
+    """Every block of a kind graph in order, nested bodies and fork branches included (scripts/graph.py)."""
+    import graph
+    return graph.flat(blocks)
 
 
 def kind_path(kind: str) -> list[str]:
@@ -1138,12 +1135,10 @@ def item_flow(repo: Path, kind: str, iid: str, tasks: int) -> str:
 
 def walk_steps(kind: str, gate: str) -> list[str]:
     """The steps on the kind path since the previous gate: the walk record a gate checks."""
-    path = kind_path(kind)
-    if gate not in path:
+    import graph
+    if gate not in kind_path(kind):
         return []
-    before = path[:path.index(gate)]
-    last = max((i for i, n in enumerate(before) if n in gates()), default=-1)
-    return [n for n in before[last + 1:] if n not in gates()]
+    return graph.gate_walk(contract()["kind_graphs"].get(kind), gate)
 
 
 def gate_decider(gate: str, kind: str) -> str:
@@ -1429,8 +1424,8 @@ def gate_drops(gate: str, iid: str, kind: str, repo: Path) -> tuple[list[str], l
     refusals for a drop that would leave its declared folder (unconfined-drop)."""
     c = contract()
     arts = c["artifacts"]
-    path = kind_path(kind)
-    before = set(path[:path.index(gate)]) if gate in path else set()
+    import graph
+    before = set(graph.ancestors(contract()["kind_graphs"].get(kind), gate)) if gate in kind_path(kind) else set()
     step_points = {p for p, v in c["drop_points"].items() if p not in gates() and v["node"] in before}
     here = {a for a, v in arts.items() if v.get("drop-at") == gate}
     leftovers = {a for a, v in arts.items() if v.get("drop-at") in step_points}
