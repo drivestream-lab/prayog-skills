@@ -86,3 +86,26 @@ class Lane(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SpecWaves(unittest.TestCase):
+    """#195: a repo's waves declare the contracts the signed solution gives it."""
+
+    def test_provides_and_needs_follow_the_solution(self):
+        import spec_lint
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            api, meta = root / "tst-api", root / "tst-meta"
+            api.mkdir()
+            (meta / "docs" / "solution").mkdir(parents=True)
+            (meta / "docs" / "solution" / f"{ID}.md").write_text(doc("write-solution", "author", "solution", {
+                "item": ID, "contracts": [{"id": "CTR-01", "type": "api", "provider": "tst-api",
+                                           "consumers": ["tst-web"], "version": 2, "breaking": False},
+                                          {"id": "CTR-05", "type": "event", "provider": "tst-notify",
+                                           "consumers": ["tst-api"], "version": 1, "breaking": False}]}))
+            wm = {"work": [{"wave": 1, "provides": ["CTR-01@v2"], "tasks": []},
+                           {"wave": 2, "needs": ["CTR-09@v1"], "tasks": []}]}
+            codes = [e.split(":")[0] for e in spec_lint.contract_waves(wm, ID, api)]
+            self.assertEqual(sorted(codes), ["undeclared-need", "unknown-contract"])
+            wm["work"][1]["needs"] = ["CTR-05@v1"]
+            self.assertEqual(spec_lint.contract_waves(wm, ID, api), [])

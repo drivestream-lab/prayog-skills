@@ -32,6 +32,8 @@ Findings:
                          superseding it
   adr                    an ADR file fails adr_lint
   bad-work-manifest      work-manifest identity or task shape
+  unprovided-contract / undeclared-need / unknown-contract
+                         (rc.9) a wave's provides / needs disagree with the signed solution
   bad-file-action        modify/delete/inspect of a path that neither exists nor is
                          created by an earlier task (an earlier wave, or listed
                          before it in the same wave), or create of an existing
@@ -71,6 +73,35 @@ def inside(rel) -> bool:
     return isinstance(rel, str) and rel.strip() != "" and not rel.startswith("/") and ".." not in Path(rel).parts
 
 
+def contract_waves(wm: dict, own: str, repo: Path) -> list[str]:
+    """rc.9 (#195): when a signed solution names contracts for this repo (the meta clone beside it), each
+    wave declares what it `provides` and `needs` as `CTR-n@vN`; every contract this repo provides is
+    provided by a wave, every one it consumes is needed by one, and nothing else is named."""
+    import contract_gate
+    meta = contract_gate.meta_clone(repo, own)
+    if meta is None:
+        return []
+    sol = pm.manifest((meta / "docs" / "solution" / f"{own}.md").read_text(encoding="utf-8"))[0] or {}
+    mine_p, mine_n = set(), set()
+    for c in sol.get("contracts") or []:
+        if not isinstance(c, dict):
+            continue
+        ref = f"{c.get('id')}@v{c.get('version')}"
+        if str(c.get("provider")).split("/")[-1] == repo.name:
+            mine_p.add(ref)
+        if repo.name in [str(x).split("/")[-1] for x in c.get("consumers") or []]:
+            mine_n.add(ref)
+    got_p = {str(x) for w in wm.get("work") or [] if isinstance(w, dict) for x in w.get("provides") or []}
+    got_n = {str(x) for w in wm.get("work") or [] if isinstance(w, dict) for x in w.get("needs") or []}
+    errs = [f"unprovided-contract: no wave provides {r} (this repo is its provider in the signed solution)"
+            for r in sorted(mine_p - got_p)]
+    errs += [f"undeclared-need: no wave needs {r} (this repo consumes it in the signed solution)"
+             for r in sorted(mine_n - got_n)]
+    errs += [f"unknown-contract: a wave names {r}, which the signed solution does not give this repo"
+             for r in sorted((got_p - mine_p) | (got_n - mine_n))]
+    return errs
+
+
 def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_secs: dict,
                         in_reqs: set[str]) -> tuple[list[str], dict[str, dict]]:
     errs: list[str] = []
@@ -96,6 +127,7 @@ def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_sec
             tasks[tid], wave_of[tid] = t, wave
     if not tasks:
         errs.append("bad-work-manifest: no tasks")
+    errs += contract_waves(wm, own, repo)
     # a path an earlier task (an earlier wave, or listed before it in the same wave) creates exists for every
     # later task: it may modify, delete, inspect or name it in its context
     order = sorted(tasks, key=lambda x: (wave_of[x], list(tasks).index(x)))

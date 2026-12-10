@@ -148,6 +148,22 @@ carry the same full body as Q1 (table with pros and cons, example,
 recommendation and why); a shorter follow-up is a failed run
 (`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`). `raiser` is `tech-lead`.
 
+## Contracts and waves (many repos, rc.9)
+
+When the item has a signed solution (the meta clone's `docs/solution/{id}.md`),
+each wave in the work-manifest declares the contracts it touches, as
+`CTR-n@vN`:
+
+- `provides`: the contract versions this repo **provides** and that wave
+  builds (every contract the solution gives this repo as provider appears in
+  one wave; `unprovided-contract`);
+- `needs`: the contract versions this repo **consumes** that the wave builds
+  against (`undeclared-need`). An api or event contract is built against its
+  **published stub**, never a fake of your own; a library contract needs its
+  release.
+
+`/plan-build` at meta reconciles these across repos into one order.
+
 ## End of run
 
 Follow `prayog-skills/references/next-step.md`: one line saying what this

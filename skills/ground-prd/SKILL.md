@@ -31,6 +31,16 @@ not redraft it, do not write the spec.
 
 ## What it grounds on
 
+**With a solution (rc.9, many repos).** When the item has a signed solution at
+meta, this repo is in because the impact map says so: do not re-decide in or
+out from scratch. Ground on the PRD **plus** the solution (the contracts this
+repo provides or consumes) **plus** the signed contract versions it consumes.
+If the repo cannot do its part as the solution says, raise it to the solution
+owner (`/correct-course`). A repo the impact put in that turns out to have
+nothing to do ends with outcome `out` (no change): its spec lane closes, and
+closure skips it.
+
+
 The item's kind path decides, never the kind's name: when the **prd gate**
 is on the path (an initiative), ground on the approved PRD (§ Sequence as
 written). When it is not (a bug, an enhancement, a data migration, …),
