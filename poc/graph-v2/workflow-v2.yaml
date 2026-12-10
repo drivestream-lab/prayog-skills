@@ -22,7 +22,7 @@ kinds:
   initiative:
     graph:
       - {block: step, skill: write-prd, lane: pm, produces: prd}
-      - {block: gate, id: prd}
+      - {block: gate, id: prd, lane: pm}
 
       - block: fork
         id: design
@@ -63,5 +63,5 @@ kinds:
           - {block: gate, id: spec}
 
       - {block: step, skill: plan-build, lane: plan, produces: plan, covers: per-repo}
-      - {block: gate, id: plan}
+      - {block: gate, id: plan, lane: plan}
       - {block: stop, id: done}
