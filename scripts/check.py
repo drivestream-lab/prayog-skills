@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Check one workflow step or gate — the same check for a person and a walker.
 
-Usage: check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND]
+Usage: check.py <step-or-gate> [<id>] [--repo DIR] [--ref SHA] [--kind KIND]
                 [--task TSK-W{wave}-{nn}] [--wave N] [--json]
 
-  <step-or-gate>  a workflow node that names a validator (workflow.yaml
-                  `validator:`), or any contract gate (`gates:`)
+  <step-or-gate>  a step that names a validator (contract `steps:` `validator:`),
+                  or any contract gate (`gates:`)
+  <id>            optional: inferred from the checked-out branch, else the only
+                  item in the repo; several → the choices are listed (exit 2)
   <id>            the work item id
   --repo DIR      the repo the step works in (default: .); a gate runs in the
                   repo its `repo_role` names
@@ -35,7 +37,10 @@ confined to its artifact's declared folder. No gate name is written here.
 JSON (schema_version 1):
   {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL|HELD,
    findings: [{code, message}], outcome, handoff: {path, artifact} | null,
-   next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines]}
+   next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines],
+   frontier: the item's frontier (scripts/frontier.py) after a PASS, or null}
+  On a PASS the text ends with the NEXT box from the frontier; a step's own
+  skill-to-skill Next line gives way to it (a gate keeps its signing procedure).
   warnings: a rule newer than the artifact's stamp (stamp.since) — not a finding
 
 When the item ticket carries the hold label (read through gh; contract
@@ -422,6 +427,14 @@ def main(argv: list[str]) -> int:
             i = args.index(flag)
             opts[flag] = args[i + 1]
             args = args[:i] + args[i + 2:]
+    if len(args) == 1:  # the item is optional: inferred from the branch, else the only item here (#204)
+        import frontier
+        found, choices = frontier.infer_item(Path(opts.get("--repo", ".")).resolve())
+        if not found:
+            print(f"Which item? {', '.join(choices) if choices else 'none found here'} — "
+                  f"check.py {args[0]} <id>")
+            return 2
+        args.append(found)
     if len(args) != 2:
         print(__doc__)
         return 2
@@ -453,8 +466,28 @@ def main(argv: list[str]) -> int:
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
-    print(json.dumps(r, indent=2, ensure_ascii=False) if as_json else render_text(r))
+    box = _frontier(live, iid, kind or opts.get("--kind")) if r["verdict"] == "PASS" and not opts.get("--ref") else None
+    if box and r.get("kind") != "gate":  # a step's skill-to-skill hop is the frontier's job now
+        r["next"] = [ln for ln in r["next"] if not ln.startswith("Next:")]
+    r["frontier"] = box
+    print(json.dumps(r, indent=2, ensure_ascii=False) if as_json else
+          render_text(r) + (("\n\n" + _frontier_text(box)) if box else ""))
     return 0 if r["verdict"] == "PASS" else 1
+
+
+def _frontier(repo: Path, iid: str, kind: str | None) -> dict | None:
+    """The item's frontier after this check (scripts/frontier.py), or None when it cannot be computed here."""
+    try:
+        import frontier
+        fr = frontier.Frontier(repo, iid, kind).run()
+        return None if fr.get("error") else fr
+    except Exception:  # the check's own result stands; the box is extra
+        return None
+
+
+def _frontier_text(fr: dict) -> str:
+    import frontier
+    return frontier.render(fr)
 
 
 if __name__ == "__main__":
