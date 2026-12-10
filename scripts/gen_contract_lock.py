@@ -27,7 +27,7 @@ def build() -> dict:
     for lane, spec in contract["lanes"].items():
         for name in spec["skills"]:
             skills[name] = {"lane": lane, "outcomes": {}}
-    for name, node in (workflow.get("nodes") or {}).items():
+    for name, node in (contract.get("steps") or workflow.get("nodes") or {}).items():
         if node.get("type") == "skill":
             skills.setdefault(name, {"lane": node.get("lane"), "outcomes": {}})
             skills[name]["outcomes"] = dict(node.get("outcomes") or {})
@@ -66,7 +66,7 @@ def build() -> dict:
                   | gate_rules(contract, name, node)
                   | ({"forge": {k: v for k, v in (node.get("forge") or {}).items()
                                 if k in ("action", "apply_labels", "revise_labels", "requires", "commit_workspace", "sync_board")}} if node.get("forge") else {})
-                  for name, node in (workflow.get("nodes") or {}).items()},
+                  for name, node in (contract.get("steps") or workflow.get("nodes") or {}).items()},
         "gates": contract["gates"],
         "kind_flows": contract["kind_flows"],
         "task_gates": contract["task_gates"],

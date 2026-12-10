@@ -94,9 +94,9 @@ def extend(root: Path) -> None:
         *spec_steps,
         {"block": "gate", "id": "spec", "next": "stop"},
         {"block": "stop", "id": "stop", "reason": "toy-complete"}]}
-    w["nodes"]["toy-step"] = {"type": "skill", "validator": "toy_lint.py", "handoff_from": "toy-record", "lane": "spec",
+    c["steps"]["toy-step"] = {"type": "skill", "validator": "toy_lint.py", "handoff_from": "toy-record", "lane": "spec",
                               "profile": "app", "outcomes": {"pass": "toy-gate", "failed": "stop"}}
-    w["nodes"]["toy-gate"] = {"type": "gate", "forge": {"sync_board": "required"},
+    c["steps"]["toy-gate"] = {"type": "gate", "forge": {"sync_board": "required"},
                               "outcomes": {"pass": "write-tests", "failed": "stop"}}
     cpath.write_text(yaml.safe_dump(c, sort_keys=False))
     wpath.write_text(yaml.safe_dump(w, sort_keys=False))

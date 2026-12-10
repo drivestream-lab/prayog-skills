@@ -645,6 +645,7 @@ def prove_front_doors(errors: list[str]) -> None:
 
 
 def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
+    workflow = {**(workflow or {}), "nodes": contract.get("steps") or (workflow or {}).get("nodes") or {}}
     import graph as _graph
     for _kind, _spec in ((workflow or {}).get("kinds") or {}).items():
         for e in _graph.validate((_spec or {}).get("graph"), contract.get("blocks") or [],
@@ -783,7 +784,7 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         if g not in gates:
             fail(f"github.policy_checks.policy-gate applies to {g!r}, not a gate", errors)
     # escalation (#146): a loop that escalates names an escalation decision kind of its lane
-    for name, n in (workflow.get("nodes") or {}).items():
+    for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items():
         lp = n.get("loop") or {}
         if lp.get("on-exhausted") == "escalate":
             dk = (contract.get("decision_kinds") or {}).get(lp.get("kind")) or {}
@@ -792,7 +793,7 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     # loops (#89): every judge declares its own loop; defaults carry no max-rounds
     for lane, spec in (contract.get("lanes") or {}).items():
         j = spec.get("judge")
-        if j and lane in ("pm", "spec") and not ((workflow.get("nodes") or {}).get(j) or {}).get("loop"):
+        if j and lane in ("pm", "spec") and not ((contract.get("steps") or workflow.get("nodes") or {}).get(j) or {}).get("loop"):
             fail(f"workflow node {j} (judge of {lane}) declares its own loop", errors)
     if "max-rounds" in (contract.get("defaults") or {}) or "max-rounds" in (workflow.get("defaults") or {}):
         fail("defaults carry no max-rounds: every author-judge loop declares its own loop", errors)
@@ -804,7 +805,7 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             fail(f"github.{retired} is retired (policy checks and gates carry it)", errors)
     # handoff_from (#92): every pm / spec step names the artifact carrying its handoff
     arts = set(contract.get("artifacts") or {})
-    for name, n in (workflow.get("nodes") or {}).items():
+    for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items():
         if n.get("type") == "skill" and n.get("lane") in ("pm", "spec"):
             hf = n.get("handoff_from")
             vals = list(hf.values()) if isinstance(hf, dict) else [hf]
@@ -813,19 +814,19 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             if isinstance(hf, dict) and not set(hf) <= set(n.get("outcomes") or {}):
                 fail(f"workflow node {name}: handoff_from keys are its outcomes", errors)
     # validators (check.py): every pm / spec step and the prd / spec gates name one that exists
-    for name, n in (workflow.get("nodes") or {}).items():
+    for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items():
         needs = (n.get("type") == "skill" and n.get("lane") in ("pm", "spec")) or name in ("prd", "spec")
         v = n.get("validator") or ((contract.get("gates") or {}).get(name) or {}).get("script")
         if needs and (not v or not (ROOT / "scripts" / str(v)).is_file()):
             fail(f"workflow node {name} names a validator script that exists (scripts/check.py runs it)", errors)
     # forge actions and the board
     actions = set(contract.get("forge_actions") or [])
-    used = {n["forge"]["action"] for n in (workflow.get("nodes") or {}).values()
+    used = {n["forge"]["action"] for n in (contract.get("steps") or workflow.get("nodes") or {}).values()
             if isinstance(n.get("forge"), dict) and n["forge"].get("action")}
     if not used <= actions:
         fail(f"workflow forge actions {sorted(used - actions)} are not in forge_actions", errors)
     board = contract.get("board") or {}
-    syncing = {name for name, n in (workflow.get("nodes") or {}).items()
+    syncing = {name for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items()
                if isinstance(n.get("forge"), dict) and n["forge"].get("sync_board")}
     if syncing and "sync_board" not in actions:
         fail("steps carry sync_board but forge_actions lacks it", errors)
@@ -1092,6 +1093,12 @@ def main() -> int:
 
     contract = load_yaml(contract_path)
     workflow = load_yaml(workflow_path)
+    # rc.9 flow/rules split: workflow.yaml holds the flow only; step rules live in the contract's `steps`
+    if "nodes" in (workflow or {}):
+        fail("workflow.yaml holds the flow only: move `nodes:` into delivery-contract.yaml `steps:`", errors)
+    if not contract.get("steps"):
+        fail("delivery-contract.yaml has no `steps:` (the step rules)", errors)
+    workflow = {**(workflow or {}), "nodes": contract.get("steps") or {}}
     prove_contract(contract, errors)
     prove_workflow(workflow, errors)
     prove_guide(errors)
@@ -1114,6 +1121,7 @@ def main() -> int:
     print("PASS  artifact lifecycle walk-time vs keep-on-integration vs evidence-off-tree")
     print("PASS  close is sign-gate, no purge command, fold tests into domain-tests")
     print("PASS  lanes, decision ownership, manifest vocabularies, handoff and the lock agree")
+    print("PASS  workflow.yaml is flow only; step rules in the contract; graph v2 grammar valid")
     return 0
 
 

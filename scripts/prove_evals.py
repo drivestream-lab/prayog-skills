@@ -56,7 +56,7 @@ def workflow_skill_meta(workflow: dict) -> dict[str, dict]:
     meta: dict[str, dict] = {
         name: {"produces": [], "role": None} for name in EXPECTED_SKILLS
     }
-    nodes = workflow.get("nodes") or {}
+    nodes = workflow.get("nodes") or yaml.safe_load((ROOT / "delivery-contract.yaml").read_text(encoding="utf-8")).get("steps") or {}
     for name, node in nodes.items():
         if name not in meta or not isinstance(node, dict):
             continue

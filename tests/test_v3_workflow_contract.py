@@ -38,6 +38,8 @@ class V3WorkflowContractTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.contract = yaml.safe_load((ROOT / "delivery-contract.yaml").read_text())
         cls.workflow = yaml.safe_load((ROOT / "workflow.yaml").read_text())
+        # rc.9 flow/rules split: the step rules live in the contract's `steps`
+        cls.workflow["nodes"] = yaml.safe_load((ROOT / "delivery-contract.yaml").read_text())["steps"]
         cls.meta_skills = set(
             yaml.safe_load((ROOT / "profiles" / "meta-pm.yaml").read_text())[
                 "requirements_skills"
