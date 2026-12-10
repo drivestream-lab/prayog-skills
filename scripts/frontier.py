@@ -446,7 +446,7 @@ class Frontier:
                                  "command": f"/{node}", "reason": why, **({"by": claim} if claim else {})})
             return "open"
         for repo in self.repos_for(node, ctx):
-            at = {k: v for k, v in (ctx.get("at") or {}).items() if k in ("task", "wave")}
+            at = {k: v for k, v in (ctx.get("at") or {}).items() if k in ("task", "wave", "contract", "version")}
             if self.after_done(node, repo, at):
                 st, why = "done", ""
             else:
@@ -496,7 +496,7 @@ class Frontier:
                 why_off = pm.optional_gate_off(gid, repo)
             except Exception:
                 why_off = None
-            at = {k: v for k, v in (ctx.get("at") or {}).items() if k in ("task", "wave")}
+            at = {k: v for k, v in (ctx.get("at") or {}).items() if k in ("task", "wave", "contract", "version")}
             if why_off:
                 self.entries.append({"state": "skipped", "type": "gate", "gate": gid, "repo": repo.name,
                                      "instance": self._inst({**ctx, "repo": repo}), "reason": why_off})
