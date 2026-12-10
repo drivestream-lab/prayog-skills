@@ -3076,6 +3076,11 @@
     "integrate": "{kind}/{id}-integrate",
     "lane": "{kind}/{id}-{lane}",
     "contract_lane": "{kind}/{id}-contract-{contract}",
+    "lanes": [
+      "solution",
+      "plan",
+      "ux"
+    ],
     "delete_on_merge": [
       "task",
       "closeout",

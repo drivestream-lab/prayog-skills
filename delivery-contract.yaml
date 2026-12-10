@@ -165,6 +165,7 @@ branches:
   # contract in its provider repo, so lanes and contracts in flight never share a branch
   lane: '{kind}/{id}-{lane}'
   contract_lane: '{kind}/{id}-contract-{contract}'
+  lanes: [solution, plan, ux]   # the {lane} values: lanes whose papers have a branch of their own
   delete_on_merge: [task, closeout, integrate, lane, contract_lane]
 
 # Forge actions: the only side effects a workflow step asks of the forge.
