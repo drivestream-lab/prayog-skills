@@ -153,7 +153,7 @@ repo_roles:
 # (gates.integrate.deletes_after_merge).
 branches:
   roles:
-    integration: { default: develop, accepts: [work, integrate], accepts_shortcut: [task] }
+    integration: { default: develop, accepts: [work, integrate, lane, contract_lane], accepts_shortcut: [task] }
     feature:     { default: 'feature/{id}', accepts: [task, closeout] }
     release:     { default: main, accepts: [integration] }
   work: '{kind}/{id}'
@@ -161,7 +161,11 @@ branches:
   task: '{kind}/{id}-{task}'
   closeout: '{kind}/{id}-W{wave}'
   integrate: '{kind}/{id}-integrate'
-  delete_on_merge: [task, closeout, integrate]
+  # rc.9: the paper pull requests of the solution, plan (and ux) lanes, and one per
+  # contract in its provider repo, so lanes and contracts in flight never share a branch
+  lane: '{kind}/{id}-{lane}'
+  contract_lane: '{kind}/{id}-contract-{contract}'
+  delete_on_merge: [task, closeout, integrate, lane, contract_lane]
 
 # Forge actions: the only side effects a workflow step asks of the forge.
 # Each runs from a pin (an external-action step, or a step's `forge:` policy)

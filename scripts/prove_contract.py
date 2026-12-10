@@ -44,7 +44,7 @@ PENDING = {
     "scripts": set(),
 }
 RETIRED = ("build-wave", "review-code", "wave-pr-action")
-BRANCH_KINDS = {"work", "feature", "task", "closeout", "integrate", "integration"}
+BRANCH_KINDS = {"work", "feature", "task", "closeout", "integrate", "integration", "lane", "contract_lane"}
 FLOWS = {"feature", "shortcut", "shortcut-if-single-task", "none"}
 TASK_NEEDS = {"verified", "approval", "code-owner-approval"}
 EXPECTED_KINDS = (
