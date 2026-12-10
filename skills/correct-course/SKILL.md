@@ -1,0 +1,69 @@
+---
+name: correct-course
+description: >-
+  One entry for a change found mid-way: a repo the impact missed, a contract
+  that must change, a spec that cannot be built as written, a blocker, or work
+  that belongs to another kind. Asks what changed, routes it to the right
+  question kind and owner, and says which lane reopens. Use in any repo, at
+  any step. One skill for a person and an agent.
+disable-model-invocation: true
+---
+
+# Correct course
+
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
+## Job
+
+People should not need to know the question kinds to raise a change. Ask
+**what changed**, then route it: the right kind, the right owner, the lane
+that reopens. Never decide the change yourself — it is the owner's call.
+
+## Start
+
+Follow `prayog-skills/references/next-step.md` § Start (the item comes from where
+you are). No claim: this skill opens a question, it does not do a step.
+
+## Route
+
+| What changed | Question kind → owner | What reopens |
+|---|---|---|
+| a repo the impact map missed (or included for nothing) | `impact` → tech lead (solution) | an impact amendment at meta: `/map-impact` adds the repo with evidence, the solution owner re-signs; repos in flight are untouched |
+| a contract must change (a field, a version, breaking) | `contract-scope` → the provider's tech lead | `/write-contract` in the provider repo; its consumers re-sign the contract gate |
+| the spec cannot be built as written | `spec-change` → the repo's tech lead | the spec lane in that repo |
+| the cross-repo order no longer works | `plan-order` → the tech leads involved | `/plan-build` at meta |
+| something blocks the work | `blocked` → the kind's owner | nothing until it is answered |
+| the work is another kind (it is a bug, not an enhancement) | `reclassify` → the product manager | triage |
+
+## Sequence
+
+1. Ask the person (or read from the finding) what changed, in one sentence.
+2. Pick the row above. If two fit, ask which.
+3. Raise the question through `prayog-skills/references/question-message.md`
+   (scenario, options, recommendation), recorded in the log of the lane that
+   reopens; it mentions the owner's team.
+4. Stop. End with the NEXT box (`frontier.py`): the item now shows the question
+   as blocking, and who answers it.
+
+## Stamp
+
+| Field | Value |
+|---|---|
+| contract-version | 3 |
+| skill | correct-course |
+| skill-version | 3.0.0-rc.9 |
+| kind | the item's kind |
+| repo | `owner/name` of this repo |
+| role | the role you act in |
+| lane | ops (from `delivery-contract.yaml` lanes) |
+| act | triage |
+| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+
+## NON-NEGOTIABLE
+
+1. Route; never decide the change.
+2. One question per change, to its owner, in the reopening lane's log.
+3. Same skill for a person and an agent.
