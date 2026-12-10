@@ -157,3 +157,20 @@ class LaneBranch(unittest.TestCase):
         git(self.meta, "switch", "-q", "-c", f"initiative/{ID}-solution")
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(self.claim.main(["map-impact", "--repo", str(self.meta)]), 0)
+
+
+class InFlight(unittest.TestCase):
+    def test_a_paper_on_its_lane_branch_shows_as_in_progress_there(self):
+        with tempfile.TemporaryDirectory() as d:
+            meta = repo(Path(d), "tst-meta", {"config/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
+            repo(Path(d), "tst-api", {"README.md": "x"})
+            repo(Path(d), "tst-web", {"README.md": "x"})
+            git(meta, "switch", "-q", "-c", f"initiative/{ID}-solution")
+            (meta / "docs/impact").mkdir()
+            (meta / f"docs/impact/{ID}.md").write_text("x")
+            git(meta, "add", "-A")
+            git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "impact")
+            git(meta, "switch", "-q", "develop")
+            box = frontier.render(frontier.Frontier(meta, ID).run())
+            self.assertIn(f"↪ /map-impact", box)
+            self.assertIn(f"git switch initiative/{ID}-solution", box)

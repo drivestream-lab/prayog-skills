@@ -34,7 +34,7 @@ import graph                      # noqa: E402
 import prayog_manifest as pm      # noqa: E402
 
 SCHEMA = 1
-ICON = {"runnable": "▶", "taken": "⧗", "blocked": "?", "stale": "⟳", "waiting": "⏸", "skipped": "–", "done": "✓"}
+ICON = {"runnable": "▶", "elsewhere": "↪", "taken": "⧗", "blocked": "?", "stale": "⟳", "waiting": "⏸", "skipped": "–", "done": "✓"}
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -212,7 +212,29 @@ class Frontier:
     def lane_skipped(self, lane: str) -> bool:
         return any(e["state"] == "skipped" and e.get("lane") == lane for e in self.entries)
 
-    def step_state(self, node: str, repo: Path, at: dict) -> tuple[str, str]:
+    def on_lane_branch(self, node: str, repo: Path, contract: str | None) -> str | None:
+        """The lane branch (not checked out here) that already holds this step's paper: work in flight there.
+        The checkout only shows its own branch; without this a step done on its lane branch looks undone."""
+        import claim
+        br = claim.lane_branch(node, self.iid, self.kind, contract)
+        if not br or _git(repo, "branch", "--show-current") == br:
+            return None
+        ref = next((r for r in (br, f"origin/{br}") if _git(repo, "rev-parse", "--verify", "-q", r)), None)
+        if not ref:
+            return None
+        hf = (self.c["nodes"].get(node) or {}).get("handoff_from")
+        arts = set(hf.values()) if isinstance(hf, dict) else {hf}
+        tree = self.p.tree(repo, ref)
+        for a in arts:
+            tpl = str(self.c["artifacts"][a]["path"]).replace("{id}", self.iid)
+            if contract:
+                tpl = tpl.replace("{contract}", contract)
+            rx = re.compile("^" + re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(tpl)) + "$")
+            if any(rx.match(f) for f in tree):
+                return br
+        return None
+
+    def step_state(self, node: str, repo: Path, at: dict, contract: str | None = None) -> tuple[str, str]:
         import check
         if not (self.c["nodes"].get(node) or {}).get("handoff_from"):
             return "runnable", ""  # a step that leaves no artifact of its own: done once a later gate is
@@ -220,6 +242,9 @@ class Frontier:
         if problem:
             return "blocked", problem
         if not path:
+            br = self.on_lane_branch(node, repo, contract)
+            if br:
+                return "elsewhere", f"in progress on {br} — git switch {br}"
             return "runnable", ""
         qs = self.open_questions(node, repo)
         if qs:
@@ -427,7 +452,7 @@ class Frontier:
             if self.after_done(node, repo, at):
                 st, why = "done", ""
             else:
-                st, why = self.step_state(node, repo, at)
+                st, why = self.step_state(node, repo, at, (ctx.get("at") or {}).get("contract"))
             claim = _git(repo, "config", "--get", f"prayog.claim.{self.iid}.{node}") if st == "runnable" else ""
             e = {"state": "taken" if claim else st, "type": "step", "step": node,
                  "lane": (self.c["nodes"].get(node) or {}).get("lane"), "repo": repo.name,
@@ -501,7 +526,7 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
     fr = dict(fr, entries=[dict(e, state="runnable", reason="your claim") if e["state"] == "taken" and me and
                            e.get("by") == me else e for e in fr["entries"]])
     lines = [f"NEXT — {fr['item']} ({fr['kind']})" + ("  ✓ complete" if fr["done"] else "")]
-    order = ["stale", "runnable", "blocked", "taken", "skipped"] + (["waiting"] if full else [])
+    order = ["stale", "runnable", "elsewhere", "blocked", "taken", "skipped"] + (["waiting"] if full else [])
     for st in order:
         for e in [x for x in fr["entries"] if x["state"] == st]:
             where = f"in {e['repo']}" if e.get("repo") else ""
@@ -510,7 +535,7 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
             label = _name(e) + (f" ({inst})" if inst else "")
             tail = {"runnable": (f"signer: {e.get('who')}" if e.get("gate") else "") +
                                 (f"  {e['reason']}" if e.get("reason") else ""),
-                    "taken": f"taken by {e.get('by')}", "blocked": e.get("reason", ""),
+                    "taken": f"taken by {e.get('by')}", "blocked": e.get("reason", ""), "elsewhere": e.get("reason", ""),
                     "waiting": e.get("reason", ""), "skipped": e.get("reason", ""), "stale": e.get("reason", "")}[st]
             lines.append(f"  {ICON[st]} {label:<42} {where:<18} {tail}".rstrip())
     waiting = [x for x in fr["entries"] if x["state"] == "waiting"]
