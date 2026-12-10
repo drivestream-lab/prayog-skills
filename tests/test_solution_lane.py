@@ -156,3 +156,16 @@ class SpecLaneReads(unittest.TestCase):
         reads = ["../tst-meta/docs/solution/INIT-TST-001.md", "../tst-meta/docs/contracts/ledger.yaml",
                  "contracts/CTR-01/v1/contract.md", "../tst-api/contracts/CTR-02/v1/openapi.yaml"]
         self.assertEqual(pm.read_scope(reads, pm.DESIGN_READS, "INIT-TST-001"), [])
+
+
+class RepoLayout(unittest.TestCase):
+    def test_the_repos_own_source_roots_override_the_stack_default(self):
+        import tempfile
+        import prayog_manifest as pm
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / ".harness").mkdir()
+            (Path(d) / ".harness" / "profile.yaml").write_text(
+                "profile: python-backend\nlayout:\n  source_roots:\n    - notify/\n")
+            got = pm.layout(Path(d))
+            self.assertEqual(got["source_roots"], ["notify/"])
+            self.assertIn("adr_dir", got)  # the rest from the stack default

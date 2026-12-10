@@ -448,20 +448,17 @@ def run_main(argv: list[str], lint, doc: str, after_pass=None) -> int:
 # --- service repos (spec lane) ----------------------------------------------
 
 def layout(repo: Path) -> dict:
-    """The repo's profile layout (source_roots, adr_dir, …) from the lock.
-
-    The profile name is the `profile:` key launchpad writes at the top of
-    .harness/profile.yaml; the layout itself comes from the lock, never from
-    parsing YAML here.
-    """
+    """The repo's profile layout (source_roots, adr_dir, …): the stack's defaults from the lock (by the
+    `profile:` key launchpad writes in .harness/profile.yaml), overridden by the repo's own `layout:` there —
+    a repo whose code is not under the stack default (src/) declares where it is."""
     prof = repo / ".harness" / "profile.yaml"
-    name = None
-    if prof.is_file():
-        for line in prof.read_text(encoding="utf-8").splitlines():
-            if line.startswith("profile:"):
-                name = line.split(":", 1)[1].strip()
-                break
-    return dict(contract()["profiles"].get(name or "", {}))
+    if not prof.is_file():
+        return {}
+    import miniyaml
+    doc = miniyaml.load_file(prof) or {}
+    base = dict(contract()["profiles"].get(str(doc.get("profile") or ""), {}))
+    own = doc.get("layout") if isinstance(doc.get("layout"), dict) else {}
+    return {**base, **own}
 
 
 def approved_prd(repo: Path, iid: str) -> Path | None:
