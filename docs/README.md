@@ -51,7 +51,7 @@ walks a toy of each through every tool.
 1. In `delivery-contract.yaml` `artifacts`, declare what the step writes: `role`,
    `path` (built from `{id}`; `{n}`, `{task}`, `{wave}` for several per item),
    `lifecycle` and `drop-at` (the gate id that drops it, or a step drop point).
-2. In `workflow.yaml` `nodes`, add the step: `type: skill`, `lane`, `validator`
+2. In `delivery-contract.yaml` `steps`, add the step (workflow.yaml holds the flow only): `type: skill`, `lane`, `validator`
    (a script in `scripts/` with `lint(path) -> [findings]`, and optionally
    `after_pass(path)`, a `gate` keyword for its check inside a gate's walk, and
    `record(path, item, repo, checks)` for the walk record), `handoff_from` (the
@@ -65,7 +65,7 @@ walks a toy of each through every tool.
    `decider_from`), `repo_role`, `merge`, `signs`, `upstream`, `script`,
    `enforced_by`, `labels`, `profiles`.
 2. Point artifacts' `drop-at` at the gate id. The drop list is derived from them.
-3. In `workflow.yaml`, add a `nodes.<gate>` entry with `type: gate`, `outcomes`
+3. In `delivery-contract.yaml`, add a `steps.<gate>` entry with `type: gate`, `outcomes`
    and `forge`. Put it on a kind graph as `{block: gate, id: <gate>}`.
 4. Write a script only for the judgement the walk and the signed artifacts do
    not cover: `gate(item, kind, repo, gate) -> [refusals]`. It never computes
