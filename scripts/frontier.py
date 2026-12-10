@@ -58,15 +58,13 @@ class Programme:
         return "meta" if repo == self.meta else "service"
 
     def config(self, prefix: str) -> dict:
-        """config/<prefix>-*.yaml in the meta repo (PyYAML when present; {} without it or the file)."""
+        """config/<prefix>-*.yaml in the meta repo ({} without the file; an unreadable file is an error, never
+        an empty config — that would make the frontier skip what the config switches on)."""
         files = sorted((self.meta / "config").glob(f"{prefix}-*.yaml")) if self.meta else []
         if not files:
             return {}
-        try:
-            import yaml
-            return yaml.safe_load(files[0].read_text(encoding="utf-8")) or {}
-        except Exception:
-            return {}
+        import miniyaml
+        return miniyaml.load_file(files[0]) or {}
 
     def service_names(self) -> list[str]:
         cat = (self.config("service-catalog").get("services") or {})

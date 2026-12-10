@@ -53,12 +53,9 @@ def ledger_claims(meta: Path) -> list[dict]:
     p = meta / "docs" / "contracts" / "ledger.yaml"
     if not p.is_file():
         return []
-    try:
-        import yaml
-        data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-        return [c for c in data.get("claims") or [] if isinstance(c, dict)]
-    except ImportError:  # pragma: no cover
-        return []
+    import miniyaml  # never [] for an unreadable ledger: that reads as "nothing claimed" (missing-claim)
+    data = miniyaml.load_file(p) or {}
+    return [c for c in data.get("claims") or [] if isinstance(c, dict)]
 
 
 def lint(path: Path) -> list[str]:

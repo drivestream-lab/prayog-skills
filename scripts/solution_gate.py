@@ -33,11 +33,8 @@ def catalog_consumers(meta: Path) -> dict[str, set[str]]:
     files = sorted((meta / "config").glob("service-catalog-*.yaml"))
     if not files:
         return {}
-    try:
-        import yaml
-        cat = (yaml.safe_load(files[0].read_text(encoding="utf-8")) or {}).get("services") or {}
-    except ImportError:  # pragma: no cover
-        return {}
+    import miniyaml  # never {} for an unreadable catalog: that would skip unasked-consumer (fail open)
+    cat = (miniyaml.load_file(files[0]) or {}).get("services") or {}
     out: dict[str, set[str]] = {}
     for name, s in cat.items():
         for api in (s or {}).get("consumesApis") or []:
