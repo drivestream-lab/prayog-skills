@@ -36,12 +36,13 @@ def _git(repo: Path, *a: str) -> tuple[int, str]:
     return r.returncode, r.stdout.strip()
 
 
-def key(iid: str, step: str) -> str:
-    return f"prayog.claim.{iid}.{step}"
+def key(iid: str, step: str, inst: str | None = None) -> str:
+    """One claim per step — per contract for a contract step (two contracts of one repo are two claims)."""
+    return f"prayog.claim.{iid}.{step}" + (f".{inst}" if inst else "")
 
 
-def holder(repo: Path, iid: str, step: str) -> str | None:
-    rc, out = _git(repo, "config", "--get", key(iid, step))
+def holder(repo: Path, iid: str, step: str, inst: str | None = None) -> str | None:
+    rc, out = _git(repo, "config", "--get", key(iid, step, inst))
     return out if rc == 0 and out else None
 
 
@@ -49,17 +50,17 @@ def me(repo: Path) -> str:
     return _git(repo, "config", "user.name")[1] or "unknown"
 
 
-def claim(repo: Path, iid: str, step: str) -> tuple[bool, str]:
-    who, mine = holder(repo, iid, step), me(repo)
+def claim(repo: Path, iid: str, step: str, inst: str | None = None) -> tuple[bool, str]:
+    who, mine = holder(repo, iid, step, inst), me(repo)
     if who and who != mine:
         return False, (f"taken by {who}: /{step} for {iid} in {repo.name} — ask {who}, or release a stale claim "
                        f"with `claim.py {step} {iid} --release`")
-    _git(repo, "config", key(iid, step), mine)
+    _git(repo, "config", key(iid, step, inst), mine)
     return True, f"claimed /{step} for {iid} in {repo.name} ({mine})"
 
 
-def release(repo: Path, iid: str, step: str) -> str:
-    _git(repo, "config", "--unset", key(iid, step))
+def release(repo: Path, iid: str, step: str, inst: str | None = None) -> str:
+    _git(repo, "config", "--unset", key(iid, step, inst))
     return f"released /{step} for {iid} in {repo.name}"
 
 
@@ -90,7 +91,8 @@ def protected(repo: Path) -> set[str]:
 
 
 def main(argv: list[str]) -> int:
-    args = [a for a in argv if not a.startswith("--")]
+    contract = argv[argv.index("--contract") + 1] if "--contract" in argv else None
+    args = [a for a in argv if not a.startswith("--") and a != contract]
     repo = Path(argv[argv.index("--repo") + 1]).resolve() if "--repo" in argv else Path(".").resolve()
     if "--repo" in argv:
         args = [a for a in args if a != argv[argv.index("--repo") + 1]]
@@ -106,14 +108,11 @@ def main(argv: list[str]) -> int:
             print(f"Which item? {', '.join(choices) if choices else 'none found here'} — claim.py {step} <id>")
             return 2
     if "--who" in argv:
-        print(holder(repo, iid, step) or "unclaimed")
+        print(holder(repo, iid, step, contract) or "unclaimed")
         return 0
     if "--release" in argv:
-        print(release(repo, iid, step))
+        print(release(repo, iid, step, contract))
         return 0
-    contract = argv[argv.index("--contract") + 1] if "--contract" in argv else None
-    if contract:
-        args = [a for a in args if a != contract]
     import frontier
     kind = frontier.Frontier(repo, iid).run().get("kind") or "initiative"
     want = lane_branch(step, iid, kind, contract)
@@ -123,7 +122,7 @@ def main(argv: list[str]) -> int:
         print(f"REFUSED  on {here}: /{step} papers go on {want} (their pull request), never straight to {here} — "
               f"git switch {'' if exists else '-c '}{want}, then claim again")
         return 1
-    ok, msg = claim(repo, iid, step)
+    ok, msg = claim(repo, iid, step, contract)
     if ok and want and here != want:
         msg += f" — note: this lane's branch is {want}; you are on {here}"
     print(msg if ok else f"REFUSED  {msg}")

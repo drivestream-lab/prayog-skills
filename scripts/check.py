@@ -490,7 +490,7 @@ def main(argv: list[str]) -> int:
             shutil.rmtree(tmp, ignore_errors=True)
     if r["verdict"] == "PASS" and not opts.get("--ref") and r.get("kind") != "gate":
         import claim  # the step is done: its claim is released (#204)
-        claim.release(live, iid, node)
+        claim.release(live, iid, node, opts.get("--contract") or _from_branch(live, iid, "contract"))
     box = _frontier(live, iid, kind or opts.get("--kind")) if r["verdict"] == "PASS" and not opts.get("--ref") else None
     if box and r.get("kind") != "gate":  # a step's skill-to-skill hop is the frontier's job now
         r["next"] = [ln for ln in r["next"] if not ln.startswith("Next:")]

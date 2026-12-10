@@ -1232,8 +1232,15 @@ def artifact_files(art: str, iid: str, repo: Path) -> list[str]:
     """Repo-relative paths of the item's instances of an artifact that exist ({n}/{task}/{wave}: every match).
     A repo-level artifact (a layout folder, e.g. an ADR) is never globbed; see signed_paths."""
     tpl = str(contract()["artifacts"][art]["path"])
-    if not item_scoped(art) or any(m.group(1) in _layout_keys() for m in PLACEHOLDER.finditer(tpl)):
+    if any(m.group(1) in _layout_keys() for m in PLACEHOLDER.finditer(tpl)):
         return []
+    if not item_scoped(art):
+        if "{contract}" not in tpl:
+            return []
+        # a contract version is keyed by contract, not item: the item's are those whose manifest names it
+        hits = sorted(repo.glob(PLACEHOLDER.sub("*", tpl)))
+        return [h.relative_to(repo).as_posix() for h in hits
+                if h.is_file() and str(artifact_doc(h).get("item") or "") == iid]
     pattern = PLACEHOLDER.sub(lambda m: iid if m.group(1) == "id" else "*", tpl).rstrip("/")
     hits = sorted(repo.glob(pattern)) if "*" in pattern else [repo / pattern]
     out = []

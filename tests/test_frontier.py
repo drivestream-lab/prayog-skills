@@ -174,3 +174,26 @@ class InFlight(unittest.TestCase):
             box = frontier.render(frontier.Frontier(meta, ID).run())
             self.assertIn(f"↪ /map-impact", box)
             self.assertIn(f"git switch initiative/{ID}-solution", box)
+
+
+class ContractClaims(unittest.TestCase):
+    def test_two_contracts_in_one_repo_are_two_claims(self):
+        import claim
+        with tempfile.TemporaryDirectory() as d:
+            r = repo(Path(d), "tst-api", {"README.md": "x"})
+            self.assertTrue(claim.claim(r, ID, "write-contract", "CTR-02")[0])
+            git(r, "config", "user.name", "someone-else")
+            self.assertTrue(claim.claim(r, ID, "write-contract", "CTR-03")[0])
+            self.assertFalse(claim.claim(r, ID, "write-contract", "CTR-02")[0])
+
+
+class ContractFiles(unittest.TestCase):
+    def test_a_contract_version_belongs_to_the_item_its_manifest_names(self):
+        import prayog_manifest as pm
+        with tempfile.TemporaryDirectory() as d:
+            r = Path(d)
+            for c, item in (("CTR-01", ID), ("CTR-02", "INIT-TST-009")):
+                p = r / "contracts" / c / "v1" / "contract.md"
+                p.parent.mkdir(parents=True)
+                p.write_text(f'# x\n\n## manifest\n\n```json\n{{"item": "{item}", "contract": "{c}"}}\n```\n')
+            self.assertEqual(pm.artifact_files("contract", ID, r), ["contracts/CTR-01/v1/contract.md"])

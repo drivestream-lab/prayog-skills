@@ -451,7 +451,9 @@ class Frontier:
                 st, why = "done", ""
             else:
                 st, why = self.step_state(node, repo, at, (ctx.get("at") or {}).get("contract"))
-            claim = _git(repo, "config", "--get", f"prayog.claim.{self.iid}.{node}") if st == "runnable" else ""
+            inst = (ctx.get("at") or {}).get("contract")
+            claim = _git(repo, "config", "--get", f"prayog.claim.{self.iid}.{node}" + (f".{inst}" if inst else "")) \
+                if st == "runnable" else ""
             e = {"state": "taken" if claim else st, "type": "step", "step": node,
                  "lane": (self.c["nodes"].get(node) or {}).get("lane"), "repo": repo.name,
                  "instance": self._inst({**ctx, "repo": repo}), "command": f"/{node}"}
