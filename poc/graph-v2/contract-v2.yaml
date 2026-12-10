@@ -1,0 +1,98 @@
+# PoC graph v2 — the RULES only (what must be true, and who may do it).
+# The flow is workflow-v2.yaml. Everything a check enforces is a field here.
+apiVersion: prayog/v2-poc
+kind: DeliveryContract
+id: sdd-delivery-poc
+
+# Lanes: the skills each lane needs installed. `provisioned` = declared and
+# off: governance may enable it only once its skills are installed.
+lanes:
+  pm:       {skills: [write-prd]}
+  ux:       {skills: [design-ux], status: provisioned}
+  solution: {skills: [map-impact, write-solution]}
+  contract: {skills: [write-contract]}
+  spec:     {skills: [write-spec]}
+  plan:     {skills: [plan-build]}
+
+# Conditions a graph may use in `when:`. A fixed vocabulary; each is computed
+# by the engine from files (catalog, governance, artifacts). Unknown → refused.
+conditions:
+  lanes.ux.enabled:      governance lanes.ux.enabled is true
+  catalog.services_gt_1: the catalog lists more than one service repo
+  solution.has_contracts: the signed solution names at least one contract
+
+# Instance sources a `parallel from:` may name.
+sources:
+  solution.contracts: {artifact: solution, field: contracts, key: id}
+  impact.in:          {artifact: impact, field: repos, key: repo, select: in}
+
+# Artifacts: where each lives. repo: meta | provider (of the contract
+# instance) | instance (the repo instance). Paths take {id} {contract}
+# {version} {repo}.
+artifacts:
+  prd:      {repo: meta,     path: "docs/prd/{id}.md"}
+  ux:       {repo: meta,     path: "docs/ux/{id}.md",       evidence: figma}
+  impact:   {repo: meta,     path: "docs/impact/{id}.md",   evidence: workspace}
+  solution: {repo: meta,     path: "docs/solution/{id}.md"}
+  contract: {repo: provider, path: "contracts/{contract}/v{version}/contract.md"}
+  spec:     {repo: instance, path: "docs/spec/{id}/spec.md"}
+  plan:     {repo: meta,     path: "docs/plan/{id}.md"}
+
+# Records (state). All JSON/YAML; FORMATS.md has their fields.
+records:
+  receipt:  {repo: gate,  path: "docs/receipts/{id}/{gate}{instance}.json"}
+  skip:     {repo: meta,  path: "docs/skips/{id}/{lane}.json"}
+  question: {repo: meta,  path: "docs/questions/{id}.yaml"}
+
+# Gates. at: where the gate lives (meta | provider | instance).
+# signers: teams that must each sign; `owner:provider`, `owner:consumers`,
+# `owner:instance` resolve through the catalog. upstream: gates whose signed
+# artifacts this gate's receipt pins (staleness); `@related` = the contract
+# instances the repo provides or consumes, `@covered` = the instances the
+# plan covers.
+gates:
+  prd:      {at: meta,     signs: [prd],            signers: [intent-decider],                    upstream: []}
+  ux:       {at: meta,     signs: [ux],             signers: [design-decider],                    upstream: [prd]}
+  solution: {at: meta,     signs: [impact, solution], signers: [design-decider],                  upstream: [prd]}
+  contract: {at: provider, signs: [contract],       signers: [owner:provider, owner:consumers],  upstream: [solution]}
+  spec:     {at: instance, signs: [spec],           signers: [owner:instance],                    upstream: [solution, contract@related, ux@if-ran]}
+  plan:     {at: meta,     signs: [plan],           signers: [release-decider],                   upstream: [spec@covered]}
+
+# Branches. The PM lane keeps rc.8's work branch; other lanes get their own,
+# so parallel lanes in one repo never collide. A lane branch is also the claim.
+branches:
+  work:          "{kind}/{id}"
+  lane:          "{kind}/{id}-{lane}"
+  lane_instance: "{kind}/{id}-{lane}-{instance}"
+  pm_lane: work
+
+# Autonomy: which identity types may perform an act.
+autonomy:
+  author: [human, agent]
+  answer: [human]                       # owner questions
+  sign:
+    prd: [human]
+    ux: [human]
+    solution: [human]
+    contract: [human]
+    spec: [human, agent]
+    plan: [human]
+
+# Independence: the author of a gate's signed artifacts never signs it.
+independence: {signer_not_author: true}
+
+# Evidence: what a step's artifact must cite, and how the engine re-checks it
+# without the agent or any MCP (layer 4).
+evidence:
+  workspace:
+    fields: [source, at, path, line, quote]
+    verifier: git        # git cat-file <commit>:<path>; line contains quote; commit on develop
+  figma:
+    fields: [source, file, node, version, states]
+    verifier: figma-rest # GET /v1/files/{file}/nodes?ids={node}&version={version}; state frames present
+
+# Identities (simulated in the PoC; GitHub logins in rc.9).
+identities:
+  nikd10x:       {type: human, teams: [intent-decider, design-decider, release-decider, web-design, billing-design]}
+  poc-architect: {type: human, teams: [design-decider, api-design, notify-design, data-design]}
+  agent-1:       {type: agent, teams: [intent-decider, design-decider, release-decider, web-design, billing-design, api-design, notify-design, data-design]}

@@ -1,0 +1,27 @@
+# PoC scenario data for the stub skills (content, not rules).
+item: INIT-POC-001
+title: Mark an item bought, and tell the flatmates
+requirements:
+  REQ-03: a member marks an item bought; everyone sees who and when
+  REQ-21: flatmates are notified when an item is bought
+# /map-impact (scripted mode): the first matching pattern per repo decides.
+search:
+  - {pattern: 'bus.emit("item.bought"', verdict: in, why: "REQ-03: emits the bought event"}
+  - {pattern: '@subscribe("item.bought")', verdict: in, why: "REQ-21: notifies flatmates when an item is bought"}
+  - {pattern: '/bought', verdict: in, why: "REQ-03: the mark-bought screen calls the api"}
+  - pattern: '@subscribe("item.*")'
+    verdict: maybe
+    why: subscribes to every item event
+    question: {question: "Is poc-analytics in? It subscribes to item.* events.", options: {A: in, B: out},
+               recommendation: B, why: "it only counts events; REQ-03 does not change what it counts",
+               owner_team: design-decider}
+contracts:
+  - {id: CTR-01, type: api, provider: poc-api, consumers: [poc-web], version: 2, breaking: false,
+     fields: ["POST /items/{id}/bought → {id, name, bought_by, bought_at}"]}
+  - {id: CTR-05, type: event, provider: poc-notify, consumers: [poc-web], version: 1, breaking: false,
+     fields: ["notification {item_id, bought_by, at}"]}
+figma:
+  file: FfpSKiAIyWTjqrzaHKi0ih
+  node: "1:6"
+  screen: mark-bought
+  states: [default, empty, loading, error]

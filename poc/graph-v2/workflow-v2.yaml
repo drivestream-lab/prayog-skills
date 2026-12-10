@@ -1,0 +1,67 @@
+# PoC graph v2 — the FLOW only (what can happen, in what order).
+# Every rule (who signs, where a gate lives, what it checks, paths, autonomy,
+# conditions, evidence) is in contract-v2.yaml. There is no `nodes:` section:
+# a step's outcomes are derived from this graph.
+#
+# Blocks:
+#   step | review   one skill; `produces` names a contract artifact
+#   gate            a gate id (its rules: contract gates.<id>)
+#   fork            different branches, each a lane; `join: all`
+#   parallel        the same body per instance; `of` names the instance kind,
+#                   `from` the artifact field listing the instances,
+#                   `join: all | each | incremental`
+#   loop            the same body per instance, one at a time (rc.8 waves)
+#   stop            the end
+# `when:` (any fork branch or block) names a condition from contract
+# `conditions` — a fixed vocabulary, computed by scripts from files.
+apiVersion: prayog/v2-poc
+kind: SkillWorkflow
+id: sdd-delivery-poc
+
+kinds:
+  initiative:
+    graph:
+      - {block: step, skill: write-prd, lane: pm, produces: prd}
+      - {block: gate, id: prd, lane: pm}
+
+      - block: fork
+        id: design
+        join: all
+        branches:
+          - lane: ux
+            when: lanes.ux.enabled
+            body:
+              - {block: step, skill: design-ux, produces: ux}
+              - {block: gate, id: ux}
+          - lane: solution
+            when: catalog.services_gt_1
+            body:
+              - {block: review, skill: map-impact, produces: impact}
+              - {block: step, skill: write-solution, produces: solution}
+              - {block: gate, id: solution}
+
+      - block: parallel
+        id: contracts
+        lane: contract
+        of: contract
+        from: solution.contracts
+        when: solution.has_contracts
+        join: each
+        body:
+          - {block: step, skill: write-contract, produces: contract}
+          - {block: gate, id: contract}
+
+      - block: parallel
+        id: per-repo
+        lane: spec
+        of: repo
+        from: impact.in
+        join: incremental
+        needs: {each: contracts, match: [provider, consumers]}
+        body:
+          - {block: step, skill: write-spec, produces: spec}
+          - {block: gate, id: spec}
+
+      - {block: step, skill: plan-build, lane: plan, produces: plan, covers: per-repo}
+      - {block: gate, id: plan, lane: plan}
+      - {block: stop, id: done}
