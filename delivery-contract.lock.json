@@ -2843,7 +2843,8 @@
         "namespace": "product",
         "minted_by": "write-prd",
         "lives_in": "prd",
-        "manifest_key": "contracts"
+        "manifest_key": "contracts",
+        "format": "CTR-{nn}"
       },
       "OPQ": {
         "name": "open question",

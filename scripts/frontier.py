@@ -77,11 +77,12 @@ class Programme:
         return d if (d / ".git").exists() else None
 
     def integration(self, repo: Path) -> str:
-        head = _git(repo, "symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD")
-        for ref in ([head] if head else []) + ["origin/develop", "develop", "origin/main", "main"]:
+        """The programme's integration branch (governance policy.integration_branch), else the contract's."""
+        named = str((self.config("governance").get("policy") or {}).get("integration_branch") or "")
+        for ref in ([f"origin/{named}", named] if named else []):
             if _git(repo, "rev-parse", "--verify", "-q", ref):
                 return ref
-        return "HEAD"
+        return pm.integration_ref(repo)
 
     def tree(self, repo: Path, ref: str) -> set[str]:
         key = (str(repo), ref)

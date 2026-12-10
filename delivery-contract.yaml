@@ -25,7 +25,7 @@ ids:
     CAP: { name: capability,       namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: caps }
     REQ: { name: requirement,      namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: reqs }
     JRN: { name: journey,          namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: journeys }
-    CTR: { name: contract,         namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: contracts }
+    CTR: { name: contract,         namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: contracts, format: 'CTR-{nn}' }
     OPQ: { name: open question,    namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: open_questions }
     ASM: { name: assumption,       namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: assumptions }
     PDC: { name: product decision, namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: decisions }

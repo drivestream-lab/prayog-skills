@@ -34,7 +34,7 @@ import prayog_manifest as pm  # noqa: E402
 
 SKILL = "write-solution"
 TYPES = ("api", "event", "schema", "library")
-CTR = re.compile(r"^CTR-\d+$")
+CTR = pm.id_regex("CTR")
 MAX_LINES = 120
 
 

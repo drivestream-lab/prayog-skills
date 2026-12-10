@@ -67,7 +67,7 @@ def lint(path: Path) -> list[str]:
     m, why = pm.manifest(text)
     if m is None:
         return errs + [f"bad-manifest: {why}"]
-    ok = (re.fullmatch(r"CTR-\d+", str(m.get("contract"))) and isinstance(m.get("version"), int)
+    ok = (pm.id_regex("CTR").match(str(m.get("contract"))) and isinstance(m.get("version"), int)
           and m.get("type") in TYPES and m.get("provider") and isinstance(m.get("consumers"), list)
           and isinstance(m.get("fields"), list) and m.get("fields") and isinstance(m.get("breaking"), bool))
     if not ok:

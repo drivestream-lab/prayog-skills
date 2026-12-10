@@ -52,6 +52,30 @@ def _artifact_ids() -> dict:
     return contract()["ids"]["artifact"]
 
 
+def id_regex(prefix: str) -> re.Pattern:
+    """An artifact id's pattern from its registered format (ids.artifact.<prefix>.format): {nn} is two or more
+    digits, any other placeholder digits — never a pattern written into a script."""
+    fmt = str(_artifact_ids()[prefix].get("format") or prefix + "-{nn}")
+    rx = "".join(re.escape(p) if i % 2 == 0 else (r"\d{2,}" if p == "nn" else r"\d+")
+                 for i, p in enumerate(PLACEHOLDER.split(fmt)))
+    return re.compile(f"^{rx}$")
+
+
+def integration_ref(repo: Path) -> str:
+    """The repo's integration branch as a ref: origin/HEAD when set, else the contract's integration and release
+    role defaults (origin/ first). HEAD when none exists."""
+    import subprocess
+    def ok(*a: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
+    head = ok("symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD").stdout.strip()
+    roles = contract()["branches"]["roles"]
+    names = [str(roles[r]["default"]) for r in ("integration", "release") if r in roles]
+    for ref in ([head] if head else []) + [x for n in names for x in (f"origin/{n}", n)]:
+        if ok("rev-parse", "--verify", "-q", ref).returncode == 0:
+            return ref
+    return "HEAD"
+
+
 def id_name(token: str) -> str | None:
     """The registry name of an artifact id (`CTR-03` → contract)."""
     a = _artifact_ids().get(token.split("-", 1)[0])

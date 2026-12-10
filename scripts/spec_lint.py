@@ -199,7 +199,7 @@ def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_sec
 
 def trigger(d: dict, prd_m: dict) -> str:
     """Why a decision's disposition is the tech lead's call, from facts; '' when no fact triggers it."""
-    ctr = [r for r in d.get("refs") or [] if str(r).startswith("CTR-")]
+    ctr = [r for r in d.get("refs") or [] if pm.id_name(str(r)) == "contract"]
     if ctr:
         return f"touches {', '.join(ctr)} (crosses a service boundary)"
     if d.get("kind") == "data-model":

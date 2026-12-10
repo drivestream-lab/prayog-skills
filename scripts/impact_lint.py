@@ -58,11 +58,7 @@ def excluded(path: str) -> bool:
 
 
 def integration(repo: Path) -> str:
-    _, head = _git(repo, "symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD")
-    for ref in ([head.strip()] if head.strip() else []) + ["origin/develop", "develop", "origin/main", "main"]:
-        if _git(repo, "rev-parse", "--verify", "-q", ref)[0] == 0:
-            return ref
-    return "HEAD"
+    return pm.integration_ref(repo)
 
 
 def verify(root: Path, ev: dict) -> str | None:
