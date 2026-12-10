@@ -100,7 +100,21 @@ blocks:
   - gate
   - parallel
   - loop
+  - fork
   - stop
+
+# Graph v2 (rc.9): the conditions a kind graph may use in `when:` and the
+# instance sources a `parallel` may name in `from:`. Fixed vocabularies: each is
+# computed by the engine from files (catalog, governance, artifacts, answered
+# questions); a graph that names anything else is refused when the lock is built.
+conditions:
+  lanes.ux.enabled: governance enables the ux lane (its skills installed)
+  prd.user_visible: the signed PRD has user-visible requirements
+  catalog.services_gt_1: the catalog lists more than one service repo
+  solution.has_contracts: the signed solution names at least one contract
+sources:
+  solution.contracts: {artifact: solution, field: contracts, key: id}
+  impact.in: {artifact: impact, field: repos, key: repo, select: in}
 
 repo_roles:
   - meta

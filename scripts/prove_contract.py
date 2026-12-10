@@ -272,7 +272,7 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
     if contract.get("workflow") != "workflow.yaml":
         fail("workflow must be workflow.yaml", errors)
 
-    for block in EXPECTED_BLOCKS:
+    for block in EXPECTED_BLOCKS + ("fork",):
         if block not in (contract.get("blocks") or []):
             fail(f"missing block {block}", errors)
 
@@ -645,6 +645,11 @@ def prove_front_doors(errors: list[str]) -> None:
 
 
 def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
+    import graph as _graph
+    for _kind, _spec in ((workflow or {}).get("kinds") or {}).items():
+        for e in _graph.validate((_spec or {}).get("graph"), contract.get("blocks") or [],
+                                 contract.get("conditions") or {}, contract.get("sources") or {}):
+            fail(f"kind {_kind}: {e}", errors)
     """Lanes reuse roles; ownership stays inside lanes; workflow and lock agree."""
     roles = set((contract.get("roles") or {}).get("core") or []) | set((contract.get("roles") or {}).get("optional") or [])
     lanes = contract.get("lanes") or {}

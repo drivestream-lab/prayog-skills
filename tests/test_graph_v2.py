@@ -64,3 +64,30 @@ class Fork(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Grammar(unittest.TestCase):
+    BLOCKS = ["step", "review", "gate", "parallel", "loop", "fork", "stop"]
+    CONDS = {"lanes.ux.enabled": "", "catalog.services_gt_1": ""}
+    SRCS = {"impact.in": {}, "solution.contracts": {}}
+
+    def errs(self, g):
+        return graph.validate(g, self.BLOCKS, self.CONDS, self.SRCS)
+
+    def test_fork_example_is_valid(self):
+        g = Fork.G[:3] + [{"block": "parallel", "id": "per-repo", "of": "repo", "from": "impact.in",
+                           "join": "incremental", "body": [{"block": "gate", "id": "spec"}]},
+                          {"block": "step", "skill": "plan-build", "covers": "per-repo"}]
+        g[2] = dict(g[2], branches=[dict(b, when="lanes.ux.enabled") if b["lane"] == "ux" else b
+                                    for b in g[2]["branches"]])
+        self.assertEqual(self.errs(g), [])
+
+    def test_refusals(self):
+        bad = [{"block": "fork", "id": "f", "branches": [{"lane": "a", "when": "nope", "body": []}]},
+               {"block": "parallel", "id": "p", "from": "nowhere", "join": "each", "body": []},
+               {"block": "step", "skill": "s", "needs": {"each": "missing", "match": ["x"]}, "covers": "missing"},
+               {"block": "teleport"}]
+        e = " | ".join(self.errs(bad))
+        for frag in ("not a declared condition", "at least two branches", "not a declared source",
+                     "join is all or incremental", "needs names a parallel", "covers 'missing'", "unknown block"):
+            self.assertIn(frag, e)

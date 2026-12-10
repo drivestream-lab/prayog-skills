@@ -101,3 +101,39 @@ def gate_walk(graph, gate: str) -> list[str]:
         out.add(n)
         stack += preds.get(n, ())
     return [n for n in order if n in out]
+
+
+def validate(graph, blocks: list[str], conditions: dict, sources: dict) -> list[str]:
+    """Grammar errors in one kind graph: unknown block types, `when` outside the condition vocabulary, `from`
+    outside the sources, `needs`/`covers` naming no parallel block, a fork without branches or lanes."""
+    errs: list[str] = []
+    parallels = {b.get("id") for b in flat(graph) if b.get("block") == "parallel"}
+    for b in flat(graph):
+        t = b.get("block")
+        where = node_name(b) or b.get("id") or t
+        if t not in blocks:
+            errs.append(f"{where}: unknown block {t!r}")
+        whens = [b.get("when")] + [(br or {}).get("when") for br in b.get("branches") or []]
+        for w in [w for w in whens if w]:
+            if w not in conditions:
+                errs.append(f"{where}: when {w!r} is not a declared condition")
+        if t == "fork":
+            brs = b.get("branches") or []
+            if len(brs) < 2:
+                errs.append(f"{where}: a fork needs at least two branches")
+            for br in brs:
+                if not (br or {}).get("lane"):
+                    errs.append(f"{where}: every fork branch names its lane")
+            if b.get("join", "all") != "all":
+                errs.append(f"{where}: a fork joins all its branches (join: all)")
+        if t == "parallel":
+            if b.get("from") and b["from"] not in sources:
+                errs.append(f"{where}: from {b['from']!r} is not a declared source")
+            if b.get("join", "all") not in ("all", "incremental"):
+                errs.append(f"{where}: join is all or incremental (a per-instance wait is `needs` downstream)")
+        needs = b.get("needs")
+        if needs and (not isinstance(needs, dict) or needs.get("each") not in parallels or not needs.get("match")):
+            errs.append(f"{where}: needs names a parallel block (`each`) and the instance fields to match")
+        if b.get("covers") and b["covers"] not in parallels:
+            errs.append(f"{where}: covers {b['covers']!r} names no parallel block")
+    return errs

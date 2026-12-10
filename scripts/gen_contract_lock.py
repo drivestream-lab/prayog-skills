@@ -103,6 +103,9 @@ def build() -> dict:
         # each kind's path, verbatim from workflow.yaml (nested blocks kept): readers derive walk
         # records, upstream gates and drops from it
         "kind_graphs": {k: (v or {}).get("graph") or [] for k, v in (workflow.get("kinds") or {}).items()},
+        "blocks": contract["blocks"],
+        "conditions": contract.get("conditions") or {},
+        "sources": contract.get("sources") or {},
         "attributes": contract["attributes"],
         "labels": contract["github"]["labels"],
         "board": contract["board"],
