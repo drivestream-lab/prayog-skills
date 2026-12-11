@@ -253,7 +253,9 @@ class Frontier:
         res = check.check_step(node, self.iid, repo, at=at)
         pm.warnings()  # the step's own warnings are check.py's to print
         if res["verdict"] != "PASS":
-            return "runnable", f"revise: {len(res['findings'])} findings (check.py {node} {self.iid})"
+            first = res["findings"][0]["message"] if res["findings"] else ""
+            more = f" (+{len(res['findings']) - 1} more)" if len(res["findings"]) > 1 else ""
+            return "runnable", f"revise: {first[:90]}{more} — check.py {node} {self.iid}"
         if pm.uncommitted(path):
             return "runnable", "commit the papers: the check passes, but they are not committed"
         return "done", ""
@@ -277,6 +279,12 @@ class Frontier:
             return [self.p.meta] if self.p.meta else [self.p.repo]
         return [self.p.repo] if self.p.role(self.p.repo) == "service" else self.p.services[:1]
 
+    def open_label(self, b: dict) -> str:
+        """What a wait is behind: a fork names its open lanes (a skipped branch is not what anyone waits for)."""
+        if b.get("block") == "fork" and getattr(self, "_fork_open", {}).get(id(b)):
+            return " and ".join(f"the {lane} lane" for lane in self._fork_open[id(b)])
+        return str(graph.node_name(b) or b.get("id"))
+
     def seq(self, blocks, ctx: dict, top: bool = False) -> str:
         status = "done"
         for i, b in enumerate(blocks or []):
@@ -286,7 +294,7 @@ class Frontier:
                     if rest.get("block") != "stop":
                         self.entries.append({"state": "waiting", "type": rest.get("block"),
                                              "name": graph.node_name(rest) or rest.get("id"),
-                                             "instance": self._inst(ctx), "reason": f"after {graph.node_name(b) or b.get('id')}"})
+                                             "instance": self._inst(ctx), "reason": "after " + self.open_label(b)})
                 return "open"
             if s == "partial":
                 status = "partial"
@@ -318,6 +326,8 @@ class Frontier:
                     states.append("done")
                 else:
                     states.append(self.seq(br.get("body"), {**ctx, "lane": br.get("lane")}))
+            self._fork_open = {**getattr(self, "_fork_open", {}),
+                               id(b): [br.get("lane") for br, s in zip(b.get("branches") or [], states) if s != "done"]}
             return "done" if all(s == "done" for s in states) else "open"
         if t in ("parallel", "loop"):
             return self.parallel(b, ctx)

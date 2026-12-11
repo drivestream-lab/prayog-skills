@@ -100,7 +100,10 @@ Follow these steps in order. They are not advice.
 8. **Interfaces and data.** One interface per contract this repo provides
    or consumes, as decided; the data this initiative adds or changes, with
    ownership, lifetime and migrations. For a contract this repo **consumes**,
-   the provider repo's spec decided its shape: read the provider's
+   build against the **signed contract** in the provider repo:
+   `../<provider>/contracts/{id}-{contract}/v{version}/contract.md` and its stub
+   (on the provider's integration branch; the solution names the provider and
+   version). Then, for how the provider builds it, read the provider's
    `docs/spec/{id}/spec.md` § interfaces (a clone beside this repo, or a file
    on its integration branch through the forge,
    `prayog-skills/references/forge-reads.md`) and the meta PRD's `CTR-*` row,

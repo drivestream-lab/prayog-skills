@@ -277,3 +277,15 @@ class Uncommitted(unittest.TestCase):
             self.assertTrue(pm.uncommitted(r / "docs" / "a.md"))
             (r / "docs" / "b.md").write_text("new")
             self.assertTrue(pm.uncommitted(r / "docs" / "b.md"))
+
+
+class WaitWording(unittest.TestCase):
+    def test_a_wait_behind_a_fork_names_the_open_lane_not_the_fork(self):
+        with tempfile.TemporaryDirectory() as d:
+            meta = repo(Path(d), "tst-meta", {"config/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
+            repo(Path(d), "tst-api", {"README.md": "x"})
+            repo(Path(d), "tst-web", {"README.md": "x"})
+            fr = frontier.Frontier(meta, ID).run()
+            reasons = {e.get("reason") for e in fr["entries"] if e["state"] == "waiting"}
+            self.assertIn("after the solution lane", reasons)
+            self.assertNotIn("after design", reasons)
