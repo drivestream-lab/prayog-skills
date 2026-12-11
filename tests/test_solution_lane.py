@@ -49,8 +49,8 @@ class Lane(unittest.TestCase):
         web = git(root / "tst-web", "rev-parse", "HEAD")
         (self.meta / "config").mkdir()
         (self.meta / "config" / "service-catalog-tst.yaml").write_text(
-            "services:\n  tst-api: {type: service, providesApis: [ctr-01]}\n"
-            "  tst-web: {type: service, consumesApis: [ctr-01]}\n  tst-billing: {type: service, consumesApis: [ctr-01]}\n")
+            "services:\n  tst-api: {type: service, providesApis: [tst-items-api]}\n"
+            "  tst-web: {type: service, consumesApis: [tst-items-api]}\n  tst-billing: {type: service, consumesApis: [tst-items-api]}\n")
         self.impact_rows = [
             {"repo": "tst-api", "verdict": "in", "why": "REQ-03", "evidence": [
                 {"source": "workspace", "at": f"tst-api@{api}", "path": "src/items.py", "line": 1,
@@ -59,9 +59,9 @@ class Lane(unittest.TestCase):
                 {"source": "workspace", "at": f"tst-web@{web}", "path": "src/b.ts", "line": 1, "quote": "/bought"}]},
             {"repo": "tst-billing", "verdict": "out", "why": "invoices", "searched": ["item.bought"]}]
         self.write_impact()
-        self.contracts = [{"id": "CTR-01", "type": "api", "provider": "tst-api", "consumers": ["tst-web"],
+        self.contracts = [{"id": "CTR-01", "api": "tst-items-api", "type": "api", "provider": "tst-api", "consumers": ["tst-web"],
                            "version": 2, "breaking": False}]
-        self.claims = [{"contract": "CTR-01", "version": 2, "item": ID, "breaking": False}]
+        self.claims = [{"contract": "CTR-01", "api": "tst-items-api", "version": 2, "item": ID, "breaking": False}]
         self.write_solution()
         self.write_review()
 
@@ -107,7 +107,7 @@ class Lane(unittest.TestCase):
     def test_a_good_package_passes_the_gate(self):
         self.assertEqual(self.codes(solution_lint.lint(self.sol())), [])
         self.assertEqual(self.codes(solution_gate.gate(ID, "initiative", self.meta, "solution")),
-                         ["unasked-consumer"])  # billing: the catalog says it consumes ctr-01
+                         ["unasked-consumer"])  # billing: the catalog says it consumes tst-items-api
 
     def test_a_declared_consumer_must_be_considered(self):
         self.impact_rows[2] = {"repo": "tst-billing", "verdict": "maybe", "why": "consumes ctr-01", "q": "Q1",
@@ -128,8 +128,21 @@ class Lane(unittest.TestCase):
         self.write_solution()
         self.assertIn("not-impacted", self.codes(solution_lint.lint(self.sol())))
 
+    def test_the_solution_adopts_the_prds_contract_ids(self):
+        prd = self.meta / "docs" / "prd" / f"{ID}.md"
+        prd.parent.mkdir(parents=True, exist_ok=True)
+        prd.write_text('# p\n\n## manifest\n\n```json\n{"contracts": [{"id": "CTR-01"}]}\n```\n')
+        self.assertNotIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
+        self.contracts[0]["id"] = "CTR-03"
+        self.claims[0]["contract"] = "CTR-03"
+        self.write_solution()
+        self.assertIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
+        self.contracts[0]["q"] = "Q1"  # raised to the PRD: the trace gap is on record
+        self.write_solution()
+        self.assertNotIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
+
     def test_the_ledger_refuses_a_version_another_item_holds(self):
-        self.claims.append({"contract": "CTR-01", "version": 2, "item": "INIT-TST-002", "breaking": True})
+        self.claims.append({"contract": "CTR-04", "api": "tst-items-api", "version": 2, "item": "INIT-TST-002", "breaking": True})
         self.write_solution()
         self.assertIn("ledger-conflict", self.codes(solution_gate.gate(ID, "initiative", self.meta, "solution")))
 
@@ -154,7 +167,7 @@ class SpecLaneReads(unittest.TestCase):
     def test_the_spec_lane_may_read_what_it_is_told_to_ground_on(self):
         import prayog_manifest as pm
         reads = ["../tst-meta/docs/solution/INIT-TST-001.md", "../tst-meta/docs/contracts/ledger.yaml",
-                 "contracts/CTR-01/v1/contract.md", "../tst-api/contracts/CTR-02/v1/openapi.yaml"]
+                 "contracts/INIT-TST-001-CTR-01/v1/contract.md", "../tst-api/contracts/CTR-02/v1/openapi.yaml"]
         self.assertEqual(pm.read_scope(reads, pm.DESIGN_READS, "INIT-TST-001"), [])
 
 

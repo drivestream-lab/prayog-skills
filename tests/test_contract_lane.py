@@ -26,12 +26,12 @@ class Lane(unittest.TestCase):
         self.api.mkdir()
         (self.meta / "docs" / "solution").mkdir(parents=True)
         (self.meta / "docs" / "contracts").mkdir(parents=True)
-        self.env = {"id": "CTR-01", "type": "api", "provider": "tst-api", "consumers": ["tst-web"], "version": 2,
+        self.env = {"id": "CTR-01", "api": "tst-items-api", "type": "api", "provider": "tst-api", "consumers": ["tst-web"], "version": 2,
                     "breaking": False}
         (self.meta / "docs" / "solution" / f"{ID}.md").write_text(doc("write-solution", "author", "solution", {
             "item": ID, "contracts": [self.env], "order": ["tst-api", "tst-web"]}))
         (self.meta / "docs" / "contracts" / "ledger.yaml").write_text(
-            "claims:\n  - {contract: CTR-01, version: 2, item: " + ID + ", breaking: false}\n")
+            "claims:\n  - {contract: CTR-01, api: tst-items-api, version: 2, item: " + ID + ", breaking: false}\n")
         self.write(1, ["bought.id", "bought.by"], False)
         self.write(2, ["bought.id", "bought.by", "bought.at"], False)
         rev = self.api / "docs" / "contracts" / ID
@@ -40,22 +40,22 @@ class Lane(unittest.TestCase):
         (rev / "CTR-01-review.md").write_text(doc("review-contract", "judge", "contract", {
             "item": ID, "contract": "CTR-01", "version": 2, "round": 1, "rows": rows, "recommend": {"action": "pass"},
             "handoff": {"stage": "review-contract", "outcome": "pass", "next": "contract-pr-action",
-                        "forge": {"title": "contract: CTR-01 v2", "body-from": "contracts/CTR-01/v2/contract.md",
+                        "forge": {"title": "contract: CTR-01 v2", "body-from": f"contracts/{ID}-CTR-01/v2/contract.md",
                                   "comment-from": f"docs/contracts/{ID}/CTR-01-review.md",
-                                  "includable": ["contracts/CTR-01/v2/"]}}}))
+                                  "includable": [f"contracts/{ID}-CTR-01/v2/"]}}}))
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def write(self, v, fields, breaking, stub=True, consumers=("tst-web",)):
-        d = self.api / "contracts" / "CTR-01" / f"v{v}"
+        d = self.api / "contracts" / f"{ID}-CTR-01" / f"v{v}"
         d.mkdir(parents=True, exist_ok=True)
         if stub:
             (d / "stub.json").write_text("{}")
         (d / "contract.md").write_text(doc("write-contract", "author", "contract", {
-            "item": ID, "contract": "CTR-01", "version": v, "type": "api", "provider": "tst-api",
+            "item": ID, "contract": "CTR-01", "api": "tst-items-api", "version": v, "type": "api", "provider": "tst-api",
             "consumers": list(consumers), "fields": fields, "errors": [], "examples": [],
-            "stub": f"contracts/CTR-01/v{v}/stub.json" if stub else None, "spec": None, "breaking": breaking,
+            "stub": f"contracts/{ID}-CTR-01/v{v}/stub.json" if stub else None, "spec": None, "breaking": breaking,
             "handoff": {"stage": "write-contract", "outcome": "pass", "next": "review-contract"}}))
         return d / "contract.md"
 
@@ -63,7 +63,7 @@ class Lane(unittest.TestCase):
         return [e.split(":")[0] for e in errs if not e.startswith("bad-stamp")]
 
     def test_an_additive_version_passes(self):
-        self.assertEqual(self.codes(contract_lint.lint(self.api / "contracts/CTR-01/v2/contract.md")), [])
+        self.assertEqual(self.codes(contract_lint.lint(self.api / f"contracts/{ID}-CTR-01/v2/contract.md")), [])
         self.assertEqual(self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")), [])
 
     def test_a_removed_field_is_breaking_whatever_is_declared(self):
@@ -82,6 +82,16 @@ class Lane(unittest.TestCase):
     def test_the_gate_needs_this_items_claim(self):
         (self.meta / "docs" / "contracts" / "ledger.yaml").write_text("claims: []\n")
         self.assertIn("unclaimed-version", self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")))
+
+
+    def test_the_previous_version_of_the_interface_may_come_from_another_item(self):
+        import shutil
+        old = self.api / "contracts" / f"{ID}-CTR-01" / "v1"
+        other = self.api / "contracts" / "INIT-TST-000-CTR-02" / "v1"
+        other.parent.mkdir(parents=True)
+        shutil.move(str(old), str(other))  # v1 of the same api was written by an earlier item
+        p = self.write(2, ["bought.id"], False)
+        self.assertTrue(any(e.startswith("mislabelled-breaking") for e in contract_lint.lint(p)))
 
 
 if __name__ == "__main__":

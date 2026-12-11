@@ -200,10 +200,10 @@ class ContractFiles(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             r = Path(d)
             for c, item in (("CTR-01", ID), ("CTR-02", "INIT-TST-009")):
-                p = r / "contracts" / c / "v1" / "contract.md"
+                p = r / "contracts" / f"{item}-{c}" / "v1" / "contract.md"
                 p.parent.mkdir(parents=True)
                 p.write_text(f'# x\n\n## manifest\n\n```json\n{{"item": "{item}", "contract": "{c}"}}\n```\n')
-            self.assertEqual(pm.artifact_files("contract", ID, r), ["contracts/CTR-01/v1/contract.md"])
+            self.assertEqual(pm.artifact_files("contract", ID, r), [f"contracts/{ID}-CTR-01/v1/contract.md"])
 
 
 class ReviewLoop(unittest.TestCase):

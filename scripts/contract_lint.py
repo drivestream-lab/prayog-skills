@@ -1,6 +1,6 @@
 """Validate a contract version: the promise a provider makes to its consumers (rc.9, #124).
 
-Usage: contract_lint.py contracts/{contract}/v{version}/contract.md
+Usage: contract_lint.py contracts/{id}-{contract}/v{version}/contract.md
 
 Lives in the provider repo. The detail a consumer builds against: the operations or
 messages and their fields, errors and examples, the stub consumers test against, and
@@ -17,7 +17,8 @@ Manifest (```json under ## manifest):
 Findings:
   bad-manifest           missing / invalid manifest or vocabulary
   bad-stamp-lane         the stamp does not name write-contract and its lane
-  wrong-place            the file is not at contracts/{contract}/v{version}/contract.md
+  wrong-place            the file is not at contracts/{id}-{contract}/v{version}/contract.md (the CTR
+                         written in full: it outlives its item)
   missing-stub           the stub consumers test against is not in the repo
   missing-spec           spec names a file that is not in the repo
   mislabelled-breaking   `breaking` differs from what the previous version shows: a field of
@@ -40,15 +41,21 @@ SKILL = "write-contract"
 TYPES = ("api", "event", "schema", "library")
 
 
-def previous(path: Path, version: int) -> Path | None:
-    p = path.parents[1] / f"v{version - 1}" / "contract.md"
-    return p if version > 1 and p.is_file() else None
+def previous(path: Path, version: int, api: str = "") -> Path | None:
+    """The previous version of the same interface (`api`) in this repo — written by whichever item changed it
+    last (contracts/<item>-<CTR>/v<n-1>/)."""
+    if version <= 1:
+        return None
+    for p in sorted(path.parents[2].glob(f"*/v{version - 1}/contract.md")):
+        if not api or str((pm.manifest(p.read_text(encoding="utf-8"))[0] or {}).get("api") or "") == api:
+            return p
+    return None
 
 
 def computed_breaking(repo: Path, path: Path, m: dict) -> tuple[bool | None, str]:
     """(breaking, how) from the previous version: oasdiff on the specs when both exist and it is installed,
     else whether a field of the previous version is gone. None when there is no previous version."""
-    prev = previous(path, int(m.get("version") or 0))
+    prev = previous(path, int(m.get("version") or 0), str(m.get("api") or ""))
     if not prev:
         return None, "first version"
     pm_ = pm.manifest(prev.read_text(encoding="utf-8"))[0] or {}
@@ -68,14 +75,17 @@ def lint(path: Path) -> list[str]:
     if m is None:
         return errs + [f"bad-manifest: {why}"]
     ok = (pm.id_regex("CTR").match(str(m.get("contract"))) and isinstance(m.get("version"), int)
+          and m.get("item") and m.get("api")
           and m.get("type") in TYPES and m.get("provider") and isinstance(m.get("consumers"), list)
           and isinstance(m.get("fields"), list) and m.get("fields") and isinstance(m.get("breaking"), bool))
     if not ok:
-        return errs + [f"bad-manifest: contract (CTR-n), version (int), type ({'|'.join(TYPES)}), provider, "
+        return errs + [f"bad-manifest: item, contract (CTR-n), api (the interface, a catalog providesApis name), "
+                       f"version (int), type ({'|'.join(TYPES)}), provider, "
                        f"consumers, fields (non-empty) and breaking (bool) are required"]
-    if path.parent.name != f"v{m['version']}" or path.parents[1].name != m["contract"]:
-        errs.append(f"wrong-place: {m['contract']} v{m['version']} lives at "
-                    f"contracts/{m['contract']}/v{m['version']}/contract.md")
+    home = f"{m['item']}-{m['contract']}"
+    if path.parent.name != f"v{m['version']}" or path.parents[1].name != home:
+        errs.append(f"wrong-place: {m['item']} {m['contract']} v{m['version']} lives at "
+                    f"contracts/{home}/v{m['version']}/contract.md")
     repo = path.resolve().parents[3]
     if not m.get("stub") or not (repo / str(m["stub"])).is_file():
         errs.append(f"missing-stub: consumers test against the stub; publish it in this repo and name it (stub: "

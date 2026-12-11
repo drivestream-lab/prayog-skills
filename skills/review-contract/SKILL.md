@@ -45,16 +45,16 @@ repo's**. At the loop's cap (5 rounds) the owner decides the way out (kind
 
 ```json
 {
-  "item": "INIT-XXX-001", "contract": "CTR-01", "version": 2, "round": 1,
+  "item": "INIT-XXX-001", "contract": "CTR-01", "api": "shop-items-api", "version": 2, "round": 1,
   "rows": [{"id": "C1", "verdict": "PASS", "quote": "…"}, {"id": "C2", "verdict": "PASS", "quote": "…"},
            {"id": "C3", "verdict": "PASS", "quote": "…"}, {"id": "C4", "verdict": "PASS", "quote": "…"},
            {"id": "C5", "verdict": "PASS", "quote": "…"}],
   "recommend": {"action": "pass"},
   "handoff": {
     "stage": "review-contract", "outcome": "pass", "next": "contract-pr-action",
-    "forge": {"title": "contract: CTR-01 v2 for <id>", "body-from": "contracts/CTR-01/v2/contract.md",
+    "forge": {"title": "contract: CTR-01 v2 for <id>", "body-from": "contracts/<id>-CTR-01/v2/contract.md",
               "head_ref": "<kind>/<id>-contract-CTR-01", "base_ref": "develop",
-              "comment-from": "docs/contracts/<id>/CTR-01-review.md", "includable": ["contracts/CTR-01/v2/"]}
+              "comment-from": "docs/contracts/<id>/CTR-01-review.md", "includable": ["contracts/<id>-CTR-01/v2/"]}
   }
 }
 ```

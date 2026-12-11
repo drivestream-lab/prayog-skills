@@ -18,6 +18,7 @@ Findings:
   not-impacted        a provider or consumer, or a repo in the order, is not in the impact
   unordered-repo      a repo in the impact is missing from the order
   two-providers       one contract id appears twice (one provider per contract version)
+  untraced-contract   a contract id the signed PRD does not define, with no question to the PRD
   missing-claim       a contract is not claimed by this item in docs/contracts/ledger.yaml
   oversized-solution  the body is over the size limit (internal design belongs to repo specs)
   bad-handoff         handoff does not match the outcome and the workflow
@@ -48,7 +49,7 @@ def impact_in(meta: Path, item: str) -> set[str] | None:
 
 
 def ledger_claims(meta: Path) -> list[dict]:
-    """docs/contracts/ledger.yaml: `claims:` rows {contract, version, item, breaking}, one per line (JSON or
+    """docs/contracts/ledger.yaml: `claims:` rows {item, contract, api, version, breaking}, one per line (JSON or
     flow YAML), read without PyYAML."""
     p = meta / "docs" / "contracts" / "ledger.yaml"
     if not p.is_file():
@@ -70,15 +71,23 @@ def lint(path: Path) -> list[str]:
     if impacted is None:
         errs.append(f"missing-impact: no docs/impact/{item}.md — run /map-impact first")
         impacted = set()
+    prd = meta / "docs" / "prd" / f"{item}.md"
+    prd_ctrs = ({str(x.get("id")) for x in (pm.manifest(prd.read_text(encoding="utf-8"))[0] or {}).get("contracts")
+                 or [] if isinstance(x, dict)} if prd.is_file() else None)
     seen: set[str] = set()
     claims = {(str(c.get("contract")), str(c.get("version")), str(c.get("item"))) for c in ledger_claims(meta)}
     for c in m.get("contracts") or []:
         if not isinstance(c, dict) or not CTR.match(str(c.get("id"))) or c.get("type") not in TYPES \
                 or not c.get("provider") or not isinstance(c.get("consumers"), list) \
-                or not isinstance(c.get("version"), int) or not isinstance(c.get("breaking"), bool):
-            errs.append(f"bad-manifest: a contract envelope is {{id: CTR-n, type: {'|'.join(TYPES)}, provider, "
-                        f"consumers: [...], version: int, breaking: bool}}: {c}")
+                or not isinstance(c.get("version"), int) or not isinstance(c.get("breaking"), bool) \
+                or not c.get("api"):
+            errs.append(f"bad-manifest: a contract envelope is {{id: CTR-n, api: <the interface it changes, a "
+                        f"catalog providesApis name>, type: {'|'.join(TYPES)}, provider, consumers: [...], "
+                        f"version: int, breaking: bool}}: {c}")
             continue
+        if prd_ctrs is not None and c["id"] not in prd_ctrs and not c.get("q"):
+            errs.append(f"untraced-contract: {c['id']} is not a contract the signed PRD defines — adopt the PRD's "
+                        f"CTR ids; a contract the PRD does not name is a question to the PRD (q: Q<n>)")
         if c["id"] in seen:
             errs.append(f"two-providers: {c['id']} is declared twice — one provider per contract version")
         seen.add(c["id"])

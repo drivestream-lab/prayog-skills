@@ -50,7 +50,7 @@ def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = No
     refuse: list[str] = []
     for env in mine:
         cid, v = env["id"], env["version"]
-        path = repo / "contracts" / cid / f"v{v}" / "contract.md"
+        path = repo / "contracts" / f"{item}-{cid}" / f"v{v}" / "contract.md"
         review = repo / "docs" / "contracts" / item / f"{cid}-review.md"
         missing = [str(p.relative_to(repo)) for p in (path, review) if not p.is_file()]
         if missing:
@@ -62,7 +62,7 @@ def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = No
         if action != "pass":
             refuse.append(f"review-not-pass: the {cid} review recommends {action!r}")
         m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
-        for key in ("version", "breaking"):
+        for key in ("version", "breaking", "api"):
             if m.get(key) != env.get(key):
                 refuse.append(f"envelope-mismatch: {cid} {key} is {m.get(key)!r}; the signed solution says "
                               f"{env.get(key)!r} — revise the solution, or the contract")

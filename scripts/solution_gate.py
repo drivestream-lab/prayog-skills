@@ -12,7 +12,7 @@ Refuses:
   unanswered-blocking-question   a blocking impact question is open
   unasked-consumer      a repo the catalog declares as a consumer of a contract the solution changes
                         is neither in nor a maybe in the impact map (rule: changed-contract consumers)
-  ledger-conflict       another open item claims the same contract version in the ledger
+  ledger-conflict       another item claims the same interface (api) version in the ledger
   open-spike            a blocking spike is still open
 Exit 0 on PASS, 1 on FAIL. Stdlib (+ PyYAML for the catalog and ledger when present).
 """
@@ -68,13 +68,14 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     for c in sm.get("contracts") or []:
         if not isinstance(c, dict):
             continue
-        for r in sorted(consumers.get(str(c.get("id")).lower(), set()) - considered - {c.get("provider")}):
+        for r in sorted(consumers.get(str(c.get("api") or "").lower(), set()) - considered - {c.get("provider")}):
             refuse.append(f"unasked-consumer: the catalog declares {r} a consumer of {c.get('id')}, which this item "
                           f"changes — make it in, or a maybe question to its owner, in the impact map")
         for other in solution_lint.ledger_claims(repo):
-            if (str(other.get("contract")), str(other.get("version"))) == (str(c.get("id")), str(c.get("version"))) \
+            if (str(other.get("api")), str(other.get("version"))) == (str(c.get("api")), str(c.get("version"))) \
                     and str(other.get("item")) != item:
-                refuse.append(f"ledger-conflict: {c.get('id')} v{c.get('version')} is claimed by {other.get('item')} — "
+                refuse.append(f"ledger-conflict: {c.get('api')} v{c.get('version')} ({c.get('id')}) is claimed by "
+                              f"{other.get('item')} {other.get('contract')} — "
                               f"take the next version, or agree an order with that item's owner")
     for s in sm.get("spikes") or []:
         if isinstance(s, dict) and s.get("blocking") and s.get("status") != "closed":

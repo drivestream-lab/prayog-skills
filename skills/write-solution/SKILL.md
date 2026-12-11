@@ -59,8 +59,8 @@ Follow `prayog-skills/references/next-step.md` § Start, then
 {
   "item": "INIT-XXX-001",
   "contracts": [
-    {"id": "CTR-01", "type": "api", "provider": "shop-api", "consumers": ["shop-web"], "version": 2, "breaking": false},
-    {"id": "CTR-05", "type": "event", "provider": "shop-notify", "consumers": ["shop-web"], "version": 1, "breaking": false}
+    {"id": "CTR-01", "api": "shop-items-api", "type": "api", "provider": "shop-api", "consumers": ["shop-web"], "version": 2, "breaking": false},
+    {"id": "CTR-05", "api": "shop-item-events", "type": "event", "provider": "shop-notify", "consumers": ["shop-web"], "version": 1, "breaking": false}
   ],
   "order": ["shop-api", "shop-notify", "shop-web"],
   "environment": [],

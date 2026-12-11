@@ -4,7 +4,7 @@ description: >-
   Contract lane: in the provider repo, write one contract version the signed
   solution names — the operations or messages, their fields, errors and
   examples — and publish the stub consumers test against. Breaking is computed
-  from the previous version, never chosen. Writes contracts/{contract}/v{version}/.
+  from the previous version, never chosen. Writes contracts/{id}-{contract}/v{version}/.
   Use after the solution gate, one run per contract this repo provides. One
   skill for a person and an agent.
 disable-model-invocation: true
@@ -33,8 +33,9 @@ where you are: this repo provides it; several → choose), then
 
 1. Read the signed solution in the meta clone beside this repo
    (`../<meta>/docs/solution/{id}.md`): this contract's envelope, its consumers
-   and the requirements behind it. Read the previous version if there is one
-   (`contracts/{contract}/v{version-1}/contract.md`).
+   and the requirements behind it. Read the previous version of the same `api`
+   if there is one (`contracts/*/v{version-1}/contract.md` in this repo, whichever
+   item wrote it).
 2. Write the detail: each operation or message, its `fields` (named
    `<operation>.<field>`), `errors`, `examples`. A spec file (OpenAPI,
    AsyncAPI, a schema) when the type has one: name it in `spec`.
@@ -46,18 +47,18 @@ where you are: this repo provides it; several → choose), then
    The check computes it and refuses a mismatch (`mislabelled-breaking`). If it
    differs from the solution's envelope, the solution is wrong: raise it with
    `/correct-course`.
-5. Write `contracts/{contract}/v{version}/contract.md` and run
+5. Write `contracts/{id}-{contract}/v{version}/contract.md` and run
    `check.py write-contract {id} --contract <CTR-n> --version <n>`.
 
 ## Manifest
 
 ```json
 {
-  "item": "INIT-XXX-001", "contract": "CTR-01", "version": 2, "type": "api",
+  "item": "INIT-XXX-001", "contract": "CTR-01", "api": "shop-items-api", "version": 2, "type": "api",
   "provider": "shop-api", "consumers": ["shop-web"],
   "fields": ["mark_bought.id", "mark_bought.bought_by", "mark_bought.bought_at"],
   "errors": ["404 item not found"], "examples": ["POST /items/42/bought → {id: 42, bought_by: asha}"],
-  "spec": "contracts/CTR-01/v2/openapi.yaml", "stub": "contracts/CTR-01/v2/stub.json",
+  "spec": "contracts/<id>-CTR-01/v2/openapi.yaml", "stub": "contracts/<id>-CTR-01/v2/stub.json",
   "breaking": false,
   "handoff": {"stage": "write-contract", "outcome": "pass", "next": "review-contract"}
 }
@@ -87,7 +88,7 @@ run produced, then the NEXT box `check.py write-contract {id}` printed, **verbat
 
 ## NON-NEGOTIABLE
 
-1. Write only `contracts/{contract}/v{version}/` in this repo.
+1. Write only `contracts/{id}-{contract}/v{version}/` in this repo.
 2. The envelope matches the signed solution (version, consumers, breaking).
 3. Publish the stub; consumers test against it, never a fake of their own.
 4. Breaking is computed, never chosen.
