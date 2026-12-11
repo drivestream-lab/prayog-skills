@@ -52,7 +52,7 @@ def edit_manifest(path: Path, fn) -> None:
 
 
 QUESTION = """
-## Q1 of 1 — The spec says case-sensitive; suggestions must ignore case
+## Q1 — The spec says case-sensitive; suggestions must ignore case · round 1, 1 of 1
 
 - question: Spec behaviour BEH-01 (suggest by prefix) says case-sensitive; do we change the spec?
 - scenario: building task TSK-W1-01 (suggest endpoint), a request for "Sh" must return "shoes".
@@ -277,19 +277,8 @@ class GateTest(unittest.TestCase):
         edit_manifest(w1, lambda m: m.update(learnings=[{"skill": "build-task"}]))
         self.assertIn("bad-learning", codes(closeout_lint.lint(w1)))
         edit_manifest(w1, lambda m: m.pop("learnings"))
-        # #172 PB-J1: learnings became required mid rc.8 (stamp.since closeout.learnings): a closeout stamped
-        # before that only warns, so an in-flight item still integrates; a newer one fails
-        pm.warnings()
-        self.assertEqual(closeout_lint.lint(w1), [])
-        self.assertIn("the closeout record lacks learnings", " ".join(pm.warnings()))
-        r = check.check("close-wave", ID, self.fx.repo, at={"wave": "1"})
-        self.assertEqual(r["verdict"], "PASS", r["findings"])
-        self.assertTrue(any("lacks learnings" in w for w in r["warnings"]), r)
-        self.assertIn("WARN  ", check.render_text(r))
-        w1.write_text(w1.read_text(encoding="utf-8").replace("skill-version: 3.0.0-rc.8", "skill-version: 3.0.0-rc.9"),
-                      encoding="utf-8")
+        # rc.9 carries no legacy: a closeout without learnings fails, whatever skill-version stamped it
         self.assertIn("bad-manifest", codes(closeout_lint.lint(w1)))
-        self.assertEqual(pm.warnings(), [])
 
     def test_walk_check_wave_without_a_wave_gate_is_na(self) -> None:
         """#167 PB-I10: wave_signoff none or label has no wave gate: the walk reports n/a, not a failure."""
@@ -455,7 +444,7 @@ class EscalationTest(unittest.TestCase):
             self.assertTrue(pm.is_blocking(pm.question_blocks(rec.read_text(encoding="utf-8"))[0]["fields"]))
 
     def test_ask_refuses_an_escalation_answered_by_policy(self) -> None:
-        body = """## Q1 of 1 — The spec says case-sensitive; suggestions must ignore case
+        body = """## Q1 — The spec says case-sensitive; suggestions must ignore case · round 1, 1 of 1
 
 Spec behaviour BEH-01 (suggest by prefix) says case-sensitive; do we change the spec?
 

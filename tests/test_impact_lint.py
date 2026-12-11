@@ -31,7 +31,7 @@ def repo(root: Path, name: str, files: dict[str, str]) -> tuple[Path, str]:
 STAMP = ("---\ncontract-version: 3\nskill: map-impact\nskill-version: 3.0.0-rc.9\nkind: initiative\n"
          "repo: o/tst-meta\nrole: tech-lead\nlane: solution\nact: author\nactor: nikd10x\nactor-type: human\n"
          "model: n/a\n---\n")
-QUESTIONS = ("# Questions\n\n## Q1 of 1 — Is tst-analytics in?\n\n- question: Is it in?\n- blocks: true\n"
+QUESTIONS = ("# Questions\n\n## Q1 — Is tst-analytics in? · round 1, 1 of 1\n\n- question: Is it in?\n- blocks: true\n"
              "- kind: impact\n- options:\n  - A: in\n  - B: out\n- answer:\n")
 
 
@@ -51,7 +51,7 @@ class ImpactLint(unittest.TestCase):
         d = self.meta / "docs" / "impact"
         d.mkdir(parents=True, exist_ok=True)
         m = {"item": ID, "code_access": list(sources), "repos": rows,
-             "handoff": {"stage": "map-impact", "outcome": "pass", "next": "write-solution"}}
+             "handoff": {"stage": "map-impact", "outcome": "pass"}}
         (d / f"{ID}.md").write_text(STAMP + "# Impact\n\n## manifest\n\n```json\n" + json.dumps(m) + "\n```\n")
         if questions:
             (d / f"{ID}-questions.md").write_text(QUESTIONS)

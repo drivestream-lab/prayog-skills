@@ -272,7 +272,6 @@ Web owns the field; API owns the count.
   "handoff": {
     "stage": "write-prd",
     "outcome": "promoted",
-    "next": "prd-pr-action",
     "forge": {
       "title": "prd: INIT-SHOP-012",
       "body-from": "docs/prd/INIT-SHOP-012.md",

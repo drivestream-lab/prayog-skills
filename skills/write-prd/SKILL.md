@@ -163,7 +163,7 @@ owns the action, draft and labels, so leave them out (`bad-forge`):
 
 ```json
 "handoff": {
-  "stage": "write-prd", "outcome": "promoted", "next": "prd-pr-action",
+  "stage": "write-prd", "outcome": "promoted",
   "forge": {
     "title": "prd: <id>",
     "body-from": "docs/prd/<id>.md",

@@ -29,6 +29,7 @@ None.
 ## manifest
 ```json
 {
+  "sources": [{"artifact": "work-manifest", "repo": "shop-api", "path": "docs/spec/INIT-SHOP-012/manifest.yaml", "commit": "HEAD", "status": "signed"}, {"artifact": "test-cases", "repo": "shop-api", "path": "docs/spec/INIT-SHOP-012/test-cases.md", "commit": "HEAD", "status": "signed"}],
   "task": "TSK-W1-01",
   "wave": 1,
   "flow": "feature",
@@ -53,7 +54,6 @@ None.
   "handoff": {
     "stage": "build-task",
     "outcome": "pass",
-    "next": "task-pr-action",
     "forge": {
       "title": "TSK-W1-01 suggest endpoint: INIT-SHOP-012",
       "head_ref": "initiative/INIT-SHOP-012-TSK-W1-01",

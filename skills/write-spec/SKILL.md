@@ -78,7 +78,7 @@ Follow these steps in order. They are not advice.
    - is `interface` while the PRD declares untrusted input or personal data;
    - is `adr` or `adr-required`.
    That list is this run's questions; its length is `{total}` in
-   `Q{n} of {total}`. Each recommends the design option **and** its
+   `Q{id} — {title} · round {r}, {i} of {k}`. Each recommends the design option **and** its
    disposition — `tdd-only` by default, `adr-required` only when
    the ADR test in [references/adr.md](references/adr.md) passes (two viable options
    under the PRD and contracts, a run-time difference, needed by later
@@ -86,7 +86,7 @@ Follow these steps in order. They are not advice.
    passes. Options that break the PRD or a contract are not options.
 5. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
    (a) **write the full body in your reply** as chat text (§ Body: heading
-   `Q{n} of {total} — {title}`, the question, When, the table with every
+   `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
    option's pros and cons, the example, the recommendation and why) — the
    person never sees tool output, only your reply (`body-not-shown`);
    (b) **End your turn** — the person replies in chat with a letter or their own words.

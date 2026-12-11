@@ -62,14 +62,8 @@ def previous(path: Path, version: int, api: str = "") -> Path | None:
 
 
 def field_map(m: dict) -> dict[str, dict]:
-    """name → field; a bare string (an older version's shape) is a field with only a name."""
-    out = {}
-    for f in m.get("fields") or []:
-        if isinstance(f, dict) and f.get("name"):
-            out[str(f["name"])] = f
-        elif isinstance(f, str):
-            out[f] = {"name": f}
-    return out
+    """name → field."""
+    return {str(f["name"]): f for f in m.get("fields") or [] if isinstance(f, dict) and f.get("name")}
 
 
 def breaks(old: dict, new: dict) -> list[str]:

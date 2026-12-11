@@ -122,7 +122,7 @@ class IntegrateSignTest(unittest.TestCase):
         self.assertIn("release-lead is among pull request #28's authors", out.stdout)
 
     def test_an_agent_where_autonomy_says_human_is_refused_naming_who_may_sign(self) -> None:
-        out = self.sign("agent-bot", "agent", "--model", "m-1")
+        out = self.sign("agent-bot", "agent", "--model", "m-1", "--on-behalf-of", "nikd10x")
         self.assertEqual(out.returncode, 1, out.stdout)
         self.assertIn("the integrate gate needs a human signer for kind initiative (autonomy.sign.integrate.initiative: "
                       "human) — a person of the shop-release team signs: release-lead", out.stdout)

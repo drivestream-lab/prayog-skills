@@ -104,17 +104,11 @@ RECORD_FIELDS_BEFORE_SINCE = {
 }
 
 
-class RequiredFieldsSinceTest(unittest.TestCase):
-    def test_every_later_required_field_declares_its_since_version(self) -> None:
-        since = CONTRACT["stamp"]["since"]
-        for record, spec in CONTRACT["records"].items():
-            for field in spec.get("fields") or []:
-                if field in RECORD_FIELDS_BEFORE_SINCE.get(record, []):
-                    continue
-                with self.subTest(field=f"{record}.{field}"):
-                    self.assertIn(f"{record}.{field}", since,
-                                  f"records.{record} gained {field}: declare stamp.since "
-                                  f"'{record}.{field}: <the first skill-version whose artifacts carry it>'")
+class NoLegacyTest(unittest.TestCase):
+    def test_no_rule_is_softened_for_older_artifacts(self) -> None:
+        """rc.9 carries no legacy: stamp.since is empty, every rule applies to every artifact."""
+        self.assertEqual(CONTRACT["stamp"]["since"], {})
+
 
 
 if __name__ == "__main__":

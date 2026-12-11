@@ -42,7 +42,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 
-HEAD = re.compile(r"^##\s+Q(\d+)\s+of\s+(\d+)\b", re.M)
 # rc.9 (#185): the id is global; "i of k" counts within the round the heading names
 ROUND_HEAD = re.compile(r"^##\s+Q(\d+)\s+[—–-]\s+.+?\s+·\s+round\s+(\d+),\s+(\d+)\s+of\s+(\d+)\s*$", re.M)
 
@@ -87,44 +86,13 @@ def rounds_go_up(blocks: list[dict]) -> list[str]:
 
 
 def numbering(text: str, blocks: list[dict]) -> list[str]:
+    """One heading form (rc.9, no legacy): `## Q{id} — {title} · round {r}, {i} of {k}`."""
+    other = [m.group(1) for m in re.finditer(r"^##\s+(Q\d+)\b", text, re.M)
+             if not ROUND_HEAD.match(text, m.start())]
+    errs = [f"bad-numbering: {q} heading must read `## Q{{id}} — {{title}} · round {{r}}, {{i}} of {{k}}` "
+            f"(references/question-message.md § Numbering)" for q in other]
     if ROUND_HEAD.search(text):
-        return round_numbering(text, blocks)
-    errs: list[str] = rounds_go_up(blocks)
-    fm = pm.frontmatter(text)
-    have = pm.version_key(fm.get("skill-version"))
-    if HEAD.search(text) and have is not None and have >= pm.version_key(
-            pm.contract()["stamp_since"]["question-heading"]):  # only a log stamped by an rc.9+ skill
-        errs.append("legacy-heading: write `## Q{id} — {title} · round {r}, {i} of {k}` "
-                    "(references/question-message.md § Numbering)")
-    heads = [(int(m.group(1)), int(m.group(2))) for m in HEAD.finditer(text)]
-    bare = [m.group(1) for m in re.finditer(r"^##\s+(Q\d+)\b(?!\s+of\s+\d+\s+[—–-]\s+\S)", text, re.M)]
-    errs += [f"bad-numbering: {q} heading must read 'Q{{n}} of {{total}} — {{title}}' (references/question-message.md)"
-             for q in bare]
-    if not heads:
-        return errs
-    rounds = [b["fields"].get("round", "") for b in blocks]
-    by_round: dict[str, set[int]] = {}
-    prev_n, prev_total = 0, 0
-    for (n, total), rnd in zip(heads, rounds):
-        if n != prev_n + 1:
-            errs.append(f"bad-numbering: Q{n} follows Q{prev_n}; ids run on without gaps across rounds")
-        if total < n:
-            errs.append(f"bad-numbering: Q{n} of {total} — the total is below the id")
-        if total < prev_total:
-            errs.append(f"bad-numbering: Q{n} of {total} — the total shrank from {prev_total}")
-        by_round.setdefault(rnd, set()).add(total)
-        prev_n, prev_total = n, total
-    by_round_q: dict[str, list[tuple[int, int]]] = {}
-    for (n, total), rnd in zip(heads, rounds):
-        by_round_q.setdefault(rnd, []).append((n, total))
-    for rnd, qs in by_round_q.items():
-        totals = sorted({t for _, t in qs})
-        running = len(qs) > 1 and all(n == t for n, t in qs)
-        if len(totals) > 2 or running:
-            errs.append(f"bad-numbering: round {rnd or '?'} uses totals {totals}; the total is the questions known "
-                        f"once the round's list is set, raised at most once mid-round — never a running count")
-    if prev_total < len(heads):
-        errs.append(f"bad-numbering: the last total {prev_total} is below the {len(heads)} questions in the log")
+        errs += round_numbering(text, blocks)
     return errs
 
 

@@ -188,10 +188,11 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         (bin_dir / "gh").chmod(0o755)
         env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
         out = self.run_script("attest.py", "toy-gate", ID, "--pr", "5", "--facts-ref", facts, "--signer", "lead",
-                              "--actor-type", "agent", "--model", "toy-model", "--repo", str(self.repo), env=env)
+                              "--actor-type", "agent", "--model", "toy-model", "--on-behalf-of", "toy-owner",
+                              "--repo", str(self.repo), env=env)
         self.assertEqual(out.returncode, 0, out.stdout)
         for line in ("gate: toy-gate", "kind: toy", f"- docs/toy/{ID}/record.md", "role: design-decider",
-                     "upstream-heads: []", "actor-type: agent", "model: toy-model"):
+                     "upstream-heads: []", "actor-type: agent", "on-behalf-of: toy-owner", "model: toy-model"):
             self.assertIn(line, out.stdout)
         (self.work / "pr.json").write_text(json.dumps({
             "number": 5, "headRefOid": head, "state": "MERGED", "author": {"login": "builder"}, "commits": [],

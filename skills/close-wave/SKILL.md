@@ -141,7 +141,7 @@ tickets on the forge. Never other items' papers or agent transcripts
   "risks": ["cache cold start: the first suggest call after a deploy is slow"],
   "learnings": [],
   "handoff": {
-    "stage": "close-wave", "outcome": "pass", "next": "closeout-pr-action",
+    "stage": "close-wave", "outcome": "pass",
     "forge": {
       "title": "closeout W1: INIT-XXX-012",
       "body-from": "docs/spec/INIT-XXX-012/closeout/W1.md",

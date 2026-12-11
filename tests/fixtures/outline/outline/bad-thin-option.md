@@ -235,8 +235,7 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
   "data_flows": [],
   "handoff": {
     "stage": "write-outline",
-    "outcome": "pass",
-    "next": "outline"
+    "outcome": "pass"
   },
   "jobs": [
     {

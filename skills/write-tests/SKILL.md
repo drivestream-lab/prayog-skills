@@ -98,7 +98,7 @@ manifest is one fenced `json` block:
      "then": "<what must be observed at the boundary>"}
   ],
   "not_covered": [{"id": "<AT or TASK id>", "why": "<why no case can prove it here>"}],
-  "handoff": {"stage": "write-tests", "outcome": "pass", "next": "review-spec"}
+  "handoff": {"stage": "write-tests", "outcome": "pass"}
 }
 ```
 

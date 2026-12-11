@@ -142,7 +142,7 @@ manifest (§ Forge baton).
   "history": [{"round": 1, "action": "findings", "failed": ["S8"]}],
   "carried": [{"row": "S8", "status": "resolved", "quote": "<the fix, verbatim>"}],
   "escalation": null,
-  "handoff": {"stage": "review-spec", "outcome": "pass", "next": "spec-pr-action"}
+  "handoff": {"stage": "review-spec", "outcome": "pass"}
 }
 ```
 
@@ -171,7 +171,7 @@ request body is evidence off-tree; `review.md` is its first comment:
 
 ```json
 "handoff": {
-  "stage": "review-spec", "outcome": "pass", "next": "spec-pr-action",
+  "stage": "review-spec", "outcome": "pass",
   "forge": {
     "title": "spec: <id>",
     "body-from": "docs/spec/<id>/spec.md",

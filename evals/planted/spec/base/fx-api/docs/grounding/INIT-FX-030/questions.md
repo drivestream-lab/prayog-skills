@@ -1,6 +1,6 @@
 # Questions — INIT-FX-030
 
-## Q1 of 2 — What a visitor sees when the name is refused
+## Q1 — What a visitor sees when the name is refused · round 1, 1 of 2
 
 - question: When the service refuses a submitted name, what does the visitor see?
 - scenario: requirement REQ-02 refuses a name; the PRD names the refusal but not its wording.
@@ -16,7 +16,7 @@
 - round: 1
 - applies-to: 1
 
-## Q2 of 2 — Confirm the retention default for open question OPQ-01
+## Q2 — Confirm the retention default for open question OPQ-01 · round 1, 2 of 2
 
 - question: open question OPQ-01 is open in the PRD with a default of 90 days; do we keep that for this service?
 - scenario: OPQ-01 is the PRD's open question on how long submitted names are kept; requirement REQ-01 stores them.

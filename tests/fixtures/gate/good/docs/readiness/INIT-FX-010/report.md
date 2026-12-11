@@ -36,8 +36,7 @@ x
   },
   "handoff": {
     "stage": "run-readiness",
-    "outcome": "pass",
-    "next": "write-prd"
+    "outcome": "pass"
   },
   "promote_decision": {
     "q": "Q2",

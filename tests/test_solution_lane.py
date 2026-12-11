@@ -74,7 +74,7 @@ class Lane(unittest.TestCase):
         d.mkdir(parents=True, exist_ok=True)
         (d / f"{ID}.md").write_text(doc("map-impact", "author", {
             "item": ID, "code_access": ["workspace"], "repos": self.impact_rows,
-            "handoff": {"stage": "map-impact", "outcome": "pass", "next": "write-solution"}}))
+            "handoff": {"stage": "map-impact", "outcome": "pass"}}))
 
     def write_solution(self):
         d = self.meta / "docs" / "solution"
@@ -83,7 +83,7 @@ class Lane(unittest.TestCase):
                                                      "callouts"))
         (d / f"{ID}.md").write_text(doc("write-solution", "author", {
             "item": ID, "contracts": self.contracts, "decisions": self.decisions, "order": ["tst-api", "tst-web"],
-            "spikes": [], "handoff": {"stage": "write-solution", "outcome": "pass", "next": "review-solution"}},
+            "spikes": [], "handoff": {"stage": "write-solution", "outcome": "pass"}},
             body))
         led = self.meta / "docs" / "contracts"
         led.mkdir(parents=True, exist_ok=True)
@@ -96,7 +96,6 @@ class Lane(unittest.TestCase):
             "outs": outs if outs is not None else [{"repo": "tst-billing", "verdict": "agree", "note": "invoices"}],
             "recommend": {"action": action},
             "handoff": {"stage": "review-solution", "outcome": action,
-                        "next": {"pass": "solution-pr-action", "findings": "write-solution", "impact": "map-impact"}[action],
                         **({"forge": {"title": f"solution: {ID}", "body-from": f"docs/solution/{ID}.md",
                                       "comment-from": f"docs/solution/{ID}-review.md",
                                       "includable": ["docs/impact/", "docs/solution/", "docs/contracts/ledger.yaml"]}}

@@ -41,7 +41,7 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 
 ## Questions
 
-`Q{n} of {total}` — question to a person; ids run on across rounds.
+`Q{id} — {title} · round {r}, {i} of {k}` — question to a person; ids run on across rounds.
 
 ## Check and rubric rows
 

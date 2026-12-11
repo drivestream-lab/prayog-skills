@@ -41,14 +41,14 @@ def stamped(dst: Path, version: str, act: str) -> Path:
 class StampRuleSinceTest(unittest.TestCase):
     """P2: a stamp-vocabulary change never fails an artifact stamped before it (stamp.since)."""
 
-    def test_an_rc7_write_prd_act_passes_with_a_warning(self) -> None:
+    def test_an_rc7_write_prd_act_fails_too(self) -> None:
+        """rc.9 carries no legacy: an older stamp fails the same rule a new one does."""
         with tempfile.TemporaryDirectory() as d:
             prd = stamped(Path(d) / "meta", "3.0.0-rc.7", "write-prd")
             buf = io.StringIO()
             with redirect_stdout(buf):
                 rc = prd_lint.main(["prd_lint.py", str(prd)])
-            self.assertEqual(rc, 0, buf.getvalue())
-            self.assertIn("WARN", buf.getvalue())
+            self.assertEqual(rc, 1, buf.getvalue())
             self.assertIn("bad-stamp: act 'write-prd'", buf.getvalue())
             # board_plan reads the same PRD as its source: no bad-source
             out, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {"reached": ["prd"]}, prd, [])

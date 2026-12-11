@@ -72,7 +72,7 @@ Record each in `sources` and anything not as it should be in `callouts`
    next version, or raise it as a question.
 10. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
    (a) **write the full body in your reply** as chat text (§ Body: heading
-   `Q{n} of {total} — {title}`, the question, When, the table with every
+   `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
    option's pros and cons, the example, the recommendation and why) — the
    person never sees tool output, only your reply (`body-not-shown`);
    (b) **End your turn** — the person replies in chat with a letter or their own words.

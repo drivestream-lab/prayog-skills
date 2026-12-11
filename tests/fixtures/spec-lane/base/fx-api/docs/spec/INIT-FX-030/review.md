@@ -24,6 +24,7 @@ pass.
 ## manifest
 ```json
 {
+  "sources": [{"artifact": "spec", "repo": "fx-api", "path": "docs/spec/INIT-FX-030/spec.md", "commit": "HEAD", "status": "signed"}, {"artifact": "test-cases", "repo": "fx-api", "path": "docs/spec/INIT-FX-030/test-cases.md", "commit": "HEAD", "status": "signed"}],
   "spec": "docs/spec/INIT-FX-030/spec.md",
   "read": [
     "docs/spec/INIT-FX-030/spec.md",
@@ -111,7 +112,6 @@ pass.
   "handoff": {
     "stage": "review-spec",
     "outcome": "pass",
-    "next": "spec-pr-action",
     "forge": {
       "title": "spec: INIT-FX-030",
       "body-from": "docs/spec/INIT-FX-030/spec.md",

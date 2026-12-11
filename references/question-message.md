@@ -121,7 +121,6 @@ round's questions sit together. `{i} of {k}` counts within that round: `i` is
 list is set (raise it, and say so, if a question appears mid-round; it never
 shrinks). Round 2 with three questions after one in round 1 reads
 `Q2 — … · round 2, 1 of 3` … `Q4 — … · round 2, 3 of 3` (`bad-numbering`).
-A log stamped before rc.9 keeps its `Q{n} of {total}` headings (a warning).
 
 `(checks: …)` names the challenge checks the question settles (outline);
 leave it out where the skill has none. Two options are allowed when only two

@@ -47,7 +47,7 @@ example from **this** PRD and this repo; this file states rules only.
   "programme_repos": ["<this repo>", "<another repo of the programme>"],
   "harness": {"command": "<the repo's test command>", "runs_acceptance": false, "item": "GRI-04"},
   "verdict": "in",
-  "handoff": {"stage": "ground-prd", "outcome": "pass", "next": "write-spec"}
+  "handoff": {"stage": "ground-prd", "outcome": "pass"}
 }
 ```
 

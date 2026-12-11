@@ -69,7 +69,7 @@ Decisions and the id graph only — never REQ text.
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked",
                 "C5": "asked", "C6": "asked", "C7": "asked"},
   "promote": null,
-  "handoff": {"stage": "write-prd", "outcome": "pass", "next": "run-readiness"}
+  "handoff": {"stage": "write-prd", "outcome": "pass"}
 }
 ```
 

@@ -1,6 +1,6 @@
 # Questions — INIT-FX-030
 
-## Q1 of 2 — Waiting bound
+## Q1 — Waiting bound · round 1, 1 of 1
 
 - question: When does waiting become failure?
 - scenario: The visitor submits and no reply arrives.
@@ -16,7 +16,7 @@
 - round: 1
 - applies-to: 1
 
-## Q2 of 2 — Round 5 still needs a rival: how do we get out of the loop
+## Q2 — Round 5 still needs a rival: how do we get out of the loop · round 5, 1 of 1
 
 - question: Readiness round 5 still asks for another candidate on INIT-FX-030 requirement REQ-02; accept, extend once, reshape the outline, or stop?
 - scenario: Candidate 1 is handover yes but each round has asked for a rival; REQ-02 is the line the rivals keep failing on.

@@ -1,6 +1,6 @@
 # Questions — demo-item-a1b2
 
-## Q1 of 1 — Waiting bound
+## Q1 — Waiting bound · round 1, 1 of 1
 
 - question: When does waiting become failure?
 - scenario: The visitor submits and no reply arrives.
@@ -16,7 +16,7 @@
 - round: 1
 - applies-to: 1
 
-## Q2 of 2 — Which candidate do you promote
+## Q2 — Which candidate do you promote · round 2, 1 of 1
 
 - question: Which candidate do you promote?
 - scenario: Both candidates are handover yes; the PM names the one that ships.

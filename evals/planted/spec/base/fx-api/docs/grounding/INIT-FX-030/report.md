@@ -38,6 +38,7 @@ Q1 — what a visitor sees when the name is refused.
 ## manifest
 ```json
 {
+  "sources": [{"artifact": "prd", "repo": "fx-meta", "path": "docs/prd/INIT-FX-030.md", "commit": "HEAD", "status": "signed"}],
   "prd": "INIT-FX-030",
   "prd_source": {
     "repo": "drivestream-lab/fx-meta",
@@ -142,8 +143,7 @@ Q1 — what a visitor sees when the name is refused.
   "verdict": "in",
   "handoff": {
     "stage": "ground-prd",
-    "outcome": "pass",
-    "next": "write-spec"
+    "outcome": "pass"
   }
 }
 ```

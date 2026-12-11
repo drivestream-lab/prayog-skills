@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ASK = ROOT / "scripts" / "ask.py"
-BODY = """## Q1 of 2 — How the save skips sign-in
+BODY = """## Q1 — How the save skips sign-in · round 1, 1 of 2
 
 How should the service accept a save with no account?
 
@@ -90,7 +90,7 @@ class AskTest(unittest.TestCase):
             log = Path(d) / "INIT-X-001" / "questions.md"
             log.parent.mkdir()
             self.assertEqual(run("record", str(log), text=BODY + META.format(answer="A")).returncode, 0)
-            second = BODY.replace("## Q1 of 2 — How the save skips sign-in", "## Q2 of 2 — Second")
+            second = BODY.replace("## Q1 — How the save skips sign-in · round 1, 1 of 2", "## Q2 — Second · round 1, 2 of 2")
             self.assertIn("bad-numbering", run("record", str(log), text=BODY + META.format(answer="A")).stdout)
             r = run("record", str(log), text=second + META.format(answer="B"))
             self.assertEqual(r.returncode, 0, r.stdout)
@@ -118,7 +118,7 @@ class AskTest(unittest.TestCase):
             log.parent.mkdir()
             run("record", str(log), text=BODY + META.format(answer="A"))
             log.write_text(log.read_text(encoding="utf-8").replace(
-                "## Q1 — How the save skips sign-in · round 1, 1 of 1", "## Q1"),
+                "## Q1 — How the save skips sign-in · round 1, 1 of 2", "## Q1"),
                            encoding="utf-8")
             self.assertTrue(any(e.startswith("bad-numbering") for e in questions_lint.lint(log)))
 

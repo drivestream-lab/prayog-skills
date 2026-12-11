@@ -988,9 +988,9 @@ def check_handoff(m: dict, skill: str, outcome: str | None = None) -> list[str]:
     target = outcome_target(skill, h.get("outcome", ""))
     if target is None:
         errs.append(f"bad-handoff: {skill} has no outcome {h.get('outcome')!r} in the workflow")
-    elif "next" in h and h.get("next") != target:
-        errs.append(f"bad-handoff: next {h.get('next')!r}; the contract sends {skill}/{h.get('outcome')} to "
-                    f"{target!r} (leave next out: it is derived)")
+    elif "next" in h:
+        errs.append(f"bad-handoff: leave next out — where {skill}/{h.get('outcome')} leads ({target}) is the "
+                    f"contract's, derived")
     if target:
         errs += check_forge(h, target)
     return errs
@@ -1703,8 +1703,10 @@ def source_status(here: Path, src: dict) -> tuple[str | None, str | None]:
     path, commit = str(src.get("path") or ""), str(src.get("commit") or "")
     if not (here / ".git").exists():
         return None, None  # a bare checkout (no git): the status cannot be computed, and is not refused
-    if not (repo / ".git").exists():
+    if not repo.is_dir():
         return None, f"{src.get('repo')} is not cloned beside {here.name}"
+    if not (repo / ".git").exists():
+        return None, None  # beside, but not a git checkout: the status cannot be computed
     at = _git_out(repo, "rev-parse", "-q", "--verify", f"{commit}:{path}") if commit else None
     if not at:
         return None, f"{path} is not in {repo.name} at {commit[:12] or '(no commit)'}"
@@ -1727,15 +1729,18 @@ def same_gate(art: str, node: str) -> bool:
 def check_sources(m: dict, node: str, here: Path, iid: str, fm: dict | None = None) -> list[str]:
     """The step's upstream as its manifest records it, against the contract's `consumes` for the step. A rule
     since 3.0.0-rc.9 (stamp.since `sources`): an artifact stamped earlier gets warnings, not failures."""
-    found = _source_problems(m, node, here, iid)
+    found = _source_problems(m, node, here, iid, str((fm or {}).get("kind") or ""))
     out: list[str] = []
     for e in found:
         judged("sources", fm or {}, out, e)
     return out
 
 
-def _source_problems(m: dict, node: str, here: Path, iid: str) -> list[str]:
+def _source_problems(m: dict, node: str, here: Path, iid: str, kind: str = "") -> list[str]:
     consumes = (contract()["nodes"].get(node) or {}).get("consumes") or []
+    # mandatory only where the kind's path produces it (a chore's path writes no work-manifest)
+    consumes = [dict(c, mandatory=bool(c.get("mandatory")) and (not kind or produces_on_path(kind, c["artifact"])))
+                for c in consumes]
     if not consumes:
         return []
     errs: list[str] = []
@@ -1795,7 +1800,7 @@ def gate_source_risks(gate: str, iid: str, repo: Path, instance: dict | None = N
                         or signing_gate(str(s.get("artifact"))) == gate:  # signed by this very gate
                     continue
                 got, _ = source_status(repo, s)
-                if got in ("unsigned", None):
+                if got == "unsigned":
                     refuse.append(f"unsigned-upstream: {rel} was made from {s.get('artifact')} that is not signed "
                                   f"({s.get('path')} in {s.get('repo')}) — sign it first, then this gate")
     return risks, refuse

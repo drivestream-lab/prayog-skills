@@ -1,6 +1,6 @@
 # Questions — INIT-FX-030
 
-## Q1 of 2 — How contract CTR-01 reports a refusal
+## Q1 — How contract CTR-01 reports a refusal · round 1, 1 of 2
 
 - question: How should contract CTR-01 report a refused name?
 - scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.
@@ -16,7 +16,7 @@
 - round: 1
 - applies-to: 1
 
-## Q2 of 2 — How heavy is the contract CTR-01 error-body decision
+## Q2 — How heavy is the contract CTR-01 error-body decision · round 1, 2 of 2
 
 - question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?
 - scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.

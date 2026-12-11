@@ -21,7 +21,7 @@ import simulated_pm  # noqa: E402
 import trace_grader  # noqa: E402
 import transcript  # noqa: E402
 
-BODY = ("## Q1 of 2 — Which shape\n\nWhich shape?\n\n**When:** a user returns.\n\n"
+BODY = ("## Q1 — Which shape · round 1, 1 of 2\n\nWhich shape?\n\n**When:** a user returns.\n\n"
         "| | Choice | Pros | Cons |\n|---|---|---|---|\n| **A** | fill on load | quick | exposes |\n"
         "| **B** | suggest on focus | private | slower |\n\n**Recommendation:** B\n**Why:** keeps nothing on load.")
 
@@ -62,9 +62,9 @@ class TraceGraderTest(unittest.TestCase):
 
     def test_body_only_in_file_fails(self) -> None:
         r = grade([cursor_line("user", "/run-readiness INIT-EVAL-101"),
-                   cursor_line("assistant", "## Q1 of 1 — Which shape",
+                   cursor_line("assistant", "## Q1 — Which shape · round 1, 1 of 1",
                                [("Write", {"path": "docs/readiness/INIT-EVAL-101/questions.md",
-                                           "contents": "## Q1 of 1 — Which shape\n- answer:\n"})])])
+                                           "contents": "## Q1 — Which shape · round 1, 1 of 1\n- answer:\n"})])])
         codes = {f["code"] for f in r["findings"]}
         self.assertIn("body-not-shown", codes)
         self.assertIn("write-after-question", codes)
@@ -81,7 +81,7 @@ class TraceGraderTest(unittest.TestCase):
 
     def test_two_questions_in_one_message_fail(self) -> None:
         r = grade([cursor_line("user", "go"),
-                   cursor_line("assistant", BODY + "\n\n" + BODY.replace("Q1 of 2", "Q2 of 2"))])
+                   cursor_line("assistant", BODY + "\n\n" + BODY.replace("## Q1 —", "## Q2 —").replace("round 1, 1 of 2", "round 1, 2 of 2"))])
         self.assertIn("two-questions", {f["code"] for f in r["findings"]})
 
     def test_bare_ask_fails(self) -> None:
@@ -116,11 +116,6 @@ class SimulatedPmTest(unittest.TestCase):
         a = simulated_pm.answer(BODY, "scripted", [{"match": "which shape", "answer": "A"}])
         self.assertTrue(a.startswith("A"))
 
-    def test_colon_heading_is_a_question(self) -> None:
-        text = BODY.replace("## Q1 of 2 — Which shape", "## Q1 of 2: Which shape")
-        self.assertEqual(simulated_pm.answer(text), "B — suggest on focus")
-        r = grade([cursor_line("user", "go"), cursor_line("assistant", text)])
-        self.assertEqual(r["questions"], 1)
 
     def test_no_question_continues(self) -> None:
         self.assertEqual(simulated_pm.answer("Done."), "continue")

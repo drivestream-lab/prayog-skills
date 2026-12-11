@@ -552,7 +552,7 @@ class Frontier:
         h = dict((pm.artifact_doc(path).get("handoff") or {}) if path else {})
         if not h or h.get("outcome") == "pass":
             return None
-        h["next"] = pm.outcome_target(node, str(h.get("outcome"))) or h.get("next")  # derived from the contract
+        h["next"] = pm.outcome_target(node, str(h.get("outcome")))  # derived from the contract
         rnd = pm.artifact_doc(path).get("round") or 1
         author = next((x for x in reversed(self.entries) if x.get("step") == h.get("next")
                        and x.get("repo") == e.get("repo") and x.get("instance") == e.get("instance")), None)

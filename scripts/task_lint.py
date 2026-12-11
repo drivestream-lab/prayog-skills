@@ -223,7 +223,8 @@ def to_feature(repo: Path, iid: str) -> list[str]:
             continue
         m.update(flow="feature", base=feat)
         h = m.setdefault("handoff", {})
-        h.update(stage=SKILL, outcome="pass", next=nxt)
+        h.update(stage=SKILL, outcome="pass")
+        h.pop("next", None)
         # the pass hands the task pull request to open-pr (a shortcut handoff carried none)
         f = h["forge"] if isinstance(h.get("forge"), dict) else {
             "title": f"{m.get('task')}: {iid}", "body-from": rel,

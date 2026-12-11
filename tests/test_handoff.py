@@ -11,10 +11,10 @@ ID = "INIT-TST-001"
 
 
 class Handoff(unittest.TestCase):
-    def test_next_may_be_left_out_and_a_written_one_must_agree(self):
+    def test_next_is_derived_and_never_written(self):
         ok = {"handoff": {"stage": "map-impact", "outcome": "pass"}}
         self.assertEqual(pm.check_handoff(ok, "map-impact", "pass"), [])
-        wrong = {"handoff": {"stage": "map-impact", "outcome": "pass", "next": "plan-build"}}
+        wrong = {"handoff": {"stage": "map-impact", "outcome": "pass", "next": "write-solution"}}
         self.assertTrue(any(e.startswith("bad-handoff") for e in pm.check_handoff(wrong, "map-impact", "pass")))
 
     def test_pull_request_branches_come_from_the_contract(self):

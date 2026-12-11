@@ -2,7 +2,7 @@
 
 Round 1, candidate n=1.
 
-## Q1 of 1 — When waiting becomes failure
+## Q1 — When waiting becomes failure · round 1, 1 of 4
 
 - question: While a send is still unanswered, what does the visitor see, and when does that wait become a failure?
 - scenario: The visitor sends a name. The API has not returned a variety and has not failed. The candidate says only that waiting ends when “the request ends”, and INIT-ORANGE-001 never defines that end.
@@ -19,7 +19,7 @@ Round 1, candidate n=1.
 - round: 1
 - applies-to: 1
 
-## Q2 of 2 — A reply after the 10-second failure
+## Q2 — A reply after the 10-second failure · round 1, 2 of 4
 
 - question: If the API returns a variety after the visitor has already seen the 10-second failure, what does the visitor see, and what is held for the next open?
 - scenario: The visitor sends Cara Cara. Ten seconds pass with no variety, so the page shows the failure notice. A moment later the API returns Cara Cara.
@@ -36,7 +36,7 @@ Round 1, candidate n=1.
 - round: 1
 - applies-to: 1
 
-## Q3 of 3 — Late reply while the visitor is typing
+## Q3 — Late reply while the visitor is typing · round 1, 3 of 4
 
 - question: If the late variety arrives after the visitor has changed the entry, does it replace what they are typing?
 - scenario: The 10-second failure is on screen. The visitor starts typing a different variety. Then the API returns the name they had sent.
@@ -53,7 +53,7 @@ Round 1, candidate n=1.
 - round: 1
 - applies-to: 1
 
-## Q4 of 4 — Two pages open in this browser
+## Q4 — Two pages open in this browser · round 1, 4 of 4
 
 - question: When two pages in this browser each send a name, which page updates, and which variety is held for the next open?
 - scenario: One page sends Cara Cara. Another page in the same browser sends Blood Orange. The replies can arrive in either order. The visitor may be typing in one of them.

@@ -162,7 +162,7 @@ Follow these steps in order. They are not advice.
    {total}`.
 7. **Ask Q1 only** (`question-message.md` § Asking) of the product and domain questions. In one turn:
    (a) **write the full body in your reply** as chat text (§ Body: heading
-   `Q{n} of {total} — {title}`, the question, When, the table with every
+   `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
    option's pros and cons, the example, the recommendation and why) — the
    person never sees tool output, only your reply (`body-not-shown`);
    (b) **End your turn** — the person replies in chat with a letter or their own words.

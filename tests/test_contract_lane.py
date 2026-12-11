@@ -50,7 +50,7 @@ class Lane(unittest.TestCase):
             "consumers": [{"repo": "tst-web", "verdict": "fits", "note": "x",
                            "evidence": {"at": "tst-web@x", "path": "src/a.ts", "line": 1, "quote": "fetch('/bought')"}}],
             "stub_rerun": {"examples": 0, "passed": 0},
-            "handoff": {"stage": "review-contract", "outcome": "pass", "next": "contract-pr-action",
+            "handoff": {"stage": "review-contract", "outcome": "pass",
                         "forge": {"title": "contract: CTR-01 v2", "body-from": f"contracts/{ID}-CTR-01/v2/contract.md",
                                   "comment-from": f"docs/contracts/{ID}/CTR-01-review.md",
                                   "includable": [f"contracts/{ID}-CTR-01/v2/"]}}}))
@@ -67,7 +67,7 @@ class Lane(unittest.TestCase):
             "item": ID, "contract": "CTR-01", "api": "tst-items-api", "version": v, "type": "api", "provider": "tst-api",
             "consumers": list(consumers), "fields": fields, "errors": [], "examples": [],
             "stub": f"contracts/{ID}-CTR-01/v{v}/stub.json" if stub else None, "spec": None, "breaking": breaking,
-            "handoff": {"stage": "write-contract", "outcome": "pass", "next": "review-contract"}},
+            "handoff": {"stage": "write-contract", "outcome": "pass"}},
             "".join(f"## {s}\n\nx\n\n" for s in SECTIONS)))
         return d / "contract.md"
 

@@ -1,6 +1,6 @@
 # Questions — INIT-FX-030
 
-## Q1 of 1 — Waiting bound
+## Q1 — Waiting bound · round 1, 1 of 1
 
 - question: When does waiting become failure?
 - scenario: The visitor submits and no reply arrives.

@@ -25,10 +25,10 @@ class AgentStamp(unittest.TestCase):
     def test_a_human_needs_neither(self):
         self.assertEqual(pm.agent_stamp_problems({"actor": "nikd10x", "actor-type": "human", "model": "n/a"}), [])
 
-    def test_older_stamps_only_warn(self):
-        pm.warnings()
+    def test_older_stamps_fail_too(self):
+        """rc.9 carries no legacy: an agent's stamp names its person whatever skill-version wrote it."""
         fm = {"skill-version": "3.0.0-rc.8", "actor": "x", "actor-type": "agent", "model": "m"}
-        self.assertEqual(pm.agent_stamp_problems(fm), [])
+        self.assertTrue(pm.agent_stamp_problems(fm))
 
     def test_stamp_people_covers_the_person_an_agent_worked_for(self):
         self.assertEqual(pm.stamp_people({"actor": "claude-code", "on-behalf-of": "NikD10x"}), {"claude-code", "nikd10x"})

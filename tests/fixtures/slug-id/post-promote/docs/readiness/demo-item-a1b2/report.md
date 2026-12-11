@@ -24,7 +24,7 @@ RIVAL.
 ## manifest
 ```json
 {
-  "sources": [{"artifact": "prd-candidate", "repo": "hello-meta", "path": "docs/prd/demo-item-a1b2/1.md", "commit": "0000000000000000000000000000000000000000", "status": "signed"}],
+  "sources": [{"artifact": "prd-candidate", "repo": "hello-meta", "path": "docs/prd/demo-item-a1b2/1.md", "commit": "HEAD", "status": "signed"}],
   "id": "demo-item-a1b2",
   "round": 1,
   "read": [
@@ -329,8 +329,7 @@ RIVAL.
   },
   "handoff": {
     "stage": "run-readiness",
-    "outcome": "pass",
-    "next": "write-prd"
+    "outcome": "pass"
   },
   "promote_decision": {
     "q": "Q2",

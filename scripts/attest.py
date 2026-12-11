@@ -2,7 +2,7 @@
 """Print a gate attestation for the decider to paste into the Approve review.
 
 Usage: attest.py <gate> <id> --pr NUMBER --facts-ref SHA --signer LOGIN
-                 --actor-type human|agent [--model MODEL] [--kind KIND]
+                 --actor-type human|agent [--model MODEL] [--on-behalf-of LOGIN] [--kind KIND]
                  [--repo DIR] [--upstream owner/name#PR@SHA | owner/name#ISSUE ...]
 
 --kind is needed only when the kind is ambiguous: by default it is the `kind:`
@@ -72,7 +72,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
-FLAGS = ("--pr", "--facts-ref", "--repo", "--upstream", "--signer", "--actor-type", "--model", "--kind")
+FLAGS = ("--pr", "--facts-ref", "--repo", "--upstream", "--signer", "--actor-type", "--model", "--kind",
+         "--on-behalf-of")
 
 
 def _hash(data: bytes) -> str:
@@ -305,7 +306,7 @@ def main(argv: list[str]) -> int:
         args = args[:i] + args[i + 2:]
     need = ("--pr", "--facts-ref", "--signer", "--actor-type")
     if len(args) != 2 or any(f not in opts for f in need) or opts["--actor-type"] not in ("human", "agent") \
-            or (opts["--actor-type"] == "agent" and not opts.get("--model")):
+            or (opts["--actor-type"] == "agent" and not (opts.get("--model") and opts.get("--on-behalf-of"))):
         print(__doc__)
         return 2
     gate, iid = args
@@ -353,6 +354,7 @@ def main(argv: list[str]) -> int:
     stamp = {"contract-version": '"3"', "skill": skill, "skill-version": ver.group(1) if ver else "",
              "kind": kind, "repo": slug, "role": pm.gate_decider(gate, kind), "lane": pm.lane_of(skill) or "",
              "act": "sign", "actor": opts["--signer"], "actor-type": opts["--actor-type"],
+             **({"on-behalf-of": opts["--on-behalf-of"]} if opts["--actor-type"] == "agent" else {}),
              "model": opts.get("--model") or "n/a"}
     out = ["attestation:", f"  item: {iid}", f"  kind: {kind}", f"  gate: {gate}", f"  repo: {slug}",
            f"  pull-request: {int(opts['--pr'])}", f"  head: {head}", f"  facts-head: {facts}",
@@ -362,7 +364,9 @@ def main(argv: list[str]) -> int:
     out += ["  upstream-heads:" + ("" if ups else " []")]
     out += [f"    - repo: {u[0]}\n      pull-request: {u[1]}\n      head: {u[2]}" if len(u) == 3 else
             f"    - repo: {u[0]}\n      issue: {u[1]}" for u in ups]
-    out += ["  stamp:"] + [f"    {k}: {stamp[k]}" for k in pm.contract()["stamp_fields"]]
+    fields = [*pm.contract()["stamp_fields"], *[f for f in pm.contract().get("stamp_agent_fields") or []
+                                                if f in stamp and f not in pm.contract()["stamp_fields"]]]
+    out += ["  stamp:"] + [f"    {k}: {stamp[k]}" for k in fields if k in stamp]
     print("\n".join(out))
     return 0
 

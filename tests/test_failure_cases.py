@@ -94,7 +94,7 @@ class IntakeGroundingTest(unittest.TestCase):
 # --- PK16: an open escalation in a task record stops build-task ---------------------------------------------
 
 ESCALATION = """
-## Q1 of 1 — The public read returns the note
+## Q1 — The public read returns the note · round 1, 1 of 1
 
 - question: Spec behaviour BEH-01 (suggest by prefix) does not say whether GET /suggest hides archived names; change it?
 - scenario: building task TSK-W1-01 (suggest endpoint), src/api/suggest.py returns archived names too.
@@ -148,7 +148,7 @@ def chore_record(task: str, sha: str, files: list[str]) -> str:
     br = f"chore/{CHR}-{task}"
     m = {"task": task, "wave": 1, "flow": "shortcut", "branch": br, "base": "develop", "cases": [], "files": files,
          "commits": [sha], "deviations": [],
-         "handoff": {"stage": "build-task", "outcome": "shortcut", "next": pm.outcome_target("build-task", "shortcut")}}
+         "handoff": {"stage": "build-task", "outcome": "shortcut"}}
     return (STAMP.format(skill="build-task", role="software-engineer", lane="build", act="code")
             + f"\n# Task record — {CHR} {task}\n\n## built\nThe run section in the README.\n\n## cases\nNone "
               f"(a chore: the repo's own tests).\n\n## deviations\nNone.\n\n## manifest\n```json\n"
@@ -160,7 +160,7 @@ def chore_closeout() -> str:
          "tasks": [{"task": "TSK-W1-01", "pull-request": None, "merged": False,
                     "coded": {"actor": "dev-c", "actor-type": "human"}}],
          "risks": ["none: documentation only"], "learnings": [],
-         "handoff": {"stage": "close-wave", "outcome": "shortcut", "next": "task-pr-action",
+         "handoff": {"stage": "close-wave", "outcome": "shortcut",
                      "forge": {"title": f"chore: {CHR}", "body-from": f"docs/spec/{CHR}/closeout/W1.md",
                                "head_ref": f"chore/{CHR}-TSK-W1-01", "base_ref": "develop",
                                "includable": [f"docs/spec/{CHR}/closeout/W1.md"]}}}
@@ -225,8 +225,9 @@ class ChoreTest(unittest.TestCase):
         r = check.check("build-task", CHR, self.repo)
         self.assertEqual(r["verdict"], "PASS", r["findings"])
         m = pm.manifest((self.repo / "docs" / "spec" / CHR / "tasks" / "TSK-W1-01.md").read_text(encoding="utf-8"))[0]
-        self.assertEqual((m["flow"], m["base"], m["handoff"]["next"], m["handoff"]["forge"]["base_ref"]),
-                         ("feature", f"feature/{CHR}", "task-pr-action", f"feature/{CHR}"))
+        self.assertEqual((m["flow"], m["base"], m["handoff"]["outcome"], m["handoff"]["forge"]["base_ref"]),
+                         ("feature", f"feature/{CHR}", "pass", f"feature/{CHR}"))
+        self.assertNotIn("next", m["handoff"])  # where pass leads is the contract's, derived
         # (4) TSK-W1-02 from feature/{id}: the plan is the feature flow, no refusal
         git(self.repo, "switch", "-q", "-c", f"chore/{CHR}-TSK-W1-02", f"origin/feature/{CHR}")
         lines, refuse = task_lint.plan(self.repo, CHR, "TSK-W1-02", None)
@@ -269,7 +270,7 @@ class TaskGateTest(unittest.TestCase):
         text = rec.read_text(encoding="utf-8")
         m = json.loads(J.search(text).group(1))
         m.update(flow="shortcut", base="develop", branch=f"bug/{SHOP}-TSK-W1-01")
-        m["handoff"] = {"stage": "build-task", "outcome": "shortcut", "next": "close-wave"}
+        m["handoff"] = {"stage": "build-task", "outcome": "shortcut"}
         rec.write_text(J.sub(lambda _: "```json\n" + json.dumps(m, indent=2) + "\n```", text, count=1), encoding="utf-8")
 
     def test_the_shortcut_task_gate_reads_the_record_at_the_facts_head(self) -> None:
@@ -332,12 +333,10 @@ class AttestationSinceTest(unittest.TestCase):
                 "pull-request": "9", "head": "a" * 40, "facts-head": "a" * 40, "digests": {}, "artifact-paths": [],
                 "upstream-heads": [], "stamp": {"skill": "sign-gate", "skill-version": version}, **extra}
 
-    def test_a_merged_attestation_without_digest_algorithm_warns(self) -> None:
+    def test_an_attestation_names_its_digest_algorithm(self) -> None:
+        """rc.9 carries no legacy: every attestation names sha256, whatever skill-version wrote it."""
         import receipt
-        self.assertIn("attestation.digest-algorithm", pm.contract()["stamp_since"])
-        pm.warnings()
-        self.assertEqual(receipt.digest_problem(self.att("3.0.0-rc.8"), "release", ROOT), "")
-        self.assertTrue(any("digest-algorithm" in w for w in pm.warnings()))
+        self.assertIn("lacks digest-algorithm", receipt.digest_problem(self.att("3.0.0-rc.8"), "release", ROOT))
         self.assertIn("lacks digest-algorithm", receipt.digest_problem(self.att("3.0.0-rc.9"), "release", ROOT))
         self.assertIn("is not sha256", receipt.digest_problem(self.att("3.0.0-rc.8", **{"digest-algorithm": "md5"}),
                                                               "release", ROOT))

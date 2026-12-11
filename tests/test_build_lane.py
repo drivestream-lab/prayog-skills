@@ -70,7 +70,7 @@ class Base(unittest.TestCase):
 
     def to_shortcut(self, m: dict) -> None:
         m.update(flow="shortcut", base="develop")
-        m["handoff"] = {"stage": "build-task", "outcome": "shortcut", "next": "close-wave"}
+        m["handoff"] = {"stage": "build-task", "outcome": "shortcut"}
 
     def gate(self, facts: dict, kind: str = "initiative") -> list[str]:
         f = self.tmp / "pr.json"
@@ -136,9 +136,9 @@ class TaskLintTest(Base):
     def test_stamp_act_actor_and_retired_profile(self) -> None:
         p = self.record()
         p.write_text(p.read_text(encoding="utf-8").replace("act: code\n", "act: review\nprofile: github\n")
-                     .replace("actor-type: human\nmodel: n/a", "actor-type: agent\nmodel: n/a"), encoding="utf-8")
+                     .replace("actor-type: human\nmodel: n/a", "actor-type: agent\non-behalf-of: arjun\nmodel: n/a"), encoding="utf-8")
         found = [f for f in task_lint.lint(p) if f.startswith("bad-stamp:")]
-        self.assertEqual(len(found), 3, found)
+        self.assertEqual(len(found), 4, found)  # act, model n/a, model missing, retired profile (no legacy)
 
     def test_wrong_base_and_forge(self) -> None:
         self.edit_manifest(lambda m: m.update(base="develop"))

@@ -9,6 +9,7 @@ lane: build
 act: code
 actor: shop-agent[bot]
 actor-type: agent
+on-behalf-of: arjun
 model: fixture-model
 ---
 
@@ -17,5 +18,6 @@ model: fixture-model
 ## manifest
 
 ```json
-{"task": "TSK-W1-01", "cases": [], "files": ["src/api/suggest.py"], "commits": ["0123456789abcdef0123456789abcdef01234567"], "deviations": []}
+{
+  "sources": [{"artifact": "work-manifest", "repo": "shop-api", "path": "docs/spec/INIT-SHOP-012/manifest.yaml", "commit": "HEAD", "status": "signed"}, {"artifact": "test-cases", "repo": "shop-api", "path": "docs/spec/INIT-SHOP-012/test-cases.md", "commit": "HEAD", "status": "signed"}],"task": "TSK-W1-01", "cases": [], "files": ["src/api/suggest.py"], "commits": ["0123456789abcdef0123456789abcdef01234567"], "deviations": []}
 ```
