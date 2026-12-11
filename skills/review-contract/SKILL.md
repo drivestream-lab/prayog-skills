@@ -1,12 +1,12 @@
 ---
 name: review-contract
 description: >-
-  Contract lane judge: in a fresh chat (or a sub-agent given only the files),
-  score one contract version on five rows — consumers' needs met, fields /
-  errors / examples agree, the stub serves the promise, breaking is right,
-  nothing internal leaks — and derive the next step. Writes
-  docs/contracts/{id}/{contract}-review.md in the provider repo. One skill for
-  a person and an agent.
+  Judge one contract version in a fresh context, given only the files: check it
+  against each consumer's real use (its call sites, handlers or spec), re-run
+  every example against the stub, check fields, errors, examples, spec and stub
+  agree, that compatibility follows the rules, and that nothing internal is
+  promised; derive the outcome. Writes docs/contracts/{id}/{contract}-review.md
+  in the provider repo. One skill for a person and an agent.
 disable-model-invocation: true
 ---
 
@@ -16,52 +16,65 @@ disable-model-invocation: true
 
 ## Job
 
-Judge whether consumers can build against this contract version without
-asking the provider anything. Run **in a new chat or a sub-agent given only
-the files**.
+Find out whether consumers can build against this contract version without
+asking the provider anything — by **running** it and **reading the consumers'
+code**, not by reading the contract alone.
 
-## Start
+Run **in a new chat or a sub-agent given only the files**: the author's
+reasoning must not reach the judge.
 
-Follow `prayog-skills/references/next-step.md` § Start, then
-`claim.py review-contract --contract CTR-nn`.
+## Inputs
+
+| Upstream (contract `steps.review-contract.consumes`) | Mandatory |
+|---|---|
+| the contract version (`contracts/{id}-{contract}/v{version}/`) | yes |
+| the solution (`docs/solution/{id}.md`): this CTR's envelope | yes |
+| each consumer's code or spec (the repos beside this one) | context |
+| the programme's API style ruleset (Spectral), when it has one | context |
+
+Record each in `sources` and what was not as it should be in `callouts`
+(`prayog-skills/references/sources.md`).
 
 ## Rows
 
 | Row | Pass when |
 |---|---|
-| I1 consumers | every consumer's need in the signed solution is met by an operation or message here |
-| I2 agreement | fields, errors and examples say the same thing |
-| I3 stub | the stub serves every example the contract promises |
-| I4 breaking | `breaking` matches the previous version (the check computes it) |
-| I5 boundary | nothing internal to the provider (tables, classes) is part of the promise |
+| I1 consumers | each consumer's **real use** — the call site, the handler, the field it reads — is served by an operation or message here with the fields it reads, and its error handling covers the errors here |
+| I2 agreement | fields, errors, examples, spec and stub say the same thing |
+| I3 executable | every example, **re-run** against the stub, returns what it promises |
+| I4 compatibility | against the previous version of the same interface, only optional things were added — or it is a new version the solution names; a value added to a set that is not extensible breaks |
+| I5 boundary | nothing internal to the provider (tables, classes, internal names) is part of the promise; the programme's API style ruleset passes, when it has one |
 
-Quote the contract for each verdict. Any FAIL → `findings` (`/write-contract`
-revise); otherwise `pass` → the contract pull request, then `/sign-gate
-contract` — signed by the provider's design decider **and every consumer
-repo's**. At the loop's cap (5 rounds) the owner decides the way out (kind
-`contract-escalation`).
+Quote the files for each verdict. For every consumer write `{repo, verdict:
+fits | misfits | unread, evidence, note}`; `unread` needs a callout.
 
-## Manifest
+## Outcome (derived, never chosen)
 
-```json
-{
-  "item": "INIT-XXX-001", "contract": "CTR-01", "api": "shop-items-api", "version": 2, "round": 1,
-  "rows": [{"id": "I1", "verdict": "PASS", "quote": "…"}, {"id": "I2", "verdict": "PASS", "quote": "…"},
-           {"id": "I3", "verdict": "PASS", "quote": "…"}, {"id": "I4", "verdict": "PASS", "quote": "…"},
-           {"id": "I5", "verdict": "PASS", "quote": "…"}],
-  "recommend": {"action": "pass"},
-  "handoff": {
-    "stage": "review-contract", "outcome": "pass", "next": "contract-pr-action",
-    "forge": {"title": "contract: CTR-01 v2 for <id>", "body-from": "contracts/<id>-CTR-01/v2/contract.md",
-              "comment-from": "docs/contracts/<id>/CTR-01-review.md", "includable": ["contracts/<id>-CTR-01/v2/"]}
-  }
-}
-```
+| Facts | `recommend.action` |
+|---|---|
+| a row FAILs | `findings` |
+| otherwise | `pass` |
 
-## End of run
+At the loop's cap (contract `steps.review-contract.loop`) the way out is a
+question (kind `contract-escalation`, `prayog-skills/references/escalation.md`).
 
-Follow `prayog-skills/references/next-step.md` § End: one line saying what this
-run produced, then the NEXT box `check.py review-contract {id}` printed, **verbatim**.
+Write `docs/contracts/{id}/{contract}-review.md` to
+`references/contract-review-schema.md`, run `check.py review-contract {id}
+--contract <CTR-nn> --version <n>` (the ids may be left out on the contract's
+branch), and end with one line saying what this run produced, then what it
+printed, verbatim (`prayog-skills/references/next-step.md` § End). On `pass`
+the manifest's `handoff.forge` carries the pull request's title, body and
+paths; the review is its first comment.
+
+## Checks
+
+| Check (`contract_review_lint.py`, `check.py`) | Refuses |
+|---|---|
+| sources | a missing contract or solution; a status git does not show; a non-signed source with no callout |
+| rows | a row I1–I5 without a verdict and a quote |
+| consumers | a consumer without a verdict, or a fit / misfit without evidence (`unchecked-consumer`) |
+| stub | the examples not re-run against the stub (`unrun-stub`) |
+| outcome | `recommend.action` other than what the rows require |
 
 ## Stamp
 
@@ -71,17 +84,18 @@ run produced, then the NEXT box `check.py review-contract {id}` printed, **verba
 | skill | review-contract |
 | skill-version | 3.0.0-rc.9 |
 | kind | the item's kind |
-| repo | `owner/name` of the provider repo |
-| role | tech-lead |
+| repo | `owner/name` of this (the provider) repo |
+| role | the lane's role from the contract (`lanes.contract.personas`) |
 | lane | contract (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor | from `stamp.py` (the session's identity, never typed) |
 | actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| on-behalf-of | from `stamp.py`, an agent's stamp only |
+| model | from `stamp.py --model <id>`: the model an agent runs as; n/a for a person |
 
 ## NON-NEGOTIABLE
 
 1. Write only `docs/contracts/{id}/{contract}-review.md`.
-2. Every row has a verdict and a quote; the next step follows the rows.
-3. Fresh context only.
+2. Every consumer is checked against its real use; every example is re-run.
+3. The outcome follows the table; never choose it.
+4. Fresh context only.

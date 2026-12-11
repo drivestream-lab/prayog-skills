@@ -1,12 +1,13 @@
 ---
 name: write-contract
 description: >-
-  Contract lane: in the provider repo, write one contract version the signed
-  solution names — the operations or messages, their fields, errors and
-  examples — and publish the stub consumers test against. Breaking is computed
-  from the previous version, never chosen. Writes contracts/{id}-{contract}/v{version}/.
-  Use after the solution gate, one run per contract this repo provides. One
-  skill for a person and an agent.
+  In a provider repo, write one contract version the signed solution names, so
+  consumers can build against it without asking: every operation or message, a
+  typed field with an example for everything they use, the errors, runnable
+  examples, and a stub every example has been run against. Compatibility is
+  computed from the previous version of the same interface, never chosen.
+  Writes contracts/{id}-{contract}/v{version}/. One skill for a person and an
+  agent.
 disable-model-invocation: true
 ---
 
@@ -16,58 +17,82 @@ disable-model-invocation: true
 
 ## Job
 
-Turn one **contract envelope** from the signed solution (id, type, provider,
-consumers, version, breaking) into the **promise consumers build against**:
-what they call or receive, the fields, the errors, examples, and a **stub**
-they test with. Consumers never write their own fake of this repo.
+Turn one contract of the signed solution (its CTR id, interface, consumers,
+version, compatibility) into **the promise consumers build against**: what
+they call or receive, every field typed with an example, the errors, runnable
+examples, and a stub. Write what consumers need — not how this repo builds it.
 
-Write what consumers need, not how this repo builds it.
+## Inputs
 
-## Start
+| Upstream (contract `steps.write-contract.consumes`) | Mandatory | Read from |
+|---|---|---|
+| the solution (`docs/solution/{id}.md`): this CTR's envelope | yes — without it there is no contract to trace | the meta clone beside this repo |
+| the PRD's row for this CTR | no | the meta clone |
+| the previous version of the same `api` | context | `contracts/*/v{version-1}/` in this repo, whichever item wrote it |
+| how each consumer uses the interface today | context | the consumer repos beside this one (their call sites and handlers) |
 
-Follow `prayog-skills/references/next-step.md` § Start (the contract comes from
-where you are: this repo provides it; several → choose), then
-`claim.py write-contract --contract CTR-nn`.
+Record each in `sources` and what was not as it should be in `callouts`
+(`prayog-skills/references/sources.md`): a consumer whose code could not be
+read, or no previous version to compare with.
 
-## Sequence
+## Method
 
-1. Read the signed solution in the meta clone beside this repo
-   (`../<meta>/docs/solution/{id}.md`): this contract's envelope, its consumers
-   and the requirements behind it. Read the previous version of the same `api`
-   if there is one (`contracts/*/v{version-1}/contract.md` in this repo, whichever
-   item wrote it).
-2. Write the detail: each operation or message, its `fields` (named
-   `<operation>.<field>`), `errors`, `examples`. A spec file (OpenAPI,
-   AsyncAPI, a schema) when the type has one: name it in `spec`.
-3. **Publish the stub** in this repo (generated from the spec when there is
-   one — the programme's chosen tool; else a small server or fixture that
-   serves the examples) and name it in `stub`.
-4. **Breaking.** Set `breaking` to what the previous version shows: a field of
-   v{n-1} gone (or, for OpenAPI with `oasdiff` installed, its breaking report).
-   The check computes it and refuses a mismatch (`mislabelled-breaking`). If it
-   differs from the solution's envelope, the solution is wrong: raise it with
-   `/correct-course`.
-5. Write `contracts/{id}-{contract}/v{version}/contract.md` and run
-   `check.py write-contract {id} --contract <CTR-n> --version <n>`.
+1. **Contract what consumers use.** From the solution and each consumer's
+   code, list the operations or messages they call or receive and the fields
+   they read. Behaviour no consumer uses is free to change — leave it out of
+   the promise.
+2. **Type every field, with an example.** `type`, `required`, an `example`,
+   and a `constraint` where a value is limited (format, pattern, range). A set
+   of values names them, and says whether it is **extensible** — consumers
+   must accept a value they do not know. A closed set grows only with a new
+   version.
+3. **Compatible by default** (rules of the Zalando API guidelines): add only
+   optional fields, operations or messages; never remove, rename, change the type of, or
+   make required what exists; events keep the channel and consumers ignore
+   fields they do not know. Anything else is a new version — and the solution
+   must already say so.
+4. **Errors a consumer can act on.** Each error: when it happens, its code and
+   body, and what the consumer does (show it, retry, refresh).
+5. **Examples that run.** One per operation or message and per error; each is a
+   request → response (or a message) a consumer can replay.
+6. **The stub is executable.** Publish it in this repo — generated from the
+   spec when there is one (OpenAPI, AsyncAPI, JSON Schema), else a small server
+   or fixture serving the examples. **Run every example against it** and record
+   the result (`stub_run`). Consumers never write their own fake of this repo.
+7. **Compatibility is computed.** The check compares with the previous version
+   of the same `api` (oasdiff when installed, else the fields) and refuses a
+   `breaking` that disagrees. If it disagrees with the solution, that is a
+   question, not an edit.
+8. **Questions.** A choice the solution does not settle (an error shape, where
+   identity comes from, a field's meaning) is a question (kind
+   `contract-scope`, `prayog-skills/references/question-message.md`), one per
+   turn, recorded in `docs/contracts/{id}/{contract}-questions.md`.
+9. Write `contracts/{id}-{contract}/v{version}/contract.md` to
+   `references/contract-schema.md`, then run `check.py write-contract {id}
+   --contract <CTR-nn> --version <n>` (the ids may be left out on the
+   contract's branch). Fix what it reports; never argue with it.
 
-## Manifest
+## Outcome
 
-```json
-{
-  "item": "INIT-XXX-001", "contract": "CTR-01", "api": "shop-items-api", "version": 2, "type": "api",
-  "provider": "shop-api", "consumers": ["shop-web"],
-  "fields": ["mark_bought.id", "mark_bought.bought_by", "mark_bought.bought_at"],
-  "errors": ["404 item not found"], "examples": ["POST /items/42/bought → {id: 42, bought_by: asha}"],
-  "spec": "contracts/<id>-CTR-01/v2/openapi.yaml", "stub": "contracts/<id>-CTR-01/v2/stub.json",
-  "breaking": false,
-  "handoff": {"stage": "write-contract", "outcome": "pass", "next": "review-contract"}
-}
-```
+| Facts | `handoff.outcome` |
+|---|---|
+| a question is unanswered | `findings` |
+| otherwise | `pass` |
 
-## End of run
+End with one line saying what this run produced, then what `check.py
+write-contract` printed, verbatim (`prayog-skills/references/next-step.md` §
+End).
 
-Follow `prayog-skills/references/next-step.md` § End: one line saying what this
-run produced, then the NEXT box `check.py write-contract {id}` printed, **verbatim**.
+## Checks
+
+| Check (`contract_lint.py`, `check.py`) | Refuses |
+|---|---|
+| sources | a missing solution; a status git does not show; a non-signed source with no callout |
+| place | a contract not at `contracts/{id}-{contract}/v{version}/` |
+| fields | a field without a type and an example (`untyped-field`) |
+| stub | no stub in the repo; an example not run against it, or one that failed (`unrun-stub`) |
+| compatibility | `breaking` disagreeing with what the previous version shows (`mislabelled-breaking`) |
+| sections | a schema section missing |
 
 ## Stamp
 
@@ -77,19 +102,18 @@ run produced, then the NEXT box `check.py write-contract {id}` printed, **verbat
 | skill | write-contract |
 | skill-version | 3.0.0-rc.9 |
 | kind | the item's kind |
-| repo | `owner/name` of this provider repo |
-| role | tech-lead |
+| repo | `owner/name` of this (the provider) repo |
+| role | the lane's role from the contract (`lanes.contract.personas`) |
 | lane | contract (from `delivery-contract.yaml` lanes) |
 | act | author |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor | from `stamp.py` (the session's identity, never typed) |
 | actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| on-behalf-of | from `stamp.py`, an agent's stamp only |
+| model | from `stamp.py --model <id>`: the model an agent runs as; n/a for a person |
 
 ## NON-NEGOTIABLE
 
-1. Write only `contracts/{id}-{contract}/v{version}/` in this repo.
-2. The envelope matches the signed solution (version, consumers, breaking).
-3. Publish the stub; consumers test against it, never a fake of their own.
-4. Breaking is computed, never chosen.
-5. Same skill for a person and an agent.
+1. Write only `contracts/{id}-{contract}/v{version}/` and this contract's questions log.
+2. Every field a consumer uses is typed, with an example; every example runs against the stub.
+3. Compatibility is computed, never chosen; a difference from the solution is a question.
+4. Nothing internal to this repo (tables, classes) is part of the promise.

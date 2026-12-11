@@ -12,10 +12,18 @@ import contract_lint  # noqa: E402
 ID = "INIT-TST-001"
 
 
-def doc(skill, act, lane, m):
+SECTIONS = ("summary", "operations", "fields", "errors", "examples", "compatibility", "stub", "callouts")
+
+
+def doc(skill, act, lane, m, body=""):
     return (f"---\ncontract-version: 3\nskill: {skill}\nskill-version: 3.0.0-rc.9\nkind: initiative\nrepo: o/x\n"
             f"role: tech-lead\nlane: {lane}\nact: {act}\nactor: nikd10x\nactor-type: human\nmodel: n/a\n---\n"
-            f"# {skill}\n\n## manifest\n\n```json\n{json.dumps(m)}\n```\n")
+            f"# {skill}\n\n{body}## manifest\n\n```json\n{json.dumps(m)}\n```\n")
+
+
+def field(name, **kw):
+    return {"name": name, "type": kw.pop("type", "string"), "required": kw.pop("required", False),
+            "example": kw.pop("example", "x"), **kw}
 
 
 class Lane(unittest.TestCase):
@@ -32,13 +40,16 @@ class Lane(unittest.TestCase):
             "item": ID, "contracts": [self.env], "order": ["tst-api", "tst-web"]}))
         (self.meta / "docs" / "contracts" / "ledger.yaml").write_text(
             "claims:\n  - {contract: CTR-01, api: tst-items-api, version: 2, item: " + ID + ", breaking: false}\n")
-        self.write(1, ["bought.id", "bought.by"], False)
-        self.write(2, ["bought.id", "bought.by", "bought.at"], False)
+        self.write(1, [field("bought.id"), field("bought.by")], False)
+        self.write(2, [field("bought.id"), field("bought.by"), field("bought.at")], False)
         rev = self.api / "docs" / "contracts" / ID
         rev.mkdir(parents=True)
         rows = [{"id": f"I{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 6)]
         (rev / "CTR-01-review.md").write_text(doc("review-contract", "judge", "contract", {
             "item": ID, "contract": "CTR-01", "version": 2, "round": 1, "rows": rows, "recommend": {"action": "pass"},
+            "consumers": [{"repo": "tst-web", "verdict": "fits", "note": "x",
+                           "evidence": {"at": "tst-web@x", "path": "src/a.ts", "line": 1, "quote": "fetch('/bought')"}}],
+            "stub_rerun": {"examples": 0, "passed": 0},
             "handoff": {"stage": "review-contract", "outcome": "pass", "next": "contract-pr-action",
                         "forge": {"title": "contract: CTR-01 v2", "body-from": f"contracts/{ID}-CTR-01/v2/contract.md",
                                   "comment-from": f"docs/contracts/{ID}/CTR-01-review.md",
@@ -56,7 +67,8 @@ class Lane(unittest.TestCase):
             "item": ID, "contract": "CTR-01", "api": "tst-items-api", "version": v, "type": "api", "provider": "tst-api",
             "consumers": list(consumers), "fields": fields, "errors": [], "examples": [],
             "stub": f"contracts/{ID}-CTR-01/v{v}/stub.json" if stub else None, "spec": None, "breaking": breaking,
-            "handoff": {"stage": "write-contract", "outcome": "pass", "next": "review-contract"}}))
+            "handoff": {"stage": "write-contract", "outcome": "pass", "next": "review-contract"}},
+            "".join(f"## {s}\n\nx\n\n" for s in SECTIONS)))
         return d / "contract.md"
 
     def codes(self, errs):
@@ -67,16 +79,16 @@ class Lane(unittest.TestCase):
         self.assertEqual(self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")), [])
 
     def test_a_removed_field_is_breaking_whatever_is_declared(self):
-        p = self.write(2, ["bought.id"], False)
+        p = self.write(2, [field("bought.id")], False)
         errs = contract_lint.lint(p)
         self.assertTrue(any(e.startswith("mislabelled-breaking") and "bought.by" in e for e in errs), errs)
 
     def test_the_stub_is_published(self):
-        p = self.write(2, ["bought.id", "bought.by"], False, stub=False)
+        p = self.write(2, [field("bought.id"), field("bought.by")], False, stub=False)
         self.assertIn("missing-stub", self.codes(contract_lint.lint(p)))
 
     def test_the_gate_holds_the_solution_envelope(self):
-        self.write(2, ["bought.id", "bought.by"], False, consumers=("tst-web", "tst-mobile"))
+        self.write(2, [field("bought.id"), field("bought.by")], False, consumers=("tst-web", "tst-mobile"))
         self.assertIn("envelope-mismatch", self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")))
 
     def test_the_gate_needs_this_items_claim(self):
@@ -90,8 +102,34 @@ class Lane(unittest.TestCase):
         other = self.api / "contracts" / "INIT-TST-000-CTR-02" / "v1"
         other.parent.mkdir(parents=True)
         shutil.move(str(old), str(other))  # v1 of the same api was written by an earlier item
-        p = self.write(2, ["bought.id"], False)
+        p = self.write(2, [field("bought.id")], False)
         self.assertTrue(any(e.startswith("mislabelled-breaking") for e in contract_lint.lint(p)))
+
+
+    def test_compatibility_follows_the_rules_not_the_label(self):
+        # a value added to a closed set breaks consumers that handle every value; marked extensible it does not
+        self.write(1, [field("order.status", values=["placed", "paid"])], False)
+        p = self.write(2, [field("order.status", values=["placed", "paid", "cancelled"])], False)
+        self.assertTrue(any(e.startswith("mislabelled-breaking") and "closed set" in e for e in contract_lint.lint(p)))
+        self.write(1, [field("order.status", values=["placed", "paid"], extensible=True)], False)
+        p = self.write(2, [field("order.status", values=["placed", "paid", "cancelled"], extensible=True)], False)
+        self.assertFalse(any(e.startswith("mislabelled-breaking") for e in contract_lint.lint(p)))
+        self.write(1, [field("order.note")], False)
+        p = self.write(2, [field("order.note", required=True)], False)
+        self.assertTrue(any("made required" in e for e in contract_lint.lint(p)))
+
+    def test_fields_are_typed_and_examples_run_against_the_stub(self):
+        p = self.write(2, ["bought.id"], False)
+        self.assertIn("untyped-field", self.codes(contract_lint.lint(p)))
+
+
+    def test_the_review_checks_each_consumers_real_use(self):
+        import contract_review_lint
+        rev = self.api / "docs" / "contracts" / ID / "CTR-01-review.md"
+        self.assertNotIn("unchecked-consumer", self.codes(contract_review_lint.lint(rev)))
+        rev.write_text(rev.read_text().replace('"verdict": "fits"', '"verdict": "fits", "x": 1').replace(
+            '"evidence": {"at": "tst-web@x", "path": "src/a.ts", "line": 1, "quote": "fetch(\'/bought\')"}', '"evidence": null'))
+        self.assertIn("unchecked-consumer", self.codes(contract_review_lint.lint(rev)))
 
 
 if __name__ == "__main__":

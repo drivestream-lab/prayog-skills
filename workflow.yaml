@@ -103,7 +103,7 @@ kinds:
           - block: step
             skill: write-contract
             role: tech-lead
-            produces: [contract]
+            produces: [contract, contract-questions]
             next: review-contract
           - block: review
             skill: review-contract

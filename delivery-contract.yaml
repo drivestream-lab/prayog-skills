@@ -1144,6 +1144,11 @@ artifacts:
     path: docs/contracts/{id}/{contract}-review.md
     lifecycle: walk-time
     drop-at: contract
+  contract-questions:
+    role: service
+    path: docs/contracts/{id}/{contract}-questions.md
+    lifecycle: walk-time
+    drop-at: contract
   ledger:
     role: meta
     path: docs/contracts/ledger.yaml
@@ -2023,7 +2028,7 @@ steps:
     forge:
       commit_workspace: required
     consumes: [{artifact: solution, mandatory: true}, {artifact: prd, mandatory: false}]   # upstream inputs (references/sources.md)
-    produces: [contract]
+    produces: [contract, contract-questions]
     outcomes:
       pass: review-contract
       findings: write-contract

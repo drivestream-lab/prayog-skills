@@ -810,7 +810,8 @@
         "failed": "stop"
       },
       "produces": [
-        "contract"
+        "contract",
+        "contract-questions"
       ]
     },
     "write-outline": {
@@ -1098,6 +1099,12 @@
     "contract-review": {
       "role": "service",
       "path": "docs/contracts/{id}/{contract}-review.md",
+      "lifecycle": "walk-time",
+      "drop-at": "contract"
+    },
+    "contract-questions": {
+      "role": "service",
+      "path": "docs/contracts/{id}/{contract}-questions.md",
       "lifecycle": "walk-time",
       "drop-at": "contract"
     },
@@ -1970,7 +1977,8 @@
       "handoff_from": "contract",
       "validator": "contract_lint.py",
       "produces": [
-        "contract"
+        "contract",
+        "contract-questions"
       ],
       "consumes": [
         {
@@ -3767,7 +3775,8 @@
             "skill": "write-contract",
             "role": "tech-lead",
             "produces": [
-              "contract"
+              "contract",
+              "contract-questions"
             ],
             "next": "review-contract"
           },

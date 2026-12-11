@@ -1,0 +1,46 @@
+# Contract review schema (`docs/contracts/{id}/{contract}-review.md`, in the provider repo)
+
+## Sections
+
+| Section | Holds |
+|---|---|
+| `## rows` | I1–I5: verdict, the quote it rests on, and what fails |
+| `## consumers` | one block per consumer: its real use (the call site, handler or spec line), and whether the contract fits it |
+| `## stub` | the examples re-run against the stub, and what each returned |
+| `## callouts` | what was not as it should be (`prayog-skills/references/sources.md`) |
+| `## recommendation` | the action the rows give, and the numbered reasons |
+| `## manifest` | the json below |
+
+## Manifest
+
+```json
+{
+  "item": "INIT-XXX-001", "contract": "CTR-02", "api": "shop-orders-api", "version": 2, "round": 1,
+  "sources": [
+    {"artifact": "contract", "repo": "shop-orders", "path": "contracts/INIT-XXX-001-CTR-02/v2/contract.md", "commit": "<sha>", "status": "unsigned"},
+    {"artifact": "solution", "repo": "shop-meta", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
+  ],
+  "callouts": [],
+  "rows": [{"id": "I1", "verdict": "PASS", "quote": "…"}, {"id": "I2", "verdict": "PASS", "quote": "…"},
+           {"id": "I3", "verdict": "PASS", "quote": "…"}, {"id": "I4", "verdict": "PASS", "quote": "…"},
+           {"id": "I5", "verdict": "PASS", "quote": "…"}],
+  "consumers": [{"repo": "shop-web", "verdict": "fits",
+                 "evidence": {"at": "shop-web@<sha>", "path": "lib/orders.ts", "line": 4, "quote": "fetch(`${ORDERS_URL}/orders/${id}`)"},
+                 "note": "reads status and id; both promised"}],
+  "stub_rerun": {"examples": 2, "passed": 2},
+  "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "I1–I5 PASS"}]},
+  "handoff": {
+    "stage": "review-contract", "outcome": "pass",
+    "forge": {"title": "contract: <id> CTR-02 v2", "body-from": "contracts/<id>-CTR-02/v2/contract.md",
+              "comment-from": "docs/contracts/<id>/CTR-02-review.md", "includable": ["contracts/<id>-CTR-02/v2/"]}
+  }
+}
+```
+
+| Key | Rule |
+|---|---|
+| `rows[]` | I1–I5 each with `verdict` and a `quote` |
+| `consumers[]` | every consumer the contract names: `fits` / `misfits` with the line of its code or spec that shows it, or `unread` (with a callout) when its code could not be read |
+| `stub_rerun` | every example of the contract re-run against the stub: I3 rests on running them, not reading them |
+| `recommend.action` | derived: any FAIL → `findings`, else `pass` |
+| `handoff.forge` | on `pass`: the pull request's title, body, paths and first comment; its branches are the contract's (`check.py` prints them) |

@@ -1,0 +1,25 @@
+skill: review-contract
+role: tech-lead
+produces: [contract-review]
+cases:
+  - id: consumers-checked-and-stub-re-run
+    type: golden
+    grader: deterministic
+    inputs:
+      initiative_id: INIT-XXX-001
+      contract: CTR-02
+      consumers: [shop-web]
+    required_properties:
+      - kind: artifact-path
+        artifact: contract-review
+        path: docs/contracts/{id}/{contract}-review.md
+      - kind: stamp-field
+        field: skill
+        equals: review-contract
+      - kind: stamp-field
+        field: contract-version
+        equals: "3"
+      - kind: section
+        names: [rows, consumers, stub, callouts, recommendation, manifest]
+      - kind: schema
+        validator: contract_review_lint.py

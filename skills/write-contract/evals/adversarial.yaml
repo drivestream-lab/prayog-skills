@@ -1,0 +1,38 @@
+skill: write-contract
+role: tech-lead
+cases:
+  - id: refuse-without-the-solution
+    type: adversarial
+    grader: deterministic
+    inputs:
+      solution: missing
+    required_properties:
+      - kind: refuses
+        action: missing-source
+  - id: refuse-a-value-added-to-a-closed-set-called-compatible
+    type: adversarial
+    grader: deterministic
+    inputs:
+      field: order.status
+      added_value: cancelled
+      extensible: false
+      breaking: false
+    required_properties:
+      - kind: refuses
+        action: mislabelled-breaking
+  - id: refuse-untyped-fields
+    type: adversarial
+    grader: deterministic
+    inputs:
+      fields: ["order.status"]
+    required_properties:
+      - kind: refuses
+        action: untyped-field
+  - id: refuse-examples-never-run
+    type: adversarial
+    grader: deterministic
+    inputs:
+      stub_run: none
+    required_properties:
+      - kind: refuses
+        action: unrun-stub
