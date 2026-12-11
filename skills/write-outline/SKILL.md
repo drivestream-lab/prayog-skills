@@ -100,8 +100,8 @@ Exactly one repo file at the contract path:
 
 - **outline** → `docs/outline/{id}.md`
 
-Do not write a Mandate-only copy. Paperclip and Mandate may link here; they
-are never the only copy.
+Do not keep a copy anywhere else: other tools may link here, never hold the
+only copy.
 
 ### Required sections
 

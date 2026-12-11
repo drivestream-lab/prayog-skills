@@ -20,7 +20,7 @@ a **one-way projection** of the validated artifacts (the live PRD, each
 repo's work-manifest) and the forge facts (signed gates, task pull requests,
 source labels, stop records). They are never the source of truth: editing a
 projected field by hand changes nothing, and the next sync restores it. A
-walker that writes tickets itself (for example a mandate-style orchestrator)
+walker that writes tickets itself (an orchestrator)
 applies the same plan with its own client; it never re-derives the rules.
 
 ## NON-NEGOTIABLE

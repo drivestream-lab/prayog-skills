@@ -2,7 +2,7 @@
 name: eval-skill
 description: >-
   Run skills/{name}/evals/ golden, adversarial, and harvested regression
-  cases. Use on a skill PR. Helper; no Mandate. A failed adversarial case
+  cases. Use on a skill PR. A failed adversarial case
   blocks the skill version.
 disable-model-invocation: true
 ---

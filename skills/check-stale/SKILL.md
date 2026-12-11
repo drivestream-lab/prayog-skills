@@ -34,7 +34,7 @@ meta, also report, from the PRD manifests: **superseded pairs** — a live
 `adjacent` touches a PRD another initiative supersedes (`prd_lint.py`
 reports it). The
 person finds this as a report on the pull-request or a file they can
-open — not a Mandate-only notice.
+open — never a notice only another tool shows.
 
 This skill does **not** merge and does **not** rewrite attestations.
 

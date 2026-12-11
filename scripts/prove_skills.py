@@ -412,7 +412,7 @@ def prove_sync_board(errors: list[str]) -> None:
         return
     text = path.read_text(encoding="utf-8")
     for needle in ("board_plan.py", "one-way", "prayog-board:", "duplicate-ticket", "unbound-board",
-                   "issues-disabled", "Explicit authorization", "issue URL", "closed", "mandate",
+                   "issues-disabled", "Explicit authorization", "issue URL", "closed", "orchestrator",
                    "## Workflow handoff", "disable-model-invocation: true", "adopt: intake", "no-intake",
                    "sub_issues", "held", "Find again", "one key map per repo", "schema_version: 2"):
         if needle not in text:
