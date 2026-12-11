@@ -16,9 +16,9 @@ disable-model-invocation: true
 Record **kind** and **attributes**, then follow that kind's graph in
 `workflow.yaml`. New v3 job (`from: []` in `reports/v3-skill-mapping.yaml`).
 
-Intake lives on the repo that owns the item. **initiative** is PM on
-meta. Daily kinds on a service are **tech-lead** (the SWE who filed a
-bug still runs this skill; the stamp is tech-lead, not a fake PM).
+Intake lives on the repo that owns the item: an **initiative** on meta,
+a daily kind on the service it was filed on. The stamp's role is the
+kind's, from the contract — whoever runs this skill.
 
 ## Inputs
 
@@ -89,7 +89,7 @@ filed on; `/sync-board` adopts it there):
    `no-intake`.
 3. The stamp (§ Stamp) as a comment on the issue.
 
-Then `/sync-board {id}`: the item ticket shows `planned` from triage on.
+The item ticket then shows `planned` from triage on (the board sync the NEXT box names).
 For **spike**, also write the finding:
 
 - **finding** → `docs/spike/{id}.md`

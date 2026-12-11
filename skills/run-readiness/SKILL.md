@@ -6,7 +6,7 @@ description: >-
   recommend revise of the latest n (fold answers). After handover yes on
   one candidate, name a different product shape for n+1 unless the PM
   skips. Then recommend which n to promote. Use after write-prd, before
-  the prd gate. Product-manager scores; this skill does not write the
+  the prd gate. It scores; it does not write the
   candidate. As-built code mapping is /ground-prd on the service repo.
 disable-model-invocation: true
 ---
@@ -17,7 +17,7 @@ disable-model-invocation: true
 
 ## Job
 
-The product-manager **judges** PRD candidates
+**Judge** PRD candidates
 (`prayog-skills/references/prompt-architecture.md`: Judge): scores each
 candidate against [references/checks.md](references/checks.md), asks the
 blocking questions, red-teams a lone ready candidate, and recommends the next
@@ -109,9 +109,9 @@ this skill. Declare every file read in manifest `read`.
 | one handover-yes candidate, `n < 4` | `draft-rival` — after the red team, ask the **red-team skip question**; on "skip", the facts become `promote` | latest + 1 |
 | **at the cap** — the facts above say `revise` or `draft-rival` and `round` ≥ the workflow's `loop.max-rounds` (plus one granted extension) | ask the PM the **escalation question** (`prayog-skills/references/escalation.md`; asked like every question, step 4): accept → `promote` (the candidate's failing rows recorded as accepted risks), extend once → the action above, upstream → `reshape` (`/write-outline`), stop → `stop` | as chosen |
 
-After this skill stops, the **PM turn** is: re-run `/run-readiness` to
-answer the open blocking questions in chat if a blocking row is empty; else `/write-prd` revise, draft
-`n+1`, or promote — the promote decision is already taken in this run
+After this skill stops, the owner's turn is: answer the open blocking
+questions in chat if a blocking row is empty; else revise, draft
+`n+1`, or promote (the NEXT box names it) — the promote decision is already taken in this run
 (§ Promote question), so `/write-prd` promote has nothing left to ask. Do not
 call `/write-prd` in this turn. Do not draft or promote here.
 

@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 ## Job
 
-A tech lead **who did not write this spec** judges the spec package **as
+Someone **who did not write this spec** judges the spec package **as
 written**, not as remembered. Rows S1–S10 in
 [references/spec-checks.md](references/spec-checks.md) are scored with a
 verbatim quote each; the next step is derived from the rows. The judge does
@@ -60,7 +60,7 @@ Follow these steps in order. They are not advice.
    reasons, each citing its row.
 7. **At the cap**, when the rows would send the spec round again
    (`round` ≥ the workflow's `loop.max-rounds`, plus one extension if one
-   was granted): do not loop. **Ask** the tech lead the escalation question
+   was granted): do not loop. **Ask** the escalation question (to its owner, contract `decision_kinds`)
    (`prayog-skills/references/question-message.md` § Asking): options accept /
    extend once / upstream / stop from `escalation.md`, recommendation from
    the facts there. Write the full body in your reply (the person never
@@ -96,8 +96,8 @@ session that wrote this spec — or the skills repo's `tests/`
 
 | Rows | `recommend.action` | Outcome → next |
 |---|---|---|
-| S10 `FAIL` | `back-to-pm` | `product` → the PM runs `/write-prd` revise-live, then `/ground-prd` again |
-| any other `critical` `FAIL` | `findings` | `findings` → `/write-spec` |
+| S10 `FAIL` | `back-to-pm` | `product` — the PRD is revised live, then grounded again |
+| any other `critical` `FAIL` | `findings` | `findings` |
 | otherwise | `pass` | `pass` → the spec pull request |
 
 ## End of run

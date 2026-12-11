@@ -32,8 +32,7 @@ Output (evidence off-tree):
 
 ## Roles are hats
 
-Anyone may review: a code reviewer, a tech lead, a quality or security
-engineer, an agent. This skill never refuses because of who is acting. It
+Anyone may review — a person or an agent. This skill never refuses because of who is acting. It
 refuses only what the contract refuses: an identity that is an author of the
 task pull request (the opener or any commit author, `independence.reviewer:
 not-an-author`) does not review it (`not-independent`). Then run
@@ -163,8 +162,8 @@ approval are needed (`task_gates`); `task_gate.py` checks both.
 A stop (a missing receipt, nobody left who may review or verify, or a
 finding that is not the builder's to fix, such as a spec that contradicts
 itself) is a comment on the pull request with
-the finding, a `NEXT` line and the owning team's handle (the design decider's
-team, from `.github/prayog/policy.json` `gates.spec.decider_team`), with a
+the finding, a `NEXT` line and the owning team's handle (the spec gate's
+decider team, from `.github/prayog/policy.json` `gates.spec.decider_team`), with a
 stop record in a fenced yaml block (`records.stop`: item, step, finding,
 next, mention, actor, actor-type, at, status `open`). Fix-and-resume is the
 default: once the cause is fixed, anyone re-runs `/review-change {id} {task}`,
@@ -178,10 +177,10 @@ transcripts, or the builder's reasoning (`borrowed-answer`).
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`. `pass`: `Next: the verifier
-adds task/verified; a reviewer approves the head; task_gate.py . {id} --pr
-<n>` (what the repo's task gate level needs). `findings`: `Next: /build-task
-{id} {task} — software-engineer, fix the findings and push`.
+Follow `prayog-skills/references/next-step.md` § End: one line saying what this
+run produced, then what `check.py review-change {id} --task {task}` printed,
+verbatim — its NEXT box says what the task gate level needs on `pass`, and
+sends the task back on `findings`.
 
 ## NON-NEGOTIABLE
 

@@ -15,22 +15,22 @@ disable-model-invocation: true
 
 ## Job
 
-The tech lead turns the approved PRD and this repo's grounding into **how**
+Turn the approved PRD and this repo's grounding into **how**
 this repo builds it: behaviour per requirement, interfaces per contract,
 data, the engineering decisions that need making, acceptance tests, and
 waves of self-contained tasks. Every requirement in scope is traced from
 behaviour to task to test. Engineering decisions stay in the lane and belong
-to the **tech-lead** (`decision_kinds`): you draft and recommend; ADR
-decisions (`ask: always`) are put to the tech lead as questions and the tech
-lead decides, as product decisions are put to the PM. Product decisions are never
-made here: an open product item goes back to the PM.
+to their owner (contract `decision_kinds`): you draft and recommend; ADR
+decisions (`ask: always`) are put to their owner as questions and the owner
+decides. Product decisions are never made here: an open product item goes
+back to the PRD.
 
 Outputs (contract paths):
 
 - **spec** → `docs/spec/{id}/spec.md`
 - **work-manifest** → `docs/spec/{id}/manifest.yaml`
 - **spec-questions** → `docs/spec/{id}/questions.md` (when decisions need
-  the tech lead's answer)
+  the owner's answer)
 - **adr** → `{adr_dir}/adr-{nnnn}-{slug}.md` for each `adr-required`
   decision
 
@@ -57,7 +57,7 @@ Follow these steps in order. They are not advice.
    PRD's flows require become decisions `SDC-nn` with a spec-lane kind
    (interface, data-model, module-boundary, adr, test-policy, wave-split) and
    a disposition from [references/adr.md](references/adr.md).
-   **Must-ask triggers** decide which are the tech lead's call — not your
+   **Must-ask triggers** decide which are the owner's call — not your
    judgment of whether the answer is obvious. List, **in order**, every
    decision that:
    - references a contract (`CTR-*`) — it crosses a service boundary;
@@ -87,7 +87,7 @@ Follow these steps in order. They are not advice.
    question **with the full body again**, exactly like Q1 — body in your
    reply, **End your turn**. Q2 and every later question carry the same full
    body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
-   If the tech lead pauses, record each open question with `ask.py record docs/spec/{id}/questions.md --open` (empty `answer`) and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
+   If the person pauses, record each open question with `ask.py record docs/spec/{id}/questions.md --open` (empty `answer`) and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
    When every listed question is answered, name each answer in its
    decision's `q` (`unasked-disposition`, `unasked-owner-decision`). An
    `adr-required` answer means an ADR file with its `concern`; first read the
@@ -120,8 +120,8 @@ Follow these steps in order. They are not advice.
    and fix every finding. Then stop and end the run (§ End of run).
 
 If a decision would change what a user sees, stop: it is a product item
-the grounding missed. Re-run `/ground-prd`, which routes it to the PM; do
-not decide it here.
+the grounding missed. It goes back to the grounding, which routes it to the
+PRD; do not decide it here.
 
 ### Read scope
 
@@ -140,13 +140,13 @@ every file read in the manifest `read` list.
 ### Question message
 
 Use `prayog-skills/references/question-message.md` for **every** question
-to the tech lead — read it before Q1: full body in chat (the decision, a
+to the owner — read it before Q1: full body in chat (the decision, a
 scenario and an example built from this PRD and this repo, options with
 pros and cons and the behaviour difference between them, recommendation
 and why), then end the turn. Q2 and every later question
 carry the same full body as Q1 (table with pros and cons, example,
 recommendation and why); a shorter follow-up is a failed run
-(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`). `raiser` is `tech-lead`.
+(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`). `raiser` is this lane's role (contract `lanes.spec.personas`).
 
 ## Contracts and waves (many repos, rc.9)
 
@@ -208,7 +208,7 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
    (`missing-interface`); every grounding engineering item is resolved by a
    decision (`unresolved-item`).
 3. ADR decisions, and the disposition of every triggered decision, are the
-   tech lead's answer, never your choice (`unasked-owner-decision`,
+   owner's answer, never your choice (`unasked-owner-decision`,
    `unasked-disposition`);
    ADR files follow MADR 4.0 and pass `adr_lint.py`; an accepted ADR is never
    edited.

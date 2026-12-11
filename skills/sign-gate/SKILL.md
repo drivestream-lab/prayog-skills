@@ -5,7 +5,7 @@ description: >-
   rollout, closure, harness) onto the pull request: the decider team's
   approval, or an attestation by a person or an agent the programme's
   autonomy allows. Use whenever a v3 gate needs a sign, and for
-  /sign-gate {gate} {id} --repair. Gate helper; default role intent-decider.
+  /sign-gate {gate} {id} --repair. Gate helper; the role is the gate's decider.
   Reads REVIEWERS from the base branch (the integration branch).
 disable-model-invocation: true
 ---
@@ -18,7 +18,7 @@ disable-model-invocation: true
 
 Attested approval at a merge gate. Nobody writes digests by hand. Schema
 name: **attestation**. Used at several gates; stamp.role is that gate's
-decider. Golden / helper default role: **intent-decider**.
+decider (contract `gates.<gate>.decider`).
 
 ## Inputs
 
@@ -358,13 +358,10 @@ to paste digests by hand.
 
 ## Who signs
 
-| Gate | Decider (a team, bound in governance) |
-|---|---|
-| `prd`, `outline`, `spike-record` | intent-decider |
-| `spec`, `wave` | design-decider |
-| `integrate` | `kind_flows.<kind>.integrate_decider` (release-decider by default; governance may override per kind) |
-| `release`, `rollout` | release-decider |
-| `closure`, `harness` | housekeeping-decider |
+Each gate's decider is the contract's (`gates.<gate>.decider`; the integrate
+gate's may be overridden per kind, `kind_flows.<kind>.integrate_decider`),
+bound to a team in governance. `.github/prayog/policy.json` carries the
+resolved team and its members (`gates.<gate>.decider_team`, `deciders`).
 
 `autonomy.sign.<gate>.<kind>` (governance; default `human` everywhere) says
 who of that team may sign:

@@ -16,7 +16,7 @@ disable-model-invocation: true
 
 ## Job
 
-The quality engineer decides **what is tested** before anything is built,
+Decide **what is tested** before anything is built,
 so the builder cannot grade its own work. The output is **test cases, not
 test code**: each case states, at the service's **boundary**, what is given,
 what happens, and what must be observed there — whatever kind of interface

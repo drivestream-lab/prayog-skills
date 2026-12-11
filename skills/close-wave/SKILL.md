@@ -91,7 +91,7 @@ it merges, and the wave closes, by the repo's `wave_signoff`:
 | `wave_signoff` | The closeout pull request merges on |
 |---|---|
 | `none` (default) | the required checks only |
-| `label` | `wave/accepted` on the wave ticket `{id}/{repo}/W{wave}`, applied by the wave decider's team (design-decider) or an agent `autonomy.accept` allows |
+| `label` | `wave/accepted` on the wave ticket `{id}/{repo}/W{wave}`, applied by the wave gate's decider team (contract `gates.wave.decider`) or an agent `autonomy.accept` allows |
 | `gate` | the wave gate: `/sign-gate wave {id}` on the closeout pull request |
 
 After the last wave, cut the integrate branch `{kind}/{id}-integrate` from
@@ -167,8 +167,8 @@ else — an open escalation, a broken receipt, an unverified task:
    `records.stop` fields: `item`, `step: close-wave`, `finding`, `next`,
    `mention`, `actor`, `actor-type`, `at`, `status: open`. The board shows the
    item `blocked`.
-3. End with one `Next:` line: what the owner does, then `/close-wave {id}`
-   again.
+3. End with what `check.py` printed: the open question and who answers it;
+   the run resumes once it is answered.
 
 Fix-and-resume: the owner fixes it directly (an answer recorded in the task
 record, a label, a merge, a repair pull request); the next run

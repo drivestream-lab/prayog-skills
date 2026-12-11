@@ -17,7 +17,7 @@ disable-model-invocation: true
 
 ## Job
 
-The tech lead maps the **approved live PRD** onto **this repo as it
+Map the **approved live PRD** onto **this repo as it
 is today**, so the spec is written against facts, not guesses. For every
 PRD id the repo is either **in** (it must build or change something, with
 the code that exists now as evidence) or **out** (with why). Every open item
@@ -190,7 +190,7 @@ recommendation and why), then end the
 turn. Q2 and every later question
 carry the same full body as Q1 (table with pros and cons, example,
 recommendation and why); a shorter follow-up is a failed run
-(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`). `raiser` is `tech-lead`. At most 10 questions.
+(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`). `raiser` is this lane's role (contract `lanes.spec.personas`). At most 10 questions.
 
 ## Verdict and next step
 
@@ -202,7 +202,7 @@ same ones.
 | no PRD id is in for this repo | `out` | `out` → stop; this repo writes no spec |
 | a `blocks: true` question has an empty `answer` | `needs-input` | `needs-input` → re-run this skill: it asks the open questions in chat, one per turn (step 8) |
 | an answered item says `changes_prd: true` and the live PRD carries no `{source_stage: grounding, q, repo}` decision for it | `in` | `prd-findings` → the PM runs `/write-prd` revise-live on meta, then re-run this skill |
-| otherwise | `in` | `pass` → `/write-spec` |
+| otherwise | `in` | `pass` |
 
 When the verdict is `needs-input`, also post the unanswered blocking rows on
 the meta PRD pull request as one comment (`body-from` this questions file;

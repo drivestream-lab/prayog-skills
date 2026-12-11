@@ -93,8 +93,8 @@ Follow these steps in order.
 8. **Hand off.** The workflow is a code change like any other: commit it on
    a task branch and open the task pull request (`/commit-workspace`,
    `/open-pr`). A `.github/` change is a guarded path
-   (`task_gates.guarded_paths`): it waits for a release-decider approval at
-   every level. Say so, and end with the `next:` line `required_checks.py`
+   (`task_gates.guarded_paths`): it waits for the approval its guard names
+   (`task_gates.guarded_paths`) at every level. Say so, and end with the `next:` line `required_checks.py`
    printed.
 
 ## NON-NEGOTIABLE

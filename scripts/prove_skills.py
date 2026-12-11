@@ -831,6 +831,33 @@ def prove_stamp(name: str, text: str, errors: list[str]) -> None:
              errors)
 
 
+
+LEAK_ROLE = re.compile(r"\b(product[- ]manager|tech[- ]lead|software[- ]engineer|code[- ]reviewer|quality[- ]engineer|"
+                       r"platform[- ]engineer|intent[- ]decider|design[- ]decider|release[- ]decider|"
+                       r"housekeeping[- ]decider|security[- ]engineer)s?\b", re.I)
+LEAK_NEXT = re.compile(r"(^|\s)Next:\s|→\s*`?/[a-z]|then `?/[a-z][a-z-]+|run `/[a-z][a-z-]+`", re.I)
+
+
+def prove_separation(errors: list[str]) -> None:
+    """A skill owns its craft, not the workflow: no role names (they are the contract's — the stamp table and
+    examples excepted) and no instruction to run another skill next (the NEXT box is the frontier's)."""
+    for p in sorted((ROOT / "skills").rglob("SKILL.md")):
+        in_stamp = in_code = False
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            if line.startswith("## "):
+                in_stamp = line.startswith("## Stamp")
+            if line.strip().startswith("```"):
+                in_code = not in_code
+                continue
+            if in_stamp or in_code or line.startswith("| role |") or line.startswith("| raiser |"):
+                continue
+            if LEAK_ROLE.search(line):
+                fail(f"{p.parent.name}: line {n} names a role ({LEAK_ROLE.search(line).group(0)}) — roles are the "
+                     f"contract's; say the owner (decision_kinds) or the lane's role", errors)
+            if LEAK_NEXT.search(line):
+                fail(f"{p.parent.name}: line {n} tells what to run next — the NEXT box (the frontier) does", errors)
+
+
 def main() -> int:
     errors: list[str] = []
     texts: dict[str, str] = {}
@@ -861,6 +888,7 @@ def main() -> int:
         prove_one_question_path(skill_name, skill_text, errors)
     for ref in sorted((ROOT / "references").glob("*.md")):
         prove_one_question_path(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
+    prove_separation(errors)
     if "write-prd" in texts:
         prove_write_prd_baton(texts["write-prd"], errors)
     if "write-spec" in texts:
