@@ -213,6 +213,7 @@ class ReviewLoop(unittest.TestCase):
         import time
         f = frontier.Frontier.__new__(frontier.Frontier)
         f.iid, f.entries = ID, [{"step": "write-contract", "repo": "r", "instance": "i", "state": "done"}]
+        f.c = frontier.pm.contract()
         with tempfile.TemporaryDirectory() as d:
             work, review = Path(d) / "contract.md", Path(d) / "review.md"
             work.write_text("x")
