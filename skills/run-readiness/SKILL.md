@@ -353,7 +353,7 @@ counts, handover, comparison, recommendation with numbered reasons),
     (`picker-call`), and the log written only with the answer
     (`log-before-answer`). Each is a failed run.
 7. Do not map as-built code from meta (`codebase-map-from-meta`).
-8. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.
+8. Do not author REVIEWERS or CODEOWNERS.
 9. `sign-gate` at `prd` deletes `docs/readiness/{id}/` (`drop-at: prd`).
 10. Same skill for a person and an agent.
 
@@ -374,5 +374,4 @@ reasoning, not the document.
 This skill owns readiness. Frozen v0.5.6 packages are **not** on this
 tree. Community `grilling` is optional compose: when installed, it
 orders the questions. Red team is compose of virtual-product-factory
-`@red-team` (MIT): the five tests plus one alternative path. Not a v2
-remount of `/prd-think`.
+`@red-team` (MIT): the five tests plus one alternative path.

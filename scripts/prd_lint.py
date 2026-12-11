@@ -317,7 +317,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         errs.append(f"missing-supersedes: manifest {m.get('supersedes')!r} vs frontmatter {fm.get('supersedes')!r}")
     sup = pm.scalar(m.get("supersedes"))
     if sup is not None and not (isinstance(sup, str) and pm.item_id_ok(sup)):
-        pm.judged("bad-supersedes", fm, errs, f"bad-supersedes: {sup!r} is not an item id; name the superseded PRD "
+        errs.append(f"bad-supersedes: {sup!r} is not an item id; name the superseded PRD "
                   f"by its item id (the file stem in docs/prd/, e.g. INIT-SHOP-011), never a path")
     lines = [l for l in secs.get("summary", "").splitlines() if l.strip()]
     if len(lines) > 10:

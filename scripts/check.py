@@ -204,7 +204,7 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
     kind_ = pm.resolve_kind(repo, iid, None)[0] or ""
     if isinstance(art_name, str) and path.suffix == ".md" and kind_:
         for e in pm.walk_time_citations(path.read_text(encoding="utf-8"), art_name, iid, kind_):
-            pm.judged("walk-time-citation", fm, errs, e)  # #206: nothing cites what is deleted before it
+            errs.append(e)  # #206: nothing cites what is deleted before it
     if pm.uncommitted(path):  # a step is done when its papers are committed; the check passes, the walk waits
         pm._WARNINGS.append(f"uncommitted: {path.relative_to(repo).as_posix()} has changes not committed — commit "
                             f"the papers; until then the step is not done")

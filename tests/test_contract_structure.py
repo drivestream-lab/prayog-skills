@@ -106,8 +106,9 @@ RECORD_FIELDS_BEFORE_SINCE = {
 
 class NoLegacyTest(unittest.TestCase):
     def test_no_rule_is_softened_for_older_artifacts(self) -> None:
-        """rc.9 carries no legacy: stamp.since is empty, every rule applies to every artifact."""
-        self.assertEqual(CONTRACT["stamp"]["since"], {})
+        """rc.9 carries no legacy: no since-versions, no canary — every rule applies to every artifact."""
+        self.assertNotIn("since", CONTRACT["stamp"])
+        self.assertNotIn("canary", CONTRACT)
 
 
 

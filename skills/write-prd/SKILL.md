@@ -240,9 +240,8 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    drops at the prd gate.
 7. Mint ids per the schema; never renumber after promote.
 8. Do not score candidates or recommend another round (`/run-readiness`).
-9. Do not apply v2 labels (v3 only: `prd/approved`, `prd/revised`,
-   `prd/stale`, `kind/*`, `attr/*`, `hold`). Do not author REVIEWERS or
-   CODEOWNERS. Do not invoke `/prd-think` or `/validate-requirements`.
+9. Labels: `prd/approved`, `prd/revised`, `prd/stale`, `kind/*`, `attr/*`,
+   `hold`. Do not author REVIEWERS or CODEOWNERS.
 10. On promote, revise-live, or live already present: emit `handoff.forge`
     with `title`, `body-from`, and `includable`. Do not write `pr-body.md`.
     Do not open the PR. Do not `git add` outside `includable`.

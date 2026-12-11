@@ -79,7 +79,7 @@ closure). Helper default: intent-decider |
    (`prayog-skills/references/stop.md`): mention the gate's decider team,
    NEXT `/sign-gate <gate> <id>` at the new head. Check the `hold` label at
    the start and before applying a `*/stale` label.
-4. Do not apply v2 labels. When reporting stale, v3 `*/stale` labels only
+4. When reporting stale, the `*/stale` labels only
    (`prd/stale`, `spec/stale`, `wave/stale`, `release/stale`,
    `rollout/stale`, `closure/stale`).
 5. Do not author REVIEWERS or CODEOWNERS.

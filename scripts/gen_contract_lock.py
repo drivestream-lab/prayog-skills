@@ -56,7 +56,6 @@ def build() -> dict:
         "handoff": contract["handoff"],
         "stamp_fields": contract["stamp"]["fields"],
         "stamp_acts": contract["stamp"]["acts"],
-        "stamp_since": contract["stamp"]["since"],
         "stamp_agent_fields": contract["stamp"].get("agent_fields") or [],
         "question_fields": contract["records"]["question"]["fields"],
         "skills": dict(sorted(skills.items())),

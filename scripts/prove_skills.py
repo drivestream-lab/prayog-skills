@@ -14,23 +14,9 @@ except ImportError:
     print("FAIL  PyYAML is required for prove_skills.py")
     sys.exit(1)
 
-from prove_contract import EXPECTED_SKILLS, PENDING
+from prove_contract import EXPECTED_SKILLS
 
 ROOT = Path(__file__).resolve().parent.parent
-V2_SUBSTRINGS = (
-    "impact-map-lgtm",
-    "spec-lgtm",
-    "wave-accepted",
-    "human-checkpoint",
-)
-# rc.8 (#142): one model for everyone; autonomy decides who may act,
-# policy-gate enforces. These words name the retired enforcement profiles.
-RETIRED_WORDS = (
-    "enforcement profile",
-    "profile: mandate",
-    "profile: github",
-    "mandate/gate-decision",
-)
 FRONTMATTER_DELIM = "---"
 
 
@@ -79,22 +65,9 @@ def prove_present_and_named(name: str, errors: list[str]) -> str | None:
     return text
 
 
-def prove_v2_grep(name: str, errors: list[str]) -> None:
-    root = skill_dir(name)
-    if not root.is_dir():
+def prove_skill_dir(name: str, errors: list[str]) -> None:
+    if not skill_dir(name).is_dir():
         fail(f"{name}: missing skills/{name}/", errors)
-        return
-    for path in sorted(root.rglob("*")):
-        if not path.is_file():
-            continue
-        try:
-            text = path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            continue
-        rel = path.relative_to(ROOT).as_posix()
-        for token in V2_SUBSTRINGS:
-            if token in text:
-                fail(f"{rel}: forbidden substring {token!r}", errors)
 
 
 def prove_triage_item(text: str, errors: list[str]) -> None:
@@ -509,11 +482,8 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
          "check.py integrate {id}", "check.py wave {id}", "integrate-behind", "feature-not-contained", "{kind}/{id}-integrate", "integrate_decider", "wave_signoff",
          "## Repair", "--repair", "records.stop", "adopts the intake", "sub-issues", "bad-supersedes"],
         errors,
-        label="rc.8 sign",
+        label="sign",
     )
-    for retired in ("mandate", "profile", "initiative ticket"):
-        if retired in text.lower():
-            fail(f"sign-gate: still names the retired {retired!r} (profiles retired; board v2)", errors)
     if "docs/readiness/{id}/" not in text:
         fail("sign-gate: prd gate must delete docs/readiness/{id}/", errors)
     if "unpromoted-prd" not in text:
@@ -572,35 +542,6 @@ def prove_review_change(text: str, errors: list[str]) -> None:
     ], errors, label="review-change")
     if "APPROVE" in text and "Never submit `APPROVE`" not in text:
         fail("review-change: must never submit an approving review", errors)
-
-
-def prove_no_retired(errors: list[str]) -> None:
-    """#119: no shipped prompt, profile or doc names a retired skill or node (skills pending a rewrite aside)."""
-    from prove_contract import RETIRED
-    retired = list(RETIRED)
-    pending = {ROOT / "skills" / n for n in PENDING["rewrite"]}
-    files = [p for p in sorted((ROOT / "skills").rglob("*.md")) if not any(p.is_relative_to(d) for d in pending)]
-    files += sorted((ROOT / "profiles").glob("*.yaml")) + sorted((ROOT / "references").glob("*.md"))
-    files += [ROOT / "README.md"] + sorted((ROOT / "docs").rglob("*.md"))
-    for p in files:
-        text = p.read_text(encoding="utf-8")
-        for name in retired:
-            if re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text):
-                fail(f"{p.relative_to(ROOT)}: names the retired {name}", errors)
-
-
-def prove_no_retired_words(errors: list[str]) -> None:
-    """#142: no file under skills/ names the retired enforcement profiles."""
-    for p in sorted((ROOT / "skills").rglob("*")):
-        if not p.is_file():
-            continue
-        try:
-            text = p.read_text(encoding="utf-8").lower()
-        except UnicodeDecodeError:
-            continue
-        for word in RETIRED_WORDS:
-            if word in text:
-                fail(f"{p.relative_to(ROOT)}: names the retired {word!r} (one model; autonomy decides who acts)", errors)
 
 
 def prove_reference(rel: str, needles: list[str], errors: list[str]) -> None:
@@ -755,10 +696,8 @@ def prove_close_wave(text: str, errors: list[str]) -> None:
          "unverified-task", "open-escalation", "receipt.py spec {id}", "records.stop", "mentioning",
          "Fix-and-resume", "hold", "| act | close |", "| skill-version | 3.0.0-rc.9 |"],
         errors,
-        label="rc.8 node shape",
+        label="node shape",
     )
-    if "wave-pr-action" in text or "| profile |" in text:
-        fail("close-wave: the retired wave-pr-action and the profile stamp field are gone", errors)
     if "mark-ready" in text.lower():
         fail("close-wave: must not require a mark-ready hop", errors)
 
@@ -861,9 +800,9 @@ def prove_separation(errors: list[str]) -> None:
 def main() -> int:
     errors: list[str] = []
     texts: dict[str, str] = {}
-    for name in sorted(EXPECTED_SKILLS - PENDING["skills"]):
+    for name in sorted(EXPECTED_SKILLS):
         text = prove_present_and_named(name, errors)
-        prove_v2_grep(name, errors)
+        prove_skill_dir(name, errors)
         if text is None:
             continue
         texts[name] = text
@@ -896,7 +835,7 @@ def main() -> int:
     prove_sync_board(errors)
     lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
     for node, n in lock["nodes"].items():
-        if n.get("type") == "skill" and n.get("validator") and node not in PENDING["rewrite"] \
+        if n.get("type") == "skill" and n.get("validator") \
                 and (ROOT / "skills" / node / "SKILL.md").is_file():
             body = " ".join((ROOT / "skills" / node / "SKILL.md").read_text(encoding="utf-8").split())
             if f"check.py {node} " not in body:
@@ -913,8 +852,6 @@ def main() -> int:
         prove_build_task(texts["build-task"], errors)
     if "review-change" in texts:
         prove_review_change(texts["review-change"], errors)
-    prove_no_retired(errors)
-    prove_no_retired_words(errors)
     if "write-tests" in texts:
         prove_write_tests(texts["write-tests"], errors)
     if "run-readiness" in texts:
@@ -984,20 +921,18 @@ def main() -> int:
         fail("missing profiles/python-backend.yaml", errors)
     eval_skill = prove_present_and_named("eval-skill", errors)
     if eval_skill:
-        prove_v2_grep("eval-skill", errors)
+        prove_skill_dir("eval-skill", errors)
         prove_stamp("eval-skill", eval_skill, errors)
         prove_claude_frontmatter("eval-skill", eval_skill, errors)
         if "adversarial" not in eval_skill.lower():
             fail("eval-skill: must run adversarial cases", errors)
     review_l = prove_present_and_named("review-learnings", errors)
     if review_l:
-        prove_v2_grep("review-learnings", errors)
+        prove_skill_dir("review-learnings", errors)
         prove_stamp("review-learnings", review_l, errors)
         prove_claude_frontmatter("review-learnings", review_l, errors)
         if "human-artifact" not in review_l:
             fail("review-learnings: must require human-artifact", errors)
-        if "new" not in review_l.lower() or "items" not in review_l.lower():
-            fail("review-learnings: must canary new items only", errors)
 
     if errors:
         print("FAIL  walking-skeleton v3 skill packages")
@@ -1006,7 +941,6 @@ def main() -> int:
         return 1
     print("PASS  every expected skill has skills/{name}/SKILL.md")
     print("PASS  frontmatter name matches the skill")
-    print("PASS  v2-grep clean on the new tree")
     print("PASS  document standards, manifest task fields, and contract paths")
     print("PASS  gate helpers, sync-board safeguards, and stamp fields")
     print("PASS  Claude Code frontmatter (name, description, no .cursor/rules)")

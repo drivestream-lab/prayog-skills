@@ -616,7 +616,6 @@
     "design-ux": "author",
     "review-ux": "judge"
   },
-  "stamp_since": {},
   "stamp_agent_fields": [
     "on-behalf-of",
     "model"

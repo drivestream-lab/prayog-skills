@@ -9,7 +9,6 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from prove_contract import PENDING  # noqa: E402
 
 
 ROOT = Path(__file__).parent.parent
@@ -76,7 +75,7 @@ class V3WorkflowContractTest(unittest.TestCase):
         found = {stage for stage, node in nodes.items() if node.get("type") == "skill"}
         self.assertEqual(found, V3_SKILLS)
         provisioned = {s for s, n in nodes.items() if n.get("status") == "provisioned"}
-        for name in sorted(V3_SKILLS - PENDING["skills"] - provisioned):
+        for name in sorted(V3_SKILLS - provisioned):
             with self.subTest(skill=name):
                 path = ROOT / "skills" / name / "SKILL.md"
                 self.assertTrue(path.is_file(), path)

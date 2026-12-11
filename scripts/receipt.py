@@ -212,12 +212,10 @@ def digest_problem(att: dict, gate: str, repo: Path) -> str:
     in the local clone, it is an ancestor of the signed head and each digest is the content there."""
     algo = pm.contract()["attestation_digest"]["algorithm"]
     stamp = att.get("stamp") if isinstance(att.get("stamp"), dict) else {}
-    # a field the contract made required later (stamp.since `attestation.<field>`) only warns on an
-    # attestation stamped before it: one with no digest-algorithm was computed with the contract's algorithm
     lacking = pm.missing_fields("attestation", {k: v for k, v in att.items() if v not in (None, "")}, stamp)
     if lacking:
         return f"it lacks {', '.join(lacking)} (records.attestation)"
-    if att.get("digest-algorithm") not in (None, "") and str(att["digest-algorithm"]) != algo:
+    if str(att.get("digest-algorithm")) != algo:
         return f"digest-algorithm {att.get('digest-algorithm')} is not {algo}"
     if not pm.gates()[gate].get("signs"):
         return ""

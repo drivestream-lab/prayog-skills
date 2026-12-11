@@ -63,12 +63,6 @@ class StampRuleSinceTest(unittest.TestCase):
             out, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {"reached": ["prd"]}, prd, [])
             self.assertEqual(errs, [])
 
-    def test_version_order(self) -> None:
-        k = pm.version_key
-        self.assertLess(k("3.0.0-rc.7"), k("3.0.0-rc.8"))
-        self.assertLess(k("3.0.0-rc.9"), k("3.0.0-rc.10"))
-        self.assertLess(k("3.0.0-rc.10"), k("3.0.0"))
-        self.assertIsNone(k("n/a"))
 
 
 class ConsumerReadsProviderSpecTest(unittest.TestCase):

@@ -282,7 +282,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 5. Post the YAML as the Approve review body on the attested SHA, or as a
    pull-request comment (an agent identity that cannot approve). Never edit
    it after posting: an edited attestation does not count (`unedited`).
-6. Do not apply v2 labels. On pass, v3 gate labels only
+6. On pass, the gate labels only
    (`prd/approved`, `spec/approved`, `wave/approved`, `integrate/approved`,
    `release/approved`, `rollout/approved`, `closure/approved`). On revise: `*/revised`. Never
    invent extra label vocabularies.

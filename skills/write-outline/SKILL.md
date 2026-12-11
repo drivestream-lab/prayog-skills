@@ -252,7 +252,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
     from the transcript by evals; `outline_lint.py` cannot see it. The
     manifest proves what was decided, not that it was asked one question
     per turn.
-3. Do not apply v2 labels. Allowed labels later in the graph are v3 only
+3. Labels later in the graph are only
    (`prd/*`, `spec/*`, `wave/*`, `release/*`, `rollout/*`, `closure/*`,
    `kind/*`, `attr/*`, `hold`).
 4. Do not author REVIEWERS or CODEOWNERS.

@@ -16,7 +16,7 @@ Findings:
   missing-section     a required section is missing
   bad-manifest        missing / invalid manifest, key or type
   bad-stamp-lane      the stamp does not name build-task and its lane
-  bad-stamp           act, actor, actor-type, model, kind, role; a retired field
+  bad-stamp           act, actor, actor-type, model, kind, role
   bad-task            the task id is malformed or differs from the file name
   unknown-task        the task is not in the work-manifest
   out-of-scope-file   a file outside the task's declared files (tests/ is in
@@ -89,9 +89,6 @@ FIXED_READS = ["docs/spec/{own}/spec.md", "docs/spec/{own}/manifest.yaml", "docs
 # A kind with no spec (a chore) also reads the repo's root files (build manifests such as package.json or
 # pyproject.toml, tool config) and its CI config: a chore's work is often there.
 SPECLESS_READS = [".github/workflows/*"]
-RETIRED_STAMP = ("profile",)
-
-
 # --- the build lane's shared reads (task_gate.py uses them too) ---------------
 
 def repo_of(record: Path) -> Path:
@@ -331,8 +328,6 @@ def _stamp(fm: dict[str, str]) -> list[str]:
         errs.append(f"bad-stamp: kind {fm.get('kind')!r} is not a contract kind")
     if fm.get("role") != c["skill_roles"].get(SKILL):
         errs.append(f"bad-stamp: role {fm.get('role')!r}; {SKILL} is {c['skill_roles'].get(SKILL)!r}")
-    errs += [f"bad-stamp: {k} is retired (stamp_fields: {', '.join(c['stamp_fields'])})"
-             for k in RETIRED_STAMP if k in fm]
     return errs
 
 

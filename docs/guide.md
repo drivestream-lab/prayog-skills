@@ -81,8 +81,6 @@ it: the adopted intake issue from triage, wave and task
 sub-issues at the spec gate, states and the verified attribute on each task
 pull request, task and wave gate, integrate and closure).
 
-In-flight work keeps its stamp `skill-version`. A skill bump canaries
-**new items only**.
 
 ## Daily kinds (P2)
 
@@ -185,8 +183,8 @@ not with a sign. It prints the drop paths and the accepted risks. `--ref` checks
 `facts-head` after the drop. `--json` prints the same result as versioned JSON
 (`schema_version: 1`: node, kind, id, validator, verdict, findings
 `[{code, message}]`, outcome, handoff `{path, artifact}`, next, drop,
-accepted_risks, warnings). A warning is a rule newer than the artifact's stamp
-(`stamp.since`), not a finding. After a gate drops the papers, the kind comes
+accepted_risks, forge_refs, warnings). A warning is information, not a
+finding (papers not committed yet). After a gate drops the papers, the kind comes
 from the checked-out branch (`{kind}/{id}-integrate`) or the papers as they were
 before the drop, so `--kind` is needed only when those disagree.
 

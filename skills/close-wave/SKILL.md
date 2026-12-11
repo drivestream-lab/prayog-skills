@@ -222,8 +222,8 @@ Write these fields on the closeout. `contract-version` is 3.
    in person, never by a policy or by whoever is acting.
 4. The closeout pull request never follows task rules (no `task/verified`, no
    task review); it follows `wave_signoff`.
-5. Do not apply v2 labels. v3 only (`wave/revised` on an update,
-   `wave/accepted` by the accept act, `kind/*`, `attr/*`, `hold`).
+5. Labels: `wave/revised` on an update, `wave/accepted` by the accept act,
+   `kind/*`, `attr/*`, `hold`.
 6. Do not author REVIEWERS or CODEOWNERS.
 7. Same skill for a person and an agent.
 

@@ -16,34 +16,9 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,19}$")
-V2_LABELS = {
-    "impact-map-lgtm",
-    "impact-map-pending",
-    "impact-map-blocked",
-    "impact-map-revised",
-    "impact-map-stale",
-    "spec-lgtm",
-    "spec-pending",
-    "spec-blocked",
-    "spec-revised",
-    "spec-stale",
-    "wave-accepted",
-}
 # gates that carry {gate}/approved|revised|stale labels; every gate the workflow names
 LABELLED_GATES = ("prd", "spec", "wave", "integrate", "release", "rollout", "closure", "solution", "contract", "plan", "ux")
 EXPECTED_GATES = LABELLED_GATES + ("outline", "task", "spike-record")
-# skills the build lanes name that another rc.8 change lands (skills/{name}/SKILL.md and
-# scripts/*). Listed here only until they exist: a listed path that exists fails, so the
-# list empties itself.
-PENDING = {
-    # rc.9 lanes declared by #191; each lane ticket removes its own entries as it lands
-    "skills": set(),
-    # skills on the tree whose rewrite to the rc.8 node shape (validator, produces, role) is
-    # pending; done once SKILL.md validates through `check.py {name}`
-    "rewrite": set(),
-    "scripts": set(),
-}
-RETIRED = ("build-wave", "review-code", "wave-pr-action")
 BRANCH_KINDS = {"work", "feature", "task", "closeout", "integrate", "integration", "lane", "contract_lane"}
 FLOWS = {"feature", "shortcut", "shortcut-if-single-task", "none"}
 TASK_NEEDS = {"verified", "approval", "code-owner-approval"}
@@ -366,11 +341,6 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
     if tests_entry.get("fold-into") != "domain-tests":
         fail("tests.fold-into must be domain-tests", errors)
 
-    canary = contract.get("canary") or {}
-    if canary.get("in-flight") != "keep-stamp":
-        fail("canary.in-flight must be keep-stamp", errors)
-    if canary.get("new-items") != "recorded-pin":
-        fail("canary.new-items must be recorded-pin", errors)
 
     spec_path = (artifacts.get("spec") or {}).get("path", "")
     manifest_path = (artifacts.get("work-manifest") or {}).get("path", "")
@@ -389,9 +359,6 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
         )
     if len(labels) != len(expected):
         fail(f"label count {len(labels)} != {len(expected)}", errors)
-    overlap = names & V2_LABELS
-    if overlap:
-        fail(f"v2 labels present: {sorted(overlap)}", errors)
     for item in labels:
         if not item.get("name") or not item.get("color"):
             fail(f"label missing name or color: {item!r}", errors)
@@ -528,9 +495,6 @@ def prove_workflow(workflow: dict, errors: list[str]) -> None:
         if node.get("type") == "gate" and set(node) - {"type", "outcomes", "forge"}:
             fail(f"a gate node names only outcomes and forge (rules live in the contract's gates): {sorted(set(node) - {'type', 'outcomes', 'forge'})}", errors)
     text = Path(ROOT / "workflow.yaml").read_text(encoding="utf-8")
-    for retired in RETIRED:
-        if re.search(rf"\b{retired}\b", text):
-            fail(f"workflow.yaml still names the retired {retired}", errors)
 
     if nodes.get("stop", {}).get("type") != "stop":
         fail("missing stop node", errors)
@@ -626,32 +590,15 @@ def prove_guide(errors: list[str]) -> None:
             fail(f"guide.md missing {needle}", errors)
     if "/eval-skill" not in text or "/review-learnings" not in text:
         fail("guide.md missing /eval-skill or /review-learnings", errors)
-    if "new items" not in text.lower() and "new items only" not in text.lower():
-        fail("guide.md must say skill bumps canary new items only", errors)
-    for banned in V2_LABELS:
-        if banned in text:
-            fail(f"guide.md still names v2 {banned}", errors)
-    for banned in ("/purge", "purge-initiative"):
-        if banned in text:
-            fail(f"guide.md must not name {banned}", errors)
 
 
 def prove_front_doors(errors: list[str]) -> None:
-    """README is greenfield v3 (no v2 delta: v3 carries no migration); docs/overview.md stays deleted."""
+    """README says what the repo is."""
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for needle in ("sdd-delivery/v3", "/write-outline", "Claude Code"):
         if needle not in readme:
             fail(f"README.md missing {needle}", errors)
-    for banned in V2_LABELS:
-        if banned in readme:
-            fail(f"README.md still names v2 {banned}", errors)
-    for banned in ("/prd-think", "/spec-draft", "/pre-implement", "/purge"):
-        if banned in readme:
-            fail(f"README.md must stay greenfield (found {banned})", errors)
-
-    if (ROOT / "docs" / "overview.md").exists():
-        fail("docs/overview.md is retired: README and docs/guide.md say what the repo is", errors)
 
 
 def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
@@ -674,16 +621,6 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     if set(lanes) != want_lanes:
         fail(f"lanes are {sorted(lanes)}, expected {', '.join(sorted(want_lanes))}", errors)
     skill_dirs = {p.parent.name for p in (ROOT / "skills").rglob("SKILL.md")}
-    for name in PENDING["skills"] & skill_dirs:
-        fail(f"skills/{name}/ exists: remove it from prove_contract PENDING", errors)
-    for name in PENDING["scripts"]:
-        if (ROOT / "scripts" / name).is_file():
-            fail(f"scripts/{name} exists: remove it from prove_contract PENDING", errors)
-    for name in PENDING["rewrite"]:
-        md = ROOT / "skills" / name / "SKILL.md"
-        if md.is_file() and f"check.py {name} " in " ".join(md.read_text(encoding="utf-8").split()):
-            fail(f"skills/{name} is rewritten: remove it from prove_contract PENDING rewrite", errors)
-    skill_dirs |= PENDING["skills"]
     lane_of: dict[str, str] = {}
     for lane, spec in lanes.items():
         check_name("lane", lane, errors)
@@ -815,12 +752,6 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             fail(f"workflow node {j} (judge of {lane}) declares its own loop", errors)
     if "max-rounds" in (contract.get("defaults") or {}) or "max-rounds" in (workflow.get("defaults") or {}):
         fail("defaults carry no max-rounds: every author-judge loop declares its own loop", errors)
-    for retired in ("enforcement_profiles", "merge_gates", "derived_labels"):
-        if retired in contract:
-            fail(f"the contract no longer carries {retired}", errors)
-    for retired in ("reviewer_met_by", "review_roles"):
-        if retired in gh:
-            fail(f"github.{retired} is retired (policy checks and gates carry it)", errors)
     # handoff_from (#92): every pm / spec step names the artifact carrying its handoff
     arts = set(contract.get("artifacts") or {})
     for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items():
@@ -991,7 +922,7 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
             fail(f"gates.{gid}: upstream_else {g['upstream_else']!r} is an artifact with an upstream-heads entry, "
                  f"beside an upstream gate", errors)
         s = g.get("script")
-        if s and not (ROOT / "scripts" / s).is_file() and s not in PENDING["scripts"]:
+        if s and not (ROOT / "scripts" / s).is_file():
             fail(f"gates.{gid}: script {s} does not exist", errors)
         if g.get("enforced_by") and g["enforced_by"] not in checks:
             fail(f"gates.{gid}: enforced_by {g['enforced_by']!r} is not a policy check", errors)
@@ -1129,7 +1060,7 @@ def main() -> int:
             print(f"  {item}")
         return 1
     print("PASS  delivery-contract.yaml is sdd-delivery/v3")
-    print("PASS  label registry (source vs projection), no v2 names")
+    print("PASS  label registry (source vs projection)")
     print("PASS  artifact paths and stamp fields")
     print("PASS  initiative workflow uses v3 blocks and named skills; build-task → task → close-wave → integrate")
     print("PASS  gates, kind flows, task gates, wave sign-off, autonomy and governance agree")

@@ -1207,9 +1207,6 @@ close:
     promote: { node: write-prd, outcome: promoted }
     harvest: { node: review-learnings, outcome: pass }
 
-canary:
-  in-flight: keep-stamp
-  new-items: recorded-pin
 
 # Stamps record the act and the actor: `act` (manifest.vocab.act), `actor`
 # (the GitHub login), `actor-type` (human | agent) and, for an agent, `model`.
@@ -1261,9 +1258,6 @@ stamp:
     correct-course: triage
     design-ux: author
     review-ux: judge
-  # rc.9 carries no legacy: every rule applies to every artifact, whatever skill-version
-  # stamped it. A rule never warns instead of failing because an artifact is older.
-  since: {}
 
 records:
   attestation:

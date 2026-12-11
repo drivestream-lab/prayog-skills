@@ -133,12 +133,12 @@ class TaskLintTest(Base):
                                                            "decision": "TCS-02 asserts an empty list"}]))
         self.assertIn("unasked-owner-decision", codes(task_lint.lint(self.record())))
 
-    def test_stamp_act_actor_and_retired_profile(self) -> None:
+    def test_stamp_act_and_actor(self) -> None:
         p = self.record()
-        p.write_text(p.read_text(encoding="utf-8").replace("act: code\n", "act: review\nprofile: github\n")
+        p.write_text(p.read_text(encoding="utf-8").replace("act: code\n", "act: review\n")
                      .replace("actor-type: human\nmodel: n/a", "actor-type: agent\non-behalf-of: arjun\nmodel: n/a"), encoding="utf-8")
         found = [f for f in task_lint.lint(p) if f.startswith("bad-stamp:")]
-        self.assertEqual(len(found), 4, found)  # act, model n/a, model missing, retired profile (no legacy)
+        self.assertEqual(len(found), 3, found)  # act, model n/a, model missing
 
     def test_wrong_base_and_forge(self) -> None:
         self.edit_manifest(lambda m: m.update(base="develop"))

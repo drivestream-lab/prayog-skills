@@ -16,11 +16,8 @@ SKILLS_DIR = ROOT / "skills"
 
 
 def check_v3_clean_tree() -> list[str]:
-    """sdd-delivery/v3 carries only skills/{name}/ plus forge helpers."""
+    """The forge helpers under skills/forge/ are exactly the contract's forge actions."""
     errors: list[str] = []
-    for banned in ("requirements", "development", "engg-reviews"):
-        if (SKILLS_DIR / banned).is_dir():
-            errors.append(f"  v3 pin must not carry skills/{banned}/")
     forge = SKILLS_DIR / "forge"
     lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
     allowed_forge = {a.replace("_", "-") for a in lock.get("forge_actions") or []}

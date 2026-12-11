@@ -320,8 +320,7 @@ def policy_problems(fields: dict, qid: str) -> list[str]:
     kind = decision_kind(str(fields.get("kind") or "")) or {}
     if is_blocking(fields) or kind.get("ask") == "always":
         errs: list[str] = []
-        judged("answered-by-policy", fields, errs,
-               f"unrecorded-policy: {qid} is answered by policy, but no answer policy is recorded for it and it "
+        errs.append(f"unrecorded-policy: {qid} is answered by policy, but no answer policy is recorded for it and it "
                f"{'holds the step' if is_blocking(fields) else 'is an owner decision (ask: always)'} — its owner "
                f"answers (answered-by: owner)")
         return errs
@@ -916,39 +915,13 @@ def warnings() -> list[str]:
     return out
 
 
-def version_key(v) -> tuple:
-    """A skill-version as a sortable key: 3.0.0-rc.7 < 3.0.0-rc.8 < 3.0.0. None when it is not one."""
-    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?", str(v or "").strip())
-    if not m:
-        return None
-    a, b, c, rc = m.groups()
-    return int(a), int(b), int(c), int(rc) if rc else float("inf")
 
 
-def judged(rule: str, fm: dict, errs: list[str], msg: str) -> None:
-    """Add msg to errs, or WARN when the artifact's stamp skill-version is before the version that introduced
-    the rule (stamp.since): a skill bump never fails an artifact stamped before it."""
-    since = contract()["stamp_since"].get(rule)
-    have, want = version_key(fm.get("skill-version")), version_key(since)
-    if since and have is not None and want is not None and have < want:
-        _WARNINGS.append(f"{msg} — stamped {fm.get('skill-version')}, before {since} introduced the rule: "
-                         f"a warning for this artifact, a failure for a new one")
-    else:
-        errs.append(msg)
 
 
 def missing_fields(record: str, m: dict, fm: dict) -> list[str]:
-    """The records.<record> fields missing from manifest m that fail. A field made required after the
-    first v3 release candidates declares its since-version in stamp.since as `<record>.<field>`; on an
-    artifact stamped before it, its absence only WARNs (judged), so a skill bump never fails an artifact
-    merged before it (tests/test_contract_structure.py keeps every new field declaring one)."""
-    failing: list[str] = []
-    for f in contract()["records"][record]:
-        hit: list[str] = []
-        if f not in m:
-            judged(f"{record}.{f}", fm, hit, f"bad-manifest: the {record} record lacks {f} (records.{record})")
-        failing += [f] if hit else []
-    return failing
+    """The records.<record> fields missing from manifest m."""
+    return [f for f in contract()["records"][record] if f not in m]
 
 
 def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
@@ -961,9 +934,9 @@ def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
         errs.append(f"bad-stamp-lane: stamp lane {fm.get('lane')!r}; {skill} is in lane {want!r}")
     act = contract()["stamp_acts"].get(skill)
     if fm.get("act") and fm["act"] != act:
-        judged("act", fm, errs, f"bad-stamp: act {fm['act']!r}; {skill} records the act {act!r} (stamp.acts)")
+        errs.append(f"bad-stamp: act {fm['act']!r}; {skill} records the act {act!r} (stamp.acts)")
     if fm.get("actor-type") and fm["actor-type"] not in contract()["autonomy"]["values"]:
-        judged("actor-type", fm, errs, f"bad-stamp: actor-type {fm['actor-type']!r} is human or agent")
+        errs.append(f"bad-stamp: actor-type {fm['actor-type']!r} is human or agent")
     errs += agent_stamp_problems(fm)
     return errs
 
@@ -974,10 +947,10 @@ def agent_stamp_problems(fm: dict) -> list[str]:
     if str(fm.get("actor-type") or "") != "agent":
         return errs
     if not str(fm.get("on-behalf-of") or "").strip():
-        judged("on-behalf-of", fm, errs, "bad-stamp: an agent's stamp names the person it worked for "
+        errs.append("bad-stamp: an agent's stamp names the person it worked for "
                                          "(on-behalf-of: <login>) — identity comes from the session")
     if str(fm.get("model") or "").strip().lower() in ("", "n/a", "none", "unknown"):
-        judged("agent-model", fm, errs, "bad-stamp: an agent's stamp names its model from the runtime, never n/a")
+        errs.append("bad-stamp: an agent's stamp names its model from the runtime, never n/a")
     return errs
 
 
@@ -1739,13 +1712,8 @@ def same_gate(art: str, node: str) -> bool:
 
 
 def check_sources(m: dict, node: str, here: Path, iid: str, fm: dict | None = None) -> list[str]:
-    """The step's upstream as its manifest records it, against the contract's `consumes` for the step. A rule
-    since 3.0.0-rc.9 (stamp.since `sources`): an artifact stamped earlier gets warnings, not failures."""
-    found = _source_problems(m, node, here, iid, str((fm or {}).get("kind") or ""))
-    out: list[str] = []
-    for e in found:
-        judged("sources", fm or {}, out, e)
-    return out
+    """The step's upstream as its manifest records it, against the contract's `consumes` for the step."""
+    return _source_problems(m, node, here, iid, str((fm or {}).get("kind") or ""))
 
 
 def _source_problems(m: dict, node: str, here: Path, iid: str, kind: str = "") -> list[str]:

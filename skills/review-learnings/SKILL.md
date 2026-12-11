@@ -51,10 +51,8 @@ A summary on the pull-request or chat. Not a new report on the integration branc
 
 1. Do not invent LEARN rows. Do not questionnaire.
 2. Skip rows missing `human-artifact`.
-3. Canary: in-flight items keep their stamp `skill-version`; only **new**
-   items use the bumped version.
-4. Same skill for a person and an agent.
-5. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.
+3. Same skill for a person and an agent.
+4. Do not author REVIEWERS or CODEOWNERS.
 
 ## How to run
 

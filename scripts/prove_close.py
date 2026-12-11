@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rc.3 slices 2–3: fold {id} tests/spec; drop PRD at meta closure; other ids untouched."""
+"""Closure: fold {id} tests/spec; drop the PRD at meta closure; other ids untouched."""
 
 from __future__ import annotations
 

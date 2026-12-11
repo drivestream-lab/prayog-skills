@@ -73,9 +73,7 @@ stdout (parents before children) — a supported, versioned interface
                the PRD is another item's (only its id and title are read: a merged PRD is
                never re-linted for the board); a work-manifest fails spec_lint
                (before the spec gate) or is not this item's signed manifest (after it);
-               an unknown kind. A rule newer than the source's stamp skill-version
-               (contract stamp.since) only WARNs, on stderr: a skill bump never
-               fails an already-merged source
+               an unknown kind
   bad-facts    a fact names an unknown step or ticket key, an attribute lacks actor/at,
                or a stop record lacks a field
   no-ticket    a repo reached a step that creates manifest tickets but no work-manifest was given
@@ -429,7 +427,7 @@ def main(argv: list[str]) -> int:
         return 1
     out, errs = plan(a.id, a.kind, a.intake, facts, Path(a.prd) if a.prd else None,
                      list(zip(map(Path, a.manifest), a.repo)), a.flow)
-    for w in pm.warnings():  # a source rule newer than the source's stamp (stamp.since): stdout stays the plan
+    for w in pm.warnings():  # stdout stays the plan
         print(f"WARN  {w}", file=sys.stderr)
     if errs:
         print("FAIL  board plan")
