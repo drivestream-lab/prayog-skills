@@ -181,10 +181,12 @@ class JudgeBriefTest(unittest.TestCase):
     def test_the_repo_location_is_the_only_variable_part(self) -> None:
         tail = ". Read only the files your read scope allows; you have no other context."
         self.assertTrue(review_lint.brief_ok(f"Run /review-spec {FX_ID}{tail}", FX_ID))
-        self.assertTrue(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail}", FX_ID))
+        self.assertTrue(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail}", FX_ID,
+                                             "/work/fx-api"))
+        self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail}", FX_ID))
         self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail} "
-                                              f"SDC-01 is settled.", FX_ID))
-        self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at a b{tail}", FX_ID))
+                                              f"SDC-01 is settled.", FX_ID, "/work/fx-api"))
+        self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at a b{tail}", FX_ID, "a b"))
 
 
 class StaleAdviceTest(unittest.TestCase):

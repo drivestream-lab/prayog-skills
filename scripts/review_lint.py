@@ -58,11 +58,13 @@ FIXED_READS = ["../*-meta/docs/prd/{own}.md", "docs/spec/{own}/*", "docs/groundi
                "docs/specification/*", "AGENTS.md", "README.md"]
 
 
-def brief_ok(brief: str, own: str) -> bool:
-    """The fixed brief, with or without the repo location (` in the repo at <one path>`)."""
-    said = " ".join(str(brief or "").split())
-    head, tail = BRIEF.format(id=own, at="\0").split("\0")
-    return said == head + tail or re.fullmatch(re.escape(head) + r" in the repo at \S+" + re.escape(tail), said) is not None
+def brief_ok(brief: str, own: str, at: str | None = None) -> bool:
+    """The brief is exactly the fixed sentence, with the repo location the record names in `judge.at` (one path,
+    no spaces) — compared as strings, never matched as a pattern."""
+    if at is not None and (not str(at).strip() or len(str(at).split()) != 1):
+        return False
+    want = BRIEF.format(id=own, at=AT.replace("<path>", str(at)) if at else "")
+    return " ".join(str(brief or "").split()) == want
 
 
 def squash(s: str) -> str:
@@ -116,9 +118,9 @@ def lint(path: Path) -> list[str]:
     judge = m.get("judge") if isinstance(m.get("judge"), dict) else {}
     if judge.get("mode") not in pm.vocab("judge_mode"):
         errs.append(f"leaked-brief: judge.mode must be one of {pm.vocab('judge_mode')}")
-    elif judge["mode"] == "sub-agent" and not brief_ok(judge.get("brief"), own):
-        errs.append(f"leaked-brief: a sub-agent's brief is exactly {BRIEF.format(id=own, at=AT)!r} (the repo "
-                    f"location optional); anything more carries the author's context to the judge")
+    elif judge["mode"] == "sub-agent" and not brief_ok(judge.get("brief"), own, judge.get("at")):
+        errs.append(f"leaked-brief: a sub-agent's brief is exactly {BRIEF.format(id=own, at=AT)!r}, with the "
+                    f"repo location named in judge.at (or neither); anything more carries the author's context")
     # ledger: one round across the package, every earlier round kept, every finding carried
     cases_m = pm.manifest(cases.read_text(encoding="utf-8"))[0] or {} if cases.is_file() else {}
     lerrs, rnd, hist = pm.check_ledger(m)

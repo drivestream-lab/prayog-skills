@@ -146,6 +146,9 @@ manifest (§ Forge baton).
 }
 ```
 
+A sub-agent judge records `"judge": {"mode": "sub-agent", "brief": "<exactly as sent>", "at": "<the repo
+path in the brief>"}`: the check rebuilds the brief from `at` and compares the two.
+
 | Key | Rule |
 |---|---|
 | `rows` | S1–S10, each with a contract `row_verdict`, a `quote` that occurs verbatim in its `source` file, and a contract `severity`: `none` for `PASS` / `N/A`, `should-fix` or `critical` for `FAIL`; S1, S7 and S10 `FAIL`s are `critical`. S4 `covers` every decision id (`unscored-decision`) |
