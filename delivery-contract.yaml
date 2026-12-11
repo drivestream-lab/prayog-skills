@@ -1283,6 +1283,7 @@ stamp:
     answered-by-policy: 3.0.0-rc.9  # policy never answers a blocking or ask-always question (#187)
     question-heading: 3.0.0-rc.9    # Q{id} — title · round r, i of k (#185)
     sources: 3.0.0-rc.9             # upstream pinned in sources, not-signed ones called out (references/sources.md)
+    walk-time-citation: 3.0.0-rc.9  # no artifact cites a paper deleted before it (#206)
 
 records:
   attestation:

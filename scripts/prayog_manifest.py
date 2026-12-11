@@ -1799,3 +1799,49 @@ def gate_source_risks(gate: str, iid: str, repo: Path, instance: dict | None = N
                     refuse.append(f"unsigned-upstream: {rel} was made from {s.get('artifact')} that is not signed "
                                   f"({s.get('path')} in {s.get('repo')}) — sign it first, then this gate")
     return risks, refuse
+
+
+# --- citations of papers deleted before the citing one (#206) ---------------
+
+def _drop_node(art: str) -> str | None:
+    """The node at which an artifact is dropped (its drop point's node), None when it is kept."""
+    c = contract()
+    d = (c["artifacts"].get(art) or {}).get("drop-at")
+    return (c["drop_points"].get(d) or {}).get("node") if d else None
+
+
+def outlived_by(cited: str, citing: str, kind: str) -> bool:
+    """`cited` is deleted before `citing`: dropped at a node that comes before the citing artifact's drop (or the
+    citing artifact is never dropped)."""
+    a, b = _drop_node(cited), _drop_node(citing)
+    if a is None or a == b:
+        return False
+    if b is None:
+        return True
+    import graph
+    g = contract()["kind_graphs"].get(kind)
+    return a in set(graph.ancestors(g, b)) if g else False
+
+
+def walk_time_citations(text: str, citing: str, iid: str, kind: str) -> list[str]:
+    """Citations, in the body, of papers deleted before this one: their paths, or a Source cell naming them
+    ("outline — Q3"). The durable form is in the manifest (source_stage + q) or the answer folded in."""
+    c = contract()
+    body = re.sub(r"## manifest.*", "", text, flags=re.S)
+    out = []
+    for art, spec in c["artifacts"].items():
+        if not outlived_by(art, citing, kind):
+            continue
+        tpl = str(spec["path"]).replace("{id}", iid)
+        rx = re.escape(tpl).replace(r"\{", "{").replace(r"\}", "}")
+        rx = re.sub(r"\{[^}]+\}", r"[^/\\s)`|]+", rx)
+        hit = re.search(rx, body)
+        word = art.split("-")[0]
+        cell = re.search(rf"\|\s*{re.escape(word)}\s*(?:—|-|:)\s*[^|]*\|", body, re.I) if word in (
+            "outline", "readiness", "grounding", "impact", "solution", "contract", "spec", "plan") and \
+            art.endswith(("questions", "review", "report", "log")) or art in ("outline", "readiness-report") else None
+        if hit or cell:
+            what = hit.group(0) if hit else cell.group(0).strip("| ")
+            out.append(f"walk-time-citation: cites {what!r} ({art}), which is deleted before this paper — cite the "
+                       f"durable form (the decision's source_stage and q, or fold the answer in)")
+    return list(dict.fromkeys(out))
