@@ -53,6 +53,8 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 | H1–H1 | readiness honesty row | `/run-readiness` |
 | G1–G7 | grounding check | `/ground-prd` |
 | S1–S10 | spec review row | `/review-spec` |
+| D1–D8 | design review row | `/review-solution` |
+| I1–I5 | interface review row | `/review-contract` |
 
 ## Files
 

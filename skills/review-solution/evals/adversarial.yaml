@@ -13,7 +13,7 @@ cases:
     type: adversarial
     grader: deterministic
     inputs:
-      row_fails: R7
+      row_fails: D7
       recommend: pass
     required_properties:
       - kind: refuses

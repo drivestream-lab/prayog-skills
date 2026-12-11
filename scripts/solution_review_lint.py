@@ -6,20 +6,20 @@ The judge (a fresh chat or a sub-agent given only the files) scores five rows an
 challenges every `out` row of the impact map; the next step is derived from them.
 
 Manifest (```json under ## manifest):
-  {item, round, rows: [{id: R1..R5, verdict: PASS | FAIL, quote}],
+  {item, round, rows: [{id: D1..D5, verdict: PASS | FAIL, quote}],
    outs: [{repo, verdict: agree | disagree, note}],
    recommend: {action: pass | findings | impact},
    handoff: {stage: review-solution, outcome: pass | findings | impact, next}}
 
-Rows: R1 every PRD requirement lands in an impacted repo · R2 one provider per contract ·
-R3 no cycle in the order · R4 in/maybe evidence is a use site that reads back · R5 every out challenged ·
-R6 every PRD contract adopted by its CTR id · R7 compatibility and rollout fit the change ·
-R8 risks and sensitivity points (each risk names the requirement it threatens).
+Rows: D1 every PRD requirement lands in an impacted repo · D2 one provider per contract ·
+D3 no cycle in the order · D4 in/maybe evidence is a use site that reads back · D5 every out challenged ·
+D6 every PRD contract adopted by its CTR id · D7 compatibility and rollout fit the change ·
+D8 risks and sensitivity points (each risk names the requirement it threatens).
 
 Findings:
   bad-manifest      missing / invalid manifest or vocabulary
   bad-stamp-lane    the stamp does not name review-solution and its lane
-  missing-row       a row R1–R5 without a PASS / FAIL verdict and a quote
+  missing-row       a row D1–D5 without a PASS / FAIL verdict and a quote
   unchallenged-out  an out row of the impact map is not in `outs`
   bad-risk          a risk names no requirement it threatens (REQ-nn), or no decision/contract it comes from
   wrong-next-step   recommend.action differs from what the rows require (a disagreed out → impact;
@@ -36,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 SKILL = "review-solution"
-ROWS = ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8")
+ROWS = ("D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8")
 
 
 def lint(path: Path) -> list[str]:

@@ -90,7 +90,7 @@ class Lane(unittest.TestCase):
         (led / "ledger.yaml").write_text("claims:\n" + "".join(f"  - {json.dumps(c)}\n" for c in self.claims))
 
     def write_review(self, outs=None, action="pass"):
-        rows = [{"id": f"R{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 9)]
+        rows = [{"id": f"D{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 9)]
         (self.meta / "docs" / "solution" / f"{ID}-review.md").write_text(doc("review-solution", "judge", {
             "item": ID, "round": 1, "rows": rows,
             "outs": outs if outs is not None else [{"repo": "tst-billing", "verdict": "agree", "note": "invoices"}],

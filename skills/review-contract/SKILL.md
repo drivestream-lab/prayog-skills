@@ -29,11 +29,11 @@ Follow `prayog-skills/references/next-step.md` § Start, then
 
 | Row | Pass when |
 |---|---|
-| C1 consumers | every consumer's need in the signed solution is met by an operation or message here |
-| C2 agreement | fields, errors and examples say the same thing |
-| C3 stub | the stub serves every example the contract promises |
-| C4 breaking | `breaking` matches the previous version (the check computes it) |
-| C5 boundary | nothing internal to the provider (tables, classes) is part of the promise |
+| I1 consumers | every consumer's need in the signed solution is met by an operation or message here |
+| I2 agreement | fields, errors and examples say the same thing |
+| I3 stub | the stub serves every example the contract promises |
+| I4 breaking | `breaking` matches the previous version (the check computes it) |
+| I5 boundary | nothing internal to the provider (tables, classes) is part of the promise |
 
 Quote the contract for each verdict. Any FAIL → `findings` (`/write-contract`
 revise); otherwise `pass` → the contract pull request, then `/sign-gate
@@ -46,9 +46,9 @@ repo's**. At the loop's cap (5 rounds) the owner decides the way out (kind
 ```json
 {
   "item": "INIT-XXX-001", "contract": "CTR-01", "api": "shop-items-api", "version": 2, "round": 1,
-  "rows": [{"id": "C1", "verdict": "PASS", "quote": "…"}, {"id": "C2", "verdict": "PASS", "quote": "…"},
-           {"id": "C3", "verdict": "PASS", "quote": "…"}, {"id": "C4", "verdict": "PASS", "quote": "…"},
-           {"id": "C5", "verdict": "PASS", "quote": "…"}],
+  "rows": [{"id": "I1", "verdict": "PASS", "quote": "…"}, {"id": "I2", "verdict": "PASS", "quote": "…"},
+           {"id": "I3", "verdict": "PASS", "quote": "…"}, {"id": "I4", "verdict": "PASS", "quote": "…"},
+           {"id": "I5", "verdict": "PASS", "quote": "…"}],
   "recommend": {"action": "pass"},
   "handoff": {
     "stage": "review-contract", "outcome": "pass", "next": "contract-pr-action",

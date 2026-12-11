@@ -36,7 +36,7 @@ class Lane(unittest.TestCase):
         self.write(2, ["bought.id", "bought.by", "bought.at"], False)
         rev = self.api / "docs" / "contracts" / ID
         rev.mkdir(parents=True)
-        rows = [{"id": f"C{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 6)]
+        rows = [{"id": f"I{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 6)]
         (rev / "CTR-01-review.md").write_text(doc("review-contract", "judge", "contract", {
             "item": ID, "contract": "CTR-01", "version": 2, "round": 1, "rows": rows, "recommend": {"action": "pass"},
             "handoff": {"stage": "review-contract", "outcome": "pass", "next": "contract-pr-action",

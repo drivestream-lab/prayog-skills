@@ -44,6 +44,8 @@ ids:
     H: { name: readiness honesty row,   skill: run-readiness, rows: [H1] }
     G: { name: grounding check,         skill: ground-prd, rows: [G1, G2, G3, G4, G5, G6, G7] }
     S: { name: spec review row,         skill: review-spec, rows: [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10] }
+    D: { name: design review row,       skill: review-solution, rows: [D1, D2, D3, D4, D5, D6, D7, D8] }
+    I: { name: interface review row,    skill: review-contract, rows: [I1, I2, I3, I4, I5] }
   file:
     adr: { name: architecture decision record, format: 'adr-{nnnn}-{slug}.md' }
 

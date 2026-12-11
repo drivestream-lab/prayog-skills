@@ -2,11 +2,11 @@
 
 Usage: contract_review_lint.py docs/contracts/{id}/{contract}-review.md
 
-Rows: C1 every consumer's need from the solution is met · C2 fields, errors and examples
-agree · C3 the stub serves what the contract promises · C4 breaking is right (computed) ·
-C5 nothing internal to the provider leaks into the promise.
+Rows: I1 every consumer's need from the solution is met · I2 fields, errors and examples
+agree · I3 the stub serves what the contract promises · I4 breaking is right (computed) ·
+I5 nothing internal to the provider leaks into the promise.
 
-Manifest: {item, contract, version, round, rows: [{id: C1..C5, verdict: PASS | FAIL, quote}],
+Manifest: {item, contract, version, round, rows: [{id: I1..I5, verdict: PASS | FAIL, quote}],
            recommend: {action: pass | findings}, handoff: {stage: review-contract, outcome, next, forge?}}
 
 Findings:
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 SKILL = "review-contract"
-ROWS = ("C1", "C2", "C3", "C4", "C5")
+ROWS = ("I1", "I2", "I3", "I4", "I5")
 
 
 def lint(path: Path) -> list[str]:
