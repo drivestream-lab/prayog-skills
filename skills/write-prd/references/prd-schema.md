@@ -62,7 +62,7 @@ Decisions and the id graph only — never REQ text.
                     "observability": "specified", "privacy": "specified", "migration": "n/a",
                     "rollback": "specified", "operations": "specified"}},
   "adjacent": [{"prd": "<other-id>", "line": "quoted line", "effect": "reversed-in-part", "decision": "PDC-02"}],
-  "exposures": [{"what": "…", "who": "…", "decision": "PDC-03"}],
+  "exposures": [{"what": "…", "who": "…", "audience": "internal", "basis": "not-personal", "decision": "PDC-03"}],
   "assumptions": [{"id": "ASM-01", "evidence": "none", "kills_shape": true,
                    "confirm_by": {"who": "<role>", "stage": "spike"}, "status": "open"}],
   "decisions": [{"id": "PDC-01", "kind": "shape", "source_stage": "outline", "q": "Q1"}],
@@ -88,7 +88,7 @@ Decisions and the id graph only — never REQ text.
 | `untrusted_input[]` | every **untrusted input** that is rendered, stored or forwarded; `[]` when none. `handling`: `escaped` / `validated` / `rejected` / `not-rendered`. Each names its `decision` |
 | `nfr.areas.*` | `specified` / `n/a` |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `decision` — a PM decision (`outline` or `readiness` with a `q`). A rival drafted by write-prd records such decisions with `source_stage: red-team` until readiness asks the PM |
-| `exposures[]` | anything the shape lets someone see or send that they did not enter; each names its `decision` — a PM decision (`outline` or `readiness` with a `q`) |
+| `exposures[]` | anything the shape lets someone see or send that they did not enter. `audience` (against who entered it): `same` / `internal` / `external` / `public`. `basis` as for data flows (`not-personal` when no personal data is shown). `who` says who in words. Each names its `decision` — a PM decision (`outline` or `readiness` with a `q`) |
 | `assumptions[].evidence` | `observed` / `assumed` (a belief about people only release can test) / `none` (a **checkable fact** nobody checked yet) |
 | `assumptions[].kills_shape` | `true` when the default-if-false kills the shape or the initiative. A **kill assumption** with evidence `none` is confirmed at `promote`, `prd-gate` or `spike` |
 | `confirm_by.stage` | `promote` / `prd-gate` / `spike` / `ground-prd` / `spec` / `release` |

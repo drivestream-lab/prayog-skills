@@ -307,6 +307,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         if not isinstance(e, dict):
             errs.append(f"exposure-undecided: {e!r} has no decision")
             continue
+        check_vocab(e.get("audience"), "exposure_audience", f"exposures {e.get('what')!r} audience")
+        check_vocab(e.get("basis"), "data_basis", f"exposures {e.get('what')!r} basis")
         owned_item(e, "exposures", f"exposure {e.get('what')!r}", "exposure-undecided")
 
     ch = get(m, "challenge", dict)

@@ -113,6 +113,8 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
     {
       "what": "past entries visible on focus",
       "who": "second person, shared device",
+      "audience": "internal",
+      "basis": "not-personal",
       "q": "Q2"
     }
   ],

@@ -329,9 +329,9 @@ class TaskGateTest(unittest.TestCase):
         self.assertFalse({"no-eligible-verifier", "no-eligible-reviewer"} & codes(task_gate.gate(SHOP, "initiative", self.repo, "task")))
 
 
-# --- PK3: an attestation field added later follows stamp.since ---------------------------------------------
+# --- PK3: every attestation names its digest algorithm ----------------------------------------------------------
 
-class AttestationSinceTest(unittest.TestCase):
+class AttestationDigestAlgorithmTest(unittest.TestCase):
     def att(self, version: str, **extra) -> dict:
         return {"item": "INIT-SHOP-012", "kind": "initiative", "gate": "release", "repo": "acme/shop-api",
                 "pull-request": "9", "head": "a" * 40, "facts-head": "a" * 40, "digests": {}, "artifact-paths": [],

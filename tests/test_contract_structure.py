@@ -82,28 +82,6 @@ class ContractStructureTest(unittest.TestCase):
 
 
 
-# records fields every validator has required since before stamp.since existed: a field added to a record
-# after these declares its since-version as stamp.since `<record>.<field>` (#172 PB-J1), so a skill bump
-# warns on an artifact stamped before it instead of failing an in-flight item
-RECORD_FIELDS_BEFORE_SINCE = {
-    "attestation": ["item", "kind", "gate", "repo", "pull-request", "head", "facts-head",
-                    "digests", "artifact-paths", "upstream-heads", "stamp"],
-    "brief": ["question", "options", "recommendation", "evidence", "untrusted-marked"],
-    "question": ["question", "scenario", "example", "recommendation", "options", "raiser", "blocks", "answer",
-                 "answered-by", "round", "applies-to", "kind"],
-    "deployment": ["commit", "environment", "started-at", "finished-at", "result"],
-    "incident": ["detected-at", "restored-at", "severity", "caused-by"],
-    "task-context": ["prd-sections", "spec-sections", "adrs", "code-paths"],
-    "learning": ["id", "source-event", "artifact", "skill", "skill-version", "category", "evidence",
-                 "human-artifact"],
-    "stop": ["item", "step", "finding", "next", "mention", "actor", "actor-type", "at", "status"],
-    "task-record": ["task", "cases", "files", "commits", "deviations"],
-    "closeout": ["repo", "wave", "reqs", "tasks", "risks"],
-    "online-signal": ["skill", "skill-version", "kind", "repo", "model", "first-pass", "fix-rounds",
-                      "question-rounds", "stale", "escaped-defect"],
-}
-
-
 class NoLegacyTest(unittest.TestCase):
     def test_no_rule_is_softened_for_older_artifacts(self) -> None:
         """rc.9 carries no legacy: no since-versions, no canary — every rule applies to every artifact."""

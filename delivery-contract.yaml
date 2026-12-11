@@ -419,6 +419,9 @@ manifest:
     # person, sent to a third party, or handed to another repo of ours
     data_to: [client-storage, server-store, log, url, message, third-party, other-repo]
     data_basis: [consent, contract, legitimate-interest, not-personal]
+    # who an exposure shows or sends to, against who entered it: the same person,
+    # people inside the organisation, a named outside party, or anyone
+    exposure_audience: [same, internal, external, public]
     input_handling: [escaped, validated, rejected, not-rendered]
     req_evidence: [unit, live, inspection]
     negative_paths: [error, empty, unavailable, waiting, repeat, unauthorized, partial]

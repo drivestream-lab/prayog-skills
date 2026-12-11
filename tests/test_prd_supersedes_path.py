@@ -29,7 +29,6 @@ def with_supersedes(dst: Path, value: str) -> Path:
     text = prd.read_text(encoding="utf-8")
     text = text.replace("supersedes: INIT-FX-000", f"supersedes: {value}")
     text = text.replace('"supersedes": "INIT-FX-000"', f'"supersedes": "{value}"')
-    text = re.sub(r"^skill-version: .*$", "skill-version: 3.0.0-rc.8", text, count=1, flags=re.M)  # stamp.since
     prd.write_text(text, encoding="utf-8")
     (dst / "README.md").write_text("# outside docs/prd\n", encoding="utf-8")
     return dst / "docs"

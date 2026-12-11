@@ -201,6 +201,8 @@ Web owns the field; API owns the count.
     {
       "what": "past entries on focus",
       "who": "second person, shared device",
+      "audience": "internal",
+      "basis": "not-personal",
       "decision": "PDC-03"
     }
   ],
