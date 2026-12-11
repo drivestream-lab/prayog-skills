@@ -52,14 +52,10 @@ class V3WorkflowContractTest(unittest.TestCase):
         # rc.9 flow/rules split: the step rules live in the contract's `steps`
         cls.workflow["nodes"] = yaml.safe_load((ROOT / "delivery-contract.yaml").read_text())["steps"]
         cls.meta_skills = set(
-            yaml.safe_load((ROOT / "profiles" / "meta-pm.yaml").read_text())[
-                "requirements_skills"
-            ]
+            yaml.safe_load((ROOT / "profiles" / "meta-pm.yaml").read_text())["skills"]
         )
         cls.app_skills = set(
-            yaml.safe_load((ROOT / "profiles" / "python-backend.yaml").read_text())[
-                "development_skills"
-            ]
+            yaml.safe_load((ROOT / "profiles" / "python-backend.yaml").read_text())["skills"]
         )
 
     def test_pin_root_is_v3(self) -> None:
@@ -137,16 +133,21 @@ class V3WorkflowContractTest(unittest.TestCase):
                 self.assertEqual(nodes[action]["forge"]["action"], "open_pr")
                 self.assertIsNot(nodes[action]["forge"].get("draft"), True)
 
-    def test_forge_skills_exist_for_every_profile(self) -> None:
+    def test_every_profile_mounts_skills_on_this_tree_and_the_forge_skills(self) -> None:
+        forge = {p.parent.name for p in (ROOT / "skills" / "forge").glob("*/SKILL.md")}
         for prof in sorted((ROOT / "profiles").glob("*.yaml")):
             doc = yaml.safe_load(prof.read_text(encoding="utf-8")) or {}
-            for skill_id in doc.get("forge_skills") or []:
-                path = ROOT / "skills" / "forge" / skill_id / "SKILL.md"
+            self.assertEqual(set(doc) & {"requirements_skills", "development_skills", "forge_skills"}, set(), prof.stem)
+            with self.subTest(profile=prof.stem):
+                self.assertTrue(forge <= set(doc["skills"]), forge - set(doc["skills"]))
+            for skill_id in doc["skills"]:
                 with self.subTest(profile=prof.stem, skill=skill_id):
-                    self.assertTrue(path.is_file(), path)
-                    text = path.read_text(encoding="utf-8")
-                    self.assertIn("disable-model-invocation: true", text)
-                    self.assertIn("## Workflow handoff", text)
+                    self.assertTrue((ROOT / "skills" / skill_id / "SKILL.md").is_file()
+                                    or (ROOT / "skills" / "forge" / skill_id / "SKILL.md").is_file(), skill_id)
+        for name in sorted(forge):  # a forge skill is a helper: never auto-invoked, and it hands back to the step
+            text = (ROOT / "skills" / "forge" / name / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("disable-model-invocation: true", text)
+            self.assertIn("## Workflow handoff", text)
 
     def test_skill_dispatch_is_valid(self) -> None:
         for stage, node in self.workflow["nodes"].items():

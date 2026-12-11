@@ -172,8 +172,8 @@ class SetupRequiredChecksSkillTest(unittest.TestCase):
         for profile in sorted((ROOT / "profiles").glob("*.yaml")):
             data = yaml.safe_load(profile.read_text(encoding="utf-8"))
             with self.subTest(profile=profile.stem):
-                if "development_skills" in data:
-                    self.assertIn("setup-required-checks", data["development_skills"])
+                if profile.stem != "meta-pm":
+                    self.assertIn("setup-required-checks", data["skills"])
 
     def test_recipes_cover_every_profile(self) -> None:
         recipes = yaml.safe_load((ROOT / "skills" / "setup-required-checks" / "recipes.yaml").read_text())

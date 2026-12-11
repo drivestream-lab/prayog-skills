@@ -1,33 +1,30 @@
 # Harness profiles
 
-Stack-specific layout keys for development skills. **Identity equality:** the
-filename stem, YAML `profile:` field, Launchpad harness profile name, and
-`.harness-pin.yaml` `profile:` / `agent_skills.profile` must be the **same**
-`stack_key` (no aliases).
+One profile per stack: the repo's layout and the skills it mounts. **Identity equality:** the filename stem,
+the YAML `profile:` field, the launchpad harness profile name and `.harness-pin.yaml` `profile:` /
+`agent_skills.profile` are the **same** `stack_key` (no aliases).
 
-**launchpad `apply-harness`** copies `profiles/{stack_key}.yaml` →
-`.harness/profile.yaml` in the consumer app repo.
+`skills:` lists every skill the repo mounts — lane skills and forge skills alike. Each skill's lane is the
+contract's (`steps.<skill>.lane`); launchpad `apply-harness` mounts `skills/<name>/` (or `skills/forge/<name>/`)
+at the pinned ref and refuses a listed skill the pin does not carry. For an app repo it also copies the profile
+to `.harness/profile.yaml`.
 
-| Profile | Consumer repos | Skill list key |
-|---------|----------------|----------------|
-| [meta-pm.yaml](meta-pm.yaml) | `<slug>-meta` (PM lane: outline, PRD, `/run-readiness`) | `requirements_skills` |
-| [python-backend.yaml](python-backend.yaml) | FastAPI microservices | `development_skills` |
-| [nextjs-frontend.yaml](nextjs-frontend.yaml) | Next.js BFF portals | `development_skills` |
-| [terraform-iac.yaml](terraform-iac.yaml) | Terraform IaC | `development_skills` |
-| [flink.yaml](flink.yaml) | Flink streaming monorepos | `development_skills` |
-| [edge-agent.yaml](edge-agent.yaml) | Edge agent services | `development_skills` |
-| [edge-inference-engine.yaml](edge-inference-engine.yaml) | Edge inference engine | `development_skills` |
-| [android-kotlin.yaml](android-kotlin.yaml) | Android / Kotlin apps | `development_skills` |
-| [ios-swift.yaml](ios-swift.yaml) | iOS / Swift apps | `development_skills` |
-| [rust-device.yaml](rust-device.yaml) | Rust device daemons | `development_skills` |
+| Profile | Consumer repos |
+|---------|----------------|
+| [meta-pm.yaml](meta-pm.yaml) | `<slug>-meta`: the pm, solution and plan lanes |
+| [python-backend.yaml](python-backend.yaml) | FastAPI microservices |
+| [nextjs-frontend.yaml](nextjs-frontend.yaml) | Next.js BFF portals |
+| [terraform-iac.yaml](terraform-iac.yaml) | Terraform IaC |
+| [flink.yaml](flink.yaml) | Flink streaming monorepos |
+| [edge-agent.yaml](edge-agent.yaml) | Edge agent services |
+| [edge-inference-engine.yaml](edge-inference-engine.yaml) | Edge inference engine |
+| [android-kotlin.yaml](android-kotlin.yaml) | Android / Kotlin apps |
+| [ios-swift.yaml](ios-swift.yaml) | iOS / Swift apps |
+| [rust-device.yaml](rust-device.yaml) | Rust device daemons |
 
-App profiles install `/ground-prd` (tech-lead, spec lane) then `/write-spec`.
-Do not put `/ground-prd` on meta. `/eval-skill` and `/review-learnings` are on
-every skill list, and `/sync-board` on every `forge_skills` list.
+App profiles mount `/ground-prd` (spec lane) before `/write-spec`, never meta. Every profile mounts
+`/eval-skill`, `/review-learnings` and the forge skills; app profiles also mount the enabler
+`/setup-required-checks`. Curated community skills are not on profile lists: a programme mounts them through
+launchpad `community_skills` (`docs/community-skills.md`).
 
-App profiles also list the enabler `/setup-required-checks`. Curated
-community skills are not on profile lists: a programme mounts them through
-launchpad `community_skills` (see `docs/community-skills.md`).
-
-Domain/team names (e.g. `data-platform-devs`) are **not** prayog profile names.
-There is no `data-platform` or `frontend` profile.
+Domain or team names (e.g. `data-platform-devs`) are **not** profile names.

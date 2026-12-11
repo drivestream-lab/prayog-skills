@@ -1,4 +1,4 @@
-# Terraform IaC SDD harness — layout defaults for development skills.
+# Terraform IaC SDD harness — the repo's layout and the skills it mounts.
 # launchpad apply-harness copies this to .harness/profile.yaml in consumer infra repos.
 
 profile: terraform-iac
@@ -29,7 +29,7 @@ reports:
 as_built:
   harness_section: "## Testing harness"
 
-development_skills:
+skills:   # every skill this repo mounts; each skill's lane is the contract's
   - ground-prd
   - write-spec
   - write-tests
@@ -47,8 +47,6 @@ development_skills:
   - write-contract
   - review-contract
   - correct-course
-
-forge_skills:
   - commit-workspace
   - open-pr
   - sync-board
