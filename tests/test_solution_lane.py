@@ -52,10 +52,10 @@ class Lane(unittest.TestCase):
             "services:\n  tst-api: {type: service, providesApis: [tst-items-api]}\n"
             "  tst-web: {type: service, consumesApis: [tst-items-api]}\n  tst-billing: {type: service, consumesApis: [tst-items-api]}\n")
         self.impact_rows = [
-            {"repo": "tst-api", "verdict": "in", "why": "REQ-03", "evidence": [
+            {"repo": "tst-api", "verdict": "in", "why": "REQ-03", "link": "event", "evidence": [
                 {"source": "workspace", "at": f"tst-api@{api}", "path": "src/items.py", "line": 1,
                  "quote": "bus.emit(\"item.bought\")"}]},
-            {"repo": "tst-web", "verdict": "in", "why": "REQ-03", "evidence": [
+            {"repo": "tst-web", "verdict": "in", "why": "REQ-03", "link": "call", "evidence": [
                 {"source": "workspace", "at": f"tst-web@{web}", "path": "src/b.ts", "line": 1, "quote": "/bought"}]},
             {"repo": "tst-billing", "verdict": "out", "why": "invoices", "searched": ["item.bought"]}]
         self.write_impact()
@@ -72,7 +72,7 @@ class Lane(unittest.TestCase):
         d = self.meta / "docs" / "impact"
         d.mkdir(parents=True, exist_ok=True)
         (d / f"{ID}.md").write_text(doc("map-impact", "author", {
-            "item": ID, "sources": ["workspace"], "repos": self.impact_rows,
+            "item": ID, "code_access": ["workspace"], "repos": self.impact_rows,
             "handoff": {"stage": "map-impact", "outcome": "pass", "next": "write-solution"}}))
 
     def write_solution(self):
@@ -110,7 +110,7 @@ class Lane(unittest.TestCase):
                          ["unasked-consumer"])  # billing: the catalog says it consumes tst-items-api
 
     def test_a_declared_consumer_must_be_considered(self):
-        self.impact_rows[2] = {"repo": "tst-billing", "verdict": "maybe", "why": "consumes ctr-01", "q": "Q1",
+        self.impact_rows[2] = {"repo": "tst-billing", "verdict": "maybe", "why": "consumes tst-items-api", "q": "Q1", "link": "library",
                                "evidence": self.impact_rows[1]["evidence"]}
         self.write_impact()
         errs = solution_gate.gate(ID, "initiative", self.meta, "solution")

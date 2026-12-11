@@ -8,11 +8,14 @@ and without any MCP: what was cited is read back with git, and what was declared
 absent is searched for again.
 
 Manifest (```json under ## manifest):
-  {item, sources: [workspace | github-search | code-graph],
+  {item, sources: [...], callouts: [...]        (references/sources.md; the PRD is mandatory)
+   code_access: [workspace | github-search | code-graph],
    repos: [{repo, verdict: in | maybe | out, why,
-            evidence: [{source, at: "<repo>@<commit>", path, line, quote}],   # in / maybe
+            link: call | event | data | library | pipeline,                 # in / maybe
+            evidence: [{source, at: "<repo>@<commit>", path, line, quote}],   # in / maybe: a use site
             searched: ["<text searched for>", ...],                         # out
-            q: "Q<n>"}],                                                    # maybe
+            q: "Q<n>",                                                      # maybe
+            access: catalog-only}],                                         # an unreadable repo
    handoff: {stage: map-impact, outcome: pass | needs-input, next}}
 
 Findings:
@@ -27,7 +30,10 @@ Findings:
   unsearched-out        an out row records no searches
   out-contradicted      a search an out row records finds the text in that repo
   unasked-maybe         a maybe row names no question, or its question is not in the log
-  unknown-repo          a row names a repo that is not cloned beside the meta repo
+  unknown-repo          a row names a repo that is not cloned beside the meta repo (and is not catalog-only)
+  unmapped-repo         a service repo in the catalog has no row
+  missing-link          an in / maybe row names no link type (contract code_access.link_types)
+  bad-access            a catalog-only row is out, or no callout names it
   bad-handoff           handoff does not match the outcome and the workflow
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
@@ -97,6 +103,15 @@ def search(repo: Path, text: str) -> str | None:
     return f"{first[1]}:{first[2]}" if len(first) >= 3 else first[0]
 
 
+def catalog_services(meta: Path) -> set[str]:
+    """The catalog's service repos (not the meta repo), {} without a catalog."""
+    import miniyaml
+    files = sorted((meta / "config").glob("service-catalog-*.yaml"))
+    svcs = ((miniyaml.load_file(files[0]) or {}).get("services") or {}) if files else {}
+    return {n for n, s in svcs.items() if isinstance(s, dict) and s.get("type", "service") != "meta"
+            and s.get("stack") != "meta-pm" and n != meta.name}
+
+
 def lint(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     errs = pm.check_stamp(pm.frontmatter(text), SKILL)
@@ -105,12 +120,19 @@ def lint(path: Path) -> list[str]:
         return errs + [f"bad-manifest: {why}"]
     root = path.resolve().parents[3] if len(path.resolve().parents) > 3 else path.resolve().parent
     allowed = code_access().get("sources") or []
-    if not [s for s in m.get("sources") or [] if s in allowed]:
+    if not [s for s in m.get("code_access") or [] if s in allowed]:
         errs.append(f"no-code-access: name the code-access source used ({', '.join(allowed)}); an impact map "
                     f"from the catalog alone is a guess")
     rows = m.get("repos")
     if not isinstance(rows, list) or not rows:
         return errs + ["bad-manifest: repos is a non-empty list of rows"]
+    meta = path.resolve().parents[2]
+    for name in sorted(catalog_services(meta) - {str(r.get("repo")).split("/")[-1] for r in rows
+                                                  if isinstance(r, dict)}):
+        errs.append(f"unmapped-repo: {name} is a service repo in the catalog with no row — every repo is in, "
+                    f"maybe or out")
+    links = set(code_access().get("link_types") or {})
+    called = " ".join(str(c.get("what", "")) for c in m.get("callouts") or [] if isinstance(c, dict))
     asked = {q["id"] for p in path.parent.glob(f"{path.stem}-questions.md")
              for q in pm.question_blocks(p.read_text(encoding="utf-8"))}
     for r in rows:
@@ -119,6 +141,15 @@ def lint(path: Path) -> list[str]:
             continue
         name = str(r["repo"]).split("/")[-1]
         repo = root / name
+        if r["verdict"] in ("in", "maybe") and r.get("link") not in links:
+            errs.append(f"missing-link: {name} is {r['verdict']}; name how it is linked to the change "
+                        f"({' | '.join(sorted(links))})")
+        if r.get("access") == "catalog-only":
+            if r["verdict"] == "out" or name not in called:
+                errs.append(f"bad-access: {name} could not be read — it cannot be out, and a callout names it")
+            if r["verdict"] == "maybe" and (not r.get("q") or r["q"] not in asked):
+                errs.append(f"unasked-maybe: {name} is a maybe; name its question (q) in the impact questions log")
+            continue
         if not (repo / ".git").exists():
             errs.append(f"unknown-repo: {r['repo']} is not cloned beside the meta repo ({root})")
             continue

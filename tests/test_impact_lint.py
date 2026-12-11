@@ -50,7 +50,7 @@ class ImpactLint(unittest.TestCase):
     def write(self, rows, questions=True, sources=("workspace",)):
         d = self.meta / "docs" / "impact"
         d.mkdir(parents=True, exist_ok=True)
-        m = {"item": ID, "sources": list(sources), "repos": rows,
+        m = {"item": ID, "code_access": list(sources), "repos": rows,
              "handoff": {"stage": "map-impact", "outcome": "pass", "next": "write-solution"}}
         (d / f"{ID}.md").write_text(STAMP + "# Impact\n\n## manifest\n\n```json\n" + json.dumps(m) + "\n```\n")
         if questions:
@@ -58,7 +58,7 @@ class ImpactLint(unittest.TestCase):
         return d / f"{ID}.md"
 
     def api_in(self, quote='bus.emit("item.bought"', line=2, path="src/items.py"):
-        return {"repo": "tst-api", "verdict": "in", "why": "REQ-03",
+        return {"repo": "tst-api", "verdict": "in", "why": "REQ-03", "link": "event",
                 "evidence": [{"source": "workspace", "at": f"tst-api@{self.api}", "path": path, "line": line,
                               "quote": quote}]}
 
@@ -66,7 +66,7 @@ class ImpactLint(unittest.TestCase):
         return [e.split(":")[0] for e in impact_lint.lint(p) if not e.startswith("bad-stamp")]
 
     def test_a_good_map_passes(self):
-        p = self.write([self.api_in(), {"repo": "tst-analytics", "verdict": "maybe", "why": "item.*", "q": "Q1",
+        p = self.write([self.api_in(), {"repo": "tst-analytics", "verdict": "maybe", "why": "item.*", "q": "Q1", "link": "event",
                                         "evidence": [{"source": "workspace", "at": f"tst-analytics@{self.an}",
                                                       "path": "src/counters.py", "line": 1,
                                                       "quote": '@subscribe("item.*")'}]}])
@@ -91,7 +91,7 @@ class ImpactLint(unittest.TestCase):
         self.assertIn("harness-evidence", self.codes(p))
 
     def test_a_maybe_is_asked(self):
-        p = self.write([self.api_in(), {"repo": "tst-analytics", "verdict": "maybe", "why": "item.*", "q": "Q1",
+        p = self.write([self.api_in(), {"repo": "tst-analytics", "verdict": "maybe", "why": "item.*", "q": "Q1", "link": "event",
                                         "evidence": [{"source": "workspace", "at": f"tst-analytics@{self.an}",
                                                       "path": "src/counters.py", "line": 1,
                                                       "quote": '@subscribe("item.*")'}]}], questions=False)
@@ -100,6 +100,26 @@ class ImpactLint(unittest.TestCase):
     def test_no_code_access_is_refused(self):
         p = self.write([self.api_in()], sources=("catalog",))
         self.assertIn("no-code-access", self.codes(p))
+
+
+    def test_every_catalog_repo_has_a_row_and_a_link(self):
+        (self.meta / "config").mkdir()
+        (self.meta / "config" / "service-catalog-tst.yaml").write_text(
+            "services:\n  tst-meta: {type: meta}\n  tst-api: {type: service}\n  tst-billing: {type: service}\n")
+        row = self.api_in()
+        del row["link"]
+        self.assertEqual(sorted(set(self.codes(self.write([row])))), ["missing-link", "unmapped-repo"])
+
+    def test_an_unreadable_repo_is_a_called_out_maybe(self):
+        legacy = {"repo": "tst-legacy", "verdict": "out", "why": "catalog", "access": "catalog-only"}
+        self.assertIn("bad-access", self.codes(self.write([self.api_in(), legacy])))
+        legacy.update(verdict="maybe", q="Q1", link="call")
+        d = self.meta / "docs" / "impact"
+        p = self.write([self.api_in(), legacy])
+        import json as _j
+        text = p.read_text().replace('"repos"', '"callouts": [{"source": "code", "what": "tst-legacy is not readable"}], "repos"')
+        p.write_text(text)
+        self.assertNotIn("bad-access", self.codes(p))
 
 
 if __name__ == "__main__":

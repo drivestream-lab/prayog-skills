@@ -121,6 +121,13 @@ sources:
 # used; its citations are re-checked with git (impact_lint), never taken on its word.
 code_access:
   sources: [workspace, github-search, code-graph]
+  # how a repo is linked to a change (an impact row's `link`); each breaks its own way
+  link_types:
+    call: a synchronous call across repos (HTTP, RPC) — a changed operation or response breaks it
+    event: a message on a topic or queue, wildcards included — a changed or new message reaches it
+    data: a shared store, table or schema — a changed shape or meaning breaks it
+    library: shared code it imports — a changed type or function breaks its build
+    pipeline: build, deploy or config it reads — a changed setting or artifact breaks it
   exclude: [.cursor, .claude, .agents, .harness, .github/prayog, prayog-skills, node_modules, vendor]
 
 repo_roles:

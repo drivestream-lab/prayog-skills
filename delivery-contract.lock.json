@@ -4557,6 +4557,13 @@
       "github-search",
       "code-graph"
     ],
+    "link_types": {
+      "call": "a synchronous call across repos (HTTP, RPC) \u2014 a changed operation or response breaks it",
+      "event": "a message on a topic or queue, wildcards included \u2014 a changed or new message reaches it",
+      "data": "a shared store, table or schema \u2014 a changed shape or meaning breaks it",
+      "library": "shared code it imports \u2014 a changed type or function breaks its build",
+      "pipeline": "build, deploy or config it reads \u2014 a changed setting or artifact breaks it"
+    },
     "exclude": [
       ".cursor",
       ".claude",
