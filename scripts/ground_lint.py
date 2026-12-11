@@ -21,7 +21,8 @@ Findings:
   prd-not-from-meta  a docs/prd/{id}.md exists inside this service repo
   ungrounded-prd     no PRD snapshot (docs/grounding/{id}/prd.md), or no
                      prd_source {repo, via, sha[, pr]} naming where it came from
-  stale-prd          the snapshot differs from the PRD on a meta clone beside
+  stale-prd          the snapshot differs from the PRD on a meta clone beside (and is not called out;
+                     a called-out stale PRD is work in progress — the spec gate refuses it)
                      this repo
   ungrounded-intake  (no prd gate on the kind path) no intake snapshot
                      docs/grounding/{id}/intake.md, no intake_source {repo,
@@ -121,8 +122,11 @@ def lint(path: Path) -> list[str]:
             errs.append("ungrounded-prd: prd_source needs repo (owner/name), via (clone | pr), the 40-hex commit sha, "
                         "and pr (number) when via is pr")
         clone = pm.meta_clone_prd(repo, own)
-        if clone is not None and clone.read_text(encoding="utf-8") != prd.read_text(encoding="utf-8"):
-            errs.append(f"stale-prd: the snapshot differs from {clone.parent.parent.parent.name}'s PRD; re-run /ground-prd")
+        called = any(isinstance(c, dict) and c.get("source") == "prd" and c.get("what")
+                     for c in m.get("callouts") or [])
+        if clone is not None and clone.read_text(encoding="utf-8") != prd.read_text(encoding="utf-8") and not called:
+            errs.append(f"stale-prd: the snapshot differs from {clone.parent.parent.parent.name}'s PRD — ground "
+                        f"again, or call it out (callouts: source prd) and carry on; the spec gate refuses a stale PRD")
         prd_m, why = pm.manifest(prd.read_text(encoding="utf-8"))
         if prd_m is None:
             return errs + [f"ungrounded-prd: the live PRD has no manifest ({why})"]
