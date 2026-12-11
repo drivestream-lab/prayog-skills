@@ -24,7 +24,15 @@ RIVAL.
 ## manifest
 ```json
 {
-  "sources": [{"artifact": "prd-candidate", "repo": "hello-meta", "path": "docs/prd/INIT-FX-030/1.md", "commit": "HEAD", "status": "signed"}],
+  "sources": [
+    {
+      "artifact": "prd-candidate",
+      "repo": "hello-meta",
+      "path": "docs/prd/INIT-FX-030/1.md",
+      "commit": "HEAD",
+      "status": "signed"
+    }
+  ],
   "id": "INIT-FX-030",
   "round": 5,
   "read": [
@@ -182,7 +190,10 @@ RIVAL.
     "reasons": [
       {
         "id": "1",
-        "text": "candidate 1 R4 keeps the rival loop open; the PM stopped"
+        "text": "candidate 1 R4 keeps the rival loop open; the PM stopped",
+        "rows": [
+          "R4"
+        ]
       }
     ]
   },

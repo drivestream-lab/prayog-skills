@@ -70,6 +70,7 @@ def lint(path: Path) -> list[str]:
         if not isinstance(r, dict) or not pm.id_regex("REQ").match(str(r.get("threatens"))) or not r.get("from") \
                 or not r.get("why"):
             errs.append(f"bad-risk: a risk is {{from: <SLD-nn | CTR-nn>, threatens: REQ-nn, why}}: {r}")
+    errs += pm.reason_problems(m, ROWS)
     got = (m.get("recommend") or {}).get("action")
     if got != want:
         errs.append(f"wrong-next-step: recommend.action is {got!r}; the rows require {want!r}")

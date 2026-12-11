@@ -24,7 +24,15 @@ RIVAL.
 ## manifest
 ```json
 {
-  "sources": [{"artifact": "prd-candidate", "repo": "hello-meta", "path": "docs/prd/INIT-FX-030/1.md", "commit": "HEAD", "status": "signed"}],
+  "sources": [
+    {
+      "artifact": "prd-candidate",
+      "repo": "hello-meta",
+      "path": "docs/prd/INIT-FX-030/1.md",
+      "commit": "HEAD",
+      "status": "signed"
+    }
+  ],
   "id": "INIT-FX-030",
   "round": 1,
   "read": [
@@ -313,11 +321,13 @@ RIVAL.
     "reasons": [
       {
         "id": "1",
-        "text": "candidate 1: fewer exposures"
+        "text": "candidate 1: fewer exposures",
+        "candidate": 1
       },
       {
         "id": "2",
-        "text": "candidate 1: no new store"
+        "text": "candidate 1: no new store",
+        "candidate": 1
       }
     ]
   },

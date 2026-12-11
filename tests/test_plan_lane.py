@@ -58,7 +58,7 @@ class Plan(unittest.TestCase):
             "handoff": {"stage": "plan-build", "outcome": "pass"}}, PLAN_SECTIONS))
         (self.meta / "docs" / "plan" / f"{ID}-review.md").write_text(doc("review-plan", "judge", "plan", {
             "item": ID, "round": 1, "rows": [{"id": f"P{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 7)],
-            "critical_path": ["tst-common W1"], "recommend": {"action": "pass"},
+            "critical_path": ["tst-common W1"], "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "x", "rows": ["P1"]}]},
             "handoff": {"stage": "review-plan", "outcome": "pass",
                         "forge": {"title": f"plan: {ID}", "body-from": f"docs/plan/{ID}.md",
                                   "comment-from": f"docs/plan/{ID}-review.md", "includable": ["docs/plan/"]}}}))

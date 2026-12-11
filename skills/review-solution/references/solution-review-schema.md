@@ -31,7 +31,7 @@
   "risks": [{"from": "CTR-02", "threatens": "REQ-01", "why": "the cancel trusts a caller id no repo verifies",
              "mitigation": "SLD-02 names where identity comes from"}],
   "sensitivity": [{"from": "CTR-01", "touches": "REQ-02", "why": "a new status value reaches every importer"}],
-  "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "D1–D8 PASS"}]},
+  "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "D1–D8 PASS", "rows": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"]}]},
   "handoff": {
     "stage": "review-solution", "outcome": "pass",
     "forge": {"title": "solution: <id>", "body-from": "docs/solution/<id>.md",

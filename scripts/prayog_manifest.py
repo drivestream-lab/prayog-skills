@@ -1882,3 +1882,14 @@ def item_from_branch(branch: str) -> str | None:
             best = mm.group("id")
             break
     return best
+
+
+
+def reason_problems(m: dict, rows: tuple[str, ...]) -> list[str]:
+    """A judge's recommend.reasons: each {id, text, rows} names the rows it rests on (a field, not a phrase)."""
+    rs = (m.get("recommend") or {}).get("reasons")
+    if not isinstance(rs, list) or not rs:
+        return ["unnumbered-reasons: recommend.reasons needs [{id, text, rows}, ...]"]
+    return [f"unanchored-reason: reason {r.get('id') if isinstance(r, dict) else r} names no rows "
+            f"(rows: [{rows[0]}, …])" for r in rs
+            if not (isinstance(r, dict) and r.get("text") and r.get("rows") and set(map(str, r["rows"])) <= set(rows))]

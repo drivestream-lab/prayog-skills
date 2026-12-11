@@ -55,6 +55,7 @@ def lint(path: Path) -> list[str]:
                         f"that proves it, or unevidenced)")
     want = "findings" if any((rows.get(r) or {}).get("verdict") == "FAIL" for r in ROWS) or \
         any(c.get("verdict") == "unevidenced" for c in judged.values()) else "pass"
+    errs += pm.reason_problems(m, ROWS)
     got = (m.get("recommend") or {}).get("action")
     if got != want:
         errs.append(f"wrong-next-step: recommend.action is {got!r}; the rows and claims require {want!r}")

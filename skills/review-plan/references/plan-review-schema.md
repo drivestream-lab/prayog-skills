@@ -26,7 +26,7 @@
            {"id": "P4", "verdict": "PASS", "quote": "…"}, {"id": "P5", "verdict": "PASS", "quote": "…"},
            {"id": "P6", "verdict": "PASS", "quote": "…"}],
   "critical_path": ["shop-common W1", "shop-orders W1", "shop-web W2"],
-  "recommend": {"action": "findings", "reasons": [{"id": "1", "text": "P3: shop-web W2 switches Cancel on before shop-orders W1 is live"}]},
+  "recommend": {"action": "findings", "reasons": [{"id": "1", "text": "P3: shop-web W2 switches Cancel on before shop-orders W1 is live", "rows": ["P3"]}]},
   "handoff": {"stage": "review-plan", "outcome": "findings"}
 }
 ```

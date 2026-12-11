@@ -280,7 +280,7 @@ counts, handover, comparison, recommendation with numbered reasons),
   ],
   "red_team": {"verdict": "RIVAL", "rival_shape": "…", "same_job": true, "assumption": "…",
                "removes_cost": "<the candidate cost the rival removes>"},
-  "recommend": {"action": "draft-rival", "n": 2, "reasons": [{"id": "1", "text": "candidate 1 is handover yes alone (R/V/H all PASS)"}]},
+  "recommend": {"action": "draft-rival", "n": 2, "reasons": [{"id": "1", "text": "candidate 1 is handover yes alone (R/V/H all PASS)", "candidate": 1}]},
   "promote_decision": null,
   "red_team_skip": null,
   "handoff": {"stage": "run-readiness", "outcome": "pass"}

@@ -28,7 +28,7 @@
                  "evidence": {"at": "shop-web@<sha>", "path": "lib/orders.ts", "line": 4, "quote": "fetch(`${ORDERS_URL}/orders/${id}`)"},
                  "note": "reads status and id; both promised"}],
   "stub_rerun": {"examples": 2, "passed": 2},
-  "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "I1–I5 PASS"}]},
+  "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "I1–I5 PASS", "rows": ["I1", "I2", "I3", "I4", "I5"]}]},
   "handoff": {
     "stage": "review-contract", "outcome": "pass",
     "forge": {"title": "contract: <id> CTR-02 v2", "body-from": "contracts/<id>-CTR-02/v2/contract.md",

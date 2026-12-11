@@ -69,8 +69,6 @@ R_ROWS = pm.check_rows("R")
 V_ROWS = pm.check_rows("V")
 H_ROWS = pm.check_rows("H")
 MATERIAL = set(R_ROWS) - {"R13", "R7"}          # R7 is material when declared so
-ANCHOR = re.compile(r"\b(n\s*=\s*\d|candidate\s+\d|" + "|".join(map(re.escape, R_ROWS + V_ROWS + H_ROWS))
-                    + r"|" + pm.ID.pattern[2:-2] + r")\b", re.I)
 SECTIONS = ["impact", "grounding", "questions", "eval", "manifest"]
 LINT_ROW = {                                     # prd_lint finding → the row it is evidence for
     "manifest-drift": "V5", "dangling-id": "V5", "unqualified-external-id": "V5",
@@ -312,10 +310,12 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     reasons = rec.get("reasons")
     if not isinstance(reasons, list) or not reasons or any(
             not isinstance(r, dict) or pm.blank(r.get("id")) or pm.blank(r.get("text")) for r in reasons):
-        errs.append("unnumbered-reasons: recommend.reasons needs [{id, text}, ...]")
+        errs.append("unnumbered-reasons: recommend.reasons needs [{id, text, rows | candidate}, ...]")
     else:
-        errs += [f"unanchored-reason: reason {r.get('id')} cites no candidate n or row id"
-                 for r in reasons if not ANCHOR.search(r.get("text", ""))]
+        valid = set(R_ROWS + V_ROWS + H_ROWS)
+        errs += [f"unanchored-reason: reason {r.get('id')} names no rows (rows: [R1, …]) or candidate (candidate: n)"
+                 for r in reasons if not (isinstance(r.get("candidate"), int) or
+                                          (r.get("rows") and set(map(str, r["rows"])) <= valid))]
     errs += pm.read_scope(m.get("read"), READ_SCOPE, own, SKILL)
     return list(dict.fromkeys(errs))
 

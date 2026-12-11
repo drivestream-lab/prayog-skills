@@ -1299,7 +1299,10 @@
      "reasons": [
       {
        "id": "1",
-       "text": "S8: a task context omits a module"
+       "text": "S8: a task context omits a module",
+       "rows": [
+        "S8"
+       ]
       }
      ]
     }
@@ -1353,7 +1356,10 @@
      "reasons": [
       {
        "id": "1",
-       "text": "S10: a product choice"
+       "text": "S10: a product choice",
+       "rows": [
+        "S10"
+       ]
       }
      ]
     }
@@ -1823,7 +1829,10 @@
      "reasons": [
       {
        "id": "1",
-       "text": "S8: a task context omits a module"
+       "text": "S8: a task context omits a module",
+       "rows": [
+        "S8"
+       ]
       }
      ]
     }
@@ -1988,7 +1997,10 @@
      "reasons": [
       {
        "id": "1",
-       "text": "S8 accepted as a risk at round 5"
+       "text": "S8 accepted as a risk at round 5",
+       "rows": [
+        "S8"
+       ]
       }
      ]
     }
@@ -2123,7 +2135,10 @@
      "reasons": [
       {
        "id": "1",
-       "text": "S8 accepted"
+       "text": "S8 accepted",
+       "rows": [
+        "S8"
+       ]
       }
      ]
     }
@@ -2230,7 +2245,10 @@
      "reasons": [
       {
        "id": "1",
-       "text": "S8: a task context omits a module"
+       "text": "S8: a task context omits a module",
+       "rows": [
+        "S8"
+       ]
       }
      ]
     }
@@ -2377,7 +2395,10 @@
      "reasons": [
       {
        "id": "1",
-       "text": "S8: a task context omits a module"
+       "text": "S8: a task context omits a module",
+       "rows": [
+        "S8"
+       ]
       }
      ]
     }
@@ -2559,7 +2580,10 @@
      "reasons": [
       {
        "id": "1",
-       "text": "S8 accepted as a risk at round 5"
+       "text": "S8 accepted as a risk at round 5",
+       "rows": [
+        "S8"
+       ]
       }
      ]
     }
@@ -2862,7 +2886,10 @@
      "reasons": [
       {
        "id": "1",
-       "text": "S8: a task context omits a module"
+       "text": "S8: a task context omits a module",
+       "rows": [
+        "S8"
+       ]
       }
      ]
     }
@@ -2962,7 +2989,10 @@
      "reasons": [
       {
        "id": "1",
-       "text": "S8: a task context omits a module"
+       "text": "S8: a task context omits a module",
+       "rows": [
+        "S8"
+       ]
       }
      ]
     }

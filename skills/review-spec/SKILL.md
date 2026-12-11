@@ -136,7 +136,7 @@ manifest (§ Forge baton).
     "S4": {"verdict": "PASS", "quote": "<…>", "source": "<…>", "severity": "none",
            "covers": ["SDC-01", "SDC-02"]}
   },
-  "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "S1 … (the row it comes from)"}]},
+  "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "…", "rows": ["S1"]}]},
   "judge": {"mode": "new-chat"},
   "round": 2,
   "history": [{"round": 1, "action": "findings", "failed": ["S8"]}],

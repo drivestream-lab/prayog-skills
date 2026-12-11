@@ -50,7 +50,6 @@ import tests_lint  # noqa: E402
 SKILL = "review-spec"
 SECTIONS = ("summary", "rows", "recommendation", "manifest")
 ROWS = pm.check_rows("S")
-ANCHOR = re.compile(r"\b(?:" + "|".join(sorted(ROWS, key=len, reverse=True)) + r")\b")
 BRIEF = "Run /review-spec {id}{at}. Read only the files your read scope allows; you have no other context."
 AT = " in the repo at <path>"  # the one variable part: where the repo is (a judge that does not start in it)
 CRITICAL_WHY = {"S1": "a REQ is not built or tested as written", "S7": "a wave cannot prove its REQs",
@@ -165,10 +164,10 @@ def lint(path: Path) -> list[str]:
     reasons = rec.get("reasons")
     if not isinstance(reasons, list) or not reasons or any(
             not isinstance(r, dict) or pm.blank(r.get("id")) or pm.blank(r.get("text")) for r in reasons):
-        errs.append("unnumbered-reasons: recommend.reasons needs [{id, text}, ...]")
+        errs.append("unnumbered-reasons: recommend.reasons needs [{id, text, rows}, ...]")
     else:
-        errs += [f"unanchored-reason: reason {r.get('id')} cites no row (S1–S10)"
-                 for r in reasons if not ANCHOR.search(r.get("text", "")) and not lint_errs]
+        errs += [f"unanchored-reason: reason {r.get('id')} names no rows (rows: [S1, …])"
+                 for r in reasons if not (r.get("rows") and set(map(str, r["rows"])) <= set(ROWS)) and not lint_errs]
     errs += pm.read_scope(m.get("read"), scope, own, SKILL)
     return list(dict.fromkeys(errs))
 

@@ -24,7 +24,15 @@ RIVAL.
 ## manifest
 ```json
 {
-  "sources": [{"artifact": "prd-candidate", "repo": "hello-meta", "path": "docs/prd/INIT-FX-030/1.md", "commit": "HEAD", "status": "signed"}],
+  "sources": [
+    {
+      "artifact": "prd-candidate",
+      "repo": "hello-meta",
+      "path": "docs/prd/INIT-FX-030/1.md",
+      "commit": "HEAD",
+      "status": "signed"
+    }
+  ],
   "id": "INIT-FX-030",
   "round": 1,
   "read": [
@@ -177,7 +185,8 @@ RIVAL.
     "reasons": [
       {
         "id": "1",
-        "text": "candidate 1 exposure PDC-03 is not yet the PM's decision (Q1)"
+        "text": "candidate 1 exposure PDC-03 is not yet the PM's decision (Q1)",
+        "candidate": 1
       }
     ]
   },

@@ -46,6 +46,7 @@ def lint(path: Path) -> list[str]:
     if not m.get("critical_path"):
         errs.append("no-critical-path: name the critical path (the chain of waves the item's finish waits on)")
     want = "findings" if any((rows.get(r) or {}).get("verdict") == "FAIL" for r in ROWS) else "pass"
+    errs += pm.reason_problems(m, ROWS)
     got = (m.get("recommend") or {}).get("action")
     if got != want:
         errs.append(f"wrong-next-step: recommend.action is {got!r}; the rows require {want!r}")

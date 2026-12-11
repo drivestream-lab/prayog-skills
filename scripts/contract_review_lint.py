@@ -58,6 +58,7 @@ def lint(path: Path) -> list[str]:
     if n_ex and rerun.get("examples") != n_ex:
         errs.append(f"unrun-stub: re-run all {n_ex} examples against the stub and record it (stub_rerun)")
     want = "findings" if any((rows.get(r) or {}).get("verdict") == "FAIL" for r in ROWS) else "pass"
+    errs += pm.reason_problems(m, ROWS)
     got = (m.get("recommend") or {}).get("action")
     if got != want:
         errs.append(f"wrong-next-step: recommend.action is {got!r}; the rows require {want!r}")

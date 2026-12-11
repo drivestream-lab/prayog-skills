@@ -46,7 +46,7 @@ class Lane(unittest.TestCase):
         rev.mkdir(parents=True)
         rows = [{"id": f"I{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 6)]
         (rev / "CTR-01-review.md").write_text(doc("review-contract", "judge", "contract", {
-            "item": ID, "contract": "CTR-01", "version": 2, "round": 1, "rows": rows, "recommend": {"action": "pass"},
+            "item": ID, "contract": "CTR-01", "version": 2, "round": 1, "rows": rows, "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "x", "rows": ["I1"]}]},
             "consumers": [{"repo": "tst-web", "verdict": "fits", "note": "x",
                            "evidence": {"at": "tst-web@x", "path": "src/a.ts", "line": 1, "quote": "fetch('/bought')"}}],
             "stub_rerun": {"examples": 0, "passed": 0},

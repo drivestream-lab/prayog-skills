@@ -94,7 +94,7 @@ class Lane(unittest.TestCase):
         (self.meta / "docs" / "solution" / f"{ID}-review.md").write_text(doc("review-solution", "judge", {
             "item": ID, "round": 1, "rows": rows,
             "outs": outs if outs is not None else [{"repo": "tst-billing", "verdict": "agree", "note": "invoices"}],
-            "recommend": {"action": action},
+            "recommend": {"action": action, "reasons": [{"id": "1", "text": "x", "rows": ["D1"]}]},
             "handoff": {"stage": "review-solution", "outcome": action,
                         **({"forge": {"title": f"solution: {ID}", "body-from": f"docs/solution/{ID}.md",
                                       "comment-from": f"docs/solution/{ID}-review.md",

@@ -26,7 +26,7 @@
            {"id": "W5", "verdict": "PASS", "quote": "…"}],
   "claims": [{"req": "REQ-04", "verdict": "unevidenced",
               "evidence": "no test measures the 5-minute bound; TCS-03 only checks that an email is sent"}],
-  "recommend": {"action": "findings", "reasons": [{"id": "1", "text": "W2: REQ-04's 5-minute bound is not proven"}]},
+  "recommend": {"action": "findings", "reasons": [{"id": "1", "text": "W2: REQ-04's 5-minute bound is not proven", "rows": ["W2"]}]},
   "handoff": {"stage": "review-wave", "outcome": "findings"}
 }
 ```
