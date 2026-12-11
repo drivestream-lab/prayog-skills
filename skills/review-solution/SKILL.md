@@ -1,12 +1,12 @@
 ---
 name: review-solution
 description: >-
-  Solution lane judge: in a fresh chat (or a sub-agent given only the files),
-  score the impact map and the solution on five rows — every requirement lands
-  in an impacted repo, one provider per contract, no cycle, evidence holds,
-  every out challenged — and derive the next step. Writes
-  docs/solution/{id}-review.md in the meta repo. Use after /write-solution,
-  before the solution gate. One skill for a person and an agent.
+  Judge an impact map and solution in a fresh context, given only the files:
+  score eight rows (coverage, providers, order, evidence, outs, the CTR trace,
+  compatibility and rollout, risks), challenge every out, record each risk
+  against the requirement it threatens, and derive the outcome. Writes
+  docs/solution/{id}-review.md in the meta repo. One skill for a person and an
+  agent.
 disable-model-invocation: true
 ---
 
@@ -16,72 +16,69 @@ disable-model-invocation: true
 
 ## Job
 
-Judge whether the solution can be signed: is every requirement covered by an
-impacted repo, is each contract owned by exactly one provider, can the order be
-followed, does the evidence hold, and is every **out** truly out. A wrong out is
-the costliest miss in a programme of many repos; challenge each one.
+Find what is wrong with the impact map and the solution before anyone builds on
+them. A wrong **out** is the costliest miss in a programme of many repos; a
+compatible-looking change that breaks a consumer is the next. Challenge both,
+with evidence.
 
 Run **in a new chat or a sub-agent given only the files**: the author's
 reasoning must not reach the judge.
 
-## Start
+## Inputs
 
-Follow `prayog-skills/references/next-step.md` § Start, then
-`claim.py review-solution`.
+| Upstream (contract `steps.review-solution.consumes`) | Mandatory |
+|---|---|
+| the PRD (`docs/prd/{id}.md`) | yes |
+| the impact map (`docs/impact/{id}.md`) | yes |
+| the solution (`docs/solution/{id}.md`) | yes |
+| the code of the impacted and out repos (beside the meta repo), the catalog | context |
+
+Record each in `sources`, anything not as it should be in `callouts`
+(`prayog-skills/references/sources.md`).
 
 ## Rows
 
 | Row | Pass when |
 |---|---|
 | R1 coverage | every PRD requirement lands in at least one impacted repo |
-| R2 providers | each contract version has exactly one provider, and it is impacted |
-| R3 order | the order has no cycle and puts providers before their consumers |
-| R4 evidence | a sample of in / maybe citations reads as the code it quotes |
-| R5 outs | every out row is challenged: its searches were the right ones, and the catalog does not declare it a consumer of a contract this item changes |
+| R2 providers | each contract has exactly one provider, and it is impacted |
+| R3 order | the order has no cycle; a provider comes before its consumers where the rollout is `release` |
+| R4 evidence | each in and maybe cites a **use site** (the call, subscription, read or import) that reads as quoted — a version pin or a catalog entry is not one |
+| R5 outs | every out is challenged: its searches covered every link type (calls, topics with their wildcards, shared types, data, settings), and the catalog does not declare it a consumer of an interface this item changes |
+| R6 trace | every PRD contract appears by its CTR id; a contract the PRD does not name carries its question |
+| R7 compatibility | each `extension` really adds only optional things (nothing a consumer relies on is removed or tightened); each `new-version` says why; each rollout fits (`flag` is switched on only once every provider it needs is live; `release` for libraries) |
+| R8 risks | each decision and contract is read for what could fail a requirement: a **risk** (it threatens a requirement), a **sensitivity point** (a small change here ripples into a requirement), or a **non-risk** (sound). Every risk names the requirement it threatens; an unmitigated risk to a requirement FAILs |
 
 Quote the files for each verdict. For every out row write `{repo, verdict:
-agree | disagree, note}`; search for what the author did not (wildcards,
-patterns, the catalog's consumers).
+agree | disagree, note}` and search for what the author did not.
 
-## Next step (derived, never chosen)
+## Outcome (derived, never chosen)
 
-| Facts | `recommend.action` → next |
+| Facts | `recommend.action` |
 |---|---|
-| an out is disagreed | `impact` → `/map-impact` again |
-| a row FAILs | `findings` → `/write-solution` revise |
-| otherwise | `pass` → the solution pull request, then `/sign-gate solution` |
+| an out is disagreed | `impact` |
+| a row FAILs | `findings` |
+| otherwise | `pass` |
 
-At the loop's cap (5 rounds) the owner decides the way out
-(`prayog-skills/references/escalation.md`, kind `solution-escalation`).
+At the loop's cap (contract `steps.review-solution.loop`) the way out is a
+question (kind `solution-escalation`, `prayog-skills/references/escalation.md`).
 
-## Manifest
+Write `docs/solution/{id}-review.md` to `references/solution-review-schema.md`,
+run `check.py review-solution {id}` (the id may be left out), and end with one
+line saying what this run produced, then what it printed, verbatim
+(`prayog-skills/references/next-step.md` § End). On `pass` the manifest's
+`handoff.forge` carries the pull request's title, body and branch; the review
+is its first comment.
 
-```json
-{
-  "item": "INIT-XXX-001",
-  "round": 1,
-  "rows": [{"id": "R1", "verdict": "PASS", "quote": "…"}, {"id": "R2", "verdict": "PASS", "quote": "…"},
-           {"id": "R3", "verdict": "PASS", "quote": "…"}, {"id": "R4", "verdict": "PASS", "quote": "…"},
-           {"id": "R5", "verdict": "PASS", "quote": "…"}],
-  "outs": [{"repo": "shop-billing", "verdict": "agree", "note": "invoices only; no item events"}],
-  "recommend": {"action": "pass"},
-  "handoff": {
-    "stage": "review-solution", "outcome": "pass", "next": "solution-pr-action",
-    "forge": {"title": "solution: <id>", "body-from": "docs/solution/<id>.md",
-              "head_ref": "<kind>/<id>-solution", "base_ref": "develop",
-              "comment-from": "docs/solution/<id>-review.md",
-              "includable": ["docs/impact/", "docs/solution/", "docs/contracts/ledger.yaml"]}
-  }
-}
-```
+## Checks
 
-On `pass` the handoff carries the baton for `/open-pr` (every placeholder
-filled); the review is the pull request's first comment.
-
-## End of run
-
-Follow `prayog-skills/references/next-step.md` § End: one line saying what this
-run produced, then the NEXT box `check.py review-solution {id}` printed, **verbatim**.
+| Check (`solution_review_lint.py`, `check.py`) | Refuses |
+|---|---|
+| sources | a missing PRD, impact map or solution; a status git does not show; a non-signed source with no callout |
+| rows | a row R1–R8 without a verdict and a quote |
+| outs | an out of the impact map not challenged |
+| risks | a risk without the requirement it threatens and where it comes from |
+| outcome | `recommend.action` other than what the rows require |
 
 ## Stamp
 
@@ -92,17 +89,17 @@ run produced, then the NEXT box `check.py review-solution {id}` printed, **verba
 | skill-version | 3.0.0-rc.9 |
 | kind | the item's kind |
 | repo | `owner/name` of the meta repo |
-| role | tech-lead |
+| role | the lane's role from the contract (`lanes.solution.personas`) |
 | lane | solution (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor | from `stamp.py` (the session's identity, never typed) |
 | actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| on-behalf-of | from `stamp.py`, an agent's stamp only |
+| model | from `stamp.py --model <id>`: the model an agent runs as; n/a for a person |
 
 ## NON-NEGOTIABLE
 
 1. Write only `docs/solution/{id}-review.md`.
-2. Every row has a verdict and a quote; every out is challenged.
-3. The next step follows the table; never choose it.
+2. Every row has a verdict and a quote; every out is challenged; every risk names its requirement.
+3. The outcome follows the table; never choose it.
 4. Fresh context only.

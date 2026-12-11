@@ -59,7 +59,8 @@ class Lane(unittest.TestCase):
                 {"source": "workspace", "at": f"tst-web@{web}", "path": "src/b.ts", "line": 1, "quote": "/bought"}]},
             {"repo": "tst-billing", "verdict": "out", "why": "invoices", "searched": ["item.bought"]}]
         self.write_impact()
-        self.contracts = [{"id": "CTR-01", "api": "tst-items-api", "type": "api", "provider": "tst-api", "consumers": ["tst-web"],
+        self.decisions = []
+        self.contracts = [{"id": "CTR-01", "api": "tst-items-api", "compatibility": "extension", "rollout": "stub", "type": "api", "provider": "tst-api", "consumers": ["tst-web"],
                            "version": 2, "breaking": False}]
         self.claims = [{"contract": "CTR-01", "api": "tst-items-api", "version": 2, "item": ID, "breaking": False}]
         self.write_solution()
@@ -78,15 +79,18 @@ class Lane(unittest.TestCase):
     def write_solution(self):
         d = self.meta / "docs" / "solution"
         d.mkdir(parents=True, exist_ok=True)
+        body = "".join(f"## {s}\n\nx\n\n" for s in ("summary", "context", "contracts", "decisions", "order",
+                                                     "callouts"))
         (d / f"{ID}.md").write_text(doc("write-solution", "author", {
-            "item": ID, "contracts": self.contracts, "order": ["tst-api", "tst-web"], "spikes": [],
-            "handoff": {"stage": "write-solution", "outcome": "pass", "next": "review-solution"}}))
+            "item": ID, "contracts": self.contracts, "decisions": self.decisions, "order": ["tst-api", "tst-web"],
+            "spikes": [], "handoff": {"stage": "write-solution", "outcome": "pass", "next": "review-solution"}},
+            body))
         led = self.meta / "docs" / "contracts"
         led.mkdir(parents=True, exist_ok=True)
         (led / "ledger.yaml").write_text("claims:\n" + "".join(f"  - {json.dumps(c)}\n" for c in self.claims))
 
     def write_review(self, outs=None, action="pass"):
-        rows = [{"id": f"R{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 6)]
+        rows = [{"id": f"R{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 9)]
         (self.meta / "docs" / "solution" / f"{ID}-review.md").write_text(doc("review-solution", "judge", {
             "item": ID, "round": 1, "rows": rows,
             "outs": outs if outs is not None else [{"repo": "tst-billing", "verdict": "agree", "note": "invoices"}],
@@ -140,6 +144,18 @@ class Lane(unittest.TestCase):
         self.contracts[0]["q"] = "Q1"  # raised to the PRD: the trace gap is on record
         self.write_solution()
         self.assertNotIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
+
+    def test_compatibility_rollout_and_decisions_are_stated(self):
+        self.contracts[0]["breaking"] = True  # breaking, yet called an extension
+        self.decisions = [{"id": "SLD-01", "question": "event or call?", "drivers": ["REQ-04"],
+                           "options": [{"name": "event"}], "chosen": "event", "consequences": "x"}]
+        self.write_solution()
+        self.assertEqual(sorted({c for c in self.codes(solution_lint.lint(self.sol()))
+                                 if c in ("bad-contract", "bad-decision")}), ["bad-contract", "bad-decision"])
+        self.contracts[0].update(breaking=False)
+        self.decisions[0]["options"].append({"name": "call"})
+        self.write_solution()
+        self.assertFalse({"bad-contract", "bad-decision"} & set(self.codes(solution_lint.lint(self.sol()))))
 
     def test_the_ledger_refuses_a_version_another_item_holds(self):
         self.claims.append({"contract": "CTR-04", "api": "tst-items-api", "version": 2, "item": "INIT-TST-002", "breaking": True})

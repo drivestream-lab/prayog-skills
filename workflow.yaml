@@ -82,7 +82,7 @@ kinds:
               - block: step
                 skill: write-solution
                 role: tech-lead
-                produces: [solution]
+                produces: [solution, solution-questions]
                 next: review-solution
               - block: review
                 skill: review-solution

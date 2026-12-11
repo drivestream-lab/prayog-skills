@@ -34,6 +34,7 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 | `GRI-{nn}` | grounding item | spec | `/ground-prd` | grounding-report |
 | `BEH-{nn}` | behaviour | spec | `/write-spec` | spec |
 | `SDC-{nn}` | spec decision | spec | `/write-spec` | spec |
+| `SLD-{nn}` | solution decision | solution | `/write-solution` | solution |
 | `ACT-{nn}` | acceptance test | spec | `/write-spec` | spec |
 | `TCS-{nn}` | test case | spec | `/write-tests` | test-cases |
 | `TSK-W{wave}-{nn}` | build task | delivery | `/write-spec` | work-manifest |

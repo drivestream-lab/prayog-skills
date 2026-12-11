@@ -12,13 +12,16 @@ Manifest (```json under ## manifest):
    handoff: {stage: review-solution, outcome: pass | findings | impact, next}}
 
 Rows: R1 every PRD requirement lands in an impacted repo · R2 one provider per contract ·
-R3 no cycle in the order · R4 evidence spot-checked · R5 every out challenged.
+R3 no cycle in the order · R4 in/maybe evidence is a use site that reads back · R5 every out challenged ·
+R6 every PRD contract adopted by its CTR id · R7 compatibility and rollout fit the change ·
+R8 risks and sensitivity points (each risk names the requirement it threatens).
 
 Findings:
   bad-manifest      missing / invalid manifest or vocabulary
   bad-stamp-lane    the stamp does not name review-solution and its lane
   missing-row       a row R1–R5 without a PASS / FAIL verdict and a quote
   unchallenged-out  an out row of the impact map is not in `outs`
+  bad-risk          a risk names no requirement it threatens (REQ-nn), or no decision/contract it comes from
   wrong-next-step   recommend.action differs from what the rows require (a disagreed out → impact;
                     any FAIL → findings; else pass)
   bad-handoff       handoff does not match the outcome and the workflow
@@ -33,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 SKILL = "review-solution"
-ROWS = ("R1", "R2", "R3", "R4", "R5")
+ROWS = ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8")
 
 
 def lint(path: Path) -> list[str]:
@@ -63,6 +66,10 @@ def lint(path: Path) -> list[str]:
         want = "findings"
     else:
         want = "pass"
+    for r in m.get("risks") or []:
+        if not isinstance(r, dict) or not pm.id_regex("REQ").match(str(r.get("threatens"))) or not r.get("from") \
+                or not r.get("why"):
+            errs.append(f"bad-risk: a risk is {{from: <SLD-nn | CTR-nn>, threatens: REQ-nn, why}}: {r}")
     got = (m.get("recommend") or {}).get("action")
     if got != want:
         errs.append(f"wrong-next-step: recommend.action is {got!r}; the rows require {want!r}")

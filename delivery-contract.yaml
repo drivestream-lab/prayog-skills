@@ -32,6 +32,7 @@ ids:
     GRI: { name: grounding item,   namespace: spec,    minted_by: ground-prd,   lives_in: grounding-report }
     BEH: { name: behaviour,        namespace: spec,    minted_by: write-spec,   lives_in: spec }
     SDC: { name: spec decision,    namespace: spec,    minted_by: write-spec,   lives_in: spec }
+    SLD: { name: solution decision, namespace: solution, minted_by: write-solution, lives_in: solution }
     ACT: { name: acceptance test,  namespace: spec,    minted_by: write-spec,   lives_in: spec }
     TCS: { name: test case,        namespace: spec,    minted_by: write-tests,  lives_in: test-cases }
     TSK: { name: build task,       namespace: delivery, minted_by: write-spec,  lives_in: work-manifest, format: 'TSK-W{wave}-{nn}' }
@@ -352,6 +353,7 @@ decision_kinds:
   # solution loop escalates at its cap; a contract's scope is the provider's unless
   # the judge finds it wrong; the cross-repo order is the tech leads' call.
   impact:              { lane: solution, owner: tech-lead, ask: always }
+  solution-design:     { lane: solution, owner: tech-lead, ask: on-fail }
   solution-escalation: { lane: solution, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   contract-scope:      { lane: contract, owner: tech-lead, ask: on-fail }
   contract-escalation: { lane: contract, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
@@ -1109,6 +1111,11 @@ artifacts:
   impact-questions:
     role: meta
     path: docs/impact/{id}-questions.md
+    lifecycle: walk-time
+    drop-at: solution
+  solution-questions:
+    role: meta
+    path: docs/solution/{id}-questions.md
     lifecycle: walk-time
     drop-at: solution
   solution:
@@ -1953,7 +1960,7 @@ steps:
     forge:
       commit_workspace: required
     consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: ledger, mandatory: false}]   # upstream inputs (references/sources.md)
-    produces: [solution]
+    produces: [solution, solution-questions]
     outcomes:
       pass: review-solution
       findings: write-solution

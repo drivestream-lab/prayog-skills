@@ -164,6 +164,11 @@
       "owner": "tech-lead",
       "ask": "always"
     },
+    "solution-design": {
+      "lane": "solution",
+      "owner": "tech-lead",
+      "ask": "on-fail"
+    },
     "solution-escalation": {
       "lane": "solution",
       "owner": "tech-lead",
@@ -837,7 +842,8 @@
         "failed": "stop"
       },
       "produces": [
-        "solution"
+        "solution",
+        "solution-questions"
       ]
     },
     "write-spec": {
@@ -1053,6 +1059,12 @@
     "impact-questions": {
       "role": "meta",
       "path": "docs/impact/{id}-questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "solution"
+    },
+    "solution-questions": {
+      "role": "meta",
+      "path": "docs/solution/{id}-questions.md",
       "lifecycle": "walk-time",
       "drop-at": "solution"
     },
@@ -1837,7 +1849,8 @@
       "handoff_from": "solution",
       "validator": "solution_lint.py",
       "produces": [
-        "solution"
+        "solution",
+        "solution-questions"
       ],
       "consumes": [
         {
@@ -2949,6 +2962,12 @@
         "minted_by": "write-spec",
         "lives_in": "spec"
       },
+      "SLD": {
+        "name": "solution decision",
+        "namespace": "solution",
+        "minted_by": "write-solution",
+        "lives_in": "solution"
+      },
       "ACT": {
         "name": "acceptance test",
         "namespace": "spec",
@@ -3536,6 +3555,7 @@
     "red-team-skip": "pm",
     "prd-escalation": "pm",
     "impact": "solution",
+    "solution-design": "solution",
     "solution-escalation": "solution",
     "contract-scope": "contract",
     "contract-escalation": "contract",
@@ -3672,7 +3692,8 @@
                 "skill": "write-solution",
                 "role": "tech-lead",
                 "produces": [
-                  "solution"
+                  "solution",
+                  "solution-questions"
                 ],
                 "next": "review-solution"
               },

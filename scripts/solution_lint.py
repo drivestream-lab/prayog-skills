@@ -19,6 +19,10 @@ Findings:
   unordered-repo      a repo in the impact is missing from the order
   two-providers       one contract id appears twice (one provider per contract version)
   untraced-contract   a contract id the signed PRD does not define, with no question to the PRD
+  bad-contract        a contract's compatibility or rollout is missing, or breaking disagrees with it
+                      (compatibility: extension | new-version; rollout: stub | flag | release)
+  bad-decision        a decision lacks drivers, two options, a chosen option among them, or consequences
+  missing-section     a schema section is absent (skills/write-solution/references/solution-schema.md)
   missing-claim       a contract is not claimed by this item in docs/contracts/ledger.yaml
   oversized-solution  the body is over the size limit (internal design belongs to repo specs)
   bad-handoff         handoff does not match the outcome and the workflow
@@ -36,6 +40,9 @@ import prayog_manifest as pm  # noqa: E402
 SKILL = "write-solution"
 TYPES = ("api", "event", "schema", "library")
 CTR = pm.id_regex("CTR")
+COMPAT = ("extension", "new-version")
+ROLLOUT = ("stub", "flag", "release")
+SECTIONS = ("summary", "context", "contracts", "decisions", "order", "callouts", "manifest")
 MAX_LINES = 120
 
 
@@ -97,6 +104,22 @@ def lint(path: Path) -> list[str]:
         if (c["id"], str(c["version"]), item) not in claims:
             errs.append(f"missing-claim: {c['id']} v{c['version']} is not claimed by {item} in "
                         f"docs/contracts/ledger.yaml — add the claim in this pull request")
+        if c.get("compatibility") not in COMPAT or c.get("rollout") not in ROLLOUT:
+            errs.append(f"bad-contract: {c['id']} names compatibility ({' | '.join(COMPAT)}) and rollout "
+                        f"({' | '.join(ROLLOUT)})")
+        elif (c["compatibility"] == "new-version") != bool(c["breaking"]):
+            errs.append(f"bad-contract: {c['id']} is breaking={str(c['breaking']).lower()} but compatibility is "
+                        f"{c['compatibility']} — a breaking change is a new version, an extension never breaks")
+    for d in m.get("decisions") or []:
+        opts = [o.get("name") if isinstance(o, dict) else o for o in (d.get("options") or [])] if isinstance(d, dict) else []
+        if not isinstance(d, dict) or not pm.id_regex("SLD").match(str(d.get("id"))) or not d.get("drivers") \
+                or len(opts) < 2 or d.get("chosen") not in opts or not d.get("consequences"):
+            errs.append(f"bad-decision: a decision is {{id: SLD-nn, question, drivers: [...], options: [two or more], "
+                        f"chosen: one of them, consequences}}: {d}")
+    secs = pm.sections(text)
+    for s in SECTIONS:
+        if s not in secs:
+            errs.append(f"missing-section: ## {s}")
     order = [str(r).split("/")[-1] for r in m.get("order") or []]
     for r in order:
         if impacted and r not in impacted:

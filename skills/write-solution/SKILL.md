@@ -1,13 +1,12 @@
 ---
 name: write-solution
 description: >-
-  Solution lane, second step: one short answer to "which repos, which
-  contracts between them, in what rough order" for an item, above every repo's
-  own design. Names each contract envelope (provider, consumers, version,
-  breaking), the flow across repos, environment needs and spikes; claims each
-  contract version in the ledger. Writes docs/solution/{id}.md in the meta
-  repo. Use after /map-impact, before /review-solution. One skill for a person
-  and an agent.
+  Say how a signed PRD's contracts span the impacted repos: for each contract
+  the PRD defines (by its CTR id), the interface it changes, provider and
+  consumers, version, compatibility and rollout; the order across repos; and
+  the decisions behind them, each with its options. Claims each contract
+  version in the ledger. Writes docs/solution/{id}.md in the meta repo. One
+  skill for a person and an agent.
 disable-model-invocation: true
 ---
 
@@ -17,66 +16,89 @@ disable-model-invocation: true
 
 ## Job
 
-Give the teams **one signed answer** before anyone specs: which repos change
-(from the impact map), **which contracts** pass between them, and **in what
-rough order**. Each repo then designs its own part (`/ground-prd`,
-`/write-spec`), and contracts are written by their providers
-(`/write-contract`).
+Turn the PRD's contracts into **one cross-repo design**: which interface each
+CTR changes, between which repos, at what version, how compatibly, how it rolls
+out, and in what order. Stay at the level of repos and contracts — no tables,
+classes or payload fields (they belong in the contracts and the repos' specs).
 
-Stay above the repos: no tables, classes or payload fields here — they belong
-in the provider's contract and the repos' specs (`oversized-solution`).
+## Inputs
 
-## Start
+| Upstream (contract `steps.write-solution.consumes`) | Mandatory | Read from |
+|---|---|---|
+| the PRD (`docs/prd/{id}.md`): its requirements and its `## contracts` rows | yes | the meta repo's integration branch |
+| the impact map (`docs/impact/{id}.md`): the in repos and answered maybes | yes | the meta repo (its lane branch while unsigned) |
+| the contract ledger (`docs/contracts/ledger.yaml`) | no | the meta repo |
+| the service catalog (`providesApis`, `consumesApis`) | context | the meta repo |
 
-Follow `prayog-skills/references/next-step.md` § Start, then
-`claim.py write-solution`.
+Record each in `sources` and anything not as it should be in `callouts`
+(`prayog-skills/references/sources.md`).
 
-## Sequence
+## Method
 
-1. Read the signed PRD, the impact map (`docs/impact/{id}.md`, only its in
-   repos and answered maybes) and the catalog.
-2. **Contracts.** For every interface the requirements change between two
-   impacted repos, write an envelope: `id` (CTR-n; reuse the id of an existing
-   contract), `type` (`api | event | schema | library`), `provider`,
-   `consumers`, `version` (the next version of an existing contract, else 1) and
-   `breaking`. One provider per contract version (`two-providers`).
-3. **Claim each contract version** in `docs/contracts/ledger.yaml`, in this
-   pull request: `{contract, version, item, breaking}` under `claims:`. If
-   another open item already claims that version, the solution gate refuses
-   (`ledger-conflict`): take the next version, or agree an order with that
-   item's owner.
-4. **Flow and order.** A few lines on how the change travels across repos, and
-   `order`: every impacted repo, providers before consumers.
-5. **Environment and spikes.** What the change needs that no repo owns yet (a
-   queue, a secret), and any spike with its kill criterion; a `blocking` spike
-   holds the solution gate until it closes.
-6. Write `docs/solution/{id}.md` and run `check.py write-solution {id}`. Fix what
-   it refuses.
+1. **Adopt the PRD's contracts.** Each CTR row in the PRD becomes one contract
+   here, with the **same id** — the id is the trace from what the PRD meant to
+   what the repos build. A contract the design needs that the PRD does not name
+   (a shared type, a library change) is a question to the PRD (kind `scope`):
+   record it with `q` until the PRD carries it. Never mint a CTR here.
+2. **Name the interface.** For each contract, the `api` it changes is the
+   provider's `providesApis` name in the catalog; consumers are the impacted
+   repos that use it. The version line belongs to the interface: take the next
+   version after the latest of that `api` (the ledger and the provider's
+   `contracts/`).
+3. **Compatible by default.** Prefer an **extension**: add optional fields,
+   operations or messages; never remove or tighten what a consumer relies on.
+   Anything else is a **new version** and `breaking` — say why it cannot be an
+   extension, in a decision.
+4. **Rollout per contract.** `stub` when consumers can build on the published
+   stub; `flag` when the change ships dark and is switched on once every
+   provider it needs is live; `release` when consumers must wait for the
+   provider's release (a library).
+5. **Decisions.** For each choice the inputs do not settle (event or call, one
+   contract or two, where identity comes from), write a decision: the question,
+   its drivers (the requirements and facts that matter), two or more options
+   with pros and cons, the choice and its consequences. A choice you cannot
+   make from the inputs is a question (kind `solution-design`,
+   `prayog-skills/references/question-message.md`), one per turn, recorded in
+   `docs/solution/{id}-questions.md`.
+6. **Order.** Every impacted repo once; a provider before its consumers where
+   the rollout is `release`; say what can start on a stub.
+7. **Environment and spikes.** What no repo owns yet (a queue, a secret), and
+   anything to learn first, each spike with its kill criterion.
+8. **Claim** each contract version in `docs/contracts/ledger.yaml`:
+   `{item, contract, api, version, breaking}` under `claims:`. Another item
+   holding the same `api` version is a conflict (`ledger-conflict`): take the
+   next version, or raise it as a question.
+9. Write `docs/solution/{id}.md` to `references/solution-schema.md`, then run
+   `check.py write-solution {id}` (the id may be left out). Fix what it
+   reports; never argue with it.
 
-## Manifest
+## Outcome
 
-```json
-{
-  "item": "INIT-XXX-001",
-  "contracts": [
-    {"id": "CTR-01", "api": "shop-items-api", "type": "api", "provider": "shop-api", "consumers": ["shop-web"], "version": 2, "breaking": false},
-    {"id": "CTR-05", "api": "shop-item-events", "type": "event", "provider": "shop-notify", "consumers": ["shop-web"], "version": 1, "breaking": false}
-  ],
-  "order": ["shop-api", "shop-notify", "shop-web"],
-  "environment": [],
-  "spikes": [],
-  "handoff": {"stage": "write-solution", "outcome": "pass", "next": "review-solution"}
-}
-```
+| Facts | `handoff.outcome` |
+|---|---|
+| a question is unanswered | `needs-input` |
+| otherwise | `pass` |
 
-## End of run
+End with one line saying what this run produced, then what `check.py
+write-solution` printed, verbatim (`prayog-skills/references/next-step.md` §
+End).
 
-Follow `prayog-skills/references/next-step.md` § End: one line saying what this
-run produced, then the NEXT box `check.py write-solution` printed, **verbatim**.
+## Checks
+
+| Check (`solution_lint.py`, `check.py`) | Refuses |
+|---|---|
+| sources | a missing PRD or impact map; a status git does not show; a non-signed source with no callout |
+| trace | a CTR the PRD does not define, with no question (`untraced-contract`) |
+| contracts | a malformed envelope; no `api`; compatibility or rollout missing, or `breaking` disagreeing with compatibility |
+| decisions | a decision without drivers, two options, a chosen option or consequences |
+| repos | a provider or consumer not in the impact; an impacted repo not in the order |
+| ledger | a contract version not claimed by this item |
+| size | internal design in the solution (`oversized-solution`) |
+| sections | a schema section missing |
 
 ## Stamp
 
-Write these fields in the frontmatter. `contract-version` is 3.
+Write these fields in the frontmatter of both files. `contract-version` is 3.
 
 | Field | Value |
 |---|---|
@@ -85,22 +107,18 @@ Write these fields in the frontmatter. `contract-version` is 3.
 | skill-version | 3.0.0-rc.9 |
 | kind | the item's kind |
 | repo | `owner/name` of the meta repo |
-| role | tech-lead |
+| role | the lane's role from the contract (`lanes.solution.personas`) |
 | lane | solution (from `delivery-contract.yaml` lanes) |
 | act | author |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor | from `stamp.py` (the session's identity, never typed) |
 | actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| on-behalf-of | from `stamp.py`, an agent's stamp only |
+| model | from `stamp.py --model <id>`: the model an agent runs as; n/a for a person |
 
 ## NON-NEGOTIABLE
 
 1. Write only `docs/solution/` and this item's claims in `docs/contracts/ledger.yaml`.
-2. Every provider and consumer is in the impact map; every impacted repo is in the order.
-3. Every contract version is claimed by this item.
-4. No internal design.
-5. Same skill for a person and an agent.
-
-## How to run
-
-**Person / Agent.** Open the meta repo, follow § Sequence; same paths, same stamp.
+2. Every contract traces to a PRD CTR, or carries the question that will make it one.
+3. Every provider and consumer is in the impact map; every impacted repo is in the order.
+4. A breaking change is a new version, with the decision that says why.
+5. No internal design.
