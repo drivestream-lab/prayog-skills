@@ -67,11 +67,12 @@ gate**. Looking at papers happens on the branch before you run this skill.
    unprotected: the drop and any merge of the integration branch are its
    opener's (or its agent's) commits, and it must keep containing the tip of
    `feature/{id}` (`gates.integrate.contains`).
-   **Lane papers (rc.9):** the solution, plan (and ux) papers go on
-   `{kind}/{id}-{lane}` (`branches.lane`, lanes in `branches.lanes`) at meta,
-   and each contract on `{kind}/{id}-contract-{contract}`
-   (`branches.contract_lane`) in its provider repo — both → the integration
-   branch. Lanes and contracts in flight never share a branch.
+   **Every other pull request** (PRD, spec, solution, contract, plan): its
+   branches are the contract's, never typed in a manifest — `check.py <step>`
+   prints them (`Forge: <head> → <base>`; `forge_refs` in `--json`): the
+   lane's branch (`{kind}/{id}-{lane}`, a contract's
+   `{kind}/{id}-contract-{contract}`, the work branch `{kind}/{id}`) into the
+   programme's integration branch.
 3. Create or update a **ready PR** (title, body from the live artifact).
 4. Apply `apply_labels`; remove `remove_labels` / obsolete projection labels
    per pin. Apply `revise_labels` (`prd/revised`, `spec/revised`,

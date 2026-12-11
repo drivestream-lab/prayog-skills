@@ -967,10 +967,11 @@ def stamp_people(fm: dict) -> set[str]:
 
 
 def check_handoff(m: dict, skill: str, outcome: str | None = None) -> list[str]:
-    """handoff.next is the workflow target of (stage, outcome)."""
+    """The handoff is {stage, outcome} (+ forge at a pull-request step). Where the outcome leads is the
+    contract's (steps.<step>.outcomes), derived — a skill need not name it; a `next` it writes must agree."""
     h = m.get("handoff")
     if not isinstance(h, dict):
-        return ["bad-handoff: manifest has no handoff {stage, outcome, next}"]
+        return ["bad-handoff: manifest has no handoff {stage, outcome}"]
     errs = []
     if h.get("stage") != skill:
         errs.append(f"bad-handoff: stage {h.get('stage')!r} is not {skill}")
@@ -979,8 +980,9 @@ def check_handoff(m: dict, skill: str, outcome: str | None = None) -> list[str]:
     target = outcome_target(skill, h.get("outcome", ""))
     if target is None:
         errs.append(f"bad-handoff: {skill} has no outcome {h.get('outcome')!r} in the workflow")
-    elif h.get("next") != target:
-        errs.append(f"bad-handoff: next {h.get('next')!r}; the workflow sends {skill}/{h.get('outcome')} to {target!r}")
+    elif "next" in h and h.get("next") != target:
+        errs.append(f"bad-handoff: next {h.get('next')!r}; the contract sends {skill}/{h.get('outcome')} to "
+                    f"{target!r} (leave next out: it is derived)")
     if target:
         errs += check_forge(h, target)
     return errs
@@ -1009,8 +1011,54 @@ def check_forge(h: dict, target: str) -> list[str]:
              if "{" in v or "}" in v]
     if loose:
         errs.append(f"bad-forge: unfilled placeholder in {loose[0]!r}")
+    errs += [f"bad-forge: forge.{k} — branches come from the contract (check.py prints them); leave it out"
+             for k in ("head_ref", "base_ref") if k in f and target in FORGE_DERIVED_TARGETS()]
     errs += _includable_problems(h, target, f)
     return list(dict.fromkeys(errs))
+
+
+def FORGE_DERIVED_TARGETS() -> set[str]:
+    """Pull-request steps whose branches forge_refs derives (lane, contract and work routes); the build lane's
+    task and closeout records keep theirs (task_lint / closeout_lint compute and check them)."""
+    c = contract()
+    out = set()
+    for n, v in c["nodes"].items():
+        gate = (v.get("outcomes") or {}).get("pass") if v.get("type") == "external-action" else None
+        merge = (c["gates"].get(gate) or {}).get("merge") if gate else None
+        if isinstance(merge, dict) and merge.get("from") in ("lane", "contract_lane"):
+            out.add(n)
+    return out
+
+
+def role_branch(role: str, repo: Path | None = None) -> str:
+    """A branch role's name: the programme's (governance policy.<role>_branch in the meta repo beside), else the
+    contract's default."""
+    default = str(contract()["branches"]["roles"][role]["default"])
+    if repo is not None:
+        for d in [repo, *sorted(repo.parent.glob("*-meta"))]:
+            files = sorted((d / "config").glob("governance-*.yaml"))
+            if files:
+                import miniyaml
+                pol = (miniyaml.load_file(files[0]) or {}).get("policy") or {}
+                return str(pol.get(f"{role}_branch") or default)
+    return default
+
+
+def forge_refs(stage: str, outcome: str, iid: str, kind: str, values: dict | None = None,
+               repo: Path | None = None) -> tuple[str | None, str | None]:
+    """(head, base) of the pull request a step's outcome leads to, from the contract: the gate it reaches, that
+    gate's merge route (from a branch kind into a role) and the branch patterns. (None, None) when the outcome
+    is not a pull request or a placeholder has no value."""
+    c = contract()
+    target = outcome_target(stage, outcome)
+    gate = ((c["nodes"].get(target) or {}).get("outcomes") or {}).get("pass") if target else None
+    merge = (c["gates"].get(gate) or {}).get("merge") if gate else None
+    if not isinstance(merge, dict):
+        return None, None
+    vals = {"kind": kind, "id": iid, **({"lane": merge["lane"]} if merge.get("lane") else {}), **(values or {})}
+    head = PLACEHOLDER.sub(lambda m: str(vals.get(m.group(1), "{" + m.group(1) + "}")), str(c["branches"][merge["from"]]))
+    base = role_branch(merge["into"], repo) if merge["into"] in c["branches"]["roles"] else None
+    return (None, None) if "{" in head else (head, base)
 
 
 def _includable_problems(h: dict, target: str, f: dict) -> list[str]:

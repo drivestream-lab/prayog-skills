@@ -33,9 +33,8 @@
   "sensitivity": [{"from": "CTR-01", "touches": "REQ-02", "why": "a new status value reaches every importer"}],
   "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "D1–D8 PASS"}]},
   "handoff": {
-    "stage": "review-solution", "outcome": "pass", "next": "<steps.review-solution.outcomes.pass>",
+    "stage": "review-solution", "outcome": "pass",
     "forge": {"title": "solution: <id>", "body-from": "docs/solution/<id>.md",
-              "head_ref": "<kind>/<id>-solution", "base_ref": "<the integration branch>",
               "comment-from": "docs/solution/<id>-review.md",
               "includable": ["docs/impact/", "docs/solution/", "docs/contracts/ledger.yaml"]}
   }
@@ -49,4 +48,4 @@
 | `risks[]` | `from` (a decision `SLD-nn` or contract `CTR-nn`), `threatens` (a `REQ-nn`), `why`, and a `mitigation` when one exists — an unmitigated risk FAILs D8 |
 | `sensitivity[]` | where a small change ripples into a requirement; informs the reviewers of the contracts and specs |
 | `recommend.action` | derived: a disagreed out → `impact`; any FAIL → `findings`; else `pass` |
-| `handoff.forge` | on `pass`: the pull request's title, body, branch and first comment, every placeholder filled |
+| `handoff.forge` | on `pass`: the pull request's title, body, the paths it carries and its first comment, every placeholder filled; its branches are the contract's (`check.py` prints them) |

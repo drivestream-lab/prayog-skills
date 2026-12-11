@@ -27,6 +27,7 @@ CASES = [  # node, id, repo, verdict
     ("spec", "INIT-FX-030", BASE / "fx-api", "PASS"),
 ]
 KEYS = {"schema_version", "node", "kind", "id", "validator", "verdict", "findings", "outcome", "handoff", "next", "frontier",
+        "forge_refs",
         "drop", "accepted_risks", "warnings"}
 
 

@@ -39,7 +39,7 @@ evidence anyone can re-read. One row per service repo in the catalog.
     {"repo": "shop-legacy", "verdict": "maybe", "why": "the catalog lists it as a consumer of items-api", "q": "Q2",
      "access": "catalog-only"}
   ],
-  "handoff": {"stage": "map-impact", "outcome": "pass", "next": "<steps.map-impact.outcomes.pass>"}
+  "handoff": {"stage": "map-impact", "outcome": "pass"}
 }
 ```
 
@@ -53,5 +53,5 @@ evidence anyone can re-read. One row per service repo in the catalog.
 | `evidence[]` | in and maybe: a **use site** — the line that calls, subscribes, reads or imports — never a version pin or a manifest entry. `at` is `<repo>@<full sha>` on the repo's integration branch; `quote` is text on that line |
 | `searched[]` | out: what was searched for, re-run by the check — include the changed names, the topics with their wildcards, and the shared type names |
 | `q` | maybe: the question id in `docs/impact/{id}-questions.md` |
-| `handoff` | `outcome`: `needs-input` while a maybe's question is open, else `pass`; `next` is what the contract's `steps.map-impact.outcomes` names for it |
+| `handoff` | `outcome`: `needs-input` while a maybe's question is open, else `pass`; where it leads is the contract's (`steps.map-impact.outcomes`), never written here |
 | `access` | `catalog-only` when the repo could not be read: no evidence or searches, a callout naming the repo, and never `out` |

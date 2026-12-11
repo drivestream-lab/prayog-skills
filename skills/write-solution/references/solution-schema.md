@@ -48,7 +48,7 @@ fields belong in the contracts and the repos' specs.
   "order": ["shop-common", "shop-orders", "shop-notify", "shop-web"],
   "environment": [],
   "spikes": [],
-  "handoff": {"stage": "write-solution", "outcome": "pass", "next": "<steps.write-solution.outcomes.pass>"}
+  "handoff": {"stage": "write-solution", "outcome": "pass"}
 }
 ```
 
@@ -62,7 +62,7 @@ fields belong in the contracts and the repos' specs.
 | `decisions[]` | MADR: `id` (SLD-nn), `question`, `drivers`, `options` (two or more, with pros and cons), `chosen`, `consequences`; a choice the inputs do not settle carries `q` (kind `solution-design`) |
 | `order` | every impacted repo once; a provider before its consumers where rollout is `release` |
 | `environment`, `spikes` | what no repo owns yet; a `blocking` spike holds the solution until it closes |
-| `handoff` | `outcome` `pass`, or `needs-input` while a question is open; `next` as `steps.write-solution.outcomes` names it |
+| `handoff` | `outcome` `pass`, or `needs-input` while a question is open; where it leads is the contract's, never written here |
 
 Every contract version is also claimed in `docs/contracts/ledger.yaml`:
 `{item, contract, api, version, breaking}` under `claims:`.

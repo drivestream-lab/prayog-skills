@@ -55,8 +55,7 @@ When another spec gate is signed later, the NEXT box shows `/plan-build` again
   "order": [{"repo": "shop-api", "wave": 1}, {"repo": "shop-notify", "wave": 1}, {"repo": "shop-api", "wave": 2}],
   "handoff": {
     "stage": "plan-build", "outcome": "pass", "next": "plan-pr-action",
-    "forge": {"title": "plan: <id>", "body-from": "docs/plan/<id>.md", "includable": ["docs/plan/"],
-              "head_ref": "<kind>/<id>-plan", "base_ref": "develop"}
+    "forge": {"title": "plan: <id>", "body-from": "docs/plan/<id>.md", "includable": ["docs/plan/"]}
   }
 }
 ```

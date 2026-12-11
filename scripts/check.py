@@ -178,7 +178,7 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
     c = pm.contract()
     n = c["nodes"][node]
     res = {"node": node, "kind": "step", "id": iid, "validator": n["validator"]}
-    empty = {"outcome": None, "handoff": None, "next": [], "drop": [], "accepted_risks": []}
+    empty = {"outcome": None, "handoff": None, "next": [], "drop": [], "accepted_risks": [], "forge_refs": None}
     if not (HERE / n["validator"]).is_file():
         return res | empty | {"verdict": "FAIL", "findings": [_finding(
             f"missing-validator: {node} names {n['validator']}, which is not in prayog-skills/scripts/")]}
@@ -203,9 +203,19 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
     outcome = (m.get("handoff") or {}).get("outcome")
     lines = mod.after_pass(path) if not errs and hasattr(mod, "after_pass") else []
     art = pm.handoff_artifact(node, str(outcome or ""))
+    fr = None
+    if not errs and outcome:  # the pull request's branches, from the contract (never typed in a manifest)
+        kind_ = pm.resolve_kind(repo, iid, None)[0] or ""
+        head, base = pm.forge_refs(node, str(outcome), iid, kind_, {k: str(v) for k, v in (at or {}).items()} |
+                                   ({"contract": str(m["contract"])} if m.get("contract") else {}), repo)
+        if head and base:
+            lines = [*lines, f"Forge: {head} → {base}"]
+            fr = {"head_ref": head, "base_ref": base}
     return res | empty | {"verdict": "FAIL" if errs else "PASS", "findings": [_finding(e) for e in errs],
                           "outcome": outcome, "handoff": {"path": path.relative_to(repo).as_posix(), "artifact": art}
-                          if art else None, "next": [ln for ln in lines if not ln.startswith("Handoff:")]}
+                          if art else None, "next": [ln for ln in lines if not ln.startswith("Handoff:")],
+                          "forge_refs": fr}
+
 
 
 def _passed_since(node: str, iid: str, repo: Path, at: dict | None) -> str | None:
@@ -496,6 +506,7 @@ def main(argv: list[str]) -> int:
     if box and r.get("kind") != "gate":  # a step's skill-to-skill hop is the frontier's job now
         r["next"] = [ln for ln in r["next"] if not ln.startswith("Next:")]
     r["frontier"] = box
+    r.setdefault("forge_refs", None)
     print(json.dumps(r, indent=2, ensure_ascii=False) if as_json else
           render_text(r) + (("\n\n" + _frontier_text(box, live)) if box else ""))
     return 0 if r["verdict"] in ("PASS", "N/A") else 1
