@@ -251,8 +251,11 @@ class Frontier:
         if qs:
             return "blocked", "waiting on " + ", ".join(f"{q['q']} ({q['kind']})" for q in qs)
         res = check.check_step(node, self.iid, repo, at=at)
+        pm.warnings()  # the step's own warnings are check.py's to print
         if res["verdict"] != "PASS":
             return "runnable", f"revise: {len(res['findings'])} findings (check.py {node} {self.iid})"
+        if pm.uncommitted(path):
+            return "runnable", "commit the papers: the check passes, but they are not committed"
         return "done", ""
 
     # -------------------------------------------------------------- the walk
@@ -338,6 +341,13 @@ class Frontier:
                 return "open"
             res = []
             for w in sorted(waves):
+                waits = self.plan_waits(repo, w)
+                if waits:  # the signed plan orders this wave after others (references: plan-build)
+                    self.entries.append({"state": "waiting", "type": "loop", "name": b.get("id"), "repo": repo.name,
+                                         "instance": self._inst({**ctx, "repo": repo, "at": {"wave": str(w)}}),
+                                         "reason": "plan: after " + ", ".join(waits)})
+                    res.append("open")
+                    break
                 s = self.seq(b.get("body"), {**ctx, "at": {**ctx.get("at", {}), "wave": str(w)}})
                 res.append(s)
                 # a wave's tasks may start once every task of the earlier waves is merged (build-task), even
@@ -357,6 +367,47 @@ class Frontier:
         if res and done == len(res):
             return "done"
         return "partial" if b.get("join") == "incremental" and done else "open"
+
+    def wave_done(self, repo: Path, wave: int) -> bool:
+        """A wave is done when its closeout is signed (the wave gate), or — with no wave gate — every task of it
+        is merged."""
+        if self.signed_on("wave", repo, {"wave": str(wave)}):
+            return True
+        tasks = pm.item_waves(repo, self.iid, self.kind).get(wave, [])
+        return bool(tasks) and all(self.signed_on("task", repo, {"task": t.get("id")}) for t in tasks if t.get("id"))
+
+    def plan_waits(self, repo: Path, wave: int) -> list[str]:
+        """What a wave waits for under the signed plan: the provider wave of each library it needs, and — for a
+        wave that switches something on for users — of each api or event it needs. [] without a plan."""
+        meta = self.p.meta
+        plan = meta / "docs" / "plan" / f"{self.iid}.md" if meta else None
+        if not plan or not plan.is_file():
+            return []
+        import plan_lint
+        m = pm.manifest(plan.read_text(encoding="utf-8"))[0] or {}
+        enables = {(str(o.get("repo")).split("/")[-1], o.get("wave")) for o in m.get("order") or []
+                   if isinstance(o, dict) and o.get("enables")}
+        types = plan_lint.contract_types(meta, self.iid)
+        root = meta.parent
+        providers: dict[str, tuple[str, int]] = {}
+        mine: dict = {}
+        for r in [str(x).split("/")[-1] for x in m.get("covers") or []]:
+            for w in plan_lint.waves(root, r, self.iid) or []:
+                for ref in w.get("provides") or []:
+                    providers[str(ref)] = (r, w["wave"])
+                if r == repo.name and w["wave"] == wave:
+                    mine = w
+        out = []
+        for ref in map(str, mine.get("needs") or []):
+            prov = providers.get(ref)
+            if not prov or prov == (repo.name, wave):
+                continue
+            kind = types.get(ref)
+            if kind == "library" or ((repo.name, wave) in enables and kind in ("api", "event")):
+                prov_repo = self.p.by_name(prov[0])
+                if prov_repo is None or not self.wave_done(prov_repo, prov[1]):
+                    out.append(f"{prov[0]} W{prov[1]} ({ref}, {'released' if kind == 'library' else 'live'})")
+        return out
 
     def parallel_from(self, b: dict, ctx: dict) -> str:
         """Instances named by an artifact (graph v2): contracts from the solution, repos from the impact map."""

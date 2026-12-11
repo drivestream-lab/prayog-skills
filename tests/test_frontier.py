@@ -243,3 +243,37 @@ class GateSignedWithoutAnAdr(unittest.TestCase):
             f = frontier.Frontier(meta, ID)
             f.run()
             self.assertTrue(f.signed_on("spec", api, {}))  # no ADR in the repo, the spec gate's papers are there
+
+
+class BuildFollowsThePlan(unittest.TestCase):
+    """A wave that needs a library waits for the provider's wave; without a plan nothing waits."""
+    def test_a_library_need_waits_for_its_provider_wave(self):
+        import json as _j
+        with tempfile.TemporaryDirectory() as d:
+            sol = {"contracts": [{"id": "CTR-01", "version": 1, "type": "library"}]}
+            plan = {"covers": ["tst-common", "tst-api"], "order": [{"repo": "tst-common", "wave": 1},
+                                                                   {"repo": "tst-api", "wave": 1}]}
+            meta = repo(Path(d), "tst-meta", {"config/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD,
+                                               f"docs/solution/{ID}.md": f"# s\n\n## manifest\n\n```json\n{_j.dumps(sol)}\n```\n",
+                                               f"docs/plan/{ID}.md": f"# p\n\n## manifest\n\n```json\n{_j.dumps(plan)}\n```\n"})
+            spec = lambda w: {f"docs/spec/{ID}/manifest.yaml": _j.dumps({"work": [w]})}
+            repo(Path(d), "tst-common", spec({"wave": 1, "provides": ["CTR-01@v1"], "tasks": [{"id": "TSK-W1-01"}]}))
+            api = repo(Path(d), "tst-api", spec({"wave": 1, "needs": ["CTR-01@v1"], "tasks": [{"id": "TSK-W1-01"}]}))
+            f = frontier.Frontier(meta, ID)
+            f.run()
+            self.assertEqual(len(f.plan_waits(api, 1)), 1)
+            self.assertIn("tst-common W1", f.plan_waits(api, 1)[0])
+            (meta / "docs" / "plan" / f"{ID}.md").unlink()
+            self.assertEqual(f.plan_waits(api, 1), [])
+
+
+class Uncommitted(unittest.TestCase):
+    def test_uncommitted_papers_are_not_done(self):
+        import prayog_manifest as pm
+        with tempfile.TemporaryDirectory() as d:
+            r = repo(Path(d), "tst-api", {"docs/a.md": "x"})
+            self.assertFalse(pm.uncommitted(r / "docs" / "a.md"))
+            (r / "docs" / "a.md").write_text("y")
+            self.assertTrue(pm.uncommitted(r / "docs" / "a.md"))
+            (r / "docs" / "b.md").write_text("new")
+            self.assertTrue(pm.uncommitted(r / "docs" / "b.md"))

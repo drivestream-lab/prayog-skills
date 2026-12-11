@@ -889,6 +889,14 @@ def consumer_reads(repo: Path, own: str) -> list[str]:
 _WARNINGS: list[str] = []
 
 
+def uncommitted(path: Path) -> bool:
+    """The file has changes git has not committed (modified, added or untracked) — in a git checkout."""
+    import subprocess
+    r = subprocess.run(["git", "-C", str(path.parent), "status", "--porcelain", "--", path.name],
+                       capture_output=True, text=True)
+    return r.returncode == 0 and bool(r.stdout.strip())
+
+
 def warnings() -> list[str]:
     """The warnings the validators raised since the last call (and clears them)."""
     out = list(dict.fromkeys(_WARNINGS))
