@@ -125,7 +125,7 @@ review-change:
   stamp:
     contract-version: 3
     skill: review-change
-    skill-version: 3.0.0-rc.8
+    skill-version: 3.0.0-rc.9
     kind: <the item's kind>
     repo: <owner/name>
     role: code-reviewer

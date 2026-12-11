@@ -160,11 +160,11 @@ Write these fields on the sync record (a comment on the item issue).
 |---|---|
 | contract-version | 3 |
 | skill | sync-board |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | the work item's kind |
 | repo | meta `owner/name` |
 | role | the decider who signed the step, or platform-engineer |
-| lane | ops (from `delivery-contract.yaml` lanes) |
+| lane | forge (from `delivery-contract.yaml` lanes) |
 | act | sync |
 | actor | the login that ran the sync |
 | actor-type | human or agent |

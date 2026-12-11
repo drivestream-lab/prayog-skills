@@ -670,7 +670,7 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
                      errors)
     roles = set((contract.get("roles") or {}).get("core") or []) | set((contract.get("roles") or {}).get("optional") or [])
     lanes = contract.get("lanes") or {}
-    want_lanes = {"pm", "spec", "build", "integrate", "ops", "solution", "contract", "plan", "ux"}
+    want_lanes = {"pm", "spec", "build", "integrate", "ops", "forge", "solution", "contract", "plan", "ux"}
     if set(lanes) != want_lanes:
         fail(f"lanes are {sorted(lanes)}, expected {', '.join(sorted(want_lanes))}", errors)
     skill_dirs = {p.parent.name for p in (ROOT / "skills").rglob("SKILL.md")}

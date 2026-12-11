@@ -41,7 +41,11 @@
         "build-task",
         "review-change"
       ],
-      "judge": "review-change"
+      "judge": "review-change",
+      "support": [
+        "test-driven-development",
+        "two-axis-review"
+      ]
     },
     "integrate": {
       "personas": [
@@ -66,14 +70,27 @@
       ],
       "skills": [
         "triage-item",
-        "sign-gate",
         "check-stale",
         "eval-skill",
         "review-learnings",
+        "correct-course"
+      ]
+    },
+    "forge": {
+      "personas": [
+        "product-manager",
+        "tech-lead",
+        "software-engineer",
+        "code-reviewer",
+        "quality-engineer",
+        "platform-engineer"
+      ],
+      "skills": [
         "commit-workspace",
         "open-pr",
         "sync-board",
-        "correct-course"
+        "sign-gate",
+        "setup-required-checks"
       ]
     },
     "solution": {
@@ -662,7 +679,7 @@
       ]
     },
     "commit-workspace": {
-      "lane": "ops",
+      "lane": "forge",
       "outcomes": {}
     },
     "correct-course": {
@@ -718,7 +735,7 @@
       ]
     },
     "open-pr": {
-      "lane": "ops",
+      "lane": "forge",
       "outcomes": {}
     },
     "plan-build": {
@@ -827,15 +844,19 @@
         "question-log"
       ]
     },
+    "setup-required-checks": {
+      "lane": "forge",
+      "outcomes": {}
+    },
     "sign-gate": {
-      "lane": "ops",
+      "lane": "forge",
       "outcomes": {
         "pass": "check-stale",
         "failed": "stop"
       }
     },
     "sync-board": {
-      "lane": "ops",
+      "lane": "forge",
       "outcomes": {}
     },
     "triage-item": {
@@ -1878,7 +1899,7 @@
     },
     "sign-gate": {
       "type": "skill",
-      "lane": "ops",
+      "lane": "forge",
       "profile": "app",
       "outcomes": {
         "pass": "check-stale",

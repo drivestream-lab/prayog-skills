@@ -303,6 +303,8 @@ lanes:
     personas: [software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead]
     skills: [build-task, review-change]
     judge: review-change
+    # curated community skills a build may use (skills/community/registry.yaml), not owned by the lane
+    support: [test-driven-development, two-axis-review]
   # integrate: close each wave (REQ → task PR trace), then bring the feature
   # branch's tip to the integration branch on the integrate branch, through
   # the integrate gate
@@ -312,7 +314,12 @@ lanes:
     judge: review-wave
   ops:
     personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
-    skills: [triage-item, sign-gate, check-stale, eval-skill, review-learnings, commit-workspace, open-pr, sync-board, correct-course]
+    skills: [triage-item, check-stale, eval-skill, review-learnings, correct-course]
+  # forge: the mechanics around every lane — commit, open the pull request, sync the board, sign a gate,
+  # set up the required checks. No delivery craft: they carry what the lanes produced.
+  forge:
+    personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
+    skills: [commit-workspace, open-pr, sync-board, sign-gate, setup-required-checks]
 
   # rc.9: many repos. solution decides which repos and which contracts (meta, PRD + code);
   # contract fixes each promise between teams (the provider repo; provider and consumers sign);
@@ -1940,7 +1947,7 @@ steps:
 
   sign-gate:
     type: skill
-    lane: ops
+    lane: forge
     profile: app
     dispatch: manual
     forge:

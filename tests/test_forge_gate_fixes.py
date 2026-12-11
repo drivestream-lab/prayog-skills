@@ -87,7 +87,7 @@ class AttestTest(unittest.TestCase):
             self.assertIn("docs/specification/adr/adr-0001-typed-error-body.md", out.stdout)
             self.assertIn("role: design-decider", out.stdout)
             self.assertIn("skill-version: 3.0.0-rc", out.stdout)
-            self.assertIn("lane: ops", out.stdout)
+            self.assertIn("lane: forge", out.stdout)
             self.assertIn("actor: decider", out.stdout)
             self.assertIn("model: n/a", out.stdout)
             # no prd gate on the bug path: the upstream is the triaged intake issue (spec upstream_else)

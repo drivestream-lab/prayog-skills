@@ -115,7 +115,7 @@ attestation:
     kind: initiative
     repo: acme/payments
     role: design-decider
-    lane: ops
+    lane: forge
     act: sign
     actor: the signer's GitHub login
     actor-type: human
@@ -262,7 +262,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 | kind | initiative (or the recorded kind) |
 | repo | the repository of this pull-request |
 | role | the gate's decider (§ Who signs: `intent-decider` at prd; `design-decider` at spec and wave; the kind's integrate decider at integrate; `release-decider` at release/rollout; `housekeeping-decider` at closure and harness). Helper default: intent-decider |
-| lane | ops (from `delivery-contract.yaml` lanes) |
+| lane | forge (from `delivery-contract.yaml` lanes) |
 | act | sign |
 | actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
 | actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
