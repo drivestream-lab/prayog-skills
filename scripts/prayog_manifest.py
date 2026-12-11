@@ -1829,24 +1829,44 @@ def outlived_by(cited: str, citing: str, kind: str) -> bool:
 
 
 def walk_time_citations(text: str, citing: str, iid: str, kind: str) -> list[str]:
-    """Citations, in the body, of papers deleted before this one: their paths, or a Source cell naming them
-    ("outline — Q3"). The durable form is in the manifest (source_stage + q) or the answer folded in."""
+    """Paths, in the body, to papers deleted before this one (a structural fact, never a guess at prose: a
+    decision's source is the manifest's source_stage + q; prose citations are the judges' to flag)."""
     c = contract()
-    body = re.sub(r"## manifest.*", "", text, flags=re.S)
+    body = text.split("## manifest", 1)[0]
     out = []
     for art, spec in c["artifacts"].items():
         if not outlived_by(art, citing, kind):
             continue
-        tpl = str(spec["path"]).replace("{id}", iid)
-        rx = re.escape(tpl).replace(r"\{", "{").replace(r"\}", "}")
-        rx = re.sub(r"\{[^}]+\}", r"[^/\\s)`|]+", rx)
-        hit = re.search(rx, body)
-        word = art.split("-")[0]
-        cell = re.search(rf"\|\s*{re.escape(word)}\s*(?:—|-|:)\s*[^|]*\|", body, re.I) if word in (
-            "outline", "readiness", "grounding", "impact", "solution", "contract", "spec", "plan") and \
-            art.endswith(("questions", "review", "report", "log")) or art in ("outline", "readiness-report") else None
-        if hit or cell:
-            what = hit.group(0) if hit else cell.group(0).strip("| ")
-            out.append(f"walk-time-citation: cites {what!r} ({art}), which is deleted before this paper — cite the "
-                       f"durable form (the decision's source_stage and q, or fold the answer in)")
+        rx = _template_regex(str(spec["path"]), iid).pattern.lstrip("^").rstrip("$")
+        hit = re.search(r"(?<![\w./-])" + rx + r"(?![\w/-])", body)
+        if hit:
+            out.append(f"walk-time-citation: cites {hit.group(0)!r} ({art}), which is deleted before this paper — "
+                       f"cite the durable form (the decision's source_stage and q, or fold the answer in)")
     return list(dict.fromkeys(out))
+
+
+def item_from_branch(branch: str) -> str | None:
+    """The item a branch names, from the contract's branch patterns (never a hand-written shape): every branch
+    kind's pattern with {kind} the contract's kinds, {id} the item id pattern, the rest any one segment part;
+    the most specific pattern that matches wins."""
+    c = contract()
+    kinds = "|".join(re.escape(k) for k in c["kinds"])
+    item = str(c["item_id"]["pattern"]).strip("^$")
+    task_fmt = str(c["ids"]["artifact"]["TSK"]["format"])
+    task = "".join(re.escape(p) if i % 2 == 0 else (r"\d+" if p == "wave" else r"\d{2,}")
+                   for i, p in enumerate(PLACEHOLDER.split(task_fmt)))
+    ctr = next((f"{k}-\\d{{2,}}" for k, a in c["ids"]["artifact"].items() if a.get("name") == "contract"), r"(?!)")
+    slot = {"kind": f"(?:{kinds})", "id": f"(?P<id>{item})", "task": f"(?:{task})", "wave": r"\d+",
+            "lane": "(?:" + ("|".join(re.escape(x) for x in c["branches"].get("lanes") or []) or "(?!)") + ")",
+            "contract": f"(?:{ctr.replace(chr(92)*2, chr(92))})"}
+    pats = [str(v) for v in c["branches"].values() if isinstance(v, str) and "{id}" in v]
+    pats += [str(r.get("default")) for r in c["branches"]["roles"].values() if "{id}" in str(r.get("default"))]
+    best = None
+    for pat in sorted(set(pats), key=lambda x: -len(PLACEHOLDER.sub("", x))):
+        rx = "".join(re.escape(part) if i % 2 == 0 else (slot.get(part) or r"[^/]+?")
+                     for i, part in enumerate(PLACEHOLDER.split(pat)))
+        mm = re.fullmatch(rx, branch or "")
+        if mm:
+            best = mm.group("id")
+            break
+    return best

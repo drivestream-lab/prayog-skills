@@ -599,9 +599,9 @@ class Frontier:
 def infer_item(repo: Path) -> tuple[str | None, list[str]]:
     """The item from the checked-out branch, else the only item with artifacts here; else the choices."""
     br = _git(repo, "branch", "--show-current")
-    m = re.match(r"^[a-z][a-z0-9-]*/([A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+?)(?:-(?:TSK-|W\d|integrate|[a-z]).*)?$", br or "")
-    if m:
-        return m.group(1), []
+    named = pm.item_from_branch(br or "")
+    if named:
+        return named, []
     ids = set()
     for art, spec in pm.contract()["artifacts"].items():
         root = str(spec["path"]).split("{id}")[0]
