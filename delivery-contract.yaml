@@ -46,6 +46,7 @@ ids:
     S: { name: spec review row,         skill: review-spec, rows: [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10] }
     D: { name: design review row,       skill: review-solution, rows: [D1, D2, D3, D4, D5, D6, D7, D8] }
     I: { name: interface review row,    skill: review-contract, rows: [I1, I2, I3, I4, I5] }
+    P: { name: plan review row,         skill: review-plan, rows: [P1, P2, P3, P4, P5, P6] }
   file:
     adr: { name: architecture decision record, format: 'adr-{nnnn}-{slug}.md' }
 
@@ -324,7 +325,8 @@ lanes:
     judge: review-contract
   plan:
     personas: [tech-lead]
-    skills: [plan-build]
+    skills: [plan-build, review-plan]
+    judge: review-plan
   ux:
     personas: [product-manager]
     skills: [design-ux, review-ux]
@@ -360,6 +362,7 @@ decision_kinds:
   contract-scope:      { lane: contract, owner: tech-lead, ask: on-fail }
   contract-escalation: { lane: contract, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   plan-order:          { lane: plan, owner: tech-lead, ask: always, mention: release-decider }
+  plan-escalation:     { lane: plan, owner: tech-lead, ask: always, escalation: true, mention: release-decider }
   spec-escalation:  { lane: spec, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   user-visible:     { lane: pm, owner: product-manager, ask: on-fail }
   scope:            { lane: pm, owner: product-manager, ask: on-fail }
@@ -1158,6 +1161,16 @@ artifacts:
     path: docs/plan/{id}.md
     lifecycle: walk-time
     drop-at: closure
+  plan-questions:
+    role: meta
+    path: docs/plan/{id}-questions.md
+    lifecycle: walk-time
+    drop-at: plan
+  plan-review:
+    role: meta
+    path: docs/plan/{id}-review.md
+    lifecycle: walk-time
+    drop-at: plan
   ux:
     role: meta
     path: docs/ux/{id}.md
@@ -1228,6 +1241,7 @@ stamp:
     write-contract: author
     review-contract: judge
     plan-build: author
+    review-plan: judge
     correct-course: triage
     design-ux: author
     review-ux: judge
@@ -2080,10 +2094,26 @@ steps:
     forge:
       commit_workspace: required
     consumes: [{artifact: solution, mandatory: true}, {artifact: work-manifest, mandatory: true}]   # upstream inputs (references/sources.md)
-    produces: [plan]
+    produces: [plan, plan-questions]
+    outcomes:
+      pass: review-plan
+      needs-input: plan-build
+      failed: stop
+  review-plan:
+    type: skill
+    validator: plan_review_lint.py   # check: scripts/check.py review-plan <id>
+    handoff_from: plan-review
+    lane: plan
+    profile: meta-pm
+    dispatch: manual
+    consumes: [{artifact: plan, mandatory: true}, {artifact: solution, mandatory: true}, {artifact: work-manifest, mandatory: true}]   # upstream inputs (references/sources.md)
+    produces: [plan-review]
+    forge:
+      commit_workspace: optional
+    loop: { max-rounds: 5, on-exhausted: escalate, kind: plan-escalation }
     outcomes:
       pass: plan-pr-action
-      needs-input: plan-build
+      findings: plan-build
       failed: stop
   plan-pr-action:
     type: external-action

@@ -22,14 +22,14 @@ class Handoff(unittest.TestCase):
                          (f"initiative/{ID}-solution", "develop"))
         self.assertEqual(pm.forge_refs("review-contract", "pass", ID, "initiative", {"contract": "CTR-02"}),
                          (f"initiative/{ID}-contract-CTR-02", "develop"))
-        self.assertEqual(pm.forge_refs("plan-build", "pass", ID, "initiative"), (f"initiative/{ID}-plan", "develop"))
+        self.assertEqual(pm.forge_refs("review-plan", "pass", ID, "initiative"), (f"initiative/{ID}-plan", "develop"))
         self.assertEqual(pm.forge_refs("map-impact", "pass", ID, "initiative"), (None, None))  # not a pull request
 
     def test_typed_branches_are_refused_where_they_are_derived(self):
-        h = {"stage": "plan-build", "outcome": "pass",
+        h = {"stage": "review-plan", "outcome": "pass",
              "forge": {"title": f"plan: {ID}", "body-from": f"docs/plan/{ID}.md", "includable": ["docs/plan/"],
                        "head_ref": "x", "base_ref": "y"}}
-        errs = pm.check_forge(h, pm.outcome_target("plan-build", "pass"))
+        errs = pm.check_forge(h, pm.outcome_target("review-plan", "pass"))
         self.assertTrue(any("branches come from the contract" in e for e in errs), errs)
 
 

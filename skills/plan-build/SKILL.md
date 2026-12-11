@@ -1,12 +1,12 @@
 ---
 name: plan-build
 description: >-
-  Plan lane: at the meta repo, reconcile every impacted repo's own waves into
-  one cross-repo build order — which waves start on published stubs, which wait
-  for a library release, and which repos are still specifying. Incremental: it
-  plans what is specified and is re-run as more specs land. Writes
-  docs/plan/{id}.md. Use after the first spec gates, before build. One skill for
-  a person and an agent.
+  Reconcile every impacted repo's own waves into one cross-repo build order:
+  what starts at once on published stubs, what waits for a library release,
+  what may switch a feature on only once its providers are live, the critical
+  path, and which repos are still specifying. Incremental: it plans what is
+  specified and is re-written as more specs land. Writes docs/plan/{id}.md in
+  the meta repo. One skill for a person and an agent.
 disable-model-invocation: true
 ---
 
@@ -17,53 +17,87 @@ disable-model-invocation: true
 ## Job
 
 Each repo planned its own waves in its spec. Only across all of them can
-anyone see that one repo needs a contract another ships later. **Reconcile**
-them into one order — do not re-plan anyone's tasks. When an order cannot work
-(a cycle, a library needed before its release), ask the two tech leads; one of
-them re-waves (a spec change in that repo).
+anyone see that one repo needs a library another releases later, or switches
+on a feature before its provider is live. **Reconcile** the waves into one
+order — never re-plan a repo's tasks.
 
-## Start
+## Inputs
 
-Follow `prayog-skills/references/next-step.md` § Start, then `claim.py plan-build`.
+| Upstream (contract `steps.plan-build.consumes`) | Mandatory | Read from |
+|---|---|---|
+| the solution (`docs/solution/{id}.md`): each contract's type and rollout | yes | the meta repo |
+| each covered repo's work manifest (`docs/spec/{id}/manifest.yaml`): its waves, `provides`, `needs` | yes — at least one signed | the repos beside the meta repo |
+| the impact map: which repos are impacted | context | the meta repo |
+
+Record each in `sources` (one row per repo's work manifest) and what was not as
+it should be in `callouts` (`prayog-skills/references/sources.md`). A repo whose
+spec is not signed yet is **waiting**, not a callout.
 
 ## Sequence
 
-1. List the impacted repos (`docs/impact/{id}.md`). **Covered**: those whose
-   spec gate is signed; **waiting**: the rest.
-2. Read each covered repo's work-manifest from its clone beside meta
-   (`../<repo>/docs/spec/{id}/manifest.yaml`): its waves with `provides` and
-   `needs`. Read the contract types from the signed solution.
-3. Order the waves: an **api or event** need is built against the published
-   stub, so it does not order anything; a **library** need waits for the
-   providing wave's release, so the provider comes first.
-4. If the needs make waves wait on each other, or a need is provided by nobody,
-   raise a `plan-order` question to the tech leads involved
-   (`prayog-skills/references/question-message.md`) and record it in
-   `docs/plan/{id}-questions.md`.
-5. Write `docs/plan/{id}.md` and run `check.py plan-build {id}`.
+1. **Read** `prayog-skills/references/question-message.md` — every question this run asks
+   follows it.
+2. **Covered and waiting.** Every impacted repo is covered (its spec is signed)
+   or waiting.
+3. **Read every covered wave**: what it builds (`provides`), what it needs
+   (`needs`), and whether it switches anything on for users (a flag, a toggle).
+4. **Order by what truly waits.**
+   - A **library** need waits for the providing wave's release: the provider
+     comes first.
+   - An **api or event** need is built against the published stub: it orders
+     nothing for building.
+   - A wave that **switches something on** for users needs every provider it
+     depends on to be **live**: it comes after them (`enables`). Building on a
+     stub is fine; switching on before the provider is live is not.
+5. **The critical path.** Name the chain of waves the item's finish waits on.
+   Move what can start earlier earlier; never make a repo wait on a dependency
+   it does not have.
+6. **Questions.** Waves that wait on each other (a cycle), a need no wave
+   provides, or an order that only a repo's re-waving can fix are questions
+   (kind `plan-order`, `prayog-skills/references/question-message.md`), asked in § Ask Q1 only and
+   recorded in `docs/plan/{id}-questions.md`.
+7. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
+   (a) **write the full body in your reply** as chat text (§ Body: heading
+   `Q{n} of {total} — {title}`, the question, When, the table with every
+   option's pros and cons, the example, the recommendation and why) — the
+   person never sees tool output, only your reply (`body-not-shown`);
+   (b) **End your turn** — the person replies in chat with a letter or their own words.
+   **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
+   the body (`tool-in-question-turn`).
+8. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer,
+   `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
+   `python3 prayog-skills/scripts/ask.py record docs/plan/{id}-questions.md` — it checks the body and runs
+   `questions_lint.py` — and fix every finding; then ask the next question **with the full body again**,
+   exactly like Q1 — body in your reply, **End your turn**. Q2 and every later question carry the same
+   full body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
+   If the person pauses, record each open question with `ask.py record docs/plan/{id}-questions.md --open` (empty `answer`)
+   and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
+9. **Write** `docs/plan/{id}.md` to `references/plan-schema.md`, then run
+   `check.py plan-build {id}` (the id may be left out). Fix what it reports;
+   never argue with it.
 
-When another spec gate is signed later, the NEXT box shows `/plan-build` again
-("re-run"): run it, and the plan gate is re-signed.
+When another spec is signed later, the plan is written again to cover it.
 
-## Manifest
+## Outcome
 
-```json
-{
-  "item": "INIT-XXX-001",
-  "covers": ["shop-api", "shop-notify"],
-  "waiting": ["shop-web"],
-  "order": [{"repo": "shop-api", "wave": 1}, {"repo": "shop-notify", "wave": 1}, {"repo": "shop-api", "wave": 2}],
-  "handoff": {
-    "stage": "plan-build", "outcome": "pass", "next": "plan-pr-action",
-    "forge": {"title": "plan: <id>", "body-from": "docs/plan/<id>.md", "includable": ["docs/plan/"]}
-  }
-}
-```
+| Facts | `handoff.outcome` |
+|---|---|
+| a question is unanswered | `needs-input` |
+| otherwise | `pass` |
 
-## End of run
+End with one line saying what this run produced, then what `check.py
+plan-build` printed, verbatim (`prayog-skills/references/next-step.md` § End).
 
-Follow `prayog-skills/references/next-step.md` § End: one line saying what this
-run produced, then the NEXT box `check.py plan-build {id}` printed, **verbatim**.
+## Checks
+
+| Check (`plan_lint.py`, `check.py`) | Refuses |
+|---|---|
+| sources | a missing solution or no signed work manifest; a status git does not show; a non-signed source with no callout |
+| coverage | a covered repo with no spec; a wave not in the order |
+| needs | a need no covered or waiting wave provides |
+| library order | a wave before the release of a library it needs; a cycle |
+| switch-on | a wave that switches something on before a provider it needs is live (`early-enable`) |
+| sections | a schema section missing |
 
 ## Stamp
 
@@ -74,17 +108,17 @@ run produced, then the NEXT box `check.py plan-build {id}` printed, **verbatim**
 | skill-version | 3.0.0-rc.9 |
 | kind | the item's kind |
 | repo | `owner/name` of the meta repo |
-| role | tech-lead |
+| role | the lane's role from the contract (`lanes.plan.personas`) |
 | lane | plan (from `delivery-contract.yaml` lanes) |
 | act | author |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor | from `stamp.py` (the session's identity, never typed) |
 | actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| on-behalf-of | from `stamp.py`, an agent's stamp only |
+| model | from `stamp.py --model <id>`: the model an agent runs as; n/a for a person |
 
 ## NON-NEGOTIABLE
 
 1. Write only `docs/plan/`. Never change a repo's waves here.
 2. Every wave of a covered repo is in the order; every impacted repo is covered or waiting.
-3. A cycle or an unmet need is the tech leads' call: ask it.
-4. Same skill for a person and an agent.
+3. Nothing is switched on for users before every provider it needs is live.
+4. A cycle or an unmet need is asked, never settled here.

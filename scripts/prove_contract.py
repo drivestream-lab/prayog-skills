@@ -216,6 +216,14 @@ EXPECTED_SKILLS = {
     "sign-gate",
     "check-stale",
     "triage-item",
+    # rc.9 lanes
+    "map-impact",
+    "write-solution",
+    "review-solution",
+    "write-contract",
+    "review-contract",
+    "plan-build",
+    "review-plan",
 }
 KIND_REQUIRED_SKILLS = {
     "enhancement": ("ground-prd", "write-spec", "write-tests", "build-task", "close-wave"),

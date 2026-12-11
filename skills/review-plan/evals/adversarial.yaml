@@ -1,0 +1,11 @@
+skill: review-plan
+role: tech-lead
+cases:
+  - id: refuse-a-review-without-a-critical-path
+    type: adversarial
+    grader: deterministic
+    inputs:
+      critical_path: none
+    required_properties:
+      - kind: refuses
+        action: no-critical-path

@@ -49,16 +49,18 @@ Never cite harness files (`.cursor/`, `.claude/`, `.agents/`, `.harness/`,
 `prayog-skills/`, …; contract `code_access.exclude`): they mention every
 requirement and prove nothing.
 
-## Method
+## Sequence
 
-1. **What changes.** From the PRD's requirements and contracts, list the
+1. **Read** `prayog-skills/references/question-message.md` — every question this run asks
+   follows it.
+2. **What changes.** From the PRD's requirements and contracts, list the
    changed elements: operations, messages and topics, stored shapes, shared
    types, settings.
-2. **The graph first.** From the catalog (`providesApis`, `consumesApis`,
+3. **The graph first.** From the catalog (`providesApis`, `consumesApis`,
    `dependsOn`) and the code, draw the links from each changed element to the
    repos it reaches. Each link has a type (contract `code_access.link_types`):
    `call`, `event`, `data`, `library`, `pipeline` — each breaks its own way.
-3. **Trace every type.** Search each repo for each link type, not only the
+4. **Trace every type.** Search each repo for each link type, not only the
    obvious one:
    - calls: the routes and client calls of the changed operations;
    - events: the topic **and its wildcards** (a subscriber to `item.*`
@@ -67,10 +69,10 @@ requirement and prove nothing.
    - libraries: the imports of the changed types — **a new enum value reaches
      every importer**;
    - pipelines: the settings, flags and build steps that name the change.
-4. **Evidence is a use site.** Cite the line that calls, subscribes, reads or
+5. **Evidence is a use site.** Cite the line that calls, subscribes, reads or
    imports — not a version pin, a lock file or a catalog entry: those say a
    dependency is declared, not that the changed element is used.
-5. **Decide each repo.**
+6. **Decide each repo.**
    - **in** — the code shows it must change: cite the use site and the link.
    - **maybe** — a link the code cannot settle (it subscribes to every item
      event; does it need to handle the new one?): cite it and ask (kind
@@ -78,7 +80,23 @@ requirement and prove nothing.
      per turn, recorded in `docs/impact/{id}-questions.md`.
    - **out** — nothing it owns is touched: record what you searched for. The
      check runs every search again and refuses an out it can contradict.
-6. Write `docs/impact/{id}.md` to `references/impact-schema.md`, then run
+7. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
+   (a) **write the full body in your reply** as chat text (§ Body: heading
+   `Q{n} of {total} — {title}`, the question, When, the table with every
+   option's pros and cons, the example, the recommendation and why) — the
+   person never sees tool output, only your reply (`body-not-shown`);
+   (b) **End your turn** — the person replies in chat with a letter or their own words.
+   **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
+   the body (`tool-in-question-turn`).
+8. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer,
+   `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
+   `python3 prayog-skills/scripts/ask.py record docs/impact/{id}-questions.md` — it checks the body and runs
+   `questions_lint.py` — and fix every finding; then ask the next question **with the full body again**,
+   exactly like Q1 — body in your reply, **End your turn**. Q2 and every later question carry the same
+   full body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
+   If the person pauses, record each open question with `ask.py record docs/impact/{id}-questions.md --open` (empty `answer`)
+   and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
+9. **Write** `docs/impact/{id}.md` to `references/impact-schema.md`, then run
    `check.py map-impact {id}` (the id may be left out). Fix what it reports;
    never argue with it.
 

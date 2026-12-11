@@ -1,32 +1,49 @@
 skill: review-solution
 role: tech-lead
-produces: [solution-review]
+produces:
+- solution-review
 cases:
-  - id: eight-rows-outs-and-risks
-    type: golden
-    grader: deterministic
-    inputs:
-      initiative_id: INIT-XXX-001
-      outs: [shop-billing]
-    required_properties:
-      - kind: artifact-path
-        artifact: solution-review
-        path: docs/solution/{id}-review.md
-      - kind: stamp-field
-        field: skill
-        equals: review-solution
-      - kind: stamp-field
-        field: contract-version
-        equals: "3"
-      - kind: section
-        names: [rows, outs, risks, callouts, recommendation, manifest]
-      - kind: schema
-        validator: solution_review_lint.py
-  - id: a-wildcard-subscriber-left-out-is-disagreed
-    type: golden
-    grader: deterministic
-    inputs:
-      out_repo_subscribes: "item.*"
-    required_properties:
-      - kind: decision
-        name: impact
+- id: eight-rows-outs-and-risks
+  type: golden
+  grader: deterministic
+  inputs:
+    initiative_id: INIT-XXX-001
+    outs:
+    - shop-billing
+  required_properties:
+  - kind: artifact-path
+    artifact: solution-review
+    path: docs/solution/{id}-review.md
+  - kind: stamp-field
+    field: skill
+    equals: review-solution
+  - kind: stamp-field
+    field: contract-version
+    equals: '3'
+  - kind: section
+    names:
+    - rows
+    - outs
+    - risks
+    - callouts
+    - recommendation
+    - manifest
+  - kind: schema
+    validator: solution_review_lint.py
+- id: a-wildcard-subscriber-left-out-is-disagreed
+  type: golden
+  grader: deterministic
+  inputs:
+    out_repo_subscribes: item.*
+  required_properties:
+  - kind: artifact-path
+    artifact: solution-review
+    path: docs/solution/{id}-review.md
+  - kind: stamp-field
+    field: skill
+    equals: review-solution
+  - kind: stamp-field
+    field: contract-version
+    equals: '3'
+  - kind: decision
+    name: impact

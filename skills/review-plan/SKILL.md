@@ -1,0 +1,98 @@
+---
+name: review-plan
+description: >-
+  Judge a cross-repo build plan in a fresh context, given only the files: score
+  six rows (coverage, library order, switch-on after providers are live, the
+  critical path, each wave testable on its own, honest waiting), name the
+  critical path, and derive the outcome. Writes docs/plan/{id}-review.md in the
+  meta repo. One skill for a person and an agent.
+disable-model-invocation: true
+---
+
+# Review plan
+
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
+## Job
+
+Find what is wrong with the build order before anyone builds on it: a wave that
+switches a feature on before its provider is live, a library needed before it
+is released, a repo waiting on a dependency it does not have, a wave nobody can
+test on its own. The checks catch the mechanical ones; judge the rest.
+
+Run **in a new chat or a sub-agent given only the files**: the author's
+reasoning must not reach the judge.
+
+## Inputs
+
+| Upstream (contract `steps.review-plan.consumes`) | Mandatory |
+|---|---|
+| the plan (`docs/plan/{id}.md`) | yes |
+| the solution (`docs/solution/{id}.md`): contract types and rollouts | yes |
+| each covered repo's work manifest (`docs/spec/{id}/manifest.yaml`) | yes |
+
+Record each in `sources` and what was not as it should be in `callouts`
+(`prayog-skills/references/sources.md`).
+
+## Rows
+
+| Row | Pass when |
+|---|---|
+| P1 coverage | every wave of every covered repo is planned; every impacted repo is covered or waiting |
+| P2 releases | a library is released before any wave that needs it |
+| P3 switch-on | nothing is switched on for users (a flag, a toggle) before every provider it needs is live — read each wave's work, not only its `enables` field: a wave that turns a feature on without saying so FAILs |
+| P4 critical path | the critical path has no avoidable wait, and no repo is a bottleneck it need not be (a wave that could start on a stub is not made to wait) |
+| P5 testable | each wave can be tested on its own: its needs are met by a published stub or a released provider |
+| P6 waiting | each waiting repo is truly still specifying, and what its spec may change in this order is said |
+
+Quote the files for each verdict and name the critical path.
+
+## Outcome (derived, never chosen)
+
+| Facts | `recommend.action` |
+|---|---|
+| a row FAILs | `findings` |
+| otherwise | `pass` |
+
+At the loop's cap (contract `steps.review-plan.loop`) the way out is a
+question (kind `plan-escalation`, `prayog-skills/references/escalation.md`).
+
+Write `docs/plan/{id}-review.md` to `references/plan-review-schema.md`, run
+`check.py review-plan {id}` (the id may be left out), and end with one line
+saying what this run produced, then what it printed, verbatim
+(`prayog-skills/references/next-step.md` § End). On `pass` the manifest's
+`handoff.forge` carries the pull request's title, body and paths; the review
+is its first comment.
+
+## Checks
+
+| Check (`plan_review_lint.py`, `check.py`) | Refuses |
+|---|---|
+| sources | a missing plan, solution or work manifest; a status git does not show; a non-signed source with no callout |
+| rows | a row P1–P6 without a verdict and a quote |
+| critical path | the critical path not named |
+| outcome | `recommend.action` other than what the rows require |
+
+## Stamp
+
+| Field | Value |
+|---|---|
+| contract-version | 3 |
+| skill | review-plan |
+| skill-version | 3.0.0-rc.9 |
+| kind | the item's kind |
+| repo | `owner/name` of the meta repo |
+| role | the lane's role from the contract (`lanes.plan.personas`) |
+| lane | plan (from `delivery-contract.yaml` lanes) |
+| act | judge |
+| actor | from `stamp.py` (the session's identity, never typed) |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only |
+| model | from `stamp.py --model <id>`: the model an agent runs as; n/a for a person |
+
+## NON-NEGOTIABLE
+
+1. Write only `docs/plan/{id}-review.md`.
+2. Every row has a verdict and a quote; the critical path is named.
+3. The outcome follows the table; never choose it.
+4. Fresh context only.

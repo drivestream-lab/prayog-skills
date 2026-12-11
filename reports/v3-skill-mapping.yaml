@@ -101,3 +101,99 @@ skills:
     job: Report stale sign-off
     baseline: unevaluated
     from: []
+  # rc.9 lanes: the craft adopted from open practice (checkpoint A, 2026-12-11)
+  map-impact:
+    job: Which repos a signed PRD changes, and why, from the code
+    baseline: unevaluated
+    from: []
+    craft:   # open practice adopted (not a frozen source)
+      - id: change-impact-analysis
+        version: arXiv 2501.11778
+        url: https://arxiv.org/html/2501.11778v1
+        note: the service dependency graph first, then trace from the changed element
+      - id: dependency-types
+        version: web
+        url: https://www.qodo.ai/blog/the-anatomy-of-a-breaking-change/
+        note: classify each link (call, event, data, library, pipeline); a declared dependency is not a use
+  write-solution:
+    job: How the PRD's contracts span the repos — interface, compatibility, rollout, decisions, order
+    baseline: unevaluated
+    from: []
+    craft:   # open practice adopted (not a frozen source)
+      - id: madr
+        version: "4.0"
+        url: https://adr.github.io/madr
+        note: decisions with drivers, considered options, the choice and its consequences
+      - id: c4-arc42
+        version: web
+        url: https://arc42.org/method/
+        note: context and container level only; cross-cutting concepts
+      - id: zalando-api-guidelines
+        version: web
+        url: https://opensource.zalando.com/restful-api-guidelines/
+        note: prefer compatible extensions; breaking only as a new version
+      - id: release-coordination
+        version: web
+        url: https://launchdarkly-labs.github.io/ps-flag-book/cookbook/coordination/index.html
+        note: decouple deploy from release; switch on with flags once providers are live
+  review-solution:
+    job: Judge the impact map and solution on eight rows, risks against requirements
+    baseline: unevaluated
+    from: []
+    craft:   # open practice adopted (not a frozen source)
+      - id: atam
+        version: SEI
+        url: https://sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/
+        note: risks, sensitivity points and non-risks, each tied to the requirement it threatens
+  write-contract:
+    job: One contract version consumers build against — typed fields, examples, an executable stub
+    baseline: unevaluated
+    from: []
+    craft:   # open practice adopted (not a frozen source)
+      - id: zalando-api-guidelines
+        version: web
+        url: https://opensource.zalando.com/restful-api-guidelines/
+        note: compatibility rules (only optional additions); events keep compatibility
+      - id: pact
+        version: web
+        url: https://docs.pact.io/faq
+        note: contract what consumers use; an example and a constraint for every field
+      - id: specmatic
+        version: web
+        url: https://docs.specmatic.io/contract_driven_development/backward_compatibility
+        note: the contract is executable; examples run against the stub; compatibility checked by running
+      - id: oasdiff
+        version: web
+        url: https://github.com/tufin/oasdiff/blob/v1.10.16/BREAKING-CHANGES.md
+        note: breaking computed when installed
+  review-contract:
+    job: Judge one contract version by running it and reading its consumers' code
+    baseline: unevaluated
+    from: []
+    craft:   # open practice adopted (not a frozen source)
+      - id: pact
+        version: web
+        url: https://docs.pact.io/faq
+        note: the consumer's real use is the test of the contract
+      - id: specmatic
+        version: web
+        url: https://docs.specmatic.io/contract_driven_development/backward_compatibility
+        note: re-run the examples against the stub
+  plan-build:
+    job: One build order across the repos' waves — library releases, switch-on after providers are live, the critical path
+    baseline: unevaluated
+    from: []
+    craft:   # open practice adopted (not a frozen source)
+      - id: release-coordination
+        version: web
+        url: https://launchdarkly-labs.github.io/ps-flag-book/cookbook/coordination/index.html
+        note: a release is the set of flags across teams; prerequisites before switch-on
+  review-plan:
+    job: Judge the build order on six rows and name the critical path
+    baseline: unevaluated
+    from: []
+    craft:   # open practice adopted (not a frozen source)
+      - id: release-coordination
+        version: web
+        url: https://launchdarkly-labs.github.io/ps-flag-book/cookbook/coordination/index.html
+        note: switch-on after every prerequisite is live; dependency map and hub bottlenecks

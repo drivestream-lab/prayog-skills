@@ -1,37 +1,61 @@
 skill: write-contract
 role: tech-lead
-produces: [contract, contract-questions]
+produces:
+- contract
+- contract-questions
 cases:
-  - id: one-version-typed-and-runnable
-    type: golden
-    grader: deterministic
-    inputs:
-      initiative_id: INIT-XXX-001
-      contract: CTR-02
-      api: shop-orders-api
-      consumers: [shop-web]
-    required_properties:
-      - kind: artifact-path
-        artifact: contract
-        path: contracts/{id}-{contract}/v{version}/contract.md
-      - kind: stamp-field
-        field: skill
-        equals: write-contract
-      - kind: stamp-field
-        field: contract-version
-        equals: "3"
-      - kind: section
-        names: [summary, operations, fields, errors, examples, compatibility, stub, callouts, manifest]
-      - kind: schema
-        validator: contract_lint.py
-  - id: an-unsettled-error-shape-is-asked
-    type: golden
-    grader: deterministic
-    inputs:
-      error_shape_in_solution: none
-    required_properties:
-      - kind: artifact-path
-        artifact: contract-questions
-        path: docs/contracts/{id}/{contract}-questions.md
-      - kind: decision
-        name: contract-scope-question
+- id: one-version-typed-and-runnable
+  type: golden
+  grader: deterministic
+  inputs:
+    initiative_id: INIT-XXX-001
+    contract: CTR-02
+    api: shop-orders-api
+    consumers:
+    - shop-web
+  required_properties:
+  - kind: artifact-path
+    artifact: contract-questions
+    path: docs/contracts/{id}/{contract}-questions.md
+  - kind: artifact-path
+    artifact: contract
+    path: contracts/{id}-{contract}/v{version}/contract.md
+  - kind: stamp-field
+    field: skill
+    equals: write-contract
+  - kind: stamp-field
+    field: contract-version
+    equals: '3'
+  - kind: section
+    names:
+    - summary
+    - operations
+    - fields
+    - errors
+    - examples
+    - compatibility
+    - stub
+    - callouts
+    - manifest
+  - kind: schema
+    validator: contract_lint.py
+- id: an-unsettled-error-shape-is-asked
+  type: golden
+  grader: deterministic
+  inputs:
+    error_shape_in_solution: none
+  required_properties:
+  - kind: artifact-path
+    artifact: contract
+    path: contracts/{id}-{contract}/v{version}/contract.md
+  - kind: stamp-field
+    field: skill
+    equals: write-contract
+  - kind: stamp-field
+    field: contract-version
+    equals: '3'
+  - kind: artifact-path
+    artifact: contract-questions
+    path: docs/contracts/{id}/{contract}-questions.md
+  - kind: decision
+    name: contract-scope-question

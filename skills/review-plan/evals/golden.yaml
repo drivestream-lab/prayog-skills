@@ -1,0 +1,46 @@
+skill: review-plan
+role: tech-lead
+produces:
+- plan-review
+cases:
+- id: six-rows-and-the-critical-path
+  type: golden
+  grader: deterministic
+  inputs:
+    initiative_id: INIT-XXX-001
+  required_properties:
+  - kind: artifact-path
+    artifact: plan-review
+    path: docs/plan/{id}-review.md
+  - kind: stamp-field
+    field: skill
+    equals: review-plan
+  - kind: stamp-field
+    field: contract-version
+    equals: '3'
+  - kind: section
+    names:
+    - rows
+    - critical-path
+    - callouts
+    - recommendation
+    - manifest
+  - kind: schema
+    validator: plan_review_lint.py
+- id: an-unflagged-switch-on-is-found
+  type: golden
+  grader: deterministic
+  inputs:
+    wave_turns_feature_on_without_enables: true
+  required_properties:
+  - kind: artifact-path
+    artifact: plan-review
+    path: docs/plan/{id}-review.md
+  - kind: stamp-field
+    field: skill
+    equals: review-plan
+  - kind: stamp-field
+    field: contract-version
+    equals: '3'
+  - kind: decision
+    name: findings

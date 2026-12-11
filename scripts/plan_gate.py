@@ -11,6 +11,7 @@ Refuses:
   plan-lint           the validator fails
   unanswered-blocking-question   a blocking plan-order question is open (plan questions log)
   uncovered-repo      an impacted repo is neither covered nor waiting
+  review-not-pass     the plan review is missing or does not recommend pass
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
 """
 from __future__ import annotations
@@ -34,6 +35,11 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         for b in pm.question_blocks(qlog.read_text(encoding="utf-8")):
             if pm.is_blocking(b["fields"]) and not b["fields"].get("answer"):
                 refuse.append(f"unanswered-blocking-question: {qlog.relative_to(repo)} {b['id']}")
+    review = repo / "docs" / "plan" / f"{item}-review.md"
+    rm = pm.manifest(review.read_text(encoding="utf-8"))[0] or {} if review.is_file() else {}
+    if (rm.get("recommend") or {}).get("action") != "pass":
+        refuse.append(f"review-not-pass: the plan review (docs/plan/{item}-review.md) "
+                      f"{'recommends ' + repr((rm.get('recommend') or {}).get('action')) if rm else 'is missing'}")
     m = pm.manifest(plan.read_text(encoding="utf-8"))[0] or {}
     seen = {str(r).split("/")[-1] for r in [*(m.get("covers") or []), *(m.get("waiting") or [])]}
     impacted = solution_lint.impact_in(repo, item) or set()

@@ -101,8 +101,10 @@
         "tech-lead"
       ],
       "skills": [
-        "plan-build"
-      ]
+        "plan-build",
+        "review-plan"
+      ],
+      "judge": "review-plan"
     },
     "ux": {
       "personas": [
@@ -192,6 +194,13 @@
       "lane": "plan",
       "owner": "tech-lead",
       "ask": "always",
+      "mention": "release-decider"
+    },
+    "plan-escalation": {
+      "lane": "plan",
+      "owner": "tech-lead",
+      "ask": "always",
+      "escalation": true,
       "mention": "release-decider"
     },
     "spec-escalation": {
@@ -575,6 +584,7 @@
     "write-contract": "author",
     "review-contract": "judge",
     "plan-build": "author",
+    "review-plan": "judge",
     "correct-course": "triage",
     "design-ux": "author",
     "review-ux": "judge"
@@ -704,12 +714,13 @@
     "plan-build": {
       "lane": "plan",
       "outcomes": {
-        "pass": "plan-pr-action",
+        "pass": "review-plan",
         "needs-input": "plan-build",
         "failed": "stop"
       },
       "produces": [
-        "plan"
+        "plan",
+        "plan-questions"
       ]
     },
     "review-change": {
@@ -740,6 +751,17 @@
         "pass": "stop",
         "failed": "stop"
       }
+    },
+    "review-plan": {
+      "lane": "plan",
+      "outcomes": {
+        "pass": "plan-pr-action",
+        "findings": "plan-build",
+        "failed": "stop"
+      },
+      "produces": [
+        "plan-review"
+      ]
     },
     "review-solution": {
       "lane": "solution",
@@ -1119,6 +1141,18 @@
       "path": "docs/plan/{id}.md",
       "lifecycle": "walk-time",
       "drop-at": "closure"
+    },
+    "plan-questions": {
+      "role": "meta",
+      "path": "docs/plan/{id}-questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "plan"
+    },
+    "plan-review": {
+      "role": "meta",
+      "path": "docs/plan/{id}-review.md",
+      "lifecycle": "walk-time",
+      "drop-at": "plan"
     },
     "ux": {
       "role": "meta",
@@ -2067,14 +2101,15 @@
       "lane": "plan",
       "profile": "meta-pm",
       "outcomes": {
-        "pass": "plan-pr-action",
+        "pass": "review-plan",
         "needs-input": "plan-build",
         "failed": "stop"
       },
       "handoff_from": "plan",
       "validator": "plan_lint.py",
       "produces": [
-        "plan"
+        "plan",
+        "plan-questions"
       ],
       "consumes": [
         {
@@ -2088,6 +2123,43 @@
       ],
       "forge": {
         "commit_workspace": "required"
+      }
+    },
+    "review-plan": {
+      "type": "skill",
+      "lane": "plan",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "plan-pr-action",
+        "findings": "plan-build",
+        "failed": "stop"
+      },
+      "loop": {
+        "max-rounds": 5,
+        "on-exhausted": "escalate",
+        "kind": "plan-escalation"
+      },
+      "handoff_from": "plan-review",
+      "validator": "plan_review_lint.py",
+      "produces": [
+        "plan-review"
+      ],
+      "consumes": [
+        {
+          "artifact": "plan",
+          "mandatory": true
+        },
+        {
+          "artifact": "solution",
+          "mandatory": true
+        },
+        {
+          "artifact": "work-manifest",
+          "mandatory": true
+        }
+      ],
+      "forge": {
+        "commit_workspace": "optional"
       }
     },
     "plan-pr-action": {
@@ -2878,6 +2950,7 @@
     "plan-build": "tech-lead",
     "review-change": "code-reviewer",
     "review-contract": "tech-lead",
+    "review-plan": "tech-lead",
     "review-spec": "tech-lead",
     "run-readiness": "product-manager",
     "triage-item": "product-manager",
@@ -3123,6 +3196,18 @@
           "I4",
           "I5"
         ]
+      },
+      "P": {
+        "name": "plan review row",
+        "skill": "review-plan",
+        "rows": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6"
+        ]
       }
     },
     "file": {
@@ -3143,6 +3228,10 @@
     },
     "integrate": {
       "node": "integrate",
+      "outcome": "pass"
+    },
+    "plan": {
+      "node": "plan",
       "outcome": "pass"
     },
     "prd": {
@@ -3607,6 +3696,7 @@
     "contract-scope": "contract",
     "contract-escalation": "contract",
     "plan-order": "plan",
+    "plan-escalation": "plan",
     "spec-escalation": "spec",
     "user-visible": "pm",
     "scope": "pm",
@@ -3860,9 +3950,20 @@
         "skill": "plan-build",
         "role": "tech-lead",
         "produces": [
-          "plan"
+          "plan",
+          "plan-questions"
         ],
         "covers": "per-repo",
+        "when": "catalog.services_gt_1",
+        "next": "review-plan"
+      },
+      {
+        "block": "review",
+        "skill": "review-plan",
+        "role": "tech-lead",
+        "produces": [
+          "plan-review"
+        ],
         "when": "catalog.services_gt_1",
         "next": "plan"
       },

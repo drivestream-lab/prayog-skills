@@ -51,14 +51,24 @@ artifact.
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` plus the promote drops (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-pr` | **ready** PR into the integration branch |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
+| Map impact (many repos) | tech-lead | `/map-impact` | `docs/impact/{id}.md` at meta: every catalog repo in / maybe / out, with the code that shows it |
+| Solution | tech-lead | `/write-solution` | `docs/solution/{id}.md` at meta: the PRD's contracts across the repos, decisions, order; ledger claims |
+| Review solution | tech-lead, not the author | `/review-solution` **in a fresh chat** | `docs/solution/{id}-review.md` (D1–D8) |
+| Sign solution | design-decider | `/sign-gate` | attestation (`{kind}/{id}-solution`) |
+| Contract | tech-lead of the provider | `/write-contract` | `contracts/{id}-{contract}/v{n}/` in the provider repo: typed fields, examples, a stub every example ran against |
+| Review contract | tech-lead, not the author | `/review-contract` **in a fresh chat** | `docs/contracts/{id}/{contract}-review.md` (I1–I5) |
+| Sign contract | design-decider | `/sign-gate` | attestation (`{kind}/{id}-contract-{contract}`) |
 | Ground PRD | tech-lead | `/ground-prd` | `docs/grounding/{id}/` on **this service** (in/out + as-built + questions) |
 | Revise-live | product-manager | `/write-prd` | fold grounding WHAT answers into `docs/prd/{id}.md` when grounding blocks |
 | Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` (PRD from meta's integration branch) |
 | Tests | quality-engineer | `/write-tests` | `docs/spec/{id}/test-cases.md` (cases, no code) |
 | Review spec | tech-lead, not the spec's author | `/review-spec` **in a fresh chat** | `docs/spec/{id}/review.md`, posted on the spec pull-request |
 | Sign spec | design-decider | `/sign-gate` | attestation |
+| Plan (many repos) | tech-lead | `/plan-build` | `docs/plan/{id}.md` at meta: one order across the repos' waves |
+| Review plan | tech-lead, not the author | `/review-plan` **in a fresh chat** | `docs/plan/{id}-review.md` (P1–P6) |
+| Sign plan | release-decider | `/sign-gate` | attestation (`{kind}/{id}-plan`) |
 | Build task | software-engineer | `/build-task` | task branch `{kind}/{id}-{task}`, tests first, `docs/spec/{id}/tasks/{task}.md`; task PR into `feature/{id}` (integration branch on the single-task shortcut) |
-| Review task | code-reviewer, not an author | `/review-change` | findings as a comment review on the task PR (never an approval) |
+| Review task | code-reviewer, not an author | `/review-change` | findings as a comment review on the task PR (never an approval), kept as `docs/spec/{id}/reviews/{task}.md` |
 | Verify task | whoever verified, not an author | `task/verified` label | removed on any push |
 | Close wave | tech-lead | `/close-wave` | `docs/spec/{id}/closeout/W{wave}.md` (REQ → task PR) on the closeout PR into `feature/{id}` |
 | Accept wave | design-decider | per repo `wave_signoff` | `none`: required checks; `label`: `wave/accepted` on the wave ticket; `gate`: `/sign-gate wave` |

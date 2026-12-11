@@ -33,42 +33,60 @@ classes or payload fields (they belong in the contracts and the repos' specs).
 Record each in `sources` and anything not as it should be in `callouts`
 (`prayog-skills/references/sources.md`).
 
-## Method
+## Sequence
 
-1. **Adopt the PRD's contracts.** Each CTR row in the PRD becomes one contract
+1. **Read** `prayog-skills/references/question-message.md` — every question this run asks
+   follows it.
+2. **Adopt the PRD's contracts.** Each CTR row in the PRD becomes one contract
    here, with the **same id** — the id is the trace from what the PRD meant to
    what the repos build. A contract the design needs that the PRD does not name
    (a shared type, a library change) is a question to the PRD (kind `scope`):
    record it with `q` until the PRD carries it. Never mint a CTR here.
-2. **Name the interface.** For each contract, the `api` it changes is the
+3. **Name the interface.** For each contract, the `api` it changes is the
    provider's `providesApis` name in the catalog; consumers are the impacted
    repos that use it. The version line belongs to the interface: take the next
    version after the latest of that `api` (the ledger and the provider's
    `contracts/`).
-3. **Compatible by default.** Prefer an **extension**: add optional fields,
+4. **Compatible by default.** Prefer an **extension**: add optional fields,
    operations or messages; never remove or tighten what a consumer relies on.
    Anything else is a **new version** and `breaking` — say why it cannot be an
    extension, in a decision.
-4. **Rollout per contract.** `stub` when consumers can build on the published
+5. **Rollout per contract.** `stub` when consumers can build on the published
    stub; `flag` when the change ships dark and is switched on once every
    provider it needs is live; `release` when consumers must wait for the
    provider's release (a library).
-5. **Decisions.** For each choice the inputs do not settle (event or call, one
+6. **Decisions.** For each choice the inputs do not settle (event or call, one
    contract or two, where identity comes from), write a decision: the question,
    its drivers (the requirements and facts that matter), two or more options
    with pros and cons, the choice and its consequences. A choice you cannot
    make from the inputs is a question (kind `solution-design`,
-   `prayog-skills/references/question-message.md`), one per turn, recorded in
+   `prayog-skills/references/question-message.md`), asked in § Ask Q1 only and recorded in
    `docs/solution/{id}-questions.md`.
-6. **Order.** Every impacted repo once; a provider before its consumers where
+7. **Order.** Every impacted repo once; a provider before its consumers where
    the rollout is `release`; say what can start on a stub.
-7. **Environment and spikes.** What no repo owns yet (a queue, a secret), and
+8. **Environment and spikes.** What no repo owns yet (a queue, a secret), and
    anything to learn first, each spike with its kill criterion.
-8. **Claim** each contract version in `docs/contracts/ledger.yaml`:
+9. **Claim** each contract version in `docs/contracts/ledger.yaml`:
    `{item, contract, api, version, breaking}` under `claims:`. Another item
    holding the same `api` version is a conflict (`ledger-conflict`): take the
    next version, or raise it as a question.
-9. Write `docs/solution/{id}.md` to `references/solution-schema.md`, then run
+10. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
+   (a) **write the full body in your reply** as chat text (§ Body: heading
+   `Q{n} of {total} — {title}`, the question, When, the table with every
+   option's pros and cons, the example, the recommendation and why) — the
+   person never sees tool output, only your reply (`body-not-shown`);
+   (b) **End your turn** — the person replies in chat with a letter or their own words.
+   **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
+   the body (`tool-in-question-turn`).
+11. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer,
+   `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
+   `python3 prayog-skills/scripts/ask.py record docs/solution/{id}-questions.md` — it checks the body and runs
+   `questions_lint.py` — and fix every finding; then ask the next question **with the full body again**,
+   exactly like Q1 — body in your reply, **End your turn**. Q2 and every later question carry the same
+   full body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
+   If the person pauses, record each open question with `ask.py record docs/solution/{id}-questions.md --open` (empty `answer`)
+   and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
+12. **Write** `docs/solution/{id}.md` to `references/solution-schema.md`, then run
    `check.py write-solution {id}` (the id may be left out). Fix what it
    reports; never argue with it.
 

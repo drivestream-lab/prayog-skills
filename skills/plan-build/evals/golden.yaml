@@ -1,0 +1,40 @@
+skill: plan-build
+role: tech-lead
+produces:
+- plan
+- plan-questions
+cases:
+- id: one-order-with-the-critical-path
+  type: golden
+  grader: deterministic
+  inputs:
+    initiative_id: INIT-XXX-001
+    covers:
+    - shop-common
+    - shop-orders
+    - shop-web
+    waiting:
+    - shop-notify
+  required_properties:
+  - kind: artifact-path
+    artifact: plan-questions
+    path: docs/plan/{id}-questions.md
+  - kind: artifact-path
+    artifact: plan
+    path: docs/plan/{id}.md
+  - kind: stamp-field
+    field: skill
+    equals: plan-build
+  - kind: stamp-field
+    field: contract-version
+    equals: '3'
+  - kind: section
+    names:
+    - summary
+    - order
+    - waits
+    - waiting
+    - callouts
+    - manifest
+  - kind: schema
+    validator: plan_lint.py

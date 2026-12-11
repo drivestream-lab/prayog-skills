@@ -55,6 +55,7 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 | S1–S10 | spec review row | `/review-spec` |
 | D1–D8 | design review row | `/review-solution` |
 | I1–I5 | interface review row | `/review-contract` |
+| P1–P6 | plan review row | `/review-plan` |
 
 ## Files
 

@@ -147,8 +147,14 @@ kinds:
       - block: step
         skill: plan-build
         role: tech-lead
-        produces: [plan]
+        produces: [plan, plan-questions]
         covers: per-repo
+        when: catalog.services_gt_1
+        next: review-plan
+      - block: review
+        skill: review-plan
+        role: tech-lead
+        produces: [plan-review]
         when: catalog.services_gt_1
         next: plan
       - block: gate

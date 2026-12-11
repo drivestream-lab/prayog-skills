@@ -1,0 +1,39 @@
+# Plan review schema (`docs/plan/{id}-review.md`, in the meta repo)
+
+## Sections
+
+| Section | Holds |
+|---|---|
+| `## rows` | P1–P6: verdict, the quote it rests on, and what fails |
+| `## critical-path` | the chain of waves the finish waits on, and any avoidable wait in it |
+| `## callouts` | what was not as it should be (`prayog-skills/references/sources.md`) |
+| `## recommendation` | the action the rows give, and the numbered reasons |
+| `## manifest` | the json below |
+
+## Manifest
+
+```json
+{
+  "item": "INIT-XXX-001", "round": 1,
+  "sources": [
+    {"artifact": "plan", "repo": "shop-meta", "path": "docs/plan/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
+    {"artifact": "solution", "repo": "shop-meta", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
+    {"artifact": "work-manifest", "repo": "shop-web", "path": "docs/spec/INIT-XXX-001/manifest.yaml", "commit": "<sha>", "status": "signed"}
+  ],
+  "callouts": [],
+  "rows": [{"id": "P1", "verdict": "PASS", "quote": "…"}, {"id": "P2", "verdict": "PASS", "quote": "…"},
+           {"id": "P3", "verdict": "FAIL", "quote": "shop-web W2: TSK-W2-01 turns cancel_enabled on"},
+           {"id": "P4", "verdict": "PASS", "quote": "…"}, {"id": "P5", "verdict": "PASS", "quote": "…"},
+           {"id": "P6", "verdict": "PASS", "quote": "…"}],
+  "critical_path": ["shop-common W1", "shop-orders W1", "shop-web W2"],
+  "recommend": {"action": "findings", "reasons": [{"id": "1", "text": "P3: shop-web W2 switches Cancel on before shop-orders W1 is live"}]},
+  "handoff": {"stage": "review-plan", "outcome": "findings"}
+}
+```
+
+| Key | Rule |
+|---|---|
+| `rows[]` | P1–P6 each with `verdict` and a `quote` |
+| `critical_path` | the waves the finish waits on, in order |
+| `recommend.action` | derived: any FAIL → `findings`, else `pass` |
+| `handoff.forge` | on `pass`: the pull request's title, body, paths and first comment; its branches are the contract's (`check.py` prints them) |

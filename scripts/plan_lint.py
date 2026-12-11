@@ -10,7 +10,7 @@ provider's wave released first, so it orders the waves.
 
 Manifest (```json under ## manifest):
   {item, covers: [repo, ...], waiting: [repo, ...],
-   order: [{repo, wave}, ...],               # the cross-repo order, earliest first
+   order: [{repo, wave, enables?: ["<what the wave switches on for users>"]}, ...],   # earliest first
    handoff: {stage: plan-build, outcome: pass | needs-input, next}}
 
 Findings:
@@ -21,6 +21,9 @@ Findings:
   unmet-need        a wave needs a contract no wave (covered or waiting) provides
   release-order     a wave needs a library contract before the providing wave in the order
   cycle             library needs make the waves wait on each other
+  early-enable      a wave switches something on for users before a wave it needs (api / event) is live
+                    — building on a stub is fine, switching on before the provider is live is not
+  missing-section   a schema section is absent (skills/plan-build/references/plan-schema.md)
   bad-handoff       handoff does not match the outcome and the workflow
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
@@ -34,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 SKILL = "plan-build"
+SECTIONS = ("summary", "order", "waits", "waiting", "callouts", "manifest")
 
 
 def waves(root: Path, repo: str, item: str) -> list[dict] | None:
@@ -100,6 +104,18 @@ def lint(path: Path) -> list[str]:
                 if k in pos and prov in pos and pos[prov] > pos[k]:
                     errs.append(f"release-order: {k[0]} wave {k[1]} needs library {ref} before {prov[0]} wave "
                                 f"{prov[1]} releases it — move the provider earlier")
+    enables = {(str(o.get("repo")).split("/")[-1], o.get("wave")): o.get("enables")
+               for o in m.get("order") or [] if isinstance(o, dict) and o.get("enables")}
+    for k, what in enables.items():
+        for ref in map(str, (planned.get(k) or {}).get("needs") or []):
+            prov = providers.get(ref)
+            if prov and types.get(ref) in ("api", "event") and k in pos and prov in pos and pos[prov] > pos[k]:
+                errs.append(f"early-enable: {k[0]} wave {k[1]} switches on {', '.join(map(str, what))} but needs "
+                            f"{ref}, which {prov[0]} wave {prov[1]} makes live later — order the provider first")
+    secs = pm.sections(text)
+    for s in SECTIONS:
+        if s not in secs:
+            errs.append(f"missing-section: ## {s}")
     seen, stack = set(), set()
 
     def visit(n):
