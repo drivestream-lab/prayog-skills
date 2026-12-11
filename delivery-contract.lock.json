@@ -50,8 +50,10 @@
         "quality-engineer"
       ],
       "skills": [
-        "close-wave"
-      ]
+        "close-wave",
+        "review-wave"
+      ],
+      "judge": "review-wave"
     },
     "ops": {
       "personas": [
@@ -202,6 +204,13 @@
       "ask": "always",
       "escalation": true,
       "mention": "release-decider"
+    },
+    "wave-escalation": {
+      "lane": "integrate",
+      "owner": "tech-lead",
+      "ask": "always",
+      "escalation": true,
+      "mention": "design-decider"
     },
     "spec-escalation": {
       "lane": "spec",
@@ -585,6 +594,7 @@
     "review-contract": "judge",
     "plan-build": "author",
     "review-plan": "judge",
+    "review-wave": "judge",
     "correct-course": "triage",
     "design-ux": "author",
     "review-ux": "judge"
@@ -791,6 +801,17 @@
         "findings": "design-ux",
         "failed": "stop"
       }
+    },
+    "review-wave": {
+      "lane": "integrate",
+      "outcomes": {
+        "pass": "wave",
+        "findings": "close-wave",
+        "failed": "stop"
+      },
+      "produces": [
+        "wave-review"
+      ]
     },
     "run-readiness": {
       "lane": "pm",
@@ -1043,6 +1064,12 @@
     "closeout": {
       "role": "service",
       "path": "docs/spec/{id}/closeout/W{wave}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "integrate"
+    },
+    "wave-review": {
+      "role": "service",
+      "path": "docs/spec/{id}/closeout/reviews/W{wave}.md",
       "lifecycle": "walk-time",
       "drop-at": "integrate"
     },
@@ -1701,6 +1728,43 @@
       ],
       "forge": {
         "commit_workspace": "required"
+      }
+    },
+    "review-wave": {
+      "type": "skill",
+      "lane": "integrate",
+      "profile": "app",
+      "outcomes": {
+        "pass": "wave",
+        "findings": "close-wave",
+        "failed": "stop"
+      },
+      "loop": {
+        "max-rounds": 5,
+        "on-exhausted": "escalate",
+        "kind": "wave-escalation"
+      },
+      "handoff_from": "wave-review",
+      "validator": "wave_review_lint.py",
+      "produces": [
+        "wave-review"
+      ],
+      "consumes": [
+        {
+          "artifact": "closeout",
+          "mandatory": true
+        },
+        {
+          "artifact": "test-cases",
+          "mandatory": true
+        },
+        {
+          "artifact": "work-manifest",
+          "mandatory": false
+        }
+      ],
+      "forge": {
+        "commit_workspace": "optional"
       }
     },
     "closeout-pr-action": {
@@ -2952,6 +3016,7 @@
     "review-contract": "tech-lead",
     "review-plan": "tech-lead",
     "review-spec": "tech-lead",
+    "review-wave": "tech-lead",
     "run-readiness": "product-manager",
     "triage-item": "product-manager",
     "write-contract": "tech-lead",
@@ -3207,6 +3272,17 @@
           "P4",
           "P5",
           "P6"
+        ]
+      },
+      "W": {
+        "name": "wave review row",
+        "skill": "review-wave",
+        "rows": [
+          "W1",
+          "W2",
+          "W3",
+          "W4",
+          "W5"
         ]
       }
     },
@@ -3697,6 +3773,7 @@
     "contract-escalation": "contract",
     "plan-order": "plan",
     "plan-escalation": "plan",
+    "wave-escalation": "integrate",
     "spec-escalation": "spec",
     "user-visible": "pm",
     "scope": "pm",
@@ -4025,6 +4102,15 @@
                 "produces": [
                   "closeout"
                 ],
+                "next": "review-wave"
+              },
+              {
+                "block": "review",
+                "skill": "review-wave",
+                "role": "tech-lead",
+                "produces": [
+                  "wave-review"
+                ],
                 "next": "wave"
               },
               {
@@ -4151,6 +4237,15 @@
             "produces": [
               "closeout"
             ],
+            "next": "review-wave"
+          },
+          {
+            "block": "review",
+            "skill": "review-wave",
+            "role": "tech-lead",
+            "produces": [
+              "wave-review"
+            ],
             "next": "wave"
           },
           {
@@ -4266,6 +4361,15 @@
             "produces": [
               "closeout"
             ],
+            "next": "review-wave"
+          },
+          {
+            "block": "review",
+            "skill": "review-wave",
+            "role": "tech-lead",
+            "produces": [
+              "wave-review"
+            ],
             "next": "wave"
           },
           {
@@ -4336,6 +4440,15 @@
             "role": "tech-lead",
             "produces": [
               "closeout"
+            ],
+            "next": "review-wave"
+          },
+          {
+            "block": "review",
+            "skill": "review-wave",
+            "role": "tech-lead",
+            "produces": [
+              "wave-review"
             ],
             "next": "wave"
           },
@@ -4446,6 +4559,15 @@
             "role": "tech-lead",
             "produces": [
               "closeout"
+            ],
+            "next": "review-wave"
+          },
+          {
+            "block": "review",
+            "skill": "review-wave",
+            "role": "tech-lead",
+            "produces": [
+              "wave-review"
             ],
             "next": "wave"
           },
@@ -4579,6 +4701,15 @@
             "produces": [
               "closeout"
             ],
+            "next": "review-wave"
+          },
+          {
+            "block": "review",
+            "skill": "review-wave",
+            "role": "tech-lead",
+            "produces": [
+              "wave-review"
+            ],
             "next": "wave"
           },
           {
@@ -4693,6 +4824,15 @@
             "role": "tech-lead",
             "produces": [
               "closeout"
+            ],
+            "next": "review-wave"
+          },
+          {
+            "block": "review",
+            "skill": "review-wave",
+            "role": "tech-lead",
+            "produces": [
+              "wave-review"
             ],
             "next": "wave"
           },

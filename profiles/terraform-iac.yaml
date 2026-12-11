@@ -38,6 +38,7 @@ development_skills:
   - build-task
   - review-change
   - close-wave
+  - review-wave
   - sign-gate
   - check-stale
   - eval-skill

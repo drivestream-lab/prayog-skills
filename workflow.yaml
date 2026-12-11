@@ -193,6 +193,11 @@ kinds:
                 skill: close-wave
                 role: tech-lead
                 produces: [closeout]
+                next: review-wave
+              - block: review
+                skill: review-wave
+                role: tech-lead
+                produces: [wave-review]
                 next: wave
               - block: gate
                 id: wave
@@ -262,6 +267,11 @@ kinds:
             skill: close-wave
             role: tech-lead
             produces: [closeout]
+            next: review-wave
+          - block: review
+            skill: review-wave
+            role: tech-lead
+            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -326,6 +336,11 @@ kinds:
             skill: close-wave
             role: tech-lead
             produces: [closeout]
+            next: review-wave
+          - block: review
+            skill: review-wave
+            role: tech-lead
+            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -367,6 +382,11 @@ kinds:
             skill: close-wave
             role: tech-lead
             produces: [closeout]
+            next: review-wave
+          - block: review
+            skill: review-wave
+            role: tech-lead
+            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -434,6 +454,11 @@ kinds:
             skill: close-wave
             role: tech-lead
             produces: [closeout]
+            next: review-wave
+          - block: review
+            skill: review-wave
+            role: tech-lead
+            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -510,6 +535,11 @@ kinds:
             skill: close-wave
             role: tech-lead
             produces: [closeout]
+            next: review-wave
+          - block: review
+            skill: review-wave
+            role: tech-lead
+            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -574,6 +604,11 @@ kinds:
             skill: close-wave
             role: tech-lead
             produces: [closeout]
+            next: review-wave
+          - block: review
+            skill: review-wave
+            role: tech-lead
+            produces: [wave-review]
             next: wave
           - block: gate
             id: wave

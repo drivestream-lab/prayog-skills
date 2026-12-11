@@ -224,6 +224,7 @@ EXPECTED_SKILLS = {
     "review-contract",
     "plan-build",
     "review-plan",
+    "review-wave",
 }
 KIND_REQUIRED_SKILLS = {
     "enhancement": ("ground-prd", "write-spec", "write-tests", "build-task", "close-wave"),

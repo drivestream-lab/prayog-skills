@@ -38,6 +38,7 @@ V3_SKILLS = {
     "review-contract",
     "plan-build",
     "review-plan",
+    "review-wave",
     "correct-course",
     "design-ux",
     "review-ux",

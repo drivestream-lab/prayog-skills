@@ -71,6 +71,7 @@ artifact.
 | Review task | code-reviewer, not an author | `/review-change` | findings as a comment review on the task PR (never an approval), kept as `docs/spec/{id}/reviews/{task}.md` |
 | Verify task | whoever verified, not an author | `task/verified` label | removed on any push |
 | Close wave | tech-lead | `/close-wave` | `docs/spec/{id}/closeout/W{wave}.md` (REQ → task PR) on the closeout PR into `feature/{id}` |
+| Review wave | tech-lead, not the author | `/review-wave` **in a fresh chat** | `docs/spec/{id}/closeout/reviews/W{wave}.md` (W1–W5), posted on the closeout PR |
 | Accept wave | design-decider | per repo `wave_signoff` | `none`: required checks; `label`: `wave/accepted` on the wave ticket; `gate`: `/sign-gate wave` |
 | Sign integrate / release / closure | decider | `/sign-gate` | attestation (integrate branch `{kind}/{id}-integrate`, cut from the tip of `feature/{id}`, → integration at integrate; the drop is committed on it; `feature/{id}` is deleted after the merge) |
 

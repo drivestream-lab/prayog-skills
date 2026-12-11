@@ -496,3 +496,18 @@ answered-by: {by}
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WaveReviewTest(unittest.TestCase):
+    """review-wave: every claimed requirement is judged against the test that proves it."""
+    def test_an_unevidenced_claim_needs_findings(self) -> None:
+        import wave_review_lint
+        fx = Fixture("feature")
+        try:
+            p = fx.path(ID, "closeout/reviews/W1.md")
+            self.assertEqual([e for e in wave_review_lint.lint(p) if not e.startswith("bad-stamp")], [])
+            p.write_text(p.read_text().replace('"verdict": "evidenced", "evidence": "its acceptance case ran and passed"',
+                                               '"verdict": "unevidenced", "evidence": "no test measures it"', 1))
+            self.assertTrue(any(e.startswith("wrong-next-step") for e in wave_review_lint.lint(p)))
+        finally:
+            fx.close()

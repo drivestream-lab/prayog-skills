@@ -1693,6 +1693,8 @@ def source_status(here: Path, src: dict) -> tuple[str | None, str | None]:
     """(the status git shows for a source row, a problem reading it). None status: not computable."""
     repo = source_repo(here, src.get("repo"))
     path, commit = str(src.get("path") or ""), str(src.get("commit") or "")
+    if not (here / ".git").exists():
+        return None, None  # a bare checkout (no git): the status cannot be computed, and is not refused
     if not (repo / ".git").exists():
         return None, f"{src.get('repo')} is not cloned beside {here.name}"
     at = _git_out(repo, "rev-parse", "-q", "--verify", f"{commit}:{path}") if commit else None
@@ -1751,7 +1753,7 @@ def check_sources(m: dict, node: str, here: Path, iid: str) -> list[str]:
         got, problem = source_status(here, s)
         if problem:
             errs.append(f"unread-source: {art}: {problem}")
-        elif st != "partial" and got != st:
+        elif got is not None and st != "partial" and got != st:
             errs.append(f"wrong-source-status: {art} is recorded {st}, git shows {got}")
     return errs
 

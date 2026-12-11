@@ -197,3 +197,12 @@ skills:
         version: web
         url: https://launchdarkly-labs.github.io/ps-flag-book/cookbook/coordination/index.html
         note: switch-on after every prerequisite is live; dependency map and hub bottlenecks
+  review-wave:
+    job: Judge a wave's closeout — every claim proven by a test, numbers included; contracts hold against the code
+    baseline: unevaluated
+    from: []
+    craft:   # open practice adopted (not a frozen source)
+      - id: atam-qaw
+        version: SEI
+        url: https://sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/
+        note: quality scenarios as tests — every claim met has a stimulus, a response and the evidence

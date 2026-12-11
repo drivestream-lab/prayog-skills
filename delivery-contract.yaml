@@ -47,6 +47,7 @@ ids:
     D: { name: design review row,       skill: review-solution, rows: [D1, D2, D3, D4, D5, D6, D7, D8] }
     I: { name: interface review row,    skill: review-contract, rows: [I1, I2, I3, I4, I5] }
     P: { name: plan review row,         skill: review-plan, rows: [P1, P2, P3, P4, P5, P6] }
+    W: { name: wave review row,         skill: review-wave, rows: [W1, W2, W3, W4, W5] }
   file:
     adr: { name: architecture decision record, format: 'adr-{nnnn}-{slug}.md' }
 
@@ -307,7 +308,8 @@ lanes:
   # the integrate gate
   integrate:
     personas: [tech-lead, software-engineer, quality-engineer]
-    skills: [close-wave]
+    skills: [close-wave, review-wave]
+    judge: review-wave
   ops:
     personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
     skills: [triage-item, sign-gate, check-stale, eval-skill, review-learnings, commit-workspace, open-pr, sync-board, correct-course]
@@ -363,6 +365,7 @@ decision_kinds:
   contract-escalation: { lane: contract, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   plan-order:          { lane: plan, owner: tech-lead, ask: always, mention: release-decider }
   plan-escalation:     { lane: plan, owner: tech-lead, ask: always, escalation: true, mention: release-decider }
+  wave-escalation:     { lane: integrate, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   spec-escalation:  { lane: spec, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   user-visible:     { lane: pm, owner: product-manager, ask: on-fail }
   scope:            { lane: pm, owner: product-manager, ask: on-fail }
@@ -1085,6 +1088,11 @@ artifacts:
     path: docs/spec/{id}/closeout/W{wave}.md
     lifecycle: walk-time
     drop-at: integrate
+  wave-review:
+    role: service
+    path: docs/spec/{id}/closeout/reviews/W{wave}.md
+    lifecycle: walk-time
+    drop-at: integrate
   # the intake issue an item ticket adopts (triage writes the item id and key):
   # in meta for an initiative, in the service repo a daily kind was filed on
   intake:
@@ -1242,6 +1250,7 @@ stamp:
     review-contract: judge
     plan-build: author
     review-plan: judge
+    review-wave: judge
     correct-course: triage
     design-ux: author
     review-ux: judge
@@ -1842,6 +1851,23 @@ steps:
     outcomes:
       pass: closeout-pr-action
       shortcut: task-pr-action
+      failed: stop
+
+  review-wave:
+    type: skill
+    validator: wave_review_lint.py   # check: scripts/check.py review-wave <id> --wave <n>
+    handoff_from: wave-review
+    lane: integrate
+    profile: app
+    dispatch: manual
+    consumes: [{artifact: closeout, mandatory: true}, {artifact: test-cases, mandatory: true}, {artifact: work-manifest, mandatory: false}]   # upstream inputs (references/sources.md)
+    produces: [wave-review]
+    forge:
+      commit_workspace: optional
+    loop: { max-rounds: 5, on-exhausted: escalate, kind: wave-escalation }
+    outcomes:
+      pass: wave
+      findings: close-wave
       failed: stop
 
   closeout-pr-action:
