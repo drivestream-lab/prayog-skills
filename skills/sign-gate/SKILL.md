@@ -306,6 +306,20 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     the gate script prints each as `ACCEPTED RISK`. Show every one to the
     decider before signing: signing accepts them; refusing sends the work
     back.
+11a. **Refuse a version, or stop the item — two different acts.** A decider
+    who will not sign *this version* refuses it:
+    `python3 prayog-skills/scripts/send_back.py <gate> {id} --at gate --reason
+    "<why>" --finding "<row: what fails>"…` (plus the instance), committed on
+    the pull request's branch. The work goes back to the producer (the
+    gate's `revise` outcome), then the review runs again, then the gate; the
+    record is walk-time and this gate drops it when it passes. A gate refuses
+    at most `gate_rounds` times (the lock's `gate_rounds`); the next refusal
+    is refused by the script, which names the gate's `escalation` kind: the
+    owner decides, as for a capped review loop
+    (`prayog-skills/references/escalation.md`; extend once · accept: sign,
+    the findings become callouts · stop), and the answer is recorded with
+    `send_back.py <gate> {id} --escalated <decision> --question Q<n>`.
+    `failed` — stopping the item — is § Stop, never a refusal.
 12. **Drop, then sign** — one approval per gate, never dismissed:
     (a) read the facts on the pull request's head H: `check.py <gate> {id}`;
     (b) the pull request's opener or its agent — **never the signer** — commits

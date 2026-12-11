@@ -48,3 +48,16 @@ more rounds → `upstream`; only should-fix left → `accept`; the count falling
 round by round → `extend`; nothing converging and no upstream cause → `stop`.
 
 A loop that reaches its cap without the escalation is `unescalated-exhaustion`.
+
+## The gate's cap (`gate_rounds`)
+
+A gate that signs papers may refuse a version and send it back (its `revise`
+outcome, recorded by `scripts/send_back.py --at gate`; a pull request hold,
+`--at pr`, counts against the review loop above instead). It refuses at most
+the lock's `gate_rounds` times. The next refusal is the gate's `escalation`
+kind (`gates.<gate>.escalation`, the lane's escalation kind), asked and
+answered as above in the lane's question log, with three choices: **extend**
+(one more round, once), **accept** (the decider signs; each finding becomes a
+callout of the signed paper) or **stop**. The answer is recorded with
+`send_back.py <gate> {id} --escalated <choice> --question Q<n>`, which refuses
+a question that is not an answered question of that kind.

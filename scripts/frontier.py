@@ -589,10 +589,45 @@ class Frontier:
             e = {"state": "done" if done else "runnable", "type": "gate", "gate": gid, "repo": repo.name,
                  "instance": self._inst({**ctx, "repo": repo}), "command": f"/sign-gate {gid}",
                  "who": decider or "per task gate level"}
+            if not done:
+                self.sent_back(gid, repo, at, e)
             self.entries.append(e)
             if not done:
                 out = "open"
         return out
+
+
+    def sent_back(self, gid: str, repo: Path, at: dict, e: dict) -> None:
+        """#206: a hold at the pull request or a refusal at the gate sends the version back — the producer runs
+        again until its papers change, then the review, then the gate; at the cap the owner decides."""
+        st = pm.send_back_state(self.kind, gid, self.iid, repo, at)
+        if not st:
+            return
+        last, where = st["last"], ("held at the pull request" if st["last"].get("at") == "pr" else "refused at the gate")
+        if st["pending"]:
+            node = last["work"] if st["pending"] == "work" else last["review"]
+            mine = next((x for x in reversed(self.entries) if x.get("step") == node and x.get("repo") == e["repo"]
+                         and x.get("instance") == e["instance"]), None)
+            why = (f"revise: {where} (round {last['round']}) — {str(last.get('reason'))[:90]}"
+                   if st["pending"] == "work" else f"re-review: revised after it was {where} (round {last['round']})")
+            if mine:
+                mine.update(state="runnable", reason=why)
+                mine.pop("by", None)
+            else:
+                self.entries.append({"state": "runnable", "type": "step", "step": node, "repo": e["repo"],
+                                     "instance": e["instance"], "command": f"/{node}", "reason": why,
+                                     "lane": (self.c["nodes"].get(node) or {}).get("lane")})
+            e.update(state="waiting", reason=f"after /{node} ({where}, round {last['round']})")
+            return
+        esc = st["escalation"] or {}
+        if esc.get("decision") == "stop":
+            e.update(state="blocked", reason=f"stopped by its owner at the cap ({esc.get('question')})")
+        elif esc.get("decision") == "accept":
+            e["reason"] = f"the owner accepted at the cap ({esc.get('question')}): sign, the findings as callouts"
+        elif st["refusals"] >= st["cap"]:
+            k = (self.c["gates"].get(gid) or {}).get("escalation")
+            e["reason"] = (f"last round: {st['refusals']} refusals (gate_rounds) — another refusal is a {k} "
+                           f"question to its owner (send_back.py prints how)")
 
 
 # ------------------------------------------------------------------ inference and rendering

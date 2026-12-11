@@ -52,6 +52,7 @@ def build() -> dict:
         "generated_from": ["delivery-contract.yaml", contract.get("workflow", "workflow.yaml")],
         "lanes": contract["lanes"],
         "decision_kinds": contract["decision_kinds"],
+        "gate_rounds": contract["defaults"]["gate_rounds"],
         "manifest": contract["manifest"],
         "handoff": contract["handoff"],
         "stamp_fields": contract["stamp"]["fields"],

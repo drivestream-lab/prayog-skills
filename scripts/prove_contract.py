@@ -670,8 +670,27 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     steps = close.get("step_drops") or {}
     for name, a in (contract.get("artifacts") or {}).items():
         for key in (a.get("drop-at"), a.get("superseded-drop-at")):
+            if key == "own-gate" and "{gate}" in str(a.get("path")):
+                continue  # dropped by the gate its path names (the send-back record)
             if key and key not in gates and key not in steps:
                 fail(f"artifact {name}: drop-at {key!r} is neither a gate id nor a close.step_drops point", errors)
+    # #206 rules 1-2: every pull request step and every gate that signs papers can send back to its
+    # producer (`revise`); a gate's refusals past defaults.gate_rounds escalate to its owner
+    if not isinstance((contract.get("defaults") or {}).get("gate_rounds"), int):
+        fail("defaults.gate_rounds: how many times a gate may refuse a version before it escalates", errors)
+    kinds = contract.get("decision_kinds") or {}
+    for name, node in nodes.items():
+        outs = node.get("outcomes") or {}
+        pr = (node.get("forge") or {}).get("action") == "open_pr"
+        g = gates.get(name) or {}
+        signs = node.get("type") == "gate" and g.get("signs") and g.get("blocking")  # a blocking gate signing papers
+        back = outs.get("revise") or outs.get("findings")  # the build lane's gates send back as findings
+        if (pr or signs) and back not in nodes:
+            fail(f"{name}: outcome revise must name the step that produces its papers (#206)", errors)
+        if signs and "findings" not in outs:
+            k = g.get("escalation")
+            if not (kinds.get(k) or {}).get("escalation"):
+                fail(f"gate {name}: escalation must name an escalation decision kind (gate_rounds)", errors)
     for key, dp in steps.items():
         if dp.get("outcome") not in ((nodes.get(dp.get("node")) or {}).get("outcomes") or {}):
             fail(f"step drop {key!r} → {dp.get('node')}/{dp.get('outcome')} is not a workflow outcome", errors)

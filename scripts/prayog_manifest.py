@@ -1585,7 +1585,103 @@ def gate_drops(gate: str, iid: str, kind: str, repo: Path,
                               f"nothing is dropped for it")
             elif (repo / rel).exists():
                 drops.append(rel)
+    drops += [r for r in send_back_drops(gate, iid, kind, repo, instance) if r not in drops]
     return sorted(dict.fromkeys(drops)), refuse
+
+
+# ------------------------------------------------------------------ send-back (#206 rules 1-2)
+def send_back_name(gate: str, at: dict | None = None) -> str:
+    """The record's name for a gate and instance: `prd`, `contract-CTR-02`, `task-TSK-W1-01`, `wave-W2`."""
+    at = at or {}
+    if at.get("contract"):
+        return f"{gate}-{at['contract']}"
+    if at.get("task"):
+        return f"{gate}-{at['task']}"
+    if at.get("wave"):
+        return f"{gate}-W{at['wave']}"
+    return gate
+
+
+def send_back_path(repo: Path, iid: str, gate: str, at: dict | None = None) -> Path:
+    tpl = str(contract()["artifacts"]["send-back"]["path"])
+    return repo / tpl.replace("{id}", iid).replace("{gate}", send_back_name(gate, at))
+
+
+def send_back_gate(name: str) -> str | None:
+    """The gate a record's name belongs to (the longest gate id it starts with)."""
+    hits = [g for g in gates() if name == g or name.startswith(g + "-")]
+    return max(hits, key=len) if hits else None
+
+
+def send_back_drops(gate: str, iid: str, kind: str, repo: Path, instance: dict | None = None) -> list[str]:
+    """A passing gate drops its own send-back record, and any left by a gate before it on the kind's path."""
+    import graph
+    before = set(graph.ancestors(contract()["kind_graphs"].get(kind), gate)) if gate in kind_path(kind) else set()
+    own = send_back_name(gate, instance)
+    out = []
+    for rel in artifact_files("send-back", iid, repo):
+        name = Path(rel).stem
+        g = send_back_gate(name)
+        if name == own or (not instance and name == gate) or g in before:
+            out.append(rel)
+    return out
+
+
+def pr_step(gate: str) -> str | None:
+    """The pull request step whose pass is the gate, or a review whose pass is the gate (a task's pull request
+    opens before its review)."""
+    nodes = contract()["nodes"]
+    nxt = lambda n: ((nodes.get(n) or {}).get("outcomes") or {}).get("pass")  # noqa: E731
+    return next((n for n, s in nodes.items() if (s.get("forge") or {}).get("action") == "open_pr"
+                 and gate in (nxt(n), nxt(nxt(n)))), None)
+
+
+def send_back_route(kind: str, gate: str, at_stage: str) -> tuple[str | None, str | None]:
+    """(producer, review) a send-back returns to: the producer is the `revise` outcome of the pull request step
+    (`at: pr`) or of the gate (`at: gate`); the review is the last review block between them on the kind's graph."""
+    import graph
+    node = pr_step(gate) if at_stage == "pr" else gate
+    producer = ((contract()["nodes"].get(node) or {}).get("outcomes") or {}).get("revise") if node else None
+    if not producer:
+        return None, None
+    order = [graph.node_name(b) for b in graph.flat(contract()["kind_graphs"].get(kind) or [])]
+    blocks = {graph.node_name(b): b for b in graph.flat(contract()["kind_graphs"].get(kind) or [])}
+    if producer not in order or gate not in order:
+        return producer, None
+    between = order[order.index(producer) + 1:order.index(gate)]
+    review = next((n for n in reversed(between) if (blocks.get(n) or {}).get("block") == "review"), None)
+    return producer, review
+
+
+def file_digest(path: Path | None) -> str:
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path and path.is_file() else ""
+
+
+def send_back_state(kind: str, gate: str, iid: str, repo: Path, at: dict | None = None) -> dict | None:
+    """Where a gate's send-back stands: None with no record; else the last round, `pending` (`work`: the
+    producer has not revised since; `review`: the review has not re-run since; None: back at the gate),
+    the refusals so far, the cap (defaults.gate_rounds, +1 once the owner extends) and the escalation."""
+    import check
+    path = send_back_path(repo, iid, gate, at)
+    if not path.is_file():
+        return None
+    m = artifact_doc(path)
+    rounds = [r for r in m.get("rounds") or [] if isinstance(r, dict)]
+    if not rounds:
+        return None
+    last = rounds[-1]
+    esc = m.get("escalation") if isinstance(m.get("escalation"), dict) else None
+    cap = int(contract()["gate_rounds"]) + (1 if esc and esc.get("decision") == "extend" else 0)
+    hp = lambda node: check.handoff_path(node, iid, repo, at or {})[0] if node else None  # noqa: E731
+    pending = None
+    if last.get("work") and file_digest(hp(last["work"])) == last.get("work-digest"):
+        pending = "work"
+    elif last.get("review") and last.get("review-digest") and \
+            file_digest(hp(last["review"])) == last.get("review-digest"):
+        pending = "review"
+    return {"path": path, "last": last, "pending": pending, "cap": cap, "escalation": esc,
+            "refusals": sum(1 for r in rounds if r.get("at") == "gate"), "rounds": len(rounds)}
 
 
 def _item_folder(tpl: str) -> str | None:

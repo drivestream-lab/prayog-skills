@@ -36,6 +36,15 @@ gate**. Looking at papers happens on the branch before you run this skill.
    that path does not invoke this skill. This skill remains human-confirm.
 6. Tool-neutral Forge tooling (`gh`, REST, …) — examples only.
 7. Check the item's `hold` label at the start and again before opening or updating the pull request; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
+8. **Hold, don't kill.** The person (or agent) authorizing the pull request
+   may decline it for a reason the papers can fix: record the hold —
+   `python3 prayog-skills/scripts/send_back.py <gate> {id} --at pr --reason
+   "<why>" [--finding "<row: what fails>"]` (plus `--contract`, `--task` or
+   `--wave` for an instance) — commit it, and stop. The work goes back to
+   the producer of the papers (the step's `revise` outcome); the frontier
+   shows `/<producer> — revise: held at the pull request`, then the review
+   again, then this step. A hold counts against the lane's review loop.
+   `failed` (stop the item) is never a hold.
 
 ## Inputs
 
@@ -51,7 +60,9 @@ gate**. Looking at papers happens on the branch before you run this skill.
 
 ## Process
 
-1. Validate `handoff.forge` against pin `requires` and label policy.
+1. Validate `handoff.forge` against pin `requires` and label policy. Ask
+   for the authorization: open, **hold** (NON-NEGOTIABLE 8: the reason goes
+   in the send-back record) or stop the item.
 2. Ensure branch exists / matches readiness (without inventing policy).
    For `task-pr-action`, `closeout-pr-action` and `integrate-pr-action`,
    require `head_ref` and `base_ref` from the handoff: the task branch

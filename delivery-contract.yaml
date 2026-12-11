@@ -374,6 +374,7 @@ decision_kinds:
   plan-escalation:     { lane: plan, owner: tech-lead, ask: always, escalation: true, mention: release-decider }
   wave-escalation:     { lane: integrate, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   spec-escalation:  { lane: spec, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
+  ux-escalation:    { lane: ux, owner: product-manager, ask: always, escalation: true, mention: design-decider }
   user-visible:     { lane: pm, owner: product-manager, ask: on-fail }
   scope:            { lane: pm, owner: product-manager, ask: on-fail }
   interface:        { lane: spec, owner: tech-lead, ask: on-fail }
@@ -555,6 +556,7 @@ gates:
     enforced_by: policy-gate
     labels: true
     profiles: [meta-pm]
+    escalation: prd-escalation   # a refusal past gate_rounds is this kind's question to its owner
   spec:
     class: design
     decider: design-decider
@@ -568,6 +570,7 @@ gates:
     enforced_by: policy-gate
     labels: true
     profiles: [app]
+    escalation: spec-escalation   # a refusal past gate_rounds is this kind's question to its owner
   # The task gate: one task pull request into the feature branch (or into
   # the integration branch on a shortcut). Its rule is the repo's task gate
   # level (task_gates); no decider signs it.
@@ -709,6 +712,7 @@ gates:
     enforced_by: policy-gate
     labels: true
     profiles: [meta-pm]
+    escalation: solution-escalation   # a refusal past gate_rounds is this kind's question to its owner
   contract:
     class: design
     decider: design-decider
@@ -722,6 +726,7 @@ gates:
     enforced_by: policy-gate
     labels: true
     profiles: [app]
+    escalation: contract-escalation   # a refusal past gate_rounds is this kind's question to its owner
   plan:
     class: release
     decider: release-decider
@@ -734,6 +739,7 @@ gates:
     enforced_by: policy-gate
     labels: true
     profiles: [meta-pm]
+    escalation: plan-escalation   # a refusal past gate_rounds is this kind's question to its owner
   ux:
     class: design
     decider: design-decider
@@ -746,6 +752,7 @@ gates:
     enforced_by: policy-gate
     labels: true
     profiles: [meta-pm]
+    escalation: ux-escalation   # a refusal past gate_rounds is this kind's question to its owner
 
 kind_flows:
   initiative:     { flow: feature, integrate_decider: release-decider, done_at: closure }
@@ -1141,6 +1148,15 @@ artifacts:
     path: docs/impact/{id}-questions.md
     lifecycle: walk-time
     drop-at: solution
+  # #206: a gate's send-back record — the pull request authorizer's holds (`at: pr`)
+  # and the signer's refusals (`at: gate`), each with its reason, for one gate (and
+  # instance: `{gate}` is `contract-CTR-02`, `task-TSK-W1-01`, `wave-W2`). Written
+  # by send_back.py in the gate's repo; dropped when that gate passes.
+  send-back:
+    role: any
+    path: docs/send-back/{id}/{gate}.md
+    lifecycle: walk-time
+    drop-at: own-gate
   solution-questions:
     role: meta
     path: docs/solution/{id}-questions.md
@@ -1263,6 +1279,8 @@ stamp:
     review-ux: judge
 
 records:
+  send-back: [item, gate, rounds]
+  send-back-round: [at, round, reason, findings, work, work-digest, review, review-digest, actor, actor-type, time]
   attestation:
     # A fenced ```yaml block whose top key is `attestation:`, in an Approve
     # review body or a pull-request comment (a COMMENTED review body does not
@@ -1347,6 +1365,11 @@ records:
     fields: [skill, skill-version, kind, repo, model, first-pass, fix-rounds, question-rounds, stale, escaped-defect]
 
 defaults:
+  # #206: a gate that signs papers may refuse a version and send it back (outcome
+  # `revise`, recorded with send_back.py) this many times; the next refusal is
+  # the owner's escalation question (the gate's `escalation` kind): extend once,
+  # accept (sign with the findings as callouts) or stop. `failed` stops the item.
+  gate_rounds: 2
   # A failing step is retried at most max-attempts times (per step, per
   # item). Author-judge loops declare their own `loop` on the node.
   max-attempts: 3
@@ -1667,6 +1690,7 @@ steps:
       requires: [title]
     outcomes:
       pass: prd
+      revise: write-prd
       failed: stop
 
   prd:
@@ -1675,6 +1699,7 @@ steps:
       sync_board: required
     outcomes:
       pass: ground-prd
+      revise: write-prd
       failed: stop
 
   ground-prd:
@@ -1757,6 +1782,7 @@ steps:
       requires: [title]
     outcomes:
       pass: spec
+      revise: write-spec
       failed: stop
 
   spec:
@@ -1765,6 +1791,7 @@ steps:
       sync_board: required
     outcomes:
       pass: build-task
+      revise: write-spec
       failed: stop
 
   # build lane: one task on its task branch `{kind}/{id}-{task}`. On a
@@ -1800,6 +1827,7 @@ steps:
       requires: [title, head_ref, base_ref]
     outcomes:
       pass: review-change
+      revise: build-task
       failed: stop
 
   # helper: guides a reviewer (person or agent) through the task PR; the
@@ -1877,6 +1905,7 @@ steps:
       requires: [title, head_ref, base_ref]
     outcomes:
       pass: wave
+      revise: close-wave
       failed: stop
 
   # passes on the closeout merge (wave_signoff none), on wave/accepted
@@ -1906,6 +1935,7 @@ steps:
       requires: [title, head_ref, base_ref]
     outcomes:
       pass: integrate
+      revise: close-wave
       failed: stop
 
   integrate:
@@ -2044,6 +2074,7 @@ steps:
       requires: [title]
     outcomes:
       pass: solution
+      revise: write-solution
       failed: stop
   solution:
     type: gate   # check: scripts/check.py solution <id>
@@ -2052,6 +2083,7 @@ steps:
     outcomes:
       pass: write-contract
       skipped: ground-prd
+      revise: write-solution
       failed: stop
   write-contract:
     type: skill
@@ -2096,6 +2128,7 @@ steps:
       requires: [title]
     outcomes:
       pass: contract
+      revise: write-contract
       failed: stop
   contract:
     type: gate   # check: scripts/check.py contract <id>
@@ -2104,6 +2137,7 @@ steps:
     outcomes:
       pass: ground-prd
       skipped: ground-prd
+      revise: write-contract
       failed: stop
   plan-build:
     type: skill
@@ -2148,6 +2182,7 @@ steps:
       requires: [title]
     outcomes:
       pass: plan
+      revise: plan-build
       failed: stop
   plan:
     type: gate   # check: scripts/check.py plan <id>
@@ -2156,6 +2191,7 @@ steps:
     outcomes:
       pass: build-task
       skipped: build-task
+      revise: plan-build
       failed: stop
   correct-course:
     type: skill
@@ -2193,5 +2229,6 @@ steps:
     outcomes:
       pass: write-contract
       skipped: write-contract
+      revise: design-ux
       failed: stop
 
