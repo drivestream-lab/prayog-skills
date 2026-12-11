@@ -653,6 +653,12 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
                                  contract.get("conditions") or {}, contract.get("sources") or {}):
             fail(f"kind {_kind}: {e}", errors)
     """Lanes reuse roles; ownership stays inside lanes; workflow and lock agree."""
+    for _step, _n in (contract.get("steps") or {}).items():  # references/sources.md
+        for _c in (_n or {}).get("consumes") or []:
+            if not isinstance(_c, dict) or _c.get("artifact") not in (contract.get("artifacts") or {}) \
+                    or not isinstance(_c.get("mandatory"), bool):
+                fail(f"steps.{_step}.consumes: {_c!r} is not {{artifact: <a contract artifact>, mandatory: bool}}",
+                     errors)
     roles = set((contract.get("roles") or {}).get("core") or []) | set((contract.get("roles") or {}).get("optional") or [])
     lanes = contract.get("lanes") or {}
     want_lanes = {"pm", "spec", "build", "integrate", "ops", "solution", "contract", "plan", "ux"}

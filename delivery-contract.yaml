@@ -1930,6 +1930,7 @@ steps:
     needs: code-access
     forge:
       commit_workspace: required
+    consumes: [{artifact: prd, mandatory: true}]   # upstream inputs (references/sources.md)
     produces: [impact, impact-questions]
     outcomes:
       pass: write-solution
@@ -1944,6 +1945,7 @@ steps:
     dispatch: manual
     forge:
       commit_workspace: required
+    consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: ledger, mandatory: false}]   # upstream inputs (references/sources.md)
     produces: [solution]
     outcomes:
       pass: review-solution
@@ -1956,6 +1958,7 @@ steps:
     lane: solution
     profile: meta-pm
     dispatch: manual
+    consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: solution, mandatory: true}]   # upstream inputs (references/sources.md)
     produces: [solution-review]
     forge:
       commit_workspace: optional
@@ -1995,6 +1998,7 @@ steps:
     dispatch: manual
     forge:
       commit_workspace: required
+    consumes: [{artifact: solution, mandatory: true}, {artifact: prd, mandatory: false}]   # upstream inputs (references/sources.md)
     produces: [contract]
     outcomes:
       pass: review-contract
@@ -2007,6 +2011,7 @@ steps:
     lane: contract
     profile: app
     dispatch: manual
+    consumes: [{artifact: contract, mandatory: true}, {artifact: solution, mandatory: true}]   # upstream inputs (references/sources.md)
     produces: [contract-review]
     forge:
       commit_workspace: optional
@@ -2045,6 +2050,7 @@ steps:
     dispatch: manual
     forge:
       commit_workspace: required
+    consumes: [{artifact: solution, mandatory: true}, {artifact: work-manifest, mandatory: true}]   # upstream inputs (references/sources.md)
     produces: [plan]
     outcomes:
       pass: plan-pr-action

@@ -1815,6 +1815,12 @@
         "impact-questions"
       ],
       "needs": "code-access",
+      "consumes": [
+        {
+          "artifact": "prd",
+          "mandatory": true
+        }
+      ],
       "forge": {
         "commit_workspace": "required"
       }
@@ -1832,6 +1838,20 @@
       "validator": "solution_lint.py",
       "produces": [
         "solution"
+      ],
+      "consumes": [
+        {
+          "artifact": "prd",
+          "mandatory": true
+        },
+        {
+          "artifact": "impact",
+          "mandatory": true
+        },
+        {
+          "artifact": "ledger",
+          "mandatory": false
+        }
       ],
       "forge": {
         "commit_workspace": "required"
@@ -1856,6 +1876,20 @@
       "validator": "solution_review_lint.py",
       "produces": [
         "solution-review"
+      ],
+      "consumes": [
+        {
+          "artifact": "prd",
+          "mandatory": true
+        },
+        {
+          "artifact": "impact",
+          "mandatory": true
+        },
+        {
+          "artifact": "solution",
+          "mandatory": true
+        }
       ],
       "forge": {
         "commit_workspace": "optional"
@@ -1911,6 +1945,16 @@
       "produces": [
         "contract"
       ],
+      "consumes": [
+        {
+          "artifact": "solution",
+          "mandatory": true
+        },
+        {
+          "artifact": "prd",
+          "mandatory": false
+        }
+      ],
       "forge": {
         "commit_workspace": "required"
       }
@@ -1933,6 +1977,16 @@
       "validator": "contract_review_lint.py",
       "produces": [
         "contract-review"
+      ],
+      "consumes": [
+        {
+          "artifact": "contract",
+          "mandatory": true
+        },
+        {
+          "artifact": "solution",
+          "mandatory": true
+        }
       ],
       "forge": {
         "commit_workspace": "optional"
@@ -1986,6 +2040,16 @@
       "validator": "plan_lint.py",
       "produces": [
         "plan"
+      ],
+      "consumes": [
+        {
+          "artifact": "solution",
+          "mandatory": true
+        },
+        {
+          "artifact": "work-manifest",
+          "mandatory": true
+        }
       ],
       "forge": {
         "commit_workspace": "required"

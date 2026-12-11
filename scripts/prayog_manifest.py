@@ -1606,16 +1606,132 @@ def gate_main(argv: list[str], script: str, doc: str) -> int:
             import inspect
             per = instance and "instance" in inspect.signature(mod.gate).parameters
             refuse += mod.gate(iid, kind, repo, gate, instance=instance) if per else mod.gate(iid, kind, repo, gate)
+            source_risks, unsigned = gate_source_risks(gate, iid, repo, instance)  # references/sources.md
+            refuse += unsigned
             drops, unconfined = gate_drops(gate, iid, kind, repo, instance)
             refuse += unconfined
         for r in refuse:
             print(f"REFUSE  {r}")
         for d in drops if not refuse else []:
             print(f"drop: {d}")
-        for r in (mod.accepted_risks(iid, kind, repo, gate) if kind and hasattr(mod, "accepted_risks") else []):
+        for r in (mod.accepted_risks(iid, kind, repo, gate) if kind and hasattr(mod, "accepted_risks") else []) \
+                + (source_risks if kind and (instance or not key) else []):
             print(f"ACCEPTED RISK  {r} — signing this gate accepts it")
         print(f"{'FAIL' if refuse else 'PASS'}  {gate} gate")
         return 1 if refuse else 0
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+# --- sources and callouts (references/sources.md) ---------------------------
+
+SOURCE_STATUSES = ("signed", "unsigned", "stale", "partial", "missing")
+
+
+def _git_out(repo: Path, *a: str) -> str | None:
+    import subprocess
+    r = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def source_repo(here: Path, name: str | None) -> Path:
+    """The checkout a source lives in: this repo, or a clone beside it."""
+    n = str(name or "").split("/")[-1]
+    return here if not n or n == here.name else here.parent / n
+
+
+def source_status(here: Path, src: dict) -> tuple[str | None, str | None]:
+    """(the status git shows for a source row, a problem reading it). None status: not computable."""
+    repo = source_repo(here, src.get("repo"))
+    path, commit = str(src.get("path") or ""), str(src.get("commit") or "")
+    if not (repo / ".git").exists():
+        return None, f"{src.get('repo')} is not cloned beside {here.name}"
+    at = _git_out(repo, "rev-parse", "-q", "--verify", f"{commit}:{path}") if commit else None
+    if not at:
+        return None, f"{path} is not in {repo.name} at {commit[:12] or '(no commit)'}"
+    on = _git_out(repo, "rev-parse", "-q", "--verify", f"{integration_ref(repo)}:{path}")
+    return ("unsigned" if not on else "signed" if on == at else "stale"), None
+
+
+def signing_gate(art: str) -> str | None:
+    """The gate that signs an artifact (contract gates.<gate>.signs)."""
+    return next((g for g, v in contract()["gates"].items() if art in (v.get("signs") or [])), None)
+
+
+def same_gate(art: str, node: str) -> bool:
+    """An upstream signed by the same gate as this step's own papers (the impact map with the solution): being
+    unsigned while the lane is in flight is how it should be, not a risk."""
+    mine = {signing_gate(a) for a in (contract()["nodes"].get(node) or {}).get("produces") or []} - {None}
+    return signing_gate(art) in mine
+
+
+def check_sources(m: dict, node: str, here: Path, iid: str) -> list[str]:
+    """The step's upstream as its manifest records it, against the contract's `consumes` for the step."""
+    consumes = (contract()["nodes"].get(node) or {}).get("consumes") or []
+    if not consumes:
+        return []
+    errs: list[str] = []
+    rows = [s for s in m.get("sources") or [] if isinstance(s, dict)]
+    called = {str(c.get("source")) for c in m.get("callouts") or [] if isinstance(c, dict) and c.get("what")}
+    arts = contract()["artifacts"]
+    for need in consumes:
+        art = need["artifact"]
+        mine = [s for s in rows if s.get("artifact") == art]
+        present = [s for s in mine if s.get("status") != "missing"]
+        if need.get("mandatory") and not present:
+            errs.append(f"missing-source: {art} is the basis of {node} — without it there is nothing to trace to "
+                        f"(record it in sources, read at its commit)")
+        elif not mine:
+            errs.append(f"unstated-source: {art} (optional) is not in sources — list it, with status missing and a "
+                        f"callout when it is not there")
+    for s in rows:
+        art, st = s.get("artifact"), s.get("status")
+        if art not in arts:
+            errs.append(f"bad-source: {art!r} is not a contract artifact")
+            continue
+        if st not in SOURCE_STATUSES:
+            errs.append(f"bad-source: {art} status {st!r} is not one of {', '.join(SOURCE_STATUSES)}")
+            continue
+        if st != "signed" and str(art) not in called and not (st == "unsigned" and same_gate(str(art), node)):
+            errs.append(f"uncalled-out: {art} is {st} — say what that means for this artifact (callouts)")
+        if st == "missing":
+            continue
+        if not _template_regex(str(arts[art]["path"]), iid).fullmatch(str(s.get("path") or "")):
+            errs.append(f"wrong-source-path: {art} lives at {arts[art]['path']}, not {s.get('path')!r}")
+            continue
+        got, problem = source_status(here, s)
+        if problem:
+            errs.append(f"unread-source: {art}: {problem}")
+        elif st != "partial" and got != st:
+            errs.append(f"wrong-source-status: {art} is recorded {st}, git shows {got}")
+    return errs
+
+
+def gate_source_risks(gate: str, iid: str, repo: Path, instance: dict | None = None) -> tuple[list[str], list[str]]:
+    """(callouts of the papers a gate signs — accepted by signing, refusals: a mandatory upstream still not
+    signed). Recomputed at signing time; papers without sources add nothing."""
+    risks, refuse = [], []
+    c = contract()
+    producers = {a: n for n, v in c["nodes"].items() for a in (v.get("produces") or [])}
+    for art in (c["gates"].get(gate) or {}).get("signs") or []:
+        for rel in artifact_files(art, iid, repo):
+            if instance and "{contract}" in str(c["artifacts"][art]["path"]) and \
+                    not _instance_match(str(c["artifacts"][art]["path"]), rel, iid, instance):
+                continue
+            doc = artifact_doc(repo / rel)
+            mandatory = {x["artifact"] for x in (c["nodes"].get(producers.get(art, "")) or {}).get("consumes") or []
+                         if x.get("mandatory")}
+            for co in doc.get("callouts") or []:
+                if isinstance(co, dict) and co.get("what"):
+                    risks.append(f"{rel}: {co.get('source')} — {co['what']}"
+                                 + (f" ({co['effect']})" if co.get("effect") else ""))
+            for s in doc.get("sources") or []:
+                if not isinstance(s, dict) or s.get("artifact") not in mandatory or s.get("status") == "missing" \
+                        or signing_gate(str(s.get("artifact"))) == gate:  # signed by this very gate
+                    continue
+                got, _ = source_status(repo, s)
+                if got in ("unsigned", None):
+                    refuse.append(f"unsigned-upstream: {rel} was made from {s.get('artifact')} that is not signed "
+                                  f"({s.get('path')} in {s.get('repo')}) — sign it first, then this gate")
+    return risks, refuse
