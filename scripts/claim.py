@@ -10,7 +10,8 @@ claim when the step passes. A claim is recorded in the repo's git config
 (`prayog.claim.<id>.<step>`), the checkout the step runs in; the claimer is the
 session's identity (git user.name), never typed.
 
-  claim.py write-spec            claim it (refused, naming the holder, if someone else has it)
+  claim.py write-spec            claim it (refused, naming the holder, if someone else has it; a person
+                                 takes over a claim held by their own agent)
   claim.py write-spec --release  release your claim (or a stale one)
   claim.py write-spec --who      print who holds it
   claim.py write-contract --contract CTR-01   a contract step names its contract (its branch is per contract)
@@ -53,13 +54,21 @@ def me(repo: Path) -> str:
     return f"{st['actor']} for {st['on-behalf-of']}" if st["actor-type"] == "agent" else st["actor"]
 
 
+def own_agent(holder_: str, person: str) -> bool:
+    """The holder is an agent working for this person (`<runtime> for <person>`)."""
+    return " for " in holder_ and holder_.rsplit(" for ", 1)[1] == person and " for " not in person
+
+
 def claim(repo: Path, iid: str, step: str, inst: str | None = None) -> tuple[bool, str]:
+    """Claim the step. A person takes over a claim their own agent holds (it works for them) in one step; any
+    other holder's claim is theirs to release."""
     who, mine = holder(repo, iid, step, inst), me(repo)
-    if who and who != mine:
+    if who and who != mine and not own_agent(who, mine):
         return False, (f"taken by {who}: /{step} for {iid} in {repo.name} — ask {who}, or release a stale claim "
                        f"with `claim.py {step} {iid} --release`")
     _git(repo, "config", key(iid, step, inst), mine)
-    return True, f"claimed /{step} for {iid} in {repo.name} ({mine})"
+    took = f" — taken over from {who}, your agent" if who and who != mine else ""
+    return True, f"claimed /{step} for {iid} in {repo.name} ({mine}){took}"
 
 
 def release(repo: Path, iid: str, step: str, inst: str | None = None) -> str:

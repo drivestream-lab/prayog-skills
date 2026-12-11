@@ -205,6 +205,11 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
     if isinstance(art_name, str) and path.suffix == ".md" and kind_:
         for e in pm.walk_time_citations(path.read_text(encoding="utf-8"), art_name, iid, kind_):
             errs.append(e)  # #206: nothing cites what is deleted before it
+    fm_ = pm.frontmatter(path.read_text(encoding="utf-8")) if path.suffix == ".md" else {}
+    if fm_.get("actor"):  # everyone who wrote the paper is in its stamp (stamp.contributor_field)
+        for who in sorted(pm.git_contributors(repo, path) - pm.stamp_people(fm_)):
+            pm._WARNINGS.append(f"uncredited-contributor: {who} committed to {path.relative_to(repo).as_posix()} but "
+                                f"its stamp does not name them — add `contributors: [{who}]` (they never sign it)")
     if pm.uncommitted(path):  # a step is done when its papers are committed; the check passes, the walk waits
         pm._WARNINGS.append(f"uncommitted: {path.relative_to(repo).as_posix()} has changes not committed — commit "
                             f"the papers; until then the step is not done")

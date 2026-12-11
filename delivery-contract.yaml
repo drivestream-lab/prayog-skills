@@ -878,6 +878,13 @@ autonomy:
     review: { '*': agent }
     verify: { '*': human }
     accept: { '*': human }
+  # Who drives a lane — runs its steps and authorizes its pull requests without
+  # asking first: a person (`human`: an agent works only when asked, and asks
+  # before it opens a pull request) or an agent (`agent`). Keyed by lane ('*'
+  # for every lane); governance `autonomy.authorize` overrides it per lane, and
+  # policy-gate refuses a pull request an agent opened in a lane a person drives.
+  # Signing is `sign`, never this: a gate signed by a person stays so.
+  authorize: { '*': human }
 
 # Receipts: every step checks the receipt of the gate before it on the item's
 # kind path — the attestation exists, its digests match, its papers were
@@ -1250,6 +1257,12 @@ stamp:
   # comes from the runtime (never n/a). Independence reads both: the person an
   # agent worked for never signs that work.
   agent_fields: [on-behalf-of, model]
+  # Everyone else who wrote part of the paper — a person who edited an agent's
+  # paper, a second person: `contributors: [login, …]`. The actor stays the one
+  # who ran the skill. check.py derives the paper's committers from git and warns
+  # when the stamp leaves one out (uncredited-contributor); independence counts
+  # every contributor: none of them signs the paper.
+  contributor_field: contributors
   # the act each skill's stamp records (manifest.vocab.act)
   acts:
     triage-item: triage
@@ -1777,7 +1790,6 @@ steps:
     type: external-action
     owner: engineering
     provider: github
-    authorization: automated
     forge:
       action: open_pr
       draft: false
@@ -1822,7 +1834,6 @@ steps:
     type: external-action
     owner: engineering
     provider: github
-    authorization: automated
     forge:
       sync_board: required
       action: open_pr
@@ -1900,7 +1911,6 @@ steps:
     type: external-action
     owner: engineering
     provider: github
-    authorization: automated
     forge:
       action: open_pr
       draft: false
@@ -1930,7 +1940,6 @@ steps:
     type: external-action
     owner: engineering
     provider: github
-    authorization: automated
     forge:
       action: open_pr
       draft: false
@@ -2069,7 +2078,6 @@ steps:
     type: external-action
     owner: engineering
     provider: github
-    authorization: automated
     forge:
       action: open_pr
       draft: false
@@ -2123,7 +2131,6 @@ steps:
     type: external-action
     owner: engineering
     provider: github
-    authorization: automated
     forge:
       action: open_pr
       draft: false
@@ -2177,7 +2184,6 @@ steps:
     type: external-action
     owner: engineering
     provider: github
-    authorization: automated
     forge:
       action: open_pr
       draft: false

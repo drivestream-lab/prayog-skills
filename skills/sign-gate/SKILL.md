@@ -267,6 +267,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 | actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
 | actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
 | on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
 | model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE

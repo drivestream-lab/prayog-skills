@@ -526,9 +526,10 @@ class Frontier:
             inst = (ctx.get("at") or {}).get("contract")
             claim = _git(repo, "config", "--get", f"prayog.claim.{self.iid}.{node}" + (f".{inst}" if inst else "")) \
                 if st == "runnable" else ""
-            e = {"state": "taken" if claim else st, "type": "step", "step": node,
-                 "lane": (self.c["nodes"].get(node) or {}).get("lane"), "repo": repo.name,
-                 "instance": self._inst({**ctx, "repo": repo}), "command": f"/{node}"}
+            lane = (self.c["nodes"].get(node) or {}).get("lane")
+            e = {"state": "taken" if claim else st, "type": "step", "step": node, "lane": lane, "repo": repo.name,
+                 "instance": self._inst({**ctx, "repo": repo}), "command": f"/{node}",
+                 "driver": pm.lane_driver(lane, repo)}
             if why:
                 e["reason"] = why
             if claim:
@@ -673,7 +674,8 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
             inst = e.get("instance") or ""
             inst = inst[len(e.get("repo", "")):].lstrip(" ·") if e.get("repo") and inst.startswith(e["repo"]) else inst
             label = _name(e) + (f" ({inst})" if inst else "")
-            tail = {"runnable": (f"signer: {e.get('who')}" if e.get("gate") else "") +
+            tail = {"runnable": (f"signer: {e.get('who')}" if e.get("gate") else
+                                 "an agent may run it" if e.get("driver") == "agent" else "") +
                                 (f"  {e['reason']}" if e.get("reason") else ""),
                     "taken": f"taken by {e.get('by')}", "blocked": e.get("reason", ""), "elsewhere": e.get("reason", ""),
                     "waiting": e.get("reason", ""), "skipped": e.get("reason", ""), "stale": e.get("reason", "")}[st]

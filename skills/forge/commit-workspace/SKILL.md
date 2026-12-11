@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 > **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
 
-Human-walker equivalent of Gateflow `ForgeClient` **commit workspace**
+Commits the workspace papers a step produced
 (`forge.action` / pin field: `commit_workspace`).
 
 ## NON-NEGOTIABLE

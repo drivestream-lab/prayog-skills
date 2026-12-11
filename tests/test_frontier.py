@@ -89,7 +89,6 @@ class Programme(unittest.TestCase):
         self.assertEqual((e["state"], e["by"]), ("taken", "nikd10x"))
 
 
-
 class Claims(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -114,9 +113,32 @@ class Claims(unittest.TestCase):
         self.claim.release(self.r, ID, "write-spec")
         self.assertIsNone(self.claim.holder(self.r, ID, "write-spec"))
 
+    def test_a_person_takes_over_their_own_agents_claim_only(self):
+        git(self.r, "config", f"prayog.claim.{ID}.build-task", "claude-code for lena")
+        self.as_("ravi")
+        ok, msg = self.claim.claim(self.r, ID, "build-task")
+        self.assertFalse(ok)  # another person's agent: theirs to release
+        self.assertIn("taken by claude-code for lena", msg)
+        self.as_("lena")
+        ok, msg = self.claim.claim(self.r, ID, "build-task")
+        self.assertTrue(ok, msg)
+        self.assertIn("taken over from claude-code for lena", msg)
+        self.assertEqual(self.claim.holder(self.r, ID, "build-task"), "lena")
+        self.assertFalse(self.claim.own_agent("lena", "claude-code for ravi"))  # an agent never takes a person's
 
-if __name__ == "__main__":
-    unittest.main()
+
+class LaneDriver(unittest.TestCase):
+    """Who drives a lane: the repo's policy.json autonomy.authorize (governance), else the contract."""
+
+    def test_governance_overrides_the_contract_per_lane(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = Path(d)
+            self.assertEqual(frontier.pm.lane_driver("spec", r), "human")  # the contract: a person drives
+            pol = r / frontier.pm.contract()["policy_json"]["path"]
+            pol.parent.mkdir(parents=True)
+            pol.write_text('{"autonomy": {"authorize": {"spec": "agent", "build": "agent"}}}')
+            self.assertEqual(frontier.pm.lane_driver("spec", r), "agent")
+            self.assertEqual(frontier.pm.lane_driver("pm", r), "human")
 
 
 class DroppedPapers(unittest.TestCase):
@@ -299,3 +321,7 @@ class FreshItem(unittest.TestCase):
             fr = frontier.Frontier(meta, ID, "initiative").run()
             runnable = [e.get("step") for e in fr["entries"] if e["state"] == "runnable"]
             self.assertEqual(runnable, ["write-outline"])
+
+
+if __name__ == "__main__":
+    unittest.main()

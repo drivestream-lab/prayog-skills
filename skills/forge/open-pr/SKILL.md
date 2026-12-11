@@ -11,7 +11,7 @@ disable-model-invocation: true
 
 > **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
 
-Human-walker equivalent of Gateflow `ForgeClient` **open/update a ready PR**
+Opens or updates a **ready pull request**
 (`forge.action: open_pr`, pin `draft: false`). This hop **asks the
 gate**. Looking at papers happens on the branch before you run this skill.
 
@@ -28,12 +28,12 @@ gate**. Looking at papers happens on the branch before you run this skill.
    (reviewable). Pin `draft: false`. Do not open a draft. This hop is the
    ask; there is no second GitHub conversion step.
 4. Apply only projection labels from policy. **Never** apply `*-lgtm`.
-5. When **you** (human) run this skill: explicit user confirmation before
-   mutate (chat yes / UI). Content skill recommendation is not authorization
-   by itself. When the pin sets `authorization: automated` on the matching
-   `external-action` (for example `spec-pr-action`), **Gateflow
-   ForgeClient** may open/update the ready PR without interactive STOP —
-   that path does not invoke this skill. This skill remains human-confirm.
+5. **Who authorizes** is the lane's driver (`autonomy.authorize` in the
+   repo's `.github/prayog/policy.json`, else the contract): `human` — a
+   person confirms before the pull request is opened or updated (chat yes /
+   UI); a content skill's recommendation is not that confirmation. `agent` —
+   the agent running the lane opens or updates it without asking. Either
+   way the pull request stays ready and unsigned: signing is `/sign-gate`.
 6. Tool-neutral Forge tooling (`gh`, REST, …) — examples only.
 7. Check the item's `hold` label at the start and again before opening or updating the pull request; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
 8. **Hold, don't kill.** The person (or agent) authorizing the pull request

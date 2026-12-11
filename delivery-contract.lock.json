@@ -636,6 +636,7 @@
     "on-behalf-of",
     "model"
   ],
+  "stamp_contributor_field": "contributors",
   "question_fields": [
     "question",
     "scenario",
@@ -2921,6 +2922,9 @@
       "accept": {
         "*": "human"
       }
+    },
+    "authorize": {
+      "*": "human"
     }
   },
   "receipts": {

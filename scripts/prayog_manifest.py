@@ -12,6 +12,7 @@ from __future__ import annotations
 import fnmatch
 import json
 import re
+import subprocess
 from functools import lru_cache
 from pathlib import Path
 
@@ -955,8 +956,25 @@ def agent_stamp_problems(fm: dict) -> list[str]:
 
 
 def stamp_people(fm: dict) -> set[str]:
-    """Who a stamp makes responsible for the work: its actor and the person an agent worked for."""
-    return {str(fm.get(k)).lower() for k in ("actor", "on-behalf-of") if fm.get(k)}
+    """Who a stamp makes responsible for the work: its actor, the person an agent worked for, and every
+    contributor (stamp.contributor_field)."""
+    out = {str(fm.get(k)).lower() for k in ("actor", "on-behalf-of") if fm.get(k)}
+    raw = fm.get(contract()["stamp_contributor_field"])
+    names = raw if isinstance(raw, list) else str(raw or "").strip().strip("[]").split(",")
+    return out | {str(n).strip().strip("'\"").lower() for n in names if str(n).strip().strip("'\"")}
+
+
+def git_contributors(repo: Path, path: Path) -> set[str]:
+    """The people git shows committed to a paper: each author's GitHub login where the email is GitHub's
+    noreply form (<id>+<login>@users.noreply.github.com), else the author name."""
+    r = subprocess.run(["git", "-C", str(repo), "log", "--format=%an%x00%ae", "--", str(path)],
+                       capture_output=True, text=True)
+    out = set()
+    for line in r.stdout.splitlines() if r.returncode == 0 else []:
+        name, _, email = line.partition("\x00")
+        login = email.split("@", 1)[0].split("+", 1)[-1] if email.endswith("@users.noreply.github.com") else ""
+        out.add((login or name).strip().lower())
+    return {x for x in out if x}
 
 
 def check_handoff(m: dict, skill: str, outcome: str | None = None) -> list[str]:
@@ -1947,6 +1965,24 @@ def item_from_branch(branch: str) -> str | None:
             break
     return best
 
+
+
+def lane_driver(lane: str | None, repo: Path | None = None) -> str:
+    """Who drives a lane — human | agent: the repo's policy.json autonomy.authorize (governance), else the
+    contract's autonomy.authorize; the lane's own key wins over '*'."""
+    rules = []
+    if repo is not None:
+        try:
+            rules.append(json.loads((repo / contract()["policy_json"]["path"]).read_text(encoding="utf-8"))
+                         .get("autonomy", {}).get("authorize") or {})
+        except (OSError, ValueError):
+            pass
+    rules.append(contract()["autonomy"].get("authorize") or {})
+    for rule in rules:
+        for key in (lane, "*"):
+            if key and key in rule:
+                return str(rule[key])
+    return "human"
 
 
 def docs_root(path: Path) -> Path:
