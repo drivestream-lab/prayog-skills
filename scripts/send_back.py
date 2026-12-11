@@ -1,4 +1,4 @@
-"""Send a version back to its producer (#206 rules 1-2): a hold at the pull request, or a refusal at the gate.
+"""Send a version back to its producer: a hold at the pull request, or a refusal at the gate.
 
 Usage:
   send_back.py <gate> <id> --at pr   --reason "<why>" [--finding "<row: what fails>"]... [instance] [--model M]

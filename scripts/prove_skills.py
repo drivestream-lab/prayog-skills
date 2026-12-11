@@ -522,7 +522,7 @@ def prove_check_stale(text: str, errors: list[str]) -> None:
 
 
 def prove_build_task(text: str, errors: list[str]) -> None:
-    """The build lane's core skill (#108, #109, #142)."""
+    """The build lane's core skill."""
     require_all("build-task", text, [
         "## Sequence", "### Read scope", "check.py build-task", "task_lint.py plan", "receipt.py spec",
         "docs/spec/{id}/tasks/{task}.md", "tests/acceptance/{id}/", "assignee", "`hold`", "single-task shortcut",
@@ -534,7 +534,7 @@ def prove_build_task(text: str, errors: list[str]) -> None:
 
 
 def prove_review_change(text: str, errors: list[str]) -> None:
-    """The build lane's review helper (#110): findings only, never one's own change."""
+    """The build lane's review helper: findings only, never one's own change."""
     require_all("review-change", text, [
         "not-independent", "Findings only", "never approves", "COMMENT", "REQ", "TCS", "task record",
         "two-axis-review", "Load only the task's context", "learnings.yaml", "human-artifact", "task/verified",
@@ -682,7 +682,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
 
 
 def prove_close_wave(text: str, errors: list[str]) -> None:
-    """close-wave (#111, #113, #119): the closeout record, its trace and actors, the closeout PR by
+    """close-wave: the closeout record, its trace and actors, the closeout PR by
     wave_signoff, the shortcut order, and the stop that mentions the owning team."""
     require_all(
         "close-wave",

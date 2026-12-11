@@ -1,4 +1,4 @@
-"""Validate a solution review (rc.9, #193): the judge's record, checked for what must not rest on its word.
+"""Validate a solution review: the judge's record, checked for what must not rest on its word.
 
 Usage: solution_review_lint.py docs/solution/{id}-review.md
 

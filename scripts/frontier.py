@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The item's frontier (rc.9, #204): what can run now, what waits and on what, what is done.
+"""The item's frontier: what can run now, what waits and on what, what is done.
 
 Usage: frontier.py [ID] [--repo DIR] [--kind KIND] [--json] [--all] [--step SKILL]
 
@@ -599,7 +599,7 @@ class Frontier:
 
 
     def sent_back(self, gid: str, repo: Path, at: dict, e: dict) -> None:
-        """#206: a hold at the pull request or a refusal at the gate sends the version back — the producer runs
+        """a hold at the pull request or a refusal at the gate sends the version back — the producer runs
         again until its papers change, then the review, then the gate; at the cap the owner decides."""
         st = pm.send_back_state(self.kind, gid, self.iid, repo, at)
         if not st:

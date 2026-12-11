@@ -1,4 +1,4 @@
-"""Validate a solution: which contracts the item changes, between which repos, in what rough order (rc.9, #193).
+"""Validate a solution: which contracts the item changes, between which repos, in what rough order.
 
 Usage: solution_lint.py docs/solution/{id}.md
 

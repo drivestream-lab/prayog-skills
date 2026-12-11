@@ -628,7 +628,7 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             if persona not in roles:
                 fail(f"lane {lane} persona {persona!r} is not a contract role", errors)
         for skill in spec.get("skills") or []:
-            # a provisioned lane is declared and off: its skills ship later (rc.9 ux → rc.11)
+            # a provisioned lane is declared and off: its skills ship later
             if skill not in skill_dirs and spec.get("status") != "provisioned":
                 fail(f"lane {lane} skill {skill!r} has no skills/**/{skill}/SKILL.md", errors)
             if skill in lane_of:
@@ -686,7 +686,7 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         signs = node.get("type") == "gate" and g.get("signs") and g.get("blocking")  # a blocking gate signing papers
         back = outs.get("revise") or outs.get("findings")  # the build lane's gates send back as findings
         if (pr or signs) and back not in nodes:
-            fail(f"{name}: outcome revise must name the step that produces its papers (#206)", errors)
+            fail(f"{name}: outcome revise must name the step that produces its papers", errors)
         if signs and "findings" not in outs:
             k = g.get("escalation")
             if not (kinds.get(k) or {}).get("escalation"):
@@ -757,21 +757,21 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     for g in (checks.get("policy-gate") or {}).get("applies_to") or []:
         if g not in gates:
             fail(f"github.policy_checks.policy-gate applies to {g!r}, not a gate", errors)
-    # escalation (#146): a loop that escalates names an escalation decision kind of its lane
+    # escalation: a loop that escalates names an escalation decision kind of its lane
     for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items():
         lp = n.get("loop") or {}
         if lp.get("on-exhausted") == "escalate":
             dk = (contract.get("decision_kinds") or {}).get(lp.get("kind")) or {}
             if not dk.get("escalation") or dk.get("lane") != n.get("lane"):
                 fail(f"workflow node {name}: loop.kind names an escalation decision kind of lane {n.get('lane')}", errors)
-    # loops (#89): every judge declares its own loop; defaults carry no max-rounds
+    # loops: every judge declares its own loop; defaults carry no max-rounds
     for lane, spec in (contract.get("lanes") or {}).items():
         j = spec.get("judge")
         if j and lane in ("pm", "spec") and not ((contract.get("steps") or workflow.get("nodes") or {}).get(j) or {}).get("loop"):
             fail(f"workflow node {j} (judge of {lane}) declares its own loop", errors)
     if "max-rounds" in (contract.get("defaults") or {}) or "max-rounds" in (workflow.get("defaults") or {}):
         fail("defaults carry no max-rounds: every author-judge loop declares its own loop", errors)
-    # handoff_from (#92): every pm / spec step names the artifact carrying its handoff
+    # handoff_from: every pm / spec step names the artifact carrying its handoff
     arts = set(contract.get("artifacts") or {})
     for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items():
         if n.get("type") == "skill" and n.get("lane") in ("pm", "spec"):

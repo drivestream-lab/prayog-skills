@@ -1,4 +1,4 @@
-"""Validate an impact map: which repos an item touches, with evidence anyone can re-check (rc.9, #192).
+"""Validate an impact map: which repos an item touches, with evidence anyone can re-check.
 
 Usage: impact_lint.py docs/impact/{id}.md
 

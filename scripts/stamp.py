@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The identity part of a stamp, from the session (#205): never typed by hand.
+"""The identity part of a stamp, from the session: never typed by hand.
 
 Usage: stamp.py [--repo DIR] [--model ID] [--json]
 

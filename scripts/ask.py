@@ -136,7 +136,7 @@ def cell(text) -> str:
 
 
 HEAD = re.compile(r"^##\s+Q(\d+)\s+of\s+(\d+)\s+[—–-]\s+(.+?)(?:\s+\(checks:\s*([^)]*)\))?\s*$", re.M)
-# rc.9 (#185): `## Q{id} — {title} · round {r}, {i} of {k} (checks: …)`
+# `## Q{id} — {title} · round {r}, {i} of {k} (checks: …)`
 ROUND_HEAD = re.compile(r"^##\s+Q(\d+)\s+[—–-]\s+(.+?)\s+·\s+round\s+(\d+),\s+(\d+)\s+of\s+(\d+)"
                         r"(?:\s+\(checks:\s*([^)]*)\))?\s*$", re.M)
 ROW = re.compile(r"^\|\s*\*\*([A-E])\*\*\s*\|(.*?)\|(.*?)\|(.*?)\|\s*$", re.M)
@@ -231,7 +231,7 @@ def main(argv: list[str]) -> int:
     n = int(resume.group(0)[4:].split()[0]) if resume else next_id(log)
     if not errs:
         errs = check(q, n, BODY + META)
-    if not errs:  # rc.9 (#185): the round never goes down; i of k counts within the round
+    if not errs:  # the round never goes down; i of k counts within the round
         logged = pm.question_blocks(log.read_text(encoding="utf-8")) if log.is_file() else []
         if resume:
             logged = [b for b in logged if b["id"] != f"Q{n}"]
@@ -255,7 +255,7 @@ def main(argv: list[str]) -> int:
         errs += pm.escalation_problems({k: str(v) for k, v in q.items() if k != "options"}, f"Q{n}",
                                        capped_loop=questions_lint.capped({"round": str(q.get("round", ""))},
                                                                          pm.loop_node(lane)))
-    if not errs:  # the escalation rule names its own finding first; then: no unrecorded answer policy (#187)
+    if not errs:  # the escalation rule names its own finding first; then: no unrecorded answer policy
         errs += pm.policy_problems({k: str(v) for k, v in q.items() if k != "options"}, f"Q{n}")
     skill = producer(log)
     head = ""

@@ -1,4 +1,4 @@
-"""Validate a contract review (rc.9, #124): the judge's record of a contract version.
+"""Validate a contract review: the judge's record of a contract version.
 
 Usage: contract_review_lint.py docs/contracts/{id}/{contract}-review.md
 

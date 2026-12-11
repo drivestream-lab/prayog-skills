@@ -33,7 +33,7 @@ Findings:
   adr                    an ADR file fails adr_lint
   bad-work-manifest      work-manifest identity or task shape
   unprovided-contract / undeclared-need / unknown-contract
-                         (rc.9) a wave's provides / needs disagree with the signed solution
+                         a wave's provides / needs disagree with the signed solution
   bad-file-action        modify/delete/inspect of a path that neither exists nor is
                          created by an earlier task (an earlier wave, or listed
                          before it in the same wave), or create of an existing
@@ -74,7 +74,7 @@ def inside(rel) -> bool:
 
 
 def contract_waves(wm: dict, own: str, repo: Path) -> list[str]:
-    """rc.9 (#195): when a signed solution names contracts for this repo (the meta clone beside it), each
+    """when a signed solution names contracts for this repo (the meta clone beside it), each
     wave declares what it `provides` and `needs` as `CTR-n@vN`; every contract this repo provides is
     provided by a wave, every one it consumes is needed by one, and nothing else is named."""
     import contract_gate

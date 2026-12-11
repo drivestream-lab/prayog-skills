@@ -173,7 +173,7 @@ def authors(pr: dict) -> set[str]:
 
 
 def unattributed(pr: dict) -> list[str]:
-    """Commits independence cannot attribute (#184, fail closed): a non-exempt commit whose git author — who
+    """Commits independence cannot attribute (fail closed): a non-exempt commit whose git author — who
     wrote it — has no GitHub login. Its author could be anyone, the signer included, so the check refuses
     instead of skipping it."""
     return [str(c.get("oid") or "?")[:12] for c in pr.get("commits") or []
@@ -249,7 +249,7 @@ def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -
         return f"uncommitted changes ({', '.join(dirty[:5])}{more}) — commit the drop and push it, then attest " \
                f"the pushed head"
     who = opts["--signer"].lower()
-    for art in pm.gates()[gate].get("signs") or []:  # independence reads the stamps too (#205)
+    for art in pm.gates()[gate].get("signs") or []:  # independence reads the stamps too
         for rel in pm.artifact_files(art, iid, repo):
             p = repo / rel
             if p.suffix == ".md" and p.is_file() and who in pm.stamp_people(pm.frontmatter(p.read_text(encoding="utf-8"))):

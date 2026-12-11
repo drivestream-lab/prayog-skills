@@ -1,4 +1,4 @@
-"""Validate a cross-repo build plan (rc.9, #121): every repo planned its own waves; this reconciles them.
+"""Validate a cross-repo build plan: every repo planned its own waves; this reconciles them.
 
 Usage: plan_lint.py docs/plan/{id}.md
 

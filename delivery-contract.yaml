@@ -108,7 +108,7 @@ blocks:
   - fork
   - stop
 
-# Graph v2 (rc.9): the conditions a kind graph may use in `when:` and the
+# Graph v2: the conditions a kind graph may use in `when:` and the
 # instance sources a `parallel` may name in `from:`. Fixed vocabularies: each is
 # computed by the engine from files (catalog, governance, artifacts, answered
 # questions); a graph that names anything else is refused when the lock is built.
@@ -121,7 +121,7 @@ sources:
   solution.contracts: {artifact: solution, field: contracts, key: id}
   impact.in: {artifact: impact, field: repos, key: repo, select: in}
 
-# Code access (rc.9, #192): where the solution lane reads the programme's code, and
+# Code access: where the solution lane reads the programme's code, and
 # what never counts as evidence. A step that `needs: code-access` names the source it
 # used; its citations are re-checked with git (impact_lint), never taken on its word.
 code_access:
@@ -173,7 +173,7 @@ branches:
   task: '{kind}/{id}-{task}'
   closeout: '{kind}/{id}-W{wave}'
   integrate: '{kind}/{id}-integrate'
-  # rc.9: the paper pull requests of the solution, plan (and ux) lanes, and one per
+  # the paper pull requests of the solution, plan (and ux) lanes, and one per
   # contract in its provider repo, so lanes and contracts in flight never share a branch
   lane: '{kind}/{id}-{lane}'
   contract_lane: '{kind}/{id}-contract-{contract}'
@@ -206,7 +206,7 @@ board:
   # issue; sync-board writes it on wave and task tickets): a re-run finds a
   # ticket by its whole marker, never by title. {key} is the ticket's key.
   marker: '<!-- prayog-board: {key} -->'
-  # rc.9 (#185): fields the board carries beside Status; launchpad creates them,
+  # fields the board carries beside Status; launchpad creates them,
   # /sync-board fills them. options_from: lanes = the contract's lane names.
   fields:
     Lane: { type: single_select, options_from: lanes }
@@ -321,7 +321,7 @@ lanes:
     personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
     skills: [commit-workspace, open-pr, sync-board, sign-gate, setup-required-checks]
 
-  # rc.9: many repos. solution decides which repos and which contracts (meta, PRD + code);
+  # many repos. solution decides which repos and which contracts (meta, PRD + code);
   # contract fixes each promise between teams (the provider repo; provider and consumers sign);
   # plan reconciles every repo's waves (meta). ux is provisioned: declared, off until its skills ship.
   solution:
@@ -818,8 +818,7 @@ task_gates:
 # verification.verified with GitHub's key). An unsigned merge, or one signed
 # by anyone else, counts (fail closed). Detecting a clean merge
 # (its tree equals a clean merge of its parents) so that other clean merges are
-# exempt too is rc.9 (prayog-skills#175); until then every other merge commit
-# counts. A Co-Authored-By trailer never makes an author: GitHub lists the git
+# exempt too is not done: every other merge commit counts. A Co-Authored-By trailer never makes an author: GitHub lists the git
 # author first in a commit's `authors`, then the trailers' co-authors, and only
 # the first counts (`not_authors`). policy_eval, attest.py, receipt.py and
 # task_gate.py apply the same rule.
@@ -946,7 +945,7 @@ governance:
   autonomy:           { scope: programme, shape: 'act-or-gate: {kind-or-*: human|agent}', default: autonomy.default, interview: ask }
   verifiers:          { scope: programme, shape: team, default: none }
   # identities apply-rulesets writes into every ruleset's bypass list and
-  # never drops (launchpad#140); each is a recorded decision. An agent
+  # never drops; each is a recorded decision. An agent
   # identity may not appear (agents.forbidden_rights).
   bypass:             { scope: programme, shape: '[{actor, type: team|repository-role|integration|org-admin, mode: always|pull-request}]', default: [] }
   # launchpad preflight: rulesets (and so every gate) are enforced only on a
@@ -1154,7 +1153,7 @@ artifacts:
     path: docs/impact/{id}-questions.md
     lifecycle: walk-time
     drop-at: solution
-  # #206: a gate's send-back record — the pull request authorizer's holds (`at: pr`)
+  # a gate's send-back record — the pull request authorizer's holds (`at: pr`)
   # and the signer's refusals (`at: gate`), each with its reason, for one gate (and
   # instance: `{gate}` is `contract-CTR-02`, `task-TSK-W1-01`, `wave-W2`). Written
   # by send_back.py in the gate's repo; dropped when that gate passes.
@@ -1248,7 +1247,7 @@ stamp:
     - actor
     - actor-type
     - model
-  # rc.9 (#205): identity comes from the session, never typed. Work an agent does
+  # identity comes from the session, never typed. Work an agent does
   # in a person's session names that person (`on-behalf-of`), and its `model`
   # comes from the runtime (never n/a). Independence reads both: the person an
   # agent worked for never signs that work.
@@ -1377,7 +1376,7 @@ records:
     fields: [skill, skill-version, kind, repo, model, first-pass, fix-rounds, question-rounds, stale, escaped-defect]
 
 defaults:
-  # #206: a gate that signs papers may refuse a version and send it back (outcome
+  # a gate that signs papers may refuse a version and send it back (outcome
   # `revise`, recorded with send_back.py) this many times; the next refusal is
   # the owner's escalation question (the gate's `escalation` kind): extend once,
   # accept (sign with the findings as callouts) or stop. `failed` stops the item.
@@ -1597,7 +1596,7 @@ github:
       permissions: { contents: read, pull-requests: read, issues: write, statuses: write }
       posts: [policy-audit]
 
-# Steps (rc.9 flow/rules split): the rules of every step and gate node — type, lane,
+# Steps: the rules of every step and gate node — type, lane,
 # profile, validator, handoff, forge actions, loop and outcomes. workflow.yaml holds the
 # flow only (kinds and their graphs); the lock merges both. Moved from workflow.yaml `nodes:`.
 steps:

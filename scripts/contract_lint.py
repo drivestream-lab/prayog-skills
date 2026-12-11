@@ -1,4 +1,4 @@
-"""Validate a contract version: the promise a provider makes to its consumers (rc.9, #124).
+"""Validate a contract version: the promise a provider makes to its consumers.
 
 Usage: contract_lint.py contracts/{id}-{contract}/v{version}/contract.md
 

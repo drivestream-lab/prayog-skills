@@ -51,7 +51,7 @@ kinds:
       - block: gate
         id: prd
         next: design
-      # rc.9: the design fork — ux (provisioned, off) beside solution; both join before contracts
+      # the design fork — ux (provisioned, off) beside solution; both join before contracts
       - block: fork
         id: design
         join: all

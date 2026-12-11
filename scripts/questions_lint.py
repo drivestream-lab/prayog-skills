@@ -42,7 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 
-# rc.9 (#185): the id is global; "i of k" counts within the round the heading names
+# the id is global; "i of k" counts within the round the heading names
 ROUND_HEAD = re.compile(r"^##\s+Q(\d+)\s+[—–-]\s+.+?\s+·\s+round\s+(\d+),\s+(\d+)\s+of\s+(\d+)\s*$", re.M)
 
 
@@ -86,7 +86,7 @@ def rounds_go_up(blocks: list[dict]) -> list[str]:
 
 
 def numbering(text: str, blocks: list[dict]) -> list[str]:
-    """One heading form (rc.9, no legacy): `## Q{id} — {title} · round {r}, {i} of {k}`."""
+    """One heading form: `## Q{id} — {title} · round {r}, {i} of {k}`."""
     other = [m.group(1) for m in re.finditer(r"^##\s+(Q\d+)\b", text, re.M)
              if not ROUND_HEAD.match(text, m.start())]
     errs = [f"bad-numbering: {q} heading must read `## Q{{id}} — {{title}} · round {{r}}, {{i}} of {{k}}` "

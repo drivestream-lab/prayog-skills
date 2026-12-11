@@ -315,7 +315,7 @@ def names_dependency(fields: dict) -> bool:
 
 def policy_problems(fields: dict, qid: str) -> list[str]:
     """`answered-by: policy` names an answer policy the owner recorded; rc.9 records none, so a policy may not
-    answer a question that holds the step (`blocks: true`) or an `ask: always` owner decision (#187)."""
+    answer a question that holds the step (`blocks: true`) or an `ask: always` owner decision."""
     if str(fields.get("answered-by") or "").strip() != "policy":
         return []
     kind = decision_kind(str(fields.get("kind") or "")) or {}
@@ -878,7 +878,7 @@ def read_scope(reads, patterns: list[str], own: str, skill: str | None = None) -
     return errs
 
 
-# rc.9: what the spec lane grounds on beside the PRD — the signed solution and impact map at meta, the contract
+# what the spec lane grounds on beside the PRD — the signed solution and impact map at meta, the contract
 # ledger, and the signed contracts (this repo's own and those it consumes, from a provider clone beside it)
 DESIGN_READS = ["../*-meta/docs/solution/{own}.md", "../*-meta/docs/impact/{own}.md",
                 "../*-meta/docs/contracts/ledger.yaml", "contracts/*", "../*/contracts/*"]
@@ -943,7 +943,7 @@ def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
 
 
 def agent_stamp_problems(fm: dict) -> list[str]:
-    """An agent's stamp names the person it worked for and its runtime model (#205; stamp.agent_fields)."""
+    """An agent's stamp names the person it worked for and its runtime model (stamp.agent_fields)."""
     errs: list[str] = []
     if str(fm.get("actor-type") or "") != "agent":
         return errs
@@ -1178,7 +1178,7 @@ def owner_decided(decision: dict | None, answered_by: dict[str, str] | None = No
     `grounding` is the PM's answer to a question a service's /ground-prd raised
     (it also names that service's `repo`). With `answered_by` ({Q: answered-by} from the
     question log), a question answered by a policy or by whoever was acting is not the
-    owner's decision (#187).
+    owner's decision.
     """
     if not isinstance(decision, dict):
         return False
@@ -1607,7 +1607,7 @@ def gate_drops(gate: str, iid: str, kind: str, repo: Path,
     return sorted(dict.fromkeys(drops)), refuse
 
 
-# ------------------------------------------------------------------ send-back (#206 rules 1-2)
+# ------------------------------------------------------------------ send-back: a version sent back to its producer
 def send_back_name(gate: str, at: dict | None = None) -> str:
     """The record's name for a gate and instance: `prd`, `contract-CTR-02`, `task-TSK-W1-01`, `wave-W2`."""
     at = at or {}
@@ -1900,7 +1900,7 @@ def gate_source_risks(gate: str, iid: str, repo: Path, instance: dict | None = N
     return risks, refuse
 
 
-# --- citations of papers deleted before the citing one (#206) ---------------
+# --- citations of papers deleted before the citing one ---------------
 
 def _drop_node(art: str) -> str | None:
     """The node at which an artifact is dropped (its drop point's node), None when it is kept."""

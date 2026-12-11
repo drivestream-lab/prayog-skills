@@ -189,7 +189,7 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
     if path is None:
         dropped = sorted({c["artifacts"][a].get("drop-at") for a in arts if c["artifacts"][a].get("drop-at")})
         passed = _passed_since(node, iid, repo, at)
-        if passed:  # #186: the papers were dropped by a gate that passed — the step is done, not missing
+        if passed:  # the papers were dropped by a gate that passed — the step is done, not missing
             return res | empty | {"verdict": "N/A", "findings": [], "next": [
                 f"N/A: {node} for {iid} is done — its papers were dropped at the {passed} gate, which passed "
                 f"(check the gate, or this step at a commit before the drop: --ref <sha>)"]}
@@ -204,7 +204,7 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
     kind_ = pm.resolve_kind(repo, iid, None)[0] or ""
     if isinstance(art_name, str) and path.suffix == ".md" and kind_:
         for e in pm.walk_time_citations(path.read_text(encoding="utf-8"), art_name, iid, kind_):
-            errs.append(e)  # #206: nothing cites what is deleted before it
+            errs.append(e)  # nothing cites what is deleted before it
     fm_ = pm.frontmatter(path.read_text(encoding="utf-8")) if path.suffix == ".md" else {}
     if fm_.get("actor"):  # everyone who wrote the paper is in its stamp (stamp.contributor_field)
         for who in sorted(pm.git_contributors(repo, path) - pm.stamp_people(fm_)):
@@ -474,7 +474,7 @@ def main(argv: list[str]) -> int:
             i = args.index(flag)
             opts[flag] = args[i + 1]
             args = args[:i] + args[i + 2:]
-    if len(args) == 1:  # the item is optional: inferred from the branch, else the only item here (#204)
+    if len(args) == 1:  # the item is optional: inferred from the branch, else the only item here
         import frontier
         found, choices = frontier.infer_item(Path(opts.get("--repo", ".")).resolve())
         if not found:
@@ -514,7 +514,7 @@ def main(argv: list[str]) -> int:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
     if r["verdict"] == "PASS" and not opts.get("--ref") and r.get("kind") != "gate":
-        import claim  # the step is done: its claim is released (#204)
+        import claim  # the step is done: its claim is released
         claim.release(live, iid, node, opts.get("--contract") or _from_branch(live, iid, "contract"))
     box = _frontier(live, iid, kind or opts.get("--kind")) if r["verdict"] == "PASS" and not opts.get("--ref") else None
     if box and r.get("kind") != "gate":  # a step's skill-to-skill hop is the frontier's job now

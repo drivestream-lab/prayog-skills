@@ -1,4 +1,4 @@
-"""Graph v2: the kind graph as a DAG (rc.9, #203).
+"""Graph v2: the kind graph as a DAG.
 
 A kind graph is a list of blocks (workflow.yaml `kinds.<kind>.graph`):
   step | review   one skill
