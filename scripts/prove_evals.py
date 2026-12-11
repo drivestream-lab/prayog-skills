@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every skill's golden and adversarial evals match the contract; references/skill-provenance.yaml names each
+"""Every skill's golden and adversarial evals match the contract; docs/skill-provenance.yaml names each
 skill's job and adopted craft."""
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ except ImportError:
 from prove_contract import EXPECTED_SKILLS, load_yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-MAPPING = ROOT / "references" / "skill-provenance.yaml"
+MAPPING = ROOT / "docs" / "skill-provenance.yaml"
 ADVERSARIAL_REQUIRED = (
     "sign-gate",
     "write-tests",
@@ -209,7 +209,7 @@ def prove_adversarial(name: str, errors: list[str]) -> None:
 
 
 def prove_mapping(errors: list[str]) -> None:
-    """references/skill-provenance.yaml: every expected skill names its job; adopted craft names its source."""
+    """docs/skill-provenance.yaml: every expected skill names its job; adopted craft names its source."""
     if not MAPPING.is_file():
         fail(f"missing {MAPPING.relative_to(ROOT)}", errors)
         return
@@ -250,7 +250,7 @@ def main() -> int:
         return 1
     print("PASS  every skill has skills/{skill}/evals/golden.yaml")
     print("PASS  golden cases match workflow produces and contract paths")
-    print("PASS  references/skill-provenance.yaml names every skill's job and adopted craft")
+    print("PASS  docs/skill-provenance.yaml names every skill's job and adopted craft")
     print("PASS  adversarial cases refuse cheats on sign-gate write-prd run-readiness ground-prd write-spec write-tests build-task review-change triage-item")
     return 0
 

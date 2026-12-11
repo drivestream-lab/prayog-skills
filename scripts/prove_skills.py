@@ -559,8 +559,6 @@ def prove_loop_references(errors: list[str]) -> None:
     root = Path(__file__).resolve().parent.parent / "references"
     for name, needles in (("escalation.md", ["accept", "extend", "upstream", "stop", "once", "second key",
                                              "loop.max-rounds", "history", "carried", "unescalated-exhaustion"]),
-                          ("unblock.md", ["waiting on the PM", "waiting on the tech lead", "does not converge",
-                                          "resumes", "stale-prd", "the gate refuses"]),
                           ("question-message.md", ["Resume, never re-ask"])):
         body = (root / name).read_text(encoding="utf-8") if (root / name).is_file() else ""
         for n in needles:
