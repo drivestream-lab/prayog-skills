@@ -235,9 +235,17 @@ class Frontier:
                 return br
         return None
 
+    def dispatch_step(self) -> str | None:
+        """The step that records the item's kind (the first step of its kind graph: triage)."""
+        first = next((b for b in graph.flat(self.c["kind_graphs"].get(self.kind) or []) if b.get("block") in ("step", "review")),
+                     None) if self.kind else None
+        return graph.node_name(first) if first else None
+
     def step_state(self, node: str, repo: Path, at: dict, contract: str | None = None) -> tuple[str, str]:
         import check
         if not (self.c["nodes"].get(node) or {}).get("handoff_from"):
+            if node == self.dispatch_step() and self.kind:
+                return "done", ""  # triage decides the item's kind; a known kind is its record
             return "runnable", ""  # a step that leaves no artifact of its own: done once a later gate is
         path, _arts, problem = check.handoff_path(node, self.iid, repo, at)
         if problem:
@@ -538,6 +546,8 @@ class Frontier:
         """A review whose outcome is not pass sends the work back (its handoff.next): the authoring step runs
         again, and the review again once the work is newer than it — never the gate on a failed review."""
         import check
+        if not (self.c["nodes"].get(node) or {}).get("handoff_from"):
+            return None  # a review block with no paper of its own (triage) sends nothing back
         path = check.handoff_path(node, self.iid, repo, at)[0]
         h = dict((pm.artifact_doc(path).get("handoff") or {}) if path else {})
         if not h or h.get("outcome") == "pass":

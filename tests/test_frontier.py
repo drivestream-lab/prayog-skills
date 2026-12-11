@@ -289,3 +289,12 @@ class WaitWording(unittest.TestCase):
             reasons = {e.get("reason") for e in fr["entries"] if e["state"] == "waiting"}
             self.assertIn("after the solution lane", reasons)
             self.assertNotIn("after design", reasons)
+
+
+class FreshItem(unittest.TestCase):
+    def test_a_triaged_item_with_no_papers_yet_offers_the_outline(self):
+        with tempfile.TemporaryDirectory() as d:
+            meta = repo(Path(d), "tst-meta", {"config/harness-tst.yaml": "x: 1\n"})
+            fr = frontier.Frontier(meta, ID, "initiative").run()
+            runnable = [e.get("step") for e in fr["entries"] if e["state"] == "runnable"]
+            self.assertEqual(runnable, ["write-outline"])
