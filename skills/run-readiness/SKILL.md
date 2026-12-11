@@ -167,7 +167,7 @@ Each row in `questions.md`:
 | scenario | when it happens |
 | example | a concrete case the PM can paste into the PRD |
 | recommendation | preferred option **and why** (not the letter alone) |
-| options | A/B/C each with text, `Pros:`, `Cons:` |
+| options | A/B/C each with its text, then its own `    - pros:` and `    - cons:` lines |
 | raiser | product-manager |
 | blocks | **true** when spec would guess a user-visible product outcome of this job; **false** for spec HOW (protocol, field names, retry, exact notice text) |
 | answer | the PM's words or the chosen option's full text; empty until answered |
@@ -186,9 +186,15 @@ Literal shape (neutral example):
 - example: <one paragraph the next candidate can carry>
 - recommendation: B — <why this option and not the others>
 - options:
-  - A: <what happens>. Pros: <one line>. Cons: <one line>.
-  - B: <what happens>. Pros: <one line>. Cons: <one line>.
-  - C: <what happens>. Pros: <one line>. Cons: <one line>.
+  - A: <what happens>
+    - pros: <one line>
+    - cons: <one line>
+  - B: <what happens>
+    - pros: <one line>
+    - cons: <one line>
+  - C: <what happens>
+    - pros: <one line>
+    - cons: <one line>
 - raiser: product-manager
 - blocks: true
 - answer: B — <the PM's words, or option B's full text>

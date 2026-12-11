@@ -181,7 +181,7 @@ def parse(text: str) -> tuple[dict, list[str]]:
 
 
 def persisted(q: dict, n: int) -> str:
-    opts = "\n".join(f"  - {o['id']}: {cell(o['text'])}. Pros: {cell(o['pros'])}. Cons: {cell(o['cons'])}."
+    opts = "\n".join(f"  - {o['id']}: {cell(o['text'])}\n    - pros: {cell(o['pros'])}\n    - cons: {cell(o['cons'])}"
                      for o in q["options"])
     blocks = str(q["blocks"]).strip() if pm.names_dependency(q) \
         else "true" if str(q["blocks"]).lower() == "true" else "false"

@@ -7,8 +7,12 @@
 - example: After 10 seconds the page shows the failure notice.
 - recommendation: B — a bound the visitor can see beats an undefined end.
 - options:
-  - A: No bound. Pros: simple. Cons: spec invents the end.
-  - B: 10 seconds then failure. Pros: one shared bound. Cons: a slow success shows as failure.
+  - A: No bound
+    - pros: simple
+    - cons: spec invents the end
+  - B: 10 seconds then failure
+    - pros: one shared bound
+    - cons: a slow success shows as failure
 - raiser: product-manager
 - blocks: true
 - kind: scope
@@ -23,9 +27,15 @@
 - example: Promote candidate 1; it keeps nothing on load.
 - recommendation: A — candidate 1 has fewer exposures and no new store.
 - options:
-  - A: Promote candidate 1. Pros: fewer exposures. Cons: slower to use.
-  - B: Promote candidate 2. Pros: quicker. Cons: a new store.
-  - C: Neither; revise. Pros: more time. Cons: delay.
+  - A: Promote candidate 1
+    - pros: fewer exposures
+    - cons: slower to use
+  - B: Promote candidate 2
+    - pros: quicker
+    - cons: a new store
+  - C: Neither; revise
+    - pros: more time
+    - cons: delay
 - raiser: product-manager
 - blocks: true
 - kind: promote

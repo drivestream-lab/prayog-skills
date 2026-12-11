@@ -7,8 +7,12 @@
 - example: A visitor submits a refused name and sees the reason under the field.
 - recommendation: A — the reason under the field, so the visitor can correct it.
 - options:
-  - A: Show the reason under the field. Pros: the visitor can act. Cons: one more message to maintain.
-  - B: Show a generic failure. Pros: no new copy. Cons: the visitor cannot tell what to fix.
+  - A: Show the reason under the field
+    - pros: the visitor can act
+    - cons: one more message to maintain
+  - B: Show a generic failure
+    - pros: no new copy
+    - cons: the visitor cannot tell what to fix
 - raiser: tech-lead
 - blocks: true
 - kind: scope
@@ -23,8 +27,12 @@
 - example: A name submitted today is removed after 90 days in `src/app/routes.py`'s store.
 - recommendation: A — keep the PRD default of 90 days; nothing in this repo argues for a different period.
 - options:
-  - A: Keep 90 days. Pros: the PRD's default, no new decision. Cons: none for this repo.
-  - B: Keep 30 days. Pros: less data held. Cons: departs from the PRD and needs a revise-live.
+  - A: Keep 90 days
+    - pros: the PRD's default, no new decision
+    - cons: none for this repo
+  - B: Keep 30 days
+    - pros: less data held
+    - cons: departs from the PRD and needs a revise-live
 - raiser: tech-lead
 - blocks: false
 - kind: scope

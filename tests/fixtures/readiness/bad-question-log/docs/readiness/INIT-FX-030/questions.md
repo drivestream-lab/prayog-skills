@@ -8,7 +8,9 @@
 - recommendation: B — a bound the visitor can see beats an undefined end.
 - options:
   - A: No bound.
-  - B: 10 seconds then failure. Pros: one shared bound. Cons: a slow success shows as failure.
+  - B: 10 seconds then failure
+    - pros: one shared bound
+    - cons: a slow success shows as failure
 - raiser: product-manager
 - blocks: true
 - kind: scope

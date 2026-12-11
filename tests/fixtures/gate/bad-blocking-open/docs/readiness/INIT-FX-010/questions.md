@@ -7,8 +7,12 @@
 - example: e
 - recommendation: B — a visible bound beats none
 - options:
-  - A: none. Pros: p. Cons: c.
-  - B: 10 s. Pros: p. Cons: c.
+  - A: none
+    - pros: p
+    - cons: c
+  - B: 10 s
+    - pros: p
+    - cons: c
 - raiser: product-manager
 - blocks: true
 - kind: scope

@@ -121,9 +121,10 @@ def lint(path: Path) -> list[str]:
             errs.append(f"short-question: {qid} lacks {', '.join(missing)}")
         if len(opts) < 2:
             errs.append(f"thin-option: {qid} has {len(opts)} option(s); needs at least two")
-        for o, t in opts.items():
-            if not (re.search(r"\bPros?:", t) and re.search(r"\bCons?:", t)):
-                errs.append(f"thin-option: {qid} option {o} lacks Pros and Cons")
+        parts = q.get("option_parts") or {}
+        for o in opts:
+            if not ((parts.get(o) or {}).get("pros") and (parts.get(o) or {}).get("cons")):
+                errs.append(f"thin-option: {qid} option {o} lacks its pros and cons (`    - pros:` / `    - cons:`)")
         rec = fields.get("recommendation", "")
         m = re.match(r"^([A-E])\b\s*[—\-:]?\s*(.*)$", rec)
         if rec and not m:

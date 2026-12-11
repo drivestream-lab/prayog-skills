@@ -590,9 +590,21 @@ def question_blocks(text: str) -> list[dict]:
         b = m.group(2)
         fields = {f.group(1).lower(): f.group(2).strip()
                   for f in re.finditer(r"^-[ \t]*([a-z_-]+):[ \t]*(.*)$", b, re.M)}
-        options = {o.group(1): o.group(2) for o in
-                   re.finditer(r"^[ \t]+-[ \t]*([A-E]):[ \t]*(.*)$", b, re.M)}
-        out.append({"id": m.group(1), "fields": fields, "options": options, "body": b})
+        options: dict[str, str] = {}
+        parts: dict[str, dict[str, str]] = {}
+        cur = None
+        for line in b.splitlines():  # `  - A: text` then its own `    - pros: …` / `    - cons: …` lines
+            o = re.match(r"^[ \t]{1,3}-[ \t]*([A-E]):[ \t]*(.*)$", line)
+            if o:
+                cur = o.group(1)
+                options[cur], parts[cur] = o.group(2).strip(), {}
+                continue
+            f = re.match(r"^[ \t]{4,}-[ \t]*(pros|cons):[ \t]*(.*)$", line)
+            if f and cur:
+                parts[cur][f.group(1)] = f.group(2).strip()
+            elif not line.startswith(" "):
+                cur = None
+        out.append({"id": m.group(1), "fields": fields, "options": options, "option_parts": parts, "body": b})
     return out
 
 

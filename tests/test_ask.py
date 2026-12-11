@@ -96,7 +96,7 @@ class AskTest(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout)
             text = log.read_text(encoding="utf-8")
             self.assertIn("## Q2 — Second · round 1, 2 of 2", text)  # rc.9 (#185): i of k within the round
-            self.assertIn("  - A: Add the prefix to the public list. Pros: one app. Cons: the prefix is public.", text)
+            self.assertIn("  - A: Add the prefix to the public list\n    - pros: one app\n    - cons: the prefix is public", text)
 
     def test_kind_must_be_one_the_lane_asks(self) -> None:
         with tempfile.TemporaryDirectory() as d:

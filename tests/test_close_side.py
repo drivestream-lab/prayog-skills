@@ -59,8 +59,12 @@ QUESTION = """
 - example: GET /suggest?q=Sh returns ["shoes", "shirts"].
 - recommendation: A — change the spec, so the signed scope stays true for every later task.
 - options:
-  - A: Reopen the spec lane. Pros: the spec stays true. Cons: one more spec round.
-  - B: Patch it in the code only. Pros: fast. Cons: the spec and the code disagree.
+  - A: Reopen the spec lane
+    - pros: the spec stays true
+    - cons: one more spec round
+  - B: Patch it in the code only
+    - pros: fast
+    - cons: the spec and the code disagree
 - raiser: software-engineer
 - blocks: true
 - kind: spec-change

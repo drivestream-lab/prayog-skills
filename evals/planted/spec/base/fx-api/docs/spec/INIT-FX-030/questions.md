@@ -7,8 +7,12 @@
 - example: The consumer receives a refusal and must show its reason.
 - recommendation: A — a typed error body, so refusals carry a reason code.
 - options:
-  - A: Typed error body. Pros: explicit reasons. Cons: one more shape to parse.
-  - B: Status code only. Pros: nothing new. Cons: refusals look alike.
+  - A: Typed error body
+    - pros: explicit reasons
+    - cons: one more shape to parse
+  - B: Status code only
+    - pros: nothing new
+    - cons: refusals look alike
 - raiser: tech-lead
 - blocks: true
 - kind: scope
@@ -23,8 +27,12 @@
 - example: Both services already share the body shape decided in spec decision SDC-02.
 - recommendation: B — tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.
 - options:
-  - A: adr-required. Pros: a second record. Cons: duplicates ADR-0001.
-  - B: tdd-only. Pros: no duplicate record. Cons: none beyond the spec entry.
+  - A: adr-required
+    - pros: a second record
+    - cons: duplicates ADR-0001
+  - B: tdd-only
+    - pros: no duplicate record
+    - cons: none beyond the spec entry
 - raiser: tech-lead
 - blocks: true
 - kind: scope

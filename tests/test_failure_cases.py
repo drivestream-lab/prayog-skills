@@ -101,8 +101,12 @@ ESCALATION = """
 - example: GET /suggest?q=sh returns ["shoes (archived)"].
 - recommendation: A — reopen the spec lane, so the signed scope stays true.
 - options:
-  - A: Reopen the spec lane. Pros: the spec stays true. Cons: one more spec round.
-  - B: Keep it as built. Pros: no change. Cons: archived names show.
+  - A: Reopen the spec lane
+    - pros: the spec stays true
+    - cons: one more spec round
+  - B: Keep it as built
+    - pros: no change
+    - cons: archived names show
 - raiser: software-engineer
 - blocks: true
 - kind: spec-change
