@@ -53,6 +53,7 @@ def build() -> dict:
         "lanes": contract["lanes"],
         "decision_kinds": contract["decision_kinds"],
         "gate_rounds": contract["defaults"]["gate_rounds"],
+        "gate_lanes": gate_lanes(contract),
         "manifest": contract["manifest"],
         "handoff": contract["handoff"],
         "stamp_fields": contract["stamp"]["fields"],
@@ -126,6 +127,22 @@ def gate_rules(contract: dict, name: str, node: dict) -> dict:
         out["skill"] = contract["close"]["skill"]
     if g.get("script"):
         out["validator"] = g["script"]
+    return out
+
+
+def gate_lanes(contract: dict) -> dict:
+    """Each gate's lane: the lane of the step that produces the papers its pull request carries (the pull
+    request step's revise outcome). policy-gate reads it to tell who drives the lane (autonomy.authorize)."""
+    steps = contract.get("steps") or {}
+    nxt = lambda n: ((steps.get(n) or {}).get("outcomes") or {}).get("pass")  # noqa: E731
+    out = {}
+    for gate in contract["gates"]:
+        pr = next((n for n, s in steps.items() if (s.get("forge") or {}).get("action") == "open_pr"
+                   and (nxt(n) == gate or (nxt(n) not in contract["gates"] and nxt(nxt(n)) == gate))), None)
+        producer = ((steps.get(pr) or {}).get("outcomes") or {}).get("revise") if pr else None
+        lane = (steps.get(producer) or {}).get("lane") if producer else None
+        if lane:
+            out[gate] = lane
     return out
 
 

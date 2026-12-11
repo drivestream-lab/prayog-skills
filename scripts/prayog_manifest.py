@@ -1651,7 +1651,7 @@ def pr_step(gate: str) -> str | None:
     nodes = contract()["nodes"]
     nxt = lambda n: ((nodes.get(n) or {}).get("outcomes") or {}).get("pass")  # noqa: E731
     return next((n for n, s in nodes.items() if (s.get("forge") or {}).get("action") == "open_pr"
-                 and gate in (nxt(n), nxt(nxt(n)))), None)
+                 and (nxt(n) == gate or (nxt(n) not in gates() and nxt(nxt(n)) == gate))), None)
 
 
 def send_back_route(kind: str, gate: str, at_stage: str) -> tuple[str | None, str | None]:
