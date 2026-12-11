@@ -2318,7 +2318,6 @@
     "contract": {
       "class": "design",
       "decider": "design-decider",
-      "consumers_sign": true,
       "instance": "contract",
       "blocking": true,
       "repo_role": "service",

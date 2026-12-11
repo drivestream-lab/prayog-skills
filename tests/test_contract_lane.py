@@ -119,21 +119,3 @@ class PerContractDrops(unittest.TestCase):
                                            {"contract": "CTR-03"}))
         self.assertFalse(pm._instance_match(tpl, "docs/contracts/INIT-A-001/CTR-02-review.md", "INIT-A-001",
                                             {"contract": "CTR-03"}))
-
-
-class LaterSigner(unittest.TestCase):
-    def test_a_later_signer_reads_the_review_the_first_signer_dropped(self):
-        import subprocess
-        import tempfile
-        import contract_gate
-        with tempfile.TemporaryDirectory() as d:
-            r = Path(d)
-            g = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a],
-                                          check=True, capture_output=True)
-            g("init", "-q")
-            (r / "docs").mkdir()
-            (r / "docs" / "review.md").write_text("the review\n")
-            g("add", "-A"); g("commit", "-qm", "review")
-            g("rm", "-q", "docs/review.md"); g("commit", "-qm", "drop")
-            self.assertEqual(contract_gate.dropped_copy(r, "docs/review.md").read_text().strip(), "the review")
-            self.assertIsNone(contract_gate.dropped_copy(r, "docs/other.md"))

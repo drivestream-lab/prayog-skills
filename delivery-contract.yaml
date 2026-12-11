@@ -668,8 +668,8 @@ gates:
 #                            otherwise (a second task moves it to feature/{id})
 #   none                     the kind builds no code
 # `done_at`: the step at which the item ticket is done.
-  # rc.9 lanes. The contract gate is one per contract, in its provider repo; the provider's
-  # design decider and every consumer repo's design decider sign it (consumers_sign).
+  # rc.9 lanes. The contract gate is one per contract, in its provider repo, signed by its
+  # decider like every gate; consumers take part through the contract review.
   solution:
     class: design
     decider: design-decider
@@ -685,7 +685,6 @@ gates:
   contract:
     class: design
     decider: design-decider
-    consumers_sign: true
     instance: contract
     blocking: true
     repo_role: service

@@ -21,8 +21,7 @@ consumers, version, breaking) into the **promise consumers build against**:
 what they call or receive, the fields, the errors, examples, and a **stub**
 they test with. Consumers never write their own fake of this repo.
 
-Only the provider writes it; every consumer's design decider signs it at the
-contract gate, so write what they need, not how this repo builds it.
+Write what consumers need, not how this repo builds it.
 
 ## Start
 

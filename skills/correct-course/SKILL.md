@@ -29,7 +29,7 @@ you are). No claim: this skill opens a question, it does not do a step.
 | What changed | Question kind → owner | What reopens |
 |---|---|---|
 | a repo the impact map missed (or included for nothing) | `impact` → tech lead (solution) | an impact amendment at meta: `/map-impact` adds the repo with evidence, the solution owner re-signs; repos in flight are untouched |
-| a contract must change (a field, a version, breaking) | `contract-scope` → the provider's tech lead | `/write-contract` in the provider repo; its consumers re-sign the contract gate |
+| a contract must change (a field, a version, breaking) | `contract-scope` → the provider's tech lead | `/write-contract` in the provider repo; the contract gate is signed again |
 | the spec cannot be built as written | `spec-change` → the repo's tech lead | the spec lane in that repo |
 | the cross-repo order no longer works | `plan-order` → the tech leads involved | `/plan-build` at meta |
 | something blocks the work | `blocked` → the kind's owner | nothing until it is answered |

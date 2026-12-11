@@ -3,9 +3,8 @@
 Usage: contract_gate.py REPO ID [--kind KIND] [--ref SHA] [--contract CTR-nn]
 
 REPO is the provider repo root (the meta clone beside it). One gate per contract the
-solution names that this repo provides. The provider's design decider and every
-consumer repo's design decider sign it (gates.contract.consumers_sign; enforced by
-policy-gate and attest.py); this script refuses what the files show.
+solution names that this repo provides, signed by the gate's decider (the contract);
+this script refuses what the files show.
 
 Refuses:
   missing-artifact      a contract this repo provides, or its review, is missing
@@ -26,24 +25,6 @@ import contract_lint  # noqa: E402
 import contract_review_lint  # noqa: E402
 import prayog_manifest as pm  # noqa: E402
 import solution_lint  # noqa: E402
-
-
-def dropped_copy(repo: Path, rel: str) -> Path | None:
-    """A paper this branch dropped (the provider signed first: consumers_sign), as it stood before the drop —
-    a later signer checks the same review the first one did. None when it was never dropped here."""
-    import subprocess
-    import tempfile
-    def git(*a: str) -> str:
-        return subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True).stdout.strip()
-    sha = git("log", "-1", "--format=%H", "--diff-filter=D", "--", rel)
-    if not sha:
-        return None
-    text = git("show", f"{sha}^:{rel}")
-    if not text:
-        return None
-    tmp = Path(tempfile.mkdtemp()) / Path(rel).name
-    tmp.write_text(text + "\n", encoding="utf-8")
-    return tmp
 
 
 def meta_clone(repo: Path, item: str) -> Path | None:
@@ -71,10 +52,7 @@ def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = No
         cid, v = env["id"], env["version"]
         path = repo / "contracts" / cid / f"v{v}" / "contract.md"
         review = repo / "docs" / "contracts" / item / f"{cid}-review.md"
-        if not review.is_file():
-            review = dropped_copy(repo, str(review.relative_to(repo))) or review
-        missing = [str(p.relative_to(repo)) if p.is_relative_to(repo) else p.name
-                   for p in (path, review) if not p.is_file()]
+        missing = [str(p.relative_to(repo)) for p in (path, review) if not p.is_file()]
         if missing:
             refuse.append(f"missing-artifact: {', '.join(missing)}")
             continue
