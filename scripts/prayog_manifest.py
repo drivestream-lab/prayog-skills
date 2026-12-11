@@ -1724,8 +1724,17 @@ def same_gate(art: str, node: str) -> bool:
     return signing_gate(art) in mine
 
 
-def check_sources(m: dict, node: str, here: Path, iid: str) -> list[str]:
-    """The step's upstream as its manifest records it, against the contract's `consumes` for the step."""
+def check_sources(m: dict, node: str, here: Path, iid: str, fm: dict | None = None) -> list[str]:
+    """The step's upstream as its manifest records it, against the contract's `consumes` for the step. A rule
+    since 3.0.0-rc.9 (stamp.since `sources`): an artifact stamped earlier gets warnings, not failures."""
+    found = _source_problems(m, node, here, iid)
+    out: list[str] = []
+    for e in found:
+        judged("sources", fm or {}, out, e)
+    return out
+
+
+def _source_problems(m: dict, node: str, here: Path, iid: str) -> list[str]:
     consumes = (contract()["nodes"].get(node) or {}).get("consumes") or []
     if not consumes:
         return []
@@ -1740,9 +1749,6 @@ def check_sources(m: dict, node: str, here: Path, iid: str) -> list[str]:
         if need.get("mandatory") and not present:
             errs.append(f"missing-source: {art} is the basis of {node} — without it there is nothing to trace to "
                         f"(record it in sources, read at its commit)")
-        elif not mine:
-            errs.append(f"unstated-source: {art} (optional) is not in sources — list it, with status missing and a "
-                        f"callout when it is not there")
     for s in rows:
         art, st = s.get("artifact"), s.get("status")
         if art not in arts:

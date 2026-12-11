@@ -99,6 +99,19 @@ Outputs (contract paths, walk-time, dropped at the spec gate):
 - **grounding-questions** → `docs/grounding/{id}/questions.md` (only when
   there are product or domain items)
 
+## Inputs
+
+| Upstream (contract `steps.ground-prd.consumes`) | Mandatory |
+|---|---|
+| `prd` (`docs/prd/{id}.md`) | yes |
+| `solution` (`docs/solution/{id}.md`) | no |
+| `contract` (`contracts/{id}-{contract}/v{version}/contract.md`) | no |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
+
 ## Sequence (every model, every runtime)
 
 Follow these steps in order. They are not advice.

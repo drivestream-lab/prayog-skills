@@ -24,8 +24,8 @@ The contract declares each step's upstream: `steps.<step>.consumes` —
 - One `sources` row per upstream artifact the step consumes — several for an
   artifact read from several repos (a work manifest per repo). `commit` is the
   commit the file was read at (`git -C <repo> rev-parse HEAD` of the checkout).
-- An optional upstream that is not there is still listed, with `status:
-  missing` and a callout: the reader sees what was looked for.
+- An optional upstream is listed when it was used; when it was looked for and
+  is not there, list it with `status: missing` and a callout.
 - `status` is one of:
 
 | Status | Means | The check computes it |

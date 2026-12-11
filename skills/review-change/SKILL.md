@@ -45,6 +45,17 @@ is not an author) and mentions that team. Otherwise say it in one line, with
 `Next: /review-change {id} {task} — by an identity that is not an author`,
 and end the run. GitHub also refuses self-approval.
 
+## Inputs
+
+| Upstream (contract `steps.review-change.consumes`) | Mandatory |
+|---|---|
+| `task-record` (`docs/spec/{id}/tasks/{task}.md`) | yes |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
+
 ## Sequence (every model, every runtime)
 
 Follow these steps in order. They are not advice.

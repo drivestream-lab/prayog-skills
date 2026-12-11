@@ -198,7 +198,8 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
         return res | empty | {"verdict": "FAIL", "findings": [_finding(
             f"missing-artifact: no {' / '.join(arts)} for {iid} in {repo.name}{hint}")]}
     errs = _lint(mod, path, gate) + _wrong_repo(path, repo)
-    errs += pm.check_sources(pm.artifact_doc(path), node, repo, iid)  # the upstream it used (references/sources.md)
+    fm = pm.frontmatter(path.read_text(encoding="utf-8")) if path.suffix == ".md" else {}
+    errs += pm.check_sources(pm.artifact_doc(path), node, repo, iid, fm)  # the upstream it used (sources.md)
     if pm.uncommitted(path):  # a step is done when its papers are committed; the check passes, the walk waits
         pm._WARNINGS.append(f"uncommitted: {path.relative_to(repo).as_posix()} has changes not committed — commit "
                             f"the papers; until then the step is not done")

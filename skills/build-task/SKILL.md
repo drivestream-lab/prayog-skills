@@ -43,6 +43,18 @@ this kind). A task is **claimed by its assignee** on the task ticket
 identity holds it, say so in one line and end the run (the assignee owns the
 task branch).
 
+## Inputs
+
+| Upstream (contract `steps.build-task.consumes`) | Mandatory |
+|---|---|
+| `work-manifest` (`docs/spec/{id}/manifest.yaml`) | yes |
+| `test-cases` (`docs/spec/{id}/test-cases.md`) | yes |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
+
 ## Sequence (every model, every runtime)
 
 Follow these steps in order. They are not advice.

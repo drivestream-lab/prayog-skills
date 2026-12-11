@@ -142,6 +142,10 @@ and never print a handoff or forge block in chat.
 5. Promote: the PM's named `n` (may differ from the recommendation).
 6. Revise-live: the service's `docs/grounding/{id}/questions.md`.
 
+Record the upstream you read (the outline, contract `steps.write-prd.consumes`)
+in the manifest's `sources`, pinned to the commit you read it at, and whatever
+was not as it should be in `callouts` — `prayog-skills/references/sources.md`.
+
 ## Outputs
 
 - **prd-candidate** → `docs/prd/{id}/{n}.md` (`n-max: 4`)

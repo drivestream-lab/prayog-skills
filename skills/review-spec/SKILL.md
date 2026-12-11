@@ -28,6 +28,18 @@ Output (contract path, walk-time, dropped at the spec gate):
 - **spec-review** → `docs/spec/{id}/review.md`, also posted on the spec pull
   request (evidence off-tree)
 
+## Inputs
+
+| Upstream (contract `steps.review-spec.consumes`) | Mandatory |
+|---|---|
+| `spec` (`docs/spec/{id}/spec.md`) | yes |
+| `test-cases` (`docs/spec/{id}/test-cases.md`) | yes |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
+
 ## Sequence (every model, every runtime)
 
 Follow these steps in order. They are not advice.

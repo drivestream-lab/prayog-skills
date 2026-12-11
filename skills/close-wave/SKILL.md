@@ -30,6 +30,17 @@ Output (contract path, walk-time, dropped by the integrate gate):
 - **closeout** → `docs/spec/{id}/closeout/W{wave}.md` (`records.closeout`:
   `repo`, `wave`, `reqs`, `tasks`, `risks`)
 
+## Inputs
+
+| Upstream (contract `steps.close-wave.consumes`) | Mandatory |
+|---|---|
+| `work-manifest` (`docs/spec/{id}/manifest.yaml`) | yes |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
+
 ## Sequence (every model, every runtime)
 
 Follow these steps in order. They are not advice.

@@ -1282,6 +1282,7 @@ stamp:
     agent-model: 3.0.0-rc.9     # an agent's stamp names its model, never n/a (#205)
     answered-by-policy: 3.0.0-rc.9  # policy never answers a blocking or ask-always question (#187)
     question-heading: 3.0.0-rc.9    # Q{id} — title · round r, i of k (#185)
+    sources: 3.0.0-rc.9             # upstream pinned in sources, not-signed ones called out (references/sources.md)
 
 records:
   attestation:
@@ -1644,6 +1645,7 @@ steps:
     type: skill
     validator: prd_lint.py   # check: scripts/check.py write-prd <id>
     handoff_from: { pass: prd-candidate, findings: prd-candidate, promoted: prd }   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: outline, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: pm
     profile: meta-pm
     dispatch: manual
@@ -1660,6 +1662,7 @@ steps:
     type: skill
     validator: readiness_lint.py   # check: scripts/check.py run-readiness <id>
     handoff_from: readiness-report   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: prd-candidate, mandatory: true}, {artifact: outline, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: pm
     profile: meta-pm
     dispatch: manual
@@ -1700,6 +1703,7 @@ steps:
     type: skill
     validator: ground_lint.py   # check: scripts/check.py ground-prd <id>
     handoff_from: grounding-report   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: prd, mandatory: true}, {artifact: solution, mandatory: false}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: spec
     profile: app
     dispatch: manual
@@ -1719,6 +1723,7 @@ steps:
     type: skill
     validator: spec_lint.py   # check: scripts/check.py write-spec <id>
     handoff_from: spec   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: grounding-report, mandatory: true}, {artifact: solution, mandatory: false}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: spec
     profile: app
     dispatch: orchestrated
@@ -1733,6 +1738,7 @@ steps:
     type: skill
     validator: tests_lint.py   # check: scripts/check.py write-tests <id>
     handoff_from: test-cases   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: spec, mandatory: true}]   # upstream inputs (references/sources.md)
     lane: spec
     profile: app
     dispatch: manual
@@ -1747,6 +1753,7 @@ steps:
     type: skill
     validator: review_lint.py   # check: scripts/check.py review-spec <id>
     handoff_from: spec-review   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: spec, mandatory: true}, {artifact: test-cases, mandatory: true}]   # upstream inputs (references/sources.md)
     lane: spec
     profile: app
     dispatch: manual
@@ -1790,6 +1797,7 @@ steps:
     type: skill
     validator: task_lint.py   # check: scripts/check.py build-task <id>
     handoff_from: task-record   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: work-manifest, mandatory: true}, {artifact: test-cases, mandatory: true}]   # upstream inputs (references/sources.md)
     lane: build
     profile: app
     dispatch: orchestrated
@@ -1822,6 +1830,7 @@ steps:
     type: skill
     validator: change_review_lint.py   # check: scripts/check.py review-change <id> --task <task>
     handoff_from: change-review
+    consumes: [{artifact: task-record, mandatory: true}]   # upstream inputs (references/sources.md)
     produces: [change-review]
     lane: build
     profile: app
@@ -1849,6 +1858,7 @@ steps:
     type: skill
     validator: closeout_lint.py   # check: scripts/check.py close-wave <id>
     handoff_from: closeout   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: work-manifest, mandatory: true}]   # upstream inputs (references/sources.md)
     lane: integrate
     profile: app
     dispatch: orchestrated

@@ -34,6 +34,19 @@ Outputs (contract paths):
 - **adr** → `{adr_dir}/adr-{nnnn}-{slug}.md` for each `adr-required`
   decision
 
+## Inputs
+
+| Upstream (contract `steps.write-spec.consumes`) | Mandatory |
+|---|---|
+| `grounding-report` (`docs/grounding/{id}/report.md`) | yes |
+| `solution` (`docs/solution/{id}.md`) | no |
+| `contract` (`contracts/{id}-{contract}/v{version}/contract.md`) | no |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
+
 ## Sequence (every model, every runtime)
 
 Follow these steps in order. They are not advice.

@@ -39,6 +39,18 @@ Two outputs, nothing else:
 Do not write `docs/prd/{id}/{n}.md` or `docs/prd/{id}.md`. Do not pick the
 winner.
 
+## Inputs
+
+| Upstream (contract `steps.run-readiness.consumes`) | Mandatory |
+|---|---|
+| `prd-candidate` (`docs/prd/{id}/{n}.md`) | yes |
+| `outline` (`docs/outline/{id}.md`) | no |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
+
 ## Sequence
 
 Follow these steps in order. They are not advice.
