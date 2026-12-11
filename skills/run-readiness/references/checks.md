@@ -1,8 +1,6 @@
 # Readiness checks
 
-Two passes per candidate. Ported from v0.5.6 `prd-quality` delivery bar
-(B1–B15) and the highest-yield `validate-requirements` checks (3, 5, 7, 11,
-S2, S3). The schema they check is `skills/write-prd/references/prd-schema.md`.
+Two passes per candidate. The schema they check is `skills/write-prd/references/prd-schema.md`.
 
 ## Rules
 

@@ -257,5 +257,4 @@ printed, verbatim (its NEXT box).
 
 ## This pin
 
-This skill owns the PRD job. Frozen v0.5.6 packages are **not** on this
-tree (they live on tag `v0.5.6`).
+This skill owns the PRD job.

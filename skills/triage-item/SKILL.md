@@ -14,7 +14,7 @@ disable-model-invocation: true
 ## Job
 
 Record **kind** and **attributes**, then follow that kind's graph in
-`workflow.yaml`. New v3 job (`from: []` in `reports/v3-skill-mapping.yaml`).
+`workflow.yaml`.
 
 Intake lives on the repo that owns the item: an **initiative** on meta,
 a daily kind on the service it was filed on. The stamp's role is the

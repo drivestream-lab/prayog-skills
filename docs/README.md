@@ -30,12 +30,11 @@ These pages never restate them.
 ## Tests
 
 ```bash
-bash scripts/prove.sh                  # every proof: contract, lock, skills, product-free prompts, community provenance
-python -m unittest discover -s tests   # what CI runs
+bash scripts/prove.sh   # what CI runs: every guard (scripts/prove_*.py), then every test
 ```
 
-Checks only gain: a new rule comes with a negative fixture and a `prove.sh`
-check. No internal test programme name (`tests/programme-terms.txt`) appears
+Checks only gain: a new rule comes with a negative fixture and a case that
+proves it fails (`tests/test_cli_cases.py`, or a test beside its lane's). No internal test programme name (`tests/programme-terms.txt`) appears
 in anything this repo ships; fixtures use neutral names.
 
 ## Extending the workflow (a step, a gate, a ticket type, a kind)

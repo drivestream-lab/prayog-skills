@@ -43,8 +43,8 @@ A skill prompt makes behaviour concrete, so model habits have no room:
 
 - Python stdlib, `json.loads` on the manifest. Exit 1 on any finding.
 - Each rule is a lookup over manifest fields, with a named finding code.
-- Each rule has a negative fixture in `tests/fixtures/` and a `prove.sh`
-  check. Checks only gain.
+- Each rule has a negative fixture in `tests/fixtures/` and a test that
+  proves it fails (`tests/test_cli_cases.py`). Checks only gain.
 - Gates (`/sign-gate`, promote, the next skill's input gate) refuse on a
   failing validator.
 

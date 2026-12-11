@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Slice 3 oracle: walking-skeleton v3 skill packages on the new tree."""
+"""Every skill package meets the bar: sections, asking procedure, references, stamps, separation."""
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
-import json
 import re
 
 try:
@@ -883,6 +883,17 @@ def main() -> int:
     if "draft: true" in open_pr:
         fail("open-pr: must not instruct draft: true", errors)
 
+    # the forge helpers are exactly the contract's forge actions; a profile lists only skills on this tree
+    lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
+    forge = {a.replace("_", "-") for a in lock.get("forge_actions") or []}
+    found = {p.name for p in (ROOT / "skills" / "forge").iterdir() if p.is_dir()}
+    for name in sorted(found ^ forge):
+        fail(f"skills/forge/{name}/ " + ("is not a contract forge action" if name in found else "is missing"), errors)
+    for prof in sorted((ROOT / "profiles").glob("*.yaml")):
+        for name in re.findall(r"(?m)^  - ([a-z][a-z0-9-]{0,39})$", prof.read_text(encoding="utf-8")):
+            if not (ROOT / "skills" / name / "SKILL.md").is_file() and \
+                    not (ROOT / "skills" / "forge" / name / "SKILL.md").is_file():
+                fail(f"profiles/{prof.name} lists {name}, which is not a skill on this tree", errors)
     meta_profile = ROOT / "profiles" / "meta-pm.yaml"
     app_profile = ROOT / "profiles" / "python-backend.yaml"
     if meta_profile.is_file():
@@ -935,7 +946,7 @@ def main() -> int:
             fail("review-learnings: must require human-artifact", errors)
 
     if errors:
-        print("FAIL  walking-skeleton v3 skill packages")
+        print("FAIL  skill packages")
         for item in errors:
             print(f"  {item}")
         return 1

@@ -3,7 +3,7 @@ name: write-outline
 description: >-
   Write an outline against the outline standard at docs/outline/{id}.md.
   Use when starting an initiative, before write-prd. One skill for a person
-  and an agent. New v3 job — no v0.5.6 package to compose.
+  and an agent.
 disable-model-invocation: true
 ---
 
@@ -14,8 +14,7 @@ disable-model-invocation: true
 ## Job
 
 Write an outline against the outline standard. Challenge the brief; do not
-copy it into headings. This is a new v3 job (`from: []` in
-`reports/v3-skill-mapping.yaml`).
+copy it into headings.
 
 **Challenge procedure:** run C1–C7 in
 [references/challenge.md](references/challenge.md) before writing any section

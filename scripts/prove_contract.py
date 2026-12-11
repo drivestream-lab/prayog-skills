@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Slice 1 oracle: v3 delivery-contract.yaml and initiative workflow.yaml."""
+"""The contract and workflow hold together: lanes, steps, gates, artifacts, ids, branches, labels."""
 
 from __future__ import annotations
 

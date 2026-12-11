@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Slice 2 oracle: golden evals for walking-skeleton skills, plus #47 mapping note."""
+"""Every skill's golden and adversarial evals match the contract; references/skill-provenance.yaml names each
+skill's job and adopted craft."""
 
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ except ImportError:
 from prove_contract import EXPECTED_SKILLS, load_yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-MAPPING = ROOT / "reports" / "v3-skill-mapping.yaml"
+MAPPING = ROOT / "references" / "skill-provenance.yaml"
 ADVERSARIAL_REQUIRED = (
     "sign-gate",
     "write-tests",
@@ -208,47 +209,23 @@ def prove_adversarial(name: str, errors: list[str]) -> None:
 
 
 def prove_mapping(errors: list[str]) -> None:
+    """references/skill-provenance.yaml: every expected skill names its job; adopted craft names its source."""
     if not MAPPING.is_file():
         fail(f"missing {MAPPING.relative_to(ROOT)}", errors)
         return
-    raw = load_yaml(MAPPING)
-    if raw.get("provisional") is not True:
-        fail("mapping must be marked provisional: true until #52 baseline exists", errors)
-    if raw.get("ticket") != 47:
-        fail("mapping ticket must be 47", errors)
-    if raw.get("eval_ticket") != 52:
-        fail("mapping eval_ticket must be 52", errors)
-    skills = raw.get("skills") or {}
-    if set(skills) != set(EXPECTED_SKILLS):
-        fail(
-            f"mapping skills mismatch extra={sorted(set(skills) - EXPECTED_SKILLS)} "
-            f"missing={sorted(EXPECTED_SKILLS - set(skills))}",
-            errors,
-        )
+    skills = load_yaml(MAPPING).get("skills") or {}
+    if set(skills) != EXPECTED_SKILLS:
+        fail(f"provenance skills mismatch extra={sorted(set(skills) - EXPECTED_SKILLS)} "
+             f"missing={sorted(EXPECTED_SKILLS - set(skills))}", errors)
     for name, entry in skills.items():
-        if not isinstance(entry, dict):
-            fail(f"mapping {name} is not a mapping", errors)
+        if not isinstance(entry, dict) or not str(entry.get("job") or "").strip():
+            fail(f"provenance {name}: names no job", errors)
             continue
-        if not entry.get("job"):
-            fail(f"mapping {name} missing job", errors)
-        if entry.get("baseline") != "unevaluated":
-            fail(f"mapping {name} baseline must be unevaluated this slice", errors)
-        sources = entry.get("from") or []
-        if not isinstance(sources, list):
-            fail(f"mapping {name}.from must be a list", errors)
-            continue
-        for source in sources:
-            if not isinstance(source, dict):
-                fail(f"mapping {name}.from item is not a mapping", errors)
-                continue
-            rel = str(source.get("path") or "")
-            if not rel:
-                fail(f"mapping {name}.from missing path", errors)
-                continue
-            if source.get("pin") != "v0.5.6":
-                fail(f"mapping {name}: frozen source {rel} must name pin v0.5.6", errors)
-            if (ROOT / rel).is_file():
-                fail(f"mapping {name}: v0.5.6 source must not remain on this tree: {rel}", errors)
+        if set(entry) - {"job", "craft"}:
+            fail(f"provenance {name}: only job and craft ({sorted(set(entry) - {'job', 'craft'})})", errors)
+        for c in entry.get("craft") or []:
+            if not all(str((c or {}).get(k) or "").strip() for k in ("id", "version", "url")):
+                fail(f"provenance {name}: craft {c!r} needs id, version and url", errors)
 
 
 def main() -> int:
@@ -267,13 +244,13 @@ def main() -> int:
         prove_adversarial(name, errors)
     prove_mapping(errors)
     if errors:
-        print("FAIL  walking-skeleton golden evals")
+        print("FAIL  skill evals")
         for item in errors:
             print(f"  {item}")
         return 1
-    print("PASS  every walking-skeleton skill has skills/{skill}/evals/golden.yaml")
+    print("PASS  every skill has skills/{skill}/evals/golden.yaml")
     print("PASS  golden cases match workflow produces and contract paths")
-    print("PASS  #47 mapping note is provisional; v0.5.6 sources are off this tree")
+    print("PASS  references/skill-provenance.yaml names every skill's job and adopted craft")
     print("PASS  adversarial cases refuse cheats on sign-gate write-prd run-readiness ground-prd write-spec write-tests build-task review-change triage-item")
     return 0
 

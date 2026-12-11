@@ -1,7 +1,6 @@
 # PRD schema (candidate and live)
 
-v3 headings with the depth of v0.5.6 `prd-think` `candidate-schema.md`, built
-on `prayog-skills/references/prompt-architecture.md`: the **prose** is for
+The PRD's headings and manifest, built on `prayog-skills/references/prompt-architecture.md`: the **prose** is for
 people; the **manifest** declares every decision; `scripts/prd_lint.py`
 validates the manifest; `/run-readiness` judges whether the prose and the
 manifest agree (H1) and whether the content is good.

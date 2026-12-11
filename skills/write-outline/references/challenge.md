@@ -1,9 +1,8 @@
 # Outline challenge (C1–C7)
 
 The brief is a **hypothesis**. Run every check before writing a section.
-Ported from v0.5.6 `prd-think` T1 (job → why now → solution vs job → actors →
-non-goals → kill assumption), plus the success-measure and adjacent-PRD checks
-the v3 walk showed were missing.
+The checks run job → why now → solution vs job → actors → non-goals → kill
+assumption, then the success measure and the adjacent PRDs.
 
 Each check ends as one of: **settled** (write it), **asked** (one question to
 the PM, then settled), or **parked** — a fact the PM cannot answer (a licence,

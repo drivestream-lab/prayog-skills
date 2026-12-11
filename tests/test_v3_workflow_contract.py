@@ -1,4 +1,4 @@
-"""Pin-root sdd-delivery/v3 workflow. Frozen v2 coverage lives in test_workflow_contract."""
+"""The workflow at the pin root: every kind's graph, its skills and their contract nodes."""
 
 from __future__ import annotations
 

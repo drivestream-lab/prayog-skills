@@ -48,7 +48,7 @@ Round 1, candidate n=1.
 - round: 1
 - applies-to: 1
 
-## Q3 — Late reply while the visitor is typing · round 1, 3 of 4
+## Q3 of 7 — Late reply while the visitor is typing
 
 - question: If the late variety arrives after the visitor has changed the entry, does it replace what they are typing?
 - scenario: The 10-second failure is on screen. The visitor starts typing a different variety. Then the API returns the name they had sent.

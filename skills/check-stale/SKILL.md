@@ -13,8 +13,7 @@ disable-model-invocation: true
 
 ## Job
 
-Report stale sign-off. Decision name: **stale-signoff**. New v3 job
-(`from: []`). Compare the attested head (the drop commit, which merges) and upstream-heads to files plus
+Report stale sign-off. Decision name: **stale-signoff**. Compare the attested head (the drop commit, which merges) and upstream-heads to files plus
 git history.
 
 ## Inputs

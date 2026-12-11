@@ -371,7 +371,6 @@ reasoning, not the document.
 
 ## This pin
 
-This skill owns readiness. Frozen v0.5.6 packages are **not** on this
-tree. Community `grilling` is optional compose: when installed, it
+This skill owns readiness. Community `grilling` is optional compose: when installed, it
 orders the questions. Red team is compose of virtual-product-factory
 `@red-team` (MIT): the five tests plus one alternative path.

@@ -1,4 +1,4 @@
-# Evals (Phase 4)
+# Evals
 
 Measures whether a lane's skills behave the same across models and runtimes,
 following [references/prompt-architecture.md](../references/prompt-architecture.md).

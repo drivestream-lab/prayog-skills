@@ -1,4 +1,4 @@
-"""Graph v2 (#203): the DAG walk equals rc.8's flattened walk on every rc.8 kind (golden), and forks work."""
+"""The kind graph as a DAG: a gate's walk, forks and joins, and the grammar the contract's graphs are checked by."""
 import sys
 import unittest
 from pathlib import Path
@@ -8,33 +8,21 @@ import graph                      # noqa: E402
 import prayog_manifest as pm      # noqa: E402
 
 
-def legacy_walk(path: list[str], gate: str, gates: set[str]) -> list[str]:
-    """rc.8's walk_steps on a flattened line, kept here as the golden reference."""
-    before = path[:path.index(gate)]
-    last = max((i for i, n in enumerate(before) if n in gates), default=-1)
-    return [n for n in before[last + 1:] if n not in gates]
+class GateWalk(unittest.TestCase):
+    """A gate's walk is exactly the steps upstream of it that no earlier gate on the way already signs."""
 
-
-def legacy_flat(blocks):
-    out = []
-    for b in blocks or []:
-        if isinstance(b, dict):
-            out.append(b)
-            out += legacy_flat(b.get("body"))
-    return out
-
-
-class GoldenRc8(unittest.TestCase):
-    def test_every_kind_and_gate_walks_as_rc8(self):
+    def test_every_kind_and_gate(self):
         gates = set(pm.gates())
         for kind, g in pm.contract()["kind_graphs"].items():
-            if any(b.get("block") == "fork" for b in graph.flat(g)):
-                continue
-            path = [b.get("skill") or b.get("id") for b in legacy_flat(g) if b.get("block") in graph.NODE_BLOCKS]
-            for gate in [n for n in path if n in gates]:
+            names = [graph.node_name(b) for b in graph.flat(g) if b.get("block") in graph.NODE_BLOCKS]
+            for gate in [n for n in names if n in gates]:
                 with self.subTest(kind=kind, gate=gate):
-                    self.assertEqual(graph.gate_walk(g, gate), legacy_walk(path, gate, gates))
-                    self.assertEqual(set(graph.ancestors(g, gate)), set(path[:path.index(gate)]))
+                    up = set(graph.ancestors(g, gate))
+                    covered = {s for e in up & gates for s in graph.ancestors(g, e)}
+                    want = {s for s in up - gates if s not in covered}
+                    walk = graph.gate_walk(g, gate)
+                    self.assertEqual(set(walk), want)
+                    self.assertEqual(len(walk), len(set(walk)))
 
 
 class Fork(unittest.TestCase):
@@ -62,9 +50,6 @@ class Fork(unittest.TestCase):
         self.assertIn("map-impact", names)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class Grammar(unittest.TestCase):
     BLOCKS = ["step", "review", "gate", "parallel", "loop", "fork", "stop"]
@@ -91,3 +76,7 @@ class Grammar(unittest.TestCase):
         for frag in ("not a declared condition", "at least two branches", "not a declared source",
                      "join is all or incremental", "needs names a parallel", "covers 'missing'", "unknown block"):
             self.assertIn(frag, e)
+
+
+if __name__ == "__main__":
+    unittest.main()

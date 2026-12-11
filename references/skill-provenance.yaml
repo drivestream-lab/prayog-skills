@@ -1,112 +1,35 @@
-# Provisional #47 mapping for walking-skeleton skills.
-# Slice 2 writes golden cases first. Keep/enhance/replace is unevaluated
-# until the v0.5.6 tag is scored on these suites. Those packages are not
-# on this tree.
-provisional: true
-ticket: 47
-eval_ticket: 52
-baseline: inventory-only
+# Where each skill's craft comes from: its job, and the open practice it adopts (id, version, url).
+# A skill with no `craft` is our own. prove_evals checks every expected skill has an entry.
 skills:
   triage-item:
     job: Record kind and attributes then dispatch the kind graph
-    baseline: unevaluated
-    from: []
   write-outline:
     job: Write an outline against the outline standard
-    baseline: unevaluated
-    from: []
   write-prd:
     job: Write the PRD by challenging the brief
-    baseline: unevaluated
-    from:
-      - id: prd-think
-        pin: v0.5.6
-        path: skills/requirements/prd-think/SKILL.md
-      - id: prd-quality
-        pin: v0.5.6
-        path: skills/requirements/prd-quality/SKILL.md
-        note: standard check inside write-prd and at the prd gate
   run-readiness:
-    job: Score PRD candidates, grill, red-team rival — PM quality on meta
-    baseline: unevaluated
-    from:
-      - id: prd-think
-        pin: v0.5.6
-        path: skills/requirements/prd-think/SKILL.md
-        note: quality bar and candidate loop; not the author
-      - id: prd-quality
-        pin: v0.5.6
-        path: skills/requirements/prd-quality/SKILL.md
+    job: "Score PRD candidates, grill, red-team rival \u2014 PM quality on meta"
   ground-prd:
     job: Map approved PRD onto this repo as-built; product questions back to PM
-    baseline: unevaluated
-    from:
-      - id: prd-codebase-map
-        pin: v0.5.6
-        path: skills/engg-reviews/prd-codebase-map/SKILL.md
-        note: no Graphify on this pin; files plus as-built if present
-      - id: post-product-questions
-        pin: v0.5.6
-        path: skills/engg-reviews/post-product-questions/SKILL.md
   write-spec:
     job: Spec, decisions (MADR 4.0 ADRs) and work-manifest from the PRD and its grounding
-    baseline: unevaluated
-    from:
-      - id: spec-draft
-        pin: v0.5.6
-        path: skills/development/spec-draft/SKILL.md
-      - id: initiative-feasibility
-        pin: v0.5.6
-        path: skills/development/initiative-feasibility/SKILL.md
-      - id: spec-technical-review
-        pin: v0.5.6
-        path: skills/development/spec-technical-review/SKILL.md
-      - id: spec-implementation-plan
-        pin: v0.5.6
-        path: skills/development/spec-implementation-plan/SKILL.md
   write-tests:
     job: Acceptance tests owned outside the coder
-    baseline: unevaluated
-    from: []
   review-spec:
     job: Judge the spec package row by row in a fresh context
-    baseline: unevaluated
-    from: []
   build-task:
     job: Build one task on its task branch and record what was built
-    baseline: unevaluated
-    from:
-      - id: pre-implement
-        pin: v0.5.6
-        path: skills/development/pre-implement/SKILL.md
-      - id: loop-spec
-        pin: v0.5.6
-        path: skills/development/loop-spec/SKILL.md
   review-change:
     job: Guide a review of a task PR against its spec, never one's own
-    baseline: unevaluated
-    from: []
   close-wave:
-    job: Close a wave with a REQ → task PR trace and leftover risk
-    baseline: unevaluated
-    from:
-      - id: ground-spec
-        pin: v0.5.6
-        path: skills/development/ground-spec/SKILL.md
+    job: "Close a wave with a REQ \u2192 task PR trace and leftover risk"
   sign-gate:
     job: Attested approval at a merge gate
-    baseline: unevaluated
-    from: []
   check-stale:
     job: Report stale sign-off
-    baseline: unevaluated
-    from: []
-  # rc.9 lanes: the craft adopted from open practice (checkpoint A, 2026-12-11)
   map-impact:
     job: Which repos a signed PRD changes, and why, from the code
-    baseline: unevaluated
-    from: []
-    craft:   # open practice adopted (not a frozen source)
+    craft:
       - id: change-impact-analysis
         version: arXiv 2501.11778
         url: https://arxiv.org/html/2501.11778v1
@@ -116,12 +39,10 @@ skills:
         url: https://www.qodo.ai/blog/the-anatomy-of-a-breaking-change/
         note: classify each link (call, event, data, library, pipeline); a declared dependency is not a use
   write-solution:
-    job: How the PRD's contracts span the repos — interface, compatibility, rollout, decisions, order
-    baseline: unevaluated
-    from: []
-    craft:   # open practice adopted (not a frozen source)
+    job: "How the PRD's contracts span the repos \u2014 interface, compatibility, rollout, decisions, order"
+    craft:
       - id: madr
-        version: "4.0"
+        version: '4.0'
         url: https://adr.github.io/madr
         note: decisions with drivers, considered options, the choice and its consequences
       - id: c4-arc42
@@ -138,18 +59,14 @@ skills:
         note: decouple deploy from release; switch on with flags once providers are live
   review-solution:
     job: Judge the impact map and solution on eight rows, risks against requirements
-    baseline: unevaluated
-    from: []
-    craft:   # open practice adopted (not a frozen source)
+    craft:
       - id: atam
         version: SEI
         url: https://sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/
         note: risks, sensitivity points and non-risks, each tied to the requirement it threatens
   write-contract:
-    job: One contract version consumers build against — typed fields, examples, an executable stub
-    baseline: unevaluated
-    from: []
-    craft:   # open practice adopted (not a frozen source)
+    job: "One contract version consumers build against \u2014 typed fields, examples, an executable stub"
+    craft:
       - id: zalando-api-guidelines
         version: web
         url: https://opensource.zalando.com/restful-api-guidelines/
@@ -168,9 +85,7 @@ skills:
         note: breaking computed when installed
   review-contract:
     job: Judge one contract version by running it and reading its consumers' code
-    baseline: unevaluated
-    from: []
-    craft:   # open practice adopted (not a frozen source)
+    craft:
       - id: pact
         version: web
         url: https://docs.pact.io/faq
@@ -180,29 +95,23 @@ skills:
         url: https://docs.specmatic.io/contract_driven_development/backward_compatibility
         note: re-run the examples against the stub
   plan-build:
-    job: One build order across the repos' waves — library releases, switch-on after providers are live, the critical path
-    baseline: unevaluated
-    from: []
-    craft:   # open practice adopted (not a frozen source)
+    job: "One build order across the repos' waves \u2014 library releases, switch-on after providers are live, the critical path"
+    craft:
       - id: release-coordination
         version: web
         url: https://launchdarkly-labs.github.io/ps-flag-book/cookbook/coordination/index.html
         note: a release is the set of flags across teams; prerequisites before switch-on
   review-plan:
     job: Judge the build order on six rows and name the critical path
-    baseline: unevaluated
-    from: []
-    craft:   # open practice adopted (not a frozen source)
+    craft:
       - id: release-coordination
         version: web
         url: https://launchdarkly-labs.github.io/ps-flag-book/cookbook/coordination/index.html
         note: switch-on after every prerequisite is live; dependency map and hub bottlenecks
   review-wave:
-    job: Judge a wave's closeout — every claim proven by a test, numbers included; contracts hold against the code
-    baseline: unevaluated
-    from: []
-    craft:   # open practice adopted (not a frozen source)
+    job: "Judge a wave's closeout \u2014 every claim proven by a test, numbers included; contracts hold against the code"
+    craft:
       - id: atam-qaw
         version: SEI
         url: https://sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/
-        note: quality scenarios as tests — every claim met has a stimulus, a response and the evidence
+        note: "quality scenarios as tests \u2014 every claim met has a stimulus, a response and the evidence"
