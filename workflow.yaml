@@ -179,6 +179,7 @@ kinds:
                   - block: review
                     skill: review-change
                     role: code-reviewer
+                    produces: [change-review]
                     next: task
                   - block: gate
                     id: task
@@ -247,6 +248,7 @@ kinds:
               - block: review
                 skill: review-change
                 role: code-reviewer
+                produces: [change-review]
                 next: task
               - block: gate
                 id: task
@@ -310,6 +312,7 @@ kinds:
               - block: review
                 skill: review-change
                 role: code-reviewer
+                produces: [change-review]
                 next: task
               - block: gate
                 id: task
@@ -350,6 +353,7 @@ kinds:
               - block: review
                 skill: review-change
                 role: code-reviewer
+                produces: [change-review]
                 next: task
               - block: gate
                 id: task
@@ -416,6 +420,7 @@ kinds:
               - block: review
                 skill: review-change
                 role: code-reviewer
+                produces: [change-review]
                 next: task
               - block: gate
                 id: task
@@ -491,6 +496,7 @@ kinds:
               - block: review
                 skill: review-change
                 role: code-reviewer
+                produces: [change-review]
                 next: task
               - block: gate
                 id: task
@@ -554,6 +560,7 @@ kinds:
               - block: review
                 skill: review-change
                 role: code-reviewer
+                produces: [change-review]
                 next: task
               - block: gate
                 id: task

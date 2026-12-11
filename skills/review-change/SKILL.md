@@ -140,6 +140,13 @@ review-change:
 `outcome: findings` when any finding is blocking, `pass` otherwise. A push
 after the review makes it stale: review the new head again.
 
+**Keep the block in the repo too.** Write the same block as the manifest of
+`docs/spec/{id}/reviews/{task}.md` on the task branch (`## manifest`, one
+json block, with `handoff: {stage: review-change, outcome}`), commit it, and
+run `check.py review-change {id} --task {task}`. The comment is the review on
+the pull request; the file is the outcome the item's progress reads — a review
+with blocking findings sends the task back.
+
 ## task/verified
 
 Verifying is a separate act from this review. Who may add `task/verified`:

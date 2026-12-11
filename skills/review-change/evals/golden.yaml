@@ -1,5 +1,6 @@
 skill: review-change
 role: code-reviewer
+produces: [change-review]
 cases:
   - id: findings-on-task-pr
     type: golden
@@ -9,6 +10,11 @@ cases:
       task: TSK-W1-01
       pull_request: task pull request into feature/INIT-WS-001
     required_properties:
+      - kind: artifact-path
+        artifact: change-review
+        path: docs/spec/{id}/reviews/{task}.md
+      - kind: schema
+        validator: change_review_lint.py
       - kind: stamp-field
         field: skill
         equals: review-change

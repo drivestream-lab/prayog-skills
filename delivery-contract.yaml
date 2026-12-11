@@ -1069,6 +1069,11 @@ artifacts:
     path: docs/spec/{id}/tasks/{task}.md
     lifecycle: walk-time
     drop-at: integrate
+  change-review:
+    role: service
+    path: docs/spec/{id}/reviews/{task}.md
+    lifecycle: walk-time
+    drop-at: integrate
   # one wave's closeout: every REQ the wave implements → its merged task PR,
   # who coded / reviewed / verified each (human or agent), leftover risk
   # (records.closeout)
@@ -1780,6 +1785,9 @@ steps:
   # GitHub review is the record
   review-change:
     type: skill
+    validator: change_review_lint.py   # check: scripts/check.py review-change <id> --task <task>
+    handoff_from: change-review
+    produces: [change-review]
     lane: build
     profile: app
     dispatch: manual

@@ -718,7 +718,10 @@
         "pass": "task",
         "findings": "build-task",
         "failed": "stop"
-      }
+      },
+      "produces": [
+        "change-review"
+      ]
     },
     "review-contract": {
       "lane": "contract",
@@ -1005,6 +1008,12 @@
     "task-record": {
       "role": "service",
       "path": "docs/spec/{id}/tasks/{task}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "integrate"
+    },
+    "change-review": {
+      "role": "service",
+      "path": "docs/spec/{id}/reviews/{task}.md",
       "lifecycle": "walk-time",
       "drop-at": "integrate"
     },
@@ -1606,6 +1615,11 @@
         "findings": "build-task",
         "failed": "stop"
       },
+      "handoff_from": "change-review",
+      "validator": "change_review_lint.py",
+      "produces": [
+        "change-review"
+      ],
       "forge": {
         "commit_workspace": "optional"
       }
@@ -3883,6 +3897,9 @@
                     "block": "review",
                     "skill": "review-change",
                     "role": "code-reviewer",
+                    "produces": [
+                      "change-review"
+                    ],
                     "next": "task"
                   },
                   {
@@ -4006,6 +4023,9 @@
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
+                "produces": [
+                  "change-review"
+                ],
                 "next": "task"
               },
               {
@@ -4118,6 +4138,9 @@
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
+                "produces": [
+                  "change-review"
+                ],
                 "next": "task"
               },
               {
@@ -4186,6 +4209,9 @@
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
+                "produces": [
+                  "change-review"
+                ],
                 "next": "task"
               },
               {
@@ -4293,6 +4319,9 @@
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
+                "produces": [
+                  "change-review"
+                ],
                 "next": "task"
               },
               {
@@ -4422,6 +4451,9 @@
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
+                "produces": [
+                  "change-review"
+                ],
                 "next": "task"
               },
               {
@@ -4534,6 +4566,9 @@
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
+                "produces": [
+                  "change-review"
+                ],
                 "next": "task"
               },
               {
