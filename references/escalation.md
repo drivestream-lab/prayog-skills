@@ -61,3 +61,26 @@ answered as above in the lane's question log, with three choices: **extend**
 callout of the signed paper) or **stop**. The answer is recorded with
 `send_back.py <gate> {id} --escalated <choice> --question Q<n>`, which refuses
 a question that is not an answered question of that kind.
+
+## Accepting one failing row (`ACCEPTED`)
+
+A judge may find a row that fails and that its owner knowingly accepts (for example a
+switch-on order the plan gets wrong on paper, while a flag keeps it off in production).
+That is recorded as **accepted**, never as a pass and never as an override:
+
+1. The judge puts the row to its owner as one question in the lane's question log
+   (accept · fix · stop), and the owner answers it in person (`answered-by: owner`).
+2. The row's verdict is `ACCEPTED` with `question: Q<n>` and the owner's `reason`.
+3. The judge copies it into the **signed paper's** `callouts` — the paper the gate
+   signs, not the review the gate drops — as
+   `{source: <judge skill>, ref: <row>, what, effect, accepted_by}`. The gate prints
+   it as `ACCEPTED RISK`; signing accepts it.
+4. An accepted row does not count as failing when the outcome is derived.
+
+The lint refuses an `ACCEPTED` row with no answered question
+(`unanswered-acceptance`), one answered by a policy or by whoever is acting
+(`policy-answered-acceptance`), or one missing from the paper's callouts
+(`uncopied-acceptance`). The same copy holds for an escalation answered `accept`:
+the rows it accepts go into the signed paper's callouts (the spec for `/review-spec`;
+the live PRD at promote for `/run-readiness`).
+

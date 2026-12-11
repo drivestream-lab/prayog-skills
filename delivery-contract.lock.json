@@ -438,7 +438,9 @@
       "assumption_status": [
         "open",
         "confirmed",
-        "overridden"
+        "overridden",
+        "refuted",
+        "accepted-risk"
       ],
       "row_verdict": [
         "PASS",

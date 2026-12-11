@@ -33,6 +33,9 @@ Findings:
   assumption-without-confirm evidence none with no confirm_by
   kill-assumption-after-gate kills_shape + evidence none confirmed after the prd gate
   assumption-open-at-gate    due by promote (live) or by the gate (--gate prd), still open
+  refuted-kill-assumption    the assumption the shape rests on is refuted: reshape, never forward
+  uncalled-risk              an accepted-risk assumption with no callout in the PRD
+  uncopied-acceptance        (live) a row the owner accepted in readiness is not in the PRD's callouts
   success-is-output          success counted_by is not actor
   bad-destination            success lands_in is not a defined CTR or pm-notes
   data-flow-undecided        a data_flows entry with no defined decision
@@ -244,6 +247,13 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             bad(f"{aid} is {status} without status_note")
         if not isinstance(a.get("kills_shape"), bool):
             bad(f"{aid}.kills_shape must be true or false")
+        if status == "refuted" and a.get("kills_shape") is True:
+            errs.append(f"refuted-kill-assumption: {aid} kills the shape and the evidence refutes it — reshape "
+                        f"(/write-outline); a PRD built on it does not go forward")
+        if status == "accepted-risk" and aid not in {str(co.get("ref")) for co in m.get("callouts") or []
+                                                     if isinstance(co, dict)}:
+            errs.append(f"uncalled-risk: {aid} is accepted-risk; name it in callouts "
+                        f"{{source: assumption, ref: {aid}, what, effect, accepted_by}} so the gate shows it")
         if ev == "none" and (pm.blank(cb.get("who")) or stage not in pm.vocab("confirm_stage")):
             errs.append(f"assumption-without-confirm: {aid}")
             continue
@@ -256,6 +266,14 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                                  or (gate == "prd" and stage in ("promote", "prd-gate"))):
             errs.append(f"assumption-open-at-gate: {aid} due by {stage} is open")
 
+    if is_live:  # the readiness loop's accepted rows and accepted-risk assumptions outlive their papers here
+        repo = pm.docs_root(path)
+        for rel in pm.artifact_files("readiness-report", str(m.get("id") or path.stem), repo):
+            esc = pm.artifact_doc(repo / rel).get("escalation") or {}
+            if esc.get("choice") == "accept":
+                errs += pm.acceptance_problems([{**a, "question": esc.get("q")} for a in esc.get("accepted") or []
+                                                if isinstance(a, dict)], path, "run-readiness",
+                                               pm.answered_questions(repo, str(m.get("id") or path.stem)))
     sm = get(m, "success", dict)
     if check_vocab(sm.get("counted_by"), "counted_by", "success.counted_by") and sm["counted_by"] != "actor":
         errs.append("success-is-output: success counts what the system does; count what the actor does")

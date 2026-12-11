@@ -60,6 +60,11 @@ agree | disagree, note}` and search for what the author did not.
 | a row FAILs | `findings` |
 | otherwise | `pass` |
 
+A row its owner knowingly accepts is `ACCEPTED`, not a pass: its owner answers one
+question in the lane's question log, then copy the row into the signed paper's
+`callouts` (`prayog-skills/references/escalation.md` § Accepting one failing row).
+An accepted row does not count as failing.
+
 At the loop's cap (contract `steps.review-solution.loop`) the way out is a
 question (kind `solution-escalation`, `prayog-skills/references/escalation.md`).
 

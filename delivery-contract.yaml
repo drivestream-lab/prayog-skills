@@ -431,7 +431,10 @@ manifest:
     counted_by: [actor, system]
     assumption_evidence: [observed, assumed, none]
     confirm_stage: [promote, prd-gate, spike, ground-prd, spec, release]
-    assumption_status: [open, confirmed, overridden]
+    # confirmed: the evidence holds · overridden: the owner decided without evidence either way ·
+    # refuted: the evidence shows it is false (a kill assumption refuted sends the PRD to reshape) ·
+    # accepted-risk: false or unproven, and the owner goes on knowingly (a callout of the PRD)
+    assumption_status: [open, confirmed, overridden, refuted, accepted-risk]
     row_verdict: [PASS, FAIL, N/A]
     severity: [none, should-fix, critical]
     red_team_verdict: [RIVAL, SKIP]

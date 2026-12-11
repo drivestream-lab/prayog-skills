@@ -152,6 +152,11 @@ def lint(path: Path) -> list[str]:
         need = {"accept": "pass", "extend": "findings", "upstream": "back-to-pm", "stop": "stop"}[choice]
         if choice == "accept" and lint_errs:
             errs.append(f"lint-overruled: a lint finding cannot be accepted as a risk ({lint_errs[0]})")
+        if choice == "accept":  # the accepted rows outlive this review in the spec's callouts
+            esc = m.get("escalation") or {}
+            errs += pm.acceptance_problems([{**a, "question": esc.get("q")} for a in esc.get("accepted") or []
+                                            if isinstance(a, dict)],
+                                           repo / "docs" / "spec" / own / "spec.md", SKILL, answered)
     rec = m.get("recommend") if isinstance(m.get("recommend"), dict) else {}
     action = rec.get("action")
     if action not in pm.vocab("review_action"):

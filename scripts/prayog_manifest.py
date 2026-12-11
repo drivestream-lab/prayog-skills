@@ -1949,6 +1949,67 @@ def item_from_branch(branch: str) -> str | None:
 
 
 
+def docs_root(path: Path) -> Path:
+    """The repo a paper under docs/ belongs to: the folder holding its docs/."""
+    parts = path.resolve().parts
+    return Path(*parts[:len(parts) - 1 - parts[::-1].index("docs")]) if "docs" in parts else path.resolve().parent
+
+
+def answered_questions(repo: Path, iid: str) -> dict[str, dict]:
+    """Every answered question of the item in this repo, across its question logs: id → fields."""
+    out: dict[str, dict] = {}
+    for art in contract()["artifacts"]:
+        if "question" not in art:
+            continue
+        for rel in artifact_files(art, iid, repo):
+            for q in question_blocks((repo / rel).read_text(encoding="utf-8")):
+                if not blank(q["fields"].get("answer")):
+                    out[q["id"]] = q["fields"]
+    return out
+
+
+def acceptance_problems(accepted: list[dict], paper: Path | None, stage: str, answered: dict[str, dict]) -> list[str]:
+    """#206 rule 3: a failing row the owner accepts is recorded as accepted, never as a pass or an override —
+    it names the owner's question, answered in person (answered-by: owner), and a reason; and it is copied into
+    the signed paper's callouts ({source: <stage>, ref: <row>, what, effect, accepted_by}) so it outlives the
+    review the gate drops."""
+    errs: list[str] = []
+    refs = {str(co.get("ref")) for co in (artifact_doc(paper).get("callouts") or [] if paper and paper.is_file() else [])
+            if isinstance(co, dict) and co.get("source") == stage}
+    for a in accepted:
+        rid, q = str(a.get("id") or a.get("row")), str(a.get("question") or a.get("q") or "")
+        if q not in answered:
+            errs.append(f"unanswered-acceptance: {rid} is accepted but names no answered question of its owner ({q or 'none'})")
+        elif str(answered[q].get("answered-by") or "").strip() != "owner":
+            errs.append(f"policy-answered-acceptance: {rid} rests on {q}, answered-by "
+                        f"{answered[q].get('answered-by')!r}; only its owner accepts a failing row, in person")
+        if blank(a.get("reason") or a.get("risk")):
+            errs.append(f"bad-manifest: accepted {rid} needs the owner's reason")
+        if rid not in refs:
+            errs.append(f"uncopied-acceptance: copy accepted {rid} into {paper.name if paper else 'the signed paper'}'s "
+                        f"callouts as {{source: {stage}, ref: {rid}, what, effect, accepted_by}} — the review is dropped "
+                        f"at the gate, the paper is not")
+    return errs
+
+
+def judge_rows(m: dict, rows: tuple[str, ...], review: Path, paper_art: str, stage: str) -> tuple[dict, list[str]]:
+    """A judge's rows: each PASS, FAIL or ACCEPTED (the owner accepts a failing row) with a quote; returns
+    {row: verdict} and the findings, the acceptance problems included."""
+    errs, got = [], {}
+    for rid in rows:
+        r = next((x for x in m.get("rows") or [] if isinstance(x, dict) and str(x.get("id")) == rid), {})
+        if r.get("verdict") not in ("PASS", "FAIL", "ACCEPTED") or not str(r.get("quote") or "").strip():
+            errs.append(f"missing-row: {rid} needs a PASS / FAIL / ACCEPTED verdict and a quote from the files")
+        got[rid] = r.get("verdict")
+    accepted = [x for x in m.get("rows") or [] if isinstance(x, dict) and x.get("verdict") == "ACCEPTED"]
+    if accepted:
+        repo = docs_root(review)
+        src = next((s for s in m.get("sources") or [] if isinstance(s, dict) and s.get("artifact") == paper_art), {})
+        paper = repo / str(src["path"]) if src.get("path") else None
+        errs += acceptance_problems(accepted, paper, stage, answered_questions(repo, str(m.get("item") or "")))
+    return got, errs
+
+
 def reason_problems(m: dict, rows: tuple[str, ...]) -> list[str]:
     """A judge's recommend.reasons: each {id, text, rows} names the rows it rests on (a field, not a phrase)."""
     rs = (m.get("recommend") or {}).get("reasons")

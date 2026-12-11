@@ -6,7 +6,7 @@ The judge (a fresh chat or a sub-agent given only the files) scores five rows an
 challenges every `out` row of the impact map; the next step is derived from them.
 
 Manifest (```json under ## manifest):
-  {item, round, rows: [{id: D1..D5, verdict: PASS | FAIL, quote}],
+  {item, round, rows: [{id: D1..D8, verdict: PASS | FAIL | ACCEPTED, quote, question?, reason?}],
    outs: [{repo, verdict: agree | disagree, note}],
    recommend: {action: pass | findings | impact},
    handoff: {stage: review-solution, outcome: pass | findings | impact, next}}
@@ -47,10 +47,7 @@ def lint(path: Path) -> list[str]:
         return errs + [f"bad-manifest: {why}"]
     item = str(m.get("item") or path.stem.replace("-review", ""))
     rows = {str(r.get("id")): r for r in m.get("rows") or [] if isinstance(r, dict)}
-    for rid in ROWS:
-        r = rows.get(rid) or {}
-        if r.get("verdict") not in ("PASS", "FAIL") or not str(r.get("quote") or "").strip():
-            errs.append(f"missing-row: {rid} needs a PASS / FAIL verdict and a quote from the files")
+    errs += pm.judge_rows(m, ROWS, path, "solution", SKILL)[1]
     impact = path.resolve().parents[1] / "impact" / f"{item}.md"
     outs = set()
     if impact.is_file():

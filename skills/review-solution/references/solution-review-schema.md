@@ -43,9 +43,9 @@
 
 | Key | Rule |
 |---|---|
-| `rows[]` | D1–D8 each with `verdict` (`PASS` / `FAIL`) and a `quote` from the files |
+| `rows[]` | D1–D8 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote` from the files; an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
 | `outs[]` | every out of the impact map: `agree` / `disagree` and a note naming what was searched |
 | `risks[]` | `from` (a decision `SLD-nn` or contract `CTR-nn`), `threatens` (a `REQ-nn`), `why`, and a `mitigation` when one exists — an unmitigated risk FAILs D8 |
 | `sensitivity[]` | where a small change ripples into a requirement; informs the reviewers of the contracts and specs |
-| `recommend.action` | derived: a disagreed out → `impact`; any FAIL → `findings`; else `pass` |
+| `recommend.action` | derived: a disagreed out → `impact`; any FAIL (an `ACCEPTED` row is not one) → `findings`; else `pass` |
 | `handoff.forge` | on `pass`: the pull request's title, body, the paths it carries and its first comment, every placeholder filled; its branches are the contract's (`check.py` prints them) |

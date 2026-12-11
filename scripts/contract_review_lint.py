@@ -8,7 +8,7 @@ promises · I4 compatibility follows the rules (computed against the previous ve
 I5 nothing internal to the provider is part of the promise (and the programme's API style ruleset passes,
 when it has one).
 
-Manifest: {item, contract, version, round, rows: [{id: I1..I5, verdict: PASS | FAIL, quote}],
+Manifest: {item, contract, version, round, rows: [{id: I1..I5, verdict: PASS | FAIL | ACCEPTED, quote, question?, reason?}],
            consumers: [{repo, verdict: fits | misfits | unread, evidence: {at, path, line, quote} | null, note}],
            stub_rerun: {examples: <n>, passed: <n>},
            recommend: {action: pass | findings}, handoff: {stage: review-contract, outcome, next, forge?}}
@@ -38,10 +38,7 @@ def lint(path: Path) -> list[str]:
     if m is None:
         return errs + [f"bad-manifest: {why}"]
     rows = {str(r.get("id")): r for r in m.get("rows") or [] if isinstance(r, dict)}
-    for rid in ROWS:
-        r = rows.get(rid) or {}
-        if r.get("verdict") not in ("PASS", "FAIL") or not str(r.get("quote") or "").strip():
-            errs.append(f"missing-row: {rid} needs a PASS / FAIL verdict and a quote from the contract")
+    errs += pm.judge_rows(m, ROWS, path, "contract", SKILL)[1]
     cpath = path.resolve().parents[3] / "contracts" / f"{m.get('item')}-{m.get('contract')}" / f"v{m.get('version')}" \
         / "contract.md"
     cm = pm.manifest(cpath.read_text(encoding="utf-8"))[0] or {} if cpath.is_file() else {}

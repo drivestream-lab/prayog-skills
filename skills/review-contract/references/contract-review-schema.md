@@ -39,8 +39,8 @@
 
 | Key | Rule |
 |---|---|
-| `rows[]` | I1–I5 each with `verdict` and a `quote` |
+| `rows[]` | I1–I5 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote`; an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
 | `consumers[]` | every consumer the contract names: `fits` / `misfits` with the line of its code or spec that shows it, or `unread` (with a callout) when its code could not be read |
 | `stub_rerun` | every example of the contract re-run against the stub: I3 rests on running them, not reading them |
-| `recommend.action` | derived: any FAIL → `findings`, else `pass` |
+| `recommend.action` | derived: any FAIL (an `ACCEPTED` row is not one) → `findings`, else `pass` |
 | `handoff.forge` | on `pass`: the pull request's title, body, paths and first comment; its branches are the contract's (`check.py` prints them) |

@@ -11,7 +11,7 @@ and pass · W4 the contracts the wave provides hold against the real implementat
 W5 nothing is left open (blocking review findings resolved, stops answered).
 
 Manifest (```json under ## manifest):
-  {item, wave, round, rows: [{id: W1..W5, verdict: PASS | FAIL, quote}],
+  {item, wave, round, rows: [{id: W1..W5, verdict: PASS | FAIL | ACCEPTED, quote, question?, reason?}],
    claims: [{req: REQ-nn, verdict: evidenced | unevidenced, evidence: "<test or case that proves it>"}],
    recommend: {action: pass | findings}, handoff: {stage: review-wave, outcome}}
 
@@ -39,10 +39,7 @@ def lint(path: Path) -> list[str]:
     if m is None:
         return errs + [f"bad-manifest: {why}"]
     rows = {str(r.get("id")): r for r in m.get("rows") or [] if isinstance(r, dict)}
-    for rid in ROWS:
-        r = rows.get(rid) or {}
-        if r.get("verdict") not in ("PASS", "FAIL") or not str(r.get("quote") or "").strip():
-            errs.append(f"missing-row: {rid} needs a PASS / FAIL verdict and a quote from the files")
+    errs += pm.judge_rows(m, ROWS, path, "closeout", SKILL)[1]
     closeout = path.resolve().parents[1] / f"W{m.get('wave')}.md"
     claimed = {str(r.get("req")) for r in (pm.manifest(closeout.read_text(encoding="utf-8"))[0] or {}).get("reqs")
                or [] if isinstance(r, dict)} if closeout.is_file() else set()

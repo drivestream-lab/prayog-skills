@@ -2004,6 +2004,22 @@
       }
      ]
     }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "callouts"
+    ],
+    "value": [
+     {
+      "source": "review-spec",
+      "ref": "S8",
+      "what": "the builder loads src/app/routes.py too",
+      "effect": "accepted by the owner at the loop's cap",
+      "accepted_by": "owner"
+     }
+    ]
    }
   ]
  },
@@ -2587,6 +2603,22 @@
       }
      ]
     }
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/spec.md",
+    "path": [
+     "callouts"
+    ],
+    "value": [
+     {
+      "source": "review-spec",
+      "ref": "S8",
+      "what": "the builder loads src/app/routes.py too",
+      "effect": "accepted by the owner at the loop's cap",
+      "accepted_by": "owner"
+     }
+    ]
    }
   ]
  },

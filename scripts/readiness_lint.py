@@ -252,7 +252,12 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     if len(scored if post_promote else on_disk) >= 2 and rt is None:
         errs.append("red-team-lost: a rival candidate exists but red_team is null; keep the red team once run")
 
-    if blocking_open:
+    lf = cand_dir / f"{latest}.md"
+    refuted = [a.get("id") for a in (pm.artifact_doc(lf).get("assumptions") or [] if lf.is_file() else [])
+               if isinstance(a, dict) and a.get("status") == "refuted" and a.get("kills_shape") is True]
+    if refuted:  # the shape rests on an assumption the evidence refutes: nothing to score, reshape it
+        need = ("reshape", None)
+    elif blocking_open:
         need = ("answer-questions", latest)
     elif unfolded or latest not in handover_yes:
         need = ("revise", latest)

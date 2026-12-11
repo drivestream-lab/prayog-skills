@@ -11,7 +11,7 @@ not be · P5 each wave can be tested on its own (its needs are met by stubs or r
 P6 the repos still specifying are honestly waiting, and what they will change is said.
 
 Manifest (```json under ## manifest):
-  {item, round, rows: [{id: P1..P6, verdict: PASS | FAIL, quote}],
+  {item, round, rows: [{id: P1..P6, verdict: PASS | FAIL | ACCEPTED, quote, question?, reason?}],
    critical_path: ["<repo> W<n>", ...],
    recommend: {action: pass | findings}, handoff: {stage: review-plan, outcome, forge?}}
 
@@ -39,10 +39,7 @@ def lint(path: Path) -> list[str]:
     if m is None:
         return errs + [f"bad-manifest: {why}"]
     rows = {str(r.get("id")): r for r in m.get("rows") or [] if isinstance(r, dict)}
-    for rid in ROWS:
-        r = rows.get(rid) or {}
-        if r.get("verdict") not in ("PASS", "FAIL") or not str(r.get("quote") or "").strip():
-            errs.append(f"missing-row: {rid} needs a PASS / FAIL verdict and a quote from the files")
+    errs += pm.judge_rows(m, ROWS, path, "plan", SKILL)[1]
     if not m.get("critical_path"):
         errs.append("no-critical-path: name the critical path (the chain of waves the item's finish waits on)")
     want = "findings" if any((rows.get(r) or {}).get("verdict") == "FAIL" for r in ROWS) else "pass"

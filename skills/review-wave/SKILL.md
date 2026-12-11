@@ -57,6 +57,11 @@ unevidenced, evidence}`; quote the files for each row.
 | a row FAILs, or a claim is unevidenced | `findings` |
 | otherwise | `pass` |
 
+A row its owner knowingly accepts is `ACCEPTED`, not a pass: its owner answers one
+question in the lane's question log, then copy the row into the signed paper's
+`callouts` (`prayog-skills/references/escalation.md` § Accepting one failing row).
+An accepted row does not count as failing.
+
 At the loop's cap (contract `steps.review-wave.loop`) the way out is a
 question (kind `wave-escalation`, `prayog-skills/references/escalation.md`).
 
