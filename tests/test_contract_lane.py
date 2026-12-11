@@ -1,4 +1,4 @@
-"""The contract lane (#124): breaking is computed, the stub is published, the gate matches the solution."""
+"""The contract lane: breaking is computed, the stub is published, the gate matches the solution."""
 import json
 import sys
 import tempfile
@@ -137,7 +137,7 @@ if __name__ == "__main__":
 
 
 class SpecWaves(unittest.TestCase):
-    """#195: a repo's waves declare the contracts the signed solution gives it."""
+    """a repo's waves declare the contracts the signed solution gives it."""
 
     def test_provides_and_needs_follow_the_solution(self):
         import spec_lint

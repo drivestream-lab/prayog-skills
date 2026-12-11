@@ -1,4 +1,5 @@
-"""Stamps and identity (#205): identity from the session; agents name who they work for and their model."""
+"""Stamps and identity: identity from the session; agents name who they work for and their model."""
+from __future__ import annotations  # noqa: E402
 import sys
 import unittest
 from pathlib import Path
@@ -8,6 +9,23 @@ import prayog_manifest as pm  # noqa: E402
 import stamp                   # noqa: E402
 
 RC9 = "3.0.0-rc.9"
+import io  # noqa: E402
+import shutil  # noqa: E402
+import tempfile  # noqa: E402
+from contextlib import redirect_stdout  # noqa: E402
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import board_plan  # noqa: E402
+import prd_lint  # noqa: E402
+PRD = ROOT / "tests" / "fixtures" / "board" / "shop-meta" / "docs" / "prd" / "INIT-SHOP-012.md"
+def stamped(dst: Path, version: str, act: str) -> Path:
+    """A copy of the board fixture's PRD stamped by write-prd at `version` with `act`."""
+    shutil.copytree(PRD.parents[2], dst)
+    prd = dst / "docs" / "prd" / PRD.name
+    text = prd.read_text(encoding="utf-8").replace("skill-version: 3.0.0-rc.6",
+                                                   f"skill-version: {version}\nact: {act}")
+    prd.write_text(text, encoding="utf-8")
+    return prd
 
 
 class AgentStamp(unittest.TestCase):
@@ -26,7 +44,7 @@ class AgentStamp(unittest.TestCase):
         self.assertEqual(pm.agent_stamp_problems({"actor": "nikd10x", "actor-type": "human", "model": "n/a"}), [])
 
     def test_older_stamps_fail_too(self):
-        """rc.9 carries no legacy: an agent's stamp names its person whatever skill-version wrote it."""
+        """an agent's stamp names its person whatever skill-version wrote it."""
         fm = {"skill-version": "3.0.0-rc.8", "actor": "x", "actor-type": "agent", "model": "m"}
         self.assertTrue(pm.agent_stamp_problems(fm))
 
@@ -50,12 +68,38 @@ class SessionIdentity(unittest.TestCase):
         self.assertEqual((s["actor-type"], s["model"], problem), ("human", "n/a", None))
 
 
+class StampVocabularyTest(unittest.TestCase):
+    """a stamp-vocabulary change never fails an artifact stamped before it (stamp.since)."""
+
+    def test_an_rc7_write_prd_act_fails_too(self) -> None:
+        """an older stamp fails the same rule a new one does."""
+        with tempfile.TemporaryDirectory() as d:
+            prd = stamped(Path(d) / "meta", "3.0.0-rc.7", "write-prd")
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = prd_lint.main(["prd_lint.py", str(prd)])
+            self.assertEqual(rc, 1, buf.getvalue())
+            self.assertIn("bad-stamp: act 'write-prd'", buf.getvalue())
+            # board_plan reads the same PRD as its source: no bad-source
+            out, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {"reached": ["prd"]}, prd, [])
+            self.assertEqual(errs, [])
+
+    def test_a_new_stamp_still_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            prd = stamped(Path(d) / "meta", "3.0.0-rc.8", "write-prd")
+            self.assertIn("bad-stamp: act 'write-prd'; write-prd records the act 'author' (stamp.acts)",
+                          prd_lint.lint(prd))
+            # the board reads a merged PRD's id and title only: prd_lint belongs to the prd gate
+            out, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", {"reached": ["prd"]}, prd, [])
+            self.assertEqual(errs, [])
+
+
 if __name__ == "__main__":
     unittest.main()
 
 
 class Unattributed(unittest.TestCase):
-    """#184: a commit whose git author has no GitHub login fails independence closed."""
+    """a commit whose git author has no GitHub login fails independence closed."""
 
     def test_an_unlinked_author_is_named(self):
         import attest
@@ -66,7 +110,7 @@ class Unattributed(unittest.TestCase):
 
 
 class PolicyAnswers(unittest.TestCase):
-    """#187: a policy never answers a blocking question or an ask-always decision; it is not the owner's."""
+    """a policy never answers a blocking question or an ask-always decision; it is not the owner's."""
 
     def test_unrecorded_policy(self):
         f = {"answered-by": "policy", "blocks": "true", "kind": "user-visible", "skill-version": "3.0.0-rc.9"}

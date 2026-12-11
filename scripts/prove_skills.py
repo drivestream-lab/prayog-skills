@@ -883,6 +883,11 @@ def main() -> int:
     if "draft: true" in open_pr:
         fail("open-pr: must not instruct draft: true", errors)
 
+    # a test module is named for what it tests, never for a release, ticket or walk that found something
+    for f in sorted((ROOT / "tests").glob("*.py")):
+        if set(f.stem.split("_")) & {"issue", "ticket", "tickets", "fixes", "minors", "round", "failure", "walk"} \
+                or re.search(r"(^|_)(rc|v)\d+(_|$)", f.stem):
+            fail(f"tests/{f.name}: name it for what it tests (lane, gate, mechanism), not when it was found", errors)
     # the forge helpers are exactly the contract's forge actions; a profile lists only skills on this tree
     lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
     forge = {a.replace("_", "-") for a in lock.get("forge_actions") or []}

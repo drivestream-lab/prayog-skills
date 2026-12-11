@@ -1,0 +1,210 @@
+"""Gates: re-runs at the attested head, the drops the contract derives, the kind after a drop, the spec
+gate's stamp and meta clone, and what check.py says to do next at a gate."""
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import prayog_manifest as pm  # noqa: E402
+FIX = ROOT / "tests" / "fixtures"
+def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, *args], capture_output=True, text=True, cwd=cwd)
+import check  # noqa: E402
+FX = ROOT / "tests" / "fixtures"
+sys.path.insert(0, str(ROOT / "tests"))
+import receipt  # noqa: E402
+from support import fake_gh_run  # noqa: E402
+from test_receipts import review  # noqa: E402
+ID = "INIT-SHOP-012"
+def git(repo: Path, *a: str) -> str:
+    return subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@t", "-c", "user.name=t", *a],
+                          check=True, capture_output=True, text=True).stdout.strip()
+
+
+class GateAtRefTest(unittest.TestCase):
+    def test_prd_gate_rereads_the_attested_head_after_the_drop(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d) / "x-meta"
+            shutil.copytree(FIX / "gate" / "good", repo)
+            g = lambda *a: subprocess.run(["git", "-C", str(repo), *a], capture_output=True, check=True)  # noqa: E731
+            g("init", "-q"); g("add", "-A")
+            g("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "papers")
+            signed = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+            shutil.rmtree(repo / "docs" / "readiness")
+            g("add", "-A"); g("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "drop")
+            gate = str(ROOT / "scripts" / "prd_gate.py")
+            self.assertIn("FAIL  prd gate", run(gate, str(repo), "INIT-FX-010").stdout)
+            self.assertIn("PASS  prd gate", run(gate, str(repo), "INIT-FX-010", "--ref", signed).stdout)
+
+
+class DropsContractTest(unittest.TestCase):
+    def test_policy_gate_refuses_while_a_drop_path_is_at_the_head(self) -> None:
+        passes = pm.contract()["policy_checks"]["policy-gate"]["passes"]
+        self.assertIn("no path the gate drops (policy.json gates.<gate>.drops", passes)
+        self.assertIn("undropped-papers", passes)
+        self.assertIn("policy-gate refuses while any `drop:` path",
+                      (ROOT / "skills" / "sign-gate" / "SKILL.md").read_text(encoding="utf-8"))
+
+
+class CheckTest(unittest.TestCase):
+    def test_gate_next_drops_then_signs_then_syncs_the_board(self):
+        r = check.check("spec", "INIT-FX-030", FX / "spec-lane" / "base" / "fx-api")
+        line = r["next"][0]
+        self.assertLess(line.index("commit the drop"), line.index("sign on the new head"))
+        self.assertIn("/sync-board INIT-FX-030", line)
+
+    def test_after_the_drop_commit_next_is_sign_on_head(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            shutil.copytree(FX / "spec-lane" / "base", tmp / "base")
+            repo = tmp / "base" / "fx-api"
+            g = ["git", "-C", str(repo), "-c", "user.name=a", "-c", "user.email=a@example.com"]
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            subprocess.run([*g, "add", "-A"], check=True)
+            subprocess.run([*g, "commit", "-qm", "facts"], check=True)
+            facts = subprocess.run([*g, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+            run = lambda: subprocess.run([sys.executable, str(ROOT / "scripts" / "check.py"), "spec", "INIT-FX-030",
+                                          "--repo", str(repo), "--ref", facts], capture_output=True, text=True)
+            self.assertIn("commit the drop", run().stdout)
+            for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # attest.py signs after the drop
+                subprocess.run([*g, "rm", "-rqf", d.rstrip("/")], check=True)
+            subprocess.run([*g, "commit", "-qm", "drop"], check=True)
+            out = run().stdout
+            self.assertNotIn("commit the drop", out)
+            self.assertIn("sign on HEAD", out)
+            self.assertIn(f"--facts-ref {facts}", out)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_a_package_stamped_for_another_repo_fails(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            repo = tmp / "hello-api"
+            shutil.copytree(FX / "spec-lane" / "base" / "fx-api", repo)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            subprocess.run(["git", "-C", str(repo), "remote", "add", "origin",
+                            "https://github.com/acme/hello-api.git"], check=True)
+            r = check.check("write-spec", "INIT-FX-030", repo)
+            self.assertIn("wrong-repo", [f["code"] for f in r["findings"]])
+        finally:
+            shutil.rmtree(tmp)
+
+
+class SpecGateStampTest(unittest.TestCase):
+    def test_the_spec_gate_refuses_a_package_stamped_for_another_repo(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            for d in ("fx-api", "fx-meta"):
+                shutil.copytree(FX / "spec-lane" / "base" / d, tmp / d)
+            subprocess.run(["git", "init", "-q", str(tmp / "fx-api")], check=True)
+            subprocess.run(["git", "-C", str(tmp / "fx-api"), "remote", "add", "origin",
+                            "https://github.com/acme/hello-api.git"], check=True)
+            r = check.check("spec", "INIT-FX-030", tmp / "fx-api")
+            self.assertEqual(r["verdict"], "FAIL")
+            self.assertIn("wrong-repo", [f["code"] for f in r["findings"]])
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_a_missing_prd_source_is_a_finding_not_a_skip(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            shutil.copytree(FX / "spec-lane" / "base" / "fx-api", tmp / "fx-api")
+            r = check.check("spec", "INIT-FX-030", tmp / "fx-api")
+            self.assertIn("prd-source-unchecked", [f["code"] for f in r["findings"]])
+        finally:
+            shutil.rmtree(tmp)
+
+
+class MetaCloneTest(unittest.TestCase):
+    def test_meta_clone_comes_from_prd_source_not_a_glob(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            shutil.copytree(FX / "spec-lane" / "base" / "fx-api", tmp / "fx-api")
+            shutil.copytree(FX / "spec-lane" / "base" / "fx-meta", tmp / "fx-meta")
+            shutil.copytree(FX / "spec-lane" / "base" / "fx-meta", tmp / "other-meta")
+            shutil.rmtree(tmp / "fx-meta" / "docs" / "prd")
+            self.assertIsNone(pm.meta_clone_prd(tmp / "fx-api", "INIT-FX-030"))
+        finally:
+            shutil.rmtree(tmp)
+
+
+class KindAfterTheDropTest(unittest.TestCase):
+    """after the integrate drop the papers that carried `kind:` are gone; the branch and the drop
+    still name it, so --kind is needed only when they disagree."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp())
+        shutil.copytree(FX / "close-side" / "feature", self.tmp / "feature")
+        self.repo = self.tmp / "feature" / "shop-api"
+        git(self.repo, "init", "-q", "-b", "develop")
+        git(self.repo, "remote", "add", "origin", "https://github.com/acme/shop-api.git")
+        git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "papers")
+        git(self.repo, "checkout", "-qb", f"initiative/{ID}-integrate")
+        self.facts = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "rm", "-rq", f"docs/spec/{ID}", f"tests/acceptance/{ID}")
+        git(self.repo, "commit", "-qm", "drop")
+        self.head = git(self.repo, "rev-parse", "HEAD")
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_the_kind_comes_from_the_branch_or_the_drop(self) -> None:
+        self.assertEqual(pm.item_kind(self.repo, ID), (None, []))
+        self.assertEqual(pm.resolve_kind(self.repo, ID), ("initiative", []))
+        self.assertEqual(pm.kind_at(self.repo, self.facts, ID), "initiative")
+        git(self.repo, "checkout", "-qb", "scratch")  # a branch that names no kind: the drop still does
+        self.assertEqual(pm.resolve_kind(self.repo, ID), ("initiative", []))
+        git(self.repo, "checkout", "-qb", f"bug/{ID}-integrate")
+        kind, bad = pm.resolve_kind(self.repo, ID)
+        self.assertIsNone(kind)
+        self.assertIn("ambiguous-kind", bad[0])
+        self.assertIn(f"branch bug/{ID}-integrate: bug", bad[0])
+        self.assertEqual(pm.resolve_kind(self.repo, ID, "initiative"), ("initiative", []))
+
+    def test_check_after_the_drop_names_the_flags_it_needs(self) -> None:
+        run = lambda *a: subprocess.run([sys.executable, str(ROOT / "scripts" / "check.py"), "integrate", ID,  # noqa: E731
+                                         "--repo", str(self.repo), *a], capture_output=True, text=True)
+        out = run()
+        self.assertNotIn("unknown-kind", out.stdout)
+        self.assertIn(f"check.py integrate {ID} --ref {self.head[:12]}^", out.stdout)
+        out = run("--ref", self.facts)
+        self.assertEqual(out.returncode, 0, out.stdout)
+        sign = next(ln for ln in out.stdout.splitlines() if ln.startswith("Next: sign on HEAD"))
+        self.assertIn(f"--facts-ref {self.facts}", sign)
+        self.assertNotIn("--kind", sign)  # attest.py finds it on its own
+        self.assertIn("--upstream <owner/name>#<PR>@<head> (the merged spec pull request", sign)
+        self.assertIn(f"receipt.py spec {ID}", sign)
+        self.assertEqual(check._attest_flags("integrate", ID, "bug", self.repo, self.facts).split()[:2],
+                         ["--kind", "bug"])  # a kind attest.py would not find names --kind
+
+    def test_attest_after_the_drop_needs_no_kind(self) -> None:
+        pr = {"headRefOid": self.head, "isDraft": False, "author": {"login": "agent-bot"}, "commits": []}
+        out = fake_gh_run(self.tmp, pr, 0, "integrate", ID, "--pr", "28", "--facts-ref", self.facts,
+                          "--signer", "release-lead", "--actor-type", "human", "--repo", str(self.repo))
+        self.assertNotIn("unknown-kind", out.stdout)
+        self.assertIn("add --upstream", out.stdout)  # the one flag it still needs, named
+        out = fake_gh_run(self.tmp, pr, 0, "integrate", ID, "--pr", "28", "--facts-ref", self.facts,
+                          "--signer", "release-lead", "--actor-type", "human", "--repo", str(self.repo),
+                          "--upstream", f"acme/shop-api#7@{self.facts}")
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertIn("  kind: initiative", out.stdout)
+
+    def test_receipt_reads_the_kind_from_the_merged_pull_request(self) -> None:
+        pr = {"number": 28, "headRefName": f"initiative/{ID}-integrate", "reviews": [], "comments": []}
+        self.assertEqual(set(receipt.pr_kinds("integrate", ID, pr).values()), {"initiative"})
+        att = "attestation:\n  item: " + ID + "\n  kind: bug\n  gate: integrate\n"
+        pr["reviews"] = [review("decider", att, "2026-12-08T10:00:00Z", "a" * 40)]
+        empty = self.tmp / "empty"
+        empty.mkdir()
+        kind, bad = pm.resolve_kind(empty, ID, None, receipt.pr_kinds("integrate", ID, pr))
+        self.assertIsNone(kind)
+        self.assertIn("ambiguous-kind", bad[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

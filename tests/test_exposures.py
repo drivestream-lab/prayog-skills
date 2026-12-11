@@ -1,4 +1,4 @@
-"""#206 gap 6: an exposure carries a typed audience and basis, so policy can route it without reading prose."""
+"""An exposure carries a typed audience and basis, so policy can route it without reading prose."""
 from __future__ import annotations
 
 import shutil

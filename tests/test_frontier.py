@@ -1,4 +1,4 @@
-"""The frontier (#204): state from files and branch tips, done-by-a-later-gate, inference, the NEXT box."""
+"""The frontier: state from files and branch tips, done-by-a-later-gate, inference, the NEXT box."""
 import subprocess
 import sys
 import tempfile
@@ -120,7 +120,7 @@ if __name__ == "__main__":
 
 
 class DroppedPapers(unittest.TestCase):
-    """#186: a step checked after its gate dropped the papers is N/A, not a failure."""
+    """a step checked after its gate dropped the papers is N/A, not a failure."""
 
     def test_a_step_after_a_passed_gate_is_not_applicable(self):
         import check

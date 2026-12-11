@@ -29,7 +29,7 @@ V3_SKILLS = {
     "check-stale",
     "eval-skill",
     "review-learnings",
-    # rc.9 lanes (#191); ux's skills are provisioned (declared, shipped in rc.11)
+    # rc.9 lanes; ux's skills are provisioned (declared, shipped in rc.11)
     "map-impact",
     "write-solution",
     "review-solution",

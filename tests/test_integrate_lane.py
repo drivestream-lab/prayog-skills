@@ -1,4 +1,4 @@
-"""Close side (#111, #112, #113, #115, #146): the wave closeout, the wave and integrate gates, and
+"""The integrate lane: the wave closeout, the wave and integrate gates, and
 escalation questions.
 
 Fixtures: tests/fixtures/close-side/feature (INIT-SHOP-012, two waves, feature flow) and
@@ -28,7 +28,7 @@ import questions_lint  # noqa: E402
 import receipt  # noqa: E402
 import walk_check  # noqa: E402
 import wave_gate  # noqa: E402
-from test_forge_gate_fixes import fake_gh_run  # noqa: E402
+from support import fake_gh_run  # noqa: E402
 
 FX = ROOT / "tests" / "fixtures"
 ID, BUG = "INIT-SHOP-012", "BUG-API-31"
@@ -228,7 +228,7 @@ class GateTest(unittest.TestCase):
                       f"/sign-gate spec {ID} --repair", refuse)
 
     def test_integrate_branch_drift_guard_and_feature_containment(self) -> None:
-        """#167: the integrate branch {kind}/{id}-integrate carries the gate. It must contain the
+        """the integrate branch {kind}/{id}-integrate carries the gate. It must contain the
         integration branch (integrate-behind) and the tip of feature/{id} (feature-tip-contained);
         feature/{id} itself is never the head."""
         repo, integ, feat = self.fx.repo, f"initiative/{ID}-integrate", f"feature/{ID}"
@@ -268,7 +268,7 @@ class GateTest(unittest.TestCase):
         self.assertEqual(integrate_gate.drift(repo, ID, "initiative"), [])
 
     def test_closeout_carries_the_reviews_learnings(self) -> None:
-        """#167: LEARN rows from review-change review blocks land in the closeout, never on the task branch."""
+        """LEARN rows from review-change review blocks land in the closeout, never on the task branch."""
         w1 = self.fx.path(ID, "closeout/W1.md")
         row = {"id": "LEARN-1", "source-event": "review-findings", "artifact": f"docs/spec/{ID}/tasks/TSK-W1-01.md",
                "skill": "build-task", "skill-version": "3.0.0-rc.8", "category": "skill",
@@ -281,11 +281,11 @@ class GateTest(unittest.TestCase):
         edit_manifest(w1, lambda m: m.update(learnings=[{"skill": "build-task"}]))
         self.assertIn("bad-learning", codes(closeout_lint.lint(w1)))
         edit_manifest(w1, lambda m: m.pop("learnings"))
-        # rc.9 carries no legacy: a closeout without learnings fails, whatever skill-version stamped it
+        # a closeout without learnings fails, whatever skill-version stamped it
         self.assertIn("bad-manifest", codes(closeout_lint.lint(w1)))
 
     def test_walk_check_wave_without_a_wave_gate_is_na(self) -> None:
-        """#167 PB-I10: wave_signoff none or label has no wave gate: the walk reports n/a, not a failure."""
+        """wave_signoff none or label has no wave gate: the walk reports n/a, not a failure."""
         for setting in ("none", "label"):
             self.fx.policy(wave_signoff=setting)
             w = walk_check.walk("wave", ID, self.fx.repo)
@@ -298,7 +298,7 @@ class GateTest(unittest.TestCase):
         self.assertFalse(w["checks"][-1].get("na"))
 
     def test_walk_check_integrate_is_a_gate_only_walk(self) -> None:
-        """#167: no validated step lies between the last wave and integrate; the walk is the gate."""
+        """no validated step lies between the last wave and integrate; the walk is the gate."""
         self.assertEqual([s for s in pm.walk_steps("initiative", "integrate")
                           if pm.contract()["nodes"][s].get("validator")], [])
         w = walk_check.walk("integrate", ID, self.fx.repo)
@@ -311,13 +311,13 @@ class GateTest(unittest.TestCase):
         self.assertIn("the walk is the gate alone", w["checks"][-1]["findings"][0])
 
     def test_fold_acceptance_cli_reads_the_json_area(self) -> None:
-        """#167: fold_acceptance.py ID folds into the work-manifest's area (a JSON manifest), not core."""
+        """fold_acceptance.py ID folds into the work-manifest's area (a JSON manifest), not core."""
         import fold_acceptance
         repo = self.fx.repo
         (repo / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
         git(repo, "init", "-q"); git(repo, "add", "-A")
         git(repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "papers")
-        # #172 PB-J5: ignored and untracked files are never folded
+        # ignored and untracked files are never folded
         acc = repo / "tests" / "acceptance" / ID
         (acc / "__pycache__").mkdir()
         (acc / "__pycache__" / "test_suggest.pyc").write_bytes(b"ignored")

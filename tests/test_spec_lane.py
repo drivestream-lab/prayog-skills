@@ -39,6 +39,11 @@ RUN = {
     "spec_gate": lambda p: spec_gate.gate(ID, "initiative", p, "spec"),
     "walk_spec": lambda p: [f for c in walk_check.walk("spec", ID, p)["checks"] for f in c["findings"]],
 }
+import subprocess  # noqa: E402
+import prayog_manifest as pm  # noqa: E402
+SPEC = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
+FX_ID = "INIT-FX-030"
+ASK_BODY = (ROOT / "tests" / "test_ask.py").read_text(encoding="utf-8").split('BODY = """', 1)[1].split('"""', 1)[0]
 
 
 def _walk(obj, path):
@@ -155,6 +160,92 @@ class SpecLaneTest(unittest.TestCase):
                     code = re.compile(rf"(^|: ){re.escape(want)}: ")
                     self.assertTrue(any(code.search(f) for f in findings),
                                     f"{case['name']}: expected {want}, got {findings[:3]}")
+
+
+class ConsumerReadsProviderSpecTest(unittest.TestCase):
+    """a consumer's write-spec may read the provider repo's spec for the CTR it consumes."""
+    PROVIDER = f"../fx-api/docs/spec/{FX_ID}/spec.md"
+
+    def package(self, d: str, role: str) -> Path:
+        shutil.copytree(SPEC, Path(d) / "base")
+        repo = Path(d) / "base" / "fx-api"
+        report = repo / "docs" / "grounding" / FX_ID / "report.md"
+        report.write_text(report.read_text(encoding="utf-8").replace('"role": "provider"', f'"role": "{role}"'),
+                          encoding="utf-8")
+        spec = repo / "docs" / "spec" / FX_ID / "spec.md"
+        spec.write_text(spec.read_text(encoding="utf-8").replace(
+            '    "src/app/routes.py"\n', f'    "src/app/routes.py",\n    "{self.PROVIDER}",\n'
+            f'    "acme/fx-api:docs/spec/{FX_ID}/spec.md"\n', 1), encoding="utf-8")
+        return spec
+
+    def test_a_consumer_may_read_the_provider_spec(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            errs = spec_lint.lint(self.package(d, "consumer"))
+            self.assertFalse([e for e in errs if e.startswith("borrowed-answer")], errs)
+
+    def test_a_provider_may_not(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            errs = spec_lint.lint(self.package(d, "provider"))
+            self.assertIn(f"borrowed-answer: read {self.PROVIDER!r} is outside the read scope", errs)
+
+
+class GroundingQuestionTest(unittest.TestCase):
+    """a grounding question needs no applies-to (one document: 1), and the first record writes
+    the log's stamp."""
+
+    def ask(self, log: Path, meta: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(ROOT / "scripts" / "ask.py"), "record", str(log)],
+                              input=ASK_BODY + f"\n<!-- meta\nraiser: tech-lead\nblocks: true\nround: 1\n{meta}"
+                                                  f"answer: A\n-->\n", capture_output=True, text=True)
+
+    def test_first_record_stamps_the_log_and_defaults_applies_to(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copytree(SPEC, Path(d) / "base")
+            log = Path(d) / "base" / "fx-api" / "docs" / "grounding" / FX_ID / "questions.md"
+            log.unlink(missing_ok=True)
+            r = self.ask(log, "")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("missing: actor, actor-type", r.stdout)
+            r = self.ask(log, "actor: lead-a\nactor-type: human\n")
+            self.assertEqual(r.returncode, 0, r.stdout)
+            text = log.read_text(encoding="utf-8")
+            fm = pm.frontmatter(text)
+            self.assertEqual((fm["skill"], fm["lane"], fm["act"], fm["role"], fm["kind"], fm["actor"], fm["model"]),
+                             ("ground-prd", "spec", "judge", "tech-lead", "initiative", "lead-a", "n/a"))
+            self.assertIn("- applies-to: 1", text)
+            self.assertNotIn("- actor:", text)  # the stamp's, not the question's
+            self.assertIn("PASS", subprocess.run([sys.executable, str(ROOT / "scripts" / "questions_lint.py"),
+                                                  str(log)], capture_output=True, text=True).stdout)
+
+
+class AdrContextTopLevelFileTest(unittest.TestCase):
+    """a top-level file (README.md, no slash) is a path of this repo for an ADR's context."""
+
+    def test_readme_counts_and_a_missing_file_does_not(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copytree(SPEC, Path(d) / "base")
+            repo = Path(d) / "base" / "fx-api"
+            adr = repo / "docs" / "specification" / "adr" / "adr-0001-typed-error-body.md"
+            (repo / "README.md").write_text("# fx-api\n", encoding="utf-8")
+            adr.write_text(adr.read_text(encoding="utf-8").replace("`src/app/routes.py`", "`README.md`"),
+                           encoding="utf-8")
+            self.assertFalse([e for e in adr_lint.lint(adr) if e.startswith("uncontextual-adr")])
+            adr.write_text(adr.read_text(encoding="utf-8").replace("`README.md`", "`NOTES.md`"), encoding="utf-8")
+            self.assertTrue([e for e in adr_lint.lint(adr) if e.startswith("uncontextual-adr")])
+
+
+class JudgeBriefTest(unittest.TestCase):
+    """the review-spec sub-agent brief may name where the repo is, and nothing more."""
+
+    def test_the_repo_location_is_the_only_variable_part(self) -> None:
+        tail = ". Read only the files your read scope allows; you have no other context."
+        self.assertTrue(review_lint.brief_ok(f"Run /review-spec {FX_ID}{tail}", FX_ID))
+        self.assertTrue(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail}", FX_ID,
+                                             "/work/fx-api"))
+        self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail}", FX_ID))
+        self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at /work/fx-api{tail} "
+                                              f"SDC-01 is settled.", FX_ID, "/work/fx-api"))
+        self.assertFalse(review_lint.brief_ok(f"Run /review-spec {FX_ID} in the repo at a b{tail}", FX_ID, "a b"))
 
 
 if __name__ == "__main__":

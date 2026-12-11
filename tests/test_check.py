@@ -54,7 +54,7 @@ class CheckTest(unittest.TestCase):
     def test_step_reports_its_handoff_and_gate_its_drop(self) -> None:
         r = json.loads(run("review-spec", "INIT-FX-030", "--repo", str(BASE / "fx-api"), "--json").stdout)
         self.assertEqual(r["handoff"], {"path": "docs/spec/INIT-FX-030/review.md", "artifact": "spec-review"})
-        # rc.9 (#204): a passing step's next hop comes from the item's frontier; without a programme
+        # rc.9: a passing step's next hop comes from the item's frontier; without a programme
         # around (a bare fixture), the validator's own Next line stays
         self.assertTrue(r.get("frontier") or any(n.startswith("Next:") for n in r["next"]))
         if r.get("frontier"):

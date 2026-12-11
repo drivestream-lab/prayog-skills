@@ -1,4 +1,4 @@
-"""The solution lane (#193, #194): solution and review checks, the solution gate, the contract ledger."""
+"""The solution lane: solution and review checks, the solution gate, the contract ledger."""
 import json
 import subprocess
 import sys

@@ -1,4 +1,4 @@
-"""#206 rules 1-2: a pull request hold or a gate refusal sends the version back to its producer; the review runs
+"""A pull request hold or a gate refusal sends the version back to its producer; the review runs
 again before the gate; a gate refuses at most defaults.gate_rounds times, then its owner decides."""
 from __future__ import annotations
 

@@ -42,7 +42,7 @@ in anything this repo ships; fixtures use neutral names.
 Each extension is YAML plus, at most, one validator or gate script. No tool
 changes: `check.py`, `attest.py`, `walk_check.py`, `receipt.py` and
 `board_plan.py` name no step, gate or ticket type. After editing the YAML,
-regenerate the lock with `scripts/gen_contract_lock.py`. `tests/test_extension_yaml_only.py`
+regenerate the lock with `scripts/gen_contract_lock.py`. `tests/test_extend_in_yaml.py`
 walks a toy of each through every tool.
 
 **Add a step.**

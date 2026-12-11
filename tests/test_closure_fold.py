@@ -16,6 +16,10 @@ from fold_acceptance import area_from_manifest, drop_prd, drop_superseded, fold_
 
 FIXTURE = ROOT / "tests" / "fixtures" / "close-fold"
 ITEM, OTHER = "INIT-FOLD-001", "INIT-OTHER"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fold_acceptance  # noqa: E402
+from support import git  # noqa: E402
+SHOP = "INIT-SHOP-012"
 
 
 class ClosureFold(unittest.TestCase):
@@ -60,6 +64,39 @@ class ClosureFold(unittest.TestCase):
         self.assertFalse((prd / "INIT-OLD.md").exists())
         self.assertTrue((prd / "INIT-NEW.md").is_file() and (prd / "INIT-KEEP.md").is_file())
         self.assertIsNone(drop_superseded(self.meta, "INIT-KEEP"))
+
+
+class FoldTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.repo = self.tmp / "shop-api"
+        area = self.repo / "tests" / "acceptance" / "search"
+        acc = self.repo / "tests" / "acceptance" / SHOP
+        area.mkdir(parents=True)
+        acc.mkdir(parents=True)
+        (area / "test_bug_api_31_tcs_01_menu.py").write_text("def test_tcs_01(): pass\n", encoding="utf-8")
+        (area / "conftest.py").write_text("SHARED = 1\n", encoding="utf-8")
+        (acc / "test_tcs_01_suggest.py").write_text("def test_tcs_01(): pass\n", encoding="utf-8")
+        (acc / "conftest.py").write_text("SHARED = 1\n", encoding="utf-8")
+        (acc / "helpers.py").write_text("X = 1\n", encoding="utf-8")
+        git(self.repo, "init", "-q"); git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "tests")
+
+    def test_a_case_file_takes_the_item_id(self) -> None:
+        moved, left = fold_acceptance.fold_item(self.repo, SHOP, "search")
+        self.assertEqual((sorted(moved), left), (["helpers.py", "test_init_shop_012_tcs_01_suggest.py"], []))
+        names = sorted(p.name for p in (self.repo / "tests" / "acceptance" / "search").iterdir())
+        self.assertEqual(names, ["conftest.py", "helpers.py", "test_bug_api_31_tcs_01_menu.py",
+                                 "test_init_shop_012_tcs_01_suggest.py"])
+
+    def test_a_different_shared_file_refuses_the_fold(self) -> None:
+        (self.repo / "tests" / "acceptance" / SHOP / "conftest.py").write_text("SHARED = 2\n", encoding="utf-8")
+        git(self.repo, "commit", "-qam", "other conftest")
+        out = subprocess.run([sys.executable, str(ROOT / "scripts" / "fold_acceptance.py"), SHOP, "--repo",
+                              str(self.repo), "--area", "search"], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("fold-conflict: tests/acceptance/search/ already has tests/acceptance/search/conftest.py", out.stdout)
+        self.assertTrue((self.repo / "tests" / "acceptance" / SHOP / "test_tcs_01_suggest.py").is_file())  # nothing moved
 
 
 if __name__ == "__main__":

@@ -95,7 +95,7 @@ class AskTest(unittest.TestCase):
             r = run("record", str(log), text=second + META.format(answer="B"))
             self.assertEqual(r.returncode, 0, r.stdout)
             text = log.read_text(encoding="utf-8")
-            self.assertIn("## Q2 — Second · round 1, 2 of 2", text)  # rc.9 (#185): i of k within the round
+            self.assertIn("## Q2 — Second · round 1, 2 of 2", text)  # rc.9: i of k within the round
             self.assertIn("  - A: Add the prefix to the public list\n    - pros: one app\n    - cons: the prefix is public", text)
 
     def test_kind_must_be_one_the_lane_asks(self) -> None:
@@ -124,7 +124,7 @@ class AskTest(unittest.TestCase):
 
 
 class RoundNumbering(unittest.TestCase):
-    """#185: a log that recorded Q6–Q8 as round 4 after Q5's round 5 is refused."""
+    """a log that recorded Q6–Q8 as round 4 after Q5's round 5 is refused."""
 
     def test_rounds_only_go_up(self) -> None:
         sys.path.insert(0, str(ROOT / "scripts"))

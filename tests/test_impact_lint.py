@@ -1,4 +1,4 @@
-"""/map-impact's check (#192): citations read back with git, outs are searched again, harness never counts."""
+"""/map-impact's check: citations read back with git, outs are searched again, harness never counts."""
 import json
 import subprocess
 import sys

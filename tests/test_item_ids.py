@@ -21,6 +21,9 @@ FX_API = ROOT / "tests" / "fixtures" / "spec-lane" / "base" / "fx-api"
 
 IDS = {"item_ids": pm.id_formats({}), "programme_code": "SHOP",
        "repo_codes": {"shop-meta": "META", "shop-api": "API", "shop-web": "WEB"}}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from support import git  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 
 def cli(*args: str, stdin: str = "") -> subprocess.CompletedProcess:
@@ -137,6 +140,53 @@ class GateTest(unittest.TestCase):
 
     def test_gate_takes_an_id_inside_the_format(self) -> None:
         self.assertNotIn("bad-item-id", [f["code"] for f in self.gate("FX")["findings"]])
+
+
+class ItemIdBindingTest(unittest.TestCase):
+    IDS = {"item_ids": pm.id_formats({}), "programme_code": "SHOP",
+           "repo_codes": {"shop-meta": "META", "shop-api": "API", "shop-web": "WEB"}}
+
+    def test_another_repo_or_issue_is_refused(self) -> None:
+        self.assertEqual(pm.item_id_problems("BUG-API-48", "bug", self.IDS, "shop-api", 48), [])
+        wrong_repo = pm.item_id_problems("BUG-WEB-48", "bug", self.IDS, "shop-api", 48)
+        self.assertIn("not this intake's {repo} API (shop-api) and {issue} 48 (e.g. BUG-API-48)", wrong_repo[0])
+        self.assertTrue(pm.item_id_problems("BUG-API-31", "bug", self.IDS, "shop-api", 48))
+        self.assertEqual(pm.item_id_problems("BUG-WEB-48", "bug", self.IDS), [])  # unbound: the shape only
+        self.assertIn("(e.g. BUG-API-48)", pm.item_id_problems("bug-48", "bug", self.IDS, "shop-api", 48)[0])
+
+    def test_the_cli_takes_the_repo_from_the_origin(self) -> None:
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        pol = tmp / ".github" / "prayog" / "policy.json"
+        pol.parent.mkdir(parents=True)
+        pol.write_text(json.dumps(self.IDS), encoding="utf-8")
+        git(tmp, "init", "-q")
+        git(tmp, "remote", "add", "origin", "git@github.com:example-org/shop-api.git")
+        cli = lambda *a: subprocess.run([sys.executable, str(ROOT / "scripts" / "item_ids.py"), *a, "--policy", str(tmp)],  # noqa: E731
+                                        capture_output=True, text=True)
+        self.assertEqual(cli("check", "BUG-API-48", "--kind", "bug", "--issue", "48").returncode, 0)
+        out = cli("check", "BUG-WEB-48", "--kind", "bug", "--issue", "48")
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("e.g. BUG-API-48", out.stdout)
+
+    def test_an_abandoned_pull_request_head_counts(self) -> None:
+        import item_ids
+        self.assertIn("pr-heads", pm.contract()["item_id"]["nnn_sources"])
+        seen = "enhancement/ENH-SHOP-002-TSK-W1-01\n"  # a closed, unmerged pull request's head (branch deleted)
+        self.assertEqual(pm.render_item_id("enhancement", self.IDS,
+                                           existing=item_ids.existing_ids("enhancement", self.IDS, [], seen)),
+                         "ENH-SHOP-003")
+
+
+class ItemFromBranch(unittest.TestCase):
+    """the item a branch names comes from the contract's branch patterns, never a hand-written shape."""
+    def test_every_branch_kind_names_its_item(self):
+        for br in ("initiative/INIT-SAP-001", "initiative/INIT-SAP-001-solution",
+                   "initiative/INIT-SAP-001-contract-CTR-02", "initiative/INIT-SAP-001-TSK-W1-01",
+                   "initiative/INIT-SAP-001-W2", "initiative/INIT-SAP-001-integrate", "feature/INIT-SAP-001"):
+            self.assertEqual(pm.item_from_branch(br), "INIT-SAP-001", br)
+        self.assertEqual(pm.item_from_branch("bug/BUG-API-31-TSK-W1-01"), "BUG-API-31")
+        self.assertIsNone(pm.item_from_branch("develop"))
 
 
 if __name__ == "__main__":

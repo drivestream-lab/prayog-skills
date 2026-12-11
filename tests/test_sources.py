@@ -11,7 +11,6 @@ import prayog_manifest as pm  # noqa: E402
 
 ID = "INIT-TST-001"
 
-
 def git(repo, *a):
     return subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True,
                           capture_output=True, text=True).stdout.strip()
@@ -86,6 +85,25 @@ class Sources(unittest.TestCase):
         self.assertTrue(refuse and refuse[0].startswith("unsigned-upstream"))
         git(self.meta, "merge", "-q", "--no-ff", f"initiative/{ID}-solution", "-m", "solution gate")
         self.assertEqual(pm.gate_source_risks("plan", ID, self.meta)[1], [])
+
+
+class WalkTimeCitations(unittest.TestCase):
+    """no artifact cites a paper deleted before it."""
+    def test_which_papers_outlive_which(self):
+        self.assertTrue(pm.outlived_by("outline", "prd", "initiative"))            # dropped at promote
+        self.assertTrue(pm.outlived_by("readiness-report", "prd", "initiative"))   # dropped at the prd gate
+        self.assertTrue(pm.outlived_by("impact-questions", "solution", "initiative"))
+        self.assertTrue(pm.outlived_by("contract-questions", "contract", "initiative"))  # a contract is kept
+        self.assertFalse(pm.outlived_by("change-review", "closeout", "initiative"))      # dropped together
+        self.assertFalse(pm.outlived_by("prd", "spec", "initiative"))              # the PRD outlives the spec
+
+    def test_a_path_to_a_dropped_paper_is_found_and_prose_is_left_to_the_judges(self):
+        text = "| PDC-01 | shape | outline — Q3 |\nsee docs/readiness/INIT-TST-001/report.md\n## manifest\n{}"
+        found = pm.walk_time_citations(text, "prd", ID, "initiative")
+        self.assertEqual(len(found), 1)  # the path (a fact); "outline — Q3" is prose: no regex for meaning
+        self.assertIn("docs/readiness/INIT-TST-001/report.md", found[0])
+        self.assertEqual(pm.walk_time_citations("| PDC-01 | shape | PDC-01 (outline Q3, kept in the manifest) |",
+                                                "spec", ID, "initiative"), [])
 
 
 if __name__ == "__main__":

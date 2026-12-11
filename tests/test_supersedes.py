@@ -1,8 +1,7 @@
-"""#143: a `supersedes` value is an item id; no gate drops a path outside its artifact's declared folder."""
+"""a `supersedes` value is an item id; no gate drops a path outside its artifact's declared folder."""
 
 from __future__ import annotations
 
-import re
 import shutil
 import sys
 import tempfile

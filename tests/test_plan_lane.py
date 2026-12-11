@@ -1,4 +1,4 @@
-"""The plan lane (#121): reconcile every repo's waves into one order; refuse orders that cannot work."""
+"""The plan lane: reconcile every repo's waves into one order; refuse orders that cannot work."""
 import json
 import sys
 import tempfile

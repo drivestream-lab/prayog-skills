@@ -67,7 +67,7 @@ class ContractStructureTest(unittest.TestCase):
             "checks are generated policy checks": lambda c: c["github"]["rulesets"]["roles"]["feature"]["checks"]
             .append("mandate/gate-decision"),
             "one entry per branch role": lambda c: c["github"]["rulesets"]["roles"].pop("feature"),
-            # the integrate branch (#167): only it merges into integration, containing the feature tip
+            # the integrate branch: only it merges into integration, containing the feature tip
             "does not accept feature": lambda c: c["gates"]["integrate"]["merge"].update({"from": "feature"}),
             "branches.integrate names": lambda c: c["branches"].update(integrate="integrate/{id}"),
             "applies_to is the gate's merge.from": lambda c: c["gates"]["integrate"]["contains"].update(applies_to="task"),
@@ -84,7 +84,7 @@ class ContractStructureTest(unittest.TestCase):
 
 class NoLegacyTest(unittest.TestCase):
     def test_no_rule_is_softened_for_older_artifacts(self) -> None:
-        """rc.9 carries no legacy: no since-versions, no canary — every rule applies to every artifact."""
+        """no since-versions, no canary — every rule applies to every artifact."""
         self.assertNotIn("since", CONTRACT["stamp"])
         self.assertNotIn("canary", CONTRACT)
 

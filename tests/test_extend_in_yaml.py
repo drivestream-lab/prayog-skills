@@ -1,4 +1,4 @@
-"""#104: a step, a gate, a ticket type and a kind added in YAML alone work through check.py, attest.py,
+"""a step, a gate, a ticket type and a kind added in YAML alone work through check.py, attest.py,
 walk_check.py, receipt.py and board_plan.py.
 
 The test copies the framework (scripts, skills, profiles, references, contract, workflow) to a temporary
@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
