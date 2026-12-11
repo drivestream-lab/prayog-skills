@@ -66,7 +66,7 @@ applies the same plan with its own client; it never re-derives the rules.
    **open**. No URL list means not synced.
 9. Never apply or remove source labels (`hold`, `task/verified`,
    `wave/accepted`, `kind/*`, `attr/*`) or gate labels; add only the plan's
-   labels. Never write REVIEWERS or CODEOWNERS.
+   labels.
 
 ## Inputs
 

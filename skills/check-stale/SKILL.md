@@ -82,9 +82,8 @@ closure). Helper default: intent-decider |
 4. When reporting stale, the `*/stale` labels only
    (`prd/stale`, `spec/stale`, `wave/stale`, `release/stale`,
    `rollout/stale`, `closure/stale`).
-5. Do not author REVIEWERS or CODEOWNERS.
-6. Same skill for a person and an agent.
-7. Report superseded pairs on meta (warn; do not delete — deletion is
+5. Same skill for a person and an agent.
+6. Report superseded pairs on meta (warn; do not delete — deletion is
    `/sign-gate` at the new PRD's prd gate).
 
 ## How to run

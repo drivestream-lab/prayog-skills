@@ -432,10 +432,8 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
     for field in ("gate", "pull-request", "digests", "stamp", "upstream-heads"):
         if not has_ci(text, field):
             fail(f"sign-gate: missing attestation field {field}", errors)
-    if "REVIEWERS" not in text:
-        fail("sign-gate: missing REVIEWERS", errors)
-    if not (has_ci(text, "base branch") or has_ci(text, "develop")):
-        fail("sign-gate: missing REVIEWERS from base branch", errors)
+    if "policy.json" not in text or not has_ci(text, "integration branch"):
+        fail("sign-gate: who may sign comes from policy.json on the integration branch", errors)
     if "approve-review-body" not in text and "approve review" not in text.lower():
         fail("sign-gate: missing attestation location approve-review-body", errors)
     if not has_ci(text, "draft"):

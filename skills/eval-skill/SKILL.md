@@ -53,7 +53,6 @@ release of that skill version.
 3. Harvest: a LEARN row with `human-artifact` may be copied into
    `evals/regression/`. Rows without `human-artifact` are refused.
 4. Same skill for a person and an agent.
-5. Do not author REVIEWERS or CODEOWNERS.
 
 ## How to run
 

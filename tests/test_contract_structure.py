@@ -57,12 +57,12 @@ class ContractStructureTest(unittest.TestCase):
             "bypass and repo_visibility": lambda c: c["governance"].pop("bypass"),
             "interview asks it": lambda c: c["governance"]["autonomy"].pop("interview"),
             "is repo-qualified": lambda c: c["board"]["tickets"]["wave"].update(key="{id}/W{wave}"),
-            "catch-all is advisory only": lambda c: c["github"]["reviewers"]["meta"].append(
+            "each line is {path, decider}": lambda c: c["github"]["code_owners"]["meta"].append(
                 {"path": "*", "decider": "intent-decider", "mode": "blocking"}),
-            "is not a decider": lambda c: c["github"]["reviewers"]["service"].__setitem__(
-                0, {"path": "docs/spec/", "decider": "tech-lead", "mode": "blocking"}),
+            "with a decider": lambda c: c["github"]["code_owners"]["service"].__setitem__(
+                0, {"path": "src/", "decider": "tech-lead"}),
             "is no artifact's home": lambda c: c["repo_layout"]["meta"]["folders"].append("docs/spec"),
-            "covers every repo role": lambda c: c["github"]["reviewers"].pop("infra"),
+            "covers every repo role": lambda c: c["github"]["code_owners"].pop("infra"),
             "keeps native approvals off": lambda c: c["github"]["rulesets"]["common"].update(required_approvals=1),
             "checks are generated policy checks": lambda c: c["github"]["rulesets"]["roles"]["feature"]["checks"]
             .append("mandate/gate-decision"),

@@ -6,7 +6,6 @@ description: >-
   approval, or an attestation by a person or an agent the programme's
   autonomy allows. Use whenever a v3 gate needs a sign, and for
   /sign-gate {gate} {id} --repair. Gate helper; the role is the gate's decider.
-  Reads REVIEWERS from the base branch (the integration branch).
 disable-model-invocation: true
 ---
 
@@ -28,10 +27,7 @@ decider (contract `gates.<gate>.decider`).
 2. Item id, its kind, repo, pull-request, head SHA.
 3. Artifact paths this gate covers (contract paths).
 4. Upstream heads (e.g. spec gate records the approved PRD head).
-5. **REVIEWERS from the base branch (the integration branch)**, never from the PR
-   under review. Blocking vs advisory. Consume generated CODEOWNERS; do
-   not author REVIEWERS or CODEOWNERS.
-6. Who may sign: the gate's decider (§ Who signs) and the programme's
+5. Who may sign: the gate's decider (§ Who signs) and the programme's
    `autonomy.sign.<gate>.<kind>` (governance; contract default `human`).
 
 ## Outputs
@@ -211,7 +207,7 @@ commits it:** a commit makes the signer an author of the change, and an
 author cannot sign (independence). The pull request's opener (or its agent)
 appends the row to `docs/records/{id}/learnings.yaml` in the next commit of
 the same pull request — the revision or the drop commit (§ NON-NEGOTIABLE
-12). In the build lane the rows land in the closeout's `learnings` instead
+11). In the build lane the rows land in the closeout's `learnings` instead
 (`/close-wave` copies them). Refuse a LEARN row without `human-artifact`
 (the review's URL). `skill` is the producer of the artifact, **not**
 `sign-gate` grading itself. No questionnaire. Harvest (`/review-learnings`)
@@ -240,7 +236,7 @@ repair restores the receipt; it never edits history.
    `repair: <gate> receipt for {id}`.
 3. Open the pull request ready, with the title `repair: <gate> {id}`, and run
    this skill's sign on it as usual: `check.py <gate> {id}` must pass, then
-   drop, then sign, and `attest.py` prints the attestation (§ NON-NEGOTIABLE 12).
+   drop, then sign, and `attest.py` prints the attestation (§ NON-NEGOTIABLE 11).
    The gate's policy check guards the merge like any other signing of this gate.
 4. After the merge, `receipt.py <gate> {id}` must print `PASS`: the latest
    merged repair pull request for the gate and item supersedes the original.
@@ -273,7 +269,8 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 ## NON-NEGOTIABLE
 
 1. Write every attestation field. Do not skip digests or upstream-heads.
-2. Read REVIEWERS from the integration branch, never from the PR under review.
+2. Who may sign comes from `.github/prayog/policy.json` on the integration branch (the gate's
+   deciders, autonomy, independence), never from the pull request under review.
 3. Distinct decider: the signer **must** not be an author of the change (the
    pull request's opener or any commit author; `independence`). Refuse
    `author-is-decider` and stop; `attest.py` refuses it too. Never refuse a
@@ -287,9 +284,8 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    (`prd/approved`, `spec/approved`, `wave/approved`, `integrate/approved`,
    `release/approved`, `rollout/approved`, `closure/approved`). On revise: `*/revised`. Never
    invent extra label vocabularies.
-7. Do not author REVIEWERS or CODEOWNERS.
-8. Same skill for a person and an agent.
-9. At `prd`: `check.py prd {id}` (meta repo) must print `PASS`, and
+7. Same skill for a person and an agent.
+8. At `prd`: `check.py prd {id}` (meta repo) must print `PASS`, and
    `walk_check.py prd {id}` must pass. The gate refuses
    `unpromoted-prd`, `unanswered-blocking-question`,
    `assumption-open-at-gate` (`prd_lint --gate prd`),
@@ -299,10 +295,10 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    dropped; fix it first with `/write-prd revise-live`). Drop every `drop:`
    path in the same change, including the PRD named by `supersedes:`
    (`superseded-prd`).
-10. At `spec`: `check.py spec {id}` (service repo) must print `PASS`, and
+9. At `spec`: `check.py spec {id}` (service repo) must print `PASS`, and
     `walk_check.py spec {id}` must pass. Drop every `drop:` path in
     the same change.
-11. **Accepted risks are the second key.** When a loop was escalated and its
+10. **Accepted risks are the second key.** When a loop was escalated and its
     owner accepted failing rows (`prayog-skills/references/escalation.md`),
     the gate script prints each as `ACCEPTED RISK`. Show every one to the
     decider before signing: signing accepts them; refusing sends the work
@@ -321,7 +317,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     the findings become callouts · stop), and the answer is recorded with
     `send_back.py <gate> {id} --escalated <decision> --question Q<n>`.
     `failed` — stopping the item — is § Stop, never a refusal.
-12. **Drop, then sign** — one approval per gate, never dismissed:
+11. **Drop, then sign** — one approval per gate, never dismissed:
     (a) read the facts on the pull request's head H: `check.py <gate> {id}`;
     (b) the pull request's opener or its agent — **never the signer** — commits
     every `drop:` path as the next commit of the same pull request (head H′) —
@@ -344,16 +340,16 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     approval dismisses it (stale reviews are dismissed), so nothing is pushed
     between the attestation and the merge. A later re-run reads the facts with
     `--ref <facts-head>`.
-13. **Labels.** On signing, the gate's projection labels follow the
+12. **Labels.** On signing, the gate's projection labels follow the
     attestation: add `{gate}/approved`, remove `{gate}/revised` and
     `{gate}/stale`.
-14. **Then the board.** A gate whose workflow step carries
+13. **Then the board.** A gate whose workflow step carries
     `forge.sync_board` ends with `/sync-board {id}`, which writes the tickets
     for every programme (board v2): the item ticket (it adopts the intake
     issue) after `prd`; the wave and task sub-issues (`{id}/{repo}/W{wave}`,
     `{id}/{repo}/{task}`) after `spec`; their derived states after `task`,
     `wave`, `integrate` and `closure`.
-15. **At `wave` and `integrate`:** `check.py wave {id}` / `check.py integrate {id}`
+14. **At `wave` and `integrate`:** `check.py wave {id}` / `check.py integrate {id}`
     must print `PASS`. Sign `wave` only when the repo's `wave_signoff` is
     `gate`. Sign `integrate` only on the integrate branch `{kind}/{id}-integrate`
     (or a shortcut task branch), on a head that contains the integration
@@ -362,8 +358,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Confirm the document standard. Read
-REVIEWERS from the integration branch. If the PR is a draft, stop. Run
+**Person.** Open this `SKILL.md`. Confirm the document standard. If the PR is a draft, stop. Run
 `attest.py` (digests of artifact-paths from the contract digest rule).
 Submit an Approve review whose body is the YAML attestation, on the attested
 SHA, with Stamp. Stop.

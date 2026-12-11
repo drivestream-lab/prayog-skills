@@ -255,8 +255,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 3. Labels later in the graph are only
    (`prd/*`, `spec/*`, `wave/*`, `release/*`, `rollout/*`, `closure/*`,
    `kind/*`, `attr/*`, `hold`).
-4. Do not author REVIEWERS or CODEOWNERS.
-5. Same skill for a person and an agent.
+4. Same skill for a person and an agent.
 
 ## How to run
 

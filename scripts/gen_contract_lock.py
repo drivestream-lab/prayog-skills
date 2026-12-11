@@ -93,7 +93,7 @@ def build() -> dict:
         "deciders": contract["roles"]["deciders"],
         "branches": contract["branches"],
         "repo_layout": contract["repo_layout"],
-        "reviewers": contract["github"]["reviewers"],
+        "code_owners": contract["github"]["code_owners"],
         "rulesets": contract["github"]["rulesets"],
         "policy_checks": contract["github"]["policy_checks"],
         "generated_workflows": contract["github"]["workflows"],

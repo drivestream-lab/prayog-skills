@@ -53,7 +53,6 @@ A summary on the pull-request or chat. Not a new report on the integration branc
 1. Do not invent LEARN rows. Do not questionnaire.
 2. Skip rows missing `human-artifact`.
 3. Same skill for a person and an agent.
-4. Do not author REVIEWERS or CODEOWNERS.
 
 ## How to run
 

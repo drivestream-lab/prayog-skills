@@ -145,7 +145,7 @@ Same style for every pull request (prd, spec, task, closeout, integrate):
 
 `/sign-gate` writes a fenced YAML `attestation` on the Approve review body or a
 PR comment (`item`, `kind`, `gate`, …). `stamp.repo` and
-`attestation.repo` are both `owner/name`. REVIEWERS is read from the integration branch.
+`attestation.repo` are both `owner/name`.
 Catch-all `* @x blocking` is rejected.
 
 ## Stops and holds

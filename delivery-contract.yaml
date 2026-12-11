@@ -795,7 +795,7 @@ task_gates:
     code-owner: { needs: [verified, code-owner-approval] }
   # At every level, open included: a pull request that touches a guarded path
   # (the policy machinery) also needs an independent approval on the current
-  # head by a decider of that path's reviewers line.
+  # head by the path's decider.
   guarded_paths:
     - { path: .github/, decider: release-decider }
 
@@ -1444,25 +1444,21 @@ github:
     - { name: hold, color: D73A4A, description: pauses the item; skills check it at start and before each forge action, type: source, set_by: anyone, target: item, profiles: [meta-pm, app] }
     - { name: task/verified, color: 0E8A16, description: verified by the identity that applied it; removed on any push, type: source, set_by: verify, cleared_by: policy, target: pr, profiles: [app] }
     - { name: wave/accepted, color: 0E8A16, description: wave accepted (wave_signoff label), type: source, set_by: accept, target: wave, profiles: [app] }
-  # Who reviews which path, per repo role: launchpad writes REVIEWERS and
-  # CODEOWNERS from this, binding each decider to the programme's team
-  # (delivery_roles). blocking: a "no" blocks the merge — met through the
-  # generated policy-gate check (the decider team's approval, or an
-  # attestation by an agent the autonomy config allows); advisory: recorded.
-  # A catch-all (`*`) is advisory only.
-  reviewers:
+  # Code owners per repo role: who must approve a task pull request's files at
+  # the `code-owner` task gate level (task_gates), the last matching line
+  # winning (CODEOWNERS order). launchpad writes .github/CODEOWNERS (GitHub
+  # then requests their review; rulesets never enforce it) and policy.json
+  # `owners` from these lines, each decider bound to the programme's team, plus
+  # the programme's governance `code_owners_extra`. Gates are signed by their
+  # decider (gates.<gate>.decider) and the policy machinery by task_gates
+  # .guarded_paths — never by a code owner line.
+  code_owners:
     meta:
-      - { path: docs/outline/, decider: intent-decider, mode: blocking }
-      - { path: docs/prd/, decider: intent-decider, mode: blocking }
-      - { path: .github/workflows/, decider: release-decider, mode: blocking }
-      - { path: '*', decider: intent-decider, mode: advisory }
-    service: &app_reviewers
-      - { path: docs/spec/, decider: design-decider, mode: blocking }
-      - { path: docs/incident/, decider: housekeeping-decider, mode: advisory }
-      - { path: .github/workflows/, decider: release-decider, mode: blocking }
-      - { path: '*', decider: design-decider, mode: advisory }
-    frontend: *app_reviewers
-    infra: *app_reviewers
+      - { path: '*', decider: intent-decider }
+    service: &app_code_owners
+      - { path: '*', decider: design-decider }
+    frontend: *app_code_owners
+    infra: *app_code_owners
   # Branch rulesets per branch role. launchpad applies them; native approval
   # counts and code-owner reviews stay off — the generated policy checks
   # carry review and sign rules (a ruleset cannot express OR). Each role
@@ -1556,7 +1552,7 @@ github:
       wave_signoff: a wave_signoff option
       verified_label: task/verified
       guarded_paths: '[{path, deciders: [login]}]'
-      owners: '[{path, deciders: [login]}] — the code-owner map, from github.reviewers'
+      owners: '[{path, deciders: [login]}] — the code-owner map, from github.code_owners and governance code_owners_extra'
       gates: '{<gate>: {decider_team: slug, deciders: [login], attesters: [login], signs: [artifact path template], drops: [artifact path template], sign: "/sign-gate <gate> {id}"}} — drops: the artifacts whose drop-at is the gate — signs empty: a decider approval is the sign; signs set: an accepted attestation (records.attestation.accept)'
       attestation_digest: 'the lock attestation_digest (records.attestation.digest without the example): the rule the evaluator verifies digests with'
       agents: '[login] — governance agents (any other identity is a person)'

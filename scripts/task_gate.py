@@ -355,7 +355,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         for f in files:
             own = owners_of(f, pol.get("owners") or [])
             if not own:
-                refuse.append(f"no-code-owner: {f} has no code owner in policy.json owners; add a reviewers line "
+                refuse.append(f"no-code-owner: {f} has no code owner in policy.json owners; add a code_owners_extra line "
                               f"in governance and re-run launchpad apply")
             elif not set(own) & set(ok_approvers):
                 refuse.append(f"needs-code-owner-approval: {f} needs an approval on {head[:7]} from one of "

@@ -580,7 +580,6 @@ def prove_guide(errors: list[str]) -> None:
     for needle in (
         "Claude Code",
         "github",
-        "REVIEWERS",
         "Cursor",
         "walk-time",
         "tests/acceptance/{area}",
@@ -727,20 +726,13 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             if f not in art_paths.get(r, []):
                 fail(f"repo_layout.{r}: {f} is not an artifact of that role", errors)
     gh = contract.get("github") or {}
-    revs = gh.get("reviewers") or {}
-    if set(revs) != repo_roles:
-        fail("github.reviewers covers every repo role", errors)
-    for r, rules in revs.items():
+    owners = gh.get("code_owners") or {}
+    if set(owners) != repo_roles:
+        fail("github.code_owners covers every repo role", errors)
+    for r, rules in owners.items():
         for rule in rules or []:
-            if rule.get("decider") not in deciders:
-                fail(f"github.reviewers.{r}: {rule.get('decider')!r} is not a decider", errors)
-            if rule.get("mode") not in ("blocking", "advisory"):
-                fail(f"github.reviewers.{r}: mode is blocking or advisory", errors)
-            if rule.get("path") == "*" and rule.get("mode") == "blocking":
-                fail(f"github.reviewers.{r}: a catch-all is advisory only", errors)
-            pth = str(rule.get("path"))
-            if pth not in ("*", ".github/workflows/") and not any(p.startswith(pth) for p in art_paths.get(r, [])):
-                fail(f"github.reviewers.{r}: {pth} is no artifact's home for that role", errors)
+            if set(rule) != {"path", "decider"} or rule.get("decider") not in deciders:
+                fail(f"github.code_owners.{r}: each line is {{path, decider}} with a decider ({rule})", errors)
     rs = gh.get("rulesets") or {}
     if set(rs) != {"common", "roles"} or set(rs.get("roles") or {}) != roles_:
         fail("github.rulesets has common plus one entry per branch role", errors)
@@ -1083,7 +1075,7 @@ def main() -> int:
     print("PASS  artifact paths and stamp fields")
     print("PASS  initiative workflow uses v3 blocks and named skills; build-task → task → close-wave → integrate")
     print("PASS  gates, kind flows, task gates, wave sign-off, autonomy and governance agree")
-    print("PASS  docs/guide.md names v3 skills, Claude Code, github, REVIEWERS")
+    print("PASS  docs/guide.md names v3 skills, Claude Code, github")
     print("PASS  README is greenfield v3; no overview doc")
     print("PASS  records field lists and schema fixtures")
     print("PASS  artifact lifecycle walk-time vs keep-on-integration vs evidence-off-tree")

@@ -150,9 +150,8 @@ kinds in a service repo (enhancement, bug, chore, spike, …) |
 3. Spike never merges. Do not open a merge gate for a spike.
 4. Do not write a PRD from this skill.
 5. Labels: `kind/*`, `attr/*`, `hold`, and gate labels already on the work.
-6. Do not author REVIEWERS or CODEOWNERS.
-7. Same skill for a person and an agent.
-8. Check the item's `hold` label at the start and again before applying labels; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
+6. Same skill for a person and an agent.
+7. Check the item's `hold` label at the start and again before applying labels; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
 
 ## How to run
 

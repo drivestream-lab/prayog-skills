@@ -354,9 +354,8 @@ counts, handover, comparison, recommendation with numbered reasons),
     (`picker-call`), and the log written only with the answer
     (`log-before-answer`). Each is a failed run.
 7. Do not map as-built code from meta (`codebase-map-from-meta`).
-8. Do not author REVIEWERS or CODEOWNERS.
-9. `sign-gate` at `prd` deletes `docs/readiness/{id}/` (`drop-at: prd`).
-10. Same skill for a person and an agent.
+8. `sign-gate` at `prd` deletes `docs/readiness/{id}/` (`drop-at: prd`).
+9. Same skill for a person and an agent.
 
 ## How to run
 

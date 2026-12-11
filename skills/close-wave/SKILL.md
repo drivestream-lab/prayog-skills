@@ -225,8 +225,7 @@ Write these fields on the closeout. `contract-version` is 3.
    task review); it follows `wave_signoff`.
 5. Labels: `wave/revised` on an update, `wave/accepted` by the accept act,
    `kind/*`, `attr/*`, `hold`.
-6. Do not author REVIEWERS or CODEOWNERS.
-7. Same skill for a person and an agent.
+6. Same skill for a person and an agent.
 
 ## How to run
 
