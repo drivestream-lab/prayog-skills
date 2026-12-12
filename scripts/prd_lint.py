@@ -32,7 +32,7 @@ Findings:
                              pending until readiness asks
   assumption-without-confirm evidence none with no confirm_by
   kill-assumption-after-gate kills_shape + evidence none confirmed after the prd gate
-  assumption-open-at-gate    due by promote (live) or by the gate (--gate prd), still open
+  assumption-open-at-gate    due by promote (live) or by the gate or a spike (--gate prd), still open
   refuted-kill-assumption    the assumption the shape rests on is refuted: reshape, never forward
   uncalled-risk              an accepted-risk assumption with no callout in the PRD
   uncopied-acceptance        (live) a row the owner accepted in readiness is not in the PRD's callouts
@@ -263,7 +263,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                 and stage not in ("promote", "prd-gate", "spike"):
             errs.append(f"kill-assumption-after-gate: {aid} kills the shape but is confirmed at {stage}")
         if status == "open" and ((is_live and stage == "promote")
-                                 or (gate == "prd" and stage in ("promote", "prd-gate"))):
+                                 or (gate == "prd" and stage in ("promote", "prd-gate", "spike"))):
             errs.append(f"assumption-open-at-gate: {aid} due by {stage} is open")
 
     if is_live:  # the readiness loop's accepted rows and accepted-risk assumptions outlive their papers here

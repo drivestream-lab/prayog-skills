@@ -237,3 +237,25 @@ class RedTeamSettledByTheOwnerTest(unittest.TestCase):
         def accept(doc):
             doc["escalation"] = {"q": "Q8", "choice": "accept", "why": "ship it", "accepted": []}
         self.assertNotIn("unred-teamed-prd", self.gate(accept))
+
+
+class SpikeIsBeforeThePrdGateTest(unittest.TestCase):
+    """An assumption due at a spike is settled before the PRD is signed: open, it fails the prd gate."""
+
+    def test_an_open_spike_assumption_fails_the_gate(self):
+        import json
+        import re
+        import prd_lint
+        src = ROOT / "tests" / "fixtures" / "gate" / "good"
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d) / "repo"
+            shutil.copytree(src, repo)
+            prd = repo / "docs" / "prd" / "INIT-FX-010.md"
+            text = prd.read_text(encoding="utf-8")
+            m = re.search(r"```json\n(.*?)\n```", text, re.S)
+            doc = json.loads(m.group(1))
+            doc["assumptions"][0].update(status="open", confirm_by={"who": "orders-team", "stage": "spike"})
+            doc["assumptions"][0].pop("status_note", None)
+            prd.write_text(text[:m.start(1)] + json.dumps(doc, indent=2) + text[m.end(1):], encoding="utf-8")
+            errs = prd_lint.lint(prd, gate="prd")
+            self.assertTrue(any(e.startswith("assumption-open-at-gate") for e in errs), errs)

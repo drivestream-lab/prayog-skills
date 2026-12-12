@@ -216,7 +216,8 @@ Web owns the field; API owns the count.
         "who": "Platform engineer",
         "stage": "spike"
       },
-      "status": "open"
+      "status": "confirmed",
+      "status_note": "spike: checked before the prd gate"
     }
   ],
   "decisions": [
