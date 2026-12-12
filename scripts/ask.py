@@ -25,18 +25,17 @@ The meta block, after the body:
   round: 1
   applies-to: 1               (candidate numbers in a readiness log; elsewhere
                                one document: 1, the default when left out)
-  actor: the asker's GitHub login, actor-type: human | agent, model: the
-                               agent's model (n/a for a person) — the stamp of
-                               a new log (below); not stored on the question
+  model: the agent's model (left out for a person) — for the stamp of a
+                               new log (below); not stored on the question
   answer: the person's words or the chosen option's full text
   answered-by: owner          (owner in person | acting: whoever does the step |
                                policy: an answer policy the owner recorded)
   changes_prd: false          (any further skill field is persisted as is)
   -->
 
-The first record into a grounding, spec or readiness questions log writes
-the log's stamp (contract stamp fields) from the skill that produces it, the
-item's kind, the repo and the meta block's actor, actor-type and model.
+The first record into a questions log writes the log's stamp exactly as the
+step's own paper is stamped: role from the contract, identity from the session
+(stamp.py), the item's kind as check.py resolves it, the meta block's model.
 
 An escalation (an `escalation: true` kind such as prd-escalation, spec-change,
 blocked or reclassify, or any question raised on a capped loop) is recorded
@@ -60,7 +59,7 @@ import questions_lint  # noqa: E402
 BODY = ("total", "title", "question", "scenario", "example", "options", "recommendation", "why", "kind")
 META = ("raiser", "blocks", "round", "applies-to")
 KNOWN = set(BODY) | set(META) | {"n", "checks", "answer", "answered-by", "lane", "i", "k", "total"}
-STAMP_META = ("actor", "actor-type", "model")  # the log's stamp, never stored on a question
+STAMP_META = ("model",)  # for the log's stamp (an agent's model), never stored on a question
 
 
 def producer(log: Path) -> str | None:
@@ -70,28 +69,31 @@ def producer(log: Path) -> str | None:
 
 
 def stamp(log: Path, skill: str, q: dict) -> tuple[str, list[str]]:
-    """The frontmatter a new log carries (contract stamp fields), or the fields the meta block lacks."""
-    if pm.blank(q.get("actor")) or q.get("actor-type") not in pm.contract()["autonomy"]["values"] \
-            or (q.get("actor-type") == "agent" and pm.blank(q.get("model"))):
-        return "", [f"missing: actor, actor-type (human or agent) and, for an agent, model in the meta block — "
-                    f"the stamp of the new log {log.name}"]
-    md = (pm.ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
-    row = lambda k: (re.search(rf"^\| {k} \| ([^|]+?) \|$", md, re.M) or [None, ""])[1]  # noqa: E731
+    """The frontmatter a new log carries — the same stamp the step's own paper carries: role from the contract
+    (skill_roles), identity from the session (stamp.py: actor, actor-type and, for an agent, on-behalf-of and the
+    meta block's model), the item's kind as check.py resolves it. Or why it cannot be written."""
+    import stamp as session
     git = lambda *a: subprocess.run(["git", "-C", str(log.parent), *a], capture_output=True,  # noqa: E731
                                     text=True).stdout.strip()
     top = git("rev-parse", "--show-toplevel")
     repo = pm.find_repo(log) or (Path(top) if top else None)
     iid = log.parent.name
-    slug = re.sub(r"\.git$", "", re.sub(r"^.*github\.com[:/]", "", git("config", "--get", "remote.origin.url")))
-    kind = pm.item_kind(repo, iid)[0] if repo else None
+    kind = pm.resolve_kind(repo, iid)[0] if repo else None
     if not kind:
-        return "", [f"missing: the item's kind for the stamp of {log.name} — no `kind:` stamp on {iid}'s artifacts "
-                    f"in this repo (write the grounding's PRD snapshot or the PRD first)"]
-    fields = {"contract-version": '"3"', "skill": skill, "skill-version": row("skill-version"), "kind": kind,
-              "repo": slug, "role": row("role").split()[0] if row("role") else "", "lane": pm.lane_of(skill) or "",
-              "act": pm.contract()["stamp_acts"].get(skill, ""), "actor": q["actor"],
-              "actor-type": q["actor-type"], "model": q.get("model") or "n/a"}
-    return "---\n" + "".join(f"{k}: {fields[k]}\n" for k in pm.contract()["stamp_fields"]) + "---\n\n", []
+        return "", [f"missing: the item's kind for the stamp of {log.name} — nothing in {repo.name if repo else '?'} "
+                    f"names {iid}'s kind yet (its branch {{kind}}/{iid}, or a stamped paper)"]
+    who, problem = session.identity(repo, q.get("model"))
+    if problem:
+        return "", [f"missing: {problem} (model: in the meta block) — the stamp of the new log {log.name}"]
+    md = (pm.ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+    version = (re.search(r"^\| skill-version \| ([^|]+?) \|$", md, re.M) or [None, ""])[1]
+    slug = re.sub(r"\.git$", "", re.sub(r"^.*github\.com[:/]", "", git("config", "--get", "remote.origin.url")))
+    c = pm.contract()
+    fields = {"contract-version": '"3"', "skill": skill, "skill-version": version, "kind": kind, "repo": slug,
+              "role": c["skill_roles"].get(skill, ""), "lane": pm.lane_of(skill) or "",
+              "act": c["stamp_acts"].get(skill, ""), **who}
+    keys = list(c["stamp_fields"]) + [k for k in c["stamp_agent_fields"] if k in who and k not in c["stamp_fields"]]
+    return "---\n" + "".join(f"{k}: {fields[k]}\n" for k in keys) + "---\n\n", []
 
 
 def next_id(log: Path | None) -> int:

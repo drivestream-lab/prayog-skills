@@ -193,29 +193,48 @@ class GroundingQuestionTest(unittest.TestCase):
     """a grounding question needs no applies-to (one document: 1), and the first record writes
     the log's stamp."""
 
-    def ask(self, log: Path, meta: str) -> subprocess.CompletedProcess:
+    def ask(self, log: Path, meta: str, agent: bool) -> subprocess.CompletedProcess:
+        """The session is the identity: git user.name lead-a, gh unreachable, an agent runtime or none."""
+        import os
+        env = {k: v for k, v in os.environ.items() if k not in ("AI_AGENT", "CLAUDECODE", "CURSOR_AGENT",
+                                                                 "GH_TOKEN", "GITHUB_TOKEN")}
+        env.update(GH_CONFIG_DIR=str(log.parents[3] / ".no-gh"), GIT_CONFIG_COUNT="1",
+                   GIT_CONFIG_KEY_0="user.name", GIT_CONFIG_VALUE_0="lead-a", **({"AI_AGENT": "claude-code"} if agent else {}))
         return subprocess.run([sys.executable, str(ROOT / "scripts" / "ask.py"), "record", str(log)],
                               input=ASK_BODY + f"\n<!-- meta\nraiser: tech-lead\nblocks: true\nround: 1\n{meta}"
-                                                  f"answer: A\n-->\n", capture_output=True, text=True)
+                                                  f"answer: A\n-->\n", capture_output=True, text=True, env=env)
 
-    def test_first_record_stamps_the_log_and_defaults_applies_to(self) -> None:
+    def test_the_log_is_stamped_like_the_steps_paper(self) -> None:
+        """Role from the contract, identity from the session — an agent's stamp names its model and the person."""
         with tempfile.TemporaryDirectory() as d:
             shutil.copytree(SPEC, Path(d) / "base")
             log = Path(d) / "base" / "fx-api" / "docs" / "grounding" / FX_ID / "questions.md"
             log.unlink(missing_ok=True)
-            r = self.ask(log, "")
+            r = self.ask(log, "", agent=True)
             self.assertEqual(r.returncode, 1)
-            self.assertIn("missing: actor, actor-type", r.stdout)
-            r = self.ask(log, "actor: lead-a\nactor-type: human\n")
+            self.assertIn("names its model", r.stdout)
+            r = self.ask(log, "model: claude-opus-5-5\n", agent=True)
             self.assertEqual(r.returncode, 0, r.stdout)
             text = log.read_text(encoding="utf-8")
             fm = pm.frontmatter(text)
-            self.assertEqual((fm["skill"], fm["lane"], fm["act"], fm["role"], fm["kind"], fm["actor"], fm["model"]),
-                             ("ground-prd", "spec", "judge", "tech-lead", "initiative", "lead-a", "n/a"))
+            self.assertEqual((fm["skill"], fm["lane"], fm["act"], fm["role"], fm["kind"], fm["actor"],
+                              fm["actor-type"], fm["on-behalf-of"], fm["model"]),
+                             ("ground-prd", "spec", "judge", "tech-lead", "initiative", "claude-code", "agent",
+                              "lead-a", "claude-opus-5-5"))
             self.assertIn("- applies-to: 1", text)
-            self.assertNotIn("- actor:", text)  # the stamp's, not the question's
+            self.assertNotIn("- model:", text)  # the stamp's, not the question's
             self.assertIn("PASS", subprocess.run([sys.executable, str(ROOT / "scripts" / "questions_lint.py"),
                                                   str(log)], capture_output=True, text=True).stdout)
+
+    def test_a_person_stamps_as_themself(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copytree(SPEC, Path(d) / "base")
+            log = Path(d) / "base" / "fx-api" / "docs" / "grounding" / FX_ID / "questions.md"
+            log.unlink(missing_ok=True)
+            self.assertEqual(self.ask(log, "", agent=False).returncode, 0)
+            fm = pm.frontmatter(log.read_text(encoding="utf-8"))
+            self.assertEqual((fm["actor"], fm["actor-type"], fm["model"]), ("lead-a", "human", "n/a"))
+            self.assertNotIn("on-behalf-of", fm)
 
 
 class AdrContextTopLevelFileTest(unittest.TestCase):
