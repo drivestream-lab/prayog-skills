@@ -183,6 +183,9 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
         return res | empty | {"verdict": "FAIL", "findings": [_finding(
             f"missing-validator: {node} names {n['validator']}, which is not in prayog-skills/scripts/")]}
     mod = importlib.import_module(Path(n["validator"]).stem)
+    harness = pm.harness_problem(repo)
+    if harness:  # the rules this check runs are not the pinned ones: nothing it says can be trusted
+        return res | empty | {"verdict": "FAIL", "findings": [_finding(harness)]}
     path, arts, problem = handoff_path(node, iid, repo, at)
     if problem:
         return res | empty | {"verdict": "FAIL", "findings": [_finding(problem)]}

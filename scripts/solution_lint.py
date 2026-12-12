@@ -79,8 +79,8 @@ def lint(path: Path) -> list[str]:
         errs.append(f"missing-impact: no docs/impact/{item}.md — run /map-impact first")
         impacted = set()
     prd = meta / "docs" / "prd" / f"{item}.md"
-    prd_ctrs = ({str(x.get("id")) for x in (pm.manifest(prd.read_text(encoding="utf-8"))[0] or {}).get("contracts")
-                 or [] if isinstance(x, dict)} if prd.is_file() else None)
+    prd_ctrs = ({str(c.get("id")) for c in pm.prd_contracts(pm.manifest(prd.read_text(encoding="utf-8"))[0] or {})}
+                if prd.is_file() else None)
     seen: set[str] = set()
     claims = {(str(c.get("contract")), str(c.get("version")), str(c.get("item"))) for c in ledger_claims(meta)}
     for c in m.get("contracts") or []:

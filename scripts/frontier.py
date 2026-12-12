@@ -277,6 +277,11 @@ class Frontier:
         self.graph = g
         self.done_gates: set[tuple[str, str, str]] = set()
         state = self.seq(g, {"lane": None, "at": {}, "repo": None}, top=True)
+        problems = {r.name: pm.harness_problem(r) for r in {*(p for p in [self.p.repo, self.p.meta] if p),
+                                                             *self.p.services}}
+        for e in self.entries:  # a repo whose harness is not the pin: nothing there may run until it is restored
+            if problems.get(e.get("repo") or "") and e["state"] in ("runnable", "taken"):
+                e.update(state="blocked", reason=problems[e["repo"]])
         return {"schema_version": SCHEMA, "item": self.iid, "kind": self.kind, "done": state == "done",
                 "entries": self.entries}
 

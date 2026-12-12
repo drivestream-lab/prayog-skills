@@ -126,6 +126,11 @@ shrinks). Round 2 with three questions after one in round 1 reads
 leave it out where the skill has none. Two options are allowed when only two
 are real; never pad with a strawman.
 
+No option edits the harness. `prayog-skills/` is the pinned harness: a defect
+in it (a check that is wrong, two scripts that disagree) is not a question but
+a stop (`prayog-skills/references/stop.md`), reported upstream; every check
+refuses `harness-modified` while the harness differs from its pin.
+
 ## Who answers
 
 The question's `kind` names its owner role (`decision_kinds`). An `ask: always`

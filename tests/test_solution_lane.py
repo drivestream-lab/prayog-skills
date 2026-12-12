@@ -6,7 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import prayog_manifest as pm  # noqa: E402
 import solution_gate         # noqa: E402
 import solution_lint         # noqa: E402
 import solution_review_lint  # noqa: E402
@@ -131,10 +133,25 @@ class Lane(unittest.TestCase):
         self.write_solution()
         self.assertIn("not-impacted", self.codes(solution_lint.lint(self.sol())))
 
+    def test_a_prd_that_passes_prd_lint_traces_its_contracts(self):
+        """The solution reads the contract ids where prd_lint keeps them, so a signed PRD's contracts trace."""
+        import prd_lint
+        src = ROOT / "tests" / "fixtures" / "prd" / "INIT-FX-010.md"
+        self.assertEqual(prd_lint.lint(src), [])
+        ids = [c["id"] for c in pm.prd_contracts(pm.artifact_doc(src))]
+        self.assertTrue(ids)
+        prd = self.meta / "docs" / "prd" / f"{ID}.md"
+        prd.parent.mkdir(parents=True, exist_ok=True)
+        prd.write_text(src.read_text(encoding="utf-8"))
+        self.contracts[0]["id"] = ids[0]
+        self.claims[0]["contract"] = ids[0]
+        self.write_solution()
+        self.assertNotIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
+
     def test_the_solution_adopts_the_prds_contract_ids(self):
         prd = self.meta / "docs" / "prd" / f"{ID}.md"
         prd.parent.mkdir(parents=True, exist_ok=True)
-        prd.write_text('# p\n\n## manifest\n\n```json\n{"contracts": [{"id": "CTR-01"}]}\n```\n')
+        prd.write_text('# p\n\n## manifest\n\n```json\n{"ids": {"contracts": [{"id": "CTR-01"}]}}\n```\n')
         self.assertNotIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
         self.contracts[0]["id"] = "CTR-03"
         self.claims[0]["contract"] = "CTR-03"

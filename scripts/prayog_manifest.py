@@ -77,6 +77,41 @@ def integration_ref(repo: Path) -> str:
     return "HEAD"
 
 
+HARNESS = "prayog-skills"
+
+
+def harness_problem(repo: Path) -> str:
+    """'' when the repo's prayog-skills/ is the pin as landed on its integration branch, untouched; else why not.
+
+    The harness is pinned by launchpad apply-harness and never edited in a programme repo: a defect in it is a
+    blocker to report upstream, not to patch here."""
+    import subprocess
+    sub = repo / HARNESS
+    if not (sub / ".git").exists():
+        return ""
+
+    def git(where: Path, *a: str) -> str:
+        r = subprocess.run(["git", "-C", str(where), *a], capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    fix = "report the defect upstream; the harness is never edited in a programme repo"
+    changed = git(sub, "status", "--porcelain")
+    if changed:
+        return (f"harness-modified: {HARNESS}/ has local changes ({len(changed.splitlines())} paths) — restore it "
+                f"(git -C {HARNESS} checkout -- . && git -C {HARNESS} clean -fd) and {fix}")
+    integ = integration_ref(repo)
+    pinned = (git(repo, "ls-tree", integ, HARNESS).split() or ["", "", ""])[2]
+    here = (git(repo, "ls-tree", "HEAD", HARNESS).split() or ["", "", ""])[2]
+    if pinned and here and here != pinned:
+        return (f"harness-modified: this branch pins {HARNESS} at {here[:7]}, not the pin on {integ} "
+                f"({pinned[:7]}) — only launchpad apply-harness moves the pin: merge {integ} if it carries a newer "
+                f"pin, else restore it (git checkout {integ} -- {HARNESS} && git submodule update), and {fix}")
+    head = git(sub, "rev-parse", "HEAD")
+    if here and head and head != here:
+        return (f"harness-modified: {HARNESS}/ is checked out at {head[:7]}, not this branch's pin {here[:7]} — "
+                f"git submodule update {HARNESS}, and {fix}")
+    return ""
+
+
 def id_name(token: str) -> str | None:
     """The registry name of an artifact id (`CTR-03` → contract)."""
     a = _artifact_ids().get(token.split("-", 1)[0])
@@ -247,6 +282,11 @@ def grounded_beside(root: Path, name: str, iid: str) -> bool:
     return r.returncode == 0 and bool(r.stdout.strip())
 
 
+def prd_contracts(prd_manifest: dict) -> list[dict]:
+    """The PRD's contracts, where prd_lint keeps them (`ids.contracts`): every lane reads them through this."""
+    return [c for c in ((prd_manifest.get("ids") or {}).get("contracts") or []) if isinstance(c, dict)]
+
+
 def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None, *, root: Path | None = None,
                 iid: str = "") -> list[str]:
     """Programme repos besides this one that the PRD's contracts name (never outside systems), less those a
@@ -254,12 +294,11 @@ def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None, *, r
     me = repo.split("/")[-1]
     keep = {p.split("/")[-1] for p in programme or []} - {me}
     names = set()
-    for ctr in (prd_manifest.get("ids") or {}).get("contracts") or []:
-        if isinstance(ctr, dict):
-            for side in ("provider", "consumer"):
-                n = str(ctr.get(side) or "").split("/")[-1]
-                if n in keep:
-                    names.add(n)
+    for ctr in prd_contracts(prd_manifest):
+        for side in ("provider", "consumer"):
+            n = str(ctr.get(side) or "").split("/")[-1]
+            if n in keep:
+                names.add(n)
     return sorted(n for n in names if not (root and iid and grounded_beside(root, n, iid)))
 
 
