@@ -355,6 +355,9 @@ decision_kinds:
   success:          { lane: pm, owner: product-manager, ask: always }
   promote:          { lane: pm, owner: product-manager, ask: always }
   red-team-skip:    { lane: pm, owner: product-manager, ask: always }
+  # closing a PRD assumption: each option is a close (`closes:` confirmed / refuted / accepted-risk /
+  # overridden) with its impact; asked in the PM lane or, from a fact found later, by the lane that found it
+  assumption:       { lane: pm, owner: product-manager, ask: always }
   # a review loop that reached its cap (workflow node loop.max-rounds) is
   # never looped again silently: its owner chooses the way out. A node's loop
   # names the escalation kind it raises (`loop.kind`). `escalation: true`

@@ -141,8 +141,11 @@ skill asks it, `/write-prd` executes it.
 
 0. Before it, every `OPQ-*` still open in the candidates is put to the PM, one
    question each, its default recommended: the answer is a decision
-   `/write-prd` promote folds in and the `OPQ-*` closes there. A signed PRD
-   carries no open product question (`open-question-at-gate`).
+   `/write-prd` promote folds in and the `OPQ-*` closes there. So is every
+   assumption still `open`, as an `assumption` question whose options are its
+   closes with their impact (`prayog-skills/references/question-message.md`
+   § Options are decisions). A live PRD carries no open product question and
+   no open assumption (`open-question-at-gate`, `assumption-open-at-gate`).
 1. When the facts require `promote`, ask **"Which candidate do you
    promote?"** in the full question-message body: one option per
    handover-yes candidate plus "neither — revise", each with pros and cons

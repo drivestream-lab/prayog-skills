@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = [
     ("prd_lint passes a manifest-backed candidate", "prd_lint.py", ["tests/fixtures/prd/INIT-FX-010/1.md"], "pass"),
     ("prd_lint passes a manifest-backed live PRD", "prd_lint.py", ["tests/fixtures/prd/INIT-FX-010.md"], "pass"),
-    ("prd_lint passes a prd-gate assumption before the gate", "prd_lint.py", ["tests/fixtures/prd/gate/INIT-FX-010.md"], "pass"),
+    ("prd_lint fails a live PRD with an open assumption", "prd_lint.py", ["tests/fixtures/prd/gate/INIT-FX-010.md"], "fail"),
     ("prd_lint --gate prd fails an open prd-gate assumption", "prd_lint.py", ["--gate", "prd", "tests/fixtures/prd/gate/INIT-FX-010.md"], "fail"),
     ("prd_lint fails touching a PRD a live PRD supersedes", "prd_lint.py", ["tests/fixtures/prd/cross-live/INIT-FX-002.md"], "fail"),
     ("prd_lint warns when only a candidate supersedes", "prd_lint.py", ["tests/fixtures/prd/cross-candidate/INIT-FX-002.md"], "says:WARN"),

@@ -27,6 +27,8 @@ Findings:
                        question raised on a capped loop) answered by policy or by
                        whoever is acting; only its owner answers it in person
                        (answered-by: owner)
+  not-a-close          an `assumption` question option that is not a close
+                       (confirmed, refuted, accepted-risk, overridden)
   bad-numbering        `Q{n} of {total}` headings: ids not in order, a total
                        below its id, totals that differ inside one round or
                        shrink, or a final total below the number of questions
@@ -133,6 +135,14 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bare-recommendation: {qid} recommendation has no why")
         elif m and opts and m.group(1) not in opts:
             errs.append(f"bad-field: {qid} recommends {m.group(1)}, which is not an option")
+        if fields.get("kind") == "assumption":  # each option decides how the assumption closes, never "keep it open"
+            closes = set(pm.vocab("assumption_status")) - {"open"}
+            for o in opts:
+                c = (parts.get(o) or {}).get("closes")
+                if c not in closes:
+                    errs.append(f"not-a-close: {qid} option {o} closes {c!r} — an assumption question's options are "
+                                f"its closes ({', '.join(sorted(closes))}), each with its impact; meta "
+                                f"`closes: A=confirmed, …`")
         if "applies-to" in fields and not re.fullmatch(r"\d+(\s*,\s*\d+)*", fields["applies-to"]):
             errs.append(f"bad-field: {qid} applies-to must be candidate numbers (e.g. 1 or 1, 2)"
                         if readiness else f"bad-field: {qid} applies-to is 1 here (one document, no candidates)")

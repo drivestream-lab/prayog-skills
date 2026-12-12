@@ -638,7 +638,7 @@ def question_blocks(text: str) -> list[dict]:
                 cur = o.group(1)
                 options[cur], parts[cur] = o.group(2).strip(), {}
                 continue
-            f = re.match(r"^[ \t]{4,}-[ \t]*(pros|cons):[ \t]*(.*)$", line)
+            f = re.match(r"^[ \t]{4,}-[ \t]*(pros|cons|closes):[ \t]*(.*)$", line)
             if f and cur:
                 parts[cur][f.group(1)] = f.group(2).strip()
             elif not line.startswith(" "):

@@ -98,6 +98,24 @@ class AskTest(unittest.TestCase):
             self.assertIn("## Q2 — Second · round 1, 2 of 2", text)  # rc.9: i of k within the round
             self.assertIn("  - A: Add the prefix to the public list\n    - pros: one app\n    - cons: the prefix is public", text)
 
+    def test_an_assumption_question_offers_closes_never_keep_it_open(self) -> None:
+        """Each option decides how the assumption closes, with its impact; "keep it open" is not a decision."""
+        asm = BODY.replace("**Decision:** scope", "**Decision:** assumption")
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            r = run("record", str(log), text=asm + META.format(answer="A"))
+            self.assertIn("not-a-close", r.stdout)
+            log.unlink(missing_ok=True)
+            r = run("record", str(log), text=asm + META.format(answer="A").replace(
+                "answer: A", "closes: A=confirmed, B=keep-open\nanswer: A"))
+            self.assertIn("not-a-close: Q1 option B", r.stdout)
+            log.unlink(missing_ok=True)
+            r = run("record", str(log), text=asm + META.format(answer="A").replace(
+                "answer: A", "closes: A=confirmed, B=accepted-risk\nanswer: A"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("    - cons: the prefix is public\n    - closes: confirmed", log.read_text(encoding="utf-8"))
+
     def test_kind_must_be_one_the_lane_asks(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "q" / "questions.md"

@@ -30,6 +30,9 @@ The meta block, after the body:
   answer: the person's words or the chosen option's full text
   answered-by: owner          (owner in person | acting: whoever does the step |
                                policy: an answer policy the owner recorded)
+  closes: A=confirmed, B=refuted, C=accepted-risk
+                              (an `assumption` question: what each option
+                               closes the assumption as; written on each option)
   changes_prd: false          (any further skill field is persisted as is)
   -->
 
@@ -58,7 +61,7 @@ import questions_lint  # noqa: E402
 
 BODY = ("total", "title", "question", "scenario", "example", "options", "recommendation", "why", "kind")
 META = ("raiser", "blocks", "round", "applies-to")
-KNOWN = set(BODY) | set(META) | {"n", "checks", "answer", "answered-by", "lane", "i", "k", "total"}
+KNOWN = set(BODY) | set(META) | {"n", "checks", "answer", "answered-by", "lane", "i", "k", "total", "closes"}
 STAMP_META = ("model",)  # for the log's stamp (an agent's model), never stored on a question
 
 
@@ -182,8 +185,16 @@ def parse(text: str) -> tuple[dict, list[str]]:
     return q, []
 
 
+def option_closes(q: dict) -> dict[str, str]:
+    """An assumption question's meta `closes: A=confirmed, B=refuted, C=accepted-risk`: what each option decides."""
+    return {k.strip(): v.strip() for k, _, v in (p.partition("=") for p in str(q.get("closes") or "").split(","))
+            if k.strip() and v.strip()}
+
+
 def persisted(q: dict, n: int) -> str:
+    closes = option_closes(q)
     opts = "\n".join(f"  - {o['id']}: {cell(o['text'])}\n    - pros: {cell(o['pros'])}\n    - cons: {cell(o['cons'])}"
+                     + (f"\n    - closes: {closes[o['id']]}" if o["id"] in closes else "")
                      for o in q["options"])
     blocks = str(q["blocks"]).strip() if pm.names_dependency(q) \
         else "true" if str(q["blocks"]).lower() == "true" else "false"

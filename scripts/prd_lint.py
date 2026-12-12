@@ -31,7 +31,7 @@ Findings:
                              make; in a candidate, a rival's `red-team` decision is
                              pending until readiness asks
   assumption-without-confirm evidence none with no confirm_by
-  assumption-open-at-gate    due by promote (live), or any assumption at the gate (--gate prd), still open
+  assumption-open-at-gate    any assumption still open on the live PRD or at the gate (--gate prd)
   open-question-at-gate      (--gate prd) an OPQ-* still open: a signed PRD carries no open product question
   refuted-kill-assumption    the assumption the shape rests on is refuted: reshape, never forward
   uncalled-risk              an accepted-risk assumption with no callout in the PRD
@@ -259,10 +259,12 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             continue
         if cb:
             check_vocab(stage, "confirm_stage", f"{aid}.confirm_by.stage")
-        if status == "open" and ((is_live and stage == "promote") or gate == "prd"):
+        if status == "open" and (is_live or gate == "prd"):
             who = cb.get("who") or "its owner"
-            errs.append(f"assumption-open-at-gate: {aid} is open ({who} confirms) — close it before the prd gate: "
-                        f"confirmed, refuted, accepted-risk or overridden, with status_note saying why")
+            errs.append(f"assumption-open-at-gate: {aid} is open ({who} confirms) — a live PRD carries no open "
+                        f"assumption: close it (confirmed / refuted with the evidence, accepted-risk / overridden with "
+                        f"the owner's explanation) from the answer that raised it — readiness before promote, the "
+                        f"grounding question on a revise-live — or that lane asks it (kind: assumption)")
 
     if gate == "prd":  # a signed PRD carries no open product question: every lane after it reads one answer
         errs += [f"open-question-at-gate: {q.get('id')} is open — settle it before the prd gate: the PM accepts its "

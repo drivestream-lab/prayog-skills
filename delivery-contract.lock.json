@@ -172,6 +172,11 @@
       "owner": "product-manager",
       "ask": "always"
     },
+    "assumption": {
+      "lane": "pm",
+      "owner": "product-manager",
+      "ask": "always"
+    },
     "prd-escalation": {
       "lane": "pm",
       "owner": "product-manager",
@@ -3784,6 +3789,7 @@
     "success": "pm",
     "promote": "pm",
     "red-team-skip": "pm",
+    "assumption": "pm",
     "prd-escalation": "pm",
     "impact": "solution",
     "solution-design": "solution",

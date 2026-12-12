@@ -138,11 +138,30 @@ answer. An option that needs facts only the answerer has (a name, a date, a
 figure) is never the recommendation — it carries them already, or it is not
 recommended.
 
-A question that closes an assumption offers its closes from the contract's
-`assumption_status`: `confirmed` or `refuted` with the evidence,
-`accepted-risk` or `overridden` with the owner's explanation. "Not checked
-yet" is not an option: it leaves the assumption open, and a PRD with an open
-assumption is never signed (`assumption-open-at-gate`).
+### Options are decisions, never requests for facts
+
+Use what the run knows (the outline, the PRD, the code, the contracts) to
+turn an unknown into the outcomes it could have, each a decision with its
+impact. An option never asks the person to supply something ("tell me who
+checked", "name who will check and by when"): it states the decision and what
+it changes, and the person chooses.
+
+An assumption question (`kind: assumption`) offers the assumption's closes,
+each with its impact; the meta block names them (`closes: A=confirmed,
+B=refuted, C=accepted-risk`), and `ask.py` writes and checks them
+(`not-a-close`). "Keep it open" is never an option: a live PRD carries no
+open assumption (`assumption-open-at-gate`). For example, ASM-04 (support
+can release a payment hold by hand):
+
+| | Choice | Pros | Cons |
+|---|---|---|---|
+| **A** | Confirmed: support releases the hold from the provider's dashboard by payment reference | The emails keep "support is releasing the hold"; the support notice is the trigger | Support does one manual step per paid cancel |
+| **B** | Refuted: holds lapse on their own within the card issuer's window | No manual step; the support notice goes | The emails change to "the hold drops off within a few days"; CAP-03 is reshaped |
+| **C** | Accepted risk: go on without the check | No delay | If support cannot release it, a shopper sees a hold for a few days — never a charge; named in the callouts |
+
+**Recommendation:** C — no money is ever taken and the hold lapses by itself,
+so the worst case is a few days' hold; checking first would delay four repos
+for a risk the shopper barely feels.
 
 ## Who answers
 

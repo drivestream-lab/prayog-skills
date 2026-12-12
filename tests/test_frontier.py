@@ -159,11 +159,11 @@ class AfterPromote(unittest.TestCase):
             self.assertEqual(by["prd"]["state"], "runnable", by["prd"])
 
 
-class GateSaysWhyItDoesNotProceed(unittest.TestCase):
-    """A gate whose own script refuses is blocked in the NEXT box, with the refusal: the walk says why it does not
-    proceed, and whoever runs it (a person or an agent) resolves it."""
+class SaysWhyItDoesNotProceed(unittest.TestCase):
+    """The NEXT box says why the walk does not proceed, and whoever runs it (a person or an agent) resolves it: a
+    live PRD with an open assumption is not done, with the refusal naming the assumption and who confirms it."""
 
-    def test_an_open_assumption_blocks_the_prd_gate(self):
+    def test_an_open_assumption_holds_the_live_prd(self):
         import json
         import re
         fx = Path(__file__).resolve().parent / "fixtures" / "walk" / "post-promote"
@@ -183,10 +183,10 @@ class GateSaysWhyItDoesNotProceed(unittest.TestCase):
             git(meta, "add", "-A")
             git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "promoted")
             fr = frontier.Frontier(meta, "INIT-FX-030", "initiative").run()
-            prd_gate = next(e for e in fr["entries"] if e.get("gate") == "prd")
-            self.assertEqual(prd_gate["state"], "blocked", prd_gate)
-            self.assertIn("assumption-open-at-gate", prd_gate["reason"])
-            self.assertIn("orders-team", prd_gate["reason"])
+            write_prd = next(e for e in fr["entries"] if e.get("step") == "write-prd")
+            self.assertNotEqual(write_prd["state"], "done", write_prd)
+            self.assertIn("assumption-open-at-gate", write_prd["reason"])
+            self.assertFalse([e for e in fr["entries"] if e.get("gate") == "prd" and e["state"] == "runnable"])
 
 
 class Claims(unittest.TestCase):
