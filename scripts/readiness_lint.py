@@ -76,7 +76,7 @@ LINT_ROW = {                                     # prd_lint finding → the row 
     "bad-stamp-lane": "V5", "bad-handoff": "V5", "unasked-owner-decision": "R9",
     "uncovered-cap": "R2", "negative-path-gap": "R4", "exposure-undecided": "R5",
     "bad-destination": "R15", "success-is-output": "R15", "data-flow-undecided": "R7b",
-    "input-undecided": "R7a", "assumption-without-confirm": "R8", "kill-assumption-after-gate": "R8",
+    "input-undecided": "R7a", "assumption-without-confirm": "R8",
     "assumption-open-at-gate": "R8", "adjacent-undecided": "V2", "missing-supersedes": "V2",
     "cites-superseded-prd": "V2", "missing-challenge": "R1",
 }

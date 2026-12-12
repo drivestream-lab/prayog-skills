@@ -154,6 +154,36 @@ class AfterPromote(unittest.TestCase):
             self.assertEqual(by["prd"]["state"], "runnable", by["prd"])
 
 
+class GateSaysWhyItDoesNotProceed(unittest.TestCase):
+    """A gate whose own script refuses is blocked in the NEXT box, with the refusal: the walk says why it does not
+    proceed, and whoever runs it (a person or an agent) resolves it."""
+
+    def test_an_open_assumption_blocks_the_prd_gate(self):
+        import json
+        import re
+        fx = Path(__file__).resolve().parent / "fixtures" / "walk" / "post-promote"
+        with tempfile.TemporaryDirectory() as d:
+            meta = repo(Path(d), "fx-meta", {"config/harness-fx.yaml": "x: 1\n"})
+            git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
+            for f in fx.rglob("*.md"):
+                (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
+                (meta / f.relative_to(fx)).write_text(f.read_text())
+            prd = meta / "docs" / "prd" / "INIT-FX-030.md"
+            text = prd.read_text()
+            m = re.search(r"```json\n(.*?)\n```", text, re.S)
+            doc = json.loads(m.group(1))
+            doc["assumptions"][0].update(status="open", confirm_by={"who": "orders-team", "stage": "prd-gate"})
+            doc["assumptions"][0].pop("status_note", None)
+            prd.write_text(text[:m.start(1)] + json.dumps(doc, indent=2) + text[m.end(1):])
+            git(meta, "add", "-A")
+            git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "promoted")
+            fr = frontier.Frontier(meta, "INIT-FX-030", "initiative").run()
+            prd_gate = next(e for e in fr["entries"] if e.get("gate") == "prd")
+            self.assertEqual(prd_gate["state"], "blocked", prd_gate)
+            self.assertIn("assumption-open-at-gate", prd_gate["reason"])
+            self.assertIn("orders-team", prd_gate["reason"])
+
+
 class Claims(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

@@ -31,8 +31,7 @@ Findings:
                              make; in a candidate, a rival's `red-team` decision is
                              pending until readiness asks
   assumption-without-confirm evidence none with no confirm_by
-  kill-assumption-after-gate kills_shape + evidence none confirmed after the prd gate
-  assumption-open-at-gate    due by promote (live) or by the gate or a spike (--gate prd), still open
+  assumption-open-at-gate    due by promote (live), or any assumption at the gate (--gate prd), still open
   refuted-kill-assumption    the assumption the shape rests on is refuted: reshape, never forward
   uncalled-risk              an accepted-risk assumption with no callout in the PRD
   uncopied-acceptance        (live) a row the owner accepted in readiness is not in the PRD's callouts
@@ -259,12 +258,10 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             continue
         if cb:
             check_vocab(stage, "confirm_stage", f"{aid}.confirm_by.stage")
-        if a.get("kills_shape") is True and ev == "none" and status == "open" \
-                and stage not in ("promote", "prd-gate", "spike"):
-            errs.append(f"kill-assumption-after-gate: {aid} kills the shape but is confirmed at {stage}")
-        if status == "open" and ((is_live and stage == "promote")
-                                 or (gate == "prd" and stage in ("promote", "prd-gate", "spike"))):
-            errs.append(f"assumption-open-at-gate: {aid} due by {stage} is open")
+        if status == "open" and ((is_live and stage == "promote") or gate == "prd"):
+            who = cb.get("who") or "its owner"
+            errs.append(f"assumption-open-at-gate: {aid} is open ({who} confirms) — close it before the prd gate: "
+                        f"confirmed, refuted, accepted-risk or overridden, with status_note saying why")
 
     if is_live:  # the readiness loop's accepted rows and accepted-risk assumptions outlive their papers here
         repo = pm.docs_root(path)

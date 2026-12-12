@@ -430,7 +430,7 @@ manifest:
     nfr_area_value: [specified, n/a]
     counted_by: [actor, system]
     assumption_evidence: [observed, assumed, none]
-    confirm_stage: [promote, prd-gate, spike, ground-prd, spec, release]
+    confirm_stage: [promote, prd-gate, spike]   # every assumption is closed before the prd gate
     # confirmed: the evidence holds · overridden: the owner decided without evidence either way ·
     # refuted: the evidence shows it is false (a kill assumption refuted sends the PRD to reshape) ·
     # accepted-risk: false or unproven, and the owner goes on knowingly (a callout of the PRD)

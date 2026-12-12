@@ -650,11 +650,31 @@ class Frontier:
                 e.update(optional=True, reason="advisory: the walk goes on without it")
             elif not done:
                 self.sent_back(gid, repo, at, e)
+                if e["state"] == "runnable":
+                    refusals = self.gate_refusals(gid, repo, at)
+                    if refusals:  # say why it does not proceed; whoever runs the walk resolves it
+                        more = f" (+{len(refusals) - 1} more)" if len(refusals) > 1 else ""
+                        e.update(state="blocked", reason=f"{refusals[0][:160]}{more} — "
+                                                         f"{self.c['gates'][gid]['script']} prints them all")
             self.entries.append(e)
             if not done and not advisory:
                 out = "open"
         return out
 
+
+    def gate_refusals(self, gid: str, repo: Path, at: dict) -> list[str]:
+        """What the gate's own script refuses on the facts now (its refusals only, nothing written)."""
+        script = (self.c["gates"].get(gid) or {}).get("script")
+        if not script:
+            return []
+        import importlib
+        try:
+            mod = importlib.import_module(script.removesuffix(".py"))
+            extra = {"instance": at} if "instance" in mod.gate.__code__.co_varnames else {}
+            out = mod.gate(self.iid, self.kind, repo, gid, **extra)
+        except Exception:  # noqa: BLE001 — a gate that cannot be evaluated here is the signer's to run
+            return []
+        return [r for r in out or [] if r]
 
     def sent_back(self, gid: str, repo: Path, at: dict, e: dict) -> None:
         """a hold at the pull request or a refusal at the gate sends the version back — the producer runs

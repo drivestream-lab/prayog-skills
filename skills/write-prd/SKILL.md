@@ -225,7 +225,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 4. `check.py write-prd` passes before you stop. Its findings include
    `manifest-drift`, `dangling-id`, `uncovered-cap`, `negative-path-gap`,
    `decision-without-question`, `outline-answer-lost`,
-   `kill-assumption-after-gate`, `assumption-open-at-gate`,
+   `assumption-open-at-gate`,
    `success-is-output`, `data-flow-undecided`, `input-undecided`,
    `adjacent-undecided`,
    `exposure-undecided`, `missing-challenge`, `missing-supersedes`,
