@@ -131,6 +131,17 @@ in it (a check that is wrong, two scripts that disagree) is not a question but
 a stop (`prayog-skills/references/stop.md`), reported upstream; every check
 refuses `harness-modified` while the harness differs from its pin.
 
+The recommendation can be taken as it stands: choosing it is a complete
+answer. An option that needs facts only the answerer has (a name, a date, a
+figure) is never the recommendation — it carries them already, or it is not
+recommended.
+
+A question that closes an assumption offers its closes from the contract's
+`assumption_status`: `confirmed` or `refuted` with the evidence,
+`accepted-risk` or `overridden` with the owner's explanation. "Not checked
+yet" is not an option: it leaves the assumption open, and a PRD with an open
+assumption is never signed (`assumption-open-at-gate`).
+
 ## Who answers
 
 The question's `kind` names its owner role (`decision_kinds`). An `ask: always`

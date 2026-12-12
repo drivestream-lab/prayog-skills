@@ -109,6 +109,12 @@ recorded the answer (`promote_decision` in its report manifest).
    `docs/prd/{id}.md`: prose, and a decision `{source_stage: grounding, q,
    repo}` naming the question and the service (`owner/name`) that raised it,
    so that service's `/ground-prd` sees the PRD carries it. Do not open `n+1`.
+   An assumption a fold opens or reopens is closed in the same revise, from
+   the grounding answer that raised it: `confirmed` or `refuted` with the
+   evidence, `accepted-risk` or `overridden` with the owner's explanation.
+   When the answer does not close it, stop: the service's `/ground-prd` owns
+   that question. The revised PRD passes the prd gate again, which refuses an
+   open assumption (`assumption-open-at-gate`).
 3. Validate with `python3 prayog-skills/scripts/check.py write-prd {id}`; the manifest keeps its `handoff.forge`.
 
 If the live PRD exists and this is not revise-live, do not rewrite it; its
