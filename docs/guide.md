@@ -31,7 +31,7 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 | spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
 | build | software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead | build-task, review-change | review-change |
 | integrate | tech-lead, software-engineer, quality-engineer | close-wave | — |
-| ops | any core role | triage-item, sign-gate, check-stale, eval-skill, review-learnings, commit-workspace, open-pr, sync-board | — |
+| ops | any core role | triage-item, sign-gate, check-stale, review-learnings, commit-workspace, open-pr, sync-board | — |
 
 Run each judge in a fresh chat or session, never in the one that wrote the
 artifact.
@@ -75,7 +75,7 @@ artifact.
 | Accept wave | design-decider | per repo `wave_signoff` | `none`: required checks; `label`: `wave/accepted` on the wave ticket; `gate`: `/sign-gate wave` |
 | Sign integrate / release / closure | decider | `/sign-gate` | attestation (integrate branch `{kind}/{id}-integrate`, cut from the tip of `feature/{id}`, → integration at integrate; the drop is committed on it; `feature/{id}` is deleted after the merge) |
 
-Helpers: `/check-stale`, `/eval-skill`, `/review-learnings`. Forge:
+Helpers: `/check-stale`, `/review-learnings`. Forge:
 `/commit-workspace`, `/open-pr`, `/sync-board` (after each step that carries
 it: the adopted intake issue from triage, wave and task
 sub-issues at the spec gate, states and the verified attribute on each task

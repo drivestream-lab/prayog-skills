@@ -22,8 +22,8 @@ to `.harness/profile.yaml`.
 | [ios-swift.yaml](ios-swift.yaml) | iOS / Swift apps |
 | [rust-device.yaml](rust-device.yaml) | Rust device daemons |
 
-App profiles mount `/ground-prd` (spec lane) before `/write-spec`, never meta. Every profile mounts
-`/eval-skill`, `/review-learnings` and the forge skills; app profiles also mount the enabler
+App profiles mount `/ground-prd` (spec lane) before `/write-spec`, never meta. Every profile mounts `/review-learnings`
+and the forge skills; app profiles also mount the enabler
 `/setup-required-checks`. Curated community skills are not on profile lists: a programme mounts them through
 launchpad `community_skills` (`docs/community-skills.md`).
 

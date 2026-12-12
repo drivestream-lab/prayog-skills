@@ -587,8 +587,8 @@ def prove_guide(errors: list[str]) -> None:
     ):
         if needle not in text:
             fail(f"guide.md missing {needle}", errors)
-    if "/eval-skill" not in text or "/review-learnings" not in text:
-        fail("guide.md missing /eval-skill or /review-learnings", errors)
+    if "/review-learnings" not in text:
+        fail("guide.md missing /review-learnings", errors)
 
 
 def prove_front_doors(errors: list[str]) -> None:

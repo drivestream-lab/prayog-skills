@@ -210,8 +210,8 @@ the same pull request — the revision or the drop commit (§ NON-NEGOTIABLE
 11). In the build lane the rows land in the closeout's `learnings` instead
 (`/close-wave` copies them). Refuse a LEARN row without `human-artifact`
 (the review's URL). `skill` is the producer of the artifact, **not**
-`sign-gate` grading itself. No questionnaire. Harvest (`/review-learnings`)
-later copies the row into `skills/{producer}/evals/regression/`.
+`sign-gate` grading itself. No questionnaire. `/review-learnings` later
+clusters the rows into a change to the producer skill.
 
 ## Repair (`/sign-gate <gate> {id} --repair`)
 

@@ -3,7 +3,7 @@
 
 Rule (guide: "A skill bump canaries new items only"):
 - skill-version == the latest v3 tag in which skills/{name}/ changed
-  (SKILL.md or references/; evals/ are tests, not behaviour), and
+  (SKILL.md or references/), and
 - if skills/{name}/ differs from the latest tag in this tree, the stamp must be
   newer than that tag (the unreleased next version).
 
@@ -43,7 +43,7 @@ def behaviour_tree(ref: str | None, rel: str) -> str:
     if ref is None:
         base = ROOT / rel
         for p in sorted(base.rglob("*")):
-            if p.is_file() and "evals" not in p.relative_to(base).parts:
+            if p.is_file():
                 parts.append(f"{p.relative_to(base)}\0{normalise(p.read_text(encoding='utf-8', errors='replace'))}")
         return "\n".join(sorted(parts))
     try:
@@ -51,8 +51,6 @@ def behaviour_tree(ref: str | None, rel: str) -> str:
     except subprocess.CalledProcessError:
         return ""
     for path in listing.splitlines():
-        if "evals" in Path(path).parts:
-            continue
         parts.append(f"{path}\0{normalise(git('show', f'{ref}:{rel}/{path}'))}")
     return "\n".join(sorted(parts))
 

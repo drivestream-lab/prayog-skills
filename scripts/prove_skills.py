@@ -905,7 +905,6 @@ def main() -> int:
             "run-readiness",
             "sign-gate",
             "triage-item",
-            "eval-skill",
             "review-learnings",
         ):
             if f"- {name}" not in meta_text:
@@ -924,20 +923,12 @@ def main() -> int:
             "build-task",
             "review-change",
             "close-wave",
-            "eval-skill",
             "review-learnings",
         ):
             if f"- {name}" not in app_text:
                 fail(f"profiles/python-backend.yaml missing {name}", errors)
     else:
         fail("missing profiles/python-backend.yaml", errors)
-    eval_skill = prove_present_and_named("eval-skill", errors)
-    if eval_skill:
-        prove_skill_dir("eval-skill", errors)
-        prove_stamp("eval-skill", eval_skill, errors)
-        prove_claude_frontmatter("eval-skill", eval_skill, errors)
-        if "adversarial" not in eval_skill.lower():
-            fail("eval-skill: must run adversarial cases", errors)
     review_l = prove_present_and_named("review-learnings", errors)
     if review_l:
         prove_skill_dir("review-learnings", errors)

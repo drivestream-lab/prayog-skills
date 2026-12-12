@@ -21,11 +21,12 @@ These pages never restate them.
 | Path | Holds |
 |---|---|
 | `delivery-contract.yaml`, `workflow.yaml`, `delivery-contract.lock.json` | The contract and its generated lock |
-| `skills/{name}/` | One package per skill (`SKILL.md`, `references/`, `evals/`); `skills/forge/` and `skills/community/` |
+| `skills/{name}/` | One package per skill (`SKILL.md`, `references/`); `skills/forge/` and `skills/community/` |
 | `references/` | Shared modules every skill cites by path (questions, next step, stops, ids, gate scripts) |
 | `scripts/` | Validators (`*_lint.py`), gate scripts (`*_gate.py`), `check.py`, `walk_check.py`, `attest.py`, `receipt.py`, `board_plan.py`, the proofs and `release.py` |
 | `profiles/` | Skill lists and repo layout per stack, read by launchpad |
-| `tests/`, `evals/` | Unit tests and fixtures; cross-model skill evals |
+| `tests/` | Unit tests and fixtures |
+| `evals/`, `scripts/eval/` | Planted judge-only defects (`tests/` keeps each lint-clean) and the live cross-model runner (`evals/README.md`) |
 
 ## Tests
 

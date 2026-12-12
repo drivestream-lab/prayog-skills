@@ -14,8 +14,10 @@ disable-model-invocation: true
 ## Job
 
 Summarise open LEARN rows. Group by `skill` × `skill-version`. Cite
-`human-artifact`. Propose a skill PR that adds regression cases and bumps
-skill-version.
+`human-artifact`. Propose a skill change per cluster (what the skill should do
+differently); in prayog-skills it lands with a test that fails before it — a
+validator fixture, or a planted defect when only the judge can see it — and
+bumps skill-version.
 
 ## Inputs
 
@@ -24,7 +26,6 @@ skill-version.
    (the build lane's rows: `/close-wave` copies them from the `review-change`
    review blocks; read them on the feature branch or the merged closeout pull
    requests, since the integrate gate drops the closeouts).
-2. Optional: `skills/{name}/evals/`.
 
 ## Outputs
 

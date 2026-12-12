@@ -1,5 +1,5 @@
 # Where each skill's craft comes from: its job, and the open practice it adopts (id, version, url).
-# A skill with no `craft` is our own. prove_evals checks every expected skill has an entry.
+# A skill with no `craft` is our own. prove_provenance checks every expected skill has an entry.
 skills:
   triage-item:
     job: Record kind and attributes then dispatch the kind graph

@@ -314,7 +314,7 @@ lanes:
     judge: review-wave
   ops:
     personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
-    skills: [triage-item, check-stale, eval-skill, review-learnings, correct-course]
+    skills: [triage-item, check-stale, review-learnings, correct-course]
   # forge: the mechanics around every lane — commit, open the pull request, sync the board, sign a gate,
   # set up the required checks. No delivery craft: they carry what the lanes produced.
   forge:
@@ -1269,7 +1269,6 @@ stamp:
     run-readiness: judge
     review-spec: judge
     check-stale: judge
-    eval-skill: judge
     review-learnings: judge
     build-task: code
     review-change: review
@@ -1980,17 +1979,6 @@ steps:
       failed: stop
 
   check-stale:
-    type: skill
-    lane: ops
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: optional
-    outcomes:
-      pass: stop
-      failed: stop
-
-  eval-skill:
     type: skill
     lane: ops
     profile: app

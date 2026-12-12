@@ -27,7 +27,6 @@ V3_SKILLS = {
     "close-wave",
     "sign-gate",
     "check-stale",
-    "eval-skill",
     "review-learnings",
     # rc.9 lanes; ux's skills are provisioned (declared, shipped in rc.11)
     "map-impact",
