@@ -590,10 +590,13 @@ class Frontier:
             e = {"state": "done" if done else "runnable", "type": "gate", "gate": gid, "repo": repo.name,
                  "instance": self._inst({**ctx, "repo": repo}), "command": f"/sign-gate {gid}",
                  "who": decider or "per task gate level"}
-            if not done:
+            advisory = (self.c["gates"].get(gid) or {}).get("blocking") is False
+            if advisory and not done:  # the decider may sign; the walk never waits for it
+                e.update(optional=True, reason="advisory: the walk goes on without it")
+            elif not done:
                 self.sent_back(gid, repo, at, e)
             self.entries.append(e)
-            if not done:
+            if not done and not advisory:
                 out = "open"
         return out
 

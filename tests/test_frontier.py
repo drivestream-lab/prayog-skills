@@ -89,6 +89,28 @@ class Programme(unittest.TestCase):
         self.assertEqual((e["state"], e["by"]), ("taken", "nikd10x"))
 
 
+class AdvisoryGate(unittest.TestCase):
+    """The outline gate is advisory (blocking: false): the decider may sign it, and the walk never waits for it."""
+
+    def test_write_prd_runs_while_the_outline_gate_is_unsigned(self):
+        fx = Path(__file__).resolve().parent / "fixtures" / "outline"
+        with tempfile.TemporaryDirectory() as d:
+            files = {str(p.relative_to(fx)).replace("outline/", "docs/outline/", 1): p.read_text()
+                     for p in fx.rglob("INIT-FX-010*") if p.is_file()}
+            meta = repo(Path(d), "tst-meta", {"config/harness-tst.yaml": "x: 1\n"})
+            git(meta, "switch", "-q", "-c", "initiative/INIT-FX-010")  # the outline is on its work branch, unsigned
+            for rel, text in files.items():
+                (meta / rel).parent.mkdir(parents=True, exist_ok=True)
+                (meta / rel).write_text(text)
+            git(meta, "add", "-A")
+            git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "outline")
+            fr = frontier.Frontier(meta, "INIT-FX-010", "initiative").run()
+            by = {(e.get("step") or e.get("gate")): e for e in fr["entries"]}
+            self.assertEqual(by["write-outline"]["state"], "done", by["write-outline"])
+            self.assertTrue(by["outline"].get("optional"), by["outline"])
+            self.assertEqual(by["write-prd"]["state"], "runnable", by.get("write-prd"))
+
+
 class Claims(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
