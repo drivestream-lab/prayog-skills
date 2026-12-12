@@ -84,11 +84,11 @@ class CheckTest(unittest.TestCase):
     def test_a_package_stamped_for_another_repo_fails(self):
         tmp = Path(tempfile.mkdtemp())
         try:
-            repo = tmp / "hello-api"
+            repo = tmp / "fx-api"
             shutil.copytree(FX / "spec-lane" / "base" / "fx-api", repo)
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
             subprocess.run(["git", "-C", str(repo), "remote", "add", "origin",
-                            "https://github.com/acme/hello-api.git"], check=True)
+                            "https://github.com/acme/fx-api.git"], check=True)
             r = check.check("write-spec", "INIT-FX-030", repo)
             self.assertIn("wrong-repo", [f["code"] for f in r["findings"]])
         finally:
@@ -103,7 +103,7 @@ class SpecGateStampTest(unittest.TestCase):
                 shutil.copytree(FX / "spec-lane" / "base" / d, tmp / d)
             subprocess.run(["git", "init", "-q", str(tmp / "fx-api")], check=True)
             subprocess.run(["git", "-C", str(tmp / "fx-api"), "remote", "add", "origin",
-                            "https://github.com/acme/hello-api.git"], check=True)
+                            "https://github.com/acme/fx-api.git"], check=True)
             r = check.check("spec", "INIT-FX-030", tmp / "fx-api")
             self.assertEqual(r["verdict"], "FAIL")
             self.assertIn("wrong-repo", [f["code"] for f in r["findings"]])

@@ -27,7 +27,7 @@ RIVAL.
   "sources": [
     {
       "artifact": "prd-candidate",
-      "repo": "hello-meta",
+      "repo": "fx-meta",
       "path": "docs/prd/demo-item-a1b2/1.md",
       "commit": "HEAD",
       "status": "signed"

@@ -368,7 +368,7 @@ class AttestTest(unittest.TestCase):
     def test_prints_head_and_facts_head(self):
         tmp = Path(tempfile.mkdtemp())
         try:
-            repo = tmp / "hello-api"
+            repo = tmp / "fx-api"
             shutil.copytree(FX / "spec-lane" / "base" / "fx-api", repo)
             (repo / ".github" / "prayog").mkdir(parents=True)
             (repo / ".github" / "prayog" / "policy.json").write_text(  # attest.py reads the spec signers here
@@ -376,7 +376,7 @@ class AttestTest(unittest.TestCase):
                 '"attesters": []}}}')
             g = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
             g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t")
-            g("remote", "add", "origin", "https://github.com/acme/hello-api.git")
+            g("remote", "add", "origin", "https://github.com/acme/fx-api.git")
             g("add", "-A"); g("commit", "-qm", "facts")
             facts = g("rev-parse", "HEAD")
             for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # attest.py signs after the drop
@@ -389,7 +389,7 @@ class AttestTest(unittest.TestCase):
                 tmp, pr, rc, "spec", "INIT-FX-030", "--pr", "8", "--facts-ref", facts, "--signer", signer,
                 "--actor-type", "human", "--repo", str(repo), *extra)
             self.assertIn("--upstream", run().stdout)  # a spec attestation names its PRD
-            up = f"acme/hello-meta#4@{facts}"
+            up = f"acme/fx-meta#4@{facts}"
             (repo / "README.md").write_text("edited\n")  # a tracked file changed (or added)
             g("add", "README.md")
             self.assertIn("uncommitted changes (README.md)", run("--upstream", up).stdout)
@@ -424,7 +424,7 @@ class AttestTest(unittest.TestCase):
             self.assertIn(f"head: {head}", out.stdout)
             self.assertIn("item: INIT-FX-030", out.stdout)
             self.assertIn("kind: initiative", out.stdout)
-            self.assertIn("repo: acme/hello-api", out.stdout)
+            self.assertIn("repo: acme/fx-api", out.stdout)
             self.assertIn("docs/spec/INIT-FX-030/spec.md:", out.stdout)
             self.assertIn("docs/specification/adr/adr-0001-typed-error-body.md", out.stdout)
             self.assertIn("role: design-decider", out.stdout)
@@ -434,7 +434,7 @@ class AttestTest(unittest.TestCase):
             self.assertIn("model: n/a", out.stdout)
             # no prd gate on the bug path: the upstream is the triaged intake issue (spec upstream_else)
             self.assertIn("--upstream owner/name#ISSUE", run("--kind", "bug").stdout)
-            out = run("--kind", "bug", "--upstream", "acme/hello-api#31")
+            out = run("--kind", "bug", "--upstream", "acme/fx-api#31")
             self.assertEqual(out.returncode, 0, out.stdout)
             self.assertIn("issue: 31", out.stdout)
         finally:
