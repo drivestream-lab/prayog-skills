@@ -133,6 +133,27 @@ class ReadinessPassPromotes(unittest.TestCase):
             self.assertNotEqual(by.get("prd", {}).get("state"), "runnable", by.get("prd"))
 
 
+class AfterPromote(unittest.TestCase):
+    """Promote drops the outline and the candidates before any gate: the steps that wrote them stay done, and
+    readiness that passed and was handed on is done though the papers it read are gone."""
+
+    def test_the_pm_lane_is_done_up_to_the_prd_gate(self):
+        fx = Path(__file__).resolve().parent / "fixtures" / "walk" / "post-promote"
+        with tempfile.TemporaryDirectory() as d:
+            meta = repo(Path(d), "fx-meta", {"config/harness-fx.yaml": "x: 1\n"})
+            git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
+            for f in fx.rglob("*.md"):
+                (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
+                (meta / f.relative_to(fx)).write_text(f.read_text())
+            git(meta, "add", "-A")
+            git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "promoted")
+            fr = frontier.Frontier(meta, "INIT-FX-030", "initiative").run()
+            by = {(e.get("step") or e.get("gate")): e for e in fr["entries"]}
+            for step in ("write-outline", "write-prd", "run-readiness"):
+                self.assertEqual(by[step]["state"], "done", by[step])
+            self.assertEqual(by["prd"]["state"], "runnable", by["prd"])
+
+
 class Claims(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

@@ -496,6 +496,21 @@ class Frontier:
             return True, ""
         return False, (f"re-run: covers {have}, ready now {ready}" if m else f"covers the ready ones: {ready}")
 
+    def dropped_by_its_successor(self, node: str, repo: Path) -> bool:
+        """The node's papers were dropped at a later step (the outline at /write-prd promote), and that step's paper
+        which outlives them is here: the node is done, though no gate has passed yet."""
+        nodes, arts = self.c["nodes"], self.c["artifacts"]
+        for a in (nodes.get(node) or {}).get("produces") or []:
+            if a not in arts or pm.artifact_files(a, self.iid, repo):
+                continue
+            d = pm._drop_node(a)
+            if not d or d in self.c["gates"] or d == node:
+                continue
+            if any(b in arts and pm.outlived_by(a, b, self.kind) and pm.artifact_files(b, self.iid, repo)
+                   for b in (nodes.get(d) or {}).get("produces") or []):
+                return True
+        return False
+
     def after_done(self, node: str, repo: Path, at: dict) -> bool:
         """A gate downstream of the node (on its path) is done: the node is done, even if its papers were dropped."""
         for g in self.c["gates"]:
@@ -519,7 +534,8 @@ class Frontier:
             return "open"
         for repo in self.repos_for(node, ctx):
             at = {k: v for k, v in (ctx.get("at") or {}).items() if k in ("task", "wave", "contract", "version")}
-            if self.after_done(node, repo, at):
+            if (self.after_done(node, repo, at) or self.dropped_by_its_successor(node, repo)
+                    or self.handed_on(node, repo, at)):
                 st, why = "done", ""
             else:
                 st, why = self.step_state(node, repo, at, (ctx.get("at") or {}).get("contract"))
@@ -574,16 +590,31 @@ class Frontier:
                                      "reason": f"{node} in {e.get('repo')} sent it back ({h.get('outcome')})"})
         return {"state": "waiting", "reason": f"after /{h.get('next')} revises (round {rnd} {h.get('outcome')})"}
 
+    def forward_papers(self, node: str) -> tuple[str | None, list[tuple[str, str]]]:
+        """For a review whose pass goes back to its author: (author, [(outcome, artifact)]) the author hands on
+        going forward (/write-prd promoted → prd); (None, []) when the pass goes on to a gate."""
+        nodes = self.c["nodes"]
+        nxt = pm.outcome_target(node, "pass")
+        if nxt not in nodes or nxt in self.c["gates"] or not isinstance(nodes[nxt].get("handoff_from"), dict):
+            return None, []
+        hf = nodes[nxt]["handoff_from"]
+        return nxt, [(o, hf.get(o)) for o, tgt in (nodes[nxt].get("outcomes") or {}).items()
+                     if tgt not in (node, nxt, "stop") and hf.get(o) in self.c["artifacts"]]
+
+    def handed_on(self, node: str, repo: Path, at: dict) -> bool:
+        """A review that passed and whose author has since handed its paper on (the live PRD after promote): done,
+        though the papers it read are gone."""
+        import check
+        path = check.handoff_path(node, self.iid, repo, at)[0] if (self.c["nodes"].get(node) or {}).get("handoff_from") else None
+        if not path or (pm.artifact_doc(path).get("handoff") or {}).get("outcome") != "pass":
+            return False
+        _, forward = self.forward_papers(node)
+        return any(pm.artifact_files(art, self.iid, repo) for _, art in forward)
+
     def pass_hands_back(self, node: str, repo: Path, at: dict, e: dict) -> dict | None:
         """A review whose pass goes back to its author (readiness → /write-prd promote): the author runs once more,
         in its forward outcome, until the paper that outcome hands on exists — the gate never runs before it."""
-        nodes = self.c["nodes"]
-        nxt = pm.outcome_target(node, "pass")
-        if nxt not in nodes or nxt in self.c["gates"]:
-            return None
-        forward = [(o, (nodes[nxt].get("handoff_from") or {}).get(o)) for o, tgt in (nodes[nxt].get("outcomes") or {}).items()
-                   if tgt not in (node, nxt, "stop") and isinstance(nodes[nxt].get("handoff_from"), dict)]
-        forward = [(o, art) for o, art in forward if art in self.c["artifacts"]]
+        nxt, forward = self.forward_papers(node)
         if not forward or any(pm.artifact_files(art, self.iid, repo) for _, art in forward):
             return None
         o, art = forward[0]
