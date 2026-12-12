@@ -153,13 +153,10 @@ Follow these steps in order. They are not advice.
    in ids need. For the harness, find the repo's test command and say whether
    it collects `tests/acceptance/`; if not, raise an engineering item.
 6. **Route every open item** with G6: `product`, `domain`, `engineering` or
-   `auto-fix`. Only `product` and `domain` become questions. **Every open
-   question still in the live PRD** (`ids.open_questions`) is confirmed with
-   the PM, whatever its default: a `product` (or `domain`) item that names the
-   `OPQ-*`, its question recommending the PRD's default with pros and cons,
-   `blocks` as the open question says (`unconfirmed-open-question`). List
-   these questions first; the list's length is `{total}` in `Q{n} of
-   {total}`.
+   `auto-fix`. Only `product` and `domain` become questions; the list's
+   length is `{total}` in `Q{n} of {total}`. The signed PRD has no open
+   product question (the prd gate refuses one), so grounding asks only what
+   it finds in this repo.
 7. **Ask Q1 only** (`question-message.md` § Asking) of the product and domain questions. In one turn:
    (a) **write the full body in your reply** as chat text (§ Body: heading
    `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every

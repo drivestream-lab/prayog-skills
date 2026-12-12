@@ -139,6 +139,10 @@ and never print a handoff or forge block in chat.
 Promote is the PM's decision (`decision_kinds.promote`, `ask: always`); this
 skill asks it, `/write-prd` executes it.
 
+0. Before it, every `OPQ-*` still open in the candidates is put to the PM, one
+   question each, its default recommended: the answer is a decision
+   `/write-prd` promote folds in and the `OPQ-*` closes there. A signed PRD
+   carries no open product question (`open-question-at-gate`).
 1. When the facts require `promote`, ask **"Which candidate do you
    promote?"** in the full question-message body: one option per
    handover-yes candidate plus "neither — revise", each with pros and cons

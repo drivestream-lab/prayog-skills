@@ -29,7 +29,7 @@ Every section is required. A section that does not apply says **N/A** and
 | `assumptions` | `ASM-{nn}`: assumption, evidence, dependent REQs, default if false, confirm-by (who, stage), status. | Red-team's assumption missing |
 | `decisions` | `PDC-{nn}`: decision, options, chosen, **why** (a reason, never only "the brief says"), source (stage + question title). Every answered question, the red-team verdict, and the promote choice. Below the D-rows, the C1–C7 **challenge** table. | Promote without a reason; override that ignores the recommendation |
 | `seams` | Actor → repo → what they own. | — |
-| `open-questions` | `OPQ-{nn}`: question, owner, blocking, required-by, default. "None" only when spec would not guess a user-visible outcome. | Silent "None" while spec would guess |
+| `open-questions` | `OPQ-{nn}`: question, owner, blocking, required-by, default. Each is settled before the prd gate (readiness asks it; promote closes it); the gate refuses one still open. "None" only when spec would not guess a user-visible outcome. | Silent "None" while spec would guess |
 | `manifest` | **Last.** One fenced `json` block (§ Manifest). | Contradicts the prose (H1, Critical) |
 
 ## Manifest

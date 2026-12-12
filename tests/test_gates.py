@@ -259,3 +259,23 @@ class SpikeIsBeforeThePrdGateTest(unittest.TestCase):
             prd.write_text(text[:m.start(1)] + json.dumps(doc, indent=2) + text[m.end(1):], encoding="utf-8")
             errs = prd_lint.lint(prd, gate="prd")
             self.assertTrue(any(e.startswith("assumption-open-at-gate") for e in errs), errs)
+
+
+class OpenQuestionAtThePrdGateTest(unittest.TestCase):
+    """A signed PRD carries no open product question: every lane after the gate reads one answer, never asks again."""
+
+    def test_an_open_question_fails_the_gate(self):
+        import json
+        import re
+        import prd_lint
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d) / "repo"
+            shutil.copytree(ROOT / "tests" / "fixtures" / "gate" / "good", repo)
+            prd = repo / "docs" / "prd" / "INIT-FX-010.md"
+            text = prd.read_text(encoding="utf-8")
+            m = re.search(r"```json\n(.*?)\n```", text, re.S)
+            doc = json.loads(m.group(1))
+            doc["ids"]["open_questions"] = [{"id": "OPQ-01", "owner": "PM", "blocking": False, "required_by": "spec",
+                                             "default": "90 days"}]
+            prd.write_text(text[:m.start(1)] + json.dumps(doc, indent=2) + text[m.end(1):], encoding="utf-8")
+            self.assertTrue(any(e.startswith("open-question-at-gate: OPQ-01") for e in prd_lint.lint(prd, gate="prd")))

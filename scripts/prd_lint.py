@@ -32,6 +32,7 @@ Findings:
                              pending until readiness asks
   assumption-without-confirm evidence none with no confirm_by
   assumption-open-at-gate    due by promote (live), or any assumption at the gate (--gate prd), still open
+  open-question-at-gate      (--gate prd) an OPQ-* still open: a signed PRD carries no open product question
   refuted-kill-assumption    the assumption the shape rests on is refuted: reshape, never forward
   uncalled-risk              an accepted-risk assumption with no callout in the PRD
   uncopied-acceptance        (live) a row the owner accepted in readiness is not in the PRD's callouts
@@ -262,6 +263,11 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             who = cb.get("who") or "its owner"
             errs.append(f"assumption-open-at-gate: {aid} is open ({who} confirms) — close it before the prd gate: "
                         f"confirmed, refuted, accepted-risk or overridden, with status_note saying why")
+
+    if gate == "prd":  # a signed PRD carries no open product question: every lane after it reads one answer
+        errs += [f"open-question-at-gate: {q.get('id')} is open — settle it before the prd gate: the PM accepts its "
+                 f"default or chooses another answer (readiness asks it), and /write-prd promote closes it"
+                 for q in oqs if isinstance(q, dict)]
 
     if is_live:  # the readiness loop's accepted rows and accepted-risk assumptions outlive their papers here
         repo = pm.docs_root(path)

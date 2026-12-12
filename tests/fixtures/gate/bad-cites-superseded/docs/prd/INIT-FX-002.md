@@ -82,9 +82,7 @@ History lists.
 Web owns the field; API owns the count.
 
 ## open-questions
-| ID | Question | Owner | Blocking | Required by | Default |
-|---|---|---|---|---|---|
-| OPQ-01 | Retention of totals | PM | no | spec | 90 days |
+None: every open question was settled before the prd gate.
 
 ## manifest
 ```json
@@ -147,15 +145,7 @@ Web owns the field; API owns the count.
         "consumer": "fx-web"
       }
     ],
-    "open_questions": [
-      {
-        "id": "OPQ-01",
-        "owner": "PM",
-        "blocking": false,
-        "required_by": "spec",
-        "default": "90 days"
-      }
-    ]
+    "open_questions": []
   },
   "negative_paths": {
     "CAP-01": {
