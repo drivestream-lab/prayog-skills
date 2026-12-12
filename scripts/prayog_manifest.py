@@ -78,13 +78,14 @@ def integration_ref(repo: Path) -> str:
 
 
 HARNESS = "prayog-skills"
+# everything launchpad manages in a programme repo besides the skills: the profile copy and the constitution
+HARNESS_PATHS = (HARNESS, ".harness", ".cursor/rules")
 
 
 def harness_problem(repo: Path) -> str:
-    """'' when the repo's prayog-skills/ is the pin as landed on its integration branch, untouched; else why not.
-
-    The harness is pinned by launchpad apply-harness and never edited in a programme repo: a defect in it is a
-    blocker to report upstream, not to patch here."""
+    """'' when the repo's harness (HARNESS_PATHS) is what launchpad landed on its integration branch, untouched;
+    else why not. The harness is set up by launchpad apply-harness and never edited in a programme repo: a
+    defect in it is a blocker to fix through launchpad or upstream, not to patch here."""
     import subprocess
     sub = repo / HARNESS
     if not (sub / ".git").exists():
@@ -99,6 +100,14 @@ def harness_problem(repo: Path) -> str:
         return (f"harness-modified: {HARNESS}/ has local changes ({len(changed.splitlines())} paths) — restore it "
                 f"(git -C {HARNESS} checkout -- . && git -C {HARNESS} clean -fd) and {fix}")
     integ = integration_ref(repo)
+    others = [p for p in HARNESS_PATHS[1:] if (repo / p).exists()]
+    edited = git(repo, "status", "--porcelain", "--", *others) if others else ""
+    moved = git(repo, "diff", "--name-only", integ, "HEAD", "--", *others) if others else ""
+    if edited or moved:
+        paths = sorted({ln.split(maxsplit=1)[-1] for ln in edited.splitlines()} | set(moved.splitlines()))
+        return (f"harness-modified: {', '.join(paths)} differ from what launchpad landed on {integ} — restore them "
+                f"(git checkout {integ} -- {' '.join(others)}); change the harness only through launchpad "
+                f"apply-harness, and {fix}")
     pinned = (git(repo, "ls-tree", integ, HARNESS).split() or ["", "", ""])[2]
     here = (git(repo, "ls-tree", "HEAD", HARNESS).split() or ["", "", ""])[2]
     if pinned and here and here != pinned:
@@ -2001,13 +2010,32 @@ def walk_time_citations(text: str, citing: str, iid: str, kind: str) -> list[str
     return list(dict.fromkeys(out))
 
 
-def item_from_branch(branch: str) -> str | None:
+def item_formats_regex(repo: Path | None = None) -> str:
+    """An item id as the programme's id formats write it (the contract's item_id.formats, with the repo's
+    policy.json item_ids over them), never the generic id shape: `INIT-SAP-001-CTR-02` is not an item."""
+    c = contract()["item_id"]
+    code = str(c["code_pattern"]).strip("^$")
+
+    def slot(name: str) -> str:
+        if name == "issue":
+            return r"\d+"
+        if re.fullmatch(r"n+", name):
+            return r"\d{%d,}" % len(name)
+        return code  # prog, repo, team, …: a code
+
+    alts = ["".join(re.escape(p).replace(re.escape("{KIND}"), "[A-Z][A-Z0-9]*") if i % 2 == 0 else slot(p)
+                    for i, p in enumerate(PLACEHOLDER.split(fmt)))
+            for fmt in id_formats(id_policy(repo) if repo else {}).values()]
+    return "(?:" + "|".join(alts) + ")"
+
+
+def item_from_branch(branch: str, repo: Path | None = None) -> str | None:
     """The item a branch names, from the contract's branch patterns (never a hand-written shape): every branch
     kind's pattern with {kind} the contract's kinds, {id} the item id pattern, the rest any one segment part;
     the most specific pattern that matches wins."""
     c = contract()
     kinds = "|".join(re.escape(k) for k in c["kinds"])
-    item = str(c["item_id"]["pattern"]).strip("^$")
+    item = item_formats_regex(repo)
     task_fmt = str(c["ids"]["artifact"]["TSK"]["format"])
     task = "".join(re.escape(p) if i % 2 == 0 else (r"\d+" if p == "wave" else r"\d{2,}")
                    for i, p in enumerate(PLACEHOLDER.split(task_fmt)))

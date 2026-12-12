@@ -718,7 +718,7 @@ class Frontier:
 def infer_item(repo: Path) -> tuple[str | None, list[str]]:
     """The item from the checked-out branch, else the only item with artifacts here; else the choices."""
     br = _git(repo, "branch", "--show-current")
-    named = pm.item_from_branch(br or "")
+    named = pm.item_from_branch(br or "", repo)
     if named:
         return named, []
     ids = set()
@@ -760,7 +760,8 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
             tail = {"runnable": (f"signer: {e.get('who')}" if e.get("gate") else
                                  "an agent may run it" if e.get("driver") == "agent" else "") +
                                 (f"  {e['reason']}" if e.get("reason") else ""),
-                    "taken": f"taken by {e.get('by')}", "blocked": e.get("reason", ""), "elsewhere": e.get("reason", ""),
+                    "taken": f"taken by {e.get('by')} — if that session has ended (a stop releases it), free it: "
+                     f"claim.py {e.get('step')} {fr['item']} --release", "blocked": e.get("reason", ""), "elsewhere": e.get("reason", ""),
                     "waiting": e.get("reason", ""), "skipped": e.get("reason", ""), "stale": e.get("reason", "")}[st]
             lines.append(f"  {ICON[st]} {label:<42} {where:<18} {tail}".rstrip())
     waiting = [x for x in fr["entries"] if x["state"] == "waiting"]

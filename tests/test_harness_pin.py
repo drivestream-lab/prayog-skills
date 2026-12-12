@@ -29,6 +29,9 @@ class HarnessPinTest(unittest.TestCase):
         self.repo.mkdir()
         git(self.repo, "init", "-q", "-b", "develop")
         git(self.repo, "submodule", "add", "-q", str(upstream), "prayog-skills")
+        (self.repo / ".harness").mkdir()
+        (self.repo / ".harness" / "profile.yaml").write_text("profile: python-backend\n")
+        git(self.repo, "add", "-A")
         git(self.repo, "commit", "-qm", "apply-harness")
         self.sub = self.repo / "prayog-skills"
 
@@ -49,6 +52,14 @@ class HarnessPinTest(unittest.TestCase):
         git(self.repo, "commit", "-qam", "bump the harness")
         problem = pm.harness_problem(self.repo)
         self.assertIn("not the pin on develop", problem)
+
+    def test_a_branch_that_edits_the_profile_copy_stops_the_checks(self):
+        """An agent once edited .harness/profile.yaml on an owner's say-so: the harness is all launchpad lands."""
+        git(self.repo, "switch", "-q", "-c", "initiative/INIT-TST-001")
+        (self.repo / ".harness" / "profile.yaml").write_text("profile: python-backend\nlayout: {}\n")
+        self.assertIn(".harness/profile.yaml", pm.harness_problem(self.repo))
+        git(self.repo, "commit", "-qam", "fix the profile")
+        self.assertIn("differ from what launchpad landed on develop", pm.harness_problem(self.repo))
 
 
 if __name__ == "__main__":

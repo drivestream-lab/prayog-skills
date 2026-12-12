@@ -15,8 +15,8 @@ session's identity (git user.name), never typed.
   claim.py write-spec --release  release your claim (or a stale one)
   claim.py write-spec --who      print who holds it
   claim.py write-contract --contract CTR-01   a contract step names its contract (its branch is per contract)
-Claiming a lane step on the integration or release branch is refused, naming the
-lane's branch to switch to: the papers go to their pull request, never straight
+Claiming a lane step on any branch but its lane's is refused (the integration
+branch, or a branch of the agent's own making), naming the lane's branch to switch to: the papers go to their pull request, never straight
 to develop (solution/plan/ux: {kind}/{id}-{lane}; contract:
 {kind}/{id}-contract-{contract}; pm and spec: {kind}/{id}).
 
@@ -129,14 +129,13 @@ def main(argv: list[str]) -> int:
     kind = frontier.Frontier(repo, iid).run().get("kind") or "initiative"
     want = lane_branch(step, iid, kind, contract)
     here = _git(repo, "branch", "--show-current")[1]
-    if want and here in protected(repo):
+    if want and here != want:  # a step works on its lane's branch: never develop, never a branch of its own making
         exists = _git(repo, "rev-parse", "--verify", "-q", want)[0] == 0
-        print(f"REFUSED  on {here}: /{step} papers go on {want} (their pull request), never straight to {here} — "
+        where = f"never straight to {here}" if here in protected(repo) else f"not {here}"
+        print(f"REFUSED  on {here}: /{step} papers go on {want} (their pull request), {where} — "
               f"git switch {'' if exists else '-c '}{want}, then claim again")
         return 1
     ok, msg = claim(repo, iid, step, contract)
-    if ok and want and here != want:
-        msg += f" — note: this lane's branch is {want}; you are on {here}"
     print(msg if ok else f"REFUSED  {msg}")
     return 0 if ok else 1
 

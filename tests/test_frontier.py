@@ -88,6 +88,11 @@ class Programme(unittest.TestCase):
         e = [x for x in frontier.Frontier(self.meta, ID).run()["entries"] if x.get("step") == "ground-prd"][0]
         self.assertEqual((e["state"], e["by"]), ("taken", "nikd10x"))
 
+    def test_a_taken_step_says_how_to_free_a_stale_claim(self):
+        git(self.api, "config", f"prayog.claim.{ID}.ground-prd", "claude-code for lena")
+        box = frontier.render(frontier.Frontier(self.meta, ID).run())
+        self.assertIn(f"claim.py ground-prd {ID} --release", box)
+
 
 class AdvisoryGate(unittest.TestCase):
     """The outline gate is advisory (blocking: false): the decider may sign it, and the walk never waits for it."""
@@ -281,6 +286,21 @@ class LaneBranch(unittest.TestCase):
         git(self.meta, "switch", "-q", "-c", f"initiative/{ID}-solution")
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(self.claim.main(["map-impact", "--repo", str(self.meta)]), 0)
+
+    def test_claim_on_a_branch_of_its_own_making_is_refused(self):
+        """An agent once grounded on initiative/<id>-CTR-02, a branch no lane names, and claimed under that id."""
+        import contextlib, io
+        git(self.meta, "switch", "-q", "-c", f"initiative/{ID}-CTR-02")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = self.claim.main(["map-impact", ID, "--repo", str(self.meta)])
+        self.assertEqual(rc, 1)
+        self.assertIn(f"initiative/{ID}-solution", out.getvalue())
+
+    def test_an_item_id_is_what_the_id_formats_write(self):
+        import prayog_manifest as pm
+        self.assertIsNone(pm.item_from_branch(f"initiative/{ID}-CTR-02"))
+        self.assertEqual(pm.item_from_branch(f"initiative/{ID}-contract-CTR-02"), ID)
 
 
 class InFlight(unittest.TestCase):

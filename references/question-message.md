@@ -126,10 +126,12 @@ shrinks). Round 2 with three questions after one in round 1 reads
 leave it out where the skill has none. Two options are allowed when only two
 are real; never pad with a strawman.
 
-No option edits the harness. `prayog-skills/` is the pinned harness: a defect
-in it (a check that is wrong, two scripts that disagree) is not a question but
-a stop (`prayog-skills/references/stop.md`), reported upstream; every check
-refuses `harness-modified` while the harness differs from its pin.
+No option edits the harness: `prayog-skills/`, `.harness/` and
+`.cursor/rules/`, which launchpad sets up. A defect in it (a check that is
+wrong, two scripts that disagree) is not a question but a stop
+(`prayog-skills/references/stop.md`), fixed through launchpad or upstream;
+every check refuses `harness-modified` while the harness differs from what
+launchpad landed.
 
 The recommendation can be taken as it stands: choosing it is a complete
 answer. An option that needs facts only the answerer has (a name, a date, a
