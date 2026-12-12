@@ -13,7 +13,7 @@ Refusals:
   prd-lint                      prd_lint --gate prd fails the live PRD (each finding)
   unanswered-blocking-question  a blocks: true question with an empty answer
   promote-without-readiness     readiness does not recommend promote
-  unred-teamed-prd              readiness scored one candidate without RIVAL or SKIP
+  unred-teamed-prd              one candidate, and no owner's red-team skip or cap accept
   cites-superseded-prd          another live PRD still touches the PRD this one supersedes
   bad-supersedes                supersedes is not an item id, or its PRD path leaves docs/prd/
                                 (nothing is dropped for it)
@@ -58,8 +58,12 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         if rec.get("action") != "promote":
             refuse.append(f"promote-without-readiness: readiness recommends {rec.get('action')!r}")
         rt = rm.get("red_team") if isinstance(rm.get("red_team"), dict) else {}
-        if len(rm.get("candidates") or []) < 2 and rt.get("verdict") != "SKIP":
-            refuse.append("unred-teamed-prd: one candidate scored and no clerked red-team skip")
+        esc = rm.get("escalation") if isinstance(rm.get("escalation"), dict) else {}
+        owner_settled = (rt.get("verdict") == "SKIP" or isinstance(rm.get("red_team_skip"), dict)
+                         or esc.get("choice") == "accept")  # the owner skipped the rival, or accepted at the cap
+        if len(rm.get("candidates") or []) < 2 and not owner_settled:
+            refuse.append("unred-teamed-prd: one candidate scored, and the owner neither skipped the red team "
+                          "(red_team_skip) nor accepted at the loop's cap (escalation accept)")
     if qfile.is_file():
         for q in pm.question_blocks(qfile.read_text(encoding="utf-8")):
             if q["fields"].get("blocks", "").lower() == "true" and not q["fields"].get("answer"):

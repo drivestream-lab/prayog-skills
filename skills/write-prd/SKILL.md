@@ -79,7 +79,8 @@ recorded the answer (`promote_decision` in its report manifest).
 
 1. **Read** the readiness report. Refuse `promote-unasked` if it has no
    `promote_decision` (send the PM back to `/run-readiness`), and
-   `unred-teamed-prd` if there is one candidate and no `red_team_skip`.
+   `unred-teamed-prd` if there is one candidate and the owner neither skipped the red team
+   (`red_team_skip`) nor accepted at the loop's cap (`escalation` choice `accept`).
    Refuse `unanswered-blocking-question`.
 2. Copy the candidate `promote_decision.chosen_n` to `docs/prd/{id}.md`. Fold every answered
    question, the red-team assumption (`assumptions`), the red-team verdict
