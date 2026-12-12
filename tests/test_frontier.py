@@ -111,6 +111,28 @@ class AdvisoryGate(unittest.TestCase):
             self.assertEqual(by["write-prd"]["state"], "runnable", by.get("write-prd"))
 
 
+class ReadinessPassPromotes(unittest.TestCase):
+    """Readiness passing hands the candidate back to /write-prd promote: the prd gate waits for the live PRD."""
+
+    def test_promote_runs_before_the_prd_gate(self):
+        fx = Path(__file__).resolve().parent / "fixtures" / "readiness" / "good-promote"
+        with tempfile.TemporaryDirectory() as d:
+            meta = repo(Path(d), "fx-meta", {"config/harness-fx.yaml": "x: 1\n"})  # the report read fx-meta
+            git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
+            for f in fx.rglob("*.md"):
+                (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
+                (meta / f.relative_to(fx)).write_text(f.read_text())
+            git(meta, "add", "-A")
+            git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "candidates and readiness")
+            f = frontier.Frontier(meta, "INIT-FX-030", "initiative")
+            real = f.step_state  # the outline and the readiness check are done here; only the handoff matters
+            f.step_state = lambda node, *a: ("done", "") if node in ("write-outline", "run-readiness") else real(node, *a)
+            fr = f.run()
+            by = {(e.get("step") or e.get("gate")): e for e in fr["entries"]}
+            self.assertEqual((by["write-prd"]["state"], by["write-prd"].get("command")), ("runnable", "/write-prd promote"))
+            self.assertNotEqual(by.get("prd", {}).get("state"), "runnable", by.get("prd"))
+
+
 class Claims(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

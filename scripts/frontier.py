@@ -551,7 +551,9 @@ class Frontier:
             return None  # a review block with no paper of its own (triage) sends nothing back
         path = check.handoff_path(node, self.iid, repo, at)[0]
         h = dict((pm.artifact_doc(path).get("handoff") or {}) if path else {})
-        if not h or h.get("outcome") == "pass":
+        if h.get("outcome") == "pass":
+            return self.pass_hands_back(node, repo, at, e)
+        if not h:
             return None
         h["next"] = pm.outcome_target(node, str(h.get("outcome")))  # derived from the contract
         rnd = pm.artifact_doc(path).get("round") or 1
@@ -571,6 +573,28 @@ class Frontier:
                                      **({"repo": where.name} if where else {}),
                                      "reason": f"{node} in {e.get('repo')} sent it back ({h.get('outcome')})"})
         return {"state": "waiting", "reason": f"after /{h.get('next')} revises (round {rnd} {h.get('outcome')})"}
+
+    def pass_hands_back(self, node: str, repo: Path, at: dict, e: dict) -> dict | None:
+        """A review whose pass goes back to its author (readiness → /write-prd promote): the author runs once more,
+        in its forward outcome, until the paper that outcome hands on exists — the gate never runs before it."""
+        nodes = self.c["nodes"]
+        nxt = pm.outcome_target(node, "pass")
+        if nxt not in nodes or nxt in self.c["gates"]:
+            return None
+        forward = [(o, (nodes[nxt].get("handoff_from") or {}).get(o)) for o, tgt in (nodes[nxt].get("outcomes") or {}).items()
+                   if tgt not in (node, nxt, "stop") and isinstance(nodes[nxt].get("handoff_from"), dict)]
+        forward = [(o, art) for o, art in forward if art in self.c["artifacts"]]
+        if not forward or any(pm.artifact_files(art, self.iid, repo) for _, art in forward):
+            return None
+        o, art = forward[0]
+        mode = o[:-1] if o.endswith("ed") else o
+        author = next((x for x in reversed(self.entries) if x.get("step") == nxt and x.get("repo") == e.get("repo")
+                       and x.get("instance") == e.get("instance")), None)
+        why = f"{mode}: /{node} passed — /{nxt} {mode} writes the {art}"
+        if author:
+            author.update(state="runnable", command=f"/{nxt} {mode}", reason=why)
+            author.pop("by", None)
+        return {"state": "waiting", "reason": f"passed — after /{nxt} {mode}"}
 
     def gate(self, gid: str, ctx: dict) -> str:
         why_off = None
