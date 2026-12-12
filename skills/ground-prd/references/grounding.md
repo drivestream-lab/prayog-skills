@@ -8,7 +8,7 @@ example from **this** PRD and this repo; this file states rules only.
 | Check | Rule |
 |---|---|
 | **G1 Ownership** | For each CAP and REQ: is this repo where it is built or changed? Use the PRD's contracts (provider, consumer), the repo's role in `config/service-catalog*.yaml` on meta when present, and the code. `out` needs a why naming what this repo owns instead. |
-| **G2 As-built** | For each in id: the code that exists now — a path under `source_roots` (or tests) and a symbol in it (function, class, route, component, table, test name). When nothing exists yet, `searched`: the paths you looked in. An in id is never left without one of the two. |
+| **G2 As-built** | For each in id: the code that exists now — a path in this repo and a symbol in it (function, class, route, component, table, test name). When nothing exists yet, `searched`: the paths you looked in. An in id is never left without one of the two. |
 | **G3 Contracts** | For each CTR: this repo's role, `provider`, `consumer` or `none`, with the evidence (the handler or client that exists) or the paths searched. A provider or consumer role means the repo is in for the REQs that contract serves. |
 | **G4 Fit** | Does the PRD's wording fit what the code does today (names, states, limits, existing behaviour it would change)? A mismatch the PRD did not foresee is an open item. |
 | **G5 Assessment** | `gaps` (what must be built), `impact` (existing behaviour, data and callers that change), `harness` (the repo's test command, read from its build manifest and `tests/`, and whether it collects `tests/acceptance/` — where `/build-task` will put this initiative's tests; if it does not, that is an engineering item), `risks` (what could make the spec wrong). Every statement names its PRD id. |

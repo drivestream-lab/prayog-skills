@@ -93,7 +93,7 @@ Follow these steps in order. They are not advice.
 
 Read only: `docs/spec/{id}/` (spec, work-manifest, test cases), the ADR files the
 spec names, `docs/grounding/{id}/` (with the PRD snapshot), the
-files under `source_roots` and `tests/` that the package names, and
+files in this repo (code, tests) that the package names, and
 `AGENTS.md` / `README.md` when a task context names them. When the
 grounding names a contract this repo consumes, the provider repo's
 `docs/spec/{id}/spec.md` that the spec cites for it (as write-spec declares

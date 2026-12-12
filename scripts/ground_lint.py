@@ -70,9 +70,8 @@ import questions_lint  # noqa: E402
 
 SKILL = "ground-prd"
 SECTIONS = ("in-or-out", "as-built", "gaps", "impact", "harness", "risks", "questions", "manifest")
-FIXED_READS = ["../*-meta/docs/prd/{own}.md", "../*-meta/config/service-catalog*.yaml",
-               "docs/grounding/{own}/*", "docs/specification/*", "tests/*", ".harness/profile.yaml",
-               "AGENTS.md", "README.md", "pyproject.toml", "package.json"]
+# beside this repo, by name; inside it, anything but another item's papers and the harness (pm.read_scope)
+FIXED_READS = ["../*-meta/docs/prd/{own}.md", "../*-meta/config/service-catalog*.yaml"]
 
 
 def exists(repo: Path, rel) -> bool:
@@ -242,8 +241,7 @@ def lint(path: Path) -> list[str]:
                     f"decision for them; outcome is {outcome} (the PM runs /write-prd revise-live)")
     errs += pm.check_handoff(m, SKILL, outcome)
 
-    roots = pm.source_scope(repo)
-    errs += pm.read_scope(m.get("read"), FIXED_READS + roots + pm.DESIGN_READS, own, SKILL)
+    errs += pm.read_scope(m.get("read"), FIXED_READS + pm.DESIGN_READS, own, SKILL, repo_wide=True)
     return list(dict.fromkeys(errs))
 
 

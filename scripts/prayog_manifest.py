@@ -487,23 +487,14 @@ def run_main(argv: list[str], lint, doc: str, after_pass=None) -> int:
 # --- service repos (spec lane) ----------------------------------------------
 
 def layout(repo: Path) -> dict:
-    """The repo's profile layout (source_roots, adr_dir, …): the stack's defaults from the lock (by the
-    `profile:` key launchpad writes in .harness/profile.yaml), overridden by the repo's own `layout:` there —
-    a repo whose code is not under the stack default (src/) declares where it is."""
+    """The repo's profile layout (adr_dir, the tests directories, …): its stack's, from the lock, by the
+    `profile:` key launchpad writes in .harness/profile.yaml."""
     prof = repo / ".harness" / "profile.yaml"
     if not prof.is_file():
         return {}
     import miniyaml
     doc = miniyaml.load_file(prof) or {}
-    base = dict(contract()["profiles"].get(str(doc.get("profile") or ""), {}))
-    own = doc.get("layout") if isinstance(doc.get("layout"), dict) else {}
-    return {**base, **own}
-
-
-def source_scope(repo: Path) -> list[str]:
-    """Read-scope patterns for the repo's source roots: a folder (`app/`) and everything under it, or one file
-    (`openapi.yaml`)."""
-    return [x for r in layout(repo).get("source_roots") or [] for x in (str(r).rstrip("/"), str(r).rstrip("/") + "/*")]
+    return dict(contract()["profiles"].get(str(doc.get("profile") or ""), {}))
 
 
 def approved_prd(repo: Path, iid: str) -> Path | None:
@@ -902,17 +893,49 @@ SKILL_READS = ["prayog-skills/skills/{skill}/*", "prayog-skills/references/*",
                "prayog-skills/workflow.yaml"]
 
 
-def read_scope(reads, patterns: list[str], own: str, skill: str | None = None) -> list[str]:
-    """Declared reads within the scope. With `skill`, the skill's own package, the
-    shared references and the contract are in scope too: a skill tells the agent
-    to read them and to declare every read. Another skill's package, the skills
-    repo's tests and the validators' source stay out (borrowed-answer)."""
+# never read in a programme repo, whatever the scope: the harness beyond a skill's own package and the shared
+# references (SKILL_READS), and the agent runtimes (skill links, chat and agent transcripts)
+NEVER_READ = ["prayog-skills/*", ".claude/*", ".cursor/*", ".agents/*", ".harness/skills/*"]
+
+
+def other_item_paper(rel: str, own: str) -> bool:
+    """`rel` is an item-scoped paper (a contract artifact path with {id}) of another item than `own`."""
+    for spec in contract()["artifacts"].values():
+        tpl = str(spec.get("path") or "")
+        if "{id}" not in tpl:
+            continue
+        rx, named = "", False
+        for i, p in enumerate(PLACEHOLDER.split(tpl)):  # literal, placeholder, literal, …
+            if i % 2 == 0:
+                rx += re.escape(p)
+            elif p == "id":
+                rx += "(?P=id)" if named else "(?P<id>[^/]+)"
+                named = True
+            else:
+                rx += "[^/]+"
+        m = re.match(rx + ("" if tpl.endswith("/") else "(/|$)"), rel)
+        if m and m.group("id") != own:
+            return True
+    return False
+
+
+def read_scope(reads, patterns: list[str], own: str, skill: str | None = None, repo_wide: bool = False) -> list[str]:
+    """Declared reads within the scope. `patterns` are the reads allowed by name (outside the repo: the PRD, the
+    design papers, a provider's contract). With `repo_wide`, anything in this repo is readable too — its code at
+    any depth, tests, docs, configs — except another item's papers and NEVER_READ. With `skill`, the skill's own
+    package, the shared references and the contract are in scope: a skill tells the agent to read them and to
+    declare every read. Another skill's package, the skills repo's tests and the validators' source stay out
+    (borrowed-answer)."""
     errs = []
     pats = [p.replace("{own}", own) for p in patterns]
     if skill:
         pats += [p.replace("{skill}", skill) for p in SKILL_READS]
+
+    def in_repo(r: str) -> bool:
+        return (not r.startswith(("/", "../")) and ":" not in r and ".." not in Path(r).parts
+                and not any(fnmatch.fnmatch(r, p) for p in NEVER_READ) and not other_item_paper(r, own))
     for r in reads if isinstance(reads, list) else []:
-        if not isinstance(r, str) or not any(fnmatch.fnmatch(r, p) for p in pats):
+        if not isinstance(r, str) or not (any(fnmatch.fnmatch(r, p) for p in pats) or (repo_wide and in_repo(r))):
             errs.append(f"borrowed-answer: read {r!r} is outside the read scope")
     return errs
 

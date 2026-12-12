@@ -54,8 +54,7 @@ BRIEF = "Run /review-spec {id}{at}. Read only the files your read scope allows; 
 AT = " in the repo at <path>"  # the one variable part: where the repo is (a judge that does not start in it)
 CRITICAL_WHY = {"S1": "a REQ is not built or tested as written", "S7": "a wave cannot prove its REQs",
                 "S10": "a product decision made by engineering"}
-FIXED_READS = ["../*-meta/docs/prd/{own}.md", "docs/spec/{own}/*", "docs/grounding/{own}/*", "tests/*", ".harness/profile.yaml",
-               "docs/specification/*", "AGENTS.md", "README.md"]
+FIXED_READS = ["../*-meta/docs/prd/{own}.md"]  # inside the repo: anything but another item's papers (pm.read_scope)
 
 
 def brief_ok(brief: str, own: str, at: str | None = None) -> bool:
@@ -81,8 +80,7 @@ def lint(path: Path) -> list[str]:
         return errs + [f"bad-manifest: {why}"]
     own = path.parent.name
     repo = path.resolve().parents[3]
-    roots = pm.source_scope(repo)
-    scope = FIXED_READS + roots + pm.DESIGN_READS + pm.consumer_reads(repo, own)
+    scope = FIXED_READS + pm.DESIGN_READS + pm.consumer_reads(repo, own)
 
     lint_errs = spec_lint.lint(repo / "docs" / "spec" / own / "spec.md")
     cases = repo / "docs" / "spec" / own / "test-cases.md"
@@ -102,7 +100,7 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-severity: an {rid} FAIL is always critical ({CRITICAL_WHY[rid]})")
         s10_fail |= rid == "S10" and v == "FAIL"
         critical |= v == "FAIL" and sev == "critical"
-        in_scope = isinstance(src, str) and pm.read_scope([src], scope, own) == []
+        in_scope = isinstance(src, str) and pm.read_scope([src], scope, own, repo_wide=True) == []
         body = (repo / src).read_text(encoding="utf-8", errors="replace") \
             if in_scope and ".." not in Path(src).parts and (repo / src).is_file() else None
         if pm.blank(quote) or body is None or squash(quote) not in squash(body):
@@ -175,7 +173,7 @@ def lint(path: Path) -> list[str]:
     else:
         errs += [f"unanchored-reason: reason {r.get('id')} names no rows (rows: [S1, …])"
                  for r in reasons if not (r.get("rows") and set(map(str, r["rows"])) <= set(ROWS)) and not lint_errs]
-    errs += pm.read_scope(m.get("read"), scope, own, SKILL)
+    errs += pm.read_scope(m.get("read"), scope, own, SKILL, repo_wide=True)
     return list(dict.fromkeys(errs))
 
 

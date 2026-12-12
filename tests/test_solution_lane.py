@@ -204,16 +204,21 @@ class SpecLaneReads(unittest.TestCase):
 
 
 class RepoLayout(unittest.TestCase):
-    def test_the_repos_own_source_roots_override_the_stack_default(self):
+    def test_the_layout_is_the_stacks_and_names_no_source_roots(self):
+        """Code is read anywhere in the repo (pm.read_scope): no stack names where a repo keeps its code."""
         import tempfile
-        import prayog_manifest as pm
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / ".harness").mkdir()
-            (Path(d) / ".harness" / "profile.yaml").write_text(
-                "profile: python-backend\nlayout:\n  source_roots:\n    - notify/\n")
+            (Path(d) / ".harness" / "profile.yaml").write_text("profile: python-backend\n")
             got = pm.layout(Path(d))
-            self.assertEqual(got["source_roots"], ["notify/"])
-            self.assertIn("adr_dir", got)  # the rest from the stack default
+            self.assertIn("adr_dir", got)
+            self.assertNotIn("source_roots", got)
+
+    def test_a_repos_own_code_is_readable_at_any_depth_but_not_another_items_papers(self):
+        self.assertEqual(pm.read_scope(["notify/mail.py", "app/orders/[id]/page.tsx", "docs/grounding/INIT-TST-001/prd.md"],
+                                       [], "INIT-TST-001", repo_wide=True), [])
+        for r in ("docs/spec/INIT-TST-002/spec.md", "prayog-skills/scripts/check.py", ".claude/projects/x.jsonl"):
+            self.assertTrue(pm.read_scope([r], [], "INIT-TST-001", repo_wide=True), r)
 
 
 class PrdFromSpecReview(unittest.TestCase):

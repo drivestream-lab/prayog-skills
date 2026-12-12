@@ -155,7 +155,8 @@ placeholder filled.
 `/ground-prd` takes the approved PRD from a meta clone beside the repo **or**
 from the merged PRD pull request and writes a read-only snapshot,
 `docs/grounding/{id}/prd.md`; every later step reads that snapshot. The repo's
-layout (`source_roots`, `adr_dir`) comes from its profile through the lock.
+layout (`adr_dir`, the tests directories) comes from its profile through the lock; its code is read
+anywhere in the repo, never another item's papers or the harness (`borrowed-answer`).
 Engineering decisions stay in the lane: only items routed `product` or
 `domain` go to the PM. ADRs follow MADR 4.0
 (`skills/write-spec/references/adr.md`).

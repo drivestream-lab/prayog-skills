@@ -64,9 +64,7 @@ import questions_lint  # noqa: E402
 SKILL = "write-spec"
 SECTIONS = ("behaviour", "interfaces", "data", "decisions", "acceptance-tests", "waves", "manifest")
 TASK = pm.TASK_ID
-FIXED_READS = ["../*-meta/docs/prd/{own}.md", "docs/grounding/{own}/*", "docs/spec/{own}/*",
-               "docs/specification/*", "tests/*", ".harness/profile.yaml", "AGENTS.md", "README.md",
-               "pyproject.toml", "package.json"]
+FIXED_READS = ["../*-meta/docs/prd/{own}.md"]  # inside the repo: anything but another item's papers (pm.read_scope)
 
 
 def inside(rel) -> bool:
@@ -359,8 +357,8 @@ def lint(path: Path) -> list[str]:
     if not isinstance(m.get("round"), int) or m["round"] < 1:
         errs.append("bad-manifest: round must be an int >= 1 (bump it when revising after review findings)")
     errs += pm.check_handoff(m, SKILL, "pass")
-    roots = pm.source_scope(repo)
-    errs += pm.read_scope(m.get("read"), FIXED_READS + roots + pm.DESIGN_READS + pm.consumer_reads(repo, own), own, SKILL)
+    scope = FIXED_READS + pm.DESIGN_READS + pm.consumer_reads(repo, own)
+    errs += pm.read_scope(m.get("read"), scope, own, SKILL, repo_wide=True)
     return list(dict.fromkeys(errs))
 
 

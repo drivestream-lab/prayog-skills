@@ -141,10 +141,10 @@ PRD; do not decide it here.
 
 ### Read scope
 
-Read only: `docs/grounding/{id}/` (the report, questions and the PRD snapshot), this
-repo's `source_roots`, tests, `docs/specification/` (as-built and ADRs),
-`.harness/profile.yaml`, `AGENTS.md`, `README.md`, its build manifest, and
-this initiative's own `docs/spec/{id}/`. When the grounding names a
+Read: `docs/grounding/{id}/` (the report, questions and the PRD snapshot),
+**anything in this repo** (code at any depth, tests, `docs/specification/`,
+configs, build manifest) except another item's papers, and this
+initiative's own `docs/spec/{id}/`. When the grounding names a
 contract this repo consumes: the provider repo's `docs/spec/{id}/spec.md`
 for that contract's interface (declare it as `../<provider>/docs/spec/{id}/spec.md`
 from a clone, or `<owner>/<provider>:docs/spec/{id}/spec.md` through the

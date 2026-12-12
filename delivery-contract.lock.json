@@ -1223,9 +1223,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "app/src/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -1240,9 +1237,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "src/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -1257,9 +1251,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "src/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -1274,12 +1265,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "platform/",
-        "streaming-jobs/",
-        "batch-jobs/",
-        "shared-schemas/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -1294,9 +1279,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "Sources/"
-      ],
       "unit_tests_dir": "Tests/",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -1312,12 +1294,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "app/",
-        "lib/",
-        "components/",
-        "hooks/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -1332,9 +1308,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "src/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -1349,9 +1322,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "crates/"
-      ],
       "unit_tests_dir": "tests",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -1366,12 +1336,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "bootstrap/",
-        "envs/",
-        "modules/",
-        "scripts/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",

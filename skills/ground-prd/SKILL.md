@@ -137,8 +137,8 @@ Follow these steps in order. They are not advice.
    `prd_source {repo, via, sha, pr}` in the manifest. A PRD that is not
    merged on meta is `ungrounded-prd`; a `docs/prd/{id}.md` inside this
    service tree is `prd-not-from-meta`. Stop on either.
-3. **Read the repo's layout** from `.harness/profile.yaml`: `source_roots`,
-   the tests directories, `adr_dir`, the as-built file if it names one; and
+3. **Read the repo's layout** from `.harness/profile.yaml`: the tests
+   directories, `adr_dir`, the as-built file if it names one; and
    the **programme's repos** from meta's `config/service-catalog*.yaml` (on
    the clone, or through the forge on the integration branch) into `programme_repos`, this
    repo included — the run's ending sends the other ones to `/ground-prd`;
@@ -188,13 +188,13 @@ Follow these steps in order. They are not advice.
 
 ### Read scope
 
-Read only: the approved PRD (meta clone or the merged pull request), this repo's `source_roots`, its
-tests directories, its `docs/specification/` (as-built, ADRs), its
-`.harness/profile.yaml`, `AGENTS.md`, `README.md` and its build manifest
-(`pyproject.toml`, `package.json` or equivalent), and this initiative's own
-`docs/grounding/{id}/`. Never other initiatives' grounding or specs,
-chat or agent transcripts, or the skills repo's `tests/`
-(`borrowed-answer`). Run the validator; do not read its source to learn a
+Read: the approved PRD (meta clone or the merged pull request), the
+programme's service catalog, and **anything in this repo** — its code at any
+depth, tests, `docs/specification/` (as-built, ADRs), configs and build
+manifest — with this initiative's own `docs/grounding/{id}/`. Never another
+item's papers (their grounding, specs, …), `prayog-skills/` beyond this
+skill's package and the shared references, or chat and agent transcripts
+(`.claude/`, `.cursor/`) (`borrowed-answer`). Run the validator; do not read its source to learn a
 format. Declare every file read in the manifest `read` list.
 
 ### Question message

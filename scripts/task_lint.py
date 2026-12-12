@@ -86,9 +86,6 @@ SECTIONS = ("built", "cases", "deviations", "manifest")
 SHA = re.compile(r"^[0-9a-f]{7,40}$")
 FIXED_READS = ["docs/spec/{own}/spec.md", "docs/spec/{own}/manifest.yaml", "docs/spec/{own}/test-cases.md",
                "tests/*", "AGENTS.md", "README.md", ".harness/profile.yaml", ".github/prayog/policy.json"]
-# A kind with no spec (a chore) also reads the repo's root files (build manifests such as package.json or
-# pyproject.toml, tool config) and its CI config: a chore's work is often there.
-SPECLESS_READS = [".github/workflows/*"]
 # --- the build lane's shared reads (task_gate.py uses them too) ---------------
 
 def repo_of(record: Path) -> Path:
@@ -481,10 +478,8 @@ def lint(path: Path) -> list[str]:
     ctx = spec.get("context") or {}
     scope += [str(p) for k in ("code-paths", "adrs") for p in ctx.get(k) or []]
     scope += earlier_creates(repo, iid, task)
-    if spec.get("files") is None:  # no spec (a chore): the task declares its own files in the record
-        scope += pm.source_scope(repo)
-        scope += files + SPECLESS_READS + sorted(f.name for f in repo.iterdir() if f.is_file())
-    errs += pm.read_scope(m.get("read"), scope, iid, SKILL)
+    specless = spec.get("files") is None  # no spec (a chore): it may read the repo, as its work can be anywhere
+    errs += pm.read_scope(m.get("read"), scope, iid, SKILL, repo_wide=specless)
     return list(dict.fromkeys(errs))
 
 
