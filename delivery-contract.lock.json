@@ -192,6 +192,11 @@
       "owner": "product-manager",
       "ask": "always"
     },
+    "scope-change": {
+      "lane": "pm",
+      "owner": "product-manager",
+      "ask": "always"
+    },
     "prd-escalation": {
       "lane": "pm",
       "owner": "product-manager",
@@ -395,6 +400,16 @@
         "in",
         "out",
         "n/a"
+      ],
+      "scope_fit": [
+        "fits",
+        "phased",
+        "budget-raised"
+      ],
+      "scope_choice": [
+        "cut",
+        "later",
+        "bring-in"
       ],
       "adjacent_effect": [
         "stands",
@@ -3842,6 +3857,7 @@
     "problem-evidence": "pm",
     "domain-state": "pm",
     "budget": "pm",
+    "scope-change": "pm",
     "prd-escalation": "pm",
     "impact": "solution",
     "solution-design": "solution",
