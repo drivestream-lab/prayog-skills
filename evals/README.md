@@ -53,7 +53,12 @@ workspace the run left.
 - **Simulated PM.** Answers by policy (`recommend`, or `scripted` answers per
   question), so runs are comparable; human walks remain the qualitative check.
 - **No picker on any runtime.** Questions are asked and answered in chat;
-  a question tool call is `picker-call`.
+  a question tool call is `picker-call` — Cursor's `AskQuestion` and Claude
+  Code's `AskUserQuestion` alike (`tests/fixtures/traces/`, one chat and one
+  picker transcript per runtime). The chat transcripts carry the one documented
+  question body (`references/question-message.md` § Body), which
+  `tests/test_ask.py` also runs through `ask.py record` (#185): one example, one
+  parser, both runtimes.
 - **Fresh context.** Each planted run starts a new session, so the judge never
   shares the author's context.
 - Live runs use the runtime's CLI (`claude`, `cursor-agent`) and its account.

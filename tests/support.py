@@ -72,3 +72,44 @@ def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.
     return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], capture_output=True, text=True,
                           env=env)
 
+
+
+# The one documented question: the chat body of references/question-message.md § Body, every placeholder filled
+# with neutral text. A placeholder this table does not know fails the test that fills it (the doc and the parser
+# stay one shape, #185).
+BODY_FILL = {
+    "id": "1", "short title": "How a refusal is worded", "r": "1", "i": "1", "k": "1",
+    "the question, one line": "How should a refused request be worded for the person who made it?",
+    "scenario: who, what happens, why the artifact cannot decide alone":
+        "a person whose request is refused sees a notice; the draft names no words for it",
+    "one short paragraph the next artifact can carry": "The notice names the reason and what the person can do next.",
+    "A|B|C": "A",
+    "why this option and not the others — two sentences max":
+        "it tells the person what to do next and keeps the wording a product decision",
+    "where": "the draft", "kind": "scope", "owner": "the product manager",
+}
+BODY_ROWS = (("the notice names the reason and the next step", "the person knows what to do", "longer text"),
+             ("the notice names only the refusal", "short", "the person retries blind"),
+             ("no notice; the request disappears", "nothing to word", "the person thinks it worked"))
+BODY_FACTS = ("a refused request shows a notice", "people retry after a refusal")
+
+
+def documented_body() -> str:
+    """The chat body template from question-message.md with every placeholder filled."""
+    import re
+    text = (ROOT / "references" / "question-message.md").read_text(encoding="utf-8")
+    body = re.search(r"^## Body\n.*?```markdown\n(.*?)```", text, re.S | re.M).group(1)
+    rows, facts = iter(BODY_ROWS), iter(BODY_FACTS)
+    out = []
+    for line in body.splitlines():
+        if line.startswith("| **"):
+            cells = next(rows)
+            line = re.sub(r"\{what happens\} \| \{one line\} \| \{one line\}", " | ".join(cells), line)
+        line = re.sub(r"\{fact\}", lambda _m: next(facts), line)
+        for k, v in BODY_FILL.items():
+            line = line.replace("{" + k + "}", v)
+        left = re.findall(r"\{[^}]*\}", line)
+        if left:
+            raise AssertionError(f"question-message.md § Body has a placeholder no test fills: {left}")
+        out.append(line)
+    return "\n".join(out) + "\n"

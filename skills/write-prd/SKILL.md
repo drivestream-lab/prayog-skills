@@ -44,6 +44,10 @@ a later lane to find (`bad-pending`).
 
 Pick the mode, then follow its steps in order. They are not advice.
 
+**Only an item whose kind runs this lane** (an initiative; contract
+`kind_graphs`). Any other kind refuses `wrong-kind`: triage routes it, and a
+change to what users see goes through `/ground-prd`, never a PRD here.
+
 ### Draft — `n=1`, or `n+1` when readiness named a rival shape (`n < 4`)
 
 1. **Read** only § Read scope.
@@ -244,7 +248,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 | contract-version | 3 |
 | skill | write-prd |
 | skill-version | 3.0.0-rc.9 |
-| kind | a contract kind (`initiative` on this walk). Never `feature`. |
+| kind | the item's kind, as triage recorded it (contract `kind_graphs`). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |
 | lane | pm (from `delivery-contract.yaml` lanes) |
@@ -282,7 +286,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    `missing-scope`, `scope-lost`, `scope-grew`, `in-scope-only`,
    `repos-beyond-budget-without-bring-in`, `undecided-scope`,
    `cites-superseded-prd` (a WARN is resolved in `non-goals`).
-5. Refuse `outline-not-ready`, `unanswered-blocking-question`,
+5. Refuse `wrong-kind`, `outline-not-ready`, `unanswered-blocking-question`,
    `unred-teamed-prd`, `promote-unasked`, `outline-content-lost`.
 6. Decision sources name the stage and the question title in prose, and the
    manifest carries the `q`: never a bare `Q{n}` alone — the readiness log

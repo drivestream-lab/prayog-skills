@@ -93,7 +93,7 @@ Decisions and the id graph only — never REQ text.
 | Key | Values and rule |
 |---|---|
 | `candidate` | the candidate `n`; `null` on the live PRD (must match frontmatter) |
-| `supersedes` | `INIT-…` this PRD replaces, or `null` (must match frontmatter) |
+| `supersedes` | the item id (`{id}`) of the PRD this one replaces, or `null` (must match frontmatter) |
 | `read` | every file read: `brief`, own outline, live `docs/prd/*.md`, own candidates and readiness papers, other in-flight candidates (conflicts only), `config/service-catalog*.yaml` |
 | `outline_questions` | every question id in the outline manifest; each becomes a decision with that `q` (`[]` with no outline) |
 | `ids.*` | exactly the ids defined in the prose tables (`manifest-drift`); every CAP has ≥1 REQ and ≥1 journey |
@@ -139,8 +139,8 @@ supersedes records in `non-goals` what happens if that initiative lands first
 
 A candidate never cites another candidate or a walk-time paper for meaning:
 copy what it needs. An `OPQ-*` closed on revise is replaced everywhere it was
-cited. An id from **another PRD** is written with its full initiative id
-(`INIT-XXX-005 REQ-02`), never `005 REQ-02`.
+cited. An id from **another PRD** is written with that PRD's full item id
+(`{other-id} REQ-02`), never with only the last part of the item id.
 
 ## Ids
 

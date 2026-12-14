@@ -34,7 +34,9 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 | ops | any core role | triage-item, sign-gate, check-stale, review-learnings, commit-workspace, open-pr, sync-board | — |
 
 Run each judge in a fresh chat or session, never in the one that wrote the
-artifact.
+artifact. The pm lane has one persona, so readiness is a second pass by the
+same role, not a different reader; the planted evals (`evals/planted/`) are
+its independent check.
 
 ## Walking-skeleton initiative
 
@@ -96,6 +98,11 @@ format, such as BUG-API-31 for a bug filed as shop-api issue 31). Then:
 | spike | `docs/spike/{id}.md`; **no merge** |
 | harness | launchpad opens `harness/{id}` (a pin move or harness files) into the integration branch; the housekeeping decider signs (no build, no papers) |
 | initiative | table above; first programme initiative is the walking skeleton |
+
+The PM lane (outline, PRD, readiness) is the initiative's path only, not the
+path of daily work. An enhancement that changes what users see is flagged at
+`/triage-item` and goes through `/ground-prd`; `/write-prd` refuses any other
+kind (`wrong-kind`).
 
 Each kind's flow and integrate decider are in the contract's `kind_flows`.
 

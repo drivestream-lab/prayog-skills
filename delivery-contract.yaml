@@ -297,6 +297,9 @@ roles:
 # Each skill belongs to one lane (workflow.yaml nodes carry `lane:`). The judge
 # skill grades the lane's artifacts in a fresh context.
 lanes:
+  # pm: one persona, so its judge (run-readiness) is a second pass by the same role, not a different
+  # reader; the planted evals (evals/planted) are the independent check. It runs for an initiative only
+  # (kind_graphs): other kinds go through /ground-prd.
   pm:
     personas: [product-manager]
     skills: [write-outline, write-prd, run-readiness, resolve-decisions]

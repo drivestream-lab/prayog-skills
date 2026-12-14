@@ -70,7 +70,8 @@ never disappears with the answer (`unrecorded-assumption`).
 Declare the manifest honestly first; the triggers follow from it. `stands`
 for a line you changed, or `[]` exposures when the shape exposes something,
 is the same failure as answering for the PM. `outline_lint.py` validates the
-manifest; `/run-readiness` V2 judges whether it matches the prose.
+manifest; `/run-readiness` H1 (manifest honesty) judges whether it matches
+the prose.
 
 `settled` is allowed only when no trigger fires for that check. `parked` is
 only for a fact the PM cannot answer (see above). One question may cover

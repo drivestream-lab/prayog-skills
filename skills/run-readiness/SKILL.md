@@ -189,7 +189,9 @@ Each row in `questions.md`:
 | round | the 1-based readiness round (`references/escalation.md` round ledger); a later round may judge the same candidate again |
 | applies-to | the candidate `n` (or comma-separated `n`s) the answer must be folded into. A question about candidate 1 does not bind a rival unless it lists it |
 
-Literal shape (neutral example):
+**What `ask.py` writes** — the log, for reading it back; never type it, and
+never copy it into chat. What you ask is the chat body of
+`question-message.md` § Body, the only example of a question:
 
 ```markdown
 # Questions — <id>
@@ -415,7 +417,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 | contract-version | 3 |
 | skill | run-readiness |
 | skill-version | 3.0.0-rc.9 |
-| kind | a contract kind (`initiative` on this walk). Never `feature`. |
+| kind | the item's kind, as triage recorded it (contract `kind_graphs`). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |
 | lane | pm (from `delivery-contract.yaml` lanes) |
@@ -470,6 +472,14 @@ Follow § Sequence. Never put two questions in one reply. Do not invent
 files in § Read scope), never in the conversation that drafted or revised
 the candidate. A judge that remembers writing the candidate grades its own
 reasoning, not the document.
+
+**A second pass by the same role.** The pm lane has one persona
+(`lanes.pm.personas`): readiness is that role reading the candidate a second time, with the
+same rubric the author wrote to — a new chat drops the transcript, not the
+incentive to make the manifest agree with the prose. Score it as that, and
+add no row that assumes a different person is reading. The independent check
+is the planted evals (`evals/planted/`), which plant a known defect and
+expect this judge to find it.
 
 ## This pin
 

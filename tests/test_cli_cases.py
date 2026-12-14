@@ -120,6 +120,7 @@ CASES = [
     ("readiness_lint passes promote once the owner resolved the packet", "readiness_lint.py", ["tests/fixtures/readiness/good-owner-resolved/docs/readiness/INIT-FX-030/report.md"], "pass"),
     ("readiness_lint refuses promote over a root the owner changed", "readiness_lint.py", ["tests/fixtures/readiness/bad-owner-changed-root/docs/readiness/INIT-FX-030/report.md"], "says:the facts require reshape"),
     ("prd_lint passes an exposure left to readiness as a typed open question", "prd_lint.py", ["tests/fixtures/prd/pending-owner-item/INIT-FX-010/1.md"], "pass"),
+    ("prd_lint refuses a PRD for an item whose kind has no PM lane", "prd_lint.py", ["tests/fixtures/prd/bad/wrong-kind/INIT-FX-010/1.md"], "says:wrong-kind: this item's kind is enhancement"),
     ("prd_lint refuses an item waiting on an open question of another kind", "prd_lint.py", ["tests/fixtures/prd/bad/bad-pending/INIT-FX-010/1.md"], "says:bad-pending: exposure 'past entries on focus' waits on OPQ-02"),
     ("prd_lint fails adjacent-undecided", "prd_lint.py", ["tests/fixtures/prd/bad/adjacent-undecided/INIT-FX-010/1.md"], "fail"),
     ("prd_lint fails bad-destination", "prd_lint.py", ["tests/fixtures/prd/bad/bad-destination/INIT-FX-010/1.md"], "fail"),

@@ -39,6 +39,15 @@ work the same step at once.
 6. Nothing else: no recap of the workflow, no list of dropped files (the gate
    names those when it runs).
 
+## Scripts
+
+Every script a skill runs — `check.py`, `ask.py`, `claim.py`, the validators —
+runs from the repo root as `python3 prayog-skills/scripts/<script> …`, the same
+command for a person, an agent and every runtime. When `prayog-skills/scripts/`
+is not on disk (the skills were copied without the harness), nothing can be
+checked or recorded: stop with the line `check.py` prints for a step whose
+validator is missing, and do not write a log or a paper by hand.
+
 There is no `/next` skill: the NEXT box at the end of every skill is where a
 person sees the item's progress, and the board shows it for everyone. Agents
 read the same frontier as JSON: `frontier.py --json`.

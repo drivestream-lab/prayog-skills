@@ -200,5 +200,24 @@ class RoundNumbering(unittest.TestCase):
         self.assertTrue(any("never below i or shrinking" in e for e in errs), errs)
 
 
+    def test_the_documented_chat_body_records(self) -> None:
+        """#185: the one example of a question (question-message.md § Body), filled, is what ask.py records — the
+        same chat body on every runtime (the trace tests run it as Cursor and as Claude Code)."""
+        sys.path.insert(0, str(ROOT / "tests"))
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import questions_lint
+        from support import documented_body
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "q" / "questions.md"
+            log.parent.mkdir()
+            log.write_text("---\nlane: pm\n---\n\n# Questions\n\n", encoding="utf-8")
+            r = run("record", str(log), text=documented_body() + META.format(answer="A"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertEqual(questions_lint.lint(log), [])
+            logged = log.read_text(encoding="utf-8")
+            self.assertIn("## Q1 — How a refusal is worded · round 1, 1 of 1", logged)
+            self.assertIn("| **A** | the notice names the reason and the next step |", logged)
+
+
 if __name__ == "__main__":
     unittest.main()

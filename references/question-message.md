@@ -29,7 +29,8 @@ facts decide**: when the files settle it, act and say so in one line.
 4. **End the turn.**
 5. **On each answer:** recap it in one sentence; where the skill keeps a
    questions log, pipe the question's body with a meta block (the answer and
-   the fields) to `python3 prayog-skills/scripts/ask.py record LOG` — it
+   the fields) to `ask.py record LOG` (`prayog-skills/references/next-step.md`
+   § Scripts) — it
    checks the body is complete, writes the persisted shape and runs
    `questions_lint`; fix every finding. Then ask the next question exactly
    like the first. One question per turn. Q2 and every later question carry
@@ -107,11 +108,18 @@ answer comes back and writes the log.
 
 **Recommendation:** {A|B|C}
 **Why:** {why this option and not the others — two sentences max}
-**Rests on:** {fact} [observed: {where}]; {fact} [assumed]   (§ What the recommendation rests on)
-**Decision:** {kind} — {owner}'s   (a contract decision kind; § Who answers)
+**Rests on:** {fact} [observed: {where}]; {fact} [assumed]
+**Decision:** {kind} — {owner}'s
 
 Reply **A**, **B**, **C**, or your own words. I'll wait.
 ```
+
+This block is the only example of a question to copy: the template's lines
+carry nothing but the template. **Rests on:** follows § What the
+recommendation rests on; **Decision:** names a contract decision kind and its
+owner (§ Who answers). A skill's log shows what `ask.py record` writes from
+it (`- question:`, an option / text / pros / cons table): that is the log,
+never a way to ask.
 
 **Numbering.** `Q{id}` is unique across the whole log and continues from round
 to round (round 2 starts after the last id of round 1). `round {r}` is the

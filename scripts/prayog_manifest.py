@@ -1318,6 +1318,15 @@ def kind_path(kind: str) -> list[str]:
             if b.get("block") in ("step", "review", "gate")]
 
 
+def off_path(fm: dict, skill: str) -> list[str]:
+    """The stamp's kind (as triage recorded it) does not run this skill: its kind graph has no such step."""
+    kind = str(fm.get("kind") or "")
+    if kind not in contract()["kind_graphs"] or skill in kind_path(kind):
+        return []
+    return [f"wrong-kind: this item's kind is {kind}, whose path ({' → '.join(kind_path(kind))}) has no {skill}; "
+            f"triage routes it (a change to what users see goes through /ground-prd), never a second {skill}"]
+
+
 def produces_on_path(kind: str, art: str) -> bool:
     """A step on the kind's graph produces the artifact (e.g. a chore's path writes no work-manifest)."""
     return any(art in (b.get("produces") or []) for b in _flat(contract()["kind_graphs"].get(kind)))

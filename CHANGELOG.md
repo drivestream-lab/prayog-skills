@@ -7,6 +7,35 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — one way to ask, one stamp, the PM lane for initiatives only (rc.9)
+
+- **The documented question parses (#185).** `references/question-message.md`
+  § Body is the only example of a question. Its template lines hold nothing
+  except the template, so the filled body records through `ask.py record`
+  (`tests/test_ask.py`). A skill's log block is labelled as what `ask.py`
+  writes, never something to type. The `questions_lint.py` header describes
+  the options table it actually parses.
+- **No picker on any runtime, tested on each.** `tests/fixtures/traces/` has
+  one chat transcript and one picker transcript for Cursor (`AskQuestion`)
+  and one of each for Claude Code (`AskUserQuestion`). The chat transcripts
+  pass, and each picker transcript fails with `picker-call`.
+- **One command for scripts.** `references/next-step.md` § Scripts. When
+  `prayog-skills/scripts/` is missing, the skill stops with the line that
+  `check.py` prints for a missing validator. That line now names the next
+  step: `launchpad apply-harness`, then run the step again.
+- **`wrong-kind` (prd_lint).** A PRD whose stamp kind has no write-prd on
+  its `kind_graphs` path is refused. The PM lane is the initiative's path
+  only: triage routes an enhancement that changes what users see to
+  `/ground-prd`.
+- **Readiness is a second pass by the same role.** The pm lane has one
+  persona, so the run-readiness skill, the contract's lane comment and the
+  guide now say so. The planted evals are the independent check.
+- **Stamp kind.** Every PM skill stamps the item's kind as triage recorded
+  it. The guard against walk-specific wording now catches "on this walk",
+  and the outline's manifest-honesty pointer names H1. The PRD schema's
+  examples use `{id}`.
+- VERSION is now 3.0.0-rc.9.
+
 ### Added — agents run the PM lane; the PM decides once, in a decision packet
 
 - **Owner items wait on a typed question.** A PRD item whose decision is the

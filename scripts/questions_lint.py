@@ -4,13 +4,15 @@
 Usage: questions_lint.py docs/readiness/{id}/questions.md [...]
        questions_lint.py docs/readiness/{id}/decisions.md   (a decision packet: the rules below, and its own)
 
-Each `## Q{n}` block is a list of `- field: value` lines; options are indented
-`- A: text. Pros: … Cons: …` lines. The fields come from the contract
-(records.question.fields). Structure only; the judge rates the content.
+The log is what `ask.py record` writes (never typed by hand): each `## Q{n}` block is a
+list of `- field: value` lines, and `- options:` is a markdown table with the columns
+option | text | pros | cons (plus closes on an assumption question), one row per option,
+the option letter in bold. The fields come from the contract (records.question.fields).
+Structure only; the judge rates the content.
 
 Findings:
   short-question       a question block is missing a contract field
-  thin-option          fewer than two options, or an option without Pros and Cons
+  thin-option          fewer than two options, or an option row without its pros and cons cells
   bare-recommendation  recommendation is a letter with no why
   bad-rests-on         rests-on does not name each fact the recommendation
                        depends on as `<fact> [<status>]` (status from the

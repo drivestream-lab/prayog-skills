@@ -181,7 +181,8 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
     empty = {"outcome": None, "handoff": None, "next": [], "drop": [], "accepted_risks": [], "forge_refs": None}
     if not (HERE / n["validator"]).is_file():
         return res | empty | {"verdict": "FAIL", "findings": [_finding(
-            f"missing-validator: {node} names {n['validator']}, which is not in prayog-skills/scripts/")]}
+            f"missing-validator: {node} names {n['validator']}, which is not in prayog-skills/scripts/ — "
+            f"the harness is not mounted here; Next: launchpad apply-harness on this repo, then run the step again")]}
     mod = importlib.import_module(Path(n["validator"]).stem)
     harness = pm.harness_problem(repo)
     if harness:  # the rules this check runs are not the pinned ones: nothing it says can be trusted

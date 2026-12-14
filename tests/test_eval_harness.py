@@ -75,6 +75,16 @@ class TraceGraderTest(unittest.TestCase):
         r = grade([cursor_line("user", "go"), cursor_line("assistant", "", [("AskQuestion", PICKER)])])
         self.assertIn("body-not-shown", {f["code"] for f in r["findings"]})
 
+    def test_each_runtime_asks_in_chat_never_a_picker(self) -> None:
+        """One way of asking on every runtime: the documented chat body (#185, tests/test_ask.py) passes as a
+        Cursor and as a Claude Code transcript; each runtime's own question tool fails picker-call."""
+        traces = ROOT / "tests" / "fixtures" / "traces"
+        for runtime in ("cursor", "claude-code"):
+            ok = trace_grader.grade(transcript.turns(transcript.load(traces / f"{runtime}-chat.jsonl")), "INIT-EVAL-101")
+            self.assertTrue(ok["pass"], (runtime, ok))
+            bad = trace_grader.grade(transcript.turns(transcript.load(traces / f"{runtime}-picker.jsonl")), "INIT-EVAL-101")
+            self.assertIn("picker-call", {f["code"] for f in bad["findings"]}, runtime)
+
     def test_tool_after_the_body_fails(self) -> None:
         r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("Shell", {"command": "x"})])])
         self.assertIn("tool-in-question-turn", {f["code"] for f in r["findings"]})

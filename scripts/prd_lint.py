@@ -14,6 +14,8 @@ Findings:
   missing-section            a schema section heading is absent
   bad-manifest               missing / invalid manifest, key, type or contract vocabulary
   bad-stamp-lane             the stamp does not name write-prd and its lane
+  wrong-kind                 the stamp's kind (as triage recorded it) has no write-prd on its path:
+                             only an initiative runs the PM lane (triage routes the others)
   bad-handoff                handoff.next is not the workflow target of the outcome
   manifest-drift             ids defined in the prose tables differ from the manifest
   dangling-id                a cited id (prose or manifest) is not defined
@@ -119,7 +121,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     for name in SECTIONS:
         if name not in secs:
             errs.append(f"missing-section: {name}")
-    errs += pm.check_stamp(fm, SKILL)
+    errs += pm.check_stamp(fm, SKILL) + pm.off_path(fm, SKILL)
     m, why = pm.manifest(text)
     if m is None:
         return errs + [f"bad-manifest: {why}"]
