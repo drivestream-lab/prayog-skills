@@ -36,6 +36,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   examples use `{id}`.
 - VERSION is now 3.0.0-rc.9.
 
+### Changed — one cap, the contract's
+
+- **The question cap is in the contract.** The run-readiness loop gains
+  `max-questions: 10`, next to `max-rounds`. readiness_lint refuses a round
+  that asks more than the cap with `over-question-cap`. Escalation, promote
+  and red-team-skip questions do not count toward it.
+- **At either cap, the escalation recommends the cut.** That recommendation
+  is accept with the scope cut to what is ready; extend and upstream
+  (reshape) remain the other options.
+- **Skills cite the lock** for the question cap, `n-max` and `nfr_areas`
+  instead of restating the numbers.
+- **One scope freeze.** The scope is the outline's. Readiness's "freeze after
+  round 1" is gone; its handling of discovered surface (cut, later or
+  bring-in) stays.
+- **Removed `rounds-not-shrinking`** (readiness_lint, along with its fixture
+  and CLI case). A per-round ceiling replaces the round-over-round
+  comparison: a round could shrink and still ask too much, or grow because
+  the PM answered with new surface.
+
 ### Added — agents run the PM lane; the PM decides once, in a decision packet
 
 - **Owner items wait on a typed question.** A PRD item whose decision is the

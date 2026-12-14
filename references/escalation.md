@@ -22,7 +22,7 @@ copies.
 
 ## The cap and the way out
 
-Each loop's workflow node sets `loop.max-rounds` (5 for both lanes) and
+Each loop's workflow node sets `loop.max-rounds` (lock) and
 `on-exhausted: escalate`. When the judge's facts would send the loop round
 again at the cap, the judge does **not** loop: it asks the loop's owner the
 **escalation question** — asked like every question (`question-message.md`
@@ -47,12 +47,13 @@ mentions the team of the kind's `mention` decider.
 more rounds → `upstream`; only should-fix left → `accept`; the count falling
 round by round → `extend`; nothing converging and no upstream cause → `stop`.
 
-**Circuit breaker (pm lane).** When the scope grew between rounds, or the
-rounds stopped shrinking, the recommendation is **accept with the scope cut
-to what is ready**: the CAPs whose rows pass are this phase, every other CAP
-moves to the PRD's Later list as a `scope-change` decision, and the cut is the
-risk the PM accepts. A readiness round that asks as many questions as the one
-before is escalated then, not at the cap (`rounds-not-shrinking`).
+**Circuit breaker (pm lane).** The pm loop has one cap of each kind, both in
+its node's `loop` (lock): `max-rounds`, and `max-questions` for one round
+(`over-question-cap`). At either, the escalation question's recommendation is
+**accept with the scope cut to what is ready**: the CAPs whose rows pass are
+this phase, every other CAP moves to the PRD's Later list as a `scope-change`
+decision, and the cut is the risk the PM accepts. Extend and upstream
+(reshape the outline) are the options the PM may take instead.
 
 A loop that reaches its cap without the escalation is `unescalated-exhaustion`.
 

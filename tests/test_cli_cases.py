@@ -186,7 +186,7 @@ CASES = [
     ("readiness_lint fails bad-wrong-step", "readiness_lint.py", ["tests/fixtures/readiness/bad-wrong-step/docs/readiness/INIT-FX-030/report.md"], "fail"),
     ("readiness_lint refuses a large item's rival with no smaller budget", "readiness_lint.py", ["tests/fixtures/readiness/bad-rival-over-budget/docs/readiness/INIT-FX-030/report.md"], "says:rival-over-budget"),
     ("readiness_lint refuses skipping the rival on a large item", "readiness_lint.py", ["tests/fixtures/readiness/bad-rival-required/docs/readiness/INIT-FX-030/report.md"], "says:rival-required"),
-    ("readiness_lint refuses a round that asks as much as the last", "readiness_lint.py", ["tests/fixtures/readiness/bad-rounds-not-shrinking/docs/readiness/INIT-FX-030/report.md"], "says:rounds-not-shrinking: round 2"),
+    ("readiness_lint refuses a round that asks past the question cap", "readiness_lint.py", ["tests/fixtures/readiness/bad-over-question-cap/docs/readiness/INIT-FX-030/report.md"], "says:over-question-cap: round 1 asked 11 questions; a round asks at most 10"),
     ("prd_lint refuses a candidate whose scope grew past the outline", "prd_lint.py", ["tests/fixtures/prd/bad/scope-grew/docs/prd/INIT-FX-010/1.md"], "says:scope-grew: SCP-02"),
     ("readiness_lint passes good-answer-questions", "readiness_lint.py", ["tests/fixtures/readiness/good-answer-questions/docs/readiness/INIT-FX-030/report.md"], "pass"),
     ("readiness_lint passes good-data-flow", "readiness_lint.py", ["tests/fixtures/readiness/good-data-flow/docs/readiness/INIT-FX-030/report.md"], "pass"),

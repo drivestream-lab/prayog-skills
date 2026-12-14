@@ -34,7 +34,7 @@ RIVAL.
     }
   ],
   "id": "INIT-FX-030",
-  "round": 2,
+  "round": 1,
   "read": [
     "docs/prd/INIT-FX-030/1.md",
     "docs/prd/INIT-FX-000.md",
@@ -224,12 +224,6 @@ RIVAL.
     "stage": "run-readiness",
     "outcome": "pass"
   },
-  "history": [
-    {
-      "round": 1,
-      "action": "revise",
-      "failed": []
-    }
-  ]
+  "history": []
 }
 ```

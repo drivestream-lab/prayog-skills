@@ -1743,7 +1743,9 @@ steps:
     forge:
       commit_workspace: required
     produces: [readiness-report, question-log, decision-packet]
-    loop: { max-rounds: 5, on-exhausted: escalate, kind: prd-escalation }
+    # max-questions: the most questions one readiness round asks (escalation, promote and red-team-skip
+    # questions not counted); at it, the round stops asking and asks the escalation question
+    loop: { max-rounds: 5, max-questions: 10, on-exhausted: escalate, kind: prd-escalation }
     outcomes:
       pass: write-prd
       findings: write-prd

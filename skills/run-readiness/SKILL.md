@@ -28,7 +28,7 @@ that is `/ground-prd` on each service after the prd gate
 (`codebase-map-from-meta`).
 
 `{n}` is a rival product shape, not a revision number. Answers fold into the
-latest `n` (`/write-prd` revise), never into `n+1`. `n-max` is 4. Grilling is
+latest `n` (`/write-prd` revise), never into `n+1`. `n-max` is the lock's (`artifacts.prd-candidate.n-max`). Grilling is
 the interview; red team is the rival. Do not collapse them.
 
 Three outputs, nothing else:
@@ -94,7 +94,8 @@ Follow these steps in order. They are not advice.
    every finding; then ask the next
    question **with the full body again**, exactly like Q1 — body in your
    reply, **End your turn**. Q2 and every later question carry the same full
-   body as Q1 (`short-question`). **One question per turn**: never two questions in one message. Cap 10. If the PM pauses, record each open
+   body as Q1 (`short-question`). **One question per turn**: never two questions in one message. At the
+   question cap (§ Scope hammering 3) ask the escalation question instead. If the PM pauses, record each open
    question with `ask.py record docs/readiness/{id}/questions.md --open`
    (empty `answer`) and stop (`answer-questions`); the next run asks them in
    chat, one per turn, and its answer fills the open question in place.
@@ -122,11 +123,11 @@ this skill. Declare every file read in manifest `read`.
 |---|---|---|
 | a `blocks: true` question has an empty `answer` | `answer-questions` — the next run asks it in chat (§ Sequence 4–5) | latest |
 | an answered question whose `applies-to` includes the latest candidate is not yet a decision (`source_stage: readiness`, `q`) in it | `revise` — `/write-prd` revise | latest |
-| the latest candidate is handover **no** | `revise` (at `n=4` too; never invent `n=5`) | latest |
+| the latest candidate is handover **no** | `revise` (at `n-max` too; never invent `n-max + 1`) | latest |
 | the owner changed an answer in the decision packet (another option, their own words, or a send-back) that the latest candidate has not folded as an `owner` decision | `revise` — `/write-prd` revise folds it; `reshape` when it is a root (`decision_packet.roots`: scope, budget, shape) | latest / — |
 | two or more candidates scored, or the PM decided to skip the red team, and an owner decision was answered for the owner (`acting` or `policy`, in the outline or `questions.md`) that has no owner's answer in the packet yet | `owner-decides` — after the promote question, write the **decision packet** (§ Decision packet) | — |
 | two or more candidates scored, or the PM decided to skip the red team | `promote` — ask the **promote question** (§ Promote question) | a handover-yes `n` |
-| one handover-yes candidate, `n < 4` | `draft-rival` — after the red team, ask the **red-team skip question**; on "skip", the facts become `promote` | latest + 1 |
+| one handover-yes candidate, `n < n-max` | `draft-rival` — after the red team, ask the **red-team skip question**; on "skip", the facts become `promote` | latest + 1 |
 | **at the cap** — the facts above say `revise` or `draft-rival` and `round` ≥ the workflow's `loop.max-rounds` (plus one granted extension) | ask the PM the **escalation question** (`prayog-skills/references/escalation.md`; asked like every question, step 4): accept → `promote` (the candidate's failing rows recorded as accepted risks), extend once → the action above, upstream → `reshape` (`/write-outline`), stop → `stop` | as chosen |
 
 After this skill stops, the owner's turn is: answer the open blocking
@@ -269,7 +270,8 @@ The outline fixed what this item takes on (`SCP-*`, budget, later). Readiness
 holds that line — **scope hammering** — so the loop converges instead of
 absorbing the problem space:
 
-1. **Freeze after round 1.** A finding that needs surface beyond the scope (a
+1. **Discovered surface.** The scope is the outline's; readiness never
+   re-opens it. A finding that needs surface beyond it (a
    repo, a role, a flow, a CAP) is **discovered surface**, never a fix to
    fold: put it to the PM as one `scope-change` question — **cut** (not this
    item), **later** (a later phase, named in the PRD's Later list) or
@@ -281,14 +283,15 @@ absorbing the problem space:
    kept or exposed, a contract other repos build on, a reversed live line)
    blocks (`blocks: true`). One that is cheap to change later is an `OPQ` with
    a default the spec uses — recorded, not blocking.
-3. **Each round shrinks.** A round that asks as many questions as the one
-   before (or more) is not converging: stop asking and ask the escalation
-   question instead (`rounds-not-shrinking`).
-4. **Circuit breaker.** At the cap (`loop.max-rounds`), or when rounds stop
-   shrinking, recommend **cutting to what is ready**: the CAPs whose rows pass
-   ship as this phase, the rest moves to Later (`references/escalation.md`,
-   accept with the scope cut).
-5. **Checkable facts are checked, not accepted.** An assumption with evidence
+3. **One cap, the contract's.** A round asks at most the loop's
+   `max-questions` (lock, `nodes.run-readiness.loop`; the escalation, promote
+   and red-team-skip questions are not counted, `over-question-cap`), and the
+   loop runs at most `max-rounds`. At either cap, stop asking and ask the
+   escalation question, recommending **accept with the scope cut to what is
+   ready**: the CAPs whose rows pass ship as this phase, the rest moves to
+   Later. Extend and upstream (reshape the outline) are its other options
+   (`references/escalation.md`).
+4. **Checkable facts are checked, not accepted.** An assumption with evidence
    `none` is asked of whoever can check it (`confirm_by.who`; meta
    `asked-to`, `evidence: none`), with confirmed and refuted as the first
    options (`no-confirm-option`, `unrouted-check`). When this run's papers
@@ -439,14 +442,14 @@ counts, handover, comparison, recommendation with numbered reasons),
    and **Why:**. One question per turn; never dump Q1–Qn together.
 4. Clerk `answer` into `questions.md` in the same turn as the recap.
    Chat-only clerking is a failed run.
-5. Do not recommend `n+1` to fold answers — that is revise. Never invent
-   `n=5`. Do not recommend promote of a lone candidate without a RIVAL red
+5. Do not recommend `n+1` to fold answers — that is revise. Never invent a
+   candidate past `n-max`. Do not recommend promote of a lone candidate without a RIVAL red
    team or an answered red-team skip question (`unred-teamed-prd`).
 6. `readiness_lint.py` passes before you stop: `missing-row`,
    `unquoted-verdict`, `bad-severity`, `lint-overruled`, `handover-mismatch`,
    `question-log`, `wrong-next-step`, `unred-teamed-prd`, `strawman-rival`,
    `weak-rival`, `red-team-lost`, `rival-required`, `rival-over-budget`,
-   `rounds-not-shrinking`, `unnumbered-reasons`, `unanchored-reason`,
+   `over-question-cap`, `unnumbered-reasons`, `unanchored-reason`,
    `promote-unasked`, `override-unanswered`, `decision-packet`, `owner-decisions-unpacked`,
    `unjudged-adjacent`, `unjudged-exposure`, `unjudged-data`,
    `unjudged-input`, `unjudged-state`, `unasked-owner-decision`, `bad-stamp-lane`,

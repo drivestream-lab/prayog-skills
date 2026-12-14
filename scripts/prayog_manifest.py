@@ -318,6 +318,12 @@ def loop_cap(node: str) -> int:
     return int(((contract()["nodes"].get(node) or {}).get("loop") or {}).get("max-rounds") or 5)
 
 
+def question_cap(node: str) -> int | None:
+    """The loop's max-questions from the workflow node (lock): the most questions one round asks."""
+    q = ((contract()["nodes"].get(node) or {}).get("loop") or {}).get("max-questions")
+    return int(q) if q else None
+
+
 def check_ledger(m: dict) -> tuple[list[str], int, list[dict]]:
     """round is an int >= 1 and history keeps every earlier round in order."""
     errs: list[str] = []

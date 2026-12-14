@@ -35,12 +35,12 @@ Findings:
   rival-required        a large item (3+ repos, more than one wave, a kill assumption
                         not observed, or scope brought in after the outline) whose red
                         team was skipped: the PM may not skip the rival
+  over-question-cap     a readiness round asks more questions than the loop's
+                        max-questions (escalation, promote and red-team-skip not
+                        counted): at the cap it asks the escalation question
   rival-over-budget     a large item's RIVAL names no budget smaller than the
                         candidate's (red_team.budget {repos, waves}; one repo and
                         one wave is the floor)
-  rounds-not-shrinking  a readiness round asks as many questions as the one before
-                        (or more) and no escalation was asked: the scope is growing,
-                        not converging — escalate, cut to what is ready
   unnumbered-reasons    recommend has no reasons, or a reason without id and text
   unanchored-reason     a reason that cites no candidate n or row id
   unjudged-adjacent / unjudged-exposure / unjudged-data / unjudged-input / unjudged-state
@@ -361,11 +361,12 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
         r = q["fields"].get("round", "")
         if r.isdigit():
             per_round[int(r)] = per_round.get(int(r), 0) + 1
-    if isinstance(rnd, int) and rnd >= 2 and per_round.get(rnd - 1) \
-            and per_round.get(rnd, 0) >= per_round[rnd - 1] and not m.get("escalation"):
-        errs.append(f"rounds-not-shrinking: round {rnd} asked {per_round.get(rnd, 0)} questions, round {rnd - 1} "
-                    f"asked {per_round[rnd - 1]}; after round 1 the scope is frozen — put discovered surface to "
-                    f"the PM as cut / later / bring-in, and ask the escalation question rather than loop")
+    qcap = pm.question_cap(SKILL)
+    for r, asked in sorted(per_round.items()):
+        if qcap and asked > qcap:
+            errs.append(f"over-question-cap: round {r} asked {asked} questions; a round asks at most {qcap} "
+                        f"(loop.max-questions) — at the cap stop asking and ask the escalation question, "
+                        f"recommending accept with the scope cut to what is ready")
     if choice:
         need = {"accept": ("promote", None), "extend": need, "upstream": ("reshape", None),
                 "stop": ("stop", None)}[choice]

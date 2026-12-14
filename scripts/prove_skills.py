@@ -197,8 +197,8 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: missing path docs/prd/{id}.md", errors)
     if "docs/prd/{id}/{n}.md" not in text:
         fail("write-prd: missing candidate path docs/prd/{id}/{n}.md", errors)
-    if "n-max" not in text and "4" not in text:
-        fail("write-prd: missing candidate n-max 4", errors)
+    if "artifacts.prd-candidate.n-max" not in text:
+        fail("write-prd: cite the candidate cap from the lock (artifacts.prd-candidate.n-max), never restate it", errors)
     if "overwrite" not in text.lower() or "earlier" not in text.lower():
         fail("write-prd: must refuse overwrite of an earlier n", errors)
     if "revise" not in text.lower():

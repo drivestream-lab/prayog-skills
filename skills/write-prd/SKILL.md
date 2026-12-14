@@ -1,7 +1,7 @@
 ---
 name: write-prd
 description: >-
-  Write a PRD candidate at docs/prd/{id}/{n}.md (n=1..4) by challenging the
+  Write a PRD candidate at docs/prd/{id}/{n}.md (n up to the contract's n-max) by challenging the
   brief. Fold answered questions into the latest n (revise). Promote a named
   candidate to docs/prd/{id}.md when the PM chooses. Use after write-outline;
   run-readiness evaluates. Revise-live folds grounding answers into
@@ -23,7 +23,7 @@ and manifest: [references/prd-schema.md](references/prd-schema.md).
 
 `{n}` is a **rival product shape**, not a revision number. Answers fold into
 the latest `n`; do not open `n+1` to hold the same product plus answers.
-`n-max` is 4. A candidate is **self-contained**: never cite another
+`n-max` is the lock's (`artifacts.prd-candidate.n-max`). A candidate is **self-contained**: never cite another
 candidate ("as candidate 1"); copy the text (`cross-candidate-reference`,
 judged by readiness V5).
 
@@ -48,7 +48,7 @@ Pick the mode, then follow its steps in order. They are not advice.
 `kind_graphs`). Any other kind refuses `wrong-kind`: triage routes it, and a
 change to what users see goes through `/ground-prd`, never a PRD here.
 
-### Draft — `n=1`, or `n+1` when readiness named a rival shape (`n < 4`)
+### Draft — `n=1`, or `n+1` when readiness named a rival shape (`n < n-max`)
 
 1. **Read** only § Read scope.
 2. **Outline gate** (`n=1`): run `python3 prayog-skills/scripts/check.py write-outline {id}`. Any finding → refuse `outline-not-ready` and send the
@@ -101,7 +101,7 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    the decision packet `docs/readiness/{id}/decisions.md` when there is one,
    and the readiness report. Refuse `unanswered-blocking-question` if any
    `blocks: true` row has an empty `answer`.
-2. **Fold each answer** into the latest `n` only (allowed at `n=4`): the prose,
+2. **Fold each answer** into the latest `n` only (allowed at `n-max`): the prose,
    a decision row (`source_stage: readiness`, `q`), and every manifest field
    it changes. **Closing an `OPQ-*`:** remove its row and replace **every**
    citation of it with the REQ or D that answers it (`dangling-id`). **An
@@ -197,7 +197,7 @@ was not as it should be in `callouts` — `prayog-skills/references/sources.md`.
 
 ## Outputs
 
-- **prd-candidate** → `docs/prd/{id}/{n}.md` (`n-max: 4`)
+- **prd-candidate** → `docs/prd/{id}/{n}.md` (`n-max`, lock)
 - **prd** (promote only) → `docs/prd/{id}.md`
 
 Do **not** write `pr-body.md`. The GitHub PR description is
