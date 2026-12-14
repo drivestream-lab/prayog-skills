@@ -80,7 +80,9 @@ change to what users see goes through `/ground-prd`, never a PRD here.
 5. **Write the experience.** Number every journey's steps; each step says
    what the actor does and what they see. A step that changes a state cites
    its `STA`; every refusal, error, empty state and wait the actor sees has a
-   `MSG` with its words (or the wording rule). A shape bigger than the budget
+   `MSG` that says what happened and what they can do next (the words, or
+   the wording rule); one nobody settled waits on a blocking `user-visible`
+   `OPQ` (`unsettled-message`). A shape bigger than the budget
    is not drafted: it is a rival readiness names, or the PM raises the budget.
    **Stay in scope**: every CAP cites the `SCP` item it serves; the repos the
    phase touches fit the budget. Surface the job turns out to need beyond

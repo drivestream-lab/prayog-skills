@@ -25,10 +25,13 @@ Findings:
                            domain-state a state whose meaning or mover the brief does
                                         not settle (C8), unless C8 is parked
                            scope        a lifecycle stage marked in or out (C9)
-                           budget       always: the PM sets repos and waves (C10)
-                           scope-change always: the PM decides how the scope meets the
-                                        budget (C12), and every scope item the brief
-                                        does not settle
+                           budget       the PM sets repos and waves (C10), unless the
+                                        service catalogue names one repo (settled_by:
+                                        catalogue; the budget is then 1 repo, 1 wave)
+                           scope-change the PM decides how the scope meets the budget
+                                        (C12), unless the brief names every in, out and
+                                        later item and the job fits (settled_by: brief);
+                                        and every scope item the brief does not settle
                          or the item names no answered question
   missing-budget         no budget (repos and waves, each at least 1)
   missing-scope          no scope: an intent, in-scope items (SCP ids), at least one
@@ -76,6 +79,7 @@ SECTIONS = ["job", "problem", "actors", "users", "outcome", "why-now", "non-goal
 CHECKS = pm.check_rows("C")
 THRESHOLD_CHECK = {"success": "C7", "kill": "C6", "guardrail": "C7"}
 BRIEF = "brief"  # settled_by: the brief says it (quoted in the prose), so nobody had to be asked
+CATALOGUE = "catalogue"  # budget.settled_by: the service catalogue names one repo, so the budget is 1 and 1
 READ_SCOPE = ["brief", "brief:*", "docs/prd/*.md", "docs/prd/*/*.md",
               "config/service-catalog*.yaml"]
 EMPTY = {"", "-", "—", "tbd", "pending", "none", "n/a"}
@@ -284,6 +288,14 @@ def lint(path: Path) -> list[str]:
     if not isinstance(budget, dict) or not all(isinstance(budget.get(k), int) and budget[k] >= 1
                                                for k in ("repos", "waves")):
         errs.append("missing-budget: budget names repos and waves (each at least 1), the PM's answer (C10)")
+    elif budget.get("settled_by") == CATALOGUE:
+        # one service repo in the catalogue: one repo and one wave is the only budget, so nobody is asked
+        svcs = pm.catalog_services(path.resolve().parents[2])
+        if len(svcs) != 1 or (budget["repos"], budget["waves"]) != (1, 1):
+            errs.append(f"unasked-owner-decision: budget is settled by the catalogue only when the catalogue "
+                        f"names one service repo and the budget is 1 repo and 1 wave (catalogue: "
+                        f"{sorted(svcs) or 'none'}; budget {budget['repos']} repos, {budget['waves']} waves); "
+                        f"otherwise the PM sets it (C10)")
     else:
         must_ask("C10", "budget", "the budget is the PM's")
         answered(budget.get("q"), "C10", "budget")
@@ -304,7 +316,13 @@ def lint(path: Path) -> list[str]:
         errs.append("missing-scope: the fit is phased but `later` defers nothing; name what waits for a later phase")
     for i in [*scope_in, *[x for x in [*outs, *later] if isinstance(x, dict)]]:
         settled(i, "C12", "scope-change", f"scope item {i.get('id') or i.get('what')!r}")
-    if scope:
+    brief_scope = scope.get("settled_by") == BRIEF and fit == "fits" and all(
+        isinstance(i, dict) and i.get("settled_by") == BRIEF for i in [*scope_in, *outs, *later])
+    if scope.get("settled_by") == BRIEF and not brief_scope:
+        errs.append("unasked-owner-decision: the scope fit is settled by the brief only when the brief names "
+                    "every in, out and later item (settled_by: brief) and the job fits the budget (fit: fits); "
+                    "otherwise the PM decides it (C12)")
+    elif scope and not brief_scope:
         must_ask("C12", "scope-change", "how the scope meets the budget is the PM's")
         answered(scope.get("q"), "C12", "scope fit")
         if fit == "budget-raised" and "C10" not in ((qs.get(scope.get("q")) or {}).get("checks") or []):

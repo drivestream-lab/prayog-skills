@@ -63,9 +63,9 @@ never disappears with the answer (`unrecorded-assumption`).
 | C2 | `why_now.trigger` is empty | asked (`problem-evidence`) — the PM goes on without a trigger, or names one |
 | C8 | Any `states` entry not `settled_by: brief` | asked (`domain-state`), or C8 parked with the state's owner |
 | C9 | Any lifecycle stage `in` or `out` | asked (`scope`) — the PM accepts each stage's scope |
-| C10 | Always | asked (`budget`) — the PM sets repos and waves |
+| C10 | Unless the service catalogue names one repo | asked (`budget`) — the PM sets repos and waves. With one repo in the catalogue the budget is 1 repo, 1 wave, `settled_by: catalogue`, and C10 is `settled` |
 | C11 | `problem` not `settled_by: brief` | asked (`problem-evidence`) |
-| C12 | Always (the fit), and any scope item not `settled_by: brief` | asked (`scope-change`) — the PM accepts in / out / later and the fit; a raised budget is asked with C10 in the same question |
+| C12 | The fit, unless the brief names every in, out and later item and the job fits (`scope.settled_by: brief`, `fit: fits`); and any scope item not `settled_by: brief` | asked (`scope-change`) — the PM accepts in / out / later and the fit; a raised budget is asked with C10 in the same question |
 
 Declare the manifest honestly first; the triggers follow from it. `stands`
 for a line you changed, or `[]` exposures when the shape exposes something,

@@ -318,6 +318,15 @@ def loop_cap(node: str) -> int:
     return int(((contract()["nodes"].get(node) or {}).get("loop") or {}).get("max-rounds") or 5)
 
 
+def catalog_services(meta: Path) -> set[str]:
+    """The service catalogue's service repos (not the meta repo); empty without a catalogue."""
+    import miniyaml
+    files = sorted((meta / "config").glob("service-catalog-*.yaml"))
+    svcs = ((miniyaml.load_file(files[0]) or {}).get("services") or {}) if files else {}
+    return {n for n, s in svcs.items() if isinstance(s, dict) and s.get("type", "service") != "meta"
+            and s.get("stack") != "meta-pm" and n != meta.name}
+
+
 def question_cap(node: str) -> int | None:
     """The loop's max-questions from the workflow node (lock): the most questions one round asks."""
     q = ((contract()["nodes"].get(node) or {}).get("loop") or {}).get("max-questions")

@@ -31,7 +31,7 @@ Every section is required. A section that does not apply says **N/A** and
 | `seams` | Actor → repo → what they own. | — |
 | `open-questions` | `OPQ-{nn}`: question, owner, blocking, required-by, default. Each is settled before the prd gate (readiness asks it; promote closes it); the gate refuses one still open. "None" only when spec would not guess a user-visible outcome. | Silent "None" while spec would guess |
 | `states` | Table: `STA-{nn}`, state, **meaning** (what is true of the world in it), who moves it in and out, and the decision or quote that settled it. Then the primary entity's lifecycle: create, change, retire, dependency lost — each in, out with why, or n/a with why. | A state whose meaning the reader must infer; two readings of one state |
-| `messages` | Table: `MSG-{nn}`, when it shows, the **exact text** (or the wording rule, e.g. "names the field and the limit"), the REQ. Every refusal, error, empty state and wait the actor sees. "N/A — no user-facing text" with why. | "Show an error" with no words; a refusal that does not say what to do next |
+| `messages` | Table: `MSG-{nn}`, when it shows, what it tells the person — **what happened and what they can do next** (the words, or a wording rule that names both, e.g. "names the field and the limit, and says to shorten it"), the REQ. A message nobody settled waits on a blocking `user-visible` `OPQ`. Every refusal, error, empty state and wait the actor sees. "N/A — no user-facing text" with why. | "Show an error" with no words; a refusal that does not say what to do next |
 | `manifest` | **Last.** One fenced `json` block (§ Manifest). | Contradicts the prose (H1, Critical) |
 
 ## Manifest
@@ -51,7 +51,7 @@ Decisions and the id graph only — never REQ text.
     "open_questions": [{"id": "OPQ-01", "owner": "PM", "blocking": false, "required_by": "spec", "default": "…"}],
     "states": [{"id": "STA-01", "name": "<state>", "meaning": "<what is true in it>", "mover": "<who moves it>",
                 "decision": "PDC-06"}],
-    "messages": [{"id": "MSG-01", "req": "REQ-02", "text": "<exact words, or the wording rule>"}]
+    "messages": [{"id": "MSG-01", "req": "REQ-02", "text": "<what happened and what to do next: the words, or the wording rule>"}]
   },
   "problem": {"frequency": "<how often>", "cost": "<what each costs, to whom>", "source": "<where from>",
               "evidence": "observed", "workaround": "<what people do today>"},
@@ -103,12 +103,12 @@ Decisions and the id graph only — never REQ text.
 | `success.lands_in` | a defined CTR id, or `pm-notes` |
 | `success.guardrail` | `{counted, threshold, window}` from the outline's guardrail threshold (`missing-guardrail`) |
 | `problem` | the outline's `problem`, carried: `frequency`, `cost`, `source`, `evidence`, `workaround` (`problem-lost`). Evidence other than `observed` is also an `ASM` |
-| `budget` | `repos` and `waves` (each ≥ 1) and the `decision` (kind `budget`) that set them (`missing-budget`) |
+| `budget` | `repos` and `waves` (each ≥ 1) and the `decision` (kind `budget`) that set them, or, carried from an outline whose one-repo catalogue settled it, `settled_by: catalogue` at 1 repo and 1 wave (`missing-budget`) |
 | `scope` | One phase per PRD: `phase`, `repos` (every repo the phase touches; every contract's provider and consumer is one), `in[]` (the outline's `SCP` ids), `wont[]` and `later[]` (each `what`, `why`) (`missing-scope`). A candidate carries every outline `SCP` id and every outline later item word for word (`scope-lost`). `discovered[]`: surface beyond the scope, each `what` and `cost` (`repos`, `waves`), and either `choice` (`cut` / `later` / `bring-in`, contract `scope_choice`) with a `scope-change` decision or, on a candidate, the `open_question` readiness asks (`undecided-scope`). More repos than the budget plus what the PM brought in fails (`repos-beyond-budget-without-bring-in`) |
 | `ids.caps[].scope` | the `SCP` ids the CAP serves, each in `scope.in` (`in-scope-only`) |
 | `ids.states[]` | `id`, `name`, `meaning`, `mover`, and either `settled_by: brief` or a `decision` of kind `domain-state`. A state the outline did not settle: on a candidate, name the `open_question` readiness asks (no decision); the live PRD names the decision (`undecided-state`) |
 | `ids.open_questions[]` | `id`, `owner`, `blocking`, `required_by`, `default`; an `OPQ` an owner's item waits on also names that item's decision `kind` (`exposure`, `data-flow`, `adjacent-change`; any contract kind for an untrusted input) — the kind readiness asks it as (`bad-pending`) |
-| `ids.messages[]` | `id`, `req` (a defined REQ), `text`: the exact words or the wording rule |
+| `ids.messages[]` | `id`, `req` (a defined REQ), `text`: what happened and what to do next (the words, or the wording rule). On a candidate, a message nobody settled names `open_question` instead: an `OPQ` of kind `user-visible` with `blocking: true` (`unsettled-message`) |
 | `lifecycle` | `entity` and each `lifecycle_stage`: `scope` `in` / `out` / `n/a`; `out` and `n/a` say `why`; `in` / `out` name a `scope` decision (a candidate may name an `open_question` instead) (`undecided-stage`) |
 | `data_flows[]` | every **data flow** beyond the request; `[]` when none. `to`: `client-storage` / `server-store` / `log` / `url` / `message` / `third-party` / `other-repo`. `basis`: `consent` / `contract` / `legitimate-interest` / `not-personal`. `who_can_see` and `retention` are filled. Each names its `decision` — a PM decision (`outline` or `readiness` with a `q`); a flow the outline never decided names, on a candidate, the typed `open_question` readiness asks instead (`data-flow-undecided`) |
 | `untrusted_input[]` | every **untrusted input** that is rendered, stored or forwarded; `[]` when none. `handling`: `escaped` / `validated` / `rejected` / `not-rendered`. Each names its `decision` (on a candidate, or the typed `open_question`) |

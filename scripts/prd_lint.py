@@ -14,6 +14,8 @@ Findings:
   missing-section            a schema section heading is absent
   bad-manifest               missing / invalid manifest, key, type or contract vocabulary
   bad-stamp-lane             the stamp does not name write-prd and its lane
+  unsettled-message          a message with no text waits on an open question that does not block:
+                             what a person is told is the PM's (OPQ kind user-visible, blocking)
   wrong-kind                 the stamp's kind (as triage recorded it) has no write-prd on its path:
                              only an initiative runs the PM lane (triage routes the others)
   bad-handoff                handoff.next is not the workflow target of the outcome
@@ -53,7 +55,8 @@ Findings:
                              or a decision its owner did not make
   conflicting-decisions      two live (not replaced) `shape` decisions
   missing-challenge          a challenge verdict (outline check rows, ids.md) is absent
-  missing-budget             no budget (repos, waves) with a decision of kind budget
+  missing-budget             no budget (repos, waves) with a decision of kind budget (or, carried
+                             from a one-repo catalogue, settled_by: catalogue at 1 repo, 1 wave)
   missing-scope              no scope: the phase, the repos it touches, in-scope items (SCP ids),
                              won't items and later items, each with a why
   scope-lost                 a candidate drops an outline scope item (SCP id) or later item
@@ -345,8 +348,11 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     budget = m.get("budget")
     if not isinstance(budget, dict) or not all(isinstance(budget.get(k), int) and budget[k] >= 1
                                                for k in ("repos", "waves")) \
-            or decided(budget.get("decision"), "budget") is None:
+            or (budget.get("settled_by") != "catalogue" and decided(budget.get("decision"), "budget") is None):
         errs.append("missing-budget: budget names repos and waves (each at least 1) and the PM's budget decision")
+    elif budget.get("settled_by") == "catalogue" and (budget["repos"], budget["waves"]) != (1, 1):
+        errs.append("missing-budget: a budget the catalogue settles (one service repo, as the outline carried it) "
+                    "is 1 repo and 1 wave; any other budget is the PM's decision")
     pscope = m.get("scope") if isinstance(m.get("scope"), dict) else None
     scp_in: set = set()
     if pscope is None or not isinstance(pscope.get("phase"), int) or not pscope.get("repos") \
@@ -425,11 +431,6 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                                 f"scope; readiness asks it before promote")
     else:
         bad("lifecycle names the primary entity's stages (contract lifecycle_stage), carried from the outline")
-    for msg in lists["messages"]:
-        if not isinstance(msg, dict) or pm.blank(msg.get("id")) or pm.blank(msg.get("text")):
-            bad(f"message {msg!r} needs id and text (the exact wording, or the wording rule)")
-            continue
-        ref(msg.get("req"), f"{msg['id']}.req")
     if not is_live:
         repo = pm.docs_root(path)
         outline = repo / "docs" / "outline" / f"{own}.md"
@@ -473,6 +474,22 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             errs.append(f"bad-pending: {label} waits on {item['open_question']}, whose kind is {got!r}; the open "
                         f"question names the decision kind readiness asks ({kind or 'a contract decision kind'})")
         return True
+
+    oq_blocks = {o.get("id"): o.get("blocking") for o in oqs if isinstance(o, dict)}
+    for msg in lists["messages"]:
+        if not isinstance(msg, dict) or pm.blank(msg.get("id")):
+            bad(f"message {msg!r} needs an id")
+            continue
+        ref(msg.get("req"), f"{msg['id']}.req")
+        if not pm.blank(msg.get("text")):
+            continue
+        if waits(msg, msg["id"], "user-visible"):
+            if oq_blocks.get(msg["open_question"]) is not True:
+                errs.append(f"unsettled-message: {msg['id']} waits on {msg['open_question']}, which does not block; "
+                            f"what a person is told is the PM's, so its open question blocks (blocking: true)")
+        else:
+            bad(f"message {msg['id']} needs text (what happened and what to do next: the words, or the wording "
+                f"rule), or, on a candidate, the blocking user-visible open question readiness asks")
 
     def owned_item(item: dict, key: str, label: str, missing_code: str) -> None:
         if waits(item, label, ITEM_KIND[key]):

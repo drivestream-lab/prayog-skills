@@ -103,15 +103,6 @@ def search(repo: Path, text: str) -> str | None:
     return f"{first[1]}:{first[2]}" if len(first) >= 3 else first[0]
 
 
-def catalog_services(meta: Path) -> set[str]:
-    """The catalog's service repos (not the meta repo), {} without a catalog."""
-    import miniyaml
-    files = sorted((meta / "config").glob("service-catalog-*.yaml"))
-    svcs = ((miniyaml.load_file(files[0]) or {}).get("services") or {}) if files else {}
-    return {n for n, s in svcs.items() if isinstance(s, dict) and s.get("type", "service") != "meta"
-            and s.get("stack") != "meta-pm" and n != meta.name}
-
-
 def lint(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     errs = pm.check_stamp(pm.frontmatter(text), SKILL)
@@ -127,7 +118,7 @@ def lint(path: Path) -> list[str]:
     if not isinstance(rows, list) or not rows:
         return errs + ["bad-manifest: repos is a non-empty list of rows"]
     meta = path.resolve().parents[2]
-    for name in sorted(catalog_services(meta) - {str(r.get("repo")).split("/")[-1] for r in rows
+    for name in sorted(pm.catalog_services(meta) - {str(r.get("repo")).split("/")[-1] for r in rows
                                                   if isinstance(r, dict)}):
         errs.append(f"unmapped-repo: {name} is a service repo in the catalog with no row — every repo is in, "
                     f"maybe or out")

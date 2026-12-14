@@ -36,6 +36,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   examples use `{id}`.
 - VERSION is now 3.0.0-rc.9.
 
+### Changed — carry what the outline decided; say what happens next
+
+- **Carried, not re-judged** (checks rule 8). Rows R1, R8, R15, R17 and R18
+  pass on what the outline settled when the candidate cites the outline
+  decision and its words still match. They fail when that decision was
+  dropped or changed. Readiness opens a question only for a fact that no
+  answered outline question settled.
+- **C12 can be settled by the brief.** This applies when the brief names
+  every in, out and later item and the job fits (`scope.settled_by: brief`,
+  `fit: fits`).
+- **C10 is not asked for a single-repo catalogue.** When the service
+  catalogue names one repo, the budget is 1 repo and 1 wave, with
+  `settled_by: catalogue` (outline_lint and prd_lint).
+  `catalog_services` moved into `prayog_manifest` (impact_lint uses it).
+- **R16 asks for the situation and the next action.** Every `MSG` says what
+  happened and what the person can do next. Exact words are optional. On a
+  candidate, a message nobody settled waits on a blocking `user-visible`
+  `OPQ`; prd_lint refuses a non-blocking one with `unsettled-message`.
+  "Exact notice text" is no longer listed as spec HOW.
+
 ### Changed — one cap, the contract's
 
 - **The question cap is in the contract.** The run-readiness loop gains

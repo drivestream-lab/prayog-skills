@@ -62,7 +62,7 @@ Follow these steps in order. They are not advice.
    run uses it.
 2. **Lint.** Run `python3 prayog-skills/scripts/prd_lint.py` on every
    candidate `docs/prd/{id}/{n}.md`. Each finding is evidence for its row
-   and makes that candidate's handover **no** (checks rule 8).
+   and makes that candidate's handover **no** (checks rule 9).
 3. **Score blind.** For each candidate alone: R1–R18, V1–V6 and H1 from
    `references/checks.md`, every row `PASS` / `FAIL` / `N/A` with **id +
    quote**. For H1, first judge **each item** the candidate's manifest
@@ -75,10 +75,12 @@ Follow these steps in order. They are not advice.
    FAILs and Critical. Handover **yes** = zero material FAILs, zero
    Critical, and a clean lint.
 4. **Ask Q1 only** (`question-message.md` § Asking) — exactly like `/write-outline`; every FAIL or pending decision
-   that needs the PM becomes a question. **Scope hammering** (§ Scope) decides
-   what is asked: after round 1 the scope is frozen, each round asks fewer
-   questions than the one before, and a checkable fact goes to whoever can
-   check it. In one turn:
+   that needs the PM becomes a question — but only for a fact no answered
+   outline question settled: what the outline decided is carried and scored,
+   never asked again (checks rule 8). **Scope hammering** (§ Scope) decides
+   what is asked: the outline's scope holds, discovered surface is put as
+   cut / later / bring-in, a round stops at the contract's question cap, and
+   a checkable fact goes to whoever can check it. In one turn:
    (a) **write the full body in your reply** as chat text (§ Body: heading
    `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
    option's pros and cons, the example, the recommendation and why) — the
@@ -185,7 +187,7 @@ Each row in `questions.md`:
 | recommendation | preferred option **and why** (not the letter alone) |
 | options | a table with columns option (the letter in bold), text, pros, cons — and closes on an assumption question; one row per option |
 | raiser | product-manager |
-| blocks | **true** when spec would guess a user-visible product outcome of this job; **false** for spec HOW (protocol, field names, retry, exact notice text) |
+| blocks | **true** when spec would guess a user-visible product outcome of this job; **false** for spec HOW (protocol, field names, retry). What a person is told is never spec HOW: an unsettled message blocks |
 | answer | the PM's words or the chosen option's full text; empty until answered |
 | round | the 1-based readiness round (`references/escalation.md` round ledger); a later round may judge the same candidate again |
 | applies-to | the candidate `n` (or comma-separated `n`s) the answer must be folded into. A question about candidate 1 does not bind a rival unless it lists it |
