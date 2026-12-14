@@ -60,6 +60,16 @@ Findings:
   override-unanswered   the PM chose another candidate than recommended and
                         promote_decision.answers misses a reason id
   borrowed-answer       a declared read outside the read scope
+  decision-packet       the decision packet (decisions.md) fails questions_lint
+  owner-decisions-unpacked
+                        an owner decision answered for the owner (acting or policy)
+                        that is not in the decision packet when readiness hands the
+                        item to its owner (owner-decides, or an open escalation)
+
+The next step also reads the packet: an owner answer that changed a provisional
+one is folded first (revise; reshape when it is a root, decision_packet.roots);
+otherwise promote waits for the owner (owner-decides) while an owner decision
+answered for them is not in the packet or not yet answered there.
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
@@ -91,7 +101,7 @@ LINT_ROW = {                                     # prd_lint finding → the row 
     "problem-lost": "R1", "missing-budget": "R1", "missing-guardrail": "R15",
     "outline-assumption-lost": "R8", "undecided-state": "R17", "undecided-stage": "R17",
     "missing-scope": "R18", "scope-lost": "R18", "scope-grew": "R18", "in-scope-only": "R18",
-    "repos-beyond-budget-without-bring-in": "R18", "undecided-scope": "R18",
+    "repos-beyond-budget-without-bring-in": "R18", "undecided-scope": "R18", "bad-pending": "V5",
 }
 NOT_A_ROUND_QUESTION = ("promote", "red-team-skip")  # and every escalation kind: the way out, not the work
 READ_SCOPE = ["docs/outline/{own}.md", "docs/prd/{own}/*.md", "docs/prd/*.md", "docs/prd/*/*.md",
@@ -256,8 +266,24 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
                 and q["id"] not in executed]
 
     answered = {q["id"]: q["fields"] for q in qblocks if q["fields"].get("answer")}
+    # the owner's decision packet (decision_packet): owner decisions an agent answered wait there for the owner
+    packet = path.parent / Path(pm.contract()["artifacts"][pm.node_packet(SKILL)]["path"]).name
+    ptext = packet.read_text(encoding="utf-8") if packet.is_file() else ""
+    pblocks = pm.question_blocks(ptext)
+    if packet.is_file():
+        errs += [f"decision-packet: {e}" for e in questions_lint.lint(packet)]
+    pcycle = pm.packet_cycle(pm.packet_header(ptext))
+    owed = [] if post_promote else pm.owner_answers_owed(pm.docs_root(path), own, pm.lane_of(SKILL))
+    unpacked = [a["ref"] for a in owed if a["ref"] not in {b["fields"].get("from") for b in pblocks}]
+    waiting = [b["id"] for b in pm.packet_current(pblocks, pcycle)
+               if pm.blank(b["fields"].get("answer")) and pm.blank(b["fields"].get("send-back"))]
+    changed = [b for b in pblocks if pm.packet_changed(b)]
+    owner_folded = {d.get("q") for d in (lm or {}).get("decisions", []) if isinstance(d, dict)
+                    and d.get("source_stage") == "owner"}
+    to_fold = [b for b in changed if b["fields"].get("kind") not in NOT_A_ROUND_QUESTION and b["id"] not in owner_folded]
     rts = m.get("red_team_skip") if isinstance(m.get("red_team_skip"), dict) else None
-    skip = bool(rts) and rts.get("q") in answered and not pm.blank(rts.get("why"))
+    unskipped = rts and any(b["fields"].get("from") == f"question-log {rts.get('q')}" for b in changed)
+    skip = bool(rts) and rts.get("q") in answered and not pm.blank(rts.get("why")) and not unskipped
     rt = m.get("red_team")
     if rt is not None:
         if not isinstance(rt, dict) or rt.get("verdict") not in pm.vocab("red_team_verdict"):
@@ -309,6 +335,11 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
         need = ("promote", None)                    # any handover-yes n
     else:
         need = ("draft-rival", latest + 1)
+    if need[0] in ("revise", "draft-rival", "promote") and to_fold:  # the owner changed an answer: fold it first
+        roots = set(pm.contract()["decision_packet"]["roots"])
+        need = ("reshape", None) if any(b["fields"].get("kind") in roots for b in to_fold) else ("revise", latest)
+    elif need[0] == "promote" and (unpacked or waiting):
+        need = ("owner-decides", None)
 
     rec = m.get("recommend") if isinstance(m.get("recommend"), dict) else {}
     action, rn = rec.get("action"), rec.get("n")
@@ -350,6 +381,16 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
         errs += pm.check_handoff(m, SKILL, pm.contract()["handoff"]["readiness_outcome"][action])
     if action == "promote" and rn not in handover_yes and rn != accepted_n:
         errs.append(f"wrong-next-step: promote n={rn} is not a handover-yes candidate {handover_yes}")
+    escalating = any(q["fields"].get("kind") in pm.escalation_kinds(pm.lane_of(SKILL)) and not q["fields"].get("answer")
+                     for q in qblocks)
+    if unpacked and (action == "owner-decides" or escalating):
+        errs.append(f"owner-decisions-unpacked: {', '.join(unpacked)} answered for the owner (acting or policy) "
+                    f"and not in the decision packet; every one waits there for its owner")
+    owner_promote = next((b for b in pblocks if b["fields"].get("kind") == "promote"
+                          and b["fields"].get("answered-by") == "owner" and b["fields"].get("answer")), None)
+    if action == "promote" and owner_promote and (m.get("promote_decision") or {}).get("owner_q") != owner_promote["id"]:
+        errs.append(f"promote-unasked: the owner answered the promote question in the decision packet "
+                    f"({owner_promote['id']}); promote_decision.owner_q names it and chosen_n and why are theirs")
     if action == "promote":
         pdec = m.get("promote_decision")
         if not isinstance(pdec, dict) or pdec.get("q") not in answered:
@@ -383,7 +424,16 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
 
 
 def after_pass(path: Path) -> list[str]:
-    return pm.ending(path, SKILL, path.parent.name)
+    m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
+    if (m.get("recommend") or {}).get("action") != "owner-decides":
+        return pm.ending(path, SKILL, path.parent.name)
+    iid = path.parent.name  # the owner's turn: the packet, then this judge again
+    packet = path.parent / Path(pm.contract()["artifacts"][pm.node_packet(SKILL)]["path"]).name
+    blocks = pm.question_blocks(packet.read_text(encoding="utf-8")) if packet.is_file() else []
+    owners = sorted({(pm.decision_kind(str(b["fields"].get("kind"))) or {}).get("owner") for b in blocks} - {None})
+    return [f"Next: /commit-workspace → /resolve-decisions {iid} — {', '.join(owners) or 'the owner'}, in person, "
+            f"this repo ({packet.name}: awaiting-owner); then /run-readiness {iid}"] \
+        + pm.handoff_line(SKILL, "needs-input", path)
 
 
 def record(path: Path, item: str, repo: Path, checks: list[dict]) -> dict:

@@ -53,6 +53,7 @@ def build() -> dict:
         "lanes": contract["lanes"],
         "decision_kinds": contract["decision_kinds"],
         "gate_rounds": contract["defaults"]["gate_rounds"],
+        "decision_packet": contract["decision_packet"],
         "gate_lanes": gate_lanes(contract),
         "manifest": contract["manifest"],
         "handoff": contract["handoff"],

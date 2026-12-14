@@ -67,6 +67,12 @@ EXPECTED_ARTIFACTS = {
         "walk-time",
         "prd",
     ),
+    "decision-packet": (
+        "meta",
+        "docs/readiness/{id}/decisions.md",
+        "walk-time",
+        "prd",
+    ),
     "grounding-report": (
         "service",
         "docs/grounding/{id}/report.md",
@@ -182,6 +188,7 @@ EXPECTED_SKILLS = {
     "write-outline",
     "write-prd",
     "run-readiness",
+    "resolve-decisions",
     "ground-prd",
     "write-spec",
     "write-tests",
@@ -926,6 +933,9 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
         for a in g.get("signs") or []:
             if a not in arts:
                 fail(f"gates.{gid}: signs {a!r}, not an artifact", errors)
+        if g.get("packet") is not None and (g["packet"] not in arts or not any(
+                g["packet"] in (n.get("produces") or []) for n in nodes.values())):
+            fail(f"gates.{gid}: packet {g['packet']!r} is an artifact a node of the lane produces", errors)
         if g.get("upstream") and g["upstream"] not in gates:
             fail(f"gates.{gid}: upstream {g['upstream']!r} is not a gate", errors)
         if g.get("upstream_else") and (not g.get("upstream") or g["upstream_else"] not in arts

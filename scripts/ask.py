@@ -41,6 +41,16 @@ The meta block, after the body:
   changes_prd: false          (any further skill field is persisted as is)
   -->
 
+A decision packet (a gate's `packet` artifact, contract decision_packet) is the
+same log for its owner. The judge records each entry --open with `from:` (the
+question it was answered in, `<artifact> Q<n>`) and `provisional:` (the answer
+given for the owner) in the meta block, its round the packet's cycle; a new
+packet, or an entry of a later cycle, (re)writes the header lines `- status:`,
+`- cycle:` and `- checked-at:` (now). The owner's answer fills the entry in
+place (`answered-by: owner`); a send-back is recorded the same way with
+`send-back: <the owner's note>` and no answer. After every record the status
+line says what the cycle's entries say (awaiting-owner, sent-back, resolved).
+
 The first record into a questions log writes the log's stamp exactly as the
 step's own paper is stamped: role from the contract, identity from the session
 (stamp.py), the item's kind as check.py resolves it, the meta block's model.
@@ -58,6 +68,7 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -238,6 +249,23 @@ def open_block(log: Path, q: dict) -> re.Match | None:
     return None
 
 
+def now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def packet_head(text: str, rnd: str) -> str:
+    """The packet's header after a record: a later cycle starts (checked now), and the status says what the
+    current cycle's entries say."""
+    head = pm.packet_header(text)
+    cycle = pm.packet_cycle(head)
+    if rnd.isdigit() and int(rnd) > cycle:
+        cycle = int(rnd)
+        text = re.sub(r"^- cycle:.*$", f"- cycle: {cycle}", text, count=1, flags=re.M)
+        text = re.sub(r"^- checked-at:.*$", f"- checked-at: {now()}", text, count=1, flags=re.M)
+    status = pm.packet_status(pm.question_blocks(text), cycle)
+    return re.sub(r"^- status:.*$", f"- status: {status}", text, count=1, flags=re.M)
+
+
 def main(argv: list[str]) -> int:
     args = [a for a in argv[1:] if a != "--open"]
     is_open = "--open" in argv[1:]
@@ -252,6 +280,9 @@ def main(argv: list[str]) -> int:
         q["applies-to"] = "1"  # one document, no candidates (questions_lint)
     resume = None if errs or is_open else open_block(log, q)
     n = int(resume.group(0)[4:].split()[0]) if resume else next_id(log)
+    if resume:  # the open entry's own fields (a packet's from and provisional) stay with its answer
+        kept = pm.question_blocks(resume.group(0))[0]["fields"]
+        q.update({k: v for k, v in kept.items() if k not in KNOWN and k not in q and k not in BODY})
     if not errs:
         errs = check(q, n, BODY + META)
     if not errs:  # the round never goes down; i of k counts within the round
@@ -268,7 +299,7 @@ def main(argv: list[str]) -> int:
         q["k"] = max(int(q.get("k") or 0), q["i"])
     if is_open and not pm.blank(str(q.get("answer", ""))):
         errs.append("bad-field: --open records an unanswered question; drop the answer, or record without --open")
-    if not is_open and pm.blank(str(q.get("answer", ""))):
+    if not is_open and pm.blank(str(q.get("answer", ""))) and pm.blank(str(q.get("send-back", ""))):
         errs.append("missing: answer in the meta block (record only an answered question; on a pause, "
                     "record the open question with --open)")
     if q.get("answered-by") and q["answered-by"] not in pm.answered_by():
@@ -290,13 +321,18 @@ def main(argv: list[str]) -> int:
         for e in errs:
             print(f"      {e}")
         return 1
-    text = head + (log.read_text(encoding="utf-8") if log.is_file() else f"# Questions — {log.parent.name}\n\n")
+    packet = pm.artifact_at(log) in pm.packet_artifacts().values()
+    title = "Decisions" if packet else "Questions"
+    text = head + (log.read_text(encoding="utf-8") if log.is_file() else f"# {title} — {log.parent.name}\n\n")
+    if packet and not pm.packet_header(text):  # a new packet: its header, above the first entry
+        text = text.rstrip("\n") + f"\n\n- status: awaiting-owner\n- cycle: {q.get('round')}\n- checked-at: {now()}\n\n"
     if resume:
         tail = "\n" if resume.end() < len(text) else ""
-        log.write_text(text[:resume.start()] + persisted(q, n) + tail + text[resume.end():], encoding="utf-8")
+        text = text[:resume.start()] + persisted(q, n) + tail + text[resume.end():]
     else:
         sep = "" if text.endswith("\n\n") else ("\n" if text.endswith("\n") else "\n\n")
-        log.write_text(text + sep + persisted(q, n), encoding="utf-8")
+        text = text + sep + persisted(q, n)
+    log.write_text(packet_head(text, str(q.get("round", ""))) if packet else text, encoding="utf-8")
     lerrs = questions_lint.lint(log)
     what = "answered open" if resume else "recorded open" if is_open else "recorded"
     print(("FAIL  " if lerrs else "PASS  ") + f"{what} Q{n} in {log}")

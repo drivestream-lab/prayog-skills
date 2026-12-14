@@ -299,7 +299,7 @@ roles:
 lanes:
   pm:
     personas: [product-manager]
-    skills: [write-outline, write-prd, run-readiness]
+    skills: [write-outline, write-prd, run-readiness, resolve-decisions]
     judge: run-readiness
   spec:
     personas: [tech-lead, quality-engineer]
@@ -427,6 +427,7 @@ manifest:
     red-team: pm
     write-prd: pm
     promote: pm
+    owner: pm      # the owner's answer in the decision packet (decision_packet), its q the packet's
     grounding: spec
     spec-review: spec
   vocab:
@@ -469,7 +470,11 @@ manifest:
     row_verdict: [PASS, FAIL, N/A]
     severity: [none, should-fix, critical]
     red_team_verdict: [RIVAL, SKIP]
-    recommend_action: [answer-questions, revise, draft-rival, promote, reshape, stop]
+    # owner-decides: owner decisions an agent answered for the owner wait in the decision packet
+    recommend_action: [answer-questions, revise, draft-rival, promote, owner-decides, reshape, stop]
+    # the decision packet's state (decision_packet): its owner has decisions to make, sent part of it
+    # back to the agents, or decided everything in it
+    packet_status: [awaiting-owner, sent-back, resolved]
     # the way out of an exhausted loop (references/escalation.md)
     escalation_choice: [accept, extend, upstream, stop]
     # spec lane
@@ -493,7 +498,7 @@ manifest:
     review_action: [pass, findings, back-to-pm, stop]
     judge_mode: [new-chat, sub-agent]
     # mixed teams: the act a stamp records and who did it (stamp.acts: each skill's act)
-    act: [triage, author, judge, code, review, verify, sign, accept, close, sync, configure]
+    act: [triage, author, judge, code, review, verify, sign, accept, decide, close, sync, configure]
     actor_type: [human, agent]
     # who answered a question (records.question answered-by): the kind's
     # owner in person, whoever is acting (a person or an agent doing the
@@ -506,6 +511,7 @@ handoff:
   fields: [stage, outcome, next]
   readiness_outcome:
     answer-questions: needs-input
+    owner-decides: needs-input
     revise: findings
     draft-rival: pass
     promote: pass
@@ -590,6 +596,7 @@ gates:
     enforced_by: policy-gate
     labels: true
     profiles: [meta-pm]
+    packet: decision-packet   # the owner resolves it before the gate (decision_packet)
     escalation: prd-escalation   # a refusal past gate_rounds is this kind's question to its owner
   spec:
     class: design
@@ -1040,6 +1047,13 @@ artifacts:
     path: docs/readiness/{id}/questions.md
     lifecycle: walk-time
     drop-at: prd
+  # the owner's decision packet (decision_packet): every owner decision an agent answered, put to the
+  # owner in one place before the gate; a question log in the persisted question shape
+  decision-packet:
+    role: meta
+    path: docs/readiness/{id}/decisions.md
+    lifecycle: walk-time
+    drop-at: prd
   grounding-report:
     role: service
     path: docs/grounding/{id}/report.md
@@ -1298,6 +1312,7 @@ stamp:
     write-tests: author
     ground-prd: judge
     run-readiness: judge
+    resolve-decisions: decide
     review-spec: judge
     check-stale: judge
     review-learnings: judge
@@ -1404,6 +1419,23 @@ records:
     fields: [repo, wave, reqs, tasks, risks, learnings]
   online-signal:
     fields: [skill, skill-version, kind, repo, model, first-pass, fix-rounds, question-rounds, stale, escaped-defect]
+
+# The owner's decision packet. Agents may run a lane's rounds, answering its owner decisions as
+# whoever is acting (answered-by acting) or under an answer policy; those answers stand provisionally.
+# When the lane's judge reaches handover or its round cap it writes the packet — the gate's `packet`
+# artifact — with every such decision; the owner resolves it (/resolve-decisions) and the gate refuses
+# until it is resolved and every answer in it is the owner's. A lane adopts it by naming `packet` on its
+# gate and producing that artifact from its judge.
+decision_packet:
+  # owner decisions shown first; more than this in one packet is the item's phase signal (the packet
+  # opens with a scope-change question that recommends a smaller phase)
+  cap: 5
+  # decided first: a changed answer to one of these goes back to the outline (reshape), and every answer
+  # that rests on it is asked again
+  roots: [scope-change, budget, shape]
+  # the owner may send the packet back this many times; at the limit the way out is the loop's
+  # escalation question (promote, cut to what is ready, or stop)
+  send_backs: 2
 
 defaults:
   # a gate that signs papers may refuse a version and send it back (outcome
@@ -1707,13 +1739,28 @@ steps:
     dispatch: manual
     forge:
       commit_workspace: required
-    produces: [readiness-report, question-log]
+    produces: [readiness-report, question-log, decision-packet]
     loop: { max-rounds: 5, on-exhausted: escalate, kind: prd-escalation }
     outcomes:
       pass: write-prd
       findings: write-prd
       needs-input: run-readiness
       reshape: write-outline
+      failed: stop
+
+  # the owner resolves the decision packet the judge wrote (decision_packet); the judge runs again and
+  # routes the answers: promote, fold the changes (revise), or reshape on a changed root
+  resolve-decisions:
+    type: skill
+    validator: questions_lint.py   # check: scripts/check.py resolve-decisions <id>
+    handoff_from: decision-packet
+    lane: pm
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    outcomes:
+      pass: run-readiness
       failed: stop
 
   prd-pr-action:

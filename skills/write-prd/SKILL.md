@@ -93,13 +93,18 @@ Pick the mode, then follow its steps in order. They are not advice.
 
 ### Revise — default after `/run-readiness` when blocking answers are filled
 
-1. **Read** the latest `docs/prd/{id}/{n}.md`, `docs/readiness/{id}/questions.md`
+1. **Read** the latest `docs/prd/{id}/{n}.md`, `docs/readiness/{id}/questions.md`,
+   the decision packet `docs/readiness/{id}/decisions.md` when there is one,
    and the readiness report. Refuse `unanswered-blocking-question` if any
    `blocks: true` row has an empty `answer`.
 2. **Fold each answer** into the latest `n` only (allowed at `n=4`): the prose,
    a decision row (`source_stage: readiness`, `q`), and every manifest field
    it changes. **Closing an `OPQ-*`:** remove its row and replace **every**
-   citation of it with the REQ or D that answers it (`dangling-id`).
+   citation of it with the REQ or D that answers it (`dangling-id`). **An
+   owner's changed answer in the decision packet** (another option, their own
+   words, or a send-back note): a decision row with `source_stage: owner` and
+   `q` the packet's id; the provisional decision it overrides names it in
+   `replaced_by`. Rework only what the owner changed or sent back.
 3. **Validate** with `python3 prayog-skills/scripts/check.py write-prd {id}`; fix prose and manifest together.
 4. **Stop** and end the run (§ End of run).
 

@@ -7,6 +7,42 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — agents run the PM lane; the PM decides once, in a decision packet
+
+- **Owner items wait on a typed question.** A PRD item whose decision is the
+  owner's may wait on an `OPQ` typed with that decision `kind`
+  (`open_question`, `bad-pending`); `/write-prd` still asks nothing.
+- **Decision packet** (contract `decision_packet`: `cap: 5`, `roots:
+  [scope-change, budget, shape]`, `send_backs: 2`; artifact `decision-packet`
+  `docs/readiness/{id}/decisions.md`, the prd gate's `packet`). Owner
+  decisions answered for the PM (`answered-by: acting` or `policy`) stand
+  provisionally; at promote or the round cap readiness writes them into one
+  packet — roots first, each entry with `from` and `provisional` — and
+  recommends **`owner-decides`** (outcome `needs-input`). Header `status`
+  (`packet_status`: awaiting-owner / sent-back / resolved), `cycle`,
+  `checked-at`; `ask.py` keeps it in step. New codes: `bad-packet-header`,
+  `packet-status-drift`, `bad-packet-entry`, `not-owner-answer`,
+  `batched-owner-decision`, `roots-not-first`, `packet-over-cap`,
+  `send-back-limit`, `owner-decisions-unpacked`, `owner-decisions-unresolved`.
+- **`/resolve-decisions`** (pm lane, act `decide`): the PM, in person, one
+  entry per turn — confirm, change, or send back; defaults may be accepted
+  together; facts re-checked when a repo moved since `checked-at`. The
+  frontier shows it runnable (`owner`: the kinds' owner) while the packet
+  awaits its owner.
+- **Readiness routes the owner's answers**: a changed answer is folded by
+  `/write-prd` revise as a `source_stage: owner` decision (`replaced_by` on
+  the provisional one); a changed root → `reshape`; a changed promote is the
+  owner's (`promote_decision.owner_q`).
+- **The prd gate** refuses until the packet is resolved and every owner
+  decision answered for the PM has the PM's answer in it
+  (`owner-decisions-unresolved`); nothing answered for the PM, no packet,
+  passes as before.
+- **Outline questions** record `answered_by` (`owner` or `acting`; `policy`
+  is `unrecorded-policy`). `question-message.md` § Who answers: a reply that
+  says `Answered by: acting` is recorded so, never as the owner's.
+- Eval plant `owner-decision-by-policy` (spec `overlay` support in
+  `planted.py`).
+
 ### Changed — the PM lane writes PRDs to a benchmarked quality bar
 
 - **Outline (`/write-outline`)**: four new challenge checks — C8 domain

@@ -43,6 +43,9 @@ Findings:
   bad-rests-on           a question's rests_on does not name its facts with a status
   unrecorded-assumption  a fact a question rests on is assumed or unchecked (or the
                          problem's evidence is) and is not in `assumptions` or `parked`
+  unrecorded-policy      a question answered by policy (an outline question is the PM's:
+                         answered by the PM, or by whoever is acting for them, which the
+                         decision packet then puts to the PM)
   asked-without-answer   an asked check or trigger item points at a question
                          that does not list that check, or has no answer
   short-question / thin-option / bare-recommendation
@@ -122,6 +125,13 @@ def lint(path: Path) -> list[str]:
         qs[q["id"]] = q
         if empty(q.get("answer")):
             errs.append(f"asked-without-answer: {q['id']} has no answer")
+        by = q.get("answered_by", "owner")
+        if by not in pm.answered_by():
+            errs.append(f"bad-manifest: {q['id']} answered_by {by!r} not in {pm.answered_by()}")
+        elif by == "policy":
+            errs.append(f"unrecorded-policy: {q['id']} is answered by policy, but an outline question is the PM's "
+                        f"decision — the PM answers (owner), or whoever is acting for them (acting), and the "
+                        f"decision packet puts it to the PM")
         for f in ("question", "scenario", "example"):
             if empty(q.get(f)):
                 errs.append(f"short-question: {q['id']} has no {f}")

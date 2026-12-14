@@ -192,19 +192,28 @@ against what checking first would delay}.
 ## Who answers
 
 The question's `kind` names its owner role (`decision_kinds`). An `ask: always`
-kind is the owner's decision — the lane that asks never settles it alone, and
-the owner answers it in person. A routine, non-blocking question may be
-answered by whoever is acting, or under an answer policy the owner recorded
-for the programme (for example: take the skill's recommendation); a policy
-never answers a `blocks: true` question or an `ask: always` decision
+kind is the owner's decision — the lane that asks never settles it alone. The
+owner answers it in person, or, when agents run the lane's rounds for the
+owner, whoever is acting answers it **provisionally**: the work goes on, and
+the lane's judge puts every such answer to the owner in its **decision
+packet** before the gate (contract `decision_packet`; the gate refuses until
+the owner resolved it). A routine, non-blocking question may be answered by
+whoever is acting, or under an answer policy the owner recorded for the
+programme (for example: take the skill's recommendation); a policy never
+answers a `blocks: true` question or an `ask: always` decision
 (`unrecorded-policy`). The answer is recorded with the question, and
 `answered-by` says who answered:
 
 | `answered-by` | Who |
 |---|---|
 | `owner` | the kind's owner in person (a person of the owning team) |
-| `acting` | whoever is doing the step, a person or an agent (routine questions only) |
+| `acting` | whoever is doing the step for the owner, a person or an agent — a routine question, or an owner's decision answered provisionally (the decision packet puts it to the owner) |
 | `policy` | an answer policy the owner recorded — routine, non-blocking questions only; never a `blocks: true` question or an `ask: always` owner decision (`unrecorded-policy`) |
+
+**Who the reply comes from.** Record `owner` when the owner replied. A reply
+that says it answers for the owner — a line `Answered by: acting` (an agent
+or a colleague standing in) or `Answered by: policy` — is recorded as that.
+Never record `owner` for an answer the reply says someone else gave.
 
 **Escalations are answered by their owner in person, never by a policy or by
 whoever is acting.** An escalation is a kind marked `escalation: true` in the

@@ -12,7 +12,8 @@
       "skills": [
         "write-outline",
         "write-prd",
-        "run-readiness"
+        "run-readiness",
+        "resolve-decisions"
       ],
       "judge": "run-readiness"
     },
@@ -351,6 +352,15 @@
     }
   },
   "gate_rounds": 2,
+  "decision_packet": {
+    "cap": 5,
+    "roots": [
+      "scope-change",
+      "budget",
+      "shape"
+    ],
+    "send_backs": 2
+  },
   "gate_lanes": {
     "prd": "pm",
     "spec": "spec",
@@ -368,6 +378,7 @@
       "red-team": "pm",
       "write-prd": "pm",
       "promote": "pm",
+      "owner": "pm",
       "grounding": "spec",
       "spec-review": "spec"
     },
@@ -514,8 +525,14 @@
         "revise",
         "draft-rival",
         "promote",
+        "owner-decides",
         "reshape",
         "stop"
+      ],
+      "packet_status": [
+        "awaiting-owner",
+        "sent-back",
+        "resolved"
       ],
       "escalation_choice": [
         "accept",
@@ -600,6 +617,7 @@
         "verify",
         "sign",
         "accept",
+        "decide",
         "close",
         "sync",
         "configure"
@@ -623,6 +641,7 @@
     ],
     "readiness_outcome": {
       "answer-questions": "needs-input",
+      "owner-decides": "needs-input",
       "revise": "findings",
       "draft-rival": "pass",
       "promote": "pass",
@@ -663,6 +682,7 @@
     "write-tests": "author",
     "ground-prd": "judge",
     "run-readiness": "judge",
+    "resolve-decisions": "decide",
     "review-spec": "judge",
     "check-stale": "judge",
     "review-learnings": "judge",
@@ -802,6 +822,13 @@
         "plan-questions"
       ]
     },
+    "resolve-decisions": {
+      "lane": "pm",
+      "outcomes": {
+        "pass": "run-readiness",
+        "failed": "stop"
+      }
+    },
     "review-change": {
       "lane": "build",
       "outcomes": {
@@ -893,7 +920,8 @@
       },
       "produces": [
         "readiness-report",
-        "question-log"
+        "question-log",
+        "decision-packet"
       ]
     },
     "setup-required-checks": {
@@ -1022,6 +1050,12 @@
     "question-log": {
       "role": "meta",
       "path": "docs/readiness/{id}/questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "prd"
+    },
+    "decision-packet": {
+      "role": "meta",
+      "path": "docs/readiness/{id}/decisions.md",
       "lifecycle": "walk-time",
       "drop-at": "prd"
     },
@@ -1522,7 +1556,8 @@
       "validator": "readiness_lint.py",
       "produces": [
         "readiness-report",
-        "question-log"
+        "question-log",
+        "decision-packet"
       ],
       "consumes": [
         {
@@ -1534,6 +1569,20 @@
           "mandatory": false
         }
       ],
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "resolve-decisions": {
+      "type": "skill",
+      "lane": "pm",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "run-readiness",
+        "failed": "stop"
+      },
+      "handoff_from": "decision-packet",
+      "validator": "questions_lint.py",
       "forge": {
         "commit_workspace": "required"
       }
@@ -2469,6 +2518,7 @@
       "profiles": [
         "meta-pm"
       ],
+      "packet": "decision-packet",
       "escalation": "prd-escalation"
     },
     "spec": {
@@ -3949,7 +3999,8 @@
         "answers": "product-manager",
         "produces": [
           "readiness-report",
-          "question-log"
+          "question-log",
+          "decision-packet"
         ],
         "next": "prd"
       },

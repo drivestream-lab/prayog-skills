@@ -8,6 +8,7 @@ skills:   # every skill this repo mounts; each skill's lane is the contract's
   - write-outline
   - write-prd
   - run-readiness
+  - resolve-decisions
   - triage-item
   - sign-gate
   - check-stale

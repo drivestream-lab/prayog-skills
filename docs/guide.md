@@ -27,7 +27,7 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 
 | Lane | Personas | Skills | Judge |
 |---|---|---|---|
-| pm | product-manager | write-outline, write-prd, run-readiness | run-readiness |
+| pm | product-manager | write-outline, write-prd, run-readiness, resolve-decisions | run-readiness |
 | spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
 | build | software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead | build-task, review-change | review-change |
 | integrate | tech-lead, software-engineer, quality-engineer | close-wave | — |
@@ -45,6 +45,7 @@ artifact.
 | PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4): carries the outline, adds numbered journeys, domain states (`STA`) and the words of every message (`MSG`). Asks nothing: what nobody settled becomes an `OPQ` readiness asks |
 | Readiness | product-manager | `/run-readiness` | score R1–R18, V1–V6, H1; grilling interview with **scope hammering** — scope frozen after round 1, discovered surface put to the PM as cut / later / bring-in, each round smaller or escalated, a circuit breaker that cuts to what is ready; after handover yes on one `n`, **red-team** a rival shape (required, within a smaller budget, for a large item). Catalogue seams only — not as-built |
 | Answer questions | product-manager | chat, one question per turn | readiness records each answer with `ask.py` (options, example, rec + why) |
+| Resolve decisions | product-manager, in person | `/resolve-decisions` | when agents ran the rounds for the PM, every owner decision they (or an answer policy) answered waits in **one decision packet** `docs/readiness/{id}/decisions.md` (readiness writes it: roots first, at most `decision_packet.cap` owner decisions before it recommends a smaller phase). The PM confirms, changes or **sends back** each entry, one per turn; defaults may be accepted together, owner decisions never. Readiness routes the answers: a changed answer is folded (`/write-prd` revise, `source_stage: owner`), a changed root goes back to the outline. The prd gate refuses until the packet is resolved and every answer in it is the PM's |
 | Fold answers | product-manager | `/write-prd` | **revise** latest `n` from those answers |
 | Red-team rival | product-manager | `/write-prd` | `n+1` from the named rival shape (or answer readiness's red-team skip question) |
 | Promote | product-manager | `/run-readiness` asks, `/write-prd` executes | readiness asks the promote question (recommendation, pros/cons, your why); `/write-prd` promote writes live `docs/prd/{id}.md` from that answer |

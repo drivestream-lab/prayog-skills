@@ -23,7 +23,8 @@ Findings:
   uncovered-cap              a CAP with no REQ or no journey
   negative-path-gap          a CAP missing a negative-path category, or waiting
                              without a bound
-  decision-without-question  an outline / readiness / grounding decision with no Q id (a spec-review
+  decision-without-question  an outline / readiness / grounding / owner (decision packet) decision with no
+                             Q id (a spec-review
                              decision names its review row S<n> and repo instead)
   outline-answer-lost        an outline question not carried into decisions
   unasked-owner-decision     a decision of a kind its owner must make (contract
@@ -228,7 +229,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         src = d.get("source_stage")
         if src not in pm.source_stages():
             bad(f"{d['id']}.source_stage {src!r} not in {pm.source_stages()}")
-        elif src in ("outline", "readiness", "grounding") and not (isinstance(d.get("q"), str) and pm.QID.match(d["q"])):
+        elif src in ("outline", "readiness", "grounding", "owner") and not (isinstance(d.get("q"), str)
+                                                                            and pm.QID.match(d["q"])):
             errs.append(f"decision-without-question: {d['id']} from {src} names no Q id")
         elif src == "spec-review" and not (re.fullmatch(r"S\d+", str(d.get("row") or ""))
                                            and not pm.blank(d.get("repo"))):

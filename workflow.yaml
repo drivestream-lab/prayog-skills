@@ -46,7 +46,7 @@ kinds:
         skill: run-readiness
         role: product-manager
         answers: product-manager
-        produces: [readiness-report, question-log]
+        produces: [readiness-report, question-log, decision-packet]
         next: prd
       - block: gate
         id: prd

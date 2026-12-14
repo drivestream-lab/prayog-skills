@@ -156,6 +156,19 @@ class Frontier:
                                     "file": rel})
         return out
 
+    def packet_waiting(self, node: str, repo: Path) -> list[dict]:
+        """The open entries of the decision packet this node wrote, while it waits for its owner (awaiting-owner)."""
+        art = pm.node_packet(node)
+        files = pm.artifact_files(art, self.iid, repo) if art else []
+        if not files:
+            return []
+        text = (repo / files[0]).read_text(encoding="utf-8")
+        blocks, cycle = pm.question_blocks(text), pm.packet_cycle(pm.packet_header(text))
+        if pm.packet_status(blocks, cycle) != "awaiting-owner":
+            return []
+        return [b for b in pm.packet_current(blocks, cycle)
+                if pm.blank(b["fields"].get("answer")) and pm.blank(b["fields"].get("send-back"))]
+
     # -------------------------------------------------------------- conditions and sources (graph v2)
     def cond(self, name: str | None) -> bool:
         if not name:
@@ -555,6 +568,18 @@ class Frontier:
                 e["reason"] = why
             if claim:
                 e["by"] = claim
+            owner = self.packet_waiting(node, repo) if st == "done" and not self.after_done(node, repo, at) else []
+            if owner:  # the judge handed its owner decisions to the owner: the owner's turn, then the judge again
+                who = ", ".join(f"{b['id']} ({b['fields'].get('kind')})" for b in owner)
+                e.update(state="waiting", reason=f"after /resolve-decisions — the owner decides {who}")
+                self.entries.append(e)
+                self.entries.append({"state": "runnable", "type": "step", "step": "resolve-decisions", "lane": lane,
+                                     "repo": repo.name, "instance": e["instance"], "command": "/resolve-decisions",
+                                     "owner": next(iter({(pm.decision_kind(str(b['fields'].get('kind'))) or {})
+                                                         .get("owner") for b in owner} - {None}), None),
+                                     "reason": f"the owner decides {who} (decision packet awaiting-owner)"})
+                out = "open"
+                continue
             if st == "done" and b.get("block") == "review" and not self.after_done(node, repo, at):
                 back = self.review_sent_back(node, repo, at, e)
                 if back:

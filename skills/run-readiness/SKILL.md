@@ -31,10 +31,12 @@ that is `/ground-prd` on each service after the prd gate
 latest `n` (`/write-prd` revise), never into `n+1`. `n-max` is 4. Grilling is
 the interview; red team is the rival. Do not collapse them.
 
-Two outputs, nothing else:
+Three outputs, nothing else:
 
 - **readiness-report** → `docs/readiness/{id}/report.md`
 - **question-log** → `docs/readiness/{id}/questions.md`
+- **decision-packet** → `docs/readiness/{id}/decisions.md`, when the item goes
+  to its owner (§ Decision packet)
 
 Do not write `docs/prd/{id}/{n}.md` or `docs/prd/{id}.md`. Do not pick the
 winner.
@@ -121,13 +123,15 @@ this skill. Declare every file read in manifest `read`.
 | a `blocks: true` question has an empty `answer` | `answer-questions` — the next run asks it in chat (§ Sequence 4–5) | latest |
 | an answered question whose `applies-to` includes the latest candidate is not yet a decision (`source_stage: readiness`, `q`) in it | `revise` — `/write-prd` revise | latest |
 | the latest candidate is handover **no** | `revise` (at `n=4` too; never invent `n=5`) | latest |
+| the owner changed an answer in the decision packet (another option, their own words, or a send-back) that the latest candidate has not folded as an `owner` decision | `revise` — `/write-prd` revise folds it; `reshape` when it is a root (`decision_packet.roots`: scope, budget, shape) | latest / — |
+| two or more candidates scored, or the PM decided to skip the red team, and an owner decision was answered for the owner (`acting` or `policy`, in the outline or `questions.md`) that has no owner's answer in the packet yet | `owner-decides` — after the promote question, write the **decision packet** (§ Decision packet) | — |
 | two or more candidates scored, or the PM decided to skip the red team | `promote` — ask the **promote question** (§ Promote question) | a handover-yes `n` |
 | one handover-yes candidate, `n < 4` | `draft-rival` — after the red team, ask the **red-team skip question**; on "skip", the facts become `promote` | latest + 1 |
 | **at the cap** — the facts above say `revise` or `draft-rival` and `round` ≥ the workflow's `loop.max-rounds` (plus one granted extension) | ask the PM the **escalation question** (`prayog-skills/references/escalation.md`; asked like every question, step 4): accept → `promote` (the candidate's failing rows recorded as accepted risks), extend once → the action above, upstream → `reshape` (`/write-outline`), stop → `stop` | as chosen |
 
 After this skill stops, the owner's turn is: answer the open blocking
-questions in chat if a blocking row is empty; else revise, draft
-`n+1`, or promote (the NEXT box names it) — the promote decision is already taken in this run
+questions in chat if a blocking row is empty; resolve the decision packet
+(`owner-decides`); else revise, draft `n+1`, or promote (the NEXT box names it) — the promote decision is already taken in this run
 (§ Promote question), so `/write-prd` promote has nothing left to ask. Do not
 call `/write-prd` in this turn. Do not draft or promote here.
 
@@ -209,7 +213,7 @@ Literal shape (neutral example):
 - blocks: true
 - kind: <a pm decision kind from the contract>
 - answer: B — <the PM's words, or option B's full text>
-- answered-by: owner
+- answered-by: owner   (or acting: whoever is acting for the owner — question-message.md § Who answers)
 - round: 1
 - applies-to: 1
 ```
@@ -290,6 +294,49 @@ absorbing the problem space:
    recommend that close; accepted-risk is for what cannot be checked before
    the gate (R8).
 
+## Decision packet
+
+Agents may run this loop for the owner: whoever is acting answers the owner's
+questions (`answered-by: acting`), or an answer policy the owner recorded
+does (`policy`). Those answers stand **provisionally** — the work goes on, and
+the owner decides them all in one place before the gate. When the facts reach
+promote (after the promote question) or the loop reaches its cap (with the
+escalation question open), write the packet `docs/readiness/{id}/decisions.md`
+(contract `decision_packet`, `ask.py`'s packet shape):
+
+1. **What goes in.** Every question of the item answered `acting` or `policy`
+   — in the outline's `questions` and in `questions.md` — whose kind the owner
+   decides (`ask: always`, and the `on-fail` defaults), one entry each.
+   Escalations are never in it: the owner answers them in person already.
+   Nothing answered for the owner → no packet; promote as usual.
+2. **Each entry** is the original question re-asked of the owner, recorded
+   with `ask.py record docs/readiness/{id}/decisions.md --open`; its meta block
+   adds `from:` (`outline Q3`, `question-log Q7`) and `provisional:` (the answer
+   given for the owner), `round:` the packet's cycle, and `kind:` the decision
+   kind it settles (`bad-packet-entry`). An `ask: always` kind holds the
+   packet (`blocks: true`); only `on-fail` defaults may be `blocks: false`,
+   which the owner may accept together (`batched-owner-decision`).
+3. **Order.** Roots first — `scope-change`, `budget`, `shape`
+   (`decision_packet.roots`, `roots-not-first`) — then by impact. The first
+   `decision_packet.cap` owner decisions are what the owner sees first. More
+   owner decisions than the cap means the item is too big for one decision:
+   the packet opens with a `scope-change` question recommending a smaller
+   phase (`packet-over-cap`).
+4. **Then recommend `owner-decides`** and stop. The owner resolves it
+   (`check.py resolve-decisions {id}` validates it); `ask.py` keeps its header
+   (`status`, `cycle`, `checked-at`).
+5. **On the next run** read the packet first. An owner's answer equal to the
+   provisional one confirms it — nothing to fold. Another option, their own
+   words, or a send-back is **changed**: `/write-prd` revise folds it as a
+   decision with `source_stage: owner` and `q` the packet's id (replacing the
+   provisional decision, `replaced_by`) — or `reshape` when it is a root, and
+   every answer that rested on it is asked again. A changed promote answer is
+   the owner's promote: `promote_decision.owner_q` names it and `chosen_n` and
+   `why` are theirs. New answers given for the owner after a fold go into the
+   next cycle (`round` + 1). Past `decision_packet.send_backs` the owner's way
+   out is the escalation question, never another send-back
+   (`send-back-limit`).
+
 ## Report
 
 Sections: `impact`, `grounding` (catalogue seams only — who might care; never
@@ -346,18 +393,18 @@ counts, handover, comparison, recommendation with numbered reasons),
 | `R7` | `material: true` when an obvious surface is missing |
 | `handover` | `yes` / `no` — must equal the rows and the lint (`handover-mismatch`, `lint-overruled`) |
 | `red_team` | `null`, or `RIVAL` (`rival_shape`, `same_job: true`, `assumption`) / `SKIP` (with `red_team_skip`) |
-| `recommend.action` | `answer-questions` / `revise` / `draft-rival` / `promote` — must match § Next step (`wrong-next-step`) |
+| `recommend.action` | `answer-questions` / `revise` / `draft-rival` / `promote` / `owner-decides` / `reshape` — must match § Next step (`wrong-next-step`); `owner-decides` needs every answer given for the owner in the packet (`owner-decisions-unpacked`) |
 | `adjacent_checks` / `exposure_checks` | one entry per candidate manifest `adjacent` line / `exposure` (matched on `prd`+`line` / `what`): `holds` true/false, a `prose_id` defined in the candidate, a `quote` (`unjudged-adjacent`, `unjudged-exposure`, `thin-check`) |
 | `data_checks` / `input_checks` | one entry per candidate `data_flows` entry (matched on `data`+`to`) / `untrusted_input` entry (matched on `input`) (`unjudged-data`, `unjudged-input`) |
 | `state_checks` | one entry per candidate `ids.states` entry (matched on `id`): is the state used in the declared meaning everywhere? (`unjudged-state`) |
 | `pending_decisions` | every candidate decision of an `ask: always` kind (contract `decision_kinds`) that its owner has not made names the readiness question that puts it to the owner (`unasked-owner-decision`); while any is pending, that candidate's handover is **no** |
-| `handoff` | `{stage: run-readiness, outcome, next}`: the outcome follows `recommend.action` (contract `handoff.readiness_outcome`: `answer-questions` → `needs-input`, `revise` → `findings`, `draft-rival` / `promote` → `pass`); `next` is the workflow target (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
+| `handoff` | `{stage: run-readiness, outcome, next}`: the outcome follows `recommend.action` (contract `handoff.readiness_outcome`: `answer-questions` / `owner-decides` → `needs-input`, `revise` → `findings`, `draft-rival` / `promote` → `pass`); `next` is the workflow target (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
 | H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
 | `red_team.removes_cost` | the candidate cost the rival removes (`weak-rival`); `red_team` is kept once run (`red-team-lost`) |
 | `red_team.budget` | `{repos, waves}` the rival fits in; required below the candidate's when the item is large (`rival-over-budget`); a large item cannot skip the rival (`rival-required`) |
 | `round`, `history` | the round ledger (`references/escalation.md`): every earlier round kept, in order (`lost-history`) |
 | `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every failing row of the promoted candidate with its risk (`uncovered-risk`); `extend` once (`second-extension`); missing at the cap is `unescalated-exhaustion` |
-| `promote_decision` | when `recommend.action` is `promote`: `{q, chosen_n, why, answers}` — `q` is the answered promote question in `questions.md`, `chosen_n` a handover-yes candidate, `why` the PM's words; when `chosen_n` differs from `recommend.n`, `answers` holds one `{reason_id, response}` per reason (`promote-unasked`, `override-unanswered`) |
+| `promote_decision` | when `recommend.action` is `promote`: `{q, chosen_n, why, answers}` — `q` is the answered promote question in `questions.md`, `chosen_n` a handover-yes candidate, `why` the PM's words; when the owner answered promote in the packet, `owner_q` names that entry and `chosen_n` and `why` are theirs; when `chosen_n` differs from `recommend.n`, `answers` holds one `{reason_id, response}` per reason (`promote-unasked`, `override-unanswered`) |
 | `red_team_skip` | `{q, why}` when the PM skipped the red team through the skip question; `red_team.verdict` is then `SKIP` |
 | `recommend.reasons` | numbered `[{id, text}]`; each text cites a candidate (`candidate 1`, `n=2`) or a row / prose id (`unanchored-reason`) — no procedural filler; promote answers each id when the PM names another `n` |
 
@@ -381,7 +428,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 
 ## NON-NEGOTIABLE
 
-1. Write only the two readiness paths. Do not edit candidates or the live
+1. Write only the three readiness paths. Do not edit candidates or the live
    PRD. Do not promote. Do not call `/write-prd`.
 2. Score every candidate **blind** with id + quote, including H1. Handover
    yes only with zero material FAILs, zero Critical and a clean lint.
@@ -398,7 +445,7 @@ counts, handover, comparison, recommendation with numbered reasons),
    `question-log`, `wrong-next-step`, `unred-teamed-prd`, `strawman-rival`,
    `weak-rival`, `red-team-lost`, `rival-required`, `rival-over-budget`,
    `rounds-not-shrinking`, `unnumbered-reasons`, `unanchored-reason`,
-   `promote-unasked`, `override-unanswered`,
+   `promote-unasked`, `override-unanswered`, `decision-packet`, `owner-decisions-unpacked`,
    `unjudged-adjacent`, `unjudged-exposure`, `unjudged-data`,
    `unjudged-input`, `unjudged-state`, `unasked-owner-decision`, `bad-stamp-lane`,
    `bad-handoff`, `honesty-overruled`,

@@ -214,7 +214,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
        {"id": "B", "text": "…", "pros": "…", "cons": "…"}
      ],
      "recommendation": "B — why", "rests_on": "<fact> [observed: <where>]; <fact> [assumed]",
-     "answer": "B — the PM's words, or option B's full text"}
+     "answer": "B — the PM's words, or option B's full text", "answered_by": "owner"}
   ],
   "handoff": {"stage": "write-outline", "outcome": "pass"}
 }
@@ -234,7 +234,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `thresholds[].for` | `success` (C7) / `kill` (C6); each names its `q` |
 | `challenge.C*.verdict` | `settled` / `asked` / `parked`; `asked` names its `q` |
 | `questions[].checks` | the C-checks this question settles |
-| `questions[]` fields | `question`, `scenario`, `example` (the **Example to paste**), `options[]` (≥2, each `id`/`text`/`pros`/`cons`), `recommendation` (letter **and** why), `rests_on` (`<fact> [<status>]; …`, `question-message.md`), `answer` |
+| `questions[]` fields | `question`, `scenario`, `example` (the **Example to paste**), `options[]` (≥2, each `id`/`text`/`pros`/`cons`), `recommendation` (letter **and** why), `rests_on` (`<fact> [<status>]; …`, `question-message.md`), `answer`, `answered_by` — `owner`, or `acting` when the reply says it answers for the PM (`question-message.md` § Who answers; readiness then puts it to the PM in the decision packet); never `policy` (`unrecorded-policy`) |
 | `problem` | C11: `frequency`, `cost`, `source`, `evidence` (`assumption_evidence`), `workaround`, `settled_by` (`brief`, a question id, or `parked`). Not `brief` → C11 asked. Evidence not `observed` → an `assumptions` entry with `of: problem` |
 | `why_now` | C2: `trigger` (empty when there is none) and `settled_by`. No trigger → C2 asked; never `brief` (`unasked-owner-decision`) |
 | `budget` | C10: `repos` and `waves` (each ≥ 1) and the `q` that set them — always asked (`missing-budget`) |

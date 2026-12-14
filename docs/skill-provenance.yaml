@@ -9,6 +9,8 @@ skills:
     job: Write the PRD by challenging the brief
   run-readiness:
     job: "Score PRD candidates, grill, red-team rival \u2014 PM quality on meta"
+  resolve-decisions:
+    job: The owner decides, in person, what agents answered for them in a lane's decision packet
   ground-prd:
     job: Map approved PRD onto this repo as-built; product questions back to PM
   write-spec:

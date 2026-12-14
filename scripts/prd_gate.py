@@ -14,6 +14,8 @@ Refusals:
   unanswered-blocking-question  a blocks: true question with an empty answer
   promote-without-readiness     readiness does not recommend promote
   unred-teamed-prd              one candidate, and no owner's red-team skip or cap accept
+  owner-decisions-unresolved    the decision packet is not resolved, or an owner decision answered
+                                for the owner (acting or policy) has no owner's answer in it
   cites-superseded-prd          another live PRD still touches the PRD this one supersedes
   bad-supersedes                supersedes is not an item id, or its PRD path leaves docs/prd/
                                 (nothing is dropped for it)
@@ -69,6 +71,8 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
             if q["fields"].get("blocks", "").lower() == "true" and not q["fields"].get("answer"):
                 refuse.append(f"unanswered-blocking-question: {q['id']}")
 
+    refuse += owner_unresolved(item, repo, gate)
+
     sup = pm.scalar((lm or {}).get("supersedes"))
     if sup and not superseded_path_ok(docs, sup):
         refuse.append(f"bad-supersedes: {sup!r} does not name a PRD in {docs / 'prd'}/; set supersedes "
@@ -83,6 +87,30 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                 refuse.append(f"cites-superseded-prd: {other.stem} still touches {sup}; "
                               f"revise it (/write-prd revise-live) before this gate drops {sup}")
     return refuse
+
+
+def owner_unresolved(item: str, repo: Path, gate: str) -> list[str]:
+    """The gate's decision packet (decision_packet) is resolved, and every owner decision someone answered for
+    the owner has the owner's own answer in it. No packet and nothing answered for the owner: nothing owed."""
+    art = pm.packet_artifacts().get(gate)
+    if not art:
+        return []
+    files = pm.artifact_files(art, item, repo)
+    text = (repo / files[0]).read_text(encoding="utf-8") if files else ""
+    blocks = pm.question_blocks(text)
+    out = []
+    status = pm.packet_header(text).get("status")
+    if files and status != "resolved":
+        out.append(f"owner-decisions-unresolved: the decision packet is {status or 'without a status'} — the owner "
+                   f"resolves it (/resolve-decisions)")
+    mine = {b["fields"].get("from") for b in blocks
+            if b["fields"].get("answered-by") == "owner" and not pm.blank(b["fields"].get("answer"))}
+    owed = [a["ref"] for a in pm.owner_answers_owed(repo, item, pm.contract()["gate_lanes"][gate])
+            if a["ref"] not in mine]
+    if owed:
+        out.append(f"owner-decisions-unresolved: {', '.join(owed)} answered for the owner (acting or policy) with "
+                   f"no owner's answer in the decision packet")
+    return out
 
 
 def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:

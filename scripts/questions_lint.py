@@ -2,6 +2,7 @@
 """Validate a questions log (references/question-message.md; contract records.question).
 
 Usage: questions_lint.py docs/readiness/{id}/questions.md [...]
+       questions_lint.py docs/readiness/{id}/decisions.md   (a decision packet: the rules below, and its own)
 
 Each `## Q{n}` block is a list of `- field: value` lines; options are indented
 `- A: text. Pros: … Cons: …` lines. The fields come from the contract
@@ -40,6 +41,22 @@ Findings:
   bad-numbering        `Q{n} of {total}` headings: ids not in order, a total
                        below its id, totals that differ inside one round or
                        shrink, or a final total below the number of questions
+
+A decision packet (a gate's `packet` artifact, contract decision_packet) also:
+  bad-packet-header    no `- status:` (packet_status), `- cycle:` or `- checked-at:` line
+                       above the first question, or a cycle with no entries
+  packet-status-drift  the status line differs from what the cycle's entries say
+  bad-packet-entry     an entry without `from` (`<artifact> Q<n>`, where it was answered)
+                       or `provisional` (the answer given for the owner)
+  not-owner-answer     an entry answered or sent back by anyone but its owner
+  batched-owner-decision
+                       an owner decision (ask: always) that does not hold the packet
+                       (blocks: true): only on-fail defaults are accepted together
+  roots-not-first      a root decision (decision_packet.roots) after another entry
+  packet-over-cap      more owner decisions than decision_packet.cap and the packet does
+                       not open with a scope-change question recommending a smaller phase
+  send-back-limit      a send-back past decision_packet.send_backs (the way out is the
+                       loop's escalation)
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
@@ -189,6 +206,8 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-field: {qid} answered-by is one of {', '.join(pm.answered_by())}")
         errs += pm.escalation_problems(fields, qid, capped_loop=capped(fields, loop))
         errs += pm.policy_problems(fields, qid)
+    if art in pm.packet_artifacts().values():
+        errs += pm.packet_problems(path, text, blocks)
     return errs
 
 

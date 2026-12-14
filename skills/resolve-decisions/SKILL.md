@@ -1,0 +1,152 @@
+---
+name: resolve-decisions
+description: >-
+  The owner resolves the decision packet a lane's judge wrote: every owner
+  decision that agents (or a colleague, or an answer policy) answered for the
+  owner while they ran the lane, put to the owner one at a time before the
+  gate. The owner confirms, picks another option, answers in their own words,
+  or sends an entry back. For the person who owns the decisions, in person.
+  Use when the NEXT box names it (decision packet awaiting-owner).
+disable-model-invocation: true
+---
+
+# Resolve decisions
+
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
+## Job
+
+Agents can run a lane's rounds for its owner: they answer the owner's
+questions **provisionally** (`answered-by: acting`, or under an answer
+policy), and the lane's judge collects every such answer into one **decision
+packet** (contract `decision_packet`; the gate's `packet` artifact — the PM
+lane's is `docs/readiness/{id}/decisions.md`). This skill is that packet's
+other half: **its user is the owner**, a person deciding in person. Every
+answer recorded here is the owner's (`answered-by: owner`); the gate refuses
+until the packet is resolved and every answer in it is the owner's.
+
+This skill decides nothing for the owner and edits no other paper. The judge
+runs again afterwards and routes the answers: confirmed answers stand,
+changed ones are folded, a changed root (`decision_packet.roots`) goes back
+to the outline.
+
+One skill for every lane that adopts a packet: the lane's gate names its
+`packet` artifact; the steps below read whatever that artifact holds.
+
+## Inputs
+
+| Input | Mandatory |
+|---|---|
+| the packet (`decision-packet`, `docs/readiness/{id}/decisions.md` in the PM lane) | yes |
+| the papers each entry's `from` names (the outline, `questions.md`) and the files its `rests-on` cites | read as needed |
+
+## Sequence
+
+Follow these steps in order. They are not advice.
+
+1. **Read** `prayog-skills/references/question-message.md` — every entry is
+   put to the owner in its full body — and the packet. Refuse
+   `nothing-to-resolve` when its `status` is not `awaiting-owner`.
+2. **Check what moved.** Compare `checked-at` with the newest commit of each
+   repo an entry's `rests-on` cites as `observed` (`git log -1 --format=%cI`).
+   A repo that moved since: re-check those facts first and say in the entry's
+   **When** line what changed — a fact that no longer holds is the owner's to
+   know before they confirm.
+3. **Say what is in it**, in one short paragraph in chat: how many owner
+   decisions (`blocks: true`), how many defaults (`blocks: false`), and that
+   the roots come first. More owner decisions than `decision_packet.cap` is
+   the item's phase signal: the first entry is the scope question that says
+   so.
+4. **Ask Q1 only** (`question-message.md` § Asking): the first open entry of
+   the current cycle, in packet order. In one turn:
+   (a) **write the full body in your reply** as chat text (§ Body: the
+   entry's heading, the question, When, the table with every option's pros
+   and cons, the example, the recommendation and why), and add two lines:
+   **Answered for you:** the entry's `provisional` answer, and who gave it
+   (its source, `from`); the person never sees tool output, only your reply
+   (`body-not-shown`);
+   (b) **End your turn** — the person replies in chat with a letter, their
+   own words, or **send back** with a note.
+   **Never call a question tool** (no picker) (`picker-call`) and **No tool
+   call in a question turn** after the body (`tool-in-question-turn`).
+5. **On each answer:** recap it in one sentence; pipe the entry's body with a
+   meta block — the answer (or `send-back: <the owner's note>` and no
+   answer), `answered-by: owner`, and the entry's `raiser`, `blocks`, `round`,
+   `applies-to` — to `python3 prayog-skills/scripts/ask.py record
+   <the packet>`: it fills the entry in place, keeps its `from` and
+   `provisional`, sets the packet's `status`, and runs `questions_lint`; fix
+   every finding. Then ask the next entry **with the full body again**,
+   exactly like Q1 — body in your reply, **End your turn**. Q2 and every
+   later question carry the same full body as Q1 (`short-question`). One
+   question per turn. **Defaults together:** once the owner decisions are
+   answered, the `blocks: false` entries may be put as one list (each with
+   its provisional answer); "accept the defaults" records each as confirmed —
+   never an `ask: always` entry (`batched-owner-decision`). If the owner
+   pauses, leave the rest open (they are already recorded `--open` by the
+   judge) and stop.
+6. **A changed root** (an entry of a `decision_packet.roots` kind answered
+   differently from its provisional answer): say in the recap that the item
+   goes back to the outline and every answer that rested on it is asked
+   again — then go on; the owner may still answer the rest.
+7. **Validate**: `python3 prayog-skills/scripts/check.py resolve-decisions {id}`
+   and fix every finding (`not-owner-answer`, `packet-status-drift`,
+   `send-back-limit`). Commit the packet. Stop (§ End of run).
+
+## Send back
+
+A send-back is the owner saying "not yet — rework this": the agents rework
+only what was sent back, and the judge brings the answers back in the next
+cycle. It is recorded as the owner's (`answered-by: owner`) with
+`send-back: <note>`. The owner may send the packet back
+`decision_packet.send_backs` times; after that the way out is the loop's
+escalation question — promote, cut to what is ready, or stop — never another
+send-back (`send-back-limit`).
+
+## End of run
+
+Follow `prayog-skills/references/next-step.md`: one line saying what was
+resolved (confirmed, changed, sent back), then the `Next:` line that
+`check.py` printed, verbatim. Never improvise the next step.
+
+## Stamp
+
+The packet keeps the stamp the judge wrote on it (`ask.py` writes a log's
+stamp once); this skill's answers carry `answered-by: owner`. For reference:
+
+| Field | Value |
+|---|---|
+| contract-version | 3 |
+| skill | resolve-decisions |
+| skill-version | 3.0.0-rc.9 |
+| kind | a contract kind (`initiative` on this walk) |
+| repo | `owner/name` of the repo the packet is in |
+| role | the owner of the packet's decision kinds (`decision_kinds`) |
+| lane | the lane of the gate whose packet it is (pm here) |
+| act | decide |
+| actor | from `stamp.py` (the session's identity, never typed): the owner's login |
+| actor-type | from `stamp.py`: human |
+| on-behalf-of | from `stamp.py`, an agent's stamp only — not this skill's: the owner answers in person |
+| contributors | everyone else who wrote part of this paper, as logins; none of them signs it |
+| model | n/a — the owner is a person |
+
+## NON-NEGOTIABLE
+
+1. Its user is the owner. Record `answered-by: owner` only for the owner's
+   own reply; a reply that says someone else answered is not this skill's to
+   record (`question-message.md` § Who answers).
+2. One entry per turn, the full body every time, the provisional answer
+   shown. Never decide for the owner, never write an answer before they give it.
+3. Write only the packet, through `ask.py`. Never edit the candidate, the
+   outline or `questions.md`; the judge and the author fold the answers.
+4. An `ask: always` entry is answered on its own; only defaults are accepted
+   together.
+5. Same skill for a person and an agent — an agent may read the packet aloud
+   and clerk, but every answer is the owner's.
+
+## How to run
+
+**The owner.** Open this `SKILL.md` and the packet; answer each entry in chat
+(or edit the packet's `answer` lines in the pull request, then run
+`check.py resolve-decisions {id}`).
+
+**An agent clerking for the owner.** Follow § Sequence; the owner replies.

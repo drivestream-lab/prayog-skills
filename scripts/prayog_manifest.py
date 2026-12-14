@@ -1279,7 +1279,8 @@ def ending(path: Path, skill: str, iid: str) -> list[str]:
 
 
 def owner_decided(decision: dict | None, answered_by: dict[str, str] | None = None) -> bool:
-    """A decision the owner made: answered through a question, or the PM's promote.
+    """A decision the owner made: answered through a question, the owner's answer in the decision packet
+    (`owner`, its q the packet's), or the PM's promote.
 
     `grounding` is the PM's answer to a question a service's /ground-prd raised
     (it also names that service's `repo`). With `answered_by` ({Q: answered-by} from the
@@ -1292,8 +1293,8 @@ def owner_decided(decision: dict | None, answered_by: dict[str, str] | None = No
         return True
     if answered_by is not None and answered_by.get(str(decision.get("q"))) not in (None, "", "owner"):
         return False
-    return decision.get("source_stage") in ("outline", "readiness", "grounding") and isinstance(decision.get("q"), str) \
-        and bool(QID.match(decision["q"]))
+    return decision.get("source_stage") in ("outline", "readiness", "grounding", "owner") \
+        and isinstance(decision.get("q"), str) and bool(QID.match(decision["q"]))
 
 
 # --- gates, kinds and the walk (contract `gates`, `kind_graphs`; references/gate-script.md) ----
@@ -2127,6 +2128,151 @@ def answered_questions(repo: Path, iid: str) -> dict[str, dict]:
                 if not blank(q["fields"].get("answer")):
                     out[q["id"]] = q["fields"]
     return out
+
+
+# ------------------------------------------------------------------ the owner's decision packet
+PACKET_REF = re.compile(r"^([a-z][a-z-]*) (Q\d+)$")
+PACKET_HEAD = ("status", "cycle", "checked-at")
+
+
+def packet_artifacts() -> dict[str, str]:
+    """gate → the artifact its owner resolves before it (gates.<gate>.packet, decision_packet)."""
+    return {g: v["packet"] for g, v in contract()["gates"].items() if isinstance(v, dict) and v.get("packet")}
+
+
+def node_packet(node: str) -> str | None:
+    """The packet artifact this node writes (a lane judge), or None."""
+    made = (contract()["nodes"].get(node) or {}).get("produces") or []
+    return next((a for a in packet_artifacts().values() if a in made), None)
+
+
+def packet_header(text: str) -> dict[str, str]:
+    """The packet's `- status:` / `- cycle:` / `- checked-at:` lines, above its first question."""
+    head = re.split(r"^##\s+Q\d+\b", body(text), maxsplit=1, flags=re.M)[0]
+    return {m.group(1): m.group(2).strip() for m in re.finditer(r"^-[ \t]*([a-z-]+):[ \t]*(.*)$", head, re.M)
+            if m.group(1) in PACKET_HEAD}
+
+
+def packet_cycle(header: dict) -> int:
+    return int(header["cycle"]) if str(header.get("cycle", "")).isdigit() else 0
+
+
+def packet_current(blocks: list[dict], cycle: int) -> list[dict]:
+    """The entries of the packet's current cycle (each cycle is one round of the log)."""
+    return [b for b in blocks if str(b["fields"].get("round", "")).strip() == str(cycle)]
+
+
+def packet_status(blocks: list[dict], cycle: int) -> str:
+    """What the current cycle's entries say: any sent back → sent-back; any unanswered → awaiting-owner."""
+    cur = packet_current(blocks, cycle)
+    if any(not blank(b["fields"].get("send-back")) for b in cur):
+        return "sent-back"
+    if any(blank(b["fields"].get("answer")) for b in cur):
+        return "awaiting-owner"
+    return "resolved"
+
+
+def chosen_option(text: str) -> str:
+    """The option letter an answer or a provisional answer leads with ('' for the owner's own words)."""
+    m = re.match(r"^\**([A-E])\**(?:\b|$)", str(text or "").strip())
+    return m.group(1) if m else ""
+
+
+def packet_changed(entry: dict) -> bool:
+    """The owner's answer is not the provisional one: another option, their own words, or a send-back."""
+    f = entry["fields"]
+    if not blank(f.get("send-back")):
+        return True
+    if blank(f.get("answer")):
+        return False
+    mine = chosen_option(f.get("answer"))
+    return not mine or mine != chosen_option(f.get("provisional"))
+
+
+def lane_answers(repo: Path, iid: str, lane: str) -> list[dict]:
+    """Every answered question of the item in the lane's papers (its question logs, and the `questions` of its
+    manifests — the outline's), the packet excepted: [{ref, kind, answered_by}]. The ref is `<artifact> Q<n>`."""
+    packets = set(packet_artifacts().values())
+    out: list[dict] = []
+    for node, n in contract()["nodes"].items():
+        if n.get("lane") != lane:
+            continue
+        for art in n.get("produces") or []:
+            if art in packets or art not in contract()["artifacts"]:
+                continue
+            for rel in artifact_files(art, iid, repo):
+                text = (repo / rel).read_text(encoding="utf-8")
+                if "question" in art:
+                    out += [{"ref": f"{art} {b['id']}", "kind": b["fields"].get("kind", ""),
+                             "answered_by": b["fields"].get("answered-by") or "owner"}
+                            for b in question_blocks(text) if not blank(b["fields"].get("answer"))]
+                    continue
+                for q in artifact_doc(repo / rel).get("questions") or []:
+                    if isinstance(q, dict) and isinstance(q.get("id"), str) and not blank(q.get("answer")):
+                        out.append({"ref": f"{art} {q['id']}", "kind": "",
+                                    "answered_by": q.get("answered_by") or "owner"})
+    seen: set[str] = set()
+    return [a for a in out if not (a["ref"] in seen or seen.add(a["ref"]))]
+
+
+def owner_answers_owed(repo: Path, iid: str, lane: str) -> list[dict]:
+    """The lane's owner decisions someone other than the owner answered (acting, policy): each waits in the
+    packet for its owner. A question with no kind is a challenge check's (an outline's): the owner's."""
+    out = []
+    for a in lane_answers(repo, iid, lane):
+        dk = decision_kind(a["kind"]) or {}
+        if a["answered_by"] == "owner" or dk.get("escalation"):
+            continue
+        if not a["kind"] or dk.get("ask") in ("always", "on-fail"):
+            out.append(a)
+    return out
+
+
+def packet_problems(path: Path, text: str, blocks: list[dict]) -> list[str]:
+    """The decision packet's own rules (decision_packet): its header, every entry the owner's, owner
+    decisions never batched, roots first, the cap, and the send-back limit."""
+    errs: list[str] = []
+    dp = contract()["decision_packet"]
+    head = packet_header(text)
+    cycle = packet_cycle(head)
+    if head.get("status") not in vocab("packet_status") or cycle < 1 or blank(head.get("checked-at")):
+        errs.append(f"bad-packet-header: the packet opens with `- status:` ({', '.join(vocab('packet_status'))}), "
+                    f"`- cycle:` (1, 2, …) and `- checked-at:` (when its facts were checked)")
+        return errs
+    now = packet_status(blocks, cycle)
+    if head["status"] != now:
+        errs.append(f"packet-status-drift: status is {head['status']}, its entries say {now}")
+    cur = packet_current(blocks, cycle)
+    if not cur:
+        errs.append(f"bad-packet-header: cycle {cycle} has no entries (each cycle is one round of the packet)")
+    roots, seen_other = set(dp["roots"]), None
+    for b in blocks:
+        f, qid = b["fields"], b["id"]
+        if not PACKET_REF.match(str(f.get("from", ""))) or blank(f.get("provisional")):
+            errs.append(f"bad-packet-entry: {qid} names `from` (the question it was answered in: `<artifact> Q<n>`) "
+                        f"and `provisional` (the answer given for the owner)")
+        if (not blank(f.get("answer")) or not blank(f.get("send-back"))) and f.get("answered-by") != "owner":
+            errs.append(f"not-owner-answer: {qid} is answered by {f.get('answered-by') or 'nobody named'}; only "
+                        f"its owner answers the packet (answered-by: owner)")
+        dk = decision_kind(str(f.get("kind", ""))) or {}
+        if dk.get("ask") == "always" and str(f.get("blocks", "")).lower() != "true":
+            errs.append(f"batched-owner-decision: {qid} is an owner decision ({f.get('kind')}); it holds the "
+                        f"packet (blocks: true) and is answered on its own, never accepted with the defaults")
+    for b in cur:
+        if b["fields"].get("kind") in roots:
+            if seen_other:
+                errs.append(f"roots-not-first: {b['id']} ({b['fields'].get('kind')}) comes after {seen_other}; "
+                            f"the roots ({', '.join(dp['roots'])}) are decided first")
+        elif seen_other is None:
+            seen_other = b["id"]
+    owner_now = [b for b in cur if str(b["fields"].get("blocks", "")).lower() == "true"]
+    if len(owner_now) > dp["cap"] and (not cur or cur[0]["fields"].get("kind") != "scope-change"):
+        errs.append(f"packet-over-cap: {len(owner_now)} owner decisions in one packet (cap {dp['cap']}); the "
+                    f"packet opens with a scope-change question recommending a smaller phase")
+    if cycle > dp["send_backs"] and any(not blank(b["fields"].get("send-back")) for b in cur):
+        errs.append(f"send-back-limit: cycle {cycle} is past the {dp['send_backs']} send-backs; the owner's way "
+                    f"out is the loop's escalation (promote, cut to what is ready, or stop)")
+    return errs
 
 
 def acceptance_problems(accepted: list[dict], paper: Path | None, stage: str, answered: dict[str, dict]) -> list[str]:
