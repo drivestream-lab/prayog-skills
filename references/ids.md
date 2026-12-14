@@ -31,6 +31,8 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 | `OPQ-{nn}` | open question | product | `/write-prd` | prd |
 | `ASM-{nn}` | assumption | product | `/write-prd` | prd |
 | `PDC-{nn}` | product decision | product | `/write-prd` | prd |
+| `STA-{nn}` | domain state | product | `/write-prd` | prd |
+| `MSG-{nn}` | message | product | `/write-prd` | prd |
 | `GRI-{nn}` | grounding item | spec | `/ground-prd` | grounding-report |
 | `BEH-{nn}` | behaviour | spec | `/write-spec` | spec |
 | `SDC-{nn}` | spec decision | spec | `/write-spec` | spec |

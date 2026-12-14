@@ -134,7 +134,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
 
     declared = {"caps": idset(caps), "reqs": idset(reqs), "journeys": idset(journeys),
                 "contracts": idset(contracts), "open_questions": idset(oqs),
-                "assumptions": idset(assumptions), "decisions": idset(decisions)}
+                "assumptions": idset(assumptions), "decisions": idset(decisions),
+                "states": idset(ids.get("states") or []), "messages": idset(ids.get("messages") or [])}
     defined = set().union(*declared.values())
     dec = {d["id"]: d for d in decisions if isinstance(d, dict) and isinstance(d.get("id"), str)}
 

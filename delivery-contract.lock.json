@@ -177,6 +177,21 @@
       "owner": "product-manager",
       "ask": "always"
     },
+    "problem-evidence": {
+      "lane": "pm",
+      "owner": "product-manager",
+      "ask": "always"
+    },
+    "domain-state": {
+      "lane": "pm",
+      "owner": "product-manager",
+      "ask": "always"
+    },
+    "budget": {
+      "lane": "pm",
+      "owner": "product-manager",
+      "ask": "always"
+    },
     "prd-escalation": {
       "lane": "pm",
       "owner": "product-manager",
@@ -367,7 +382,19 @@
       ],
       "threshold_for": [
         "success",
-        "kill"
+        "kill",
+        "guardrail"
+      ],
+      "lifecycle_stage": [
+        "create",
+        "change",
+        "retire",
+        "dependency-lost"
+      ],
+      "stage_scope": [
+        "in",
+        "out",
+        "n/a"
       ],
       "adjacent_effect": [
         "stands",
@@ -3191,6 +3218,20 @@
         "lives_in": "prd",
         "manifest_key": "decisions"
       },
+      "STA": {
+        "name": "domain state",
+        "namespace": "product",
+        "minted_by": "write-prd",
+        "lives_in": "prd",
+        "manifest_key": "states"
+      },
+      "MSG": {
+        "name": "message",
+        "namespace": "product",
+        "minted_by": "write-prd",
+        "lives_in": "prd",
+        "manifest_key": "messages"
+      },
       "GRI": {
         "name": "grounding item",
         "namespace": "spec",
@@ -3790,6 +3831,9 @@
     "promote": "pm",
     "red-team-skip": "pm",
     "assumption": "pm",
+    "problem-evidence": "pm",
+    "domain-state": "pm",
+    "budget": "pm",
     "prd-escalation": "pm",
     "impact": "solution",
     "solution-design": "solution",

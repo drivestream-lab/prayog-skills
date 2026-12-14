@@ -29,6 +29,10 @@ ids:
     OPQ: { name: open question,    namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: open_questions }
     ASM: { name: assumption,       namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: assumptions }
     PDC: { name: product decision, namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: decisions }
+    # a state of the item's primary entity: what it means and who moves it, with its lifecycle stages
+    STA: { name: domain state,     namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: states }
+    # a message the product shows or sends a person: when, and its exact wording or the wording rule
+    MSG: { name: message,          namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: messages }
     GRI: { name: grounding item,   namespace: spec,    minted_by: ground-prd,   lives_in: grounding-report }
     BEH: { name: behaviour,        namespace: spec,    minted_by: write-spec,   lives_in: spec }
     SDC: { name: spec decision,    namespace: spec,    minted_by: write-spec,   lives_in: spec }
@@ -358,6 +362,13 @@ decision_kinds:
   # closing a PRD assumption: each option is a close (`closes:` confirmed / refuted / accepted-risk /
   # overridden) with its impact; asked in the PM lane or, from a fact found later, by the lane that found it
   assumption:       { lane: pm, owner: product-manager, ask: always }
+  # the problem's evidence (how often, what it costs, the source), today's workaround, and a
+  # why-now without a trigger: facts and judgements the PM holds, never settled by the agent
+  problem-evidence: { lane: pm, owner: product-manager, ask: always }
+  # what a state of the primary entity means and who moves it; the business source of truth
+  domain-state:     { lane: pm, owner: product-manager, ask: always }
+  # how big the item may get, in repos and waves; the shape is chosen within it
+  budget:           { lane: pm, owner: product-manager, ask: always }
   # a review loop that reached its cap (workflow node loop.max-rounds) is
   # never looped again silently: its owner chooses the way out. A node's loop
   # names the escalation kind it raises (`loop.kind`). `escalation: true`
@@ -416,7 +427,12 @@ manifest:
     outline_status: [complete, questions-open]
     challenge_verdict: [settled, asked, parked]
     shape_verdict: [chosen, not-chosen]
-    threshold_for: [success, kill]
+    # success: what the actor does more of · kill: when the shape is reopened ·
+    # guardrail: what must not get worse while success is chased
+    threshold_for: [success, kill, guardrail]
+    # the stages of the primary entity's life an item accounts for, and each one's scope
+    lifecycle_stage: [create, change, retire, dependency-lost]
+    stage_scope: [in, out, n/a]
     adjacent_effect: [stands, reversed, reversed-in-part, amended, read-as, replaced]
     # where data goes beyond the request: kept on the user's client, kept in a
     # store we run, written to a log, put in a URL, sent as a message to a
