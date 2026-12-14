@@ -314,7 +314,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 § Sequence and follow its steps. Do not fill `answer` for the PM. Do not
 draft `n+1` in the same turn as `/run-readiness`. After draft or revise:
 `/run-readiness`. After promote or revise-live: what `check.py write-prd`
-printed, verbatim (its NEXT box).
+printed, verbatim (its next steps).
 
 ## This pin
 

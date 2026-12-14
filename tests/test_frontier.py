@@ -1,4 +1,4 @@
-"""The frontier: state from files and branch tips, done-by-a-later-gate, inference, the NEXT box."""
+"""The frontier: state from files and branch tips, done-by-a-later-gate, inference, the next steps."""
 import subprocess
 import sys
 import tempfile
@@ -60,12 +60,12 @@ class Programme(unittest.TestCase):
         waits = [e for e in fr["entries"] if e["state"] == "waiting"]
         self.assertTrue(waits and all(e["reason"].startswith("after ") for e in waits))
 
-    def test_box_is_compact_and_names_the_repo(self):
+    def test_next_steps_are_plain_lines_naming_the_repo(self):
         box = frontier.render(frontier.Frontier(self.meta, ID).run())
-        self.assertIn("▶ /ground-prd", box)
-        self.assertIn("in tst-api", box)
-        self.assertIn("more wait behind these", box)
-        self.assertLess(len(box.splitlines()), 8)
+        self.assertIn(f"- Run /ground-prd {ID} in tst-api", box)
+        self.assertIn("- Waiting: ", box)
+        self.assertTrue(all(line.startswith(("Next for ", "- ")) for line in box.splitlines()), box)
+        self.assertLess(len(box.splitlines()), 9)
 
     def test_json_is_schema_versioned(self):
         fr = frontier.Frontier(self.meta, ID).run()
@@ -115,6 +115,28 @@ class AdvisoryGate(unittest.TestCase):
             self.assertTrue(by["outline"].get("optional"), by["outline"])
             self.assertEqual(by["write-prd"]["state"], "runnable", by.get("write-prd"))
 
+    def test_a_written_uncommitted_outline_says_commit_then_names_write_prd(self):
+        """A step whose paper passes but is not committed is finished, not re-run: the next steps say commit
+        first, then the step after it — never the finished step again."""
+        fx = Path(__file__).resolve().parent / "fixtures" / "outline"
+        with tempfile.TemporaryDirectory() as d:
+            files = {str(p.relative_to(fx)).replace("outline/", "docs/outline/", 1): p.read_text()
+                     for p in fx.rglob("INIT-FX-010*") if p.is_file()}
+            meta = repo(Path(d), "tst-meta", {"config/harness-tst.yaml": "x: 1\n"})
+            git(meta, "switch", "-q", "-c", "initiative/INIT-FX-010")
+            for rel, text in files.items():  # written, not committed
+                (meta / rel).parent.mkdir(parents=True, exist_ok=True)
+                (meta / rel).write_text(text)
+            fr = frontier.Frontier(meta, "INIT-FX-010", "initiative").run()
+            by = {(e.get("step") or e.get("gate")): e for e in fr["entries"]}
+            self.assertEqual(by["write-outline"]["state"], "uncommitted", by["write-outline"])
+            self.assertEqual(by["write-prd"]["state"], "runnable", by.get("write-prd"))
+            box = frontier.render(fr)
+            self.assertIn("- Commit first: /write-outline", box)
+            self.assertIn("- Then run /write-prd INIT-FX-010", box)
+            self.assertIn("- Optional: outline gate", box)
+            self.assertNotIn("Run /write-outline", box)
+
 
 class ReadinessPassPromotes(unittest.TestCase):
     """Readiness passing hands the candidate back to /write-prd promote: the prd gate waits for the live PRD."""
@@ -160,7 +182,7 @@ class AfterPromote(unittest.TestCase):
 
 
 class SaysWhyItDoesNotProceed(unittest.TestCase):
-    """The NEXT box says why the walk does not proceed, and whoever runs it (a person or an agent) resolves it: a
+    """The next steps says why the walk does not proceed, and whoever runs it (a person or an agent) resolves it: a
     live PRD with an open assumption is not done, with the refusal naming the assumption and who confirms it."""
 
     def test_an_open_assumption_holds_the_live_prd(self):
@@ -316,7 +338,7 @@ class InFlight(unittest.TestCase):
             git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "impact")
             git(meta, "switch", "-q", "develop")
             box = frontier.render(frontier.Frontier(meta, ID).run())
-            self.assertIn(f"↪ /map-impact", box)
+            self.assertIn("- Elsewhere: /map-impact", box)
             self.assertIn(f"git switch initiative/{ID}-solution", box)
 
 

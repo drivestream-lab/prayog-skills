@@ -7,6 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Next steps are plain, informative lines, not a box.** A person and an agent read the same output in any
+  runtime: where a review loop stands (round of cap, decision packet status); "Commit first" for a written step
+  whose check passed (it is finished, never re-listed as the step to run); the next step as an exact command with
+  the item id, the repo, who runs it, and why (a revise names what the last round found); optional (advisory) gates
+  after the required step; what waits behind; what is done. `/commit-workspace` reports "committed locally" when
+  the repo has no remote (never "published") and ends with the item's next steps.
 - **R12 is "whole product considered", not "add surface".** The row used to PASS only with a journey, actor,
   negative or adjacent surface the brief and outline never named. Together with R18 (discovered surface is never
   absorbed), that forced a scope question on every full candidate and rewarded invention. Now each surface the

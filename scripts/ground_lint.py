@@ -350,7 +350,7 @@ def record(path: Path, item: str, repo: Path, checks: list[dict]) -> dict:
 
 def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm: dict) -> tuple[str, str]:
     """Where the spec lane stands and the one-line way out, from this repo's files alone (walk_check works
-    without the programme; the NEXT box, frontier.py, reads the whole programme)."""
+    without the programme; the next steps, frontier.py, reads the whole programme)."""
     findings = [f for c in checks for f in c["findings"]]
     gq = repo / "docs" / "grounding" / iid / "questions.md"
     sq = repo / "docs" / "spec" / iid / "questions.md"

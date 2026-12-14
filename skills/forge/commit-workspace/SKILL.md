@@ -55,7 +55,8 @@ Commits the workspace papers a step produced
    else the content stage's contract artifact paths. Never the rest of
    the dirty tree.
 3. `git add` only those paths (plus `git add -u` of the step's drops, NON-NEGOTIABLE 9). Publish to the bound head when policy
-   allows. Leave every other local file unstaged.
+   allows. Leave every other local file unstaged. A repo with no remote (a local programme): commit on the
+   current branch and report `Published: no — committed locally`; never call a commit a publish.
 4. Report the result and emit `handoff:` for this forge step using
    [references/output-template.md](references/output-template.md) —
    `artifact.path` is `null` (this skill has no workspace artifact, including
@@ -67,4 +68,7 @@ Commits the workspace papers a step produced
    in chat — never a handoff block.
 2. Not a graph node: it carries out the pin of the step that names it
    (`forge.action` or `forge.commit_workspace`); the programme continues on
-   that step's outcome — the `Next:` line the content skill printed.
+   that step's outcome.
+3. End with the item's next steps, now that the papers are committed: run
+   `python3 prayog-skills/scripts/frontier.py {id}` and copy its lines verbatim
+   (`prayog-skills/references/next-step.md`). Never summarise them in prose.

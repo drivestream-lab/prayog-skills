@@ -89,7 +89,7 @@ filed on; `/sync-board` adopts it there):
    `no-intake`.
 3. The stamp (§ Stamp) as a comment on the issue.
 
-The item ticket then shows `planned` from triage on (the board sync the NEXT box names).
+The item ticket then shows `planned` from triage on (the board sync the next steps names).
 For **spike**, also write the finding:
 
 - **finding** → `docs/spike/{id}.md`

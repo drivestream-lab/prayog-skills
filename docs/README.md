@@ -112,7 +112,7 @@ A change to the shape raises `schema_version`.
 
 Maintainers release with [`scripts/release.py`](../scripts/release.py). Every
 step is a dry run that prints each action; add `--apply` to act. Each run ends
-with a NEXT box naming the next command.
+with the next steps naming the next command.
 
 ```bash
 scripts/release.py 3.0.0-rc.8 prepare --apply   # release/v3.0.0-rc.8 from contract-v3, VERSION written

@@ -190,7 +190,7 @@ transcripts, or the builder's reasoning (`borrowed-answer`).
 
 Follow `prayog-skills/references/next-step.md` § End: one line saying what this
 run produced, then what `check.py review-change {id} --task {task}` printed,
-verbatim — its NEXT box says what the task gate level needs on `pass`, and
+verbatim — its next steps says what the task gate level needs on `pass`, and
 sends the task back on `findings`.
 
 ## NON-NEGOTIABLE

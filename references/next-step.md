@@ -19,13 +19,15 @@ work the same step at once.
 ## End
 
 3. **One line saying what this run produced** — the artifact and its verdict.
-4. **The NEXT box, verbatim.** Run `check.py <step>`; after `PASS` it releases
-   your claim and ends with the NEXT box from the item's frontier
-   (`scripts/frontier.py`): every step that can run now with the repo it runs
-   in, the gates waiting for a signer, what is blocked or taken and by whom,
-   the skips, and one line for what waits behind them. Copy it; never write
-   your own next step. A gate's check keeps its signing procedure (commit the
-   drop, check at the head, attest) above the box. Where no programme is
+4. **The next steps, verbatim, in chat.** Run `check.py <step>`; after `PASS` it releases
+   your claim and ends with the next steps from the item's frontier
+   (`scripts/frontier.py`), as plain lines a person and an agent read alike:
+   where a review loop stands (round of cap, decision packet), a written step
+   that only needs its commit, the step to run next with who runs it and why,
+   what is blocked or taken and by whom, optional steps, the skips, what waits
+   behind, and what is done. Copy the lines as they are, outside any code
+   block; never write your own next step. A gate's check keeps its signing procedure (commit the
+   drop, check at the head, attest) above the next steps. Where no programme is
    around the repo (a bare checkout), the validator's own line stays:
    ```
    Next: <command> — <role>, <where>
@@ -48,6 +50,6 @@ is not on disk (the skills were copied without the harness), nothing can be
 checked or recorded: stop with the line `check.py` prints for a step whose
 validator is missing, and do not write a log or a paper by hand.
 
-There is no `/next` skill: the NEXT box at the end of every skill is where a
+There is no `/next` skill: the next steps at the end of every skill is where a
 person sees the item's progress, and the board shows it for everyone. Agents
 read the same frontier as JSON: `frontier.py --json`.

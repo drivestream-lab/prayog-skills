@@ -42,7 +42,7 @@ you are). No claim: this skill opens a question, it does not do a step.
 3. Raise the question through `prayog-skills/references/question-message.md`
    (scenario, options, recommendation), recorded in the log of the lane that
    reopens; it mentions the owner's team.
-4. Stop. End with the NEXT box (`frontier.py`): the item now shows the question
+4. Stop. End with the next steps (`frontier.py`): the item now shows the question
    as blocking, and who answers it.
 
 ## Stamp

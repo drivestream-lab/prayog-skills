@@ -124,7 +124,7 @@ Follow these steps in order. They are not advice.
     `spec-change`, `blocked` or `reclassify` question in the record with no
     answer) is never fixed by you: stop (§ Stop) mentioning the team the
     finding names; the owner answers in person, then re-run.
-13. **Hold again**, then end the run with what `check.py` printed: its NEXT box
+13. **Hold again**, then end the run with what `check.py` printed: its next steps
     names what comes next, including the forge step for the record's
     `handoff.forge` (§ End of run).
 

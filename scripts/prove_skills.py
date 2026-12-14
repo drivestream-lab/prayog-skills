@@ -783,7 +783,7 @@ LEAK_NEXT = re.compile(r"(^|\s)Next:\s|→\s*`?/[a-z]|then `?/[a-z][a-z-]+|run `
 
 def prove_separation(errors: list[str]) -> None:
     """A skill owns its craft, not the workflow: no role names (they are the contract's — the stamp table and
-    examples excepted) and no instruction to run another skill next (the NEXT box is the frontier's)."""
+    examples excepted) and no instruction to run another skill next (the next steps is the frontier's)."""
     for p in sorted((ROOT / "skills").rglob("SKILL.md")):
         in_stamp = in_code = False
         for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
@@ -798,7 +798,7 @@ def prove_separation(errors: list[str]) -> None:
                 fail(f"{p.parent.name}: line {n} names a role ({LEAK_ROLE.search(line).group(0)}) — roles are the "
                      f"contract's; say the owner (decision_kinds) or the lane's role", errors)
             if LEAK_NEXT.search(line):
-                fail(f"{p.parent.name}: line {n} tells what to run next — the NEXT box (the frontier) does", errors)
+                fail(f"{p.parent.name}: line {n} tells what to run next — the next steps (the frontier) does", errors)
 
 
 def main() -> int:

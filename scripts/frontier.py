@@ -3,7 +3,7 @@
 
 Usage: frontier.py [ID] [--repo DIR] [--kind KIND] [--json] [--all] [--step SKILL]
 
-One calculation behind every NEXT box, the agents' JSON and the refusals: it walks
+One calculation behind every next steps, the agents' JSON and the refusals: it walks
 the item's kind graph (scripts/graph.py) against the state in files — the item's
 artifacts and their validators, question logs, the integration and feature branch
 tips (a gate has passed when the artifacts it signs are on the branch it merges
@@ -17,7 +17,7 @@ ID may be left out: it is inferred from the checked-out branch, else from the on
 item with artifacts in the repo; several → the choices are listed (exit 2).
 --step SKILL prints only whether that step can run here, and why not.
 
-Text output is the NEXT box; --json is the schema-versioned frontier for agents.
+Text output is the next steps; --json is the schema-versioned frontier for agents.
 Exit 0, or 2 when the item cannot be determined. Stdlib only (+ the repo's helpers).
 """
 from __future__ import annotations
@@ -34,7 +34,6 @@ import graph                      # noqa: E402
 import prayog_manifest as pm      # noqa: E402
 
 SCHEMA = 1
-ICON = {"runnable": "▶", "elsewhere": "↪", "taken": "⧗", "blocked": "?", "stale": "⟳", "waiting": "⏸", "skipped": "–", "done": "✓"}
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -277,8 +276,8 @@ class Frontier:
             first = res["findings"][0]["message"] if res["findings"] else ""
             more = f" (+{len(res['findings']) - 1} more)" if len(res["findings"]) > 1 else ""
             return "runnable", f"revise: {first[:90]}{more} — check.py {node} {self.iid}"
-        if pm.uncommitted(path):
-            return "runnable", "commit the papers: the check passes, but they are not committed"
+        if pm.uncommitted(path):  # written and passing: the step is finished; the only act left is the commit
+            return "uncommitted", "written, check passed — commit the papers (/commit-workspace)"
         return "done", ""
 
     # -------------------------------------------------------------- the walk
@@ -296,7 +295,32 @@ class Frontier:
             if problems.get(e.get("repo") or "") and e["state"] in ("runnable", "taken"):
                 e.update(state="blocked", reason=problems[e["repo"]])
         return {"schema_version": SCHEMA, "item": self.iid, "kind": self.kind, "done": state == "done",
-                "entries": self.entries}
+                "entries": self.entries, "loops": self.loops()}
+
+    def loops(self) -> list[dict]:
+        """Each review loop this item is in (a node with a workflow loop whose paper exists): its round, the
+        cap, and the decision packet's status — so the next steps says where the loop stands."""
+        import check
+        out = []
+        for e in self.entries:
+            node = e.get("step")
+            if not node or not (self.c["nodes"].get(node) or {}).get("loop") or not e.get("repo"):
+                continue
+            repo = next((r for r in {*(x for x in [self.p.repo, self.p.meta] if x), *self.p.services}
+                         if r.name == e["repo"]), None)
+            path = check.handoff_path(node, self.iid, repo, {})[0] if repo else None
+            if not path or not path.is_file():
+                continue
+            doc = pm.artifact_doc(path)
+            art = pm.node_packet(node)
+            files = pm.artifact_files(art, self.iid, repo) if art else []
+            status = ""
+            if files:
+                text = (repo / files[0]).read_text(encoding="utf-8")
+                status = pm.packet_status(pm.question_blocks(text), pm.packet_cycle(pm.packet_header(text)))
+            out.append({"node": node, "round": doc.get("round") or 1, "cap": pm.loop_cap(node),
+                        "outcome": (doc.get("handoff") or {}).get("outcome"), "packet": status})
+        return out
 
     def repos_for(self, node: str, ctx: dict) -> list[Path]:
         if ctx.get("repo"):
@@ -568,7 +592,8 @@ class Frontier:
                 e["reason"] = why
             if claim:
                 e["by"] = claim
-            owner = self.packet_waiting(node, repo) if st == "done" and not self.after_done(node, repo, at) else []
+            finished = st in ("done", "uncommitted")  # an uncommitted step is written; what follows may be named
+            owner = self.packet_waiting(node, repo) if finished and not self.after_done(node, repo, at) else []
             if owner:  # the judge handed its owner decisions to the owner: the owner's turn, then the judge again
                 who = ", ".join(f"{b['id']} ({b['fields'].get('kind')})" for b in owner)
                 e.update(state="waiting", reason=f"after /resolve-decisions — the owner decides {who}")
@@ -580,12 +605,12 @@ class Frontier:
                                      "reason": f"the owner decides {who} (decision packet awaiting-owner)"})
                 out = "open"
                 continue
-            if st == "done" and b.get("block") == "review" and not self.after_done(node, repo, at):
+            if finished and b.get("block") == "review" and not self.after_done(node, repo, at):
                 back = self.review_sent_back(node, repo, at, e)
                 if back:
                     e.update(back)
             self.entries.append(e)
-            if e["state"] != "done":
+            if e["state"] not in ("done", "uncommitted"):
                 out = "open"
         return out
 
@@ -602,14 +627,21 @@ class Frontier:
         if not h:
             return None
         h["next"] = pm.outcome_target(node, str(h.get("outcome")))  # derived from the contract
-        rnd = pm.artifact_doc(path).get("round") or 1
+        doc = pm.artifact_doc(path)
+        rnd = doc.get("round") or 1
+        cap = pm.loop_cap(node) if (self.c["nodes"].get(node) or {}).get("loop") else None
+        found = "; ".join(str(r.get("text"))[:110] for r in ((doc.get("recommend") or {}).get("reasons") or [])[:3]
+                          if isinstance(r, dict) and r.get("text"))
         author = next((x for x in reversed(self.entries) if x.get("step") == h.get("next")
                        and x.get("repo") == e.get("repo") and x.get("instance") == e.get("instance")), None)
         work = check.handoff_path(h["next"], self.iid, repo, at)[0] if author else None
         if work and work.is_file() and work.stat().st_mtime > path.stat().st_mtime:
-            return {"state": "runnable", "reason": f"re-review: revised after round {rnd}"}
+            nxt = f"round {rnd + 1}" + (f" of {cap}" if cap else "")
+            return {"state": "runnable", "reason": f"{nxt}: judge the revised work (round {rnd} found: {found})"
+                    if found else f"{nxt}: re-review, revised after round {rnd}"}
         if author:
-            author.update(state="runnable", reason=f"revise: {node} round {rnd} → {h.get('outcome')}")
+            author.update(state="runnable", reason=f"revise: /{node} round {rnd} → {h.get('outcome')}"
+                                                     + (f" — {found}" if found else ""))
         elif h.get("next") in (self.c.get("nodes") or {}):  # sent back across lanes (a grounding → the live PRD)
             where = (self.repos_for(h["next"], {"at": {}}) or [None])[0]
             cmd = f"/{h['next']}" + (f" {h['mode']}" if h.get("mode") else "")
@@ -768,36 +800,67 @@ def _name(e: dict) -> str:
 
 
 def render(fr: dict, full: bool = False, me: str | None = None) -> str:
-    """The NEXT box: what can run now (and where, and by whom), what is blocked or taken, the skips; the
-    steps waiting behind those are summarised in one line (all of them with full=True)."""
+    """What happens next, as plain lines a person and an agent read the same way (no box, no columns):
+    where a review loop stands; a written step that only needs its commit; the next step, who runs it and
+    why; what is blocked or taken; optional (advisory) steps; skips; what waits behind; what is done."""
     if fr.get("error"):
-        return f"NEXT — {fr['item']}: {fr['error']}"
+        return f"Next for {fr['item']}: {fr['error']}"
     fr = dict(fr, entries=[dict(e, state="runnable", reason="your claim") if e["state"] == "taken" and me and
                            e.get("by") == me else e for e in fr["entries"]])
-    lines = [f"NEXT — {fr['item']} ({fr['kind']})" + ("  ✓ complete" if fr["done"] else "")]
-    order = ["stale", "runnable", "elsewhere", "blocked", "taken", "skipped"] + (["waiting"] if full else [])
-    for st in order:
-        for e in [x for x in fr["entries"] if x["state"] == st]:
-            where = f"in {e['repo']}" if e.get("repo") else ""
-            inst = e.get("instance") or ""
-            inst = inst[len(e.get("repo", "")):].lstrip(" ·") if e.get("repo") and inst.startswith(e["repo"]) else inst
-            label = _name(e) + (f" ({inst})" if inst else "")
-            tail = {"runnable": (f"signer: {e.get('who')}" if e.get("gate") else
-                                 "an agent may run it" if e.get("driver") == "agent" else "") +
-                                (f"  {e['reason']}" if e.get("reason") else ""),
-                    "taken": f"taken by {e.get('by')} — if that session has ended (a stop releases it), free it: "
-                     f"claim.py {e.get('step')} {fr['item']} --release", "blocked": e.get("reason", ""), "elsewhere": e.get("reason", ""),
-                    "waiting": e.get("reason", ""), "skipped": e.get("reason", ""), "stale": e.get("reason", "")}[st]
-            lines.append(f"  {ICON[st]} {label:<42} {where:<18} {tail}".rstrip())
-    waiting = [x for x in fr["entries"] if x["state"] == "waiting"]
-    if waiting and not full:
-        tops = [_name(w) for w in waiting if not w.get("instance")]
-        lines.append(f"  ⏸ {len(waiting)} more wait behind these" + (f" (then {', '.join(dict.fromkeys(tops))})"
-                                                                       if tops else ""))
-    done = [x for x in fr["entries"] if x["state"] == "done"]
+    entries = fr["entries"]
+    if fr["done"]:
+        return f"Next for {fr['item']} ({fr['kind']}): nothing — the item is complete."
+    lines = [f"Next for {fr['item']} ({fr['kind']}):"]
+
+    def where(e: dict) -> str:
+        inst = e.get("instance") or ""
+        inst = inst[len(e.get("repo", "")):].lstrip(" ·") if e.get("repo") and inst.startswith(e["repo"]) else inst
+        return (f" in {e['repo']}" if e.get("repo") else "") + (f" ({inst})" if inst else "")
+
+    def what(e: dict) -> str:  # the exact command, item id included, so any runner can act on the line
+        if not (e.get("step") and e.get("command")):
+            return _name(e)
+        cmd = e["command"]
+        return cmd if fr["item"] in cmd else f"{cmd.split()[0]} {fr['item']}" + "".join(f" {w}" for w in cmd.split()[1:])
+
+    for lp in fr.get("loops") or []:
+        lines.append(f"- Loop: /{lp['node']} round {lp['round']} of {lp['cap']} → {lp['outcome'] or 'open'}"
+                     + (f"; decision packet {lp['packet']}" if lp.get("packet") else "") + ".")
+    pending = [e for e in entries if e["state"] == "uncommitted"]
+    for e in pending:
+        lines.append(f"- Commit first: {_name(e)}{where(e)} is written and its check passed — commit the papers "
+                     f"(/commit-workspace).")
+    for e in [x for x in entries if x["state"] == "stale"]:
+        lines.append(f"- Stale: {_name(e)}{where(e)} — {e.get('reason', '')}.")
+    for e in [x for x in entries if x["state"] == "runnable" and not x.get("optional")]:
+        who = (f"signed by {e.get('who')}" if e.get("gate") else "an agent may run it" if e.get("driver") == "agent"
+               else f"{e['owner']}, in person" if e.get("owner") else "")
+        lines.append(f"- {'Then run' if pending else 'Run'} {what(e)}{where(e)}" + (f" ({who})" if who else "")
+                     + (f". Why: {e['reason']}" if e.get("reason") else "") + ".")
+    for e in [x for x in entries if x["state"] == "elsewhere"]:
+        lines.append(f"- Elsewhere: {_name(e)}{where(e)} — {e.get('reason', '')}.")
+    for e in [x for x in entries if x["state"] == "blocked"]:
+        lines.append(f"- Blocked: {_name(e)}{where(e)} — {e.get('reason', '')}.")
+    for e in [x for x in entries if x["state"] == "taken"]:
+        lines.append(f"- Taken: {_name(e)}{where(e)} by {e.get('by')} — if that session has ended (a stop releases "
+                     f"it), free it: claim.py {e.get('step')} {fr['item']} --release.")
+    for e in [x for x in entries if x["state"] == "runnable" and x.get("optional")]:
+        lines.append(f"- Optional: {_name(e)}{where(e)}" + (f", signed by {e.get('who')}" if e.get("gate") else "")
+                     + f" — {e.get('reason', 'optional')}.")
+    for e in [x for x in entries if x["state"] == "skipped"]:
+        lines.append(f"- Skipped: {_name(e)}{where(e)} — {e.get('reason', '')}.")
+    waiting = [x for x in entries if x["state"] == "waiting"]
+    if waiting and full:
+        for e in waiting:
+            lines.append(f"- Waiting: {_name(e)}{where(e)}" + (f" — {e['reason']}" if e.get("reason") else "") + ".")
+    elif waiting:
+        tops = list(dict.fromkeys(_name(w) for w in waiting if not w.get("instance")))
+        lines.append(f"- Waiting: {len(waiting)} more steps" + (f", starting with {', '.join(tops[:3])}" if tops else "")
+                     + ".")
+    done = [x for x in entries if x["state"] in ("done", "uncommitted")]
     if done:
         names = [(f"/{d['step']}" if d.get("step") else f"{d.get('gate')} gate") for d in done]
-        lines.append("  ✓ done: " + ", ".join(dict.fromkeys(names)))
+        lines.append("- Done: " + ", ".join(dict.fromkeys(names)) + ".")
     return "\n".join(lines)
 
 

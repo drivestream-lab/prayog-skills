@@ -6,7 +6,7 @@ description: >-
   owner while they ran the lane, put to the owner one at a time before the
   gate. The owner confirms, picks another option, answers in their own words,
   or sends an entry back. For the person who owns the decisions, in person.
-  Use when the NEXT box names it (decision packet awaiting-owner).
+  Use when the next steps names it (decision packet awaiting-owner).
 disable-model-invocation: true
 ---
 

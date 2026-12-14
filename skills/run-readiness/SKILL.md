@@ -134,7 +134,7 @@ this skill. Declare every file read in manifest `read`.
 
 After this skill stops, the owner's turn is: answer the open blocking
 questions in chat if a blocking row is empty; resolve the decision packet
-(`owner-decides`); else revise, draft `n+1`, or promote (the NEXT box names it) — the promote decision is already taken in this run
+(`owner-decides`); else revise, draft `n+1`, or promote (the next steps names it) — the promote decision is already taken in this run
 (§ Promote question), so `/write-prd` promote has nothing left to ask. Do not
 call `/write-prd` in this turn. Do not draft or promote here.
 

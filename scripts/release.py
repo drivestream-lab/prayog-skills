@@ -15,7 +15,7 @@ Steps, in order. Each is a dry run that prints every action unless --apply:
   publish   create the release from --notes; rc: --prerelease --latest=false; Latest and main must not move
   verify    release kind, Latest and main untouched, a clean clone of the tag reports VERSION
 
-Every refusal names its fix; every run ends with a NEXT box. Exit 0 = done or
+Every refusal names its fix; every run ends with the next steps. Exit 0 = done or
 dry run clean, 1 = refused or a post-check failed, 2 = usage.
 """
 from __future__ import annotations
@@ -50,7 +50,7 @@ Full notes: CHANGELOG.md.
 
 
 class Refusal(Exception):
-    """What is wrong — and the fix. `next_cmd` goes into the NEXT box."""
+    """What is wrong — and the fix. `next_cmd` goes into the next steps."""
 
     def __init__(self, what: str, fix: str, next_cmd: str = "") -> None:
         super().__init__(f"{what} — {fix}")

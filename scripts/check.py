@@ -39,7 +39,7 @@ JSON (schema_version 1):
    findings: [{code, message}], outcome, handoff: {path, artifact} | null,
    next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines],
    frontier: the item's frontier (scripts/frontier.py) after a PASS, or null}
-  On a PASS the text ends with the NEXT box from the frontier; a step's own
+  On a PASS the text ends with the next steps from the frontier; a step's own
   skill-to-skill Next line gives way to it (a gate keeps its signing procedure).
   warnings: a rule newer than the artifact's stamp (stamp.since) — not a finding
 
