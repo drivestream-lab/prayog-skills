@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **R12 is "whole product considered", not "add surface".** The row used to PASS only with a journey, actor,
+  negative or adjacent surface the brief and outline never named. Together with R18 (discovered surface is never
+  absorbed), that forced a scope question on every full candidate and rewarded invention. Now each surface the
+  shape plainly meets (its actors, negative paths, neighbouring products, and what exists when it lands) is
+  covered, out (Won't or Later, with why) or discovered; new surface is R18's, never an R12 pass. `/write-prd`
+  says to consider the whole product, not add to it. Planted eval `surface-silent` (R12); the planted base now
+  says what happens to requests already in the desk inbox.
 - **PM support skill `strategy-red-team`** (curated wrapper of phuryn/pm-skills v2.3.0, MIT; `lanes.pm.support`).
   `/run-readiness` runs it at the red-team step when the programme mounts it, by name, never by path. The
   grilling compose path and the vshrinath/virtual-product-factory reference are removed (no LICENSE file at the

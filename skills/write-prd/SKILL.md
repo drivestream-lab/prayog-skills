@@ -90,6 +90,10 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    waves) and write an `OPQ` whose options are **cut** (not this item),
    **later** (a later phase) and **bring-in** (this phase, at that cost),
    with your recommendation; `/run-readiness` puts it to the PM.
+   **Consider the whole product, don't add to it**: each surface the shape
+   plainly meets (every actor who meets it, its negative paths, the products
+   next to it, what already exists when it lands) is covered, out (Won't or
+   Later, with why) or discovered (R12).
 6. **Write the manifest** last in the file, declaring what the prose says.
 7. **Validate**: `python3 prayog-skills/scripts/check.py write-prd {id}` (the latest candidate).
    Fix every finding in the prose **and** the manifest. Never edit only the
