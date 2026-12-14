@@ -14,6 +14,9 @@ Findings:
   missing-section            a schema section heading is absent
   bad-manifest               missing / invalid manifest, key, type or contract vocabulary
   bad-stamp-lane             the stamp does not name write-prd and its lane
+  state-without-entity       lifecycle.entity is null (no durable entity, with a why) but states or
+                             lifecycle stages are named
+  message-without-user       user_facing is false (no human-facing actor) but messages are named
   unsettled-message          a message with no text waits on an open question that does not block:
                              what a person is told is the PM's (OPQ kind user-visible, blocking)
   wrong-kind                 the stamp's kind (as triage recorded it) has no write-prd on its path:
@@ -413,7 +416,11 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             errs.append(f"undecided-state: {st['id']} ({st['name']}) is not quoted from the brief and names no "
                         f"domain-state decision")
     life = m.get("lifecycle")
-    if isinstance(life, dict):
+    if pm.no_entity(m):
+        if life.get("stages") or lists["states"]:
+            errs.append("state-without-entity: lifecycle.entity is null (the shape keeps nothing durable) but the "
+                        "PRD names states or lifecycle stages; R17 is N/A, so name the entity or drop them")
+    elif isinstance(life, dict):
         stages = life.get("stages") if isinstance(life.get("stages"), dict) else {}
         for stg in pm.vocab("lifecycle_stage"):
             row = stages.get(stg) if isinstance(stages.get(stg), dict) else {}
@@ -476,6 +483,11 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         return True
 
     oq_blocks = {o.get("id"): o.get("blocking") for o in oqs if isinstance(o, dict)}
+    if "user_facing" in m and not isinstance(m["user_facing"], bool):
+        bad("user_facing is true or false")
+    elif m.get("user_facing") is False and lists["messages"]:
+        errs.append("message-without-user: user_facing is false (no human-facing actor) but the PRD names messages; "
+                    "a system actor gets inputs and outputs, not messages — set user_facing, or drop them")
     for msg in lists["messages"]:
         if not isinstance(msg, dict) or pm.blank(msg.get("id")):
             bad(f"message {msg!r} needs an id")

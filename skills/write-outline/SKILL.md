@@ -248,7 +248,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `scope` | C12: `intent`; `in[]` (`id` `SCP-{nn}`, `what`, `settled_by`); `out[]` and `later[]` (`what`, `why`, `settled_by`); `fit` (`scope_fit`) and its `q` — asked, unless the brief names every item and the job fits (`settled_by: brief`, `fit: fits`, no `q`). `out` names at least one item; `phased` defers at least one `later` item (`missing-scope`). `budget-raised` is decided in a question that also lists C10 (`budget-grown-unasked`) |
 | `shapes[].scope`, `states[].scope`, `lifecycle.stages.*.scp` | the `SCP` ids the chosen shape, each state and each stage `in` serve (`out-of-scope-item`) |
 | `states[]` | C8: `name`, `meaning`, `mover`, `settled_by`. Not `brief` → C8 asked, or `parked` with C8 parked |
-| `lifecycle` | C9: `entity` and every `lifecycle_stage` with `scope` (`stage_scope`); `in` / `out` names its `q`; `n/a` and `out` say `why` |
+| `lifecycle` | C9: `entity` and every `lifecycle_stage` with `scope` (`stage_scope`); `in` / `out` names its `q`; `n/a` and `out` say `why`. A shape that keeps no durable entity writes `{"entity": null, "why": "…"}`: no stages, `states` is `[]`, C8 and C9 are `settled` (`state-without-entity`) |
 | `thresholds[]` | `for` is `success` / `kill` / `guardrail` (`missing-guardrail`); the kill one names its `behaviour` (`kill-without-behaviour`) |
 | `assumptions[]` | `fact`, `evidence` (`assumed` / `none`), optional `of`. Every `rests_on` fact that is not observed is here or in `parked` (`unrecorded-assumption`) |
 

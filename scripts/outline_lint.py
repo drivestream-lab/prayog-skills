@@ -33,6 +33,8 @@ Findings:
                                         later item and the job fits (settled_by: brief);
                                         and every scope item the brief does not settle
                          or the item names no answered question
+  state-without-entity   lifecycle.entity is null (no durable entity, with a why) but states
+                         or lifecycle stages are named
   missing-budget         no budget (repos and waves, each at least 1)
   unpriced-shape         a candidate shape names no repos (the catalogue repos it touches;
                          [] only for a no-build shape): the budget is priced from the shapes
@@ -278,7 +280,12 @@ def lint(path: Path) -> list[str]:
             continue
         settled(s, "C8", "domain-state", f"state {s['name']!r}")
     life = need("lifecycle", dict)
-    if life:
+    if life and pm.no_entity(m):
+        # no durable entity: no stages to decide, and no state to give a meaning or a mover (C8 / C9 settled)
+        if life.get("stages") or m.get("states"):
+            errs.append("state-without-entity: lifecycle.entity is null (the shape keeps nothing durable) but the "
+                        "outline names states or lifecycle stages; name the entity, or drop them")
+    elif life:
         if empty(life.get("entity")):
             errs.append("bad-manifest: lifecycle.entity names the primary entity (C9)")
         stages = life.get("stages") if isinstance(life.get("stages"), dict) else {}

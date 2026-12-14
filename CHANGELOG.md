@@ -36,6 +36,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   examples use `{id}`.
 - VERSION is now 3.0.0-rc.9.
 
+### Changed — N/A comes from the shape
+
+- **No durable entity.** `lifecycle: {entity: null, why}` makes the
+  lifecycle and the `STA` states N/A: there are no stages and no states
+  (`state-without-entity` in outline_lint and prd_lint).
+- **No human-facing actor.** `user_facing: false` makes `messages` empty
+  and R16 N/A (`message-without-user`). A system actor's journey is its
+  inputs and outputs, scored under R14 and R4.
+- **`na-scored-fail` (readiness_lint).** Refuses a row the shape makes N/A
+  when it is scored PASS or FAIL instead of N/A.
+
 ### Changed — the outline prices the budget before choosing a shape; one heading set
 
 - **Outline order.**

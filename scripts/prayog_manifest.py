@@ -318,6 +318,23 @@ def loop_cap(node: str) -> int:
     return int(((contract()["nodes"].get(node) or {}).get("loop") or {}).get("max-rounds") or 5)
 
 
+def no_entity(m: dict) -> bool:
+    """The shape keeps no durable entity: lifecycle.entity is null with a why (no stages, no states)."""
+    life = m.get("lifecycle")
+    return isinstance(life, dict) and "entity" in life and life["entity"] is None and not blank(life.get("why"))
+
+
+def shape_na(m: dict) -> dict[str, str]:
+    """Readiness rows the candidate's shape makes N/A, with why: no durable entity → R17 (states and
+    lifecycle); no human-facing actor (user_facing: false) → R16 (user-facing detail)."""
+    out = {}
+    if no_entity(m):
+        out["R17"] = "the shape keeps no durable entity (lifecycle.entity: null)"
+    if m.get("user_facing") is False:
+        out["R16"] = "no human-facing actor (user_facing: false)"
+    return out
+
+
 def catalog_services(meta: Path) -> set[str]:
     """The service catalogue's service repos (not the meta repo); empty without a catalogue."""
     import miniyaml

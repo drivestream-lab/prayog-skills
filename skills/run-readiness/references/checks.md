@@ -9,7 +9,12 @@ Two passes per candidate. The schema they check is `skills/write-prd/references/
    one candidate to fill gaps in another. Compare only after every candidate
    is scored.
 2. **Evidence.** Every row is `PASS` / `FAIL` / `N/A` plus **id + quote** from
-   the candidate (or "absent"). A verdict without a quote is a failed run.
+   the candidate (or "absent"). **N/A comes from the shape**, and is never a
+   FAIL: a shape with no durable entity (`lifecycle.entity: null` with why)
+   makes R17 N/A; one with no human-facing actor (`user_facing: false`) makes
+   R16 N/A (`na-scored-fail`). A system actor's journey is its inputs and
+   outputs — what it receives, what it returns or emits, and what happens
+   when an input is missing or wrong — scored under R14 and R4, not R16. A verdict without a quote is a failed run.
 3. **Same rubric, every candidate.** No ad-hoc criteria mid-run. Do not prefer
    the later, longer, or recommended file.
 4. **Handover yes = zero material FAILs** in pass 1 **and** zero Critical in

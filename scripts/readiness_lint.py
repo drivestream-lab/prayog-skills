@@ -38,6 +38,8 @@ Findings:
   over-question-cap     a readiness round asks more questions than the loop's
                         max-questions (escalation, promote and red-team-skip not
                         counted): at the cap it asks the escalation question
+  na-scored-fail        a row the candidate's shape makes N/A is scored PASS or FAIL
+                        (no durable entity: R17; user_facing false: R16)
   rival-over-budget     a large item's RIVAL names no budget smaller than the
                         candidate's (red_team.budget {repos, waves}; one repo and
                         one wave is the floor)
@@ -214,6 +216,11 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
                 if hit.get("prose_id") not in pids:
                     errs.append(f"thin-check: candidate {n} {checks} {label!r} prose_id {hit.get('prose_id')!r} is not defined")
                 any_false |= hit.get("holds") is False
+        for rid, why in pm.shape_na(cm).items():
+            got = (rows.get(rid) or {}).get("verdict") if isinstance(rows.get(rid), dict) else None
+            if got not in (None, "N/A"):
+                errs.append(f"na-scored-fail: candidate {n} {rid} is {got}; {why}, so the row is N/A — "
+                            f"score what the shape has, never what it does not")
         h1 = rows.get("H1") if isinstance(rows.get("H1"), dict) else {}
         if any_false and not (h1.get("verdict") == "FAIL" and h1.get("severity") == "critical"):
             errs.append(f"honesty-overruled: candidate {n} has an item check with holds false but H1 is {h1.get('verdict')}")
