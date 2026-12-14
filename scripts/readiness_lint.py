@@ -49,6 +49,8 @@ Findings:
                         a candidate manifest item with no per-item check
   honesty-overruled     an item check says holds: false but H1 is not a critical FAIL
   thin-check            an item check or H1 quote without a defined prose id
+  unasked-open-question a blocking open question the PM owns that no question in
+                        questions.md asks (rows passed on its default instead)
   unasked-owner-decision
                         a candidate decision its owner must make (ask: always)
                         that the owner has not made and no pending_decisions
@@ -94,7 +96,7 @@ SECTIONS = ["impact", "grounding", "questions", "eval", "manifest"]
 LINT_ROW = {                                     # prd_lint finding → the row it is evidence for
     "manifest-drift": "V5", "dangling-id": "V5", "unqualified-external-id": "V5",
     "decision-without-question": "V5", "outline-answer-lost": "V5", "borrowed-answer": "V5",
-    "bad-stamp-lane": "V5", "bad-handoff": "V5", "unasked-owner-decision": "R9",
+    "bad-stamp-lane": "V5", "bad-handoff": "V5", "unasked-owner-decision": "R9", "unasked-open-question": "R9",
     "uncovered-cap": "R2", "negative-path-gap": "R4", "exposure-undecided": "R5",
     "bad-destination": "R15", "success-is-output": "R15", "data-flow-undecided": "R7b",
     "input-undecided": "R7a", "assumption-without-confirm": "R8",
@@ -155,6 +157,7 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
 
     on_disk = sorted(int(p.stem) for p in cand_dir.glob("*.md") if p.stem.isdigit()) if cand_dir.is_dir() else []
     scored, handover_yes = [], []
+    unasked_opq: list[tuple] = []                   # (candidate, OPQ id, kind) the PM owns, blocking, never asked
     failing: dict[int, list[str]] = {}               # material / critical FAIL rows per candidate
     for c in cands:
         n = c.get("n") if isinstance(c, dict) else None
@@ -226,6 +229,13 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
             errs.append(f"honesty-overruled: candidate {n} has an item check with holds false but H1 is {h1.get('verdict')}")
         if h1 and not any(mm.group(0) in pids for mm in pm.ID.finditer(h1.get("quote") or "")):
             errs.append(f"thin-check: candidate {n} H1 quote cites no prose id of the candidate")
+
+        for o in (cm.get("ids") or {}).get("open_questions") or []:  # the PM's blocking calls are asked, not defaulted
+            if not (isinstance(o, dict) and o.get("blocking") is True):
+                continue
+            owner = (pm.decision_kind(str(o.get("kind") or "")) or {}).get("owner") or o.get("owner")
+            if owner in ("product-manager", "PM") and not re.search(rf"\b{re.escape(str(o.get('id')))}\b", qtext):
+                unasked_opq.append((n, o.get("id"), o.get("kind")))
 
         pending_here = False                        # owner decisions not yet made by the owner
         for d in cm.get("decisions") or []:
@@ -369,6 +379,12 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
         if r.isdigit():
             per_round[int(r)] = per_round.get(int(r), 0) + 1
     qcap = pm.question_cap(SKILL)
+    rnd = m.get("round") if isinstance(m.get("round"), int) else None
+    if unasked_opq and not (qcap and rnd and per_round.get(rnd, 0) >= qcap):  # at the cap the escalation asks
+        for n_, oid, kind in unasked_opq:
+            errs.append(f"unasked-open-question: candidate {n_} {oid}" + (f" ({kind})" if kind else "") + " blocks and is the PM's call, but no "
+                        f"question in questions.md asks it — ask it this round with its default recommended; a "
+                        f"row never passes on a blocking open question's default")
     for r, asked in sorted(per_round.items()):
         if qcap and asked > qcap:
             errs.append(f"over-question-cap: round {r} asked {asked} questions; a round asks at most {qcap} "

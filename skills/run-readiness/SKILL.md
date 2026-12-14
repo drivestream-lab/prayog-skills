@@ -75,8 +75,11 @@ Follow these steps in order. They are not advice.
    FAILs and Critical. Handover **yes** = zero material FAILs, zero
    Critical, and a clean lint.
 4. **Ask Q1 only** (`question-message.md` § Asking) — exactly like `/write-outline`; every FAIL or pending decision
-   that needs the PM becomes a question — but only for a fact no answered
-   outline question settled: what the outline decided is carried and scored,
+   that needs the PM becomes a question. **Every blocking `OPQ-*` the PM owns is asked this round**, its
+   default recommended — a row never passes on a blocking open question's default, and it is not left for
+   promote (`unasked-open-question`); whoever answers decides where it lands (the owner settles it, an
+   `acting` answer goes to the decision packet). Only a fact no answered
+   outline question settled is asked: what the outline decided is carried and scored,
    never asked again (checks rule 8). **Scope hammering** (§ Scope) decides
    what is asked: the outline's scope holds, discovered surface is put as
    cut / later / bring-in, a round stops at the contract's question cap, and
@@ -150,8 +153,8 @@ and never print a handoff or forge block in chat.
 Promote is the PM's decision (`decision_kinds.promote`, `ask: always`); this
 skill asks it, `/write-prd` executes it.
 
-0. Before it, every `OPQ-*` still open in the candidates is put to the PM, one
-   question each, its default recommended: the answer is a decision
+0. Before it, every `OPQ-*` still open in the candidates (the non-blocking defaults; the blocking ones
+   were asked in their round) is put to the PM, one question each, its default recommended: the answer is a decision
    `/write-prd` promote folds in and the `OPQ-*` closes there. So is every
    assumption still `open`, as an `assumption` question whose options are its
    closes with their impact (`prayog-skills/references/question-message.md`

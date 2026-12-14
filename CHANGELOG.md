@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Readiness asks the PM's blocking open questions in the round** (`unasked-open-question`, R9). A row never
+  passes on a blocking open question's default, and the question is not left for promote: an owner answer settles
+  it, an `acting` answer goes to the decision packet. Only non-blocking defaults wait for the promote question.
+- **`message-link` in prd_lint:** a message that requirement rows show must name one of them. A stale link left by
+  a revision that split or renumbered requirements is caught by the author's own check, not by a judge round.
 - **Next steps are plain, informative lines, not a box.** A person and an agent read the same output in any
   runtime: where a review loop stands (round of cap, decision packet status); "Commit first" for a written step
   whose check passed (it is finished, never re-listed as the step to run); the next step as an exact command with

@@ -17,6 +17,8 @@ Findings:
   state-without-entity       lifecycle.entity is null (no durable entity, with a why) but states or
                              lifecycle stages are named
   message-without-user       user_facing is false (no human-facing actor) but messages are named
+  message-link               a message that requirement rows show names a different requirement (a link
+                             left stale when requirements were split or renumbered)
   unsettled-message          a message with no text waits on an open question that does not block:
                              what a person is told is the PM's (OPQ kind user-visible, blocking)
   wrong-kind                 the stamp's kind (as triage recorded it) has no write-prd on its path:
@@ -488,11 +490,18 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     elif m.get("user_facing") is False and lists["messages"]:
         errs.append("message-without-user: user_facing is false (no human-facing actor) but the PRD names messages; "
                     "a system actor gets inputs and outputs, not messages — set user_facing, or drop them")
+    req_rows = {mm.group(1): line for line in (secs.get("requirements") or "").splitlines()
+                for mm in [re.match(r"\|\s*(REQ-\d+)\s*\|", line)] if mm}
     for msg in lists["messages"]:
         if not isinstance(msg, dict) or pm.blank(msg.get("id")):
             bad(f"message {msg!r} needs an id")
             continue
         ref(msg.get("req"), f"{msg['id']}.req")
+        where = [r for r, line in req_rows.items() if re.search(rf"\b{re.escape(msg['id'])}\b", line)]
+        if where and str(msg.get("req")) not in where:  # shown by requirements, but tied to another one
+            errs.append(f"message-link: {msg['id']} names {msg.get('req')}, but the requirements that show it are "
+                        f"{', '.join(where)} — tie the message to one of them (a link left stale when requirements "
+                        f"were split or renumbered)")
         if not pm.blank(msg.get("text")):
             continue
         if waits(msg, msg["id"], "user-visible"):
