@@ -34,6 +34,10 @@ A skill prompt makes behaviour concrete, so model habits have no room:
 - Closed vocabularies for every value a rule depends on (e.g. adjacent
   `effect`: `stands` / `reversed` / `reversed-in-part` / `amended` /
   `read-as` / `replaced`).
+- **The manifest is the checked copy.** Validators read the manifest only;
+  the prose says it for people and cites the ids (`SCP-01`, `STA-02`, `Q5`).
+  No field is required in prose and manifest both, and a section is required
+  under one heading (an alias is accepted in its place, never demanded too).
 - Every person-owned decision points to the question that settled it
   (`"q": "Q2"`), and every question carries the person's answer.
 - The agent declares what it read (`"read": [...]`); evals compare that with

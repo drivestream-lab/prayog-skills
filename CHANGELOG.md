@@ -36,6 +36,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   examples use `{id}`.
 - VERSION is now 3.0.0-rc.9.
 
+### Changed — the outline prices the budget before choosing a shape; one heading set
+
+- **Outline order.**
+  - Round 1: the evidence, why now, and the candidate shapes, each with the
+    repos it touches (listed, not chosen). Then the budget, priced from those
+    shapes, and the scope.
+  - Round 2: the shape choice (C1, C3), within the budget, with actors and
+    adjacent PRDs.
+  - Round 3: states and lifecycle (C8, C9), then kill, success and guardrail.
+  - C10 is rewritten to recommend a budget, not a shape.
+- **New outline_lint codes.** `unpriced-shape`: every shape names
+  `shapes[].repos` (`[]` only for a no-build shape). `shape-over-budget`: the
+  chosen shape touches more repos than the budget without a `budget-raised`
+  fit. All outline fixtures were converted (`repos` added to each shape) and
+  keep identical finding codes, checked before and after against the
+  previous commit.
+- **One heading set.** outline_lint accepts the canonical heading or its
+  alias: `job`/`problem`, `actors`/`users` and `non-goals`/`out-of-scope`
+  (`missing-section: actors (or its alias users)`). This is a relaxation:
+  both names are no longer demanded. The manifest is the checked copy, and
+  prose cites ids. No field is required in both prose and manifest
+  (prompt-architecture, write-outline for scope and states, write-prd).
+
 ### Changed — carry what the outline decided; say what happens next
 
 - **Carried, not re-judged** (checks rule 8). Rows R1, R8, R15, R17 and R18

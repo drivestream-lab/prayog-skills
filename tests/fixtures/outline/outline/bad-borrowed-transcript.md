@@ -87,6 +87,9 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       "verdict": "not-chosen",
       "jobs": [
         "re-check without retyping"
+      ],
+      "repos": [
+        "fx-web"
       ]
     },
     {
@@ -98,12 +101,16 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       ],
       "scope": [
         "SCP-01"
+      ],
+      "repos": [
+        "fx-web"
       ]
     },
     {
       "name": "no-build",
       "verdict": "not-chosen",
-      "jobs": []
+      "jobs": [],
+      "repos": []
     }
   ],
   "adjacent": [

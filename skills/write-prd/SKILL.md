@@ -234,9 +234,11 @@ the tree, do not add it; `/sign-gate` prd deletes the readiness folder.
 Every section in [references/prd-schema.md](references/prd-schema.md), in its
 order, ending with `manifest`. Depth sections (N/A with why is allowed):
 `why-now`, `success-measure`, `capabilities`, `negative-paths`, `contracts`,
-`nfr`, `assumptions`, `decisions`, `seams`. **#50 standard:** `intent`,
-`requirements`, `journeys`, `constraints`, `open-questions`. **Golden:**
-`job`, `actors`, `non-goals`. Small initiatives may use the schema's
+`nfr`, `assumptions`, `decisions`, `seams`. One heading set — the #50
+standard's `intent`, `requirements`, `journeys`, `constraints`,
+`open-questions` and the golden `job`, `actors`, `non-goals` are all in the
+schema's list, each once. The manifest is the checked copy; the prose cites
+ids (`CAP-01`, `STA-02`, `MSG-01`) for people. Small initiatives may use the schema's
 **compact form** (`form: compact`). WHAT not HOW: a control or layout from
 the brief goes to `decisions`, not REQ text.
 

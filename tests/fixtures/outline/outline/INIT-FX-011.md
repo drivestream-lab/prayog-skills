@@ -87,6 +87,9 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       "jobs": [
         "re-check without retyping",
         "count usage for another team"
+      ],
+      "repos": [
+        "fx-web"
       ]
     },
     {
@@ -99,19 +102,26 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       ],
       "scope": [
         "SCP-01"
+      ],
+      "repos": [
+        "fx-web"
       ]
     },
     {
       "name": "no-build",
       "verdict": "not-chosen",
-      "jobs": []
+      "jobs": [],
+      "repos": []
     },
     {
       "name": "re-check only",
       "jobs": [
         "re-check without retyping"
       ],
-      "verdict": "not-chosen"
+      "verdict": "not-chosen",
+      "repos": [
+        "fx-web"
+      ]
     }
   ],
   "adjacent": [

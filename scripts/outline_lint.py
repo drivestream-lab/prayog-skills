@@ -34,6 +34,10 @@ Findings:
                                         and every scope item the brief does not settle
                          or the item names no answered question
   missing-budget         no budget (repos and waves, each at least 1)
+  unpriced-shape         a candidate shape names no repos (the catalogue repos it touches;
+                         [] only for a no-build shape): the budget is priced from the shapes
+  shape-over-budget      the chosen shape touches more repos than the budget and the fit is
+                         not budget-raised
   missing-scope          no scope: an intent, in-scope items (SCP ids), at least one
                          out-of-scope item with its why, and a fit in the contract's
                          scope_fit; a phased fit defers at least one later item
@@ -73,9 +77,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 SKILL = "write-outline"
-SECTIONS = ["job", "problem", "actors", "users", "outcome", "why-now", "non-goals",
-            "out-of-scope", "adjacent", "kill-assumption", "success-measure",
-            "states", "budget", "scope", "assumptions", "challenge", "questions", "manifest"]
+# one heading set; an alias (the #50 standard's name) is accepted in place of the canonical heading
+SECTIONS = ["job", "actors", "outcome", "why-now", "non-goals", "adjacent", "kill-assumption",
+            "success-measure", "states", "budget", "scope", "assumptions", "challenge", "questions", "manifest"]
+ALIASES = {"job": "problem", "actors": "users", "non-goals": "out-of-scope"}
 CHECKS = pm.check_rows("C")
 THRESHOLD_CHECK = {"success": "C7", "kill": "C6", "guardrail": "C7"}
 BRIEF = "brief"  # settled_by: the brief says it (quoted in the prose), so nobody had to be asked
@@ -94,8 +99,8 @@ def lint(path: Path) -> list[str]:
     errs: list[str] = []
     have = pm.sections(text)
     for name in SECTIONS:
-        if name not in have:
-            errs.append(f"missing-section: {name}")
+        if name not in have and ALIASES.get(name) not in have:
+            errs.append(f"missing-section: {name}" + (f" (or its alias {ALIASES[name]})" if name in ALIASES else ""))
     errs += pm.check_stamp(pm.frontmatter(text), SKILL)
     m, why = pm.manifest(text)
     if m is None:
@@ -188,6 +193,10 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-manifest: shape {s!r} needs verdict in {pm.vocab('shape_verdict')}")
         elif not isinstance(s.get("jobs"), list) or any(j not in job_names for j in s["jobs"]):
             errs.append(f"bad-manifest: shape {s.get('name')!r} jobs must be names from `jobs`")
+        elif not isinstance(s.get("repos"), list) or any(not isinstance(r, str) or empty(r) for r in s["repos"]) \
+                or (s["jobs"] and not s["repos"]):
+            errs.append(f"unpriced-shape: shape {s.get('name')!r} names no repos (the service catalogue repos it "
+                        f"touches; [] only for no-build) — the budget (C10) is set from what each shape costs")
     if len(job_names) >= 2:
         if verdict.get("C1") != "asked":
             errs.append(f"bundle-undecided: {len(job_names)} jobs ({', '.join(job_names)}) and C1 is "
@@ -285,6 +294,13 @@ def lint(path: Path) -> list[str]:
                 must_ask("C9", "scope", f"lifecycle stage {st} is {scope}")
                 answered(row.get("q"), "C9", f"lifecycle stage {st}")
     budget = m.get("budget")
+    fit = (m.get("scope") or {}).get("fit") if isinstance(m.get("scope"), dict) else None
+    for s in shapes if isinstance(budget, dict) and isinstance(budget.get("repos"), int) else ():
+        if isinstance(s, dict) and s.get("verdict") == "chosen" and isinstance(s.get("repos"), list) \
+                and len(set(s["repos"])) > budget["repos"] and fit != "budget-raised":
+            errs.append(f"shape-over-budget: the chosen shape {s.get('name')!r} touches {len(set(s['repos']))} repos "
+                        f"against a budget of {budget['repos']}; choose within the budget, or the PM raises it "
+                        f"(fit: budget-raised, asked with C10)")
     if not isinstance(budget, dict) or not all(isinstance(budget.get(k), int) and budget[k] >= 1
                                                for k in ("repos", "waves")):
         errs.append("missing-budget: budget names repos and waves (each at least 1), the PM's answer (C10)")

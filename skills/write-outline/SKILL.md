@@ -34,8 +34,10 @@ Follow these steps in order. They are not advice.
    `prayog-skills/references/question-message.md`.
 2. **Challenge.** Run C1–C12. List every check whose must-ask trigger fires,
    and quote the brief for every check it settles. Order the questions by the
-   rounds in `references/challenge.md` (problem truth, then shape, then
-   outcome), so the shape is chosen after its facts. Group checks that one
+   rounds in `references/challenge.md` (problem truth, the candidate shapes
+   priced in repos, budget and scope; then the shape choice; then states,
+   lifecycle and outcome), so the budget is set before the shape is chosen
+   and the shape is chosen inside it. Group checks that one
    question can settle (e.g. C6 + C7 thresholds), within a round.
 3. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
    (a) **write the full body in your reply** as chat text (§ Body: heading
@@ -109,22 +111,26 @@ only copy.
 
 ### Required sections
 
-Removing any section fails the standard **with the section named**.
+One heading set. Removing a section fails **with the section named**
+(`missing-section`). Write each once, under its heading or its alias (the
+#50 standard's name), never both:
 
-**#50 standard** (must all appear): `problem`, `users`, `outcome`,
-`out-of-scope`, `success-measure`.
-
-**Golden sections** (must all appear): `job`, `actors`, `non-goals`.
-
-Overlapping meaning (include both names; do not drop one):
-
-| Golden | #50 | Treat as |
+| Heading | Alias | Holds |
 |---|---|---|
-| job | problem | the job to be done / who hurts |
-| actors | users | who can actually act |
-| non-goals | out-of-scope | load-bearing exclusions |
+| `job` | `problem` | the job to be done, who hurts and the problem's evidence |
+| `actors` | `users` | who can actually act |
+| `outcome` | — | what changes for the actor |
+| `non-goals` | `out-of-scope` | load-bearing exclusions |
+| `success-measure` | — | what is counted, and the guardrail |
 
-`outcome` and `success-measure` have no golden alias — both are required.
+**The manifest is the checked copy.** `outline_lint.py` reads the
+manifest, never the prose; the prose says it for people and cites the ids
+(`SCP-01`, a state's name, `Q5`) rather than restating every field. No field
+is required twice: the `scope` section names the intent and cites the `SCP`
+ids, the fit and the question; the `states` section names each state, its
+meaning and mover in a sentence, and the stage verdicts — the fields
+(`scope.in[].what`, `states[].settled_by`, `lifecycle.stages`) live in the
+manifest.
 
 **Challenge sections** (must all appear; from C1–C12):
 
@@ -161,37 +167,37 @@ vocabularies: `delivery-contract.yaml`. Shape:
     {"name": "<job-a>", "actor": "<actor who benefits>"}
   ],
   "shapes": [
-    {"name": "<shape-a>", "jobs": ["<job-a>"], "verdict": "not-chosen"},
-    {"name": "<shape-b>", "jobs": ["<job-a>"], "verdict": "chosen", "q": "Q1", "scope": ["SCP-01"]},
-    {"name": "no-build", "jobs": [], "verdict": "not-chosen"}
+    {"name": "<shape-a>", "jobs": ["<job-a>"], "repos": ["<repo-a>", "<repo-b>"], "verdict": "not-chosen"},
+    {"name": "<shape-b>", "jobs": ["<job-a>"], "repos": ["<repo-a>"], "verdict": "chosen", "q": "Q2", "scope": ["SCP-01"]},
+    {"name": "no-build", "jobs": [], "repos": [], "verdict": "not-chosen"}
   ],
   "adjacent": [
-    {"prd": "<other-id>", "line": "quoted line", "effect": "reversed-in-part", "q": "Q2"}
+    {"prd": "<other-id>", "line": "quoted line", "effect": "reversed-in-part", "q": "Q3"}
   ],
   "exposures": [
-    {"what": "<what someone sees or receives>", "who": "<who did not enter it>", "q": "Q3"}
+    {"what": "<what someone sees or receives>", "who": "<who did not enter it>", "q": "Q4"}
   ],
   "data_flows": [
-    {"data": "<what>", "to": "server-store", "who_can_see": "<who>", "q": "Q3"}
+    {"data": "<what>", "to": "server-store", "who_can_see": "<who>", "q": "Q4"}
   ],
   "problem": {"frequency": "<how often>", "cost": "<what each costs, to whom>", "source": "<where the numbers come from>",
               "evidence": "observed", "workaround": "<what people do today>", "settled_by": "brief"},
-  "why_now": {"trigger": "<event or date, or empty when there is none>", "settled_by": "Q5"},
-  "budget": {"repos": 2, "waves": 1, "q": "Q5"},
-  "scope": {"intent": "<one line>", "fit": "phased", "q": "Q5",
+  "why_now": {"trigger": "<event or date, or empty when there is none>", "settled_by": "Q1"},
+  "budget": {"repos": 2, "waves": 1, "q": "Q1"},
+  "scope": {"intent": "<one line>", "fit": "phased", "q": "Q1",
             "in": [{"id": "SCP-01", "what": "<item>", "settled_by": "brief"}],
-            "out": [{"what": "<item>", "why": "<why not this item>", "settled_by": "Q5"}],
-            "later": [{"what": "<item>", "why": "<why it waits>", "settled_by": "Q5"}]},
+            "out": [{"what": "<item>", "why": "<why not this item>", "settled_by": "Q1"}],
+            "later": [{"what": "<item>", "why": "<why it waits>", "settled_by": "Q1"}]},
   "states": [
-    {"name": "<state>", "meaning": "<what is true in it>", "mover": "<who moves it in and out>", "settled_by": "Q6", "scope": ["SCP-01"]}
+    {"name": "<state>", "meaning": "<what is true in it>", "mover": "<who moves it in and out>", "settled_by": "Q5", "scope": ["SCP-01"]}
   ],
   "lifecycle": {"entity": "<primary entity>", "stages": {
-    "create": {"scope": "in", "q": "Q6", "scp": ["SCP-01"]}, "change": {"scope": "out", "why": "<why>", "q": "Q6"},
-    "retire": {"scope": "n/a", "why": "<why>"}, "dependency-lost": {"scope": "in", "q": "Q6", "scp": ["SCP-01"]}}},
+    "create": {"scope": "in", "q": "Q5", "scp": ["SCP-01"]}, "change": {"scope": "out", "why": "<why>", "q": "Q5"},
+    "retire": {"scope": "n/a", "why": "<why>"}, "dependency-lost": {"scope": "in", "q": "Q5", "scp": ["SCP-01"]}}},
   "thresholds": [
-    {"for": "success", "value": "<count, threshold, window>", "q": "Q4"},
-    {"for": "kill", "value": "<threshold, window>", "behaviour": "<what the shape does wrong if it fails>", "q": "Q4"},
-    {"for": "guardrail", "value": "<what must not get worse, threshold, window>", "q": "Q4"}
+    {"for": "success", "value": "<count, threshold, window>", "q": "Q6"},
+    {"for": "kill", "value": "<threshold, window>", "behaviour": "<what the shape does wrong if it fails>", "q": "Q6"},
+    {"for": "guardrail", "value": "<what must not get worse, threshold, window>", "q": "Q6"}
   ],
   "assumptions": [
     {"fact": "<a fact a recommendation rested on>", "evidence": "assumed"}
@@ -201,14 +207,14 @@ vocabularies: `delivery-contract.yaml`. Shape:
   ],
   "challenge": {
     "C1": {"verdict": "settled"}, "C2": {"verdict": "settled"},
-    "C3": {"verdict": "asked", "q": "Q1"}, "C4": {"verdict": "asked", "q": "Q3"},
-    "C5": {"verdict": "asked", "q": "Q2"}, "C6": {"verdict": "asked", "q": "Q4"},
-    "C7": {"verdict": "asked", "q": "Q4"}, "C8": {"verdict": "asked", "q": "Q6"},
-    "C9": {"verdict": "asked", "q": "Q6"}, "C10": {"verdict": "asked", "q": "Q5"},
-    "C11": {"verdict": "settled"}, "C12": {"verdict": "asked", "q": "Q5"}
+    "C3": {"verdict": "asked", "q": "Q2"}, "C4": {"verdict": "asked", "q": "Q4"},
+    "C5": {"verdict": "asked", "q": "Q3"}, "C6": {"verdict": "asked", "q": "Q6"},
+    "C7": {"verdict": "asked", "q": "Q6"}, "C8": {"verdict": "asked", "q": "Q5"},
+    "C9": {"verdict": "asked", "q": "Q5"}, "C10": {"verdict": "asked", "q": "Q1"},
+    "C11": {"verdict": "settled"}, "C12": {"verdict": "asked", "q": "Q1"}
   },
   "questions": [
-    {"id": "Q1", "checks": ["C3"], "question": "…", "scenario": "…", "example": "…",
+    {"id": "Q2", "checks": ["C3"], "question": "…", "scenario": "…", "example": "…",
      "options": [
        {"id": "A", "text": "…", "pros": "…", "cons": "…"},
        {"id": "B", "text": "…", "pros": "…", "cons": "…"}
@@ -227,6 +233,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `read` | every file you read: `brief`, `docs/prd/*.md`, `docs/prd/<other-id>/{n}.md` (conflicts only), `config/service-catalog*.yaml` |
 | `jobs[]` | every job the brief asks for, each with the **actor** it serves. Two or more is a **bundle**: C1 is `asked` (the PM decides split or keep together) and at least one shape covers a strict subset of the jobs (`bundle-undecided`, `bundle-unsplit`) |
 | `shapes[].jobs` | the job names the shape does; `[]` for no-build |
+| `shapes[].repos` | the service-catalogue repos the shape touches, listed in round 1 to price the budget (`unpriced-shape`; `[]` only for no-build). The chosen shape fits the budget unless the fit is `budget-raised` (`shape-over-budget`) |
 | `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q` |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `q` |
 | `exposures[]` | anything the shape lets someone see or send that they did not enter; each names its `q`. `[]` when none |
