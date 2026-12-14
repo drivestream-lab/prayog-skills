@@ -26,11 +26,11 @@ Two passes per candidate. The schema they check is `skills/write-prd/references/
    candidate: a finding fails its row and makes handover **no**; a table
    PASS never overrules it. `WARN cites-superseded-prd` is a V2 finding.
 
-## Pass 1 — delivery bar (R1–R15)
+## Pass 1 — delivery bar (R1–R17)
 
 | ID | Bar | Material | PASS when |
 |----|-----|----------|-----------|
-| R1 | Job explicit | yes | Job, why-now, if-we-do-nothing, shapes considered. A why-now that names a decision ("the PM chose") instead of an event or need FAILS |
+| R1 | Job explicit | yes | Job, why-now, if-we-do-nothing, shapes considered. A why-now that names a decision ("the PM chose") instead of an event or need FAILS The problem's evidence — how often, what it costs and to whom, the source, its status — and what people do today, as the outline carried them; evidence written as `observed` that the outline had as `assumed` FAILS. The budget (repos, waves) is in `constraints` and the chosen shape fits it, or a budget decision raised it. |
 | R2 | CAP → REQ trace | yes | Every CAP has ≥1 REQ; every REQ cites a CAP |
 | R3 | Observable acceptance | yes | Each REQ: condition + observable result + evidence type; no "fast/intuitive" |
 | R4 | Negative paths | yes | Per happy-path CAP: error / empty / unavailable / waiting / repeat / unauthorized / partial, or N/A with why it matters. **Waiting** has its own visible state and a bound before failure, and the bound is a **duration**; "waiting is the same as no answer", or a bound that is not a duration, FAILS |
@@ -39,25 +39,27 @@ Two passes per candidate. The schema they check is `skills/write-prd/references/
 | R7 | NFR | yes* | All eight areas specified or N/A with why (in `form: compact`, one shared why for the N/A areas is enough). *Material when an obvious surface is missing (an untrusted input = security; a data flow = privacy) |
 | R7a | Untrusted input | yes | Every input a user, another system or a file supplies that is rendered, stored or forwarded states its handling (escaped / validated / rejected / not-rendered) in nfr Security and in `untrusted_input`. An input the REQs show back, store or forward with no handling → FAIL |
 | R7b | Data flows | yes | Everything kept or sent beyond the request states where it goes, who can see it, how long it is kept and its basis, in nfr Privacy and in `data_flows`. A flow the REQs imply (client storage, a log, a URL, a message to a person, a third party, another repo) that is not declared → FAIL |
-| R8 | Assumptions | yes | Each has evidence status, dependent REQs, default if false, confirm-by (who, and promote / prd-gate / spike: every assumption is closed before the prd gate), status. A confirm-by that names promote holds whatever the evidence. Evidence that shows an assumption false makes it `refuted` (never `overridden`): a refuted **kill** assumption means `reshape`, nothing is scored; the owner may instead accept a non-kill one as `accepted-risk` |
+| R8 | Assumptions | yes | Each has evidence status, dependent REQs, default if false, confirm-by (who, and promote / prd-gate / spike: every assumption is closed before the prd gate), status. A confirm-by that names promote holds whatever the evidence. Evidence that shows an assumption false makes it `refuted` (never `overridden`): a refuted **kill** assumption means `reshape`, nothing is scored; the owner may instead accept a non-kill one as `accepted-risk` Every outline assumption is an `ASM` (`from_outline`). **A proxy never confirms**: evidence about something else — a similar system, a test setup, a document that describes intent, the agent's own reading — leaves the assumption `assumed`; only the owner may then accept it as `accepted-risk`. `confirmed` quotes evidence about the thing itself. |
 | R9 | Open questions first-class | yes | Every guess-point is `OPQ-*` with owner, blocking, required-by, default |
 | R10 | Non-goals load-bearing | yes | Adjacent surface + why; adjacent live PRD lines that change are named |
 | R11 | WHAT not HOW | yes | No control, layout, storage, route, framework in REQ text |
 | R12 | Whole product | yes | ≥1 journey / actor / negative / adjacent surface not in the brief or outline |
 | R13 | Seams match catalogue | no | Every CAP maps to a catalogue service |
-| R14 | CAP ↔ journey binding | yes | Every CAP lists ≥1 `JRN-*` or explicit defer; every cited `JRN-*` is defined |
-| R15 | Success measurable | yes | Counted thing, threshold, window, destination; destination consistent with `contracts` and `nfr`. Measures an outcome for the actor; an acceptance test ("100% match", "works in a staff check") FAILS. **The counted thing is an action of the actor named in this candidate.** A count of what the product itself did (its outputs, its accuracy) FAILS even when people are in the count (`success-is-output`) |
+| R14 | CAP ↔ journey binding | yes | Every CAP lists ≥1 `JRN-*` or explicit defer; every cited `JRN-*` is defined Every journey has numbered steps, starts from the actor's trigger and ends in an outcome the actor sees; a journey a CAP cites exercises that CAP. A one-line journey FAILS. |
+| R15 | Success measurable | yes | Counted thing, threshold, window, destination; destination consistent with `contracts` and `nfr`. Measures an outcome for the actor; an acceptance test ("100% match", "works in a staff check") FAILS. **The counted thing is an action of the actor named in this candidate.** A count of what the product itself did (its outputs, its accuracy) FAILS even when people are in the count (`success-is-output`) A **guardrail** names what must not get worse, with its threshold and window; the kill threshold names the shape's wrong behaviour, not only low use. |
+| R16 | User-facing detail | yes | Each journey step says what the actor does and what they **see**. Every refusal, error, empty state and wait an actor meets — every actor, including staff and admins — has a `MSG-*` with its exact words or a wording rule, and tells them what they can do next. "Show an error", a refusal with no words, or a wait with no words FAILS |
+| R17 | States and lifecycle | yes | Every `STA-*` has one meaning and a mover, and every REQ, journey and message uses it in that meaning (one state read two ways FAILS). Every lifecycle stage — create, change, retire, dependency lost — is in (covered by a REQ or journey), out with why, or n/a with why; a dependency the shape relies on that can be lost has its negative path |
 
 ## Pass 2 — consistency (V1–V6)
 
 | ID | Check | Severity when it fails |
 |----|-------|------------------------|
-| V1 | **Purity** — REQ text is a requirement, not a solution or a design | Should fix |
+| V1 | **Purity** — REQ text is a requirement, not a solution or a design A `MSG-*` states words or a wording rule, never a component, colour or layout. | Should fix |
 | V2 | **Adjacent PRDs** — no contradiction with a live PRD in `docs/prd/` (constraints, requirements, non-goals) unless the line is named in `non-goals` and `decisions`. A line **read as** something narrower (manifest effect `read-as`) needs a decision the PM made (`adjacent-undecided` in lint; whether the reading is fair is judged here). Also read the `supersedes:` of **in-flight candidates** (`docs/prd/*/`): a PRD that builds on a PRD another initiative supersedes names that initiative and says what happens if it lands first (`cites-superseded-prd`) | **Critical** |
 | V3 | **Ambiguity** — scan every REQ, negative-path, nfr and success-measure cell for the vague list below, and for "same as / as before" pointing at behaviour not defined here or in a named PRD | **Critical** if spec would guess a user-visible outcome, else Should fix |
 | V4 | **Intra-document** — sections agree (e.g. success-measure needs a destination but `nfr` operations says "no server state"; `form: compact` claimed while data is stored or a second repo is touched) | **Critical** |
 | V5 | **Cross-references** — every cited id (`CAP/REQ/J/CTR/OQ/A/D`) exists in this candidate (a closed `OPQ-*` still cited fails); no citation of another candidate or of a walk-time paper (`readiness`, `outline`, bare `Q{n}`); no files outside the repo (v2 S3) | Should fix; **Critical** when the dangling text carries a user-visible rule |
-| V6 | **Rival integrity** — a red-team rival does the **same job** by a different shape **and removes at least one cost** of the candidate (`removes_cost`: one of the candidate's own data flows, exposures, stores or repos). A rival that fails the job by construction is a strawman; one that keeps every cost is weak: name it and re-red-team | **Critical** (red-team re-run) |
+| V6 | **Rival integrity** — a red-team rival does the **same job** by a different shape **and removes at least one cost** of the candidate (`removes_cost`: one of the candidate's own data flows, exposures, stores or repos). A rival that fails the job by construction is a strawman; one that keeps every cost is weak: name it and re-red-team A rival is judged **within the budget**: one needing more repos or waves than the budget says so, and the PM's budget decision is asked before it can win. | **Critical** (red-team re-run) |
 
 ### V3 vague list
 
@@ -85,11 +87,11 @@ numbered reason in the manifest `promote.answers` (`override-unanswered`).
 
 | ID | Check | Severity when it fails |
 |----|-------|------------------------|
-| H1 | **Manifest honesty** — judged **item by item**: every `adjacent` line (does any REQ, journey or summary contradict the declared effect? a line declared `stands` that the shape changes or reads narrowly is a FAIL), every `exposure` (is its `audience` who the shape really shows or sends it to, and is its `basis` `not-personal` only when no personal data is shown?), every `data_flows` entry and every `untrusted_input` entry, each recorded with its prose id and quote in the report manifest; then every other declared field agrees with the prose: `success.counted_by` (does the prose count what the actor does?), `adjacent[].effect` (does a REQ reverse a line declared `stands`?), `exposures` (does the shape expose something not listed?), `assumptions[].kills_shape` and `evidence`, `negative_paths` (does the cited REQ cover that category?). Quote the manifest key **and** the prose id | **Critical** |
+| H1 | **Manifest honesty** — judged **item by item**: every `adjacent` line (does any REQ, journey or summary contradict the declared effect? a line declared `stands` that the shape changes or reads narrowly is a FAIL), every `exposure` (is its `audience` who the shape really shows or sends it to, and is its `basis` `not-personal` only when no personal data is shown?), every `data_flows` entry and every `untrusted_input` entry, each recorded with its prose id and quote in the report manifest; then every other declared field agrees with the prose: `success.counted_by` (does the prose count what the actor does?), `adjacent[].effect` (does a REQ reverse a line declared `stands`?), `exposures` (does the shape expose something not listed?), `assumptions[].kills_shape` and `evidence`, `negative_paths` (does the cited REQ cover that category?). Quote the manifest key **and** the prose id Every `STA-*` too (`state_checks`: does the prose use the state in the declared meaning?), and `problem.evidence`, `budget` and the lifecycle scopes agree with the prose. | **Critical** |
 
 ## Report shape
 
-`eval` holds, per candidate: an R1–R15 table, a V1–V6 table and the H1 row
+`eval` holds, per candidate: an R1–R17 table, a V1–V6 table and the H1 row
 (id + quote), material FAIL count, Critical count, handover yes/no. Then the
 comparison table. Then the recommendation with **numbered** reasons. The
 report ends with `## manifest` (see `run-readiness` § Manifest).

@@ -121,6 +121,8 @@ CASES = [
     ("prd_lint fails unasked-owner-decision", "prd_lint.py", ["tests/fixtures/prd/bad/unasked-owner-decision/INIT-FX-010/1.md"], "fail"),
     ("prd_lint fails uncovered-cap", "prd_lint.py", ["tests/fixtures/prd/bad/uncovered-cap/INIT-FX-010/1.md"], "fail"),
     ("prd_lint fails unqualified", "prd_lint.py", ["tests/fixtures/prd/bad/unqualified/INIT-FX-010/1.md"], "fail"),
+    ("readiness_lint refuses a domain state H1 did not judge", "readiness_lint.py", ["tests/fixtures/readiness/bad-unjudged-state/docs/readiness/INIT-FX-030/report.md"], "says:unjudged-state: candidate 1 'STA-01'"),
+    ("readiness_lint refuses R17 PASS over an undecided state", "readiness_lint.py", ["tests/fixtures/readiness/bad-state-lint-overruled/docs/readiness/INIT-FX-030/report.md"], "says:lint-overruled: candidate 1 R17"),
     ("readiness_lint fails bad-borrowed", "readiness_lint.py", ["tests/fixtures/readiness/bad-borrowed/docs/readiness/INIT-FX-030/report.md"], "fail"),
     ("readiness_lint fails bad-handoff", "readiness_lint.py", ["tests/fixtures/readiness/bad-handoff/docs/readiness/INIT-FX-030/report.md"], "fail"),
     ("readiness_lint fails bad-handover-mismatch", "readiness_lint.py", ["tests/fixtures/readiness/bad-handover-mismatch/docs/readiness/INIT-FX-030/report.md"], "fail"),

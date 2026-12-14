@@ -24,7 +24,15 @@ RIVAL.
 ## manifest
 ```json
 {
-  "sources": [{"artifact": "prd-candidate", "repo": "fx-meta", "path": "docs/prd/INIT-FX-030/1.md", "commit": "HEAD", "status": "signed"}],
+  "sources": [
+    {
+      "artifact": "prd-candidate",
+      "repo": "fx-meta",
+      "path": "docs/prd/INIT-FX-030/1.md",
+      "commit": "HEAD",
+      "status": "signed"
+    }
+  ],
   "id": "INIT-FX-030",
   "round": 1,
   "read": [
@@ -139,6 +147,14 @@ RIVAL.
           "verdict": "PASS",
           "severity": "none",
           "quote": "H1: counted_by actor matches REQ-01; adjacent effect matches PDC-02"
+        },
+        "R16": {
+          "verdict": "PASS",
+          "quote": "R16: quoted evidence"
+        },
+        "R17": {
+          "verdict": "PASS",
+          "quote": "R17: quoted evidence"
         }
       },
       "adjacent_checks": [
@@ -166,6 +182,14 @@ RIVAL.
           "holds": true,
           "prose_id": "PDC-01",
           "quote": "PDC-01 and nfr Security: the name is shown as text"
+        }
+      ],
+      "state_checks": [
+        {
+          "id": "STA-01",
+          "holds": true,
+          "prose_id": "STA-01",
+          "quote": "STA-01 saved: the last entry this device submitted"
         }
       ]
     }

@@ -50,7 +50,7 @@ A skill prompt makes behaviour concrete, so model habits have no room:
 
 ## Judge rules (Judge)
 
-- A rubric with ids (e.g. R1–R15, V1–V6), every verdict with id + quote.
+- A rubric with ids (e.g. R1–R17, V1–V6), every verdict with id + quote.
 - **Independent context.** The judge runs in a fresh chat, session or
   sub-agent with only the artifacts — never in the conversation that
   authored them. Same-context judging grades the author's memory, not the

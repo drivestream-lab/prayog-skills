@@ -61,13 +61,14 @@ Follow these steps in order. They are not advice.
 2. **Lint.** Run `python3 prayog-skills/scripts/prd_lint.py` on every
    candidate `docs/prd/{id}/{n}.md`. Each finding is evidence for its row
    and makes that candidate's handover **no** (checks rule 8).
-3. **Score blind.** For each candidate alone: R1–R15, V1–V6 and H1 from
+3. **Score blind.** For each candidate alone: R1–R17, V1–V6 and H1 from
    `references/checks.md`, every row `PASS` / `FAIL` / `N/A` with **id +
    quote**. For H1, first judge **each item** the candidate's manifest
    declares — every `adjacent` line, every `exposure`, every `data_flows`
-   entry and every `untrusted_input` entry — against the prose: does it
-   hold? (`adjacent_checks`, `exposure_checks`, `data_checks`,
-   `input_checks`, each with the prose id and a quote).
+   entry, every `untrusted_input` entry and every domain state (`STA-*`) —
+   against the prose: does it hold? (`adjacent_checks`, `exposure_checks`,
+   `data_checks`, `input_checks`, `state_checks`, each with the prose id and
+   a quote).
    Any item that does not hold makes H1 a critical FAIL. Count material
    FAILs and Critical. Handover **yes** = zero material FAILs, zero
    Critical, and a clean lint.
@@ -284,6 +285,9 @@ counts, handover, comparison, recommendation with numbered reasons),
     "input_checks": [
       {"input": "<as the candidate names it>", "holds": true, "prose_id": "REQ-02", "quote": "…"}
     ],
+    "state_checks": [
+      {"id": "STA-01", "holds": true, "prose_id": "STA-01", "quote": "…"}
+    ],
     "pending_decisions": [
       {"n": 2, "decision": "PDC-03", "q": "Q2"}
     ]}
@@ -299,7 +303,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 
 | Key | Values and rule |
 |---|---|
-| `candidates[].rows` | every R1–R15, R7a, R7b, V1–V6, H1; `verdict` `PASS` / `FAIL` / `N/A`; non-empty `quote` |
+| `candidates[].rows` | every R1–R17, R7a, R7b, V1–V6, H1; `verdict` `PASS` / `FAIL` / `N/A`; non-empty `quote` |
 | V / H rows | `severity` `none` (PASS / N/A) or `should-fix` / `critical` (FAIL) |
 | `R7` | `material: true` when an obvious surface is missing |
 | `handover` | `yes` / `no` — must equal the rows and the lint (`handover-mismatch`, `lint-overruled`) |
@@ -307,6 +311,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 | `recommend.action` | `answer-questions` / `revise` / `draft-rival` / `promote` — must match § Next step (`wrong-next-step`) |
 | `adjacent_checks` / `exposure_checks` | one entry per candidate manifest `adjacent` line / `exposure` (matched on `prd`+`line` / `what`): `holds` true/false, a `prose_id` defined in the candidate, a `quote` (`unjudged-adjacent`, `unjudged-exposure`, `thin-check`) |
 | `data_checks` / `input_checks` | one entry per candidate `data_flows` entry (matched on `data`+`to`) / `untrusted_input` entry (matched on `input`) (`unjudged-data`, `unjudged-input`) |
+| `state_checks` | one entry per candidate `ids.states` entry (matched on `id`): is the state used in the declared meaning everywhere? (`unjudged-state`) |
 | `pending_decisions` | every candidate decision of an `ask: always` kind (contract `decision_kinds`) that its owner has not made names the readiness question that puts it to the owner (`unasked-owner-decision`); while any is pending, that candidate's handover is **no** |
 | `handoff` | `{stage: run-readiness, outcome, next}`: the outcome follows `recommend.action` (contract `handoff.readiness_outcome`: `answer-questions` → `needs-input`, `revise` → `findings`, `draft-rival` / `promote` → `pass`); `next` is the workflow target (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
 | H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
@@ -355,7 +360,7 @@ counts, handover, comparison, recommendation with numbered reasons),
    `weak-rival`, `red-team-lost`, `unnumbered-reasons`, `unanchored-reason`,
    `promote-unasked`, `override-unanswered`,
    `unjudged-adjacent`, `unjudged-exposure`, `unjudged-data`,
-   `unjudged-input`, `unasked-owner-decision`, `bad-stamp-lane`,
+   `unjudged-input`, `unjudged-state`, `unasked-owner-decision`, `bad-stamp-lane`,
    `bad-handoff`, `honesty-overruled`,
    `thin-check`, `borrowed-answer`.
 6a. **Turn discipline** — no file validator can see these; they are

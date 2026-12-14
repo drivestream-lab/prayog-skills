@@ -34,7 +34,7 @@ Findings:
   red-team-lost         a rival candidate exists but the report has no red_team
   unnumbered-reasons    recommend has no reasons, or a reason without id and text
   unanchored-reason     a reason that cites no candidate n or row id
-  unjudged-adjacent / unjudged-exposure / unjudged-data / unjudged-input
+  unjudged-adjacent / unjudged-exposure / unjudged-data / unjudged-input / unjudged-state
                         a candidate manifest item with no per-item check
   honesty-overruled     an item check says holds: false but H1 is not a critical FAIL
   thin-check            an item check or H1 quote without a defined prose id
@@ -79,6 +79,8 @@ LINT_ROW = {                                     # prd_lint finding → the row 
     "input-undecided": "R7a", "assumption-without-confirm": "R8",
     "assumption-open-at-gate": "R8", "adjacent-undecided": "V2", "missing-supersedes": "V2",
     "cites-superseded-prd": "V2", "missing-challenge": "R1",
+    "problem-lost": "R1", "missing-budget": "R1", "missing-guardrail": "R15",
+    "outline-assumption-lost": "R8", "undecided-state": "R17", "undecided-stage": "R17",
 }
 READ_SCOPE = ["docs/outline/{own}.md", "docs/prd/{own}/*.md", "docs/prd/*.md", "docs/prd/*/*.md",
               "docs/readiness/{own}/*", "config/service-catalog*.yaml"]
@@ -87,7 +89,15 @@ ITEM_CHECKS = (  # (candidate manifest list, report check list, match keys, find
     ("exposures", "exposure_checks", ("what",), "unjudged-exposure"),
     ("data_flows", "data_checks", ("data", "to"), "unjudged-data"),
     ("untrusted_input", "input_checks", ("input",), "unjudged-input"),
+    ("ids.states", "state_checks", ("id",), "unjudged-state"),
 )
+
+
+def listed(m: dict, key: str) -> list:
+    """The candidate manifest list at a dotted key ("ids.states")."""
+    for part in key.split("."):
+        m = m.get(part) if isinstance(m, dict) else None
+    return m if isinstance(m, list) else []
 
 
 def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> list[str]:
@@ -163,14 +173,13 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
             continue
         cm, _ = pm.manifest(cfile.read_text(encoding="utf-8"))
         cm = cm or {}
-        pids = {x.get("id") if isinstance(x, dict) else x
-                for k in ("caps", "reqs", "journeys", "contracts", "open_questions")
-                for x in (cm.get("ids") or {}).get(k) or []}
-        pids |= {x.get("id") for k in ("assumptions", "decisions") for x in cm.get(k) or [] if isinstance(x, dict)}
+        pids = {x.get("id") if isinstance(x, dict) else x  # every product id the candidate defines (registry)
+                for k in pm.ID_KINDS.values()
+                for x in ((cm.get("ids") or {}).get(k) or []) + (cm.get(k) if isinstance(cm.get(k), list) else [])}
         any_false = False
         for items, checks, keys, code in ITEM_CHECKS:
             have = [x for x in c.get(checks) or [] if isinstance(x, dict)]
-            for item in cm.get(items) or []:
+            for item in listed(cm, items) or []:
                 if not isinstance(item, dict):
                     continue
                 hit = next((x for x in have if all(x.get(k) == item.get(k) for k in keys)), None)

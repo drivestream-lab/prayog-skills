@@ -597,10 +597,10 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must refuse strawman-rival", errors)
     prove_reference(
         "run-readiness/references/checks.md",
-        ["R1", "R14", "R15", "V1", "V2", "V4", "V6", "Material", "Blind first", "Critical",
+        [*pm.check_rows("R", "V", "H"), "Material", "Blind first", "Critical",
          "V3 vague list", "immediately", "Either/or", "form: compact",
          "closed `OPQ-*` still cited", "another candidate", "R7a", "R7b",
-         "Waiting", "acceptance test", "is not a trigger".replace("is not a trigger", "names a decision"),
+         "Waiting", "acceptance test", "names a decision",
          "**numbered**", "**The brief is not a reason.**",
          "adjacent-undecided", "cites-superseded-prd", "in-flight candidates",
          "**Manifest honesty.**", "promote.answers", "## Pass 3 — manifest honesty (H1)",
