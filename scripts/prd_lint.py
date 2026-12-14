@@ -45,6 +45,8 @@ Findings:
   open-question-at-gate      (--gate prd) an OPQ-* still open: a signed PRD carries no open product question
   refuted-kill-assumption    the assumption the shape rests on is refuted: reshape, never forward
   uncalled-risk              an accepted-risk assumption with no callout in the PRD
+  carried-without-plan       a carried assumption without a downstream lane that checks it (carry_stage),
+                             its who, its if_false, or a callout
   uncopied-acceptance        (live) a row the owner accepted in readiness is not in the PRD's callouts
   success-is-output          success counted_by is not actor
   bad-destination            success lands_in is not a defined CTR or pm-notes
@@ -296,6 +298,16 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                                                      if isinstance(co, dict)}:
             errs.append(f"uncalled-risk: {aid} is accepted-risk; name it in callouts "
                         f"{{source: assumption, ref: {aid}, what, effect, accepted_by}} so the gate shows it")
+        if status == "carried":
+            miss = ([f"confirm_by.stage {stage!r} is not a lane that checks it ({', '.join(pm.vocab('carry_stage'))})"]
+                    if stage not in pm.vocab("carry_stage") else []) + \
+                   (["no confirm_by.who"] if pm.blank(cb.get("who")) else []) + \
+                   (["no if_false (what changes when it is false)"] if pm.blank(a.get("if_false")) else []) + \
+                   ([f"no callout {{source: assumption, ref: {aid}}}"] if aid not in
+                    {str(co.get("ref")) for co in m.get("callouts") or [] if isinstance(co, dict)} else [])
+            if miss:
+                errs.append(f"carried-without-plan: {aid} is carried past the prd gate with {'; '.join(miss)} — a "
+                            f"carried assumption names the lane that checks it, who, and what changes if it is false")
         if ev == "none" and (pm.blank(cb.get("who")) or stage not in pm.vocab("confirm_stage")):
             errs.append(f"assumption-without-confirm: {aid}")
             continue

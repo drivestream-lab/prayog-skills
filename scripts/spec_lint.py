@@ -11,6 +11,7 @@ no prd gate on its path) and the ADR files. Rules: skills/write-spec/references/
 Findings:
   bad-manifest           missing / invalid manifest, key, type or vocabulary
   missing-section        a required spec section is missing
+  carried-unsettled      an assumption the PRD carried to spec that the spec and its questions never name
   bad-stamp-lane         the stamp does not name write-spec and its lane
   prd-not-from-meta      a docs/prd/{id}.md exists inside this service repo
   ungrounded-prd         no grounding report, or it fails ground_lint, or its
@@ -233,6 +234,11 @@ def lint(path: Path) -> list[str]:
     prd = pm.grounding_snapshot(repo, own)  # the approved PRD, or the triaged intake issue (no prd gate)
     prd_secs = pm.sections(prd.read_text(encoding="utf-8")) if prd else {}
     prd_m = (pm.manifest(prd.read_text(encoding="utf-8"))[0] or {}) if prd else {}
+    sq = path.parent / "questions.md"
+    said = text + (sq.read_text(encoding="utf-8") if sq.is_file() else "")
+    errs += [f"carried-unsettled: {aid} was carried to spec by the PM lane; settle it here — decide it in the spec "
+             f"and record the close, or ask it (kind: assumption) in questions.md"
+             for aid in pm.carried_unsettled(prd_m, "spec", said)]
     in_reqs = {r["id"] for r in gm.get("reqs") or [] if r.get("verdict") == "in"}
     contracts = {c["id"] for c in gm.get("contracts") or [] if c.get("role") in ("provider", "consumer")}
     eng_items = {i["id"] for i in gm.get("items") or [] if i.get("route") == "engineering"}

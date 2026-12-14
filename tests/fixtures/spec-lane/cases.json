@@ -3015,5 +3015,169 @@
    }
   ],
   "expect": "review-not-pass"
+ },
+ {
+  "name": "ground carried-unsettled",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-01",
+      "evidence": "none",
+      "kills_shape": true,
+      "confirm_by": {
+       "who": "Platform engineer",
+       "stage": "grounding"
+      },
+      "status": "carried",
+      "status_note": "carried by the PM lane",
+      "if_false": "the field offers nothing; the shape is reopened"
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
+    "path": [
+     "callouts"
+    ],
+    "value": [
+     {
+      "source": "assumption",
+      "ref": "ASM-01",
+      "what": "browsers offer past entries — carried",
+      "effect": "checked downstream",
+      "accepted_by": "product-manager"
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-01",
+      "evidence": "none",
+      "kills_shape": true,
+      "confirm_by": {
+       "who": "Platform engineer",
+       "stage": "grounding"
+      },
+      "status": "carried",
+      "status_note": "carried by the PM lane",
+      "if_false": "the field offers nothing; the shape is reopened"
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "path": [
+     "callouts"
+    ],
+    "value": [
+     {
+      "source": "assumption",
+      "ref": "ASM-01",
+      "what": "browsers offer past entries — carried",
+      "effect": "checked downstream",
+      "accepted_by": "product-manager"
+     }
+    ]
+   }
+  ],
+  "expect": "carried-unsettled"
+ },
+ {
+  "name": "spec carried-unsettled",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-01",
+      "evidence": "none",
+      "kills_shape": true,
+      "confirm_by": {
+       "who": "Platform engineer",
+       "stage": "spec"
+      },
+      "status": "carried",
+      "status_note": "carried by the PM lane",
+      "if_false": "the field offers nothing; the shape is reopened"
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
+    "path": [
+     "callouts"
+    ],
+    "value": [
+     {
+      "source": "assumption",
+      "ref": "ASM-01",
+      "what": "browsers offer past entries — carried",
+      "effect": "checked downstream",
+      "accepted_by": "product-manager"
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-01",
+      "evidence": "none",
+      "kills_shape": true,
+      "confirm_by": {
+       "who": "Platform engineer",
+       "stage": "spec"
+      },
+      "status": "carried",
+      "status_note": "carried by the PM lane",
+      "if_false": "the field offers nothing; the shape is reopened"
+     }
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "path": [
+     "callouts"
+    ],
+    "value": [
+     {
+      "source": "assumption",
+      "ref": "ASM-01",
+      "what": "browsers offer past entries — carried",
+      "effect": "checked downstream",
+      "accepted_by": "product-manager"
+     }
+    ]
+   }
+  ],
+  "expect": "carried-unsettled"
  }
 ]

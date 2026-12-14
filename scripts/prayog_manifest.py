@@ -2366,3 +2366,11 @@ def reason_problems(m: dict, rows: tuple[str, ...]) -> list[str]:
     return [f"unanchored-reason: reason {r.get('id') if isinstance(r, dict) else r} names no rows "
             f"(rows: [{rows[0]}, …])" for r in rs
             if not (isinstance(r, dict) and r.get("text") and r.get("rows") and set(map(str, r["rows"])) <= set(rows))]
+
+
+def carried_unsettled(prd_m: dict, stage: str, text: str) -> list[str]:
+    """Assumptions the PM lane carried to this lane (status carried, confirm_by.stage) that its papers never name."""
+    return [str(a.get("id")) for a in (prd_m or {}).get("assumptions") or []
+            if isinstance(a, dict) and a.get("status") == "carried"
+            and (a.get("confirm_by") or {}).get("stage") == stage
+            and not re.search(rf"\b{re.escape(str(a.get('id')))}\b", text)]

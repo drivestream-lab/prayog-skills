@@ -467,11 +467,17 @@ manifest:
     nfr_area_value: [specified, n/a]
     counted_by: [actor, system]
     assumption_evidence: [observed, assumed, none]
-    confirm_stage: [promote, prd-gate, spike]   # every assumption is closed before the prd gate
+    # when an assumption is confirmed: before or at the prd gate, or by a downstream lane that can check it
+    # (carry_stage) — an assumption carried there is closed by that lane, never left open
+    confirm_stage: [promote, prd-gate, spike, grounding, spec]
+    carry_stage: [spike, grounding, spec]
     # confirmed: the evidence holds · overridden: the owner decided without evidence either way ·
     # refuted: the evidence shows it is false (a kill assumption refuted sends the PRD to reshape) ·
-    # accepted-risk: false or unproven, and the owner goes on knowingly (a callout of the PRD)
-    assumption_status: [open, confirmed, overridden, refuted, accepted-risk]
+    # accepted-risk: false or unproven, and the owner goes on knowingly (a callout of the PRD; a market
+    # bet only real use settles, tied to the kill threshold) ·
+    # carried: a feasibility fact a downstream lane checks (confirm_by.stage in carry_stage, its owner,
+    # if_false: what changes when it is false); a callout of the PRD, and that lane must settle it
+    assumption_status: [open, confirmed, overridden, refuted, accepted-risk, carried]
     row_verdict: [PASS, FAIL, N/A]
     severity: [none, should-fix, critical]
     red_team_verdict: [RIVAL, SKIP]

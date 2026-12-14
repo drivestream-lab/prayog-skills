@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Assumptions by when their truth can be known.** A fact knowable now is checked by whoever can check it; a
+  feasibility fact a later lane checks may be **`carried`** (a new status: `confirm_by.stage` in `carry_stage` —
+  spike, grounding, spec — with `who`, `if_false` and a callout; `carried-without-plan`), and `/ground-prd` and
+  `/write-spec` must settle what was carried to them (`carried-unsettled`); a market bet is `accepted-risk` tied to
+  the kill threshold; low-stakes ones are accepted together before promote.
 - **Readiness asks kill assumptions in the round, not at promote** (`unasked-kill-assumption`, R8). An open
   assumption that kills the shape is asked with the blocking open questions; an answer that refutes it reshapes at
   once, a confirmed or accepted one is a fold (`closes: [ASM-nn]`). A fact the code, catalogue or a contract can

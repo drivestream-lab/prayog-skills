@@ -81,9 +81,16 @@ Follow these steps in order. They are not advice.
    `acting` answer goes to the decision packet). **Every open kill assumption (`kills_shape: true`) is asked
    this round too** (`kind: assumption`, its closes as options; `unasked-kill-assumption`) — the shape rests on
    it, so refuted now is a reshape now, not after every round; one a spike confirms (`confirm_by.stage: spike`)
-   has its check planned. An assumption that is a **fact the code, catalogue or a contract can settle** is
-   asked of whoever can check it (`asked-to:`, confirmed and refuted first) whatever its evidence label. A
-   confirmed or accepted kill assumption is a fold (`closes: [ASM-nn]`); a refuted one reshapes. Only a fact no answered
+   has its check planned. **Which close fits depends on when its truth can be known:**
+   - **knowable now** (a fact the code, catalogue, a contract or the PM's data settles) — asked of whoever can
+     check it (`asked-to:`, confirmed and refuted first), whatever its evidence label; never carried;
+   - **feasibility a later lane checks** (grounding, spike, spec) — `carried` is an option: it names the lane
+     (`confirm_by.stage` in `carry_stage`), who, and `if_false` (what changes when it is false); that lane must
+     settle it (`carried-unsettled`). Recommend settling it now when it kills the shape and work before the
+     check would be lost;
+   - **a market or behaviour bet** only real use settles — `accepted-risk`, tied to the kill threshold that
+     will show it false; never "confirmed".
+   A confirmed, carried or accepted kill assumption is a fold (`closes: [ASM-nn]`); a refuted one reshapes. Only a fact no answered
    outline question settled is asked: what the outline decided is carried and scored,
    never asked again (checks rule 8). **Scope hammering** (§ Scope) decides
    what is asked: the outline's scope holds, discovered surface is put as
@@ -181,8 +188,9 @@ skill asks it, `/write-prd` executes it.
 0. Before it, every `OPQ-*` still open in the candidates (the non-blocking defaults; the blocking ones
    were asked in their round) is put to the PM, one question each, its default recommended: the answer is a decision
    `/write-prd` promote folds in and the `OPQ-*` closes there. So is every
-   assumption still `open` (the ones that do not kill the shape; kill assumptions were asked in their round),
-   as an `assumption` question whose options are its
+   assumption still `open` (the ones that do not kill the shape; kill assumptions were asked in their round) —
+   the **low-stakes, cheap-to-reverse ones together** in one question (accept all at their defaults, or go
+   through them one by one), the rest one question each — as an `assumption` question whose options are its
    closes with their impact (`prayog-skills/references/question-message.md`
    § Options are decisions). A live PRD carries no open product question and
    no open assumption (`open-question-at-gate`, `assumption-open-at-gate`).
