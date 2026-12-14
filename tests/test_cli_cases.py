@@ -195,6 +195,8 @@ CASES = [
     ("readiness_lint fails bad-unanchored-reason", "readiness_lint.py", ["tests/fixtures/readiness/bad-unanchored-reason/docs/readiness/INIT-FX-030/report.md"], "fail"),
     ("readiness_lint fails bad-unasked-owner-decision", "readiness_lint.py", ["tests/fixtures/readiness/bad-unasked-owner-decision/docs/readiness/INIT-FX-030/report.md"], "fail"),
     ("readiness_lint fails bad-unfolded", "readiness_lint.py", ["tests/fixtures/readiness/bad-unfolded/docs/readiness/INIT-FX-030/report.md"], "says:fold-missing: Q1 is answered"),
+    ("readiness_lint refuses an open kill assumption no question asks", "readiness_lint.py", ["tests/fixtures/readiness/bad-unasked-kill-assumption/docs/readiness/INIT-FX-030/report.md"], "says:unasked-kill-assumption: candidate 1 ASM-01"),
+    ("readiness_lint reshapes when an answer refutes a kill assumption", "readiness_lint.py", ["tests/fixtures/readiness/bad-kill-refuted-not-reshaped/docs/readiness/INIT-FX-030/report.md"], "says:the facts require reshape"),
     ("readiness_lint passes a plain answer moving on as a fold", "readiness_lint.py", ["tests/fixtures/readiness/good-fold/docs/readiness/INIT-FX-030/report.md"], "pass"),
     ("readiness_lint refuses a fold whose target the candidate does not define", "readiness_lint.py", ["tests/fixtures/readiness/bad-fold-target/docs/readiness/INIT-FX-030/report.md"], "says:bad-fold: Q1 fold targets REQ-09"),
     ("readiness_lint loops a root answer instead of folding it", "readiness_lint.py", ["tests/fixtures/readiness/bad-fold-root/docs/readiness/INIT-FX-030/report.md"], "says:the facts require revise n=1"),

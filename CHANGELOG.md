@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Readiness asks kill assumptions in the round, not at promote** (`unasked-kill-assumption`, R8). An open
+  assumption that kills the shape is asked with the blocking open questions; an answer that refutes it reshapes at
+  once, a confirmed or accepted one is a fold (`closes: [ASM-nn]`). A fact the code, catalogue or a contract can
+  settle is asked of whoever can check it. One a spike confirms keeps its planned check; non-kill assumptions are
+  still closed before promote.
 - **Readiness closes plain answers in the round; only reshaping answers loop.** An answer to a root kind
   (`decision_packet.roots`: scope-change, budget, shape) still sends the candidate back to `/write-prd` revise.
   Every other answer is a **fold** in the report (`folds`: question, option, exact change, target ids, new ids,

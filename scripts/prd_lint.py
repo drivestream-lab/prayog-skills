@@ -617,6 +617,8 @@ def folds_applied(path: Path, rm: dict) -> list[str]:
             for x in ((m.get("ids") or {}).get(k) or []) + (m.get(k) if isinstance(m.get(k), list) else [])}
     decided = {d.get("q") for d in m.get("decisions") or [] if isinstance(d, dict)
                and d.get("source_stage") == "readiness"}
+    still_open = {a.get("id") for a in m.get("assumptions") or [] if isinstance(a, dict) and a.get("status") == "open"} \
+        | {o.get("id") for o in (m.get("ids") or {}).get("open_questions") or [] if isinstance(o, dict)}
     errs = []
     for f in rm.get("folds") or []:
         if not isinstance(f, dict):
@@ -624,7 +626,7 @@ def folds_applied(path: Path, rm: dict) -> list[str]:
         q = f.get("q")
         miss = ([f"no decision (source_stage readiness, q {q})"] if q not in decided else []) + \
                [f"{t} is not defined" for t in f.get("targets") or [] if t not in have] + \
-               [f"{o} is still open" for o in f.get("closes") or [] if o in have]
+               [f"{o} is still open" for o in f.get("closes") or [] if o in still_open]
         if miss:
             errs.append(f"fold-unapplied: readiness folded {q} ({f.get('change')}), but the live PRD has "
                         f"{'; '.join(miss)} — apply the fold as recorded")
