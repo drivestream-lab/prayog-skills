@@ -301,11 +301,13 @@ class Frontier:
         """Each review loop this item is in (a node with a workflow loop whose paper exists): its round, the
         cap, and the decision packet's status — so the next steps says where the loop stands."""
         import check
-        out = []
+        out, seen = [], set()
         for e in self.entries:
             node = e.get("step")
-            if not node or not (self.c["nodes"].get(node) or {}).get("loop") or not e.get("repo"):
+            if not node or not (self.c["nodes"].get(node) or {}).get("loop") or not e.get("repo") \
+                    or (node, e["repo"]) in seen:
                 continue
+            seen.add((node, e["repo"]))
             repo = next((r for r in {*(x for x in [self.p.repo, self.p.meta] if x), *self.p.services}
                          if r.name == e["repo"]), None)
             path = check.handoff_path(node, self.iid, repo, {})[0] if repo else None
@@ -608,6 +610,8 @@ class Frontier:
             if finished and b.get("block") == "review" and not self.after_done(node, repo, at):
                 back = self.review_sent_back(node, repo, at, e)
                 if back:
+                    if st == "uncommitted":  # the review's own papers still need their commit, whatever comes next
+                        self.entries.append(dict(e, state="uncommitted"))
                     e.update(back)
             self.entries.append(e)
             if e["state"] not in ("done", "uncommitted"):
@@ -857,7 +861,8 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
         tops = list(dict.fromkeys(_name(w) for w in waiting if not w.get("instance")))
         lines.append(f"- Waiting: {len(waiting)} more steps" + (f", starting with {', '.join(tops[:3])}" if tops else "")
                      + ".")
-    done = [x for x in entries if x["state"] in ("done", "uncommitted")]
+    again = {x.get("step") for x in entries if x["state"] in ("runnable", "waiting", "taken", "blocked")}
+    done = [x for x in entries if x["state"] in ("done", "uncommitted") and x.get("step") not in again - {None}]
     if done:
         names = [(f"/{d['step']}" if d.get("step") else f"{d.get('gate')} gate") for d in done]
         lines.append("- Done: " + ", ".join(dict.fromkeys(names)) + ".")
