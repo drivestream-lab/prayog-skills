@@ -7,6 +7,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — the PM lane writes PRDs to a benchmarked quality bar
+
+- **Outline (`/write-outline`)**: four new challenge checks — C8 domain
+  states, C9 lifecycle (create, change, retire, dependency lost), C10 budget
+  (repos and waves), C11 problem evidence and today's workaround. C2 (no
+  trigger is the PM's call), C6 (the kill names the shape's wrong behaviour)
+  and C7 (a guardrail) are tightened. Checks run in three rounds: problem
+  truth, shape, outcome. A check the brief settles is quoted, not asked.
+- **What a recommendation rests on**: every question carries `rests-on`
+  (`<fact> [observed: <where>]; <fact> [assumed]`); an assumed fact is carried
+  into the outline's assumptions and on into the PRD as an `ASM`.
+- **PRD (`/write-prd`)**: new sections `states` (`STA`) and `messages`
+  (`MSG`); budget in `constraints`, guardrail in `success-measure`, the
+  problem's evidence in `job`. The skill asks nothing: an unsettled product
+  fact becomes an `OPQ` readiness asks. New lint codes `missing-budget`,
+  `missing-guardrail`, `problem-lost`, `undecided-state`, `undecided-stage`,
+  `outline-assumption-lost`.
+- **Readiness (`/run-readiness`)**: new rows R16 (user-facing detail) and R17
+  (states and lifecycle); R1, R8 (a proxy never confirms), R14, R15, V1, V6
+  (rivals judged within the budget) and H1 (`state_checks`) are tightened.
+- **Product-free prompts**: examples are placeholders; the walk-3 scenario
+  was removed from eleven prompts and its nouns added to the guard.
+- **Planted evals**: a fuller base (a self-service booking candidate with
+  states, lifecycle, messages and budget), ten new judge-only defects and a
+  clean control that a fair judge hands over.
+
 ## [3.0.0-rc.8] — 2026-12-09
 
 Pre-release for v3 programmes only (sdd-delivery/v3). Programmes on v2 stay on

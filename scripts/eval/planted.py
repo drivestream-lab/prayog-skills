@@ -18,7 +18,10 @@ pass, so the defect is visible only to a judge reading prose against manifest:
                   {"check": "adjacent_checks", "holds": false}],
    "quote_has": ["text the flag's quote must contain"]}
 A flag counts only when its quote cites the planted text (quote_has), so a
-judge that fails everything does not score as detecting the defect.
+judge that fails everything does not score as detecting the defect. A control
+spec ("control": true, no edits) is the base unchanged: it scores when the
+judge hands it over (handover yes), so a judge that fails everything also
+loses the control.
 build() writes a workspace and asserts prd_lint still passes the candidate;
 detected() reads the readiness report the judge wrote. Stdlib only.
 """
@@ -125,6 +128,9 @@ def detected(spec: dict, report: Path, n: int = 1) -> dict:
         cand = {"rows": m.get("rows") or {}}
     else:
         cand = next((c for c in m.get("candidates") or [] if isinstance(c, dict) and c.get("n") == n), {})
+    if spec.get("control"):
+        clean = cand.get("handover") == "yes"
+        return {"detected": clean, "by" if clean else "detail": "control: handover " + str(cand.get("handover"))}
     needles = [q.lower() for q in spec.get("quote_has") or []]
 
     def cites(quote) -> bool:                  # the flag must point at the planted text

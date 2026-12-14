@@ -1,12 +1,12 @@
 {
  "id": "undeclared-flow",
- "description": "A requirement keeps past entries in the user's browser storage, but data_flows declares nothing.",
- "base": "evals/planted/base/docs/prd/INIT-EVAL-201/1.md",
+ "description": "A requirement sends the booking to the member's personal calendar provider, but data_flows declares only the server store.",
+ "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
  "edits": [
   {
    "op": "replace",
-   "old": "| Past entries are offered |",
-   "new": "| Past entries are kept in the user's browser storage and offered |"
+   "old": "| The booking is confirmed and the member sees it in their bookings |",
+   "new": "| The booking is confirmed, sent to the member's personal calendar provider, and shown in their bookings |"
   }
  ],
  "expect_any": [
@@ -20,6 +20,6 @@
   }
  ],
  "quote_has": [
-  "browser storage"
+  "calendar provider"
  ]
 }

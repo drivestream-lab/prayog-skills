@@ -49,3 +49,21 @@ card issuer
 payment hold
 order status
 acme
+# walk 4 (ride allocation)
+ride-hailing
+ride hailing
+rider
+riders
+trip
+trips
+fare
+fares
+surge
+pickup
+pick-up
+vehicle
+vehicles
+ride allocation
+ride request
+dispatcher
+dispatchers

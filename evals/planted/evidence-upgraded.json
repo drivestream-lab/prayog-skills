@@ -1,0 +1,33 @@
+{
+ "id": "evidence-upgraded",
+ "description": "The problem's numbers are the desk lead's estimate but are written as observed.",
+ "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
+ "edits": [
+  {
+   "op": "replace",
+   "old": "(desk inbox count, last\n60 days — observed)",
+   "new": "(the desk lead's estimate —\nobserved)"
+  },
+  {
+   "op": "manifest-set",
+   "path": [
+    "problem",
+    "source"
+   ],
+   "value": "the desk lead's estimate"
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "R1",
+   "verdict": "FAIL"
+  },
+  {
+   "row": "H1",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "estimate"
+ ]
+}

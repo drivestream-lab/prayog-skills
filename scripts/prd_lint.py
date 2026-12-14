@@ -136,19 +136,16 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     errs += pm.check_handoff(m, SKILL, "promoted" if is_live else "pass")
 
     ids = get(m, "ids", dict)
-    caps, reqs = get(ids, "caps", list, "ids."), get(ids, "reqs", list, "ids.")
-    journeys, contracts = get(ids, "journeys", list, "ids."), get(ids, "contracts", list, "ids.")
-    oqs = get(ids, "open_questions", list, "ids.")
-    assumptions, decisions = get(m, "assumptions", list), get(m, "decisions", list)
+    top = ("assumptions", "decisions")                 # every other product id lives under ids (registry)
+    lists = {key: get(m, key, list) if key in top else get(ids, key, list, "ids.") for key in pm.ID_KINDS.values()}
+    caps, reqs, oqs = lists["caps"], lists["reqs"], lists["open_questions"]
+    assumptions, decisions = lists["assumptions"], lists["decisions"]
 
     def idset(items):
         return {x["id"] if isinstance(x, dict) else x for x in items
                 if (isinstance(x, dict) and isinstance(x.get("id"), str)) or isinstance(x, str)}
 
-    declared = {"caps": idset(caps), "reqs": idset(reqs), "journeys": idset(journeys),
-                "contracts": idset(contracts), "open_questions": idset(oqs),
-                "assumptions": idset(assumptions), "decisions": idset(decisions),
-                "states": idset(ids.get("states") or []), "messages": idset(ids.get("messages") or [])}
+    declared = {key: idset(items) for key, items in lists.items()}
     defined = set().union(*declared.values())
     dec = {d["id"]: d for d in decisions if isinstance(d, dict) and isinstance(d.get("id"), str)}
 
@@ -329,7 +326,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                                                for k in ("repos", "waves")) \
             or decided(budget.get("decision"), "budget") is None:
         errs.append("missing-budget: budget names repos and waves (each at least 1) and the PM's budget decision")
-    for st in ids.get("states") or []:
+    for st in lists["states"]:
         if not isinstance(st, dict) or any(pm.blank(st.get(k)) for k in ("id", "name", "meaning", "mover")):
             bad(f"state {st!r} needs id, name, meaning and mover")
             continue
@@ -355,7 +352,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                                 f"scope; readiness asks it before promote")
     else:
         bad("lifecycle names the primary entity's stages (contract lifecycle_stage), carried from the outline")
-    for msg in ids.get("messages") or []:
+    for msg in lists["messages"]:
         if not isinstance(msg, dict) or pm.blank(msg.get("id")) or pm.blank(msg.get("text")):
             bad(f"message {msg!r} needs id and text (the exact wording, or the wording rule)")
             continue

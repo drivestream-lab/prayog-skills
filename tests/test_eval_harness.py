@@ -166,6 +166,16 @@ class PlantedTest(unittest.TestCase):
             self.assertFalse(planted.detected(spec, report)["detected"])
 
 
+    def test_control_scores_only_a_handover(self) -> None:
+        spec = {"control": True, "expect_any": []}
+        with tempfile.TemporaryDirectory() as d:
+            report = Path(d) / "report.md"
+            for handover, want in (("yes", True), ("no", False)):
+                report.write_text("## manifest\n```json\n" + json.dumps(
+                    {"candidates": [{"n": 1, "handover": handover, "rows": {}}]}) + "\n```\n", encoding="utf-8")
+                self.assertIs(planted.detected(spec, report)["detected"], want)
+
+
 class ItemIdTest(unittest.TestCase):
     def test_candidate_takes_its_folder_id(self) -> None:
         self.assertEqual(pm.initiative_of(Path("docs/prd/demo-item-a1b2/1.md"))[1], "demo-item-a1b2")
