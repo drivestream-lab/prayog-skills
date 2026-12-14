@@ -8,10 +8,12 @@
 - recommendation: B — a bound the visitor can see beats an undefined end.
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: No bound.
-  - B: 10 seconds then failure
-    - pros: one shared bound
-    - cons: a slow success shows as failure
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | No bound. |  |  |
+| **B** | 10 seconds then failure | one shared bound | a slow success shows as failure |
+
 - raiser: product-manager
 - blocks: true
 - kind: scope

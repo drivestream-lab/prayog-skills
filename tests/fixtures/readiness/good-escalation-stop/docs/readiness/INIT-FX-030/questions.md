@@ -8,12 +8,12 @@
 - recommendation: B — a bound the visitor can see beats an undefined end.
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: No bound
-    - pros: simple
-    - cons: spec invents the end
-  - B: 10 seconds then failure
-    - pros: one shared bound
-    - cons: a slow success shows as failure
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | No bound | simple | spec invents the end |
+| **B** | 10 seconds then failure | one shared bound | a slow success shows as failure |
+
 - raiser: product-manager
 - blocks: true
 - kind: scope
@@ -29,18 +29,14 @@
 - recommendation: D — stop and split: four rounds have not produced a rival that removes REQ-02's cost.
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: Accept candidate 1 with its rows recorded as risks
-    - pros: moves on
-    - cons: no red team
-  - B: Extend by one round
-    - pros: one more rival
-    - cons: four rounds produced none
-  - C: Reshape the outline
-    - pros: a different starting point
-    - cons: restarts the walk
-  - D: Stop and split
-    - pros: honest scope
-    - cons: the item stalls for now
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Accept candidate 1 with its rows recorded as risks | moves on | no red team |
+| **B** | Extend by one round | one more rival | four rounds produced none |
+| **C** | Reshape the outline | a different starting point | restarts the walk |
+| **D** | Stop and split | honest scope | the item stalls for now |
+
 - raiser: product-manager
 - blocks: true
 - kind: prd-escalation

@@ -155,6 +155,10 @@ RIVAL.
         "R17": {
           "verdict": "PASS",
           "quote": "R17: quoted evidence"
+        },
+        "R18": {
+          "verdict": "PASS",
+          "quote": "R18: quoted evidence"
         }
       },
       "adjacent_checks": [
@@ -307,6 +311,10 @@ RIVAL.
         "R17": {
           "verdict": "PASS",
           "quote": "R17: quoted evidence"
+        },
+        "R18": {
+          "verdict": "PASS",
+          "quote": "R18: quoted evidence"
         }
       },
       "adjacent_checks": [
@@ -351,7 +359,11 @@ RIVAL.
     "rival_shape": "x",
     "same_job": true,
     "assumption": "y",
-    "removes_cost": "z"
+    "removes_cost": "z",
+    "budget": {
+      "repos": 1,
+      "waves": 1
+    }
   },
   "recommend": {
     "action": "promote",

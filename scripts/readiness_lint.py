@@ -32,6 +32,15 @@ Findings:
                         or assumption
   weak-rival            a RIVAL that names no cost of the candidate it removes
   red-team-lost         a rival candidate exists but the report has no red_team
+  rival-required        a large item (3+ repos, more than one wave, a kill assumption
+                        not observed, or scope brought in after the outline) whose red
+                        team was skipped: the PM may not skip the rival
+  rival-over-budget     a large item's RIVAL names no budget smaller than the
+                        candidate's (red_team.budget {repos, waves}; one repo and
+                        one wave is the floor)
+  rounds-not-shrinking  a readiness round asks as many questions as the one before
+                        (or more) and no escalation was asked: the scope is growing,
+                        not converging — escalate, cut to what is ready
   unnumbered-reasons    recommend has no reasons, or a reason without id and text
   unanchored-reason     a reason that cites no candidate n or row id
   unjudged-adjacent / unjudged-exposure / unjudged-data / unjudged-input / unjudged-state
@@ -81,7 +90,10 @@ LINT_ROW = {                                     # prd_lint finding → the row 
     "cites-superseded-prd": "V2", "missing-challenge": "R1",
     "problem-lost": "R1", "missing-budget": "R1", "missing-guardrail": "R15",
     "outline-assumption-lost": "R8", "undecided-state": "R17", "undecided-stage": "R17",
+    "missing-scope": "R18", "scope-lost": "R18", "scope-grew": "R18", "in-scope-only": "R18",
+    "repos-beyond-budget-without-bring-in": "R18", "undecided-scope": "R18",
 }
+NOT_A_ROUND_QUESTION = ("promote", "red-team-skip")  # and every escalation kind: the way out, not the work
 READ_SCOPE = ["docs/outline/{own}.md", "docs/prd/{own}/*.md", "docs/prd/*.md", "docs/prd/*/*.md",
               "docs/readiness/{own}/*", "config/service-catalog*.yaml"]
 ITEM_CHECKS = (  # (candidate manifest list, report check list, match keys, finding)
@@ -258,6 +270,29 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
                 errs.append("weak-rival: a RIVAL names which cost of the candidate it removes (removes_cost)")
         elif not skip:
             errs.append("bad-manifest: SKIP needs red_team_skip {q, why} with q an answered question in questions.md")
+    lsc = (lm or {}).get("scope") if isinstance((lm or {}).get("scope"), dict) else {}
+    lbud = (lm or {}).get("budget") if isinstance((lm or {}).get("budget"), dict) else {}
+    large = [why for why, yes in (
+        (f"{len(lsc.get('repos') or [])} repos", len(lsc.get("repos") or []) >= 3),
+        (f"{lbud.get('waves')} waves", isinstance(lbud.get("waves"), int) and lbud["waves"] > 1),
+        ("a kill assumption not observed", any(isinstance(a, dict) and a.get("kills_shape") is True
+                                               and a.get("evidence") != "observed"
+                                               for a in (lm or {}).get("assumptions") or [])),
+        ("scope brought in after the outline", any(isinstance(i, dict) and i.get("decision")
+                                                   for i in lsc.get("in") or [])
+         or any(isinstance(d, dict) and d.get("choice") == "bring-in" for d in lsc.get("discovered") or [])),
+    ) if yes]
+    if large and skip:
+        errs.append(f"rival-required: candidate {latest} is large ({', '.join(large)}); the red team is not "
+                    f"skippable — draft a rival within a smaller budget")
+    if large and rt and rt.get("verdict") == "RIVAL":
+        rb = rt.get("budget") if isinstance(rt.get("budget"), dict) else {}
+        cr, cw = len(lsc.get("repos") or []), lbud.get("waves")
+        if not (isinstance(rb.get("repos"), int) and isinstance(rb.get("waves"), int) and isinstance(cw, int)
+                and rb["repos"] <= cr and rb["waves"] <= cw
+                and (rb["repos"] < cr or rb["waves"] < cw or (cr, cw) == (1, 1))):  # 1 repo / 1 wave is the floor
+            errs.append(f"rival-over-budget: candidate {latest} is large ({', '.join(large)}); the rival names a "
+                        f"smaller budget (red_team.budget {{repos, waves}} below {cr} repos / {cw} waves)")
     if len(scored if post_promote else on_disk) >= 2 and rt is None:
         errs.append("red-team-lost: a rival candidate exists but red_team is null; keep the red team once run")
 
@@ -287,6 +322,19 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
                                         open_critical=failing.get(target, []) if isinstance(target, int) else [],
                                         node=SKILL)
     errs += eerrs
+    per_round: dict[int, int] = {}
+    for q in qblocks:
+        kind = q["fields"].get("kind", "")
+        if kind in NOT_A_ROUND_QUESTION or (pm.decision_kind(kind) or {}).get("escalation"):
+            continue
+        r = q["fields"].get("round", "")
+        if r.isdigit():
+            per_round[int(r)] = per_round.get(int(r), 0) + 1
+    if isinstance(rnd, int) and rnd >= 2 and per_round.get(rnd - 1) \
+            and per_round.get(rnd, 0) >= per_round[rnd - 1] and not m.get("escalation"):
+        errs.append(f"rounds-not-shrinking: round {rnd} asked {per_round.get(rnd, 0)} questions, round {rnd - 1} "
+                    f"asked {per_round[rnd - 1]}; after round 1 the scope is frozen — put discovered surface to "
+                    f"the PM as cut / later / bring-in, and ask the escalation question rather than loop")
     if choice:
         need = {"accept": ("promote", None), "extend": need, "upstream": ("reshape", None),
                 "stop": ("stop", None)}[choice]

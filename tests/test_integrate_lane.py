@@ -60,12 +60,12 @@ QUESTION = """
 - recommendation: A — change the spec, so the signed scope stays true for every later task.
 - rests-on: the signed spec names this scope [observed: the spec]
 - options:
-  - A: Reopen the spec lane
-    - pros: the spec stays true
-    - cons: one more spec round
-  - B: Patch it in the code only
-    - pros: fast
-    - cons: the spec and the code disagree
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Reopen the spec lane | the spec stays true | one more spec round |
+| **B** | Patch it in the code only | fast | the spec and the code disagree |
+
 - raiser: software-engineer
 - blocks: true
 - kind: spec-change

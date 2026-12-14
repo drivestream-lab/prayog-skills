@@ -622,27 +622,37 @@ def table_ids(text: str) -> set[str]:
 
 # --- questions log ----------------------------------------------------------
 
+OPTION_COLS = ("text", "pros", "cons")  # the persisted options table; an assumption question adds `closes`
+
+
+def options_table(options: list[dict]) -> str:
+    """The question log's options: one markdown table row per option (`| **A** | text | pros | cons |`), with a
+    `closes` column when any option closes an assumption. Cells hold no `|` (ask.py flattens them)."""
+    cols = OPTION_COLS + (("closes",) if any(o.get("closes") for o in options) else ())
+    head = "| option | " + " | ".join(cols) + " |\n|" + "---|" * (len(cols) + 1)
+    rows = "\n".join(f"| **{o['id']}** | " + " | ".join(str(o.get(c) or "") for c in cols) + " |" for o in options)
+    return f"{head}\n{rows}"
+
+
+OPTION_ROW = re.compile(r"^\|\s*\*\*([A-E])\*\*\s*\|(.*)\|\s*$", re.M)
+OPTION_HEAD = re.compile(r"^\|\s*option\s*\|(.*)\|\s*$", re.M)
+
+
 def question_blocks(text: str) -> list[dict]:
-    """`## Q{n}` blocks → [{id, fields, options, body}]."""
+    """`## Q{n}` blocks → [{id, fields, options, option_parts, body}]; options from the block's options table."""
     out = []
     for m in re.finditer(r"^##\s+(Q\d+)\b.*?$(.*?)(?=^##\s+Q\d+\b|\Z)", text, re.M | re.S):
         b = m.group(2)
         fields = {f.group(1).lower(): f.group(2).strip()
                   for f in re.finditer(r"^-[ \t]*([a-z_-]+):[ \t]*(.*)$", b, re.M)}
+        head = OPTION_HEAD.search(b)
+        cols = [c.strip().lower() for c in head.group(1).split("|")] if head else list(OPTION_COLS)
         options: dict[str, str] = {}
         parts: dict[str, dict[str, str]] = {}
-        cur = None
-        for line in b.splitlines():  # `  - A: text` then its own `    - pros: …` / `    - cons: …` lines
-            o = re.match(r"^[ \t]{1,3}-[ \t]*([A-E]):[ \t]*(.*)$", line)
-            if o:
-                cur = o.group(1)
-                options[cur], parts[cur] = o.group(2).strip(), {}
-                continue
-            f = re.match(r"^[ \t]{4,}-[ \t]*(pros|cons|closes):[ \t]*(.*)$", line)
-            if f and cur:
-                parts[cur][f.group(1)] = f.group(2).strip()
-            elif not line.startswith(" "):
-                cur = None
+        for r in OPTION_ROW.finditer(b):
+            cells = dict(zip(cols, (c.strip() for c in r.group(2).split("|"))))
+            options[r.group(1)] = cells.get("text", "")
+            parts[r.group(1)] = {k: v for k, v in cells.items() if k != "text" and v}
         out.append({"id": m.group(1), "fields": fields, "options": options, "option_parts": parts, "body": b})
     return out
 

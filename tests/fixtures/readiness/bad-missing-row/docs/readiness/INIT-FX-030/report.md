@@ -150,6 +150,10 @@ RIVAL.
         "R17": {
           "verdict": "PASS",
           "quote": "R17: quoted evidence"
+        },
+        "R18": {
+          "verdict": "PASS",
+          "quote": "R18: quoted evidence"
         }
       },
       "adjacent_checks": [
@@ -194,7 +198,11 @@ RIVAL.
     "rival_shape": "site-owned opt-in recent list",
     "same_job": true,
     "assumption": "visitors notice the browser list",
-    "removes_cost": "device storage: the site keeps nothing on the device"
+    "removes_cost": "device storage: the site keeps nothing on the device",
+    "budget": {
+      "repos": 1,
+      "waves": 1
+    }
   },
   "recommend": {
     "action": "draft-rival",

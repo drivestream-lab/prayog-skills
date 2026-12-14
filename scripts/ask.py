@@ -201,9 +201,8 @@ def option_closes(q: dict) -> dict[str, str]:
 
 def persisted(q: dict, n: int) -> str:
     closes = option_closes(q)
-    opts = "\n".join(f"  - {o['id']}: {cell(o['text'])}\n    - pros: {cell(o['pros'])}\n    - cons: {cell(o['cons'])}"
-                     + (f"\n    - closes: {closes[o['id']]}" if o["id"] in closes else "")
-                     for o in q["options"])
+    opts = pm.options_table([{"id": o["id"], "text": cell(o["text"]), "pros": cell(o["pros"]), "cons": cell(o["cons"]),
+                              "closes": closes.get(o["id"], "")} for o in q["options"]])
     blocks = str(q["blocks"]).strip() if pm.names_dependency(q) \
         else "true" if str(q["blocks"]).lower() == "true" else "false"
     by = f"- answered-by: {q['answered-by']}\n" if q.get("answered-by") else ""
@@ -216,7 +215,9 @@ def persisted(q: dict, n: int) -> str:
 - recommendation: {q['recommendation']} — {cell(q['why'])}
 - rests-on: {cell(q['rests-on'])}
 - options:
+
 {opts}
+
 - raiser: {q['raiser']}
 - blocks: {blocks}
 - kind: {q['kind']}

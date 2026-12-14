@@ -51,7 +51,7 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 | Rows | Name | Skill |
 |---|---|---|
 | C1–C12 | outline challenge check | `/write-outline` |
-| R1–R17 | readiness row | `/run-readiness` |
+| R1–R18 | readiness row | `/run-readiness` |
 | V1–V6 | readiness verification row | `/run-readiness` |
 | H1–H1 | readiness honesty row | `/run-readiness` |
 | G1–G7 | grounding check | `/ground-prd` |

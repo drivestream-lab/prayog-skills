@@ -42,12 +42,12 @@ ESCALATION = """
 - recommendation: A — reopen the spec lane, so the signed scope stays true.
 - rests-on: the signed spec names this scope [observed: the spec]
 - options:
-  - A: Reopen the spec lane
-    - pros: the spec stays true
-    - cons: one more spec round
-  - B: Keep it as built
-    - pros: no change
-    - cons: archived names show
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Reopen the spec lane | the spec stays true | one more spec round |
+| **B** | Keep it as built | no change | archived names show |
+
 - raiser: software-engineer
 - blocks: true
 - kind: spec-change

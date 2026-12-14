@@ -8,12 +8,12 @@
 - recommendation: A — the reason under the field, so the visitor can correct it.
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: Show the reason under the field
-    - pros: the visitor can act
-    - cons: one more message to maintain
-  - B: Show a generic failure
-    - pros: no new copy
-    - cons: the visitor cannot tell what to fix
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Show the reason under the field | the visitor can act | one more message to maintain |
+| **B** | Show a generic failure | no new copy | the visitor cannot tell what to fix |
+
 - raiser: tech-lead
 - blocks: true
 - kind: scope
@@ -29,12 +29,12 @@
 - recommendation: A — keep the PRD default of 90 days; nothing in this repo argues for a different period.
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: Keep 90 days
-    - pros: the PRD's default, no new decision
-    - cons: none for this repo
-  - B: Keep 30 days
-    - pros: less data held
-    - cons: departs from the PRD and needs a revise-live
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Keep 90 days | the PRD's default, no new decision | none for this repo |
+| **B** | Keep 30 days | less data held | departs from the PRD and needs a revise-live |
+
 - raiser: tech-lead
 - blocks: false
 - kind: scope

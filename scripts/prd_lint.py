@@ -54,6 +54,8 @@ Findings:
   repos-beyond-budget-without-bring-in
                              the phase touches more repos than the budget plus the surface the
                              PM brought in, or a contract names a repo outside scope.repos
+  scope-grew                 a candidate's in-scope item the outline does not have, with no
+                             scope-change decision bringing it in
   undecided-scope            a discovered surface with no choice (cut / later / bring-in), or
                              with no scope-change decision (a candidate may name the
                              open question readiness asks instead)
@@ -433,6 +435,13 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             if pscope is not None and lost:
                 errs.append(f"scope-lost: the outline's scope {', '.join(lost)} is not carried (scope.in by SCP id, "
                             f"scope.later by what, word for word)")
+            outline_scp = {i.get("id") for i in osc.get("in") or [] if isinstance(i, dict)}
+            for it in (pscope or {}).get("in") or []:
+                if isinstance(it, dict) and it.get("id") not in outline_scp \
+                        and decided(it.get("decision"), "scope-change") is None:
+                    errs.append(f"scope-grew: {it.get('id')} ({it.get('what')!r}) is not in the outline's scope and "
+                                f"names no scope-change decision; discovered surface is put to the PM (cut, later, "
+                                f"bring-in), never absorbed")
             carried_asm = {str(a.get("from_outline")) for a in assumptions if isinstance(a, dict)}
             for oa in (om or {}).get("assumptions") or []:
                 fact = oa.get("fact") if isinstance(oa, dict) else None

@@ -155,6 +155,10 @@ RIVAL.
         "R17": {
           "verdict": "PASS",
           "quote": "R17: quoted evidence"
+        },
+        "R18": {
+          "verdict": "PASS",
+          "quote": "R18: quoted evidence"
         }
       },
       "adjacent_checks": [

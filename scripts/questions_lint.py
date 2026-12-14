@@ -33,6 +33,10 @@ Findings:
                        (answered-by: owner)
   not-a-close          an `assumption` question option that is not a close
                        (confirmed, refuted, accepted-risk, overridden)
+  no-confirm-option    an `assumption` question on a checkable fact (meta evidence:
+                       none) without both a confirmed and a refuted option
+  unrouted-check       the same question names no `asked-to` (who checks the fact:
+                       the ASM's confirm_by.who)
   bad-numbering        `Q{n} of {total}` headings: ids not in order, a total
                        below its id, totals that differ inside one round or
                        shrink, or a final total below the number of questions
@@ -130,7 +134,7 @@ def lint(path: Path) -> list[str]:
         parts = q.get("option_parts") or {}
         for o in opts:
             if not ((parts.get(o) or {}).get("pros") and (parts.get(o) or {}).get("cons")):
-                errs.append(f"thin-option: {qid} option {o} lacks its pros and cons (`    - pros:` / `    - cons:`)")
+                errs.append(f"thin-option: {qid} option {o} lacks its pros and cons (the options table's pros and cons cells)")
         rec = fields.get("recommendation", "")
         m = re.match(r"^([A-E])\b\s*[—\-:]?\s*(.*)$", rec)
         if rec and not m:
@@ -143,6 +147,19 @@ def lint(path: Path) -> list[str]:
             errs += [f"{e} ({qid})" for e in pm.rests_on(fields["rests-on"])[1]]
         if fields.get("kind") == "assumption":  # each option decides how the assumption closes, never "keep it open"
             closes = set(pm.vocab("assumption_status")) - {"open"}
+            ev = fields.get("evidence")
+            if ev not in pm.vocab("assumption_evidence"):
+                errs.append(f"bad-field: {qid} is an assumption question; meta `evidence:` is the ASM's evidence "
+                            f"({', '.join(pm.vocab('assumption_evidence'))})")
+            elif ev == "none":  # a checkable fact: whoever can check it answers, and it can come back either way
+                offered = {(parts.get(o) or {}).get("closes") for o in opts}
+                if not {"confirmed", "refuted"} <= offered:
+                    errs.append(f"no-confirm-option: {qid} closes a checkable fact (evidence none) without both a "
+                                f"confirmed and a refuted option; checking it is the first choice, accepting the "
+                                f"risk the last")
+                if pm.blank(fields.get("asked-to")):
+                    errs.append(f"unrouted-check: {qid} closes a checkable fact; meta `asked-to:` names who checks "
+                                f"it (the ASM's confirm_by.who), not only the PM")
             for o in opts:
                 c = (parts.get(o) or {}).get("closes")
                 if c not in closes:

@@ -10,9 +10,11 @@ Round 1, candidate n=1.
 - recommendation: B — a 10-second bound the visitor can see. “When the request ends” is not a duration, and hiding the wait leaves the same gap.
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: Show a waiting state until the request ends on its own, with no numbered limit
-    - pros: matches the current sentence
-    - cons: spec still invents the end, which is why R4 failed
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Show a waiting state until the request ends on its own, with no numbered limit | matches the current sentence | spec still invents the end, which is why R4 failed |
+
 - raiser: product-manager
 - blocks: true
 - kind: scope
@@ -28,15 +30,13 @@ Round 1, candidate n=1.
 - recommendation: A — the 10-second failure stays the result. A late success would make the bound something the visitor cannot trust.
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: The late variety is ignored. The failure notice stays. The held variety is unchanged
-    - pros: the 10-second result is final
-    - cons: a slow echo is thrown away
-  - B: Replace the failure notice with the returned variety and hold that variety
-    - pros: the visitor still gets the echo
-    - cons: the page changes from failure to success with no new action from the visitor
-  - C: Leave the failure notice on this view, but hold the late variety for the next open
-    - pros: this view stays a failure and the next visit can continue
-    - cons: the next open continues from a check this page called a failure
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | The late variety is ignored. The failure notice stays. The held variety is unchanged | the 10-second result is final | a slow echo is thrown away |
+| **B** | Replace the failure notice with the returned variety and hold that variety | the visitor still gets the echo | the page changes from failure to success with no new action from the visitor |
+| **C** | Leave the failure notice on this view, but hold the late variety for the next open | this view stays a failure and the next visit can continue | the next open continues from a check this page called a failure |
+
 - raiser: product-manager
 - blocks: true
 - kind: scope
@@ -52,15 +52,13 @@ Round 1, candidate n=1.
 - recommendation: B — the late echo may finish the send they made. It must not wipe a new name they have started.
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: Replace the failure notice and the entry with the returned variety even if the visitor has typed something new
-    - pros: one rule for every late reply
-    - cons: their new name disappears
-  - B: Replace the failure notice and the entry only while the entry still shows the name they sent. If they have changed it, leave their text, leave the failure notice, and do not hold the late variety
-    - pros: a finished echo still lands, and an in-progress name is safe
-    - cons: a late success is dropped once they edit
-  - C: Always replace the failure notice and hold the late variety, but never change the entry after the visitor has typed
-    - pros: their typing stays and the next open still gets the echo
-    - cons: this view says failure while the next open continues from a success they did not see land
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Replace the failure notice and the entry with the returned variety even if the visitor has typed something new | one rule for every late reply | their new name disappears |
+| **B** | Replace the failure notice and the entry only while the entry still shows the name they sent. If they have changed it, leave their text, leave the failure notice, and do not hold the late variety | a finished echo still lands, and an in-progress name is safe | a late success is dropped once they edit |
+| **C** | Always replace the failure notice and hold the late variety, but never change the entry after the visitor has typed | their typing stays and the next open still gets the echo | this view says failure while the next open continues from a success they did not see land |
+
 - raiser: product-manager
 - blocks: true
 - kind: scope
@@ -76,15 +74,13 @@ Round 1, candidate n=1.
 - recommendation: B — each page shows its own send. The next open follows the last reply that was allowed to be held. Updating every open page would wipe typing on the other page.
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: The last reply updates every open page in this browser, unless that page’s entry was changed
-    - pros: every page matches what will be held
-    - cons: a reply on one page can replace the name on another
-  - B: A reply updates only the page that sent it, under the Q3 rule. The next open holds whichever reply arrived last and was allowed to be held
-    - pros: typing on the other page is left alone
-    - cons: the other page can still show an older variety
-  - C: A reply updates only the page that sent it. The next open holds the variety the visitor sent most recently, even if an older send replies later
-    - pros: the visitor’s latest send wins
-    - cons: it throws away the late-success rule from Q2 whenever an older send answers last
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | The last reply updates every open page in this browser, unless that page’s entry was changed | every page matches what will be held | a reply on one page can replace the name on another |
+| **B** | A reply updates only the page that sent it, under the Q3 rule. The next open holds whichever reply arrived last and was allowed to be held | typing on the other page is left alone | the other page can still show an older variety |
+| **C** | A reply updates only the page that sent it. The next open holds the variety the visitor sent most recently, even if an older send replies later | the visitor’s latest send wins | it throws away the late-success rule from Q2 whenever an older send answers last |
+
 - raiser: product-manager
 - blocks: true
 - kind: scope

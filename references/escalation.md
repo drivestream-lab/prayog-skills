@@ -47,6 +47,13 @@ mentions the team of the kind's `mention` decider.
 more rounds → `upstream`; only should-fix left → `accept`; the count falling
 round by round → `extend`; nothing converging and no upstream cause → `stop`.
 
+**Circuit breaker (pm lane).** When the scope grew between rounds, or the
+rounds stopped shrinking, the recommendation is **accept with the scope cut
+to what is ready**: the CAPs whose rows pass are this phase, every other CAP
+moves to the PRD's Later list as a `scope-change` decision, and the cut is the
+risk the PM accepts. A readiness round that asks as many questions as the one
+before is escalated then, not at the cap (`rounds-not-shrinking`).
+
 A loop that reaches its cap without the escalation is `unescalated-exhaustion`.
 
 ## The gate's cap (`gate_rounds`)

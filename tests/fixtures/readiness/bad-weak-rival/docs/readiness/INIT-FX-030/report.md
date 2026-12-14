@@ -155,6 +155,10 @@ RIVAL.
         "R17": {
           "verdict": "PASS",
           "quote": "R17: quoted evidence"
+        },
+        "R18": {
+          "verdict": "PASS",
+          "quote": "R18: quoted evidence"
         }
       },
       "adjacent_checks": [
@@ -198,7 +202,11 @@ RIVAL.
     "verdict": "RIVAL",
     "rival_shape": "site-owned opt-in recent list",
     "same_job": true,
-    "assumption": "visitors notice the browser list"
+    "assumption": "visitors notice the browser list",
+    "budget": {
+      "repos": 1,
+      "waves": 1
+    }
   },
   "recommend": {
     "action": "draft-rival",

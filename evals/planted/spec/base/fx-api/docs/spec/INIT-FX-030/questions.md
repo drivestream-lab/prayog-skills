@@ -8,12 +8,12 @@
 - recommendation: A — a typed error body, so refusals carry a reason code.
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: Typed error body
-    - pros: explicit reasons
-    - cons: one more shape to parse
-  - B: Status code only
-    - pros: nothing new
-    - cons: refusals look alike
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Typed error body | explicit reasons | one more shape to parse |
+| **B** | Status code only | nothing new | refusals look alike |
+
 - raiser: tech-lead
 - blocks: true
 - kind: scope
@@ -29,12 +29,12 @@
 - recommendation: B — tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: adr-required
-    - pros: a second record
-    - cons: duplicates ADR-0001
-  - B: tdd-only
-    - pros: no duplicate record
-    - cons: none beyond the spec entry
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | adr-required | a second record | duplicates ADR-0001 |
+| **B** | tdd-only | no duplicate record | none beyond the spec entry |
+
 - raiser: tech-lead
 - blocks: true
 - kind: scope

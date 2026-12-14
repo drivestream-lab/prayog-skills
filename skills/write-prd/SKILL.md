@@ -271,7 +271,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    `unasked-owner-decision`, `bad-stamp-lane`, `bad-handoff`,
    `borrowed-answer`, `missing-budget`, `missing-guardrail`, `problem-lost`,
    `undecided-state`, `undecided-stage`, `outline-assumption-lost`,
-   `missing-scope`, `scope-lost`, `in-scope-only`,
+   `missing-scope`, `scope-lost`, `scope-grew`, `in-scope-only`,
    `repos-beyond-budget-without-bring-in`, `undecided-scope`,
    `cites-superseded-prd` (a WARN is resolved in `non-goals`).
 5. Refuse `outline-not-ready`, `unanswered-blocking-question`,

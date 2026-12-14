@@ -8,12 +8,12 @@
 - recommendation: B — a visible bound beats none
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: none
-    - pros: p
-    - cons: c
-  - B: 10 s
-    - pros: p
-    - cons: c
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | none | p | c |
+| **B** | 10 s | p | c |
+
 - raiser: product-manager
 - blocks: true
 - kind: scope

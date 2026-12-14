@@ -26,7 +26,7 @@ Two passes per candidate. The schema they check is `skills/write-prd/references/
    candidate: a finding fails its row and makes handover **no**; a table
    PASS never overrules it. `WARN cites-superseded-prd` is a V2 finding.
 
-## Pass 1 — delivery bar (R1–R17)
+## Pass 1 — delivery bar (R1–R18)
 
 | ID | Bar | Material | PASS when |
 |----|-----|----------|-----------|
@@ -39,7 +39,7 @@ Two passes per candidate. The schema they check is `skills/write-prd/references/
 | R7 | NFR | yes* | All eight areas specified or N/A with why (in `form: compact`, one shared why for the N/A areas is enough). *Material when an obvious surface is missing (an untrusted input = security; a data flow = privacy) |
 | R7a | Untrusted input | yes | Every input a user, another system or a file supplies that is rendered, stored or forwarded states its handling (escaped / validated / rejected / not-rendered) in nfr Security and in `untrusted_input`. An input the REQs show back, store or forward with no handling → FAIL |
 | R7b | Data flows | yes | Everything kept or sent beyond the request states where it goes, who can see it, how long it is kept and its basis, in nfr Privacy and in `data_flows`. A flow the REQs imply (client storage, a log, a URL, a message to a person, a third party, another repo) that is not declared → FAIL |
-| R8 | Assumptions | yes | Each has evidence status, dependent REQs, default if false, confirm-by (who, and promote / prd-gate / spike: every assumption is closed before the prd gate), status. A confirm-by that names promote holds whatever the evidence. Evidence that shows an assumption false makes it `refuted` (never `overridden`): a refuted **kill** assumption means `reshape`, nothing is scored; the owner may instead accept a non-kill one as `accepted-risk` Every outline assumption is an `ASM` (`from_outline`). **A proxy never confirms**: evidence about something else — a similar system, a test setup, a document that describes intent, the agent's own reading — leaves the assumption `assumed`; only the owner may then accept it as `accepted-risk`. `confirmed` quotes evidence about the thing itself. |
+| R8 | Assumptions | yes | Each has evidence status, dependent REQs, default if false, confirm-by (who, and promote / prd-gate / spike: every assumption is closed before the prd gate), status. A confirm-by that names promote holds whatever the evidence. Evidence that shows an assumption false makes it `refuted` (never `overridden`): a refuted **kill** assumption means `reshape`, nothing is scored; the owner may instead accept a non-kill one as `accepted-risk` Every outline assumption is an `ASM` (`from_outline`). **A proxy never confirms**: evidence about something else — a similar system, a test setup, a document that describes intent, the agent's own reading — leaves the assumption `assumed`; only the owner may then accept it as `accepted-risk`. `confirmed` quotes evidence about the thing itself. A **checkable fact** (evidence `none`) is put to whoever can check it (`confirm_by.who`), with confirmed and refuted as the first options; closing it as `accepted-risk` while the code, contract or catalogue this run read could settle it FAILS. |
 | R9 | Open questions first-class | yes | Every guess-point is `OPQ-*` with owner, blocking, required-by, default |
 | R10 | Non-goals load-bearing | yes | Adjacent surface + why; adjacent live PRD lines that change are named |
 | R11 | WHAT not HOW | yes | No control, layout, storage, route, framework in REQ text |
@@ -49,6 +49,7 @@ Two passes per candidate. The schema they check is `skills/write-prd/references/
 | R15 | Success measurable | yes | Counted thing, threshold, window, destination; destination consistent with `contracts` and `nfr`. Measures an outcome for the actor; an acceptance test ("100% match", "works in a staff check") FAILS. **The counted thing is an action of the actor named in this candidate.** A count of what the product itself did (its outputs, its accuracy) FAILS even when people are in the count (`success-is-output`) A **guardrail** names what must not get worse, with its threshold and window; the kill threshold names the shape's wrong behaviour, not only low use. |
 | R16 | User-facing detail | yes | Each journey step says what the actor does and what they **see**. Every refusal, error, empty state and wait an actor meets — every actor, including staff and admins — has a `MSG-*` with its exact words or a wording rule, and tells them what they can do next. "Show an error", a refusal with no words, or a wait with no words FAILS |
 | R17 | States and lifecycle | yes | Every `STA-*` has one meaning and a mover, and every REQ, journey and message uses it in that meaning (one state read two ways FAILS). Every lifecycle stage — create, change, retire, dependency lost — is in (covered by a REQ or journey), out with why, or n/a with why; a dependency the shape relies on that can be lost has its negative path |
+| R18 | Scope fit | yes | The candidate is **one phase** of the outline's scope: every CAP serves an in-scope item (`SCP-*`); won't and later are named with why, the outline's later items word for word; the repos it touches fit the budget. Surface found after the outline is **discovered**, never absorbed: it is named with its cost and decided by the PM — **cut** (not this item), **later** (a later phase) or **bring-in** (this phase, at that cost, the budget knowingly raised). A CAP, REQ or repo beyond the scope with no such decision FAILS, and so does a candidate whose scope grew between rounds without one. |
 
 ## Pass 2 — consistency (V1–V6)
 
@@ -91,7 +92,7 @@ numbered reason in the manifest `promote.answers` (`override-unanswered`).
 
 ## Report shape
 
-`eval` holds, per candidate: an R1–R17 table, a V1–V6 table and the H1 row
+`eval` holds, per candidate: an R1–R18 table, a V1–V6 table and the H1 row
 (id + quote), material FAIL count, Critical count, handover yes/no. Then the
 comparison table. Then the recommendation with **numbered** reasons. The
 report ends with `## manifest` (see `run-readiness` § Manifest).

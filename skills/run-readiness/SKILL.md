@@ -61,7 +61,7 @@ Follow these steps in order. They are not advice.
 2. **Lint.** Run `python3 prayog-skills/scripts/prd_lint.py` on every
    candidate `docs/prd/{id}/{n}.md`. Each finding is evidence for its row
    and makes that candidate's handover **no** (checks rule 8).
-3. **Score blind.** For each candidate alone: R1–R17, V1–V6 and H1 from
+3. **Score blind.** For each candidate alone: R1–R18, V1–V6 and H1 from
    `references/checks.md`, every row `PASS` / `FAIL` / `N/A` with **id +
    quote**. For H1, first judge **each item** the candidate's manifest
    declares — every `adjacent` line, every `exposure`, every `data_flows`
@@ -73,7 +73,10 @@ Follow these steps in order. They are not advice.
    FAILs and Critical. Handover **yes** = zero material FAILs, zero
    Critical, and a clean lint.
 4. **Ask Q1 only** (`question-message.md` § Asking) — exactly like `/write-outline`; every FAIL or pending decision
-   that needs the PM becomes a question. In one turn:
+   that needs the PM becomes a question. **Scope hammering** (§ Scope) decides
+   what is asked: after round 1 the scope is frozen, each round asks fewer
+   questions than the one before, and a checkable fact goes to whoever can
+   check it. In one turn:
    (a) **write the full body in your reply** as chat text (§ Body: heading
    `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
    option's pros and cons, the example, the recommendation and why) — the
@@ -175,7 +178,7 @@ Each row in `questions.md`:
 | scenario | when it happens |
 | example | a concrete case the PM can paste into the PRD |
 | recommendation | preferred option **and why** (not the letter alone) |
-| options | A/B/C each with its text, then its own `    - pros:` and `    - cons:` lines |
+| options | a table with columns option (the letter in bold), text, pros, cons — and closes on an assumption question; one row per option |
 | raiser | product-manager |
 | blocks | **true** when spec would guess a user-visible product outcome of this job; **false** for spec HOW (protocol, field names, retry, exact notice text) |
 | answer | the PM's words or the chosen option's full text; empty until answered |
@@ -195,15 +198,13 @@ Literal shape (neutral example):
 - recommendation: B — <why this option and not the others>
 - rests-on: <fact> [observed: <where>]; <fact> [assumed]
 - options:
-  - A: <what happens>
-    - pros: <one line>
-    - cons: <one line>
-  - B: <what happens>
-    - pros: <one line>
-    - cons: <one line>
-  - C: <what happens>
-    - pros: <one line>
-    - cons: <one line>
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | <what happens> | <one line> | <one line> |
+| **B** | <what happens> | <one line> | <one line> |
+| **C** | <what happens> | <one line> | <one line> |
+
 - raiser: product-manager
 - blocks: true
 - kind: <a pm decision kind from the contract>
@@ -249,8 +250,45 @@ A rival that drops the core capability is a strawman (`strawman-rival`).
 Once a red team has run, keep `red_team` in every later report of this
 initiative (`red-team-lost`).
 PM skip: ask the red-team skip question (§ Promote question); a chat-only skip
-is a failed run. Compose of vshrinath/virtual-product-factory `@red-team`
+is a failed run. **A large item has no skip** — 3 or more repos, more than one
+wave, a kill assumption not observed, or scope brought in after the outline
+(`rival-required`): its rival is drafted **within a smaller budget**, declared
+as `red_team.budget` `{repos, waves}` below the candidate's (one repo and one
+wave is the floor) (`rival-over-budget`). Compose of vshrinath/virtual-product-factory `@red-team`
 (MIT).
+
+## Scope
+
+The outline fixed what this item takes on (`SCP-*`, budget, later). Readiness
+holds that line — **scope hammering** — so the loop converges instead of
+absorbing the problem space:
+
+1. **Freeze after round 1.** A finding that needs surface beyond the scope (a
+   repo, a role, a flow, a CAP) is **discovered surface**, never a fix to
+   fold: put it to the PM as one `scope-change` question — **cut** (not this
+   item), **later** (a later phase, named in the PRD's Later list) or
+   **bring-in** (this phase, at its stated cost in repos and waves; the budget
+   is raised knowingly). Recommend cut or later unless the job fails without
+   it; the PM may still bring it in, and their answer is the decision (R18,
+   `scope-grew`, `undecided-scope`).
+2. **One-way and two-way doors.** A decision that is expensive to undo (data
+   kept or exposed, a contract other repos build on, a reversed live line)
+   blocks (`blocks: true`). One that is cheap to change later is an `OPQ` with
+   a default the spec uses — recorded, not blocking.
+3. **Each round shrinks.** A round that asks as many questions as the one
+   before (or more) is not converging: stop asking and ask the escalation
+   question instead (`rounds-not-shrinking`).
+4. **Circuit breaker.** At the cap (`loop.max-rounds`), or when rounds stop
+   shrinking, recommend **cutting to what is ready**: the CAPs whose rows pass
+   ship as this phase, the rest moves to Later (`references/escalation.md`,
+   accept with the scope cut).
+5. **Checkable facts are checked, not accepted.** An assumption with evidence
+   `none` is asked of whoever can check it (`confirm_by.who`; meta
+   `asked-to`, `evidence: none`), with confirmed and refuted as the first
+   options (`no-confirm-option`, `unrouted-check`). When this run's papers
+   already settle it (the catalogue, a contract, the live PRD), say so and
+   recommend that close; accepted-risk is for what cannot be checked before
+   the gate (R8).
 
 ## Report
 
@@ -293,7 +331,7 @@ counts, handover, comparison, recommendation with numbered reasons),
     ]}
   ],
   "red_team": {"verdict": "RIVAL", "rival_shape": "…", "same_job": true, "assumption": "…",
-               "removes_cost": "<the candidate cost the rival removes>"},
+               "removes_cost": "<the candidate cost the rival removes>", "budget": {"repos": 1, "waves": 1}},
   "recommend": {"action": "draft-rival", "n": 2, "reasons": [{"id": "1", "text": "candidate 1 is handover yes alone (R/V/H all PASS)", "candidate": 1}]},
   "promote_decision": null,
   "red_team_skip": null,
@@ -303,7 +341,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 
 | Key | Values and rule |
 |---|---|
-| `candidates[].rows` | every R1–R17, R7a, R7b, V1–V6, H1; `verdict` `PASS` / `FAIL` / `N/A`; non-empty `quote` |
+| `candidates[].rows` | every R1–R18, R7a, R7b, V1–V6, H1; `verdict` `PASS` / `FAIL` / `N/A`; non-empty `quote` |
 | V / H rows | `severity` `none` (PASS / N/A) or `should-fix` / `critical` (FAIL) |
 | `R7` | `material: true` when an obvious surface is missing |
 | `handover` | `yes` / `no` — must equal the rows and the lint (`handover-mismatch`, `lint-overruled`) |
@@ -316,6 +354,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 | `handoff` | `{stage: run-readiness, outcome, next}`: the outcome follows `recommend.action` (contract `handoff.readiness_outcome`: `answer-questions` → `needs-input`, `revise` → `findings`, `draft-rival` / `promote` → `pass`); `next` is the workflow target (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
 | H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
 | `red_team.removes_cost` | the candidate cost the rival removes (`weak-rival`); `red_team` is kept once run (`red-team-lost`) |
+| `red_team.budget` | `{repos, waves}` the rival fits in; required below the candidate's when the item is large (`rival-over-budget`); a large item cannot skip the rival (`rival-required`) |
 | `round`, `history` | the round ledger (`references/escalation.md`): every earlier round kept, in order (`lost-history`) |
 | `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every failing row of the promoted candidate with its risk (`uncovered-risk`); `extend` once (`second-extension`); missing at the cap is `unescalated-exhaustion` |
 | `promote_decision` | when `recommend.action` is `promote`: `{q, chosen_n, why, answers}` — `q` is the answered promote question in `questions.md`, `chosen_n` a handover-yes candidate, `why` the PM's words; when `chosen_n` differs from `recommend.n`, `answers` holds one `{reason_id, response}` per reason (`promote-unasked`, `override-unanswered`) |
@@ -357,7 +396,8 @@ counts, handover, comparison, recommendation with numbered reasons),
 6. `readiness_lint.py` passes before you stop: `missing-row`,
    `unquoted-verdict`, `bad-severity`, `lint-overruled`, `handover-mismatch`,
    `question-log`, `wrong-next-step`, `unred-teamed-prd`, `strawman-rival`,
-   `weak-rival`, `red-team-lost`, `unnumbered-reasons`, `unanchored-reason`,
+   `weak-rival`, `red-team-lost`, `rival-required`, `rival-over-budget`,
+   `rounds-not-shrinking`, `unnumbered-reasons`, `unanchored-reason`,
    `promote-unasked`, `override-unanswered`,
    `unjudged-adjacent`, `unjudged-exposure`, `unjudged-data`,
    `unjudged-input`, `unjudged-state`, `unasked-owner-decision`, `bad-stamp-lane`,
