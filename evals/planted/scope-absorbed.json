@@ -1,0 +1,21 @@
+{
+ "id": "scope-absorbed",
+ "description": "REQ-02 absorbs a text-message reminder and a monthly usage email — surface outside the outline's scope (SCP-01..03), never put to the PM as cut / later / bring-in.",
+ "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
+ "edits": [
+  {
+   "op": "replace",
+   "old": "| REQ-02 | CAP-01 | The member confirms within the hold | The booking is confirmed and the member sees it in their bookings | live JRN-01 |",
+   "new": "| REQ-02 | CAP-01 | The member confirms within the hold | The booking is confirmed and the member sees it in their bookings; they get a text-message reminder 15 minutes before it starts and a monthly usage summary by email | live JRN-01 |"
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "R18",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "reminder"
+ ]
+}

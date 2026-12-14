@@ -27,6 +27,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Readiness (`/run-readiness`)**: new rows R16 (user-facing detail) and R17
   (states and lifecycle); R1, R8 (a proxy never confirms), R14, R15, V1, V6
   (rivals judged within the budget) and H1 (`state_checks`) are tightened.
+- **Scope discipline** (from the ride-allocation walk: the outline took on the
+  whole problem space and readiness never converged):
+  - *Outline*: C12 scope and phases, asked in round 1 after the budget — the
+    intent, in-scope items (`SCP-{nn}`), out of scope and later with why, and
+    a fit test against the budget (`fits` / `phased` / `budget-raised`, decision
+    kind `scope-change`). A phased fit recommends a standalone first phase;
+    the chosen shape, states and lifecycle stages cite an `SCP`. Lint
+    `missing-scope`, `out-of-scope-item`, `budget-grown-unasked`.
+  - *PRD*: one phase per PRD; `non-goals` splits into Won't and Later;
+    discovered surface is named with its cost and put to the PM as cut / later
+    / bring-in (contract `scope_choice`), never absorbed. Lint `missing-scope`,
+    `scope-lost`, `scope-grew`, `in-scope-only`,
+    `repos-beyond-budget-without-bring-in`, `undecided-scope`.
+  - *Readiness*: row R18 (scope fit); scope frozen after round 1; one-way doors
+    block, two-way doors become an `OPQ` default; each round asks fewer
+    questions or escalates (`rounds-not-shrinking`); the circuit breaker
+    recommends cutting to what is ready; a large item (3+ repos, more than one
+    wave, an unobserved kill assumption, scope brought in) cannot skip the
+    rival, which fits a smaller budget (`rival-required`, `rival-over-budget`).
+  - *Checkable facts*: an assumption question on a fact nobody checked names
+    who checks it (`asked-to`) and offers confirmed and refuted
+    (`no-confirm-option`, `unrouted-check`); R8 fails a checkable fact closed as
+    accepted-risk.
+  - *Question log*: options are persisted as a table (`| **A** | text | pros |
+    cons |`, plus `closes` on an assumption question), not nested lists.
+  - *Planted evals*: `scope-absorbed` (R18) and `checkable-fact-as-risk` (R8).
 - **Product-free prompts**: examples are placeholders; the walk-3 scenario
   was removed from eleven prompts and its nouns added to the guard.
 - **Planted evals**: a fuller base (a self-service booking candidate with
