@@ -15,17 +15,17 @@
 
 ```json
 {
-  "item": "INIT-XXX-001", "contract": "CTR-02", "api": "shop-orders-api", "version": 2, "round": 1,
+  "item": "INIT-XXX-001", "contract": "CTR-02", "api": "<provider-repo>-api", "version": 2, "round": 1,
   "sources": [
-    {"artifact": "contract", "repo": "shop-orders", "path": "contracts/INIT-XXX-001-CTR-02/v2/contract.md", "commit": "<sha>", "status": "unsigned"},
-    {"artifact": "solution", "repo": "shop-meta", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
+    {"artifact": "contract", "repo": "<provider-repo>", "path": "contracts/INIT-XXX-001-CTR-02/v2/contract.md", "commit": "<sha>", "status": "unsigned"},
+    {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
   "rows": [{"id": "I1", "verdict": "PASS", "quote": "…"}, {"id": "I2", "verdict": "PASS", "quote": "…"},
            {"id": "I3", "verdict": "PASS", "quote": "…"}, {"id": "I4", "verdict": "PASS", "quote": "…"},
            {"id": "I5", "verdict": "PASS", "quote": "…"}],
-  "consumers": [{"repo": "shop-web", "verdict": "fits",
-                 "evidence": {"at": "shop-web@<sha>", "path": "lib/orders.ts", "line": 4, "quote": "fetch(`${ORDERS_URL}/orders/${id}`)"},
+  "consumers": [{"repo": "<consumer-repo>", "verdict": "fits",
+                 "evidence": {"at": "<consumer-repo>@<sha>", "path": "<client file>", "line": 4, "quote": "<the call as written>"},
                  "note": "reads status and id; both promised"}],
   "stub_rerun": {"examples": 2, "passed": 2},
   "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "I1–I5 PASS", "rows": ["I1", "I2", "I3", "I4", "I5"]}]},

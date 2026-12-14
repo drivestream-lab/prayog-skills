@@ -18,17 +18,17 @@
   "item": "INIT-XXX-001",
   "round": 1,
   "sources": [
-    {"artifact": "prd", "repo": "shop-meta", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
-    {"artifact": "impact", "repo": "shop-meta", "path": "docs/impact/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
-    {"artifact": "solution", "repo": "shop-meta", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"}
+    {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
+    {"artifact": "impact", "repo": "<meta-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
+    {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"}
   ],
   "callouts": [],
   "rows": [{"id": "D1", "verdict": "PASS", "quote": "…"}, {"id": "D2", "verdict": "PASS", "quote": "…"},
            {"id": "D3", "verdict": "PASS", "quote": "…"}, {"id": "D4", "verdict": "PASS", "quote": "…"},
            {"id": "D5", "verdict": "PASS", "quote": "…"}, {"id": "D6", "verdict": "PASS", "quote": "…"},
            {"id": "D7", "verdict": "PASS", "quote": "…"}, {"id": "D8", "verdict": "PASS", "quote": "…"}],
-  "outs": [{"repo": "shop-billing", "verdict": "agree", "note": "searched item.*, ItemStatus, /items: invoices only"}],
-  "risks": [{"from": "CTR-02", "threatens": "REQ-01", "why": "the cancel trusts a caller id no repo verifies",
+  "outs": [{"repo": "<repo-d>", "verdict": "agree", "note": "searched item.*, ItemStatus, /items: its own records only"}],
+  "risks": [{"from": "CTR-02", "threatens": "REQ-01", "why": "the change trusts a caller id no repo verifies",
              "mitigation": "SLD-02 names where identity comes from"}],
   "sensitivity": [{"from": "CTR-01", "touches": "REQ-02", "why": "a new status value reaches every importer"}],
   "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "D1–D8 PASS", "rows": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"]}]},

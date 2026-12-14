@@ -16,17 +16,17 @@
 {
   "item": "INIT-XXX-001", "round": 1,
   "sources": [
-    {"artifact": "plan", "repo": "shop-meta", "path": "docs/plan/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
-    {"artifact": "solution", "repo": "shop-meta", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
-    {"artifact": "work-manifest", "repo": "shop-web", "path": "docs/spec/INIT-XXX-001/manifest.yaml", "commit": "<sha>", "status": "signed"}
+    {"artifact": "plan", "repo": "<meta-repo>", "path": "docs/plan/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
+    {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
+    {"artifact": "work-manifest", "repo": "<consumer-repo>", "path": "docs/spec/INIT-XXX-001/manifest.yaml", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
   "rows": [{"id": "P1", "verdict": "PASS", "quote": "…"}, {"id": "P2", "verdict": "PASS", "quote": "…"},
-           {"id": "P3", "verdict": "FAIL", "quote": "shop-web W2: TSK-W2-01 turns cancel_enabled on"},
+           {"id": "P3", "verdict": "FAIL", "quote": "<consumer-repo> W2: TSK-W2-01 turns <flag> on"},
            {"id": "P4", "verdict": "PASS", "quote": "…"}, {"id": "P5", "verdict": "PASS", "quote": "…"},
            {"id": "P6", "verdict": "PASS", "quote": "…"}],
-  "critical_path": ["shop-common W1", "shop-orders W1", "shop-web W2"],
-  "recommend": {"action": "findings", "reasons": [{"id": "1", "text": "P3: shop-web W2 switches Cancel on before shop-orders W1 is live", "rows": ["P3"]}]},
+  "critical_path": ["<lib-repo> W1", "<provider-repo> W1", "<consumer-repo> W2"],
+  "recommend": {"action": "findings", "reasons": [{"id": "1", "text": "P3: <consumer-repo> W2 switches <the feature> on before <provider-repo> W1 is live", "rows": ["P3"]}]},
   "handoff": {"stage": "review-plan", "outcome": "findings"}
 }
 ```

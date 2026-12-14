@@ -126,7 +126,7 @@ tickets on the forge. Never other items' papers or agent transcripts
 
 ```json
 {
-  "repo": "shop-api",
+  "repo": "<service-repo>",
   "wave": 1,
   "reqs": [
     {"req": "REQ-01", "tasks": ["TSK-W1-01"], "pull-requests": [31]},
@@ -134,7 +134,7 @@ tickets on the forge. Never other items' papers or agent transcripts
   ],
   "tasks": [
     {"task": "TSK-W1-01", "pull-request": 31, "merged": true,
-     "coded": {"actor": "shop-agent[bot]", "actor-type": "agent"},
+     "coded": {"actor": "<agent>[bot]", "actor-type": "agent"},
      "reviewed": {"actor": "reviewer-a", "actor-type": "human"},
      "verified": {"actor": "qa-b", "actor-type": "human"}}
   ],

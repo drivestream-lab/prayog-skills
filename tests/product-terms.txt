@@ -31,3 +31,21 @@ hello_aloo
 hello-aloo
 hello_kallu
 hello-kallu
+# walk 3 (order cancellation)
+shop
+shopper
+shoppers
+cart
+payment
+payments
+paid
+refund
+refunds
+cancellation
+cancelled
+invoice
+invoices
+card issuer
+payment hold
+order status
+acme

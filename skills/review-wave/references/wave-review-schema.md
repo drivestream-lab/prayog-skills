@@ -16,8 +16,8 @@
 {
   "item": "INIT-XXX-001", "wave": 1, "round": 1,
   "sources": [
-    {"artifact": "closeout", "repo": "shop-notify", "path": "docs/spec/INIT-XXX-001/closeout/W1.md", "commit": "<sha>", "status": "unsigned"},
-    {"artifact": "test-cases", "repo": "shop-notify", "path": "docs/spec/INIT-XXX-001/test-cases.md", "commit": "<sha>", "status": "signed"}
+    {"artifact": "closeout", "repo": "<consumer-repo-b>", "path": "docs/spec/INIT-XXX-001/closeout/W1.md", "commit": "<sha>", "status": "unsigned"},
+    {"artifact": "test-cases", "repo": "<consumer-repo-b>", "path": "docs/spec/INIT-XXX-001/test-cases.md", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
   "rows": [{"id": "W1", "verdict": "PASS", "quote": "…"},

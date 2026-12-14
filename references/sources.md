@@ -13,8 +13,8 @@ The contract declares each step's upstream: `steps.<step>.consumes` —
 
 ```json
 "sources": [
-  {"artifact": "prd", "repo": "shop-meta", "path": "docs/prd/INIT-XXX-001.md", "commit": "<full sha>", "status": "signed"},
-  {"artifact": "impact", "repo": "shop-meta", "path": "docs/impact/INIT-XXX-001.md", "commit": "<full sha>", "status": "unsigned"}
+  {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<full sha>", "status": "signed"},
+  {"artifact": "impact", "repo": "<meta-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<full sha>", "status": "unsigned"}
 ],
 "callouts": [
   {"source": "impact", "what": "the impact map is not signed yet", "effect": "the solution may change if the impact does"}

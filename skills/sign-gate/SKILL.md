@@ -89,7 +89,7 @@ attestation:
   item: INIT-1
   kind: initiative
   gate: spec
-  repo: acme/payments
+  repo: <owner>/<service-repo>
   pull-request: 12
   head: 0123456789abcdef0123456789abcdef01234567
   facts-head: fedcba9876543210fedcba9876543210fedcba98
@@ -101,7 +101,7 @@ attestation:
     docs/spec/INIT-1/spec.md: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
     docs/spec/INIT-1/manifest.yaml: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   upstream-heads:
-    - repo: acme/payments-meta
+    - repo: <owner>/<meta-repo>
       pull-request: 4
       head: 89abcdef0123456789abcdef0123456789abcdef
   stamp:
@@ -109,7 +109,7 @@ attestation:
     skill: sign-gate
     skill-version: <this skill's skill-version from § Stamp>
     kind: initiative
-    repo: acme/payments
+    repo: <owner>/<service-repo>
     role: design-decider
     lane: forge
     act: sign

@@ -21,20 +21,20 @@ specified and names what is still waiting.
 {
   "item": "INIT-XXX-001",
   "sources": [
-    {"artifact": "solution", "repo": "shop-meta", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
-    {"artifact": "work-manifest", "repo": "shop-orders", "path": "docs/spec/INIT-XXX-001/manifest.yaml", "commit": "<sha>", "status": "signed"},
-    {"artifact": "work-manifest", "repo": "shop-web", "path": "docs/spec/INIT-XXX-001/manifest.yaml", "commit": "<sha>", "status": "signed"}
+    {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
+    {"artifact": "work-manifest", "repo": "<provider-repo>", "path": "docs/spec/INIT-XXX-001/manifest.yaml", "commit": "<sha>", "status": "signed"},
+    {"artifact": "work-manifest", "repo": "<consumer-repo>", "path": "docs/spec/INIT-XXX-001/manifest.yaml", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
-  "covers": ["shop-common", "shop-orders", "shop-web"],
-  "waiting": ["shop-notify"],
+  "covers": ["<lib-repo>", "<provider-repo>", "<consumer-repo>"],
+  "waiting": ["<consumer-repo-b>"],
   "order": [
-    {"repo": "shop-common", "wave": 1},
-    {"repo": "shop-orders", "wave": 1},
-    {"repo": "shop-web", "wave": 1},
-    {"repo": "shop-web", "wave": 2, "enables": ["the Cancel button (flag cancel_enabled)"]}
+    {"repo": "<lib-repo>", "wave": 1},
+    {"repo": "<provider-repo>", "wave": 1},
+    {"repo": "<consumer-repo>", "wave": 1},
+    {"repo": "<consumer-repo>", "wave": 2, "enables": ["<the user-facing feature> (flag <flag>)"]}
   ],
-  "critical_path": ["shop-common W1", "shop-orders W1", "shop-web W2"],
+  "critical_path": ["<lib-repo> W1", "<provider-repo> W1", "<consumer-repo> W2"],
   "handoff": {"stage": "plan-build", "outcome": "pass"}
 }
 ```

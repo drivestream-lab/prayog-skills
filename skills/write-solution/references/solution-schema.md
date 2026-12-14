@@ -27,25 +27,25 @@ fields belong in the contracts and the repos' specs.
 {
   "item": "INIT-XXX-001",
   "sources": [
-    {"artifact": "prd", "repo": "shop-meta", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
-    {"artifact": "impact", "repo": "shop-meta", "path": "docs/impact/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
-    {"artifact": "ledger", "repo": "shop-meta", "path": "docs/contracts/ledger.yaml", "commit": "<sha>", "status": "signed"}
+    {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
+    {"artifact": "impact", "repo": "<meta-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
+    {"artifact": "ledger", "repo": "<meta-repo>", "path": "docs/contracts/ledger.yaml", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
   "contracts": [
-    {"id": "CTR-02", "api": "shop-orders-api", "type": "api", "provider": "shop-orders", "consumers": ["shop-web"],
+    {"id": "CTR-02", "api": "<provider-repo>-api", "type": "api", "provider": "<provider-repo>", "consumers": ["<consumer-repo>"],
      "version": 2, "breaking": false, "compatibility": "extension", "rollout": "flag"},
-    {"id": "CTR-03", "api": "shop-order-events", "type": "event", "provider": "shop-orders",
-     "consumers": ["shop-notify"], "version": 1, "breaking": false, "compatibility": "extension", "rollout": "stub"}
+    {"id": "CTR-03", "api": "<provider-repo>-events", "type": "event", "provider": "<provider-repo>",
+     "consumers": ["<consumer-repo-b>"], "version": 1, "breaking": false, "compatibility": "extension", "rollout": "stub"}
   ],
   "decisions": [
-    {"id": "SLD-01", "question": "How does the cancel reach the shopper's email?",
-     "drivers": ["REQ-04: email within 5 minutes", "notify already subscribes to order events"],
-     "options": [{"name": "event", "pros": "no new call; notify reacts", "cons": "eventual"},
-                 {"name": "call", "pros": "immediate", "cons": "orders depends on notify"}],
-     "chosen": "event", "consequences": "CTR-03 gains order.cancelled; notify handles it"}
+    {"id": "SLD-01", "question": "How does the change reach <consumer-repo-b>?",
+     "drivers": ["REQ-04: <the bound the PRD sets>", "<consumer-repo-b> already subscribes to <provider-repo> events"],
+     "options": [{"name": "event", "pros": "no new call; <consumer-repo-b> reacts", "cons": "eventual"},
+                 {"name": "call", "pros": "immediate", "cons": "<provider-repo> depends on <consumer-repo-b>"}],
+     "chosen": "event", "consequences": "CTR-03 gains <entity>.<changed>; <consumer-repo-b> handles it"}
   ],
-  "order": ["shop-common", "shop-orders", "shop-notify", "shop-web"],
+  "order": ["<lib-repo>", "<provider-repo>", "<consumer-repo-b>", "<consumer-repo>"],
   "environment": [],
   "spikes": [],
   "handoff": {"stage": "write-solution", "outcome": "pass"}

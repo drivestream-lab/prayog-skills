@@ -172,18 +172,18 @@ An assumption question (`kind: assumption`) offers the assumption's closes,
 each with its impact; the meta block names them (`closes: A=confirmed,
 B=refuted, C=accepted-risk`), and `ask.py` writes and checks them
 (`not-a-close`). "Keep it open" is never an option: a live PRD carries no
-open assumption (`assumption-open-at-gate`). For example, ASM-04 (support
-can release a payment hold by hand):
+open assumption (`assumption-open-at-gate`). The shape, filled from **this**
+item's PRD (the ASM, the REQs and journeys that rest on it, its default if
+false):
 
 | | Choice | Pros | Cons |
 |---|---|---|---|
-| **A** | Confirmed: support releases the hold from the provider's dashboard by payment reference | The emails keep "support is releasing the hold"; the support notice is the trigger | Support does one manual step per paid cancel |
-| **B** | Refuted: holds lapse on their own within the card issuer's window | No manual step; the support notice goes | The emails change to "the hold drops off within a few days"; CAP-03 is reshaped |
-| **C** | Accepted risk: go on without the check | No delay | If support cannot release it, a shopper sees a hold for a few days — never a charge; named in the callouts |
+| **A** | Confirmed: {what the evidence shows, and where it was seen} | {what stays as written} | {the cost of relying on it} |
+| **B** | Refuted: {what is true instead} | {what this removes} | {what changes: the REQs, MSGs or CAP that are reshaped} |
+| **C** | Accepted risk: go on without the check | No delay | {the worst case if it is false, and for whom}; named in the callouts |
 
-**Recommendation:** C — no money is ever taken and the hold lapses by itself,
-so the worst case is a few days' hold; checking first would delay four repos
-for a risk the shopper barely feels.
+**Recommendation:** {letter} — {why: the worst case for the actor weighed
+against what checking first would delay}.
 
 ## Who answers
 

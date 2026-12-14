@@ -22,21 +22,21 @@ the contract outlives its item.
 
 ```json
 {
-  "item": "INIT-XXX-001", "contract": "CTR-02", "api": "shop-orders-api", "version": 2, "type": "api",
-  "provider": "shop-orders", "consumers": ["shop-web"],
+  "item": "INIT-XXX-001", "contract": "CTR-02", "api": "<provider-repo>-api", "version": 2, "type": "api",
+  "provider": "<provider-repo>", "consumers": ["<consumer-repo>"],
   "sources": [
-    {"artifact": "solution", "repo": "shop-meta", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
-    {"artifact": "prd", "repo": "shop-meta", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
+    {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
+    {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
   "fields": [
-    {"name": "cancel_order.order_id", "type": "string", "required": true, "example": "o-1001", "constraint": "^o-[0-9]+$"},
-    {"name": "order.status", "type": "string", "required": true, "example": "cancelled",
-     "values": ["placed", "paid", "shipped", "delivered", "cancelled"], "extensible": true},
-    {"name": "order.cancelled_at", "type": "string", "required": false, "example": "2026-12-11T10:00:00Z", "constraint": "RFC 3339"}
+    {"name": "<operation>.<entity>_id", "type": "string", "required": true, "example": "<id>", "constraint": "<pattern>"},
+    {"name": "<entity>.status", "type": "string", "required": true, "example": "<state-b>",
+     "values": ["<state-a>", "<state-b>", "<state-c>"], "extensible": true},
+    {"name": "<entity>.<changed>_at", "type": "string", "required": false, "example": "<timestamp>", "constraint": "RFC 3339"}
   ],
-  "errors": ["409 not_cancellable: the order has shipped — show why, refresh the status"],
-  "examples": ["POST /orders/o-1001/cancel → 200 {status: cancelled}", "POST /orders/o-1002/cancel → 409 not_cancellable"],
+  "errors": ["409 <not_allowed>: <why the entity's state refuses it> — show why, refresh the status"],
+  "examples": ["<call with an allowed id> → 200 {status: <state-b>}", "<call with a refused id> → 409 <not_allowed>"],
   "spec": "contracts/INIT-XXX-001-CTR-02/v2/openapi.yaml",
   "stub": "contracts/INIT-XXX-001-CTR-02/v2/stub.py",
   "stub_run": {"examples": 2, "passed": 2},

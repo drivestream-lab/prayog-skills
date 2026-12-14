@@ -19,24 +19,24 @@ evidence anyone can re-read. One row per service repo in the catalog.
 {
   "item": "INIT-XXX-001",
   "sources": [
-    {"artifact": "prd", "repo": "shop-meta", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
+    {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [
-    {"source": "code", "what": "shop-legacy is not readable by this session", "effect": "its verdict comes from the catalog only"}
+    {"source": "code", "what": "<repo-e> is not readable by this session", "effect": "its verdict comes from the catalog only"}
   ],
   "code_access": ["workspace"],
   "repos": [
-    {"repo": "shop-api", "verdict": "in", "why": "REQ-03: it emits the event that changes",
+    {"repo": "<service-repo>", "verdict": "in", "why": "REQ-03: it emits the event that changes",
      "link": "event",
-     "evidence": [{"source": "workspace", "at": "shop-api@<sha>", "path": "src/items.py", "line": 8,
-                   "quote": "bus.emit(\"item.bought\""}]},
-    {"repo": "shop-analytics", "verdict": "maybe", "why": "subscribes to every item event", "q": "Q1",
+     "evidence": [{"source": "workspace", "at": "<service-repo>@<sha>", "path": "src/items.py", "line": 8,
+                   "quote": "bus.emit(\"item.changed\""}]},
+    {"repo": "<repo-c>", "verdict": "maybe", "why": "subscribes to every item event", "q": "Q1",
      "link": "event",
-     "evidence": [{"source": "workspace", "at": "shop-analytics@<sha>", "path": "src/counters.py", "line": 5,
+     "evidence": [{"source": "workspace", "at": "<repo-c>@<sha>", "path": "src/counters.py", "line": 5,
                    "quote": "@subscribe(\"item.*\")"}]},
-    {"repo": "shop-billing", "verdict": "out", "why": "owns invoices only",
-     "searched": ["item.bought", "item.*", "/items", "ItemStatus"]},
-    {"repo": "shop-legacy", "verdict": "maybe", "why": "the catalog lists it as a consumer of items-api", "q": "Q2",
+    {"repo": "<repo-d>", "verdict": "out", "why": "owns its own records only; touches no item",
+     "searched": ["item.changed", "item.*", "/items", "ItemStatus"]},
+    {"repo": "<repo-e>", "verdict": "maybe", "why": "the catalog lists it as a consumer of items-api", "q": "Q2",
      "access": "catalog-only"}
   ],
   "handoff": {"stage": "map-impact", "outcome": "pass"}

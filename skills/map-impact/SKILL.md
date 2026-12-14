@@ -64,7 +64,7 @@ requirement and prove nothing.
    obvious one:
    - calls: the routes and client calls of the changed operations;
    - events: the topic **and its wildcards** (a subscriber to `item.*`
-     receives `item.cancelled`), and the handlers keyed by message type;
+     receives `item.retired`), and the handlers keyed by message type;
    - data: the tables, schemas and enums that carry the changed shape;
    - libraries: the imports of the changed types — **a new enum value reaches
      every importer**;
