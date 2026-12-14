@@ -40,6 +40,7 @@
 - kind: assumption
 - evidence: none
 - asked-to: Platform engineer
+- checked-by: Platform engineer — opened the field in two browsers; no past entries offered
 - closes: A=confirmed, B=refuted
 - answer: B — Refuted: browsers do not offer past entries
 - answered-by: owner

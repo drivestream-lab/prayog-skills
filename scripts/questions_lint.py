@@ -35,6 +35,8 @@ Findings:
                        whoever is acting; only its owner answers it in person
                        (answered-by: owner)
   not-a-close          an `assumption` question option that is not a close
+  unchecked-close      an assumption answered confirmed or refuted with no `checked-by:`
+                       (who checked it, and the source)
                        (confirmed, refuted, accepted-risk, overridden)
   no-confirm-option    an `assumption` question on a checkable fact (meta evidence:
                        none) without both a confirmed and a refuted option
@@ -179,6 +181,11 @@ def lint(path: Path) -> list[str]:
                 if pm.blank(fields.get("asked-to")):
                     errs.append(f"unrouted-check: {qid} closes a checkable fact; meta `asked-to:` names who checks "
                                 f"it (the ASM's confirm_by.who), not only the PM")
+            chose = pm.chosen_close(q)
+            if chose in ("confirmed", "refuted") and pm.blank(fields.get("checked-by")):
+                errs.append(f"unchecked-close: {qid} closes its assumption {chose}, but meta `checked-by:` does not "
+                            f"name who checked it and the source (a repo path, a contract, data); a decision with "
+                            f"no check is overridden or accepted-risk, and a code fact is carried to grounding")
             for o in opts:
                 c = (parts.get(o) or {}).get("closes")
                 if c not in closes:

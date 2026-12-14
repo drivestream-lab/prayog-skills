@@ -183,7 +183,8 @@ each with its impact; the meta block names them (`closes: A=confirmed,
 B=refuted, C=accepted-risk`), and `ask.py` writes and checks them
 (`not-a-close`). "Keep it open" is never an option: a live PRD carries no
 open assumption (`assumption-open-at-gate`). The meta also names the ASM's
-`evidence`; a **checkable fact** (`evidence: none`) is asked of whoever can
+`evidence`; an answer that closes it **confirmed or refuted** names who checked it and the source in
+`checked-by:` (`unchecked-close`) — deciding without a check is overridden or accepted-risk; a **checkable fact** (`evidence: none`) is asked of whoever can
 check it (`asked-to:` the ASM's `confirm_by.who`), with both confirmed and
 refuted among the options (`no-confirm-option`, `unrouted-check`) — accepting
 the risk is the last option, never the only way out. The shape, filled from **this**

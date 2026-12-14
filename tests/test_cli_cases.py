@@ -196,6 +196,8 @@ CASES = [
     ("readiness_lint fails bad-unasked-owner-decision", "readiness_lint.py", ["tests/fixtures/readiness/bad-unasked-owner-decision/docs/readiness/INIT-FX-030/report.md"], "fail"),
     ("readiness_lint fails bad-unfolded", "readiness_lint.py", ["tests/fixtures/readiness/bad-unfolded/docs/readiness/INIT-FX-030/report.md"], "says:fold-missing: Q1 is answered"),
     ("prd_lint refuses a carried assumption without its lane, owner, if_false and callout", "prd_lint.py", ["tests/fixtures/prd/bad/carried-without-plan/INIT-FX-010/1.md"], "says:carried-without-plan: ASM-01"),
+    ("readiness_lint refuses a round that stops below its cap with an assumption never asked", "readiness_lint.py", ["tests/fixtures/readiness/bad-unasked-unknown/docs/readiness/INIT-FX-030/report.md"], "says:unasked-unknown: round 1 asked 1 of 10 questions while ASM-01"),
+    ("questions_lint refuses an assumption confirmed with no checked-by", "questions_lint.py", ["tests/fixtures/readiness/bad-unchecked-close/docs/readiness/INIT-FX-030/questions.md"], "says:unchecked-close: Q2 closes its assumption confirmed"),
     ("readiness_lint refuses an open kill assumption no question asks", "readiness_lint.py", ["tests/fixtures/readiness/bad-unasked-kill-assumption/docs/readiness/INIT-FX-030/report.md"], "says:unasked-kill-assumption: candidate 1 ASM-01"),
     ("readiness_lint reshapes when an answer refutes a kill assumption", "readiness_lint.py", ["tests/fixtures/readiness/bad-kill-refuted-not-reshaped/docs/readiness/INIT-FX-030/report.md"], "says:the facts require reshape"),
     ("readiness_lint passes a plain answer moving on as a fold", "readiness_lint.py", ["tests/fixtures/readiness/good-fold/docs/readiness/INIT-FX-030/report.md"], "pass"),

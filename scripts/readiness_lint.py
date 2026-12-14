@@ -69,6 +69,8 @@ Findings:
                         an open kill assumption (kills_shape) no question asks:
                         it is asked in the round, never left for promote (one
                         a spike confirms has its check planned)
+  unasked-unknown       a round that stopped below its question cap while an open
+                        assumption was never asked
   fold-missing          an answered question (not a root) that is neither in the
                         candidate nor in the report's folds
   bad-fold              a fold with no answered question, a root answer (it loops),
@@ -106,7 +108,7 @@ SECTIONS = ["impact", "grounding", "questions", "eval", "manifest"]
 LINT_ROW = {                                     # prd_lint finding → the row it is evidence for
     "manifest-drift": "V5", "dangling-id": "V5", "unqualified-external-id": "V5",
     "decision-without-question": "V5", "outline-answer-lost": "V5", "borrowed-answer": "V5",
-    "bad-stamp-lane": "V5", "bad-handoff": "V5", "unasked-owner-decision": "R9", "unasked-open-question": "R9", "unasked-kill-assumption": "R8",
+    "bad-stamp-lane": "V5", "bad-handoff": "V5", "unasked-owner-decision": "R9", "unasked-open-question": "R9", "unasked-kill-assumption": "R8", "unasked-unknown": "R8",
     "uncovered-cap": "R2", "negative-path-gap": "R4", "exposure-undecided": "R5",
     "bad-destination": "R15", "success-is-output": "R15", "data-flow-undecided": "R7b",
     "input-undecided": "R7a", "assumption-without-confirm": "R8",
@@ -217,6 +219,7 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     scored, handover_yes = [], []
     unasked_opq: list[tuple] = []                   # (candidate, OPQ id, kind) the PM owns, blocking, never asked
     unasked_kill: list[tuple] = []                  # (candidate, ASM id) a kill assumption still open, never asked
+    unasked_asm: dict = {}                          # ASM id -> candidate: any open assumption never asked
     failing: dict[int, list[str]] = {}               # material / critical FAIL rows per candidate
     for c in cands:
         n = c.get("n") if isinstance(c, dict) else None
@@ -296,6 +299,11 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
             if owner in ("product-manager", "PM") and not re.search(rf"\b{re.escape(str(o.get('id')))}\b", qtext):
                 unasked_opq.append((n, o.get("id"), o.get("kind")))
 
+        for a in cm.get("assumptions") or []:     # every open assumption is asked in the rounds (clarity)
+            if isinstance(a, dict) and a.get("status") == "open" \
+                    and (a.get("confirm_by") or {}).get("stage") != "spike" \
+                    and not re.search(rf"\b{re.escape(str(a.get('id')))}\b", qtext):
+                unasked_asm.setdefault(a.get("id"), n)
         for a in cm.get("assumptions") or []:     # a bet the shape rests on is settled first, never at promote
             if isinstance(a, dict) and a.get("kills_shape") is True and a.get("status") == "open" \
                     and (a.get("confirm_by") or {}).get("stage") != "spike" \
@@ -419,9 +427,8 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     for q in qblocks:                       # an answer that refutes a kill assumption reshapes now
         f = q["fields"]
         if f.get("kind") == "assumption" and f.get("answer"):
-            got = dict(x.strip().split("=", 1) for x in (f.get("closes") or "").split(",") if "=" in x)
             body = " ".join(str(v) for v in f.values())
-            if got.get(pm.chosen_option(f["answer"])) == "refuted" and any(
+            if pm.chosen_close(q) == "refuted" and any(
                     re.search(rf"\b{re.escape(str(k))}\b", body) for k in kills):
                 refuted.append(q["id"])
     if refuted:  # the shape rests on an assumption the evidence refutes: nothing to score, reshape it
@@ -472,6 +479,12 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
             errs.append(f"unasked-kill-assumption: candidate {n_} {aid} kills the shape and is open, but no question "
                         f"in questions.md asks it — ask it this round (kind: assumption; a checkable fact asked of "
                         f"whoever checks it): refuted now is a reshape now, not after every round")
+    rest = [a for a in unasked_asm if a not in {k for _, k in unasked_kill}]
+    if rest and rnd and not (qcap and per_round.get(rnd, 0) >= qcap):
+        errs.append(f"unasked-unknown: round {rnd} asked {per_round.get(rnd, 0)} of {qcap} questions while "
+                    f"{', '.join(map(str, rest))} {'is' if len(rest) == 1 else 'are'} still open and never asked — a "
+                    f"round turns unknowns into knowns up to its cap: ask each (low-stakes ones together in one "
+                    f"question), or carry a code fact to grounding")
     for r, asked in sorted(per_round.items()):
         if qcap and asked > qcap:
             errs.append(f"over-question-cap: round {r} asked {asked} questions; a round asks at most {qcap} "

@@ -17,6 +17,12 @@ disable-model-invocation: true
 
 ## Job
 
+**Bring the PRD to clarity.** Readiness turns unknowns into knowns through questions and answers, round on
+round: by its end every assumption is concrete — confirmed or refuted by someone who checked it, decided by its
+owner (overridden, accepted-risk), or carried to the lane that can check it (a code fact to `/ground-prd`, which
+maps the PRD onto the real codebase). A round that stops asking while an unknown remains has not done its job
+(`unasked-unknown`).
+
 **Judge** PRD candidates
 (`prayog-skills/references/prompt-architecture.md`: Judge): scores each
 candidate against [references/checks.md](references/checks.md), asks the
@@ -90,7 +96,14 @@ Follow these steps in order. They are not advice.
      check would be lost;
    - **a market or behaviour bet** only real use settles — `accepted-risk`, tied to the kill threshold that
      will show it false; never "confirmed".
-   A confirmed, carried or accepted kill assumption is a fold (`closes: [ASM-nn]`); a refuted one reshapes. Only a fact no answered
+   A confirmed, carried or accepted kill assumption is a fold (`closes: [ASM-nn]`); a refuted one reshapes.
+   **Then every other open assumption, up to the round's cap** (`unasked-unknown`), in this order: the ones a
+   decision rests on (a scope cut, a chosen shape), then the rest — the low-stakes, cheap-to-reverse ones
+   together in one question. **Confirmed and refuted need a check:** the record's `checked-by:` names who
+   checked it and the source (a repo path, a contract, data); an answer that decides without checking is
+   `overridden` or `accepted-risk` (`unchecked-close`). This lane cannot read the service code: a fact only the
+   code settles is **carried to grounding** (`confirm_by.stage: grounding`, `who` the owner of `decision_kinds.impact`, `if_false`),
+   where `/ground-prd` checks it against the repo. Only a fact no answered
    outline question settled is asked: what the outline decided is carried and scored,
    never asked again (checks rule 8). **Scope hammering** (§ Scope) decides
    what is asked: the outline's scope holds, discovered surface is put as

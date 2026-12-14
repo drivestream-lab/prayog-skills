@@ -2374,3 +2374,13 @@ def carried_unsettled(prd_m: dict, stage: str, text: str) -> list[str]:
             if isinstance(a, dict) and a.get("status") == "carried"
             and (a.get("confirm_by") or {}).get("stage") == stage
             and not re.search(rf"\b{re.escape(str(a.get('id')))}\b", text)]
+
+
+def chosen_close(block: dict) -> str:
+    """The close an answered assumption question chose: its option's `closes` cell, or the meta `closes:` map."""
+    letter = chosen_option(block["fields"].get("answer", ""))
+    cell = ((block.get("option_parts") or {}).get(letter) or {}).get("closes")
+    if cell:
+        return cell
+    got = dict(x.strip().split("=", 1) for x in (block["fields"].get("closes") or "").split(",") if "=" in x)
+    return got.get(letter, "")

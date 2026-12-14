@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Readiness brings the PRD to clarity.** Every round asks every open assumption up to its question cap
+  (`unasked-unknown`): kill assumptions first, then those a decision rests on, then the rest (low-stakes ones in one
+  question). A confirmed or refuted close names who checked it and the source (`checked-by:`, `unchecked-close`);
+  deciding without a check is overridden or accepted-risk. A fact only the code settles is carried to grounding
+  (tech lead), where `/ground-prd` checks it; `/write-prd` names that checker when it drafts.
 - **Assumptions by when their truth can be known.** A fact knowable now is checked by whoever can check it; a
   feasibility fact a later lane checks may be **`carried`** (a new status: `confirm_by.stage` in `carry_stage` —
   spike, grounding, spec — with `who`, `if_false` and a callout; `carried-without-plan`), and `/ground-prd` and

@@ -73,7 +73,9 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    `q`, and **every outline assumption as an `ASM`** (`from_outline`, the
    fact word for word) — an unknown a recommendation rested on stays visible
    until someone closes it. Evidence keeps its status: an `assumed` fact is
-   never written as `observed`. Keep
+   never written as `observed`. **Name who can check it**: a fact about the code or a repo is checked by the
+   owner of `decision_kinds.impact`, at grounding (`confirm_by.stage: grounding`); a market, user or product
+   judgement is the PM's. Keep
    `docs/outline/{id}.md`: revise, rival drafts and readiness may still read
    it. It drops at promote, with the candidates (`drop-at: promote`). Leaving
    outline content with no PRD home is `outline-content-lost`.

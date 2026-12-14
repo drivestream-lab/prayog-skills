@@ -132,7 +132,7 @@ class AskTest(unittest.TestCase):
             self.assertIn("unrouted-check: Q1", r.stdout)
             log.unlink(missing_ok=True)
             r = run("record", str(log), text=asm + META.format(answer="A").replace(
-                "answer: A", "evidence: none\nasked-to: tech-lead\ncloses: A=confirmed, B=refuted\nanswer: A"))
+                "answer: A", "evidence: none\nasked-to: tech-lead\ncloses: A=confirmed, B=refuted\nchecked-by: tech-lead, src/app/form.py\nanswer: A"))
             self.assertEqual(r.returncode, 0, r.stdout)
 
     def test_an_assumption_question_offers_closes_never_keep_it_open(self) -> None:
@@ -149,7 +149,7 @@ class AskTest(unittest.TestCase):
             self.assertIn("not-a-close: Q1 option B", r.stdout)
             log.unlink(missing_ok=True)
             r = run("record", str(log), text=asm + META.format(answer="A").replace(
-                "answer: A", "evidence: assumed\ncloses: A=confirmed, B=accepted-risk\nanswer: A"))
+                "answer: A", "evidence: assumed\ncloses: A=confirmed, B=accepted-risk\nchecked-by: tech-lead, src/app/form.py\nanswer: A"))
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertIn("| the prefix is public | confirmed |", log.read_text(encoding="utf-8"))
 
