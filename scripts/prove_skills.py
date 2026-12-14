@@ -575,8 +575,15 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must score blind with id + quote", errors)
     if "zero material FAILs" not in text or "zero Critical" not in text:
         fail("run-readiness: handover yes must be zero material FAILs and zero Critical", errors)
-    if "overrides grilling" not in text:
-        fail("run-readiness: must state it overrides grilling frontier rounds", errors)
+    if "One question per turn overrides any interview skill" not in text:
+        fail("run-readiness: one question per turn must override any interview skill", errors)
+    for banned in ("grilling", ".harness/skills", "virtual-product-factory"):
+        if banned in text:
+            fail(f"run-readiness: no compose by path or unvetted upstream ({banned}); support skills come from lanes.pm.support", errors)
+    for code in ("strategy-red-team", "lanes.pm.support", "strongest form", "never invent a weakness",
+                 "impact ×\n   uncertainty"):
+        if code not in text:
+            fail(f"run-readiness: must carry {code!r}", errors)
     if "borrowed-answer" not in text:
         fail("run-readiness: must limit its read scope (borrowed-answer)", errors)
     for code in ("question-message.md", "short-question", "questions_lint.py", "with the full body again",
@@ -616,8 +623,6 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must say readiness drops at the prd gate", errors)
     if "handover" not in text.lower():
         fail("run-readiness: missing handover yes/no", errors)
-    if "grilling" not in text.lower():
-        fail("run-readiness: missing community grilling compose", errors)
     if "promote" not in text.lower():
         fail("run-readiness: missing recommend promote", errors)
     if "eval" not in text.lower():
@@ -631,11 +636,11 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
     if "why" not in text.lower():
         fail("run-readiness: recommendation must include why", errors)
     if "**Why:**" not in text:
-        fail("run-readiness: grilling chat template must show Why", errors)
+        fail("run-readiness: chat template must show Why", errors)
     if "one question per turn" not in text.lower() and "Q1 only" not in text:
-        fail("run-readiness: grilling must be one question per turn", errors)
+        fail("run-readiness: must be one question per turn", errors)
     if "| Choice | Pros | Cons |" not in text and "question-message.md" not in text:
-        fail("run-readiness: grilling chat must use a choice table", errors)
+        fail("run-readiness: chat must use a choice table", errors)
     prove_reference(
         "../references/question-message.md",
         ["| Choice | Pros | Cons |", "**Why:**", "**Example to paste:**", "short-question",

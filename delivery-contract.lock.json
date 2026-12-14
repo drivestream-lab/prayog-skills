@@ -15,7 +15,10 @@
         "run-readiness",
         "resolve-decisions"
       ],
-      "judge": "run-readiness"
+      "judge": "run-readiness",
+      "support": [
+        "strategy-red-team"
+      ]
     },
     "spec": {
       "personas": [

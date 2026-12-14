@@ -7,6 +7,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **PM support skill `strategy-red-team`** (curated wrapper of phuryn/pm-skills v2.3.0, MIT; `lanes.pm.support`).
+  `/run-readiness` runs it at the red-team step when the programme mounts it, by name, never by path. The
+  grilling compose path and the vshrinath/virtual-product-factory reference are removed (no LICENSE file at the
+  pin). `prove_community.py` refuses a lane support skill that is not an active registry entry.
+- Borrowed ideas, credited: the red team attacks the strongest form of each claim and says what holds, ranked by
+  impact × likelihood × cheapness to test (phuryn/pm-skills `strategy-red-team`, MIT); the decision packet ranks
+  by impact × uncertainty after its roots (github/spec-kit `clarify`, MIT); look a fact up before asking, only
+  decisions go to a person (mattpocock/skills `grilling`, MIT).
+
 ### Fixed — one way to ask, one stamp, the PM lane for initiatives only (rc.9)
 
 - **The documented question parses (#185).** `references/question-message.md`

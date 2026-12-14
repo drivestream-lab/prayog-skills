@@ -2,7 +2,7 @@
 name: run-readiness
 description: >-
   Score PRD candidates at docs/prd/{id}/{n}.md: structure table, question
-  log, grilling, and a red-team rival. Exhaust blocking questions, then
+  log, an interview, and a red-team rival. Exhaust blocking questions, then
   recommend revise of the latest n (fold answers). After handover yes on
   one candidate, name a different product shape for n+1 unless the PM
   skips. Then recommend which n to promote. Use after write-prd, before
@@ -230,10 +230,8 @@ example, recommendation and why); a shorter follow-up is a failed run
 (`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`).
 There is one path: ask in chat, one question per turn, and record each
 answer with `ask.py` (§ Sequence 4–5). Start that interview in this turn.
-`grilling` only shapes the order: if it is installed
-(`.harness/skills/grilling/SKILL.md`), its design tree picks the next
-question, and **this skill overrides grilling's "ask the whole frontier in
-one round"**; without it, use the priority above.
+**One question per turn overrides any interview skill** that asks a whole
+round at once: the priority above picks the next question.
 
 `blocks: true` holds `/write-prd` revise, draft `n>1`, promote, and
 `/sign-gate` prd until `answer` is filled in `questions.md`. A chat-only
@@ -242,7 +240,16 @@ answer does not count.
 ## Red team
 
 Only for a lone handover-yes candidate the PM has not decided to skip. Do not write
-the rival PRD; name it. Report subsection **`red-team`** with:
+the rival PRD; name it. **Attack the strongest form** of each claim the
+candidate rests on (its `ASM-*`, kill threshold and chosen shape) — never a
+weak version — and rank what could break it by impact × likelihood ×
+cheapness to test. Say plainly what holds; never invent a weakness the
+candidate does not have. When the programme mounts the curated
+`strategy-red-team` skill (`lanes.pm.support`; resolved by name, the way the
+harness mounts it), run it on the candidate and use its ranked
+kill-assumptions as input to the tests below; without it, run the tests
+alone. Either way this skill keeps the gate, the ids and the questions.
+Report subsection **`red-team`** with:
 
 1. **Why** — if this job did not exist, what happens? Observed or assumed?
 2. **Simplicity** — the no-build or smaller job, and why it is insufficient.
@@ -263,8 +270,7 @@ is a failed run. **A large item has no skip** — 3 or more repos, more than one
 wave, a kill assumption not observed, or scope brought in after the outline
 (`rival-required`): its rival is drafted **within a smaller budget**, declared
 as `red_team.budget` `{repos, waves}` below the candidate's (one repo and one
-wave is the floor) (`rival-over-budget`). Compose of vshrinath/virtual-product-factory `@red-team`
-(MIT).
+wave is the floor) (`rival-over-budget`).
 
 ## Scope
 
@@ -324,7 +330,10 @@ escalation question open), write the packet `docs/readiness/{id}/decisions.md`
    packet (`blocks: true`); only `on-fail` defaults may be `blocks: false`,
    which the owner may accept together (`batched-owner-decision`).
 3. **Order.** Roots first — `scope-change`, `budget`, `shape`
-   (`decision_packet.roots`, `roots-not-first`) — then by impact. The first
+   (`decision_packet.roots`, `roots-not-first`) — then by **impact ×
+   uncertainty**: how much of the candidate the decision moves, times how
+   little is known (the provisional answer rests on `none`, then `assumed`,
+   then `observed` evidence). The first
    `decision_packet.cap` owner decisions are what the owner sees first. More
    owner decisions than the cap means the item is too big for one decision:
    the packet opens with a `scope-change` question recommending a smaller
@@ -488,6 +497,6 @@ expect this judge to find it.
 
 ## This pin
 
-This skill owns readiness. Community `grilling` is optional compose: when installed, it
-orders the questions. Red team is compose of virtual-product-factory
-`@red-team` (MIT): the five tests plus one alternative path.
+This skill owns readiness. The curated `strategy-red-team` skill is optional
+support for the red-team step (`lanes.pm.support`); without it the five tests
+plus one alternative path run alone.

@@ -304,6 +304,8 @@ lanes:
     personas: [product-manager]
     skills: [write-outline, write-prd, run-readiness, resolve-decisions]
     judge: run-readiness
+    # curated community skills the lane may use (skills/community/registry.yaml), not owned by the lane
+    support: [strategy-red-team]
   spec:
     personas: [tech-lead, quality-engineer]
     skills: [ground-prd, write-spec, write-tests, review-spec]

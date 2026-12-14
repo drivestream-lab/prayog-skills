@@ -229,6 +229,14 @@ class CommunitySkillsTest(unittest.TestCase):
         self.assertTrue(any("full 40-character sha" in e for e in errors))
         self.assertTrue(any("gate_neutral" in e for e in errors))
 
+    def test_lane_support_must_be_curated(self) -> None:
+        root = self._copy()
+        contract = (ROOT / "delivery-contract.yaml").read_text(encoding="utf-8")
+        (root / "delivery-contract.yaml").write_text(
+            contract.replace("support: [strategy-red-team]", "support: [strategy-red-team, grilling]"), encoding="utf-8")
+        self.assertTrue(any("lanes.pm.support: grilling is not an active registry entry" in e
+                            for e in prove_community.prove(root)))
+
     def test_nested_skill_md_fails(self) -> None:
         root = self._copy()
         up = root / "skills" / "community" / "two-axis-review" / "upstream"

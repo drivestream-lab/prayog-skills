@@ -12,7 +12,9 @@ proceed, a confirmation — it asks with the **full body** below:
 repo), **pros and cons for every option**, a **recommendation with its why**,
 and a free-text choice. A bare ask ("which one?", "please paste the link",
 "should I continue?") is a failed run (`bare-ask`). **Do not ask what the
-facts decide**: when the files settle it, act and say so in one line.
+facts decide**: when the files settle it, act and say so in one line. **Look a
+fact up before you ask**: read the code, the papers and the catalogue first;
+only decisions, and facts you cannot check from here, go to a person.
 
 ## Asking (the turn, in every skill)
 
