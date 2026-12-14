@@ -647,6 +647,31 @@ def question_blocks(text: str) -> list[dict]:
     return out
 
 
+REST = re.compile(r"^(.+?)\s*\[\s*([a-z-]+)\s*(?::\s*(.*?))?\s*\]$")
+
+
+def rests_on(raw: str) -> tuple[list[dict], list[str]]:
+    """A recommendation's `rests-on`: `<fact> [observed: <source>]; <fact> [assumed]; …` — each fact the
+    recommendation depends on, with its status from the contract (assumption_evidence) and, when observed,
+    where it was observed. → ([{fact, status, source}], findings)."""
+    statuses = vocab("assumption_evidence")
+    items, errs = [], []
+    parts = [p.strip() for p in str(raw or "").split(";") if p.strip()]
+    if not parts:
+        return [], ["bad-rests-on: name each fact the recommendation rests on, with its status "
+                    f"(`<fact> [{statuses[0]}: <source>]`; one of {', '.join(statuses)})"]
+    for p in parts:
+        m = REST.match(p)
+        if not m or m.group(2) not in statuses:
+            errs.append(f"bad-rests-on: {p!r} — write `<fact> [<status>]`, the status one of {', '.join(statuses)}")
+            continue
+        fact, status, source = m.group(1).strip(), m.group(2), (m.group(3) or "").strip()
+        if status == "observed" and not source:
+            errs.append(f"bad-rests-on: {fact!r} is observed — say where: `[observed: <source>]`")
+        items.append({"fact": fact, "status": status, "source": source})
+    return items, errs
+
+
 def applies_to(q: dict, default: int) -> set[int]:
     raw = q["fields"].get("applies-to")
     return {int(x) for x in re.findall(r"\d+", raw)} if raw else {default}

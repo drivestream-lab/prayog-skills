@@ -107,6 +107,7 @@ answer comes back and writes the log.
 
 **Recommendation:** {A|B|C}
 **Why:** {why this option and not the others — two sentences max}
+**Rests on:** {fact} [observed: {where}]; {fact} [assumed]   (§ What the recommendation rests on)
 **Decision:** {kind} — {owner}'s   (a contract decision kind; § Who answers)
 
 Reply **A**, **B**, **C**, or your own words. I'll wait.
@@ -137,6 +138,27 @@ The recommendation can be taken as it stands: choosing it is a complete
 answer. An option that needs facts only the answerer has (a name, a date, a
 figure) is never the recommendation — it carries them already, or it is not
 recommended.
+
+### What the recommendation rests on
+
+Every recommendation names the facts it depends on — the ones that, if they
+were false, would change which option you recommend — each with its status
+(contract `assumption_evidence`):
+
+| Status | Means | Write |
+|---|---|---|
+| `observed` | Seen in a file this run read, or stated by its owner in an answer | `{fact} [observed: {the file, or the question that settled it}]` |
+| `assumed` | Believed, not seen; only the real world can test it | `{fact} [assumed]` |
+| `none` | A checkable fact nobody has checked yet | `{fact} [none]` |
+
+Build the facts from **this** item's papers, never from the prompt. When a fact
+is `assumed` or `none`, say so in **When:** before the person chooses, and
+carry it into the paper you write as an assumption or a parked item (each
+skill says where) — it never disappears with the answer. When the papers
+contradict each other on a fact, it is not `observed`: name both sources and
+offer the option that settles it (a check, a spike, or the owner's answer).
+`ask.py` refuses a body without the line, or a fact without a status
+(`bad-rests-on`).
 
 ### Options are decisions, never requests for facts
 

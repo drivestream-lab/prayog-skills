@@ -6,6 +6,7 @@
 - scenario: s
 - example: e
 - recommendation: B — a visible bound beats none
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
   - A: none
     - pros: p

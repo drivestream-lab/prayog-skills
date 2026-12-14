@@ -6,6 +6,7 @@
 - scenario: The visitor submits and no reply arrives.
 - example: After 10 seconds the page shows the failure notice.
 - recommendation: B — a bound the visitor can see beats an undefined end.
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
   - A: No bound
     - pros: simple
@@ -26,6 +27,7 @@
 - scenario: Candidate 1 is handover yes but each round has asked for a rival; REQ-02 is the line the rivals keep failing on.
 - example: Stopping records the reason and the PM splits REQ-02 into its own initiative.
 - recommendation: D — stop and split: four rounds have not produced a rival that removes REQ-02's cost.
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
   - A: Accept candidate 1 with its rows recorded as risks
     - pros: moves on

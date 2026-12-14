@@ -1369,7 +1369,7 @@ records:
     fields: [question, options, recommendation, evidence, untrusted-marked]
   question:
     # answered-by is written with the answer (manifest.vocab.answered_by)
-    fields: [question, scenario, example, recommendation, options, raiser, blocks, answer, answered-by, round, applies-to, kind]
+    fields: [question, scenario, example, recommendation, rests-on, options, raiser, blocks, answer, answered-by, round, applies-to, kind]
   deployment:
     fields: [commit, environment, started-at, finished-at, result]
   incident:

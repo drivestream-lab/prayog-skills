@@ -6,6 +6,7 @@
 - scenario: The visitor submits and no reply arrives.
 - example: After 10 seconds the page shows the failure notice.
 - recommendation: B — a bound the visitor can see beats an undefined end.
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
   - A: No bound.
   - B: 10 seconds then failure

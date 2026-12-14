@@ -11,6 +11,10 @@ Findings:
   short-question       a question block is missing a contract field
   thin-option          fewer than two options, or an option without Pros and Cons
   bare-recommendation  recommendation is a letter with no why
+  bad-rests-on         rests-on does not name each fact the recommendation
+                       depends on as `<fact> [<status>]` (status from the
+                       contract's assumption_evidence; an observed fact names
+                       its source)
   unnamed-id           an id cited without its name on first mention (a person
                        reads these; references/ids.md names every prefix)
   missing-kind         a question names no decision kind
@@ -135,6 +139,8 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bare-recommendation: {qid} recommendation has no why")
         elif m and opts and m.group(1) not in opts:
             errs.append(f"bad-field: {qid} recommends {m.group(1)}, which is not an option")
+        if "rests-on" in fields:
+            errs += [f"{e} ({qid})" for e in pm.rests_on(fields["rests-on"])[1]]
         if fields.get("kind") == "assumption":  # each option decides how the assumption closes, never "keep it open"
             closes = set(pm.vocab("assumption_status")) - {"open"}
             for o in opts:

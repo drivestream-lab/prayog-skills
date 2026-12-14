@@ -186,12 +186,13 @@ Literal shape (neutral example):
 ```markdown
 # Questions — <id>
 
-## Q1 of 2 — <short title>
+## Q1 — <short title> · round 1, 1 of 2
 
 - question: <one line>
 - scenario: <who, when, why the candidate cannot decide alone>
 - example: <one paragraph the next candidate can carry>
 - recommendation: B — <why this option and not the others>
+- rests-on: <fact> [observed: <where>]; <fact> [assumed]
 - options:
   - A: <what happens>
     - pros: <one line>
@@ -204,7 +205,9 @@ Literal shape (neutral example):
     - cons: <one line>
 - raiser: product-manager
 - blocks: true
+- kind: <a pm decision kind from the contract>
 - answer: B — <the PM's words, or option B's full text>
+- answered-by: owner
 - round: 1
 - applies-to: 1
 ```

@@ -8,6 +8,7 @@ Round 1, candidate n=1.
 - scenario: The visitor sends a name. The API has not returned a variety and has not failed. The candidate says only that waiting ends when “the request ends”, and INIT-ORANGE-001 never defines that end.
 - example: While the send is outstanding the page shows a waiting state and does not show a new variety. If no variety has come back within 10 seconds, the page shows the failure notice, does not show a variety as the reply, and the next open still presents the previously held variety, or an empty entry if none was held.
 - recommendation: B — a 10-second bound the visitor can see. “When the request ends” is not a duration, and hiding the wait leaves the same gap.
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
   - A: Show a waiting state until the request ends on its own, with no numbered limit
     - pros: matches the current sentence
@@ -25,6 +26,7 @@ Round 1, candidate n=1.
 - scenario: The visitor sends Cara Cara. Ten seconds pass with no variety, so the page shows the failure notice. A moment later the API returns Cara Cara.
 - example: A variety that arrives after the 10-second failure does not replace the failure notice and does not change the held variety. The next open presents whatever was held before this send, or an empty entry if none was held.
 - recommendation: A — the 10-second failure stays the result. A late success would make the bound something the visitor cannot trust.
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
   - A: The late variety is ignored. The failure notice stays. The held variety is unchanged
     - pros: the 10-second result is final
@@ -48,6 +50,7 @@ Round 1, candidate n=1.
 - scenario: The 10-second failure is on screen. The visitor starts typing a different variety. Then the API returns the name they had sent.
 - example: A late variety replaces the failure notice and the entry only while the entry still shows the name they sent. If they have changed the entry, their text stays, the failure notice stays, and the late variety is not held.
 - recommendation: B — the late echo may finish the send they made. It must not wipe a new name they have started.
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
   - A: Replace the failure notice and the entry with the returned variety even if the visitor has typed something new
     - pros: one rule for every late reply
@@ -71,6 +74,7 @@ Round 1, candidate n=1.
 - scenario: One page sends Cara Cara. Another page in the same browser sends Blood Orange. The replies can arrive in either order. The visitor may be typing in one of them.
 - example: A reply updates only the page that sent that name, and only while that page’s entry still shows the name it sent. The variety held for the next open is the one whose reply arrived last among replies that were allowed to update the page. A reply for a page whose entry was already changed does not update that page and is not held.
 - recommendation: B — each page shows its own send. The next open follows the last reply that was allowed to be held. Updating every open page would wipe typing on the other page.
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
   - A: The last reply updates every open page in this browser, unless that page’s entry was changed
     - pros: every page matches what will be held

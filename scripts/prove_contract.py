@@ -139,6 +139,7 @@ EXPECTED_RECORD_FIELDS = {
         "scenario",
         "example",
         "recommendation",
+        "rests-on",
         "options",
         "raiser",
         "blocks",

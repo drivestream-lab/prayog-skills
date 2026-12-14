@@ -58,6 +58,7 @@ QUESTION = """
 - scenario: building task TSK-W1-01 (suggest endpoint), a request for "Sh" must return "shoes".
 - example: GET /suggest?q=Sh returns ["shoes", "shirts"].
 - recommendation: A — change the spec, so the signed scope stays true for every later task.
+- rests-on: the signed spec names this scope [observed: the spec]
 - options:
   - A: Reopen the spec lane
     - pros: the spec stays true
@@ -463,6 +464,7 @@ Spec behaviour BEH-01 (suggest by prefix) says case-sensitive; do we change the 
 
 **Recommendation:** A
 **Why:** the signed scope stays true for every later task, and the reviewer reads one spec.
+**Rests on:** the signed spec names this scope [observed: the spec]
 **Decision:** spec-change — tech-lead's
 
 <!-- meta

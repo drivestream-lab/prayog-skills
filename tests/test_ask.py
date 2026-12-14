@@ -25,6 +25,7 @@ How should the service accept a save with no account?
 
 **Recommendation:** A
 **Why:** one app keeps a single deploy and the rest stays signed
+**Rests on:** the middleware signs every path [observed: contract CTR-01]; one deploy is cheaper to run [assumed]
 **Decision:** scope — the product manager's
 
 Reply **A**, **B**, or your own words. I'll wait.
@@ -64,6 +65,27 @@ class AskTest(unittest.TestCase):
             self.assertIn("'contract CTR-01', 'requirement REQ-02'", both)
             self.assertIn("missing: answer", run("record", str(log), text=BODY).stdout)
             self.assertFalse(log.exists())
+
+    def test_a_recommendation_names_what_it_rests_on(self) -> None:
+        line = ("**Rests on:** the middleware signs every path [observed: contract CTR-01]; "
+                "one deploy is cheaper to run [assumed]")
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "q" / "questions.md"
+            log.parent.mkdir()
+            gone = run("record", str(log), text=BODY.replace(line + "\n", "") + META.format(answer="A"))
+            self.assertEqual(gone.returncode, 1)
+            self.assertIn("missing: rests-on", gone.stdout)
+            for bad, code in ((line.replace(" [assumed]", ""), "bad-rests-on"),
+                              (line.replace("[assumed]", "[guessed]"), "bad-rests-on"),
+                              (line.replace("[observed: contract CTR-01]", "[observed]"), "say where")):
+                r = run("record", str(log), text=BODY.replace(line, bad) + META.format(answer="A"))
+                self.assertEqual(r.returncode, 1, bad)
+                self.assertIn(code, r.stdout, bad)
+            self.assertFalse(log.exists())
+            ok = run("record", str(log), text=BODY + META.format(answer="A"))
+            self.assertEqual(ok.returncode, 0, ok.stdout)
+            self.assertIn("- rests-on: the middleware signs every path [observed: contract CTR-01]; "
+                          "one deploy is cheaper to run [assumed]", log.read_text(encoding="utf-8"))
 
     def test_a_pause_records_open_and_the_next_run_fills_it(self) -> None:
         with tempfile.TemporaryDirectory() as d:

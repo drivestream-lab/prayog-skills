@@ -18,6 +18,11 @@ run asks it again in chat, one question per turn, and records the answer the
 usual way: an answered question whose text matches an open one in the log
 fills that question in place (same number) instead of adding a new one.
 
+The body's `**Rests on:**` line names every fact the recommendation depends on,
+each with its status (contract assumption_evidence) and, when observed, its
+source: `<fact> [observed: <source>]; <fact> [assumed]`. It is persisted as
+the question's `rests-on` field (bad-rests-on).
+
 The meta block, after the body:
   <!-- meta
   raiser: tech-lead
@@ -59,7 +64,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 import questions_lint  # noqa: E402
 
-BODY = ("total", "title", "question", "scenario", "example", "options", "recommendation", "why", "kind")
+BODY = ("total", "title", "question", "scenario", "example", "options", "recommendation", "why", "rests-on", "kind")
 META = ("raiser", "blocks", "round", "applies-to")
 KNOWN = set(BODY) | set(META) | {"n", "checks", "answer", "answered-by", "lane", "i", "k", "total", "closes"}
 STAMP_META = ("model",)  # for the log's stamp (an agent's model), never stored on a question
@@ -120,6 +125,8 @@ def check(q: dict, n: int, need=BODY) -> list[str]:
         errs.append(f"bad-field: recommendation {q.get('recommendation')!r} is not one of the options {ids}")
     if len(str(q.get("why", "")).split()) < 4:
         errs.append("bare-recommendation: the why says why this option and not the others")
+    if q.get("rests-on"):
+        errs += pm.rests_on(q["rests-on"])[1]
     if isinstance(q.get("total"), int) and q["total"] < q.get("n", n):
         errs.append(f"bad-numbering: Q{q.get('n', n)} of {q['total']} — the total is below the id")
     if q.get("n", n) != n:
@@ -178,6 +185,7 @@ def parse(text: str) -> tuple[dict, list[str]]:
          "example": label(after, "Example to paste"),
          "recommendation": label(after, "Recommendation").strip("* ").split()[0] if label(after, "Recommendation") else "",
          "why": label(after, "Why"),
+         "rests-on": label(after, "Rests on"),
          "kind": (label(after, "Decision").split() or [""])[0].strip("`*"),
          "options": [{"id": r.group(1), "text": r.group(2).strip(), "pros": r.group(3).strip(),
                       "cons": r.group(4).strip()} for r in ROW.finditer(after)]}
@@ -206,6 +214,7 @@ def persisted(q: dict, n: int) -> str:
 - scenario: {cell(q['scenario'])}
 - example: {cell(q['example'])}
 - recommendation: {q['recommendation']} — {cell(q['why'])}
+- rests-on: {cell(q['rests-on'])}
 - options:
 {opts}
 - raiser: {q['raiser']}

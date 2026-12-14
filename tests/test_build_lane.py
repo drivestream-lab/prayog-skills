@@ -40,6 +40,7 @@ ESCALATION = """
 - scenario: building task TSK-W1-01 (suggest endpoint), src/api/suggest.py returns archived names too.
 - example: GET /suggest?q=sh returns ["shoes (archived)"].
 - recommendation: A — reopen the spec lane, so the signed scope stays true.
+- rests-on: the signed spec names this scope [observed: the spec]
 - options:
   - A: Reopen the spec lane
     - pros: the spec stays true
