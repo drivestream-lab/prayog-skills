@@ -15,6 +15,7 @@ except ImportError:
     sys.exit(1)
 
 from prove_contract import EXPECTED_SKILLS
+import prayog_manifest as pm
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTMATTER_DELIM = "---"
@@ -152,8 +153,8 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
         errors,
         label="challenge section",
     )
-    rows = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))["ids"]["checks"]["C"]["rows"]
-    span = f"{rows[0]}–{rows[-1]}"  # the registered outline checks (contract ids.checks.C)
+    rows = pm.check_rows("C")
+    span = f"{rows[0]}–{rows[-1]}"
     if "references/challenge.md" not in text or span not in text:
         fail(f"write-outline: must run {span} from references/challenge.md", errors)
     if "one question per turn" not in text.lower():
@@ -170,7 +171,7 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
             fail(f"write-outline: must carry {code}", errors)
     prove_reference(
         "write-outline/references/challenge.md",
-        ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "Fails if", "where the count lands",
+        [*pm.check_rows("C"), "Fails if", "where the count lands",
          "who confirms", "by when", "answer\nis no", "checkable fact", "spike",
          "is **asked**, not parked", "not the brief"],
         errors,
