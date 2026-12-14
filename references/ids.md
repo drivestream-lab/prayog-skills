@@ -49,7 +49,7 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 
 | Rows | Name | Skill |
 |---|---|---|
-| C1–C7 | outline challenge check | `/write-outline` |
+| C1–C11 | outline challenge check | `/write-outline` |
 | R1–R15 | readiness row | `/run-readiness` |
 | V1–V6 | readiness verification row | `/run-readiness` |
 | H1–H1 | readiness honesty row | `/run-readiness` |

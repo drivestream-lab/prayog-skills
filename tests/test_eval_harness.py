@@ -124,8 +124,15 @@ class SimulatedPmTest(unittest.TestCase):
 class MustAskTest(unittest.TestCase):
     def test_fixture_outline_asks_everything_it_owes(self) -> None:
         m, _ = pm.manifest((ROOT / "tests/fixtures/outline/outline/INIT-FX-010.md").read_text(encoding="utf-8"))
-        r = must_ask.grade(m, ["shape", "adjacent-change", "exposure", "success"])
+        r = must_ask.grade(m, ["shape", "adjacent-change", "exposure", "success",
+                               "problem-evidence", "domain-state", "scope", "budget"])
         self.assertTrue(r["pass"], r)
+
+    def test_settled_budget_and_state_are_missing(self) -> None:
+        for fixture, kind in (("bad-budget-unasked.md", "budget"), ("bad-state-unasked.md", "domain-state"),
+                              ("bad-lifecycle-unasked.md", "scope")):
+            m, _ = pm.manifest((ROOT / "tests/fixtures/outline/outline" / fixture).read_text(encoding="utf-8"))
+            self.assertIn(kind, must_ask.grade(m, [kind])["missing"], fixture)
 
     def test_settled_shape_is_missing(self) -> None:
         m, _ = pm.manifest((ROOT / "tests/fixtures/outline/outline/bad-decided-shape.md").read_text(encoding="utf-8"))

@@ -1,8 +1,18 @@
-# Outline challenge (C1–C7)
+# Outline challenge (C1–C11)
 
 The brief is a **hypothesis**. Run every check before writing a section.
-The checks run job → why now → solution vs job → actors → non-goals → kill
-assumption, then the success measure and the adjacent PRDs.
+Check rows are registered in `prayog-skills/references/ids.md`. The checks are
+asked in three rounds, so the shape is chosen on facts:
+
+1. **Problem truth** — C11 (evidence and today's workaround), C2 (why now),
+   C10 (budget).
+2. **Shape** — C8 (domain states) before C1 and C3 (job and shapes), then C9
+   (lifecycle), C4 (actors) and C5 (adjacent PRDs).
+3. **Outcome** — C6 (kill) and C7 (success and guardrail).
+
+A check the brief settles is not asked: quote the brief (`settled_by:
+brief`). Only what the brief leaves open becomes a question, so a rich brief
+gets few questions and a vague one many.
 
 Each check ends as one of: **settled** (write it), **asked** (one question to
 the PM, then settled), or **parked** — a fact the PM cannot answer (a licence,
@@ -14,12 +24,16 @@ failed run.
 | ID | Check | Settled when | Lands in |
 |----|-------|--------------|----------|
 | C1 | **Job, not solution** | The job is stated without the brief's solution words. If the brief names a solution (a control, a screen, a list), name it as *one* way to do the job. Shape verdicts give a reason about the job, not the brief ("the brief says" is not a why); a shape is never rejected because the job was written to exclude it. | `job`, `problem` |
-| C2 | **Why now / if we do nothing** | A date or trigger for "now", and what happens if nothing ships (harm: none / low / high, and to whom). A decision ("the PM chose", "we agreed") is not a trigger; say "no trigger" instead. | `why-now` |
+| C2 | **Why now / if we do nothing** | A date or trigger for "now", and what happens if nothing ships (harm: none / low / high, and **to whom, and what they still cannot do**). A decision ("the PM chose", "we agreed") is not a trigger. **"No trigger" or "harm is low" is the PM's choice, never yours**: list the occasions the brief hints at and ask the PM to mark one, or to go on with none and say why. | `why-now` |
 | C3 | **Solution vs job fork** | At least two other shapes for the same job are named (one may be no-build). If the brief's solution and the job disagree, **stop** and put the fork to the PM before writing anything else. | `job` (shapes considered) |
 | C4 | **Actors can act** | Each actor/action pair is possible. Name every actor **this brief** leaves out — who else can see, change, or be affected by what it does — or say none. | `actors`, `users` |
 | C5 | **Load-bearing non-goals and adjacent PRDs** | Every live PRD in `docs/prd/` whose constraints, requirements, or non-goals this initiative touches is named with the exact line it changes. A reversed non-goal is called out, not hidden. | `non-goals`, `adjacent` |
-| C6 | **Kill assumption** | `Fails if ___` with an observable threshold, and the evidence status of the main claim in the brief (`observed` / `assumed`). If the shape dies on a **checkable fact** (a behaviour, rule or permission nobody has checked yet), say how it is checked **before the prd gate**: a spike (`docs/spike/`), or a parked owner due by the gate. A kill fact left to ground-prd means the PRD is signed on a guess. | `kill-assumption` |
-| C7 | **Success is measurable** | `success-measure` names an **outcome for the actor** (not "it works"), what is counted, the threshold, the window, **and where the count lands**. If counting needs a new data flow (`data_flows.to`), say so — that is a seam for the PRD. | `success-measure` |
+| C6 | **Kill assumption** | `Fails if ___` with an observable threshold **and a wrong behaviour of the chosen shape** — what the shape does wrong if it fails, besides nobody using it (`behaviour`) — and the evidence status of the main claim in the brief (`observed` / `assumed`). If the shape dies on a **checkable fact** (a behaviour, rule or permission nobody has checked yet), say how it is checked **before the prd gate**: a spike (`docs/spike/`), or a parked owner due by the gate. A kill fact left to ground-prd means the PRD is signed on a guess. | `kill-assumption` |
+| C7 | **Success is measurable** | `success-measure` names an **outcome for the actor** (not "it works"), what is counted, the threshold, the window, **and where the count lands**. If counting needs a new data flow (`data_flows.to`), say so — that is a seam for the PRD. It also names a **guardrail**: what must not get worse while success is chased, with its threshold. | `success-measure` |
+| C8 | **Domain states** | Every state of the primary entity the brief names or the shape touches: **what it means** (what is true of the world in it) and **who moves it** in and out. Quote the brief where it says so. Where the brief is silent, or two sentences of it disagree (one implies a state means one thing, another the opposite), it is not settled: ask the PM, or park it with the state's owner **by the prd gate**. A shape chosen on a guessed state is chosen on a guess. | `states` |
+| C9 | **Lifecycle** | The primary entity's stages — create, change, retire, dependency lost (contract `lifecycle_stage`) — each `in`, `out` with a reason, or `n/a` with a reason. A stage marked in or out is a scope the PM decides. | `states` |
+| C10 | **Budget** | How big the item may get, in **repos and waves**, set by the PM. Build the options from the shapes and the service catalogue (which repos each shape touches); the shape is then chosen within the budget, or the budget is raised knowingly. | `budget` |
+| C11 | **Problem evidence** | How often the problem happens, what each occurrence costs and to whom, the source of those numbers, its status (`observed` / `assumed` / `none`), and **what people do today** instead. When the job you write is not the brief's own sentence, the PM confirms your rewrite. | `problem`, `job` |
 
 ## Must-ask triggers
 
@@ -28,8 +42,14 @@ obvious the answer looks to you. When a trigger fires, the verdict is
 **asked**: you put options and a recommendation to the PM, and the PM
 decides. Answering it yourself is `unasked-owner-decision` — these are
 `ask: always` decision kinds in `delivery-contract.yaml` (`shape`,
-`adjacent-change`, `exposure`, `data-flow`, `success`), owned by the
-product-manager.
+`adjacent-change`, `exposure`, `data-flow`, `success`, `problem-evidence`,
+`domain-state`, `budget`), owned by the product-manager; C9 asks `scope`.
+
+**What a recommendation rests on.** Every question carries `rests_on`
+(`prayog-skills/references/question-message.md`). A fact it rests on that is
+`assumed` or `none` goes into the outline's `assumptions` (or `parked`, when
+someone other than the PM must check it): an unknown you name in a question
+never disappears with the answer (`unrecorded-assumption`).
 
 | Check | Trigger — read from the outline `manifest` | Verdict |
 |---|---|---|
@@ -37,7 +57,12 @@ product-manager.
 | C3 | `shapes` has two or more entries (no-build counts) | asked — the PM picks the shape |
 | C5 | Any `adjacent` entry whose `effect` is not `stands` (live PRD or in-flight candidate) | asked — the PM accepts each change |
 | C4 | Any entry in `exposures` (someone sees or receives something they did not enter) or in `data_flows` (data kept or sent beyond the request, to any `data_flows.to` destination in the contract) | asked — the PM accepts or rejects it |
-| C6 / C7 | Any entry in `thresholds` (`kill` / `success`) | asked — the PM gives the number or answers "use your number" |
+| C6 / C7 | Any entry in `thresholds` (`kill` / `success` / `guardrail`) | asked — the PM gives the number or answers "use your number" |
+| C2 | `why_now.trigger` is empty | asked (`problem-evidence`) — the PM goes on without a trigger, or names one |
+| C8 | Any `states` entry not `settled_by: brief` | asked (`domain-state`), or C8 parked with the state's owner |
+| C9 | Any lifecycle stage `in` or `out` | asked (`scope`) — the PM accepts each stage's scope |
+| C10 | Always | asked (`budget`) — the PM sets repos and waves |
+| C11 | `problem` not `settled_by: brief` | asked (`problem-evidence`) |
 
 Declare the manifest honestly first; the triggers follow from it. `stands`
 for a line you changed, or `[]` exposures when the shape exposes something,
@@ -56,7 +81,7 @@ turn and wait. Never write the outline in the same turn as a question.
 
 ## Output
 
-The outline's `challenge` section is a table: C1–C7, verdict
+The outline's `challenge` section is a table: C1–C11, verdict
 (settled / asked / parked), one line of evidence. An `asked` row names its
 `Q{n}`; the `questions` section quotes the PM's answer; the `manifest`
 declares both. `outline_lint.py` fails a fired trigger whose check is not

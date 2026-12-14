@@ -42,7 +42,7 @@ ids:
     TSK: { name: build task,       namespace: delivery, minted_by: write-spec,  lives_in: work-manifest, format: 'TSK-W{wave}-{nn}' }
   question: { name: question to a person, format: 'Q{id} — {title} · round {r}, {i} of {k}' }
   checks:
-    C: { name: outline challenge check, skill: write-outline, rows: [C1, C2, C3, C4, C5, C6, C7] }
+    C: { name: outline challenge check, skill: write-outline, rows: [C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11] }
     R: { name: readiness row,           skill: run-readiness, rows: [R1, R2, R3, R4, R5, R6, R7, R7a, R7b, R8, R9, R10, R11, R12, R13, R14, R15] }
     V: { name: readiness verification row, skill: run-readiness, rows: [V1, V2, V3, V4, V5, V6] }
     H: { name: readiness honesty row,   skill: run-readiness, rows: [H1] }

@@ -19,8 +19,20 @@ Findings:
                            adjacent     an effect other than stands, C5 not asked
                            exposure     any exposure, C4 not asked
                            data-flow    any data flow, C4 not asked
-                           success      any kill / success threshold, C6/C7 not asked
+                           success      any kill / success / guardrail threshold, C6/C7 not asked
+                           problem-evidence  the problem's evidence not settled by the
+                                        brief (C11), or a why-now with no trigger (C2)
+                           domain-state a state whose meaning or mover the brief does
+                                        not settle (C8), unless C8 is parked
+                           scope        a lifecycle stage marked in or out (C9)
+                           budget       always: the PM sets repos and waves (C10)
                          or the item names no answered question
+  missing-budget         no budget (repos and waves, each at least 1)
+  missing-guardrail      no guardrail threshold (what must not get worse)
+  kill-without-behaviour the kill threshold names no wrong behaviour of the chosen shape
+  bad-rests-on           a question's rests_on does not name its facts with a status
+  unrecorded-assumption  a fact a question rests on is assumed or unchecked (or the
+                         problem's evidence is) and is not in `assumptions` or `parked`
   asked-without-answer   an asked check or trigger item points at a question
                          that does not list that check, or has no answer
   short-question / thin-option / bare-recommendation
@@ -47,9 +59,10 @@ import prayog_manifest as pm  # noqa: E402
 SKILL = "write-outline"
 SECTIONS = ["job", "problem", "actors", "users", "outcome", "why-now", "non-goals",
             "out-of-scope", "adjacent", "kill-assumption", "success-measure",
-            "challenge", "questions", "manifest"]
-CHECKS = ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
-THRESHOLD_CHECK = {"success": "C7", "kill": "C6"}
+            "states", "budget", "assumptions", "challenge", "questions", "manifest"]
+CHECKS = pm.check_rows("C")
+THRESHOLD_CHECK = {"success": "C7", "kill": "C6", "guardrail": "C7"}
+BRIEF = "brief"  # settled_by: the brief says it (quoted in the prose), so nobody had to be asked
 READ_SCOPE = ["brief", "brief:*", "docs/prd/*.md", "docs/prd/*/*.md",
               "config/service-catalog*.yaml"]
 EMPTY = {"", "-", "—", "tbd", "pending", "none", "n/a"}
@@ -112,6 +125,9 @@ def lint(path: Path) -> list[str]:
         rm = re.match(r"^([A-E])\b\s*[—\-:]?\s*(.*)$", (q.get("recommendation") or "").strip())
         if not rm or len(rm.group(2).split()) < 4:
             errs.append(f"bare-recommendation: {q['id']} recommendation needs an option and a why")
+        facts, rerrs = pm.rests_on(q.get("rests_on") or "")
+        errs += [f"{e} ({q['id']})" for e in rerrs]
+        q["_unsure"] = [f["fact"] for f in facts if f["status"] != "observed"]
 
     def answered(qid, check: str, what: str) -> None:
         if not isinstance(qid, str) or qid not in qs:
@@ -187,9 +203,92 @@ def lint(path: Path) -> list[str]:
             continue
         must_ask(c, "success", f"a {t['for']} threshold ({t.get('value')!r})")
         answered(t.get("q"), c, f"{t['for']} threshold")
+        if t["for"] == "kill" and empty(t.get("behaviour")):
+            errs.append("kill-without-behaviour: the kill threshold names no wrong behaviour of the chosen shape "
+                        "(`behaviour`: what the shape does wrong if it fails, besides nobody using it)")
+    if not any(isinstance(t, dict) and t.get("for") == "guardrail" for t in thresholds):
+        errs.append("missing-guardrail: no guardrail threshold — what must not get worse while success is chased "
+                    "(thresholds[].for: guardrail, asked with C7)")
+
+    def settled(item: dict, check: str, kind: str, what: str) -> None:
+        """An item the brief settles is quoted; anything else was asked (its question lists the check), or the
+        check is parked."""
+        by = item.get("settled_by")
+        if by == BRIEF:
+            return
+        if by == "parked":
+            if verdict.get(check) != "parked":
+                errs.append(f"bad-manifest: {what} is parked but {check} is {verdict.get(check)}")
+            return
+        must_ask(check, kind, f"{what} is not settled by the brief")
+        answered(by, check, what)
+
+    problem = need("problem", dict)
+    if problem:
+        for k in ("frequency", "cost", "source", "workaround"):
+            if empty(problem.get(k)):
+                errs.append(f"bad-manifest: problem.{k} is empty (C11: how often, what it costs, the source, "
+                            f"what people do today)")
+        if problem.get("evidence") not in pm.vocab("assumption_evidence"):
+            errs.append(f"bad-manifest: problem.evidence not in {pm.vocab('assumption_evidence')}")
+        settled(problem, "C11", "problem-evidence", "the problem's evidence")
+    why_now = need("why_now", dict)
+    if why_now and empty(why_now.get("trigger")):
+        if why_now.get("settled_by") == BRIEF:
+            errs.append("unasked-owner-decision: C2 why-now has no trigger; going on without one is the PM's "
+                        "choice (problem-evidence), never settled from the brief")
+        else:
+            settled(why_now, "C2", "problem-evidence", "a why-now with no trigger")
+    for s in need("states", list):
+        if not isinstance(s, dict) or any(empty(s.get(k)) for k in ("name", "meaning", "mover")):
+            errs.append(f"bad-manifest: state {s!r} needs name, meaning and mover (C8)")
+            continue
+        settled(s, "C8", "domain-state", f"state {s['name']!r}")
+    life = need("lifecycle", dict)
+    if life:
+        if empty(life.get("entity")):
+            errs.append("bad-manifest: lifecycle.entity names the primary entity (C9)")
+        stages = life.get("stages") if isinstance(life.get("stages"), dict) else {}
+        for st in pm.vocab("lifecycle_stage"):
+            row = stages.get(st)
+            scope = row.get("scope") if isinstance(row, dict) else None
+            if scope not in pm.vocab("stage_scope"):
+                errs.append(f"bad-manifest: lifecycle.stages.{st}.scope {scope!r} not in {pm.vocab('stage_scope')}")
+            elif scope == "n/a":
+                if empty(row.get("why")):
+                    errs.append(f"bad-manifest: lifecycle stage {st} is n/a without a why")
+            else:
+                must_ask("C9", "scope", f"lifecycle stage {st} is {scope}")
+                answered(row.get("q"), "C9", f"lifecycle stage {st}")
+    budget = m.get("budget")
+    if not isinstance(budget, dict) or not all(isinstance(budget.get(k), int) and budget[k] >= 1
+                                               for k in ("repos", "waves")):
+        errs.append("missing-budget: budget names repos and waves (each at least 1), the PM's answer (C10)")
+    else:
+        must_ask("C10", "budget", "the budget is the PM's")
+        answered(budget.get("q"), "C10", "budget")
+
+    assumptions = need("assumptions", list)
+    for a in assumptions:
+        if not isinstance(a, dict) or empty(a.get("fact")) or a.get("evidence") not in ("assumed", "none"):
+            errs.append(f"bad-manifest: assumption {a!r} needs fact and evidence (assumed or none)")
+    carried = {str(a.get("fact")) for a in assumptions if isinstance(a, dict)}
+    carried |= {str(p.get("fact")) for p in parked if isinstance(p, dict)}
+    carried_of = {a.get("of") for a in assumptions if isinstance(a, dict)}
+    for q in qs.values():
+        for fact in q.get("_unsure") or []:
+            if fact not in carried:
+                errs.append(f"unrecorded-assumption: {q['id']} rests on {fact!r}, which is not observed; carry it "
+                            f"into `assumptions` (or `parked`) so the PRD keeps it")
+    if problem and problem.get("evidence") in ("assumed", "none") and "problem" not in carried_of:
+        errs.append("unrecorded-assumption: the problem's evidence is not observed; carry it into `assumptions` "
+                    "(of: problem)")
 
     items_by_q: dict[str, int] = {}
-    for lst in (exposures, data_flows, [a for a in adjacent if isinstance(a, dict) and a.get("effect") != "stands"]):
+    stage_items = [r for r in ((life or {}).get("stages") or {}).values()
+                   if isinstance(r, dict) and r.get("scope") in ("in", "out")] if isinstance(life, dict) else []
+    for lst in (exposures, data_flows, [a for a in adjacent if isinstance(a, dict) and a.get("effect") != "stands"],
+                stage_items):
         for it in lst:
             if isinstance(it, dict) and isinstance(it.get("q"), str):
                 items_by_q[it["q"]] = items_by_q.get(it["q"], 0) + 1

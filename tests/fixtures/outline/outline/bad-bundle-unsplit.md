@@ -55,6 +55,15 @@ Submits picked from a suggestion / all submits; 15% in 30 days (Q3); lands in fx
 ## questions
 Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both. Q3 thresholds → "use your number".
 
+## states
+saved — the last name this device submitted; moved by the visitor's submit (Q9). Lifecycle: create and change in, retire out, dependency lost n/a (Q9).
+
+## budget
+One repo, one wave (Q9).
+
+## assumptions
+Visitors return within 30 days (assumed, from Q9's recommendation).
+
 ## manifest
 ```json
 {
@@ -120,7 +129,13 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
     {
       "for": "kill",
       "value": "<5% / 30 days",
-      "q": "Q3"
+      "q": "Q3",
+      "behaviour": "suggests a name the visitor did not enter"
+    },
+    {
+      "for": "guardrail",
+      "value": "failed submits stay under 2% over 30 days",
+      "q": "Q9"
     }
   ],
   "parked": [],
@@ -130,7 +145,8 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
       "q": "Q1"
     },
     "C2": {
-      "verdict": "settled"
+      "verdict": "asked",
+      "q": "Q9"
     },
     "C3": {
       "verdict": "asked",
@@ -151,6 +167,21 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
     "C7": {
       "verdict": "asked",
       "q": "Q3"
+    },
+    "C8": {
+      "verdict": "asked",
+      "q": "Q9"
+    },
+    "C9": {
+      "verdict": "asked",
+      "q": "Q9"
+    },
+    "C10": {
+      "verdict": "asked",
+      "q": "Q9"
+    },
+    "C11": {
+      "verdict": "settled"
     }
   },
   "questions": [
@@ -178,7 +209,8 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
           "pros": "flexible",
           "cons": "more work"
         }
-      ]
+      ],
+      "rests_on": "the brief names the job [observed: the brief]"
     },
     {
       "id": "Q2",
@@ -210,7 +242,8 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
           "pros": "partial",
           "cons": "narrower"
         }
-      ]
+      ],
+      "rests_on": "the brief names the job [observed: the brief]"
     },
     {
       "id": "Q3",
@@ -236,7 +269,44 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
           "pros": "flexible",
           "cons": "more work"
         }
-      ]
+      ],
+      "rests_on": "the brief names the job [observed: the brief]"
+    },
+    {
+      "id": "Q9",
+      "checks": [
+        "C2",
+        "C7",
+        "C8",
+        "C9",
+        "C10"
+      ],
+      "question": "How big may this get, what does a saved name mean, and which stages are in?",
+      "scenario": "The brief names no trigger, no size and no meaning for a saved name.",
+      "example": "One repo, one wave; a saved name is the last name this device submitted; it is created and replaced, never retired by us.",
+      "options": [
+        {
+          "id": "A",
+          "text": "one repo, one wave; saved = last submit on this device; create and change in, retire out",
+          "pros": "smallest shape that does the job",
+          "cons": "no cross-device recall"
+        },
+        {
+          "id": "B",
+          "text": "two repos, two waves; saved on the server per account",
+          "pros": "recall across devices",
+          "cons": "a new data flow and a second repo"
+        },
+        {
+          "id": "C",
+          "text": "accept the budget and meaning, but keep retire in scope",
+          "pros": "visitors can clear it",
+          "cons": "one more control to build"
+        }
+      ],
+      "recommendation": "A \u2014 it keeps the item inside one repo and one wave",
+      "rests_on": "the job needs only this device [observed: the brief]; visitors return within 30 days [assumed]",
+      "answer": "A \u2014 one repo, one wave; no trigger, go on anyway"
     }
   ],
   "data_flows": [],
@@ -252,6 +322,59 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
     {
       "name": "count usage for another team",
       "actor": "analyst"
+    }
+  ],
+  "problem": {
+    "frequency": "about 30 a day",
+    "cost": "one retype each",
+    "source": "request log, last 30 days",
+    "evidence": "observed",
+    "workaround": "they retype the name",
+    "settled_by": "brief"
+  },
+  "why_now": {
+    "trigger": "",
+    "settled_by": "Q9"
+  },
+  "states": [
+    {
+      "name": "saved",
+      "meaning": "the last name this device submitted",
+      "mover": "the visitor's submit",
+      "settled_by": "Q9"
+    }
+  ],
+  "lifecycle": {
+    "entity": "saved name",
+    "stages": {
+      "create": {
+        "scope": "in",
+        "q": "Q9"
+      },
+      "change": {
+        "scope": "in",
+        "q": "Q9"
+      },
+      "retire": {
+        "scope": "out",
+        "why": "kept until the browser clears it",
+        "q": "Q9"
+      },
+      "dependency-lost": {
+        "scope": "n/a",
+        "why": "no service is involved"
+      }
+    }
+  },
+  "budget": {
+    "repos": 1,
+    "waves": 1,
+    "q": "Q9"
+  },
+  "assumptions": [
+    {
+      "fact": "visitors return within 30 days",
+      "evidence": "assumed"
     }
   ]
 }

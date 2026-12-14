@@ -152,8 +152,10 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
         errors,
         label="challenge section",
     )
-    if "references/challenge.md" not in text or "C1–C7" not in text:
-        fail("write-outline: must run C1–C7 from references/challenge.md", errors)
+    rows = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))["ids"]["checks"]["C"]["rows"]
+    span = f"{rows[0]}–{rows[-1]}"  # the registered outline checks (contract ids.checks.C)
+    if "references/challenge.md" not in text or span not in text:
+        fail(f"write-outline: must run {span} from references/challenge.md", errors)
     if "one question per turn" not in text.lower():
         fail("write-outline: must ask one question per turn", errors)
     if "parked-without-owner" not in text:

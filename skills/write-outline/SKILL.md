@@ -16,10 +16,11 @@ disable-model-invocation: true
 Write an outline against the outline standard. Challenge the brief; do not
 copy it into headings.
 
-**Challenge procedure:** run C1–C7 in
+**Challenge procedure:** run C1–C11 in
 [references/challenge.md](references/challenge.md) before writing any section
-(job not solution, why now, solution-vs-job fork, actors, adjacent PRDs and
-non-goals, kill assumption, measurable success). Its **must-ask triggers**
+(problem evidence, why now, budget; domain states, job not solution,
+solution-vs-job fork, lifecycle, actors, adjacent PRDs and non-goals; kill
+assumption, measurable success and its guardrail), in its three rounds. Its **must-ask triggers**
 decide which checks become questions — not your judgment of whether the
 answer is obvious. Product choices belong to the PM: you recommend, the PM
 decides (`unasked-owner-decision`; ownership is the contract's
@@ -31,8 +32,11 @@ Follow these steps in order. They are not advice.
 
 1. **Read** only what § Read scope allows, plus
    `prayog-skills/references/question-message.md`.
-2. **Challenge.** Run C1–C7. List every check whose must-ask trigger fires.
-   Group checks that one question can settle (e.g. C6 + C7 thresholds).
+2. **Challenge.** Run C1–C11. List every check whose must-ask trigger fires,
+   and quote the brief for every check it settles. Order the questions by the
+   rounds in `references/challenge.md` (problem truth, then shape, then
+   outcome), so the shape is chosen after its facts. Group checks that one
+   question can settle (e.g. C6 + C7 thresholds), within a round.
 3. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
    (a) **write the full body in your reply** as chat text (§ Body: heading
    `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
@@ -122,19 +126,23 @@ Overlapping meaning (include both names; do not drop one):
 
 `outcome` and `success-measure` have no golden alias — both are required.
 
-**Challenge sections** (must all appear; from C1–C7):
+**Challenge sections** (must all appear; from C1–C11):
 
 | Section | Content |
 |---|---|
 | `why-now` | Date/trigger and what happens if nothing ships (C2) |
-| `kill-assumption` | `Fails if ___` with a threshold; evidence status of the brief's main claim (C6) |
+| `kill-assumption` | `Fails if ___` with a threshold and the wrong behaviour of the shape; evidence status of the brief's main claim (C6) |
+| `states` | Each state of the primary entity: what it means, who moves it, quoted from the brief or with the question that settled it (C8); then the lifecycle stages, each in / out / n/a with a reason (C9) |
+| `budget` | Repos and waves the PM allows (C10) |
+| `assumptions` | Every fact a recommendation rested on that is `assumed` or unchecked, and the problem's evidence when it is not observed — carried into the PRD as assumptions |
 | `adjacent` | Live PRD lines this initiative touches, quoted, with what happens to each (C5). "None" when no line is touched |
-| `challenge` | Table C1–C7: verdict (settled / asked / parked), `Q{n}`, one line of evidence |
+| `challenge` | Table C1–C11: verdict (settled / asked / parked), `Q{n}`, one line of evidence |
 | `questions` | Each question asked, the options, the recommendation, and the PM's answer quoted |
 | `manifest` | **Last section.** One fenced `json` block declaring every decision (§ Manifest). The prose above is for people; the manifest is what `outline_lint.py` validates. They must agree: `/run-readiness` judges a manifest that contradicts the prose |
 
-`success-measure` names what is counted, threshold, window, and where the count
-lands (C7). Never invent a threshold: the PM gives it, or says "use your
+`problem` carries the problem's evidence — how often, what it costs, the source
+and its status — and what people do today (C11). `success-measure` names what
+is counted, threshold, window, and where the count lands, and a guardrail (C7). Never invent a threshold: the PM gives it, or says "use your
 number" in answer to a question.
 
 ### Manifest
@@ -165,9 +173,23 @@ vocabularies: `delivery-contract.yaml`. Shape:
   "data_flows": [
     {"data": "<what>", "to": "server-store", "who_can_see": "<who>", "q": "Q3"}
   ],
+  "problem": {"frequency": "<how often>", "cost": "<what each costs, to whom>", "source": "<where the numbers come from>",
+              "evidence": "observed", "workaround": "<what people do today>", "settled_by": "brief"},
+  "why_now": {"trigger": "<event or date, or empty when there is none>", "settled_by": "Q5"},
+  "budget": {"repos": 2, "waves": 1, "q": "Q5"},
+  "states": [
+    {"name": "<state>", "meaning": "<what is true in it>", "mover": "<who moves it in and out>", "settled_by": "Q6"}
+  ],
+  "lifecycle": {"entity": "<primary entity>", "stages": {
+    "create": {"scope": "in", "q": "Q6"}, "change": {"scope": "out", "why": "<why>", "q": "Q6"},
+    "retire": {"scope": "n/a", "why": "<why>"}, "dependency-lost": {"scope": "in", "q": "Q6"}}},
   "thresholds": [
     {"for": "success", "value": "<count, threshold, window>", "q": "Q4"},
-    {"for": "kill", "value": "<threshold, window>", "q": "Q4"}
+    {"for": "kill", "value": "<threshold, window>", "behaviour": "<what the shape does wrong if it fails>", "q": "Q4"},
+    {"for": "guardrail", "value": "<what must not get worse, threshold, window>", "q": "Q4"}
+  ],
+  "assumptions": [
+    {"fact": "<a fact a recommendation rested on>", "evidence": "assumed"}
   ],
   "parked": [
     {"check": "C6", "fact": "<a fact the PM cannot answer>", "who": "<role or party>", "by": "prd gate", "if_no": "<what happens>"}
@@ -176,7 +198,9 @@ vocabularies: `delivery-contract.yaml`. Shape:
     "C1": {"verdict": "settled"}, "C2": {"verdict": "settled"},
     "C3": {"verdict": "asked", "q": "Q1"}, "C4": {"verdict": "asked", "q": "Q3"},
     "C5": {"verdict": "asked", "q": "Q2"}, "C6": {"verdict": "asked", "q": "Q4"},
-    "C7": {"verdict": "asked", "q": "Q4"}
+    "C7": {"verdict": "asked", "q": "Q4"}, "C8": {"verdict": "asked", "q": "Q6"},
+    "C9": {"verdict": "asked", "q": "Q6"}, "C10": {"verdict": "asked", "q": "Q5"},
+    "C11": {"verdict": "settled"}
   },
   "questions": [
     {"id": "Q1", "checks": ["C3"], "question": "…", "scenario": "…", "example": "…",
@@ -184,7 +208,8 @@ vocabularies: `delivery-contract.yaml`. Shape:
        {"id": "A", "text": "…", "pros": "…", "cons": "…"},
        {"id": "B", "text": "…", "pros": "…", "cons": "…"}
      ],
-     "recommendation": "B — why", "answer": "B — the PM's words, or option B's full text"}
+     "recommendation": "B — why", "rests_on": "<fact> [observed: <where>]; <fact> [assumed]",
+     "answer": "B — the PM's words, or option B's full text"}
   ],
   "handoff": {"stage": "write-outline", "outcome": "pass"}
 }
@@ -204,7 +229,14 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `thresholds[].for` | `success` (C7) / `kill` (C6); each names its `q` |
 | `challenge.C*.verdict` | `settled` / `asked` / `parked`; `asked` names its `q` |
 | `questions[].checks` | the C-checks this question settles |
-| `questions[]` fields | `question`, `scenario`, `example` (the **Example to paste**), `options[]` (≥2, each `id`/`text`/`pros`/`cons`), `recommendation` (letter **and** why), `answer` |
+| `questions[]` fields | `question`, `scenario`, `example` (the **Example to paste**), `options[]` (≥2, each `id`/`text`/`pros`/`cons`), `recommendation` (letter **and** why), `rests_on` (`<fact> [<status>]; …`, `question-message.md`), `answer` |
+| `problem` | C11: `frequency`, `cost`, `source`, `evidence` (`assumption_evidence`), `workaround`, `settled_by` (`brief`, a question id, or `parked`). Not `brief` → C11 asked. Evidence not `observed` → an `assumptions` entry with `of: problem` |
+| `why_now` | C2: `trigger` (empty when there is none) and `settled_by`. No trigger → C2 asked; never `brief` (`unasked-owner-decision`) |
+| `budget` | C10: `repos` and `waves` (each ≥ 1) and the `q` that set them — always asked (`missing-budget`) |
+| `states[]` | C8: `name`, `meaning`, `mover`, `settled_by`. Not `brief` → C8 asked, or `parked` with C8 parked |
+| `lifecycle` | C9: `entity` and every `lifecycle_stage` with `scope` (`stage_scope`); `in` / `out` names its `q`; `n/a` and `out` say `why` |
+| `thresholds[]` | `for` is `success` / `kill` / `guardrail` (`missing-guardrail`); the kill one names its `behaviour` (`kill-without-behaviour`) |
+| `assumptions[]` | `fact`, `evidence` (`assumed` / `none`), optional `of`. Every `rests_on` fact that is not observed is here or in `parked` (`unrecorded-assumption`) |
 
 Declare honestly: `stands` for a line you changed, or `[]` exposures for a
 shape that exposes something, is the same failure as answering for the PM.
@@ -235,7 +267,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 1. Produce `docs/outline/{id}.md` only. Do not write the PRD.
 2. Include every required section above. A missing section is a failed run;
    name the gap.
-2a. Run C1–C7. A silently skipped check is a failed run. Copying the brief's
+2a. Run C1–C11. A silently skipped check is a failed run. Copying the brief's
     solution into `job` without naming another shape is a failed run.
 2b. Never put more than one question in a message.
 2c. A parked check names who confirms, by when, and what happens if the
@@ -260,7 +292,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 ## How to run
 
 **Person.** Open this `SKILL.md`. Collect Inputs. Follow § Sequence: run
-C1–C7 from `references/challenge.md`, ask every must-ask question one per
+C1–C11 from `references/challenge.md`, ask every must-ask question one per
 turn, then write `docs/outline/{id}.md` with every required section and
 Stamp, and run `outline_lint.py`. Stop; end the run (§ End of run).
 
