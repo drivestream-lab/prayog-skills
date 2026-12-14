@@ -306,7 +306,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
     "C8": "asked",
     "C9": "asked",
     "C10": "asked",
-    "C11": "settled"
+    "C11": "settled", "C12": "asked"
   },
   "promote": {
     "chosen_n": 1,

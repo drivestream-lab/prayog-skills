@@ -26,8 +26,18 @@ Findings:
                                         not settle (C8), unless C8 is parked
                            scope        a lifecycle stage marked in or out (C9)
                            budget       always: the PM sets repos and waves (C10)
+                           scope-change always: the PM decides how the scope meets the
+                                        budget (C12), and every scope item the brief
+                                        does not settle
                          or the item names no answered question
   missing-budget         no budget (repos and waves, each at least 1)
+  missing-scope          no scope: an intent, in-scope items (SCP ids), at least one
+                         out-of-scope item with its why, and a fit in the contract's
+                         scope_fit; a phased fit defers at least one later item
+  out-of-scope-item      a chosen shape, a state or a lifecycle stage in scope cites no
+                         in-scope item (scope: [SCP-nn])
+  budget-grown-unasked   the fit is budget-raised but the question that decided it did not
+                         also set the budget (C10): the budget grew to fit the job silently
   missing-guardrail      no guardrail threshold (what must not get worse)
   kill-without-behaviour the kill threshold names no wrong behaviour of the chosen shape
   bad-rests-on           a question's rests_on does not name its facts with a status
@@ -59,7 +69,7 @@ import prayog_manifest as pm  # noqa: E402
 SKILL = "write-outline"
 SECTIONS = ["job", "problem", "actors", "users", "outcome", "why-now", "non-goals",
             "out-of-scope", "adjacent", "kill-assumption", "success-measure",
-            "states", "budget", "assumptions", "challenge", "questions", "manifest"]
+            "states", "budget", "scope", "assumptions", "challenge", "questions", "manifest"]
 CHECKS = pm.check_rows("C")
 THRESHOLD_CHECK = {"success": "C7", "kill": "C6", "guardrail": "C7"}
 BRIEF = "brief"  # settled_by: the brief says it (quoted in the prose), so nobody had to be asked
@@ -267,6 +277,44 @@ def lint(path: Path) -> list[str]:
     else:
         must_ask("C10", "budget", "the budget is the PM's")
         answered(budget.get("q"), "C10", "budget")
+
+    scope = m.get("scope") if isinstance(m.get("scope"), dict) else {}
+    scope_in = [i for i in scope.get("in") or [] if isinstance(i, dict)]
+    in_ids = {i.get("id") for i in scope_in if pm.ID.fullmatch(str(i.get("id") or "")) and str(i["id"]).startswith("SCP-")}
+    outs, later = scope.get("out") or [], scope.get("later") or []
+    fit = scope.get("fit")
+    if empty(scope.get("intent")) or not in_ids or len(in_ids) != len(scope_in) \
+            or any(empty(i.get("what")) for i in scope_in) or not outs or fit not in pm.vocab("scope_fit"):
+        errs.append(f"missing-scope: scope names the intent, in-scope items ({{id: SCP-nn, what}}), at least one "
+                    f"out-of-scope item with its why, and fit in {pm.vocab('scope_fit')} (C12)")
+    for it in [*outs, *later]:
+        if not isinstance(it, dict) or empty(it.get("what")) or empty(it.get("why")):
+            errs.append(f"missing-scope: out-of-scope and later items name what and why ({it!r})")
+    if fit == "phased" and not later:
+        errs.append("missing-scope: the fit is phased but `later` defers nothing; name what waits for a later phase")
+    for i in [*scope_in, *[x for x in [*outs, *later] if isinstance(x, dict)]]:
+        settled(i, "C12", "scope-change", f"scope item {i.get('id') or i.get('what')!r}")
+    if scope:
+        must_ask("C12", "scope-change", "how the scope meets the budget is the PM's")
+        answered(scope.get("q"), "C12", "scope fit")
+        if fit == "budget-raised" and "C10" not in ((qs.get(scope.get("q")) or {}).get("checks") or []):
+            errs.append("budget-grown-unasked: the budget was raised to hold the whole job, but the question that "
+                        "decided the fit did not set the budget (C10); ask both in one question")
+
+    def cites_scope(item, what: str) -> None:
+        cited = item.get("scope") if isinstance(item, dict) else None
+        if not isinstance(cited, list) or not cited or any(c not in in_ids for c in cited):
+            errs.append(f"out-of-scope-item: {what} cites no in-scope item (scope: [SCP-nn]); cut it, or put it "
+                        f"in scope with the PM")
+    for sh in shapes:
+        if isinstance(sh, dict) and sh.get("verdict") == "chosen":
+            cites_scope(sh, f"chosen shape {sh.get('name')!r}")
+    for st in m.get("states") or []:
+        if isinstance(st, dict):
+            cites_scope(st, f"state {st.get('name')!r}")
+    for stg, row in (((life or {}).get("stages") or {}) if isinstance(life, dict) else {}).items():
+        if isinstance(row, dict) and row.get("scope") == "in":
+            cites_scope({"scope": row.get("scp")}, f"lifecycle stage {stg}")
 
     assumptions = need("assumptions", list)
     for a in assumptions:

@@ -16,9 +16,9 @@ disable-model-invocation: true
 Write an outline against the outline standard. Challenge the brief; do not
 copy it into headings.
 
-**Challenge procedure:** run C1–C11 in
+**Challenge procedure:** run C1–C12 in
 [references/challenge.md](references/challenge.md) before writing any section
-(problem evidence, why now, budget; domain states, job not solution,
+(problem evidence, why now, budget, scope and phases; domain states, job not solution,
 solution-vs-job fork, lifecycle, actors, adjacent PRDs and non-goals; kill
 assumption, measurable success and its guardrail), in its three rounds. Its **must-ask triggers**
 decide which checks become questions — not your judgment of whether the
@@ -32,7 +32,7 @@ Follow these steps in order. They are not advice.
 
 1. **Read** only what § Read scope allows, plus
    `prayog-skills/references/question-message.md`.
-2. **Challenge.** Run C1–C11. List every check whose must-ask trigger fires,
+2. **Challenge.** Run C1–C12. List every check whose must-ask trigger fires,
    and quote the brief for every check it settles. Order the questions by the
    rounds in `references/challenge.md` (problem truth, then shape, then
    outcome), so the shape is chosen after its facts. Group checks that one
@@ -126,7 +126,7 @@ Overlapping meaning (include both names; do not drop one):
 
 `outcome` and `success-measure` have no golden alias — both are required.
 
-**Challenge sections** (must all appear; from C1–C11):
+**Challenge sections** (must all appear; from C1–C12):
 
 | Section | Content |
 |---|---|
@@ -134,9 +134,10 @@ Overlapping meaning (include both names; do not drop one):
 | `kill-assumption` | `Fails if ___` with a threshold and the wrong behaviour of the shape; evidence status of the brief's main claim (C6) |
 | `states` | Each state of the primary entity: what it means, who moves it, quoted from the brief or with the question that settled it (C8); then the lifecycle stages, each in / out / n/a with a reason (C9) |
 | `budget` | Repos and waves the PM allows (C10) |
+| `scope` | The intent; in scope (`SCP-{nn}`, one line each); out of scope, each with why; later, each with why; the fit (fits / phased / budget-raised) and the question that settled it (C12) |
 | `assumptions` | Every fact a recommendation rested on that is `assumed` or unchecked, and the problem's evidence when it is not observed — carried into the PRD as assumptions |
 | `adjacent` | Live PRD lines this initiative touches, quoted, with what happens to each (C5). "None" when no line is touched |
-| `challenge` | Table C1–C11: verdict (settled / asked / parked), `Q{n}`, one line of evidence |
+| `challenge` | Table C1–C12: verdict (settled / asked / parked), `Q{n}`, one line of evidence |
 | `questions` | Each question asked, the options, the recommendation, and the PM's answer quoted |
 | `manifest` | **Last section.** One fenced `json` block declaring every decision (§ Manifest). The prose above is for people; the manifest is what `outline_lint.py` validates. They must agree: `/run-readiness` judges a manifest that contradicts the prose |
 
@@ -161,7 +162,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
   ],
   "shapes": [
     {"name": "<shape-a>", "jobs": ["<job-a>"], "verdict": "not-chosen"},
-    {"name": "<shape-b>", "jobs": ["<job-a>"], "verdict": "chosen", "q": "Q1"},
+    {"name": "<shape-b>", "jobs": ["<job-a>"], "verdict": "chosen", "q": "Q1", "scope": ["SCP-01"]},
     {"name": "no-build", "jobs": [], "verdict": "not-chosen"}
   ],
   "adjacent": [
@@ -177,12 +178,16 @@ vocabularies: `delivery-contract.yaml`. Shape:
               "evidence": "observed", "workaround": "<what people do today>", "settled_by": "brief"},
   "why_now": {"trigger": "<event or date, or empty when there is none>", "settled_by": "Q5"},
   "budget": {"repos": 2, "waves": 1, "q": "Q5"},
+  "scope": {"intent": "<one line>", "fit": "phased", "q": "Q5",
+            "in": [{"id": "SCP-01", "what": "<item>", "settled_by": "brief"}],
+            "out": [{"what": "<item>", "why": "<why not this item>", "settled_by": "Q5"}],
+            "later": [{"what": "<item>", "why": "<why it waits>", "settled_by": "Q5"}]},
   "states": [
-    {"name": "<state>", "meaning": "<what is true in it>", "mover": "<who moves it in and out>", "settled_by": "Q6"}
+    {"name": "<state>", "meaning": "<what is true in it>", "mover": "<who moves it in and out>", "settled_by": "Q6", "scope": ["SCP-01"]}
   ],
   "lifecycle": {"entity": "<primary entity>", "stages": {
-    "create": {"scope": "in", "q": "Q6"}, "change": {"scope": "out", "why": "<why>", "q": "Q6"},
-    "retire": {"scope": "n/a", "why": "<why>"}, "dependency-lost": {"scope": "in", "q": "Q6"}}},
+    "create": {"scope": "in", "q": "Q6", "scp": ["SCP-01"]}, "change": {"scope": "out", "why": "<why>", "q": "Q6"},
+    "retire": {"scope": "n/a", "why": "<why>"}, "dependency-lost": {"scope": "in", "q": "Q6", "scp": ["SCP-01"]}}},
   "thresholds": [
     {"for": "success", "value": "<count, threshold, window>", "q": "Q4"},
     {"for": "kill", "value": "<threshold, window>", "behaviour": "<what the shape does wrong if it fails>", "q": "Q4"},
@@ -200,7 +205,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
     "C5": {"verdict": "asked", "q": "Q2"}, "C6": {"verdict": "asked", "q": "Q4"},
     "C7": {"verdict": "asked", "q": "Q4"}, "C8": {"verdict": "asked", "q": "Q6"},
     "C9": {"verdict": "asked", "q": "Q6"}, "C10": {"verdict": "asked", "q": "Q5"},
-    "C11": {"verdict": "settled"}
+    "C11": {"verdict": "settled"}, "C12": {"verdict": "asked", "q": "Q5"}
   },
   "questions": [
     {"id": "Q1", "checks": ["C3"], "question": "…", "scenario": "…", "example": "…",
@@ -233,6 +238,8 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `problem` | C11: `frequency`, `cost`, `source`, `evidence` (`assumption_evidence`), `workaround`, `settled_by` (`brief`, a question id, or `parked`). Not `brief` → C11 asked. Evidence not `observed` → an `assumptions` entry with `of: problem` |
 | `why_now` | C2: `trigger` (empty when there is none) and `settled_by`. No trigger → C2 asked; never `brief` (`unasked-owner-decision`) |
 | `budget` | C10: `repos` and `waves` (each ≥ 1) and the `q` that set them — always asked (`missing-budget`) |
+| `scope` | C12: `intent`; `in[]` (`id` `SCP-{nn}`, `what`, `settled_by`); `out[]` and `later[]` (`what`, `why`, `settled_by`); `fit` (`scope_fit`) and its `q` — always asked. `out` names at least one item; `phased` defers at least one `later` item (`missing-scope`). `budget-raised` is decided in a question that also lists C10 (`budget-grown-unasked`) |
+| `shapes[].scope`, `states[].scope`, `lifecycle.stages.*.scp` | the `SCP` ids the chosen shape, each state and each stage `in` serve (`out-of-scope-item`) |
 | `states[]` | C8: `name`, `meaning`, `mover`, `settled_by`. Not `brief` → C8 asked, or `parked` with C8 parked |
 | `lifecycle` | C9: `entity` and every `lifecycle_stage` with `scope` (`stage_scope`); `in` / `out` names its `q`; `n/a` and `out` say `why` |
 | `thresholds[]` | `for` is `success` / `kill` / `guardrail` (`missing-guardrail`); the kill one names its `behaviour` (`kill-without-behaviour`) |
@@ -267,7 +274,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 1. Produce `docs/outline/{id}.md` only. Do not write the PRD.
 2. Include every required section above. A missing section is a failed run;
    name the gap.
-2a. Run C1–C11. A silently skipped check is a failed run. Copying the brief's
+2a. Run C1–C12. A silently skipped check is a failed run. Copying the brief's
     solution into `job` without naming another shape is a failed run.
 2b. Never put more than one question in a message.
 2c. A parked check names who confirms, by when, and what happens if the
@@ -292,7 +299,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 ## How to run
 
 **Person.** Open this `SKILL.md`. Collect Inputs. Follow § Sequence: run
-C1–C11 from `references/challenge.md`, ask every must-ask question one per
+C1–C12 from `references/challenge.md`, ask every must-ask question one per
 turn, then write `docs/outline/{id}.md` with every required section and
 Stamp, and run `outline_lint.py`. Stop; end the run (§ End of run).
 

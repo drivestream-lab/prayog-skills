@@ -63,6 +63,10 @@ One repo, one wave (Q9).
 ## assumptions
 Visitors return within 30 days (assumed, from Q9's recommendation).
 
+## scope
+
+Intent: the job above (brief). In scope: SCP-01 the job (brief). Out of scope: anything beyond it.
+
 ## manifest
 ```json
 { not json

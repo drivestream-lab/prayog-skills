@@ -61,6 +61,12 @@ saved — the last name this device submitted; moved by the visitor's submit (Q9
 ## budget
 One repo, one wave (Q9).
 
+## scope
+
+Intent: the job above, for its actor (brief). In scope: SCP-01 the job as the brief
+states it (brief). Out of scope: anything beyond that job — not asked for (brief).
+Later: nothing. Fit: the job fits the budget (Q9).
+
 ## assumptions
 Visitors return within 30 days (assumed, from Q9's recommendation).
 
@@ -88,6 +94,9 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       "q": "Q1",
       "jobs": [
         "re-check without retyping"
+      ],
+      "scope": [
+        "SCP-01"
       ]
     },
     {
@@ -179,6 +188,10 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     },
     "C11": {
       "verdict": "settled"
+    },
+    "C12": {
+      "verdict": "asked",
+      "q": "Q9"
     }
   },
   "questions": [
@@ -275,7 +288,8 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
         "C7",
         "C8",
         "C9",
-        "C10"
+        "C10",
+        "C12"
       ],
       "question": "How big may this get, what does a saved name mean, and which stages are in?",
       "scenario": "The brief names no trigger, no size and no meaning for a saved name.",
@@ -333,7 +347,10 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       "name": "saved",
       "meaning": "the last name this device submitted",
       "mover": "the visitor's submit",
-      "settled_by": "Q9"
+      "settled_by": "Q9",
+      "scope": [
+        "SCP-01"
+      ]
     }
   ],
   "lifecycle": {
@@ -341,11 +358,17 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     "stages": {
       "create": {
         "scope": "in",
-        "q": "Q9"
+        "q": "Q9",
+        "scp": [
+          "SCP-01"
+        ]
       },
       "change": {
         "scope": "in",
-        "q": "Q9"
+        "q": "Q9",
+        "scp": [
+          "SCP-01"
+        ]
       },
       "retire": {
         "scope": "out",
@@ -363,6 +386,26 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     "waves": 1,
     "q": "Q9"
   },
-  "assumptions": []
+  "assumptions": [],
+  "scope": {
+    "intent": "re-check without retyping, for its actor",
+    "in": [
+      {
+        "id": "SCP-01",
+        "what": "re-check without retyping",
+        "settled_by": "brief"
+      }
+    ],
+    "out": [
+      {
+        "what": "anything beyond that job",
+        "why": "not asked for",
+        "settled_by": "brief"
+      }
+    ],
+    "later": [],
+    "fit": "fits",
+    "q": "Q9"
+  }
 }
 ```

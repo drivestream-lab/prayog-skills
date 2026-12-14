@@ -33,6 +33,7 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 | `PDC-{nn}` | product decision | product | `/write-prd` | prd |
 | `STA-{nn}` | domain state | product | `/write-prd` | prd |
 | `MSG-{nn}` | message | product | `/write-prd` | prd |
+| `SCP-{nn}` | scope item | product | `/write-outline` | outline |
 | `GRI-{nn}` | grounding item | spec | `/ground-prd` | grounding-report |
 | `BEH-{nn}` | behaviour | spec | `/write-spec` | spec |
 | `SDC-{nn}` | spec decision | spec | `/write-spec` | spec |
@@ -49,7 +50,7 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 
 | Rows | Name | Skill |
 |---|---|---|
-| C1–C11 | outline challenge check | `/write-outline` |
+| C1–C12 | outline challenge check | `/write-outline` |
 | R1–R17 | readiness row | `/run-readiness` |
 | V1–V6 | readiness verification row | `/run-readiness` |
 | H1–H1 | readiness honesty row | `/run-readiness` |

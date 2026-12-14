@@ -41,7 +41,7 @@ artifact.
 | Step | Who | Skill | Artifact |
 |---|---|---|---|
 | Triage | product-manager | `/triage-item` | `kind/initiative`, the item id from the kind's format (INIT-SHOP-012) and the board marker `<!-- prayog-board: {id} -->` on the intake issue |
-| Outline | product-manager | `/write-outline` | `docs/outline/{id}.md`: challenge C1–C11 in three rounds — problem truth (evidence, today's workaround, why now, budget), shape (domain states, job and shapes, lifecycle, actors, adjacent PRDs), outcome (kill rule, success and guardrail). Only what the brief leaves open is asked; every assumed fact a recommendation rests on is carried |
+| Outline | product-manager | `/write-outline` | `docs/outline/{id}.md`: challenge C1–C12 in three rounds — problem truth (evidence, today's workaround, why now, budget, then scope and phases: in, out, later, and a standalone first phase when the job does not fit the budget), shape (domain states, job and shapes, lifecycle, actors, adjacent PRDs), outcome (kill rule, success and guardrail). Only what the brief leaves open is asked; every assumed fact a recommendation rests on is carried |
 | PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4): carries the outline, adds numbered journeys, domain states (`STA`) and the words of every message (`MSG`). Asks nothing: what nobody settled becomes an `OPQ` readiness asks |
 | Readiness | product-manager | `/run-readiness` | score R1–R17, V1–V6, H1; grilling interview; after handover yes on one `n`, **red-team** a rival shape. Catalogue seams only — not as-built |
 | Answer questions | product-manager | chat, one question per turn | readiness records each answer with `ask.py` (options, example, rec + why) |

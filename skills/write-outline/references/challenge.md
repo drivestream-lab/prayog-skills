@@ -1,11 +1,12 @@
-# Outline challenge (C1–C11)
+# Outline challenge (C1–C12)
 
 The brief is a **hypothesis**. Run every check before writing a section.
 Check rows are registered in `prayog-skills/references/ids.md`. The checks are
 asked in three rounds, so the shape is chosen on facts:
 
 1. **Problem truth** — C11 (evidence and today's workaround), C2 (why now),
-   C10 (budget).
+   C10 (budget), then C12 (scope and phases) — what this item takes on is
+   fixed before any shape is weighed, so the shape is chosen inside it.
 2. **Shape** — C8 (domain states) before C1 and C3 (job and shapes), then C9
    (lifecycle), C4 (actors) and C5 (adjacent PRDs).
 3. **Outcome** — C6 (kill) and C7 (success and guardrail).
@@ -33,6 +34,7 @@ failed run.
 | C8 | **Domain states** | Every state of the primary entity the brief names or the shape touches: **what it means** (what is true of the world in it) and **who moves it** in and out. Quote the brief where it says so. Where the brief is silent, or two sentences of it disagree (one implies a state means one thing, another the opposite), it is not settled: ask the PM, or park it with the state's owner **by the prd gate**. A shape chosen on a guessed state is chosen on a guess. | `states` |
 | C9 | **Lifecycle** | The primary entity's stages — create, change, retire, dependency lost (contract `lifecycle_stage`) — each `in`, `out` with a reason, or `n/a` with a reason. A stage marked in or out is a scope the PM decides. | `states` |
 | C10 | **Budget** | How big the item may get, in **repos and waves**, set by the PM. Build the options from the shapes and the service catalogue (which repos each shape touches); the shape is then chosen within the budget, or the budget is raised knowingly. | `budget` |
+| C12 | **Scope and phases** | The **intent** in one line; the items **in** scope (`SCP-{nn}`, each one line); at least one item **out** of scope with **why**; and what waits for a **later** phase, with why. Then the **fit test**: does the in-scope list fit the budget (C10)? `fits` — say so; `phased` — recommend a **standalone first phase** (it ships and is useful on its own) and move the rest to `later`; `budget-raised` — only when the PM knowingly grows the budget in the **same question** (C10 + C12). The chosen shape, every state and every lifecycle stage in scope cite an `SCP` item: anything else is out of scope. Do not take on the whole problem space: an item the job does not need is `out`, an item it needs but the budget cannot hold is `later`. | `scope` |
 | C11 | **Problem evidence** | How often the problem happens, what each occurrence costs and to whom, the source of those numbers, its status (`observed` / `assumed` / `none`), and **what people do today** instead. When the job you write is not the brief's own sentence, the PM confirms your rewrite. | `problem`, `job` |
 
 ## Must-ask triggers
@@ -43,7 +45,7 @@ obvious the answer looks to you. When a trigger fires, the verdict is
 decides. Answering it yourself is `unasked-owner-decision` — these are
 `ask: always` decision kinds in `delivery-contract.yaml` (`shape`,
 `adjacent-change`, `exposure`, `data-flow`, `success`, `problem-evidence`,
-`domain-state`, `budget`), owned by the product-manager; C9 asks `scope`.
+`domain-state`, `budget`, `scope-change`), owned by the product-manager; C9 asks `scope`.
 
 **What a recommendation rests on.** Every question carries `rests_on`
 (`prayog-skills/references/question-message.md`). A fact it rests on that is
@@ -63,6 +65,7 @@ never disappears with the answer (`unrecorded-assumption`).
 | C9 | Any lifecycle stage `in` or `out` | asked (`scope`) — the PM accepts each stage's scope |
 | C10 | Always | asked (`budget`) — the PM sets repos and waves |
 | C11 | `problem` not `settled_by: brief` | asked (`problem-evidence`) |
+| C12 | Always (the fit), and any scope item not `settled_by: brief` | asked (`scope-change`) — the PM accepts in / out / later and the fit; a raised budget is asked with C10 in the same question |
 
 Declare the manifest honestly first; the triggers follow from it. `stands`
 for a line you changed, or `[]` exposures when the shape exposes something,
@@ -81,7 +84,7 @@ turn and wait. Never write the outline in the same turn as a question.
 
 ## Output
 
-The outline's `challenge` section is a table: C1–C11, verdict
+The outline's `challenge` section is a table: C1–C12, verdict
 (settled / asked / parked), one line of evidence. An `asked` row names its
 `Q{n}`; the `questions` section quotes the PM's answer; the `manifest`
 declares both. `outline_lint.py` fails a fired trigger whose check is not

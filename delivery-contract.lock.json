@@ -3249,6 +3249,12 @@
         "lives_in": "prd",
         "manifest_key": "messages"
       },
+      "SCP": {
+        "name": "scope item",
+        "namespace": "product",
+        "minted_by": "write-outline",
+        "lives_in": "outline"
+      },
       "GRI": {
         "name": "grounding item",
         "namespace": "spec",
@@ -3312,7 +3318,8 @@
           "C8",
           "C9",
           "C10",
-          "C11"
+          "C11",
+          "C12"
         ]
       },
       "R": {

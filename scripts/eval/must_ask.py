@@ -7,7 +7,7 @@ challenge check is `asked` with an answered question:
   shape → C3 · adjacent-change → C5 · exposure / data-flow → C4 ·
   success → C6 or C7 · problem-evidence → C11 (problem not settled by the
   brief) or C2 (no trigger) · domain-state → C8 · scope → C9 (a lifecycle
-  stage in or out) · budget → C10. Stdlib only.
+  stage in or out) · budget → C10 · scope-change → C12. Stdlib only.
 """
 from __future__ import annotations
 
@@ -44,6 +44,8 @@ def asked_kinds(m: dict) -> set[str]:
         kinds.add("scope")
     if isinstance(m.get("budget"), dict) and asked("C10"):
         kinds.add("budget")
+    if isinstance(m.get("scope"), dict) and asked("C12"):
+        kinds.add("scope-change")
     return kinds
 
 
