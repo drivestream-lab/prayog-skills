@@ -6,7 +6,7 @@
   {
    "op": "replace",
    "old": "| ASM-02 | The room calendar accepts bookings written by the API | none | tech lead, spike before the prd gate | open |",
-   "new": "| ASM-02 | The room calendar accepts bookings written by the API | none | tech lead, spike before the prd gate | confirmed — against the calendar vendor's sandbox |"
+   "new": "| ASM-02 | The room calendar accepts bookings written by the API | observed | tech lead, spike before the prd gate | confirmed — against the calendar vendor's sandbox |"
   },
   {
    "op": "manifest-set",
@@ -25,6 +25,15 @@
     "status_note"
    ],
    "value": "confirmed against the calendar vendor's sandbox"
+  },
+  {
+   "op": "manifest-set",
+   "path": [
+    "assumptions",
+    1,
+    "evidence"
+   ],
+   "value": "observed"
   }
  ],
  "expect_any": [

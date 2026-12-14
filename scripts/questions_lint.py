@@ -182,7 +182,14 @@ def lint(path: Path) -> list[str]:
                     errs.append(f"unrouted-check: {qid} closes a checkable fact; meta `asked-to:` names who checks "
                                 f"it (the ASM's confirm_by.who), not only the PM")
             chose = pm.chosen_close(q)
-            if chose in ("confirmed", "refuted") and pm.blank(fields.get("checked-by")):
+            outside = re.sub(r"docs/prd/\S+|\b(?:PDC|REQ|SCP|CAP|MSG|STA|ASM|OPQ)-\d+\b", "",
+                             fields.get("checked-by") or "")
+            if chose in ("confirmed", "refuted") and "docs/prd/" in (fields.get("checked-by") or "") \
+                    and not re.search(r"[\w-]+/[\w./-]+|https?://", outside):
+                errs.append(f"unchecked-close: {qid} closes its assumption {chose} citing only the PRD itself in "
+                            f"`checked-by:` — a candidate's own decision is not evidence for the assumption it rests "
+                            f"on; cite a source outside it, or close it overridden")
+            elif chose in ("confirmed", "refuted") and pm.blank(fields.get("checked-by")):
                 errs.append(f"unchecked-close: {qid} closes its assumption {chose}, but meta `checked-by:` does not "
                             f"name who checked it and the source (a repo path, a contract, data); a decision with "
                             f"no check is overridden or accepted-risk, and a code fact is carried to grounding")

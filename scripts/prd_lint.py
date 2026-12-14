@@ -45,6 +45,7 @@ Findings:
   open-question-at-gate      (--gate prd) an OPQ-* still open: a signed PRD carries no open product question
   refuted-kill-assumption    the assumption the shape rests on is refuted: reshape, never forward
   uncalled-risk              an accepted-risk assumption with no callout in the PRD
+  unevidenced-close          an assumption confirmed or refuted whose evidence is not observed
   carried-without-plan       a carried assumption without a downstream lane that checks it (carry_stage),
                              its who, its if_false, or a callout
   uncopied-acceptance        (live) a row the owner accepted in readiness is not in the PRD's callouts
@@ -298,6 +299,10 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                                                      if isinstance(co, dict)}:
             errs.append(f"uncalled-risk: {aid} is accepted-risk; name it in callouts "
                         f"{{source: assumption, ref: {aid}, what, effect, accepted_by}} so the gate shows it")
+        if status in ("confirmed", "refuted") and ev != "observed":
+            errs.append(f"unevidenced-close: {aid} is {status} but its evidence is {ev!r} — a confirmed or refuted "
+                        f"assumption was checked, so its evidence is observed (status_note names who checked and the "
+                        f"source); a decision without a check is overridden or accepted-risk")
         if status == "carried":
             miss = ([f"confirm_by.stage {stage!r} is not a lane that checks it ({', '.join(pm.vocab('carry_stage'))})"]
                     if stage not in pm.vocab("carry_stage") else []) + \

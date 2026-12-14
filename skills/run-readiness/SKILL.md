@@ -137,7 +137,8 @@ Follow these steps in order. They are not advice.
    `shape`) reshapes the candidate and loops through `/write-prd` revise.
 6. **Red team** — only when the latest candidate is the only one, it is
    handover yes, and the PM has not decided to skip it (§ Red team).
-7. **Recommend** the next step with **numbered** reasons (§ Next step).
+7. **Recommend** the next step with **numbered** reasons (§ Next step). A reason names a failing row or a
+   reshaping answer — never an answer waiting for its fold (a revise or promote folds it anyway).
 8. **Write** `report.md` (§ Report) ending with `## manifest`, then run
    `python3 prayog-skills/scripts/check.py run-readiness {id}` and fix every finding. Stop.
 

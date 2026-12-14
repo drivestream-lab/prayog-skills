@@ -96,7 +96,10 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    plainly meets (every actor who meets it, its negative paths, the products
    next to it, what already exists when it lands) is covered, out (Won't or
    Later, with why) or discovered (R12).
-6. **Write the manifest** last in the file, declaring what the prose says.
+6. **Write the manifest** last in the file, declaring what the prose says. **Self-check each negative
+   path** before you validate: the requirement it names has *that* path's trigger (its "when"). A path whose
+   situation no requirement's trigger covers gets its own requirement — never the happy path's, never a
+   neighbour's (readiness scores the mismatch an H1 critical).
 7. **Validate**: `python3 prayog-skills/scripts/check.py write-prd {id}` (the latest candidate).
    Fix every finding in the prose **and** the manifest. Never edit only the
    manifest to pass (`manifest-dishonest`, judged by readiness H1).
@@ -111,7 +114,9 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    `blocks: true` row has an empty `answer`.
 2. **Fold each answer** into the latest `n` only (allowed at `n-max`): the prose,
    a decision row (`source_stage: readiness`, `q`), and every manifest field
-   it changes. **Closing an `OPQ-*`:** remove its row and replace **every**
+   it changes. **Closing an assumption** writes the close the answer chose: confirmed or refuted sets
+   `evidence: observed` and a `status_note` naming who checked it and the source (`unevidenced-close`);
+   overridden and accepted-risk keep the evidence as it was. **Closing an `OPQ-*`:** remove its row and replace **every**
    citation of it with the REQ or D that answers it (`dangling-id`). **An
    owner's changed answer in the decision packet** (another option, their own
    words, or a send-back note): a decision row with `source_stage: owner` and

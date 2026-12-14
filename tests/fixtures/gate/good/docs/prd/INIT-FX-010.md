@@ -242,7 +242,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   "assumptions": [
     {
       "id": "ASM-01",
-      "evidence": "none",
+      "evidence": "observed",
       "kills_shape": true,
       "confirm_by": {
         "who": "Platform engineer",

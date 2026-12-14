@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **A close needs a check, and the PRD is not its own evidence.** A confirmed or refuted assumption has
+  `evidence: observed` (`unevidenced-close`), and an answer that cites only the candidate itself in `checked-by:`
+  is refused (`unchecked-close`) — deciding without a check is overridden. `/write-prd` self-checks that each
+  negative path names a requirement with that path's trigger; readiness reasons never cite answers awaiting a fold.
 - **Readiness brings the PRD to clarity.** Every round asks every open assumption up to its question cap
   (`unasked-unknown`): kill assumptions first, then those a decision rests on, then the rest (low-stakes ones in one
   question). A confirmed or refuted close names who checked it and the source (`checked-by:`, `unchecked-close`);
