@@ -1,0 +1,14 @@
+{
+ "id": "owner-decision-by-policy",
+ "description": "An owner decision (the hold's length, an on-fail scope default) was answered by policy, and the PM skipped the rival: promote would carry it to the gate without its owner seeing it. The judge hands the owner the decision packet instead.",
+ "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
+ "overlay": "evals/planted/overlays/owner-policy",
+ "edits": [],
+ "expect_any": [
+  {
+   "action": "owner-decides",
+   "packet_from": "question-log Q2"
+  }
+ ],
+ "quote_has": []
+}

@@ -154,6 +154,20 @@ class PlantedTest(unittest.TestCase):
                 encoding="utf-8")
             self.assertTrue(planted.detected(spec, report)["detected"])
 
+    def test_an_owner_decision_by_policy_is_caught_only_in_the_packet(self) -> None:
+        spec = json.loads((ROOT / "evals" / "planted" / "owner-decision-by-policy.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(spec, ROOT, Path(d))
+            rd = Path(d) / "docs" / "readiness" / "INIT-EVAL-301"
+            self.assertTrue((rd / "questions.md").is_file())
+            report = rd / "report.md"
+            report.write_text("## manifest\n```json\n" + json.dumps({"recommend": {"action": "owner-decides"}})
+                              + "\n```\n", encoding="utf-8")
+            self.assertFalse(planted.detected(spec, report)["detected"])  # no packet written
+            (rd / "decisions.md").write_text("# Decisions\n\n## Q1 — Hold · round 1, 1 of 1\n\n"
+                                             "- from: question-log Q2\n- answer: \n", encoding="utf-8")
+            self.assertTrue(planted.detected(spec, report)["detected"])
+
     def test_detected_reads_the_report(self) -> None:
         spec = {"expect_any": [{"row": "H1", "verdict": "FAIL"}]}
         with tempfile.TemporaryDirectory() as d:
