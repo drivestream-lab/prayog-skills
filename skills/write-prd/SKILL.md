@@ -128,7 +128,10 @@ recorded the answer (`promote_decision` in its report manifest).
    `unred-teamed-prd` if there is one candidate and the owner neither skipped the red team
    (`red_team_skip`) nor accepted at the loop's cap (`escalation` choice `accept`).
    Refuse `unanswered-blocking-question`.
-2. Copy the candidate `promote_decision.chosen_n` to `docs/prd/{id}.md`. Fold every answered
+2. Copy the candidate `promote_decision.chosen_n` to `docs/prd/{id}.md`. **Apply each of the report's
+   `folds` as recorded** — its `change` in the prose, its `new` ids, its `closes` (remove the `OPQ-*` and
+   replace every citation, `dangling-id`), and a decision (`source_stage: readiness`, `q`); never reinterpret
+   the answer (`fold-unapplied`). Fold every other answered
    question, the red-team assumption (`assumptions`), the red-team verdict
    and the promote choice (`decisions`, `source_stage: promote`). A state or
    lifecycle stage that pointed at an `open_question` now names the decision

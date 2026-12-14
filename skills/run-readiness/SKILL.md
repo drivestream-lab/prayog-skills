@@ -92,7 +92,10 @@ Follow these steps in order. They are not advice.
    **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
    the body (`tool-in-question-turn`).
    **Do not write `questions.md` in a question turn** (`log-before-answer`).
-5. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer, `raiser`,
+5. **On each answer:** the answer closes its question in this round. Recap it in one sentence that **is its
+   fold** — the exact change the answer makes to the candidate, with the ids it touches ("Recorded Q5 →
+   REQ-03: wait 30 s, then 60 s, then MSG-04; OPQ-03 closes"), so the person sees the change as they answer
+   and can correct it there; write it in the report's `folds` (§ Folds); pipe the question's body with a meta block (the answer, `raiser`,
    `blocks`, `round`, `applies-to`; and, for the log's stamp on the first
    record, `actor`, `actor-type`, `model`) to `python3 prayog-skills/scripts/ask.py
    record docs/readiness/{id}/questions.md` — it checks the body and runs `questions_lint.py` — and fix
@@ -104,6 +107,9 @@ Follow these steps in order. They are not advice.
    question with `ask.py record docs/readiness/{id}/questions.md --open`
    (empty `answer`) and stop (`answer-questions`); the next run asks them in
    chat, one per turn, and its answer fills the open question in place.
+   **A plain answer never sends the candidate back:** score its rows with the answer as settled (the row's
+   quote cites the question), and promote applies the fold. Only a root answer (`scope-change`, `budget`,
+   `shape`) reshapes the candidate and loops through `/write-prd` revise.
 6. **Red team** — only when the latest candidate is the only one, it is
    handover yes, and the PM has not decided to skip it (§ Red team).
 7. **Recommend** the next step with **numbered** reasons (§ Next step).
@@ -127,7 +133,7 @@ this skill. Declare every file read in manifest `read`.
 | Facts (checked in this order) | `recommend.action` | `n` |
 |---|---|---|
 | a `blocks: true` question has an empty `answer` | `answer-questions` — the next run asks it in chat (§ Sequence 4–5) | latest |
-| an answered question whose `applies-to` includes the latest candidate is not yet a decision (`source_stage: readiness`, `q`) in it | `revise` — `/write-prd` revise | latest |
+| an answered **root** question (`decision_packet.roots`: `scope-change`, `budget`, `shape`) whose `applies-to` includes the latest candidate is not yet a decision (`source_stage: readiness`, `q`) in it — it reshapes the candidate | `revise` — `/write-prd` revise | latest |
 | the latest candidate is handover **no** | `revise` (at `n-max` too; never invent `n-max + 1`) | latest |
 | the owner changed an answer in the decision packet (another option, their own words, or a send-back) that the latest candidate has not folded as an `owner` decision | `revise` — `/write-prd` revise folds it; `reshape` when it is a root (`decision_packet.roots`: scope, budget, shape) | latest / — |
 | two or more candidates scored, or the PM decided to skip the red team, and an owner decision was answered for the owner (`acting` or `policy`, in the outline or `questions.md`) that has no owner's answer in the packet yet | `owner-decides` — after the promote question, write the **decision packet** (§ Decision packet) | — |
@@ -147,6 +153,20 @@ Follow `prayog-skills/references/next-step.md`: one line saying what this
 run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
 `check.py` printed after `PASS`, **verbatim**. Never improvise the next step,
 and never print a handoff or forge block in chat.
+
+## Folds
+
+The report records what each answer changes, so the candidate moves on without another author round and
+promote applies every answer once. One entry per plain answer (not a root):
+`{q, option, change, targets, closes, new}` — `option` is the letter the answer chose; `change` is the exact
+words promote writes (the recap sentence); `targets` the candidate ids it changes (`REQ`, `MSG`, `STA` …);
+`new` the ids it adds (absent from the candidate); `closes` the `OPQ-*` it settles. Your check
+(`readiness_lint`) refuses a fold with no answered question, a root answer (it loops), another option than the
+answer, no change, a target the candidate does not define nor the fold declares new, or an `OPQ` that is not
+open (`bad-fold`), and a plain answer with no fold when the candidate moves on (`fold-missing`) — fix the fold
+in this run; nothing leaves readiness with a bad fold. A revise folds every answer itself, so a report that
+recommends `revise` needs no folds. After promote, `prd_lint` checks the live PRD applied each fold
+(`fold-unapplied`, back to `/write-prd`).
 
 ## Promote question
 
@@ -424,6 +444,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 | `round`, `history` | the round ledger (`references/escalation.md`): every earlier round kept, in order (`lost-history`) |
 | `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every failing row of the promoted candidate with its risk (`uncovered-risk`); `extend` once (`second-extension`); missing at the cap is `unescalated-exhaustion` |
 | `promote_decision` | when `recommend.action` is `promote`: `{q, chosen_n, why, answers}` — `q` is the answered promote question in `questions.md`, `chosen_n` a handover-yes candidate, `why` the PM's words; when the owner answered promote in the packet, `owner_q` names that entry and `chosen_n` and `why` are theirs; when `chosen_n` differs from `recommend.n`, `answers` holds one `{reason_id, response}` per reason (`promote-unasked`, `override-unanswered`) |
+| `folds` | one entry per answered question that is not a root and not yet in the latest candidate, when the next step is not `revise` (§ Folds; `fold-missing`, `bad-fold`) |
 | `red_team_skip` | `{q, why}` when the PM skipped the red team through the skip question; `red_team.verdict` is then `SKIP` |
 | `recommend.reasons` | numbered `[{id, text}]`; each text cites a candidate (`candidate 1`, `n=2`) or a row / prose id (`unanchored-reason`) — no procedural filler; promote answers each id when the PM names another `n` |
 

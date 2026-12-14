@@ -365,6 +365,18 @@ RIVAL.
       "waves": 1
     }
   },
+  "folds": [
+    {
+      "q": "Q1",
+      "option": "B",
+      "change": "REQ-03: waiting is bounded at 10 seconds, then the failure notice shows",
+      "targets": [
+        "REQ-03"
+      ],
+      "closes": [],
+      "new": []
+    }
+  ],
   "recommend": {
     "action": "promote",
     "n": 1,

@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Readiness closes plain answers in the round; only reshaping answers loop.** An answer to a root kind
+  (`decision_packet.roots`: scope-change, budget, shape) still sends the candidate back to `/write-prd` revise.
+  Every other answer is a **fold** in the report (`folds`: question, option, exact change, target ids, new ids,
+  open questions closed); its rows are scored as settled and the candidate moves on (rival or promote). The
+  recap sentence after each answer is the fold, so the person sees the change as they answer. The judge's own
+  check refuses a bad or missing fold in the same run (`bad-fold`, `fold-missing`); promote applies the folds as
+  recorded and `prd_lint` refuses a live PRD that did not (`fold-unapplied`, back to the author).
 - **Readiness asks the PM's blocking open questions in the round** (`unasked-open-question`, R9). A row never
   passes on a blocking open question's default, and the question is not left for promote: an owner answer settles
   it, an `acting` answer goes to the decision packet. Only non-blocking defaults wait for the promote question.

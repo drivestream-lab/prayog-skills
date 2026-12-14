@@ -65,6 +65,12 @@ Findings:
                         promote_decision.answers misses a reason id
   borrowed-answer       a declared read outside the read scope
   decision-packet       the decision packet (decisions.md) fails questions_lint
+  fold-missing          an answered question (not a root) that is neither in the
+                        candidate nor in the report's folds
+  bad-fold              a fold with no answered question, a root answer (it loops),
+                        another option than the answer, no change, a target the
+                        candidate does not define (nor declares new), a new id that
+                        exists, or an open question it closes that is not open
   owner-decisions-unpacked
                         an owner decision answered for the owner (acting or policy)
                         that is not in the decision packet when readiness hands the
@@ -124,6 +130,52 @@ def listed(m: dict, key: str) -> list:
     for part in key.split("."):
         m = m.get(part) if isinstance(m, dict) else None
     return m if isinstance(m, list) else []
+
+
+def check_folds(folds, unfolded: list[str], answered: dict, roots: set, cm: dict) -> list[str]:
+    """The judge's fold list: each plain answer not yet in the candidate, as the exact change promote applies."""
+    if folds is None:
+        folds = []
+    if not isinstance(folds, list):
+        return ["bad-fold: folds must be a list of {q, option, change, targets, closes, new}"]
+    errs: list[str] = []
+    have = {x.get("id") if isinstance(x, dict) else x for k in pm.ID_KINDS.values()
+            for x in ((cm.get("ids") or {}).get(k) or []) + (cm.get(k) if isinstance(cm.get(k), list) else [])}
+    opqs = {o.get("id") for o in (cm.get("ids") or {}).get("open_questions") or [] if isinstance(o, dict)}
+    seen: set = set()
+    for f in folds:
+        q = f.get("q") if isinstance(f, dict) else None
+        if q not in answered:
+            errs.append(f"bad-fold: {f!r} names no answered question in questions.md")
+            continue
+        if q in seen:
+            errs.append(f"bad-fold: {q} has two folds; one answer, one fold")
+        seen.add(q)
+        kind = answered[q].get("kind")
+        if kind in roots:
+            errs.append(f"bad-fold: {q} is a {kind} answer — it reshapes the candidate, so it loops (revise), "
+                        f"never a fold")
+            continue
+        letter = pm.chosen_option(answered[q].get("answer", ""))
+        if letter and f.get("option") != letter:
+            errs.append(f"bad-fold: {q} fold cites option {f.get('option')!r}, but the answer chose {letter}")
+        if pm.blank(f.get("change")):
+            errs.append(f"bad-fold: {q} fold has no change (the exact words promote writes)")
+        new = [x for x in f.get("new") or [] if isinstance(x, str)]
+        targets = [x for x in f.get("targets") or [] if isinstance(x, str)]
+        if not targets:
+            errs.append(f"bad-fold: {q} fold names no target id (the REQ, MSG, STA … it changes)")
+        for t in targets:
+            if t not in have and t not in new:
+                errs.append(f"bad-fold: {q} fold targets {t}, which the candidate does not define and the fold "
+                            f"does not declare as new")
+        for x in new:
+            if x in have:
+                errs.append(f"bad-fold: {q} fold declares {x} new, but the candidate already defines it")
+        for o in f.get("closes") or []:
+            if o not in opqs:
+                errs.append(f"bad-fold: {q} fold closes {o}, which is not an open question of the candidate")
+    return errs
 
 
 def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> list[str]:
@@ -283,6 +335,14 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
                 and q["id"] not in executed]
 
     answered = {q["id"]: q["fields"] for q in qblocks if q["fields"].get("answer")}
+    # an answer closes its question in the round: a root (decision_packet.roots) reshapes the candidate and
+    # loops (revise); any other answer is a fold — the exact change, recorded here, applied once at promote
+    roots = set(pm.contract()["decision_packet"]["roots"])
+    unfolded = [q for q in unfolded if not (pm.decision_kind((answered.get(q) or {}).get("kind", "")) or {})
+                .get("escalation")]                       # an escalation is executed (its choice), not folded
+    reshaping = [q for q in unfolded if (answered.get(q) or {}).get("kind") in roots]
+    if not post_promote:
+        errs += check_folds(m.get("folds"), unfolded, answered, roots, lm or {})
     # the owner's decision packet (decision_packet): owner decisions an agent answered wait there for the owner
     packet = path.parent / Path(pm.contract()["artifacts"][pm.node_packet(SKILL)]["path"]).name
     ptext = packet.read_text(encoding="utf-8") if packet.is_file() else ""
@@ -346,7 +406,7 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
         need = ("reshape", None)
     elif blocking_open:
         need = ("answer-questions", latest)
-    elif unfolded or latest not in handover_yes:
+    elif reshaping or latest not in handover_yes:
         need = ("revise", latest)
     elif len(scored) >= 2 or (rt and rt.get("verdict") == "SKIP") or latest >= 4:
         need = ("promote", None)                    # any handover-yes n
@@ -394,13 +454,20 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
         need = {"accept": ("promote", None), "extend": need, "upstream": ("reshape", None),
                 "stop": ("stop", None)}[choice]
     accepted_n = target if choice == "accept" else None
+    if not post_promote and need[0] not in ("revise", "reshape", "answer-questions", "stop"):
+        folded_by_judge = {f.get("q") for f in m.get("folds") or [] if isinstance(f, dict)}
+        for q in unfolded:                  # the candidate goes on without its author: each answer is a fold
+            if q not in reshaping and q not in folded_by_judge:
+                errs.append(f"fold-missing: {q} is answered and not in the candidate, and the report has no fold "
+                            f"for it — write its exact change in folds; promote applies it (a plain answer never "
+                            f"sends the candidate back)")
     if action not in pm.vocab("recommend_action"):
         errs.append(f"bad-manifest: recommend.action {action!r} not in {pm.vocab('recommend_action')}")
     else:
         if action != need[0] or (need[1] is not None and rn != need[1]):
             errs.append(f"wrong-next-step: recommend {action} n={rn}; the facts require {need[0]}"
                         f"{'' if need[1] is None else f' n={need[1]}'} (blocking open {blocking_open or 'none'}, "
-                        f"unfolded {unfolded or 'none'}, handover yes {handover_yes or 'none'}, "
+                        f"reshaping answers {reshaping or 'none'}, handover yes {handover_yes or 'none'}, "
                         f"candidates {sorted(scored)})")
         errs += pm.check_handoff(m, SKILL, pm.contract()["handoff"]["readiness_outcome"][action])
     if action == "promote" and rn not in handover_yes and rn != accepted_n:

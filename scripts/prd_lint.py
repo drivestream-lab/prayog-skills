@@ -89,6 +89,8 @@ Findings:
   bad-supersedes             supersedes is not an item id (a path or other text)
   summary-too-long           summary over 10 non-blank lines
   promote-unasked            readiness recorded no promote_decision (the PM's answer)
+  fold-unapplied             (live) a fold readiness recorded is not in the PRD: no decision for its
+                             question, a target not defined, or an open question it closes still open
   promote-mismatch           the promote block is not a copy of readiness's
                              promote_decision and recommend.n
   promote-without-readiness  live PRD while readiness does not recommend promote
@@ -603,6 +605,29 @@ def check_promote(path: Path, own: str, promote) -> list[str]:
             errs.append(f"promote-mismatch: promote.{key} {promote.get(key)!r} is not readiness's {want!r}")
     if (promote.get("answers") or []) != (pdec.get("answers") or []):
         errs.append("promote-mismatch: promote.answers differ from the PM's recorded answers")
+    errs += folds_applied(path, rm)
+    return errs
+
+
+def folds_applied(path: Path, rm: dict) -> list[str]:
+    """Promote applied each of the judge's folds: its decision, its targets, its open questions closed."""
+    m, _ = pm.manifest(path.read_text(encoding="utf-8"))
+    m = m or {}
+    have = {x.get("id") if isinstance(x, dict) else x for k in pm.ID_KINDS.values()
+            for x in ((m.get("ids") or {}).get(k) or []) + (m.get(k) if isinstance(m.get(k), list) else [])}
+    decided = {d.get("q") for d in m.get("decisions") or [] if isinstance(d, dict)
+               and d.get("source_stage") == "readiness"}
+    errs = []
+    for f in rm.get("folds") or []:
+        if not isinstance(f, dict):
+            continue
+        q = f.get("q")
+        miss = ([f"no decision (source_stage readiness, q {q})"] if q not in decided else []) + \
+               [f"{t} is not defined" for t in f.get("targets") or [] if t not in have] + \
+               [f"{o} is still open" for o in f.get("closes") or [] if o in have]
+        if miss:
+            errs.append(f"fold-unapplied: readiness folded {q} ({f.get('change')}), but the live PRD has "
+                        f"{'; '.join(miss)} — apply the fold as recorded")
     return errs
 
 
