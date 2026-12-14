@@ -45,7 +45,19 @@ Findings:
   bad-replacement            replaced_by names an undefined decision, another kind,
                              or a decision its owner did not make
   conflicting-decisions      two live (not replaced) `shape` decisions
-  missing-challenge          a C1–C7 verdict is absent
+  missing-challenge          a challenge verdict (outline check rows, ids.md) is absent
+  missing-budget             no budget (repos, waves) with a decision of kind budget
+  missing-guardrail          success names no guardrail (counted, threshold, window)
+  problem-lost               the problem's evidence (frequency, cost, source, evidence,
+                             workaround) is not carried from the outline
+  undecided-state            a domain state neither quoted from the brief nor settled by a
+                             domain-state decision (a candidate may name the open question
+                             readiness asks instead; the live PRD names the decision)
+  undecided-stage            a lifecycle stage in or out with no scope decision (a candidate
+                             may name an open question instead; on the live PRD: the owner's
+                             decision), or out / n/a without a why
+  outline-assumption-lost    (candidate, while the outline exists) an outline assumption
+                             not carried as an ASM (from_outline)
   missing-supersedes         manifest supersedes differs from frontmatter supersedes
   bad-supersedes             supersedes is not an item id (a path or other text)
   summary-too-long           summary over 10 non-blank lines
@@ -70,8 +82,9 @@ import prayog_manifest as pm  # noqa: E402
 SKILL = "write-prd"
 SECTIONS = ["summary", "intent", "job", "why-now", "success-measure", "actors", "capabilities",
             "requirements", "journeys", "negative-paths", "contracts", "nfr", "constraints",
-            "non-goals", "assumptions", "decisions", "seams", "open-questions", "manifest"]
-CHECKS = ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
+            "non-goals", "assumptions", "decisions", "seams", "open-questions", "states", "messages",
+            "manifest"]
+CHECKS = pm.check_rows("C")
 READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/*.md",
               "docs/prd/{own}/*.md", "docs/prd/*/*.md", "docs/readiness/{own}/*",
               "config/service-catalog*.yaml",
@@ -289,6 +302,75 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     lands = sm.get("lands_in")
     if not (lands == "pm-notes" or (isinstance(lands, str) and lands in declared["contracts"])):
         errs.append(f"bad-destination: success.lands_in {lands!r} is not a defined CTR or pm-notes")
+    guard = sm.get("guardrail")
+    if not isinstance(guard, dict) or any(pm.blank(guard.get(k)) for k in ("counted", "threshold", "window")):
+        errs.append("missing-guardrail: success.guardrail names what must not get worse (counted, threshold, "
+                    "window), carried from the outline")
+
+    def decided(did, kind: str) -> dict | None:
+        d = dec.get(did) if isinstance(did, str) else None
+        if d is None:
+            return None
+        if d.get("kind") != kind:
+            bad(f"{did} has kind {d.get('kind')!r}, not {kind!r}")
+        return d
+
+    def pending(item: dict) -> bool:  # a candidate leaves the PM's call to readiness as an open question
+        return not is_live and item.get("decision") is None and item.get("open_question") in declared["open_questions"]
+
+    problem = m.get("problem")
+    if not isinstance(problem, dict) or any(pm.blank(problem.get(k))
+                                            for k in ("frequency", "cost", "source", "evidence", "workaround")):
+        errs.append("problem-lost: problem carries frequency, cost, source, evidence and workaround from the outline")
+    elif problem.get("evidence") not in pm.vocab("assumption_evidence"):
+        bad(f"problem.evidence not in {pm.vocab('assumption_evidence')}")
+    budget = m.get("budget")
+    if not isinstance(budget, dict) or not all(isinstance(budget.get(k), int) and budget[k] >= 1
+                                               for k in ("repos", "waves")) \
+            or decided(budget.get("decision"), "budget") is None:
+        errs.append("missing-budget: budget names repos and waves (each at least 1) and the PM's budget decision")
+    for st in ids.get("states") or []:
+        if not isinstance(st, dict) or any(pm.blank(st.get(k)) for k in ("id", "name", "meaning", "mover")):
+            bad(f"state {st!r} needs id, name, meaning and mover")
+            continue
+        if st.get("settled_by") != "brief" and not pending(st) and decided(st.get("decision"), "domain-state") is None:
+            errs.append(f"undecided-state: {st['id']} ({st['name']}) is not quoted from the brief and names no "
+                        f"domain-state decision")
+    life = m.get("lifecycle")
+    if isinstance(life, dict):
+        stages = life.get("stages") if isinstance(life.get("stages"), dict) else {}
+        for stg in pm.vocab("lifecycle_stage"):
+            row = stages.get(stg) if isinstance(stages.get(stg), dict) else {}
+            scope = row.get("scope")
+            if not check_vocab(scope, "stage_scope", f"lifecycle.stages.{stg}.scope"):
+                continue
+            if scope in ("out", "n/a") and pm.blank(row.get("why")):
+                errs.append(f"undecided-stage: lifecycle stage {stg} is {scope} without a why")
+            if scope in ("in", "out") and not pending(row):
+                d = decided(row.get("decision"), "scope")
+                if d is None:
+                    errs.append(f"undecided-stage: lifecycle stage {stg} is {scope} with no scope decision")
+                elif is_live and not pm.owner_decided(d):
+                    errs.append(f"unasked-owner-decision: lifecycle stage {stg} ({row.get('decision')}) is the PM's "
+                                f"scope; readiness asks it before promote")
+    else:
+        bad("lifecycle names the primary entity's stages (contract lifecycle_stage), carried from the outline")
+    for msg in ids.get("messages") or []:
+        if not isinstance(msg, dict) or pm.blank(msg.get("id")) or pm.blank(msg.get("text")):
+            bad(f"message {msg!r} needs id and text (the exact wording, or the wording rule)")
+            continue
+        ref(msg.get("req"), f"{msg['id']}.req")
+    if not is_live:
+        repo = pm.docs_root(path)
+        outline = repo / "docs" / "outline" / f"{own}.md"
+        if outline.is_file():
+            om, _ = pm.manifest(outline.read_text(encoding="utf-8"))
+            carried_asm = {str(a.get("from_outline")) for a in assumptions if isinstance(a, dict)}
+            for oa in (om or {}).get("assumptions") or []:
+                fact = oa.get("fact") if isinstance(oa, dict) else None
+                if fact and fact not in carried_asm:
+                    errs.append(f"outline-assumption-lost: the outline's assumption {fact!r} is not an ASM "
+                                f"(from_outline)")
 
     areas = get(m, "nfr", dict).get("areas")
     areas = areas if isinstance(areas, dict) else {}

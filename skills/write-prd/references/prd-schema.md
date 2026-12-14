@@ -13,23 +13,25 @@ Every section is required. A section that does not apply says **N/A** and
 | Section | Content | Judged by readiness when |
 |---|---|---|
 | `summary` | ≤10 lines for the decider: job, chosen shape and why, adjacent changes, `supersedes` if any, open assumptions. Written last. | Omits a reversed adjacent line or an open assumption |
-| `intent` | Why this PRD exists; today vs after. | Restates the brief's solution as the reason |
-| `job` | Job to be done; shapes considered (from the outline). | Names only the brief's solution |
+| `intent` | Why this PRD exists; today vs after: **what people do today instead** (the workaround) and what changes for them. | Restates the brief's solution as the reason |
+| `job` | Job to be done; shapes considered (from the outline). The problem's evidence: how often, what each occurrence costs and to whom, the source, and its status (observed / assumed / none) — carried from the outline. | Names only the brief's solution; evidence dropped or upgraded from assumed to observed |
 | `why-now` | Date/trigger; harm if we do nothing. A process decision ("the PM chose this") is not a trigger. | Circular |
-| `success-measure` | Counted thing, threshold, window, where the count lands. Measures an **outcome**: **an action of the actor named in this PRD**, never what the product itself did. | An acceptance test or a system output in place of an outcome |
+| `success-measure` | Counted thing, threshold, window, where the count lands. Measures an **outcome**: **an action of the actor named in this PRD**, never what the product itself did. Then the **guardrail**: what must not get worse, with its threshold and window. | An acceptance test or a system output in place of an outcome; no guardrail |
 | `actors` | Who can act, including ones the brief omitted. | — |
 | `capabilities` | Table: `CAP-{nn}`, capability, journeys. | — |
 | `requirements` | Table: `REQ-{nn}`, CAP, condition/event, observable result, evidence (`unit` / `live` / `inspection`). | No observable result |
-| `journeys` | Table: `JRN-{nn}`, numbered steps, CAPs. | — |
+| `journeys` | Table: `JRN-{nn}`, numbered steps, CAPs. Each step names the actor's action and what they **see**: a step that changes a state cites its `STA`, a step that shows text cites its `MSG`. | A journey of one line; a step whose outcome the reader must guess |
 | `negative-paths` | Table: REQ, condition, required behaviour, **why it matters**, for error, empty, unavailable, waiting, repeat, unauthorized, partial. **Waiting** has its own visible state and a bound after which it becomes failure. | Waiting folded into failure |
 | `contracts` | Table: `CTR-{nn}`, provider, consumer, logical operation, field meaning, invariants, errors — or "no new boundary" with why. A CTR defined only in a paragraph is not counted (`manifest-drift`). | Cross-repo or new data destination with no CTR |
 | `nfr` | Security, reliability, performance, observability, privacy, migration/compatibility, rollback, operations: each specified or N/A with why. Every **untrusted input** (anything a user, another system or a file supplies) that is rendered, stored or forwarded states its **handling**. Every **data flow** — data kept or sent anywhere beyond the request (client storage, a server store, a log, a URL, a message to a person, a third party, another repo) — states who can see it, how long it is kept, and its **basis**. | A vague bound ("fast"); an input or a flow with no handling or basis |
-| `constraints` | Hard limits. | — |
+| `constraints` | Hard limits, starting with the **budget**: repos and waves the PM allowed (from the outline). | A shape that needs more repos or waves than the budget, with no decision raising it |
 | `non-goals` | Adjacent surface + why not; each adjacent live-PRD line with its effect. | A reversed line not named |
 | `assumptions` | `ASM-{nn}`: assumption, evidence, dependent REQs, default if false, confirm-by (who, stage), status. | Red-team's assumption missing |
-| `decisions` | `PDC-{nn}`: decision, options, chosen, **why** (a reason, never only "the brief says"), source (stage + question title). Every answered question, the red-team verdict, and the promote choice. Below the D-rows, the C1–C7 **challenge** table. | Promote without a reason; override that ignores the recommendation |
+| `decisions` | `PDC-{nn}`: decision, options, chosen, **why** (a reason, never only "the brief says"), source (stage + question title). Every answered question, the red-team verdict, and the promote choice. Below the D-rows, the **challenge** table (every outline check row in `ids.md`). | Promote without a reason; override that ignores the recommendation |
 | `seams` | Actor → repo → what they own. | — |
 | `open-questions` | `OPQ-{nn}`: question, owner, blocking, required-by, default. Each is settled before the prd gate (readiness asks it; promote closes it); the gate refuses one still open. "None" only when spec would not guess a user-visible outcome. | Silent "None" while spec would guess |
+| `states` | Table: `STA-{nn}`, state, **meaning** (what is true of the world in it), who moves it in and out, and the decision or quote that settled it. Then the primary entity's lifecycle: create, change, retire, dependency lost — each in, out with why, or n/a with why. | A state whose meaning the reader must infer; two readings of one state |
+| `messages` | Table: `MSG-{nn}`, when it shows, the **exact text** (or the wording rule, e.g. "names the field and the limit"), the REQ. Every refusal, error, empty state and wait the actor sees. "N/A — no user-facing text" with why. | "Show an error" with no words; a refusal that does not say what to do next |
 | `manifest` | **Last.** One fenced `json` block (§ Manifest). | Contradicts the prose (H1, Critical) |
 
 ## Manifest
@@ -46,13 +48,23 @@ Decisions and the id graph only — never REQ text.
     "reqs": [{"id": "REQ-01", "cap": "CAP-01", "evidence": "live", "journeys": ["JRN-01"]}],
     "journeys": ["JRN-01"],
     "contracts": [{"id": "CTR-01", "provider": "<service-a>", "consumer": "<service-b>"}],
-    "open_questions": [{"id": "OPQ-01", "owner": "PM", "blocking": false, "required_by": "spec", "default": "…"}]
+    "open_questions": [{"id": "OPQ-01", "owner": "PM", "blocking": false, "required_by": "spec", "default": "…"}],
+    "states": [{"id": "STA-01", "name": "<state>", "meaning": "<what is true in it>", "mover": "<who moves it>",
+                "decision": "PDC-06"}],
+    "messages": [{"id": "MSG-01", "req": "REQ-02", "text": "<exact words, or the wording rule>"}]
   },
+  "problem": {"frequency": "<how often>", "cost": "<what each costs, to whom>", "source": "<where from>",
+              "evidence": "observed", "workaround": "<what people do today>"},
+  "budget": {"repos": 2, "waves": 1, "decision": "PDC-07"},
+  "lifecycle": {"entity": "<primary entity>", "stages": {
+    "create": {"scope": "in", "decision": "PDC-08"}, "change": {"scope": "out", "why": "…", "decision": "PDC-08"},
+    "retire": {"scope": "n/a", "why": "…"}, "dependency-lost": {"scope": "in", "decision": "PDC-08"}}},
   "negative_paths": {"CAP-01": {
     "error": "REQ-02", "empty": "n/a: why", "unavailable": "REQ-02",
     "waiting": {"req": "REQ-03", "bound": "10 s"}, "repeat": "REQ-04",
     "unauthorized": "n/a: no accounts", "partial": "n/a: why"}},
-  "success": {"counted_by": "actor", "counted": "…", "threshold": "…", "window": "…", "lands_in": "CTR-01"},
+  "success": {"counted_by": "actor", "counted": "…", "threshold": "…", "window": "…", "lands_in": "CTR-01",
+              "guardrail": {"counted": "…", "threshold": "…", "window": "…"}},
   "data_flows": [{"data": "<what>", "from": "<actor or system>", "to": "server-store",
                   "who_can_see": "<who>", "retention": "<how long>", "basis": "not-personal", "decision": "PDC-04"}],
   "untrusted_input": [{"input": "<what a user or system supplies>", "used_where": "<rendered / stored / forwarded where>",
@@ -65,8 +77,8 @@ Decisions and the id graph only — never REQ text.
   "assumptions": [{"id": "ASM-01", "evidence": "none", "kills_shape": true,
                    "confirm_by": {"who": "<role>", "stage": "spike"}, "status": "open"}],
   "decisions": [{"id": "PDC-01", "kind": "shape", "source_stage": "outline", "q": "Q1"}],
-  "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked",
-                "C5": "asked", "C6": "asked", "C7": "asked"},
+  "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked", "C5": "asked", "C6": "asked",
+                "C7": "asked", "C8": "asked", "C9": "asked", "C10": "asked", "C11": "settled"},
   "promote": null,
   "handoff": {"stage": "write-prd", "outcome": "pass"}
 }
@@ -83,16 +95,23 @@ Decisions and the id graph only — never REQ text.
 | `negative_paths.{CAP}.{category}` | a REQ id or `n/a: <why>`; `waiting` is `{req, bound}` or `n/a: <why>` |
 | `success.counted_by` | `actor` (required) / `system` (fails) |
 | `success.lands_in` | a defined CTR id, or `pm-notes` |
+| `success.guardrail` | `{counted, threshold, window}` from the outline's guardrail threshold (`missing-guardrail`) |
+| `problem` | the outline's `problem`, carried: `frequency`, `cost`, `source`, `evidence`, `workaround` (`problem-lost`). Evidence other than `observed` is also an `ASM` |
+| `budget` | `repos` and `waves` (each ≥ 1) and the `decision` (kind `budget`) that set them (`missing-budget`) |
+| `ids.states[]` | `id`, `name`, `meaning`, `mover`, and either `settled_by: brief` or a `decision` of kind `domain-state`. A state the outline did not settle: on a candidate, name the `open_question` readiness asks (no decision); the live PRD names the decision (`undecided-state`) |
+| `ids.messages[]` | `id`, `req` (a defined REQ), `text`: the exact words or the wording rule |
+| `lifecycle` | `entity` and each `lifecycle_stage`: `scope` `in` / `out` / `n/a`; `out` and `n/a` say `why`; `in` / `out` name a `scope` decision (a candidate may name an `open_question` instead) (`undecided-stage`) |
 | `data_flows[]` | every **data flow** beyond the request; `[]` when none. `to`: `client-storage` / `server-store` / `log` / `url` / `message` / `third-party` / `other-repo`. `basis`: `consent` / `contract` / `legitimate-interest` / `not-personal`. `who_can_see` and `retention` are filled. Each names its `decision` — a PM decision (`outline` or `readiness` with a `q`) |
 | `untrusted_input[]` | every **untrusted input** that is rendered, stored or forwarded; `[]` when none. `handling`: `escaped` / `validated` / `rejected` / `not-rendered`. Each names its `decision` |
 | `nfr.areas.*` | `specified` / `n/a` |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `decision` — a PM decision (`outline` or `readiness` with a `q`). A rival drafted by write-prd records such decisions with `source_stage: red-team` until readiness asks the PM |
 | `exposures[]` | anything the shape lets someone see or send that they did not enter. `audience` (against who entered it): `same` / `internal` / `external` / `public`. `basis` as for data flows (`not-personal` when no personal data is shown). `who` says who in words. Each names its `decision` — a PM decision (`outline` or `readiness` with a `q`) |
+| `assumptions[].from_outline` | the outline `assumptions[].fact` this ASM carries, word for word. Every outline assumption is an ASM (`outline-assumption-lost`) |
 | `assumptions[].evidence` | `observed` / `assumed` (a belief about people only release can test) / `none` (a **checkable fact** nobody checked yet) |
 | `assumptions[].kills_shape` | `true` when the default-if-false kills the shape or the initiative: a **kill assumption**. Every assumption is closed before the prd gate |
 | `confirm_by.stage` | `promote` / `prd-gate` / `spike` (a spike runs before the gate) |
 | `assumptions[].status` | `open` / `confirmed` (the evidence holds) / `overridden` (the owner decided without evidence either way) / `refuted` (the evidence shows it is false) / `accepted-risk` (false or unproven, and the owner goes on knowingly); every status but `open` carries `status_note`. A `refuted` kill assumption sends the PRD to reshape (`refuted-kill-assumption`); an `accepted-risk` one is named in `callouts` as `{source: assumption, ref: ASM-nn, what, effect, accepted_by}` (`uncalled-risk`). At promote, the rows the readiness owner accepted are copied into `callouts` too (`uncopied-acceptance`). Due by `promote` and still `open` fails the live PRD; **any** assumption still `open` fails `--gate prd` — the refusal says why the walk does not proceed, and whoever runs it (a person or an agent) closes it: `confirmed` / `refuted` with the evidence, `accepted-risk` / `overridden` with the owner's explanation |
-| `decisions[].kind` | a `decision_kinds` key from `delivery-contract.yaml`. Kinds with `ask: always` (`shape`, `exposure`, `data-flow`, `adjacent-change`, `success`, `promote`, `red-team-skip`) are the owner's: from `outline` / `readiness` with a `q`, or `promote`. A rival's are `red-team` until readiness asks (`unasked-owner-decision`). An exposure, data flow or changed adjacent line names a decision of its own kind |
+| `decisions[].kind` | a `decision_kinds` key from `delivery-contract.yaml`. Kinds with `ask: always` (`shape`, `exposure`, `data-flow`, `adjacent-change`, `success`, `problem-evidence`, `domain-state`, `budget`, `promote`, `red-team-skip`) are the owner's: from `outline` / `readiness` with a `q`, or `promote`. A rival's are `red-team` until readiness asks (`unasked-owner-decision`). An exposure, data flow or changed adjacent line names a decision of its own kind |
 | `decisions[].source_stage` | `outline` / `readiness` / `red-team` / `write-prd` / `promote` / `grounding` / `spec-review`; `outline`, `readiness` and `grounding` name their `q`; `grounding` also names the service `repo` whose question it answers (revise-live); `spec-review` names the review `row` (`S<n>`) and `repo` whose spec review sent a product item back (`back-to-pm`) |
 | `decisions[].replaced_by` | the id of a later decision that overrides this one (same `kind`, made by the owner). A rival that departs from an outline answer records the outline decision with `replaced_by` instead of keeping two live decisions of one kind (`bad-replacement`, `conflicting-decisions`) |
 | `handoff` | `{stage: write-prd, outcome, next}`: a candidate is `pass` → `run-readiness`; the live PRD is `promoted` → `prd-pr-action` (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
@@ -117,7 +136,7 @@ cited. An id from **another PRD** is written with its full initiative id
 ## Ids
 
 Shapes follow `prayog-skills/references/ids.md` (three letters, two digits):
-`CAP-{nn}`, `REQ-{nn}`, `JRN-{nn}`, `CTR-{nn}`, `OPQ-{nn}`, `ASM-{nn}`, `PDC-{nn}`.
+`CAP-{nn}`, `REQ-{nn}`, `JRN-{nn}`, `CTR-{nn}`, `OPQ-{nn}`, `ASM-{nn}`, `PDC-{nn}`, `STA-{nn}`, `MSG-{nn}`.
 Never renumber after promote; retire instead.
 
 ## Size
@@ -130,7 +149,8 @@ More than 3 requirements per capability on average needs a why in
 When **all** hold — one repo, no new boundary, nothing stored or sent
 anywhere new, no adjacent line other than `stands` — state
 `form: compact — <why>` at the top. Every heading stays; `contracts` is one
-line ("No new boundary — <why>"); `nfr` lists only applicable areas then
+line ("No new boundary — <why>"); `states` and `messages` may each be one
+line of N/A with why when the item has no state or no text the actor reads; `nfr` lists only applicable areas then
 "Other areas N/A: <shared why>"; the manifest is still complete.
 
 ## WHAT not HOW

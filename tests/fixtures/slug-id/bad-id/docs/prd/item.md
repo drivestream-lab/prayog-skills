@@ -79,12 +79,29 @@ History lists.
 | PDC-03 | Shared device | accept | the browser owns the list | outline: shared device |
 | PDC-04 | Waiting bound | 10 s | spec would guess | readiness: waiting bound |
 | PDC-05 | Promote candidate 1 | candidate 1 is the live PRD | the PM's answer to the promote question | promote: Q2 |
+| PDC-90 | The PM settled what a state means and who moves it | — | — | — | outline Q9 |
+| PDC-91 | The PM set the budget: one repo, one wave | — | — | — | outline Q9 |
+| PDC-92 | The PM scoped the lifecycle stages | — | — | — | outline Q9 |
 
 ## seams
 Web owns the field; API owns the count.
 
 ## open-questions
 None: every open question was settled before the prd gate.
+
+## states
+
+| STA | State | Meaning | Mover |
+|---|---|---|---|
+| STA-01 | saved | the last entry this device submitted | the visitor's submit (PDC-90) |
+
+Lifecycle of the saved entry: create and change in, retire out (kept until the browser clears it), dependency lost n/a (PDC-92).
+
+## messages
+
+| MSG | When | Text | REQ |
+|---|---|---|---|
+| MSG-01 | REQ-01 holds | Shown as written in the requirement | REQ-01 |
 
 ## manifest
 ```json
@@ -147,7 +164,23 @@ None: every open question was settled before the prd gate.
         "consumer": "fx-web"
       }
     ],
-    "open_questions": []
+    "open_questions": [],
+    "states": [
+      {
+        "id": "STA-01",
+        "name": "saved",
+        "meaning": "the last entry this device submitted",
+        "mover": "the visitor's submit",
+        "decision": "PDC-90"
+      }
+    ],
+    "messages": [
+      {
+        "id": "MSG-01",
+        "req": "REQ-01",
+        "text": "Shown as written in the requirement"
+      }
+    ]
   },
   "negative_paths": {
     "CAP-01": {
@@ -168,7 +201,12 @@ None: every open question was settled before the prd gate.
     "counted": "submits picked from a suggestion / all submits",
     "threshold": "15%",
     "window": "30 days",
-    "lands_in": "CTR-01"
+    "lands_in": "CTR-01",
+    "guardrail": {
+      "counted": "failed submits",
+      "threshold": "under 2%",
+      "window": "30 days"
+    }
   },
   "nfr": {
     "areas": {
@@ -242,6 +280,24 @@ None: every open question was settled before the prd gate.
       "kind": "promote",
       "source_stage": "promote",
       "q": "Q2"
+    },
+    {
+      "id": "PDC-90",
+      "kind": "domain-state",
+      "source_stage": "outline",
+      "q": "Q9"
+    },
+    {
+      "id": "PDC-91",
+      "kind": "budget",
+      "source_stage": "outline",
+      "q": "Q9"
+    },
+    {
+      "id": "PDC-92",
+      "kind": "scope",
+      "source_stage": "outline",
+      "q": "Q9"
     }
   ],
   "challenge": {
@@ -251,7 +307,11 @@ None: every open question was settled before the prd gate.
     "C6": "asked",
     "C7": "asked",
     "C1": "settled",
-    "C2": "settled"
+    "C2": "settled",
+    "C8": "asked",
+    "C9": "asked",
+    "C10": "asked",
+    "C11": "settled"
   },
   "data_flows": [],
   "untrusted_input": [
@@ -279,6 +339,40 @@ None: every open question was settled before the prd gate.
     "readiness_recommended": 1,
     "why": "candidate 1, because the shared screen must stay clean",
     "answers": []
+  },
+  "problem": {
+    "frequency": "about 30 a day",
+    "cost": "one retype each",
+    "source": "request log, last 30 days",
+    "evidence": "observed",
+    "workaround": "they retype the entry"
+  },
+  "budget": {
+    "repos": 1,
+    "waves": 1,
+    "decision": "PDC-91"
+  },
+  "lifecycle": {
+    "entity": "saved entry",
+    "stages": {
+      "create": {
+        "scope": "in",
+        "decision": "PDC-92"
+      },
+      "change": {
+        "scope": "in",
+        "decision": "PDC-92"
+      },
+      "retire": {
+        "scope": "out",
+        "why": "kept until the browser clears it",
+        "decision": "PDC-92"
+      },
+      "dependency-lost": {
+        "scope": "n/a",
+        "why": "no service is involved"
+      }
+    }
   }
 }
 ```

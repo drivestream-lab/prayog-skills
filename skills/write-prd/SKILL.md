@@ -27,7 +27,14 @@ the latest `n`; do not open `n+1` to hold the same product plus answers.
 candidate ("as candidate 1"); copy the text (`cross-candidate-reference`,
 judged by readiness V5).
 
-This skill does not score, pick the winner, or invent answers.
+This skill does not score, pick the winner, or invent answers. **Nothing is
+asked here**: every product question was asked in `/write-outline`, and what
+the outline left open is asked by `/run-readiness`. When drafting finds a
+product fact nobody settled — a state whose meaning is unclear, a stage
+nobody scoped, a message nobody worded — write the PM's options as an
+`OPQ` (owner, default, required-by) and point the item at it
+(`open_question`); `/run-readiness` puts it to the PM, promote closes it. Never settle it
+yourself, and never leave it for a later lane to find.
 
 ## Sequence
 
@@ -47,17 +54,28 @@ Pick the mode, then follow its steps in order. They are not advice.
    decision with `source_stage: red-team` and say in prose that the PM has
    not decided it yet; `/run-readiness` asks (`unasked-owner-decision`). Never
    present such a decision as the PM's.
-4. **Carry the outline** (`n=1`): `why-now`, `success-measure`, the kill
-   assumption, shapes considered, adjacent lines, exposures, the challenge
-   table, and **every outline question as a decision** with its `q`. Keep
+4. **Carry the outline** (`n=1`): `why-now`, `success-measure` and its
+   guardrail, the kill assumption, the problem's evidence and today's
+   workaround, the budget (into `constraints`), the domain states and the
+   lifecycle (into `states`), shapes considered, adjacent lines, exposures,
+   the challenge table, **every outline question as a decision** with its
+   `q`, and **every outline assumption as an `ASM`** (`from_outline`, the
+   fact word for word) — an unknown a recommendation rested on stays visible
+   until someone closes it. Evidence keeps its status: an `assumed` fact is
+   never written as `observed`. Keep
    `docs/outline/{id}.md`: revise, rival drafts and readiness may still read
    it. It drops at promote, with the candidates (`drop-at: promote`). Leaving
    outline content with no PRD home is `outline-content-lost`.
-5. **Write the manifest** last in the file, declaring what the prose says.
-6. **Validate**: `python3 prayog-skills/scripts/check.py write-prd {id}` (the latest candidate).
+5. **Write the experience.** Number every journey's steps; each step says
+   what the actor does and what they see. A step that changes a state cites
+   its `STA`; every refusal, error, empty state and wait the actor sees has a
+   `MSG` with its words (or the wording rule). A shape bigger than the budget
+   is not drafted: it is a rival readiness names, or the PM raises the budget.
+6. **Write the manifest** last in the file, declaring what the prose says.
+7. **Validate**: `python3 prayog-skills/scripts/check.py write-prd {id}` (the latest candidate).
    Fix every finding in the prose **and** the manifest. Never edit only the
    manifest to pass (`manifest-dishonest`, judged by readiness H1).
-7. **Stop** and end the run (§ End of run): `/run-readiness` runs in a
+8. **Stop** and end the run (§ End of run): `/run-readiness` runs in a
    **new chat or session** — the judge must not share this author's context.
 
 ### Revise — default after `/run-readiness` when blocking answers are filled
@@ -84,7 +102,9 @@ recorded the answer (`promote_decision` in its report manifest).
    Refuse `unanswered-blocking-question`.
 2. Copy the candidate `promote_decision.chosen_n` to `docs/prd/{id}.md`. Fold every answered
    question, the red-team assumption (`assumptions`), the red-team verdict
-   and the promote choice (`decisions`, `source_stage: promote`).
+   and the promote choice (`decisions`, `source_stage: promote`). A state or
+   lifecycle stage that pointed at an `open_question` now names the decision
+   readiness recorded for it (`undecided-state`, `undecided-stage`).
 3. **Write the promote block** from the recorded decision, unchanged:
    `q`, `chosen_n`, `why` (the PM's words) and `answers` from
    `promote_decision`, and `readiness_recommended` from `recommend.n`
@@ -239,8 +259,9 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    `summary-too-long`, `promote-unasked`, `promote-mismatch`,
    `promote-without-readiness`,
    `unasked-owner-decision`, `bad-stamp-lane`, `bad-handoff`,
-   `borrowed-answer`, `cites-superseded-prd` (a WARN is resolved in
-   `non-goals`).
+   `borrowed-answer`, `missing-budget`, `missing-guardrail`, `problem-lost`,
+   `undecided-state`, `undecided-stage`, `outline-assumption-lost`,
+   `cites-superseded-prd` (a WARN is resolved in `non-goals`).
 5. Refuse `outline-not-ready`, `unanswered-blocking-question`,
    `unred-teamed-prd`, `promote-unasked`, `outline-content-lost`.
 6. Decision sources name the stage and the question title in prose, and the
