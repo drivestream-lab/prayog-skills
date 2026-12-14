@@ -25,7 +25,7 @@ Every section is required. A section that does not apply says **N/A** and
 | `contracts` | Table: `CTR-{nn}`, provider, consumer, logical operation, field meaning, invariants, errors — or "no new boundary" with why. A CTR defined only in a paragraph is not counted (`manifest-drift`). | Cross-repo or new data destination with no CTR |
 | `nfr` | Security, reliability, performance, observability, privacy, migration/compatibility, rollback, operations: each specified or N/A with why. Every **untrusted input** (anything a user, another system or a file supplies) that is rendered, stored or forwarded states its **handling**. Every **data flow** — data kept or sent anywhere beyond the request (client storage, a server store, a log, a URL, a message to a person, a third party, another repo) — states who can see it, how long it is kept, and its **basis**. | A vague bound ("fast"); an input or a flow with no handling or basis |
 | `constraints` | Hard limits, starting with the **budget**: repos and waves the PM allowed (from the outline). | A shape that needs more repos or waves than the budget, with no decision raising it |
-| `non-goals` | Adjacent surface + why not; each adjacent live-PRD line with its effect. | A reversed line not named |
+| `non-goals` | Two lists: **Won't** — what this item does not do, with why (the outline's out-of-scope items); **Later** — what waits for a later phase, with why (the outline's later items, word for word). Then each adjacent live-PRD line with its effect. **Discovered** surface (found while drafting, beyond the scope) is named here with its cost and the `OPQ` or decision that settles it: cut, later, or brought in. | A reversed line not named; a later item written as a won't, or dropped; discovered surface drafted into the CAPs |
 | `assumptions` | `ASM-{nn}`: assumption, evidence, dependent REQs, default if false, confirm-by (who, stage), status. | Red-team's assumption missing |
 | `decisions` | `PDC-{nn}`: decision, options, chosen, **why** (a reason, never only "the brief says"), source (stage + question title). Every answered question, the red-team verdict, and the promote choice. Below the D-rows, the **challenge** table (every outline check row in `ids.md`). | Promote without a reason; override that ignores the recommendation |
 | `seams` | Actor → repo → what they own. | — |
@@ -44,7 +44,7 @@ Decisions and the id graph only — never REQ text.
   "read": ["docs/outline/<id>.md", "docs/prd/<other-id>.md"],
   "outline_questions": ["Q1", "Q2"],
   "ids": {
-    "caps": [{"id": "CAP-01", "journeys": ["JRN-01"]}],
+    "caps": [{"id": "CAP-01", "journeys": ["JRN-01"], "scope": ["SCP-01"]}],
     "reqs": [{"id": "REQ-01", "cap": "CAP-01", "evidence": "live", "journeys": ["JRN-01"]}],
     "journeys": ["JRN-01"],
     "contracts": [{"id": "CTR-01", "provider": "<service-a>", "consumer": "<service-b>"}],
@@ -56,6 +56,12 @@ Decisions and the id graph only — never REQ text.
   "problem": {"frequency": "<how often>", "cost": "<what each costs, to whom>", "source": "<where from>",
               "evidence": "observed", "workaround": "<what people do today>"},
   "budget": {"repos": 2, "waves": 1, "decision": "PDC-07"},
+  "scope": {"phase": 1, "repos": ["<service-a>", "<service-b>"],
+            "in": [{"id": "SCP-01", "what": "<outline scope item>"}],
+            "wont": [{"what": "<item>", "why": "<why not>"}],
+            "later": [{"what": "<outline later item, word for word>", "why": "<why it waits>"}],
+            "discovered": [{"what": "<surface found while drafting>", "cost": {"repos": 1, "waves": 0},
+                            "open_question": "OPQ-02"}]},
   "lifecycle": {"entity": "<primary entity>", "stages": {
     "create": {"scope": "in", "decision": "PDC-08"}, "change": {"scope": "out", "why": "…", "decision": "PDC-08"},
     "retire": {"scope": "n/a", "why": "…"}, "dependency-lost": {"scope": "in", "decision": "PDC-08"}}},
@@ -78,7 +84,7 @@ Decisions and the id graph only — never REQ text.
                    "confirm_by": {"who": "<role>", "stage": "spike"}, "status": "open"}],
   "decisions": [{"id": "PDC-01", "kind": "shape", "source_stage": "outline", "q": "Q1"}],
   "challenge": {"C1": "settled", "C2": "settled", "C3": "asked", "C4": "asked", "C5": "asked", "C6": "asked",
-                "C7": "asked", "C8": "asked", "C9": "asked", "C10": "asked", "C11": "settled"},
+                "C7": "asked", "C8": "asked", "C9": "asked", "C10": "asked", "C11": "settled", "C12": "asked"},
   "promote": null,
   "handoff": {"stage": "write-prd", "outcome": "pass"}
 }
@@ -98,6 +104,8 @@ Decisions and the id graph only — never REQ text.
 | `success.guardrail` | `{counted, threshold, window}` from the outline's guardrail threshold (`missing-guardrail`) |
 | `problem` | the outline's `problem`, carried: `frequency`, `cost`, `source`, `evidence`, `workaround` (`problem-lost`). Evidence other than `observed` is also an `ASM` |
 | `budget` | `repos` and `waves` (each ≥ 1) and the `decision` (kind `budget`) that set them (`missing-budget`) |
+| `scope` | One phase per PRD: `phase`, `repos` (every repo the phase touches; every contract's provider and consumer is one), `in[]` (the outline's `SCP` ids), `wont[]` and `later[]` (each `what`, `why`) (`missing-scope`). A candidate carries every outline `SCP` id and every outline later item word for word (`scope-lost`). `discovered[]`: surface beyond the scope, each `what` and `cost` (`repos`, `waves`), and either `choice` (`cut` / `later` / `bring-in`, contract `scope_choice`) with a `scope-change` decision or, on a candidate, the `open_question` readiness asks (`undecided-scope`). More repos than the budget plus what the PM brought in fails (`repos-beyond-budget-without-bring-in`) |
+| `ids.caps[].scope` | the `SCP` ids the CAP serves, each in `scope.in` (`in-scope-only`) |
 | `ids.states[]` | `id`, `name`, `meaning`, `mover`, and either `settled_by: brief` or a `decision` of kind `domain-state`. A state the outline did not settle: on a candidate, name the `open_question` readiness asks (no decision); the live PRD names the decision (`undecided-state`) |
 | `ids.messages[]` | `id`, `req` (a defined REQ), `text`: the exact words or the wording rule |
 | `lifecycle` | `entity` and each `lifecycle_stage`: `scope` `in` / `out` / `n/a`; `out` and `n/a` say `why`; `in` / `out` name a `scope` decision (a candidate may name an `open_question` instead) (`undecided-stage`) |
@@ -111,7 +119,7 @@ Decisions and the id graph only — never REQ text.
 | `assumptions[].kills_shape` | `true` when the default-if-false kills the shape or the initiative: a **kill assumption**. Every assumption is closed before the prd gate |
 | `confirm_by.stage` | `promote` / `prd-gate` / `spike` (a spike runs before the gate) |
 | `assumptions[].status` | `open` / `confirmed` (the evidence holds) / `overridden` (the owner decided without evidence either way) / `refuted` (the evidence shows it is false) / `accepted-risk` (false or unproven, and the owner goes on knowingly); every status but `open` carries `status_note`. A `refuted` kill assumption sends the PRD to reshape (`refuted-kill-assumption`); an `accepted-risk` one is named in `callouts` as `{source: assumption, ref: ASM-nn, what, effect, accepted_by}` (`uncalled-risk`). At promote, the rows the readiness owner accepted are copied into `callouts` too (`uncopied-acceptance`). Due by `promote` and still `open` fails the live PRD; **any** assumption still `open` fails `--gate prd` — the refusal says why the walk does not proceed, and whoever runs it (a person or an agent) closes it: `confirmed` / `refuted` with the evidence, `accepted-risk` / `overridden` with the owner's explanation |
-| `decisions[].kind` | a `decision_kinds` key from `delivery-contract.yaml`. Kinds with `ask: always` (`shape`, `exposure`, `data-flow`, `adjacent-change`, `success`, `problem-evidence`, `domain-state`, `budget`, `promote`, `red-team-skip`) are the owner's: from `outline` / `readiness` with a `q`, or `promote`. A rival's are `red-team` until readiness asks (`unasked-owner-decision`). An exposure, data flow or changed adjacent line names a decision of its own kind |
+| `decisions[].kind` | a `decision_kinds` key from `delivery-contract.yaml`. Kinds with `ask: always` (`shape`, `exposure`, `data-flow`, `adjacent-change`, `success`, `problem-evidence`, `domain-state`, `budget`, `scope-change`, `promote`, `red-team-skip`) are the owner's: from `outline` / `readiness` with a `q`, or `promote`. A rival's are `red-team` until readiness asks (`unasked-owner-decision`). An exposure, data flow or changed adjacent line names a decision of its own kind |
 | `decisions[].source_stage` | `outline` / `readiness` / `red-team` / `write-prd` / `promote` / `grounding` / `spec-review`; `outline`, `readiness` and `grounding` name their `q`; `grounding` also names the service `repo` whose question it answers (revise-live); `spec-review` names the review `row` (`S<n>`) and `repo` whose spec review sent a product item back (`back-to-pm`) |
 | `decisions[].replaced_by` | the id of a later decision that overrides this one (same `kind`, made by the owner). A rival that departs from an outline answer records the outline decision with `replaced_by` instead of keeping two live decisions of one kind (`bad-replacement`, `conflicting-decisions`) |
 | `handoff` | `{stage: write-prd, outcome, next}`: a candidate is `pass` → `run-readiness`; the live PRD is `promoted` → `prd-pr-action` (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |

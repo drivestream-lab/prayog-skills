@@ -125,6 +125,9 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
         "id": "CAP-01",
         "journeys": [
           "JRN-01"
+        ],
+        "scope": [
+          "SCP-01"
         ]
       }
     ],
@@ -311,7 +314,8 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
     "C8": "asked",
     "C9": "asked",
     "C10": "asked",
-    "C11": "settled", "C12": "asked"
+    "C11": "settled",
+    "C12": "asked"
   },
   "data_flows": [],
   "untrusted_input": [
@@ -348,9 +352,30 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
     "workaround": "they retype the entry"
   },
   "budget": {
-    "repos": 1,
+    "repos": 2,
     "waves": 1,
     "decision": "PDC-91"
+  },
+  "scope": {
+    "phase": 1,
+    "repos": [
+      "shop-api",
+      "shop-web"
+    ],
+    "in": [
+      {
+        "id": "SCP-01",
+        "what": "the job as the outline scopes it"
+      }
+    ],
+    "wont": [
+      {
+        "what": "anything beyond that job",
+        "why": "not asked for"
+      }
+    ],
+    "later": [],
+    "discovered": []
   },
   "lifecycle": {
     "entity": "saved entry",

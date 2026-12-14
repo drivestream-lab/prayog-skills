@@ -31,7 +31,8 @@ This skill does not score, pick the winner, or invent answers. **Nothing is
 asked here**: every product question was asked in `/write-outline`, and what
 the outline left open is asked by `/run-readiness`. When drafting finds a
 product fact nobody settled — a state whose meaning is unclear, a stage
-nobody scoped, a message nobody worded — write the PM's options as an
+nobody scoped, a message nobody worded, **surface the outline did not
+scope** (a repo, a role, a flow the job turns out to need) — write the PM's options as an
 `OPQ` (owner, default, required-by) and point the item at it
 (`open_question`); `/run-readiness` puts it to the PM, promote closes it. Never settle it
 yourself, and never leave it for a later lane to find.
@@ -56,7 +57,10 @@ Pick the mode, then follow its steps in order. They are not advice.
    present such a decision as the PM's.
 4. **Carry the outline** (`n=1`): `why-now`, `success-measure` and its
    guardrail, the kill assumption, the problem's evidence and today's
-   workaround, the budget (into `constraints`), the domain states and the
+   workaround, the budget (into `constraints`), **the scope** — this PRD is
+   one phase: the outline's in-scope items (`SCP`) and its later items word
+   for word, its out-of-scope items as `won't` (into `non-goals`, split into
+   **Won't** and **Later**) — the domain states and the
    lifecycle (into `states`), shapes considered, adjacent lines, exposures,
    the challenge table, **every outline question as a decision** with its
    `q`, and **every outline assumption as an `ASM`** (`from_outline`, the
@@ -71,6 +75,12 @@ Pick the mode, then follow its steps in order. They are not advice.
    its `STA`; every refusal, error, empty state and wait the actor sees has a
    `MSG` with its words (or the wording rule). A shape bigger than the budget
    is not drafted: it is a rival readiness names, or the PM raises the budget.
+   **Stay in scope**: every CAP cites the `SCP` item it serves; the repos the
+   phase touches fit the budget. Surface the job turns out to need beyond
+   the scope is **discovered**, never absorbed: name it with its cost (repos,
+   waves) and write an `OPQ` whose options are **cut** (not this item),
+   **later** (a later phase) and **bring-in** (this phase, at that cost),
+   with your recommendation; `/run-readiness` puts it to the PM.
 6. **Write the manifest** last in the file, declaring what the prose says.
 7. **Validate**: `python3 prayog-skills/scripts/check.py write-prd {id}` (the latest candidate).
    Fix every finding in the prose **and** the manifest. Never edit only the
@@ -261,6 +271,8 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    `unasked-owner-decision`, `bad-stamp-lane`, `bad-handoff`,
    `borrowed-answer`, `missing-budget`, `missing-guardrail`, `problem-lost`,
    `undecided-state`, `undecided-stage`, `outline-assumption-lost`,
+   `missing-scope`, `scope-lost`, `in-scope-only`,
+   `repos-beyond-budget-without-bring-in`, `undecided-scope`,
    `cites-superseded-prd` (a WARN is resolved in `non-goals`).
 5. Refuse `outline-not-ready`, `unanswered-blocking-question`,
    `unred-teamed-prd`, `promote-unasked`, `outline-content-lost`.
