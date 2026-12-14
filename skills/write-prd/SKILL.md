@@ -32,10 +32,13 @@ asked here**: every product question was asked in `/write-outline`, and what
 the outline left open is asked by `/run-readiness`. When drafting finds a
 product fact nobody settled — a state whose meaning is unclear, a stage
 nobody scoped, a message nobody worded, **surface the outline did not
-scope** (a repo, a role, a flow the job turns out to need) — write the PM's options as an
-`OPQ` (owner, default, required-by) and point the item at it
-(`open_question`); `/run-readiness` puts it to the PM, promote closes it. Never settle it
-yourself, and never leave it for a later lane to find.
+scope** (a repo, a role, a flow the job turns out to need), **an owner's
+item nobody decided** (a data flow, an exposure, an adjacent effect, an
+untrusted input) — write the PM's options as an `OPQ` (owner, default,
+required-by, and the decision `kind` it settles) and point the item at it
+(`open_question`); `/run-readiness` puts it to the PM, promote closes it.
+Never settle it yourself, never put it to the PM here, and never leave it for
+a later lane to find (`bad-pending`).
 
 ## Sequence
 

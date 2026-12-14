@@ -38,10 +38,14 @@ Findings:
   uncopied-acceptance        (live) a row the owner accepted in readiness is not in the PRD's callouts
   success-is-output          success counted_by is not actor
   bad-destination            success lands_in is not a defined CTR or pm-notes
-  data-flow-undecided        a data_flows entry with no defined decision
-  input-undecided            an untrusted_input entry with no defined decision
-  adjacent-undecided         an adjacent effect other than stands with no decision
-  exposure-undecided         an exposure with no decision
+  data-flow-undecided        a data_flows entry with no defined decision (a candidate may name the
+                             open question readiness asks instead: open_question OPQ-nn)
+  input-undecided            an untrusted_input entry with no defined decision (or, in a candidate,
+                             its open question)
+  adjacent-undecided         an adjacent effect other than stands with no decision (or its open question)
+  exposure-undecided         an exposure with no decision (or, in a candidate, its open question)
+  bad-pending                an item waits on an open question that does not name the decision kind
+                             readiness asks for it (the item's kind; a contract kind for an input)
   bad-replacement            replaced_by names an undefined decision, another kind,
                              or a decision its owner did not make
   conflicting-decisions      two live (not replaced) `shape` decisions
@@ -454,7 +458,21 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     for a in pm.vocab("nfr_areas"):
         check_vocab(areas.get(a), "nfr_area_value", f"nfr.areas.{a}")
 
+    oq_kind = {o.get("id"): o.get("kind") for o in oqs if isinstance(o, dict)}
+
+    def waits(item: dict, label: str, kind: str | None) -> bool:
+        """The item names the open question readiness asks instead of a decision; its OPQ carries the kind."""
+        if not pending(item):
+            return False
+        got = oq_kind.get(item["open_question"])
+        if (got != kind) if kind else pm.decision_kind(str(got or "")) is None:
+            errs.append(f"bad-pending: {label} waits on {item['open_question']}, whose kind is {got!r}; the open "
+                        f"question names the decision kind readiness asks ({kind or 'a contract decision kind'})")
+        return True
+
     def owned_item(item: dict, key: str, label: str, missing_code: str) -> None:
+        if waits(item, label, ITEM_KIND[key]):
+            return
         did = item.get("decision")
         if did not in declared["decisions"]:
             errs.append(f"{missing_code}: {label} has no decision")
@@ -480,7 +498,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         if pm.blank(u.get("input")) or pm.blank(u.get("used_where")):
             bad(f"untrusted_input {u.get('input')!r} needs input and used_where")
         check_vocab(u.get("handling"), "input_handling", f"untrusted_input {u.get('input')!r} handling")
-        if u.get("decision") not in declared["decisions"]:
+        if not waits(u, f"untrusted_input {u.get('input')!r}", None) and u.get("decision") not in declared["decisions"]:
             errs.append(f"input-undecided: {u.get('input')!r} has no decision")
     for a in get(m, "adjacent", list):
         eff = a.get("effect") if isinstance(a, dict) else None

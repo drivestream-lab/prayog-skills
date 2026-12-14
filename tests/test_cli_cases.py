@@ -103,6 +103,8 @@ CASES = [
     ("prd_lint refuses a stage out of scope without a why", "prd_lint.py", ["tests/fixtures/prd/bad/stage-without-why/INIT-FX-010/1.md"], "says:undecided-stage: lifecycle stage retire is out without a why"),
     ("prd_lint refuses an outline assumption the candidate dropped", "prd_lint.py", ["tests/fixtures/prd/bad/outline-assumption-lost/docs/prd/INIT-FX-010/1.md"], "says:outline-assumption-lost"),
     ("prd_lint passes a candidate that leaves a state to readiness as an open question", "prd_lint.py", ["tests/fixtures/prd/pending-state/INIT-FX-010/1.md"], "pass"),
+    ("prd_lint passes an exposure left to readiness as a typed open question", "prd_lint.py", ["tests/fixtures/prd/pending-owner-item/INIT-FX-010/1.md"], "pass"),
+    ("prd_lint refuses an item waiting on an open question of another kind", "prd_lint.py", ["tests/fixtures/prd/bad/bad-pending/INIT-FX-010/1.md"], "says:bad-pending: exposure 'past entries on focus' waits on OPQ-02"),
     ("prd_lint fails adjacent-undecided", "prd_lint.py", ["tests/fixtures/prd/bad/adjacent-undecided/INIT-FX-010/1.md"], "fail"),
     ("prd_lint fails bad-destination", "prd_lint.py", ["tests/fixtures/prd/bad/bad-destination/INIT-FX-010/1.md"], "fail"),
     ("prd_lint fails bad-replacement", "prd_lint.py", ["tests/fixtures/prd/bad/bad-replacement/INIT-FX-010/1.md"], "fail"),
