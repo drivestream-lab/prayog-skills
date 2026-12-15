@@ -64,7 +64,8 @@ class Programme(unittest.TestCase):
         box = frontier.render(frontier.Frontier(self.meta, ID).run())
         self.assertIn(f"- Run /ground-prd {ID} in tst-api", box)
         self.assertTrue(box.startswith(f"Next for {ID} (initiative) — spec lane:"), box)
-        self.assertIn("- Pending in the spec lane: /ground-prd, /write-spec, /write-tests, /review-spec, spec gate.", box)
+        self.assertIn("- Pending in the spec lane: /ground-prd, /write-spec, /write-tests, /review-spec, /open-pr, "
+                      "/sign-gate spec.", box)
         self.assertIn("- Done in the pm lane: prd gate signed.", box)  # the lane before, closed in one line
         self.assertNotIn("Waiting", box)                               # nothing beyond the lane
         self.assertTrue(all(line.startswith(("Next for ", "- ")) for line in box.splitlines()), box)
@@ -200,8 +201,24 @@ class ReadinessPassDraftsRival(unittest.TestCase):
         f = frontier.Frontier(meta, "INIT-FX-030", "initiative")
         real = f.step_state
         f.step_state = lambda node, *a: ("done", "") if node in ("write-outline", "run-readiness") else real(node, *a)
-        fr = f.run()
+        fr = self.fr = f.run()
         return {(e.get("step") or e.get("gate")): e for e in fr["entries"]}
+
+    def test_a_pass_that_drafts_the_rival_is_still_the_loop(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.run_frontier(d, with_rival=False)
+            box = frontier.render(self.fr)
+            self.assertIn("- Loop: /write-prd ↔ /run-readiness, round", box)
+            self.assertIn("round so far", box.split("- Done in the pm lane: ")[1])  # the rounds, kept while it runs
+            self.assertIn("/write-prd promote", box.split("- Pending in the pm lane: ")[1])
+            self.assertNotIn("a new chat", box.split("- Run /write-prd")[1].splitlines()[0])  # the author is no judge
+
+    def test_a_judge_runs_in_a_new_chat(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.run_frontier(d, with_rival=True)
+            box = frontier.render(self.fr)
+            self.assertIn("- Run /run-readiness INIT-FX-030 in fx-meta (a new chat or a sub-agent given only the "
+                          "files)", box)
 
     def test_a_lone_ready_candidate_drafts_the_rival_not_promote(self):
         with tempfile.TemporaryDirectory() as d:
@@ -234,15 +251,87 @@ class AfterPromote(unittest.TestCase):
             by = {(e.get("step") or e.get("gate")): e for e in fr["entries"]}
             for step in ("write-outline", "write-prd", "run-readiness"):
                 self.assertEqual(by[step]["state"], "done", by[step])
-            self.assertEqual(by["prd"]["state"], "runnable", by["prd"])
+            # the facts pass, so the gate's pull request opens first: the gate waits for it (no remote: none open)
+            self.assertEqual(by["prd"]["state"], "waiting", by["prd"])
+            self.assertEqual(by["open-pr"]["state"], "runnable", by["open-pr"])
             box = frontier.render(fr)  # the lane's story: the loop is over, the dropped outline's gate is gone
-            self.assertEqual(box.splitlines()[:2], ["Next for INIT-FX-030 (initiative) — pm lane:",
-                                                    "- Run prd gate in fx-meta (signed by intent-decider)."], box)
+            self.assertEqual(box.splitlines()[:2], [
+                "Next for INIT-FX-030 (initiative) — pm lane:",
+                "- Run /open-pr INIT-FX-030 in fx-meta (a ready pull request from initiative/INIT-FX-030 into "
+                "develop, not a draft)."], box)
             self.assertIn("- Done in the pm lane: /write-outline, /write-prd ↔ /run-readiness", box)
             self.assertNotIn("Loop:", box)
             self.assertNotIn("outline gate", box)
-            self.assertIn("- Pending in the pm lane: prd gate.", box)
+            self.assertNotIn("Commit first", box)  # everything is committed
+            self.assertIn("- Pending in the pm lane: /open-pr, /sign-gate prd.", box)
             self.assertIn("/resolve-decisions.", box)
+            # once the pull request is open, the gate is the step: named by its command
+            from unittest import mock
+            with mock.patch.object(frontier.pm, "open_pr", return_value=7):
+                git(meta, "remote", "add", "origin", "https://example.invalid/fx-meta.git")
+                box = frontier.render(frontier.Frontier(meta, "INIT-FX-030", "initiative").run())
+            self.assertIn("- Run /sign-gate prd INIT-FX-030 in fx-meta (signed by intent-decider).", box)
+            self.assertIn("- Pending in the pm lane: /sign-gate prd.", box)
+            self.assertNotIn("Run /open-pr", box)
+
+
+class LanePlan(unittest.TestCase):
+    """Pending comes from the contract: the lane's steps through its gate, with the steps reached only through
+    outcomes — promote, the gate's review, the gate's pull request (every gate an open_pr action leads to)."""
+
+    def plan(self):
+        from types import SimpleNamespace
+        f = frontier.Frontier.__new__(frontier.Frontier)
+        f.c, f.iid, f.kind, f.entries = frontier.pm.contract(), ID, "initiative", []
+        f.graph = f.c["kind_graphs"]["initiative"]
+        f.p = SimpleNamespace(repo=None, meta=None, services=[])
+        return f, f.lane_plan()
+
+    def test_the_pm_lane_runs_through_promote_review_and_pull_request(self):
+        _, plan = self.plan()
+        self.assertEqual(plan["pm"], ["/write-outline", "/write-prd", "/run-readiness", "/write-prd promote",
+                                      "/resolve-decisions", "/open-pr", "/sign-gate prd"])
+
+    def test_every_lane_gate_with_a_pull_request_opens_it_before_the_sign(self):
+        f, plan = self.plan()
+        for lane, gate in (("ux", "ux"), ("solution", "solution"), ("spec", "spec"), ("plan", "plan")):
+            self.assertEqual(f.pr_node(gate), f"{gate}-pr-action")
+            self.assertEqual(plan[lane][-2:], ["/open-pr", f"/sign-gate {gate}"], plan[lane])
+        self.assertEqual(plan["ux"], ["/design-ux", "/review-ux", "/open-pr", "/sign-gate ux"])
+        self.assertIsNone(f.pr_node("outline"))  # advisory, no pull request of its own
+
+
+class Reasons(unittest.TestCase):
+    """A reason is read by a person: whole words, the rule code and the count in brackets, never cut mid-word."""
+
+    def test_a_refusal_reads_as_words_then_its_code(self):
+        why = frontier._why(["bad-reopen: PDC-06 decided items this shape keeps unchanged or drops — dropping an "
+                             "item does not reopen the decision on the ones that remain, only adding does", "x", "y"],
+                            "check.py write-prd INIT-SAP-001")
+        self.assertTrue(why.startswith("PDC-06 decided items"), why)
+        self.assertTrue(why.endswith("(bad-reopen; +2 more — check.py write-prd INIT-SAP-001)"), why)
+        words = {w.strip(",") for w in "PDC-06 decided items this shape keeps unchanged or drops — dropping an item "
+                 "does not reopen the decision on the ones that remain, only adding does …".split()}
+        self.assertTrue({w.strip(",") for w in why.split(" (")[0].split()} <= words, why)  # no word cut in half
+
+    def test_a_short_reason_is_whole(self):
+        self.assertEqual(frontier._clip("one wave, one repo"), "one wave, one repo")
+        self.assertFalse(frontier._clip("x" * 50 + " " + "y" * 200).endswith("y"))
+
+
+class AdvisoryOnlyRightAfter(unittest.TestCase):
+    """An advisory gate is offered while its paper is the lane's latest, not on every later message."""
+
+    def test_once_the_next_step_has_started_the_advisory_gate_is_not_offered(self):
+        f = frontier.Frontier.__new__(frontier.Frontier)
+        gate = {"state": "runnable", "type": "gate", "gate": "outline", "lane": "pm", "optional": True}
+        fresh = {"state": "runnable", "type": "step", "step": "write-prd", "lane": "pm"}
+        f.entries = [gate, fresh]
+        self.assertFalse(f.advisory_passed(0, gate))   # right after the outline: offered
+        f.entries = [gate, dict(fresh, reason="revise — …")]
+        self.assertTrue(f.advisory_passed(0, gate))    # the candidate is being written
+        f.entries = [gate, dict(fresh, state="done")]
+        self.assertTrue(f.advisory_passed(0, gate))
 
 
 class NextStepsByLane(unittest.TestCase):

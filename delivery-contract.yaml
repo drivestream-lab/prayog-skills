@@ -1289,6 +1289,12 @@ artifacts:
     path: docs/ux/{id}.md
     lifecycle: walk-time
     drop-at: closure
+  ux-review:
+    status: provisioned
+    role: meta
+    path: docs/ux/{id}/review.md
+    lifecycle: walk-time
+    drop-at: ux
 
 close:
   skill: sign-gate
@@ -2317,9 +2323,25 @@ steps:
     lane: ux
     profile: meta-pm
     dispatch: manual
+    produces: [ux-review]
+    outcomes:
+      pass: ux-pr-action
+      findings: design-ux
+      failed: stop
+  # the ux lane's papers go to their own pull request (branches.lane), signed at the ux gate as every lane gate
+  ux-pr-action:
+    type: external-action
+    status: provisioned
+    owner: product
+    provider: github
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [ux/revised]
+      requires: [title]
     outcomes:
       pass: ux
-      findings: design-ux
+      revise: design-ux
       failed: stop
   ux:
     type: gate

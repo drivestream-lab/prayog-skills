@@ -372,7 +372,8 @@
     "integrate": "integrate",
     "solution": "solution",
     "contract": "contract",
-    "plan": "plan"
+    "plan": "plan",
+    "ux": "ux"
   },
   "manifest": {
     "source_stages": {
@@ -905,7 +906,7 @@
     "review-ux": {
       "lane": "ux",
       "outcomes": {
-        "pass": "ux",
+        "pass": "ux-pr-action",
         "findings": "design-ux",
         "failed": "stop"
       }
@@ -1314,6 +1315,13 @@
       "path": "docs/ux/{id}.md",
       "lifecycle": "walk-time",
       "drop-at": "closure"
+    },
+    "ux-review": {
+      "status": "provisioned",
+      "role": "meta",
+      "path": "docs/ux/{id}/review.md",
+      "lifecycle": "walk-time",
+      "drop-at": "ux"
     }
   },
   "profiles": {
@@ -2481,11 +2489,32 @@
       "lane": "ux",
       "profile": "meta-pm",
       "outcomes": {
-        "pass": "ux",
+        "pass": "ux-pr-action",
         "findings": "design-ux",
         "failed": "stop"
       },
+      "produces": [
+        "ux-review"
+      ],
       "status": "provisioned"
+    },
+    "ux-pr-action": {
+      "type": "external-action",
+      "outcomes": {
+        "pass": "ux",
+        "revise": "design-ux",
+        "failed": "stop"
+      },
+      "status": "provisioned",
+      "forge": {
+        "action": "open_pr",
+        "revise_labels": [
+          "ux/revised"
+        ],
+        "requires": [
+          "title"
+        ]
+      }
     },
     "ux": {
       "type": "gate",
@@ -3560,6 +3589,10 @@
     },
     "spec": {
       "node": "spec",
+      "outcome": "pass"
+    },
+    "ux": {
+      "node": "ux",
       "outcome": "pass"
     },
     "promote": {

@@ -187,9 +187,10 @@ re-reads the state, sets the stop record's `status: resolved` and continues.
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: one line saying what this
-run produced, then the `Next:` line `check.py` printed after `PASS`,
-**verbatim**. Never improvise the next step.
+Follow `prayog-skills/references/next-step.md`: **one line** (never a
+paragraph) saying what this run produced, then the next steps `check.py`
+printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
+improvise the next step.
 
 ## Stamp
 

@@ -82,9 +82,9 @@ class TaskGateNextTest(Base):
         line = check.check_gate("task", ID, self.repo, "initiative", [])["next"][0]
         self.assertIn("level open: the required checks only", line)
 
-    def test_a_signed_gate_still_drops_then_signs(self) -> None:
+    def test_a_signed_gate_leaves_its_signing_to_sign_gate(self) -> None:
         r = check.check("spec", "INIT-FX-030", ROOT / "tests" / "fixtures" / "spec-lane" / "base" / "fx-api")
-        self.assertIn("commit the drop", r["next"][0])
+        self.assertEqual(r["next"], [])  # only a gate no one signs names how it passes
 
 
 if __name__ == "__main__":

@@ -18,17 +18,30 @@ work the same step at once.
 
 ## End
 
-3. **One line saying what this run produced** — the artifact and its verdict.
+3. **One line saying what this run produced** — the artifact and its verdict. One line, never a
+   paragraph.
 4. **The next steps, verbatim, in chat.** Run `check.py <step>`; after `PASS` it releases
    your claim and ends with the next steps from the item's frontier
-   (`scripts/frontier.py`), as plain lines a person and an agent read alike:
-   where a review loop stands (round of cap, decision packet), a written step
-   that only needs its commit, the step to run next with who runs it and why,
-   what is blocked or taken and by whom, optional steps, the skips, what waits
-   behind, and what is done. Copy the lines as they are, outside any code
-   block; never write your own next step. A gate's check keeps its signing procedure (commit the
-   drop, check at the head, attest) above the next steps. Where no programme is
-   around the repo (a bare checkout), the validator's own line stays:
+   (`scripts/frontier.py`), as plain lines a person and an agent read alike, told from the
+   lane the next step belongs to:
+   - `Next for <id> (<kind>) — <lane> lane:` — the header names the lane.
+   - `Loop:` — the author and its judge (`/write-prd ↔ /run-readiness`), round of cap and the
+     decision packet, only while the loop runs (until the author hands the paper on: promote).
+   - `Commit first:` — the step that changed the papers and every uncommitted paper of the item
+     (the owner's answers in a packet are `/resolve-decisions`'), whichever step wrote them.
+   - `Run` / `Then run` — the exact command, where, who runs it (a judge: a new chat or a sub-agent
+     given only the files; a human skill: its owner, in person; a gate: `/sign-gate <gate> <id>`,
+     signed by its decider team) and why. Before a gate, `/open-pr` opens its pull request.
+   - `Blocked:` / `Taken:` / `Elsewhere:` / `Optional:` — what someone must act on; an advisory gate
+     only right after its paper is written.
+   - `Pending in the <lane> lane:` — the lane's steps left, in order, through its gate.
+   - `Done in the <lane> lane:` — a loop as one pair with its rounds; when a lane has just opened,
+     one line closes the lane before it (`Done in the pm lane: prd gate signed.`).
+   Nothing beyond the lane, and no count of steps that wait (`frontier.py --all` lists them).
+   Copy the lines as they are, outside any code block; never write your own next step. A gate's
+   check states its facts (PASS, the refusals, the `drop:` paths); signing is `/sign-gate`'s
+   procedure (§ Drop, then sign). Where no programme is around the repo (a bare checkout), the
+   validator's own line stays:
    ```
    Next: <command> — <role>, <where>
    ```

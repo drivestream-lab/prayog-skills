@@ -154,7 +154,23 @@ class NextSteps(Base):
                       f"docs/readiness/{ID}/decisions.md", box)
         self.assertNotIn("Run /resolve-decisions", box)
         self.assertIn("/resolve-decisions.", box.split("- Done in the pm lane: ")[1])
-        self.assertIn("Then run prd gate", box)
+        self.assertIn("- Then run /open-pr INIT-FX-030 in fx-meta", box)
+
+    def test_a_packet_left_untracked_after_the_prd_is_committed_is_still_a_commit(self):
+        """No step's check owns the packet: whatever paper of the item is uncommitted is a commit first, named
+        by the step that wrote it."""
+        meta = self.test_after_promote_the_next_step_is_the_owners_review()
+        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\n---\n# Decisions\n\n"
+                               "- status: resolved\n- cycle: 1\n- checked-at: 2026-12-15T00:00:00Z\n"
+                               + ENTRY.replace("ROLE", "legal"))
+        self.record()
+        shutil.copytree(self.ws / "docs", meta / "docs", dirs_exist_ok=True)
+        from test_frontier import git as fgit
+        fgit(meta, "add", f"docs/prd/{ID}.md")
+        fgit(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "the reviewed PRD only")
+        box = frontier.render(frontier.Frontier(meta, ID, "initiative").run())
+        self.assertIn(f"- Commit first: /resolve-decisions changed docs/readiness/{ID}/decisions.md in fx-meta", box)
+        self.assertNotIn("- Run /open-pr", box)  # the commit comes first
 
 
 ENTRY = """

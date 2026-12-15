@@ -52,11 +52,16 @@ class DropsContractTest(unittest.TestCase):
 
 
 class CheckTest(unittest.TestCase):
-    def test_gate_next_drops_then_signs_then_syncs_the_board(self):
+    def test_a_gate_check_leaves_signing_to_sign_gate(self):
+        """the check states the facts (PASS, the drop); drop-then-sign and the board are /sign-gate's procedure"""
         r = check.check("spec", "INIT-FX-030", FX / "spec-lane" / "base" / "fx-api")
-        line = r["next"][0]
-        self.assertLess(line.index("commit the drop"), line.index("sign on the new head"))
-        self.assertIn("/sync-board INIT-FX-030", line)
+        self.assertEqual(r["verdict"], "PASS", r["findings"])
+        self.assertEqual(r["next"], [])
+        self.assertTrue(r["drop"])
+        skill = (ROOT / "skills" / "sign-gate" / "SKILL.md").read_text(encoding="utf-8")
+        for step in ("**never the signer** — commits", "check.py <gate> {id} --ref H", "attest.py <gate> {id} --pr",
+                     "/sync-board {id}"):
+            self.assertIn(step, skill)
 
     def test_after_the_drop_commit_next_is_sign_on_head(self):
         tmp = Path(tempfile.mkdtemp())
@@ -70,7 +75,7 @@ class CheckTest(unittest.TestCase):
             facts = subprocess.run([*g, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
             run = lambda: subprocess.run([sys.executable, str(ROOT / "scripts" / "check.py"), "spec", "INIT-FX-030",
                                           "--repo", str(repo), "--ref", facts], capture_output=True, text=True)
-            self.assertIn("commit the drop", run().stdout)
+            self.assertNotIn("commit the drop", run().stdout)  # before the drop: /sign-gate says what comes next
             for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # attest.py signs after the drop
                 subprocess.run([*g, "rm", "-rqf", d.rstrip("/")], check=True)
             subprocess.run([*g, "commit", "-qm", "drop"], check=True)

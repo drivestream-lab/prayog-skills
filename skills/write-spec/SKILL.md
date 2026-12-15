@@ -182,9 +182,10 @@ each wave in the work-manifest declares the contracts it touches, as
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: one line saying what this
-run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
-`check.py` printed after `PASS`, **verbatim**. Never improvise the next step.
+Follow `prayog-skills/references/next-step.md`: **one line** (never a
+paragraph) saying what this run produced, then the next steps `check.py`
+printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
+improvise the next step.
 
 ## Manifest
 

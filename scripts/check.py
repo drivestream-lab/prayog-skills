@@ -40,7 +40,8 @@ JSON (schema_version 1):
    next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines],
    frontier: the item's frontier (scripts/frontier.py) after a PASS, or null}
   On a PASS the text ends with the next steps from the frontier; a step's own
-  skill-to-skill Next line gives way to it (a gate keeps its signing procedure).
+  skill-to-skill Next line gives way to it; a gate's check states its facts and drops — signing is
+  /sign-gate's procedure (the --ref re-check at the drop's head prints where to sign).
   warnings: a rule newer than the artifact's stamp (stamp.since) — not a finding
 
 When the item ticket carries the hold label (read through gh; contract
@@ -317,7 +318,10 @@ def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list
     return {"node": node, "kind": "gate", "id": iid, "validator": pm.gates()[node].get("script") or "",
             "verdict": "PASS" if ok else "FAIL", "findings": [_finding(e) for e in refuse],
             "outcome": "pass" if ok else None, "handoff": None,
-            "next": [_gate_next(node, n, nxt, iid, kind, repo)] if ok else [],
+            # signing is /sign-gate's procedure (§ Drop, then sign); a plain check names it only where no one
+            # signs (its policy check merges) — the --ref re-check at the drop's head prints "sign on HEAD"
+            "next": [_gate_next(node, n, nxt, iid, kind, repo)]
+            if ok and pm.gate_decider(node, kind) in ("", "none") else [],
             "drop": drop if ok else [],  # nothing is dropped from a gate that fails
             "accepted_risks": risks}
 

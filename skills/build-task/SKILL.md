@@ -207,8 +207,10 @@ Do not ask what the files decide.
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: one line saying what this run
-built, then the `Next:` line `check.py` printed after `PASS`, verbatim.
+Follow `prayog-skills/references/next-step.md`: **one line** (never a
+paragraph) saying what this run built, then the next steps `check.py` printed
+after `PASS` (the lines from `Next for …`), **verbatim**. Never improvise the
+next step.
 
 ## Stamp
 

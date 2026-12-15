@@ -7,6 +7,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Next steps name every step to a signed gate, and the gate check leaves signing to `/sign-gate`.**
+  Before a gate an `open_pr` action leads to, the next steps show `/open-pr <id>` (a ready pull request from
+  the gate's head branch into its base) until one is open — a repo with no remote has none — and the gate
+  waits for it; the gate is then `/sign-gate <gate> <id>`, signed by its decider team. For the prd gate the
+  pull request opens after the owner's review. A plain `check.py <gate>` prints its facts (PASS, refusals,
+  `drop:` paths) and no signing procedure — `/sign-gate` § Drop, then sign owns it; the `--ref` re-check at
+  the drop's head still prints where to sign. "Pending in the lane" comes from the contract: the lane's
+  steps through its gate, with promote, the gate's review and the pull request. Any uncommitted paper of
+  the item is "Commit first", named by the step that wrote it (a packet left untracked after
+  `/resolve-decisions` included). The loop line stays until the author hands the paper on (a pass that drafts
+  the rival is still the loop), and "Done" keeps the pair with its rounds so far. A judge runs "in a new chat
+  or a sub-agent given only the files". Reasons read as whole words with the rule code and count in brackets,
+  never cut mid-word. The advisory outline gate is offered only right after the outline. Every skill's end of
+  run says one line (never a paragraph), then the next steps verbatim.
+- **The ux lane opens its own pull request.** `review-ux` passes to `ux-pr-action` (open_pr, `ux/revised`),
+  which leads to the ux gate, as every other lane gate; the lane's review is the artifact `ux-review`
+  (`docs/ux/{id}/review.md`, dropped at the ux gate). Provisioned, like the rest of the ux lane.
 - **Next steps are told from the lane of the next step.** The header names the lane; a loop line shows only
   while the loop is live (`/write-prd ↔ /run-readiness, round N of cap`); "Commit first" names the step that
   changed the papers (the owner's answers in the packet: `/resolve-decisions`) and every uncommitted paper;

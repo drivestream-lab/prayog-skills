@@ -152,9 +152,10 @@ send-back (`send-back-limit`).
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: one line saying what was
-resolved (confirmed, changed, sent back), then the `Next:` line that
-`check.py` printed, verbatim. Never improvise the next step.
+Follow `prayog-skills/references/next-step.md`: **one line** (never a
+paragraph) saying what was resolved (confirmed, changed, sent back), then the
+next steps `check.py` printed after `PASS` (the lines from `Next for …`),
+**verbatim**. Never improvise the next step.
 
 ## Stamp
 
