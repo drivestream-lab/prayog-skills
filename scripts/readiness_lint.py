@@ -71,6 +71,10 @@ Findings:
                         a spike confirms has its check planned)
   unasked-unknown       a round that stopped below its question cap while an open
                         assumption was never asked
+  re-asked              a question for candidate n asks an assumption an answer for
+                        an earlier candidate already settled, and candidate n does
+                        not reopen it (reopens: what its shape changes) — a rival
+                        carries what holds for the same job; only the new is asked
   fold-missing          an answered question (not a root) that is neither in the
                         candidate nor in the report's folds
   bad-fold              a fold with no answered question, a root answer (it loops),
@@ -108,7 +112,7 @@ SECTIONS = ["impact", "grounding", "questions", "eval", "manifest"]
 LINT_ROW = {                                     # prd_lint finding → the row it is evidence for
     "manifest-drift": "V5", "dangling-id": "V5", "unqualified-external-id": "V5",
     "decision-without-question": "V5", "outline-answer-lost": "V5", "borrowed-answer": "V5",
-    "bad-stamp-lane": "V5", "bad-handoff": "V5", "unasked-owner-decision": "R9", "unasked-open-question": "R9", "unasked-kill-assumption": "R8", "unasked-unknown": "R8",
+    "bad-stamp-lane": "V5", "bad-handoff": "V5", "unasked-owner-decision": "R9", "unasked-open-question": "R9", "unasked-kill-assumption": "R8", "unasked-unknown": "R8", "re-asked": "R8",
     "uncovered-cap": "R2", "negative-path-gap": "R4", "exposure-undecided": "R5",
     "bad-destination": "R15", "success-is-output": "R15", "data-flow-undecided": "R7b",
     "input-undecided": "R7a", "assumption-without-confirm": "R8",
@@ -309,6 +313,27 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
                     and (a.get("confirm_by") or {}).get("stage") != "spike" \
                     and not re.search(rf"\b{re.escape(str(a.get('id')))}\b", qtext):
                 unasked_kill.append((n, a.get("id")))
+
+        reopened = {r.get("ref") for r in cm.get("reopens") or [] if isinstance(r, dict)}
+        for q in qblocks:                         # a rival carries settled answers: never asked twice
+            f = q["fields"]
+            if f.get("kind") != "assumption" or n not in pm.applies_to(q, n) or len(pm.applies_to(q, n)) > 1:
+                continue
+            body = " ".join(str(v) for v in f.values())
+            settled = {}                          # ASM id -> the earlier question that settled it
+            for e in qblocks[:qblocks.index(q)]:  # answered before it was asked
+                ef = e["fields"]
+                if ef.get("kind") != "assumption" or not ef.get("answer") or n in pm.applies_to(e, 1):
+                    continue
+                ebody = " ".join(str(v) for v in ef.values())
+                for aid in re.findall(r"\bASM-\d+\b", body):
+                    if aid not in reopened and re.search(rf"\b{aid}\b", ebody):
+                        settled.setdefault(aid, e["id"])
+            if settled:
+                errs.append(f"re-asked: {q['id']} asks " + ", ".join(f"{a} (settled by {w})" for a, w in
+                                                                     sorted(settled.items()))
+                            + f" again for candidate {n} — the job is the same: carry the answer (the rival's PRD "
+                              f"keeps its status), or the rival reopens it with what its shape changes")
 
         pending_here = False                        # owner decisions not yet made by the owner
         for d in cm.get("decisions") or []:

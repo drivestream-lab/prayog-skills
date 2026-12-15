@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **A rival carries what is settled; readiness never asks it twice.** A rival does the same job: `/write-prd`
+  carries every assumption an earlier candidate closed and every readiness decision (`q`), and names in `reopens`
+  `[{ref, why}]` only what its shape changes (`uncarried-answer`). `/run-readiness` asks a rival only what it
+  reopens and what its shape newly raises (`re-asked`).
 - **Next steps follow readiness's recommendation when it passes.** A lone ready candidate recommends the red
   team's rival: the next step is `/write-prd` drafting candidate n (with the rival's shape), never promote; once
   candidate n exists, readiness judges it.

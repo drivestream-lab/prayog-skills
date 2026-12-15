@@ -61,7 +61,13 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    brings its own exposures, adjacent effects and data flows: record each
    decision with `source_stage: red-team` and say in prose that the PM has
    not decided it yet; `/run-readiness` asks (`unasked-owner-decision`). Never
-   present such a decision as the PM's.
+   present such a decision as the PM's. **A rival does the same job: carry what
+   is already settled.** Every assumption an earlier candidate closed keeps its
+   status, evidence, note and `checked-by`; every readiness decision (`q`) is
+   carried as a decision citing its question. Reopen only what this shape
+   changes, in `reopens: [{ref: ASM-nn | Qn, why}]` saying what changes (a
+   different choice rule, a data flow it adds); the PM is then asked only that
+   and what the shape newly raises (`uncarried-answer`).
 4. **Carry the outline** (`n=1`): `why-now`, `success-measure` and its
    guardrail, the kill assumption, the problem's evidence and today's
    workaround, the budget (into `constraints`), **the scope** — this PRD is

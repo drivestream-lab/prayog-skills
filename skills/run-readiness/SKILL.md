@@ -103,7 +103,10 @@ Follow these steps in order. They are not advice.
    checked it and the source (a repo path, a contract, data); an answer that decides without checking is
    `overridden` or `accepted-risk` (`unchecked-close`). This lane cannot read the service code: a fact only the
    code settles is **carried to grounding** (`confirm_by.stage: grounding`, `who` the owner of `decision_kinds.impact`, `if_false`),
-   where `/ground-prd` checks it against the repo. Only a fact no answered
+   where `/ground-prd` checks it against the repo. **A rival is not asked
+   again what an earlier candidate's answers settled** — the job is the same:
+   its carried answers are scored, and only what its `reopens` names and what
+   its shape newly raises is asked (`re-asked`). Only a fact no answered
    outline question settled is asked: what the outline decided is carried and scored,
    never asked again (checks rule 8). **Scope hammering** (§ Scope) decides
    what is asked: the outline's scope holds, discovered surface is put as

@@ -92,6 +92,10 @@ Findings:
   bad-supersedes             supersedes is not an item id (a path or other text)
   summary-too-long           summary over 10 non-blank lines
   promote-unasked            readiness recorded no promote_decision (the PM's answer)
+  uncarried-answer           (candidate n > 1) an answer settled for an earlier candidate is not
+                             carried: an assumption closed there is open here, or a readiness
+                             decision (its q) is missing — carry it, or name it in `reopens`
+                             [{ref: ASM-nn | Qn, why}] with what this shape changes
   fold-unapplied             (live) a fold readiness recorded is not in the PRD: no decision for its
                              question, a target not defined, or an open question it closes still open
   promote-mismatch           the promote block is not a copy of readiness's
@@ -485,6 +489,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                 if fact and fact not in carried_asm:
                     errs.append(f"outline-assumption-lost: the outline's assumption {fact!r} is not an ASM "
                                 f"(from_outline)")
+    errs += answers_carried(path, m)
 
     areas = get(m, "nfr", dict).get("areas")
     areas = areas if isinstance(areas, dict) else {}
@@ -624,6 +629,44 @@ def check_promote(path: Path, own: str, promote) -> list[str]:
         errs.append("promote-mismatch: promote.answers differ from the PM's recorded answers")
     errs += folds_applied(path, rm)
     return errs
+
+
+def answers_carried(path: Path, m: dict) -> list[str]:
+    """A rival does the same job: what an earlier candidate settled holds for it unless its shape changes it.
+    Each closed assumption stays closed, each readiness decision (its q) is carried — or `reopens` names it
+    with what this shape changes; then readiness asks only that."""
+    cand = m.get("candidate")
+    if not isinstance(cand, int) or cand < 2:
+        return []
+    errs, reopened = [], set()
+    for r in m.get("reopens") or []:
+        if not (isinstance(r, dict) and isinstance(r.get("ref"), str) and not pm.blank(r.get("why"))):
+            errs.append("bad-manifest: reopens[] is {ref: ASM-nn | Qn, why: what this shape changes}")
+            continue
+        reopened.add(r["ref"])
+    if m.get("reopens") is not None and not isinstance(m.get("reopens"), list):
+        errs.append("bad-manifest: reopens must be a list")
+    asm = {a.get("id"): a for a in m.get("assumptions") or [] if isinstance(a, dict)}
+    have_q = {d.get("q") for d in m.get("decisions") or [] if isinstance(d, dict)
+              and d.get("source_stage") == "readiness"}  # outline questions share the Qn labels
+    for k in range(1, cand):
+        earlier = path.with_name(f"{k}.md")
+        em = pm.manifest(earlier.read_text(encoding="utf-8"))[0] if earlier.is_file() else None
+        for a in (em or {}).get("assumptions") or []:
+            if not isinstance(a, dict) or a.get("status") in (None, "open") or a.get("id") in reopened:
+                continue
+            mine = asm.get(a.get("id"))
+            if mine is not None and mine.get("status") == "open":
+                errs.append(f"uncarried-answer: {a.get('id')} is {a.get('status')} on candidate {k} but open "
+                            f"here — carry its status, evidence and note (the job is the same), or name it in "
+                            f"reopens with what this shape changes")
+        for d in (em or {}).get("decisions") or []:
+            q = d.get("q") if isinstance(d, dict) and d.get("source_stage") == "readiness" else None
+            if q and q not in have_q and q not in reopened:
+                errs.append(f"uncarried-answer: {q} was answered for candidate {k} ({d.get('id')}) but this "
+                            f"candidate has no decision for it — carry it (source_stage readiness, q {q}), or "
+                            f"name it in reopens with what this shape changes")
+    return sorted(set(errs))
 
 
 def folds_applied(path: Path, rm: dict) -> list[str]:
