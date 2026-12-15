@@ -27,6 +27,11 @@ SHOP = [(API, "org/shop-api"), (WEB, "org/shop-web")]
 STOP = {"item": "INIT-SHOP-012", "step": "task", "finding": "unverified-task: TSK-W2-01",
         "next": "verify TSK-W2-01", "mention": "@shop/qa", "actor": "shop-agent[bot]",
         "actor-type": "agent", "at": "2026-12-07T10:00:00Z", "status": "open"}
+import subprocess  # noqa: E402
+FIX = ROOT / "tests" / "fixtures"
+def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, *args], capture_output=True, text=True, cwd=cwd)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def facts(name: str) -> dict:
@@ -123,7 +128,7 @@ class FeatureItemAcrossTwoReposTest(unittest.TestCase):
 
 
     def test_a_merged_prd_is_read_for_its_title_only(self) -> None:
-        """#167 PB-I11: a PRD stamped under older rules (act: write-prd at the same rc) never fails the board."""
+        """The board reads a merged PRD for its id and title only: it is never re-linted."""
         with tempfile.TemporaryDirectory() as d:
             prd = Path(d) / "docs" / "prd" / "INIT-SHOP-012.md"
             prd.parent.mkdir(parents=True)
@@ -267,6 +272,57 @@ class GenericTicketTypesTest(unittest.TestCase):
         code = (ROOT / "scripts" / "board_plan.py").read_text(encoding="utf-8").split('"""', 2)[2]
         # record fields read with .get() (a stop's `item`, a manifest's `initiative`) are not ticket types
         self.assertEqual(re.findall(r"""(?<!get\()["'](?:item|wave|task|initiative)["']""", code), [])
+
+
+class BoardPlanInterfaceTest(unittest.TestCase):
+    def test_versioned_shape(self) -> None:
+        board = FIX / "board"
+        out = run(str(ROOT / "scripts" / "board_plan.py"), "--id", "INIT-SHOP-012", "--kind", "initiative",
+                  "--intake", "org/shop-meta", "--facts", str(board / "INIT-SHOP-012.facts.json"),
+                  "--prd", str(board / "shop-meta/docs/prd/INIT-SHOP-012.md"),
+                  "--manifest", str(board / "shop-api/docs/spec/INIT-SHOP-012/manifest.yaml"), "--repo", "org/shop-api",
+                  "--manifest", str(board / "shop-web/docs/spec/INIT-SHOP-012/manifest.yaml"), "--repo", "org/shop-web",
+                  ).stdout
+        plan = json.loads(out)
+        self.assertEqual((plan["schema_version"], plan["id"], plan["kind"]), (2, "INIT-SHOP-012", "initiative"))
+        self.assertEqual(set(plan), {"schema_version", "id", "kind", "flow", "held", "repos", "tickets"})
+        self.assertEqual(set(plan["tickets"][0]), {"key", "kind", "repo_role", "repo", "adopt", "title", "body",
+                                                    "labels", "parent", "state", "closed", "held", "link",
+                                                    "attributes", "progress"})
+
+
+class BoardAndIdsTest(unittest.TestCase):
+    def test_a_bug_item_ticket_is_in_the_service_repo_that_holds_its_intake(self) -> None:
+        import board_plan
+        board = ROOT / "tests" / "fixtures" / "board"
+        facts = json.loads((board / "BUG-API-31.facts.json").read_text(encoding="utf-8"))
+        out, errs = board_plan.plan("BUG-API-31", "bug", "org/shop-api", facts, None,
+                                    [(board / "shop-api" / "docs" / "spec" / "BUG-API-31" / "manifest.yaml", "org/shop-api")])
+        self.assertEqual(errs, [])
+        item = next(t for t in out["tickets"] if t["kind"] == "item")
+        self.assertEqual((item["repo"], item["adopt"]), ("org/shop-api", "intake"))
+        self.assertEqual(pm.contract()["board"]["tickets"]["item"]["repo_role"], "any")
+        task = next(t for t in out["tickets"] if t["kind"] == "task")
+        self.assertIn(pm.contract()["board"]["marker"].format(key=task["key"]), task["body"])
+
+    def test_a_missing_code_is_recommended_from_the_programme_not_the_org(self) -> None:
+        with self.assertRaises(pm.ItemIdError) as e:
+            pm.render_item_id("initiative", {"repo_codes": {"order-desk-api": "API", "order-desk-web": "WEB"}})
+        self.assertIn("programme_code (recommended: OD, from order-desk)", str(e.exception))
+        with self.assertRaises(pm.ItemIdError) as e:
+            pm.render_item_id("bug", {"repo_codes": {"order-desk-web": "WEB"}}, repo="order-desk-api", issue=3)
+        self.assertIn("repos.order-desk-api.code (recommended: API", str(e.exception))
+
+    def test_nnn_is_counted_programme_wide(self) -> None:
+        import item_ids
+        self.assertEqual((pm.contract()["item_id"]["nnn_scope"], pm.contract()["item_id"]["nnn_sources"]),
+                         ("programme", ["intake-markers", "branches", "pr-heads", "merge-subjects"]))
+        ids = {"programme_code": "OD", "repo_codes": {"order-desk-meta": "META", "order-desk-api": "API"}}
+        # what every repo shows: meta's harness branch, api's merge subject of another harness change
+        seen = ("refs/heads/harness/HARNESS-OD-001\n"
+                "Merge pull request #31 from acme/harness/HARNESS-OD-002\n")
+        self.assertEqual(pm.render_item_id("harness", ids, existing=item_ids.existing_ids("harness", ids, [], seen)),
+                         "HARNESS-OD-003")
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ Findings:
   missing-section     a required section is missing
   bad-manifest        missing / invalid manifest, key or type
   bad-stamp-lane      the stamp does not name build-task and its lane
-  bad-stamp           act, actor, actor-type, model, kind, role; a retired field
+  bad-stamp           act, actor, actor-type, model, kind, role
   bad-task            the task id is malformed or differs from the file name
   unknown-task        the task is not in the work-manifest
   out-of-scope-file   a file outside the task's declared files (tests/ is in
@@ -86,12 +86,6 @@ SECTIONS = ("built", "cases", "deviations", "manifest")
 SHA = re.compile(r"^[0-9a-f]{7,40}$")
 FIXED_READS = ["docs/spec/{own}/spec.md", "docs/spec/{own}/manifest.yaml", "docs/spec/{own}/test-cases.md",
                "tests/*", "AGENTS.md", "README.md", ".harness/profile.yaml", ".github/prayog/policy.json"]
-# A kind with no spec (a chore) also reads the repo's root files (build manifests such as package.json or
-# pyproject.toml, tool config) and its CI config: a chore's work is often there.
-SPECLESS_READS = [".github/workflows/*"]
-RETIRED_STAMP = ("profile",)
-
-
 # --- the build lane's shared reads (task_gate.py uses them too) ---------------
 
 def repo_of(record: Path) -> Path:
@@ -223,7 +217,8 @@ def to_feature(repo: Path, iid: str) -> list[str]:
             continue
         m.update(flow="feature", base=feat)
         h = m.setdefault("handoff", {})
-        h.update(stage=SKILL, outcome="pass", next=nxt)
+        h.update(stage=SKILL, outcome="pass")
+        h.pop("next", None)
         # the pass hands the task pull request to open-pr (a shortcut handoff carried none)
         f = h["forge"] if isinstance(h.get("forge"), dict) else {
             "title": f"{m.get('task')}: {iid}", "body-from": rel,
@@ -330,8 +325,6 @@ def _stamp(fm: dict[str, str]) -> list[str]:
         errs.append(f"bad-stamp: kind {fm.get('kind')!r} is not a contract kind")
     if fm.get("role") != c["skill_roles"].get(SKILL):
         errs.append(f"bad-stamp: role {fm.get('role')!r}; {SKILL} is {c['skill_roles'].get(SKILL)!r}")
-    errs += [f"bad-stamp: {k} is retired (stamp_fields: {', '.join(c['stamp_fields'])})"
-             for k in RETIRED_STAMP if k in fm]
     return errs
 
 
@@ -480,14 +473,13 @@ def lint(path: Path) -> list[str]:
             if forge.get(k) and forge.get(k) != want:
                 errs.append(f"bad-forge: forge.{k} {forge.get(k)!r} is not the record's {want!r}")
 
-    scope = FIXED_READS + [f"docs/spec/{{own}}/tasks/{task}.md"] + sorted(declared | extra)
+    scope = FIXED_READS + [f"docs/spec/{{own}}/tasks/{task}.md"] + sorted(declared | extra) + ["contracts/*",
+                                                                                                "../*/contracts/*"]
     ctx = spec.get("context") or {}
     scope += [str(p) for k in ("code-paths", "adrs") for p in ctx.get(k) or []]
     scope += earlier_creates(repo, iid, task)
-    if spec.get("files") is None:  # no spec (a chore): the task declares its own files in the record
-        scope += [str(r).rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
-        scope += files + SPECLESS_READS + sorted(f.name for f in repo.iterdir() if f.is_file())
-    errs += pm.read_scope(m.get("read"), scope, iid, SKILL)
+    specless = spec.get("files") is None  # no spec (a chore): it may read the repo, as its work can be anywhere
+    errs += pm.read_scope(m.get("read"), scope, iid, SKILL, repo_wide=specless)
     return list(dict.fromkeys(errs))
 
 

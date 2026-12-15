@@ -14,6 +14,15 @@ Findings:
   missing-section            a schema section heading is absent
   bad-manifest               missing / invalid manifest, key, type or contract vocabulary
   bad-stamp-lane             the stamp does not name write-prd and its lane
+  state-without-entity       lifecycle.entity is null (no durable entity, with a why) but states or
+                             lifecycle stages are named
+  message-without-user       user_facing is false (no human-facing actor) but messages are named
+  message-link               a message that requirement rows show names a different requirement (a link
+                             left stale when requirements were split or renumbered)
+  unsettled-message          a message with no text waits on an open question that does not block:
+                             what a person is told is the PM's (OPQ kind user-visible, blocking)
+  wrong-kind                 the stamp's kind (as triage recorded it) has no write-prd on its path:
+                             only an initiative runs the PM lane (triage routes the others)
   bad-handoff                handoff.next is not the workflow target of the outcome
   manifest-drift             ids defined in the prose tables differ from the manifest
   dangling-id                a cited id (prose or manifest) is not defined
@@ -23,29 +32,83 @@ Findings:
   uncovered-cap              a CAP with no REQ or no journey
   negative-path-gap          a CAP missing a negative-path category, or waiting
                              without a bound
-  decision-without-question  an outline / readiness decision with no Q id
+  decision-without-question  an outline / readiness / grounding / owner (decision packet) decision with no
+                             Q id (a spec-review
+                             decision names its review row S<n> and repo instead)
   outline-answer-lost        an outline question not carried into decisions
   unasked-owner-decision     a decision of a kind its owner must make (contract
                              decision_kinds, ask: always) that the owner did not
                              make; in a candidate, a rival's `red-team` decision is
                              pending until readiness asks
   assumption-without-confirm evidence none with no confirm_by
-  kill-assumption-after-gate kills_shape + evidence none confirmed after the prd gate
-  assumption-open-at-gate    due by promote (live) or by the gate (--gate prd), still open
+  assumption-open-at-gate    any assumption still open on the live PRD or at the gate (--gate prd)
+  open-question-at-gate      (--gate prd) an OPQ-* still open: a signed PRD carries no open product question
+  refuted-kill-assumption    the assumption the shape rests on is refuted: reshape, never forward
+  uncalled-risk              an accepted-risk assumption with no callout in the PRD
+  checkable-accepted         an accepted-risk assumption that is not a bet only real use
+                             settles (confirm_by.stage release, shown_false_by)
+  unevidenced-close          an assumption confirmed or refuted whose evidence is not observed or declared
+  declared-without-role      evidence declared with no declared_by (the role the owner declared for); a role
+                             the registry lacks is a warning (unknown-role), never a refusal
+  bad-review                 (live) a review record that is not {cycle, status, entries [{q, from, answer}],
+                             comments}
+  carried-without-plan       a carried assumption without a downstream lane that checks it (carry_stage),
+                             its who, its if_false, or a callout
+  uncopied-acceptance        (live) a row the owner accepted in readiness is not in the PRD's callouts
   success-is-output          success counted_by is not actor
   bad-destination            success lands_in is not a defined CTR or pm-notes
-  data-flow-undecided        a data_flows entry with no defined decision
-  input-undecided            an untrusted_input entry with no defined decision
-  adjacent-undecided         an adjacent effect other than stands with no decision
-  exposure-undecided         an exposure with no decision
+  data-flow-undecided        a data_flows entry with no defined decision (a candidate may name the
+                             open question readiness asks instead: open_question OPQ-nn)
+  input-undecided            an untrusted_input entry with no defined decision (or, in a candidate,
+                             its open question)
+  adjacent-undecided         an adjacent effect other than stands with no decision (or its open question)
+  exposure-undecided         an exposure with no decision (or, in a candidate, its open question)
+  bad-pending                an item waits on an open question that does not name the decision kind
+                             readiness asks for it (the item's kind; a contract kind for an input)
+  carried-to-outside-party   a carried assumption's confirm_by.who is not a delivery role:
+                             an outside party's answer is the PM's to bring (declared)
   bad-replacement            replaced_by names an undefined decision, another kind,
                              or a decision its owner did not make
   conflicting-decisions      two live (not replaced) `shape` decisions
-  missing-challenge          a C1–C7 verdict is absent
+  missing-challenge          a challenge verdict (outline check rows, ids.md) is absent
+  missing-budget             no budget (repos, waves) with a decision of kind budget (or, carried
+                             from a one-repo catalogue, settled_by: catalogue at 1 repo, 1 wave)
+  missing-scope              no scope: the phase, the repos it touches, in-scope items (SCP ids),
+                             won't items and later items, each with a why
+  scope-lost                 a candidate drops an outline scope item (SCP id) or later item
+  in-scope-only              a CAP cites no in-scope item (ids.caps[].scope: [SCP-nn])
+  repos-beyond-budget-without-bring-in
+                             the phase touches more repos than the budget plus the surface the
+                             PM brought in, or a contract names a repo outside scope.repos
+  scope-grew                 a candidate's in-scope item the outline does not have, with no
+                             scope-change decision bringing it in
+  undecided-scope            a discovered surface with no choice (cut / later / bring-in), or
+                             with no scope-change decision (a candidate may name the
+                             open question readiness asks instead)
+  missing-guardrail          success names no guardrail (counted, threshold, window)
+  problem-lost               the problem's evidence (frequency, cost, source, evidence,
+                             workaround) is not carried from the outline
+  undecided-state            a domain state neither quoted from the brief nor settled by a
+                             domain-state decision (a candidate may name the open question
+                             readiness asks instead; the live PRD names the decision)
+  undecided-stage            a lifecycle stage in or out with no scope decision (a candidate
+                             may name an open question instead; on the live PRD: the owner's
+                             decision), or out / n/a without a why
+  outline-assumption-lost    (candidate, while the outline exists) an outline assumption
+                             not carried as an ASM (from_outline)
   missing-supersedes         manifest supersedes differs from frontmatter supersedes
   bad-supersedes             supersedes is not an item id (a path or other text)
   summary-too-long           summary over 10 non-blank lines
   promote-unasked            readiness recorded no promote_decision (the PM's answer)
+  uncarried-answer           (candidate n > 1) an answer settled for an earlier candidate is not
+                             carried: an assumption closed there is open here, or a readiness
+                             decision is missing — carry it, or name it in `reopens`
+                             [{ref: ASM-nn | decision id, why}] with what this shape changes
+  bad-reopen                 a reopens ref an earlier candidate did not settle, or one this shape
+                             does not change (the assumption closed, the decision kept, or its
+                             items — exposures, data flows, adjacent, inputs — only kept or dropped)
+  fold-unapplied             (live) a fold readiness recorded is not in the PRD: no decision for its
+                             question, a target not defined, or an open question it closes still open
   promote-mismatch           the promote block is not a copy of readiness's
                              promote_decision and recommend.n
   promote-without-readiness  live PRD while readiness does not recommend promote
@@ -56,6 +119,7 @@ Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -65,12 +129,28 @@ import prayog_manifest as pm  # noqa: E402
 SKILL = "write-prd"
 SECTIONS = ["summary", "intent", "job", "why-now", "success-measure", "actors", "capabilities",
             "requirements", "journeys", "negative-paths", "contracts", "nfr", "constraints",
-            "non-goals", "assumptions", "decisions", "seams", "open-questions", "manifest"]
-CHECKS = ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
+            "non-goals", "assumptions", "decisions", "seams", "open-questions", "states", "messages",
+            "manifest"]
+CHECKS = pm.check_rows("C")
 READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/*.md",
               "docs/prd/{own}/*.md", "docs/prd/*/*.md", "docs/readiness/{own}/*",
-              "config/service-catalog*.yaml"]
+              "config/service-catalog*.yaml",
+              # revise-live folds answers raised in the service repos (clones beside meta)
+              "../*/docs/grounding/{own}/questions.md", "../*/docs/grounding/{own}/report.md",
+              "../*/docs/spec/{own}/questions.md", "../*/docs/spec/{own}/review.md"]
 ITEM_KIND = {"exposures": "exposure", "data_flows": "data-flow", "adjacent": "adjacent-change"}
+
+
+
+def delivery_roles() -> list[str]:
+    """The roles that check a carried assumption downstream: the core roles but the PM's own."""
+    return [r for r in pm.contract()["roles"]["core"] if r != "product-manager"]
+
+
+def delivery_role(who: str) -> str | None:
+    """The delivery role `who` names ('Platform engineer', 'the tech lead of sapota-rides'), or None."""
+    w = re.sub(r"^the-", "", re.sub(r"[\s_]+", "-", who.strip().lower()))
+    return next((r for r in delivery_roles() if w == r or w.startswith(r + "-") or w.startswith(r + "(")), None)
 
 
 def lint(path: Path, gate: str | None = None) -> list[str]:
@@ -81,7 +161,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     for name in SECTIONS:
         if name not in secs:
             errs.append(f"missing-section: {name}")
-    errs += pm.check_stamp(fm, SKILL)
+    errs += pm.check_stamp(fm, SKILL) + pm.off_path(fm, SKILL)
     m, why = pm.manifest(text)
     if m is None:
         return errs + [f"bad-manifest: {why}"]
@@ -115,19 +195,18 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     errs += pm.check_handoff(m, SKILL, "promoted" if is_live else "pass")
 
     ids = get(m, "ids", dict)
-    caps, reqs = get(ids, "caps", list, "ids."), get(ids, "reqs", list, "ids.")
-    journeys, contracts = get(ids, "journeys", list, "ids."), get(ids, "contracts", list, "ids.")
-    oqs = get(ids, "open_questions", list, "ids.")
-    assumptions, decisions = get(m, "assumptions", list), get(m, "decisions", list)
+    top = ("assumptions", "decisions")                 # every other product id lives under ids (registry)
+    lists = {key: get(m, key, list) if key in top else get(ids, key, list, "ids.") for key in pm.ID_KINDS.values()}
+    caps, reqs, oqs = lists["caps"], lists["reqs"], lists["open_questions"]
+    assumptions, decisions = lists["assumptions"], lists["decisions"]
 
     def idset(items):
         return {x["id"] if isinstance(x, dict) else x for x in items
                 if (isinstance(x, dict) and isinstance(x.get("id"), str)) or isinstance(x, str)}
 
-    declared = {"caps": idset(caps), "reqs": idset(reqs), "journeys": idset(journeys),
-                "contracts": idset(contracts), "open_questions": idset(oqs),
-                "assumptions": idset(assumptions), "decisions": idset(decisions)}
+    declared = {key: idset(items) for key, items in lists.items()}
     defined = set().union(*declared.values())
+    defined |= idset((m.get("scope") or {}).get("in") or [] if isinstance(m.get("scope"), dict) else [])  # SCP, carried
     dec = {d["id"]: d for d in decisions if isinstance(d, dict) and isinstance(d.get("id"), str)}
 
     prose = pm.body(text).split("## manifest", 1)[0]
@@ -192,8 +271,13 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         src = d.get("source_stage")
         if src not in pm.source_stages():
             bad(f"{d['id']}.source_stage {src!r} not in {pm.source_stages()}")
-        elif src in ("outline", "readiness", "grounding") and not (isinstance(d.get("q"), str) and pm.QID.match(d["q"])):
+        elif src in ("outline", "readiness", "grounding", "owner") and not (isinstance(d.get("q"), str)
+                                                                            and pm.QID.match(d["q"])):
             errs.append(f"decision-without-question: {d['id']} from {src} names no Q id")
+        elif src == "spec-review" and not (re.fullmatch(r"S\d+", str(d.get("row") or ""))
+                                           and not pm.blank(d.get("repo"))):
+            errs.append(f"decision-without-question: {d['id']} from spec-review names no review row (S<n>) and "
+                        f"repo (whose review.md)")
         elif src == "grounding" and pm.blank(d.get("repo")):
             errs.append(f"decision-without-question: {d['id']} from grounding names no repo (whose questions.md)")
         kind = pm.decision_kind(d.get("kind", ""))
@@ -235,18 +319,70 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             bad(f"{aid} is {status} without status_note")
         if not isinstance(a.get("kills_shape"), bool):
             bad(f"{aid}.kills_shape must be true or false")
+        if status == "refuted" and a.get("kills_shape") is True:
+            errs.append(f"refuted-kill-assumption: {aid} kills the shape and the evidence refutes it — reshape "
+                        f"(/write-outline); a PRD built on it does not go forward")
+        if status == "accepted-risk" and aid not in {str(co.get("ref")) for co in m.get("callouts") or []
+                                                     if isinstance(co, dict)}:
+            errs.append(f"uncalled-risk: {aid} is accepted-risk; name it in callouts "
+                        f"{{source: assumption, ref: {aid}, what, effect, accepted_by}} so the gate shows it")
+        if status == "accepted-risk" and (stage != "release" or pm.blank(a.get("shown_false_by"))):
+            errs.append(f"checkable-accepted: {aid} is accepted-risk with confirm_by.stage {stage!r}"
+                        f"{' and no shown_false_by' if pm.blank(a.get('shown_false_by')) else ''} — an accepted risk is a bet only real use "
+                        f"settles (confirm_by.stage: release, shown_false_by: the measure and threshold that will show "
+                        f"it false); a fact someone can check before release is checked: the PM brings the answer "
+                        f"(confirmed / refuted, declared on the party's behalf) or it waits at /resolve-decisions")
+        if status in ("confirmed", "refuted") and ev not in ("observed", "declared"):
+            errs.append(f"unevidenced-close: {aid} is {status} but its evidence is {ev!r} — a confirmed or refuted "
+                        f"assumption was checked, so its evidence is observed (status_note names who checked and the "
+                        f"source) or declared by a role (declared_by); a decision without a check is overridden")
+        if ev == "declared":
+            if pm.blank(a.get("declared_by")):
+                errs.append(f"declared-without-role: {aid} evidence is declared but names no declared_by — the role "
+                            f"the owner declared on behalf of (the answer's declared-by)")
+            else:
+                pm.role_warning(str(a.get("declared_by")), f"{aid}.declared_by")
+        if status == "carried":
+            miss = ([f"confirm_by.stage {stage!r} is not a lane that checks it ({', '.join(pm.vocab('carry_stage'))})"]
+                    if stage not in pm.vocab("carry_stage") else []) + \
+                   (["no confirm_by.who"] if pm.blank(cb.get("who")) else []) + \
+                   (["no if_false (what changes when it is false)"] if pm.blank(a.get("if_false")) else []) + \
+                   ([f"no callout {{source: assumption, ref: {aid}}}"] if aid not in
+                    {str(co.get("ref")) for co in m.get("callouts") or [] if isinstance(co, dict)} else [])
+            if miss:
+                errs.append(f"carried-without-plan: {aid} is carried past the prd gate with {'; '.join(miss)} — a "
+                            f"carried assumption names the lane that checks it, who, and what changes if it is false")
+            elif not delivery_role(str(cb.get("who"))):
+                errs.append(f"carried-to-outside-party: {aid} is carried to {cb.get('who')!r}, not a delivery role "
+                            f"({', '.join(delivery_roles())}) — an outside party's answer (legal, security, operations, "
+                            f"a vendor) is the PM's to bring before the gate: declared on its behalf (evidence: "
+                            f"declared, declared_by) at /resolve-decisions; carried is only a fact a delivery role "
+                            f"checks in the lane it is carried to")
         if ev == "none" and (pm.blank(cb.get("who")) or stage not in pm.vocab("confirm_stage")):
             errs.append(f"assumption-without-confirm: {aid}")
             continue
         if cb:
             check_vocab(stage, "confirm_stage", f"{aid}.confirm_by.stage")
-        if a.get("kills_shape") is True and ev == "none" and status == "open" \
-                and stage not in ("promote", "prd-gate", "spike"):
-            errs.append(f"kill-assumption-after-gate: {aid} kills the shape but is confirmed at {stage}")
-        if status == "open" and ((is_live and stage == "promote")
-                                 or (gate == "prd" and stage in ("promote", "prd-gate"))):
-            errs.append(f"assumption-open-at-gate: {aid} due by {stage} is open")
+        if status == "open" and (is_live or gate == "prd"):
+            who = cb.get("who") or "its owner"
+            errs.append(f"assumption-open-at-gate: {aid} is open ({who} confirms) — a live PRD carries no open "
+                        f"assumption: close it (confirmed / refuted with the evidence, accepted-risk / overridden with "
+                        f"the owner's explanation) from the answer that raised it — readiness before promote, the "
+                        f"grounding question on a revise-live — or that lane asks it (kind: assumption)")
 
+    if gate == "prd":  # a signed PRD carries no open product question: every lane after it reads one answer
+        errs += [f"open-question-at-gate: {q.get('id')} is open — settle it before the prd gate: the PM accepts its "
+                 f"default or chooses another answer (readiness asks it), and /write-prd promote closes it"
+                 for q in oqs if isinstance(q, dict)]
+
+    if is_live:  # the readiness loop's accepted rows and accepted-risk assumptions outlive their papers here
+        repo = pm.docs_root(path)
+        for rel in pm.artifact_files("readiness-report", str(m.get("id") or path.stem), repo):
+            esc = pm.artifact_doc(repo / rel).get("escalation") or {}
+            if esc.get("choice") == "accept":
+                errs += pm.acceptance_problems([{**a, "question": esc.get("q")} for a in esc.get("accepted") or []
+                                                if isinstance(a, dict)], path, "run-readiness",
+                                               pm.answered_questions(repo, str(m.get("id") or path.stem)))
     sm = get(m, "success", dict)
     if check_vocab(sm.get("counted_by"), "counted_by", "success.counted_by") and sm["counted_by"] != "actor":
         errs.append("success-is-output: success counts what the system does; count what the actor does")
@@ -256,13 +392,194 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     lands = sm.get("lands_in")
     if not (lands == "pm-notes" or (isinstance(lands, str) and lands in declared["contracts"])):
         errs.append(f"bad-destination: success.lands_in {lands!r} is not a defined CTR or pm-notes")
+    guard = sm.get("guardrail")
+    if not isinstance(guard, dict) or any(pm.blank(guard.get(k)) for k in ("counted", "threshold", "window")):
+        errs.append("missing-guardrail: success.guardrail names what must not get worse (counted, threshold, "
+                    "window), carried from the outline")
+
+    def decided(did, kind: str) -> dict | None:
+        d = dec.get(did) if isinstance(did, str) else None
+        if d is None:
+            return None
+        if d.get("kind") != kind:
+            bad(f"{did} has kind {d.get('kind')!r}, not {kind!r}")
+        return d
+
+    def pending(item: dict) -> bool:  # a candidate leaves the PM's call to readiness as an open question
+        return not is_live and item.get("decision") is None and item.get("open_question") in declared["open_questions"]
+
+    problem = m.get("problem")
+    if not isinstance(problem, dict) or any(pm.blank(problem.get(k))
+                                            for k in ("frequency", "cost", "source", "evidence", "workaround")):
+        errs.append("problem-lost: problem carries frequency, cost, source, evidence and workaround from the outline")
+    elif problem.get("evidence") not in pm.vocab("assumption_evidence"):
+        bad(f"problem.evidence not in {pm.vocab('assumption_evidence')}")
+    budget = m.get("budget")
+    if not isinstance(budget, dict) or not all(isinstance(budget.get(k), int) and budget[k] >= 1
+                                               for k in ("repos", "waves")) \
+            or (budget.get("settled_by") != "catalogue" and decided(budget.get("decision"), "budget") is None):
+        errs.append("missing-budget: budget names repos and waves (each at least 1) and the PM's budget decision")
+    elif budget.get("settled_by") == "catalogue" and (budget["repos"], budget["waves"]) != (1, 1):
+        errs.append("missing-budget: a budget the catalogue settles (one service repo, as the outline carried it) "
+                    "is 1 repo and 1 wave; any other budget is the PM's decision")
+    pscope = m.get("scope") if isinstance(m.get("scope"), dict) else None
+    scp_in: set = set()
+    if pscope is None or not isinstance(pscope.get("phase"), int) or not pscope.get("repos") \
+            or not isinstance(pscope.get("in"), list) or not pscope["in"] or not pscope.get("wont") \
+            or not isinstance(pscope.get("later"), list):
+        errs.append("missing-scope: scope names the phase, the repos it touches, the in-scope items (SCP ids from "
+                    "the outline), what it won't do and what waits for a later phase")
+    else:
+        scp_in = {i.get("id") for i in pscope["in"] if isinstance(i, dict)}
+        for it in [*pscope["wont"], *pscope["later"]]:
+            if not isinstance(it, dict) or pm.blank(it.get("what")) or pm.blank(it.get("why")):
+                bad(f"scope won't / later item {it!r} needs what and why")
+        repos = {r for r in pscope["repos"] if isinstance(r, str)}
+        for c in lists["contracts"]:
+            for end in ("provider", "consumer"):
+                r = c.get(end) if isinstance(c, dict) else None
+                if isinstance(r, str) and r not in repos:
+                    errs.append(f"repos-beyond-budget-without-bring-in: {c.get('id')} {end} {r!r} is not in "
+                                f"scope.repos; name the repo and decide it (scope.discovered, bring-in)")
+        brought = 0
+        for dsc in pscope.get("discovered") or []:
+            if not isinstance(dsc, dict) or pm.blank(dsc.get("what")):
+                bad(f"scope.discovered {dsc!r} needs what")
+                continue
+            if dsc.get("choice") not in pm.vocab("scope_choice") and not pending(dsc):
+                errs.append(f"undecided-scope: discovered {dsc['what']!r} has no choice in "
+                            f"{pm.vocab('scope_choice')}")
+            elif not pending(dsc):
+                d = decided(dsc.get("decision"), "scope-change")
+                if d is None:
+                    errs.append(f"undecided-scope: discovered {dsc['what']!r} names no scope-change decision "
+                                f"(a candidate may name the open question readiness asks)")
+                elif is_live and not pm.owner_decided(d):
+                    errs.append(f"unasked-owner-decision: discovered {dsc['what']!r} ({dsc.get('decision')}) is the "
+                                f"PM's scope; readiness asks it before promote")
+                elif dsc["choice"] == "bring-in":
+                    cost = dsc.get("cost") if isinstance(dsc.get("cost"), dict) else {}
+                    if not all(isinstance(cost.get(k), int) for k in ("repos", "waves")):
+                        bad(f"scope.discovered {dsc['what']!r} brought in names its cost (repos, waves)")
+                    else:
+                        brought += cost["repos"]
+        if isinstance(budget, dict) and isinstance(budget.get("repos"), int) \
+                and len(repos) > budget["repos"] + brought:
+            errs.append(f"repos-beyond-budget-without-bring-in: the phase touches {len(repos)} repos "
+                        f"({', '.join(sorted(repos))}) against a budget of {budget['repos']}"
+                        + (f" plus {brought} brought in" if brought else "")
+                        + "; cut, move to a later phase, or put the bring-in to the PM")
+        for cap in lists["caps"]:
+            cited = cap.get("scope") if isinstance(cap, dict) else None
+            if not isinstance(cited, list) or not cited or any(c not in scp_in for c in cited):
+                errs.append(f"in-scope-only: {cap.get('id') if isinstance(cap, dict) else cap!r} cites no in-scope "
+                            f"item (ids.caps[].scope: [SCP-nn])")
+    for st in lists["states"]:
+        if not isinstance(st, dict) or any(pm.blank(st.get(k)) for k in ("id", "name", "meaning", "mover")):
+            bad(f"state {st!r} needs id, name, meaning and mover")
+            continue
+        if st.get("settled_by") != "brief" and not pending(st) and decided(st.get("decision"), "domain-state") is None:
+            errs.append(f"undecided-state: {st['id']} ({st['name']}) is not quoted from the brief and names no "
+                        f"domain-state decision")
+    life = m.get("lifecycle")
+    if pm.no_entity(m):
+        if life.get("stages") or lists["states"]:
+            errs.append("state-without-entity: lifecycle.entity is null (the shape keeps nothing durable) but the "
+                        "PRD names states or lifecycle stages; R17 is N/A, so name the entity or drop them")
+    elif isinstance(life, dict):
+        stages = life.get("stages") if isinstance(life.get("stages"), dict) else {}
+        for stg in pm.vocab("lifecycle_stage"):
+            row = stages.get(stg) if isinstance(stages.get(stg), dict) else {}
+            scope = row.get("scope")
+            if not check_vocab(scope, "stage_scope", f"lifecycle.stages.{stg}.scope"):
+                continue
+            if scope in ("out", "n/a") and pm.blank(row.get("why")):
+                errs.append(f"undecided-stage: lifecycle stage {stg} is {scope} without a why")
+            if scope in ("in", "out") and not pending(row):
+                d = decided(row.get("decision"), "scope")
+                if d is None:
+                    errs.append(f"undecided-stage: lifecycle stage {stg} is {scope} with no scope decision")
+                elif is_live and not pm.owner_decided(d):
+                    errs.append(f"unasked-owner-decision: lifecycle stage {stg} ({row.get('decision')}) is the PM's "
+                                f"scope; readiness asks it before promote")
+    else:
+        bad("lifecycle names the primary entity's stages (contract lifecycle_stage), carried from the outline")
+    if not is_live:
+        repo = pm.docs_root(path)
+        outline = repo / "docs" / "outline" / f"{own}.md"
+        if outline.is_file():
+            om, _ = pm.manifest(outline.read_text(encoding="utf-8"))
+            osc = (om or {}).get("scope") if isinstance((om or {}).get("scope"), dict) else {}
+            lost = sorted({i.get("id") for i in osc.get("in") or [] if isinstance(i, dict)} - scp_in)
+            later = {str(i.get("what")) for i in (pscope or {}).get("later") or [] if isinstance(i, dict)}
+            lost += [str(i.get("what")) for i in osc.get("later") or []
+                     if isinstance(i, dict) and str(i.get("what")) not in later]
+            if pscope is not None and lost:
+                errs.append(f"scope-lost: the outline's scope {', '.join(lost)} is not carried (scope.in by SCP id, "
+                            f"scope.later by what, word for word)")
+            outline_scp = {i.get("id") for i in osc.get("in") or [] if isinstance(i, dict)}
+            for it in (pscope or {}).get("in") or []:
+                if isinstance(it, dict) and it.get("id") not in outline_scp \
+                        and decided(it.get("decision"), "scope-change") is None:
+                    errs.append(f"scope-grew: {it.get('id')} ({it.get('what')!r}) is not in the outline's scope and "
+                                f"names no scope-change decision; discovered surface is put to the PM (cut, later, "
+                                f"bring-in), never absorbed")
+            carried_asm = {str(a.get("from_outline")) for a in assumptions if isinstance(a, dict)}
+            for oa in (om or {}).get("assumptions") or []:
+                fact = oa.get("fact") if isinstance(oa, dict) else None
+                if fact and fact not in carried_asm:
+                    errs.append(f"outline-assumption-lost: the outline's assumption {fact!r} is not an ASM "
+                                f"(from_outline)")
+    errs += answers_carried(path, m)
 
     areas = get(m, "nfr", dict).get("areas")
     areas = areas if isinstance(areas, dict) else {}
     for a in pm.vocab("nfr_areas"):
         check_vocab(areas.get(a), "nfr_area_value", f"nfr.areas.{a}")
 
+    oq_kind = {o.get("id"): o.get("kind") for o in oqs if isinstance(o, dict)}
+
+    def waits(item: dict, label: str, kind: str | None) -> bool:
+        """The item names the open question readiness asks instead of a decision; its OPQ carries the kind."""
+        if not pending(item):
+            return False
+        got = oq_kind.get(item["open_question"])
+        if (got != kind) if kind else pm.decision_kind(str(got or "")) is None:
+            errs.append(f"bad-pending: {label} waits on {item['open_question']}, whose kind is {got!r}; the open "
+                        f"question names the decision kind readiness asks ({kind or 'a contract decision kind'})")
+        return True
+
+    oq_blocks = {o.get("id"): o.get("blocking") for o in oqs if isinstance(o, dict)}
+    if "user_facing" in m and not isinstance(m["user_facing"], bool):
+        bad("user_facing is true or false")
+    elif m.get("user_facing") is False and lists["messages"]:
+        errs.append("message-without-user: user_facing is false (no human-facing actor) but the PRD names messages; "
+                    "a system actor gets inputs and outputs, not messages — set user_facing, or drop them")
+    req_rows = {mm.group(1): line for line in (secs.get("requirements") or "").splitlines()
+                for mm in [re.match(r"\|\s*(REQ-\d+)\s*\|", line)] if mm}
+    for msg in lists["messages"]:
+        if not isinstance(msg, dict) or pm.blank(msg.get("id")):
+            bad(f"message {msg!r} needs an id")
+            continue
+        ref(msg.get("req"), f"{msg['id']}.req")
+        where = [r for r, line in req_rows.items() if re.search(rf"\b{re.escape(msg['id'])}\b", line)]
+        if where and str(msg.get("req")) not in where:  # shown by requirements, but tied to another one
+            errs.append(f"message-link: {msg['id']} names {msg.get('req')}, but the requirements that show it are "
+                        f"{', '.join(where)} — tie the message to one of them (a link left stale when requirements "
+                        f"were split or renumbered)")
+        if not pm.blank(msg.get("text")):
+            continue
+        if waits(msg, msg["id"], "user-visible"):
+            if oq_blocks.get(msg["open_question"]) is not True:
+                errs.append(f"unsettled-message: {msg['id']} waits on {msg['open_question']}, which does not block; "
+                            f"what a person is told is the PM's, so its open question blocks (blocking: true)")
+        else:
+            bad(f"message {msg['id']} needs text (what happened and what to do next: the words, or the wording "
+                f"rule), or, on a candidate, the blocking user-visible open question readiness asks")
+
     def owned_item(item: dict, key: str, label: str, missing_code: str) -> None:
+        if waits(item, label, ITEM_KIND[key]):
+            return
         did = item.get("decision")
         if did not in declared["decisions"]:
             errs.append(f"{missing_code}: {label} has no decision")
@@ -288,7 +605,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         if pm.blank(u.get("input")) or pm.blank(u.get("used_where")):
             bad(f"untrusted_input {u.get('input')!r} needs input and used_where")
         check_vocab(u.get("handling"), "input_handling", f"untrusted_input {u.get('input')!r} handling")
-        if u.get("decision") not in declared["decisions"]:
+        if not waits(u, f"untrusted_input {u.get('input')!r}", None) and u.get("decision") not in declared["decisions"]:
             errs.append(f"input-undecided: {u.get('input')!r} has no decision")
     for a in get(m, "adjacent", list):
         eff = a.get("effect") if isinstance(a, dict) else None
@@ -298,6 +615,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         if not isinstance(e, dict):
             errs.append(f"exposure-undecided: {e!r} has no decision")
             continue
+        check_vocab(e.get("audience"), "exposure_audience", f"exposures {e.get('what')!r} audience")
+        check_vocab(e.get("basis"), "data_basis", f"exposures {e.get('what')!r} basis")
         owned_item(e, "exposures", f"exposure {e.get('what')!r}", "exposure-undecided")
 
     ch = get(m, "challenge", dict)
@@ -308,7 +627,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         errs.append(f"missing-supersedes: manifest {m.get('supersedes')!r} vs frontmatter {fm.get('supersedes')!r}")
     sup = pm.scalar(m.get("supersedes"))
     if sup is not None and not (isinstance(sup, str) and pm.item_id_ok(sup)):
-        pm.judged("bad-supersedes", fm, errs, f"bad-supersedes: {sup!r} is not an item id; name the superseded PRD "
+        errs.append(f"bad-supersedes: {sup!r} is not an item id; name the superseded PRD "
                   f"by its item id (the file stem in docs/prd/, e.g. INIT-SHOP-011), never a path")
     lines = [l for l in secs.get("summary", "").splitlines() if l.strip()]
     if len(lines) > 10:
@@ -317,6 +636,16 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     promote = m.get("promote")
     if is_live:
         errs += check_promote(path, own, promote)
+        rv = m.get("review")
+        if rv is not None and not (isinstance(rv, dict) and isinstance(rv.get("cycle"), int)
+                                   and rv.get("status") in pm.vocab("packet_status")
+                                   and isinstance(rv.get("comments", []), list)
+                                   and isinstance(rv.get("entries"), list) and all(
+                                       isinstance(x, dict) and pm.REVIEW_FROM.match(str(x.get("from", "")))
+                                       and not pm.blank(x.get("q")) and not pm.blank(x.get("answer"))
+                                       for x in rv["entries"])):
+            errs.append("bad-review: review is {cycle, status, entries: [{q, from: review <check> <ref>, answer, "
+                        "declared_by}], comments: [...]} — the owner's review as the packet recorded it")
     elif promote is not None:
         bad("a candidate has no promote block")
 
@@ -343,12 +672,110 @@ def check_promote(path: Path, own: str, promote) -> list[str]:
     if pdec is None:
         errs.append("promote-unasked: readiness recorded no promote_decision; ask the promote question first")
         return errs
+    lm = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
+    reviewed = {str(x.get("from")) for x in ((lm.get("review") or {}).get("entries") or []) if isinstance(x, dict)}
     for key, want in (("q", pdec.get("q")), ("chosen_n", pdec.get("chosen_n")), ("why", pdec.get("why")),
                       ("readiness_recommended", r.get("n"))):
+        if key == "why" and f"review reason-not-given {pdec.get('q')}" in reviewed and not pm.blank(promote.get(key)):
+            continue  # the owner's review replaced a reason that was only a letter (gates.prd.review)
         if promote.get(key) != want:
             errs.append(f"promote-mismatch: promote.{key} {promote.get(key)!r} is not readiness's {want!r}")
     if (promote.get("answers") or []) != (pdec.get("answers") or []):
         errs.append("promote-mismatch: promote.answers differ from the PM's recorded answers")
+    if promote.get("rival") != pdec.get("rival"):  # the refused rival stays on the live PRD, with the PM's reason
+        errs.append(f"promote-mismatch: promote.rival {promote.get('rival')!r} is not readiness's {pdec.get('rival')!r}")
+    errs += folds_applied(path, rm)
+    return errs
+
+
+def answers_carried(path: Path, m: dict) -> list[str]:
+    """A rival does the same job: what an earlier candidate settled holds for it unless its shape changes it.
+    Each closed assumption stays closed, each readiness decision is carried — or `reopens` names it by its id
+    (ASM-nn, or the decision's id: question labels repeat across logs) with what this shape changes, and the
+    shape changes it (the decision replaced, the assumption open); then readiness asks only that."""
+    cand = m.get("candidate")
+    if not isinstance(cand, int) or cand < 2:
+        return []
+    if m.get("reopens") is not None and not isinstance(m.get("reopens"), list):
+        return ["bad-manifest: reopens must be a list"]
+    errs, reopened = [], {}
+    for r in m.get("reopens") or []:
+        if not (isinstance(r, dict) and isinstance(r.get("ref"), str) and not pm.blank(r.get("why"))):
+            errs.append("bad-manifest: reopens[] is {ref: ASM-nn or a decision id, why: what this shape changes}")
+            continue
+        reopened[r["ref"]] = r
+    asm = {a.get("id"): a for a in m.get("assumptions") or [] if isinstance(a, dict)}
+    dec = {d.get("id"): d for d in m.get("decisions") or [] if isinstance(d, dict)}
+    have_q = {d.get("q") for d in dec.values() if d.get("source_stage") == "readiness"}
+    settled: dict[str, str] = {}                 # id -> what an earlier candidate settled
+    decided_items: dict[str, set[str]] = {}       # decision id -> the items it decided there (exposures, flows…)
+
+    def items(doc: dict, ids: set) -> set[str]:
+        import json
+        return {json.dumps({k: v for k, v in i.items() if k != "decision"}, sort_keys=True)
+                for key in (*ITEM_KIND, "untrusted_input") for i in doc.get(key) or []
+                if isinstance(i, dict) and i.get("decision") in ids}
+    for k in range(1, cand):
+        earlier = path.with_name(f"{k}.md")
+        em = pm.manifest(earlier.read_text(encoding="utf-8"))[0] if earlier.is_file() else None
+        for did in reopened:
+            decided_items.setdefault(did, set()).update(items(em or {}, {did}))
+        for a in (em or {}).get("assumptions") or []:
+            if not isinstance(a, dict) or a.get("status") in (None, "open"):
+                continue
+            settled.setdefault(a.get("id"), f"{a.get('status')} on candidate {k}")
+            mine = asm.get(a.get("id"))
+            if a.get("id") not in reopened and mine is not None and mine.get("status") == "open":
+                errs.append(f"uncarried-answer: {a.get('id')} is {a.get('status')} on candidate {k} but open "
+                            f"here — carry its status, evidence and note (the job is the same), or name it in "
+                            f"reopens with what this shape changes")
+        for d in (em or {}).get("decisions") or []:
+            if not isinstance(d, dict) or d.get("replaced_by"):
+                continue
+            settled.setdefault(d.get("id"), f"{d.get('source_stage')} {d.get('q') or ''} on candidate {k}".strip())
+            q = d.get("q") if d.get("source_stage") == "readiness" else None
+            if q and q not in have_q and d.get("id") not in reopened:
+                errs.append(f"uncarried-answer: {d.get('id')} (readiness {q}) was answered for candidate {k} but "
+                            f"this candidate has no decision for it — carry it (source_stage readiness, q {q}), or "
+                            f"name {d.get('id')} in reopens with what this shape changes")
+    for ref in reopened:
+        if ref not in settled:
+            errs.append(f"bad-reopen: {ref} names nothing an earlier candidate settled — reopen a closed assumption "
+                        f"(ASM-nn) or a decision by its id")
+        elif ref in asm and asm[ref].get("status") != "open":
+            errs.append(f"bad-reopen: {ref} is reopened but {asm[ref].get('status')} here — a reopened assumption "
+                        f"is open, to be asked again")
+        elif ref in dec and not dec[ref].get("replaced_by"):
+            errs.append(f"bad-reopen: {ref} is reopened but this candidate keeps it — the shape replaces a "
+                        f"reopened decision (replaced_by its new one), or it is carried, not reopened")
+        elif decided_items.get(ref) and items(m, {ref, (dec.get(ref) or {}).get("replaced_by")}) <= decided_items[ref]:
+            errs.append(f"bad-reopen: {ref} decided items this shape keeps unchanged or drops — dropping an item "
+                        f"does not reopen the decision on the rest; carry {ref} for what remains, and reopen only "
+                        f"for an item added or changed")
+    return sorted(set(errs))
+
+
+def folds_applied(path: Path, rm: dict) -> list[str]:
+    """Promote applied each of the judge's folds: its decision, its targets, its open questions closed."""
+    m, _ = pm.manifest(path.read_text(encoding="utf-8"))
+    m = m or {}
+    have = {x.get("id") if isinstance(x, dict) else x for k in pm.ID_KINDS.values()
+            for x in ((m.get("ids") or {}).get(k) or []) + (m.get(k) if isinstance(m.get(k), list) else [])}
+    decided = {d.get("q") for d in m.get("decisions") or [] if isinstance(d, dict)
+               and d.get("source_stage") == "readiness"}
+    still_open = {a.get("id") for a in m.get("assumptions") or [] if isinstance(a, dict) and a.get("status") == "open"} \
+        | {o.get("id") for o in (m.get("ids") or {}).get("open_questions") or [] if isinstance(o, dict)}
+    errs = []
+    for f in rm.get("folds") or []:
+        if not isinstance(f, dict):
+            continue
+        q = f.get("q")
+        miss = ([f"no decision (source_stage readiness, q {q})"] if q not in decided else []) + \
+               [f"{t} is not defined" for t in f.get("targets") or [] if t not in have] + \
+               [f"{o} is still open" for o in f.get("closes") or [] if o in still_open]
+        if miss:
+            errs.append(f"fold-unapplied: readiness folded {q} ({f.get('change')}), but the live PRD has "
+                        f"{'; '.join(miss)} — apply the fold as recorded")
     return errs
 
 

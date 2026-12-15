@@ -36,6 +36,10 @@ stop:
 ```
 ````
 
+A stop ends the step's claim: release it in the same run
+(`python3 prayog-skills/scripts/claim.py <step> {id} --release`) — the step is
+no longer in progress, and whoever resumes it claims it again.
+
 ## Who is mentioned
 
 | Stop | Team |

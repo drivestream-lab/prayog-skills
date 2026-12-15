@@ -11,7 +11,7 @@ disable-model-invocation: true
 
 > **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
 
-Human-walker equivalent of Gateflow `ForgeClient` **open/update a ready PR**
+Opens or updates a **ready pull request**
 (`forge.action: open_pr`, pin `draft: false`). This hop **asks the
 gate**. Looking at papers happens on the branch before you run this skill.
 
@@ -28,14 +28,23 @@ gate**. Looking at papers happens on the branch before you run this skill.
    (reviewable). Pin `draft: false`. Do not open a draft. This hop is the
    ask; there is no second GitHub conversion step.
 4. Apply only projection labels from policy. **Never** apply `*-lgtm`.
-5. When **you** (human) run this skill: explicit user confirmation before
-   mutate (chat yes / UI). Content skill recommendation is not authorization
-   by itself. When the pin sets `authorization: automated` on the matching
-   `external-action` (for example `spec-pr-action`), **Gateflow
-   ForgeClient** may open/update the ready PR without interactive STOP —
-   that path does not invoke this skill. This skill remains human-confirm.
+5. **Who authorizes** is the lane's driver (`autonomy.authorize` in the
+   repo's `.github/prayog/policy.json`, else the contract): `human` — a
+   person confirms before the pull request is opened or updated (chat yes /
+   UI); a content skill's recommendation is not that confirmation. `agent` —
+   the agent running the lane opens or updates it without asking. Either
+   way the pull request stays ready and unsigned: signing is `/sign-gate`.
 6. Tool-neutral Forge tooling (`gh`, REST, …) — examples only.
 7. Check the item's `hold` label at the start and again before opening or updating the pull request; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
+8. **Hold, don't kill.** The person (or agent) authorizing the pull request
+   may decline it for a reason the papers can fix: record the hold —
+   `python3 prayog-skills/scripts/send_back.py <gate> {id} --at pr --reason
+   "<why>" [--finding "<row: what fails>"]` (plus `--contract`, `--task` or
+   `--wave` for an instance) — commit it, and stop. The work goes back to
+   the producer of the papers (the step's `revise` outcome); the frontier
+   shows `/<producer> — revise: held at the pull request`, then the review
+   again, then this step. A hold counts against the lane's review loop.
+   `failed` (stop the item) is never a hold.
 
 ## Inputs
 
@@ -51,7 +60,9 @@ gate**. Looking at papers happens on the branch before you run this skill.
 
 ## Process
 
-1. Validate `handoff.forge` against pin `requires` and label policy.
+1. Validate `handoff.forge` against pin `requires` and label policy. Ask
+   for the authorization: open, **hold** (NON-NEGOTIABLE 8: the reason goes
+   in the send-back record) or stop the item.
 2. Ensure branch exists / matches readiness (without inventing policy).
    For `task-pr-action`, `closeout-pr-action` and `integrate-pr-action`,
    require `head_ref` and `base_ref` from the handoff: the task branch
@@ -67,6 +78,12 @@ gate**. Looking at papers happens on the branch before you run this skill.
    unprotected: the drop and any merge of the integration branch are its
    opener's (or its agent's) commits, and it must keep containing the tip of
    `feature/{id}` (`gates.integrate.contains`).
+   **Every other pull request** (PRD, spec, solution, contract, plan): its
+   branches are the contract's, never typed in a manifest — `check.py <step>`
+   prints them (`Forge: <head> → <base>`; `forge_refs` in `--json`): the
+   lane's branch (`{kind}/{id}-{lane}`, a contract's
+   `{kind}/{id}-contract-{contract}`, the work branch `{kind}/{id}`) into the
+   programme's integration branch.
 3. Create or update a **ready PR** (title, body from the live artifact).
 4. Apply `apply_labels`; remove `remove_labels` / obsolete projection labels
    per pin. Apply `revise_labels` (`prd/revised`, `spec/revised`,

@@ -1,4 +1,4 @@
-# Evals (Phase 4)
+# Evals
 
 Measures whether a lane's skills behave the same across models and runtimes,
 following [references/prompt-architecture.md](../references/prompt-architecture.md).
@@ -21,7 +21,7 @@ Start: the PM lane. Harness: `scripts/eval/` (stdlib only).
 |---|---|
 | `workspace/` | A throwaway meta repo the harness copies per run; skills are mounted as launchpad mounts them (symlinks), plus `prayog-skills/` |
 | `cases/pm/*.json` | A brief, the skill, the expected must-ask kinds, the simulated PM policy, and the file that marks the run done |
-| `planted/*.json` | Judge-only defects applied to `planted/base/` (each must stay lint-clean) |
+| `planted/*.json` | Judge-only defects applied to `planted/base/` (each must stay lint-clean), plus `clean-control.json`: the base unchanged, which a fair judge hands over (`"control": true`); a spec's `overlay` (under `planted/overlays/`) adds earlier papers — `owner-decision-by-policy` plants an owner decision answered by policy, which the judge must hand the owner in the decision packet (`owner-decides`) rather than carry to the gate |
 | `planted/spec/*.json` | Spec-lane judge-only defects (`"lane": "spec"`) applied to `planted/spec/base/` (a meta clone and a service repo); each must keep spec_lint and tests_lint clean; the judge is `/review-spec` |
 
 ## Commands
@@ -53,7 +53,12 @@ workspace the run left.
 - **Simulated PM.** Answers by policy (`recommend`, or `scripted` answers per
   question), so runs are comparable; human walks remain the qualitative check.
 - **No picker on any runtime.** Questions are asked and answered in chat;
-  a question tool call is `picker-call`.
+  a question tool call is `picker-call` — Cursor's `AskQuestion` and Claude
+  Code's `AskUserQuestion` alike (`tests/fixtures/traces/`, one chat and one
+  picker transcript per runtime). The chat transcripts carry the one documented
+  question body (`references/question-message.md` § Body), which
+  `tests/test_ask.py` also runs through `ask.py record` (#185): one example, one
+  parser, both runtimes.
 - **Fresh context.** Each planted run starts a new session, so the judge never
   shares the author's context.
 - Live runs use the runtime's CLI (`claude`, `cursor-agent`) and its account.

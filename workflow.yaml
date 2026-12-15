@@ -28,6 +28,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: write-outline
       - block: step
         skill: write-outline
@@ -46,15 +47,80 @@ kinds:
         skill: run-readiness
         role: product-manager
         answers: product-manager
-        produces: [readiness-report, question-log]
+        produces: [readiness-report, question-log, decision-packet]
         next: prd
       - block: gate
         id: prd
+        next: design
+      # the design fork — ux (provisioned, off) beside solution; both join before contracts
+      - block: fork
+        id: design
+        join: all
+        next: contracts
+        branches:
+          - lane: ux
+            when: lanes.ux.enabled
+            body:
+              - block: step
+                skill: design-ux
+                role: product-manager
+                produces: [ux]
+                next: review-ux
+              - block: review
+                skill: review-ux
+                role: product-manager
+                next: ux
+              - block: gate
+                id: ux
+          - lane: solution
+            when: catalog.services_gt_1
+            body:
+              - block: review
+                skill: map-impact
+                role: tech-lead
+                produces: [impact, impact-questions]
+                next: write-solution
+              - block: step
+                skill: write-solution
+                role: tech-lead
+                produces: [solution, solution-questions]
+                next: review-solution
+              - block: review
+                skill: review-solution
+                role: tech-lead
+                produces: [solution-review]
+                next: solution
+              - block: gate
+                id: solution
+      # one contract lane per contract the solution names, in its provider repo
+      - block: parallel
+        id: contracts
+        lane: contract
+        of: contract
+        from: solution.contracts
+        when: solution.has_contracts
         next: per-repo
+        body:
+          - block: step
+            skill: write-contract
+            role: tech-lead
+            produces: [contract, contract-questions]
+            next: review-contract
+          - block: review
+            skill: review-contract
+            role: tech-lead
+            produces: [contract-review]
+            next: contract
+          - block: gate
+            id: contract
+      # the spec lane in every impacted repo; each waits only for its own contracts
       - block: parallel
         id: per-repo
         of: repo
-        next: release
+        from: impact.in
+        join: incremental
+        needs: { each: contracts, match: [provider, consumers] }
+        next: plan-build
         body:
           - block: review
             skill: ground-prd
@@ -78,7 +144,30 @@ kinds:
             next: spec
           - block: gate
             id: spec
-            next: wave-loop
+      # the cross-repo plan, re-run as more specs land
+      - block: step
+        skill: plan-build
+        role: tech-lead
+        produces: [plan, plan-questions]
+        covers: per-repo
+        when: catalog.services_gt_1
+        next: review-plan
+      - block: review
+        skill: review-plan
+        role: tech-lead
+        produces: [plan-review]
+        when: catalog.services_gt_1
+        next: plan
+      - block: gate
+        id: plan
+        when: catalog.services_gt_1
+        next: build
+      - block: parallel
+        id: build
+        of: repo
+        from: impact.in
+        next: release
+        body:
           - block: loop
             id: wave-loop
             of: wave
@@ -97,6 +186,7 @@ kinds:
                   - block: review
                     skill: review-change
                     role: code-reviewer
+                    produces: [change-review]
                     next: task
                   - block: gate
                     id: task
@@ -104,6 +194,11 @@ kinds:
                 skill: close-wave
                 role: tech-lead
                 produces: [closeout]
+                next: review-wave
+              - block: review
+                skill: review-wave
+                role: tech-lead
+                produces: [wave-review]
                 next: wave
               - block: gate
                 id: wave
@@ -123,6 +218,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: ground-prd
       - block: review
         skill: ground-prd
@@ -165,6 +261,7 @@ kinds:
               - block: review
                 skill: review-change
                 role: code-reviewer
+                produces: [change-review]
                 next: task
               - block: gate
                 id: task
@@ -172,6 +269,11 @@ kinds:
             skill: close-wave
             role: tech-lead
             produces: [closeout]
+            next: review-wave
+          - block: review
+            skill: review-wave
+            role: tech-lead
+            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -186,6 +288,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: ground-prd
       - block: review
         skill: ground-prd
@@ -228,6 +331,7 @@ kinds:
               - block: review
                 skill: review-change
                 role: code-reviewer
+                produces: [change-review]
                 next: task
               - block: gate
                 id: task
@@ -235,6 +339,11 @@ kinds:
             skill: close-wave
             role: tech-lead
             produces: [closeout]
+            next: review-wave
+          - block: review
+            skill: review-wave
+            role: tech-lead
+            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -249,6 +358,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: wave-loop
       - block: loop
         id: wave-loop
@@ -268,6 +378,7 @@ kinds:
               - block: review
                 skill: review-change
                 role: code-reviewer
+                produces: [change-review]
                 next: task
               - block: gate
                 id: task
@@ -275,6 +386,11 @@ kinds:
             skill: close-wave
             role: tech-lead
             produces: [closeout]
+            next: review-wave
+          - block: review
+            skill: review-wave
+            role: tech-lead
+            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -298,6 +414,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: spike-record
       - block: gate
         id: spike-record
@@ -310,6 +427,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: write-tests
       - block: step
         skill: write-tests
@@ -334,6 +452,7 @@ kinds:
               - block: review
                 skill: review-change
                 role: code-reviewer
+                produces: [change-review]
                 next: task
               - block: gate
                 id: task
@@ -341,6 +460,11 @@ kinds:
             skill: close-wave
             role: tech-lead
             produces: [closeout]
+            next: review-wave
+          - block: review
+            skill: review-wave
+            role: tech-lead
+            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -355,6 +479,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: rollout
       - block: gate
         id: rollout
@@ -367,6 +492,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: ground-prd
       - block: review
         skill: ground-prd
@@ -409,6 +535,7 @@ kinds:
               - block: review
                 skill: review-change
                 role: code-reviewer
+                produces: [change-review]
                 next: task
               - block: gate
                 id: task
@@ -416,6 +543,11 @@ kinds:
             skill: close-wave
             role: tech-lead
             produces: [closeout]
+            next: review-wave
+          - block: review
+            skill: review-wave
+            role: tech-lead
+            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -430,6 +562,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: ground-prd
       - block: review
         skill: ground-prd
@@ -472,6 +605,7 @@ kinds:
               - block: review
                 skill: review-change
                 role: code-reviewer
+                produces: [change-review]
                 next: task
               - block: gate
                 id: task
@@ -479,6 +613,11 @@ kinds:
             skill: close-wave
             role: tech-lead
             produces: [closeout]
+            next: review-wave
+          - block: review
+            skill: review-wave
+            role: tech-lead
+            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -488,393 +627,3 @@ kinds:
       - block: stop
         id: stop
         reason: deprecation-complete
-
-nodes:
-  triage-item:
-    type: skill
-    lane: ops
-    profile: meta-pm
-    dispatch: manual
-    forge:
-      commit_workspace: required
-      sync_board: required
-    outcomes:
-      pass: stop
-      failed: stop
-
-  # Gate nodes name only their outcomes and forge policy; every rule of a
-  # gate (decider, merge, signs, script, enforcement) is in the contract's
-  # `gates`, and the lock carries the two merged.
-  spike-record:
-    type: gate
-    outcomes:
-      pass: stop
-      skipped: stop
-
-  harness:
-    type: gate
-    outcomes:
-      pass: stop
-      failed: stop
-
-  rollout:
-    type: gate
-    outcomes:
-      pass: stop
-      failed: stop
-
-  write-outline:
-    type: skill
-    validator: outline_lint.py   # check: scripts/check.py write-outline <id>
-    handoff_from: outline   # the artifact whose manifest carries this step's handoff
-    lane: pm
-    profile: meta-pm
-    dispatch: manual
-    forge:
-      commit_workspace: required
-    produces: [outline]
-    outcomes:
-      pass: outline
-      needs-input: stop
-      failed: stop
-
-  outline:
-    type: gate
-    outcomes:
-      pass: write-prd
-      skipped: write-prd
-
-  write-prd:
-    type: skill
-    validator: prd_lint.py   # check: scripts/check.py write-prd <id>
-    handoff_from: { pass: prd-candidate, findings: prd-candidate, promoted: prd }   # the artifact whose manifest carries this step's handoff
-    lane: pm
-    profile: meta-pm
-    dispatch: manual
-    forge:
-      commit_workspace: required
-    produces: [prd-candidate, prd]
-    outcomes:
-      pass: run-readiness
-      promoted: prd-pr-action
-      findings: write-prd
-      failed: stop
-
-  run-readiness:
-    type: skill
-    validator: readiness_lint.py   # check: scripts/check.py run-readiness <id>
-    handoff_from: readiness-report   # the artifact whose manifest carries this step's handoff
-    lane: pm
-    profile: meta-pm
-    dispatch: manual
-    forge:
-      commit_workspace: required
-    produces: [readiness-report, question-log]
-    loop: { max-rounds: 5, on-exhausted: escalate, kind: prd-escalation }
-    outcomes:
-      pass: write-prd
-      findings: write-prd
-      needs-input: run-readiness
-      reshape: write-outline
-      failed: stop
-
-  prd-pr-action:
-    type: external-action
-    owner: product
-    provider: github
-    authorization: explicit
-    forge:
-      action: open_pr
-      draft: false
-      revise_labels: [prd/revised]   # only when the PR already exists (an update after review), never on the first open
-      requires: [title]
-    outcomes:
-      pass: prd
-      failed: stop
-
-  prd:
-    type: gate   # check: scripts/check.py prd <id> (with walk_check)
-    forge:
-      sync_board: required
-    outcomes:
-      pass: ground-prd
-      failed: stop
-
-  ground-prd:
-    type: skill
-    validator: ground_lint.py   # check: scripts/check.py ground-prd <id>
-    handoff_from: grounding-report   # the artifact whose manifest carries this step's handoff
-    lane: spec
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: required
-    # grounding-prd when the prd gate is on the item's kind path, else
-    # grounding-intake (the triaged intake issue; gates.spec.upstream_else)
-    produces: [grounding-report, grounding-questions, grounding-prd, grounding-intake]
-    outcomes:
-      pass: write-spec
-      out: stop
-      needs-input: ground-prd
-      findings: write-prd
-      failed: stop
-
-  write-spec:
-    type: skill
-    validator: spec_lint.py   # check: scripts/check.py write-spec <id>
-    handoff_from: spec   # the artifact whose manifest carries this step's handoff
-    lane: spec
-    profile: app
-    dispatch: orchestrated
-    forge:
-      commit_workspace: required
-    produces: [spec, work-manifest, spec-questions, adr]
-    outcomes:
-      pass: write-tests
-      failed: stop
-
-  write-tests:
-    type: skill
-    validator: tests_lint.py   # check: scripts/check.py write-tests <id>
-    handoff_from: test-cases   # the artifact whose manifest carries this step's handoff
-    lane: spec
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: required
-    produces: [test-cases]
-    outcomes:
-      pass: review-spec
-      failed: stop
-
-  review-spec:
-    type: skill
-    validator: review_lint.py   # check: scripts/check.py review-spec <id>
-    handoff_from: spec-review   # the artifact whose manifest carries this step's handoff
-    lane: spec
-    profile: app
-    dispatch: manual
-    produces: [spec-review]
-    forge:
-      commit_workspace: optional
-    loop: { max-rounds: 5, on-exhausted: escalate, kind: spec-escalation }
-    outcomes:
-      pass: spec-pr-action
-      findings: write-spec
-      product: write-prd
-      failed: stop
-
-  spec-pr-action:
-    type: external-action
-    owner: engineering
-    provider: github
-    authorization: automated
-    forge:
-      action: open_pr
-      draft: false
-      revise_labels: [spec/revised]   # only when the PR already exists (an update after review), never on the first open
-      requires: [title]
-    outcomes:
-      pass: spec
-      failed: stop
-
-  spec:
-    type: gate   # check: scripts/check.py spec <id> (with walk_check)
-    forge:
-      sync_board: required
-    outcomes:
-      pass: build-task
-      failed: stop
-
-  # build lane: one task on its task branch `{kind}/{id}-{task}`. On a
-  # shortcut kind flow the task's closeout is written on the task branch
-  # before its pull request opens, and that one pull request carries the task
-  # and integrate gates.
-  build-task:
-    type: skill
-    validator: task_lint.py   # check: scripts/check.py build-task <id>
-    handoff_from: task-record   # the artifact whose manifest carries this step's handoff
-    lane: build
-    profile: app
-    dispatch: orchestrated
-    forge:
-      commit_workspace: required
-    produces: [code-change, tests, task-record]
-    outcomes:
-      pass: task-pr-action
-      shortcut: close-wave
-      needs-input: build-task
-      failed: stop
-
-  task-pr-action:
-    type: external-action
-    owner: engineering
-    provider: github
-    authorization: automated
-    forge:
-      sync_board: required
-      action: open_pr
-      draft: false
-      requires: [title, head_ref, base_ref]
-    outcomes:
-      pass: review-change
-      failed: stop
-
-  # helper: guides a reviewer (person or agent) through the task PR; the
-  # GitHub review is the record
-  review-change:
-    type: skill
-    lane: build
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: optional
-    outcomes:
-      pass: task
-      findings: build-task
-      failed: stop
-
-  task:
-    type: gate   # policy-review at the repo's task gate level
-    forge:
-      sync_board: required
-    outcomes:
-      pass: build-task
-      wave-done: close-wave
-      shortcut: integrate
-      findings: build-task
-      failed: stop
-
-  # integrate lane
-  close-wave:
-    type: skill
-    validator: closeout_lint.py   # check: scripts/check.py close-wave <id>
-    handoff_from: closeout   # the artifact whose manifest carries this step's handoff
-    lane: integrate
-    profile: app
-    dispatch: orchestrated
-    forge:
-      commit_workspace: required
-    produces: [closeout]
-    outcomes:
-      pass: closeout-pr-action
-      shortcut: task-pr-action
-      failed: stop
-
-  closeout-pr-action:
-    type: external-action
-    owner: engineering
-    provider: github
-    authorization: automated
-    forge:
-      action: open_pr
-      draft: false
-      revise_labels: [wave/revised]   # only when the PR already exists (an update after review), never on the first open
-      requires: [title, head_ref, base_ref]
-    outcomes:
-      pass: wave
-      failed: stop
-
-  # passes on the closeout merge (wave_signoff none), on wave/accepted
-  # (label) or on the wave gate's sign (gate)
-  wave:
-    type: gate
-    forge:
-      sync_board: required
-    outcomes:
-      pass: build-task
-      last-wave: integrate-pr-action
-      findings: build-task
-      failed: stop
-
-  # the integrate pull request: the integrate branch `{kind}/{id}-integrate`,
-  # cut from the tip of feature/{id}, into the integration branch (the
-  # feature branch never merges into it itself; contract branches)
-  integrate-pr-action:
-    type: external-action
-    owner: engineering
-    provider: github
-    authorization: automated
-    forge:
-      action: open_pr
-      draft: false
-      revise_labels: [integrate/revised]   # only when the PR already exists (an update after review), never on the first open
-      requires: [title, head_ref, base_ref]
-    outcomes:
-      pass: integrate
-      failed: stop
-
-  integrate:
-    type: gate   # check: scripts/check.py integrate <id>
-    forge:
-      sync_board: required
-    outcomes:
-      pass: release
-      findings: build-task
-      failed: stop
-
-  release:
-    type: gate
-    forge:
-      sync_board: required
-    outcomes:
-      pass: closure
-      failed: stop
-
-  closure:
-    type: gate
-    forge:
-      sync_board: required
-    outcomes:
-      pass: stop
-      failed: stop
-
-  sign-gate:
-    type: skill
-    lane: ops
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: optional
-    produces: [decision]
-    outcomes:
-      pass: check-stale
-      failed: stop
-
-  check-stale:
-    type: skill
-    lane: ops
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: optional
-    outcomes:
-      pass: stop
-      failed: stop
-
-  eval-skill:
-    type: skill
-    lane: ops
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: optional
-    outcomes:
-      pass: stop
-      failed: stop
-
-  review-learnings:
-    type: skill
-    lane: ops
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: optional
-    outcomes:
-      pass: stop
-      failed: stop
-
-
-  stop:
-    type: stop
-    reason: recorded

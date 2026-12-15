@@ -11,7 +11,7 @@ justified no-op case (policy `optional`, clean tree).
 |-------|-------|
 | Content stage handoff consumed | `{stage}` / `outcome: {outcome}` |
 | `forge.commit_workspace` policy | disabled / optional / required |
-| Published | yes / no — justified no-op (clean tree, policy `optional`) |
+| Published | yes — pushed to the bound head / no — committed locally (the repo has no remote) / no — justified no-op (clean tree, policy `optional`) |
 | Head ref | {branch} |
 | Commit SHA | {sha or N/A} |
 | Paths included | {list or N/A} |

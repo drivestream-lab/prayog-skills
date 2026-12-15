@@ -1,4 +1,4 @@
-# Android / Kotlin SDD harness — layout defaults for development skills.
+# Android / Kotlin SDD harness — the repo's layout and the skills it mounts.
 # launchpad apply-harness copies this to .harness/profile.yaml in consumer app repos.
 
 profile: android-kotlin
@@ -12,8 +12,6 @@ layout:
   adr_dir: docs/specification/adr
   reports_dir: docs/specification/reports
   tests_readme: tests/README.md
-  source_roots:
-    - app/src/
   unit_tests_dir: tests/unit
   live_verify_dir: tests/verify
   fixtures_dir: tests/fixtures
@@ -26,7 +24,7 @@ reports:
 as_built:
   harness_section: "## Testing harness"
 
-development_skills:
+skills:   # every skill this repo mounts; each skill's lane is the contract's
   - ground-prd
   - write-spec
   - write-tests
@@ -35,13 +33,14 @@ development_skills:
   - build-task
   - review-change
   - close-wave
+  - review-wave
   - sign-gate
   - check-stale
-  - eval-skill
   - review-learnings
   - setup-required-checks
-
-forge_skills:
+  - write-contract
+  - review-contract
+  - correct-course
   - commit-workspace
   - open-pr
   - sync-board

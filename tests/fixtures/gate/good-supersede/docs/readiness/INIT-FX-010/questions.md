@@ -1,14 +1,19 @@
 # Questions
 
-## Q1 of 1 — Waiting
+## Q1 — Waiting · round 1, 1 of 1
 
 - question: q
 - scenario: s
 - example: e
 - recommendation: B — a visible bound beats none
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
-  - A: none. Pros: p. Cons: c.
-  - B: 10 s. Pros: p. Cons: c.
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | none | p | c |
+| **B** | 10 s | p | c |
+
 - raiser: product-manager
 - blocks: true
 - kind: scope

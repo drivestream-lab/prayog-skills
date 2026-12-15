@@ -1,4 +1,4 @@
-"""Gate receipts (#104): every step checks its upstream gate's receipt; a broken one names the repair.
+"""Gate receipts: every step checks its upstream gate's receipt; a broken one names the repair.
 
 Corner cases (tests/fixtures/receipts/cases.json): merged without a gate, edited after a gate, an admin
 bypass (merged at a head the attestation does not sign), and papers left on the tree. The attestation is
@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import check  # noqa: E402
 import receipt  # noqa: E402
-from test_forge_gate_fixes import fake_gh_run  # noqa: E402
+from support import fake_gh_run  # noqa: E402
 
 FX = ROOT / "tests" / "fixtures"
 ID = "INIT-FX-030"
@@ -31,6 +31,54 @@ POLICY = {"independent": True, "agents": ["agent-bot"],
           "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider", "agent-bot", "builder"],
                              "attesters": ["agent-bot"]},
                     "harness": {"deciders": ["keeper"]}}}
+import prayog_manifest as pm  # noqa: E402
+from test_integrate_lane import Fixture  # noqa: E402
+def run(script: str, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], capture_output=True, text=True)
+import os  # noqa: E402
+import re  # noqa: E402
+import attest  # noqa: E402
+import test_receipts  # noqa: E402
+SHOP_ITEM = "INIT-SHOP-012"
+def selections(query: str) -> dict:
+    """A GraphQL query's selection tree ({field: subtree}), arguments and variables skipped. Raises
+    ValueError on unbalanced braces or parentheses, the way GitHub answers a parse error."""
+    body = re.sub(r"\([^()]*(?:\{[^{}]*\}[^()]*)*\)", "", query)  # (args), including {field: …} objects
+    if "(" in body or ")" in body:
+        raise ValueError("unbalanced parentheses")
+    root: dict = {}
+    stack, last = [root], None
+    for tok in re.findall(r"[{}]|[A-Za-z_][A-Za-z0-9_]*", body):
+        if tok == "{":
+            if last is None:
+                raise ValueError("a selection set without a field")
+            stack[-1][last] = stack[-1].get(last) or {}
+            stack.append(stack[-1][last])
+            last = None
+        elif tok == "}":
+            stack.pop()
+            if not stack:
+                raise ValueError("a closing brace with nothing open")
+            last = None
+        else:
+            stack[-1].setdefault(tok, {})
+            last = tok
+    if len(stack) != 1:
+        raise ValueError(f"{len(stack) - 1} brace(s) left open")
+    return root
+FAKE_GH = '''#!{python}
+import json, re, sys
+q = next(a[6:] for a in sys.argv if a.startswith("query="))
+depth = 0
+for ch in q:
+    depth += {{"{{": 1, "}}": -1}}.get(ch, 0)
+    if depth < 0:
+        break
+if depth != 0:
+    print(json.dumps({{"errors": [{{"message": "Parse error on \\"}}\\" (RCURLY)"}}]}}))
+    sys.exit(1)
+print(open({answer!r}).read())
+'''
 
 
 def review(who: str, body: str, at: str, oid: str, editor: str = "") -> dict:
@@ -43,7 +91,8 @@ def comment(who: str, body: str, at: str, editor: str = "") -> dict:
 
 
 def git(repo: Path, *a: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@t", "-c", "user.name=t", *a],
+                          check=True, capture_output=True, text=True).stdout.strip()
 
 
 class ReceiptTest(unittest.TestCase):
@@ -107,7 +156,7 @@ class ReceiptTest(unittest.TestCase):
 
 
 class AcceptRulesTest(unittest.TestCase):
-    """PB1: the receipt applies policy-gate's accept rules to reviews and comments read together in time
+    """the receipt applies policy-gate's accept rules to reviews and comments read together in time
     order, and takes the latest accepted attestation on the merged head; a repair supersedes the original."""
     signed_package = ReceiptTest.signed_package
 
@@ -131,6 +180,20 @@ class AcceptRulesTest(unittest.TestCase):
             att, ignored = receipt.choose("spec", ID, "initiative", repo, alone)
             out = receipt.check("spec", ID, "initiative", repo, att, alone, ignored)
             self.assertTrue(out[0].startswith("missing-receipt:") and "builder is an author" in out[0], out)
+
+    def test_an_author_signs_only_where_the_programme_allows_self_sign(self) -> None:
+        """governance gate_self_sign (off by default): a one-person team's owner signs the paper they edited."""
+        with tempfile.TemporaryDirectory() as d:
+            repo, text, head = self.signed_package(Path(d), True)
+            alone = self.pr(head, comment("builder", text, "2026-12-01T11:00:00Z"))
+            pol = repo / pm.contract()["policy_json"]["path"]
+            data = json.loads(pol.read_text())
+            att, ignored = receipt.choose("spec", ID, "initiative", repo, alone)
+            self.assertIsNone(att)                       # off: the author's attestation is ignored
+            pol.write_text(json.dumps(dict(data, gate_self_sign=True)))
+            att, ignored = receipt.choose("spec", ID, "initiative", repo, alone)
+            self.assertEqual(att and att["head"], head)  # on: accepted
+            self.assertEqual(receipt.check("spec", ID, "initiative", repo, att, alone, ignored), [])
 
     def test_the_other_accept_rules(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -232,6 +295,113 @@ class PlainApprovalReceiptTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out = receipt.check("spec", ID, "initiative", self.repo(d), None, self.pr("keeper"))
             self.assertTrue(out and out[0].startswith("missing-receipt:"), out)
+
+
+class WaveReceiptNaTest(unittest.TestCase):
+    """"""
+
+    def setUp(self) -> None:
+        self.fx = Fixture("feature")
+        self.addCleanup(self.fx.close)
+
+    def test_no_wave_gate_is_na_not_a_missing_receipt(self) -> None:
+        for setting in ("none", "label"):
+            with self.subTest(wave_signoff=setting):
+                self.fx.policy(wave_signoff=setting)
+                out = run("receipt.py", "wave", SHOP_ITEM, "--repo", str(self.fx.repo))
+                self.assertEqual(out.returncode, 0, out.stdout)
+                self.assertIn(f"N/A   wave receipt for {SHOP_ITEM}: no wave gate (wave_signoff {setting})", out.stdout)
+                self.assertNotIn("missing-receipt", out.stdout)
+                self.assertNotIn("--repair", out.stdout)
+
+    def test_a_wave_gate_still_needs_its_receipt(self) -> None:
+        self.fx.policy(wave_signoff="gate")
+        pr = self.fx.tmp / "pr.json"
+        pr.write_text(json.dumps({"number": 4, "headRefOid": "a" * 40, "headRefName": f"initiative/{SHOP_ITEM}-W1",
+                                  "author": {"login": "builder"}, "commits": [], "reviews": [], "comments": []}))
+        out = run("receipt.py", "wave", SHOP_ITEM, "--repo", str(self.fx.repo), "--pr-json", str(pr))
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("REFUSE  missing-receipt:", out.stdout)
+
+    def test_a_gate_that_is_not_optional_is_never_na(self) -> None:
+        self.assertIsNone(pm.optional_gate_off("integrate", self.fx.repo))
+
+
+class ReceiptQueryTest(unittest.TestCase):
+    """an extra '}' in VIEW_Q made GitHub answer a parse error, so every receipt was missing-receipt."""
+
+    def test_queries_parse_into_the_shape_view_reads(self) -> None:
+        for q in (receipt.VIEW_Q, receipt.LIST_Q, attest.PR_Q):
+            selections(q)
+        pr = selections(receipt.VIEW_Q)["query"]["repository"]["pullRequest"]
+        for field in ("number", "title", "state", "mergedAt", "headRefOid", "headRefName", "author", "commits",
+                      "reviews", "comments"):
+            self.assertIn(field, pr)
+        commit = pr["commits"]["nodes"]["commit"]
+        self.assertEqual(set(commit), {"oid", "parents", "authors", "committer", "signature"})
+        self.assertIn("editor", pr["reviews"]["nodes"])
+        self.assertEqual(set(selections(attest.PR_Q)["query"]["repository"]["pullRequest"]),
+                         {"headRefOid", "isDraft", "author", "commits"})
+        with self.assertRaises(ValueError):  # the shipped bug: one brace too many after committer{…}
+            selections(receipt.VIEW_Q.replace("signature{isValid wasSignedByGitHub}}}}", "signature{isValid wasSignedByGitHub}}}}}"))
+
+    def test_view_through_a_gh_that_parses_the_query(self) -> None:
+        answer = {"data": {"repository": {"pullRequest": {
+            "number": 28, "title": f"integrate: {SHOP_ITEM}", "state": "MERGED", "mergedAt": "2026-12-08T10:00:00Z",
+            "headRefOid": "a" * 40, "headRefName": f"initiative/{SHOP_ITEM}-integrate", "author": {"login": "agent-bot"},
+            "commits": {"nodes": []}, "reviews": {"nodes": []}, "comments": {"nodes": []}}}}}
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            (tmp / "answer.json").write_text(json.dumps(answer))
+            gh = tmp / "bin" / "gh"
+            gh.parent.mkdir()
+            gh.write_text(FAKE_GH.format(python=sys.executable, answer=str(tmp / "answer.json")))
+            gh.chmod(0o755)
+            repo = tmp / "repo"
+            repo.mkdir()
+            subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True)
+            subprocess.run(["git", "-C", str(repo), "remote", "add", "origin",
+                            "https://github.com/acme/shop-api.git"], check=True)
+            env = {"PATH": f"{gh.parent}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0"}
+            with mock.patch.dict(os.environ, env):
+                pr = receipt.view(repo, 28)
+                self.assertEqual((pr["number"], pr["headRefName"]), (28, f"initiative/{SHOP_ITEM}-integrate"))
+                # a parse error is loud, never "no pull request" (that read as missing-receipt everywhere)
+                bad = receipt.VIEW_Q.replace("signature{isValid wasSignedByGitHub}}}}", "signature{isValid wasSignedByGitHub}}}}}")
+                with mock.patch.object(receipt, "VIEW_Q", bad), self.assertRaises(receipt.GraphQLError):
+                    receipt.view(repo, 28)
+                out = subprocess.run([sys.executable, str(ROOT / "scripts" / "receipt.py"), "spec", SHOP_ITEM,
+                                      "--repo", str(repo), "--kind", "initiative", "--pr", "28"],
+                                     capture_output=True, text=True, env=os.environ | env)
+                self.assertNotIn("graphql-error", out.stdout)
+                self.assertIn("missing-receipt", out.stdout)  # read fine; it just carries no spec attestation
+
+
+class SpecReceiptAfterIntegrateTest(unittest.TestCase):
+    """the integrate gate drops the spec package by design (drop-at integrate); the spec receipt
+    does not call that stale while the integrate receipt holds."""
+
+    def test_dropped_by_the_integrate_gate_is_not_stale(self) -> None:
+        helper = test_receipts.ReceiptTest()
+        with tempfile.TemporaryDirectory() as d:
+            repo, text, head = helper.signed_package(Path(d), True)
+            iid = "INIT-FX-030"
+            git(repo, "rm", "-rq", f"docs/spec/{iid}")  # the integrate drop, later on develop
+            git(repo, "commit", "-qm", "integrate drop")
+            pr = {"number": 9, "headRefOid": head, "state": "MERGED", "author": {"login": "builder"},
+                  "commits": [{"authors": [{"login": "builder"}]}],
+                  "reviews": [review("decider", "```yaml\n" + text + "```\n", "2026-12-01T10:00:00Z", head)],
+                  "comments": []}
+            att, ignored = receipt.choose("spec", iid, "initiative", repo, pr)
+            self.assertIsNotNone(att, ignored)
+            with mock.patch.object(receipt, "later_receipt_holds", return_value=True) as later:
+                self.assertEqual(receipt.check("spec", iid, "initiative", repo, att, pr, ignored), [])
+                later.assert_called_once_with("integrate", iid, "initiative", repo)
+            with mock.patch.object(receipt, "later_receipt_holds", return_value=False):
+                refuse = receipt.check("spec", iid, "initiative", repo, att, pr, ignored)
+            self.assertTrue(refuse)
+            self.assertTrue(all(r.startswith("stale-receipt:") and "the integrate gate drops it by design, but no "
+                                "integrate receipt holds" in r for r in refuse), refuse)
 
 
 if __name__ == "__main__":

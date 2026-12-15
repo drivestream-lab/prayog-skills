@@ -54,6 +54,19 @@ Submits picked from a suggestion / all submits; 15% in 30 days (Q3); lands in fx
 ## questions
 Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both. Q3 thresholds → "use your number".
 
+## states
+saved — the last name this device submitted; moved by the visitor's submit (Q9). Lifecycle: create and change in, retire out, dependency lost n/a (Q9).
+
+## budget
+One repo, one wave (Q9).
+
+## assumptions
+Visitors return within 30 days (assumed, from Q9's recommendation).
+
+## scope
+
+Intent: the job above (brief). In scope: SCP-01 the job (brief). Out of scope: anything beyond it.
+
 ## manifest
 ```json
 { not json

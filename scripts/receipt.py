@@ -212,12 +212,10 @@ def digest_problem(att: dict, gate: str, repo: Path) -> str:
     in the local clone, it is an ancestor of the signed head and each digest is the content there."""
     algo = pm.contract()["attestation_digest"]["algorithm"]
     stamp = att.get("stamp") if isinstance(att.get("stamp"), dict) else {}
-    # a field the contract made required later (stamp.since `attestation.<field>`) only warns on an
-    # attestation stamped before it: one with no digest-algorithm was computed with the contract's algorithm
     lacking = pm.missing_fields("attestation", {k: v for k, v in att.items() if v not in (None, "")}, stamp)
     if lacking:
         return f"it lacks {', '.join(lacking)} (records.attestation)"
-    if att.get("digest-algorithm") not in (None, "") and str(att["digest-algorithm"]) != algo:
+    if str(att.get("digest-algorithm")) != algo:
         return f"digest-algorithm {att.get('digest-algorithm')} is not {algo}"
     if not pm.gates()[gate].get("signs"):
         return ""
@@ -259,8 +257,10 @@ def accept_problem(gate: str, kind: str, repo: Path, pol: dict | None, post: dic
     editor = _login(post, "editor")
     if editor and editor != who:
         return f"edited by {editor}"
-    if pol.get("independent", True) and who in attest.authors(pr):
+    if pol.get("independent", True) and who in attest.authors(pr) and not pol.get("gate_self_sign"):
         return f"{who} is an author"
+    if pol.get("independent", True) and attest.unattributed(pr):
+        return "unattributed commits: " + ", ".join(attest.unattributed(pr))
     return digest_problem(att, gate, repo)
 
 
@@ -331,7 +331,8 @@ def approved_by_decider(gate: str, kind: str, repo: Path, pr: dict | None) -> st
         who = _login(rv)
         if rv.get("state") == "APPROVED" and (rv.get("commit") or {}).get("oid") == pr["headRefOid"] \
                 and who in deciders and allowed(pol, "sign", kind, who, gate) \
-                and not (pol.get("independent", True) and who in attest.authors(pr)):
+                and not (pol.get("independent", True) and who in attest.authors(pr)
+                         and not pol.get("gate_self_sign")):
             return who
     return None
 

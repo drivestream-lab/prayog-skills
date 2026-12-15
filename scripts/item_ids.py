@@ -63,11 +63,8 @@ import prayog_manifest as pm  # noqa: E402
 
 def from_governance(path: Path) -> dict:
     """item_ids (merged over the contract formats), programme_code and repo_codes from a governance file."""
-    try:
-        import yaml
-    except ImportError:  # pragma: no cover
-        raise SystemExit("FAIL  PyYAML is required to read --governance")
-    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    import miniyaml
+    raw = miniyaml.load_file(path) or {}
     ids = {"item_ids": pm.id_formats({"item_ids": raw.get("item_ids") or {}})}
     if raw.get("programme_code"):
         ids["programme_code"] = str(raw["programme_code"])

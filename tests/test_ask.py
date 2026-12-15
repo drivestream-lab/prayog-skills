@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ASK = ROOT / "scripts" / "ask.py"
-BODY = """## Q1 of 2 — How the save skips sign-in
+BODY = """## Q1 — How the save skips sign-in · round 1, 1 of 2
 
 How should the service accept a save with no account?
 
@@ -25,6 +25,7 @@ How should the service accept a save with no account?
 
 **Recommendation:** A
 **Why:** one app keeps a single deploy and the rest stays signed
+**Rests on:** the middleware signs every path [observed: contract CTR-01]; one deploy is cheaper to run [assumed]
 **Decision:** scope — the product manager's
 
 Reply **A**, **B**, or your own words. I'll wait.
@@ -65,6 +66,27 @@ class AskTest(unittest.TestCase):
             self.assertIn("missing: answer", run("record", str(log), text=BODY).stdout)
             self.assertFalse(log.exists())
 
+    def test_a_recommendation_names_what_it_rests_on(self) -> None:
+        line = ("**Rests on:** the middleware signs every path [observed: contract CTR-01]; "
+                "one deploy is cheaper to run [assumed]")
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "q" / "questions.md"
+            log.parent.mkdir()
+            gone = run("record", str(log), text=BODY.replace(line + "\n", "") + META.format(answer="A"))
+            self.assertEqual(gone.returncode, 1)
+            self.assertIn("missing: rests-on", gone.stdout)
+            for bad, code in ((line.replace(" [assumed]", ""), "bad-rests-on"),
+                              (line.replace("[assumed]", "[guessed]"), "bad-rests-on"),
+                              (line.replace("[observed: contract CTR-01]", "[observed]"), "say where")):
+                r = run("record", str(log), text=BODY.replace(line, bad) + META.format(answer="A"))
+                self.assertEqual(r.returncode, 1, bad)
+                self.assertIn(code, r.stdout, bad)
+            self.assertFalse(log.exists())
+            ok = run("record", str(log), text=BODY + META.format(answer="A"))
+            self.assertEqual(ok.returncode, 0, ok.stdout)
+            self.assertIn("- rests-on: the middleware signs every path [observed: contract CTR-01]; "
+                          "one deploy is cheaper to run [assumed]", log.read_text(encoding="utf-8"))
+
     def test_a_pause_records_open_and_the_next_run_fills_it(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "q" / "questions.md"
@@ -80,6 +102,21 @@ class AskTest(unittest.TestCase):
             self.assertEqual(text.count("## Q"), 1)
             self.assertIn("- answer: A — one app", text)
 
+    def test_an_open_question_answered_in_place_keeps_its_place_in_the_round(self) -> None:
+        """walk 5b: answering Q1 while Q2 was still open renumbered it '2 of 2'."""
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "q" / "questions.md"
+            log.parent.mkdir()
+            unanswered = META.replace("answer: {answer}\n", "")
+            second = BODY.replace("## Q1 — How the save skips sign-in · round 1, 1 of 2",
+                                  "## Q2 — Second · round 1, 2 of 2").replace(
+                "How should the service accept a save with no account?", "Which deploy carries the save?")
+            self.assertEqual(run("record", str(log), "--open", text=BODY + unanswered).returncode, 0)
+            self.assertEqual(run("record", str(log), "--open", text=second + unanswered).returncode, 0)
+            r = run("record", str(log), text=BODY + META.format(answer="A — one app"))
+            self.assertIn("PASS  answered open Q1", r.stdout)
+            self.assertIn("## Q1 — How the save skips sign-in · round 1, 1 of 2", log.read_text(encoding="utf-8"))
+
     def test_help_prints_usage(self) -> None:
         r = run("record", "--help", text="")
         self.assertEqual(r.returncode, 2)
@@ -90,13 +127,46 @@ class AskTest(unittest.TestCase):
             log = Path(d) / "INIT-X-001" / "questions.md"
             log.parent.mkdir()
             self.assertEqual(run("record", str(log), text=BODY + META.format(answer="A")).returncode, 0)
-            second = BODY.replace("## Q1 of 2 — How the save skips sign-in", "## Q2 of 2 — Second")
+            second = BODY.replace("## Q1 — How the save skips sign-in · round 1, 1 of 2", "## Q2 — Second · round 1, 2 of 2")
             self.assertIn("bad-numbering", run("record", str(log), text=BODY + META.format(answer="A")).stdout)
             r = run("record", str(log), text=second + META.format(answer="B"))
             self.assertEqual(r.returncode, 0, r.stdout)
             text = log.read_text(encoding="utf-8")
-            self.assertIn("## Q2 of 2 — Second", text)
-            self.assertIn("  - A: Add the prefix to the public list. Pros: one app. Cons: the prefix is public.", text)
+            self.assertIn("## Q2 — Second · round 1, 2 of 2", text)  # rc.9: i of k within the round
+            self.assertIn("| **A** | Add the prefix to the public list | one app | the prefix is public |", text)
+
+    def test_a_checkable_fact_is_routed_and_can_be_refuted(self) -> None:
+        """A fact nobody checked (evidence none) goes to whoever can check it, with confirmed and refuted options."""
+        asm = BODY.replace("**Decision:** scope", "**Decision:** assumption")
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            r = run("record", str(log), text=asm + META.format(answer="A").replace(
+                "answer: A", "evidence: none\ncloses: A=confirmed, B=accepted-risk\nanswer: A"))
+            self.assertIn("no-confirm-option: Q1", r.stdout)
+            self.assertIn("unrouted-check: Q1", r.stdout)
+            log.unlink(missing_ok=True)
+            r = run("record", str(log), text=asm + META.format(answer="A").replace(
+                "answer: A", "evidence: none\nasked-to: tech-lead\ncloses: A=confirmed, B=refuted\nchecked-by: tech-lead, src/app/form.py\nanswer: A"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_an_assumption_question_offers_closes_never_keep_it_open(self) -> None:
+        """Each option decides how the assumption closes, with its impact; "keep it open" is not a decision."""
+        asm = BODY.replace("**Decision:** scope", "**Decision:** assumption")
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            r = run("record", str(log), text=asm + META.format(answer="A"))
+            self.assertIn("not-a-close", r.stdout)
+            log.unlink(missing_ok=True)
+            r = run("record", str(log), text=asm + META.format(answer="A").replace(
+                "answer: A", "evidence: assumed\ncloses: A=confirmed, B=keep-open\nanswer: A"))
+            self.assertIn("not-a-close: Q1 option B", r.stdout)
+            log.unlink(missing_ok=True)
+            r = run("record", str(log), text=asm + META.format(answer="A").replace(
+                "answer: A", "evidence: assumed\ncloses: A=confirmed, B=accepted-risk\nchecked-by: tech-lead, src/app/form.py\nanswer: A"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("| the prefix is public | confirmed |", log.read_text(encoding="utf-8"))
 
     def test_kind_must_be_one_the_lane_asks(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -117,9 +187,51 @@ class AskTest(unittest.TestCase):
             log = Path(d) / "q" / "questions.md"
             log.parent.mkdir()
             run("record", str(log), text=BODY + META.format(answer="A"))
-            log.write_text(log.read_text(encoding="utf-8").replace("## Q1 of 2 — How the save skips sign-in", "## Q1"),
+            log.write_text(log.read_text(encoding="utf-8").replace(
+                "## Q1 — How the save skips sign-in · round 1, 1 of 2", "## Q1"),
                            encoding="utf-8")
             self.assertTrue(any(e.startswith("bad-numbering") for e in questions_lint.lint(log)))
+
+
+class RoundNumbering(unittest.TestCase):
+    """a log that recorded Q6–Q8 as round 4 after Q5's round 5 is refused."""
+
+    def test_rounds_only_go_up(self) -> None:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import questions_lint
+        blocks = [{"id": f"Q{i}", "fields": {"round": r}} for i, r in enumerate(["1", "2", "5", "4"], 1)]
+        errs = questions_lint.rounds_go_up(blocks)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("Q4 is round 4 after round 5", errs[0])
+
+    def test_i_of_k_counts_within_the_round(self) -> None:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import questions_lint
+        text = ("## Q1 — a · round 1, 1 of 1\n\n## Q2 — b · round 2, 1 of 2\n\n## Q3 — c · round 2, 2 of 2\n\n"
+                "## Q4 — d · round 2, 1 of 1\n")
+        blocks = [{"id": f"Q{i}", "fields": {"round": r}} for i, r in enumerate(["1", "2", "2", "2"], 1)]
+        errs = questions_lint.round_numbering(text, blocks)
+        self.assertTrue(any("Q4 is 1 of round 2; it should be 3" in e for e in errs), errs)
+        self.assertTrue(any("never below i or shrinking" in e for e in errs), errs)
+
+
+    def test_the_documented_chat_body_records(self) -> None:
+        """#185: the one example of a question (question-message.md § Body), filled, is what ask.py records — the
+        same chat body on every runtime (the trace tests run it as Cursor and as Claude Code)."""
+        sys.path.insert(0, str(ROOT / "tests"))
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import questions_lint
+        from support import documented_body
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "q" / "questions.md"
+            log.parent.mkdir()
+            log.write_text("---\nlane: pm\n---\n\n# Questions\n\n", encoding="utf-8")
+            r = run("record", str(log), text=documented_body() + META.format(answer="A"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertEqual(questions_lint.lint(log), [])
+            logged = log.read_text(encoding="utf-8")
+            self.assertIn("## Q1 — How a refusal is worded · round 1, 1 of 1", logged)
+            self.assertIn("| **A** | the notice names the reason and the next step |", logged)
 
 
 if __name__ == "__main__":

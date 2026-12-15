@@ -27,7 +27,7 @@ def build() -> dict:
     for lane, spec in contract["lanes"].items():
         for name in spec["skills"]:
             skills[name] = {"lane": lane, "outcomes": {}}
-    for name, node in (workflow.get("nodes") or {}).items():
+    for name, node in (contract.get("steps") or workflow.get("nodes") or {}).items():
         if node.get("type") == "skill":
             skills.setdefault(name, {"lane": node.get("lane"), "outcomes": {}})
             skills[name]["outcomes"] = dict(node.get("outcomes") or {})
@@ -52,21 +52,25 @@ def build() -> dict:
         "generated_from": ["delivery-contract.yaml", contract.get("workflow", "workflow.yaml")],
         "lanes": contract["lanes"],
         "decision_kinds": contract["decision_kinds"],
+        "gate_rounds": contract["defaults"]["gate_rounds"],
+        "decision_packet": contract["decision_packet"],
+        "gate_lanes": gate_lanes(contract),
         "manifest": contract["manifest"],
         "handoff": contract["handoff"],
         "stamp_fields": contract["stamp"]["fields"],
         "stamp_acts": contract["stamp"]["acts"],
-        "stamp_since": contract["stamp"]["since"],
+        "stamp_agent_fields": contract["stamp"].get("agent_fields") or [],
+        "stamp_contributor_field": contract["stamp"]["contributor_field"],
         "question_fields": contract["records"]["question"]["fields"],
         "skills": dict(sorted(skills.items())),
         "artifacts": {k: dict(v) | {"drop-at": v.get("drop-at")} for k, v in contract["artifacts"].items()},
         "profiles": {p.stem: (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("layout") or {}
                      for p in sorted((ROOT / "profiles").glob("*.yaml"))},
-        "nodes": {name: {k: node[k] for k in ("type", "lane", "decider", "merge", "skill", "outcomes", "loop", "blocking", "handoff_from", "validator") if k in node}
+        "nodes": {name: {k: node[k] for k in ("type", "lane", "profile", "decider", "merge", "skill", "outcomes", "loop", "blocking", "handoff_from", "validator", "produces", "status", "needs", "consumes") if k in node}
                   | gate_rules(contract, name, node)
                   | ({"forge": {k: v for k, v in (node.get("forge") or {}).items()
                                 if k in ("action", "apply_labels", "revise_labels", "requires", "commit_workspace", "sync_board")}} if node.get("forge") else {})
-                  for name, node in (workflow.get("nodes") or {}).items()},
+                  for name, node in (contract.get("steps") or workflow.get("nodes") or {}).items()},
         "gates": contract["gates"],
         "kind_flows": contract["kind_flows"],
         "task_gates": contract["task_gates"],
@@ -88,9 +92,10 @@ def build() -> dict:
         "drop_points": drop_points(contract),
         "repo_roles": contract["repo_roles"],
         "deciders": contract["roles"]["deciders"],
+        "roles": contract["roles"],
         "branches": contract["branches"],
         "repo_layout": contract["repo_layout"],
-        "reviewers": contract["github"]["reviewers"],
+        "code_owners": contract["github"]["code_owners"],
         "rulesets": contract["github"]["rulesets"],
         "policy_checks": contract["github"]["policy_checks"],
         "generated_workflows": contract["github"]["workflows"],
@@ -103,6 +108,10 @@ def build() -> dict:
         # each kind's path, verbatim from workflow.yaml (nested blocks kept): readers derive walk
         # records, upstream gates and drops from it
         "kind_graphs": {k: (v or {}).get("graph") or [] for k, v in (workflow.get("kinds") or {}).items()},
+        "blocks": contract["blocks"],
+        "conditions": contract.get("conditions") or {},
+        "sources": contract.get("sources") or {},
+        "code_access": contract.get("code_access") or {},
         "attributes": contract["attributes"],
         "labels": contract["github"]["labels"],
         "board": contract["board"],
@@ -120,6 +129,22 @@ def gate_rules(contract: dict, name: str, node: dict) -> dict:
         out["skill"] = contract["close"]["skill"]
     if g.get("script"):
         out["validator"] = g["script"]
+    return out
+
+
+def gate_lanes(contract: dict) -> dict:
+    """Each gate's lane: the lane of the step that produces the papers its pull request carries (the pull
+    request step's revise outcome). policy-gate reads it to tell who drives the lane (autonomy.authorize)."""
+    steps = contract.get("steps") or {}
+    nxt = lambda n: ((steps.get(n) or {}).get("outcomes") or {}).get("pass")  # noqa: E731
+    out = {}
+    for gate in contract["gates"]:
+        pr = next((n for n, s in steps.items() if (s.get("forge") or {}).get("action") == "open_pr"
+                   and (nxt(n) == gate or (nxt(n) not in contract["gates"] and nxt(nxt(n)) == gate))), None)
+        producer = ((steps.get(pr) or {}).get("outcomes") or {}).get("revise") if pr else None
+        lane = (steps.get(producer) or {}).get("lane") if producer else None
+        if lane:
+            out[gate] = lane
     return out
 
 

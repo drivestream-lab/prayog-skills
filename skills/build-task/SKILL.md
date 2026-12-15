@@ -19,8 +19,7 @@ disable-model-invocation: true
 
 The assignee of one task builds it. A task is one entry in the work-manifest
 (`docs/spec/{id}/manifest.yaml`): its files, the context a builder loads,
-the test cases that cover it (`docs/spec/{id}/test-cases.md`, written by the
-quality engineer) and its proof. You turn each case into a test first, see it
+the test cases that cover it (`docs/spec/{id}/test-cases.md`) and its proof. You turn each case into a test first, see it
 fail, build until it passes, and record what you built. prayog does not
 police how you work; it records what was built, by whom, and checks the
 record against the spec.
@@ -43,6 +42,18 @@ this kind). A task is **claimed by its assignee** on the task ticket
 (`{id}/{repo}/{task}`): assign yourself when it has no assignee; when another
 identity holds it, say so in one line and end the run (the assignee owns the
 task branch).
+
+## Inputs
+
+| Upstream (contract `steps.build-task.consumes`) | Mandatory |
+|---|---|
+| `work-manifest` (`docs/spec/{id}/manifest.yaml`) | yes |
+| `test-cases` (`docs/spec/{id}/test-cases.md`) | yes |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
 
 ## Sequence (every model, every runtime)
 
@@ -88,8 +99,8 @@ Follow these steps in order. They are not advice.
    `then` at its boundary. Run it and see it fail. A test that passes before
    any code (an earlier task already meets the case) is recorded honestly:
    `"failed-first": false` and a `why` in its `cases[]` entry. Never change a case to fit
-   the code: a case that looks wrong is an `acceptance-change` question to the
-   quality engineer.
+   the code: a case that looks wrong is an `acceptance-change` question to its
+   owner (contract `decision_kinds`).
 8. **Build** until the tests pass, touching only the task's declared files
    (tests are always in scope). Load only the task's `context`.
    - A file outside the declared files is a `task-scope` question (you may
@@ -107,16 +118,15 @@ Follow these steps in order. They are not advice.
 11. **Write** the task record ([references/task-record.md](references/task-record.md)):
     cases → tests, files touched, the commits from step 10, deviations, the
     flow, branch and base, and the handoff (`pass` → the forge baton for the
-    task pull request; `shortcut` → `/close-wave`). Stamp it (§ Stamp).
+    task pull request; `shortcut` on the single-task path). Stamp it (§ Stamp).
 12. **Validate.** Run `python3 prayog-skills/scripts/check.py build-task {id}`
     and fix every finding. Commit the record. An `open-escalation` (a
     `spec-change`, `blocked` or `reclassify` question in the record with no
     answer) is never fixed by you: stop (§ Stop) mentioning the team the
     finding names; the owner answers in person, then re-run.
-13. **Hold again**, then the forge step: the `Next:` line `check.py` printed
-    (`/commit-workspace → /open-pr` with the record's `handoff.forge`, then
-    `/sync-board`), or `/close-wave {id}` on the shortcut. End the run
-    (§ End of run).
+13. **Hold again**, then end the run with what `check.py` printed: its next steps
+    names what comes next, including the forge step for the record's
+    `handoff.forge` (§ End of run).
 
 ## task/verified
 
@@ -197,8 +207,10 @@ Do not ask what the files decide.
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: one line saying what this run
-built, then the `Next:` line `check.py` printed after `PASS`, verbatim.
+Follow `prayog-skills/references/next-step.md`: **one line** (never a
+paragraph) saying what this run built, then the next steps `check.py` printed
+after `PASS` (the lines from `Next for …`), **verbatim**. Never improvise the
+next step.
 
 ## Stamp
 
@@ -208,15 +220,17 @@ Write these fields in the task record's frontmatter. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | build-task |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | the item's kind |
 | repo | `owner/name` of this service repo |
 | role | software-engineer |
 | lane | build (from `delivery-contract.yaml` lanes) |
 | act | code |
-| actor | the login that built the task |
-| actor-type | human or agent |
-| model | the agent's model; n/a for a person |
+| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

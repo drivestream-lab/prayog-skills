@@ -35,7 +35,7 @@ class ReadScopeTest(unittest.TestCase):
                      "review_lint"):
             src = (ROOT / "scripts" / f"{name}.py").read_text(encoding="utf-8")
             with self.subTest(validator=name):
-                self.assertRegex(src, r"pm\.read_scope\(.*, SKILL\)")
+                self.assertRegex(src, r"pm\.read_scope\([^\n]*, SKILL(, repo_wide=\w+)?\)", "the validator passes its skill")
 
 
 if __name__ == "__main__":

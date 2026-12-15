@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Check one workflow step or gate — the same check for a person and a walker.
 
-Usage: check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND]
+Usage: check.py <step-or-gate> [<id>] [--repo DIR] [--ref SHA] [--kind KIND]
                 [--task TSK-W{wave}-{nn}] [--wave N] [--json]
 
-  <step-or-gate>  a workflow node that names a validator (workflow.yaml
-                  `validator:`), or any contract gate (`gates:`)
+  <step-or-gate>  a step that names a validator (contract `steps:` `validator:`),
+                  or any contract gate (`gates:`)
+  <id>            optional: inferred from the checked-out branch, else the only
+                  item in the repo; several → the choices are listed (exit 2)
   <id>            the work item id
   --repo DIR      the repo the step works in (default: .); a gate runs in the
                   repo its `repo_role` names
@@ -33,9 +35,13 @@ artifacts and their stamps, and the drop paths derived from `drop-at` — each
 confined to its artifact's declared folder. No gate name is written here.
 
 JSON (schema_version 1):
-  {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL|HELD,
+  {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL|HELD|N/A,
    findings: [{code, message}], outcome, handoff: {path, artifact} | null,
-   next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines]}
+   next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines],
+   frontier: the item's frontier (scripts/frontier.py) after a PASS, or null}
+  On a PASS the text ends with the next steps from the frontier; a step's own
+  skill-to-skill Next line gives way to it; a gate's check states its facts and drops — signing is
+  /sign-gate's procedure (the --ref re-check at the drop's head prints where to sign).
   warnings: a rule newer than the artifact's stamp (stamp.since) — not a finding
 
 When the item ticket carries the hold label (read through gh; contract
@@ -82,7 +88,7 @@ def _wrong_repo(path: Path, repo: Path) -> list[str]:
     return []
 
 
-INSTANCE_FLAGS = ("--task", "--wave")  # an artifact several of which run in parallel per item ({task}, {wave})
+INSTANCE_FLAGS = ("--task", "--wave", "--contract", "--version")  # several per item ({task}, {wave}, {contract} v{version})
 
 
 def _branch(repo: Path) -> str:
@@ -169,32 +175,92 @@ def _lint(mod, path: Path, gate: str | None) -> list[str]:
     return mod.lint(path, gate=gate) if gate and "gate" in inspect.signature(mod.lint).parameters else mod.lint(path)
 
 
-def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dict | None = None) -> dict:
+def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dict | None = None,
+               kind: str | None = None) -> dict:
     c = pm.contract()
     n = c["nodes"][node]
     res = {"node": node, "kind": "step", "id": iid, "validator": n["validator"]}
-    empty = {"outcome": None, "handoff": None, "next": [], "drop": [], "accepted_risks": []}
+    empty = {"outcome": None, "handoff": None, "next": [], "drop": [], "accepted_risks": [], "forge_refs": None}
     if not (HERE / n["validator"]).is_file():
         return res | empty | {"verdict": "FAIL", "findings": [_finding(
-            f"missing-validator: {node} names {n['validator']}, which is not in prayog-skills/scripts/")]}
+            f"missing-validator: {node} names {n['validator']}, which is not in prayog-skills/scripts/ — "
+            f"the harness is not mounted here; Next: launchpad apply-harness on this repo, then run the step again")]}
     mod = importlib.import_module(Path(n["validator"]).stem)
+    harness = pm.harness_problem(repo)
+    if harness:  # the rules this check runs are not the pinned ones: nothing it says can be trusted
+        return res | empty | {"verdict": "FAIL", "findings": [_finding(harness)]}
     path, arts, problem = handoff_path(node, iid, repo, at)
     if problem:
         return res | empty | {"verdict": "FAIL", "findings": [_finding(problem)]}
     if path is None:
         dropped = sorted({c["artifacts"][a].get("drop-at") for a in arts if c["artifacts"][a].get("drop-at")})
+        passed = _passed_since(node, iid, repo, at)
+        if passed:  # the papers were dropped by a gate that passed — the step is done, not missing
+            return res | empty | {"verdict": "N/A", "findings": [], "next": [
+                f"N/A: {node} for {iid} is done — its papers were dropped at the {passed} gate, which passed "
+                f"(check the gate, or this step at a commit before the drop: --ref <sha>)"]}
         hint = (f" — if the {', '.join(dropped)} gate already dropped it (by design), check the step at a commit "
                 f"before the drop: --ref <sha>") if dropped else ""
         return res | empty | {"verdict": "FAIL", "findings": [_finding(
             f"missing-artifact: no {' / '.join(arts)} for {iid} in {repo.name}{hint}")]}
     errs = _lint(mod, path, gate) + _wrong_repo(path, repo)
+    fm = pm.frontmatter(path.read_text(encoding="utf-8")) if path.suffix == ".md" else {}
+    errs += pm.check_sources(pm.artifact_doc(path), node, repo, iid, fm)  # the upstream it used (sources.md)
+    art_name = (pm.contract()["nodes"].get(node) or {}).get("handoff_from")
+    kind_ = pm.resolve_kind(repo, iid, None)[0] or ""
+    if isinstance(art_name, str) and path.suffix == ".md" and kind_:
+        for e in pm.walk_time_citations(path.read_text(encoding="utf-8"), art_name, iid, kind_):
+            errs.append(e)  # nothing cites what is deleted before it
+    fm_ = pm.frontmatter(path.read_text(encoding="utf-8")) if path.suffix == ".md" else {}
+    if fm_.get("actor"):  # everyone who wrote the paper is in its stamp (stamp.contributor_field)
+        for who in sorted(pm.git_contributors(repo, path) - pm.stamp_people(fm_)):
+            pm._WARNINGS.append(f"uncredited-contributor: {who} committed to {path.relative_to(repo).as_posix()} but "
+                                f"its stamp does not name them — add `contributors: [{who}]` (they never sign it)")
+    integ = pm.integration_ref(repo).removeprefix("origin/")
+    kind_ = kind_ or kind or ""
+    if kind_ and _branch(repo) == integ and art_name and \
+            (pm.contract()["artifacts"].get(art_name) or {}).get("lifecycle") == "walk-time":
+        work = str(pm.contract()["branches"]["work"]).format(kind=kind_, id=iid)
+        pm._WARNINGS.append(f"on-integration: {path.relative_to(repo).as_posix()} is on the integration branch "
+                            f"{integ}; walk papers live on the work branch {work} and reach {integ} through a gate — "
+                            f"git switch -c {work} (or git switch {work}) before you commit")
+    if pm.uncommitted(path):  # a step is done when its papers are committed; the check passes, the walk waits
+        pm._WARNINGS.append(f"uncommitted: {path.relative_to(repo).as_posix()} has changes not committed — commit "
+                            f"the papers; until then the step is not done")
     m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
     outcome = (m.get("handoff") or {}).get("outcome")
     lines = mod.after_pass(path) if not errs and hasattr(mod, "after_pass") else []
     art = pm.handoff_artifact(node, str(outcome or ""))
+    fr = None
+    if not errs and outcome:  # the pull request's branches, from the contract (never typed in a manifest)
+        kind_ = pm.resolve_kind(repo, iid, None)[0] or ""
+        head, base = pm.forge_refs(node, str(outcome), iid, kind_, {k: str(v) for k, v in (at or {}).items()} |
+                                   ({"contract": str(m["contract"])} if m.get("contract") else {}), repo)
+        if head and base:
+            lines = [*lines, f"Forge: {head} → {base}"]
+            fr = {"head_ref": head, "base_ref": base}
     return res | empty | {"verdict": "FAIL" if errs else "PASS", "findings": [_finding(e) for e in errs],
                           "outcome": outcome, "handoff": {"path": path.relative_to(repo).as_posix(), "artifact": art}
-                          if art else None, "next": [ln for ln in lines if not ln.startswith("Handoff:")]}
+                          if art else None, "next": [ln for ln in lines if not ln.startswith("Handoff:")],
+                          "forge_refs": fr}
+
+
+
+def _passed_since(node: str, iid: str, repo: Path, at: dict | None) -> str | None:
+    """The gate after the node whose signed artifacts are on the branch it merges into, or None."""
+    try:
+        import frontier
+        f = frontier.Frontier(repo, iid)
+        if not f.kind or f.kind not in pm.contract()["kind_graphs"]:
+            return None
+        f.graph = pm.contract()["kind_graphs"][f.kind]
+        import graph
+        for g in pm.gates():
+            if node in graph.ancestors(f.graph, g) and f.signed_on(g, repo, at or {}):
+                return g
+    except Exception:
+        return None
+    return None
 
 
 def walk_findings(gate: str, iid: str, kind: str, repo: Path, at: dict | None = None) -> list[str]:
@@ -252,7 +318,10 @@ def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list
     return {"node": node, "kind": "gate", "id": iid, "validator": pm.gates()[node].get("script") or "",
             "verdict": "PASS" if ok else "FAIL", "findings": [_finding(e) for e in refuse],
             "outcome": "pass" if ok else None, "handoff": None,
-            "next": [_gate_next(node, n, nxt, iid, kind, repo)] if ok else [],
+            # signing is /sign-gate's procedure (§ Drop, then sign); a plain check names it only where no one
+            # signs (its policy check merges) — the --ref re-check at the drop's head prints "sign on HEAD"
+            "next": [_gate_next(node, n, nxt, iid, kind, repo)]
+            if ok and pm.gate_decider(node, kind) in ("", "none") else [],
             "drop": drop if ok else [],  # nothing is dropped from a gate that fails
             "accepted_risks": risks}
 
@@ -385,7 +454,7 @@ def check(node: str, iid: str, repo: Path, kind: str | None = None, at: dict | N
             r["next"] = [f"Next: the papers left in {dropped[1][:12]} (the drop): check the gate where they were, "
                          f"check.py {node} {iid} --ref {dropped[1][:12]}^"]
     elif (pm.contract()["nodes"].get(node) or {}).get("validator"):
-        r = check_step(node, iid, repo, at=at)
+        r = check_step(node, iid, repo, at=at, kind=kind)
     else:
         raise KeyError(node)
     r["findings"] = [f | {"message": _relative(f["message"], repo)} for f in r["findings"]]
@@ -422,6 +491,14 @@ def main(argv: list[str]) -> int:
             i = args.index(flag)
             opts[flag] = args[i + 1]
             args = args[:i] + args[i + 2:]
+    if len(args) == 1:  # the item is optional: inferred from the branch, else the only item here
+        import frontier
+        found, choices = frontier.infer_item(Path(opts.get("--repo", ".")).resolve())
+        if not found:
+            print(f"Which item? {', '.join(choices) if choices else 'none found here'} — "
+                  f"check.py {args[0]} <id>")
+            return 2
+        args.append(found)
     if len(args) != 2:
         print(__doc__)
         return 2
@@ -453,8 +530,33 @@ def main(argv: list[str]) -> int:
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
-    print(json.dumps(r, indent=2, ensure_ascii=False) if as_json else render_text(r))
-    return 0 if r["verdict"] == "PASS" else 1
+    if r["verdict"] == "PASS" and not opts.get("--ref") and r.get("kind") != "gate":
+        import claim  # the step is done: its claim is released
+        claim.release(live, iid, node, opts.get("--contract") or _from_branch(live, iid, "contract"))
+    box = _frontier(live, iid, kind or opts.get("--kind")) if r["verdict"] == "PASS" and not opts.get("--ref") else None
+    if box and r.get("kind") != "gate":  # a step's skill-to-skill hop is the frontier's job now
+        r["next"] = [ln for ln in r["next"] if not ln.startswith("Next:")]
+    r["frontier"] = box
+    r.setdefault("forge_refs", None)
+    print(json.dumps(r, indent=2, ensure_ascii=False) if as_json else
+          render_text(r) + (("\n\n" + _frontier_text(box, live)) if box else ""))
+    return 0 if r["verdict"] in ("PASS", "N/A") else 1
+
+
+def _frontier(repo: Path, iid: str, kind: str | None) -> dict | None:
+    """The item's frontier after this check (scripts/frontier.py), or None when it cannot be computed here."""
+    try:
+        import frontier
+        fr = frontier.Frontier(repo, iid, kind).run()
+        return None if fr.get("error") else fr
+    except Exception:  # the check's own result stands; the box is extra
+        return None
+
+
+def _frontier_text(fr: dict, repo: Path | None = None) -> str:
+    import frontier
+    me = frontier._git(repo, "config", "user.name") if repo else None
+    return frontier.render(fr, me=me or None)
 
 
 if __name__ == "__main__":

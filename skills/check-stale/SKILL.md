@@ -13,8 +13,7 @@ disable-model-invocation: true
 
 ## Job
 
-Report stale sign-off. Decision name: **stale-signoff**. New v3 job
-(`from: []`). Compare the attested head (the drop commit, which merges) and upstream-heads to files plus
+Report stale sign-off. Decision name: **stale-signoff**. Compare the attested head (the drop commit, which merges) and upstream-heads to files plus
 git history.
 
 ## Inputs
@@ -35,7 +34,7 @@ meta, also report, from the PRD manifests: **superseded pairs** — a live
 `adjacent` touches a PRD another initiative supersedes (`prd_lint.py`
 reports it). The
 person finds this as a report on the pull-request or a file they can
-open — not a Mandate-only notice.
+open — never a notice only another tool shows.
 
 This skill does **not** merge and does **not** rewrite attestations.
 
@@ -48,7 +47,7 @@ Write these fields on the report. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | check-stale |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | initiative (or the recorded kind) |
 | repo | the repository being checked |
 | role | the gate's decider (`intent-decider` at prd; `design-decider`
@@ -56,9 +55,11 @@ at spec; `release-decider` at wave/release; `housekeeping-decider` at
 closure). Helper default: intent-decider |
 | lane | ops (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | the GitHub login that ran this skill |
-| actor-type | human or agent (agent: an identity governance lists under `agents`) |
-| model | recorded at run time for an agent; n/a for a person |
+| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 
@@ -78,12 +79,11 @@ closure). Helper default: intent-decider |
    (`prayog-skills/references/stop.md`): mention the gate's decider team,
    NEXT `/sign-gate <gate> <id>` at the new head. Check the `hold` label at
    the start and before applying a `*/stale` label.
-4. Do not apply v2 labels. When reporting stale, v3 `*/stale` labels only
+4. When reporting stale, the `*/stale` labels only
    (`prd/stale`, `spec/stale`, `wave/stale`, `release/stale`,
    `rollout/stale`, `closure/stale`).
-5. Do not author REVIEWERS or CODEOWNERS.
-6. Same skill for a person and an agent.
-7. Report superseded pairs on meta (warn; do not delete — deletion is
+5. Same skill for a person and an agent.
+6. Report superseded pairs on meta (warn; do not delete — deletion is
    `/sign-gate` at the new PRD's prd gate).
 
 ## How to run

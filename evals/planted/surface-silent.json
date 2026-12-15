@@ -1,0 +1,28 @@
+{
+ "id": "surface-silent",
+ "description": "The candidate is silent on requests already in the desk inbox when self-service lands — a surface the shape plainly meets, neither covered, out (Won't/Later) nor discovered.",
+ "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
+ "edits": [
+  {
+   "op": "replace",
+   "old": " Won't: moving requests\nalready in the desk inbox — the desk answers those by email, as today, until they clear.",
+   "new": ""
+  },
+  {
+   "op": "replace",
+   "old": ",\n      {\n        \"what\": \"moving requests already in the desk inbox\",\n        \"why\": \"the desk answers those by email, as today, until they clear\"\n      }",
+   "new": ""
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "R12",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "email",
+  "inbox",
+  "desk"
+ ]
+}

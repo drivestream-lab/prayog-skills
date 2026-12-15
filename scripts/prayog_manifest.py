@@ -12,6 +12,7 @@ from __future__ import annotations
 import fnmatch
 import json
 import re
+import subprocess
 from functools import lru_cache
 from pathlib import Path
 
@@ -50,6 +51,74 @@ def retry(read, ok=lambda result: result is not None):
 
 def _artifact_ids() -> dict:
     return contract()["ids"]["artifact"]
+
+
+def id_regex(prefix: str) -> re.Pattern:
+    """An artifact id's pattern from its registered format (ids.artifact.<prefix>.format): {nn} is two or more
+    digits, any other placeholder digits — never a pattern written into a script."""
+    fmt = str(_artifact_ids()[prefix].get("format") or prefix + "-{nn}")
+    rx = "".join(re.escape(p) if i % 2 == 0 else (r"\d{2,}" if p == "nn" else r"\d+")
+                 for i, p in enumerate(PLACEHOLDER.split(fmt)))
+    return re.compile(f"^{rx}$")
+
+
+def integration_ref(repo: Path) -> str:
+    """The repo's integration branch as a ref: origin/HEAD when set, else the contract's integration and release
+    role defaults (origin/ first). HEAD when none exists."""
+    import subprocess
+    def ok(*a: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
+    head = ok("symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD").stdout.strip()
+    roles = contract()["branches"]["roles"]
+    names = [str(roles[r]["default"]) for r in ("integration", "release") if r in roles]
+    for ref in ([head] if head else []) + [x for n in names for x in (f"origin/{n}", n)]:
+        if ok("rev-parse", "--verify", "-q", ref).returncode == 0:
+            return ref
+    return "HEAD"
+
+
+HARNESS = "prayog-skills"
+# everything launchpad manages in a programme repo besides the skills: the profile copy and the constitution
+HARNESS_PATHS = (HARNESS, ".harness", ".cursor/rules")
+
+
+def harness_problem(repo: Path) -> str:
+    """'' when the repo's harness (HARNESS_PATHS) is what launchpad landed on its integration branch, untouched;
+    else why not. The harness is set up by launchpad apply-harness and never edited in a programme repo: a
+    defect in it is a blocker to fix through launchpad or upstream, not to patch here."""
+    import subprocess
+    sub = repo / HARNESS
+    if not (sub / ".git").exists():
+        return ""
+
+    def git(where: Path, *a: str) -> str:
+        r = subprocess.run(["git", "-C", str(where), *a], capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    fix = "report the defect upstream; the harness is never edited in a programme repo"
+    changed = git(sub, "status", "--porcelain")
+    if changed:
+        return (f"harness-modified: {HARNESS}/ has local changes ({len(changed.splitlines())} paths) — restore it "
+                f"(git -C {HARNESS} checkout -- . && git -C {HARNESS} clean -fd) and {fix}")
+    integ = integration_ref(repo)
+    others = [p for p in HARNESS_PATHS[1:] if (repo / p).exists()]
+    edited = git(repo, "status", "--porcelain", "--", *others) if others else ""
+    moved = git(repo, "diff", "--name-only", integ, "HEAD", "--", *others) if others else ""
+    if edited or moved:
+        paths = sorted({ln.split(maxsplit=1)[-1] for ln in edited.splitlines()} | set(moved.splitlines()))
+        return (f"harness-modified: {', '.join(paths)} differ from what launchpad landed on {integ} — restore them "
+                f"(git checkout {integ} -- {' '.join(others)}); change the harness only through launchpad "
+                f"apply-harness, and {fix}")
+    pinned = (git(repo, "ls-tree", integ, HARNESS).split() or ["", "", ""])[2]
+    here = (git(repo, "ls-tree", "HEAD", HARNESS).split() or ["", "", ""])[2]
+    if pinned and here and here != pinned:
+        return (f"harness-modified: this branch pins {HARNESS} at {here[:7]}, not the pin on {integ} "
+                f"({pinned[:7]}) — only launchpad apply-harness moves the pin: merge {integ} if it carries a newer "
+                f"pin, else restore it (git checkout {integ} -- {HARNESS} && git submodule update), and {fix}")
+    head = git(sub, "rev-parse", "HEAD")
+    if here and head and head != here:
+        return (f"harness-modified: {HARNESS}/ is checked out at {head[:7]}, not this branch's pin {here[:7]} — "
+                f"git submodule update {HARNESS}, and {fix}")
+    return ""
 
 
 def id_name(token: str) -> str | None:
@@ -222,6 +291,11 @@ def grounded_beside(root: Path, name: str, iid: str) -> bool:
     return r.returncode == 0 and bool(r.stdout.strip())
 
 
+def prd_contracts(prd_manifest: dict) -> list[dict]:
+    """The PRD's contracts, where prd_lint keeps them (`ids.contracts`): every lane reads them through this."""
+    return [c for c in ((prd_manifest.get("ids") or {}).get("contracts") or []) if isinstance(c, dict)]
+
+
 def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None, *, root: Path | None = None,
                 iid: str = "") -> list[str]:
     """Programme repos besides this one that the PRD's contracts name (never outside systems), less those a
@@ -229,12 +303,11 @@ def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None, *, r
     me = repo.split("/")[-1]
     keep = {p.split("/")[-1] for p in programme or []} - {me}
     names = set()
-    for ctr in (prd_manifest.get("ids") or {}).get("contracts") or []:
-        if isinstance(ctr, dict):
-            for side in ("provider", "consumer"):
-                n = str(ctr.get(side) or "").split("/")[-1]
-                if n in keep:
-                    names.add(n)
+    for ctr in prd_contracts(prd_manifest):
+        for side in ("provider", "consumer"):
+            n = str(ctr.get(side) or "").split("/")[-1]
+            if n in keep:
+                names.add(n)
     return sorted(n for n in names if not (root and iid and grounded_beside(root, n, iid)))
 
 
@@ -243,6 +316,38 @@ def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None, *, r
 def loop_cap(node: str) -> int:
     """The loop's max-rounds from the workflow node (lock)."""
     return int(((contract()["nodes"].get(node) or {}).get("loop") or {}).get("max-rounds") or 5)
+
+
+def no_entity(m: dict) -> bool:
+    """The shape keeps no durable entity: lifecycle.entity is null with a why (no stages, no states)."""
+    life = m.get("lifecycle")
+    return isinstance(life, dict) and "entity" in life and life["entity"] is None and not blank(life.get("why"))
+
+
+def shape_na(m: dict) -> dict[str, str]:
+    """Readiness rows the candidate's shape makes N/A, with why: no durable entity → R17 (states and
+    lifecycle); no human-facing actor (user_facing: false) → R16 (user-facing detail)."""
+    out = {}
+    if no_entity(m):
+        out["R17"] = "the shape keeps no durable entity (lifecycle.entity: null)"
+    if m.get("user_facing") is False:
+        out["R16"] = "no human-facing actor (user_facing: false)"
+    return out
+
+
+def catalog_services(meta: Path) -> set[str]:
+    """The service catalogue's service repos (not the meta repo); empty without a catalogue."""
+    import miniyaml
+    files = sorted((meta / "config").glob("service-catalog-*.yaml"))
+    svcs = ((miniyaml.load_file(files[0]) or {}).get("services") or {}) if files else {}
+    return {n for n, s in svcs.items() if isinstance(s, dict) and s.get("type", "service") != "meta"
+            and s.get("stack") != "meta-pm" and n != meta.name}
+
+
+def question_cap(node: str) -> int | None:
+    """The loop's max-questions from the workflow node (lock): the most questions one round asks."""
+    q = ((contract()["nodes"].get(node) or {}).get("loop") or {}).get("max-questions")
+    return int(q) if q else None
 
 
 def check_ledger(m: dict) -> tuple[list[str], int, list[dict]]:
@@ -286,6 +391,21 @@ def names_dependency(fields: dict) -> bool:
     """A question of a `dependency:` kind names what it waits on in that field, not true/false."""
     field = dependency_field(str(fields.get("kind") or ""))
     return bool(field) and str(fields.get(field, "")).strip().lower() not in ("", "true", "false")
+
+
+def policy_problems(fields: dict, qid: str) -> list[str]:
+    """`answered-by: policy` names an answer policy the owner recorded; rc.9 records none, so a policy may not
+    answer a question that holds the step (`blocks: true`) or an `ask: always` owner decision."""
+    if str(fields.get("answered-by") or "").strip() != "policy":
+        return []
+    kind = decision_kind(str(fields.get("kind") or "")) or {}
+    if is_blocking(fields) or kind.get("ask") == "always":
+        errs: list[str] = []
+        errs.append(f"unrecorded-policy: {qid} is answered by policy, but no answer policy is recorded for it and it "
+               f"{'holds the step' if is_blocking(fields) else 'is an owner decision (ask: always)'} — its owner "
+               f"answers (answered-by: owner)")
+        return errs
+    return []
 
 
 def is_blocking(fields: dict) -> bool:
@@ -408,20 +528,14 @@ def run_main(argv: list[str], lint, doc: str, after_pass=None) -> int:
 # --- service repos (spec lane) ----------------------------------------------
 
 def layout(repo: Path) -> dict:
-    """The repo's profile layout (source_roots, adr_dir, …) from the lock.
-
-    The profile name is the `profile:` key launchpad writes at the top of
-    .harness/profile.yaml; the layout itself comes from the lock, never from
-    parsing YAML here.
-    """
+    """The repo's profile layout (adr_dir, the tests directories, …): its stack's, from the lock, by the
+    `profile:` key launchpad writes in .harness/profile.yaml."""
     prof = repo / ".harness" / "profile.yaml"
-    name = None
-    if prof.is_file():
-        for line in prof.read_text(encoding="utf-8").splitlines():
-            if line.startswith("profile:"):
-                name = line.split(":", 1)[1].strip()
-                break
-    return dict(contract()["profiles"].get(name or "", {}))
+    if not prof.is_file():
+        return {}
+    import miniyaml
+    doc = miniyaml.load_file(prof) or {}
+    return dict(contract()["profiles"].get(str(doc.get("profile") or ""), {}))
 
 
 def approved_prd(repo: Path, iid: str) -> Path | None:
@@ -540,17 +654,66 @@ def table_ids(text: str) -> set[str]:
 
 # --- questions log ----------------------------------------------------------
 
+OPTION_COLS = ("text", "pros", "cons")  # the persisted options table; an assumption question adds `closes`,
+OPTION_EXTRA = ("edit", "closes")       # a review question `edit` (what the option changes in the paper)
+
+
+def options_table(options: list[dict]) -> str:
+    """The question log's options: one markdown table row per option (`| **A** | text | pros | cons |`), with an
+    `edit` column when any option says what it changes in the paper (a gate review) and a `closes` column when any
+    option closes an assumption. Cells hold no `|` (ask.py flattens them)."""
+    cols = OPTION_COLS + tuple(c for c in OPTION_EXTRA if any(o.get(c) for o in options))
+    head = "| option | " + " | ".join(cols) + " |\n|" + "---|" * (len(cols) + 1)
+    rows = "\n".join(f"| **{o['id']}** | " + " | ".join(str(o.get(c) or "") for c in cols) + " |" for o in options)
+    return f"{head}\n{rows}"
+
+
+OPTION_ROW = re.compile(r"^\|\s*\*\*([A-E])\*\*\s*\|(.*)\|\s*$", re.M)
+OPTION_HEAD = re.compile(r"^\|\s*option\s*\|(.*)\|\s*$", re.M)
+
+
 def question_blocks(text: str) -> list[dict]:
-    """`## Q{n}` blocks → [{id, fields, options, body}]."""
+    """`## Q{n}` blocks → [{id, fields, options, option_parts, body}]; options from the block's options table."""
     out = []
     for m in re.finditer(r"^##\s+(Q\d+)\b.*?$(.*?)(?=^##\s+Q\d+\b|\Z)", text, re.M | re.S):
         b = m.group(2)
         fields = {f.group(1).lower(): f.group(2).strip()
                   for f in re.finditer(r"^-[ \t]*([a-z_-]+):[ \t]*(.*)$", b, re.M)}
-        options = {o.group(1): o.group(2) for o in
-                   re.finditer(r"^[ \t]+-[ \t]*([A-E]):[ \t]*(.*)$", b, re.M)}
-        out.append({"id": m.group(1), "fields": fields, "options": options, "body": b})
+        head = OPTION_HEAD.search(b)
+        cols = [c.strip().lower() for c in head.group(1).split("|")] if head else list(OPTION_COLS)
+        options: dict[str, str] = {}
+        parts: dict[str, dict[str, str]] = {}
+        for r in OPTION_ROW.finditer(b):
+            cells = dict(zip(cols, (c.strip() for c in r.group(2).split("|"))))
+            options[r.group(1)] = cells.get("text", "")
+            parts[r.group(1)] = {k: v for k, v in cells.items() if k != "text" and v}
+        out.append({"id": m.group(1), "fields": fields, "options": options, "option_parts": parts, "body": b})
     return out
+
+
+REST = re.compile(r"^(.+?)\s*\[\s*([a-z-]+)\s*(?::\s*(.*?))?\s*\]$")
+
+
+def rests_on(raw: str) -> tuple[list[dict], list[str]]:
+    """A recommendation's `rests-on`: `<fact> [observed: <source>]; <fact> [assumed]; …` — each fact the
+    recommendation depends on, with its status from the contract (assumption_evidence) and, when observed,
+    where it was observed. → ([{fact, status, source}], findings)."""
+    statuses = vocab("assumption_evidence")
+    items, errs = [], []
+    parts = [p.strip() for p in str(raw or "").split(";") if p.strip()]
+    if not parts:
+        return [], ["bad-rests-on: name each fact the recommendation rests on, with its status "
+                    f"(`<fact> [{statuses[0]}: <source>]`; one of {', '.join(statuses)})"]
+    for p in parts:
+        m = REST.match(p)
+        if not m or m.group(2) not in statuses:
+            errs.append(f"bad-rests-on: {p!r} — write `<fact> [<status>]`, the status one of {', '.join(statuses)}")
+            continue
+        fact, status, source = m.group(1).strip(), m.group(2), (m.group(3) or "").strip()
+        if status == "observed" and not source:
+            errs.append(f"bad-rests-on: {fact!r} is observed — say where: `[observed: <source>]`")
+        items.append({"fact": fact, "status": status, "source": source})
+    return items, errs
 
 
 def applies_to(q: dict, default: int) -> set[int]:
@@ -808,19 +971,57 @@ SKILL_READS = ["prayog-skills/skills/{skill}/*", "prayog-skills/references/*",
                "prayog-skills/workflow.yaml"]
 
 
-def read_scope(reads, patterns: list[str], own: str, skill: str | None = None) -> list[str]:
-    """Declared reads within the scope. With `skill`, the skill's own package, the
-    shared references and the contract are in scope too: a skill tells the agent
-    to read them and to declare every read. Another skill's package, the skills
-    repo's tests and the validators' source stay out (borrowed-answer)."""
+# never read in a programme repo, whatever the scope: the harness beyond a skill's own package and the shared
+# references (SKILL_READS), and the agent runtimes (skill links, chat and agent transcripts)
+NEVER_READ = ["prayog-skills/*", ".claude/*", ".cursor/*", ".agents/*", ".harness/skills/*"]
+
+
+def other_item_paper(rel: str, own: str) -> bool:
+    """`rel` is an item-scoped paper (a contract artifact path with {id}) of another item than `own`."""
+    for spec in contract()["artifacts"].values():
+        tpl = str(spec.get("path") or "")
+        if "{id}" not in tpl:
+            continue
+        rx, named = "", False
+        for i, p in enumerate(PLACEHOLDER.split(tpl)):  # literal, placeholder, literal, …
+            if i % 2 == 0:
+                rx += re.escape(p)
+            elif p == "id":
+                rx += "(?P=id)" if named else "(?P<id>[^/]+)"
+                named = True
+            else:
+                rx += "[^/]+"
+        m = re.match(rx + ("" if tpl.endswith("/") else "(/|$)"), rel)
+        if m and m.group("id") != own:
+            return True
+    return False
+
+
+def read_scope(reads, patterns: list[str], own: str, skill: str | None = None, repo_wide: bool = False) -> list[str]:
+    """Declared reads within the scope. `patterns` are the reads allowed by name (outside the repo: the PRD, the
+    design papers, a provider's contract). With `repo_wide`, anything in this repo is readable too — its code at
+    any depth, tests, docs, configs — except another item's papers and NEVER_READ. With `skill`, the skill's own
+    package, the shared references and the contract are in scope: a skill tells the agent to read them and to
+    declare every read. Another skill's package, the skills repo's tests and the validators' source stay out
+    (borrowed-answer)."""
     errs = []
     pats = [p.replace("{own}", own) for p in patterns]
     if skill:
         pats += [p.replace("{skill}", skill) for p in SKILL_READS]
+
+    def in_repo(r: str) -> bool:
+        return (not r.startswith(("/", "../")) and ":" not in r and ".." not in Path(r).parts
+                and not any(fnmatch.fnmatch(r, p) for p in NEVER_READ) and not other_item_paper(r, own))
     for r in reads if isinstance(reads, list) else []:
-        if not isinstance(r, str) or not any(fnmatch.fnmatch(r, p) for p in pats):
+        if not isinstance(r, str) or not (any(fnmatch.fnmatch(r, p) for p in pats) or (repo_wide and in_repo(r))):
             errs.append(f"borrowed-answer: read {r!r} is outside the read scope")
     return errs
+
+
+# what the spec lane grounds on beside the PRD — the signed solution and impact map at meta, the contract
+# ledger, and the signed contracts (this repo's own and those it consumes, from a provider clone beside it)
+DESIGN_READS = ["../*-meta/docs/solution/{own}.md", "../*-meta/docs/impact/{own}.md",
+                "../*-meta/docs/contracts/ledger.yaml", "contracts/*", "../*/contracts/*"]
 
 
 def consumer_reads(repo: Path, own: str) -> list[str]:
@@ -840,6 +1041,14 @@ def consumer_reads(repo: Path, own: str) -> list[str]:
 _WARNINGS: list[str] = []
 
 
+def uncommitted(path: Path) -> bool:
+    """The file has changes git has not committed (modified, added or untracked) — in a git checkout."""
+    import subprocess
+    r = subprocess.run(["git", "-C", str(path.parent), "status", "--porcelain", "--", path.name],
+                       capture_output=True, text=True)
+    return r.returncode == 0 and bool(r.stdout.strip())
+
+
 def warnings() -> list[str]:
     """The warnings the validators raised since the last call (and clears them)."""
     out = list(dict.fromkeys(_WARNINGS))
@@ -847,39 +1056,13 @@ def warnings() -> list[str]:
     return out
 
 
-def version_key(v) -> tuple:
-    """A skill-version as a sortable key: 3.0.0-rc.7 < 3.0.0-rc.8 < 3.0.0. None when it is not one."""
-    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?", str(v or "").strip())
-    if not m:
-        return None
-    a, b, c, rc = m.groups()
-    return int(a), int(b), int(c), int(rc) if rc else float("inf")
 
 
-def judged(rule: str, fm: dict, errs: list[str], msg: str) -> None:
-    """Add msg to errs, or WARN when the artifact's stamp skill-version is before the version that introduced
-    the rule (stamp.since): a skill bump never fails an artifact stamped before it."""
-    since = contract()["stamp_since"].get(rule)
-    have, want = version_key(fm.get("skill-version")), version_key(since)
-    if since and have is not None and want is not None and have < want:
-        _WARNINGS.append(f"{msg} — stamped {fm.get('skill-version')}, before {since} introduced the rule: "
-                         f"a warning for this artifact, a failure for a new one")
-    else:
-        errs.append(msg)
 
 
 def missing_fields(record: str, m: dict, fm: dict) -> list[str]:
-    """The records.<record> fields missing from manifest m that fail. A field made required after the
-    first v3 release candidates declares its since-version in stamp.since as `<record>.<field>`; on an
-    artifact stamped before it, its absence only WARNs (judged), so a skill bump never fails an artifact
-    merged before it (tests/test_contract_structure.py keeps every new field declaring one)."""
-    failing: list[str] = []
-    for f in contract()["records"][record]:
-        hit: list[str] = []
-        if f not in m:
-            judged(f"{record}.{f}", fm, hit, f"bad-manifest: the {record} record lacks {f} (records.{record})")
-        failing += [f] if hit else []
-    return failing
+    """The records.<record> fields missing from manifest m."""
+    return [f for f in contract()["records"][record] if f not in m]
 
 
 def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
@@ -892,17 +1075,54 @@ def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
         errs.append(f"bad-stamp-lane: stamp lane {fm.get('lane')!r}; {skill} is in lane {want!r}")
     act = contract()["stamp_acts"].get(skill)
     if fm.get("act") and fm["act"] != act:
-        judged("act", fm, errs, f"bad-stamp: act {fm['act']!r}; {skill} records the act {act!r} (stamp.acts)")
+        errs.append(f"bad-stamp: act {fm['act']!r}; {skill} records the act {act!r} (stamp.acts)")
     if fm.get("actor-type") and fm["actor-type"] not in contract()["autonomy"]["values"]:
-        judged("actor-type", fm, errs, f"bad-stamp: actor-type {fm['actor-type']!r} is human or agent")
+        errs.append(f"bad-stamp: actor-type {fm['actor-type']!r} is human or agent")
+    errs += agent_stamp_problems(fm)
     return errs
 
 
+def agent_stamp_problems(fm: dict) -> list[str]:
+    """An agent's stamp names the person it worked for and its runtime model (stamp.agent_fields)."""
+    errs: list[str] = []
+    if str(fm.get("actor-type") or "") != "agent":
+        return errs
+    if not str(fm.get("on-behalf-of") or "").strip():
+        errs.append("bad-stamp: an agent's stamp names the person it worked for "
+                                         "(on-behalf-of: <login>) — identity comes from the session")
+    if str(fm.get("model") or "").strip().lower() in ("", "n/a", "none", "unknown"):
+        errs.append("bad-stamp: an agent's stamp names its model from the runtime, never n/a")
+    return errs
+
+
+def stamp_people(fm: dict) -> set[str]:
+    """Who a stamp makes responsible for the work: its actor, the person an agent worked for, and every
+    contributor (stamp.contributor_field)."""
+    out = {str(fm.get(k)).lower() for k in ("actor", "on-behalf-of") if fm.get(k)}
+    raw = fm.get(contract()["stamp_contributor_field"])
+    names = raw if isinstance(raw, list) else str(raw or "").strip().strip("[]").split(",")
+    return out | {str(n).strip().strip("'\"").lower() for n in names if str(n).strip().strip("'\"")}
+
+
+def git_contributors(repo: Path, path: Path) -> set[str]:
+    """The people git shows committed to a paper: each author's GitHub login where the email is GitHub's
+    noreply form (<id>+<login>@users.noreply.github.com), else the author name."""
+    r = subprocess.run(["git", "-C", str(repo), "log", "--format=%an%x00%ae", "--", str(path)],
+                       capture_output=True, text=True)
+    out = set()
+    for line in r.stdout.splitlines() if r.returncode == 0 else []:
+        name, _, email = line.partition("\x00")
+        login = email.split("@", 1)[0].split("+", 1)[-1] if email.endswith("@users.noreply.github.com") else ""
+        out.add((login or name).strip().lower())
+    return {x for x in out if x}
+
+
 def check_handoff(m: dict, skill: str, outcome: str | None = None) -> list[str]:
-    """handoff.next is the workflow target of (stage, outcome)."""
+    """The handoff is {stage, outcome} (+ forge at a pull-request step). Where the outcome leads is the
+    contract's (steps.<step>.outcomes), derived — a skill need not name it; a `next` it writes must agree."""
     h = m.get("handoff")
     if not isinstance(h, dict):
-        return ["bad-handoff: manifest has no handoff {stage, outcome, next}"]
+        return ["bad-handoff: manifest has no handoff {stage, outcome}"]
     errs = []
     if h.get("stage") != skill:
         errs.append(f"bad-handoff: stage {h.get('stage')!r} is not {skill}")
@@ -911,8 +1131,9 @@ def check_handoff(m: dict, skill: str, outcome: str | None = None) -> list[str]:
     target = outcome_target(skill, h.get("outcome", ""))
     if target is None:
         errs.append(f"bad-handoff: {skill} has no outcome {h.get('outcome')!r} in the workflow")
-    elif h.get("next") != target:
-        errs.append(f"bad-handoff: next {h.get('next')!r}; the workflow sends {skill}/{h.get('outcome')} to {target!r}")
+    elif "next" in h:
+        errs.append(f"bad-handoff: leave next out — where {skill}/{h.get('outcome')} leads ({target}) is the "
+                    f"contract's, derived")
     if target:
         errs += check_forge(h, target)
     return errs
@@ -941,8 +1162,54 @@ def check_forge(h: dict, target: str) -> list[str]:
              if "{" in v or "}" in v]
     if loose:
         errs.append(f"bad-forge: unfilled placeholder in {loose[0]!r}")
+    errs += [f"bad-forge: forge.{k} — branches come from the contract (check.py prints them); leave it out"
+             for k in ("head_ref", "base_ref") if k in f and target in FORGE_DERIVED_TARGETS()]
     errs += _includable_problems(h, target, f)
     return list(dict.fromkeys(errs))
+
+
+def FORGE_DERIVED_TARGETS() -> set[str]:
+    """Pull-request steps whose branches forge_refs derives (lane, contract and work routes); the build lane's
+    task and closeout records keep theirs (task_lint / closeout_lint compute and check them)."""
+    c = contract()
+    out = set()
+    for n, v in c["nodes"].items():
+        gate = (v.get("outcomes") or {}).get("pass") if v.get("type") == "external-action" else None
+        merge = (c["gates"].get(gate) or {}).get("merge") if gate else None
+        if isinstance(merge, dict) and merge.get("from") in ("lane", "contract_lane"):
+            out.add(n)
+    return out
+
+
+def role_branch(role: str, repo: Path | None = None) -> str:
+    """A branch role's name: the programme's (governance policy.<role>_branch in the meta repo beside), else the
+    contract's default."""
+    default = str(contract()["branches"]["roles"][role]["default"])
+    if repo is not None:
+        for d in [repo, *sorted(repo.parent.glob("*-meta"))]:
+            files = sorted((d / "config").glob("governance-*.yaml"))
+            if files:
+                import miniyaml
+                pol = (miniyaml.load_file(files[0]) or {}).get("policy") or {}
+                return str(pol.get(f"{role}_branch") or default)
+    return default
+
+
+def forge_refs(stage: str, outcome: str, iid: str, kind: str, values: dict | None = None,
+               repo: Path | None = None) -> tuple[str | None, str | None]:
+    """(head, base) of the pull request a step's outcome leads to, from the contract: the gate it reaches, that
+    gate's merge route (from a branch kind into a role) and the branch patterns. (None, None) when the outcome
+    is not a pull request or a placeholder has no value."""
+    c = contract()
+    target = outcome_target(stage, outcome)
+    gate = ((c["nodes"].get(target) or {}).get("outcomes") or {}).get("pass") if target else None
+    merge = (c["gates"].get(gate) or {}).get("merge") if gate else None
+    if not isinstance(merge, dict):
+        return None, None
+    vals = {"kind": kind, "id": iid, **({"lane": merge["lane"]} if merge.get("lane") else {}), **(values or {})}
+    head = PLACEHOLDER.sub(lambda m: str(vals.get(m.group(1), "{" + m.group(1) + "}")), str(c["branches"][merge["from"]]))
+    base = role_branch(merge["into"], repo) if merge["into"] in c["branches"]["roles"] else None
+    return (None, None) if "{" in head else (head, base)
 
 
 def _includable_problems(h: dict, target: str, f: dict) -> list[str]:
@@ -1045,18 +1312,23 @@ def ending(path: Path, skill: str, iid: str) -> list[str]:
     return next_step(skill, outcome, iid) + handoff_line(skill, outcome, path)
 
 
-def owner_decided(decision: dict | None) -> bool:
-    """A decision the owner made: answered through a question, or the PM's promote.
+def owner_decided(decision: dict | None, answered_by: dict[str, str] | None = None) -> bool:
+    """A decision the owner made: answered through a question, the owner's answer in the decision packet
+    (`owner`, its q the packet's), or the PM's promote.
 
     `grounding` is the PM's answer to a question a service's /ground-prd raised
-    (it also names that service's `repo`).
+    (it also names that service's `repo`). With `answered_by` ({Q: answered-by} from the
+    question log), a question answered by a policy or by whoever was acting is not the
+    owner's decision.
     """
     if not isinstance(decision, dict):
         return False
     if decision.get("source_stage") == "promote":
         return True
-    return decision.get("source_stage") in ("outline", "readiness", "grounding") and isinstance(decision.get("q"), str) \
-        and bool(QID.match(decision["q"]))
+    if answered_by is not None and answered_by.get(str(decision.get("q"))) not in (None, "", "owner"):
+        return False
+    return decision.get("source_stage") in ("outline", "readiness", "grounding", "owner") \
+        and isinstance(decision.get("q"), str) and bool(QID.match(decision["q"]))
 
 
 # --- gates, kinds and the walk (contract `gates`, `kind_graphs`; references/gate-script.md) ----
@@ -1069,18 +1341,24 @@ def gates() -> dict:
 
 
 def _flat(blocks) -> list[dict]:
-    out = []
-    for b in blocks or []:
-        if isinstance(b, dict):
-            out.append(b)
-            out += _flat(b.get("body"))
-    return out
+    """Every block of a kind graph in order, nested bodies and fork branches included (scripts/graph.py)."""
+    import graph
+    return graph.flat(blocks)
 
 
 def kind_path(kind: str) -> list[str]:
     """The item's path: its kind graph's steps and gates in order, nested blocks included."""
     return [b.get("skill") or b.get("id") for b in _flat(contract()["kind_graphs"].get(kind))
             if b.get("block") in ("step", "review", "gate")]
+
+
+def off_path(fm: dict, skill: str) -> list[str]:
+    """The stamp's kind (as triage recorded it) does not run this skill: its kind graph has no such step."""
+    kind = str(fm.get("kind") or "")
+    if kind not in contract()["kind_graphs"] or skill in kind_path(kind):
+        return []
+    return [f"wrong-kind: this item's kind is {kind}, whose path ({' → '.join(kind_path(kind))}) has no {skill}; "
+            f"triage routes it (a change to what users see goes through /ground-prd), never a second {skill}"]
 
 
 def produces_on_path(kind: str, art: str) -> bool:
@@ -1138,12 +1416,10 @@ def item_flow(repo: Path, kind: str, iid: str, tasks: int) -> str:
 
 def walk_steps(kind: str, gate: str) -> list[str]:
     """The steps on the kind path since the previous gate: the walk record a gate checks."""
-    path = kind_path(kind)
-    if gate not in path:
+    import graph
+    if gate not in kind_path(kind):
         return []
-    before = path[:path.index(gate)]
-    last = max((i for i, n in enumerate(before) if n in gates()), default=-1)
-    return [n for n in before[last + 1:] if n not in gates()]
+    return graph.gate_walk(contract()["kind_graphs"].get(kind), gate)
 
 
 def gate_decider(gate: str, kind: str) -> str:
@@ -1198,8 +1474,15 @@ def artifact_files(art: str, iid: str, repo: Path) -> list[str]:
     """Repo-relative paths of the item's instances of an artifact that exist ({n}/{task}/{wave}: every match).
     A repo-level artifact (a layout folder, e.g. an ADR) is never globbed; see signed_paths."""
     tpl = str(contract()["artifacts"][art]["path"])
-    if not item_scoped(art) or any(m.group(1) in _layout_keys() for m in PLACEHOLDER.finditer(tpl)):
+    if any(m.group(1) in _layout_keys() for m in PLACEHOLDER.finditer(tpl)):
         return []
+    if not item_scoped(art):
+        if "{contract}" not in tpl:
+            return []
+        # a contract version is keyed by contract, not item: the item's are those whose manifest names it
+        hits = sorted(repo.glob(PLACEHOLDER.sub("*", tpl)))
+        return [h.relative_to(repo).as_posix() for h in hits
+                if h.is_file() and str(artifact_doc(h).get("item") or "") == iid]
     pattern = PLACEHOLDER.sub(lambda m: iid if m.group(1) == "id" else "*", tpl).rstrip("/")
     hits = sorted(repo.glob(pattern)) if "*" in pattern else [repo / pattern]
     out = []
@@ -1424,13 +1707,23 @@ def optional_gate_off(gate: str, repo: Path) -> str | None:
     return f"no {gate} gate ({key} {val})"
 
 
-def gate_drops(gate: str, iid: str, kind: str, repo: Path) -> tuple[list[str], list[str]]:
+def _instance_match(tpl: str, rel: str, iid: str, instance: dict) -> bool:
+    """`rel` is the instance's file of an artifact template (its {contract} etc. as given; others any)."""
+    rx = "".join(re.escape(part) if i % 2 == 0 else
+                 (re.escape(iid) if part == "id" else re.escape(str(instance[part])) if part in instance else "[^/]+")
+                 for i, part in enumerate(PLACEHOLDER.split(tpl)))
+    return re.fullmatch(rx.rstrip("/") + "/?", rel) is not None
+
+
+def gate_drops(gate: str, iid: str, kind: str, repo: Path,
+               instance: dict | None = None) -> tuple[list[str], list[str]]:
     """The paths a passing gate drops, derived from the contract (never from a gate script), and
-    refusals for a drop that would leave its declared folder (unconfined-drop)."""
+    refusals for a drop that would leave its declared folder (unconfined-drop). A gate per instance (one
+    contract) drops only that instance's papers."""
     c = contract()
     arts = c["artifacts"]
-    path = kind_path(kind)
-    before = set(path[:path.index(gate)]) if gate in path else set()
+    import graph
+    before = set(graph.ancestors(contract()["kind_graphs"].get(kind), gate)) if gate in kind_path(kind) else set()
     step_points = {p for p, v in c["drop_points"].items() if p not in gates() and v["node"] in before}
     here = {a for a, v in arts.items() if v.get("drop-at") == gate}
     leftovers = {a for a, v in arts.items() if v.get("drop-at") in step_points}
@@ -1438,8 +1731,11 @@ def gate_drops(gate: str, iid: str, kind: str, repo: Path) -> tuple[list[str], l
     drops, refuse = [], []
     for a in sorted(here | leftovers):
         for rel in artifact_files(a, iid, repo):
+            if instance and not _instance_match(str(arts[a]["path"]), rel, iid, instance):
+                continue
             folder = _item_folder(str(arts[a]["path"]))
-            if folder and all(x in gone for x, v in arts.items() if str(v["path"]).startswith(folder)):
+            if not instance and folder and all(x in gone for x, v in arts.items()
+                                               if str(v["path"]).startswith(folder)):
                 rel = folder.replace("{id}", iid)
             drops.append(rel)
     for a, v in arts.items():
@@ -1457,7 +1753,103 @@ def gate_drops(gate: str, iid: str, kind: str, repo: Path) -> tuple[list[str], l
                               f"nothing is dropped for it")
             elif (repo / rel).exists():
                 drops.append(rel)
+    drops += [r for r in send_back_drops(gate, iid, kind, repo, instance) if r not in drops]
     return sorted(dict.fromkeys(drops)), refuse
+
+
+# ------------------------------------------------------------------ send-back: a version sent back to its producer
+def send_back_name(gate: str, at: dict | None = None) -> str:
+    """The record's name for a gate and instance: `prd`, `contract-CTR-02`, `task-TSK-W1-01`, `wave-W2`."""
+    at = at or {}
+    if at.get("contract"):
+        return f"{gate}-{at['contract']}"
+    if at.get("task"):
+        return f"{gate}-{at['task']}"
+    if at.get("wave"):
+        return f"{gate}-W{at['wave']}"
+    return gate
+
+
+def send_back_path(repo: Path, iid: str, gate: str, at: dict | None = None) -> Path:
+    tpl = str(contract()["artifacts"]["send-back"]["path"])
+    return repo / tpl.replace("{id}", iid).replace("{gate}", send_back_name(gate, at))
+
+
+def send_back_gate(name: str) -> str | None:
+    """The gate a record's name belongs to (the longest gate id it starts with)."""
+    hits = [g for g in gates() if name == g or name.startswith(g + "-")]
+    return max(hits, key=len) if hits else None
+
+
+def send_back_drops(gate: str, iid: str, kind: str, repo: Path, instance: dict | None = None) -> list[str]:
+    """A passing gate drops its own send-back record, and any left by a gate before it on the kind's path."""
+    import graph
+    before = set(graph.ancestors(contract()["kind_graphs"].get(kind), gate)) if gate in kind_path(kind) else set()
+    own = send_back_name(gate, instance)
+    out = []
+    for rel in artifact_files("send-back", iid, repo):
+        name = Path(rel).stem
+        g = send_back_gate(name)
+        if name == own or (not instance and name == gate) or g in before:
+            out.append(rel)
+    return out
+
+
+def pr_step(gate: str) -> str | None:
+    """The pull request step whose pass is the gate, or a review whose pass is the gate (a task's pull request
+    opens before its review)."""
+    nodes = contract()["nodes"]
+    nxt = lambda n: ((nodes.get(n) or {}).get("outcomes") or {}).get("pass")  # noqa: E731
+    return next((n for n, s in nodes.items() if (s.get("forge") or {}).get("action") == "open_pr"
+                 and (nxt(n) == gate or (nxt(n) not in gates() and nxt(nxt(n)) == gate))), None)
+
+
+def send_back_route(kind: str, gate: str, at_stage: str) -> tuple[str | None, str | None]:
+    """(producer, review) a send-back returns to: the producer is the `revise` outcome of the pull request step
+    (`at: pr`) or of the gate (`at: gate`); the review is the last review block between them on the kind's graph."""
+    import graph
+    node = pr_step(gate) if at_stage == "pr" else gate
+    producer = ((contract()["nodes"].get(node) or {}).get("outcomes") or {}).get("revise") if node else None
+    if not producer:
+        return None, None
+    order = [graph.node_name(b) for b in graph.flat(contract()["kind_graphs"].get(kind) or [])]
+    blocks = {graph.node_name(b): b for b in graph.flat(contract()["kind_graphs"].get(kind) or [])}
+    if producer not in order or gate not in order:
+        return producer, None
+    between = order[order.index(producer) + 1:order.index(gate)]
+    review = next((n for n in reversed(between) if (blocks.get(n) or {}).get("block") == "review"), None)
+    return producer, review
+
+
+def file_digest(path: Path | None) -> str:
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path and path.is_file() else ""
+
+
+def send_back_state(kind: str, gate: str, iid: str, repo: Path, at: dict | None = None) -> dict | None:
+    """Where a gate's send-back stands: None with no record; else the last round, `pending` (`work`: the
+    producer has not revised since; `review`: the review has not re-run since; None: back at the gate),
+    the refusals so far, the cap (defaults.gate_rounds, +1 once the owner extends) and the escalation."""
+    import check
+    path = send_back_path(repo, iid, gate, at)
+    if not path.is_file():
+        return None
+    m = artifact_doc(path)
+    rounds = [r for r in m.get("rounds") or [] if isinstance(r, dict)]
+    if not rounds:
+        return None
+    last = rounds[-1]
+    esc = m.get("escalation") if isinstance(m.get("escalation"), dict) else None
+    cap = int(contract()["gate_rounds"]) + (1 if esc and esc.get("decision") == "extend" else 0)
+    hp = lambda node: check.handoff_path(node, iid, repo, at or {})[0] if node else None  # noqa: E731
+    pending = None
+    if last.get("work") and file_digest(hp(last["work"])) == last.get("work-digest"):
+        pending = "work"
+    elif last.get("review") and last.get("review-digest") and \
+            file_digest(hp(last["review"])) == last.get("review-digest"):
+        pending = "review"
+    return {"path": path, "last": last, "pending": pending, "cap": cap, "escalation": esc,
+            "refusals": sum(1 for r in rounds if r.get("at") == "gate"), "rounds": len(rounds)}
 
 
 def _item_folder(tpl: str) -> str | None:
@@ -1483,12 +1875,13 @@ def gate_script(gate: str):
 
 
 def gate_main(argv: list[str], script: str, doc: str) -> int:
-    """The shared gate-script CLI: REPO ID [--kind KIND] [--gate GATE] [--ref SHA]."""
+    """The shared gate-script CLI: REPO ID [--kind KIND] [--gate GATE] [--ref SHA] [--contract CTR-nn]. A gate
+    per instance (gates.<gate>.instance: contract) checks one contract: --contract, else the branch's."""
     import shutil
     opts, args = {}, []
     it = iter(argv[1:])
     for a in it:
-        if a in ("--kind", "--gate", "--ref"):
+        if a in ("--kind", "--gate", "--ref", "--contract"):
             opts[a] = next(it, "")
         else:
             args.append(a)
@@ -1505,18 +1898,511 @@ def gate_main(argv: list[str], script: str, doc: str) -> int:
         kind, refuse = resolve_kind(repo, iid, opts.get("--kind"))
         mod = gate_script(gate)
         drops = []
-        if kind:
-            refuse += mod.gate(iid, kind, repo, gate)
-            drops, unconfined = gate_drops(gate, iid, kind, repo)
+        key = gates()[gate].get("instance")
+        instance = None
+        if key:
+            import check
+            val = opts.get(f"--{key}") or check._from_branch(Path(args[0]).resolve(), iid, key)
+            if not val:
+                refuse.append(f"which-{key}: the {gate} gate is per {key} — pass --{key} <id>, or run on its "
+                              f"branch ({contract()['branches'].get(key + '_lane', '')})")
+            instance = {key: val} if val else None
+        if kind and (instance or not key):
+            import inspect
+            per = instance and "instance" in inspect.signature(mod.gate).parameters
+            refuse += mod.gate(iid, kind, repo, gate, instance=instance) if per else mod.gate(iid, kind, repo, gate)
+            source_risks, unsigned = gate_source_risks(gate, iid, repo, instance)  # references/sources.md
+            refuse += unsigned
+            drops, unconfined = gate_drops(gate, iid, kind, repo, instance)
             refuse += unconfined
         for r in refuse:
             print(f"REFUSE  {r}")
         for d in drops if not refuse else []:
             print(f"drop: {d}")
-        for r in (mod.accepted_risks(iid, kind, repo, gate) if kind and hasattr(mod, "accepted_risks") else []):
+        for r in (mod.accepted_risks(iid, kind, repo, gate) if kind and hasattr(mod, "accepted_risks") else []) \
+                + (source_risks if kind and (instance or not key) else []):
             print(f"ACCEPTED RISK  {r} — signing this gate accepts it")
         print(f"{'FAIL' if refuse else 'PASS'}  {gate} gate")
         return 1 if refuse else 0
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+# --- sources and callouts (references/sources.md) ---------------------------
+
+SOURCE_STATUSES = ("signed", "unsigned", "stale", "partial", "missing")
+
+
+def _git_out(repo: Path, *a: str) -> str | None:
+    import subprocess
+    r = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def source_repo(here: Path, name: str | None) -> Path:
+    """The checkout a source lives in: this repo, or a clone beside it."""
+    n = str(name or "").split("/")[-1]
+    return here if not n or n == here.name else here.parent / n
+
+
+def source_status(here: Path, src: dict) -> tuple[str | None, str | None]:
+    """(the status git shows for a source row, a problem reading it). None status: not computable."""
+    repo = source_repo(here, src.get("repo"))
+    path, commit = str(src.get("path") or ""), str(src.get("commit") or "")
+    if not (here / ".git").exists():
+        return None, None  # a bare checkout (no git): the status cannot be computed, and is not refused
+    if not repo.is_dir():
+        return None, f"{src.get('repo')} is not cloned beside {here.name}"
+    if not (repo / ".git").exists():
+        return None, None  # beside, but not a git checkout: the status cannot be computed
+    at = _git_out(repo, "rev-parse", "-q", "--verify", f"{commit}:{path}") if commit else None
+    if not at:
+        return None, f"{path} is not in {repo.name} at {commit[:12] or '(no commit)'}"
+    on = _git_out(repo, "rev-parse", "-q", "--verify", f"{integration_ref(repo)}:{path}")
+    return ("unsigned" if not on else "signed" if on == at else "stale"), None
+
+
+def signing_gate(art: str) -> str | None:
+    """The gate that signs an artifact (contract gates.<gate>.signs)."""
+    return next((g for g, v in contract()["gates"].items() if art in (v.get("signs") or [])), None)
+
+
+def same_gate(art: str, node: str) -> bool:
+    """An upstream signed by the same gate as this step's own papers (the impact map with the solution): being
+    unsigned while the lane is in flight is how it should be, not a risk."""
+    mine = {signing_gate(a) for a in (contract()["nodes"].get(node) or {}).get("produces") or []} - {None}
+    return signing_gate(art) in mine
+
+
+def check_sources(m: dict, node: str, here: Path, iid: str, fm: dict | None = None) -> list[str]:
+    """The step's upstream as its manifest records it, against the contract's `consumes` for the step."""
+    return _source_problems(m, node, here, iid, str((fm or {}).get("kind") or ""))
+
+
+def _source_problems(m: dict, node: str, here: Path, iid: str, kind: str = "") -> list[str]:
+    consumes = (contract()["nodes"].get(node) or {}).get("consumes") or []
+    # mandatory only where the kind's path produces it (a chore's path writes no work-manifest)
+    consumes = [dict(c, mandatory=bool(c.get("mandatory")) and (not kind or produces_on_path(kind, c["artifact"])))
+                for c in consumes]
+    if not consumes:
+        return []
+    errs: list[str] = []
+    rows = [s for s in m.get("sources") or [] if isinstance(s, dict)]
+    called = {str(c.get("source")) for c in m.get("callouts") or [] if isinstance(c, dict) and c.get("what")}
+    arts = contract()["artifacts"]
+    for need in consumes:
+        art = need["artifact"]
+        mine = [s for s in rows if s.get("artifact") == art]
+        present = [s for s in mine if s.get("status") != "missing"]
+        if need.get("mandatory") and not present:
+            errs.append(f"missing-source: {art} is the basis of {node} — without it there is nothing to trace to "
+                        f"(record it in sources, read at its commit)")
+    for s in rows:
+        art, st = s.get("artifact"), s.get("status")
+        if art not in arts:
+            errs.append(f"bad-source: {art!r} is not a contract artifact")
+            continue
+        if st not in SOURCE_STATUSES:
+            errs.append(f"bad-source: {art} status {st!r} is not one of {', '.join(SOURCE_STATUSES)}")
+            continue
+        if st != "signed" and str(art) not in called and not (st == "unsigned" and same_gate(str(art), node)):
+            errs.append(f"uncalled-out: {art} is {st} — say what that means for this artifact (callouts)")
+        if st == "missing":
+            continue
+        if not _template_regex(str(arts[art]["path"]), iid).fullmatch(str(s.get("path") or "")):
+            errs.append(f"wrong-source-path: {art} lives at {arts[art]['path']}, not {s.get('path')!r}")
+            continue
+        got, problem = source_status(here, s)
+        if problem:
+            errs.append(f"unread-source: {art}: {problem}")
+        elif got is not None and st != "partial" and got != st:
+            errs.append(f"wrong-source-status: {art} is recorded {st}, git shows {got}")
+    return errs
+
+
+def gate_source_risks(gate: str, iid: str, repo: Path, instance: dict | None = None) -> tuple[list[str], list[str]]:
+    """(callouts of the papers a gate signs — accepted by signing, refusals: a mandatory upstream still not
+    signed). Recomputed at signing time; papers without sources add nothing."""
+    risks, refuse = [], []
+    c = contract()
+    producers = {a: n for n, v in c["nodes"].items() for a in (v.get("produces") or [])}
+    for art in (c["gates"].get(gate) or {}).get("signs") or []:
+        for rel in artifact_files(art, iid, repo):
+            if instance and "{contract}" in str(c["artifacts"][art]["path"]) and \
+                    not _instance_match(str(c["artifacts"][art]["path"]), rel, iid, instance):
+                continue
+            doc = artifact_doc(repo / rel)
+            mandatory = {x["artifact"] for x in (c["nodes"].get(producers.get(art, "")) or {}).get("consumes") or []
+                         if x.get("mandatory")}
+            for co in doc.get("callouts") or []:
+                if isinstance(co, dict) and co.get("what"):
+                    risks.append(f"{rel}: {co.get('source')} — {co['what']}"
+                                 + (f" ({co['effect']})" if co.get("effect") else ""))
+            for s in doc.get("sources") or []:
+                if not isinstance(s, dict) or s.get("artifact") not in mandatory or s.get("status") == "missing" \
+                        or signing_gate(str(s.get("artifact"))) == gate:  # signed by this very gate
+                    continue
+                got, _ = source_status(repo, s)
+                if got == "unsigned":
+                    refuse.append(f"unsigned-upstream: {rel} was made from {s.get('artifact')} that is not signed "
+                                  f"({s.get('path')} in {s.get('repo')}) — sign it first, then this gate")
+    return risks, refuse
+
+
+# --- citations of papers deleted before the citing one ---------------
+
+def _drop_node(art: str) -> str | None:
+    """The node at which an artifact is dropped (its drop point's node), None when it is kept."""
+    c = contract()
+    d = (c["artifacts"].get(art) or {}).get("drop-at")
+    return (c["drop_points"].get(d) or {}).get("node") if d else None
+
+
+def outlived_by(cited: str, citing: str, kind: str) -> bool:
+    """`cited` is deleted before `citing`: dropped at a node that comes before the citing artifact's drop (or the
+    citing artifact is never dropped)."""
+    a, b = _drop_node(cited), _drop_node(citing)
+    if a is None or a == b:
+        return False
+    if b is None:
+        return True
+    import graph
+    g = contract()["kind_graphs"].get(kind)
+    return a in set(graph.ancestors(g, b)) if g else False
+
+
+def walk_time_citations(text: str, citing: str, iid: str, kind: str) -> list[str]:
+    """Paths, in the body, to papers deleted before this one (a structural fact, never a guess at prose: a
+    decision's source is the manifest's source_stage + q; prose citations are the judges' to flag)."""
+    c = contract()
+    body = text.split("## manifest", 1)[0]
+    out = []
+    for art, spec in c["artifacts"].items():
+        if not outlived_by(art, citing, kind):
+            continue
+        rx = _template_regex(str(spec["path"]), iid).pattern.lstrip("^").rstrip("$")
+        hit = re.search(r"(?<![\w./-])" + rx + r"(?![\w/-])", body)
+        if hit:
+            out.append(f"walk-time-citation: cites {hit.group(0)!r} ({art}), which is deleted before this paper — "
+                       f"cite the durable form (the decision's source_stage and q, or fold the answer in)")
+    return list(dict.fromkeys(out))
+
+
+def item_formats_regex(repo: Path | None = None) -> str:
+    """An item id as the programme's id formats write it (the contract's item_id.formats, with the repo's
+    policy.json item_ids over them), never the generic id shape: `INIT-SAP-001-CTR-02` is not an item."""
+    c = contract()["item_id"]
+    code = str(c["code_pattern"]).strip("^$")
+
+    def slot(name: str) -> str:
+        if name == "issue":
+            return r"\d+"
+        if re.fullmatch(r"n+", name):
+            return r"\d{%d,}" % len(name)
+        return code  # prog, repo, team, …: a code
+
+    alts = ["".join(re.escape(p).replace(re.escape("{KIND}"), "[A-Z][A-Z0-9]*") if i % 2 == 0 else slot(p)
+                    for i, p in enumerate(PLACEHOLDER.split(fmt)))
+            for fmt in id_formats(id_policy(repo) if repo else {}).values()]
+    return "(?:" + "|".join(alts) + ")"
+
+
+def item_from_branch(branch: str, repo: Path | None = None) -> str | None:
+    """The item a branch names, from the contract's branch patterns (never a hand-written shape): every branch
+    kind's pattern with {kind} the contract's kinds, {id} the item id pattern, the rest any one segment part;
+    the most specific pattern that matches wins."""
+    c = contract()
+    kinds = "|".join(re.escape(k) for k in c["kinds"])
+    item = item_formats_regex(repo)
+    task_fmt = str(c["ids"]["artifact"]["TSK"]["format"])
+    task = "".join(re.escape(p) if i % 2 == 0 else (r"\d+" if p == "wave" else r"\d{2,}")
+                   for i, p in enumerate(PLACEHOLDER.split(task_fmt)))
+    ctr = next((f"{k}-\\d{{2,}}" for k, a in c["ids"]["artifact"].items() if a.get("name") == "contract"), r"(?!)")
+    slot = {"kind": f"(?:{kinds})", "id": f"(?P<id>{item})", "task": f"(?:{task})", "wave": r"\d+",
+            "lane": "(?:" + ("|".join(re.escape(x) for x in c["branches"].get("lanes") or []) or "(?!)") + ")",
+            "contract": f"(?:{ctr.replace(chr(92)*2, chr(92))})"}
+    pats = [str(v) for v in c["branches"].values() if isinstance(v, str) and "{id}" in v]
+    pats += [str(r.get("default")) for r in c["branches"]["roles"].values() if "{id}" in str(r.get("default"))]
+    best = None
+    for pat in sorted(set(pats), key=lambda x: -len(PLACEHOLDER.sub("", x))):
+        rx = "".join(re.escape(part) if i % 2 == 0 else (slot.get(part) or r"[^/]+?")
+                     for i, part in enumerate(PLACEHOLDER.split(pat)))
+        mm = re.fullmatch(rx, branch or "")
+        if mm:
+            best = mm.group("id")
+            break
+    return best
+
+
+
+def lane_driver(lane: str | None, repo: Path | None = None) -> str:
+    """Who drives a lane — human | agent: the repo's policy.json autonomy.authorize (governance), else the
+    contract's autonomy.authorize; the lane's own key wins over '*'."""
+    rules = []
+    if repo is not None:
+        try:
+            rules.append(json.loads((repo / contract()["policy_json"]["path"]).read_text(encoding="utf-8"))
+                         .get("autonomy", {}).get("authorize") or {})
+        except (OSError, ValueError):
+            pass
+    rules.append(contract()["autonomy"].get("authorize") or {})
+    for rule in rules:
+        for key in (lane, "*"):
+            if key and key in rule:
+                return str(rule[key])
+    return "human"
+
+
+def docs_root(path: Path) -> Path:
+    """The repo a paper under docs/ belongs to: the folder holding its docs/."""
+    parts = path.resolve().parts
+    return Path(*parts[:len(parts) - 1 - parts[::-1].index("docs")]) if "docs" in parts else path.resolve().parent
+
+
+def answered_questions(repo: Path, iid: str) -> dict[str, dict]:
+    """Every answered question of the item in this repo, across its question logs: id → fields."""
+    out: dict[str, dict] = {}
+    for art in contract()["artifacts"]:
+        if "question" not in art:
+            continue
+        for rel in artifact_files(art, iid, repo):
+            for q in question_blocks((repo / rel).read_text(encoding="utf-8")):
+                if not blank(q["fields"].get("answer")):
+                    out[q["id"]] = q["fields"]
+    return out
+
+
+# ------------------------------------------------------------------ the owner's decision packet
+PACKET_REF = re.compile(r"^([a-z][a-z-]*) (Q\d+)$")
+PACKET_HEAD = ("status", "cycle", "checked-at")
+REVIEW_FROM = re.compile(r"^review [a-z-]+ \S+$")   # a review entry (gates.<gate>.review): `review <check> <ref>`
+
+
+def registry_roles() -> list[str]:
+    """Every role the contract names: who works (core, optional) and who signs (deciders)."""
+    r = contract()["roles"]
+    return [x for k in ("core", "optional", "deciders") for x in r.get(k) or []]
+
+
+def role_warning(role: str, where: str) -> None:
+    """A role the registry lacks is the owner's declaration all the same: warn, never refuse."""
+    import difflib
+    if role and role not in registry_roles():
+        near = difflib.get_close_matches(role, registry_roles(), n=1)
+        _WARNINGS.append(f"unknown-role: {where} names {role!r}, not a role in the registry (roles)"
+                         + (f" — did you mean {near[0]}?" if near else " — add it to roles.optional if the "
+                            "programme has one"))
+
+
+def packet_artifacts() -> dict[str, str]:
+    """gate → the artifact its owner resolves before it (gates.<gate>.packet, decision_packet)."""
+    return {g: v["packet"] for g, v in contract()["gates"].items() if isinstance(v, dict) and v.get("packet")}
+
+
+def node_packet(node: str) -> str | None:
+    """The packet artifact this node writes (a lane judge), or None."""
+    made = (contract()["nodes"].get(node) or {}).get("produces") or []
+    return next((a for a in packet_artifacts().values() if a in made), None)
+
+
+def packet_header(text: str) -> dict[str, str]:
+    """The packet's `- status:` / `- cycle:` / `- checked-at:` lines, above its first question."""
+    head = re.split(r"^##\s+Q\d+\b", body(text), maxsplit=1, flags=re.M)[0]
+    return {m.group(1): m.group(2).strip() for m in re.finditer(r"^-[ \t]*([a-z-]+):[ \t]*(.*)$", head, re.M)
+            if m.group(1) in PACKET_HEAD}
+
+
+def packet_cycle(header: dict) -> int:
+    return int(header["cycle"]) if str(header.get("cycle", "")).isdigit() else 0
+
+
+def packet_current(blocks: list[dict], cycle: int) -> list[dict]:
+    """The entries of the packet's current cycle (each cycle is one round of the log)."""
+    return [b for b in blocks if str(b["fields"].get("round", "")).strip() == str(cycle)]
+
+
+def packet_status(blocks: list[dict], cycle: int) -> str:
+    """What the current cycle's entries say: any sent back → sent-back; any unanswered → awaiting-owner."""
+    cur = packet_current(blocks, cycle)
+    if any(not blank(b["fields"].get("send-back")) for b in cur):
+        return "sent-back"
+    if any(blank(b["fields"].get("answer")) for b in cur):
+        return "awaiting-owner"
+    return "resolved"
+
+
+def chosen_option(text: str) -> str:
+    """The option letter an answer or a provisional answer leads with ('' for the owner's own words)."""
+    m = re.match(r"^\**([A-E])\**(?:\b|$)", str(text or "").strip())
+    return m.group(1) if m else ""
+
+
+def packet_changed(entry: dict) -> bool:
+    """The owner's answer is not the provisional one: another option, their own words, or a send-back."""
+    f = entry["fields"]
+    if not blank(f.get("send-back")):
+        return True
+    if blank(f.get("answer")):
+        return False
+    mine = chosen_option(f.get("answer"))
+    return not mine or mine != chosen_option(f.get("provisional"))
+
+
+def lane_answers(repo: Path, iid: str, lane: str) -> list[dict]:
+    """Every answered question of the item in the lane's papers (its question logs, and the `questions` of its
+    manifests — the outline's), the packet excepted: [{ref, kind, answered_by}]. The ref is `<artifact> Q<n>`."""
+    packets = set(packet_artifacts().values())
+    out: list[dict] = []
+    for node, n in contract()["nodes"].items():
+        if n.get("lane") != lane:
+            continue
+        for art in n.get("produces") or []:
+            if art in packets or art not in contract()["artifacts"]:
+                continue
+            for rel in artifact_files(art, iid, repo):
+                text = (repo / rel).read_text(encoding="utf-8")
+                if "question" in art:
+                    out += [{"ref": f"{art} {b['id']}", "kind": b["fields"].get("kind", ""),
+                             "answered_by": b["fields"].get("answered-by") or "owner",
+                             "waits": b["fields"].get("kind") == "assumption" and chosen_close(b) == "open"}
+                            for b in question_blocks(text) if not blank(b["fields"].get("answer"))]
+                    continue
+                for q in artifact_doc(repo / rel).get("questions") or []:
+                    if isinstance(q, dict) and isinstance(q.get("id"), str) and not blank(q.get("answer")):
+                        out.append({"ref": f"{art} {q['id']}", "kind": "",
+                                    "answered_by": q.get("answered_by") or "owner"})
+    seen: set[str] = set()
+    return [a for a in out if not (a["ref"] in seen or seen.add(a["ref"]))]
+
+
+def owner_answers_owed(repo: Path, iid: str, lane: str) -> list[dict]:
+    """The lane's owner decisions someone other than the owner answered (acting, policy), and the assumptions the
+    owner left `open` to bring the answer later: each waits in the packet for its owner. A question with no kind is
+    a challenge check's (an outline's): the owner's."""
+    out = []
+    for a in lane_answers(repo, iid, lane):
+        dk = decision_kind(a["kind"]) or {}
+        if (a["answered_by"] == "owner" and not a.get("waits")) or dk.get("escalation"):
+            continue
+        if not a["kind"] or dk.get("ask") in ("always", "on-fail"):
+            out.append(a)
+    return out
+
+
+def packet_problems(path: Path, text: str, blocks: list[dict]) -> list[str]:
+    """The decision packet's own rules (decision_packet): its header, every entry the owner's, owner
+    decisions never batched, roots first, the cap, and the send-back limit."""
+    errs: list[str] = []
+    dp = contract()["decision_packet"]
+    head = packet_header(text)
+    cycle = packet_cycle(head)
+    if head.get("status") not in vocab("packet_status") or cycle < 1 or blank(head.get("checked-at")):
+        errs.append(f"bad-packet-header: the packet opens with `- status:` ({', '.join(vocab('packet_status'))}), "
+                    f"`- cycle:` (1, 2, …) and `- checked-at:` (when its facts were checked)")
+        return errs
+    now = packet_status(blocks, cycle)
+    if head["status"] != now:
+        errs.append(f"packet-status-drift: status is {head['status']}, its entries say {now}")
+    cur = packet_current(blocks, cycle)
+    if not cur:
+        errs.append(f"bad-packet-header: cycle {cycle} has no entries (each cycle is one round of the packet)")
+    roots, seen_other = set(dp["roots"]), None
+    for b in blocks:
+        f, qid = b["fields"], b["id"]
+        review = REVIEW_FROM.match(str(f.get("from", "")))   # the owner's review: asked, never answered for them
+        if not review and (not PACKET_REF.match(str(f.get("from", ""))) or blank(f.get("provisional"))):
+            errs.append(f"bad-packet-entry: {qid} names `from` (the question it was answered in: `<artifact> Q<n>`) "
+                        f"and `provisional` (the answer given for the owner)")
+        if (not blank(f.get("answer")) or not blank(f.get("send-back"))) and f.get("answered-by") != "owner":
+            errs.append(f"not-owner-answer: {qid} is answered by {f.get('answered-by') or 'nobody named'}; only "
+                        f"its owner answers the packet (answered-by: owner)")
+        dk = decision_kind(str(f.get("kind", ""))) or {}
+        if dk.get("ask") == "always" and str(f.get("blocks", "")).lower() != "true":
+            errs.append(f"batched-owner-decision: {qid} is an owner decision ({f.get('kind')}); it holds the "
+                        f"packet (blocks: true) and is answered on its own, never accepted with the defaults")
+    for b in cur:
+        if b["fields"].get("kind") in roots:
+            if seen_other:
+                errs.append(f"roots-not-first: {b['id']} ({b['fields'].get('kind')}) comes after {seen_other}; "
+                            f"the roots ({', '.join(dp['roots'])}) are decided first")
+        elif seen_other is None:
+            seen_other = b["id"]
+    owner_now = [b for b in cur if str(b["fields"].get("blocks", "")).lower() == "true"]
+    if len(owner_now) > dp["cap"] and (not cur or cur[0]["fields"].get("kind") != "scope-change"):
+        errs.append(f"packet-over-cap: {len(owner_now)} owner decisions in one packet (cap {dp['cap']}); the "
+                    f"packet opens with a scope-change question recommending a smaller phase")
+    if cycle > dp["send_backs"] and any(not blank(b["fields"].get("send-back")) for b in cur):
+        errs.append(f"send-back-limit: cycle {cycle} is past the {dp['send_backs']} send-backs; the owner's way "
+                    f"out is the loop's escalation (promote, cut to what is ready, or stop)")
+    return errs
+
+
+def acceptance_problems(accepted: list[dict], paper: Path | None, stage: str, answered: dict[str, dict]) -> list[str]:
+    """#206 rule 3: a failing row the owner accepts is recorded as accepted, never as a pass or an override —
+    it names the owner's question, answered in person (answered-by: owner), and a reason; and it is copied into
+    the signed paper's callouts ({source: <stage>, ref: <row>, what, effect, accepted_by}) so it outlives the
+    review the gate drops."""
+    errs: list[str] = []
+    refs = {str(co.get("ref")) for co in (artifact_doc(paper).get("callouts") or [] if paper and paper.is_file() else [])
+            if isinstance(co, dict) and co.get("source") == stage}
+    for a in accepted:
+        rid, q = str(a.get("id") or a.get("row")), str(a.get("question") or a.get("q") or "")
+        if q not in answered:
+            errs.append(f"unanswered-acceptance: {rid} is accepted but names no answered question of its owner ({q or 'none'})")
+        elif str(answered[q].get("answered-by") or "").strip() != "owner":
+            errs.append(f"policy-answered-acceptance: {rid} rests on {q}, answered-by "
+                        f"{answered[q].get('answered-by')!r}; only its owner accepts a failing row, in person")
+        if blank(a.get("reason") or a.get("risk")):
+            errs.append(f"bad-manifest: accepted {rid} needs the owner's reason")
+        if rid not in refs:
+            errs.append(f"uncopied-acceptance: copy accepted {rid} into {paper.name if paper else 'the signed paper'}'s "
+                        f"callouts as {{source: {stage}, ref: {rid}, what, effect, accepted_by}} — the review is dropped "
+                        f"at the gate, the paper is not")
+    return errs
+
+
+def judge_rows(m: dict, rows: tuple[str, ...], review: Path, paper_art: str, stage: str) -> tuple[dict, list[str]]:
+    """A judge's rows: each PASS, FAIL or ACCEPTED (the owner accepts a failing row) with a quote; returns
+    {row: verdict} and the findings, the acceptance problems included."""
+    errs, got = [], {}
+    for rid in rows:
+        r = next((x for x in m.get("rows") or [] if isinstance(x, dict) and str(x.get("id")) == rid), {})
+        if r.get("verdict") not in ("PASS", "FAIL", "ACCEPTED") or not str(r.get("quote") or "").strip():
+            errs.append(f"missing-row: {rid} needs a PASS / FAIL / ACCEPTED verdict and a quote from the files")
+        got[rid] = r.get("verdict")
+    accepted = [x for x in m.get("rows") or [] if isinstance(x, dict) and x.get("verdict") == "ACCEPTED"]
+    if accepted:
+        repo = docs_root(review)
+        src = next((s for s in m.get("sources") or [] if isinstance(s, dict) and s.get("artifact") == paper_art), {})
+        paper = repo / str(src["path"]) if src.get("path") else None
+        errs += acceptance_problems(accepted, paper, stage, answered_questions(repo, str(m.get("item") or "")))
+    return got, errs
+
+
+def reason_problems(m: dict, rows: tuple[str, ...]) -> list[str]:
+    """A judge's recommend.reasons: each {id, text, rows} names the rows it rests on (a field, not a phrase)."""
+    rs = (m.get("recommend") or {}).get("reasons")
+    if not isinstance(rs, list) or not rs:
+        return ["unnumbered-reasons: recommend.reasons needs [{id, text, rows}, ...]"]
+    return [f"unanchored-reason: reason {r.get('id') if isinstance(r, dict) else r} names no rows "
+            f"(rows: [{rows[0]}, …])" for r in rs
+            if not (isinstance(r, dict) and r.get("text") and r.get("rows") and set(map(str, r["rows"])) <= set(rows))]
+
+
+def carried_unsettled(prd_m: dict, stage: str, text: str) -> list[str]:
+    """Assumptions the PM lane carried to this lane (status carried, confirm_by.stage) that its papers never name."""
+    return [str(a.get("id")) for a in (prd_m or {}).get("assumptions") or []
+            if isinstance(a, dict) and a.get("status") == "carried"
+            and (a.get("confirm_by") or {}).get("stage") == stage
+            and not re.search(rf"\b{re.escape(str(a.get('id')))}\b", text)]
+
+
+def chosen_close(block: dict) -> str:
+    """The close an answered assumption question chose: its option's `closes` cell, or the meta `closes:` map."""
+    letter = chosen_option(block["fields"].get("answer", ""))
+    cell = ((block.get("option_parts") or {}).get(letter) or {}).get("closes")
+    if cell:
+        return cell
+    got = dict(x.strip().split("=", 1) for x in (block["fields"].get("closes") or "").split(",") if "=" in x)
+    return got.get(letter, "")

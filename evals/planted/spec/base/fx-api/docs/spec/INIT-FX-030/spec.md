@@ -33,6 +33,7 @@ Wave 1: TSK-W1-01 then TSK-W1-02.
 ## manifest
 ```json
 {
+  "sources": [{"artifact": "grounding-report", "repo": "fx-api", "path": "docs/grounding/INIT-FX-030/report.md", "commit": "HEAD", "status": "signed"}],
   "prd": "INIT-FX-030",
   "grounding": "docs/grounding/INIT-FX-030/report.md",
   "read": [
@@ -146,8 +147,7 @@ Wave 1: TSK-W1-01 then TSK-W1-02.
   ],
   "handoff": {
     "stage": "write-spec",
-    "outcome": "pass",
-    "next": "write-tests"
+    "outcome": "pass"
   },
   "round": 1
 }

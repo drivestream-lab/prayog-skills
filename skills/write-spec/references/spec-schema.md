@@ -39,7 +39,7 @@ from **this** PRD, this grounding and this repo.
      "risk": "<risk>", "default": "<safe default>", "trigger": "<observable trigger>"}
   ],
   "traces": [{"req": "REQ-01", "behaviour": ["BEH-01"], "tasks": ["TSK-W1-01"], "acceptance": ["ACT-01"]}],
-  "handoff": {"stage": "write-spec", "outcome": "pass", "next": "write-tests"}
+  "handoff": {"stage": "write-spec", "outcome": "pass"}
 }
 ```
 

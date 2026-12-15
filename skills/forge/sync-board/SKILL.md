@@ -20,7 +20,7 @@ a **one-way projection** of the validated artifacts (the live PRD, each
 repo's work-manifest) and the forge facts (signed gates, task pull requests,
 source labels, stop records). They are never the source of truth: editing a
 projected field by hand changes nothing, and the next sync restores it. A
-walker that writes tickets itself (for example a mandate-style orchestrator)
+walker that writes tickets itself (an orchestrator)
 applies the same plan with its own client; it never re-derives the rules.
 
 ## NON-NEGOTIABLE
@@ -66,7 +66,7 @@ applies the same plan with its own client; it never re-derives the rules.
    **open**. No URL list means not synced.
 9. Never apply or remove source labels (`hold`, `task/verified`,
    `wave/accepted`, `kind/*`, `attr/*`) or gate labels; add only the plan's
-   labels. Never write REVIEWERS or CODEOWNERS.
+   labels.
 
 ## Inputs
 
@@ -85,6 +85,8 @@ applies the same plan with its own client; it never re-derives the rules.
 
 ## Process
 
+0. **A local programme** (the repo has no forge remote; the intake is `docs/intake/{id}.md`): there is no
+   board. Report a justified no-op — "no board: local programme" — and end the run; never a failure.
 1. **Facts.** From GitHub, write the facts file `board_plan.py` documents:
    - `reached`: item-level steps (`triage-item` done; `{gate}/approved` on a
      merged meta pull request: `prd`, `release`, `closure`).
@@ -160,11 +162,11 @@ Write these fields on the sync record (a comment on the item issue).
 |---|---|
 | contract-version | 3 |
 | skill | sync-board |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | the work item's kind |
 | repo | meta `owner/name` |
 | role | the decider who signed the step, or platform-engineer |
-| lane | ops (from `delivery-contract.yaml` lanes) |
+| lane | forge (from `delivery-contract.yaml` lanes) |
 | act | sync |
 | actor | the login that ran the sync |
 | actor-type | human or agent |

@@ -22,7 +22,7 @@ copies.
 
 ## The cap and the way out
 
-Each loop's workflow node sets `loop.max-rounds` (5 for both lanes) and
+Each loop's workflow node sets `loop.max-rounds` (lock) and
 `on-exhausted: escalate`. When the judge's facts would send the loop round
 again at the cap, the judge does **not** loop: it asks the loop's owner the
 **escalation question** — asked like every question (`question-message.md`
@@ -47,4 +47,48 @@ mentions the team of the kind's `mention` decider.
 more rounds → `upstream`; only should-fix left → `accept`; the count falling
 round by round → `extend`; nothing converging and no upstream cause → `stop`.
 
+**Circuit breaker (pm lane).** The pm loop has one cap of each kind, both in
+its node's `loop` (lock): `max-rounds`, and `max-questions` for one round
+(`over-question-cap`). At either, the escalation question's recommendation is
+**accept with the scope cut to what is ready**: the CAPs whose rows pass are
+this phase, every other CAP moves to the PRD's Later list as a `scope-change`
+decision, and the cut is the risk the PM accepts. Extend and upstream
+(reshape the outline) are the options the PM may take instead.
+
 A loop that reaches its cap without the escalation is `unescalated-exhaustion`.
+
+## The gate's cap (`gate_rounds`)
+
+A gate that signs papers may refuse a version and send it back (its `revise`
+outcome, recorded by `scripts/send_back.py --at gate`; a pull request hold,
+`--at pr`, counts against the review loop above instead). It refuses at most
+the lock's `gate_rounds` times. The next refusal is the gate's `escalation`
+kind (`gates.<gate>.escalation`, the lane's escalation kind), asked and
+answered as above in the lane's question log, with three choices: **extend**
+(one more round, once), **accept** (the decider signs; each finding becomes a
+callout of the signed paper) or **stop**. The answer is recorded with
+`send_back.py <gate> {id} --escalated <choice> --question Q<n>`, which refuses
+a question that is not an answered question of that kind.
+
+## Accepting one failing row (`ACCEPTED`)
+
+A judge may find a row that fails and that its owner knowingly accepts (for example a
+switch-on order the plan gets wrong on paper, while a flag keeps it off in production).
+That is recorded as **accepted**, never as a pass and never as an override:
+
+1. The judge puts the row to its owner as one question in the lane's question log
+   (accept · fix · stop), and the owner answers it in person (`answered-by: owner`).
+2. The row's verdict is `ACCEPTED` with `question: Q<n>` and the owner's `reason`.
+3. The judge copies it into the **signed paper's** `callouts` — the paper the gate
+   signs, not the review the gate drops — as
+   `{source: <judge skill>, ref: <row>, what, effect, accepted_by}`. The gate prints
+   it as `ACCEPTED RISK`; signing accepts it.
+4. An accepted row does not count as failing when the outcome is derived.
+
+The lint refuses an `ACCEPTED` row with no answered question
+(`unanswered-acceptance`), one answered by a policy or by whoever is acting
+(`policy-answered-acceptance`), or one missing from the paper's callouts
+(`uncopied-acceptance`). The same copy holds for an escalation answered `accept`:
+the rows it accepts go into the signed paper's callouts (the spec for `/review-spec`;
+the live PRD at promote for `/run-readiness`).
+

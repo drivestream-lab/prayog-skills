@@ -21,7 +21,8 @@ Findings:
   prd-not-from-meta  a docs/prd/{id}.md exists inside this service repo
   ungrounded-prd     no PRD snapshot (docs/grounding/{id}/prd.md), or no
                      prd_source {repo, via, sha[, pr]} naming where it came from
-  stale-prd          the snapshot differs from the PRD on a meta clone beside
+  stale-prd          the snapshot differs from the PRD on a meta clone beside (and is not called out;
+                     a called-out stale PRD is work in progress — the spec gate refuses it)
                      this repo
   ungrounded-intake  (no prd gate on the kind path) no intake snapshot
                      docs/grounding/{id}/intake.md, no intake_source {repo,
@@ -48,10 +49,8 @@ Findings:
   misrouted          a question no product/domain item owns, or an engineering /
                      auto-fix item that names a question
   unasked-product    a product / domain item without its question
-  unconfirmed-open-question
-                     an open question still in the live PRD that no product /
-                     domain item confirms with the PM
   question-log       questions.md fails questions_lint
+  carried-unsettled  an assumption the PRD carried to grounding that the report and its questions never name
   wrong-verdict      verdict or outcome differs from what the facts require
   bad-handoff        handoff does not match the outcome and the workflow
   borrowed-answer    a declared read outside the read scope
@@ -69,9 +68,8 @@ import questions_lint  # noqa: E402
 
 SKILL = "ground-prd"
 SECTIONS = ("in-or-out", "as-built", "gaps", "impact", "harness", "risks", "questions", "manifest")
-FIXED_READS = ["../*-meta/docs/prd/{own}.md", "../*-meta/config/service-catalog*.yaml",
-               "docs/grounding/{own}/*", "docs/specification/*", "tests/*", ".harness/profile.yaml",
-               "AGENTS.md", "README.md", "pyproject.toml", "package.json"]
+# beside this repo, by name; inside it, anything but another item's papers and the harness (pm.read_scope)
+FIXED_READS = ["../*-meta/docs/prd/{own}.md", "../*-meta/config/service-catalog*.yaml"]
 
 
 def exists(repo: Path, rel) -> bool:
@@ -121,11 +119,19 @@ def lint(path: Path) -> list[str]:
             errs.append("ungrounded-prd: prd_source needs repo (owner/name), via (clone | pr), the 40-hex commit sha, "
                         "and pr (number) when via is pr")
         clone = pm.meta_clone_prd(repo, own)
-        if clone is not None and clone.read_text(encoding="utf-8") != prd.read_text(encoding="utf-8"):
-            errs.append(f"stale-prd: the snapshot differs from {clone.parent.parent.parent.name}'s PRD; re-run /ground-prd")
+        called = any(isinstance(c, dict) and c.get("source") == "prd" and c.get("what")
+                     for c in m.get("callouts") or [])
+        if clone is not None and clone.read_text(encoding="utf-8") != prd.read_text(encoding="utf-8") and not called:
+            errs.append(f"stale-prd: the snapshot differs from {clone.parent.parent.parent.name}'s PRD — ground "
+                        f"again, or call it out (callouts: source prd) and carry on; the spec gate refuses a stale PRD")
         prd_m, why = pm.manifest(prd.read_text(encoding="utf-8"))
         if prd_m is None:
             return errs + [f"ungrounded-prd: the live PRD has no manifest ({why})"]
+        qfile = path.parent / "questions.md"
+        said = text + (qfile.read_text(encoding="utf-8") if qfile.is_file() else "")
+        errs += [f"carried-unsettled: {aid} was carried to grounding by the PM lane; settle it here — check it "
+                 f"against the code and record the close, or ask it (kind: assumption) in questions.md"
+                 for aid in pm.carried_unsettled(prd_m, "grounding", said)]
     else:
         prd_m, bad = intake_snapshot(repo, own, kind, m)
         if prd_m is None:
@@ -200,11 +206,6 @@ def lint(path: Path) -> list[str]:
             need = "for_spec" if route == "engineering" else "fix"
             if pm.blank(it.get(need)):
                 errs.append(f"bad-manifest: {route} item {label} needs {need}")
-    confirmed = {r for it in m.get("items") or [] if isinstance(it, dict) and it.get("route") in ("product", "domain")
-                 and it.get("q") in qids for r in it.get("refs") or []}
-    errs += [f"unconfirmed-open-question: {oq} is open in the PRD; confirm it with the PM (a product item naming "
-             f"{oq}, its question recommending the PRD's default)" for oq in sorted(ids.get("open_questions", set()))
-             if any_in and oq not in confirmed]
     errs += [f"misrouted: question {q} has no product or domain item; engineering questions are not "
              f"put to the PM" for q in sorted(set(qids) - asked_by)]
 
@@ -238,8 +239,7 @@ def lint(path: Path) -> list[str]:
                     f"decision for them; outcome is {outcome} (the PM runs /write-prd revise-live)")
     errs += pm.check_handoff(m, SKILL, outcome)
 
-    roots = [r.rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
-    errs += pm.read_scope(m.get("read"), FIXED_READS + roots, own, SKILL)
+    errs += pm.read_scope(m.get("read"), FIXED_READS + pm.DESIGN_READS, own, SKILL, repo_wide=True)
     return list(dict.fromkeys(errs))
 
 
@@ -263,9 +263,14 @@ def intake_snapshot(repo: Path, own: str, kind: str, m: dict) -> tuple[dict | No
     if "prd_source" in m:
         errs.append(f"bad-manifest: prd_source names a PRD; {why} (intake_source)")
     src = m.get("intake_source") if isinstance(m.get("intake_source"), dict) else {}
-    if not re.fullmatch(r"[\w.-]+/[\w.-]+", str(src.get("repo", ""))) or not isinstance(src.get("issue"), int):
+    local = str(pm.contract()["artifacts"]["intake-local"]["path"]).replace("{id}", own)
+    if "local" in src:                      # a local programme (no forge remote): the intake is a file here
+        if src.get("local") != local or not (repo / local).is_file():
+            errs.append(f"ungrounded-intake: intake_source local names {src.get('local')!r}; a local programme's "
+                        f"intake is {local} in this repo (/triage-item writes it)")
+    elif not re.fullmatch(r"[\w.-]+/[\w.-]+", str(src.get("repo", ""))) or not isinstance(src.get("issue"), int):
         errs.append("ungrounded-intake: intake_source needs repo (owner/name of the repo that holds the intake "
-                    "issue) and issue (its number)")
+                    "issue) and issue (its number), or local (the local intake file, when the repo has no remote)")
     text = snap.read_text(encoding="utf-8")
     secs = pm.sections(text)
     errs += [f"missing-section: intake snapshot ## {s}" for s in INTAKE_SECTIONS if s not in secs]
@@ -273,7 +278,7 @@ def intake_snapshot(repo: Path, own: str, kind: str, m: dict) -> tuple[dict | No
     if sm is None:
         return None, errs + [f"ungrounded-intake: the intake snapshot has no manifest ({bad})"]
     got = sm.get("intake") if isinstance(sm.get("intake"), dict) else {}
-    if src and (got.get("repo") != src.get("repo") or got.get("issue") != src.get("issue")):
+    if src and any(got.get(k) != src.get(k) for k in (("local",) if "local" in src else ("repo", "issue"))):
         errs.append(f"ungrounded-intake: the snapshot is of {got.get('repo')}#{got.get('issue')}, not intake_source "
                     f"{src.get('repo')}#{src.get('issue')}; snapshot the item's intake issue again")
     issue = secs.get("issue", "")
@@ -355,7 +360,8 @@ def record(path: Path, item: str, repo: Path, checks: list[dict]) -> dict:
 
 
 def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm: dict) -> tuple[str, str]:
-    """Where the spec lane stands and the one-line way out (references/unblock.md)."""
+    """Where the spec lane stands and the one-line way out, from this repo's files alone (walk_check works
+    without the programme; the next steps, frontier.py, reads the whole programme)."""
     findings = [f for c in checks for f in c["findings"]]
     gq = repo / "docs" / "grounding" / iid / "questions.md"
     sq = repo / "docs" / "spec" / iid / "questions.md"

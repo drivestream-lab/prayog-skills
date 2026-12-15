@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Slice 1 oracle: v3 delivery-contract.yaml and initiative workflow.yaml."""
+"""The contract and workflow hold together: lanes, steps, gates, artifacts, ids, branches, labels."""
 
 from __future__ import annotations
 
@@ -16,34 +16,10 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,19}$")
-V2_LABELS = {
-    "impact-map-lgtm",
-    "impact-map-pending",
-    "impact-map-blocked",
-    "impact-map-revised",
-    "impact-map-stale",
-    "spec-lgtm",
-    "spec-pending",
-    "spec-blocked",
-    "spec-revised",
-    "spec-stale",
-    "wave-accepted",
-}
 # gates that carry {gate}/approved|revised|stale labels; every gate the workflow names
-LABELLED_GATES = ("prd", "spec", "wave", "integrate", "release", "rollout", "closure")
+LABELLED_GATES = ("prd", "spec", "wave", "integrate", "release", "rollout", "closure", "solution", "contract", "plan", "ux")
 EXPECTED_GATES = LABELLED_GATES + ("outline", "task", "spike-record")
-# skills the build lanes name that another rc.8 change lands (skills/{name}/SKILL.md and
-# scripts/*). Listed here only until they exist: a listed path that exists fails, so the
-# list empties itself.
-PENDING = {
-    "skills": set(),
-    # skills on the tree whose rewrite to the rc.8 node shape (validator, produces, role) is
-    # pending; done once SKILL.md validates through `check.py {name}`
-    "rewrite": set(),
-    "scripts": set(),
-}
-RETIRED = ("build-wave", "review-code", "wave-pr-action")
-BRANCH_KINDS = {"work", "feature", "task", "closeout", "integrate", "integration"}
+BRANCH_KINDS = {"work", "feature", "task", "closeout", "integrate", "integration", "lane", "contract_lane"}
 FLOWS = {"feature", "shortcut", "shortcut-if-single-task", "none"}
 TASK_NEEDS = {"verified", "approval", "code-owner-approval"}
 EXPECTED_KINDS = (
@@ -91,6 +67,12 @@ EXPECTED_ARTIFACTS = {
         "walk-time",
         "prd",
     ),
+    "decision-packet": (
+        "meta",
+        "docs/readiness/{id}/decisions.md",
+        "walk-time",
+        "prd",
+    ),
     "grounding-report": (
         "service",
         "docs/grounding/{id}/report.md",
@@ -104,6 +86,7 @@ EXPECTED_ARTIFACTS = {
         "spec",
     ),
     "finding": ("meta", "docs/spike/{id}.md", "walk-time", "closure"),
+    "intake-local": ("any", "docs/intake/{id}.md", "keep-on-integration", None),
     "grounding-prd": ("service", "docs/grounding/{id}/prd.md", "walk-time", "spec"),
     "grounding-intake": ("service", "docs/grounding/{id}/intake.md", "walk-time", "spec"),
     "spec-questions": ("service", "docs/spec/{id}/questions.md", "walk-time", "spec"),
@@ -163,6 +146,7 @@ EXPECTED_RECORD_FIELDS = {
         "scenario",
         "example",
         "recommendation",
+        "rests-on",
         "options",
         "raiser",
         "blocks",
@@ -205,6 +189,7 @@ EXPECTED_SKILLS = {
     "write-outline",
     "write-prd",
     "run-readiness",
+    "resolve-decisions",
     "ground-prd",
     "write-spec",
     "write-tests",
@@ -215,6 +200,15 @@ EXPECTED_SKILLS = {
     "sign-gate",
     "check-stale",
     "triage-item",
+    # rc.9 lanes
+    "map-impact",
+    "write-solution",
+    "review-solution",
+    "write-contract",
+    "review-contract",
+    "plan-build",
+    "review-plan",
+    "review-wave",
 }
 KIND_REQUIRED_SKILLS = {
     "enhancement": ("ground-prd", "write-spec", "write-tests", "build-task", "close-wave"),
@@ -272,7 +266,7 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
     if contract.get("workflow") != "workflow.yaml":
         fail("workflow must be workflow.yaml", errors)
 
-    for block in EXPECTED_BLOCKS:
+    for block in EXPECTED_BLOCKS + ("fork",):
         if block not in (contract.get("blocks") or []):
             fail(f"missing block {block}", errors)
 
@@ -356,11 +350,6 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
     if tests_entry.get("fold-into") != "domain-tests":
         fail("tests.fold-into must be domain-tests", errors)
 
-    canary = contract.get("canary") or {}
-    if canary.get("in-flight") != "keep-stamp":
-        fail("canary.in-flight must be keep-stamp", errors)
-    if canary.get("new-items") != "recorded-pin":
-        fail("canary.new-items must be recorded-pin", errors)
 
     spec_path = (artifacts.get("spec") or {}).get("path", "")
     manifest_path = (artifacts.get("work-manifest") or {}).get("path", "")
@@ -379,9 +368,6 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
         )
     if len(labels) != len(expected):
         fail(f"label count {len(labels)} != {len(expected)}", errors)
-    overlap = names & V2_LABELS
-    if overlap:
-        fail(f"v2 labels present: {sorted(overlap)}", errors)
     for item in labels:
         if not item.get("name") or not item.get("color"):
             fail(f"label missing name or color: {item!r}", errors)
@@ -518,9 +504,6 @@ def prove_workflow(workflow: dict, errors: list[str]) -> None:
         if node.get("type") == "gate" and set(node) - {"type", "outcomes", "forge"}:
             fail(f"a gate node names only outcomes and forge (rules live in the contract's gates): {sorted(set(node) - {'type', 'outcomes', 'forge'})}", errors)
     text = Path(ROOT / "workflow.yaml").read_text(encoding="utf-8")
-    for retired in RETIRED:
-        if re.search(rf"\b{retired}\b", text):
-            fail(f"workflow.yaml still names the retired {retired}", errors)
 
     if nodes.get("stop", {}).get("type") != "stop":
         fail("missing stop node", errors)
@@ -606,7 +589,6 @@ def prove_guide(errors: list[str]) -> None:
     for needle in (
         "Claude Code",
         "github",
-        "REVIEWERS",
         "Cursor",
         "walk-time",
         "tests/acceptance/{area}",
@@ -614,53 +596,39 @@ def prove_guide(errors: list[str]) -> None:
     ):
         if needle not in text:
             fail(f"guide.md missing {needle}", errors)
-    if "/eval-skill" not in text or "/review-learnings" not in text:
-        fail("guide.md missing /eval-skill or /review-learnings", errors)
-    if "new items" not in text.lower() and "new items only" not in text.lower():
-        fail("guide.md must say skill bumps canary new items only", errors)
-    for banned in V2_LABELS:
-        if banned in text:
-            fail(f"guide.md still names v2 {banned}", errors)
-    for banned in ("/purge", "purge-initiative"):
-        if banned in text:
-            fail(f"guide.md must not name {banned}", errors)
+    if "/review-learnings" not in text:
+        fail("guide.md missing /review-learnings", errors)
 
 
 def prove_front_doors(errors: list[str]) -> None:
-    """README is greenfield v3 (no v2 delta: v3 carries no migration); docs/overview.md stays deleted."""
+    """README says what the repo is."""
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for needle in ("sdd-delivery/v3", "/write-outline", "Claude Code"):
         if needle not in readme:
             fail(f"README.md missing {needle}", errors)
-    for banned in V2_LABELS:
-        if banned in readme:
-            fail(f"README.md still names v2 {banned}", errors)
-    for banned in ("/prd-think", "/spec-draft", "/pre-implement", "/purge"):
-        if banned in readme:
-            fail(f"README.md must stay greenfield (found {banned})", errors)
-
-    if (ROOT / "docs" / "overview.md").exists():
-        fail("docs/overview.md is retired: README and docs/guide.md say what the repo is", errors)
 
 
 def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
+    workflow = {**(workflow or {}), "nodes": contract.get("steps") or (workflow or {}).get("nodes") or {}}
+    import graph as _graph
+    for _kind, _spec in ((workflow or {}).get("kinds") or {}).items():
+        for e in _graph.validate((_spec or {}).get("graph"), contract.get("blocks") or [],
+                                 contract.get("conditions") or {}, contract.get("sources") or {}):
+            fail(f"kind {_kind}: {e}", errors)
     """Lanes reuse roles; ownership stays inside lanes; workflow and lock agree."""
+    for _step, _n in (contract.get("steps") or {}).items():  # references/sources.md
+        for _c in (_n or {}).get("consumes") or []:
+            if not isinstance(_c, dict) or _c.get("artifact") not in (contract.get("artifacts") or {}) \
+                    or not isinstance(_c.get("mandatory"), bool):
+                fail(f"steps.{_step}.consumes: {_c!r} is not {{artifact: <a contract artifact>, mandatory: bool}}",
+                     errors)
     roles = set((contract.get("roles") or {}).get("core") or []) | set((contract.get("roles") or {}).get("optional") or [])
     lanes = contract.get("lanes") or {}
-    if set(lanes) != {"pm", "spec", "build", "integrate", "ops"}:
-        fail(f"lanes are {sorted(lanes)}, expected pm, spec, build, integrate, ops", errors)
+    want_lanes = {"pm", "spec", "build", "integrate", "ops", "forge", "solution", "contract", "plan", "ux"}
+    if set(lanes) != want_lanes:
+        fail(f"lanes are {sorted(lanes)}, expected {', '.join(sorted(want_lanes))}", errors)
     skill_dirs = {p.parent.name for p in (ROOT / "skills").rglob("SKILL.md")}
-    for name in PENDING["skills"] & skill_dirs:
-        fail(f"skills/{name}/ exists: remove it from prove_contract PENDING", errors)
-    for name in PENDING["scripts"]:
-        if (ROOT / "scripts" / name).is_file():
-            fail(f"scripts/{name} exists: remove it from prove_contract PENDING", errors)
-    for name in PENDING["rewrite"]:
-        md = ROOT / "skills" / name / "SKILL.md"
-        if md.is_file() and f"check.py {name} " in " ".join(md.read_text(encoding="utf-8").split()):
-            fail(f"skills/{name} is rewritten: remove it from prove_contract PENDING rewrite", errors)
-    skill_dirs |= PENDING["skills"]
     lane_of: dict[str, str] = {}
     for lane, spec in lanes.items():
         check_name("lane", lane, errors)
@@ -668,7 +636,8 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             if persona not in roles:
                 fail(f"lane {lane} persona {persona!r} is not a contract role", errors)
         for skill in spec.get("skills") or []:
-            if skill not in skill_dirs:
+            # a provisioned lane is declared and off: its skills ship later
+            if skill not in skill_dirs and spec.get("status") != "provisioned":
                 fail(f"lane {lane} skill {skill!r} has no skills/**/{skill}/SKILL.md", errors)
             if skill in lane_of:
                 fail(f"skill {skill} is in lanes {lane_of[skill]} and {lane}", errors)
@@ -709,8 +678,27 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     steps = close.get("step_drops") or {}
     for name, a in (contract.get("artifacts") or {}).items():
         for key in (a.get("drop-at"), a.get("superseded-drop-at")):
+            if key == "own-gate" and "{gate}" in str(a.get("path")):
+                continue  # dropped by the gate its path names (the send-back record)
             if key and key not in gates and key not in steps:
                 fail(f"artifact {name}: drop-at {key!r} is neither a gate id nor a close.step_drops point", errors)
+    # #206 rules 1-2: every pull request step and every gate that signs papers can send back to its
+    # producer (`revise`); a gate's refusals past defaults.gate_rounds escalate to its owner
+    if not isinstance((contract.get("defaults") or {}).get("gate_rounds"), int):
+        fail("defaults.gate_rounds: how many times a gate may refuse a version before it escalates", errors)
+    kinds = contract.get("decision_kinds") or {}
+    for name, node in nodes.items():
+        outs = node.get("outcomes") or {}
+        pr = (node.get("forge") or {}).get("action") == "open_pr"
+        g = gates.get(name) or {}
+        signs = node.get("type") == "gate" and g.get("signs") and g.get("blocking")  # a blocking gate signing papers
+        back = outs.get("revise") or outs.get("findings")  # the build lane's gates send back as findings
+        if (pr or signs) and back not in nodes:
+            fail(f"{name}: outcome revise must name the step that produces its papers", errors)
+        if signs and "findings" not in outs:
+            k = g.get("escalation")
+            if not (kinds.get(k) or {}).get("escalation"):
+                fail(f"gate {name}: escalation must name an escalation decision kind (gate_rounds)", errors)
     for key, dp in steps.items():
         if dp.get("outcome") not in ((nodes.get(dp.get("node")) or {}).get("outcomes") or {}):
             fail(f"step drop {key!r} → {dp.get('node')}/{dp.get('outcome')} is not a workflow outcome", errors)
@@ -747,20 +735,13 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             if f not in art_paths.get(r, []):
                 fail(f"repo_layout.{r}: {f} is not an artifact of that role", errors)
     gh = contract.get("github") or {}
-    revs = gh.get("reviewers") or {}
-    if set(revs) != repo_roles:
-        fail("github.reviewers covers every repo role", errors)
-    for r, rules in revs.items():
+    owners = gh.get("code_owners") or {}
+    if set(owners) != repo_roles:
+        fail("github.code_owners covers every repo role", errors)
+    for r, rules in owners.items():
         for rule in rules or []:
-            if rule.get("decider") not in deciders:
-                fail(f"github.reviewers.{r}: {rule.get('decider')!r} is not a decider", errors)
-            if rule.get("mode") not in ("blocking", "advisory"):
-                fail(f"github.reviewers.{r}: mode is blocking or advisory", errors)
-            if rule.get("path") == "*" and rule.get("mode") == "blocking":
-                fail(f"github.reviewers.{r}: a catch-all is advisory only", errors)
-            pth = str(rule.get("path"))
-            if pth not in ("*", ".github/workflows/") and not any(p.startswith(pth) for p in art_paths.get(r, [])):
-                fail(f"github.reviewers.{r}: {pth} is no artifact's home for that role", errors)
+            if set(rule) != {"path", "decider"} or rule.get("decider") not in deciders:
+                fail(f"github.code_owners.{r}: each line is {{path, decider}} with a decider ({rule})", errors)
     rs = gh.get("rulesets") or {}
     if set(rs) != {"common", "roles"} or set(rs.get("roles") or {}) != roles_:
         fail("github.rulesets has common plus one entry per branch role", errors)
@@ -777,29 +758,23 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     for g in (checks.get("policy-gate") or {}).get("applies_to") or []:
         if g not in gates:
             fail(f"github.policy_checks.policy-gate applies to {g!r}, not a gate", errors)
-    # escalation (#146): a loop that escalates names an escalation decision kind of its lane
-    for name, n in (workflow.get("nodes") or {}).items():
+    # escalation: a loop that escalates names an escalation decision kind of its lane
+    for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items():
         lp = n.get("loop") or {}
         if lp.get("on-exhausted") == "escalate":
             dk = (contract.get("decision_kinds") or {}).get(lp.get("kind")) or {}
             if not dk.get("escalation") or dk.get("lane") != n.get("lane"):
                 fail(f"workflow node {name}: loop.kind names an escalation decision kind of lane {n.get('lane')}", errors)
-    # loops (#89): every judge declares its own loop; defaults carry no max-rounds
+    # loops: every judge declares its own loop; defaults carry no max-rounds
     for lane, spec in (contract.get("lanes") or {}).items():
         j = spec.get("judge")
-        if j and lane in ("pm", "spec") and not ((workflow.get("nodes") or {}).get(j) or {}).get("loop"):
+        if j and lane in ("pm", "spec") and not ((contract.get("steps") or workflow.get("nodes") or {}).get(j) or {}).get("loop"):
             fail(f"workflow node {j} (judge of {lane}) declares its own loop", errors)
     if "max-rounds" in (contract.get("defaults") or {}) or "max-rounds" in (workflow.get("defaults") or {}):
         fail("defaults carry no max-rounds: every author-judge loop declares its own loop", errors)
-    for retired in ("enforcement_profiles", "merge_gates", "derived_labels"):
-        if retired in contract:
-            fail(f"the contract no longer carries {retired}", errors)
-    for retired in ("reviewer_met_by", "review_roles"):
-        if retired in gh:
-            fail(f"github.{retired} is retired (policy checks and gates carry it)", errors)
-    # handoff_from (#92): every pm / spec step names the artifact carrying its handoff
+    # handoff_from: every pm / spec step names the artifact carrying its handoff
     arts = set(contract.get("artifacts") or {})
-    for name, n in (workflow.get("nodes") or {}).items():
+    for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items():
         if n.get("type") == "skill" and n.get("lane") in ("pm", "spec"):
             hf = n.get("handoff_from")
             vals = list(hf.values()) if isinstance(hf, dict) else [hf]
@@ -808,19 +783,19 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             if isinstance(hf, dict) and not set(hf) <= set(n.get("outcomes") or {}):
                 fail(f"workflow node {name}: handoff_from keys are its outcomes", errors)
     # validators (check.py): every pm / spec step and the prd / spec gates name one that exists
-    for name, n in (workflow.get("nodes") or {}).items():
+    for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items():
         needs = (n.get("type") == "skill" and n.get("lane") in ("pm", "spec")) or name in ("prd", "spec")
         v = n.get("validator") or ((contract.get("gates") or {}).get(name) or {}).get("script")
         if needs and (not v or not (ROOT / "scripts" / str(v)).is_file()):
             fail(f"workflow node {name} names a validator script that exists (scripts/check.py runs it)", errors)
     # forge actions and the board
     actions = set(contract.get("forge_actions") or [])
-    used = {n["forge"]["action"] for n in (workflow.get("nodes") or {}).values()
+    used = {n["forge"]["action"] for n in (contract.get("steps") or workflow.get("nodes") or {}).values()
             if isinstance(n.get("forge"), dict) and n["forge"].get("action")}
     if not used <= actions:
         fail(f"workflow forge actions {sorted(used - actions)} are not in forge_actions", errors)
     board = contract.get("board") or {}
-    syncing = {name for name, n in (workflow.get("nodes") or {}).items()
+    syncing = {name for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items()
                if isinstance(n.get("forge"), dict) and n["forge"].get("sync_board")}
     if syncing and "sync_board" not in actions:
         fail("steps carry sync_board but forge_actions lacks it", errors)
@@ -959,6 +934,9 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
         for a in g.get("signs") or []:
             if a not in arts:
                 fail(f"gates.{gid}: signs {a!r}, not an artifact", errors)
+        if g.get("packet") is not None and (g["packet"] not in arts or not any(
+                g["packet"] in (n.get("produces") or []) for n in nodes.values())):
+            fail(f"gates.{gid}: packet {g['packet']!r} is an artifact a node of the lane produces", errors)
         if g.get("upstream") and g["upstream"] not in gates:
             fail(f"gates.{gid}: upstream {g['upstream']!r} is not a gate", errors)
         if g.get("upstream_else") and (not g.get("upstream") or g["upstream_else"] not in arts
@@ -967,7 +945,7 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
             fail(f"gates.{gid}: upstream_else {g['upstream_else']!r} is an artifact with an upstream-heads entry, "
                  f"beside an upstream gate", errors)
         s = g.get("script")
-        if s and not (ROOT / "scripts" / s).is_file() and s not in PENDING["scripts"]:
+        if s and not (ROOT / "scripts" / s).is_file():
             fail(f"gates.{gid}: script {s} does not exist", errors)
         if g.get("enforced_by") and g["enforced_by"] not in checks:
             fail(f"gates.{gid}: enforced_by {g['enforced_by']!r} is not a policy check", errors)
@@ -1087,6 +1065,12 @@ def main() -> int:
 
     contract = load_yaml(contract_path)
     workflow = load_yaml(workflow_path)
+    # rc.9 flow/rules split: workflow.yaml holds the flow only; step rules live in the contract's `steps`
+    if "nodes" in (workflow or {}):
+        fail("workflow.yaml holds the flow only: move `nodes:` into delivery-contract.yaml `steps:`", errors)
+    if not contract.get("steps"):
+        fail("delivery-contract.yaml has no `steps:` (the step rules)", errors)
+    workflow = {**(workflow or {}), "nodes": contract.get("steps") or {}}
     prove_contract(contract, errors)
     prove_workflow(workflow, errors)
     prove_guide(errors)
@@ -1099,16 +1083,17 @@ def main() -> int:
             print(f"  {item}")
         return 1
     print("PASS  delivery-contract.yaml is sdd-delivery/v3")
-    print("PASS  label registry (source vs projection), no v2 names")
+    print("PASS  label registry (source vs projection)")
     print("PASS  artifact paths and stamp fields")
     print("PASS  initiative workflow uses v3 blocks and named skills; build-task → task → close-wave → integrate")
     print("PASS  gates, kind flows, task gates, wave sign-off, autonomy and governance agree")
-    print("PASS  docs/guide.md names v3 skills, Claude Code, github, REVIEWERS")
+    print("PASS  docs/guide.md names v3 skills, Claude Code, github")
     print("PASS  README is greenfield v3; no overview doc")
     print("PASS  records field lists and schema fixtures")
     print("PASS  artifact lifecycle walk-time vs keep-on-integration vs evidence-off-tree")
     print("PASS  close is sign-gate, no purge command, fold tests into domain-tests")
     print("PASS  lanes, decision ownership, manifest vocabularies, handoff and the lock agree")
+    print("PASS  workflow.yaml is flow only; step rules in the contract; graph v2 grammar valid")
     return 0
 
 

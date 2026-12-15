@@ -25,24 +25,36 @@ ids:
     CAP: { name: capability,       namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: caps }
     REQ: { name: requirement,      namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: reqs }
     JRN: { name: journey,          namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: journeys }
-    CTR: { name: contract,         namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: contracts }
+    CTR: { name: contract,         namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: contracts, format: 'CTR-{nn}' }
     OPQ: { name: open question,    namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: open_questions }
     ASM: { name: assumption,       namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: assumptions }
     PDC: { name: product decision, namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: decisions }
+    # a state of the item's primary entity: what it means and who moves it, with its lifecycle stages
+    STA: { name: domain state,     namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: states }
+    # a message the product shows or sends a person: when, and its exact wording or the wording rule
+    MSG: { name: message,          namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: messages }
+    # an item of the outline's scope: what this item takes on; shapes, states, lifecycle stages and CAPs cite one.
+    # A surface the PM brings in later (scope-change) enters the PRD's scope under the next free number.
+    SCP: { name: scope item,       namespace: product, minted_by: write-outline, lives_in: outline }
     GRI: { name: grounding item,   namespace: spec,    minted_by: ground-prd,   lives_in: grounding-report }
     BEH: { name: behaviour,        namespace: spec,    minted_by: write-spec,   lives_in: spec }
     SDC: { name: spec decision,    namespace: spec,    minted_by: write-spec,   lives_in: spec }
+    SLD: { name: solution decision, namespace: solution, minted_by: write-solution, lives_in: solution }
     ACT: { name: acceptance test,  namespace: spec,    minted_by: write-spec,   lives_in: spec }
     TCS: { name: test case,        namespace: spec,    minted_by: write-tests,  lives_in: test-cases }
     TSK: { name: build task,       namespace: delivery, minted_by: write-spec,  lives_in: work-manifest, format: 'TSK-W{wave}-{nn}' }
-  question: { name: question to a person, format: 'Q{n} of {total}' }
+  question: { name: question to a person, format: 'Q{id} — {title} · round {r}, {i} of {k}' }
   checks:
-    C: { name: outline challenge check, skill: write-outline, rows: [C1, C2, C3, C4, C5, C6, C7] }
-    R: { name: readiness row,           skill: run-readiness, rows: [R1, R2, R3, R4, R5, R6, R7, R7a, R7b, R8, R9, R10, R11, R12, R13, R14, R15] }
+    C: { name: outline challenge check, skill: write-outline, rows: [C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12] }
+    R: { name: readiness row,           skill: run-readiness, rows: [R1, R2, R3, R4, R5, R6, R7, R7a, R7b, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18] }
     V: { name: readiness verification row, skill: run-readiness, rows: [V1, V2, V3, V4, V5, V6] }
     H: { name: readiness honesty row,   skill: run-readiness, rows: [H1] }
     G: { name: grounding check,         skill: ground-prd, rows: [G1, G2, G3, G4, G5, G6, G7] }
     S: { name: spec review row,         skill: review-spec, rows: [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10] }
+    D: { name: design review row,       skill: review-solution, rows: [D1, D2, D3, D4, D5, D6, D7, D8] }
+    I: { name: interface review row,    skill: review-contract, rows: [I1, I2, I3, I4, I5] }
+    P: { name: plan review row,         skill: review-plan, rows: [P1, P2, P3, P4, P5, P6] }
+    W: { name: wave review row,         skill: review-wave, rows: [W1, W2, W3, W4, W5] }
   file:
     adr: { name: architecture decision record, format: 'adr-{nnnn}-{slug}.md' }
 
@@ -100,7 +112,35 @@ blocks:
   - gate
   - parallel
   - loop
+  - fork
   - stop
+
+# Graph v2: the conditions a kind graph may use in `when:` and the
+# instance sources a `parallel` may name in `from:`. Fixed vocabularies: each is
+# computed by the engine from files (catalog, governance, artifacts, answered
+# questions); a graph that names anything else is refused when the lock is built.
+conditions:
+  lanes.ux.enabled: governance enables the ux lane (its skills installed)
+  prd.user_visible: the signed PRD has user-visible requirements
+  catalog.services_gt_1: the catalog lists more than one service repo
+  solution.has_contracts: the signed solution names at least one contract
+sources:
+  solution.contracts: {artifact: solution, field: contracts, key: id}
+  impact.in: {artifact: impact, field: repos, key: repo, select: in}
+
+# Code access: where the solution lane reads the programme's code, and
+# what never counts as evidence. A step that `needs: code-access` names the source it
+# used; its citations are re-checked with git (impact_lint), never taken on its word.
+code_access:
+  sources: [workspace, github-search, code-graph]
+  # how a repo is linked to a change (an impact row's `link`); each breaks its own way
+  link_types:
+    call: a synchronous call across repos (HTTP, RPC) — a changed operation or response breaks it
+    event: a message on a topic or queue, wildcards included — a changed or new message reaches it
+    data: a shared store, table or schema — a changed shape or meaning breaks it
+    library: shared code it imports — a changed type or function breaks its build
+    pipeline: build, deploy or config it reads — a changed setting or artifact breaks it
+  exclude: [.cursor, .claude, .agents, .harness, .github/prayog, prayog-skills, node_modules, vendor]
 
 repo_roles:
   - meta
@@ -132,7 +172,7 @@ repo_roles:
 # (gates.integrate.deletes_after_merge).
 branches:
   roles:
-    integration: { default: develop, accepts: [work, integrate], accepts_shortcut: [task] }
+    integration: { default: develop, accepts: [work, integrate, lane, contract_lane], accepts_shortcut: [task] }
     feature:     { default: 'feature/{id}', accepts: [task, closeout] }
     release:     { default: main, accepts: [integration] }
   work: '{kind}/{id}'
@@ -140,7 +180,12 @@ branches:
   task: '{kind}/{id}-{task}'
   closeout: '{kind}/{id}-W{wave}'
   integrate: '{kind}/{id}-integrate'
-  delete_on_merge: [task, closeout, integrate]
+  # the paper pull requests of the solution, plan (and ux) lanes, and one per
+  # contract in its provider repo, so lanes and contracts in flight never share a branch
+  lane: '{kind}/{id}-{lane}'
+  contract_lane: '{kind}/{id}-contract-{contract}'
+  lanes: [solution, plan, ux]   # the {lane} values: lanes whose papers have a branch of their own
+  delete_on_merge: [task, closeout, integrate, lane, contract_lane]
 
 # Forge actions: the only side effects a workflow step asks of the forge.
 # Each runs from a pin (an external-action step, or a step's `forge:` policy)
@@ -168,6 +213,11 @@ board:
   # issue; sync-board writes it on wave and task tickets): a re-run finds a
   # ticket by its whole marker, never by title. {key} is the ticket's key.
   marker: '<!-- prayog-board: {key} -->'
+  # fields the board carries beside Status; launchpad creates them,
+  # /sync-board fills them. options_from: lanes = the contract's lane names.
+  fields:
+    Lane: { type: single_select, options_from: lanes }
+    Contract: { type: text }
   tickets:
     # the item ticket lives in the repo that holds the intake issue (the board
     # marker `<!-- prayog-board: {id} -->` triage wrote): meta for an
@@ -238,6 +288,8 @@ roles:
   optional:
     - sre
     - security-engineer
+    # the owner of a lane may answer on legal's behalf (declared-by: legal, a declaration) after consulting it
+    - legal
 
 # Roles do the work and own a lane's decisions; deciders (above) sign gates.
 # A role is a hat for one act (fluid roles): one identity, human or agent, may
@@ -247,10 +299,15 @@ roles:
 # Each skill belongs to one lane (workflow.yaml nodes carry `lane:`). The judge
 # skill grades the lane's artifacts in a fresh context.
 lanes:
+  # pm: one persona, so its judge (run-readiness) is a second pass by the same role, not a different
+  # reader; the planted evals (evals/planted) are the independent check. It runs for an initiative only
+  # (kind_graphs): other kinds go through /ground-prd.
   pm:
     personas: [product-manager]
-    skills: [write-outline, write-prd, run-readiness]
+    skills: [write-outline, write-prd, run-readiness, resolve-decisions]
     judge: run-readiness
+    # curated community skills the lane may use (skills/community/registry.yaml), not owned by the lane
+    support: [strategy-red-team]
   spec:
     personas: [tech-lead, quality-engineer]
     skills: [ground-prd, write-spec, write-tests, review-spec]
@@ -260,15 +317,44 @@ lanes:
     personas: [software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead]
     skills: [build-task, review-change]
     judge: review-change
+    # curated community skills a build may use (skills/community/registry.yaml), not owned by the lane
+    support: [test-driven-development, two-axis-review]
   # integrate: close each wave (REQ → task PR trace), then bring the feature
   # branch's tip to the integration branch on the integrate branch, through
   # the integrate gate
   integrate:
     personas: [tech-lead, software-engineer, quality-engineer]
-    skills: [close-wave]
+    skills: [close-wave, review-wave]
+    judge: review-wave
   ops:
     personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
-    skills: [triage-item, sign-gate, check-stale, eval-skill, review-learnings, commit-workspace, open-pr, sync-board]
+    skills: [triage-item, check-stale, review-learnings, correct-course]
+  # forge: the mechanics around every lane — commit, open the pull request, sync the board, sign a gate,
+  # set up the required checks. No delivery craft: they carry what the lanes produced.
+  forge:
+    personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
+    skills: [commit-workspace, open-pr, sync-board, sign-gate, setup-required-checks]
+
+  # many repos. solution decides which repos and which contracts (meta, PRD + code);
+  # contract fixes each promise between teams (the provider repo; provider and consumers sign);
+  # plan reconciles every repo's waves (meta). ux is provisioned: declared, off until its skills ship.
+  solution:
+    personas: [tech-lead]
+    skills: [map-impact, write-solution, review-solution]
+    judge: review-solution
+  contract:
+    personas: [tech-lead, quality-engineer]
+    skills: [write-contract, review-contract]
+    judge: review-contract
+  plan:
+    personas: [tech-lead]
+    skills: [plan-build, review-plan]
+    judge: review-plan
+  ux:
+    personas: [product-manager]
+    skills: [design-ux, review-ux]
+    judge: review-ux
+    status: provisioned
 
 # Decision ownership. A decision of a kind is made by its owner persona.
 # ask: always — only the owner decides, through a question (`q`) or, for
@@ -283,6 +369,19 @@ decision_kinds:
   success:          { lane: pm, owner: product-manager, ask: always }
   promote:          { lane: pm, owner: product-manager, ask: always }
   red-team-skip:    { lane: pm, owner: product-manager, ask: always }
+  # closing a PRD assumption: each option is a close (`closes:` confirmed / refuted / accepted-risk /
+  # overridden) with its impact; asked in the PM lane or, from a fact found later, by the lane that found it
+  assumption:       { lane: pm, owner: product-manager, ask: always }
+  # the problem's evidence (how often, what it costs, the source), today's workaround, and a
+  # why-now without a trigger: facts and judgements the PM holds, never settled by the agent
+  problem-evidence: { lane: pm, owner: product-manager, ask: always }
+  # what a state of the primary entity means and who moves it; the business source of truth
+  domain-state:     { lane: pm, owner: product-manager, ask: always }
+  # how big the item may get, in repos and waves; the shape is chosen within it
+  budget:           { lane: pm, owner: product-manager, ask: always }
+  # what the item takes on: its scope against the budget (fits, phased, budget raised) in the outline,
+  # and later a discovered surface cut, moved to a later phase, or knowingly brought in
+  scope-change:     { lane: pm, owner: product-manager, ask: always }
   # a review loop that reached its cap (workflow node loop.max-rounds) is
   # never looped again silently: its owner chooses the way out. A node's loop
   # names the escalation kind it raises (`loop.kind`). `escalation: true`
@@ -290,7 +389,19 @@ decision_kinds:
   # and a question raised on a capped loop is an escalation of the loop's
   # kind whatever kind its record names.
   prd-escalation:   { lane: pm, owner: product-manager, ask: always, escalation: true, mention: intent-decider }
+  # rc.9 lanes: a repo the impact search cannot settle is the tech lead's call; the
+  # solution loop escalates at its cap; a contract's scope is the provider's unless
+  # the judge finds it wrong; the cross-repo order is the tech leads' call.
+  impact:              { lane: solution, owner: tech-lead, ask: always }
+  solution-design:     { lane: solution, owner: tech-lead, ask: on-fail }
+  solution-escalation: { lane: solution, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
+  contract-scope:      { lane: contract, owner: tech-lead, ask: on-fail }
+  contract-escalation: { lane: contract, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
+  plan-order:          { lane: plan, owner: tech-lead, ask: always, mention: release-decider }
+  plan-escalation:     { lane: plan, owner: tech-lead, ask: always, escalation: true, mention: release-decider }
+  wave-escalation:     { lane: integrate, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   spec-escalation:  { lane: spec, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
+  ux-escalation:    { lane: ux, owner: product-manager, ask: always, escalation: true, mention: design-decider }
   user-visible:     { lane: pm, owner: product-manager, ask: on-fail }
   scope:            { lane: pm, owner: product-manager, ask: on-fail }
   interface:        { lane: spec, owner: tech-lead, ask: on-fail }
@@ -323,31 +434,64 @@ manifest:
     red-team: pm
     write-prd: pm
     promote: pm
+    owner: pm      # the owner's answer in the decision packet (decision_packet), its q the packet's
     grounding: spec
+    spec-review: spec
   vocab:
     outline_status: [complete, questions-open]
     challenge_verdict: [settled, asked, parked]
     shape_verdict: [chosen, not-chosen]
-    threshold_for: [success, kill]
+    # success: what the actor does more of · kill: when the shape is reopened ·
+    # guardrail: what must not get worse while success is chased
+    threshold_for: [success, kill, guardrail]
+    # the stages of the primary entity's life an item accounts for, and each one's scope
+    lifecycle_stage: [create, change, retire, dependency-lost]
+    stage_scope: [in, out, n/a]
+    # how the item's scope meets its budget (outline): the whole job fits; a standalone first phase
+    # with the rest deferred; or the budget raised knowingly to hold the whole job
+    scope_fit: [fits, phased, budget-raised]
+    # what happens to surface found after the outline: not in this item, a later phase, or brought in
+    # at its stated cost
+    scope_choice: [cut, later, bring-in]
     adjacent_effect: [stands, reversed, reversed-in-part, amended, read-as, replaced]
     # where data goes beyond the request: kept on the user's client, kept in a
     # store we run, written to a log, put in a URL, sent as a message to a
     # person, sent to a third party, or handed to another repo of ours
     data_to: [client-storage, server-store, log, url, message, third-party, other-repo]
     data_basis: [consent, contract, legitimate-interest, not-personal]
+    # who an exposure shows or sends to, against who entered it: the same person,
+    # people inside the organisation, a named outside party, or anyone
+    exposure_audience: [same, internal, external, public]
     input_handling: [escaped, validated, rejected, not-rendered]
     req_evidence: [unit, live, inspection]
     negative_paths: [error, empty, unavailable, waiting, repeat, unauthorized, partial]
     nfr_areas: [security, reliability, performance, observability, privacy, migration, rollback, operations]
     nfr_area_value: [specified, n/a]
     counted_by: [actor, system]
-    assumption_evidence: [observed, assumed, none]
-    confirm_stage: [promote, prd-gate, spike, ground-prd, spec, release]
-    assumption_status: [open, confirmed, overridden]
+    # declared: a role stated it (declared_by: the role, on whose behalf the owner answered) — trusted as
+    # evidence; a role the registry lacks is a warning, never a refusal
+    assumption_evidence: [observed, declared, assumed, none]
+    # when an assumption is confirmed: before or at the prd gate, or by a downstream lane that can check it
+    # (carry_stage) — an assumption carried there is closed by that lane, never left open; release: only real
+    # use settles it (a market or behaviour bet), the one stage an accepted-risk assumption names
+    confirm_stage: [promote, prd-gate, spike, grounding, spec, release]
+    carry_stage: [spike, grounding, spec]
+    # confirmed: the evidence holds · overridden: the owner decided without evidence either way ·
+    # refuted: the evidence shows it is false (a kill assumption refuted sends the PRD to reshape) ·
+    # accepted-risk: false or unproven, and the owner goes on knowingly (a callout of the PRD; a market
+    # bet only real use settles: confirm_by.stage release, shown_false_by the measure and threshold that
+    # will show it false; never a fact someone can check before release — the PM brings that answer) ·
+    # carried: a feasibility fact a downstream lane checks (confirm_by.stage in carry_stage, its owner,
+    # if_false: what changes when it is false); a callout of the PRD, and that lane must settle it
+    assumption_status: [open, confirmed, overridden, refuted, accepted-risk, carried]
     row_verdict: [PASS, FAIL, N/A]
     severity: [none, should-fix, critical]
     red_team_verdict: [RIVAL, SKIP]
-    recommend_action: [answer-questions, revise, draft-rival, promote, reshape, stop]
+    # owner-decides: owner decisions an agent answered for the owner wait in the decision packet
+    recommend_action: [answer-questions, revise, draft-rival, promote, owner-decides, reshape, stop]
+    # the decision packet's state (decision_packet): its owner has decisions to make, sent part of it
+    # back to the agents, or decided everything in it
+    packet_status: [awaiting-owner, sent-back, resolved]
     # the way out of an exhausted loop (references/escalation.md)
     escalation_choice: [accept, extend, upstream, stop]
     # spec lane
@@ -371,7 +515,7 @@ manifest:
     review_action: [pass, findings, back-to-pm, stop]
     judge_mode: [new-chat, sub-agent]
     # mixed teams: the act a stamp records and who did it (stamp.acts: each skill's act)
-    act: [triage, author, judge, code, review, verify, sign, accept, close, sync, configure]
+    act: [triage, author, judge, code, review, verify, sign, accept, decide, close, sync, configure]
     actor_type: [human, agent]
     # who answered a question (records.question answered-by): the kind's
     # owner in person, whoever is acting (a person or an agent doing the
@@ -384,6 +528,7 @@ handoff:
   fields: [stage, outcome, next]
   readiness_outcome:
     answer-questions: needs-input
+    owner-decides: needs-input
     revise: findings
     draft-rival: pass
     promote: pass
@@ -468,6 +613,12 @@ gates:
     enforced_by: policy-gate
     labels: true
     profiles: [meta-pm]
+    packet: decision-packet   # the owner resolves it before the gate (decision_packet)
+    # the owner's review of the promoted paper (gap closure, /resolve-decisions): the sweep finds what the
+    # chosen shape leaves open and what later lanes will need; the owner answers each in the packet and the
+    # paper records the review (manifest `review`), which outlives the drop; the gate refuses without it
+    review: prd_review.py
+    escalation: prd-escalation   # a refusal past gate_rounds is this kind's question to its owner
   spec:
     class: design
     decider: design-decider
@@ -481,6 +632,7 @@ gates:
     enforced_by: policy-gate
     labels: true
     profiles: [app]
+    escalation: spec-escalation   # a refusal past gate_rounds is this kind's question to its owner
   # The task gate: one task pull request into the feature branch (or into
   # the integration branch on a shortcut). Its rule is the repo's task gate
   # level (task_gates); no decider signs it.
@@ -608,6 +760,62 @@ gates:
 #                            otherwise (a second task moves it to feature/{id})
 #   none                     the kind builds no code
 # `done_at`: the step at which the item ticket is done.
+  # rc.9 lanes. The contract gate is one per contract, in its provider repo, signed by its
+  # decider like every gate; consumers take part through the contract review.
+  solution:
+    class: design
+    decider: design-decider
+    blocking: true
+    repo_role: meta
+    merge: { from: lane, into: integration, lane: solution }
+    signs: [impact, solution]
+    upstream: prd
+    script: solution_gate.py
+    enforced_by: policy-gate
+    labels: true
+    profiles: [meta-pm]
+    escalation: solution-escalation   # a refusal past gate_rounds is this kind's question to its owner
+  contract:
+    class: design
+    decider: design-decider
+    instance: contract
+    blocking: true
+    repo_role: service
+    merge: { from: contract_lane, into: integration }
+    signs: [contract]
+    upstream: solution
+    script: contract_gate.py
+    enforced_by: policy-gate
+    labels: true
+    profiles: [app]
+    escalation: contract-escalation   # a refusal past gate_rounds is this kind's question to its owner
+  plan:
+    class: release
+    decider: release-decider
+    blocking: true
+    repo_role: meta
+    merge: { from: lane, into: integration, lane: plan }
+    signs: [plan]
+    upstream: spec
+    script: plan_gate.py
+    enforced_by: policy-gate
+    labels: true
+    profiles: [meta-pm]
+    escalation: plan-escalation   # a refusal past gate_rounds is this kind's question to its owner
+  ux:
+    class: design
+    decider: design-decider
+    status: provisioned
+    blocking: true
+    repo_role: meta
+    merge: { from: lane, into: integration, lane: ux }
+    signs: [ux]
+    upstream: prd
+    enforced_by: policy-gate
+    labels: true
+    profiles: [meta-pm]
+    escalation: ux-escalation   # a refusal past gate_rounds is this kind's question to its owner
+
 kind_flows:
   initiative:     { flow: feature, integrate_decider: release-decider, done_at: closure }
   harness:        { flow: none, done_at: harness }
@@ -646,7 +854,7 @@ task_gates:
     code-owner: { needs: [verified, code-owner-approval] }
   # At every level, open included: a pull request that touches a guarded path
   # (the policy machinery) also needs an independent approval on the current
-  # head by a decider of that path's reviewers line.
+  # head by the path's decider.
   guarded_paths:
     - { path: .github/, decider: release-decider }
 
@@ -669,8 +877,7 @@ task_gates:
 # verification.verified with GitHub's key). An unsigned merge, or one signed
 # by anyone else, counts (fail closed). Detecting a clean merge
 # (its tree equals a clean merge of its parents) so that other clean merges are
-# exempt too is rc.9 (prayog-skills#175); until then every other merge commit
-# counts. A Co-Authored-By trailer never makes an author: GitHub lists the git
+# exempt too is not done: every other merge commit counts. A Co-Authored-By trailer never makes an author: GitHub lists the git
 # author first in a commit's `authors`, then the trailers' co-authors, and only
 # the first counts (`not_authors`). policy_eval, attest.py, receipt.py and
 # task_gate.py apply the same rule.
@@ -729,6 +936,13 @@ autonomy:
     review: { '*': agent }
     verify: { '*': human }
     accept: { '*': human }
+  # Who drives a lane — runs its steps and authorizes its pull requests without
+  # asking first: a person (`human`: an agent works only when asked, and asks
+  # before it opens a pull request) or an agent (`agent`). Keyed by lane ('*'
+  # for every lane); governance `autonomy.authorize` overrides it per lane, and
+  # policy-gate refuses a pull request an agent opened in a lane a person drives.
+  # Signing is `sign`, never this: a gate signed by a person stays so.
+  authorize: { '*': human }
 
 # Receipts: every step checks the receipt of the gate before it on the item's
 # kind path — the attestation exists, its digests match, its papers were
@@ -774,6 +988,9 @@ governance:
   wave_signoff:       { scope: repo, values: wave_signoff.options, default: none }
   required_checks:    { scope: repo, shape: 'branch-role: [check-name]', default: {} }
   verify_independent: { scope: programme, values: [true, false], default: true }
+  # a gate's decider may sign papers they authored (a one-person team: the owner who reviewed and edited the paper
+  # also signs its gate) — off by default; when used, the attestation says so (self-signed: true)
+  gate_self_sign:     { scope: programme, values: [true, false], default: false }
   kind_flows:         { scope: programme, shape: 'kind: {flow, integrate_decider}', default: kind_flows }
   agents:             { scope: programme, shape: '[{login, type, model}]', default: [] }
   # item ids (item_id): per-kind formats merged over item_id.formats; each
@@ -790,7 +1007,7 @@ governance:
   autonomy:           { scope: programme, shape: 'act-or-gate: {kind-or-*: human|agent}', default: autonomy.default, interview: ask }
   verifiers:          { scope: programme, shape: team, default: none }
   # identities apply-rulesets writes into every ruleset's bypass list and
-  # never drops (launchpad#140); each is a recorded decision. An agent
+  # never drops; each is a recorded decision. An agent
   # identity may not appear (agents.forbidden_rights).
   bypass:             { scope: programme, shape: '[{actor, type: team|repository-role|integration|org-admin, mode: always|pull-request}]', default: [] }
   # launchpad preflight: rulesets (and so every gate) are enforced only on a
@@ -854,6 +1071,13 @@ artifacts:
     path: docs/readiness/{id}/questions.md
     lifecycle: walk-time
     drop-at: prd
+  # the owner's decision packet (decision_packet): every owner decision an agent answered, put to the
+  # owner in one place before the gate; a question log in the persisted question shape
+  decision-packet:
+    role: meta
+    path: docs/readiness/{id}/decisions.md
+    lifecycle: walk-time
+    drop-at: prd
   grounding-report:
     role: service
     path: docs/grounding/{id}/report.md
@@ -879,6 +1103,13 @@ artifacts:
     path: docs/grounding/{id}/intake.md
     lifecycle: walk-time
     drop-at: spec
+  # a local programme (the repo has no forge remote): the intake issue as a file in the repo that holds the
+  # item — its title, labels, body with the board marker, and the triage stamp; never written when there is
+  # a remote (the record is then the issue itself)
+  intake-local:
+    role: any
+    path: docs/intake/{id}.md
+    lifecycle: keep-on-integration
   finding:
     role: meta
     path: docs/spike/{id}.md
@@ -946,12 +1177,22 @@ artifacts:
     path: docs/spec/{id}/tasks/{task}.md
     lifecycle: walk-time
     drop-at: integrate
+  change-review:
+    role: service
+    path: docs/spec/{id}/reviews/{task}.md
+    lifecycle: walk-time
+    drop-at: integrate
   # one wave's closeout: every REQ the wave implements → its merged task PR,
   # who coded / reviewed / verified each (human or agent), leftover risk
   # (records.closeout)
   closeout:
     role: service
     path: docs/spec/{id}/closeout/W{wave}.md
+    lifecycle: walk-time
+    drop-at: integrate
+  wave-review:
+    role: service
+    path: docs/spec/{id}/closeout/reviews/W{wave}.md
     lifecycle: walk-time
     drop-at: integrate
   # the intake issue an item ticket adopts (triage writes the item id and key):
@@ -963,10 +1204,6 @@ artifacts:
   code-change:
     role: service
     path: pull-request
-    lifecycle: evidence-off-tree
-  evidence:
-    role: service
-    path: mandate-verify-bundle
     lifecycle: evidence-off-tree
   deployment:
     role: service
@@ -980,6 +1217,86 @@ artifacts:
     role: any
     path: pull-request
     lifecycle: evidence-off-tree
+
+  # rc.9 lanes. {contract} and {version} come from the solution's contract envelopes.
+  impact:
+    role: meta
+    path: docs/impact/{id}.md
+    lifecycle: walk-time
+    drop-at: closure
+  impact-questions:
+    role: meta
+    path: docs/impact/{id}-questions.md
+    lifecycle: walk-time
+    drop-at: solution
+  # a gate's send-back record — the pull request authorizer's holds (`at: pr`)
+  # and the signer's refusals (`at: gate`), each with its reason, for one gate (and
+  # instance: `{gate}` is `contract-CTR-02`, `task-TSK-W1-01`, `wave-W2`). Written
+  # by send_back.py in the gate's repo; dropped when that gate passes.
+  send-back:
+    role: any
+    path: docs/send-back/{id}/{gate}.md
+    lifecycle: walk-time
+    drop-at: own-gate
+  solution-questions:
+    role: meta
+    path: docs/solution/{id}-questions.md
+    lifecycle: walk-time
+    drop-at: solution
+  solution:
+    role: meta
+    path: docs/solution/{id}.md
+    lifecycle: walk-time
+    drop-at: closure
+  solution-review:
+    role: meta
+    path: docs/solution/{id}-review.md
+    lifecycle: walk-time
+    drop-at: solution
+  contract:
+    role: service
+    path: contracts/{id}-{contract}/v{version}/contract.md
+    lifecycle: keep-on-integration
+  contract-review:
+    role: service
+    path: docs/contracts/{id}/{contract}-review.md
+    lifecycle: walk-time
+    drop-at: contract
+  contract-questions:
+    role: service
+    path: docs/contracts/{id}/{contract}-questions.md
+    lifecycle: walk-time
+    drop-at: contract
+  ledger:
+    role: meta
+    path: docs/contracts/ledger.yaml
+    lifecycle: keep-on-integration
+  plan:
+    role: meta
+    path: docs/plan/{id}.md
+    lifecycle: walk-time
+    drop-at: closure
+  plan-questions:
+    role: meta
+    path: docs/plan/{id}-questions.md
+    lifecycle: walk-time
+    drop-at: plan
+  plan-review:
+    role: meta
+    path: docs/plan/{id}-review.md
+    lifecycle: walk-time
+    drop-at: plan
+  ux:
+    role: meta
+    path: docs/ux/{id}.md
+    lifecycle: walk-time
+    drop-at: closure
+  ux-review:
+    status: provisioned
+    role: meta
+    path: docs/ux/{id}/review.md
+    lifecycle: walk-time
+    drop-at: ux
 
 close:
   skill: sign-gate
@@ -996,9 +1313,6 @@ close:
     promote: { node: write-prd, outcome: promoted }
     harvest: { node: review-learnings, outcome: pass }
 
-canary:
-  in-flight: keep-stamp
-  new-items: recorded-pin
 
 # Stamps record the act and the actor: `act` (manifest.vocab.act), `actor`
 # (the GitHub login), `actor-type` (human | agent) and, for an agent, `model`.
@@ -1015,6 +1329,17 @@ stamp:
     - actor
     - actor-type
     - model
+  # identity comes from the session, never typed. Work an agent does
+  # in a person's session names that person (`on-behalf-of`), and its `model`
+  # comes from the runtime (never n/a). Independence reads both: the person an
+  # agent worked for never signs that work.
+  agent_fields: [on-behalf-of, model]
+  # Everyone else who wrote part of the paper — a person who edited an agent's
+  # paper, a second person: `contributors: [login, …]`. The actor stays the one
+  # who ran the skill. check.py derives the paper's committers from git and warns
+  # when the stamp leaves one out (uncredited-contributor); independence counts
+  # every contributor: none of them signs the paper.
+  contributor_field: contributors
   # the act each skill's stamp records (manifest.vocab.act)
   acts:
     triage-item: triage
@@ -1024,9 +1349,9 @@ stamp:
     write-tests: author
     ground-prd: judge
     run-readiness: judge
+    resolve-decisions: decide
     review-spec: judge
     check-stale: judge
-    eval-skill: judge
     review-learnings: judge
     build-task: code
     review-change: review
@@ -1034,25 +1359,21 @@ stamp:
     sign-gate: sign
     sync-board: sync
     setup-required-checks: configure
-  # A skill bump canaries new items only (canary.in-flight: keep-stamp). Each
-  # validator rule added after the first v3 release candidates names the
-  # skill-version that introduced it; on an artifact whose stamp skill-version
-  # is earlier, the rule WARNs instead of failing, so an artifact merged before
-  # the bump still passes (prd_lint, spec_lint, closeout_lint, task_lint,
-  # board_plan's sources). A records field made required later is a rule too,
-  # keyed `<record>.<field>` (prayog_manifest.missing_fields). A stamp names an
-  # rc, not a commit: a rule that lands after the skills already stamp the
-  # cycle's rc names the next rc, so the cycle's earlier artifacts still pass.
-  since:
-    act: 3.0.0-rc.8             # stamp act (stamp.acts)
-    actor-type: 3.0.0-rc.8      # stamp actor-type (autonomy.values)
-    bad-supersedes: 3.0.0-rc.8  # prd_lint: supersedes is an item id
-    closeout.learnings: 3.0.0-rc.9  # records.closeout learnings (landed mid rc.8)
-    # records.attestation digest-algorithm (landed mid rc.8): an attestation stamped before it that
-    # records none was computed with records.attestation.digest.algorithm (receipts warn, never fail)
-    attestation.digest-algorithm: 3.0.0-rc.9
+    map-impact: author
+    write-solution: author
+    review-solution: judge
+    write-contract: author
+    review-contract: judge
+    plan-build: author
+    review-plan: judge
+    review-wave: judge
+    correct-course: triage
+    design-ux: author
+    review-ux: judge
 
 records:
+  send-back: [item, gate, rounds]
+  send-back-round: [at, round, reason, findings, work, work-digest, review, review-digest, actor, actor-type, time]
   attestation:
     # A fenced ```yaml block whose top key is `attestation:`, in an Approve
     # review body or a pull-request comment (a COMMENTED review body does not
@@ -1112,7 +1433,7 @@ records:
     fields: [question, options, recommendation, evidence, untrusted-marked]
   question:
     # answered-by is written with the answer (manifest.vocab.answered_by)
-    fields: [question, scenario, example, recommendation, options, raiser, blocks, answer, answered-by, round, applies-to, kind]
+    fields: [question, scenario, example, recommendation, rests-on, options, raiser, blocks, answer, answered-by, round, applies-to, kind]
   deployment:
     fields: [commit, environment, started-at, finished-at, result]
   incident:
@@ -1136,7 +1457,29 @@ records:
   online-signal:
     fields: [skill, skill-version, kind, repo, model, first-pass, fix-rounds, question-rounds, stale, escaped-defect]
 
+# The owner's decision packet. Agents may run a lane's rounds, answering its owner decisions as
+# whoever is acting (answered-by acting) or under an answer policy; those answers stand provisionally.
+# When the lane's judge reaches handover or its round cap it writes the packet — the gate's `packet`
+# artifact — with every such decision; the owner resolves it (/resolve-decisions) and the gate refuses
+# until it is resolved and every answer in it is the owner's. A lane adopts it by naming `packet` on its
+# gate and producing that artifact from its judge.
+decision_packet:
+  # owner decisions shown first; more than this in one packet is the item's phase signal (the packet
+  # opens with a scope-change question that recommends a smaller phase)
+  cap: 5
+  # decided first: a changed answer to one of these goes back to the outline (reshape), and every answer
+  # that rests on it is asked again
+  roots: [scope-change, budget, shape]
+  # the owner may send the packet back this many times; at the limit the way out is the loop's
+  # escalation question (promote, cut to what is ready, or stop)
+  send_backs: 2
+
 defaults:
+  # a gate that signs papers may refuse a version and send it back (outcome
+  # `revise`, recorded with send_back.py) this many times; the next refusal is
+  # the owner's escalation question (the gate's `escalation` kind): extend once,
+  # accept (sign with the findings as callouts) or stop. `failed` stops the item.
+  gate_rounds: 2
   # A failing step is retried at most max-attempts times (per step, per
   # item). Author-judge loops declare their own `loop` on the node.
   max-attempts: 3
@@ -1156,6 +1499,18 @@ github:
     - { name: spec/approved, color: 0E8A16, description: spec gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
     - { name: spec/revised, color: FBCA04, description: spec revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
     - { name: spec/stale, color: E99695, description: spec approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+    - { name: solution/approved, color: 0E8A16, description: solution gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
+    - { name: solution/revised, color: FBCA04, description: solution revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
+    - { name: solution/stale, color: E99695, description: solution approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
+    - { name: contract/approved, color: 0E8A16, description: contract gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+    - { name: contract/revised, color: FBCA04, description: contract revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+    - { name: contract/stale, color: E99695, description: contract approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+    - { name: plan/approved, color: 0E8A16, description: plan gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
+    - { name: plan/revised, color: FBCA04, description: plan revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
+    - { name: plan/stale, color: E99695, description: plan approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
+    - { name: ux/approved, color: 0E8A16, description: ux gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
+    - { name: ux/revised, color: FBCA04, description: ux revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
+    - { name: ux/stale, color: E99695, description: ux approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
     - { name: wave/approved, color: 0E8A16, description: wave gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
     - { name: wave/revised, color: FBCA04, description: wave revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
     - { name: wave/stale, color: E99695, description: wave approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
@@ -1188,25 +1543,21 @@ github:
     - { name: hold, color: D73A4A, description: pauses the item; skills check it at start and before each forge action, type: source, set_by: anyone, target: item, profiles: [meta-pm, app] }
     - { name: task/verified, color: 0E8A16, description: verified by the identity that applied it; removed on any push, type: source, set_by: verify, cleared_by: policy, target: pr, profiles: [app] }
     - { name: wave/accepted, color: 0E8A16, description: wave accepted (wave_signoff label), type: source, set_by: accept, target: wave, profiles: [app] }
-  # Who reviews which path, per repo role: launchpad writes REVIEWERS and
-  # CODEOWNERS from this, binding each decider to the programme's team
-  # (delivery_roles). blocking: a "no" blocks the merge — met through the
-  # generated policy-gate check (the decider team's approval, or an
-  # attestation by an agent the autonomy config allows); advisory: recorded.
-  # A catch-all (`*`) is advisory only.
-  reviewers:
+  # Code owners per repo role: who must approve a task pull request's files at
+  # the `code-owner` task gate level (task_gates), the last matching line
+  # winning (CODEOWNERS order). launchpad writes .github/CODEOWNERS (GitHub
+  # then requests their review; rulesets never enforce it) and policy.json
+  # `owners` from these lines, each decider bound to the programme's team, plus
+  # the programme's governance `code_owners_extra`. Gates are signed by their
+  # decider (gates.<gate>.decider) and the policy machinery by task_gates
+  # .guarded_paths — never by a code owner line.
+  code_owners:
     meta:
-      - { path: docs/outline/, decider: intent-decider, mode: blocking }
-      - { path: docs/prd/, decider: intent-decider, mode: blocking }
-      - { path: .github/workflows/, decider: release-decider, mode: blocking }
-      - { path: '*', decider: intent-decider, mode: advisory }
-    service: &app_reviewers
-      - { path: docs/spec/, decider: design-decider, mode: blocking }
-      - { path: docs/incident/, decider: housekeeping-decider, mode: advisory }
-      - { path: .github/workflows/, decider: release-decider, mode: blocking }
-      - { path: '*', decider: design-decider, mode: advisory }
-    frontend: *app_reviewers
-    infra: *app_reviewers
+      - { path: '*', decider: intent-decider }
+    service: &app_code_owners
+      - { path: '*', decider: design-decider }
+    frontend: *app_code_owners
+    infra: *app_code_owners
   # Branch rulesets per branch role. launchpad applies them; native approval
   # counts and code-owner reviews stay off — the generated policy checks
   # carry review and sign rules (a ruleset cannot express OR). Each role
@@ -1297,14 +1648,16 @@ github:
       org: the programme org
       task_gate: a task_gates level
       independent: governance verify_independent
+      gate_self_sign: governance gate_self_sign — a gate's decider may sign papers they authored, recorded on the attestation
       wave_signoff: a wave_signoff option
       verified_label: task/verified
       guarded_paths: '[{path, deciders: [login]}]'
-      owners: '[{path, deciders: [login]}] — the code-owner map, from github.reviewers'
+      owners: '[{path, deciders: [login]}] — the code-owner map, from github.code_owners and governance code_owners_extra'
       gates: '{<gate>: {decider_team: slug, deciders: [login], attesters: [login], signs: [artifact path template], drops: [artifact path template], sign: "/sign-gate <gate> {id}"}} — drops: the artifacts whose drop-at is the gate — signs empty: a decider approval is the sign; signs set: an accepted attestation (records.attestation.accept)'
       attestation_digest: 'the lock attestation_digest (records.attestation.digest without the example): the rule the evaluator verifies digests with'
       agents: '[login] — governance agents (any other identity is a person)'
-      autonomy: '{sign|review|verify|accept: {<gate>|<kind>|*: human|agent}} — governance autonomy (sign: {<gate>: {<kind>|*: …}})'
+      autonomy: '{sign|review|verify|accept: {<gate>|<kind>|*: human|agent}, authorize: {<lane>|*: human|agent}} — governance autonomy (sign: {<gate>: {<kind>|*: …}}; authorize: who drives each lane)'
+      gate_lanes: '{<gate>: lane} — the lock gate_lanes: the lane whose papers each gate''s pull request carries (policy-gate reads who drives it)'
       verifiers: '[login] — the verifiers team, or absent'
       kind_flows: '{<kind>: {flow, integrate_decider}} — governance overrides of kind_flows'
       item_ids: '{<kind>|*: format} — the effective id formats: item_id.formats merged with governance item_ids'
@@ -1338,3 +1691,667 @@ github:
         push: [integration, feature]
       permissions: { contents: read, pull-requests: read, issues: write, statuses: write }
       posts: [policy-audit]
+
+# Steps: the rules of every step and gate node — type, lane,
+# profile, validator, handoff, forge actions, loop and outcomes. workflow.yaml holds the
+# flow only (kinds and their graphs); the lock merges both. Moved from workflow.yaml `nodes:`.
+steps:
+  triage-item:
+    type: skill
+    lane: ops
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+      sync_board: required
+    outcomes:
+      pass: stop
+      failed: stop
+
+  # Gate nodes name only their outcomes and forge policy; every rule of a
+  # gate (decider, merge, signs, script, enforcement) is in the contract's
+  # `gates`, and the lock carries the two merged.
+  spike-record:
+    type: gate
+    outcomes:
+      pass: stop
+      skipped: stop
+
+  harness:
+    type: gate
+    outcomes:
+      pass: stop
+      failed: stop
+
+  rollout:
+    type: gate
+    outcomes:
+      pass: stop
+      failed: stop
+
+  write-outline:
+    type: skill
+    validator: outline_lint.py   # check: scripts/check.py write-outline <id>
+    handoff_from: outline   # the artifact whose manifest carries this step's handoff
+    lane: pm
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [outline]
+    outcomes:
+      pass: outline
+      needs-input: stop
+      failed: stop
+
+  outline:
+    type: gate
+    outcomes:
+      pass: write-prd
+      skipped: write-prd
+
+  write-prd:
+    type: skill
+    validator: prd_lint.py   # check: scripts/check.py write-prd <id>
+    handoff_from: { pass: prd-candidate, findings: prd-candidate, promoted: prd }   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: outline, mandatory: false}]   # upstream inputs (references/sources.md)
+    lane: pm
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [prd-candidate, prd]
+    outcomes:
+      pass: run-readiness
+      promoted: prd-pr-action
+      findings: write-prd
+      failed: stop
+
+  run-readiness:
+    type: skill
+    validator: readiness_lint.py   # check: scripts/check.py run-readiness <id>
+    handoff_from: readiness-report   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: prd-candidate, mandatory: true}, {artifact: outline, mandatory: false}]   # upstream inputs (references/sources.md)
+    lane: pm
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [readiness-report, question-log, decision-packet]
+    # max-questions: the most questions one readiness round asks (escalation, promote and red-team-skip
+    # questions not counted); at it, the round stops asking and asks the escalation question
+    loop: { max-rounds: 5, max-questions: 15, on-exhausted: escalate, kind: prd-escalation }
+    outcomes:
+      pass: write-prd
+      findings: write-prd
+      needs-input: run-readiness
+      reshape: write-outline
+      failed: stop
+
+  # the owner resolves the decision packet the judge wrote (decision_packet); the judge runs again and
+  # routes the answers: promote, fold the changes (revise), or reshape on a changed root
+  resolve-decisions:
+    type: skill
+    validator: questions_lint.py   # check: scripts/check.py resolve-decisions <id>
+    handoff_from: decision-packet
+    lane: pm
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    outcomes:
+      pass: run-readiness
+      failed: stop
+
+  prd-pr-action:
+    type: external-action
+    owner: product
+    provider: github
+    authorization: explicit
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [prd/revised]   # only when the PR already exists (an update after review), never on the first open
+      requires: [title]
+    outcomes:
+      pass: prd
+      revise: write-prd
+      failed: stop
+
+  prd:
+    type: gate   # check: scripts/check.py prd <id> (with walk_check)
+    forge:
+      sync_board: required
+    outcomes:
+      pass: ground-prd
+      revise: write-prd
+      failed: stop
+
+  ground-prd:
+    type: skill
+    validator: ground_lint.py   # check: scripts/check.py ground-prd <id>
+    handoff_from: grounding-report   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: prd, mandatory: true}, {artifact: solution, mandatory: false}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md)
+    lane: spec
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    # grounding-prd when the prd gate is on the item's kind path, else
+    # grounding-intake (the triaged intake issue; gates.spec.upstream_else)
+    produces: [grounding-report, grounding-questions, grounding-prd, grounding-intake]
+    outcomes:
+      pass: write-spec
+      out: stop
+      needs-input: ground-prd
+      findings: write-prd
+      failed: stop
+
+  write-spec:
+    type: skill
+    validator: spec_lint.py   # check: scripts/check.py write-spec <id>
+    handoff_from: spec   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: grounding-report, mandatory: true}, {artifact: solution, mandatory: false}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md)
+    lane: spec
+    profile: app
+    dispatch: orchestrated
+    forge:
+      commit_workspace: required
+    produces: [spec, work-manifest, spec-questions, adr]
+    outcomes:
+      pass: write-tests
+      failed: stop
+
+  write-tests:
+    type: skill
+    validator: tests_lint.py   # check: scripts/check.py write-tests <id>
+    handoff_from: test-cases   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: spec, mandatory: true}]   # upstream inputs (references/sources.md)
+    lane: spec
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [test-cases]
+    outcomes:
+      pass: review-spec
+      failed: stop
+
+  review-spec:
+    type: skill
+    validator: review_lint.py   # check: scripts/check.py review-spec <id>
+    handoff_from: spec-review   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: spec, mandatory: true}, {artifact: test-cases, mandatory: true}]   # upstream inputs (references/sources.md)
+    lane: spec
+    profile: app
+    dispatch: manual
+    produces: [spec-review]
+    forge:
+      commit_workspace: optional
+    loop: { max-rounds: 5, on-exhausted: escalate, kind: spec-escalation }
+    outcomes:
+      pass: spec-pr-action
+      findings: write-spec
+      product: write-prd
+      failed: stop
+
+  spec-pr-action:
+    type: external-action
+    owner: engineering
+    provider: github
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [spec/revised]   # only when the PR already exists (an update after review), never on the first open
+      requires: [title]
+    outcomes:
+      pass: spec
+      revise: write-spec
+      failed: stop
+
+  spec:
+    type: gate   # check: scripts/check.py spec <id> (with walk_check)
+    forge:
+      sync_board: required
+    outcomes:
+      pass: build-task
+      revise: write-spec
+      failed: stop
+
+  # build lane: one task on its task branch `{kind}/{id}-{task}`. On a
+  # shortcut kind flow the task's closeout is written on the task branch
+  # before its pull request opens, and that one pull request carries the task
+  # and integrate gates.
+  build-task:
+    type: skill
+    validator: task_lint.py   # check: scripts/check.py build-task <id>
+    handoff_from: task-record   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: work-manifest, mandatory: true}, {artifact: test-cases, mandatory: true}]   # upstream inputs (references/sources.md)
+    lane: build
+    profile: app
+    dispatch: orchestrated
+    forge:
+      commit_workspace: required
+    produces: [code-change, tests, task-record]
+    outcomes:
+      pass: task-pr-action
+      shortcut: close-wave
+      needs-input: build-task
+      failed: stop
+
+  task-pr-action:
+    type: external-action
+    owner: engineering
+    provider: github
+    forge:
+      sync_board: required
+      action: open_pr
+      draft: false
+      requires: [title, head_ref, base_ref]
+    outcomes:
+      pass: review-change
+      revise: build-task
+      failed: stop
+
+  # helper: guides a reviewer (person or agent) through the task PR; the
+  # GitHub review is the record
+  review-change:
+    type: skill
+    validator: change_review_lint.py   # check: scripts/check.py review-change <id> --task <task>
+    handoff_from: change-review
+    consumes: [{artifact: task-record, mandatory: true}]   # upstream inputs (references/sources.md)
+    produces: [change-review]
+    lane: build
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: optional
+    outcomes:
+      pass: task
+      findings: build-task
+      failed: stop
+
+  task:
+    type: gate   # policy-review at the repo's task gate level
+    forge:
+      sync_board: required
+    outcomes:
+      pass: build-task
+      wave-done: close-wave
+      shortcut: integrate
+      findings: build-task
+      failed: stop
+
+  # integrate lane
+  close-wave:
+    type: skill
+    validator: closeout_lint.py   # check: scripts/check.py close-wave <id>
+    handoff_from: closeout   # the artifact whose manifest carries this step's handoff
+    consumes: [{artifact: work-manifest, mandatory: true}]   # upstream inputs (references/sources.md)
+    lane: integrate
+    profile: app
+    dispatch: orchestrated
+    forge:
+      commit_workspace: required
+    produces: [closeout]
+    outcomes:
+      pass: closeout-pr-action
+      shortcut: task-pr-action
+      failed: stop
+
+  review-wave:
+    type: skill
+    validator: wave_review_lint.py   # check: scripts/check.py review-wave <id> --wave <n>
+    handoff_from: wave-review
+    lane: integrate
+    profile: app
+    dispatch: manual
+    consumes: [{artifact: closeout, mandatory: true}, {artifact: test-cases, mandatory: true}, {artifact: work-manifest, mandatory: false}]   # upstream inputs (references/sources.md)
+    produces: [wave-review]
+    forge:
+      commit_workspace: optional
+    loop: { max-rounds: 5, on-exhausted: escalate, kind: wave-escalation }
+    outcomes:
+      pass: wave
+      findings: close-wave
+      failed: stop
+
+  closeout-pr-action:
+    type: external-action
+    owner: engineering
+    provider: github
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [wave/revised]   # only when the PR already exists (an update after review), never on the first open
+      requires: [title, head_ref, base_ref]
+    outcomes:
+      pass: wave
+      revise: close-wave
+      failed: stop
+
+  # passes on the closeout merge (wave_signoff none), on wave/accepted
+  # (label) or on the wave gate's sign (gate)
+  wave:
+    type: gate
+    forge:
+      sync_board: required
+    outcomes:
+      pass: build-task
+      last-wave: integrate-pr-action
+      findings: build-task
+      failed: stop
+
+  # the integrate pull request: the integrate branch `{kind}/{id}-integrate`,
+  # cut from the tip of feature/{id}, into the integration branch (the
+  # feature branch never merges into it itself; contract branches)
+  integrate-pr-action:
+    type: external-action
+    owner: engineering
+    provider: github
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [integrate/revised]   # only when the PR already exists (an update after review), never on the first open
+      requires: [title, head_ref, base_ref]
+    outcomes:
+      pass: integrate
+      revise: close-wave
+      failed: stop
+
+  integrate:
+    type: gate   # check: scripts/check.py integrate <id>
+    forge:
+      sync_board: required
+    outcomes:
+      pass: release
+      findings: build-task
+      failed: stop
+
+  release:
+    type: gate
+    forge:
+      sync_board: required
+    outcomes:
+      pass: closure
+      failed: stop
+
+  closure:
+    type: gate
+    forge:
+      sync_board: required
+    outcomes:
+      pass: stop
+      failed: stop
+
+  sign-gate:
+    type: skill
+    lane: forge
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: optional
+    produces: [decision]
+    outcomes:
+      pass: check-stale
+      failed: stop
+
+  check-stale:
+    type: skill
+    lane: ops
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: optional
+    outcomes:
+      pass: stop
+      failed: stop
+
+  review-learnings:
+    type: skill
+    lane: ops
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: optional
+    outcomes:
+      pass: stop
+      failed: stop
+
+
+  stop:
+    type: stop
+    reason: recorded
+
+  # rc.9 lanes ----------------------------------------------------------------------------------
+  map-impact:
+    type: skill
+    validator: impact_lint.py   # check: scripts/check.py map-impact <id>
+    handoff_from: impact
+    lane: solution
+    profile: meta-pm
+    dispatch: manual
+    needs: code-access
+    forge:
+      commit_workspace: required
+    consumes: [{artifact: prd, mandatory: true}]   # upstream inputs (references/sources.md)
+    produces: [impact, impact-questions]
+    outcomes:
+      pass: write-solution
+      needs-input: map-impact
+      failed: stop
+  write-solution:
+    type: skill
+    validator: solution_lint.py   # check: scripts/check.py write-solution <id>
+    handoff_from: solution
+    lane: solution
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: ledger, mandatory: false}]   # upstream inputs (references/sources.md)
+    produces: [solution, solution-questions]
+    outcomes:
+      pass: review-solution
+      findings: write-solution
+      failed: stop
+  review-solution:
+    type: skill
+    validator: solution_review_lint.py   # check: scripts/check.py review-solution <id>
+    handoff_from: solution-review
+    lane: solution
+    profile: meta-pm
+    dispatch: manual
+    consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: solution, mandatory: true}]   # upstream inputs (references/sources.md)
+    produces: [solution-review]
+    forge:
+      commit_workspace: optional
+    loop: { max-rounds: 5, on-exhausted: escalate, kind: solution-escalation }
+    outcomes:
+      pass: solution-pr-action
+      findings: write-solution
+      impact: map-impact
+      failed: stop
+  solution-pr-action:
+    type: external-action
+    owner: engineering
+    provider: github
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [solution/revised]
+      requires: [title]
+    outcomes:
+      pass: solution
+      revise: write-solution
+      failed: stop
+  solution:
+    type: gate   # check: scripts/check.py solution <id>
+    forge:
+      sync_board: required
+    outcomes:
+      pass: write-contract
+      skipped: ground-prd
+      revise: write-solution
+      failed: stop
+  write-contract:
+    type: skill
+    validator: contract_lint.py   # check: scripts/check.py write-contract <id>
+    handoff_from: contract
+    lane: contract
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    consumes: [{artifact: solution, mandatory: true}, {artifact: prd, mandatory: false}]   # upstream inputs (references/sources.md)
+    produces: [contract, contract-questions]
+    outcomes:
+      pass: review-contract
+      findings: write-contract
+      failed: stop
+  review-contract:
+    type: skill
+    validator: contract_review_lint.py   # check: scripts/check.py review-contract <id>
+    handoff_from: contract-review
+    lane: contract
+    profile: app
+    dispatch: manual
+    consumes: [{artifact: contract, mandatory: true}, {artifact: solution, mandatory: true}]   # upstream inputs (references/sources.md)
+    produces: [contract-review]
+    forge:
+      commit_workspace: optional
+    loop: { max-rounds: 5, on-exhausted: escalate, kind: contract-escalation }
+    outcomes:
+      pass: contract-pr-action
+      findings: write-contract
+      failed: stop
+  contract-pr-action:
+    type: external-action
+    owner: engineering
+    provider: github
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [contract/revised]
+      requires: [title]
+    outcomes:
+      pass: contract
+      revise: write-contract
+      failed: stop
+  contract:
+    type: gate   # check: scripts/check.py contract <id>
+    forge:
+      sync_board: required
+    outcomes:
+      pass: ground-prd
+      skipped: ground-prd
+      revise: write-contract
+      failed: stop
+  plan-build:
+    type: skill
+    validator: plan_lint.py   # check: scripts/check.py plan-build <id>
+    handoff_from: plan
+    lane: plan
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    consumes: [{artifact: solution, mandatory: true}, {artifact: work-manifest, mandatory: true}]   # upstream inputs (references/sources.md)
+    produces: [plan, plan-questions]
+    outcomes:
+      pass: review-plan
+      needs-input: plan-build
+      failed: stop
+  review-plan:
+    type: skill
+    validator: plan_review_lint.py   # check: scripts/check.py review-plan <id>
+    handoff_from: plan-review
+    lane: plan
+    profile: meta-pm
+    dispatch: manual
+    consumes: [{artifact: plan, mandatory: true}, {artifact: solution, mandatory: true}, {artifact: work-manifest, mandatory: true}]   # upstream inputs (references/sources.md)
+    produces: [plan-review]
+    forge:
+      commit_workspace: optional
+    loop: { max-rounds: 5, on-exhausted: escalate, kind: plan-escalation }
+    outcomes:
+      pass: plan-pr-action
+      findings: plan-build
+      failed: stop
+  plan-pr-action:
+    type: external-action
+    owner: engineering
+    provider: github
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [plan/revised]
+      requires: [title]
+    outcomes:
+      pass: plan
+      revise: plan-build
+      failed: stop
+  plan:
+    type: gate   # check: scripts/check.py plan <id>
+    forge:
+      sync_board: required
+    outcomes:
+      pass: build-task
+      skipped: build-task
+      revise: plan-build
+      failed: stop
+  correct-course:
+    type: skill
+    lane: ops
+    profile: meta-pm
+    dispatch: manual
+    outcomes:
+      pass: stop
+      failed: stop
+  design-ux:
+    type: skill
+    status: provisioned
+    lane: ux
+    profile: meta-pm
+    dispatch: manual
+    needs: design-access
+    produces: [ux]
+    outcomes:
+      pass: review-ux
+      failed: stop
+  review-ux:
+    type: skill
+    status: provisioned
+    lane: ux
+    profile: meta-pm
+    dispatch: manual
+    produces: [ux-review]
+    outcomes:
+      pass: ux-pr-action
+      findings: design-ux
+      failed: stop
+  # the ux lane's papers go to their own pull request (branches.lane), signed at the ux gate as every lane gate
+  ux-pr-action:
+    type: external-action
+    status: provisioned
+    owner: product
+    provider: github
+    forge:
+      action: open_pr
+      draft: false
+      revise_labels: [ux/revised]
+      requires: [title]
+    outcomes:
+      pass: ux
+      revise: design-ux
+      failed: stop
+  ux:
+    type: gate
+    forge:
+      sync_board: required
+    outcomes:
+      pass: write-contract
+      skipped: write-contract
+      revise: design-ux
+      failed: stop
+

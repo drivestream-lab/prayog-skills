@@ -77,14 +77,29 @@ History lists.
 | PDC-01 | Shape | browser suggestions | nothing shows on load | outline: which shape |
 | PDC-02 | INIT-FX-000 history line | reverse in part | one name only | outline: adjacent line |
 | PDC-03 | Shared device | accept | the browser owns the list | outline: shared device |
+| PDC-90 | The PM settled what a state means and who moves it | — | — | — | outline Q9 |
+| PDC-91 | The PM set the budget: one repo, one wave | — | — | — | outline Q9 |
+| PDC-92 | The PM scoped the lifecycle stages | — | — | — | outline Q9 |
 
 ## seams
 Web owns the field; API owns the count.
 
 ## open-questions
-| ID | Question | Owner | Blocking | Required by | Default |
-|---|---|---|---|---|---|
-| OPQ-01 | Retention of totals | PM | no | spec | 90 days |
+None: every open question was settled before the prd gate.
+
+## states
+
+| STA | State | Meaning | Mover |
+|---|---|---|---|
+| STA-01 | saved | the last entry this device submitted | the visitor's submit (PDC-90) |
+
+Lifecycle of the saved entry: create and change in, retire out (kept until the browser clears it), dependency lost n/a (PDC-92).
+
+## messages
+
+| MSG | When | Text | REQ |
+|---|---|---|---|
+| MSG-01 | REQ-01 holds | Shown as written in the requirement | REQ-01 |
 
 ## manifest
 ```json
@@ -108,6 +123,9 @@ Web owns the field; API owns the count.
         "id": "CAP-01",
         "journeys": [
           "JRN-01"
+        ],
+        "scope": [
+          "SCP-01"
         ]
       }
     ],
@@ -147,13 +165,21 @@ Web owns the field; API owns the count.
         "consumer": "fx-web"
       }
     ],
-    "open_questions": [
+    "open_questions": [],
+    "states": [
       {
-        "id": "OPQ-01",
-        "owner": "PM",
-        "blocking": false,
-        "required_by": "spec",
-        "default": "90 days"
+        "id": "STA-01",
+        "name": "saved",
+        "meaning": "the last entry this device submitted",
+        "mover": "the visitor's submit",
+        "decision": "PDC-90"
+      }
+    ],
+    "messages": [
+      {
+        "id": "MSG-01",
+        "req": "REQ-01",
+        "text": "Shown as written in the requirement"
       }
     ]
   },
@@ -176,7 +202,12 @@ Web owns the field; API owns the count.
     "counted": "submits picked from a suggestion / all submits",
     "threshold": "15%",
     "window": "30 days",
-    "lands_in": "CTR-01"
+    "lands_in": "CTR-01",
+    "guardrail": {
+      "counted": "failed submits",
+      "threshold": "under 2%",
+      "window": "30 days"
+    }
   },
   "nfr": {
     "areas": {
@@ -202,19 +233,22 @@ Web owns the field; API owns the count.
     {
       "what": "past entries on focus",
       "who": "second person, shared device",
+      "audience": "internal",
+      "basis": "not-personal",
       "decision": "PDC-03"
     }
   ],
   "assumptions": [
     {
       "id": "ASM-01",
-      "evidence": "none",
+      "evidence": "observed",
       "kills_shape": true,
       "confirm_by": {
         "who": "Platform engineer",
         "stage": "spike"
       },
-      "status": "open"
+      "status": "confirmed",
+      "status_note": "spike: checked before the prd gate"
     }
   ],
   "decisions": [
@@ -235,6 +269,24 @@ Web owns the field; API owns the count.
       "source_stage": "outline",
       "q": "Q3",
       "kind": "exposure"
+    },
+    {
+      "id": "PDC-90",
+      "kind": "domain-state",
+      "source_stage": "outline",
+      "q": "Q9"
+    },
+    {
+      "id": "PDC-91",
+      "kind": "budget",
+      "source_stage": "outline",
+      "q": "Q9"
+    },
+    {
+      "id": "PDC-92",
+      "kind": "scope",
+      "source_stage": "outline",
+      "q": "Q9"
     }
   ],
   "challenge": {
@@ -244,7 +296,12 @@ Web owns the field; API owns the count.
     "C6": "asked",
     "C7": "asked",
     "C1": "settled",
-    "C2": "settled"
+    "C2": "settled",
+    "C8": "asked",
+    "C9": "asked",
+    "C10": "asked",
+    "C11": "settled",
+    "C12": "asked"
   },
   "promote": {
     "chosen_n": 1,
@@ -265,13 +322,67 @@ Web owns the field; API owns the count.
   "handoff": {
     "stage": "write-prd",
     "outcome": "promoted",
-    "next": "prd-pr-action",
     "forge": {
       "title": "prd: INIT-FX-010",
       "body-from": "docs/prd/INIT-FX-010.md",
       "includable": [
         "docs/prd/INIT-FX-010.md"
       ]
+    }
+  },
+  "problem": {
+    "frequency": "about 30 a day",
+    "cost": "one retype each",
+    "source": "request log, last 30 days",
+    "evidence": "observed",
+    "workaround": "they retype the entry"
+  },
+  "budget": {
+    "repos": 2,
+    "waves": 1,
+    "decision": "PDC-91"
+  },
+  "scope": {
+    "phase": 1,
+    "repos": [
+      "fx-api",
+      "fx-web"
+    ],
+    "in": [
+      {
+        "id": "SCP-01",
+        "what": "the job as the outline scopes it"
+      }
+    ],
+    "wont": [
+      {
+        "what": "anything beyond that job",
+        "why": "not asked for"
+      }
+    ],
+    "later": [],
+    "discovered": []
+  },
+  "lifecycle": {
+    "entity": "saved entry",
+    "stages": {
+      "create": {
+        "scope": "in",
+        "decision": "PDC-92"
+      },
+      "change": {
+        "scope": "in",
+        "decision": "PDC-92"
+      },
+      "retire": {
+        "scope": "out",
+        "why": "kept until the browser clears it",
+        "decision": "PDC-92"
+      },
+      "dependency-lost": {
+        "scope": "n/a",
+        "why": "no service is involved"
+      }
     }
   }
 }

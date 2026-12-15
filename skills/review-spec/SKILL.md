@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 ## Job
 
-A tech lead **who did not write this spec** judges the spec package **as
+Someone **who did not write this spec** judges the spec package **as
 written**, not as remembered. Rows S1–S10 in
 [references/spec-checks.md](references/spec-checks.md) are scored with a
 verbatim quote each; the next step is derived from the rows. The judge does
@@ -27,6 +27,18 @@ Output (contract path, walk-time, dropped at the spec gate):
 
 - **spec-review** → `docs/spec/{id}/review.md`, also posted on the spec pull
   request (evidence off-tree)
+
+## Inputs
+
+| Upstream (contract `steps.review-spec.consumes`) | Mandatory |
+|---|---|
+| `spec` (`docs/spec/{id}/spec.md`) | yes |
+| `test-cases` (`docs/spec/{id}/test-cases.md`) | yes |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
 
 ## Sequence (every model, every runtime)
 
@@ -60,7 +72,7 @@ Follow these steps in order. They are not advice.
    reasons, each citing its row.
 7. **At the cap**, when the rows would send the spec round again
    (`round` ≥ the workflow's `loop.max-rounds`, plus one extension if one
-   was granted): do not loop. **Ask** the tech lead the escalation question
+   was granted): do not loop. **Ask** the escalation question (to its owner, contract `decision_kinds`)
    (`prayog-skills/references/question-message.md` § Asking): options accept /
    extend once / upstream / stop from `escalation.md`, recommendation from
    the facts there. Write the full body in your reply (the person never
@@ -81,7 +93,7 @@ Follow these steps in order. They are not advice.
 
 Read only: `docs/spec/{id}/` (spec, work-manifest, test cases), the ADR files the
 spec names, `docs/grounding/{id}/` (with the PRD snapshot), the
-files under `source_roots` and `tests/` that the package names, and
+files in this repo (code, tests) that the package names, and
 `AGENTS.md` / `README.md` when a task context names them. When the
 grounding names a contract this repo consumes, the provider repo's
 `docs/spec/{id}/spec.md` that the spec cites for it (as write-spec declares
@@ -96,15 +108,16 @@ session that wrote this spec — or the skills repo's `tests/`
 
 | Rows | `recommend.action` | Outcome → next |
 |---|---|---|
-| S10 `FAIL` | `back-to-pm` | `product` → the PM runs `/write-prd` revise-live, then `/ground-prd` again |
-| any other `critical` `FAIL` | `findings` | `findings` → `/write-spec` |
+| S10 `FAIL` | `back-to-pm` | `product` — the PRD is revised live, then grounded again |
+| any other `critical` `FAIL` | `findings` | `findings` |
 | otherwise | `pass` | `pass` → the spec pull request |
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: one line saying what this
-run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
-`check.py` printed after `PASS`, **verbatim**. Never improvise the next step.
+Follow `prayog-skills/references/next-step.md`: **one line** (never a
+paragraph) saying what this run produced, then the next steps `check.py`
+printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
+improvise the next step.
 
 Never print a handoff or forge block in chat: at a pass the baton is in the
 manifest (§ Forge baton).
@@ -124,15 +137,18 @@ manifest (§ Forge baton).
     "S4": {"verdict": "PASS", "quote": "<…>", "source": "<…>", "severity": "none",
            "covers": ["SDC-01", "SDC-02"]}
   },
-  "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "S1 … (the row it comes from)"}]},
+  "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "…", "rows": ["S1"]}]},
   "judge": {"mode": "new-chat"},
   "round": 2,
   "history": [{"round": 1, "action": "findings", "failed": ["S8"]}],
   "carried": [{"row": "S8", "status": "resolved", "quote": "<the fix, verbatim>"}],
   "escalation": null,
-  "handoff": {"stage": "review-spec", "outcome": "pass", "next": "spec-pr-action"}
+  "handoff": {"stage": "review-spec", "outcome": "pass"}
 }
 ```
+
+A sub-agent judge records `"judge": {"mode": "sub-agent", "brief": "<exactly as sent>", "at": "<the repo
+path in the brief>"}`: the check rebuilds the brief from `at` and compares the two.
 
 | Key | Rule |
 |---|---|
@@ -159,7 +175,7 @@ request body is evidence off-tree; `review.md` is its first comment:
 
 ```json
 "handoff": {
-  "stage": "review-spec", "outcome": "pass", "next": "spec-pr-action",
+  "stage": "review-spec", "outcome": "pass",
   "forge": {
     "title": "spec: <id>",
     "body-from": "docs/spec/<id>/spec.md",
@@ -169,9 +185,6 @@ request body is evidence off-tree; `review.md` is its first comment:
 }
 ```
 
-If this review names reviewers, read **REVIEWERS from the base branch
-(the integration branch)**, never from the pull request under review. Consume REVIEWERS
-and generated CODEOWNERS; do not author them.
 
 ## Stamp
 
@@ -181,15 +194,17 @@ Write these fields on `review.md`. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | review-spec |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | the GitHub login that ran this skill |
-| actor-type | human or agent (agent: an identity governance lists under `agents`) |
-| model | recorded at run time for an agent; n/a for a person |
+| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

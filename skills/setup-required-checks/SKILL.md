@@ -93,8 +93,8 @@ Follow these steps in order.
 8. **Hand off.** The workflow is a code change like any other: commit it on
    a task branch and open the task pull request (`/commit-workspace`,
    `/open-pr`). A `.github/` change is a guarded path
-   (`task_gates.guarded_paths`): it waits for a release-decider approval at
-   every level. Say so, and end with the `next:` line `required_checks.py`
+   (`task_gates.guarded_paths`): it waits for the approval its guard names
+   (`task_gates.guarded_paths`) at every level. Say so, and end with the `next:` line `required_checks.py`
    printed.
 
 ## NON-NEGOTIABLE
@@ -119,15 +119,17 @@ Write these fields as a comment block at the top of the workflow file.
 |---|---|
 | contract-version | 3 |
 | skill | setup-required-checks |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | the recorded kind (chore when there is no item) |
 | repo | `owner/name` of this repo |
 | role | platform-engineer |
 | lane | none (enabler; not on a delivery lane) |
 | act | configure |
-| actor | the identity that ran the skill |
-| actor-type | human or agent |
-| model | recorded at run time; this skill does not name a model |
+| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## How to run
 

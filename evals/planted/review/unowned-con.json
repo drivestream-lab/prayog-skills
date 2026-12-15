@@ -1,0 +1,21 @@
+{
+ "id": "review-unowned-con",
+ "lane": "review",
+ "description": "The promoted PRD drops the callout for the con the owner accepted by choosing option A; the owner's review must ask how the PRD carries it.",
+ "base": "evals/planted/review/base",
+ "target": "docs/prd/INIT-FX-030.md",
+ "edits": [
+  {
+   "op": "manifest-del",
+   "path": [
+    "callouts",
+    0
+   ]
+  }
+ ],
+ "expect_any": [
+  {
+   "review_from": "review unowned-con Q2-A"
+  }
+ ]
+}

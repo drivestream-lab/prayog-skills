@@ -1,0 +1,118 @@
+"""The plan lane: reconcile every repo's waves into one order; refuse orders that cannot work."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import plan_gate  # noqa: E402
+import plan_lint  # noqa: E402
+
+ID = "INIT-TST-001"
+
+
+def doc(skill, act, lane, m, body=""):
+    return (f"---\ncontract-version: 3\nskill: {skill}\nskill-version: 3.0.0-rc.9\nkind: initiative\nrepo: o/x\n"
+            f"role: tech-lead\nlane: {lane}\nact: {act}\nactor: nikd10x\nactor-type: human\nmodel: n/a\n---\n"
+            f"# {skill}\n\n{body}## manifest\n\n```json\n{json.dumps(m)}\n```\n")
+
+
+PLAN_SECTIONS = "".join(f"## {s}\n\nx\n\n" for s in ("summary", "order", "waits", "waiting", "callouts"))
+
+
+class Plan(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.meta = self.root / "tst-meta"
+        (self.meta / "docs" / "solution").mkdir(parents=True)
+        (self.meta / "docs" / "impact").mkdir(parents=True)
+        (self.meta / "docs" / "plan").mkdir(parents=True)
+        (self.meta / "docs" / "solution" / f"{ID}.md").write_text(doc("write-solution", "author", "solution", {
+            "item": ID, "contracts": [
+                {"id": "CTR-01", "type": "api", "provider": "tst-api", "consumers": ["tst-web"], "version": 2,
+                 "breaking": False},
+                {"id": "CTR-07", "type": "library", "provider": "tst-common", "consumers": ["tst-api"],
+                 "version": 3, "breaking": False}]}))
+        (self.meta / "docs" / "impact" / f"{ID}.md").write_text(doc("map-impact", "author", "solution", {
+            "item": ID, "repos": [{"repo": r, "verdict": "in", "why": "x"} for r in
+                                  ("tst-api", "tst-web", "tst-common")]}))
+        self.spec("tst-common", [{"wave": 1, "provides": ["CTR-07@v3"]}])
+        self.spec("tst-api", [{"wave": 1, "needs": ["CTR-07@v3"], "provides": ["CTR-01@v2"]}])
+        self.spec("tst-web", [{"wave": 1, "needs": ["CTR-01@v2"]}])
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def spec(self, repo, work):
+        d = self.root / repo / "docs" / "spec" / ID
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "manifest.yaml").write_text(json.dumps({"work": [dict(w, tasks=[]) for w in work]}))
+
+    def plan(self, order, covers=("tst-common", "tst-api", "tst-web"), waiting=()):
+        p = self.meta / "docs" / "plan" / f"{ID}.md"
+        p.write_text(doc("plan-build", "author", "plan", {
+            "item": ID, "covers": list(covers), "waiting": list(waiting),
+            "order": [{"repo": r, "wave": w} for r, w in order],
+            "handoff": {"stage": "plan-build", "outcome": "pass"}}, PLAN_SECTIONS))
+        (self.meta / "docs" / "plan" / f"{ID}-review.md").write_text(doc("review-plan", "judge", "plan", {
+            "item": ID, "round": 1, "rows": [{"id": f"P{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 7)],
+            "critical_path": ["tst-common W1"], "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "x", "rows": ["P1"]}]},
+            "handoff": {"stage": "review-plan", "outcome": "pass",
+                        "forge": {"title": f"plan: {ID}", "body-from": f"docs/plan/{ID}.md",
+                                  "comment-from": f"docs/plan/{ID}-review.md", "includable": ["docs/plan/"]}}}))
+        return p
+
+    def codes(self, errs):
+        return sorted({e.split(":")[0] for e in errs if not e.startswith("bad-stamp")})
+
+    def test_a_reconciled_plan_passes(self):
+        p = self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
+        self.assertEqual(self.codes(plan_lint.lint(p)), [])
+        self.assertEqual(self.codes(plan_gate.gate(ID, "initiative", self.meta, "plan")), [])
+
+    def test_an_api_need_does_not_order_but_a_library_does(self):
+        # web before api is fine (stub); api before common is not (library release)
+        p = self.plan([("tst-web", 1), ("tst-api", 1), ("tst-common", 1)])
+        self.assertEqual(self.codes(plan_lint.lint(p)), ["release-order"])
+
+    def test_unplanned_wave_and_unmet_need(self):
+        self.spec("tst-web", [{"wave": 1, "needs": ["CTR-01@v2", "CTR-09@v1"]}, {"wave": 2}])
+        p = self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
+        self.assertEqual(self.codes(plan_lint.lint(p)), ["unmet-need", "unplanned-wave"])
+
+    def test_a_library_cycle_is_refused(self):
+        self.spec("tst-common", [{"wave": 1, "provides": ["CTR-07@v3"], "needs": ["CTR-01@v2"]}])
+        sol = self.meta / "docs" / "solution" / f"{ID}.md"
+        sol.write_text(sol.read_text().replace('"type": "api"', '"type": "library"'))
+        p = self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
+        self.assertIn("cycle", self.codes(plan_lint.lint(p)))
+
+    def test_incremental_plan_names_the_repos_still_specifying(self):
+        p = self.plan([("tst-common", 1), ("tst-api", 1)], covers=("tst-common", "tst-api"), waiting=("tst-web",))
+        self.assertEqual(self.codes(plan_lint.lint(p)), [])
+        self.plan([("tst-common", 1), ("tst-api", 1)], covers=("tst-common", "tst-api"))
+        self.assertEqual(self.codes(plan_gate.gate(ID, "initiative", self.meta, "plan")), ["uncovered-repo"])
+
+
+    def test_a_wave_switched_on_before_its_provider_is_live_is_refused(self):
+        self.spec("tst-web", [{"wave": 1, "needs": ["CTR-01@v2"]}])
+        p = self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
+        self.assertNotIn("early-enable", self.codes(plan_lint.lint(p)))
+        import json as _j
+        text = p.read_text()
+        m = _j.loads(text.split("```json\n", 1)[1].split("\n```", 1)[0])
+        m["order"] = [{"repo": "tst-common", "wave": 1}, {"repo": "tst-web", "wave": 1, "enables": ["cancel"]},
+                      {"repo": "tst-api", "wave": 1}]
+        p.write_text(text.split("## manifest", 1)[0] + "## manifest\n\n```json\n" + _j.dumps(m) + "\n```\n")
+        self.assertIn("early-enable", self.codes(plan_lint.lint(p)))
+
+    def test_the_plan_gate_needs_a_passing_review(self):
+        self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
+        (self.meta / "docs" / "plan" / f"{ID}-review.md").unlink()
+        self.assertIn("review-not-pass", self.codes(plan_gate.gate(ID, "initiative", self.meta, "plan")))
+
+
+if __name__ == "__main__":
+    unittest.main()

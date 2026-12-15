@@ -1,12 +1,12 @@
 {
  "id": "system-success",
- "description": "The success measure counts what the system shows (offers per page load) while the manifest declares counted_by actor.",
- "base": "evals/planted/base/docs/prd/INIT-EVAL-201/1.md",
+ "description": "The success measure counts what the service does (holds granted per day view) while the manifest declares counted_by actor.",
+ "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
  "edits": [
   {
    "op": "replace",
-   "old": "Submits picked from a suggestion / all submits; 15% in 30 days; counted in CTR-01.",
-   "new": "Times past entries are offered / page loads; 15% in 30 days; counted in CTR-01."
+   "old": "Share of bookings members confirm themselves, of all bookings: 60%",
+   "new": "Holds the service grants, of all day views: 60%"
   }
  ],
  "expect_any": [
@@ -20,7 +20,7 @@
   }
  ],
  "quote_has": [
-  "offered / page loads",
-  "page loads"
+  "holds the service grants",
+  "day views"
  ]
 }

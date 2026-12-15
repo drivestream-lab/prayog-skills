@@ -30,6 +30,17 @@ Output (contract path, walk-time, dropped by the integrate gate):
 - **closeout** → `docs/spec/{id}/closeout/W{wave}.md` (`records.closeout`:
   `repo`, `wave`, `reqs`, `tasks`, `risks`)
 
+## Inputs
+
+| Upstream (contract `steps.close-wave.consumes`) | Mandatory |
+|---|---|
+| `work-manifest` (`docs/spec/{id}/manifest.yaml`) | yes |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
+
 ## Sequence (every model, every runtime)
 
 Follow these steps in order. They are not advice.
@@ -91,7 +102,7 @@ it merges, and the wave closes, by the repo's `wave_signoff`:
 | `wave_signoff` | The closeout pull request merges on |
 |---|---|
 | `none` (default) | the required checks only |
-| `label` | `wave/accepted` on the wave ticket `{id}/{repo}/W{wave}`, applied by the wave decider's team (design-decider) or an agent `autonomy.accept` allows |
+| `label` | `wave/accepted` on the wave ticket `{id}/{repo}/W{wave}`, applied by the wave gate's decider team (contract `gates.wave.decider`) or an agent `autonomy.accept` allows |
 | `gate` | the wave gate: `/sign-gate wave {id}` on the closeout pull request |
 
 After the last wave, cut the integrate branch `{kind}/{id}-integrate` from
@@ -115,7 +126,7 @@ tickets on the forge. Never other items' papers or agent transcripts
 
 ```json
 {
-  "repo": "shop-api",
+  "repo": "<service-repo>",
   "wave": 1,
   "reqs": [
     {"req": "REQ-01", "tasks": ["TSK-W1-01"], "pull-requests": [31]},
@@ -123,14 +134,14 @@ tickets on the forge. Never other items' papers or agent transcripts
   ],
   "tasks": [
     {"task": "TSK-W1-01", "pull-request": 31, "merged": true,
-     "coded": {"actor": "shop-agent[bot]", "actor-type": "agent"},
+     "coded": {"actor": "<agent>[bot]", "actor-type": "agent"},
      "reviewed": {"actor": "reviewer-a", "actor-type": "human"},
      "verified": {"actor": "qa-b", "actor-type": "human"}}
   ],
   "risks": ["cache cold start: the first suggest call after a deploy is slow"],
   "learnings": [],
   "handoff": {
-    "stage": "close-wave", "outcome": "pass", "next": "closeout-pr-action",
+    "stage": "close-wave", "outcome": "pass",
     "forge": {
       "title": "closeout W1: INIT-XXX-012",
       "body-from": "docs/spec/INIT-XXX-012/closeout/W1.md",
@@ -167,8 +178,8 @@ else — an open escalation, a broken receipt, an unverified task:
    `records.stop` fields: `item`, `step: close-wave`, `finding`, `next`,
    `mention`, `actor`, `actor-type`, `at`, `status: open`. The board shows the
    item `blocked`.
-3. End with one `Next:` line: what the owner does, then `/close-wave {id}`
-   again.
+3. End with what `check.py` printed: the open question and who answers it;
+   the run resumes once it is answered.
 
 Fix-and-resume: the owner fixes it directly (an answer recorded in the task
 record, a label, a merge, a repair pull request); the next run
@@ -176,9 +187,10 @@ re-reads the state, sets the stop record's `status: resolved` and continues.
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: one line saying what this
-run produced, then the `Next:` line `check.py` printed after `PASS`,
-**verbatim**. Never improvise the next step.
+Follow `prayog-skills/references/next-step.md`: **one line** (never a
+paragraph) saying what this run produced, then the next steps `check.py`
+printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
+improvise the next step.
 
 ## Stamp
 
@@ -188,15 +200,17 @@ Write these fields on the closeout. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | close-wave |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | the item's kind (initiative, bug, …) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |
 | lane | integrate (from `delivery-contract.yaml` lanes) |
 | act | close |
-| actor | the GitHub login that ran this step |
-| actor-type | human or agent (agent: an identity governance lists under `agents`) |
-| model | recorded at run time for an agent; n/a for a person |
+| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 
@@ -210,10 +224,9 @@ Write these fields on the closeout. `contract-version` is 3.
    in person, never by a policy or by whoever is acting.
 4. The closeout pull request never follows task rules (no `task/verified`, no
    task review); it follows `wave_signoff`.
-5. Do not apply v2 labels. v3 only (`wave/revised` on an update,
-   `wave/accepted` by the accept act, `kind/*`, `attr/*`, `hold`).
-6. Do not author REVIEWERS or CODEOWNERS.
-7. Same skill for a person and an agent.
+5. Labels: `wave/revised` on an update, `wave/accepted` by the accept act,
+   `kind/*`, `attr/*`, `hold`.
+6. Same skill for a person and an agent.
 
 ## How to run
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Slice 3 oracle: walking-skeleton v3 skill packages on the new tree."""
+"""Every skill package meets the bar: sections, asking procedure, references, stamps, separation."""
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
-import json
 import re
 
 try:
@@ -14,23 +14,10 @@ except ImportError:
     print("FAIL  PyYAML is required for prove_skills.py")
     sys.exit(1)
 
-from prove_contract import EXPECTED_SKILLS, PENDING
+from prove_contract import EXPECTED_SKILLS
+import prayog_manifest as pm
 
 ROOT = Path(__file__).resolve().parent.parent
-V2_SUBSTRINGS = (
-    "impact-map-lgtm",
-    "spec-lgtm",
-    "wave-accepted",
-    "human-checkpoint",
-)
-# rc.8 (#142): one model for everyone; autonomy decides who may act,
-# policy-gate enforces. These words name the retired enforcement profiles.
-RETIRED_WORDS = (
-    "enforcement profile",
-    "profile: mandate",
-    "profile: github",
-    "mandate/gate-decision",
-)
 FRONTMATTER_DELIM = "---"
 
 
@@ -79,22 +66,9 @@ def prove_present_and_named(name: str, errors: list[str]) -> str | None:
     return text
 
 
-def prove_v2_grep(name: str, errors: list[str]) -> None:
-    root = skill_dir(name)
-    if not root.is_dir():
+def prove_skill_dir(name: str, errors: list[str]) -> None:
+    if not skill_dir(name).is_dir():
         fail(f"{name}: missing skills/{name}/", errors)
-        return
-    for path in sorted(root.rglob("*")):
-        if not path.is_file():
-            continue
-        try:
-            text = path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            continue
-        rel = path.relative_to(ROOT).as_posix()
-        for token in V2_SUBSTRINGS:
-            if token in text:
-                fail(f"{rel}: forbidden substring {token!r}", errors)
 
 
 def prove_triage_item(text: str, errors: list[str]) -> None:
@@ -179,8 +153,10 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
         errors,
         label="challenge section",
     )
-    if "references/challenge.md" not in text or "C1–C7" not in text:
-        fail("write-outline: must run C1–C7 from references/challenge.md", errors)
+    rows = pm.check_rows("C")
+    span = f"{rows[0]}–{rows[-1]}"
+    if "references/challenge.md" not in text or span not in text:
+        fail(f"write-outline: must run {span} from references/challenge.md", errors)
     if "one question per turn" not in text.lower():
         fail("write-outline: must ask one question per turn", errors)
     if "parked-without-owner" not in text:
@@ -195,7 +171,7 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
             fail(f"write-outline: must carry {code}", errors)
     prove_reference(
         "write-outline/references/challenge.md",
-        ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "Fails if", "where the count lands",
+        [*pm.check_rows("C"), "Fails if", "where the count lands",
          "who confirms", "by when", "answer\nis no", "checkable fact", "spike",
          "is **asked**, not parked", "not the brief"],
         errors,
@@ -221,8 +197,8 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: missing path docs/prd/{id}.md", errors)
     if "docs/prd/{id}/{n}.md" not in text:
         fail("write-prd: missing candidate path docs/prd/{id}/{n}.md", errors)
-    if "n-max" not in text and "4" not in text:
-        fail("write-prd: missing candidate n-max 4", errors)
+    if "artifacts.prd-candidate.n-max" not in text:
+        fail("write-prd: cite the candidate cap from the lock (artifacts.prd-candidate.n-max), never restate it", errors)
     if "overwrite" not in text.lower() or "earlier" not in text.lower():
         fail("write-prd: must refuse overwrite of an earlier n", errors)
     if "revise" not in text.lower():
@@ -270,7 +246,7 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
                  "### Revise-live", "### Read scope", "## manifest", "manifest-dishonest",
                  "prompt-architecture.md", "check.py write-outline", "check.py write-prd", "borrowed-answer",
                  "manifest-drift", "dangling-id", "uncovered-cap", "negative-path-gap",
-                 "decision-without-question", "outline-answer-lost", "kill-assumption-after-gate",
+                 "decision-without-question", "outline-answer-lost",
                  "assumption-open-at-gate", "success-is-output", "data-flow-undecided", "input-undecided",
                  "adjacent-undecided", "exposure-undecided", "missing-challenge",
                  "missing-supersedes", "summary-too-long", "promote-mismatch",
@@ -439,7 +415,7 @@ def prove_sync_board(errors: list[str]) -> None:
         return
     text = path.read_text(encoding="utf-8")
     for needle in ("board_plan.py", "one-way", "prayog-board:", "duplicate-ticket", "unbound-board",
-                   "issues-disabled", "Explicit authorization", "issue URL", "closed", "mandate",
+                   "issues-disabled", "Explicit authorization", "issue URL", "closed", "orchestrator",
                    "## Workflow handoff", "disable-model-invocation: true", "adopt: intake", "no-intake",
                    "sub_issues", "held", "Find again", "one key map per repo", "schema_version: 2"):
         if needle not in text:
@@ -459,10 +435,8 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
     for field in ("gate", "pull-request", "digests", "stamp", "upstream-heads"):
         if not has_ci(text, field):
             fail(f"sign-gate: missing attestation field {field}", errors)
-    if "REVIEWERS" not in text:
-        fail("sign-gate: missing REVIEWERS", errors)
-    if not (has_ci(text, "base branch") or has_ci(text, "develop")):
-        fail("sign-gate: missing REVIEWERS from base branch", errors)
+    if "policy.json" not in text or not has_ci(text, "integration branch"):
+        fail("sign-gate: who may sign comes from policy.json on the integration branch", errors)
     if "approve-review-body" not in text and "approve review" not in text.lower():
         fail("sign-gate: missing attestation location approve-review-body", errors)
     if not has_ci(text, "draft"):
@@ -509,11 +483,8 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
          "check.py integrate {id}", "check.py wave {id}", "integrate-behind", "feature-not-contained", "{kind}/{id}-integrate", "integrate_decider", "wave_signoff",
          "## Repair", "--repair", "records.stop", "adopts the intake", "sub-issues", "bad-supersedes"],
         errors,
-        label="rc.8 sign",
+        label="sign",
     )
-    for retired in ("mandate", "profile", "initiative ticket"):
-        if retired in text.lower():
-            fail(f"sign-gate: still names the retired {retired!r} (profiles retired; board v2)", errors)
     if "docs/readiness/{id}/" not in text:
         fail("sign-gate: prd gate must delete docs/readiness/{id}/", errors)
     if "unpromoted-prd" not in text:
@@ -552,7 +523,7 @@ def prove_check_stale(text: str, errors: list[str]) -> None:
 
 
 def prove_build_task(text: str, errors: list[str]) -> None:
-    """The build lane's core skill (#108, #109, #142)."""
+    """The build lane's core skill."""
     require_all("build-task", text, [
         "## Sequence", "### Read scope", "check.py build-task", "task_lint.py plan", "receipt.py spec",
         "docs/spec/{id}/tasks/{task}.md", "tests/acceptance/{id}/", "assignee", "`hold`", "single-task shortcut",
@@ -564,7 +535,7 @@ def prove_build_task(text: str, errors: list[str]) -> None:
 
 
 def prove_review_change(text: str, errors: list[str]) -> None:
-    """The build lane's review helper (#110): findings only, never one's own change."""
+    """The build lane's review helper: findings only, never one's own change."""
     require_all("review-change", text, [
         "not-independent", "Findings only", "never approves", "COMMENT", "REQ", "TCS", "task record",
         "two-axis-review", "Load only the task's context", "learnings.yaml", "human-artifact", "task/verified",
@@ -572,35 +543,6 @@ def prove_review_change(text: str, errors: list[str]) -> None:
     ], errors, label="review-change")
     if "APPROVE" in text and "Never submit `APPROVE`" not in text:
         fail("review-change: must never submit an approving review", errors)
-
-
-def prove_no_retired(errors: list[str]) -> None:
-    """#119: no shipped prompt, profile or doc names a retired skill or node (skills pending a rewrite aside)."""
-    from prove_contract import RETIRED
-    retired = list(RETIRED)
-    pending = {ROOT / "skills" / n for n in PENDING["rewrite"]}
-    files = [p for p in sorted((ROOT / "skills").rglob("*.md")) if not any(p.is_relative_to(d) for d in pending)]
-    files += sorted((ROOT / "profiles").glob("*.yaml")) + sorted((ROOT / "references").glob("*.md"))
-    files += [ROOT / "README.md"] + sorted((ROOT / "docs").rglob("*.md"))
-    for p in files:
-        text = p.read_text(encoding="utf-8")
-        for name in retired:
-            if re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text):
-                fail(f"{p.relative_to(ROOT)}: names the retired {name}", errors)
-
-
-def prove_no_retired_words(errors: list[str]) -> None:
-    """#142: no file under skills/ names the retired enforcement profiles."""
-    for p in sorted((ROOT / "skills").rglob("*")):
-        if not p.is_file():
-            continue
-        try:
-            text = p.read_text(encoding="utf-8").lower()
-        except UnicodeDecodeError:
-            continue
-        for word in RETIRED_WORDS:
-            if word in text:
-                fail(f"{p.relative_to(ROOT)}: names the retired {word!r} (one model; autonomy decides who acts)", errors)
 
 
 def prove_reference(rel: str, needles: list[str], errors: list[str]) -> None:
@@ -618,8 +560,6 @@ def prove_loop_references(errors: list[str]) -> None:
     root = Path(__file__).resolve().parent.parent / "references"
     for name, needles in (("escalation.md", ["accept", "extend", "upstream", "stop", "once", "second key",
                                              "loop.max-rounds", "history", "carried", "unescalated-exhaustion"]),
-                          ("unblock.md", ["waiting on the PM", "waiting on the tech lead", "does not converge",
-                                          "resumes", "stale-prd", "the gate refuses"]),
                           ("question-message.md", ["Resume, never re-ask"])):
         body = (root / name).read_text(encoding="utf-8") if (root / name).is_file() else ""
         for n in needles:
@@ -635,8 +575,15 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must score blind with id + quote", errors)
     if "zero material FAILs" not in text or "zero Critical" not in text:
         fail("run-readiness: handover yes must be zero material FAILs and zero Critical", errors)
-    if "overrides grilling" not in text:
-        fail("run-readiness: must state it overrides grilling frontier rounds", errors)
+    if "One question per turn overrides any interview skill" not in text:
+        fail("run-readiness: one question per turn must override any interview skill", errors)
+    for banned in ("grilling", ".harness/skills", "virtual-product-factory"):
+        if banned in text:
+            fail(f"run-readiness: no compose by path or unvetted upstream ({banned}); support skills come from lanes.pm.support", errors)
+    for code in ("strategy-red-team", "lanes.pm.support", "strongest form", "never invent a weakness",
+                 "impact ×\n   uncertainty"):
+        if code not in text:
+            fail(f"run-readiness: must carry {code!r}", errors)
     if "borrowed-answer" not in text:
         fail("run-readiness: must limit its read scope (borrowed-answer)", errors)
     for code in ("question-message.md", "short-question", "questions_lint.py", "with the full body again",
@@ -657,11 +604,11 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must refuse strawman-rival", errors)
     prove_reference(
         "run-readiness/references/checks.md",
-        ["R1", "R14", "R15", "V1", "V2", "V4", "V6", "Material", "Blind first", "Critical",
+        [*pm.check_rows("R", "V", "H"), "Material", "Blind first", "Critical",
          "V3 vague list", "immediately", "Either/or", "form: compact",
          "closed `OPQ-*` still cited", "another candidate", "R7a", "R7b",
-         "Waiting", "acceptance test", "is not a trigger".replace("is not a trigger", "names a decision"),
-         "**numbered**", "kill-assumption-after-gate", "**The brief is not a reason.**",
+         "Waiting", "acceptance test", "names a decision",
+         "**numbered**", "**The brief is not a reason.**",
          "adjacent-undecided", "cites-superseded-prd", "in-flight candidates",
          "**Manifest honesty.**", "promote.answers", "## Pass 3 — manifest honesty (H1)",
          "**services or external systems**", "**duration**",
@@ -676,8 +623,6 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must say readiness drops at the prd gate", errors)
     if "handover" not in text.lower():
         fail("run-readiness: missing handover yes/no", errors)
-    if "grilling" not in text.lower():
-        fail("run-readiness: missing community grilling compose", errors)
     if "promote" not in text.lower():
         fail("run-readiness: missing recommend promote", errors)
     if "eval" not in text.lower():
@@ -691,11 +636,11 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
     if "why" not in text.lower():
         fail("run-readiness: recommendation must include why", errors)
     if "**Why:**" not in text:
-        fail("run-readiness: grilling chat template must show Why", errors)
+        fail("run-readiness: chat template must show Why", errors)
     if "one question per turn" not in text.lower() and "Q1 only" not in text:
-        fail("run-readiness: grilling must be one question per turn", errors)
+        fail("run-readiness: must be one question per turn", errors)
     if "| Choice | Pros | Cons |" not in text and "question-message.md" not in text:
-        fail("run-readiness: grilling chat must use a choice table", errors)
+        fail("run-readiness: chat must use a choice table", errors)
     prove_reference(
         "../references/question-message.md",
         ["| Choice | Pros | Cons |", "**Why:**", "**Example to paste:**", "short-question",
@@ -743,7 +688,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
 
 
 def prove_close_wave(text: str, errors: list[str]) -> None:
-    """close-wave (#111, #113, #119): the closeout record, its trace and actors, the closeout PR by
+    """close-wave: the closeout record, its trace and actors, the closeout PR by
     wave_signoff, the shortcut order, and the stop that mentions the owning team."""
     require_all(
         "close-wave",
@@ -753,12 +698,10 @@ def prove_close_wave(text: str, errors: list[str]) -> None:
          "wave/accepted", "/sign-gate wave {id}", "never follows task rules", "on the task branch",
          "before the task pull request opens", "coded", "reviewed", "verified", "actor-type", "untraced-req",
          "unverified-task", "open-escalation", "receipt.py spec {id}", "records.stop", "mentioning",
-         "Fix-and-resume", "hold", "| act | close |", "| skill-version | 3.0.0-rc.8 |"],
+         "Fix-and-resume", "hold", "| act | close |", "| skill-version | 3.0.0-rc.9 |"],
         errors,
-        label="rc.8 node shape",
+        label="node shape",
     )
-    if "wave-pr-action" in text or "| profile |" in text:
-        fail("close-wave: the retired wave-pr-action and the profile stamp field are gone", errors)
     if "mark-ready" in text.lower():
         fail("close-wave: must not require a mark-ready hop", errors)
 
@@ -831,12 +774,39 @@ def prove_stamp(name: str, text: str, errors: list[str]) -> None:
              errors)
 
 
+
+LEAK_ROLE = re.compile(r"\b(product[- ]manager|tech[- ]lead|software[- ]engineer|code[- ]reviewer|quality[- ]engineer|"
+                       r"platform[- ]engineer|intent[- ]decider|design[- ]decider|release[- ]decider|"
+                       r"housekeeping[- ]decider|security[- ]engineer)s?\b", re.I)
+LEAK_NEXT = re.compile(r"(^|\s)Next:\s|→\s*`?/[a-z]|then `?/[a-z][a-z-]+|run `/[a-z][a-z-]+`", re.I)
+
+
+def prove_separation(errors: list[str]) -> None:
+    """A skill owns its craft, not the workflow: no role names (they are the contract's — the stamp table and
+    examples excepted) and no instruction to run another skill next (the next steps is the frontier's)."""
+    for p in sorted((ROOT / "skills").rglob("SKILL.md")):
+        in_stamp = in_code = False
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            if line.startswith("## "):
+                in_stamp = line.startswith("## Stamp")
+            if line.strip().startswith("```"):
+                in_code = not in_code
+                continue
+            if in_stamp or in_code or line.startswith("| role |") or line.startswith("| raiser |"):
+                continue
+            if LEAK_ROLE.search(line):
+                fail(f"{p.parent.name}: line {n} names a role ({LEAK_ROLE.search(line).group(0)}) — roles are the "
+                     f"contract's; say the owner (decision_kinds) or the lane's role", errors)
+            if LEAK_NEXT.search(line):
+                fail(f"{p.parent.name}: line {n} tells what to run next — the next steps (the frontier) does", errors)
+
+
 def main() -> int:
     errors: list[str] = []
     texts: dict[str, str] = {}
-    for name in sorted(EXPECTED_SKILLS - PENDING["skills"]):
+    for name in sorted(EXPECTED_SKILLS):
         text = prove_present_and_named(name, errors)
-        prove_v2_grep(name, errors)
+        prove_skill_dir(name, errors)
         if text is None:
             continue
         texts[name] = text
@@ -861,6 +831,7 @@ def main() -> int:
         prove_one_question_path(skill_name, skill_text, errors)
     for ref in sorted((ROOT / "references").glob("*.md")):
         prove_one_question_path(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
+    prove_separation(errors)
     if "write-prd" in texts:
         prove_write_prd_baton(texts["write-prd"], errors)
     if "write-spec" in texts:
@@ -868,7 +839,7 @@ def main() -> int:
     prove_sync_board(errors)
     lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
     for node, n in lock["nodes"].items():
-        if n.get("type") == "skill" and n.get("validator") and node not in PENDING["rewrite"] \
+        if n.get("type") == "skill" and n.get("validator") \
                 and (ROOT / "skills" / node / "SKILL.md").is_file():
             body = " ".join((ROOT / "skills" / node / "SKILL.md").read_text(encoding="utf-8").split())
             if f"check.py {node} " not in body:
@@ -885,8 +856,6 @@ def main() -> int:
         prove_build_task(texts["build-task"], errors)
     if "review-change" in texts:
         prove_review_change(texts["review-change"], errors)
-    prove_no_retired(errors)
-    prove_no_retired_words(errors)
     if "write-tests" in texts:
         prove_write_tests(texts["write-tests"], errors)
     if "run-readiness" in texts:
@@ -918,6 +887,22 @@ def main() -> int:
     if "draft: true" in open_pr:
         fail("open-pr: must not instruct draft: true", errors)
 
+    # a test module is named for what it tests, never for a release, ticket or walk that found something
+    for f in sorted((ROOT / "tests").glob("*.py")):
+        if set(f.stem.split("_")) & {"issue", "ticket", "tickets", "fixes", "minors", "round", "failure", "walk"} \
+                or re.search(r"(^|_)(rc|v)\d+(_|$)", f.stem):
+            fail(f"tests/{f.name}: name it for what it tests (lane, gate, mechanism), not when it was found", errors)
+    # the forge helpers are exactly the contract's forge actions; a profile lists only skills on this tree
+    lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
+    forge = {a.replace("_", "-") for a in lock.get("forge_actions") or []}
+    found = {p.name for p in (ROOT / "skills" / "forge").iterdir() if p.is_dir()}
+    for name in sorted(found ^ forge):
+        fail(f"skills/forge/{name}/ " + ("is not a contract forge action" if name in found else "is missing"), errors)
+    for prof in sorted((ROOT / "profiles").glob("*.yaml")):
+        for name in re.findall(r"(?m)^  - ([a-z][a-z0-9-]{0,39})$", prof.read_text(encoding="utf-8")):
+            if not (ROOT / "skills" / name / "SKILL.md").is_file() and \
+                    not (ROOT / "skills" / "forge" / name / "SKILL.md").is_file():
+                fail(f"profiles/{prof.name} lists {name}, which is not a skill on this tree", errors)
     meta_profile = ROOT / "profiles" / "meta-pm.yaml"
     app_profile = ROOT / "profiles" / "python-backend.yaml"
     if meta_profile.is_file():
@@ -928,7 +913,6 @@ def main() -> int:
             "run-readiness",
             "sign-gate",
             "triage-item",
-            "eval-skill",
             "review-learnings",
         ):
             if f"- {name}" not in meta_text:
@@ -947,38 +931,27 @@ def main() -> int:
             "build-task",
             "review-change",
             "close-wave",
-            "eval-skill",
             "review-learnings",
         ):
             if f"- {name}" not in app_text:
                 fail(f"profiles/python-backend.yaml missing {name}", errors)
     else:
         fail("missing profiles/python-backend.yaml", errors)
-    eval_skill = prove_present_and_named("eval-skill", errors)
-    if eval_skill:
-        prove_v2_grep("eval-skill", errors)
-        prove_stamp("eval-skill", eval_skill, errors)
-        prove_claude_frontmatter("eval-skill", eval_skill, errors)
-        if "adversarial" not in eval_skill.lower():
-            fail("eval-skill: must run adversarial cases", errors)
     review_l = prove_present_and_named("review-learnings", errors)
     if review_l:
-        prove_v2_grep("review-learnings", errors)
+        prove_skill_dir("review-learnings", errors)
         prove_stamp("review-learnings", review_l, errors)
         prove_claude_frontmatter("review-learnings", review_l, errors)
         if "human-artifact" not in review_l:
             fail("review-learnings: must require human-artifact", errors)
-        if "new" not in review_l.lower() or "items" not in review_l.lower():
-            fail("review-learnings: must canary new items only", errors)
 
     if errors:
-        print("FAIL  walking-skeleton v3 skill packages")
+        print("FAIL  skill packages")
         for item in errors:
             print(f"  {item}")
         return 1
     print("PASS  every expected skill has skills/{name}/SKILL.md")
     print("PASS  frontmatter name matches the skill")
-    print("PASS  v2-grep clean on the new tree")
     print("PASS  document standards, manifest task fields, and contract paths")
     print("PASS  gate helpers, sync-board safeguards, and stamp fields")
     print("PASS  Claude Code frontmatter (name, description, no .cursor/rules)")

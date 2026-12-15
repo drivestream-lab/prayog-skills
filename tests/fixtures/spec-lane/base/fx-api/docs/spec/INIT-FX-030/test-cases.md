@@ -21,6 +21,7 @@ ACT-01..ACT-03 and TSK-W1-01, TSK-W1-02 are covered by TCS-01..TCS-03.
 ## manifest
 ```json
 {
+  "sources": [{"artifact": "spec", "repo": "fx-api", "path": "docs/spec/INIT-FX-030/spec.md", "commit": "HEAD", "status": "signed"}],
   "spec": "docs/spec/INIT-FX-030/spec.md",
   "read": [
     "docs/spec/INIT-FX-030/spec.md",
@@ -67,8 +68,7 @@ ACT-01..ACT-03 and TSK-W1-01, TSK-W1-02 are covered by TCS-01..TCS-03.
   "not_covered": [],
   "handoff": {
     "stage": "write-tests",
-    "outcome": "pass",
-    "next": "review-spec"
+    "outcome": "pass"
   },
   "round": 1
 }

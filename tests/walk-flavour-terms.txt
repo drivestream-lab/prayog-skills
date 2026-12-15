@@ -27,3 +27,4 @@ variety
 leaderboard
 shared-secret
 callback credential
+on this walk

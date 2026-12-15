@@ -15,24 +15,37 @@ disable-model-invocation: true
 
 ## Job
 
-The tech lead turns the approved PRD and this repo's grounding into **how**
+Turn the approved PRD and this repo's grounding into **how**
 this repo builds it: behaviour per requirement, interfaces per contract,
 data, the engineering decisions that need making, acceptance tests, and
 waves of self-contained tasks. Every requirement in scope is traced from
 behaviour to task to test. Engineering decisions stay in the lane and belong
-to the **tech-lead** (`decision_kinds`): you draft and recommend; ADR
-decisions (`ask: always`) are put to the tech lead as questions and the tech
-lead decides, as product decisions are put to the PM. Product decisions are never
-made here: an open product item goes back to the PM.
+to their owner (contract `decision_kinds`): you draft and recommend; ADR
+decisions (`ask: always`) are put to their owner as questions and the owner
+decides. Product decisions are never made here: an open product item goes
+back to the PRD.
 
 Outputs (contract paths):
 
 - **spec** → `docs/spec/{id}/spec.md`
 - **work-manifest** → `docs/spec/{id}/manifest.yaml`
 - **spec-questions** → `docs/spec/{id}/questions.md` (when decisions need
-  the tech lead's answer)
+  the owner's answer)
 - **adr** → `{adr_dir}/adr-{nnnn}-{slug}.md` for each `adr-required`
   decision
+
+## Inputs
+
+| Upstream (contract `steps.write-spec.consumes`) | Mandatory |
+|---|---|
+| `grounding-report` (`docs/grounding/{id}/report.md`) | yes |
+| `solution` (`docs/solution/{id}.md`) | no |
+| `contract` (`contracts/{id}-{contract}/v{version}/contract.md`) | no |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
 
 ## Sequence (every model, every runtime)
 
@@ -57,7 +70,7 @@ Follow these steps in order. They are not advice.
    PRD's flows require become decisions `SDC-nn` with a spec-lane kind
    (interface, data-model, module-boundary, adr, test-policy, wave-split) and
    a disposition from [references/adr.md](references/adr.md).
-   **Must-ask triggers** decide which are the tech lead's call — not your
+   **Must-ask triggers** decide which are the owner's call — not your
    judgment of whether the answer is obvious. List, **in order**, every
    decision that:
    - references a contract (`CTR-*`) — it crosses a service boundary;
@@ -65,7 +78,7 @@ Follow these steps in order. They are not advice.
    - is `interface` while the PRD declares untrusted input or personal data;
    - is `adr` or `adr-required`.
    That list is this run's questions; its length is `{total}` in
-   `Q{n} of {total}`. Each recommends the design option **and** its
+   `Q{id} — {title} · round {r}, {i} of {k}`. Each recommends the design option **and** its
    disposition — `tdd-only` by default, `adr-required` only when
    the ADR test in [references/adr.md](references/adr.md) passes (two viable options
    under the PRD and contracts, a run-time difference, needed by later
@@ -73,7 +86,7 @@ Follow these steps in order. They are not advice.
    passes. Options that break the PRD or a contract are not options.
 5. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
    (a) **write the full body in your reply** as chat text (§ Body: heading
-   `Q{n} of {total} — {title}`, the question, When, the table with every
+   `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
    option's pros and cons, the example, the recommendation and why) — the
    person never sees tool output, only your reply (`body-not-shown`);
    (b) **End your turn** — the person replies in chat with a letter or their own words.
@@ -87,7 +100,7 @@ Follow these steps in order. They are not advice.
    question **with the full body again**, exactly like Q1 — body in your
    reply, **End your turn**. Q2 and every later question carry the same full
    body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
-   If the tech lead pauses, record each open question with `ask.py record docs/spec/{id}/questions.md --open` (empty `answer`) and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
+   If the person pauses, record each open question with `ask.py record docs/spec/{id}/questions.md --open` (empty `answer`) and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
    When every listed question is answered, name each answer in its
    decision's `q` (`unasked-disposition`, `unasked-owner-decision`). An
    `adr-required` answer means an ADR file with its `concern`; first read the
@@ -100,7 +113,10 @@ Follow these steps in order. They are not advice.
 8. **Interfaces and data.** One interface per contract this repo provides
    or consumes, as decided; the data this initiative adds or changes, with
    ownership, lifetime and migrations. For a contract this repo **consumes**,
-   the provider repo's spec decided its shape: read the provider's
+   build against the **signed contract** in the provider repo:
+   `../<provider>/contracts/{id}-{contract}/v{version}/contract.md` and its stub
+   (on the provider's integration branch; the solution names the provider and
+   version). Then, for how the provider builds it, read the provider's
    `docs/spec/{id}/spec.md` § interfaces (a clone beside this repo, or a file
    on its integration branch through the forge,
    `prayog-skills/references/forge-reads.md`) and the meta PRD's `CTR-*` row,
@@ -120,15 +136,15 @@ Follow these steps in order. They are not advice.
    and fix every finding. Then stop and end the run (§ End of run).
 
 If a decision would change what a user sees, stop: it is a product item
-the grounding missed. Re-run `/ground-prd`, which routes it to the PM; do
-not decide it here.
+the grounding missed. It goes back to the grounding, which routes it to the
+PRD; do not decide it here.
 
 ### Read scope
 
-Read only: `docs/grounding/{id}/` (the report, questions and the PRD snapshot), this
-repo's `source_roots`, tests, `docs/specification/` (as-built and ADRs),
-`.harness/profile.yaml`, `AGENTS.md`, `README.md`, its build manifest, and
-this initiative's own `docs/spec/{id}/`. When the grounding names a
+Read: `docs/grounding/{id}/` (the report, questions and the PRD snapshot),
+**anything in this repo** (code at any depth, tests, `docs/specification/`,
+configs, build manifest) except another item's papers, and this
+initiative's own `docs/spec/{id}/`. When the grounding names a
 contract this repo consumes: the provider repo's `docs/spec/{id}/spec.md`
 for that contract's interface (declare it as `../<provider>/docs/spec/{id}/spec.md`
 from a clone, or `<owner>/<provider>:docs/spec/{id}/spec.md` through the
@@ -140,19 +156,36 @@ every file read in the manifest `read` list.
 ### Question message
 
 Use `prayog-skills/references/question-message.md` for **every** question
-to the tech lead — read it before Q1: full body in chat (the decision, a
+to the owner — read it before Q1: full body in chat (the decision, a
 scenario and an example built from this PRD and this repo, options with
 pros and cons and the behaviour difference between them, recommendation
 and why), then end the turn. Q2 and every later question
 carry the same full body as Q1 (table with pros and cons, example,
 recommendation and why); a shorter follow-up is a failed run
-(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`). `raiser` is `tech-lead`.
+(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`). `raiser` is this lane's role (contract `lanes.spec.personas`).
+
+## Contracts and waves (many repos, rc.9)
+
+When the item has a signed solution (the meta clone's `docs/solution/{id}.md`),
+each wave in the work-manifest declares the contracts it touches, as
+`CTR-n@vN`:
+
+- `provides`: the contract versions this repo **provides** and that wave
+  builds (every contract the solution gives this repo as provider appears in
+  one wave; `unprovided-contract`);
+- `needs`: the contract versions this repo **consumes** that the wave builds
+  against (`undeclared-need`). An api or event contract is built against its
+  **published stub**, never a fake of your own; a library contract needs its
+  release.
+
+`/plan-build` at meta reconciles these across repos into one order.
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: one line saying what this
-run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
-`check.py` printed after `PASS`, **verbatim**. Never improvise the next step.
+Follow `prayog-skills/references/next-step.md`: **one line** (never a
+paragraph) saying what this run produced, then the next steps `check.py`
+printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
+improvise the next step.
 
 ## Manifest
 
@@ -173,25 +206,29 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
 |---|---|
 | contract-version | 3 |
 | skill | write-spec |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | act | author |
-| actor | the GitHub login that ran this skill |
-| actor-type | human or agent (agent: an identity governance lists under `agents`) |
-| model | recorded at run time for an agent; n/a for a person |
+| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 
-1. Refuse `ungrounded-prd` and `prd-not-from-meta`.
+1. Refuse `ungrounded-prd` and `prd-not-from-meta`. **Settle every assumption the PRD carried to spec**
+   (`status: carried`, `confirm_by.stage: spec`): decide it in the spec and record the close with its ASM id,
+   or ask it (`kind: assumption`) in `questions.md` (`carried-unsettled`).
 2. Every in-scope REQ is traced to behaviour, a task and an acceptance test
    (`untraced-req`); every provided or consumed contract has an interface
    (`missing-interface`); every grounding engineering item is resolved by a
    decision (`unresolved-item`).
 3. ADR decisions, and the disposition of every triggered decision, are the
-   tech lead's answer, never your choice (`unasked-owner-decision`,
+   owner's answer, never your choice (`unasked-owner-decision`,
    `unasked-disposition`);
    ADR files follow MADR 4.0 and pass `adr_lint.py`; an accepted ADR is never
    edited.

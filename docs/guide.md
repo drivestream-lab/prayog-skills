@@ -27,51 +27,63 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 
 | Lane | Personas | Skills | Judge |
 |---|---|---|---|
-| pm | product-manager | write-outline, write-prd, run-readiness | run-readiness |
+| pm | product-manager | write-outline, write-prd, run-readiness, resolve-decisions | run-readiness |
 | spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
 | build | software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead | build-task, review-change | review-change |
 | integrate | tech-lead, software-engineer, quality-engineer | close-wave | — |
-| ops | any core role | triage-item, sign-gate, check-stale, eval-skill, review-learnings, commit-workspace, open-pr, sync-board | — |
+| ops | any core role | triage-item, sign-gate, check-stale, review-learnings, commit-workspace, open-pr, sync-board | — |
 
 Run each judge in a fresh chat or session, never in the one that wrote the
-artifact.
+artifact. The pm lane has one persona, so readiness is a second pass by the
+same role, not a different reader; the planted evals (`evals/planted/`) are
+its independent check.
 
 ## Walking-skeleton initiative
 
 | Step | Who | Skill | Artifact |
 |---|---|---|---|
 | Triage | product-manager | `/triage-item` | `kind/initiative`, the item id from the kind's format (INIT-SHOP-012) and the board marker `<!-- prayog-board: {id} -->` on the intake issue |
-| Outline | product-manager | `/write-outline` | `docs/outline/{id}.md` |
-| PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4) |
-| Readiness | product-manager | `/run-readiness` | score; grilling interview; after handover yes on one `n`, **red-team** a rival shape. Catalogue seams only — not as-built |
+| Outline | product-manager | `/write-outline` | `docs/outline/{id}.md`: challenge C1–C12 in three rounds — problem truth and size (evidence, today's workaround, why now, the candidate shapes with the repos each touches, listed but not chosen, then the budget priced from them, then scope and phases: in, out, later, and a standalone first phase when the job does not fit the budget), the shape choice within the budget (job and shapes, actors, adjacent PRDs), states and outcome (domain states, lifecycle, kill rule, success and guardrail). Only what the brief leaves open is asked; every assumed fact a recommendation rests on is carried |
+| PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4): carries the outline, adds numbered journeys, domain states (`STA`) and the words of every message (`MSG`). Asks nothing: what nobody settled becomes an `OPQ` readiness asks |
+| Readiness | product-manager | `/run-readiness` | score R1–R18, V1–V6, H1; one-question interview with **scope hammering** — the outline's scope holds (frozen once, in the outline), discovered surface is put to the PM as cut / later / bring-in, and at the contract's cap (`loop.max-questions` per round, `loop.max-rounds`) the escalation recommends cutting to what is ready; after handover yes on one `n`, **red-team** a rival shape (required, within a smaller budget, for a large item). Catalogue seams only — not as-built |
 | Answer questions | product-manager | chat, one question per turn | readiness records each answer with `ask.py` (options, example, rec + why) |
+| Resolve decisions | product-manager, in person | `/resolve-decisions` | when agents ran the rounds for the PM, every owner decision they (or an answer policy) answered waits in **one decision packet** `docs/readiness/{id}/decisions.md` (readiness writes it: roots first, at most `decision_packet.cap` owner decisions before it recommends a smaller phase). The PM confirms, changes or **sends back** each entry, one per turn; defaults may be accepted together, owner decisions never. Readiness routes the answers: a changed answer is folded (`/write-prd` revise, `source_stage: owner`), a changed root goes back to the outline. The prd gate refuses until the packet is resolved and every answer in it is the PM's |
 | Fold answers | product-manager | `/write-prd` | **revise** latest `n` from those answers |
 | Red-team rival | product-manager | `/write-prd` | `n+1` from the named rival shape (or answer readiness's red-team skip question) |
 | Promote | product-manager | `/run-readiness` asks, `/write-prd` executes | readiness asks the promote question (recommendation, pros/cons, your why); `/write-prd` promote writes live `docs/prd/{id}.md` from that answer |
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` plus the promote drops (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-pr` | **ready** PR into the integration branch |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
+| Map impact (many repos) | tech-lead | `/map-impact` | `docs/impact/{id}.md` at meta: every catalog repo in / maybe / out, with the code that shows it |
+| Solution | tech-lead | `/write-solution` | `docs/solution/{id}.md` at meta: the PRD's contracts across the repos, decisions, order; ledger claims |
+| Review solution | tech-lead, not the author | `/review-solution` **in a fresh chat** | `docs/solution/{id}-review.md` (D1–D8) |
+| Sign solution | design-decider | `/sign-gate` | attestation (`{kind}/{id}-solution`) |
+| Contract | tech-lead of the provider | `/write-contract` | `contracts/{id}-{contract}/v{n}/` in the provider repo: typed fields, examples, a stub every example ran against |
+| Review contract | tech-lead, not the author | `/review-contract` **in a fresh chat** | `docs/contracts/{id}/{contract}-review.md` (I1–I5) |
+| Sign contract | design-decider | `/sign-gate` | attestation (`{kind}/{id}-contract-{contract}`) |
 | Ground PRD | tech-lead | `/ground-prd` | `docs/grounding/{id}/` on **this service** (in/out + as-built + questions) |
 | Revise-live | product-manager | `/write-prd` | fold grounding WHAT answers into `docs/prd/{id}.md` when grounding blocks |
 | Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` (PRD from meta's integration branch) |
 | Tests | quality-engineer | `/write-tests` | `docs/spec/{id}/test-cases.md` (cases, no code) |
 | Review spec | tech-lead, not the spec's author | `/review-spec` **in a fresh chat** | `docs/spec/{id}/review.md`, posted on the spec pull-request |
 | Sign spec | design-decider | `/sign-gate` | attestation |
+| Plan (many repos) | tech-lead | `/plan-build` | `docs/plan/{id}.md` at meta: one order across the repos' waves |
+| Review plan | tech-lead, not the author | `/review-plan` **in a fresh chat** | `docs/plan/{id}-review.md` (P1–P6) |
+| Sign plan | release-decider | `/sign-gate` | attestation (`{kind}/{id}-plan`) |
 | Build task | software-engineer | `/build-task` | task branch `{kind}/{id}-{task}`, tests first, `docs/spec/{id}/tasks/{task}.md`; task PR into `feature/{id}` (integration branch on the single-task shortcut) |
-| Review task | code-reviewer, not an author | `/review-change` | findings as a comment review on the task PR (never an approval) |
+| Review task | code-reviewer, not an author | `/review-change` | findings as a comment review on the task PR (never an approval), kept as `docs/spec/{id}/reviews/{task}.md` |
 | Verify task | whoever verified, not an author | `task/verified` label | removed on any push |
 | Close wave | tech-lead | `/close-wave` | `docs/spec/{id}/closeout/W{wave}.md` (REQ → task PR) on the closeout PR into `feature/{id}` |
+| Review wave | tech-lead, not the author | `/review-wave` **in a fresh chat** | `docs/spec/{id}/closeout/reviews/W{wave}.md` (W1–W5), posted on the closeout PR |
 | Accept wave | design-decider | per repo `wave_signoff` | `none`: required checks; `label`: `wave/accepted` on the wave ticket; `gate`: `/sign-gate wave` |
 | Sign integrate / release / closure | decider | `/sign-gate` | attestation (integrate branch `{kind}/{id}-integrate`, cut from the tip of `feature/{id}`, → integration at integrate; the drop is committed on it; `feature/{id}` is deleted after the merge) |
 
-Helpers: `/check-stale`, `/eval-skill`, `/review-learnings`. Forge:
+Helpers: `/check-stale`, `/review-learnings`. Forge:
 `/commit-workspace`, `/open-pr`, `/sync-board` (after each step that carries
 it: the adopted intake issue from triage, wave and task
 sub-issues at the spec gate, states and the verified attribute on each task
 pull request, task and wave gate, integrate and closure).
 
-In-flight work keeps its stamp `skill-version`. A skill bump canaries
-**new items only**.
 
 ## Daily kinds (P2)
 
@@ -86,6 +98,11 @@ format, such as BUG-API-31 for a bug filed as shop-api issue 31). Then:
 | spike | `docs/spike/{id}.md`; **no merge** |
 | harness | launchpad opens `harness/{id}` (a pin move or harness files) into the integration branch; the housekeeping decider signs (no build, no papers) |
 | initiative | table above; first programme initiative is the walking skeleton |
+
+The PM lane (outline, PRD, readiness) is the initiative's path only, not the
+path of daily work. An enhancement that changes what users see is flagged at
+`/triage-item` and goes through `/ground-prd`; `/write-prd` refuses any other
+kind (`wrong-kind`).
 
 Each kind's flow and integrate decider are in the contract's `kind_flows`.
 
@@ -136,7 +153,7 @@ Same style for every pull request (prd, spec, task, closeout, integrate):
 
 `/sign-gate` writes a fenced YAML `attestation` on the Approve review body or a
 PR comment (`item`, `kind`, `gate`, …). `stamp.repo` and
-`attestation.repo` are both `owner/name`. REVIEWERS is read from the integration branch.
+`attestation.repo` are both `owner/name`.
 Catch-all `* @x blocking` is rejected.
 
 ## Stops and holds
@@ -174,8 +191,8 @@ not with a sign. It prints the drop paths and the accepted risks. `--ref` checks
 `facts-head` after the drop. `--json` prints the same result as versioned JSON
 (`schema_version: 1`: node, kind, id, validator, verdict, findings
 `[{code, message}]`, outcome, handoff `{path, artifact}`, next, drop,
-accepted_risks, warnings). A warning is a rule newer than the artifact's stamp
-(`stamp.since`), not a finding. After a gate drops the papers, the kind comes
+accepted_risks, forge_refs, warnings). A warning is information, not a
+finding (papers not committed yet). After a gate drops the papers, the kind comes
 from the checked-out branch (`{kind}/{id}-integrate`) or the papers as they were
 before the drop, so `--kind` is needed only when those disagree.
 

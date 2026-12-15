@@ -57,17 +57,17 @@ class ContractStructureTest(unittest.TestCase):
             "bypass and repo_visibility": lambda c: c["governance"].pop("bypass"),
             "interview asks it": lambda c: c["governance"]["autonomy"].pop("interview"),
             "is repo-qualified": lambda c: c["board"]["tickets"]["wave"].update(key="{id}/W{wave}"),
-            "catch-all is advisory only": lambda c: c["github"]["reviewers"]["meta"].append(
+            "each line is {path, decider}": lambda c: c["github"]["code_owners"]["meta"].append(
                 {"path": "*", "decider": "intent-decider", "mode": "blocking"}),
-            "is not a decider": lambda c: c["github"]["reviewers"]["service"].__setitem__(
-                0, {"path": "docs/spec/", "decider": "tech-lead", "mode": "blocking"}),
+            "with a decider": lambda c: c["github"]["code_owners"]["service"].__setitem__(
+                0, {"path": "src/", "decider": "tech-lead"}),
             "is no artifact's home": lambda c: c["repo_layout"]["meta"]["folders"].append("docs/spec"),
-            "covers every repo role": lambda c: c["github"]["reviewers"].pop("infra"),
+            "covers every repo role": lambda c: c["github"]["code_owners"].pop("infra"),
             "keeps native approvals off": lambda c: c["github"]["rulesets"]["common"].update(required_approvals=1),
             "checks are generated policy checks": lambda c: c["github"]["rulesets"]["roles"]["feature"]["checks"]
             .append("mandate/gate-decision"),
             "one entry per branch role": lambda c: c["github"]["rulesets"]["roles"].pop("feature"),
-            # the integrate branch (#167): only it merges into integration, containing the feature tip
+            # the integrate branch: only it merges into integration, containing the feature tip
             "does not accept feature": lambda c: c["gates"]["integrate"]["merge"].update({"from": "feature"}),
             "branches.integrate names": lambda c: c["branches"].update(integrate="integrate/{id}"),
             "applies_to is the gate's merge.from": lambda c: c["gates"]["integrate"]["contains"].update(applies_to="task"),
@@ -82,39 +82,12 @@ class ContractStructureTest(unittest.TestCase):
 
 
 
-# records fields every validator has required since before stamp.since existed: a field added to a record
-# after these declares its since-version as stamp.since `<record>.<field>` (#172 PB-J1), so a skill bump
-# warns on an artifact stamped before it instead of failing an in-flight item
-RECORD_FIELDS_BEFORE_SINCE = {
-    "attestation": ["item", "kind", "gate", "repo", "pull-request", "head", "facts-head",
-                    "digests", "artifact-paths", "upstream-heads", "stamp"],
-    "brief": ["question", "options", "recommendation", "evidence", "untrusted-marked"],
-    "question": ["question", "scenario", "example", "recommendation", "options", "raiser", "blocks", "answer",
-                 "answered-by", "round", "applies-to", "kind"],
-    "deployment": ["commit", "environment", "started-at", "finished-at", "result"],
-    "incident": ["detected-at", "restored-at", "severity", "caused-by"],
-    "task-context": ["prd-sections", "spec-sections", "adrs", "code-paths"],
-    "learning": ["id", "source-event", "artifact", "skill", "skill-version", "category", "evidence",
-                 "human-artifact"],
-    "stop": ["item", "step", "finding", "next", "mention", "actor", "actor-type", "at", "status"],
-    "task-record": ["task", "cases", "files", "commits", "deviations"],
-    "closeout": ["repo", "wave", "reqs", "tasks", "risks"],
-    "online-signal": ["skill", "skill-version", "kind", "repo", "model", "first-pass", "fix-rounds",
-                      "question-rounds", "stale", "escaped-defect"],
-}
+class NoLegacyTest(unittest.TestCase):
+    def test_no_rule_is_softened_for_older_artifacts(self) -> None:
+        """no since-versions, no canary — every rule applies to every artifact."""
+        self.assertNotIn("since", CONTRACT["stamp"])
+        self.assertNotIn("canary", CONTRACT)
 
-
-class RequiredFieldsSinceTest(unittest.TestCase):
-    def test_every_later_required_field_declares_its_since_version(self) -> None:
-        since = CONTRACT["stamp"]["since"]
-        for record, spec in CONTRACT["records"].items():
-            for field in spec.get("fields") or []:
-                if field in RECORD_FIELDS_BEFORE_SINCE.get(record, []):
-                    continue
-                with self.subTest(field=f"{record}.{field}"):
-                    self.assertIn(f"{record}.{field}", since,
-                                  f"records.{record} gained {field}: declare stamp.since "
-                                  f"'{record}.{field}: <the first skill-version whose artifacts carry it>'")
 
 
 if __name__ == "__main__":

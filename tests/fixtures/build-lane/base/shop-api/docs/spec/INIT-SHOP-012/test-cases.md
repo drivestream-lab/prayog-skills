@@ -16,6 +16,7 @@ TCS-01 (CTR-01, happy): a prefix returns matching names. TCS-02 (CTR-01, negativ
 ## manifest
 ```json
 {
+  "sources": [{"artifact": "spec", "repo": "shop-api", "path": "docs/spec/INIT-SHOP-012/spec.md", "commit": "HEAD", "status": "signed"}],
   "cases": [
     {"id": "TCS-01", "covers": ["ACT-01", "TSK-W1-01"], "boundary": "CTR-01", "path": "happy",
      "given": "names ab, ac and b exist", "when": "a caller asks for prefix a", "then": "the reply is ab and ac"},
@@ -25,7 +26,7 @@ TCS-01 (CTR-01, happy): a prefix returns matching names. TCS-02 (CTR-01, negativ
      "given": "prefix a was asked once", "when": "a caller asks for prefix a again", "then": "the store is not read again"}
   ],
   "not_covered": [],
-  "handoff": {"stage": "write-tests", "outcome": "pass", "next": "review-spec"},
+  "handoff": {"stage": "write-tests", "outcome": "pass"},
   "round": 1
 }
 ```

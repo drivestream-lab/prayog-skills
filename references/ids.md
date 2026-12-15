@@ -31,27 +31,35 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 | `OPQ-{nn}` | open question | product | `/write-prd` | prd |
 | `ASM-{nn}` | assumption | product | `/write-prd` | prd |
 | `PDC-{nn}` | product decision | product | `/write-prd` | prd |
+| `STA-{nn}` | domain state | product | `/write-prd` | prd |
+| `MSG-{nn}` | message | product | `/write-prd` | prd |
+| `SCP-{nn}` | scope item | product | `/write-outline` | outline |
 | `GRI-{nn}` | grounding item | spec | `/ground-prd` | grounding-report |
 | `BEH-{nn}` | behaviour | spec | `/write-spec` | spec |
 | `SDC-{nn}` | spec decision | spec | `/write-spec` | spec |
+| `SLD-{nn}` | solution decision | solution | `/write-solution` | solution |
 | `ACT-{nn}` | acceptance test | spec | `/write-spec` | spec |
 | `TCS-{nn}` | test case | spec | `/write-tests` | test-cases |
 | `TSK-W{wave}-{nn}` | build task | delivery | `/write-spec` | work-manifest |
 
 ## Questions
 
-`Q{n} of {total}` — question to a person; ids run on across rounds.
+`Q{id} — {title} · round {r}, {i} of {k}` — question to a person; ids run on across rounds.
 
 ## Check and rubric rows
 
 | Rows | Name | Skill |
 |---|---|---|
-| C1–C7 | outline challenge check | `/write-outline` |
-| R1–R15 | readiness row | `/run-readiness` |
+| C1–C12 | outline challenge check | `/write-outline` |
+| R1–R18 | readiness row | `/run-readiness` |
 | V1–V6 | readiness verification row | `/run-readiness` |
 | H1–H1 | readiness honesty row | `/run-readiness` |
 | G1–G7 | grounding check | `/ground-prd` |
 | S1–S10 | spec review row | `/review-spec` |
+| D1–D8 | design review row | `/review-solution` |
+| I1–I5 | interface review row | `/review-contract` |
+| P1–P6 | plan review row | `/review-plan` |
+| W1–W5 | wave review row | `/review-wave` |
 
 ## Files
 

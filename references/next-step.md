@@ -1,29 +1,68 @@
-# Next step (every skill that ends a run)
+# Next step (how every skill starts and ends a run)
 
-One shape for how every run ends, as `question-message.md` is one shape for
-every question. The person should know in one glance what to run next, who
-runs it and where.
+One shape for how every run starts and ends, as `question-message.md` is one
+shape for every question. The person should know in one glance what to run
+next, who runs it and where — and two people (or a person and an agent) never
+work the same step at once.
 
-## Rules
+## Start
 
-1. **One line saying what this run produced** — the artifact and its verdict.
-2. **The validator's ending, verbatim.** After `PASS`, the lane's validator
-   prints the ending from the validated manifest `handoff` and the workflow.
-   Copy it; never write your own next step.
+1. **The item comes from where you are.** Leave the id out when the branch or
+   the repo names it (`check.py <step>` and `claim.py <step>` infer it; several
+   items → they list the choices and you ask the person which one). Never guess.
+2. **Claim the step:** `claim.py <step>` (a contract step: `--contract CTR-nn`).
+   If it says `REFUSED taken by …`, stop and tell the person who holds it. If it
+   says `REFUSED on develop`, switch to the branch it names (the lane's papers
+   go to their own pull request) and claim again. The claim is the session's identity,
+   held only while this step is in progress.
+
+## End
+
+3. **One line saying what this run produced** — the artifact and its verdict. One line, never a
+   paragraph.
+4. **The next steps, verbatim, in chat.** Run `check.py <step>`; after `PASS` it releases
+   your claim and ends with the next steps from the item's frontier
+   (`scripts/frontier.py`), as plain lines a person and an agent read alike, told from the
+   lane the next step belongs to:
+   - `Next for <id> (<kind>) — <lane> lane:` — the header names the lane.
+   - `Loop:` — the author and its judge (`/write-prd ↔ /run-readiness`), round of cap and the
+     decision packet, only while the loop runs (until the author hands the paper on: promote).
+   - `Commit first:` — the step that changed the papers and every uncommitted paper of the item
+     (the owner's answers in a packet are `/resolve-decisions`'), whichever step wrote them.
+   - `Run` / `Then run` — the exact command, where, who runs it (a judge: a new chat or a sub-agent
+     given only the files; a human skill: its owner, in person; a gate: `/sign-gate <gate> <id>`,
+     signed by its decider team) and why. Before a gate, `/open-pr` opens its pull request.
+   - `Blocked:` / `Taken:` / `Elsewhere:` / `Optional:` — what someone must act on; an advisory gate
+     only right after its paper is written.
+   - `Pending in the <lane> lane:` — the lane's steps left, in order, through its gate.
+   - `Done in the <lane> lane:` — a loop as one pair with its rounds; when a lane has just opened,
+     one line closes the lane before it (`Done in the pm lane: prd gate signed.`).
+   Nothing beyond the lane, and no count of steps that wait (`frontier.py --all` lists them).
+   Copy the lines as they are, outside any code block; never write your own next step. A gate's
+   check states its facts (PASS, the refusals, the `drop:` paths); signing is `/sign-gate`'s
+   procedure (§ Drop, then sign). Where no programme is around the repo (a bare checkout), the
+   validator's own line stays:
    ```
    Next: <command> — <role>, <where>
-   Also: <command> — in <other programme repo>      (only when there is one)
-   Notes: <row> should-fix; …                        (only when there are some)
    ```
-   - When the next authoring step sits behind a pull request and a gate, `Next:`
-     is one chain: `/commit-workspace → /open-pr → /sign-gate <gate>
-     (<decider>) → /<next skill> <id> (<role>)`.
    - A judge runs `in a new chat or a sub-agent given only the files`.
    - A loop names the file to answer in and the skill to re-run.
-3. **No handoff or forge block in chat.** At a pull-request step the forge
+5. **No handoff or forge block in chat.** At a pull-request step the forge
    baton lives in the validated manifest's `handoff.forge` (title,
-   `body-from`, `includable`, every placeholder filled; the workflow pin owns
-   action, draft and labels) — `/open-pr` reads it from there
-   (`bad-forge`).
-4. Nothing else: no recap of the workflow, no list of dropped files (the gate
+   `body-from`, `includable`, every placeholder filled; the contract pins
+   action, draft and labels) — `/open-pr` reads it from there (`bad-forge`).
+6. Nothing else: no recap of the workflow, no list of dropped files (the gate
    names those when it runs).
+
+## Scripts
+
+Every script a skill runs — `check.py`, `ask.py`, `claim.py`, the validators —
+runs from the repo root as `python3 prayog-skills/scripts/<script> …`, the same
+command for a person, an agent and every runtime. When `prayog-skills/scripts/`
+is not on disk (the skills were copied without the harness), nothing can be
+checked or recorded: stop with the line `check.py` prints for a step whose
+validator is missing, and do not write a log or a paper by hand.
+
+There is no `/next` skill: the next steps at the end of every skill is where a
+person sees the item's progress, and the board shows it for everyone. Agents
+read the same frontier as JSON: `frontier.py --json`.

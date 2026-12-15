@@ -304,6 +304,9 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     head = str(facts.get("headRefOid", ""))
     authors = attest.authors(facts)  # the opener, git authors and committers; never Co-Authored-By co-authors
     independent = bool(pol.get("independent", c["independence"]["verify_independent_default"]))
+    lost = attest.unattributed(facts) if independent else []
+    if lost:  # fail closed — an unattributed commit could be the verifier's own
+        refuse.append("unattributed-commit: " + attest.UNATTRIBUTED.format(shas=", ".join(lost)))
     agents = {_login(a) for a in pol.get("agents") or []}
     label = pol.get("verified_label") or next(lb["name"] for lb in c["labels"] if lb.get("set_by") == "verify")
 
@@ -352,7 +355,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         for f in files:
             own = owners_of(f, pol.get("owners") or [])
             if not own:
-                refuse.append(f"no-code-owner: {f} has no code owner in policy.json owners; add a reviewers line "
+                refuse.append(f"no-code-owner: {f} has no code owner in policy.json owners; add a code_owners_extra line "
                               f"in governance and re-run launchpad apply")
             elif not set(own) & set(ok_approvers):
                 refuse.append(f"needs-code-owner-approval: {f} needs an approval on {head[:7]} from one of "

@@ -21,21 +21,21 @@ These pages never restate them.
 | Path | Holds |
 |---|---|
 | `delivery-contract.yaml`, `workflow.yaml`, `delivery-contract.lock.json` | The contract and its generated lock |
-| `skills/{name}/` | One package per skill (`SKILL.md`, `references/`, `evals/`); `skills/forge/` and `skills/community/` |
+| `skills/{name}/` | One package per skill (`SKILL.md`, `references/`); `skills/forge/` and `skills/community/` |
 | `references/` | Shared modules every skill cites by path (questions, next step, stops, ids, gate scripts) |
 | `scripts/` | Validators (`*_lint.py`), gate scripts (`*_gate.py`), `check.py`, `walk_check.py`, `attest.py`, `receipt.py`, `board_plan.py`, the proofs and `release.py` |
 | `profiles/` | Skill lists and repo layout per stack, read by launchpad |
-| `tests/`, `evals/` | Unit tests and fixtures; cross-model skill evals |
+| `tests/` | Unit tests and fixtures |
+| `evals/`, `scripts/eval/` | Planted judge-only defects (`tests/` keeps each lint-clean) and the live cross-model runner (`evals/README.md`) |
 
 ## Tests
 
 ```bash
-bash scripts/prove.sh                  # every proof: contract, lock, skills, product-free prompts, community provenance
-python -m unittest discover -s tests   # what CI runs
+bash scripts/prove.sh   # what CI runs: every guard (scripts/prove_*.py), then every test
 ```
 
-Checks only gain: a new rule comes with a negative fixture and a `prove.sh`
-check. No internal test programme name (`tests/programme-terms.txt`) appears
+Checks only gain: a new rule comes with a negative fixture and a case that
+proves it fails (`tests/test_cli_cases.py`, or a test beside its lane's). No internal test programme name (`tests/programme-terms.txt`) appears
 in anything this repo ships; fixtures use neutral names.
 
 ## Extending the workflow (a step, a gate, a ticket type, a kind)
@@ -43,7 +43,7 @@ in anything this repo ships; fixtures use neutral names.
 Each extension is YAML plus, at most, one validator or gate script. No tool
 changes: `check.py`, `attest.py`, `walk_check.py`, `receipt.py` and
 `board_plan.py` name no step, gate or ticket type. After editing the YAML,
-regenerate the lock with `scripts/gen_contract_lock.py`. `tests/test_extension_yaml_only.py`
+regenerate the lock with `scripts/gen_contract_lock.py`. `tests/test_extend_in_yaml.py`
 walks a toy of each through every tool.
 
 **Add a step.**
@@ -51,7 +51,7 @@ walks a toy of each through every tool.
 1. In `delivery-contract.yaml` `artifacts`, declare what the step writes: `role`,
    `path` (built from `{id}`; `{n}`, `{task}`, `{wave}` for several per item),
    `lifecycle` and `drop-at` (the gate id that drops it, or a step drop point).
-2. In `workflow.yaml` `nodes`, add the step: `type: skill`, `lane`, `validator`
+2. In `delivery-contract.yaml` `steps`, add the step (workflow.yaml holds the flow only): `type: skill`, `lane`, `validator`
    (a script in `scripts/` with `lint(path) -> [findings]`, and optionally
    `after_pass(path)`, a `gate` keyword for its check inside a gate's walk, and
    `record(path, item, repo, checks)` for the walk record), `handoff_from` (the
@@ -65,7 +65,7 @@ walks a toy of each through every tool.
    `decider_from`), `repo_role`, `merge`, `signs`, `upstream`, `script`,
    `enforced_by`, `labels`, `profiles`.
 2. Point artifacts' `drop-at` at the gate id. The drop list is derived from them.
-3. In `workflow.yaml`, add a `nodes.<gate>` entry with `type: gate`, `outcomes`
+3. In `delivery-contract.yaml`, add a `steps.<gate>` entry with `type: gate`, `outcomes`
    and `forge`. Put it on a kind graph as `{block: gate, id: <gate>}`.
 4. Write a script only for the judgement the walk and the signed artifacts do
    not cover: `gate(item, kind, repo, gate) -> [refusals]`. It never computes
@@ -112,7 +112,7 @@ A change to the shape raises `schema_version`.
 
 Maintainers release with [`scripts/release.py`](../scripts/release.py). Every
 step is a dry run that prints each action; add `--apply` to act. Each run ends
-with a NEXT box naming the next command.
+with the next steps naming the next command.
 
 ```bash
 scripts/release.py 3.0.0-rc.8 prepare --apply   # release/v3.0.0-rc.8 from contract-v3, VERSION written

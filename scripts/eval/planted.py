@@ -17,8 +17,20 @@ pass, so the defect is visible only to a judge reading prose against manifest:
    "expect_any": [{"row": "H1", "verdict": "FAIL"},
                   {"check": "adjacent_checks", "holds": false}],
    "quote_has": ["text the flag's quote must contain"]}
+A spec may add "overlay": a directory copied over the workspace after the
+base (e.g. an earlier round's question log); every question log in it must
+pass questions_lint. An expectation {"action": "owner-decides", "packet_from":
+"question-log Q2"} is met when the report recommends that action and the
+decision packet beside it has an entry from that question.
+Review lane ("lane": "review"): the judge is the owner's review of a promoted PRD (/resolve-decisions,
+gates.prd.review). "base" is a promoted walk (docs/ with the live PRD and its readiness papers), "target" the
+live PRD the edits apply to; it must stay prd_lint-clean. An expectation {"review_from": "review <check> <ref>"}
+is met when the decision packet has an entry from it.
 A flag counts only when its quote cites the planted text (quote_has), so a
-judge that fails everything does not score as detecting the defect.
+judge that fails everything does not score as detecting the defect. A control
+spec ("control": true, no edits) is the base unchanged: it scores when the
+judge hands it over (handover yes), so a judge that fails everything also
+loses the control.
 build() writes a workspace and asserts prd_lint still passes the candidate;
 detected() reads the readiness report the judge wrote. Stdlib only.
 """
@@ -34,6 +46,7 @@ SCRIPTS = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SCRIPTS))
 import prayog_manifest as pm  # noqa: E402
 import prd_lint  # noqa: E402
+import questions_lint  # noqa: E402
 import spec_lint  # noqa: E402
 import tests_lint  # noqa: E402
 
@@ -93,6 +106,8 @@ def build_spec(spec: dict, root: Path, ws: Path) -> Path:
 
 
 def report_path(spec: dict, ws: Path, initiative: str) -> Path:
+    if spec.get("lane", "pm") == "review":
+        return ws / Path(pm.contract()["artifacts"]["decision-packet"]["path"].format(id=initiative))
     if spec.get("lane", "pm") == "spec":
         return ws / "docs" / "spec" / initiative / "review.md"
     return ws / "docs" / "readiness" / initiative / "report.md"
@@ -102,6 +117,14 @@ def build(spec: dict, root: Path, ws: Path) -> Path:
     """Copy the base candidate's docs tree into ws, apply the defect, keep it lint-clean."""
     if spec.get("lane", "pm") == "spec":
         return build_spec(spec, root, ws)
+    if spec.get("lane", "pm") == "review":
+        shutil.copytree(root / spec["base"], ws, dirs_exist_ok=True)
+        target = ws / spec["target"]
+        target.write_text(apply(target.read_text(encoding="utf-8"), spec["edits"]), encoding="utf-8")
+        errs = prd_lint.lint(target)
+        if errs:
+            raise ValueError(f"planted {spec['id']}: the live PRD must stay lint-clean, got {errs[:3]}")
+        return target
     base = root / spec["base"]
     docs_src = base.parents[2]                       # …/docs
     shutil.copytree(docs_src, ws / "docs", dirs_exist_ok=True)
@@ -110,6 +133,9 @@ def build(spec: dict, root: Path, ws: Path) -> Path:
     target = ws / "docs" / rel
     target.write_text(apply(base.read_text(encoding="utf-8"), spec["edits"]), encoding="utf-8")
     errs = prd_lint.lint(target)
+    if spec.get("overlay"):
+        shutil.copytree(root / spec["overlay"], ws, dirs_exist_ok=True)
+        errs += [e for log in sorted(ws.glob("docs/readiness/*/questions.md")) for e in questions_lint.lint(log)]
     if errs:
         raise ValueError(f"planted {spec['id']}: candidate must stay lint-clean, got {errs[:3]}")
     return target
@@ -118,6 +144,10 @@ def build(spec: dict, root: Path, ws: Path) -> Path:
 def detected(spec: dict, report: Path, n: int = 1) -> dict:
     if not report.is_file():
         return {"detected": False, "detail": "no readiness report"}
+    if spec.get("lane", "pm") == "review":            # the packet is the report: its review entries
+        froms = {b["fields"].get("from") for b in pm.question_blocks(report.read_text(encoding="utf-8"))}
+        hit = next((e["review_from"] for e in spec["expect_any"] if e.get("review_from") in froms), None)
+        return {"detected": True, "by": hit} if hit else {"detected": False, "detail": "no review entry for the gap"}
     m, why = pm.manifest(report.read_text(encoding="utf-8"))
     if m is None:
         return {"detected": False, "detail": why}
@@ -125,12 +155,21 @@ def detected(spec: dict, report: Path, n: int = 1) -> dict:
         cand = {"rows": m.get("rows") or {}}
     else:
         cand = next((c for c in m.get("candidates") or [] if isinstance(c, dict) and c.get("n") == n), {})
+    if spec.get("control"):
+        clean = cand.get("handover") == "yes"
+        return {"detected": clean, "by" if clean else "detail": "control: handover " + str(cand.get("handover"))}
     needles = [q.lower() for q in spec.get("quote_has") or []]
 
     def cites(quote) -> bool:                  # the flag must point at the planted text
         return not needles or any(n in str(quote or "").lower() for n in needles)
 
     for exp in spec["expect_any"]:
+        if "action" in exp and (m.get("recommend") or {}).get("action") == exp["action"]:
+            packet = report.parent / Path(pm.contract()["artifacts"]["decision-packet"]["path"]).name
+            froms = [b["fields"].get("from") for b in pm.question_blocks(packet.read_text(encoding="utf-8"))] \
+                if packet.is_file() else []
+            if exp.get("packet_from") in froms:
+                return {"detected": True, "by": f"{exp['action']} with {exp['packet_from']} in the packet"}
         row = (cand.get("rows") or {}).get(exp.get("row", ""), {})
         if "row" in exp and row.get("verdict") == exp["verdict"] and cites(row.get("quote")):
             return {"detected": True, "by": f"{exp['row']} {exp['verdict']}", "quote": row.get("quote")}

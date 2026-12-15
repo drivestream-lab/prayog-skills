@@ -76,6 +76,14 @@ def prove(root: Path) -> list[str]:
     folders = {p.name for p in base.iterdir() if p.is_dir()}
     for folder in sorted(folders - set(names)):
         errors.append(f"skills/community/{folder}/ has no registry entry")
+    contract = root / "delivery-contract.yaml"
+    if contract.is_file():  # a lane's support skills are curated entries still in force
+        active = {str(e.get("name") or "") for e in entries if e.get("status") == "active"}
+        lanes = (yaml.safe_load(contract.read_text(encoding="utf-8")) or {}).get("lanes") or {}
+        for lane, spec in sorted(lanes.items()):
+            for name in (spec or {}).get("support") or []:
+                if name not in active:
+                    errors.append(f"lanes.{lane}.support: {name} is not an active registry entry")
 
     for e in entries:
         name = str(e.get("name") or "")

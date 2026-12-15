@@ -54,7 +54,7 @@ any) needs a test, and the files are not checked against a declaration.
   "commits": ["<sha>"],
   "deviations": [],
   "read": ["docs/spec/INIT-XXX-001/manifest.yaml", "docs/spec/INIT-XXX-001/test-cases.md"],
-  "handoff": {"stage": "build-task", "outcome": "pass", "next": "task-pr-action",
+  "handoff": {"stage": "build-task", "outcome": "pass",
               "forge": {"title": "TSK-W1-01 lookup endpoint: INIT-XXX-001",
                         "head_ref": "initiative/INIT-XXX-001-TSK-W1-01", "base_ref": "feature/INIT-XXX-001",
                         "body-from": "docs/spec/INIT-XXX-001/tasks/TSK-W1-01.md",

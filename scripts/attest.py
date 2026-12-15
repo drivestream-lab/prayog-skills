@@ -2,7 +2,7 @@
 """Print a gate attestation for the decider to paste into the Approve review.
 
 Usage: attest.py <gate> <id> --pr NUMBER --facts-ref SHA --signer LOGIN
-                 --actor-type human|agent [--model MODEL] [--kind KIND]
+                 --actor-type human|agent [--model MODEL] [--on-behalf-of LOGIN] [--kind KIND]
                  [--repo DIR] [--upstream owner/name#PR@SHA | owner/name#ISSUE ...]
 
 --kind is needed only when the kind is ambiguous: by default it is the `kind:`
@@ -72,7 +72,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
-FLAGS = ("--pr", "--facts-ref", "--repo", "--upstream", "--signer", "--actor-type", "--model", "--kind")
+FLAGS = ("--pr", "--facts-ref", "--repo", "--upstream", "--signer", "--actor-type", "--model", "--kind",
+         "--on-behalf-of")
 
 
 def _hash(data: bytes) -> str:
@@ -171,6 +172,19 @@ def authors(pr: dict) -> set[str]:
     return {x.lower() for x in logins if x}
 
 
+def unattributed(pr: dict) -> list[str]:
+    """Commits independence cannot attribute (fail closed): a non-exempt commit whose git author — who
+    wrote it — has no GitHub login. Its author could be anyone, the signer included, so the check refuses
+    instead of skipping it."""
+    return [str(c.get("oid") or "?")[:12] for c in pr.get("commits") or []
+            if not exempt_merge(c) and not ((c.get("authors") or [{}])[0] or {}).get("login")]
+
+
+UNATTRIBUTED = ("commit(s) {shas} have no GitHub author — independence cannot tell who wrote them; set git "
+                "user.email to an address linked to the committing account, rewrite or re-make the commits, push, "
+                "then re-run")
+
+
 def uncommitted(gate: str, iid: str, kind: str, repo: Path) -> list[str]:
     """Changes that make the working tree differ from HEAD for this attestation: every change to a tracked
     file, and an untracked file only inside what the gate signs or drops (it would change a digest or
@@ -234,6 +248,14 @@ def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -
         more = f" (+{len(dirty) - 5} more)" if len(dirty) > 5 else ""
         return f"uncommitted changes ({', '.join(dirty[:5])}{more}) — commit the drop and push it, then attest " \
                f"the pushed head"
+    who = opts["--signer"].lower()
+    for art in pm.gates()[gate].get("signs") or []:  # independence reads the stamps too
+        for rel in pm.artifact_files(art, iid, repo):
+            p = repo / rel
+            if p.suffix == ".md" and p.is_file() and who in pm.stamp_people(pm.frontmatter(p.read_text(encoding="utf-8"))):
+                return f"{opts['--signer']} is named in {rel}'s stamp (actor or on-behalf-of): an agent's work for " \
+                       f"a person is that person's work, and they never sign it (independence) — another member " \
+                       f"of the {pm.gate_decider(gate, kind)} team signs"
     undropped = pm.gate_drops(gate, iid, kind, repo)[0]  # the tree is HEAD now: what policy-gate reads
     if undropped:
         return f"papers not dropped: {', '.join(undropped)} — commit the drop (the PR's opener or agent), then sign"
@@ -247,7 +269,15 @@ def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -
     if pr["headRefOid"] != head:
         return f"HEAD {head[:7]} is not pull request #{n}'s head {pr['headRefOid'][:7]} — push the drop (git push), " \
                f"then re-run"
-    if c["independence"].get("reviewer") == "not-an-author" and opts["--signer"].lower() in authors(pr):
+    import receipt
+    self_sign = bool((receipt.policy(repo) or {}).get("gate_self_sign"))  # governance gate_self_sign
+    if self_sign and opts["--signer"].lower() in authors(pr):
+        opts["self-signed"] = True   # allowed by the programme, and said on the attestation
+    elif c["independence"].get("reviewer") == "not-an-author" and unattributed(pr) \
+            and opts["--signer"].lower() not in authors(pr):
+        return UNATTRIBUTED.format(shas=", ".join(unattributed(pr)))
+    if c["independence"].get("reviewer") == "not-an-author" and opts["--signer"].lower() in authors(pr) \
+            and not opts.get("self-signed"):
         return f"{opts['--signer']} is among pull request #{n}'s authors; the signer must not be an author " \
                f"(independence) — another member of the {pm.gate_decider(gate, kind)} team signs"
     up, ups = pm.gates()[gate].get("upstream"), opts.get("--upstream") or []
@@ -281,7 +311,7 @@ def main(argv: list[str]) -> int:
         args = args[:i] + args[i + 2:]
     need = ("--pr", "--facts-ref", "--signer", "--actor-type")
     if len(args) != 2 or any(f not in opts for f in need) or opts["--actor-type"] not in ("human", "agent") \
-            or (opts["--actor-type"] == "agent" and not opts.get("--model")):
+            or (opts["--actor-type"] == "agent" and not (opts.get("--model") and opts.get("--on-behalf-of"))):
         print(__doc__)
         return 2
     gate, iid = args
@@ -329,16 +359,20 @@ def main(argv: list[str]) -> int:
     stamp = {"contract-version": '"3"', "skill": skill, "skill-version": ver.group(1) if ver else "",
              "kind": kind, "repo": slug, "role": pm.gate_decider(gate, kind), "lane": pm.lane_of(skill) or "",
              "act": "sign", "actor": opts["--signer"], "actor-type": opts["--actor-type"],
+             **({"on-behalf-of": opts["--on-behalf-of"]} if opts["--actor-type"] == "agent" else {}),
              "model": opts.get("--model") or "n/a"}
     out = ["attestation:", f"  item: {iid}", f"  kind: {kind}", f"  gate: {gate}", f"  repo: {slug}",
            f"  pull-request: {int(opts['--pr'])}", f"  head: {head}", f"  facts-head: {facts}",
+           *(["  self-signed: true"] if opts.get("self-signed") else []),
            f"  digest-algorithm: {pm.contract()['attestation_digest']['algorithm']}",
            "  artifact-paths:" + ("" if paths else " []")] + [f"    - {p}" for p in paths]
     out += ["  digests:" + ("" if paths else " {}")] + [f"    {p}: {digests[p]}" for p in paths]
     out += ["  upstream-heads:" + ("" if ups else " []")]
     out += [f"    - repo: {u[0]}\n      pull-request: {u[1]}\n      head: {u[2]}" if len(u) == 3 else
             f"    - repo: {u[0]}\n      issue: {u[1]}" for u in ups]
-    out += ["  stamp:"] + [f"    {k}: {stamp[k]}" for k in pm.contract()["stamp_fields"]]
+    fields = [*pm.contract()["stamp_fields"], *[f for f in pm.contract().get("stamp_agent_fields") or []
+                                                if f in stamp and f not in pm.contract()["stamp_fields"]]]
+    out += ["  stamp:"] + [f"    {k}: {stamp[k]}" for k in fields if k in stamp]
     print("\n".join(out))
     return 0
 

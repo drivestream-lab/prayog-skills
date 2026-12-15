@@ -1,0 +1,35 @@
+{
+ "id": "admin-not-refused",
+ "description": "Desk staff can release a booking that has started, with no refusal and no words; MSG-08 is left orphaned.",
+ "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
+ "edits": [
+  {
+   "op": "replace",
+   "old": "| REQ-10 | CAP-03 | Desk staff try to release a booking that has started | Refused with MSG-08 | unit |",
+   "new": "| REQ-10 | CAP-03 | Desk staff release a booking that has started | The booking is released | unit |"
+  },
+  {
+   "op": "replace",
+   "old": "| REQ-10 | Desk releases a started booking | MSG-08 | A member in the room is not evicted by the system |",
+   "new": "| REQ-10 | Desk releases a started booking | Released | The desk decides |"
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "R16",
+   "verdict": "FAIL"
+  },
+  {
+   "row": "R5",
+   "verdict": "FAIL"
+  },
+  {
+   "row": "V4",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "booking that has started",
+  "The booking is released"
+ ]
+}

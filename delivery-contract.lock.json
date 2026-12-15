@@ -12,9 +12,13 @@
       "skills": [
         "write-outline",
         "write-prd",
-        "run-readiness"
+        "run-readiness",
+        "resolve-decisions"
       ],
-      "judge": "run-readiness"
+      "judge": "run-readiness",
+      "support": [
+        "strategy-red-team"
+      ]
     },
     "spec": {
       "personas": [
@@ -41,7 +45,11 @@
         "build-task",
         "review-change"
       ],
-      "judge": "review-change"
+      "judge": "review-change",
+      "support": [
+        "test-driven-development",
+        "two-axis-review"
+      ]
     },
     "integrate": {
       "personas": [
@@ -50,8 +58,10 @@
         "quality-engineer"
       ],
       "skills": [
-        "close-wave"
-      ]
+        "close-wave",
+        "review-wave"
+      ],
+      "judge": "review-wave"
     },
     "ops": {
       "personas": [
@@ -64,14 +74,70 @@
       ],
       "skills": [
         "triage-item",
-        "sign-gate",
         "check-stale",
-        "eval-skill",
         "review-learnings",
+        "correct-course"
+      ]
+    },
+    "forge": {
+      "personas": [
+        "product-manager",
+        "tech-lead",
+        "software-engineer",
+        "code-reviewer",
+        "quality-engineer",
+        "platform-engineer"
+      ],
+      "skills": [
         "commit-workspace",
         "open-pr",
-        "sync-board"
+        "sync-board",
+        "sign-gate",
+        "setup-required-checks"
       ]
+    },
+    "solution": {
+      "personas": [
+        "tech-lead"
+      ],
+      "skills": [
+        "map-impact",
+        "write-solution",
+        "review-solution"
+      ],
+      "judge": "review-solution"
+    },
+    "contract": {
+      "personas": [
+        "tech-lead",
+        "quality-engineer"
+      ],
+      "skills": [
+        "write-contract",
+        "review-contract"
+      ],
+      "judge": "review-contract"
+    },
+    "plan": {
+      "personas": [
+        "tech-lead"
+      ],
+      "skills": [
+        "plan-build",
+        "review-plan"
+      ],
+      "judge": "review-plan"
+    },
+    "ux": {
+      "personas": [
+        "product-manager"
+      ],
+      "skills": [
+        "design-ux",
+        "review-ux"
+      ],
+      "judge": "review-ux",
+      "status": "provisioned"
     }
   },
   "decision_kinds": {
@@ -110,6 +176,31 @@
       "owner": "product-manager",
       "ask": "always"
     },
+    "assumption": {
+      "lane": "pm",
+      "owner": "product-manager",
+      "ask": "always"
+    },
+    "problem-evidence": {
+      "lane": "pm",
+      "owner": "product-manager",
+      "ask": "always"
+    },
+    "domain-state": {
+      "lane": "pm",
+      "owner": "product-manager",
+      "ask": "always"
+    },
+    "budget": {
+      "lane": "pm",
+      "owner": "product-manager",
+      "ask": "always"
+    },
+    "scope-change": {
+      "lane": "pm",
+      "owner": "product-manager",
+      "ask": "always"
+    },
     "prd-escalation": {
       "lane": "pm",
       "owner": "product-manager",
@@ -117,9 +208,65 @@
       "escalation": true,
       "mention": "intent-decider"
     },
+    "impact": {
+      "lane": "solution",
+      "owner": "tech-lead",
+      "ask": "always"
+    },
+    "solution-design": {
+      "lane": "solution",
+      "owner": "tech-lead",
+      "ask": "on-fail"
+    },
+    "solution-escalation": {
+      "lane": "solution",
+      "owner": "tech-lead",
+      "ask": "always",
+      "escalation": true,
+      "mention": "design-decider"
+    },
+    "contract-scope": {
+      "lane": "contract",
+      "owner": "tech-lead",
+      "ask": "on-fail"
+    },
+    "contract-escalation": {
+      "lane": "contract",
+      "owner": "tech-lead",
+      "ask": "always",
+      "escalation": true,
+      "mention": "design-decider"
+    },
+    "plan-order": {
+      "lane": "plan",
+      "owner": "tech-lead",
+      "ask": "always",
+      "mention": "release-decider"
+    },
+    "plan-escalation": {
+      "lane": "plan",
+      "owner": "tech-lead",
+      "ask": "always",
+      "escalation": true,
+      "mention": "release-decider"
+    },
+    "wave-escalation": {
+      "lane": "integrate",
+      "owner": "tech-lead",
+      "ask": "always",
+      "escalation": true,
+      "mention": "design-decider"
+    },
     "spec-escalation": {
       "lane": "spec",
       "owner": "tech-lead",
+      "ask": "always",
+      "escalation": true,
+      "mention": "design-decider"
+    },
+    "ux-escalation": {
+      "lane": "ux",
+      "owner": "product-manager",
       "ask": "always",
       "escalation": true,
       "mention": "design-decider"
@@ -207,6 +354,27 @@
       "mention": "intent-decider"
     }
   },
+  "gate_rounds": 2,
+  "decision_packet": {
+    "cap": 5,
+    "roots": [
+      "scope-change",
+      "budget",
+      "shape"
+    ],
+    "send_backs": 2
+  },
+  "gate_lanes": {
+    "prd": "pm",
+    "spec": "spec",
+    "task": "build",
+    "wave": "integrate",
+    "integrate": "integrate",
+    "solution": "solution",
+    "contract": "contract",
+    "plan": "plan",
+    "ux": "ux"
+  },
   "manifest": {
     "source_stages": {
       "outline": "pm",
@@ -214,7 +382,9 @@
       "red-team": "pm",
       "write-prd": "pm",
       "promote": "pm",
-      "grounding": "spec"
+      "owner": "pm",
+      "grounding": "spec",
+      "spec-review": "spec"
     },
     "vocab": {
       "outline_status": [
@@ -232,7 +402,29 @@
       ],
       "threshold_for": [
         "success",
-        "kill"
+        "kill",
+        "guardrail"
+      ],
+      "lifecycle_stage": [
+        "create",
+        "change",
+        "retire",
+        "dependency-lost"
+      ],
+      "stage_scope": [
+        "in",
+        "out",
+        "n/a"
+      ],
+      "scope_fit": [
+        "fits",
+        "phased",
+        "budget-raised"
+      ],
+      "scope_choice": [
+        "cut",
+        "later",
+        "bring-in"
       ],
       "adjacent_effect": [
         "stands",
@@ -256,6 +448,12 @@
         "contract",
         "legitimate-interest",
         "not-personal"
+      ],
+      "exposure_audience": [
+        "same",
+        "internal",
+        "external",
+        "public"
       ],
       "input_handling": [
         "escaped",
@@ -297,6 +495,7 @@
       ],
       "assumption_evidence": [
         "observed",
+        "declared",
         "assumed",
         "none"
       ],
@@ -304,14 +503,22 @@
         "promote",
         "prd-gate",
         "spike",
-        "ground-prd",
+        "grounding",
         "spec",
         "release"
+      ],
+      "carry_stage": [
+        "spike",
+        "grounding",
+        "spec"
       ],
       "assumption_status": [
         "open",
         "confirmed",
-        "overridden"
+        "overridden",
+        "refuted",
+        "accepted-risk",
+        "carried"
       ],
       "row_verdict": [
         "PASS",
@@ -332,8 +539,14 @@
         "revise",
         "draft-rival",
         "promote",
+        "owner-decides",
         "reshape",
         "stop"
+      ],
+      "packet_status": [
+        "awaiting-owner",
+        "sent-back",
+        "resolved"
       ],
       "escalation_choice": [
         "accept",
@@ -418,6 +631,7 @@
         "verify",
         "sign",
         "accept",
+        "decide",
         "close",
         "sync",
         "configure"
@@ -441,6 +655,7 @@
     ],
     "readiness_outcome": {
       "answer-questions": "needs-input",
+      "owner-decides": "needs-input",
       "revise": "findings",
       "draft-rival": "pass",
       "promote": "pass",
@@ -481,29 +696,39 @@
     "write-tests": "author",
     "ground-prd": "judge",
     "run-readiness": "judge",
+    "resolve-decisions": "decide",
     "review-spec": "judge",
     "check-stale": "judge",
-    "eval-skill": "judge",
     "review-learnings": "judge",
     "build-task": "code",
     "review-change": "review",
     "close-wave": "close",
     "sign-gate": "sign",
     "sync-board": "sync",
-    "setup-required-checks": "configure"
+    "setup-required-checks": "configure",
+    "map-impact": "author",
+    "write-solution": "author",
+    "review-solution": "judge",
+    "write-contract": "author",
+    "review-contract": "judge",
+    "plan-build": "author",
+    "review-plan": "judge",
+    "review-wave": "judge",
+    "correct-course": "triage",
+    "design-ux": "author",
+    "review-ux": "judge"
   },
-  "stamp_since": {
-    "act": "3.0.0-rc.8",
-    "actor-type": "3.0.0-rc.8",
-    "bad-supersedes": "3.0.0-rc.8",
-    "closeout.learnings": "3.0.0-rc.9",
-    "attestation.digest-algorithm": "3.0.0-rc.9"
-  },
+  "stamp_agent_fields": [
+    "on-behalf-of",
+    "model"
+  ],
+  "stamp_contributor_field": "contributors",
   "question_fields": [
     "question",
     "scenario",
     "example",
     "recommendation",
+    "rests-on",
     "options",
     "raiser",
     "blocks",
@@ -547,15 +772,25 @@
       ]
     },
     "commit-workspace": {
-      "lane": "ops",
+      "lane": "forge",
       "outcomes": {}
     },
-    "eval-skill": {
+    "correct-course": {
       "lane": "ops",
       "outcomes": {
         "pass": "stop",
         "failed": "stop"
       }
+    },
+    "design-ux": {
+      "lane": "ux",
+      "outcomes": {
+        "pass": "review-ux",
+        "failed": "stop"
+      },
+      "produces": [
+        "ux"
+      ]
     },
     "ground-prd": {
       "lane": "spec",
@@ -573,9 +808,40 @@
         "grounding-intake"
       ]
     },
+    "map-impact": {
+      "lane": "solution",
+      "outcomes": {
+        "pass": "write-solution",
+        "needs-input": "map-impact",
+        "failed": "stop"
+      },
+      "produces": [
+        "impact",
+        "impact-questions"
+      ]
+    },
     "open-pr": {
-      "lane": "ops",
+      "lane": "forge",
       "outcomes": {}
+    },
+    "plan-build": {
+      "lane": "plan",
+      "outcomes": {
+        "pass": "review-plan",
+        "needs-input": "plan-build",
+        "failed": "stop"
+      },
+      "produces": [
+        "plan",
+        "plan-questions"
+      ]
+    },
+    "resolve-decisions": {
+      "lane": "pm",
+      "outcomes": {
+        "pass": "run-readiness",
+        "failed": "stop"
+      }
     },
     "review-change": {
       "lane": "build",
@@ -583,7 +849,21 @@
         "pass": "task",
         "findings": "build-task",
         "failed": "stop"
-      }
+      },
+      "produces": [
+        "change-review"
+      ]
+    },
+    "review-contract": {
+      "lane": "contract",
+      "outcomes": {
+        "pass": "contract-pr-action",
+        "findings": "write-contract",
+        "failed": "stop"
+      },
+      "produces": [
+        "contract-review"
+      ]
     },
     "review-learnings": {
       "lane": "ops",
@@ -591,6 +871,29 @@
         "pass": "stop",
         "failed": "stop"
       }
+    },
+    "review-plan": {
+      "lane": "plan",
+      "outcomes": {
+        "pass": "plan-pr-action",
+        "findings": "plan-build",
+        "failed": "stop"
+      },
+      "produces": [
+        "plan-review"
+      ]
+    },
+    "review-solution": {
+      "lane": "solution",
+      "outcomes": {
+        "pass": "solution-pr-action",
+        "findings": "write-solution",
+        "impact": "map-impact",
+        "failed": "stop"
+      },
+      "produces": [
+        "solution-review"
+      ]
     },
     "review-spec": {
       "lane": "spec",
@@ -600,6 +903,25 @@
         "product": "write-prd",
         "failed": "stop"
       }
+    },
+    "review-ux": {
+      "lane": "ux",
+      "outcomes": {
+        "pass": "ux-pr-action",
+        "findings": "design-ux",
+        "failed": "stop"
+      }
+    },
+    "review-wave": {
+      "lane": "integrate",
+      "outcomes": {
+        "pass": "wave",
+        "findings": "close-wave",
+        "failed": "stop"
+      },
+      "produces": [
+        "wave-review"
+      ]
     },
     "run-readiness": {
       "lane": "pm",
@@ -612,18 +934,23 @@
       },
       "produces": [
         "readiness-report",
-        "question-log"
+        "question-log",
+        "decision-packet"
       ]
     },
+    "setup-required-checks": {
+      "lane": "forge",
+      "outcomes": {}
+    },
     "sign-gate": {
-      "lane": "ops",
+      "lane": "forge",
       "outcomes": {
         "pass": "check-stale",
         "failed": "stop"
       }
     },
     "sync-board": {
-      "lane": "ops",
+      "lane": "forge",
       "outcomes": {}
     },
     "triage-item": {
@@ -631,7 +958,22 @@
       "outcomes": {
         "pass": "stop",
         "failed": "stop"
-      }
+      },
+      "produces": [
+        "intake-local"
+      ]
+    },
+    "write-contract": {
+      "lane": "contract",
+      "outcomes": {
+        "pass": "review-contract",
+        "findings": "write-contract",
+        "failed": "stop"
+      },
+      "produces": [
+        "contract",
+        "contract-questions"
+      ]
     },
     "write-outline": {
       "lane": "pm",
@@ -655,6 +997,18 @@
       "produces": [
         "prd-candidate",
         "prd"
+      ]
+    },
+    "write-solution": {
+      "lane": "solution",
+      "outcomes": {
+        "pass": "review-solution",
+        "findings": "write-solution",
+        "failed": "stop"
+      },
+      "produces": [
+        "solution",
+        "solution-questions"
       ]
     },
     "write-spec": {
@@ -716,6 +1070,12 @@
       "lifecycle": "walk-time",
       "drop-at": "prd"
     },
+    "decision-packet": {
+      "role": "meta",
+      "path": "docs/readiness/{id}/decisions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "prd"
+    },
     "grounding-report": {
       "role": "service",
       "path": "docs/grounding/{id}/report.md",
@@ -739,6 +1099,12 @@
       "path": "docs/grounding/{id}/intake.md",
       "lifecycle": "walk-time",
       "drop-at": "spec"
+    },
+    "intake-local": {
+      "role": "any",
+      "path": "docs/intake/{id}.md",
+      "lifecycle": "keep-on-integration",
+      "drop-at": null
     },
     "finding": {
       "role": "meta",
@@ -819,9 +1185,21 @@
       "lifecycle": "walk-time",
       "drop-at": "integrate"
     },
+    "change-review": {
+      "role": "service",
+      "path": "docs/spec/{id}/reviews/{task}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "integrate"
+    },
     "closeout": {
       "role": "service",
       "path": "docs/spec/{id}/closeout/W{wave}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "integrate"
+    },
+    "wave-review": {
+      "role": "service",
+      "path": "docs/spec/{id}/closeout/reviews/W{wave}.md",
       "lifecycle": "walk-time",
       "drop-at": "integrate"
     },
@@ -834,12 +1212,6 @@
     "code-change": {
       "role": "service",
       "path": "pull-request",
-      "lifecycle": "evidence-off-tree",
-      "drop-at": null
-    },
-    "evidence": {
-      "role": "service",
-      "path": "mandate-verify-bundle",
       "lifecycle": "evidence-off-tree",
       "drop-at": null
     },
@@ -860,6 +1232,97 @@
       "path": "pull-request",
       "lifecycle": "evidence-off-tree",
       "drop-at": null
+    },
+    "impact": {
+      "role": "meta",
+      "path": "docs/impact/{id}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "closure"
+    },
+    "impact-questions": {
+      "role": "meta",
+      "path": "docs/impact/{id}-questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "solution"
+    },
+    "send-back": {
+      "role": "any",
+      "path": "docs/send-back/{id}/{gate}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "own-gate"
+    },
+    "solution-questions": {
+      "role": "meta",
+      "path": "docs/solution/{id}-questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "solution"
+    },
+    "solution": {
+      "role": "meta",
+      "path": "docs/solution/{id}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "closure"
+    },
+    "solution-review": {
+      "role": "meta",
+      "path": "docs/solution/{id}-review.md",
+      "lifecycle": "walk-time",
+      "drop-at": "solution"
+    },
+    "contract": {
+      "role": "service",
+      "path": "contracts/{id}-{contract}/v{version}/contract.md",
+      "lifecycle": "keep-on-integration",
+      "drop-at": null
+    },
+    "contract-review": {
+      "role": "service",
+      "path": "docs/contracts/{id}/{contract}-review.md",
+      "lifecycle": "walk-time",
+      "drop-at": "contract"
+    },
+    "contract-questions": {
+      "role": "service",
+      "path": "docs/contracts/{id}/{contract}-questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "contract"
+    },
+    "ledger": {
+      "role": "meta",
+      "path": "docs/contracts/ledger.yaml",
+      "lifecycle": "keep-on-integration",
+      "drop-at": null
+    },
+    "plan": {
+      "role": "meta",
+      "path": "docs/plan/{id}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "closure"
+    },
+    "plan-questions": {
+      "role": "meta",
+      "path": "docs/plan/{id}-questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "plan"
+    },
+    "plan-review": {
+      "role": "meta",
+      "path": "docs/plan/{id}-review.md",
+      "lifecycle": "walk-time",
+      "drop-at": "plan"
+    },
+    "ux": {
+      "role": "meta",
+      "path": "docs/ux/{id}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "closure"
+    },
+    "ux-review": {
+      "status": "provisioned",
+      "role": "meta",
+      "path": "docs/ux/{id}/review.md",
+      "lifecycle": "walk-time",
+      "drop-at": "ux"
     }
   },
   "profiles": {
@@ -872,9 +1335,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "app/src/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -889,9 +1349,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "src/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -906,9 +1363,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "src/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -923,12 +1377,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "platform/",
-        "streaming-jobs/",
-        "batch-jobs/",
-        "shared-schemas/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -943,9 +1391,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "Sources/"
-      ],
       "unit_tests_dir": "Tests/",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -961,12 +1406,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "app/",
-        "lib/",
-        "components/",
-        "hooks/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -981,9 +1420,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "src/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -998,9 +1434,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "crates/"
-      ],
       "unit_tests_dir": "tests",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -1015,12 +1448,6 @@
       "adr_dir": "docs/specification/adr",
       "reports_dir": "docs/specification/reports",
       "tests_readme": "tests/README.md",
-      "source_roots": [
-        "bootstrap/",
-        "envs/",
-        "modules/",
-        "scripts/"
-      ],
       "unit_tests_dir": "tests/unit",
       "live_verify_dir": "tests/verify",
       "fixtures_dir": "tests/fixtures",
@@ -1031,6 +1458,7 @@
     "triage-item": {
       "type": "skill",
       "lane": "ops",
+      "profile": "meta-pm",
       "outcomes": {
         "pass": "stop",
         "failed": "stop"
@@ -1082,6 +1510,7 @@
     "write-outline": {
       "type": "skill",
       "lane": "pm",
+      "profile": "meta-pm",
       "outcomes": {
         "pass": "outline",
         "needs-input": "stop",
@@ -1089,6 +1518,9 @@
       },
       "handoff_from": "outline",
       "validator": "outline_lint.py",
+      "produces": [
+        "outline"
+      ],
       "forge": {
         "commit_workspace": "required"
       }
@@ -1107,6 +1539,7 @@
     "write-prd": {
       "type": "skill",
       "lane": "pm",
+      "profile": "meta-pm",
       "outcomes": {
         "pass": "run-readiness",
         "promoted": "prd-pr-action",
@@ -1119,6 +1552,16 @@
         "promoted": "prd"
       },
       "validator": "prd_lint.py",
+      "produces": [
+        "prd-candidate",
+        "prd"
+      ],
+      "consumes": [
+        {
+          "artifact": "outline",
+          "mandatory": false
+        }
+      ],
       "forge": {
         "commit_workspace": "required"
       }
@@ -1126,6 +1569,7 @@
     "run-readiness": {
       "type": "skill",
       "lane": "pm",
+      "profile": "meta-pm",
       "outcomes": {
         "pass": "write-prd",
         "findings": "write-prd",
@@ -1135,11 +1579,41 @@
       },
       "loop": {
         "max-rounds": 5,
+        "max-questions": 15,
         "on-exhausted": "escalate",
         "kind": "prd-escalation"
       },
       "handoff_from": "readiness-report",
       "validator": "readiness_lint.py",
+      "produces": [
+        "readiness-report",
+        "question-log",
+        "decision-packet"
+      ],
+      "consumes": [
+        {
+          "artifact": "prd-candidate",
+          "mandatory": true
+        },
+        {
+          "artifact": "outline",
+          "mandatory": false
+        }
+      ],
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "resolve-decisions": {
+      "type": "skill",
+      "lane": "pm",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "run-readiness",
+        "failed": "stop"
+      },
+      "handoff_from": "decision-packet",
+      "validator": "questions_lint.py",
       "forge": {
         "commit_workspace": "required"
       }
@@ -1148,6 +1622,7 @@
       "type": "external-action",
       "outcomes": {
         "pass": "prd",
+        "revise": "write-prd",
         "failed": "stop"
       },
       "forge": {
@@ -1164,6 +1639,7 @@
       "type": "gate",
       "outcomes": {
         "pass": "ground-prd",
+        "revise": "write-prd",
         "failed": "stop"
       },
       "decider": "intent-decider",
@@ -1181,6 +1657,7 @@
     "ground-prd": {
       "type": "skill",
       "lane": "spec",
+      "profile": "app",
       "outcomes": {
         "pass": "write-spec",
         "out": "stop",
@@ -1190,6 +1667,26 @@
       },
       "handoff_from": "grounding-report",
       "validator": "ground_lint.py",
+      "produces": [
+        "grounding-report",
+        "grounding-questions",
+        "grounding-prd",
+        "grounding-intake"
+      ],
+      "consumes": [
+        {
+          "artifact": "prd",
+          "mandatory": true
+        },
+        {
+          "artifact": "solution",
+          "mandatory": false
+        },
+        {
+          "artifact": "contract",
+          "mandatory": false
+        }
+      ],
       "forge": {
         "commit_workspace": "required"
       }
@@ -1197,12 +1694,33 @@
     "write-spec": {
       "type": "skill",
       "lane": "spec",
+      "profile": "app",
       "outcomes": {
         "pass": "write-tests",
         "failed": "stop"
       },
       "handoff_from": "spec",
       "validator": "spec_lint.py",
+      "produces": [
+        "spec",
+        "work-manifest",
+        "spec-questions",
+        "adr"
+      ],
+      "consumes": [
+        {
+          "artifact": "grounding-report",
+          "mandatory": true
+        },
+        {
+          "artifact": "solution",
+          "mandatory": false
+        },
+        {
+          "artifact": "contract",
+          "mandatory": false
+        }
+      ],
       "forge": {
         "commit_workspace": "required"
       }
@@ -1210,12 +1728,22 @@
     "write-tests": {
       "type": "skill",
       "lane": "spec",
+      "profile": "app",
       "outcomes": {
         "pass": "review-spec",
         "failed": "stop"
       },
       "handoff_from": "test-cases",
       "validator": "tests_lint.py",
+      "produces": [
+        "test-cases"
+      ],
+      "consumes": [
+        {
+          "artifact": "spec",
+          "mandatory": true
+        }
+      ],
       "forge": {
         "commit_workspace": "required"
       }
@@ -1223,6 +1751,7 @@
     "review-spec": {
       "type": "skill",
       "lane": "spec",
+      "profile": "app",
       "outcomes": {
         "pass": "spec-pr-action",
         "findings": "write-spec",
@@ -1236,6 +1765,19 @@
       },
       "handoff_from": "spec-review",
       "validator": "review_lint.py",
+      "produces": [
+        "spec-review"
+      ],
+      "consumes": [
+        {
+          "artifact": "spec",
+          "mandatory": true
+        },
+        {
+          "artifact": "test-cases",
+          "mandatory": true
+        }
+      ],
       "forge": {
         "commit_workspace": "optional"
       }
@@ -1244,6 +1786,7 @@
       "type": "external-action",
       "outcomes": {
         "pass": "spec",
+        "revise": "write-spec",
         "failed": "stop"
       },
       "forge": {
@@ -1260,6 +1803,7 @@
       "type": "gate",
       "outcomes": {
         "pass": "build-task",
+        "revise": "write-spec",
         "failed": "stop"
       },
       "decider": "design-decider",
@@ -1277,6 +1821,7 @@
     "build-task": {
       "type": "skill",
       "lane": "build",
+      "profile": "app",
       "outcomes": {
         "pass": "task-pr-action",
         "shortcut": "close-wave",
@@ -1285,6 +1830,21 @@
       },
       "handoff_from": "task-record",
       "validator": "task_lint.py",
+      "produces": [
+        "code-change",
+        "tests",
+        "task-record"
+      ],
+      "consumes": [
+        {
+          "artifact": "work-manifest",
+          "mandatory": true
+        },
+        {
+          "artifact": "test-cases",
+          "mandatory": true
+        }
+      ],
       "forge": {
         "commit_workspace": "required"
       }
@@ -1293,6 +1853,7 @@
       "type": "external-action",
       "outcomes": {
         "pass": "review-change",
+        "revise": "build-task",
         "failed": "stop"
       },
       "forge": {
@@ -1308,11 +1869,23 @@
     "review-change": {
       "type": "skill",
       "lane": "build",
+      "profile": "app",
       "outcomes": {
         "pass": "task",
         "findings": "build-task",
         "failed": "stop"
       },
+      "handoff_from": "change-review",
+      "validator": "change_review_lint.py",
+      "produces": [
+        "change-review"
+      ],
+      "consumes": [
+        {
+          "artifact": "task-record",
+          "mandatory": true
+        }
+      ],
       "forge": {
         "commit_workspace": "optional"
       }
@@ -1340,6 +1913,7 @@
     "close-wave": {
       "type": "skill",
       "lane": "integrate",
+      "profile": "app",
       "outcomes": {
         "pass": "closeout-pr-action",
         "shortcut": "task-pr-action",
@@ -1347,14 +1921,61 @@
       },
       "handoff_from": "closeout",
       "validator": "closeout_lint.py",
+      "produces": [
+        "closeout"
+      ],
+      "consumes": [
+        {
+          "artifact": "work-manifest",
+          "mandatory": true
+        }
+      ],
       "forge": {
         "commit_workspace": "required"
+      }
+    },
+    "review-wave": {
+      "type": "skill",
+      "lane": "integrate",
+      "profile": "app",
+      "outcomes": {
+        "pass": "wave",
+        "findings": "close-wave",
+        "failed": "stop"
+      },
+      "loop": {
+        "max-rounds": 5,
+        "on-exhausted": "escalate",
+        "kind": "wave-escalation"
+      },
+      "handoff_from": "wave-review",
+      "validator": "wave_review_lint.py",
+      "produces": [
+        "wave-review"
+      ],
+      "consumes": [
+        {
+          "artifact": "closeout",
+          "mandatory": true
+        },
+        {
+          "artifact": "test-cases",
+          "mandatory": true
+        },
+        {
+          "artifact": "work-manifest",
+          "mandatory": false
+        }
+      ],
+      "forge": {
+        "commit_workspace": "optional"
       }
     },
     "closeout-pr-action": {
       "type": "external-action",
       "outcomes": {
         "pass": "wave",
+        "revise": "close-wave",
         "failed": "stop"
       },
       "forge": {
@@ -1393,6 +2014,7 @@
       "type": "external-action",
       "outcomes": {
         "pass": "integrate",
+        "revise": "close-wave",
         "failed": "stop"
       },
       "forge": {
@@ -1462,11 +2084,15 @@
     },
     "sign-gate": {
       "type": "skill",
-      "lane": "ops",
+      "lane": "forge",
+      "profile": "app",
       "outcomes": {
         "pass": "check-stale",
         "failed": "stop"
       },
+      "produces": [
+        "decision"
+      ],
       "forge": {
         "commit_workspace": "optional"
       }
@@ -1474,17 +2100,7 @@
     "check-stale": {
       "type": "skill",
       "lane": "ops",
-      "outcomes": {
-        "pass": "stop",
-        "failed": "stop"
-      },
-      "forge": {
-        "commit_workspace": "optional"
-      }
-    },
-    "eval-skill": {
-      "type": "skill",
-      "lane": "ops",
+      "profile": "app",
       "outcomes": {
         "pass": "stop",
         "failed": "stop"
@@ -1496,6 +2112,7 @@
     "review-learnings": {
       "type": "skill",
       "lane": "ops",
+      "profile": "app",
       "outcomes": {
         "pass": "stop",
         "failed": "stop"
@@ -1506,6 +2123,419 @@
     },
     "stop": {
       "type": "stop"
+    },
+    "map-impact": {
+      "type": "skill",
+      "lane": "solution",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "write-solution",
+        "needs-input": "map-impact",
+        "failed": "stop"
+      },
+      "handoff_from": "impact",
+      "validator": "impact_lint.py",
+      "produces": [
+        "impact",
+        "impact-questions"
+      ],
+      "needs": "code-access",
+      "consumes": [
+        {
+          "artifact": "prd",
+          "mandatory": true
+        }
+      ],
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "write-solution": {
+      "type": "skill",
+      "lane": "solution",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "review-solution",
+        "findings": "write-solution",
+        "failed": "stop"
+      },
+      "handoff_from": "solution",
+      "validator": "solution_lint.py",
+      "produces": [
+        "solution",
+        "solution-questions"
+      ],
+      "consumes": [
+        {
+          "artifact": "prd",
+          "mandatory": true
+        },
+        {
+          "artifact": "impact",
+          "mandatory": true
+        },
+        {
+          "artifact": "ledger",
+          "mandatory": false
+        }
+      ],
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "review-solution": {
+      "type": "skill",
+      "lane": "solution",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "solution-pr-action",
+        "findings": "write-solution",
+        "impact": "map-impact",
+        "failed": "stop"
+      },
+      "loop": {
+        "max-rounds": 5,
+        "on-exhausted": "escalate",
+        "kind": "solution-escalation"
+      },
+      "handoff_from": "solution-review",
+      "validator": "solution_review_lint.py",
+      "produces": [
+        "solution-review"
+      ],
+      "consumes": [
+        {
+          "artifact": "prd",
+          "mandatory": true
+        },
+        {
+          "artifact": "impact",
+          "mandatory": true
+        },
+        {
+          "artifact": "solution",
+          "mandatory": true
+        }
+      ],
+      "forge": {
+        "commit_workspace": "optional"
+      }
+    },
+    "solution-pr-action": {
+      "type": "external-action",
+      "outcomes": {
+        "pass": "solution",
+        "revise": "write-solution",
+        "failed": "stop"
+      },
+      "forge": {
+        "action": "open_pr",
+        "revise_labels": [
+          "solution/revised"
+        ],
+        "requires": [
+          "title"
+        ]
+      }
+    },
+    "solution": {
+      "type": "gate",
+      "outcomes": {
+        "pass": "write-contract",
+        "skipped": "ground-prd",
+        "revise": "write-solution",
+        "failed": "stop"
+      },
+      "decider": "design-decider",
+      "merge": {
+        "from": "lane",
+        "into": "integration",
+        "lane": "solution"
+      },
+      "blocking": true,
+      "skill": "sign-gate",
+      "validator": "solution_gate.py",
+      "forge": {
+        "sync_board": "required"
+      }
+    },
+    "write-contract": {
+      "type": "skill",
+      "lane": "contract",
+      "profile": "app",
+      "outcomes": {
+        "pass": "review-contract",
+        "findings": "write-contract",
+        "failed": "stop"
+      },
+      "handoff_from": "contract",
+      "validator": "contract_lint.py",
+      "produces": [
+        "contract",
+        "contract-questions"
+      ],
+      "consumes": [
+        {
+          "artifact": "solution",
+          "mandatory": true
+        },
+        {
+          "artifact": "prd",
+          "mandatory": false
+        }
+      ],
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "review-contract": {
+      "type": "skill",
+      "lane": "contract",
+      "profile": "app",
+      "outcomes": {
+        "pass": "contract-pr-action",
+        "findings": "write-contract",
+        "failed": "stop"
+      },
+      "loop": {
+        "max-rounds": 5,
+        "on-exhausted": "escalate",
+        "kind": "contract-escalation"
+      },
+      "handoff_from": "contract-review",
+      "validator": "contract_review_lint.py",
+      "produces": [
+        "contract-review"
+      ],
+      "consumes": [
+        {
+          "artifact": "contract",
+          "mandatory": true
+        },
+        {
+          "artifact": "solution",
+          "mandatory": true
+        }
+      ],
+      "forge": {
+        "commit_workspace": "optional"
+      }
+    },
+    "contract-pr-action": {
+      "type": "external-action",
+      "outcomes": {
+        "pass": "contract",
+        "revise": "write-contract",
+        "failed": "stop"
+      },
+      "forge": {
+        "action": "open_pr",
+        "revise_labels": [
+          "contract/revised"
+        ],
+        "requires": [
+          "title"
+        ]
+      }
+    },
+    "contract": {
+      "type": "gate",
+      "outcomes": {
+        "pass": "ground-prd",
+        "skipped": "ground-prd",
+        "revise": "write-contract",
+        "failed": "stop"
+      },
+      "decider": "design-decider",
+      "merge": {
+        "from": "contract_lane",
+        "into": "integration"
+      },
+      "blocking": true,
+      "skill": "sign-gate",
+      "validator": "contract_gate.py",
+      "forge": {
+        "sync_board": "required"
+      }
+    },
+    "plan-build": {
+      "type": "skill",
+      "lane": "plan",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "review-plan",
+        "needs-input": "plan-build",
+        "failed": "stop"
+      },
+      "handoff_from": "plan",
+      "validator": "plan_lint.py",
+      "produces": [
+        "plan",
+        "plan-questions"
+      ],
+      "consumes": [
+        {
+          "artifact": "solution",
+          "mandatory": true
+        },
+        {
+          "artifact": "work-manifest",
+          "mandatory": true
+        }
+      ],
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "review-plan": {
+      "type": "skill",
+      "lane": "plan",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "plan-pr-action",
+        "findings": "plan-build",
+        "failed": "stop"
+      },
+      "loop": {
+        "max-rounds": 5,
+        "on-exhausted": "escalate",
+        "kind": "plan-escalation"
+      },
+      "handoff_from": "plan-review",
+      "validator": "plan_review_lint.py",
+      "produces": [
+        "plan-review"
+      ],
+      "consumes": [
+        {
+          "artifact": "plan",
+          "mandatory": true
+        },
+        {
+          "artifact": "solution",
+          "mandatory": true
+        },
+        {
+          "artifact": "work-manifest",
+          "mandatory": true
+        }
+      ],
+      "forge": {
+        "commit_workspace": "optional"
+      }
+    },
+    "plan-pr-action": {
+      "type": "external-action",
+      "outcomes": {
+        "pass": "plan",
+        "revise": "plan-build",
+        "failed": "stop"
+      },
+      "forge": {
+        "action": "open_pr",
+        "revise_labels": [
+          "plan/revised"
+        ],
+        "requires": [
+          "title"
+        ]
+      }
+    },
+    "plan": {
+      "type": "gate",
+      "outcomes": {
+        "pass": "build-task",
+        "skipped": "build-task",
+        "revise": "plan-build",
+        "failed": "stop"
+      },
+      "decider": "release-decider",
+      "merge": {
+        "from": "lane",
+        "into": "integration",
+        "lane": "plan"
+      },
+      "blocking": true,
+      "skill": "sign-gate",
+      "validator": "plan_gate.py",
+      "forge": {
+        "sync_board": "required"
+      }
+    },
+    "correct-course": {
+      "type": "skill",
+      "lane": "ops",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "stop",
+        "failed": "stop"
+      }
+    },
+    "design-ux": {
+      "type": "skill",
+      "lane": "ux",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "review-ux",
+        "failed": "stop"
+      },
+      "produces": [
+        "ux"
+      ],
+      "status": "provisioned",
+      "needs": "design-access"
+    },
+    "review-ux": {
+      "type": "skill",
+      "lane": "ux",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "ux-pr-action",
+        "findings": "design-ux",
+        "failed": "stop"
+      },
+      "produces": [
+        "ux-review"
+      ],
+      "status": "provisioned"
+    },
+    "ux-pr-action": {
+      "type": "external-action",
+      "outcomes": {
+        "pass": "ux",
+        "revise": "design-ux",
+        "failed": "stop"
+      },
+      "status": "provisioned",
+      "forge": {
+        "action": "open_pr",
+        "revise_labels": [
+          "ux/revised"
+        ],
+        "requires": [
+          "title"
+        ]
+      }
+    },
+    "ux": {
+      "type": "gate",
+      "outcomes": {
+        "pass": "write-contract",
+        "skipped": "write-contract",
+        "revise": "design-ux",
+        "failed": "stop"
+      },
+      "decider": "design-decider",
+      "merge": {
+        "from": "lane",
+        "into": "integration",
+        "lane": "ux"
+      },
+      "blocking": true,
+      "skill": "sign-gate",
+      "forge": {
+        "sync_board": "required"
+      }
     }
   },
   "gates": {
@@ -1539,7 +2569,10 @@
       "labels": true,
       "profiles": [
         "meta-pm"
-      ]
+      ],
+      "packet": "decision-packet",
+      "review": "prd_review.py",
+      "escalation": "prd-escalation"
     },
     "spec": {
       "class": "design",
@@ -1563,7 +2596,8 @@
       "labels": true,
       "profiles": [
         "app"
-      ]
+      ],
+      "escalation": "spec-escalation"
     },
     "task": {
       "class": "verification",
@@ -1719,6 +2753,95 @@
       "profiles": [
         "meta-pm"
       ]
+    },
+    "solution": {
+      "class": "design",
+      "decider": "design-decider",
+      "blocking": true,
+      "repo_role": "meta",
+      "merge": {
+        "from": "lane",
+        "into": "integration",
+        "lane": "solution"
+      },
+      "signs": [
+        "impact",
+        "solution"
+      ],
+      "upstream": "prd",
+      "script": "solution_gate.py",
+      "enforced_by": "policy-gate",
+      "labels": true,
+      "profiles": [
+        "meta-pm"
+      ],
+      "escalation": "solution-escalation"
+    },
+    "contract": {
+      "class": "design",
+      "decider": "design-decider",
+      "instance": "contract",
+      "blocking": true,
+      "repo_role": "service",
+      "merge": {
+        "from": "contract_lane",
+        "into": "integration"
+      },
+      "signs": [
+        "contract"
+      ],
+      "upstream": "solution",
+      "script": "contract_gate.py",
+      "enforced_by": "policy-gate",
+      "labels": true,
+      "profiles": [
+        "app"
+      ],
+      "escalation": "contract-escalation"
+    },
+    "plan": {
+      "class": "release",
+      "decider": "release-decider",
+      "blocking": true,
+      "repo_role": "meta",
+      "merge": {
+        "from": "lane",
+        "into": "integration",
+        "lane": "plan"
+      },
+      "signs": [
+        "plan"
+      ],
+      "upstream": "spec",
+      "script": "plan_gate.py",
+      "enforced_by": "policy-gate",
+      "labels": true,
+      "profiles": [
+        "meta-pm"
+      ],
+      "escalation": "plan-escalation"
+    },
+    "ux": {
+      "class": "design",
+      "decider": "design-decider",
+      "status": "provisioned",
+      "blocking": true,
+      "repo_role": "meta",
+      "merge": {
+        "from": "lane",
+        "into": "integration",
+        "lane": "ux"
+      },
+      "signs": [
+        "ux"
+      ],
+      "upstream": "prd",
+      "enforced_by": "policy-gate",
+      "labels": true,
+      "profiles": [
+        "meta-pm"
+      ],
+      "escalation": "ux-escalation"
     }
   },
   "kind_flows": {
@@ -1894,6 +3017,9 @@
       "accept": {
         "*": "human"
       }
+    },
+    "authorize": {
+      "*": "human"
     }
   },
   "receipts": {
@@ -1946,6 +3072,14 @@
         false
       ],
       "default": true
+    },
+    "gate_self_sign": {
+      "scope": "programme",
+      "values": [
+        true,
+        false
+      ],
+      "default": false
     },
     "kind_flows": {
       "scope": "programme",
@@ -2026,6 +3160,7 @@
       "scenario",
       "example",
       "recommendation",
+      "rests-on",
       "options",
       "raiser",
       "blocks",
@@ -2118,10 +3253,15 @@
     "build-task": "software-engineer",
     "close-wave": "tech-lead",
     "ground-prd": "tech-lead",
+    "plan-build": "tech-lead",
     "review-change": "code-reviewer",
+    "review-contract": "tech-lead",
+    "review-plan": "tech-lead",
     "review-spec": "tech-lead",
+    "review-wave": "tech-lead",
     "run-readiness": "product-manager",
     "triage-item": "product-manager",
+    "write-contract": "tech-lead",
     "write-outline": "product-manager",
     "write-prd": "product-manager",
     "write-spec": "tech-lead",
@@ -2182,7 +3322,8 @@
         "namespace": "product",
         "minted_by": "write-prd",
         "lives_in": "prd",
-        "manifest_key": "contracts"
+        "manifest_key": "contracts",
+        "format": "CTR-{nn}"
       },
       "OPQ": {
         "name": "open question",
@@ -2205,6 +3346,26 @@
         "lives_in": "prd",
         "manifest_key": "decisions"
       },
+      "STA": {
+        "name": "domain state",
+        "namespace": "product",
+        "minted_by": "write-prd",
+        "lives_in": "prd",
+        "manifest_key": "states"
+      },
+      "MSG": {
+        "name": "message",
+        "namespace": "product",
+        "minted_by": "write-prd",
+        "lives_in": "prd",
+        "manifest_key": "messages"
+      },
+      "SCP": {
+        "name": "scope item",
+        "namespace": "product",
+        "minted_by": "write-outline",
+        "lives_in": "outline"
+      },
       "GRI": {
         "name": "grounding item",
         "namespace": "spec",
@@ -2222,6 +3383,12 @@
         "namespace": "spec",
         "minted_by": "write-spec",
         "lives_in": "spec"
+      },
+      "SLD": {
+        "name": "solution decision",
+        "namespace": "solution",
+        "minted_by": "write-solution",
+        "lives_in": "solution"
       },
       "ACT": {
         "name": "acceptance test",
@@ -2245,7 +3412,7 @@
     },
     "question": {
       "name": "question to a person",
-      "format": "Q{n} of {total}"
+      "format": "Q{id} \u2014 {title} \u00b7 round {r}, {i} of {k}"
     },
     "checks": {
       "C": {
@@ -2258,7 +3425,12 @@
           "C4",
           "C5",
           "C6",
-          "C7"
+          "C7",
+          "C8",
+          "C9",
+          "C10",
+          "C11",
+          "C12"
         ]
       },
       "R": {
@@ -2281,7 +3453,10 @@
           "R12",
           "R13",
           "R14",
-          "R15"
+          "R15",
+          "R16",
+          "R17",
+          "R18"
         ]
       },
       "V": {
@@ -2331,6 +3506,54 @@
           "S9",
           "S10"
         ]
+      },
+      "D": {
+        "name": "design review row",
+        "skill": "review-solution",
+        "rows": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6",
+          "D7",
+          "D8"
+        ]
+      },
+      "I": {
+        "name": "interface review row",
+        "skill": "review-contract",
+        "rows": [
+          "I1",
+          "I2",
+          "I3",
+          "I4",
+          "I5"
+        ]
+      },
+      "P": {
+        "name": "plan review row",
+        "skill": "review-plan",
+        "rows": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6"
+        ]
+      },
+      "W": {
+        "name": "wave review row",
+        "skill": "review-wave",
+        "rows": [
+          "W1",
+          "W2",
+          "W3",
+          "W4",
+          "W5"
+        ]
       }
     },
     "file": {
@@ -2345,16 +3568,32 @@
       "node": "closure",
       "outcome": "pass"
     },
+    "contract": {
+      "node": "contract",
+      "outcome": "pass"
+    },
     "integrate": {
       "node": "integrate",
+      "outcome": "pass"
+    },
+    "plan": {
+      "node": "plan",
       "outcome": "pass"
     },
     "prd": {
       "node": "prd",
       "outcome": "pass"
     },
+    "solution": {
+      "node": "solution",
+      "outcome": "pass"
+    },
     "spec": {
       "node": "spec",
+      "outcome": "pass"
+    },
+    "ux": {
+      "node": "ux",
       "outcome": "pass"
     },
     "promote": {
@@ -2378,13 +3617,36 @@
     "release-decider",
     "housekeeping-decider"
   ],
+  "roles": {
+    "core": [
+      "product-manager",
+      "tech-lead",
+      "software-engineer",
+      "code-reviewer",
+      "quality-engineer",
+      "platform-engineer"
+    ],
+    "deciders": [
+      "intent-decider",
+      "design-decider",
+      "release-decider",
+      "housekeeping-decider"
+    ],
+    "optional": [
+      "sre",
+      "security-engineer",
+      "legal"
+    ]
+  },
   "branches": {
     "roles": {
       "integration": {
         "default": "develop",
         "accepts": [
           "work",
-          "integrate"
+          "integrate",
+          "lane",
+          "contract_lane"
         ],
         "accepts_shortcut": [
           "task"
@@ -2409,10 +3671,19 @@
     "task": "{kind}/{id}-{task}",
     "closeout": "{kind}/{id}-W{wave}",
     "integrate": "{kind}/{id}-integrate",
+    "lane": "{kind}/{id}-{lane}",
+    "contract_lane": "{kind}/{id}-contract-{contract}",
+    "lanes": [
+      "solution",
+      "plan",
+      "ux"
+    ],
     "delete_on_merge": [
       "task",
       "closeout",
-      "integrate"
+      "integrate",
+      "lane",
+      "contract_lane"
     ]
   },
   "repo_layout": {
@@ -2462,93 +3733,29 @@
       ]
     }
   },
-  "reviewers": {
+  "code_owners": {
     "meta": [
       {
-        "path": "docs/outline/",
-        "decider": "intent-decider",
-        "mode": "blocking"
-      },
-      {
-        "path": "docs/prd/",
-        "decider": "intent-decider",
-        "mode": "blocking"
-      },
-      {
-        "path": ".github/workflows/",
-        "decider": "release-decider",
-        "mode": "blocking"
-      },
-      {
         "path": "*",
-        "decider": "intent-decider",
-        "mode": "advisory"
+        "decider": "intent-decider"
       }
     ],
     "service": [
       {
-        "path": "docs/spec/",
-        "decider": "design-decider",
-        "mode": "blocking"
-      },
-      {
-        "path": "docs/incident/",
-        "decider": "housekeeping-decider",
-        "mode": "advisory"
-      },
-      {
-        "path": ".github/workflows/",
-        "decider": "release-decider",
-        "mode": "blocking"
-      },
-      {
         "path": "*",
-        "decider": "design-decider",
-        "mode": "advisory"
+        "decider": "design-decider"
       }
     ],
     "frontend": [
       {
-        "path": "docs/spec/",
-        "decider": "design-decider",
-        "mode": "blocking"
-      },
-      {
-        "path": "docs/incident/",
-        "decider": "housekeeping-decider",
-        "mode": "advisory"
-      },
-      {
-        "path": ".github/workflows/",
-        "decider": "release-decider",
-        "mode": "blocking"
-      },
-      {
         "path": "*",
-        "decider": "design-decider",
-        "mode": "advisory"
+        "decider": "design-decider"
       }
     ],
     "infra": [
       {
-        "path": "docs/spec/",
-        "decider": "design-decider",
-        "mode": "blocking"
-      },
-      {
-        "path": "docs/incident/",
-        "decider": "housekeeping-decider",
-        "mode": "advisory"
-      },
-      {
-        "path": ".github/workflows/",
-        "decider": "release-decider",
-        "mode": "blocking"
-      },
-      {
         "path": "*",
-        "decider": "design-decider",
-        "mode": "advisory"
+        "decider": "design-decider"
       }
     ]
   },
@@ -2766,14 +3973,16 @@
       "org": "the programme org",
       "task_gate": "a task_gates level",
       "independent": "governance verify_independent",
+      "gate_self_sign": "governance gate_self_sign \u2014 a gate's decider may sign papers they authored, recorded on the attestation",
       "wave_signoff": "a wave_signoff option",
       "verified_label": "task/verified",
       "guarded_paths": "[{path, deciders: [login]}]",
-      "owners": "[{path, deciders: [login]}] \u2014 the code-owner map, from github.reviewers",
+      "owners": "[{path, deciders: [login]}] \u2014 the code-owner map, from github.code_owners and governance code_owners_extra",
       "gates": "{<gate>: {decider_team: slug, deciders: [login], attesters: [login], signs: [artifact path template], drops: [artifact path template], sign: \"/sign-gate <gate> {id}\"}} \u2014 drops: the artifacts whose drop-at is the gate \u2014 signs empty: a decider approval is the sign; signs set: an accepted attestation (records.attestation.accept)",
       "attestation_digest": "the lock attestation_digest (records.attestation.digest without the example): the rule the evaluator verifies digests with",
       "agents": "[login] \u2014 governance agents (any other identity is a person)",
-      "autonomy": "{sign|review|verify|accept: {<gate>|<kind>|*: human|agent}} \u2014 governance autonomy (sign: {<gate>: {<kind>|*: \u2026}})",
+      "autonomy": "{sign|review|verify|accept: {<gate>|<kind>|*: human|agent}, authorize: {<lane>|*: human|agent}} \u2014 governance autonomy (sign: {<gate>: {<kind>|*: \u2026}}; authorize: who drives each lane)",
+      "gate_lanes": "{<gate>: lane} \u2014 the lock gate_lanes: the lane whose papers each gate's pull request carries (policy-gate reads who drives it)",
       "verifiers": "[login] \u2014 the verifiers team, or absent",
       "kind_flows": "{<kind>: {flow, integrate_decider}} \u2014 governance overrides of kind_flows",
       "item_ids": "{<kind>|*: format} \u2014 the effective id formats: item_id.formats merged with governance item_ids",
@@ -2789,8 +3998,22 @@
     "success": "pm",
     "promote": "pm",
     "red-team-skip": "pm",
+    "assumption": "pm",
+    "problem-evidence": "pm",
+    "domain-state": "pm",
+    "budget": "pm",
+    "scope-change": "pm",
     "prd-escalation": "pm",
+    "impact": "solution",
+    "solution-design": "solution",
+    "solution-escalation": "solution",
+    "contract-scope": "contract",
+    "contract-escalation": "contract",
+    "plan-order": "plan",
+    "plan-escalation": "plan",
+    "wave-escalation": "integrate",
     "spec-escalation": "spec",
+    "ux-escalation": "ux",
     "user-visible": "pm",
     "scope": "pm",
     "interface": "spec",
@@ -2830,6 +4053,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "write-outline"
       },
       {
@@ -2863,20 +4089,136 @@
         "answers": "product-manager",
         "produces": [
           "readiness-report",
-          "question-log"
+          "question-log",
+          "decision-packet"
         ],
         "next": "prd"
       },
       {
         "block": "gate",
         "id": "prd",
-        "next": "per-repo"
+        "next": "design"
+      },
+      {
+        "block": "fork",
+        "id": "design",
+        "join": "all",
+        "next": "contracts",
+        "branches": [
+          {
+            "lane": "ux",
+            "when": "lanes.ux.enabled",
+            "body": [
+              {
+                "block": "step",
+                "skill": "design-ux",
+                "role": "product-manager",
+                "produces": [
+                  "ux"
+                ],
+                "next": "review-ux"
+              },
+              {
+                "block": "review",
+                "skill": "review-ux",
+                "role": "product-manager",
+                "next": "ux"
+              },
+              {
+                "block": "gate",
+                "id": "ux"
+              }
+            ]
+          },
+          {
+            "lane": "solution",
+            "when": "catalog.services_gt_1",
+            "body": [
+              {
+                "block": "review",
+                "skill": "map-impact",
+                "role": "tech-lead",
+                "produces": [
+                  "impact",
+                  "impact-questions"
+                ],
+                "next": "write-solution"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "role": "tech-lead",
+                "produces": [
+                  "solution",
+                  "solution-questions"
+                ],
+                "next": "review-solution"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "role": "tech-lead",
+                "produces": [
+                  "solution-review"
+                ],
+                "next": "solution"
+              },
+              {
+                "block": "gate",
+                "id": "solution"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "contracts",
+        "lane": "contract",
+        "of": "contract",
+        "from": "solution.contracts",
+        "when": "solution.has_contracts",
+        "next": "per-repo",
+        "body": [
+          {
+            "block": "step",
+            "skill": "write-contract",
+            "role": "tech-lead",
+            "produces": [
+              "contract",
+              "contract-questions"
+            ],
+            "next": "review-contract"
+          },
+          {
+            "block": "review",
+            "skill": "review-contract",
+            "role": "tech-lead",
+            "produces": [
+              "contract-review"
+            ],
+            "next": "contract"
+          },
+          {
+            "block": "gate",
+            "id": "contract"
+          }
+        ]
       },
       {
         "block": "parallel",
         "id": "per-repo",
         "of": "repo",
-        "next": "release",
+        "from": "impact.in",
+        "join": "incremental",
+        "needs": {
+          "each": "contracts",
+          "match": [
+            "provider",
+            "consumers"
+          ]
+        },
+        "next": "plan-build",
         "body": [
           {
             "block": "review",
@@ -2919,9 +4261,45 @@
           },
           {
             "block": "gate",
-            "id": "spec",
-            "next": "wave-loop"
-          },
+            "id": "spec"
+          }
+        ]
+      },
+      {
+        "block": "step",
+        "skill": "plan-build",
+        "role": "tech-lead",
+        "produces": [
+          "plan",
+          "plan-questions"
+        ],
+        "covers": "per-repo",
+        "when": "catalog.services_gt_1",
+        "next": "review-plan"
+      },
+      {
+        "block": "review",
+        "skill": "review-plan",
+        "role": "tech-lead",
+        "produces": [
+          "plan-review"
+        ],
+        "when": "catalog.services_gt_1",
+        "next": "plan"
+      },
+      {
+        "block": "gate",
+        "id": "plan",
+        "when": "catalog.services_gt_1",
+        "next": "build"
+      },
+      {
+        "block": "parallel",
+        "id": "build",
+        "of": "repo",
+        "from": "impact.in",
+        "next": "release",
+        "body": [
           {
             "block": "loop",
             "id": "wave-loop",
@@ -2949,6 +4327,9 @@
                     "block": "review",
                     "skill": "review-change",
                     "role": "code-reviewer",
+                    "produces": [
+                      "change-review"
+                    ],
                     "next": "task"
                   },
                   {
@@ -2963,6 +4344,15 @@
                 "role": "tech-lead",
                 "produces": [
                   "closeout"
+                ],
+                "next": "review-wave"
+              },
+              {
+                "block": "review",
+                "skill": "review-wave",
+                "role": "tech-lead",
+                "produces": [
+                  "wave-review"
                 ],
                 "next": "wave"
               },
@@ -2999,6 +4389,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "ground-prd"
       },
       {
@@ -3072,6 +4465,9 @@
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
+                "produces": [
+                  "change-review"
+                ],
                 "next": "task"
               },
               {
@@ -3086,6 +4482,15 @@
             "role": "tech-lead",
             "produces": [
               "closeout"
+            ],
+            "next": "review-wave"
+          },
+          {
+            "block": "review",
+            "skill": "review-wave",
+            "role": "tech-lead",
+            "produces": [
+              "wave-review"
             ],
             "next": "wave"
           },
@@ -3111,6 +4516,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "ground-prd"
       },
       {
@@ -3184,6 +4592,9 @@
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
+                "produces": [
+                  "change-review"
+                ],
                 "next": "task"
               },
               {
@@ -3198,6 +4609,15 @@
             "role": "tech-lead",
             "produces": [
               "closeout"
+            ],
+            "next": "review-wave"
+          },
+          {
+            "block": "review",
+            "skill": "review-wave",
+            "role": "tech-lead",
+            "produces": [
+              "wave-review"
             ],
             "next": "wave"
           },
@@ -3223,6 +4643,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "wave-loop"
       },
       {
@@ -3252,6 +4675,9 @@
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
+                "produces": [
+                  "change-review"
+                ],
                 "next": "task"
               },
               {
@@ -3266,6 +4692,15 @@
             "role": "tech-lead",
             "produces": [
               "closeout"
+            ],
+            "next": "review-wave"
+          },
+          {
+            "block": "review",
+            "skill": "review-wave",
+            "role": "tech-lead",
+            "produces": [
+              "wave-review"
             ],
             "next": "wave"
           },
@@ -3303,6 +4738,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "spike-record"
       },
       {
@@ -3321,6 +4759,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "write-tests"
       },
       {
@@ -3359,6 +4800,9 @@
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
+                "produces": [
+                  "change-review"
+                ],
                 "next": "task"
               },
               {
@@ -3373,6 +4817,15 @@
             "role": "tech-lead",
             "produces": [
               "closeout"
+            ],
+            "next": "review-wave"
+          },
+          {
+            "block": "review",
+            "skill": "review-wave",
+            "role": "tech-lead",
+            "produces": [
+              "wave-review"
             ],
             "next": "wave"
           },
@@ -3398,6 +4851,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "rollout"
       },
       {
@@ -3416,6 +4872,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "ground-prd"
       },
       {
@@ -3488,6 +4947,9 @@
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
+                "produces": [
+                  "change-review"
+                ],
                 "next": "task"
               },
               {
@@ -3502,6 +4964,15 @@
             "role": "tech-lead",
             "produces": [
               "closeout"
+            ],
+            "next": "review-wave"
+          },
+          {
+            "block": "review",
+            "skill": "review-wave",
+            "role": "tech-lead",
+            "produces": [
+              "wave-review"
             ],
             "next": "wave"
           },
@@ -3527,6 +4998,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "ground-prd"
       },
       {
@@ -3600,6 +5074,9 @@
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
+                "produces": [
+                  "change-review"
+                ],
                 "next": "task"
               },
               {
@@ -3614,6 +5091,15 @@
             "role": "tech-lead",
             "produces": [
               "closeout"
+            ],
+            "next": "review-wave"
+          },
+          {
+            "block": "review",
+            "skill": "review-wave",
+            "role": "tech-lead",
+            "produces": [
+              "wave-review"
             ],
             "next": "wave"
           },
@@ -3633,6 +5119,58 @@
         "id": "stop",
         "reason": "deprecation-complete"
       }
+    ]
+  },
+  "blocks": [
+    "step",
+    "review",
+    "gate",
+    "parallel",
+    "loop",
+    "fork",
+    "stop"
+  ],
+  "conditions": {
+    "lanes.ux.enabled": "governance enables the ux lane (its skills installed)",
+    "prd.user_visible": "the signed PRD has user-visible requirements",
+    "catalog.services_gt_1": "the catalog lists more than one service repo",
+    "solution.has_contracts": "the signed solution names at least one contract"
+  },
+  "sources": {
+    "solution.contracts": {
+      "artifact": "solution",
+      "field": "contracts",
+      "key": "id"
+    },
+    "impact.in": {
+      "artifact": "impact",
+      "field": "repos",
+      "key": "repo",
+      "select": "in"
+    }
+  },
+  "code_access": {
+    "sources": [
+      "workspace",
+      "github-search",
+      "code-graph"
+    ],
+    "link_types": {
+      "call": "a synchronous call across repos (HTTP, RPC) \u2014 a changed operation or response breaks it",
+      "event": "a message on a topic or queue, wildcards included \u2014 a changed or new message reaches it",
+      "data": "a shared store, table or schema \u2014 a changed shape or meaning breaks it",
+      "library": "shared code it imports \u2014 a changed type or function breaks its build",
+      "pipeline": "build, deploy or config it reads \u2014 a changed setting or artifact breaks it"
+    },
+    "exclude": [
+      ".cursor",
+      ".claude",
+      ".agents",
+      ".harness",
+      ".github/prayog",
+      "prayog-skills",
+      "node_modules",
+      "vendor"
     ]
   },
   "attributes": [
@@ -3706,6 +5244,138 @@
       "target": "pr",
       "profiles": [
         "app"
+      ]
+    },
+    {
+      "name": "solution/approved",
+      "color": "0E8A16",
+      "description": "solution gate approved on the current head",
+      "type": "projection",
+      "set_by": "sign-gate",
+      "target": "pr",
+      "profiles": [
+        "meta-pm"
+      ]
+    },
+    {
+      "name": "solution/revised",
+      "color": "FBCA04",
+      "description": "solution revised; re-approval required",
+      "type": "projection",
+      "set_by": "open-pr",
+      "target": "pr",
+      "profiles": [
+        "meta-pm"
+      ]
+    },
+    {
+      "name": "solution/stale",
+      "color": "E99695",
+      "description": "solution approval is stale",
+      "type": "projection",
+      "set_by": "check-stale",
+      "target": "pr",
+      "profiles": [
+        "meta-pm"
+      ]
+    },
+    {
+      "name": "contract/approved",
+      "color": "0E8A16",
+      "description": "contract gate approved on the current head",
+      "type": "projection",
+      "set_by": "sign-gate",
+      "target": "pr",
+      "profiles": [
+        "app"
+      ]
+    },
+    {
+      "name": "contract/revised",
+      "color": "FBCA04",
+      "description": "contract revised; re-approval required",
+      "type": "projection",
+      "set_by": "open-pr",
+      "target": "pr",
+      "profiles": [
+        "app"
+      ]
+    },
+    {
+      "name": "contract/stale",
+      "color": "E99695",
+      "description": "contract approval is stale",
+      "type": "projection",
+      "set_by": "check-stale",
+      "target": "pr",
+      "profiles": [
+        "app"
+      ]
+    },
+    {
+      "name": "plan/approved",
+      "color": "0E8A16",
+      "description": "plan gate approved on the current head",
+      "type": "projection",
+      "set_by": "sign-gate",
+      "target": "pr",
+      "profiles": [
+        "meta-pm"
+      ]
+    },
+    {
+      "name": "plan/revised",
+      "color": "FBCA04",
+      "description": "plan revised; re-approval required",
+      "type": "projection",
+      "set_by": "open-pr",
+      "target": "pr",
+      "profiles": [
+        "meta-pm"
+      ]
+    },
+    {
+      "name": "plan/stale",
+      "color": "E99695",
+      "description": "plan approval is stale",
+      "type": "projection",
+      "set_by": "check-stale",
+      "target": "pr",
+      "profiles": [
+        "meta-pm"
+      ]
+    },
+    {
+      "name": "ux/approved",
+      "color": "0E8A16",
+      "description": "ux gate approved on the current head",
+      "type": "projection",
+      "set_by": "sign-gate",
+      "target": "pr",
+      "profiles": [
+        "meta-pm"
+      ]
+    },
+    {
+      "name": "ux/revised",
+      "color": "FBCA04",
+      "description": "ux revised; re-approval required",
+      "type": "projection",
+      "set_by": "open-pr",
+      "target": "pr",
+      "profiles": [
+        "meta-pm"
+      ]
+    },
+    {
+      "name": "ux/stale",
+      "color": "E99695",
+      "description": "ux approval is stale",
+      "type": "projection",
+      "set_by": "check-stale",
+      "target": "pr",
+      "profiles": [
+        "meta-pm"
       ]
     },
     {
@@ -4082,6 +5752,15 @@
   ],
   "board": {
     "marker": "<!-- prayog-board: {key} -->",
+    "fields": {
+      "Lane": {
+        "type": "single_select",
+        "options_from": "lanes"
+      },
+      "Contract": {
+        "type": "text"
+      }
+    },
     "tickets": {
       "item": {
         "repo_role": "any",

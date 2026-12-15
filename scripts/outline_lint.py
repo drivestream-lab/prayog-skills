@@ -19,8 +19,42 @@ Findings:
                            adjacent     an effect other than stands, C5 not asked
                            exposure     any exposure, C4 not asked
                            data-flow    any data flow, C4 not asked
-                           success      any kill / success threshold, C6/C7 not asked
+                           success      any kill / success / guardrail threshold, C6/C7 not asked
+                           problem-evidence  the problem's evidence not settled by the
+                                        brief (C11), or a why-now with no trigger (C2)
+                           domain-state a state whose meaning or mover the brief does
+                                        not settle (C8), unless C8 is parked
+                           scope        a lifecycle stage marked in or out (C9)
+                           budget       the PM sets repos and waves (C10), unless the
+                                        service catalogue names one repo (settled_by:
+                                        catalogue; the budget is then 1 repo, 1 wave)
+                           scope-change the PM decides how the scope meets the budget
+                                        (C12), unless the brief names every in, out and
+                                        later item and the job fits (settled_by: brief);
+                                        and every scope item the brief does not settle
                          or the item names no answered question
+  state-without-entity   lifecycle.entity is null (no durable entity, with a why) but states
+                         or lifecycle stages are named
+  missing-budget         no budget (repos and waves, each at least 1)
+  unpriced-shape         a candidate shape names no repos (the catalogue repos it touches;
+                         [] only for a no-build shape): the budget is priced from the shapes
+  shape-over-budget      the chosen shape touches more repos than the budget and the fit is
+                         not budget-raised
+  missing-scope          no scope: an intent, in-scope items (SCP ids), at least one
+                         out-of-scope item with its why, and a fit in the contract's
+                         scope_fit; a phased fit defers at least one later item
+  out-of-scope-item      a chosen shape, a state or a lifecycle stage in scope cites no
+                         in-scope item (scope: [SCP-nn])
+  budget-grown-unasked   the fit is budget-raised but the question that decided it did not
+                         also set the budget (C10): the budget grew to fit the job silently
+  missing-guardrail      no guardrail threshold (what must not get worse)
+  kill-without-behaviour the kill threshold names no wrong behaviour of the chosen shape
+  bad-rests-on           a question's rests_on does not name its facts with a status
+  unrecorded-assumption  a fact a question rests on is assumed or unchecked (or the
+                         problem's evidence is) and is not in `assumptions` or `parked`
+  unrecorded-policy      a question answered by policy (an outline question is the PM's:
+                         answered by the PM, or by whoever is acting for them, which the
+                         decision packet then puts to the PM)
   asked-without-answer   an asked check or trigger item points at a question
                          that does not list that check, or has no answer
   short-question / thin-option / bare-recommendation
@@ -45,13 +79,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prayog_manifest as pm  # noqa: E402
 
 SKILL = "write-outline"
-SECTIONS = ["job", "problem", "actors", "users", "outcome", "why-now", "non-goals",
-            "out-of-scope", "adjacent", "kill-assumption", "success-measure",
-            "challenge", "questions", "manifest"]
-CHECKS = ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]
-THRESHOLD_CHECK = {"success": "C7", "kill": "C6"}
+# one heading set; an alias (the #50 standard's name) is accepted in place of the canonical heading
+SECTIONS = ["job", "actors", "outcome", "why-now", "non-goals", "adjacent", "kill-assumption",
+            "success-measure", "states", "budget", "scope", "assumptions", "challenge", "questions", "manifest"]
+ALIASES = {"job": "problem", "actors": "users", "non-goals": "out-of-scope"}
+CHECKS = pm.check_rows("C")
+THRESHOLD_CHECK = {"success": "C7", "kill": "C6", "guardrail": "C7"}
+BRIEF = "brief"  # settled_by: the brief says it (quoted in the prose), so nobody had to be asked
+CATALOGUE = "catalogue"  # budget.settled_by: the service catalogue names one repo, so the budget is 1 and 1
 READ_SCOPE = ["brief", "brief:*", "docs/prd/*.md", "docs/prd/*/*.md",
-              "config/service-catalog*.yaml"]
+              "config/service-catalog*.yaml",
+              "docs/readiness/{own}/questions.md"]   # a reshape carries this item's readiness answers
 EMPTY = {"", "-", "—", "tbd", "pending", "none", "n/a"}
 
 
@@ -64,8 +102,8 @@ def lint(path: Path) -> list[str]:
     errs: list[str] = []
     have = pm.sections(text)
     for name in SECTIONS:
-        if name not in have:
-            errs.append(f"missing-section: {name}")
+        if name not in have and ALIASES.get(name) not in have:
+            errs.append(f"missing-section: {name}" + (f" (or its alias {ALIASES[name]})" if name in ALIASES else ""))
     errs += pm.check_stamp(pm.frontmatter(text), SKILL)
     m, why = pm.manifest(text)
     if m is None:
@@ -99,6 +137,13 @@ def lint(path: Path) -> list[str]:
         qs[q["id"]] = q
         if empty(q.get("answer")):
             errs.append(f"asked-without-answer: {q['id']} has no answer")
+        by = q.get("answered_by", "owner")
+        if by not in pm.answered_by():
+            errs.append(f"bad-manifest: {q['id']} answered_by {by!r} not in {pm.answered_by()}")
+        elif by == "policy":
+            errs.append(f"unrecorded-policy: {q['id']} is answered by policy, but an outline question is the PM's "
+                        f"decision — the PM answers (owner), or whoever is acting for them (acting), and the "
+                        f"decision packet puts it to the PM")
         for f in ("question", "scenario", "example"):
             if empty(q.get(f)):
                 errs.append(f"short-question: {q['id']} has no {f}")
@@ -112,6 +157,9 @@ def lint(path: Path) -> list[str]:
         rm = re.match(r"^([A-E])\b\s*[—\-:]?\s*(.*)$", (q.get("recommendation") or "").strip())
         if not rm or len(rm.group(2).split()) < 4:
             errs.append(f"bare-recommendation: {q['id']} recommendation needs an option and a why")
+        facts, rerrs = pm.rests_on(q.get("rests_on") or "")
+        errs += [f"{e} ({q['id']})" for e in rerrs]
+        q["_unsure"] = [f["fact"] for f in facts if f["status"] != "observed"]
 
     def answered(qid, check: str, what: str) -> None:
         if not isinstance(qid, str) or qid not in qs:
@@ -148,6 +196,10 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-manifest: shape {s!r} needs verdict in {pm.vocab('shape_verdict')}")
         elif not isinstance(s.get("jobs"), list) or any(j not in job_names for j in s["jobs"]):
             errs.append(f"bad-manifest: shape {s.get('name')!r} jobs must be names from `jobs`")
+        elif not isinstance(s.get("repos"), list) or any(not isinstance(r, str) or empty(r) for r in s["repos"]) \
+                or (s["jobs"] and not s["repos"]):
+            errs.append(f"unpriced-shape: shape {s.get('name')!r} names no repos (the service catalogue repos it "
+                        f"touches; [] only for no-build) — the budget (C10) is set from what each shape costs")
     if len(job_names) >= 2:
         if verdict.get("C1") != "asked":
             errs.append(f"bundle-undecided: {len(job_names)} jobs ({', '.join(job_names)}) and C1 is "
@@ -187,9 +239,156 @@ def lint(path: Path) -> list[str]:
             continue
         must_ask(c, "success", f"a {t['for']} threshold ({t.get('value')!r})")
         answered(t.get("q"), c, f"{t['for']} threshold")
+        if t["for"] == "kill" and empty(t.get("behaviour")):
+            errs.append("kill-without-behaviour: the kill threshold names no wrong behaviour of the chosen shape "
+                        "(`behaviour`: what the shape does wrong if it fails, besides nobody using it)")
+    if not any(isinstance(t, dict) and t.get("for") == "guardrail" for t in thresholds):
+        errs.append("missing-guardrail: no guardrail threshold — what must not get worse while success is chased "
+                    "(thresholds[].for: guardrail, asked with C7)")
+
+    def settled(item: dict, check: str, kind: str, what: str) -> None:
+        """An item the brief settles is quoted; anything else was asked (its question lists the check), or the
+        check is parked."""
+        by = item.get("settled_by")
+        if by == BRIEF:
+            return
+        if by == "parked":
+            if verdict.get(check) != "parked":
+                errs.append(f"bad-manifest: {what} is parked but {check} is {verdict.get(check)}")
+            return
+        must_ask(check, kind, f"{what} is not settled by the brief")
+        answered(by, check, what)
+
+    problem = need("problem", dict)
+    if problem:
+        for k in ("frequency", "cost", "source", "workaround"):
+            if empty(problem.get(k)):
+                errs.append(f"bad-manifest: problem.{k} is empty (C11: how often, what it costs, the source, "
+                            f"what people do today)")
+        if problem.get("evidence") not in pm.vocab("assumption_evidence"):
+            errs.append(f"bad-manifest: problem.evidence not in {pm.vocab('assumption_evidence')}")
+        settled(problem, "C11", "problem-evidence", "the problem's evidence")
+    why_now = need("why_now", dict)
+    if why_now and empty(why_now.get("trigger")):
+        if why_now.get("settled_by") == BRIEF:
+            errs.append("unasked-owner-decision: C2 why-now has no trigger; going on without one is the PM's "
+                        "choice (problem-evidence), never settled from the brief")
+        else:
+            settled(why_now, "C2", "problem-evidence", "a why-now with no trigger")
+    for s in need("states", list):
+        if not isinstance(s, dict) or any(empty(s.get(k)) for k in ("name", "meaning", "mover")):
+            errs.append(f"bad-manifest: state {s!r} needs name, meaning and mover (C8)")
+            continue
+        settled(s, "C8", "domain-state", f"state {s['name']!r}")
+    life = need("lifecycle", dict)
+    if life and pm.no_entity(m):
+        # no durable entity: no stages to decide, and no state to give a meaning or a mover (C8 / C9 settled)
+        if life.get("stages") or m.get("states"):
+            errs.append("state-without-entity: lifecycle.entity is null (the shape keeps nothing durable) but the "
+                        "outline names states or lifecycle stages; name the entity, or drop them")
+    elif life:
+        if empty(life.get("entity")):
+            errs.append("bad-manifest: lifecycle.entity names the primary entity (C9)")
+        stages = life.get("stages") if isinstance(life.get("stages"), dict) else {}
+        for st in pm.vocab("lifecycle_stage"):
+            row = stages.get(st)
+            scope = row.get("scope") if isinstance(row, dict) else None
+            if scope not in pm.vocab("stage_scope"):
+                errs.append(f"bad-manifest: lifecycle.stages.{st}.scope {scope!r} not in {pm.vocab('stage_scope')}")
+            elif scope == "n/a":
+                if empty(row.get("why")):
+                    errs.append(f"bad-manifest: lifecycle stage {st} is n/a without a why")
+            else:
+                must_ask("C9", "scope", f"lifecycle stage {st} is {scope}")
+                answered(row.get("q"), "C9", f"lifecycle stage {st}")
+    budget = m.get("budget")
+    fit = (m.get("scope") or {}).get("fit") if isinstance(m.get("scope"), dict) else None
+    for s in shapes if isinstance(budget, dict) and isinstance(budget.get("repos"), int) else ():
+        if isinstance(s, dict) and s.get("verdict") == "chosen" and isinstance(s.get("repos"), list) \
+                and len(set(s["repos"])) > budget["repos"] and fit != "budget-raised":
+            errs.append(f"shape-over-budget: the chosen shape {s.get('name')!r} touches {len(set(s['repos']))} repos "
+                        f"against a budget of {budget['repos']}; choose within the budget, or the PM raises it "
+                        f"(fit: budget-raised, asked with C10)")
+    if not isinstance(budget, dict) or not all(isinstance(budget.get(k), int) and budget[k] >= 1
+                                               for k in ("repos", "waves")):
+        errs.append("missing-budget: budget names repos and waves (each at least 1), the PM's answer (C10)")
+    elif budget.get("settled_by") == CATALOGUE:
+        # one service repo in the catalogue: one repo and one wave is the only budget, so nobody is asked
+        svcs = pm.catalog_services(path.resolve().parents[2])
+        if len(svcs) != 1 or (budget["repos"], budget["waves"]) != (1, 1):
+            errs.append(f"unasked-owner-decision: budget is settled by the catalogue only when the catalogue "
+                        f"names one service repo and the budget is 1 repo and 1 wave (catalogue: "
+                        f"{sorted(svcs) or 'none'}; budget {budget['repos']} repos, {budget['waves']} waves); "
+                        f"otherwise the PM sets it (C10)")
+    else:
+        must_ask("C10", "budget", "the budget is the PM's")
+        answered(budget.get("q"), "C10", "budget")
+
+    scope = m.get("scope") if isinstance(m.get("scope"), dict) else {}
+    scope_in = [i for i in scope.get("in") or [] if isinstance(i, dict)]
+    in_ids = {i.get("id") for i in scope_in if pm.ID.fullmatch(str(i.get("id") or "")) and str(i["id"]).startswith("SCP-")}
+    outs, later = scope.get("out") or [], scope.get("later") or []
+    fit = scope.get("fit")
+    if empty(scope.get("intent")) or not in_ids or len(in_ids) != len(scope_in) \
+            or any(empty(i.get("what")) for i in scope_in) or not outs or fit not in pm.vocab("scope_fit"):
+        errs.append(f"missing-scope: scope names the intent, in-scope items ({{id: SCP-nn, what}}), at least one "
+                    f"out-of-scope item with its why, and fit in {pm.vocab('scope_fit')} (C12)")
+    for it in [*outs, *later]:
+        if not isinstance(it, dict) or empty(it.get("what")) or empty(it.get("why")):
+            errs.append(f"missing-scope: out-of-scope and later items name what and why ({it!r})")
+    if fit == "phased" and not later:
+        errs.append("missing-scope: the fit is phased but `later` defers nothing; name what waits for a later phase")
+    for i in [*scope_in, *[x for x in [*outs, *later] if isinstance(x, dict)]]:
+        settled(i, "C12", "scope-change", f"scope item {i.get('id') or i.get('what')!r}")
+    brief_scope = scope.get("settled_by") == BRIEF and fit == "fits" and all(
+        isinstance(i, dict) and i.get("settled_by") == BRIEF for i in [*scope_in, *outs, *later])
+    if scope.get("settled_by") == BRIEF and not brief_scope:
+        errs.append("unasked-owner-decision: the scope fit is settled by the brief only when the brief names "
+                    "every in, out and later item (settled_by: brief) and the job fits the budget (fit: fits); "
+                    "otherwise the PM decides it (C12)")
+    elif scope and not brief_scope:
+        must_ask("C12", "scope-change", "how the scope meets the budget is the PM's")
+        answered(scope.get("q"), "C12", "scope fit")
+        if fit == "budget-raised" and "C10" not in ((qs.get(scope.get("q")) or {}).get("checks") or []):
+            errs.append("budget-grown-unasked: the budget was raised to hold the whole job, but the question that "
+                        "decided the fit did not set the budget (C10); ask both in one question")
+
+    def cites_scope(item, what: str) -> None:
+        cited = item.get("scope") if isinstance(item, dict) else None
+        if not isinstance(cited, list) or not cited or any(c not in in_ids for c in cited):
+            errs.append(f"out-of-scope-item: {what} cites no in-scope item (scope: [SCP-nn]); cut it, or put it "
+                        f"in scope with the PM")
+    for sh in shapes:
+        if isinstance(sh, dict) and sh.get("verdict") == "chosen":
+            cites_scope(sh, f"chosen shape {sh.get('name')!r}")
+    for st in m.get("states") or []:
+        if isinstance(st, dict):
+            cites_scope(st, f"state {st.get('name')!r}")
+    for stg, row in (((life or {}).get("stages") or {}) if isinstance(life, dict) else {}).items():
+        if isinstance(row, dict) and row.get("scope") == "in":
+            cites_scope({"scope": row.get("scp")}, f"lifecycle stage {stg}")
+
+    assumptions = need("assumptions", list)
+    for a in assumptions:
+        if not isinstance(a, dict) or empty(a.get("fact")) or a.get("evidence") not in ("assumed", "none"):
+            errs.append(f"bad-manifest: assumption {a!r} needs fact and evidence (assumed or none)")
+    carried = {str(a.get("fact")) for a in assumptions if isinstance(a, dict)}
+    carried |= {str(p.get("fact")) for p in parked if isinstance(p, dict)}
+    carried_of = {a.get("of") for a in assumptions if isinstance(a, dict)}
+    for q in qs.values():
+        for fact in q.get("_unsure") or []:
+            if fact not in carried:
+                errs.append(f"unrecorded-assumption: {q['id']} rests on {fact!r}, which is not observed; carry it "
+                            f"into `assumptions` (or `parked`) so the PRD keeps it")
+    if problem and problem.get("evidence") in ("assumed", "none") and "problem" not in carried_of:
+        errs.append("unrecorded-assumption: the problem's evidence is not observed; carry it into `assumptions` "
+                    "(of: problem)")
 
     items_by_q: dict[str, int] = {}
-    for lst in (exposures, data_flows, [a for a in adjacent if isinstance(a, dict) and a.get("effect") != "stands"]):
+    stage_items = [r for r in ((life or {}).get("stages") or {}).values()
+                   if isinstance(r, dict) and r.get("scope") in ("in", "out")] if isinstance(life, dict) else []
+    for lst in (exposures, data_flows, [a for a in adjacent if isinstance(a, dict) and a.get("effect") != "stands"],
+                stage_items):
         for it in lst:
             if isinstance(it, dict) and isinstance(it.get("q"), str):
                 items_by_q[it["q"]] = items_by_q.get(it["q"], 0) + 1

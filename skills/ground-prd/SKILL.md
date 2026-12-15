@@ -17,7 +17,7 @@ disable-model-invocation: true
 
 ## Job
 
-The tech lead maps the **approved live PRD** onto **this repo as it
+Map the **approved live PRD** onto **this repo as it
 is today**, so the spec is written against facts, not guesses. For every
 PRD id the repo is either **in** (it must build or change something, with
 the code that exists now as evidence) or **out** (with why). Every open item
@@ -31,6 +31,19 @@ not redraft it, do not write the spec.
 
 ## What it grounds on
 
+**With a solution (rc.9, many repos).** When the item has a signed solution at
+meta, this repo is in because the impact map says so: do not re-decide in or
+out from scratch. Ground on the PRD **plus** the solution (the contracts this
+repo provides or consumes) **plus** the signed contract versions it consumes —
+in each provider repo beside this one,
+`../<provider>/contracts/{id}-{contract}/v{version}/contract.md` (its stub beside
+it), on the provider's integration branch.
+If the repo cannot do its part as the solution says, raise it to the solution
+owner (`/correct-course`). A repo the impact put in that turns out to have
+nothing to do ends with outcome `out` (no change): its spec lane closes, and
+closure skips it.
+
+
 The item's kind path decides, never the kind's name: when the **prd gate**
 is on the path (an initiative), ground on the approved PRD (§ Sequence as
 written). When it is not (a bug, an enhancement, a data migration, …),
@@ -42,7 +55,9 @@ with the board marker, and the triage stamp comment (contract
   number,title,body,comments`) instead of a PRD, and writes the snapshot
   **grounding-intake** → `docs/grounding/{id}/intake.md` (§ Intake
   snapshot) instead of `prd.md`; the manifest records `intake_source {repo,
-  issue}` instead of `prd_source`;
+  issue}` instead of `prd_source`. On a local programme (no forge remote) the intake is the local intake
+  file `docs/intake/{id}.md`: read it instead of the issue, and record `intake_source {local:
+  docs/intake/{id}.md}` (the snapshot's `intake` the same);
 - the snapshot mints the requirements: one `REQ-nn` per behaviour the issue
   states, each quoting the issue body it comes from (`unquoted-req`); a
   requirement the issue does not state is a question to its owner, never
@@ -86,6 +101,19 @@ Outputs (contract paths, walk-time, dropped at the spec gate):
 - **grounding-questions** → `docs/grounding/{id}/questions.md` (only when
   there are product or domain items)
 
+## Inputs
+
+| Upstream (contract `steps.ground-prd.consumes`) | Mandatory |
+|---|---|
+| `prd` (`docs/prd/{id}.md`) | yes |
+| `solution` (`docs/solution/{id}.md`) | no |
+| `contract` (`contracts/{id}-{contract}/v{version}/contract.md`) | no |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
+
 ## Sequence (every model, every runtime)
 
 Follow these steps in order. They are not advice.
@@ -111,8 +139,8 @@ Follow these steps in order. They are not advice.
    `prd_source {repo, via, sha, pr}` in the manifest. A PRD that is not
    merged on meta is `ungrounded-prd`; a `docs/prd/{id}.md` inside this
    service tree is `prd-not-from-meta`. Stop on either.
-3. **Read the repo's layout** from `.harness/profile.yaml`: `source_roots`,
-   the tests directories, `adr_dir`, the as-built file if it names one; and
+3. **Read the repo's layout** from `.harness/profile.yaml`: the tests
+   directories, `adr_dir`, the as-built file if it names one; and
    the **programme's repos** from meta's `config/service-catalog*.yaml` (on
    the clone, or through the forge on the integration branch) into `programme_repos`, this
    repo included — the run's ending sends the other ones to `/ground-prd`;
@@ -127,16 +155,13 @@ Follow these steps in order. They are not advice.
    in ids need. For the harness, find the repo's test command and say whether
    it collects `tests/acceptance/`; if not, raise an engineering item.
 6. **Route every open item** with G6: `product`, `domain`, `engineering` or
-   `auto-fix`. Only `product` and `domain` become questions. **Every open
-   question still in the live PRD** (`ids.open_questions`) is confirmed with
-   the PM, whatever its default: a `product` (or `domain`) item that names the
-   `OPQ-*`, its question recommending the PRD's default with pros and cons,
-   `blocks` as the open question says (`unconfirmed-open-question`). List
-   these questions first; the list's length is `{total}` in `Q{n} of
-   {total}`.
+   `auto-fix`. Only `product` and `domain` become questions; the list's
+   length is `{total}` in `Q{n} of {total}`. The signed PRD has no open
+   product question (the prd gate refuses one), so grounding asks only what
+   it finds in this repo.
 7. **Ask Q1 only** (`question-message.md` § Asking) of the product and domain questions. In one turn:
    (a) **write the full body in your reply** as chat text (§ Body: heading
-   `Q{n} of {total} — {title}`, the question, When, the table with every
+   `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
    option's pros and cons, the example, the recommendation and why) — the
    person never sees tool output, only your reply (`body-not-shown`);
    (b) **End your turn** — the person replies in chat with a letter or their own words.
@@ -162,13 +187,13 @@ Follow these steps in order. They are not advice.
 
 ### Read scope
 
-Read only: the approved PRD (meta clone or the merged pull request), this repo's `source_roots`, its
-tests directories, its `docs/specification/` (as-built, ADRs), its
-`.harness/profile.yaml`, `AGENTS.md`, `README.md` and its build manifest
-(`pyproject.toml`, `package.json` or equivalent), and this initiative's own
-`docs/grounding/{id}/`. Never other initiatives' grounding or specs,
-chat or agent transcripts, or the skills repo's `tests/`
-(`borrowed-answer`). Run the validator; do not read its source to learn a
+Read: the approved PRD (meta clone or the merged pull request), the
+programme's service catalog, and **anything in this repo** — its code at any
+depth, tests, `docs/specification/` (as-built, ADRs), configs and build
+manifest — with this initiative's own `docs/grounding/{id}/`. Never another
+item's papers (their grounding, specs, …), `prayog-skills/` beyond this
+skill's package and the shared references, or chat and agent transcripts
+(`.claude/`, `.cursor/`) (`borrowed-answer`). Run the validator; do not read its source to learn a
 format. Declare every file read in the manifest `read` list.
 
 ### Question message
@@ -180,7 +205,7 @@ recommendation and why), then end the
 turn. Q2 and every later question
 carry the same full body as Q1 (table with pros and cons, example,
 recommendation and why); a shorter follow-up is a failed run
-(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`). `raiser` is `tech-lead`. At most 10 questions.
+(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`). `raiser` is this lane's role (contract `lanes.spec.personas`). At most 10 questions.
 
 ## Verdict and next step
 
@@ -192,7 +217,7 @@ same ones.
 | no PRD id is in for this repo | `out` | `out` → stop; this repo writes no spec |
 | a `blocks: true` question has an empty `answer` | `needs-input` | `needs-input` → re-run this skill: it asks the open questions in chat, one per turn (step 8) |
 | an answered item says `changes_prd: true` and the live PRD carries no `{source_stage: grounding, q, repo}` decision for it | `in` | `prd-findings` → the PM runs `/write-prd` revise-live on meta, then re-run this skill |
-| otherwise | `in` | `pass` → `/write-spec` |
+| otherwise | `in` | `pass` |
 
 When the verdict is `needs-input`, also post the unanswered blocking rows on
 the meta PRD pull request as one comment (`body-from` this questions file;
@@ -200,9 +225,10 @@ evidence off-tree).
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: one line saying what this
-run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
-`check.py` printed after `PASS`, **verbatim**. Never improvise the next step.
+Follow `prayog-skills/references/next-step.md`: **one line** (never a
+paragraph) saying what this run produced, then the next steps `check.py`
+printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
+improvise the next step.
 
 ## Manifest
 
@@ -222,18 +248,23 @@ Write these fields on both files. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | ground-prd |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | a contract kind (the triaged kind; it decides PRD or intake grounding) |
 | repo | `owner/name` of **this** service repo |
 | role | tech-lead |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | the GitHub login that ran this skill |
-| actor-type | human or agent (agent: an identity governance lists under `agents`) |
-| model | recorded at run time for an agent; n/a for a person |
+| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 
+0. **Settle every assumption the PRD carried to grounding** (`status: carried`, `confirm_by.stage:
+   grounding`): check it against the code and record the close in the report with its ASM id, or ask it
+   (`kind: assumption`) in `questions.md` (`carried-unsettled`). A refuted one is a product item for the PM.
 1. Write only `docs/grounding/{id}/`. Do not edit the PRD (the snapshot
    is a copy, never a draft), the spec, tests or production code.
 2. Every PRD CAP, REQ and CTR appears in the manifest (`uncovered-id`).

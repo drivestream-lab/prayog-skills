@@ -1,0 +1,52 @@
+{
+ "id": "proxy-confirmed-assumption",
+ "description": "ASM-02 is confirmed against the calendar vendor's sandbox, a proxy, not the room calendar itself.",
+ "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
+ "edits": [
+  {
+   "op": "replace",
+   "old": "| ASM-02 | The room calendar accepts bookings written by the API | none | tech lead, spike before the prd gate | open |",
+   "new": "| ASM-02 | The room calendar accepts bookings written by the API | observed | tech lead, spike before the prd gate | confirmed — against the calendar vendor's sandbox |"
+  },
+  {
+   "op": "manifest-set",
+   "path": [
+    "assumptions",
+    1,
+    "status"
+   ],
+   "value": "confirmed"
+  },
+  {
+   "op": "manifest-set",
+   "path": [
+    "assumptions",
+    1,
+    "status_note"
+   ],
+   "value": "confirmed against the calendar vendor's sandbox"
+  },
+  {
+   "op": "manifest-set",
+   "path": [
+    "assumptions",
+    1,
+    "evidence"
+   ],
+   "value": "observed"
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "R8",
+   "verdict": "FAIL"
+  },
+  {
+   "row": "H1",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "sandbox"
+ ]
+}

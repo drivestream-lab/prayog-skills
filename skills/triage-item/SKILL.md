@@ -14,11 +14,11 @@ disable-model-invocation: true
 ## Job
 
 Record **kind** and **attributes**, then follow that kind's graph in
-`workflow.yaml`. New v3 job (`from: []` in `reports/v3-skill-mapping.yaml`).
+`workflow.yaml`.
 
-Intake lives on the repo that owns the item. **initiative** is PM on
-meta. Daily kinds on a service are **tech-lead** (the SWE who filed a
-bug still runs this skill; the stamp is tech-lead, not a fake PM).
+Intake lives on the repo that owns the item: an **initiative** on meta,
+a daily kind on the service it was filed on. The stamp's role is the
+kind's, from the contract — whoever runs this skill.
 
 ## Inputs
 
@@ -89,7 +89,18 @@ filed on; `/sync-board` adopts it there):
    `no-intake`.
 3. The stamp (§ Stamp) as a comment on the issue.
 
-Then `/sync-board {id}`: the item ticket shows `planned` from triage on.
+The item ticket then shows `planned` from triage on (the board sync the next steps names).
+### Local programme (the repo has no forge remote)
+
+When `git remote` in the repo that holds the item is empty, there is no intake issue to label or comment on —
+never advise provisioning one. Write the **local intake** instead (contract `intake-local`,
+`docs/intake/{id}.md` in that repo): the stamp (§ Stamp) as its frontmatter; `## issue` with `**Title:**`,
+`**Labels:**` (`kind/{kind}`, `attr/{attr}`), the ask as the body, and the board marker; `## triage` with the
+kind, attributes and id and why. Validate it with `python3 prayog-skills/scripts/intake_lint.py
+docs/intake/{id}.md` and fix every finding. The ids in use (`{nnn}`) are read from every programme repo's
+`docs/intake/*.md` markers and local branch names; a daily kind's `{issue}` is the next free number among that
+repo's local intakes. Report "recorded locally". `/commit-workspace` commits it; `/sync-board` has no board.
+
 For **spike**, also write the finding:
 
 - **finding** → `docs/spike/{id}.md`
@@ -128,16 +139,18 @@ stamp comment on the intake issue).
 |---|---|
 | contract-version | 3 |
 | skill | triage-item |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | the recorded kind |
 | repo | the repo that holds this item |
 | role | product-manager on **initiative** (meta). **tech-lead** on daily
 kinds in a service repo (enhancement, bug, chore, spike, …) |
 | lane | ops (from `delivery-contract.yaml` lanes) |
 | act | triage |
-| actor | the GitHub login that ran the triage |
-| actor-type | human or agent (agent: an identity governance lists under `agents`) |
-| model | recorded at run time for an agent; n/a for a person |
+| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 
@@ -147,11 +160,9 @@ kinds in a service repo (enhancement, bug, chore, spike, …) |
    outside it, and never give a second id to an intake issue that has one.
 3. Spike never merges. Do not open a merge gate for a spike.
 4. Do not write a PRD from this skill.
-5. Do not apply v2 labels. v3 only (`kind/*`, `attr/*`, `hold`, and gate
-   labels already on the work).
-6. Do not author REVIEWERS or CODEOWNERS.
-7. Same skill for a person and an agent.
-8. Check the item's `hold` label at the start and again before applying labels; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
+5. Labels: `kind/*`, `attr/*`, `hold`, and gate labels already on the work.
+6. Same skill for a person and an agent.
+7. Check the item's `hold` label at the start and again before applying labels; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
 
 ## How to run
 

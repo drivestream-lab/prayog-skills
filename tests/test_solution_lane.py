@@ -1,0 +1,233 @@
+"""The solution lane: solution and review checks, the solution gate, the contract ledger."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import prayog_manifest as pm  # noqa: E402
+import solution_gate         # noqa: E402
+import solution_lint         # noqa: E402
+import solution_review_lint  # noqa: E402
+
+ID = "INIT-TST-001"
+
+
+def stamp(skill, act):
+    return (f"---\ncontract-version: 3\nskill: {skill}\nskill-version: 3.0.0-rc.9\nkind: initiative\n"
+            f"repo: o/tst-meta\nrole: tech-lead\nlane: solution\nact: {act}\nactor: nikd10x\n"
+            f"actor-type: human\nmodel: n/a\n---\n")
+
+
+def doc(skill, act, m, body=""):
+    return stamp(skill, act) + f"# {skill}\n\n{body}\n## manifest\n\n```json\n" + json.dumps(m) + "\n```\n"
+
+
+def git(r, *a):
+    return subprocess.run(["git", "-C", str(r), *a], check=True, capture_output=True, text=True).stdout.strip()
+
+
+class Lane(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.meta = root / "tst-meta"
+        for name, files in (("tst-api", {"src/items.py": "bus.emit(\"item.bought\")\n"}),
+                            ("tst-web", {"src/b.ts": "fetch('/bought')\n"}),
+                            ("tst-billing", {"src/inv.py": "def invoice(): pass\n"}),
+                            ("tst-meta", {"README.md": "m"})):
+            r = root / name
+            r.mkdir()
+            git(r, "init", "-q", "-b", "develop")
+            for rel, text in files.items():
+                (r / rel).parent.mkdir(parents=True, exist_ok=True)
+                (r / rel).write_text(text)
+            git(r, "add", "-A")
+            git(r, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "seed")
+        api = git(root / "tst-api", "rev-parse", "HEAD")
+        web = git(root / "tst-web", "rev-parse", "HEAD")
+        (self.meta / "config").mkdir()
+        (self.meta / "config" / "service-catalog-tst.yaml").write_text(
+            "services:\n  tst-api: {type: service, providesApis: [tst-items-api]}\n"
+            "  tst-web: {type: service, consumesApis: [tst-items-api]}\n  tst-billing: {type: service, consumesApis: [tst-items-api]}\n")
+        self.impact_rows = [
+            {"repo": "tst-api", "verdict": "in", "why": "REQ-03", "link": "event", "evidence": [
+                {"source": "workspace", "at": f"tst-api@{api}", "path": "src/items.py", "line": 1,
+                 "quote": "bus.emit(\"item.bought\")"}]},
+            {"repo": "tst-web", "verdict": "in", "why": "REQ-03", "link": "call", "evidence": [
+                {"source": "workspace", "at": f"tst-web@{web}", "path": "src/b.ts", "line": 1, "quote": "/bought"}]},
+            {"repo": "tst-billing", "verdict": "out", "why": "invoices", "searched": ["item.bought"]}]
+        self.write_impact()
+        self.decisions = []
+        self.contracts = [{"id": "CTR-01", "api": "tst-items-api", "compatibility": "extension", "rollout": "stub", "type": "api", "provider": "tst-api", "consumers": ["tst-web"],
+                           "version": 2, "breaking": False}]
+        self.claims = [{"contract": "CTR-01", "api": "tst-items-api", "version": 2, "item": ID, "breaking": False}]
+        self.write_solution()
+        self.write_review()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write_impact(self):
+        d = self.meta / "docs" / "impact"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{ID}.md").write_text(doc("map-impact", "author", {
+            "item": ID, "code_access": ["workspace"], "repos": self.impact_rows,
+            "handoff": {"stage": "map-impact", "outcome": "pass"}}))
+
+    def write_solution(self):
+        d = self.meta / "docs" / "solution"
+        d.mkdir(parents=True, exist_ok=True)
+        body = "".join(f"## {s}\n\nx\n\n" for s in ("summary", "context", "contracts", "decisions", "order",
+                                                     "callouts"))
+        (d / f"{ID}.md").write_text(doc("write-solution", "author", {
+            "item": ID, "contracts": self.contracts, "decisions": self.decisions, "order": ["tst-api", "tst-web"],
+            "spikes": [], "handoff": {"stage": "write-solution", "outcome": "pass"}},
+            body))
+        led = self.meta / "docs" / "contracts"
+        led.mkdir(parents=True, exist_ok=True)
+        (led / "ledger.yaml").write_text("claims:\n" + "".join(f"  - {json.dumps(c)}\n" for c in self.claims))
+
+    def write_review(self, outs=None, action="pass"):
+        rows = [{"id": f"D{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 9)]
+        (self.meta / "docs" / "solution" / f"{ID}-review.md").write_text(doc("review-solution", "judge", {
+            "item": ID, "round": 1, "rows": rows,
+            "outs": outs if outs is not None else [{"repo": "tst-billing", "verdict": "agree", "note": "invoices"}],
+            "recommend": {"action": action, "reasons": [{"id": "1", "text": "x", "rows": ["D1"]}]},
+            "handoff": {"stage": "review-solution", "outcome": action,
+                        **({"forge": {"title": f"solution: {ID}", "body-from": f"docs/solution/{ID}.md",
+                                      "comment-from": f"docs/solution/{ID}-review.md",
+                                      "includable": ["docs/impact/", "docs/solution/", "docs/contracts/ledger.yaml"]}}
+                           if action == "pass" else {})}}))
+
+    def codes(self, errs):
+        return [e.split(":")[0] for e in errs if not e.startswith("bad-stamp")]
+
+    def sol(self):
+        return self.meta / "docs" / "solution" / f"{ID}.md"
+
+    def test_a_good_package_passes_the_gate(self):
+        self.assertEqual(self.codes(solution_lint.lint(self.sol())), [])
+        self.assertEqual(self.codes(solution_gate.gate(ID, "initiative", self.meta, "solution")),
+                         ["unasked-consumer"])  # billing: the catalog says it consumes tst-items-api
+
+    def test_a_declared_consumer_must_be_considered(self):
+        self.impact_rows[2] = {"repo": "tst-billing", "verdict": "maybe", "why": "consumes tst-items-api", "q": "Q1", "link": "library",
+                               "evidence": self.impact_rows[1]["evidence"]}
+        self.write_impact()
+        errs = solution_gate.gate(ID, "initiative", self.meta, "solution")
+        self.assertNotIn("unasked-consumer", self.codes(errs))
+
+    def test_two_providers_and_a_missing_claim(self):
+        self.contracts.append(dict(self.contracts[0], provider="tst-web", consumers=["tst-api"], version=3))
+        self.write_solution()
+        codes = self.codes(solution_lint.lint(self.sol()))
+        self.assertIn("two-providers", codes)
+        self.assertIn("missing-claim", codes)
+
+    def test_a_consumer_outside_the_impact_is_refused(self):
+        self.contracts[0]["consumers"] = ["tst-billing"]
+        self.write_solution()
+        self.assertIn("not-impacted", self.codes(solution_lint.lint(self.sol())))
+
+    def test_a_prd_that_passes_prd_lint_traces_its_contracts(self):
+        """The solution reads the contract ids where prd_lint keeps them, so a signed PRD's contracts trace."""
+        import prd_lint
+        src = ROOT / "tests" / "fixtures" / "prd" / "INIT-FX-010.md"
+        self.assertEqual(prd_lint.lint(src), [])
+        ids = [c["id"] for c in pm.prd_contracts(pm.artifact_doc(src))]
+        self.assertTrue(ids)
+        prd = self.meta / "docs" / "prd" / f"{ID}.md"
+        prd.parent.mkdir(parents=True, exist_ok=True)
+        prd.write_text(src.read_text(encoding="utf-8"))
+        self.contracts[0]["id"] = ids[0]
+        self.claims[0]["contract"] = ids[0]
+        self.write_solution()
+        self.assertNotIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
+
+    def test_the_solution_adopts_the_prds_contract_ids(self):
+        prd = self.meta / "docs" / "prd" / f"{ID}.md"
+        prd.parent.mkdir(parents=True, exist_ok=True)
+        prd.write_text('# p\n\n## manifest\n\n```json\n{"ids": {"contracts": [{"id": "CTR-01"}]}}\n```\n')
+        self.assertNotIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
+        self.contracts[0]["id"] = "CTR-03"
+        self.claims[0]["contract"] = "CTR-03"
+        self.write_solution()
+        self.assertIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
+        self.contracts[0]["q"] = "Q1"  # raised to the PRD: the trace gap is on record
+        self.write_solution()
+        self.assertNotIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
+
+    def test_compatibility_rollout_and_decisions_are_stated(self):
+        self.contracts[0]["breaking"] = True  # breaking, yet called an extension
+        self.decisions = [{"id": "SLD-01", "question": "event or call?", "drivers": ["REQ-04"],
+                           "options": [{"name": "event"}], "chosen": "event", "consequences": "x"}]
+        self.write_solution()
+        self.assertEqual(sorted({c for c in self.codes(solution_lint.lint(self.sol()))
+                                 if c in ("bad-contract", "bad-decision")}), ["bad-contract", "bad-decision"])
+        self.contracts[0].update(breaking=False)
+        self.decisions[0]["options"].append({"name": "call"})
+        self.write_solution()
+        self.assertFalse({"bad-contract", "bad-decision"} & set(self.codes(solution_lint.lint(self.sol()))))
+
+    def test_the_ledger_refuses_a_version_another_item_holds(self):
+        self.claims.append({"contract": "CTR-04", "api": "tst-items-api", "version": 2, "item": "INIT-TST-002", "breaking": True})
+        self.write_solution()
+        self.assertIn("ledger-conflict", self.codes(solution_gate.gate(ID, "initiative", self.meta, "solution")))
+
+    def test_every_out_is_challenged(self):
+        self.write_review(outs=[])
+        rev = self.meta / "docs" / "solution" / f"{ID}-review.md"
+        self.assertIn("unchallenged-out", self.codes(solution_review_lint.lint(rev)))
+
+    def test_a_disagreed_out_sends_it_back_to_impact(self):
+        self.write_review(outs=[{"repo": "tst-billing", "verdict": "disagree", "note": "it consumes ctr-01"}])
+        rev = self.meta / "docs" / "solution" / f"{ID}-review.md"
+        self.assertIn("wrong-next-step", self.codes(solution_review_lint.lint(rev)))
+        self.write_review(outs=[{"repo": "tst-billing", "verdict": "disagree", "note": "x"}], action="impact")
+        self.assertEqual(self.codes(solution_review_lint.lint(rev)), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class SpecLaneReads(unittest.TestCase):
+    def test_the_spec_lane_may_read_what_it_is_told_to_ground_on(self):
+        import prayog_manifest as pm
+        reads = ["../tst-meta/docs/solution/INIT-TST-001.md", "../tst-meta/docs/contracts/ledger.yaml",
+                 "contracts/INIT-TST-001-CTR-01/v1/contract.md", "../tst-api/contracts/CTR-02/v1/openapi.yaml"]
+        self.assertEqual(pm.read_scope(reads, pm.DESIGN_READS, "INIT-TST-001"), [])
+
+
+class RepoLayout(unittest.TestCase):
+    def test_the_layout_is_the_stacks_and_names_no_source_roots(self):
+        """Code is read anywhere in the repo (pm.read_scope): no stack names where a repo keeps its code."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / ".harness").mkdir()
+            (Path(d) / ".harness" / "profile.yaml").write_text("profile: python-backend\n")
+            got = pm.layout(Path(d))
+            self.assertIn("adr_dir", got)
+            self.assertNotIn("source_roots", got)
+
+    def test_a_repos_own_code_is_readable_at_any_depth_but_not_another_items_papers(self):
+        self.assertEqual(pm.read_scope(["notify/mail.py", "app/orders/[id]/page.tsx", "docs/grounding/INIT-TST-001/prd.md"],
+                                       [], "INIT-TST-001", repo_wide=True), [])
+        for r in ("docs/spec/INIT-TST-002/spec.md", "prayog-skills/scripts/check.py", ".claude/projects/x.jsonl"):
+            self.assertTrue(pm.read_scope([r], [], "INIT-TST-001", repo_wide=True), r)
+
+
+class PrdFromSpecReview(unittest.TestCase):
+    def test_a_spec_review_decision_names_its_row_and_repo(self):
+        import prd_lint
+        import inspect
+        src = inspect.getsource(prd_lint)
+        self.assertIn('src == "spec-review"', src)
+        import prayog_manifest as pm
+        self.assertIn("spec-review", pm.source_stages())
+        self.assertEqual(pm.read_scope(["../x-web/docs/spec/INIT-TST-001/review.md"], prd_lint.READ_SCOPE,
+                                       "INIT-TST-001"), [])

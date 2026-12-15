@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 > **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
 
-Human-walker equivalent of Gateflow `ForgeClient` **commit workspace**
+Commits the workspace papers a step produced
 (`forge.action` / pin field: `commit_workspace`).
 
 ## NON-NEGOTIABLE
@@ -55,7 +55,11 @@ Human-walker equivalent of Gateflow `ForgeClient` **commit workspace**
    else the content stage's contract artifact paths. Never the rest of
    the dirty tree.
 3. `git add` only those paths (plus `git add -u` of the step's drops, NON-NEGOTIABLE 9). Publish to the bound head when policy
-   allows. Leave every other local file unstaged.
+   allows. Leave every other local file unstaged. A repo with no remote (a local programme): commit on the
+   bound head all the same — the work branch `{kind}/{id}` (contract `branches.work`), created from the
+   integration branch when it does not exist yet — **never on the integration branch** (papers reach it only
+   through a gate; `on-integration`); report `Published: no — committed locally`; never call a commit a
+   publish.
 4. Report the result and emit `handoff:` for this forge step using
    [references/output-template.md](references/output-template.md) —
    `artifact.path` is `null` (this skill has no workspace artifact, including
@@ -67,4 +71,7 @@ Human-walker equivalent of Gateflow `ForgeClient` **commit workspace**
    in chat — never a handoff block.
 2. Not a graph node: it carries out the pin of the step that names it
    (`forge.action` or `forge.commit_workspace`); the programme continues on
-   that step's outcome — the `Next:` line the content skill printed.
+   that step's outcome.
+3. End with the item's next steps, now that the papers are committed: run
+   `python3 prayog-skills/scripts/frontier.py {id}` and copy its lines verbatim
+   (`prayog-skills/references/next-step.md`). Never summarise them in prose.

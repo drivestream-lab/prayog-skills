@@ -7,6 +7,374 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.0.0-rc.9] — 2026-12-15
+
+Pre-release for v3 programmes only (sdd-delivery/v3). Programmes on v2 stay on
+v0.5.x. Paired with launchpad v0.5.40-rc.9; needs `channel: pre-release`.
+`main` and the Latest release are unchanged.
+
+rc.9 adds the solution, contract and plan lanes (many repos, coordinated), the graph v2
+engine, the frontier and NEXT box, session stamps, and the PM lane's quality bar,
+proven in agent and human walks of the sapota playground.
+
+### Fixed — PRD quality from walks 5a–5c
+
+- **Each identity field has one purpose (walk 5c).** `on-behalf-of` is only the stamp's person, whose session an
+  agent works in. The role an owner answers for is now `declared-by` on the answer and `declared_by` in a review
+  entry (was `on-behalf-of` / `on_behalf_of`), the same name the PRD already uses. Who checks a fact is the
+  assumption's `confirm_by.who`; a question's `asked-to` is its copy, and `asked-to-mismatch` (readiness_lint)
+  refuses another name. The owner who will bring an answer later answers in person (`answered-by: owner`) with the
+  close `open`; it waits in the decision packet like an acting answer, and `acting` again means only someone
+  standing in for the owner.
+- **A readiness round asks up to 15 questions (was 10; walk 5c, E1).** A first round of a real PRD (12 open
+  questions and 13 assumptions in walk 5c) hit the 10-question cap and spent the loop's one extension in round 1.
+  `nodes.run-readiness.loop.max-questions` is 15 for now; the escalation at the cap is unchanged.
+- **An accepted risk is a bet only real use settles (walk 5c, G1b).** Readiness offered "accepted risk, the log is
+  read before the PRD gate" for the operations lead's desk log, which is a checkable fact relabelled as a risk.
+  `checkable-accepted` refuses it twice: `questions_lint` on record, when a question `asked-to:` someone offers an
+  accepted-risk close; and `prd_lint` on the paper, unless the assumption names `confirm_by.stage: release` (new
+  `confirm_stage`) and `shown_false_by`. The PM brings a checkable fact's answer, or the question waits `open` in the
+  decision packet for `/resolve-decisions`.
+  `question-message.md` no longer calls accepted-risk "the last option" for a checkable fact. The planted eval
+  `checkable-fact-as-risk` is now a lint test.
+- **The PM brings every outside party's answer; nothing is carried "as a planned check before signing" (walk 5b,
+  G1).** `carried-to-outside-party` (prd_lint) refuses a carried assumption whose `confirm_by.who` is not a
+  delivery role (the core roles but the PM's own). Legal's, security's or operations' answer is declared on their
+  behalf (`evidence: declared`, `declared_by`). When the PM does not have it yet in readiness, the recommended
+  close is recorded `acting`, waits in the decision packet, and the PM brings it at `/resolve-decisions`;
+  promote waits (`owner-decides`).
+- **A refuted kill assumption with its replacement decided revises instead of reshaping (walk 5b, R4).** A
+  `scope-change` or `shape` answer carrying `replaces: ASM-nn` decides the new shape inside the same job in the
+  round, so `/run-readiness` sends the candidate to `/write-prd` revise, not back to `/write-outline`. Without one,
+  refuted still reshapes. `bad-replaces` refuses a `budget` answer that replaces, and a `replaces` naming an
+  assumption that is not a refuted kill assumption.
+- **A reshape records each readiness answer once (walk 5b, R15).** `/write-outline` on a reshape reads this item's
+  `docs/readiness/{id}/questions.md` and carries each answered question with `carried_from: "readiness Q<n>"`;
+  `/write-prd` copies it onto the decision, and `/run-readiness` counts the answer as recorded instead of sending the
+  candidate back to record it again. `bad-carried-from` refuses one that names no answered readiness question.
+- **Programme YAML with an apostrophe reads without PyYAML.** The stdlib reader (`miniyaml`) opened a quote at any
+  `'`, so a one-line catalogue entry like `description: Rides API; a ride's lifecycle` crashed the next-steps
+  script (seen on develop once the PRD papers are there, in a Python without PyYAML). A quote now opens only where a
+  scalar starts; `''` and `\"` escapes stay inside their quotes, and a flow-map entry with no `:` is a key with a
+  null value, as in YAML. The reader matches PyYAML on every programme YAML file in the lab.
+- **Folds are checked against the candidate promote copies.** When the PM promotes an earlier candidate (over a
+  refused rival, or over a rival that also passed), readiness checks each fold's targets, and which answers still
+  need a fold, against that candidate instead of the latest one. Walk 5b's judge had to drop six targets and mislabel
+  two new ids to pass.
+- **An open question answered in place keeps its place in the round.** `ask.py` keeps the open entry's `i of k`
+  instead of renumbering it, which used to refuse an answer given while later entries were still open (walk 5b).
+- **A refused rival is closed, not revised; the red team is still never skipped.** When the red team's rival
+  is judged and fails while an earlier candidate passed, readiness asks the promote question with "revise the
+  rival" as an option. Choosing the earlier candidate promotes it as it is; the owner's later answers fold at
+  promote, as any fold does. The refusal is recorded in the owner's words (`promote_decision.rival {n, why}`,
+  `rival-refusal-unrecorded`), and promote copies it onto the live PRD (`promote-mismatch`). Promote still
+  needs a judged rival or the owner's skip (`unred-teamed-prd`, `missing-candidate`, `rival-required`).
+  Walk 5 had to rewrite the refused rival into the earlier candidate's shape, which cost its last round.
+- **A gate review's `edit` column survives `ask.py`.** `ask.py` reads the chat options table by its header row,
+  so a review question's `Edit` column is persisted as an `edit` column in the packet instead of being folded
+  into cons. Before, no review written by the packet's only writer could pass `bad-review-entry`, and no PRD
+  reached its gate (walk 5).
+- **Next steps name every step to a signed gate, and the gate check leaves signing to `/sign-gate`.**
+  Before a gate an `open_pr` action leads to, the next steps show `/open-pr <id>` (a ready pull request from
+  the gate's head branch into its base) until one is open — a repo with no remote has none — and the gate
+  waits for it; the gate is then `/sign-gate <gate> <id>`, signed by its decider team. For the prd gate the
+  pull request opens after the owner's review. A plain `check.py <gate>` prints its facts (PASS, refusals,
+  `drop:` paths) and no signing procedure — `/sign-gate` § Drop, then sign owns it; the `--ref` re-check at
+  the drop's head still prints where to sign. "Pending in the lane" comes from the contract: the lane's
+  steps through its gate, with promote, the gate's review and the pull request. Any uncommitted paper of
+  the item is "Commit first", named by the step that wrote it (a packet left untracked after
+  `/resolve-decisions` included). The loop line stays until the author hands the paper on (a pass that drafts
+  the rival is still the loop), and "Done" keeps the pair with its rounds so far. A judge runs "in a new chat
+  or a sub-agent given only the files". Reasons read as whole words with the rule code and count in brackets,
+  never cut mid-word. The advisory outline gate is offered only right after the outline. Every skill's end of
+  run says one line (never a paragraph), then the next steps verbatim.
+- **The ux lane opens its own pull request.** `review-ux` passes to `ux-pr-action` (open_pr, `ux/revised`),
+  which leads to the ux gate, as every other lane gate; the lane's review is the artifact `ux-review`
+  (`docs/ux/{id}/review.md`, dropped at the ux gate). Provisioned, like the rest of the ux lane.
+- **Next steps are told from the lane of the next step.** The header names the lane; a loop line shows only
+  while the loop is live (`/write-prd ↔ /run-readiness, round N of cap`); "Commit first" names the step that
+  changed the papers (the owner's answers in the packet: `/resolve-decisions`) and every uncommitted paper;
+  "Pending in the <lane> lane" lists the lane's steps through its gate; "Done in the <lane> lane" lists what is
+  done there, a finished loop as one pair with its rounds, and the owner's review once the PRD records it. When a
+  lane has just opened, one line closes the lane before it. The "Waiting: N more steps" count is gone (`--full`
+  still lists every waiting step), and an advisory gate whose paper was dropped is no longer offered.
+- **A one-person team may sign its own gate, when the programme says so.** Governance `gate_self_sign` (off by
+  default) lets a gate's decider sign papers they authored; `attest.py` writes `self-signed: true` on the
+  attestation and the receipt accepts it. Launchpad must write the key into policy.json.
+- **The owner reviews the promoted PRD before the prd gate (gap closure).** After promote, the next step is
+  `/resolve-decisions`, a human skill the owner runs in person, every time. `prd_review.py` sweeps the live PRD:
+  a con of the chosen promote option the PRD does not carry (`unowned-con`), a promote reason that is an option
+  letter (`reason-not-given`), a rival's bet that is not an assumption (`rival-bet-missing`), a closed assumption
+  about an item the shape dropped (`moot-assumption`), whether the guardrail fits the shape (`guardrail-fit`),
+  and the gate refusals later lanes rely on. Each is an ask-format entry in the decision packet with an edit per
+  option; the skill applies the answered edits to the PRD (never a root) and records the review in the PRD's
+  manifest (`review`), so the record outlives the drop. The prd gate refuses without it (`review-unresolved`);
+  the packet check refuses a gap never asked (`unreviewed-gap`), an option with no edit (`bad-review-entry`) and
+  a resolved review the PRD does not record (`review-unrecorded`). The owner may answer on a role's behalf
+  (`on-behalf-of`); a declared fact is evidence (`evidence: declared`, `declared_by`); `legal` joins the
+  optional roles; a role the registry lacks is a warning (`unknown-role`), never a refusal. A planted eval
+  (`evals/planted/review`) scores the review from its packet.
+- **A rival carries what is settled; readiness never asks it twice.** A rival does the same job: `/write-prd`
+  carries every assumption an earlier candidate closed and every readiness decision (`q`), and names in `reopens`
+  `[{ref, why}]` — by id (`ASM-nn`, `PDC-nn`), never a question label — only what its shape changes and replaces —
+  dropping an item never reopens the decision on the rest (`uncarried-answer`, `bad-reopen`). `/run-readiness` asks a rival only what it
+  reopens and what its shape newly raises (`re-asked`).
+- **Next steps follow readiness's recommendation when it passes.** A lone ready candidate recommends the red
+  team's rival: the next step is `/write-prd` drafting candidate n (with the rival's shape), never promote; once
+  candidate n exists, readiness judges it.
+- **A local programme commits on the work branch too.** `/commit-workspace` with no remote commits on the bound
+  head, the work branch `{kind}/{id}` (created from the integration branch when missing), never on the integration
+  branch; `check.py` warns `on-integration` when a walk paper is written there, and the commit line names the
+  work branch.
+- **A local programme has a designed intake.** When the repo has no forge remote, `/triage-item` writes the
+  intake issue as a file — contract `intake-local`, `docs/intake/{id}.md`: title, labels, body with the board
+  marker, and the triage stamp — checked by `intake_lint.py` (`has-remote`, `unmarked-intake`,
+  `unlabelled-intake`, …); every kind's triage step produces it, so `/commit-workspace` commits it and the walk
+  reads the item's kind from it. `/sync-board` is a no-op there; `/ground-prd` grounds a daily kind on it
+  (`intake_source {local}`). Nothing changes on a forge.
+- **A close needs a check, and the PRD is not its own evidence.** A confirmed or refuted assumption has
+  `evidence: observed` (`unevidenced-close`), and an answer that cites only the candidate itself in `checked-by:`
+  is refused (`unchecked-close`) — deciding without a check is overridden. `/write-prd` self-checks that each
+  negative path names a requirement with that path's trigger; readiness reasons never cite answers awaiting a fold.
+- **Readiness brings the PRD to clarity.** Every round asks every open assumption up to its question cap
+  (`unasked-unknown`): kill assumptions first, then those a decision rests on, then the rest (low-stakes ones in one
+  question). A confirmed or refuted close names who checked it and the source (`checked-by:`, `unchecked-close`);
+  deciding without a check is overridden or accepted-risk. A fact only the code settles is carried to grounding
+  (tech lead), where `/ground-prd` checks it; `/write-prd` names that checker when it drafts.
+- **Assumptions by when their truth can be known.** A fact knowable now is checked by whoever can check it; a
+  feasibility fact a later lane checks may be **`carried`** (a new status: `confirm_by.stage` in `carry_stage` —
+  spike, grounding, spec — with `who`, `if_false` and a callout; `carried-without-plan`), and `/ground-prd` and
+  `/write-spec` must settle what was carried to them (`carried-unsettled`); a market bet is `accepted-risk` tied to
+  the kill threshold; low-stakes ones are accepted together before promote.
+- **Readiness asks kill assumptions in the round, not at promote** (`unasked-kill-assumption`, R8). An open
+  assumption that kills the shape is asked with the blocking open questions; an answer that refutes it reshapes at
+  once, a confirmed or accepted one is a fold (`closes: [ASM-nn]`). A fact the code, catalogue or a contract can
+  settle is asked of whoever can check it. One a spike confirms keeps its planned check; non-kill assumptions are
+  still closed before promote.
+- **Readiness closes plain answers in the round; only reshaping answers loop.** An answer to a root kind
+  (`decision_packet.roots`: scope-change, budget, shape) still sends the candidate back to `/write-prd` revise.
+  Every other answer is a **fold** in the report (`folds`: question, option, exact change, target ids, new ids,
+  open questions closed); its rows are scored as settled and the candidate moves on (rival or promote). The
+  recap sentence after each answer is the fold, so the person sees the change as they answer. The judge's own
+  check refuses a bad or missing fold in the same run (`bad-fold`, `fold-missing`); promote applies the folds as
+  recorded and `prd_lint` refuses a live PRD that did not (`fold-unapplied`, back to the author).
+- **Readiness asks the PM's blocking open questions in the round** (`unasked-open-question`, R9). A row never
+  passes on a blocking open question's default, and the question is not left for promote: an owner answer settles
+  it, an `acting` answer goes to the decision packet. Only non-blocking defaults wait for the promote question.
+- **`message-link` in prd_lint:** a message that requirement rows show must name one of them. A stale link left by
+  a revision that split or renumbered requirements is caught by the author's own check, not by a judge round.
+- **Next steps are plain, informative lines, not a box.** A person and an agent read the same output in any
+  runtime: where a review loop stands (round of cap, decision packet status); "Commit first" for a written step
+  whose check passed (it is finished, never re-listed as the step to run); the next step as an exact command with
+  the item id, the repo, who runs it, and why (a revise names what the last round found); optional (advisory) gates
+  after the required step; what waits behind; what is done. `/commit-workspace` reports "committed locally" when
+  the repo has no remote (never "published") and ends with the item's next steps.
+- **R12 is "whole product considered", not "add surface".** The row used to PASS only with a journey, actor,
+  negative or adjacent surface the brief and outline never named. Together with R18 (discovered surface is never
+  absorbed), that forced a scope question on every full candidate and rewarded invention. Now each surface the
+  shape plainly meets (its actors, negative paths, neighbouring products, and what exists when it lands) is
+  covered, out (Won't or Later, with why) or discovered; new surface is R18's, never an R12 pass. `/write-prd`
+  says to consider the whole product, not add to it. Planted eval `surface-silent` (R12); the planted base now
+  says what happens to requests already in the desk inbox.
+- **PM support skill `strategy-red-team`** (curated wrapper of phuryn/pm-skills v2.3.0, MIT; `lanes.pm.support`).
+  `/run-readiness` runs it at the red-team step when the programme mounts it, by name, never by path. The
+  grilling compose path and the vshrinath/virtual-product-factory reference are removed (no LICENSE file at the
+  pin). `prove_community.py` refuses a lane support skill that is not an active registry entry.
+- Borrowed ideas, credited: the red team attacks the strongest form of each claim and says what holds, ranked by
+  impact × likelihood × cheapness to test (phuryn/pm-skills `strategy-red-team`, MIT); the decision packet ranks
+  by impact × uncertainty after its roots (github/spec-kit `clarify`, MIT); look a fact up before asking, only
+  decisions go to a person (mattpocock/skills `grilling`, MIT).
+
+### Fixed — one way to ask, one stamp, the PM lane for initiatives only (rc.9)
+
+- **The documented question parses (#185).** `references/question-message.md`
+  § Body is the only example of a question. Its template lines hold nothing
+  except the template, so the filled body records through `ask.py record`
+  (`tests/test_ask.py`). A skill's log block is labelled as what `ask.py`
+  writes, never something to type. The `questions_lint.py` header describes
+  the options table it actually parses.
+- **No picker on any runtime, tested on each.** `tests/fixtures/traces/` has
+  one chat transcript and one picker transcript for Cursor (`AskQuestion`)
+  and one of each for Claude Code (`AskUserQuestion`). The chat transcripts
+  pass, and each picker transcript fails with `picker-call`.
+- **One command for scripts.** `references/next-step.md` § Scripts. When
+  `prayog-skills/scripts/` is missing, the skill stops with the line that
+  `check.py` prints for a missing validator. That line now names the next
+  step: `launchpad apply-harness`, then run the step again.
+- **`wrong-kind` (prd_lint).** A PRD whose stamp kind has no write-prd on
+  its `kind_graphs` path is refused. The PM lane is the initiative's path
+  only: triage routes an enhancement that changes what users see to
+  `/ground-prd`.
+- **Readiness is a second pass by the same role.** The pm lane has one
+  persona, so the run-readiness skill, the contract's lane comment and the
+  guide now say so. The planted evals are the independent check.
+- **Stamp kind.** Every PM skill stamps the item's kind as triage recorded
+  it. The guard against walk-specific wording now catches "on this walk",
+  and the outline's manifest-honesty pointer names H1. The PRD schema's
+  examples use `{id}`.
+- VERSION is now 3.0.0-rc.9.
+
+### Changed — N/A comes from the shape
+
+- **No durable entity.** `lifecycle: {entity: null, why}` makes the
+  lifecycle and the `STA` states N/A: there are no stages and no states
+  (`state-without-entity` in outline_lint and prd_lint).
+- **No human-facing actor.** `user_facing: false` makes `messages` empty
+  and R16 N/A (`message-without-user`). A system actor's journey is its
+  inputs and outputs, scored under R14 and R4.
+- **`na-scored-fail` (readiness_lint).** Refuses a row the shape makes N/A
+  when it is scored PASS or FAIL instead of N/A.
+
+### Changed — the outline prices the budget before choosing a shape; one heading set
+
+- **Outline order.**
+  - Round 1: the evidence, why now, and the candidate shapes, each with the
+    repos it touches (listed, not chosen). Then the budget, priced from those
+    shapes, and the scope.
+  - Round 2: the shape choice (C1, C3), within the budget, with actors and
+    adjacent PRDs.
+  - Round 3: states and lifecycle (C8, C9), then kill, success and guardrail.
+  - C10 is rewritten to recommend a budget, not a shape.
+- **New outline_lint codes.** `unpriced-shape`: every shape names
+  `shapes[].repos` (`[]` only for a no-build shape). `shape-over-budget`: the
+  chosen shape touches more repos than the budget without a `budget-raised`
+  fit. All outline fixtures were converted (`repos` added to each shape) and
+  keep identical finding codes, checked before and after against the
+  previous commit.
+- **One heading set.** outline_lint accepts the canonical heading or its
+  alias: `job`/`problem`, `actors`/`users` and `non-goals`/`out-of-scope`
+  (`missing-section: actors (or its alias users)`). This is a relaxation:
+  both names are no longer demanded. The manifest is the checked copy, and
+  prose cites ids. No field is required in both prose and manifest
+  (prompt-architecture, write-outline for scope and states, write-prd).
+
+### Changed — carry what the outline decided; say what happens next
+
+- **Carried, not re-judged** (checks rule 8). Rows R1, R8, R15, R17 and R18
+  pass on what the outline settled when the candidate cites the outline
+  decision and its words still match. They fail when that decision was
+  dropped or changed. Readiness opens a question only for a fact that no
+  answered outline question settled.
+- **C12 can be settled by the brief.** This applies when the brief names
+  every in, out and later item and the job fits (`scope.settled_by: brief`,
+  `fit: fits`).
+- **C10 is not asked for a single-repo catalogue.** When the service
+  catalogue names one repo, the budget is 1 repo and 1 wave, with
+  `settled_by: catalogue` (outline_lint and prd_lint).
+  `catalog_services` moved into `prayog_manifest` (impact_lint uses it).
+- **R16 asks for the situation and the next action.** Every `MSG` says what
+  happened and what the person can do next. Exact words are optional. On a
+  candidate, a message nobody settled waits on a blocking `user-visible`
+  `OPQ`; prd_lint refuses a non-blocking one with `unsettled-message`.
+  "Exact notice text" is no longer listed as spec HOW.
+
+### Changed — one cap, the contract's
+
+- **The question cap is in the contract.** The run-readiness loop gains
+  `max-questions: 10`, next to `max-rounds`. readiness_lint refuses a round
+  that asks more than the cap with `over-question-cap`. Escalation, promote
+  and red-team-skip questions do not count toward it.
+- **At either cap, the escalation recommends the cut.** That recommendation
+  is accept with the scope cut to what is ready; extend and upstream
+  (reshape) remain the other options.
+- **Skills cite the lock** for the question cap, `n-max` and `nfr_areas`
+  instead of restating the numbers.
+- **One scope freeze.** The scope is the outline's. Readiness's "freeze after
+  round 1" is gone; its handling of discovered surface (cut, later or
+  bring-in) stays.
+- **Removed `rounds-not-shrinking`** (readiness_lint, along with its fixture
+  and CLI case). A per-round ceiling replaces the round-over-round
+  comparison: a round could shrink and still ask too much, or grow because
+  the PM answered with new surface.
+
+### Added — agents run the PM lane; the PM decides once, in a decision packet
+
+- **Owner items wait on a typed question.** A PRD item whose decision is the
+  owner's may wait on an `OPQ` typed with that decision `kind`
+  (`open_question`, `bad-pending`); `/write-prd` still asks nothing.
+- **Decision packet** (contract `decision_packet`: `cap: 5`, `roots:
+  [scope-change, budget, shape]`, `send_backs: 2`; artifact `decision-packet`
+  `docs/readiness/{id}/decisions.md`, the prd gate's `packet`). Owner
+  decisions answered for the PM (`answered-by: acting` or `policy`) stand
+  provisionally; at promote or the round cap readiness writes them into one
+  packet — roots first, each entry with `from` and `provisional` — and
+  recommends **`owner-decides`** (outcome `needs-input`). Header `status`
+  (`packet_status`: awaiting-owner / sent-back / resolved), `cycle`,
+  `checked-at`; `ask.py` keeps it in step. New codes: `bad-packet-header`,
+  `packet-status-drift`, `bad-packet-entry`, `not-owner-answer`,
+  `batched-owner-decision`, `roots-not-first`, `packet-over-cap`,
+  `send-back-limit`, `owner-decisions-unpacked`, `owner-decisions-unresolved`.
+- **`/resolve-decisions`** (pm lane, act `decide`): the PM, in person, one
+  entry per turn — confirm, change, or send back; defaults may be accepted
+  together; facts re-checked when a repo moved since `checked-at`. The
+  frontier shows it runnable (`owner`: the kinds' owner) while the packet
+  awaits its owner.
+- **Readiness routes the owner's answers**: a changed answer is folded by
+  `/write-prd` revise as a `source_stage: owner` decision (`replaced_by` on
+  the provisional one); a changed root → `reshape`; a changed promote is the
+  owner's (`promote_decision.owner_q`).
+- **The prd gate** refuses until the packet is resolved and every owner
+  decision answered for the PM has the PM's answer in it
+  (`owner-decisions-unresolved`); nothing answered for the PM, no packet,
+  passes as before.
+- **Outline questions** record `answered_by` (`owner` or `acting`; `policy`
+  is `unrecorded-policy`). `question-message.md` § Who answers: a reply that
+  says `Answered by: acting` is recorded so, never as the owner's.
+- Eval plant `owner-decision-by-policy` (spec `overlay` support in
+  `planted.py`).
+
+### Changed — the PM lane writes PRDs to a benchmarked quality bar
+
+- **Outline (`/write-outline`)**: four new challenge checks — C8 domain
+  states, C9 lifecycle (create, change, retire, dependency lost), C10 budget
+  (repos and waves), C11 problem evidence and today's workaround. C2 (no
+  trigger is the PM's call), C6 (the kill names the shape's wrong behaviour)
+  and C7 (a guardrail) are tightened. Checks run in three rounds: problem
+  truth, shape, outcome. A check the brief settles is quoted, not asked.
+- **What a recommendation rests on**: every question carries `rests-on`
+  (`<fact> [observed: <where>]; <fact> [assumed]`); an assumed fact is carried
+  into the outline's assumptions and on into the PRD as an `ASM`.
+- **PRD (`/write-prd`)**: new sections `states` (`STA`) and `messages`
+  (`MSG`); budget in `constraints`, guardrail in `success-measure`, the
+  problem's evidence in `job`. The skill asks nothing: an unsettled product
+  fact becomes an `OPQ` readiness asks. New lint codes `missing-budget`,
+  `missing-guardrail`, `problem-lost`, `undecided-state`, `undecided-stage`,
+  `outline-assumption-lost`.
+- **Readiness (`/run-readiness`)**: new rows R16 (user-facing detail) and R17
+  (states and lifecycle); R1, R8 (a proxy never confirms), R14, R15, V1, V6
+  (rivals judged within the budget) and H1 (`state_checks`) are tightened.
+- **Scope discipline** (from the ride-allocation walk: the outline took on the
+  whole problem space and readiness never converged):
+  - *Outline*: C12 scope and phases, asked in round 1 after the budget — the
+    intent, in-scope items (`SCP-{nn}`), out of scope and later with why, and
+    a fit test against the budget (`fits` / `phased` / `budget-raised`, decision
+    kind `scope-change`). A phased fit recommends a standalone first phase;
+    the chosen shape, states and lifecycle stages cite an `SCP`. Lint
+    `missing-scope`, `out-of-scope-item`, `budget-grown-unasked`.
+  - *PRD*: one phase per PRD; `non-goals` splits into Won't and Later;
+    discovered surface is named with its cost and put to the PM as cut / later
+    / bring-in (contract `scope_choice`), never absorbed. Lint `missing-scope`,
+    `scope-lost`, `scope-grew`, `in-scope-only`,
+    `repos-beyond-budget-without-bring-in`, `undecided-scope`.
+  - *Readiness*: row R18 (scope fit); scope frozen after round 1; one-way doors
+    block, two-way doors become an `OPQ` default; each round asks fewer
+    questions or escalates (`rounds-not-shrinking`); the circuit breaker
+    recommends cutting to what is ready; a large item (3+ repos, more than one
+    wave, an unobserved kill assumption, scope brought in) cannot skip the
+    rival, which fits a smaller budget (`rival-required`, `rival-over-budget`).
+  - *Checkable facts*: an assumption question on a fact nobody checked names
+    who checks it (`asked-to`) and offers confirmed and refuted
+    (`no-confirm-option`, `unrouted-check`); R8 fails a checkable fact closed as
+    accepted-risk.
+  - *Question log*: options are persisted as a table (`| **A** | text | pros |
+    cons |`, plus `closes` on an assumption question), not nested lists.
+  - *Planted evals*: `scope-absorbed` (R18) and `checkable-fact-as-risk` (R8).
+- **Product-free prompts**: examples are placeholders; the walk-3 scenario
+  was removed from eleven prompts and its nouns added to the guard.
+- **Planted evals**: a fuller base (a self-service booking candidate with
+  states, lifecycle, messages and budget), ten new judge-only defects and a
+  clean control that a fair judge hands over.
+
 ## [3.0.0-rc.8] — 2026-12-09
 
 Pre-release for v3 programmes only (sdd-delivery/v3). Programmes on v2 stay on

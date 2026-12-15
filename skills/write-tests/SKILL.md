@@ -16,7 +16,7 @@ disable-model-invocation: true
 
 ## Job
 
-The quality engineer decides **what is tested** before anything is built,
+Decide **what is tested** before anything is built,
 so the builder cannot grade its own work. The output is **test cases, not
 test code**: each case states, at the service's **boundary**, what is given,
 what happens, and what must be observed there — whatever kind of interface
@@ -30,6 +30,17 @@ that matches it.
 Output (contract path, walk-time, dropped at the last wave):
 
 - **test-cases** → `docs/spec/{id}/test-cases.md`
+
+## Inputs
+
+| Upstream (contract `steps.write-tests.consumes`) | Mandatory |
+|---|---|
+| `spec` (`docs/spec/{id}/spec.md`) | yes |
+
+Record each upstream you read in the manifest's `sources`, pinned to the commit
+you read it at, and whatever was not as it should be (not signed yet, changed
+since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
+a missing mandatory upstream stops the run.
 
 ## Sequence (every model, every runtime)
 
@@ -67,9 +78,10 @@ file read in the manifest `read` list.
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: one line saying what this
-run produced, then the `Next:` (and any `Also:` / `Notes:`) lines that
-`check.py` printed after `PASS`, **verbatim**. Never improvise the next step.
+Follow `prayog-skills/references/next-step.md`: **one line** (never a
+paragraph) saying what this run produced, then the next steps `check.py`
+printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
+improvise the next step.
 
 ## Manifest
 
@@ -87,7 +99,7 @@ manifest is one fenced `json` block:
      "then": "<what must be observed at the boundary>"}
   ],
   "not_covered": [{"id": "<AT or TASK id>", "why": "<why no case can prove it here>"}],
-  "handoff": {"stage": "write-tests", "outcome": "pass", "next": "review-spec"}
+  "handoff": {"stage": "write-tests", "outcome": "pass"}
 }
 ```
 
@@ -107,15 +119,17 @@ Write these fields on `test-cases.md`. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | write-tests |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | quality-engineer |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | act | author |
-| actor | the GitHub login that ran this skill |
-| actor-type | human or agent (agent: an identity governance lists under `agents`) |
-| model | recorded at run time for an agent; n/a for a person |
+| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

@@ -2,7 +2,7 @@
 name: review-learnings
 description: >-
   Cluster docs/records/{id}/learnings.yaml by skill and skill-version.
-  Use on Friday or before a skill PR. Helper; no Mandate.
+  Use on Friday or before a skill PR.
   Does not grade; humans already graded via human-artifact.
 disable-model-invocation: true
 ---
@@ -14,8 +14,10 @@ disable-model-invocation: true
 ## Job
 
 Summarise open LEARN rows. Group by `skill` × `skill-version`. Cite
-`human-artifact`. Propose a skill PR that adds regression cases and bumps
-skill-version.
+`human-artifact`. Propose a skill change per cluster (what the skill should do
+differently); in prayog-skills it lands with a test that fails before it — a
+validator fixture, or a planted defect when only the judge can see it — and
+bumps skill-version.
 
 ## Inputs
 
@@ -24,7 +26,6 @@ skill-version.
    (the build lane's rows: `/close-wave` copies them from the `review-change`
    review blocks; read them on the feature branch or the merged closeout pull
    requests, since the integrate gate drops the closeouts).
-2. Optional: `skills/{name}/evals/`.
 
 ## Outputs
 
@@ -36,24 +37,23 @@ A summary on the pull-request or chat. Not a new report on the integration branc
 |---|---|
 | contract-version | 3 |
 | skill | review-learnings |
-| skill-version | 3.0.0-rc.8 |
+| skill-version | 3.0.0-rc.9 |
 | kind | chore |
 | repo | the repo that holds the LEARN files |
 | role | platform-engineer |
 | lane | ops (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | the GitHub login that ran this skill |
-| actor-type | human or agent (agent: an identity governance lists under `agents`) |
-| model | recorded at run time for an agent; n/a for a person |
+| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 
 1. Do not invent LEARN rows. Do not questionnaire.
 2. Skip rows missing `human-artifact`.
-3. Canary: in-flight items keep their stamp `skill-version`; only **new**
-   items use the bumped version.
-4. Same skill for a person and an agent.
-5. Do not apply v2 labels. Do not author REVIEWERS or CODEOWNERS.
+3. Same skill for a person and an agent.
 
 ## How to run
 

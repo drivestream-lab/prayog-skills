@@ -1,0 +1,111 @@
+---
+name: review-solution
+description: >-
+  Judge an impact map and solution in a fresh context, given only the files:
+  score eight rows (coverage, providers, order, evidence, outs, the CTR trace,
+  compatibility and rollout, risks), challenge every out, record each risk
+  against the requirement it threatens, and derive the outcome. Writes
+  docs/solution/{id}-review.md in the meta repo. One skill for a person and an
+  agent.
+disable-model-invocation: true
+---
+
+# Review solution
+
+> **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
+
+## Job
+
+Find what is wrong with the impact map and the solution before anyone builds on
+them. A wrong **out** is the costliest miss in a programme of many repos; a
+compatible-looking change that breaks a consumer is the next. Challenge both,
+with evidence.
+
+Run **in a new chat or a sub-agent given only the files**: the author's
+reasoning must not reach the judge.
+
+## Inputs
+
+| Upstream (contract `steps.review-solution.consumes`) | Mandatory |
+|---|---|
+| the PRD (`docs/prd/{id}.md`) | yes |
+| the impact map (`docs/impact/{id}.md`) | yes |
+| the solution (`docs/solution/{id}.md`) | yes |
+| the code of the impacted and out repos (beside the meta repo), the catalog | context |
+
+Record each in `sources`, anything not as it should be in `callouts`
+(`prayog-skills/references/sources.md`).
+
+## Rows
+
+| Row | Pass when |
+|---|---|
+| D1 coverage | every PRD requirement lands in at least one impacted repo |
+| D2 providers | each contract has exactly one provider, and it is impacted |
+| D3 order | the order has no cycle; a provider comes before its consumers where the rollout is `release` |
+| D4 evidence | each in and maybe cites a **use site** (the call, subscription, read or import) that reads as quoted — a version pin or a catalog entry is not one |
+| D5 outs | every out is challenged: its searches covered every link type (calls, topics with their wildcards, shared types, data, settings), and the catalog does not declare it a consumer of an interface this item changes |
+| D6 trace | every PRD contract appears by its CTR id; a contract the PRD does not name carries its question |
+| D7 compatibility | each `extension` really adds only optional things (nothing a consumer relies on is removed or tightened); each `new-version` says why; each rollout fits (`flag` is switched on only once every provider it needs is live; `release` for libraries) |
+| D8 risks | each decision and contract is read for what could fail a requirement: a **risk** (it threatens a requirement), a **sensitivity point** (a small change here ripples into a requirement), or a **non-risk** (sound). Every risk names the requirement it threatens; an unmitigated risk to a requirement FAILs |
+
+Quote the files for each verdict. For every out row write `{repo, verdict:
+agree | disagree, note}` and search for what the author did not.
+
+## Outcome (derived, never chosen)
+
+| Facts | `recommend.action` |
+|---|---|
+| an out is disagreed | `impact` |
+| a row FAILs | `findings` |
+| otherwise | `pass` |
+
+A row its owner knowingly accepts is `ACCEPTED`, not a pass: its owner answers one
+question in the lane's question log, then copy the row into the signed paper's
+`callouts` (`prayog-skills/references/escalation.md` § Accepting one failing row).
+An accepted row does not count as failing.
+
+At the loop's cap (contract `steps.review-solution.loop`) the way out is a
+question (kind `solution-escalation`, `prayog-skills/references/escalation.md`).
+
+Write `docs/solution/{id}-review.md` to `references/solution-review-schema.md`,
+run `check.py review-solution {id}` (the id may be left out), and end with one
+line saying what this run produced, then what it printed, verbatim
+(`prayog-skills/references/next-step.md` § End). On `pass` the manifest's
+`handoff.forge` carries the pull request's title, body and branch; the review
+is its first comment.
+
+## Checks
+
+| Check (`solution_review_lint.py`, `check.py`) | Refuses |
+|---|---|
+| sources | a missing PRD, impact map or solution; a status git does not show; a non-signed source with no callout |
+| rows | a row D1–D8 without a verdict and a quote |
+| outs | an out of the impact map not challenged |
+| risks | a risk without the requirement it threatens and where it comes from |
+| outcome | `recommend.action` other than what the rows require |
+
+## Stamp
+
+| Field | Value |
+|---|---|
+| contract-version | 3 |
+| skill | review-solution |
+| skill-version | 3.0.0-rc.9 |
+| kind | the item's kind |
+| repo | `owner/name` of the meta repo |
+| role | the lane's role from the contract (`lanes.solution.personas`) |
+| lane | solution (from `delivery-contract.yaml` lanes) |
+| act | judge |
+| actor | from `stamp.py` (the session's identity, never typed) |
+| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `stamp.py`, an agent's stamp only |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `stamp.py --model <id>`: the model an agent runs as; n/a for a person |
+
+## NON-NEGOTIABLE
+
+1. Write only `docs/solution/{id}-review.md`.
+2. Every row has a verdict and a quote; every out is challenged; every risk names its requirement.
+3. The outcome follows the table; never choose it.
+4. Fresh context only.

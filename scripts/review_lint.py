@@ -50,20 +50,20 @@ import tests_lint  # noqa: E402
 SKILL = "review-spec"
 SECTIONS = ("summary", "rows", "recommendation", "manifest")
 ROWS = pm.check_rows("S")
-ANCHOR = re.compile(r"\b(?:" + "|".join(sorted(ROWS, key=len, reverse=True)) + r")\b")
 BRIEF = "Run /review-spec {id}{at}. Read only the files your read scope allows; you have no other context."
 AT = " in the repo at <path>"  # the one variable part: where the repo is (a judge that does not start in it)
 CRITICAL_WHY = {"S1": "a REQ is not built or tested as written", "S7": "a wave cannot prove its REQs",
                 "S10": "a product decision made by engineering"}
-FIXED_READS = ["../*-meta/docs/prd/{own}.md", "docs/spec/{own}/*", "docs/grounding/{own}/*", "tests/*", ".harness/profile.yaml",
-               "docs/specification/*", "AGENTS.md", "README.md"]
+FIXED_READS = ["../*-meta/docs/prd/{own}.md"]  # inside the repo: anything but another item's papers (pm.read_scope)
 
 
-def brief_ok(brief: str, own: str) -> bool:
-    """The fixed brief, with or without the repo location (` in the repo at <one path>`)."""
-    said = " ".join(str(brief or "").split())
-    head, tail = BRIEF.format(id=own, at="\0").split("\0")
-    return said == head + tail or re.fullmatch(re.escape(head) + r" in the repo at \S+" + re.escape(tail), said) is not None
+def brief_ok(brief: str, own: str, at: str | None = None) -> bool:
+    """The brief is exactly the fixed sentence, with the repo location the record names in `judge.at` (one path,
+    no spaces) — compared as strings, never matched as a pattern."""
+    if at is not None and (not str(at).strip() or len(str(at).split()) != 1):
+        return False
+    want = BRIEF.format(id=own, at=AT.replace("<path>", str(at)) if at else "")
+    return " ".join(str(brief or "").split()) == want
 
 
 def squash(s: str) -> str:
@@ -80,8 +80,7 @@ def lint(path: Path) -> list[str]:
         return errs + [f"bad-manifest: {why}"]
     own = path.parent.name
     repo = path.resolve().parents[3]
-    roots = [r.rstrip("/") + "/*" for r in pm.layout(repo).get("source_roots") or []]
-    scope = FIXED_READS + roots + pm.consumer_reads(repo, own)
+    scope = FIXED_READS + pm.DESIGN_READS + pm.consumer_reads(repo, own)
 
     lint_errs = spec_lint.lint(repo / "docs" / "spec" / own / "spec.md")
     cases = repo / "docs" / "spec" / own / "test-cases.md"
@@ -101,7 +100,7 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-severity: an {rid} FAIL is always critical ({CRITICAL_WHY[rid]})")
         s10_fail |= rid == "S10" and v == "FAIL"
         critical |= v == "FAIL" and sev == "critical"
-        in_scope = isinstance(src, str) and pm.read_scope([src], scope, own) == []
+        in_scope = isinstance(src, str) and pm.read_scope([src], scope, own, repo_wide=True) == []
         body = (repo / src).read_text(encoding="utf-8", errors="replace") \
             if in_scope and ".." not in Path(src).parts and (repo / src).is_file() else None
         if pm.blank(quote) or body is None or squash(quote) not in squash(body):
@@ -117,9 +116,9 @@ def lint(path: Path) -> list[str]:
     judge = m.get("judge") if isinstance(m.get("judge"), dict) else {}
     if judge.get("mode") not in pm.vocab("judge_mode"):
         errs.append(f"leaked-brief: judge.mode must be one of {pm.vocab('judge_mode')}")
-    elif judge["mode"] == "sub-agent" and not brief_ok(judge.get("brief"), own):
-        errs.append(f"leaked-brief: a sub-agent's brief is exactly {BRIEF.format(id=own, at=AT)!r} (the repo "
-                    f"location optional); anything more carries the author's context to the judge")
+    elif judge["mode"] == "sub-agent" and not brief_ok(judge.get("brief"), own, judge.get("at")):
+        errs.append(f"leaked-brief: a sub-agent's brief is exactly {BRIEF.format(id=own, at=AT)!r}, with the "
+                    f"repo location named in judge.at (or neither); anything more carries the author's context")
     # ledger: one round across the package, every earlier round kept, every finding carried
     cases_m = pm.manifest(cases.read_text(encoding="utf-8"))[0] or {} if cases.is_file() else {}
     lerrs, rnd, hist = pm.check_ledger(m)
@@ -151,6 +150,11 @@ def lint(path: Path) -> list[str]:
         need = {"accept": "pass", "extend": "findings", "upstream": "back-to-pm", "stop": "stop"}[choice]
         if choice == "accept" and lint_errs:
             errs.append(f"lint-overruled: a lint finding cannot be accepted as a risk ({lint_errs[0]})")
+        if choice == "accept":  # the accepted rows outlive this review in the spec's callouts
+            esc = m.get("escalation") or {}
+            errs += pm.acceptance_problems([{**a, "question": esc.get("q")} for a in esc.get("accepted") or []
+                                            if isinstance(a, dict)],
+                                           repo / "docs" / "spec" / own / "spec.md", SKILL, answered)
     rec = m.get("recommend") if isinstance(m.get("recommend"), dict) else {}
     action = rec.get("action")
     if action not in pm.vocab("review_action"):
@@ -165,11 +169,11 @@ def lint(path: Path) -> list[str]:
     reasons = rec.get("reasons")
     if not isinstance(reasons, list) or not reasons or any(
             not isinstance(r, dict) or pm.blank(r.get("id")) or pm.blank(r.get("text")) for r in reasons):
-        errs.append("unnumbered-reasons: recommend.reasons needs [{id, text}, ...]")
+        errs.append("unnumbered-reasons: recommend.reasons needs [{id, text, rows}, ...]")
     else:
-        errs += [f"unanchored-reason: reason {r.get('id')} cites no row (S1–S10)"
-                 for r in reasons if not ANCHOR.search(r.get("text", "")) and not lint_errs]
-    errs += pm.read_scope(m.get("read"), scope, own, SKILL)
+        errs += [f"unanchored-reason: reason {r.get('id')} names no rows (rows: [S1, …])"
+                 for r in reasons if not (r.get("rows") and set(map(str, r["rows"])) <= set(ROWS)) and not lint_errs]
+    errs += pm.read_scope(m.get("read"), scope, own, SKILL, repo_wide=True)
     return list(dict.fromkeys(errs))
 
 

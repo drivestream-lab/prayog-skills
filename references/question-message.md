@@ -12,7 +12,9 @@ proceed, a confirmation — it asks with the **full body** below:
 repo), **pros and cons for every option**, a **recommendation with its why**,
 and a free-text choice. A bare ask ("which one?", "please paste the link",
 "should I continue?") is a failed run (`bare-ask`). **Do not ask what the
-facts decide**: when the files settle it, act and say so in one line.
+facts decide**: when the files settle it, act and say so in one line. **Look a
+fact up before you ask**: read the code, the papers and the catalogue first;
+only decisions, and facts you cannot check from here, go to a person.
 
 ## Asking (the turn, in every skill)
 
@@ -29,7 +31,8 @@ facts decide**: when the files settle it, act and say so in one line.
 4. **End the turn.**
 5. **On each answer:** recap it in one sentence; where the skill keeps a
    questions log, pipe the question's body with a meta block (the answer and
-   the fields) to `python3 prayog-skills/scripts/ask.py record LOG` — it
+   the fields) to `ask.py record LOG` (`prayog-skills/references/next-step.md`
+   § Scripts) — it
    checks the body is complete, writes the persisted shape and runs
    `questions_lint`; fix every finding. Then ask the next question exactly
    like the first. One question per turn. Q2 and every later question carry
@@ -91,7 +94,7 @@ anything, with no exception; `scripts/ask.py record` checks it when the
 answer comes back and writes the log.
 
 ```markdown
-## Q{n} of {total-known} — {short title}   (checks: C3)
+## Q{id} — {short title} · round {r}, {i} of {k}   (checks: C3)
 
 {the question, one line}
 
@@ -107,38 +110,124 @@ answer comes back and writes the log.
 
 **Recommendation:** {A|B|C}
 **Why:** {why this option and not the others — two sentences max}
-**Decision:** {kind} — {owner}'s   (a contract decision kind; § Who answers)
+**Rests on:** {fact} [observed: {where}]; {fact} [assumed]
+**Decision:** {kind} — {owner}'s
 
 Reply **A**, **B**, **C**, or your own words. I'll wait.
 ```
 
-**Numbering.** `Q{n}` ids are unique across the whole log and continue from
-round to round (round 2 starts after the last id of round 1). `{total-known}`
-is the number of questions known once this round's list is set: every earlier
-question plus every question you listed for this round before asking. It is
-the same for every question of the round — round 2 with five questions after
-one in round 1 reads `Q2 of 6` … `Q6 of 6`, never `Q2 of 2`, `Q3 of 3`. If a new
-question appears mid-round (a promote question after a skip), raise the total
-from then on and say so; a total never shrinks (`bad-numbering`).
+This block is the only example of a question to copy: the template's lines
+carry nothing but the template. **Rests on:** follows § What the
+recommendation rests on; **Decision:** names a contract decision kind and its
+owner (§ Who answers). A skill's log shows what `ask.py record` writes from
+it (`- question:`, an option / text / pros / cons table): that is the log,
+never a way to ask.
+
+**Numbering.** `Q{id}` is unique across the whole log and continues from round
+to round (round 2 starts after the last id of round 1). `round {r}` is the
+round the question is asked in — the report's current round; `ask.py record`
+refuses a round below one already in the log: rounds only go up, and a
+round's questions sit together. `{i} of {k}` counts within that round: `i` is
+1, 2, … for its questions in order, and `k` is how many the round has once its
+list is set (raise it, and say so, if a question appears mid-round; it never
+shrinks). Round 2 with three questions after one in round 1 reads
+`Q2 — … · round 2, 1 of 3` … `Q4 — … · round 2, 3 of 3` (`bad-numbering`).
 
 `(checks: …)` names the challenge checks the question settles (outline);
 leave it out where the skill has none. Two options are allowed when only two
 are real; never pad with a strawman.
 
+No option edits the harness: `prayog-skills/`, `.harness/` and
+`.cursor/rules/`, which launchpad sets up. A defect in it (a check that is
+wrong, two scripts that disagree) is not a question but a stop
+(`prayog-skills/references/stop.md`), fixed through launchpad or upstream;
+every check refuses `harness-modified` while the harness differs from what
+launchpad landed.
+
+The recommendation can be taken as it stands: choosing it is a complete
+answer. An option that needs facts only the answerer has (a name, a date, a
+figure) is never the recommendation — it carries them already, or it is not
+recommended.
+
+### What the recommendation rests on
+
+Every recommendation names the facts it depends on — the ones that, if they
+were false, would change which option you recommend — each with its status
+(contract `assumption_evidence`):
+
+| Status | Means | Write |
+|---|---|---|
+| `observed` | Seen in a file this run read, or stated by its owner in an answer | `{fact} [observed: {the file, or the question that settled it}]` |
+| `assumed` | Believed, not seen; only the real world can test it | `{fact} [assumed]` |
+| `none` | A checkable fact nobody has checked yet | `{fact} [none]` |
+
+Build the facts from **this** item's papers, never from the prompt. When a fact
+is `assumed` or `none`, say so in **When:** before the person chooses, and
+carry it into the paper you write as an assumption or a parked item (each
+skill says where) — it never disappears with the answer. When the papers
+contradict each other on a fact, it is not `observed`: name both sources and
+offer the option that settles it (a check, a spike, or the owner's answer).
+`ask.py` refuses a body without the line, or a fact without a status
+(`bad-rests-on`).
+
+### Options are decisions, never requests for facts
+
+Use what the run knows (the outline, the PRD, the code, the contracts) to
+turn an unknown into the outcomes it could have, each a decision with its
+impact. An option never asks the person to supply something ("tell me who
+checked", "name who will check and by when"): it states the decision and what
+it changes, and the person chooses.
+
+An assumption question (`kind: assumption`) offers the assumption's closes,
+each with its impact; the meta block names them (`closes: A=confirmed,
+B=refuted, C=accepted-risk`), and `ask.py` writes and checks them
+(`not-a-close`). "Keep it open" is never the owner's answer: a live PRD carries no
+open assumption (`assumption-open-at-gate`); `open` is only the close of an `acting` answer that waits in the
+decision packet: the owner saying they will bring the answer (`answered-by: owner`), or an acting answer,
+until the owner brings it at `/resolve-decisions`. The meta also names the ASM's
+`evidence`; an answer that closes it **confirmed or refuted** names who checked it and the source in
+`checked-by:` (`unchecked-close`) — deciding without a check is overridden; a **checkable fact** (`evidence: none`) is asked of whoever can
+check it (`asked-to:` the ASM's `confirm_by.who`), with both confirmed and
+refuted among the options (`no-confirm-option`, `unrouted-check`) and never an accepted-risk option
+(`checkable-accepted`): the answer is checked or brought by the PM, never accepted unchecked. Accepted-risk is
+only for a bet real use settles (`confirm_by.stage: release`, `shown_false_by`). The shape, filled from **this**
+item's PRD (the ASM, the REQs and journeys that rest on it, its default if
+false):
+
+| | Choice | Pros | Cons |
+|---|---|---|---|
+| **A** | Confirmed: {what the evidence shows, and where it was seen} | {what stays as written} | {the cost of relying on it} |
+| **B** | Refuted: {what is true instead} | {what this removes} | {what changes: the REQs, MSGs or CAP that are reshaped} |
+| **C** | Accepted risk: go on without the check | No delay | {the worst case if it is false, and for whom}; named in the callouts |
+
+**Recommendation:** {letter} — {why: the worst case for the actor weighed
+against what checking first would delay}.
+
 ## Who answers
 
 The question's `kind` names its owner role (`decision_kinds`). An `ask: always`
 kind is the owner's decision — the lane that asks never settles it alone. The
-owner answers, or a walker answers on the owner's behalf under an answer
-policy the owner recorded for the programme (for example: take the skill's
-recommendation); either way the answer is recorded with the question, and
+owner answers it in person, or, when agents run the lane's rounds for the
+owner, whoever is acting answers it **provisionally**: the work goes on, and
+the lane's judge puts every such answer to the owner in its **decision
+packet** before the gate (contract `decision_packet`; the gate refuses until
+the owner resolved it). A routine, non-blocking question may be answered by
+whoever is acting, or under an answer policy the owner recorded for the
+programme (for example: take the skill's recommendation); a policy never
+answers a `blocks: true` question or an `ask: always` decision
+(`unrecorded-policy`). The answer is recorded with the question, and
 `answered-by` says who answered:
 
 | `answered-by` | Who |
 |---|---|
 | `owner` | the kind's owner in person (a person of the owning team) |
-| `acting` | whoever is doing the step, a person or an agent (routine questions only) |
-| `policy` | an answer policy the owner recorded (routine questions only) |
+| `acting` | whoever is doing the step for the owner, a person or an agent — a routine question, or an owner's decision answered provisionally (the decision packet puts it to the owner) |
+| `policy` | an answer policy the owner recorded — routine, non-blocking questions only; never a `blocks: true` question or an `ask: always` owner decision (`unrecorded-policy`) |
+
+**Who the reply comes from.** Record `owner` when the owner replied. A reply
+that says it answers for the owner — a line `Answered by: acting` (an agent
+or a colleague standing in) or `Answered by: policy` — is recorded as that.
+Never record `owner` for an answer the reply says someone else gave.
 
 **Escalations are answered by their owner in person, never by a policy or by
 whoever is acting.** An escalation is a kind marked `escalation: true` in the

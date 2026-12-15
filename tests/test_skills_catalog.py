@@ -167,13 +167,13 @@ class SetupRequiredChecksSkillTest(unittest.TestCase):
     def test_skill_is_flat_stamped_and_on_app_profiles(self) -> None:
         text = (ROOT / "skills" / "setup-required-checks" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("name: setup-required-checks", text)
-        self.assertIn("| skill-version | 3.0.0-rc.8 |", text)
+        self.assertIn("| skill-version | 3.0.0-rc.9 |", text)
         self.assertIn("scripts/required_checks.py", text)
         for profile in sorted((ROOT / "profiles").glob("*.yaml")):
             data = yaml.safe_load(profile.read_text(encoding="utf-8"))
             with self.subTest(profile=profile.stem):
-                if "development_skills" in data:
-                    self.assertIn("setup-required-checks", data["development_skills"])
+                if profile.stem != "meta-pm":
+                    self.assertIn("setup-required-checks", data["skills"])
 
     def test_recipes_cover_every_profile(self) -> None:
         recipes = yaml.safe_load((ROOT / "skills" / "setup-required-checks" / "recipes.yaml").read_text())
@@ -228,6 +228,14 @@ class CommunitySkillsTest(unittest.TestCase):
         self.assertTrue(any("not on license_allow" in e for e in errors))
         self.assertTrue(any("full 40-character sha" in e for e in errors))
         self.assertTrue(any("gate_neutral" in e for e in errors))
+
+    def test_lane_support_must_be_curated(self) -> None:
+        root = self._copy()
+        contract = (ROOT / "delivery-contract.yaml").read_text(encoding="utf-8")
+        (root / "delivery-contract.yaml").write_text(
+            contract.replace("support: [strategy-red-team]", "support: [strategy-red-team, grilling]"), encoding="utf-8")
+        self.assertTrue(any("lanes.pm.support: grilling is not an active registry entry" in e
+                            for e in prove_community.prove(root)))
 
     def test_nested_skill_md_fails(self) -> None:
         root = self._copy()

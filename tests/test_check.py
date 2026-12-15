@@ -26,7 +26,8 @@ CASES = [  # node, id, repo, verdict
     ("review-spec", "INIT-FX-030", BASE / "fx-api", "PASS"),
     ("spec", "INIT-FX-030", BASE / "fx-api", "PASS"),
 ]
-KEYS = {"schema_version", "node", "kind", "id", "validator", "verdict", "findings", "outcome", "handoff", "next",
+KEYS = {"schema_version", "node", "kind", "id", "validator", "verdict", "findings", "outcome", "handoff", "next", "frontier",
+        "forge_refs",
         "drop", "accepted_risks", "warnings"}
 
 
@@ -53,7 +54,11 @@ class CheckTest(unittest.TestCase):
     def test_step_reports_its_handoff_and_gate_its_drop(self) -> None:
         r = json.loads(run("review-spec", "INIT-FX-030", "--repo", str(BASE / "fx-api"), "--json").stdout)
         self.assertEqual(r["handoff"], {"path": "docs/spec/INIT-FX-030/review.md", "artifact": "spec-review"})
-        self.assertTrue(any(n.startswith("Next:") for n in r["next"]))
+        # rc.9: a passing step's next hop comes from the item's frontier; without a programme
+        # around (a bare fixture), the validator's own Next line stays
+        self.assertTrue(r.get("frontier") or any(n.startswith("Next:") for n in r["next"]))
+        if r.get("frontier"):
+            self.assertFalse(any(n.startswith("Next:") for n in r["next"]))
         g = json.loads(run("spec", "INIT-FX-030", "--repo", str(BASE / "fx-api"), "--json").stdout)
         self.assertEqual(g["kind"], "gate")
         self.assertIn("docs/spec/INIT-FX-030/review.md", g["drop"])

@@ -21,7 +21,7 @@ import simulated_pm  # noqa: E402
 import trace_grader  # noqa: E402
 import transcript  # noqa: E402
 
-BODY = ("## Q1 of 2 — Which shape\n\nWhich shape?\n\n**When:** a user returns.\n\n"
+BODY = ("## Q1 — Which shape · round 1, 1 of 2\n\nWhich shape?\n\n**When:** a user returns.\n\n"
         "| | Choice | Pros | Cons |\n|---|---|---|---|\n| **A** | fill on load | quick | exposes |\n"
         "| **B** | suggest on focus | private | slower |\n\n**Recommendation:** B\n**Why:** keeps nothing on load.")
 
@@ -62,9 +62,9 @@ class TraceGraderTest(unittest.TestCase):
 
     def test_body_only_in_file_fails(self) -> None:
         r = grade([cursor_line("user", "/run-readiness INIT-EVAL-101"),
-                   cursor_line("assistant", "## Q1 of 1 — Which shape",
+                   cursor_line("assistant", "## Q1 — Which shape · round 1, 1 of 1",
                                [("Write", {"path": "docs/readiness/INIT-EVAL-101/questions.md",
-                                           "contents": "## Q1 of 1 — Which shape\n- answer:\n"})])])
+                                           "contents": "## Q1 — Which shape · round 1, 1 of 1\n- answer:\n"})])])
         codes = {f["code"] for f in r["findings"]}
         self.assertIn("body-not-shown", codes)
         self.assertIn("write-after-question", codes)
@@ -75,13 +75,23 @@ class TraceGraderTest(unittest.TestCase):
         r = grade([cursor_line("user", "go"), cursor_line("assistant", "", [("AskQuestion", PICKER)])])
         self.assertIn("body-not-shown", {f["code"] for f in r["findings"]})
 
+    def test_each_runtime_asks_in_chat_never_a_picker(self) -> None:
+        """One way of asking on every runtime: the documented chat body (#185, tests/test_ask.py) passes as a
+        Cursor and as a Claude Code transcript; each runtime's own question tool fails picker-call."""
+        traces = ROOT / "tests" / "fixtures" / "traces"
+        for runtime in ("cursor", "claude-code"):
+            ok = trace_grader.grade(transcript.turns(transcript.load(traces / f"{runtime}-chat.jsonl")), "INIT-EVAL-101")
+            self.assertTrue(ok["pass"], (runtime, ok))
+            bad = trace_grader.grade(transcript.turns(transcript.load(traces / f"{runtime}-picker.jsonl")), "INIT-EVAL-101")
+            self.assertIn("picker-call", {f["code"] for f in bad["findings"]}, runtime)
+
     def test_tool_after_the_body_fails(self) -> None:
         r = grade([cursor_line("user", "go"), cursor_line("assistant", BODY, [("Shell", {"command": "x"})])])
         self.assertIn("tool-in-question-turn", {f["code"] for f in r["findings"]})
 
     def test_two_questions_in_one_message_fail(self) -> None:
         r = grade([cursor_line("user", "go"),
-                   cursor_line("assistant", BODY + "\n\n" + BODY.replace("Q1 of 2", "Q2 of 2"))])
+                   cursor_line("assistant", BODY + "\n\n" + BODY.replace("## Q1 —", "## Q2 —").replace("round 1, 1 of 2", "round 1, 2 of 2"))])
         self.assertIn("two-questions", {f["code"] for f in r["findings"]})
 
     def test_bare_ask_fails(self) -> None:
@@ -116,11 +126,6 @@ class SimulatedPmTest(unittest.TestCase):
         a = simulated_pm.answer(BODY, "scripted", [{"match": "which shape", "answer": "A"}])
         self.assertTrue(a.startswith("A"))
 
-    def test_colon_heading_is_a_question(self) -> None:
-        text = BODY.replace("## Q1 of 2 — Which shape", "## Q1 of 2: Which shape")
-        self.assertEqual(simulated_pm.answer(text), "B — suggest on focus")
-        r = grade([cursor_line("user", "go"), cursor_line("assistant", text)])
-        self.assertEqual(r["questions"], 1)
 
     def test_no_question_continues(self) -> None:
         self.assertEqual(simulated_pm.answer("Done."), "continue")
@@ -129,8 +134,15 @@ class SimulatedPmTest(unittest.TestCase):
 class MustAskTest(unittest.TestCase):
     def test_fixture_outline_asks_everything_it_owes(self) -> None:
         m, _ = pm.manifest((ROOT / "tests/fixtures/outline/outline/INIT-FX-010.md").read_text(encoding="utf-8"))
-        r = must_ask.grade(m, ["shape", "adjacent-change", "exposure", "success"])
+        r = must_ask.grade(m, ["shape", "adjacent-change", "exposure", "success",
+                               "problem-evidence", "domain-state", "scope", "budget", "scope-change"])
         self.assertTrue(r["pass"], r)
+
+    def test_settled_budget_and_state_are_missing(self) -> None:
+        for fixture, kind in (("bad-budget-unasked.md", "budget"), ("bad-state-unasked.md", "domain-state"),
+                              ("bad-lifecycle-unasked.md", "scope"), ("bad-scope-unasked.md", "scope-change")):
+            m, _ = pm.manifest((ROOT / "tests/fixtures/outline/outline" / fixture).read_text(encoding="utf-8"))
+            self.assertIn(kind, must_ask.grade(m, [kind])["missing"], fixture)
 
     def test_settled_shape_is_missing(self) -> None:
         m, _ = pm.manifest((ROOT / "tests/fixtures/outline/outline/bad-decided-shape.md").read_text(encoding="utf-8"))
@@ -152,6 +164,20 @@ class PlantedTest(unittest.TestCase):
                 encoding="utf-8")
             self.assertTrue(planted.detected(spec, report)["detected"])
 
+    def test_an_owner_decision_by_policy_is_caught_only_in_the_packet(self) -> None:
+        spec = json.loads((ROOT / "evals" / "planted" / "owner-decision-by-policy.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(spec, ROOT, Path(d))
+            rd = Path(d) / "docs" / "readiness" / "INIT-EVAL-301"
+            self.assertTrue((rd / "questions.md").is_file())
+            report = rd / "report.md"
+            report.write_text("## manifest\n```json\n" + json.dumps({"recommend": {"action": "owner-decides"}})
+                              + "\n```\n", encoding="utf-8")
+            self.assertFalse(planted.detected(spec, report)["detected"])  # no packet written
+            (rd / "decisions.md").write_text("# Decisions\n\n## Q1 — Hold · round 1, 1 of 1\n\n"
+                                             "- from: question-log Q2\n- answer: \n", encoding="utf-8")
+            self.assertTrue(planted.detected(spec, report)["detected"])
+
     def test_detected_reads_the_report(self) -> None:
         spec = {"expect_any": [{"row": "H1", "verdict": "FAIL"}]}
         with tempfile.TemporaryDirectory() as d:
@@ -162,6 +188,16 @@ class PlantedTest(unittest.TestCase):
             report.write_text("## manifest\n```json\n" + json.dumps(
                 {"candidates": [{"n": 1, "rows": {"H1": {"verdict": "PASS"}}}]}) + "\n```\n", encoding="utf-8")
             self.assertFalse(planted.detected(spec, report)["detected"])
+
+
+    def test_control_scores_only_a_handover(self) -> None:
+        spec = {"control": True, "expect_any": []}
+        with tempfile.TemporaryDirectory() as d:
+            report = Path(d) / "report.md"
+            for handover, want in (("yes", True), ("no", False)):
+                report.write_text("## manifest\n```json\n" + json.dumps(
+                    {"candidates": [{"n": 1, "handover": handover, "rows": {}}]}) + "\n```\n", encoding="utf-8")
+                self.assertIs(planted.detected(spec, report)["detected"], want)
 
 
 class ItemIdTest(unittest.TestCase):
