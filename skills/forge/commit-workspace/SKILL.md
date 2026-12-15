@@ -56,7 +56,10 @@ Commits the workspace papers a step produced
    the dirty tree.
 3. `git add` only those paths (plus `git add -u` of the step's drops, NON-NEGOTIABLE 9). Publish to the bound head when policy
    allows. Leave every other local file unstaged. A repo with no remote (a local programme): commit on the
-   current branch and report `Published: no — committed locally`; never call a commit a publish.
+   bound head all the same — the work branch `{kind}/{id}` (contract `branches.work`), created from the
+   integration branch when it does not exist yet — **never on the integration branch** (papers reach it only
+   through a gate; `on-integration`); report `Published: no — committed locally`; never call a commit a
+   publish.
 4. Report the result and emit `handoff:` for this forge step using
    [references/output-template.md](references/output-template.md) —
    `artifact.path` is `null` (this skill has no workspace artifact, including

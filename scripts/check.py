@@ -174,7 +174,8 @@ def _lint(mod, path: Path, gate: str | None) -> list[str]:
     return mod.lint(path, gate=gate) if gate and "gate" in inspect.signature(mod.lint).parameters else mod.lint(path)
 
 
-def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dict | None = None) -> dict:
+def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dict | None = None,
+               kind: str | None = None) -> dict:
     c = pm.contract()
     n = c["nodes"][node]
     res = {"node": node, "kind": "step", "id": iid, "validator": n["validator"]}
@@ -214,6 +215,14 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
         for who in sorted(pm.git_contributors(repo, path) - pm.stamp_people(fm_)):
             pm._WARNINGS.append(f"uncredited-contributor: {who} committed to {path.relative_to(repo).as_posix()} but "
                                 f"its stamp does not name them — add `contributors: [{who}]` (they never sign it)")
+    integ = pm.integration_ref(repo).removeprefix("origin/")
+    kind_ = kind_ or kind or ""
+    if kind_ and _branch(repo) == integ and art_name and \
+            (pm.contract()["artifacts"].get(art_name) or {}).get("lifecycle") == "walk-time":
+        work = str(pm.contract()["branches"]["work"]).format(kind=kind_, id=iid)
+        pm._WARNINGS.append(f"on-integration: {path.relative_to(repo).as_posix()} is on the integration branch "
+                            f"{integ}; walk papers live on the work branch {work} and reach {integ} through a gate — "
+                            f"git switch -c {work} (or git switch {work}) before you commit")
     if pm.uncommitted(path):  # a step is done when its papers are committed; the check passes, the walk waits
         pm._WARNINGS.append(f"uncommitted: {path.relative_to(repo).as_posix()} has changes not committed — commit "
                             f"the papers; until then the step is not done")
@@ -441,7 +450,7 @@ def check(node: str, iid: str, repo: Path, kind: str | None = None, at: dict | N
             r["next"] = [f"Next: the papers left in {dropped[1][:12]} (the drop): check the gate where they were, "
                          f"check.py {node} {iid} --ref {dropped[1][:12]}^"]
     elif (pm.contract()["nodes"].get(node) or {}).get("validator"):
-        r = check_step(node, iid, repo, at=at)
+        r = check_step(node, iid, repo, at=at, kind=kind)
     else:
         raise KeyError(node)
     r["findings"] = [f | {"message": _relative(f["message"], repo)} for f in r["findings"]]

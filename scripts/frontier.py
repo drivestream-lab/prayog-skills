@@ -832,8 +832,9 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
                      + (f"; decision packet {lp['packet']}" if lp.get("packet") else "") + ".")
     pending = [e for e in entries if e["state"] == "uncommitted"]
     for e in pending:
+        work = str(pm.contract()["branches"]["work"]).format(kind=fr["kind"], id=fr["item"])
         lines.append(f"- Commit first: {_name(e)}{where(e)} is written and its check passed — commit the papers "
-                     f"(/commit-workspace).")
+                     f"on the work branch {work} (/commit-workspace), never on the integration branch.")
     for e in [x for x in entries if x["state"] == "stale"]:
         lines.append(f"- Stale: {_name(e)}{where(e)} — {e.get('reason', '')}.")
     for e in [x for x in entries if x["state"] == "runnable" and not x.get("optional")]:

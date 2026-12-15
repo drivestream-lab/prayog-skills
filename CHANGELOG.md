@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **A local programme commits on the work branch too.** `/commit-workspace` with no remote commits on the bound
+  head, the work branch `{kind}/{id}` (created from the integration branch when missing), never on the integration
+  branch; `check.py` warns `on-integration` when a walk paper is written there, and the commit line names the
+  work branch.
 - **A local programme has a designed intake.** When the repo has no forge remote, `/triage-item` writes the
   intake issue as a file — contract `intake-local`, `docs/intake/{id}.md`: title, labels, body with the board
   marker, and the triage stamp — checked by `intake_lint.py` (`has-remote`, `unmarked-intake`,

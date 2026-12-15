@@ -138,6 +138,24 @@ class AdvisoryGate(unittest.TestCase):
             self.assertNotIn("Run /write-outline", box)
 
 
+    def test_papers_written_on_the_integration_branch_are_flagged_and_the_commit_names_the_work_branch(self):
+        """Walk papers live on the work branch and reach the integration branch through a gate: written on
+        develop, the check warns (on-integration) and the commit line names the work branch."""
+        import check
+        fx = Path(__file__).resolve().parent / "fixtures" / "outline"
+        with tempfile.TemporaryDirectory() as d:
+            files = {str(p.relative_to(fx)).replace("outline/", "docs/outline/", 1): p.read_text()
+                     for p in fx.rglob("INIT-FX-010*") if p.is_file()}
+            meta = repo(Path(d), "tst-meta", {"config/harness-tst.yaml": "x: 1\n"})  # on develop
+            for rel, text in files.items():
+                (meta / rel).parent.mkdir(parents=True, exist_ok=True)
+                (meta / rel).write_text(text)
+            r = check.check("write-outline", "INIT-FX-010", meta, "initiative")
+            self.assertTrue(any("on-integration" in str(w) for w in r.get("warnings") or []), r.get("warnings"))
+            box = frontier.render(frontier.Frontier(meta, "INIT-FX-010", "initiative").run())
+            self.assertIn("on the work branch initiative/INIT-FX-010", box)
+
+
 class ReadinessPassPromotes(unittest.TestCase):
     """Readiness passing hands the candidate back to /write-prd promote: the prd gate waits for the live PRD."""
 
