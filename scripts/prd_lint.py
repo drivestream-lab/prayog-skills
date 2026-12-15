@@ -63,6 +63,8 @@ Findings:
   exposure-undecided         an exposure with no decision (or, in a candidate, its open question)
   bad-pending                an item waits on an open question that does not name the decision kind
                              readiness asks for it (the item's kind; a contract kind for an input)
+  carried-to-outside-party   a carried assumption's confirm_by.who is not a delivery role:
+                             an outside party's answer is the PM's to bring (declared)
   bad-replacement            replaced_by names an undefined decision, another kind,
                              or a decision its owner did not make
   conflicting-decisions      two live (not replaced) `shape` decisions
@@ -135,6 +137,18 @@ READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/*.md",
               "../*/docs/grounding/{own}/questions.md", "../*/docs/grounding/{own}/report.md",
               "../*/docs/spec/{own}/questions.md", "../*/docs/spec/{own}/review.md"]
 ITEM_KIND = {"exposures": "exposure", "data_flows": "data-flow", "adjacent": "adjacent-change"}
+
+
+
+def delivery_roles() -> list[str]:
+    """The roles that check a carried assumption downstream: the core roles but the PM's own."""
+    return [r for r in pm.contract()["roles"]["core"] if r != "product-manager"]
+
+
+def delivery_role(who: str) -> str | None:
+    """The delivery role `who` names ('Platform engineer', 'the tech lead of sapota-rides'), or None."""
+    w = re.sub(r"^the-", "", re.sub(r"[\s_]+", "-", who.strip().lower()))
+    return next((r for r in delivery_roles() if w == r or w.startswith(r + "-") or w.startswith(r + "(")), None)
 
 
 def lint(path: Path, gate: str | None = None) -> list[str]:
@@ -331,6 +345,12 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             if miss:
                 errs.append(f"carried-without-plan: {aid} is carried past the prd gate with {'; '.join(miss)} — a "
                             f"carried assumption names the lane that checks it, who, and what changes if it is false")
+            elif not delivery_role(str(cb.get("who"))):
+                errs.append(f"carried-to-outside-party: {aid} is carried to {cb.get('who')!r}, not a delivery role "
+                            f"({', '.join(delivery_roles())}) — an outside party's answer (legal, security, operations, "
+                            f"a vendor) is the PM's to bring before the gate: declared on its behalf (evidence: "
+                            f"declared, declared_by) at /resolve-decisions; carried is only a fact a delivery role "
+                            f"checks in the lane it is carried to")
         if ev == "none" and (pm.blank(cb.get("who")) or stage not in pm.vocab("confirm_stage")):
             errs.append(f"assumption-without-confirm: {aid}")
             continue

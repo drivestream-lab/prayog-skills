@@ -183,8 +183,9 @@ recorded the answer (`promote_decision` in its report manifest).
    An assumption a fold opens or reopens is closed in the same revise, from
    the grounding answer that raised it: `confirmed` or `refuted` with the
    evidence, `accepted-risk` or `overridden` with the owner's explanation,
-   or `carried` to the lane that checks it (`confirm_by.stage` in `carry_stage`, its `who`, `if_false`, and
-   a callout `{source: assumption, ref}`; `carried-without-plan`).
+   or `carried` to the lane that checks it (`confirm_by.stage` in `carry_stage`, its `who` a delivery role of
+   that lane, `if_false`, and a callout `{source: assumption, ref}`; `carried-without-plan`,
+   `carried-to-outside-party` — an outside party's answer is the PM's to bring, declared).
    When the answer does not close it, stop: the service's `/ground-prd` owns
    that question. The revised PRD passes the prd gate again, which refuses an
    open assumption (`assumption-open-at-gate`).

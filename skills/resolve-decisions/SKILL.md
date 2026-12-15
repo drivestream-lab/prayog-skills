@@ -63,7 +63,12 @@ lanes after the gate find nothing the owner could have closed now.
    given **on a role's behalf** — the owner consulted it (`on-behalf-of:
    <role>`, a role of the registry `roles`; one the registry lacks is
    recorded with a warning, never refused). A fact so declared is evidence
-   (`evidence: declared`, `declared_by: <role>`).
+   (`evidence: declared`, `declared_by: <role>`). **This is where the owner
+   brings an outside party's answer** (legal, security, operations, a vendor):
+   readiness never carries it past the gate (`carried-to-outside-party`), so
+   the entry waits here until the owner has it. Ask for the answer, never offer
+   "check it later" as an option: an owner without the answer yet leaves the
+   entry open and the gate waits.
 4. **Apply each answered edit to the paper**, then run its check
    (`check.py <the paper's step> {id}`) and fix only what your own edit left
    incomplete (an assumption's dependent requirements, its callout). **A root

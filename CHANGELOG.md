@@ -7,6 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **The PM brings every outside party's answer; nothing is carried "as a planned check before signing" (walk 5b,
+  G1).** `carried-to-outside-party` (prd_lint) refuses a carried assumption whose `confirm_by.who` is not a
+  delivery role (the core roles but the PM's own). Legal's, security's or operations' answer is declared on their
+  behalf (`evidence: declared`, `declared_by`). When the PM does not have it yet in readiness, the recommended
+  close is recorded `acting`, waits in the decision packet, and the PM brings it at `/resolve-decisions`;
+  promote waits (`owner-decides`).
 - **A refuted kill assumption with its replacement decided revises instead of reshaping (walk 5b, R4).** A
   `scope-change` or `shape` answer carrying `replaces: ASM-nn` decides the new shape inside the same job in the
   round, so `/run-readiness` sends the candidate to `/write-prd` revise, not back to `/write-outline`. Without one,

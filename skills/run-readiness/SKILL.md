@@ -91,9 +91,14 @@ Follow these steps in order. They are not advice.
    - **knowable now** (a fact the code, catalogue, a contract or the PM's data settles) — asked of whoever can
      check it (`asked-to:`, confirmed and refuted first), whatever its evidence label; never carried;
    - **feasibility a later lane checks** (grounding, spike, spec) — `carried` is an option: it names the lane
-     (`confirm_by.stage` in `carry_stage`), who, and `if_false` (what changes when it is false); that lane must
+     (`confirm_by.stage` in `carry_stage`), who — a delivery role of that lane, never an outside party
+     (`carried-to-outside-party`) — and `if_false` (what changes when it is false); that lane must
      settle it (`carried-unsettled`). Recommend settling it now when it kills the shape and work before the
      check would be lost;
+   - **an outside party's answer** (legal, security, operations, a vendor) — the PM brings it: declared on the
+     party's behalf (`evidence: declared`, `declared_by`). Never offer "a planned check before signing": when
+     the PM does not have it yet, record the recommended close as `acting`, so it waits in the decision packet
+     and the PM brings the answer at `/resolve-decisions`; promote waits (`owner-decides`);
    - **a market or behaviour bet** only real use settles — `accepted-risk`, tied to the kill threshold that
      will show it false; never "confirmed".
    A confirmed, carried or accepted kill assumption is a fold (`closes: [ASM-nn]`); a refuted one reshapes —
