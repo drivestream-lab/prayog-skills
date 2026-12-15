@@ -504,7 +504,8 @@
         "prd-gate",
         "spike",
         "grounding",
-        "spec"
+        "spec",
+        "release"
       ],
       "carry_stage": [
         "spike",

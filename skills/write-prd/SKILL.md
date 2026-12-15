@@ -87,8 +87,9 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    fact word for word) — an unknown a recommendation rested on stays visible
    until someone closes it. Evidence keeps its status: an `assumed` fact is
    never written as `observed`. **Name who can check it**: a fact about the code or a repo is checked by the
-   owner of `decision_kinds.impact`, at grounding (`confirm_by.stage: grounding`); a market, user or product
-   judgement is the PM's. Keep
+   owner of `decision_kinds.impact`, at grounding (`confirm_by.stage: grounding`); a fact an outside party
+   holds (legal, operations, a vendor) names that party, before the gate (`prd-gate`) — the PM brings its answer;
+   a bet only real use settles (how users or the desk behave) is the PM's, at `release`. Keep
    `docs/outline/{id}.md`: revise, rival drafts and readiness may still read
    it. It drops at promote, with the candidates (`drop-at: promote`). Leaving
    outline content with no PRD home is `outline-content-lost`.
@@ -182,7 +183,8 @@ recorded the answer (`promote_decision` in its report manifest).
    so that service's `/ground-prd` sees the PRD carries it. Do not open `n+1`.
    An assumption a fold opens or reopens is closed in the same revise, from
    the grounding answer that raised it: `confirmed` or `refuted` with the
-   evidence, `accepted-risk` or `overridden` with the owner's explanation,
+   evidence, `accepted-risk` (a bet only release settles: `confirm_by.stage: release`, `shown_false_by`;
+   `checkable-accepted`) or `overridden` with the owner's explanation,
    or `carried` to the lane that checks it (`confirm_by.stage` in `carry_stage`, its `who` a delivery role of
    that lane, `if_false`, and a callout `{source: assumption, ref}`; `carried-without-plan`,
    `carried-to-outside-party` — an outside party's answer is the PM's to bring, declared).

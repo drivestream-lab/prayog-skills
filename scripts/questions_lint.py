@@ -38,6 +38,10 @@ Findings:
   unchecked-close      an assumption answered confirmed or refuted with no `checked-by:`
                        (who checked it, and the source)
                        (confirmed, refuted, accepted-risk, overridden)
+  checkable-accepted   an `assumption` question asked to someone who can check it
+                       (meta asked-to) that offers an accepted-risk close
+  kept-open            an assumption question answered `open` by anyone but acting
+                       (open only waits in the decision packet for the owner)
   no-confirm-option    an `assumption` question on a checkable fact (meta evidence:
                        none) without both a confirmed and a refuted option
   unrouted-check       the same question names no `asked-to` (who checks the fact:
@@ -167,21 +171,29 @@ def lint(path: Path) -> list[str]:
         if "rests-on" in fields:
             errs += [f"{e} ({qid})" for e in pm.rests_on(fields["rests-on"])[1]]
         if fields.get("kind") == "assumption":  # each option decides how the assumption closes, never "keep it open"
-            closes = set(pm.vocab("assumption_status")) - {"open"}
+            closes = set(pm.vocab("assumption_status"))
+            offered = {o: (parts.get(o) or {}).get("closes") for o in opts}
+            if not pm.blank(fields.get("asked-to")) and "accepted-risk" in offered.values():
+                errs.append(f"checkable-accepted: {qid} is asked to {fields['asked-to']}, so the fact can be checked "
+                            f"before the gate: no option closes it accepted-risk (a bet only real use settles). The "
+                            f"PM brings the answer — confirmed / refuted, declared on the party's behalf — or it "
+                            f"waits (`open`, answered acting) in the decision packet for /resolve-decisions")
             ev = fields.get("evidence")
             if ev not in pm.vocab("assumption_evidence"):
                 errs.append(f"bad-field: {qid} is an assumption question; meta `evidence:` is the ASM's evidence "
                             f"({', '.join(pm.vocab('assumption_evidence'))})")
             elif ev == "none":  # a checkable fact: whoever can check it answers, and it can come back either way
-                offered = {(parts.get(o) or {}).get("closes") for o in opts}
-                if not {"confirmed", "refuted"} <= offered:
+                if not {"confirmed", "refuted"} <= set(offered.values()):
                     errs.append(f"no-confirm-option: {qid} closes a checkable fact (evidence none) without both a "
-                                f"confirmed and a refuted option; checking it is the first choice, accepting the "
-                                f"risk the last")
+                                f"confirmed and a refuted option; checking it is the first choice")
                 if pm.blank(fields.get("asked-to")):
                     errs.append(f"unrouted-check: {qid} closes a checkable fact; meta `asked-to:` names who checks "
                                 f"it (the ASM's confirm_by.who), not only the PM")
             chose = pm.chosen_close(q)
+            if chose == "open" and fields.get("answered-by") != "acting":
+                errs.append(f"kept-open: {qid} keeps its assumption open on an {fields.get('answered-by') or 'unnamed'} "
+                            f"answer — `open` only waits in the decision packet: an acting answer the owner brings "
+                            f"at /resolve-decisions; the owner's own answer closes it")
             outside = re.sub(r"docs/prd/\S+|\b(?:PDC|REQ|SCP|CAP|MSG|STA|ASM|OPQ)-\d+\b", "",
                              fields.get("checked-by") or "")
             if chose in ("confirmed", "refuted") and "docs/prd/" in (fields.get("checked-by") or "") \
@@ -192,7 +204,7 @@ def lint(path: Path) -> list[str]:
             elif chose in ("confirmed", "refuted") and pm.blank(fields.get("checked-by")):
                 errs.append(f"unchecked-close: {qid} closes its assumption {chose}, but meta `checked-by:` does not "
                             f"name who checked it and the source (a repo path, a contract, data); a decision with "
-                            f"no check is overridden or accepted-risk, and a code fact is carried to grounding")
+                            f"no check is overridden, and a code fact is carried to grounding")
             for o in opts:
                 c = (parts.get(o) or {}).get("closes")
                 if c not in closes:

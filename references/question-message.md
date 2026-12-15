@@ -181,13 +181,15 @@ it changes, and the person chooses.
 An assumption question (`kind: assumption`) offers the assumption's closes,
 each with its impact; the meta block names them (`closes: A=confirmed,
 B=refuted, C=accepted-risk`), and `ask.py` writes and checks them
-(`not-a-close`). "Keep it open" is never an option: a live PRD carries no
-open assumption (`assumption-open-at-gate`). The meta also names the ASM's
+(`not-a-close`). "Keep it open" is never the owner's answer: a live PRD carries no
+open assumption (`assumption-open-at-gate`); `open` is only the close of an `acting` answer that waits in the
+decision packet for the owner to bring the answer at `/resolve-decisions` (`kept-open`). The meta also names the ASM's
 `evidence`; an answer that closes it **confirmed or refuted** names who checked it and the source in
-`checked-by:` (`unchecked-close`) — deciding without a check is overridden or accepted-risk; a **checkable fact** (`evidence: none`) is asked of whoever can
+`checked-by:` (`unchecked-close`) — deciding without a check is overridden; a **checkable fact** (`evidence: none`) is asked of whoever can
 check it (`asked-to:` the ASM's `confirm_by.who`), with both confirmed and
-refuted among the options (`no-confirm-option`, `unrouted-check`) — accepting
-the risk is the last option, never the only way out. The shape, filled from **this**
+refuted among the options (`no-confirm-option`, `unrouted-check`) and never an accepted-risk option
+(`checkable-accepted`): the answer is checked or brought by the PM, never accepted unchecked. Accepted-risk is
+only for a bet real use settles (`confirm_by.stage: release`, `shown_false_by`). The shape, filled from **this**
 item's PRD (the ASM, the REQs and journeys that rest on it, its default if
 false):
 

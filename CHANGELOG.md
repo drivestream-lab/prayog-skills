@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **An accepted risk is a bet only real use settles (walk 5c, G1b).** Readiness offered "accepted risk, the log is
+  read before the PRD gate" for the operations lead's desk log, which is a checkable fact relabelled as a risk.
+  `checkable-accepted` refuses it twice: `questions_lint` on record, when a question `asked-to:` someone offers an
+  accepted-risk close; and `prd_lint` on the paper, unless the assumption names `confirm_by.stage: release` (new
+  `confirm_stage`) and `shown_false_by`. The PM brings a checkable fact's answer, or the question waits `open` on an
+  acting answer in the decision packet for `/resolve-decisions` (`kept-open` refuses `open` on any other answer).
+  `question-message.md` no longer calls accepted-risk "the last option" for a checkable fact. The planted eval
+  `checkable-fact-as-risk` is now a lint test.
 - **The PM brings every outside party's answer; nothing is carried "as a planned check before signing" (walk 5b,
   G1).** `carried-to-outside-party` (prd_lint) refuses a carried assumption whose `confirm_by.who` is not a
   delivery role (the core roles but the PM's own). Legal's, security's or operations' answer is declared on their

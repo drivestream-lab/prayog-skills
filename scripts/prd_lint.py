@@ -45,6 +45,8 @@ Findings:
   open-question-at-gate      (--gate prd) an OPQ-* still open: a signed PRD carries no open product question
   refuted-kill-assumption    the assumption the shape rests on is refuted: reshape, never forward
   uncalled-risk              an accepted-risk assumption with no callout in the PRD
+  checkable-accepted         an accepted-risk assumption that is not a bet only real use
+                             settles (confirm_by.stage release, shown_false_by)
   unevidenced-close          an assumption confirmed or refuted whose evidence is not observed or declared
   declared-without-role      evidence declared with no declared_by (the role the owner declared for); a role
                              the registry lacks is a warning (unknown-role), never a refusal
@@ -324,11 +326,16 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                                                      if isinstance(co, dict)}:
             errs.append(f"uncalled-risk: {aid} is accepted-risk; name it in callouts "
                         f"{{source: assumption, ref: {aid}, what, effect, accepted_by}} so the gate shows it")
+        if status == "accepted-risk" and (stage != "release" or pm.blank(a.get("shown_false_by"))):
+            errs.append(f"checkable-accepted: {aid} is accepted-risk with confirm_by.stage {stage!r}"
+                        f"{' and no shown_false_by' if pm.blank(a.get('shown_false_by')) else ''} — an accepted risk is a bet only real use "
+                        f"settles (confirm_by.stage: release, shown_false_by: the measure and threshold that will show "
+                        f"it false); a fact someone can check before release is checked: the PM brings the answer "
+                        f"(confirmed / refuted, declared on the party's behalf) or it waits at /resolve-decisions")
         if status in ("confirmed", "refuted") and ev not in ("observed", "declared"):
             errs.append(f"unevidenced-close: {aid} is {status} but its evidence is {ev!r} — a confirmed or refuted "
                         f"assumption was checked, so its evidence is observed (status_note names who checked and the "
-                        f"source) or declared by a role (declared_by); a decision without a check is overridden or "
-                        f"accepted-risk")
+                        f"source) or declared by a role (declared_by); a decision without a check is overridden")
         if ev == "declared":
             if pm.blank(a.get("declared_by")):
                 errs.append(f"declared-without-role: {aid} evidence is declared but names no declared_by — the role "

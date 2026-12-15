@@ -97,10 +97,12 @@ Follow these steps in order. They are not advice.
      check would be lost;
    - **an outside party's answer** (legal, security, operations, a vendor) — the PM brings it: declared on the
      party's behalf (`evidence: declared`, `declared_by`). Never offer "a planned check before signing": when
-     the PM does not have it yet, record the recommended close as `acting`, so it waits in the decision packet
-     and the PM brings the answer at `/resolve-decisions`; promote waits (`owner-decides`);
-   - **a market or behaviour bet** only real use settles — `accepted-risk`, tied to the kill threshold that
-     will show it false; never "confirmed".
+     the PM does not have it yet, the answer is `acting` and its option closes `open` ("waits for the PM"), so
+     it waits in the decision packet and the PM brings the answer at `/resolve-decisions`; promote waits
+     (`owner-decides`). A question `asked-to:` someone never offers `accepted-risk` (`checkable-accepted`);
+   - **a market or behaviour bet** only real use settles — `accepted-risk`, `confirm_by.stage: release` and
+     `shown_false_by` the measure and threshold that will show it false (`checkable-accepted`); never
+     "confirmed".
    A confirmed, carried or accepted kill assumption is a fold (`closes: [ASM-nn]`); a refuted one reshapes —
    unless the PM decides its replacement inside the same job this round: ask it as a `scope-change` or
    `shape` question with `replaces: ASM-nn` in its meta, and the candidate is revised, not reshaped. Never a
@@ -110,7 +112,7 @@ Follow these steps in order. They are not advice.
    decision rests on (a scope cut, a chosen shape), then the rest — the low-stakes, cheap-to-reverse ones
    together in one question. **Confirmed and refuted need a check:** the record's `checked-by:` names who
    checked it and the source (a repo path, a contract, data); an answer that decides without checking is
-   `overridden` or `accepted-risk` (`unchecked-close`). This lane cannot read the service code: a fact only the
+   `overridden` (`unchecked-close`) — `accepted-risk` only for a bet real use settles. This lane cannot read the service code: a fact only the
    code settles is **carried to grounding** (`confirm_by.stage: grounding`, `who` the owner of `decision_kinds.impact`, `if_false`),
    where `/ground-prd` checks it against the repo. **A rival is not asked
    again what an earlier candidate's answers settled** — the job is the same:
@@ -372,7 +374,7 @@ absorbing the problem space:
    options (`no-confirm-option`, `unrouted-check`). When this run's papers
    already settle it (the catalogue, a contract, the live PRD), say so and
    recommend that close; accepted-risk is for what cannot be checked before
-   the gate (R8).
+   release, never for a fact someone can check (R8, `checkable-accepted`).
 
 ## Decision packet
 
