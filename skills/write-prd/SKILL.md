@@ -68,8 +68,11 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    changes, in `reopens: [{ref, why}]`: `ref` is the assumption's or the
    decision's **id** (`ASM-nn`, `PDC-nn`) — never a question label, which repeats
    across the outline's and readiness's logs — and `why` says what this shape
-   changes (a different choice rule, a data flow it drops). A reopened decision
-   is replaced here (`replaced_by` its new one); a reopened assumption is open.
+   changes (a different choice rule, a data flow it adds or changes). **Dropping
+   an item never reopens the decision on the rest**: a shape with one data flow
+   fewer carries the decision for the flows it keeps — reopen only for an item
+   added or changed. A reopened decision is replaced here (`replaced_by` its new
+   one); a reopened assumption is open.
    The PM is then asked only that and what the shape newly raises
    (`uncarried-answer`, `bad-reopen`).
 4. **Carry the outline** (`n=1`): `why-now`, `success-measure` and its

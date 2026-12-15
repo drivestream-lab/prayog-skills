@@ -97,7 +97,8 @@ Findings:
                              decision is missing — carry it, or name it in `reopens`
                              [{ref: ASM-nn | decision id, why}] with what this shape changes
   bad-reopen                 a reopens ref an earlier candidate did not settle, or one this shape
-                             does not change (the assumption closed, the decision kept)
+                             does not change (the assumption closed, the decision kept, or its
+                             items — exposures, data flows, adjacent, inputs — only kept or dropped)
   fold-unapplied             (live) a fold readiness recorded is not in the PRD: no decision for its
                              question, a target not defined, or an open question it closes still open
   promote-mismatch           the promote block is not a copy of readiness's
@@ -653,9 +654,18 @@ def answers_carried(path: Path, m: dict) -> list[str]:
     dec = {d.get("id"): d for d in m.get("decisions") or [] if isinstance(d, dict)}
     have_q = {d.get("q") for d in dec.values() if d.get("source_stage") == "readiness"}
     settled: dict[str, str] = {}                 # id -> what an earlier candidate settled
+    decided_items: dict[str, set[str]] = {}       # decision id -> the items it decided there (exposures, flows…)
+
+    def items(doc: dict, ids: set) -> set[str]:
+        import json
+        return {json.dumps({k: v for k, v in i.items() if k != "decision"}, sort_keys=True)
+                for key in (*ITEM_KIND, "untrusted_input") for i in doc.get(key) or []
+                if isinstance(i, dict) and i.get("decision") in ids}
     for k in range(1, cand):
         earlier = path.with_name(f"{k}.md")
         em = pm.manifest(earlier.read_text(encoding="utf-8"))[0] if earlier.is_file() else None
+        for did in reopened:
+            decided_items.setdefault(did, set()).update(items(em or {}, {did}))
         for a in (em or {}).get("assumptions") or []:
             if not isinstance(a, dict) or a.get("status") in (None, "open"):
                 continue
@@ -684,6 +694,10 @@ def answers_carried(path: Path, m: dict) -> list[str]:
         elif ref in dec and not dec[ref].get("replaced_by"):
             errs.append(f"bad-reopen: {ref} is reopened but this candidate keeps it — the shape replaces a "
                         f"reopened decision (replaced_by its new one), or it is carried, not reopened")
+        elif decided_items.get(ref) and items(m, {ref, (dec.get(ref) or {}).get("replaced_by")}) <= decided_items[ref]:
+            errs.append(f"bad-reopen: {ref} decided items this shape keeps unchanged or drops — dropping an item "
+                        f"does not reopen the decision on the rest; carry {ref} for what remains, and reopen only "
+                        f"for an item added or changed")
     return sorted(set(errs))
 
 

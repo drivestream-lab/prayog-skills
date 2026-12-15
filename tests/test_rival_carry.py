@@ -1,5 +1,6 @@
 """A rival does the same job: what an earlier candidate's answers settled is carried, never asked twice. Only what
 the rival's shape changes (its `reopens`) and what it newly raises is asked."""
+import json
 import re
 import shutil
 import sys
@@ -102,6 +103,54 @@ class RivalCarries(unittest.TestCase):
 
     def test_the_first_candidate_carries_nothing(self):
         self.assertFalse([e for e in prd_lint.lint(self.c1) if "uncarried-answer" in e])
+
+
+class DroppingIsNotReopening(unittest.TestCase):
+    """Dropping an item (an exposure, a data flow) leaves the decision on the rest standing: a reopen needs an item
+    added or changed."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        shutil.copytree(FX, self.d / "fx")
+        self.c2 = self.d / "fx" / "docs" / "prd" / ID / "2.md"
+        self.c1 = self.c2.with_name("1.md")
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def manifest(self, path: Path, change):
+        text = path.read_text()
+        block = re.search(r"```json\n(.*?)\n```", text, re.S)
+        m = json.loads(block.group(1))
+        change(m)
+        path.write_text(text[:block.start(1)] + json.dumps(m, indent=2) + text[block.end(1):])
+
+    def reopen_exposure(self, items):
+        """Candidate 2 reopens PDC-03 (exposure) and replaces it with PDC-93 deciding `items`."""
+        def change(m):
+            m["reopens"] = [{"ref": "PDC-03", "why": "this shape shows the result to fewer people"}]
+            for d in m["decisions"]:
+                if d["id"] == "PDC-03":
+                    d["replaced_by"] = "PDC-93"
+            m["decisions"].append({"id": "PDC-93", "kind": "exposure", "source_stage": "red-team"})
+            m["exposures"] = [dict(i, decision="PDC-93") for i in items(m["exposures"])]
+        self.manifest(self.c2, change)
+
+    def bad_reopen(self):
+        return [e for e in prd_lint.lint(self.c2) if e.startswith("bad-reopen: PDC-03")]
+
+    def test_the_same_items_do_not_reopen(self):
+        self.reopen_exposure(lambda xs: xs)
+        self.assertTrue(self.bad_reopen())
+
+    def test_dropping_an_item_does_not_reopen(self):
+        self.manifest(self.c1, lambda m: m["exposures"].append(dict(m["exposures"][0], what="a second exposure")))
+        self.reopen_exposure(lambda xs: xs)
+        self.assertIn("dropping an item does not reopen the decision on the rest", self.bad_reopen()[0])
+
+    def test_a_changed_item_reopens(self):
+        self.reopen_exposure(lambda xs: [dict(xs[0], audience="public")] + xs[1:])
+        self.assertEqual(self.bad_reopen(), [])
 
 
 class RoundDoesNotReAsk(unittest.TestCase):
