@@ -654,13 +654,15 @@ def table_ids(text: str) -> set[str]:
 
 # --- questions log ----------------------------------------------------------
 
-OPTION_COLS = ("text", "pros", "cons")  # the persisted options table; an assumption question adds `closes`
+OPTION_COLS = ("text", "pros", "cons")  # the persisted options table; an assumption question adds `closes`,
+OPTION_EXTRA = ("edit", "closes")       # a review question `edit` (what the option changes in the paper)
 
 
 def options_table(options: list[dict]) -> str:
-    """The question log's options: one markdown table row per option (`| **A** | text | pros | cons |`), with a
-    `closes` column when any option closes an assumption. Cells hold no `|` (ask.py flattens them)."""
-    cols = OPTION_COLS + (("closes",) if any(o.get("closes") for o in options) else ())
+    """The question log's options: one markdown table row per option (`| **A** | text | pros | cons |`), with an
+    `edit` column when any option says what it changes in the paper (a gate review) and a `closes` column when any
+    option closes an assumption. Cells hold no `|` (ask.py flattens them)."""
+    cols = OPTION_COLS + tuple(c for c in OPTION_EXTRA if any(o.get(c) for o in options))
     head = "| option | " + " | ".join(cols) + " |\n|" + "---|" * (len(cols) + 1)
     rows = "\n".join(f"| **{o['id']}** | " + " | ".join(str(o.get(c) or "") for c in cols) + " |" for o in options)
     return f"{head}\n{rows}"

@@ -655,6 +655,8 @@ def check_promote(path: Path, own: str, promote) -> list[str]:
             errs.append(f"promote-mismatch: promote.{key} {promote.get(key)!r} is not readiness's {want!r}")
     if (promote.get("answers") or []) != (pdec.get("answers") or []):
         errs.append("promote-mismatch: promote.answers differ from the PM's recorded answers")
+    if promote.get("rival") != pdec.get("rival"):  # the refused rival stays on the live PRD, with the PM's reason
+        errs.append(f"promote-mismatch: promote.rival {promote.get('rival')!r} is not readiness's {pdec.get('rival')!r}")
     errs += folds_applied(path, rm)
     return errs
 

@@ -32,6 +32,10 @@ Findings:
                         or assumption
   weak-rival            a RIVAL that names no cost of the candidate it removes
   red-team-lost         a rival candidate exists but the report has no red_team
+  rival-refusal-unrecorded  the PM promotes an earlier candidate over a rival that
+                        failed, and promote_decision.rival {n, why} does not record
+                        the refusal in the PM's words (a refused rival is closed,
+                        never rewritten into the earlier shape)
   rival-required        a large item (3+ repos, more than one wave, a kill assumption
                         not observed, or scope brought in after the outline) whose red
                         team was skipped: the PM may not skip the rival
@@ -446,6 +450,8 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     if len(scored if post_promote else on_disk) >= 2 and rt is None:
         errs.append("red-team-lost: a rival candidate exists but red_team is null; keep the red team once run")
 
+    rival_judged = isinstance(rt, dict) and rt.get("verdict") == "RIVAL" and len(scored) >= 2 and not post_promote
+    earlier_yes = [n for n in handover_yes if n < latest]
     lf = cand_dir / f"{latest}.md"
     refuted = [a.get("id") for a in (pm.artifact_doc(lf).get("assumptions") or [] if lf.is_file() else [])
                if isinstance(a, dict) and a.get("status") == "refuted" and a.get("kills_shape") is True]
@@ -461,7 +467,15 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
         need = ("reshape", None)
     elif blocking_open:
         need = ("answer-questions", latest)
-    elif reshaping or latest not in handover_yes:
+    elif reshaping:
+        need = ("revise", latest)
+    elif latest not in handover_yes and rival_judged and earlier_yes:
+        # the red team ran and its rival failed while an earlier candidate passed: the owner chooses — promote
+        # the earlier one (the rival is closed, refused) or revise the rival; never a rewrite into the earlier shape
+        revise_chosen = pdec_m.get("chosen_n") not in earlier_yes and any(
+            q["fields"].get("kind") == "promote" and q["fields"].get("answer") for q in qblocks)
+        need = ("revise", latest) if revise_chosen else ("promote", None)
+    elif latest not in handover_yes:
         need = ("revise", latest)
     elif len(scored) >= 2 or (rt and rt.get("verdict") == "SKIP") or latest >= 4:
         need = ("promote", None)                    # any handover-yes n
@@ -558,6 +572,12 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
                 errs.append(f"wrong-next-step: the PM chose n={pdec.get('chosen_n')}, not a handover-yes candidate {handover_yes}")
             if pm.blank(pdec.get("why")):
                 errs.append("promote-unasked: promote_decision.why is empty (the PM's words)")
+            rv = pdec.get("rival")
+            if rival_judged and latest not in handover_yes and pdec.get("chosen_n") in earlier_yes and not (
+                    isinstance(rv, dict) and rv.get("n") == latest and not pm.blank(rv.get("why"))):
+                errs.append(f"rival-refusal-unrecorded: the PM promotes candidate {pdec.get('chosen_n')} over the "
+                            f"red team's rival (candidate {latest}); promote_decision.rival {{n: {latest}, why}} "
+                            f"records why the rival was refused, in the PM's words")
             if pdec.get("chosen_n") != rn:
                 reason_ids = {r.get("id") for r in rec.get("reasons") or [] if isinstance(r, dict)}
                 have = {a.get("reason_id") for a in pdec.get("answers") or []

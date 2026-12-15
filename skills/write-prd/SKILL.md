@@ -157,7 +157,7 @@ recorded the answer (`promote_decision` in its report manifest).
    lifecycle stage that pointed at an `open_question` now names the decision
    readiness recorded for it (`undecided-state`, `undecided-stage`).
 3. **Write the promote block** from the recorded decision, unchanged:
-   `q`, `chosen_n`, `why` (the PM's words) and `answers` from
+   `q`, `chosen_n`, `why` (the PM's words), `rival` (a refused rival, when recorded) and `answers` from
    `promote_decision`, and `readiness_recommended` from `recommend.n`
    (`promote-mismatch`, `promote-without-readiness`). Set `candidate: null`
    and drop `candidate:` from frontmatter.

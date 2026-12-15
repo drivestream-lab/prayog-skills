@@ -163,6 +163,7 @@ this skill. Declare every file read in manifest `read`.
 |---|---|---|
 | a `blocks: true` question has an empty `answer` | `answer-questions` — the next run asks it in chat (§ Sequence 4–5) | latest |
 | an answered **root** question (`decision_packet.roots`: `scope-change`, `budget`, `shape`) whose `applies-to` includes the latest candidate is not yet a decision (`source_stage: readiness`, `q`) in it — it reshapes the candidate | `revise` — `/write-prd` revise | latest |
+| the latest candidate is the red team's **rival**, judged and handover **no**, and an earlier candidate is handover yes | `promote` — ask the **promote question** with "revise the rival" as an option; the PM's choice of the earlier candidate closes the rival as refused (`promote_decision.rival`, `rival-refusal-unrecorded`); "revise" → `revise` latest. Never rewrite the rival into the earlier shape | an earlier handover-yes `n` |
 | the latest candidate is handover **no** | `revise` (at `n-max` too; never invent `n-max + 1`) | latest |
 | the owner changed an answer in the decision packet (another option, their own words, or a send-back) that the latest candidate has not folded as an `owner` decision | `revise` — `/write-prd` revise folds it; `reshape` when it is a root (`decision_packet.roots`: scope, budget, shape) | latest / — |
 | two or more candidates scored, or the PM decided to skip the red team, and an owner decision was answered for the owner (`acting` or `policy`, in the outline or `questions.md`) that has no owner's answer in the packet yet | `owner-decides` — after the promote question, write the **decision packet** (§ Decision packet) | — |
@@ -221,7 +222,9 @@ skill asks it, `/write-prd` executes it.
 3. Clerk both in `questions.md` like any question, and record in the
    manifest `promote_decision: {q, chosen_n, why, answers: [{reason_id,
    response}]}` — the PM's words, not yours (`promote-unasked`,
-   `override-unanswered`).
+   `override-unanswered`). When the PM promotes an earlier candidate over
+   a rival that failed, add `rival: {n, why}`: the rival refused and why,
+   in the PM's words (`rival-refusal-unrecorded`).
 
 **Red-team skip** works the same way (`decision_kinds.red-team-skip`, `ask:
 always`): with one handover-yes candidate, after the red team, ask "Draft the

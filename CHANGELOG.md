@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **A refused rival is closed, not revised; the red team is still never skipped.** When the red team's rival
+  is judged and fails while an earlier candidate passed, readiness asks the promote question with "revise the
+  rival" as an option. Choosing the earlier candidate promotes it as it is; the owner's later answers fold at
+  promote, as any fold does. The refusal is recorded in the owner's words (`promote_decision.rival {n, why}`,
+  `rival-refusal-unrecorded`), and promote copies it onto the live PRD (`promote-mismatch`). Promote still
+  needs a judged rival or the owner's skip (`unred-teamed-prd`, `missing-candidate`, `rival-required`).
+  Walk 5 had to rewrite the refused rival into the earlier candidate's shape, which cost its last round.
+- **A gate review's `edit` column survives `ask.py`.** `ask.py` reads the chat options table by its header row,
+  so a review question's `Edit` column is persisted as an `edit` column in the packet instead of being folded
+  into cons. Before, no review written by the packet's only writer could pass `bad-review-entry`, and no PRD
+  reached its gate (walk 5).
 - **Next steps name every step to a signed gate, and the gate check leaves signing to `/sign-gate`.**
   Before a gate an `open_pr` action leads to, the next steps show `/open-pr <id>` (a ready pull request from
   the gate's head branch into its base) until one is open — a repo with no remote has none — and the gate

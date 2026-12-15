@@ -162,7 +162,19 @@ HEAD = re.compile(r"^##\s+Q(\d+)\s+of\s+(\d+)\s+[—–-]\s+(.+?)(?:\s+\(checks:
 # `## Q{id} — {title} · round {r}, {i} of {k} (checks: …)`
 ROUND_HEAD = re.compile(r"^##\s+Q(\d+)\s+[—–-]\s+(.+?)\s+·\s+round\s+(\d+),\s+(\d+)\s+of\s+(\d+)"
                         r"(?:\s+\(checks:\s*([^)]*)\))?\s*$", re.M)
-ROW = re.compile(r"^\|\s*\*\*([A-E])\*\*\s*\|(.*?)\|(.*?)\|(.*?)\|\s*$", re.M)
+ROW = re.compile(r"^\|\s*\*\*([A-E])\*\*\s*\|(.*)\|\s*$", re.M)
+TABLE_HEAD = re.compile(r"^\|\s*\|(.*)\|\s*$", re.M)   # `| | Choice | Pros | Cons | Edit |`
+OPTION_CELLS = {"choice": "text", "option": "text", "text": "text", "pros": "pros", "cons": "cons", "edit": "edit"}
+
+
+def option_rows(after: str) -> list[dict]:
+    """The chat options table → [{id, text, pros, cons[, edit]}], its columns named by the table's header row
+    (a review question adds an `edit` column); with no header, the cells are text, pros, cons."""
+    head = TABLE_HEAD.search(after)
+    cols = [OPTION_CELLS.get(c.strip().lower(), c.strip().lower()) for c in head.group(1).split("|")] if head \
+        else ["text", "pros", "cons"]
+    return [{"id": r.group(1), **{c: v.strip() for c, v in zip(cols, r.group(2).split("|")) if c}}
+            for r in ROW.finditer(after)]
 
 
 def label(text: str, name: str) -> str:
@@ -198,8 +210,7 @@ def parse(text: str) -> tuple[dict, list[str]]:
          "why": label(after, "Why"),
          "rests-on": label(after, "Rests on"),
          "kind": (label(after, "Decision").split() or [""])[0].strip("`*"),
-         "options": [{"id": r.group(1), "text": r.group(2).strip(), "pros": r.group(3).strip(),
-                      "cons": r.group(4).strip()} for r in ROW.finditer(after)]}
+         "options": option_rows(after)}
     q.update(meta)
     return q, []
 
@@ -212,7 +223,8 @@ def option_closes(q: dict) -> dict[str, str]:
 
 def persisted(q: dict, n: int) -> str:
     closes = option_closes(q)
-    opts = pm.options_table([{"id": o["id"], "text": cell(o["text"]), "pros": cell(o["pros"]), "cons": cell(o["cons"]),
+    opts = pm.options_table([{"id": o["id"], "text": cell(o.get("text", "")), "pros": cell(o.get("pros", "")),
+                              "cons": cell(o.get("cons", "")), "edit": cell(o.get("edit", "")),
                               "closes": closes.get(o["id"], "")} for o in q["options"]])
     blocks = str(q["blocks"]).strip() if pm.names_dependency(q) \
         else "true" if str(q["blocks"]).lower() == "true" else "false"

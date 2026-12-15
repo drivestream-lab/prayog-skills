@@ -200,6 +200,28 @@ ENTRY = """
 """
 
 
+CHAT_ENTRY = """## Q1 — The reason for the choice · round 1, 1 of 1
+
+Why did you promote candidate 1?
+
+**When:** The PRD records the option letter as the reason.
+
+| | Choice | Pros | Cons | Edit |
+|---|---|---|---|---|
+| **A** | Write the reason | the signer sees why | none | change: promote.why to the owner's words; targets: promote |
+| **B** | Keep the letter | quick | the reason is lost | none |
+
+**Example to paste:** candidate 1, because the shared screen must stay clean
+
+**Recommendation:** A
+**Why:** the gate signer reads the reason and a letter tells them nothing
+**Rests on:** promote.why is the letter [observed: docs/prd/INIT-FX-030.md]
+**Decision:** promote — the product manager's
+
+Reply **A**, **B**, or your own words. I'll wait.
+"""
+
+
 class Packet(Base):
     def write(self, entry: str):
         self.packet.write_text("---\ncontract-version: 3\nskill: run-readiness\n---\n# Decisions\n\n"
@@ -221,6 +243,18 @@ class Packet(Base):
         self.write(ENTRY.replace("| none | quick |", "|  | quick |").replace("ROLE", "legal"))
         errs, _ = self.lint()
         self.assertTrue(any(e.startswith("bad-review-entry: Q1 options need an edit") for e in errs), errs)
+
+    def test_a_review_question_recorded_through_ask_keeps_its_edit_column(self):
+        """walk 5: ask.py, the packet's only writer, folded the edit into cons, so no review could pass."""
+        body = (CHAT_ENTRY + "\n<!-- meta\nraiser: resolve-decisions\nblocks: true\nround: 1\napplies-to: 1\n"
+                "from: review reason-not-given Q2\n-->\n")
+        self.write("")  # the packet's header; the entry goes in through ask.py, as /resolve-decisions writes it
+        r = subprocess.run([sys.executable, str(ROOT / "scripts" / "ask.py"), "record", str(self.packet), "--open"],
+                           input=body, capture_output=True, text=True)
+        q = pm.question_blocks(self.packet.read_text(encoding="utf-8"))[0]
+        self.assertEqual(q["option_parts"]["A"]["edit"], "change: promote.why to the owner's words; targets: promote")
+        self.assertEqual(q["option_parts"]["B"]["cons"], "the reason is lost")
+        self.assertFalse([e for e in r.stdout.splitlines() if "bad-review-entry" in e], r.stdout)
 
     def test_a_resolved_review_the_prd_does_not_record_is_refused(self):
         self.write(ENTRY.replace("ROLE", "legal"))
