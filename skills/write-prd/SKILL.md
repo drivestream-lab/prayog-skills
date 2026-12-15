@@ -65,9 +65,13 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    is already settled.** Every assumption an earlier candidate closed keeps its
    status, evidence, note and `checked-by`; every readiness decision (`q`) is
    carried as a decision citing its question. Reopen only what this shape
-   changes, in `reopens: [{ref: ASM-nn | Qn, why}]` saying what changes (a
-   different choice rule, a data flow it adds); the PM is then asked only that
-   and what the shape newly raises (`uncarried-answer`).
+   changes, in `reopens: [{ref, why}]`: `ref` is the assumption's or the
+   decision's **id** (`ASM-nn`, `PDC-nn`) — never a question label, which repeats
+   across the outline's and readiness's logs — and `why` says what this shape
+   changes (a different choice rule, a data flow it drops). A reopened decision
+   is replaced here (`replaced_by` its new one); a reopened assumption is open.
+   The PM is then asked only that and what the shape newly raises
+   (`uncarried-answer`, `bad-reopen`).
 4. **Carry the outline** (`n=1`): `why-now`, `success-measure` and its
    guardrail, the kill assumption, the problem's evidence and today's
    workaround, the budget (into `constraints`), **the scope** — this PRD is

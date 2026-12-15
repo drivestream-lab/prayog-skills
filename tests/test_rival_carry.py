@@ -65,14 +65,14 @@ class RivalCarries(unittest.TestCase):
     def test_a_readiness_answer_not_carried_and_not_reopened_fails(self):
         self.drop_reopens()
         errs = prd_lint.lint(self.c2)
-        self.assertTrue(any(e.startswith("uncarried-answer: Q1 was answered for candidate 1") for e in errs), errs)
+        self.assertTrue(any(e.startswith("uncarried-answer: PDC-04 (readiness Q1) was answered for candidate 1") for e in errs), errs)
 
     def test_a_reopened_answer_with_its_why_passes(self):
         self.assertFalse([e for e in prd_lint.lint(self.c2) if "uncarried-answer" in e])
 
     def test_a_reopen_without_why_is_refused(self):
         self.edit(self.c2, '"why": "the owner scoped', '"note": "the owner scoped')
-        self.assertIn("bad-manifest: reopens[] is {ref: ASM-nn | Qn, why: what this shape changes}",
+        self.assertIn("bad-manifest: reopens[] is {ref: ASM-nn or a decision id, why: what this shape changes}",
                       prd_lint.lint(self.c2))
 
     def test_an_assumption_closed_earlier_and_open_on_the_rival_fails(self):
@@ -80,6 +80,25 @@ class RivalCarries(unittest.TestCase):
         errs = prd_lint.lint(self.c2)
         self.assertTrue(any(e.startswith("uncarried-answer: ASM-01 is accepted-risk on candidate 1 but open here")
                             for e in errs), errs)
+
+    def test_a_reopen_by_question_label_is_refused(self):
+        """Question labels repeat across the outline's and readiness's logs: a reopen names the id."""
+        self.edit(self.c2, '"ref": "PDC-04"', '"ref": "Q1"')
+        errs = prd_lint.lint(self.c2)
+        self.assertTrue(any(e.startswith("bad-reopen: Q1 names nothing an earlier candidate settled") for e in errs), errs)
+
+    def test_a_reopened_decision_the_shape_keeps_is_refused(self):
+        """Reopening a decision this candidate keeps unchanged changes nothing: it is carried, not reopened."""
+        self.edit(self.c2, '"ref": "PDC-04"', '"ref": "PDC-01"')
+        errs = prd_lint.lint(self.c2)
+        self.assertTrue(any(e.startswith("bad-reopen: PDC-01 is reopened but this candidate keeps it") for e in errs), errs)
+
+    def test_a_reopened_assumption_still_closed_is_refused(self):
+        for c in (self.c1, self.c2):
+            self.edit(c, '"status": "open"', '"status": "accepted-risk"')
+        self.edit(self.c2, '"ref": "PDC-04"', '"ref": "ASM-01"')
+        errs = prd_lint.lint(self.c2)
+        self.assertTrue(any(e.startswith("bad-reopen: ASM-01 is reopened but accepted-risk here") for e in errs), errs)
 
     def test_the_first_candidate_carries_nothing(self):
         self.assertFalse([e for e in prd_lint.lint(self.c1) if "uncarried-answer" in e])

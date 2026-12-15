@@ -94,8 +94,10 @@ Findings:
   promote-unasked            readiness recorded no promote_decision (the PM's answer)
   uncarried-answer           (candidate n > 1) an answer settled for an earlier candidate is not
                              carried: an assumption closed there is open here, or a readiness
-                             decision (its q) is missing — carry it, or name it in `reopens`
-                             [{ref: ASM-nn | Qn, why}] with what this shape changes
+                             decision is missing — carry it, or name it in `reopens`
+                             [{ref: ASM-nn | decision id, why}] with what this shape changes
+  bad-reopen                 a reopens ref an earlier candidate did not settle, or one this shape
+                             does not change (the assumption closed, the decision kept)
   fold-unapplied             (live) a fold readiness recorded is not in the PRD: no decision for its
                              question, a target not defined, or an open question it closes still open
   promote-mismatch           the promote block is not a copy of readiness's
@@ -633,39 +635,55 @@ def check_promote(path: Path, own: str, promote) -> list[str]:
 
 def answers_carried(path: Path, m: dict) -> list[str]:
     """A rival does the same job: what an earlier candidate settled holds for it unless its shape changes it.
-    Each closed assumption stays closed, each readiness decision (its q) is carried — or `reopens` names it
-    with what this shape changes; then readiness asks only that."""
+    Each closed assumption stays closed, each readiness decision is carried — or `reopens` names it by its id
+    (ASM-nn, or the decision's id: question labels repeat across logs) with what this shape changes, and the
+    shape changes it (the decision replaced, the assumption open); then readiness asks only that."""
     cand = m.get("candidate")
     if not isinstance(cand, int) or cand < 2:
         return []
-    errs, reopened = [], set()
+    if m.get("reopens") is not None and not isinstance(m.get("reopens"), list):
+        return ["bad-manifest: reopens must be a list"]
+    errs, reopened = [], {}
     for r in m.get("reopens") or []:
         if not (isinstance(r, dict) and isinstance(r.get("ref"), str) and not pm.blank(r.get("why"))):
-            errs.append("bad-manifest: reopens[] is {ref: ASM-nn | Qn, why: what this shape changes}")
+            errs.append("bad-manifest: reopens[] is {ref: ASM-nn or a decision id, why: what this shape changes}")
             continue
-        reopened.add(r["ref"])
-    if m.get("reopens") is not None and not isinstance(m.get("reopens"), list):
-        errs.append("bad-manifest: reopens must be a list")
+        reopened[r["ref"]] = r
     asm = {a.get("id"): a for a in m.get("assumptions") or [] if isinstance(a, dict)}
-    have_q = {d.get("q") for d in m.get("decisions") or [] if isinstance(d, dict)
-              and d.get("source_stage") == "readiness"}  # outline questions share the Qn labels
+    dec = {d.get("id"): d for d in m.get("decisions") or [] if isinstance(d, dict)}
+    have_q = {d.get("q") for d in dec.values() if d.get("source_stage") == "readiness"}
+    settled: dict[str, str] = {}                 # id -> what an earlier candidate settled
     for k in range(1, cand):
         earlier = path.with_name(f"{k}.md")
         em = pm.manifest(earlier.read_text(encoding="utf-8"))[0] if earlier.is_file() else None
         for a in (em or {}).get("assumptions") or []:
-            if not isinstance(a, dict) or a.get("status") in (None, "open") or a.get("id") in reopened:
+            if not isinstance(a, dict) or a.get("status") in (None, "open"):
                 continue
+            settled.setdefault(a.get("id"), f"{a.get('status')} on candidate {k}")
             mine = asm.get(a.get("id"))
-            if mine is not None and mine.get("status") == "open":
+            if a.get("id") not in reopened and mine is not None and mine.get("status") == "open":
                 errs.append(f"uncarried-answer: {a.get('id')} is {a.get('status')} on candidate {k} but open "
                             f"here — carry its status, evidence and note (the job is the same), or name it in "
                             f"reopens with what this shape changes")
         for d in (em or {}).get("decisions") or []:
-            q = d.get("q") if isinstance(d, dict) and d.get("source_stage") == "readiness" else None
-            if q and q not in have_q and q not in reopened:
-                errs.append(f"uncarried-answer: {q} was answered for candidate {k} ({d.get('id')}) but this "
-                            f"candidate has no decision for it — carry it (source_stage readiness, q {q}), or "
-                            f"name it in reopens with what this shape changes")
+            if not isinstance(d, dict) or d.get("replaced_by"):
+                continue
+            settled.setdefault(d.get("id"), f"{d.get('source_stage')} {d.get('q') or ''} on candidate {k}".strip())
+            q = d.get("q") if d.get("source_stage") == "readiness" else None
+            if q and q not in have_q and d.get("id") not in reopened:
+                errs.append(f"uncarried-answer: {d.get('id')} (readiness {q}) was answered for candidate {k} but "
+                            f"this candidate has no decision for it — carry it (source_stage readiness, q {q}), or "
+                            f"name {d.get('id')} in reopens with what this shape changes")
+    for ref in reopened:
+        if ref not in settled:
+            errs.append(f"bad-reopen: {ref} names nothing an earlier candidate settled — reopen a closed assumption "
+                        f"(ASM-nn) or a decision by its id")
+        elif ref in asm and asm[ref].get("status") != "open":
+            errs.append(f"bad-reopen: {ref} is reopened but {asm[ref].get('status')} here — a reopened assumption "
+                        f"is open, to be asked again")
+        elif ref in dec and not dec[ref].get("replaced_by"):
+            errs.append(f"bad-reopen: {ref} is reopened but this candidate keeps it — the shape replaces a "
+                        f"reopened decision (replaced_by its new one), or it is carried, not reopened")
     return sorted(set(errs))
 
 
