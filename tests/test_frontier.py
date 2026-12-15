@@ -63,7 +63,10 @@ class Programme(unittest.TestCase):
     def test_next_steps_are_plain_lines_naming_the_repo(self):
         box = frontier.render(frontier.Frontier(self.meta, ID).run())
         self.assertIn(f"- Run /ground-prd {ID} in tst-api", box)
-        self.assertIn("- Waiting: ", box)
+        self.assertTrue(box.startswith(f"Next for {ID} (initiative) — spec lane:"), box)
+        self.assertIn("- Pending in the spec lane: /ground-prd, /write-spec, /write-tests, /review-spec, spec gate.", box)
+        self.assertIn("- Done in the pm lane: prd gate signed.", box)  # the lane before, closed in one line
+        self.assertNotIn("Waiting", box)                               # nothing beyond the lane
         self.assertTrue(all(line.startswith(("Next for ", "- ")) for line in box.splitlines()), box)
         self.assertLess(len(box.splitlines()), 9)
 
@@ -232,6 +235,41 @@ class AfterPromote(unittest.TestCase):
             for step in ("write-outline", "write-prd", "run-readiness"):
                 self.assertEqual(by[step]["state"], "done", by[step])
             self.assertEqual(by["prd"]["state"], "runnable", by["prd"])
+            box = frontier.render(fr)  # the lane's story: the loop is over, the dropped outline's gate is gone
+            self.assertEqual(box.splitlines()[:2], ["Next for INIT-FX-030 (initiative) — pm lane:",
+                                                    "- Run prd gate in fx-meta (signed by intent-decider)."], box)
+            self.assertIn("- Done in the pm lane: /write-outline, /write-prd ↔ /run-readiness", box)
+            self.assertNotIn("Loop:", box)
+            self.assertNotIn("outline gate", box)
+            self.assertIn("- Pending in the pm lane: prd gate.", box)
+            self.assertIn("/resolve-decisions.", box)
+
+
+class NextStepsByLane(unittest.TestCase):
+    """The message is told from the lane of the next step: a live loop says its pair and round; a loop that
+    passed is over; nothing beyond the lane, and no count of steps that wait."""
+
+    def fr(self, outcome):
+        return {"item": ID, "kind": "initiative", "done": False,
+                "loops": [{"node": "run-readiness", "author": "write-prd", "round": 3, "cap": 5, "outcome": outcome,
+                           "packet": ""}],
+                "entries": [{"state": "done", "type": "step", "step": "write-outline", "lane": "pm"},
+                            {"state": "runnable" if outcome != "pass" else "done", "type": "step",
+                             "step": "write-prd", "lane": "pm", "command": "/write-prd", "driver": "agent"},
+                            {"state": "done" if outcome != "pass" else "runnable", "type": "step",
+                             "step": "run-readiness", "lane": "pm", "command": "/run-readiness"},
+                            {"state": "waiting", "type": "gate", "name": "prd", "lane": "pm"},
+                            {"state": "waiting", "type": "step", "name": "ground-prd", "lane": "spec"}]}
+
+    def test_a_live_loop_says_its_pair_and_round(self):
+        box = frontier.render(self.fr("findings"))
+        self.assertIn("- Loop: /write-prd ↔ /run-readiness, round 3 of 5 → findings.", box)
+        self.assertIn("- Pending in the pm lane: /write-prd, prd gate.", box)
+        self.assertNotIn("ground-prd", box)   # beyond the lane
+        self.assertNotIn("Waiting", box)
+
+    def test_a_loop_that_passed_is_not_a_loop_line(self):
+        self.assertNotIn("Loop:", frontier.render(self.fr("pass")))
 
 
 class SaysWhyItDoesNotProceed(unittest.TestCase):

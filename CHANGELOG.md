@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Next steps are told from the lane of the next step.** The header names the lane; a loop line shows only
+  while the loop is live (`/write-prd ↔ /run-readiness, round N of cap`); "Commit first" names the step that
+  changed the papers (the owner's answers in the packet: `/resolve-decisions`) and every uncommitted paper;
+  "Pending in the <lane> lane" lists the lane's steps through its gate; "Done in the <lane> lane" lists what is
+  done there, a finished loop as one pair with its rounds, and the owner's review once the PRD records it. When a
+  lane has just opened, one line closes the lane before it. The "Waiting: N more steps" count is gone (`--full`
+  still lists every waiting step), and an advisory gate whose paper was dropped is no longer offered.
 - **A one-person team may sign its own gate, when the programme says so.** Governance `gate_self_sign` (off by
   default) lets a gate's decider sign papers they authored; `attest.py` writes `self-signed: true` on the
   attestation and the receipt accepts it. Launchpad must write the key into policy.json.

@@ -138,6 +138,23 @@ class NextSteps(Base):
         box = frontier.render(frontier.Frontier(meta, ID, "initiative").run())
         self.assertIn("Run /resolve-decisions INIT-FX-030", box)
         self.assertIn("in person — a human skill", box)
+        return meta
+
+    def test_an_uncommitted_review_names_resolve_decisions_and_its_papers(self):
+        """The commit line names the step that changed the papers, not the step that owns the PRD; once the
+        PRD records the review, /resolve-decisions is done in the lane."""
+        meta = self.test_after_promote_the_next_step_is_the_owners_review()
+        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\n---\n# Decisions\n\n"
+                               "- status: resolved\n- cycle: 1\n- checked-at: 2026-12-15T00:00:00Z\n"
+                               + ENTRY.replace("ROLE", "legal"))
+        self.record()
+        shutil.copytree(self.ws / "docs", meta / "docs", dirs_exist_ok=True)
+        box = frontier.render(frontier.Frontier(meta, ID, "initiative").run())
+        self.assertIn(f"- Commit first: /resolve-decisions changed docs/prd/{ID}.md, "
+                      f"docs/readiness/{ID}/decisions.md", box)
+        self.assertNotIn("Run /resolve-decisions", box)
+        self.assertIn("/resolve-decisions.", box.split("- Done in the pm lane: ")[1])
+        self.assertIn("Then run prd gate", box)
 
 
 ENTRY = """

@@ -92,7 +92,7 @@ class LocalIntakeTest(unittest.TestCase):
         self.assertEqual(fr.get("kind"), "initiative", fr)
         text = frontier.render(fr)
         self.assertIn(f"- Run /write-outline {ID}", text)
-        self.assertIn("/triage-item", text.split("- Done:")[1])
+        self.assertIn("- Done in the ops lane: /triage-item.", text)  # the lane before, closed in one line
 
 
 

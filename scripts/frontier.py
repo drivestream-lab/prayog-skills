@@ -323,7 +323,8 @@ class Frontier:
                 text = (repo / files[0]).read_text(encoding="utf-8")
                 status = pm.packet_status(pm.question_blocks(text), pm.packet_cycle(pm.packet_header(text)))
             out.append({"node": node, "round": doc.get("round") or 1, "cap": pm.loop_cap(node),
-                        "outcome": (doc.get("handoff") or {}).get("outcome"), "packet": status})
+                        "outcome": (doc.get("handoff") or {}).get("outcome"), "packet": status,
+                        "author": pm.outcome_target(node, "findings")})
         return out
 
     def repos_for(self, node: str, ctx: dict) -> list[Path]:
@@ -346,8 +347,11 @@ class Frontier:
             if s == "open":
                 for rest in blocks[i + 1:]:
                     if rest.get("block") != "stop":
-                        self.entries.append({"state": "waiting", "type": rest.get("block"),
-                                             "name": graph.node_name(rest) or rest.get("id"),
+                        name = graph.node_name(rest) or rest.get("id")
+                        lane = (self.c.get("gate_lanes") or {}).get(name) if rest.get("block") == "gate" \
+                            else (self.c["nodes"].get(name) or {}).get("lane")
+                        self.entries.append({"state": "waiting", "type": rest.get("block"), "name": name,
+                                             **({"lane": lane} if lane else {}),
                                              "instance": self._inst(ctx), "reason": "after " + self.open_label(b)})
                 return "open"
             if s == "partial":
@@ -596,6 +600,10 @@ class Frontier:
                 e["reason"] = why
             if claim:
                 e["by"] = claim
+            if st == "uncommitted":
+                e["papers"], changer = self.uncommitted_papers(repo)
+                if changer:
+                    e["changed_by"] = changer
             finished = st in ("done", "uncommitted")  # an uncommitted step is written; what follows may be named
             owner = self.packet_waiting(node, repo) if finished and not self.after_done(node, repo, at) else []
             if owner:  # the judge handed its owner decisions to the owner: the owner's turn, then the judge again
@@ -728,8 +736,12 @@ class Frontier:
             decider = pm.gate_decider(gid, self.kind) if gid in self.c["gates"] else ""
             e = {"state": "done" if done else "runnable", "type": "gate", "gate": gid, "repo": repo.name,
                  "instance": self._inst({**ctx, "repo": repo}), "command": f"/sign-gate {gid}",
-                 "who": decider or "per task gate level"}
+                 "who": decider or "per task gate level", "lane": self.gate_lane(gid)}
             advisory = (self.c["gates"].get(gid) or {}).get("blocking") is False
+            signs = (self.c["gates"].get(gid) or {}).get("signs") or []
+            if advisory and not done and signs and not any(pm.artifact_files(a, self.iid, repo) for a in signs
+                                                           if a in self.c["artifacts"]):
+                continue  # its paper is gone (dropped further on): nothing is left to sign
             if advisory and not done:  # the decider may sign; the walk never waits for it
                 e.update(optional=True, reason="advisory: the walk goes on without it")
             elif not done:
@@ -750,11 +762,39 @@ class Frontier:
                         more = f" (+{len(refusals) - 1} more)" if len(refusals) > 1 else ""
                         e.update(state="blocked", reason=f"{refusals[0][:160]}{more} — "
                                                          f"{self.c['gates'][gid]['script']} prints them all")
+            if (self.c["gates"].get(gid) or {}).get("review") and e["state"] != "waiting" \
+                    and (done or e["state"] == "runnable"):  # the owner's review of the paper is behind it
+                self.entries.append({"state": "done", "type": "step", "step": "resolve-decisions",
+                                     "lane": e["lane"], "repo": repo.name})
             self.entries.append(e)
             if not done and not advisory:
                 out = "open"
         return out
 
+
+    def gate_lane(self, gid: str) -> str | None:
+        """The lane whose papers the gate signs (contract gate_lanes), else the lane of the step before it."""
+        lane = (self.c.get("gate_lanes") or {}).get(gid)
+        if lane:
+            return lane
+        before = next((x for x in reversed(self.entries) if x.get("step")), None)
+        return (before or {}).get("lane")
+
+    def uncommitted_papers(self, repo: Path) -> tuple[list[str], str | None]:
+        """The item's uncommitted papers in the repo, and the step that changed them when it is not the step
+        that owns the paper: a decision packet written beside them is the owner's review or decisions."""
+        out = _git(repo, "status", "--porcelain", "--untracked-files=all")
+        paths = [ln.split(maxsplit=1)[1] for ln in out.splitlines() if self.iid in ln]
+        for rel in paths:  # the owner answered in the packet since the last commit: /resolve-decisions wrote it
+            if rel not in {pm.contract()["artifacts"][a]["path"].format(id=self.iid)
+                           for a in set(pm.packet_artifacts().values())}:
+                continue
+            def answered(text: str) -> set[str]:
+                return {b["id"] + str(b["fields"].get("answer")) for b in pm.question_blocks(text)
+                        if not pm.blank(b["fields"].get("answer")) and b["fields"].get("answered-by") == "owner"}
+            if answered((repo / rel).read_text(encoding="utf-8")) - answered(_git(repo, "show", f"HEAD:{rel}")):
+                return paths, "resolve-decisions"
+        return paths, None
 
     def gate_refusals(self, gid: str, repo: Path, at: dict) -> list[str]:
         """What the gate's own script refuses on the facts now (its refusals only, nothing written)."""
@@ -828,13 +868,16 @@ def _name(e: dict) -> str:
         return f"/{e['step']}"
     if e.get("gate"):
         return f"{e['gate']} gate"
+    if e.get("type") in ("step", "review"):
+        return f"/{e.get('name')}"
     return f"{e.get('name')} gate" if e.get("type") == "gate" else f"{e.get('name')}"
 
 
 def render(fr: dict, full: bool = False, me: str | None = None) -> str:
-    """What happens next, as plain lines a person and an agent read the same way (no box, no columns):
-    where a review loop stands; a written step that only needs its commit; the next step, who runs it and
-    why; what is blocked or taken; optional (advisory) steps; skips; what waits behind; what is done."""
+    """What happens next, as plain lines a person and an agent read the same way (no box, no columns), told
+    from the lane the next step belongs to: a review loop while it is live; papers that only need their commit
+    and the step that changed them; the next step, who runs it and why; what is blocked or taken; optional
+    steps; what is still pending in the lane, ending at its gate; what is done in it. Nothing beyond the lane."""
     if fr.get("error"):
         return f"Next for {fr['item']}: {fr['error']}"
     fr = dict(fr, entries=[dict(e, state="runnable", reason="your claim") if e["state"] == "taken" and me and
@@ -842,7 +885,11 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
     entries = fr["entries"]
     if fr["done"]:
         return f"Next for {fr['item']} ({fr['kind']}): nothing — the item is complete."
-    lines = [f"Next for {fr['item']} ({fr['kind']}):"]
+    acting = ("uncommitted", "runnable", "blocked", "taken", "stale", "elsewhere")
+    lane = next((e.get("lane") for st in acting for e in entries
+                 if e["state"] == st and e.get("lane") and not e.get("optional")), None)
+    inlane = [e for e in entries if not lane or e.get("lane") in (lane, None)]
+    lines = [f"Next for {fr['item']} ({fr['kind']})" + (f" — {lane} lane:" if lane else ":")]
 
     def where(e: dict) -> str:
         inst = e.get("instance") or ""
@@ -855,14 +902,20 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
         cmd = e["command"]
         return cmd if fr["item"] in cmd else f"{cmd.split()[0]} {fr['item']}" + "".join(f" {w}" for w in cmd.split()[1:])
 
-    for lp in fr.get("loops") or []:
-        lines.append(f"- Loop: /{lp['node']} round {lp['round']} of {lp['cap']} → {lp['outcome'] or 'open'}"
+    live = [lp for lp in fr.get("loops") or [] if lp.get("outcome") != "pass"]
+    for lp in live:  # a loop that passed is over: its author hands the paper on, and it is done
+        pair = f"/{lp['author']} ↔ /{lp['node']}" if lp.get("author") else f"/{lp['node']}"
+        lines.append(f"- Loop: {pair}, round {lp['round']} of {lp['cap']} → {lp['outcome'] or 'open'}"
                      + (f"; decision packet {lp['packet']}" if lp.get("packet") else "") + ".")
+    work = str(pm.contract()["branches"]["work"]).format(kind=fr["kind"], id=fr["item"])
     pending = [e for e in entries if e["state"] == "uncommitted"]
-    for e in pending:
-        work = str(pm.contract()["branches"]["work"]).format(kind=fr["kind"], id=fr["item"])
-        lines.append(f"- Commit first: {_name(e)}{where(e)} is written and its check passed — commit the papers "
-                     f"on the work branch {work} (/commit-workspace), never on the integration branch.")
+    for repo in dict.fromkeys(e.get("repo") for e in pending):  # one line per repo: every paper it holds
+        es = [e for e in pending if e.get("repo") == repo]
+        by = next((e["changed_by"] for e in es if e.get("changed_by")), None) or es[-1].get("step")
+        papers = list(dict.fromkeys(p for e in es for p in e.get("papers") or []))
+        lines.append(f"- Commit first: /{by}" + (f" changed {', '.join(papers)}" if papers else " is written")
+                     + (f" in {repo}" if repo else "") + f" — commit on the work branch {work} (/commit-workspace), "
+                     "never on the integration branch.")
     for e in [x for x in entries if x["state"] == "stale"]:
         lines.append(f"- Stale: {_name(e)}{where(e)} — {e.get('reason', '')}.")
     for e in [x for x in entries if x["state"] == "runnable" and not x.get("optional")]:
@@ -877,24 +930,33 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
     for e in [x for x in entries if x["state"] == "taken"]:
         lines.append(f"- Taken: {_name(e)}{where(e)} by {e.get('by')} — if that session has ended (a stop releases "
                      f"it), free it: claim.py {e.get('step')} {fr['item']} --release.")
-    for e in [x for x in entries if x["state"] == "runnable" and x.get("optional")]:
+    for e in [x for x in inlane if x["state"] == "runnable" and x.get("optional")]:
         lines.append(f"- Optional: {_name(e)}{where(e)}" + (f", signed by {e.get('who')}" if e.get("gate") else "")
                      + f" — {e.get('reason', 'optional')}.")
-    for e in [x for x in entries if x["state"] == "skipped"]:
+    for e in [x for x in inlane if x["state"] == "skipped"]:
         lines.append(f"- Skipped: {_name(e)}{where(e)} — {e.get('reason', '')}.")
-    waiting = [x for x in entries if x["state"] == "waiting"]
-    if waiting and full:
-        for e in waiting:
+    if full:
+        for e in [x for x in entries if x["state"] == "waiting"]:
             lines.append(f"- Waiting: {_name(e)}{where(e)}" + (f" — {e['reason']}" if e.get("reason") else "") + ".")
-    elif waiting:
-        tops = list(dict.fromkeys(_name(w) for w in waiting if not w.get("instance")))
-        lines.append(f"- Waiting: {len(waiting)} more steps" + (f", starting with {', '.join(tops[:3])}" if tops else "")
-                     + ".")
+    left = [x for x in inlane if x["state"] in ("runnable", "waiting", "blocked", "taken", "stale")
+            and not x.get("optional") and (not lane or x.get("lane") == lane)]
+    if left:
+        lines.append(f"- Pending in the {lane} lane: " + ", ".join(dict.fromkeys(_name(x) for x in left)) + ".")
     again = {x.get("step") for x in entries if x["state"] in ("runnable", "waiting", "taken", "blocked")}
-    done = [x for x in entries if x["state"] in ("done", "uncommitted") and x.get("step") not in again - {None}]
-    if done:
-        names = [(f"/{d['step']}" if d.get("step") else f"{d.get('gate')} gate") for d in done]
-        lines.append("- Done: " + ", ".join(dict.fromkeys(names)) + ".")
+    done = [x for x in inlane if x["state"] in ("done", "uncommitted") and x.get("step") not in again - {None}
+            and (not lane or x.get("lane") == lane)]
+    names = list(dict.fromkeys(_name(d) + (" signed" if d.get("gate") else "") for d in done))
+    for lp in fr.get("loops") or []:  # a finished loop reads as one pair, with its rounds
+        a, j = f"/{lp.get('author')}", f"/{lp['node']}"
+        if lp.get("author") and a in names and j in names and not live:
+            names[names.index(a)] = f"{a} ↔ {j} ({lp['round']} round{'s' if lp['round'] != 1 else ''})"
+            names.remove(j)
+    if names:
+        lines.append(f"- Done in the {lane} lane: " + ", ".join(names) + "." if lane else "- Done: " + ", ".join(names) + ".")
+    before = [x for x in entries if x["state"] == "done" and lane and x.get("lane") not in (lane, None)]
+    if before and not done:  # the lane just opened: close the one before it in one line, with how it ended
+        last = before[-1]
+        lines.append(f"- Done in the {last['lane']} lane: {_name(last)}" + (" signed." if last.get("gate") else "."))
     return "\n".join(lines)
 
 
