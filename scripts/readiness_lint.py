@@ -32,6 +32,10 @@ Findings:
                         or assumption
   weak-rival            a RIVAL that names no cost of the candidate it removes
   red-team-lost         a rival candidate exists but the report has no red_team
+  bad-replaces          replaces: ASM-nn on an answer that is not scope-change or
+                        shape, or naming an assumption that is not a refuted kill
+                        assumption (a refuted kill assumption whose replacement is
+                        answered this round revises; without one, it reshapes)
   bad-carried-from      a decision's carried_from is not 'readiness Q<n>' naming an
                         answered question (a reshape records each readiness answer
                         once, under its outline number)
@@ -472,16 +476,30 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     rival_judged = isinstance(rt, dict) and rt.get("verdict") == "RIVAL" and len(scored) >= 2 and not post_promote
     earlier_yes = [n for n in handover_yes if n < latest]
     lf = cand_dir / f"{latest}.md"
-    refuted = [a.get("id") for a in (pm.artifact_doc(lf).get("assumptions") or [] if lf.is_file() else [])
-               if isinstance(a, dict) and a.get("status") == "refuted" and a.get("kills_shape") is True]
+    refuted = {a.get("id") for a in (pm.artifact_doc(lf).get("assumptions") or [] if lf.is_file() else [])
+               if isinstance(a, dict) and a.get("status") == "refuted" and a.get("kills_shape") is True}
     kills = {a.get("id") for a in (lm or {}).get("assumptions") or [] if isinstance(a, dict) and a.get("kills_shape") is True}
     for q in qblocks:                       # an answer that refutes a kill assumption reshapes now
         f = q["fields"]
         if f.get("kind") == "assumption" and f.get("answer"):
             body = " ".join(str(v) for v in f.values())
-            if pm.chosen_close(q) == "refuted" and any(
-                    re.search(rf"\b{re.escape(str(k))}\b", body) for k in kills):
-                refuted.append(q["id"])
+            if pm.chosen_close(q) == "refuted":
+                refuted |= {k for k in kills if re.search(rf"\b{re.escape(str(k))}\b", body)}
+    # a root answer (scope-change or shape, never budget) that replaces a refuted kill assumption within the same
+    # job decides the new shape in the round: the candidate is revised, not sent back to the outline
+    replaced = set()
+    for q in qblocks:
+        f, r = q["fields"], str(q["fields"].get("replaces") or "").strip()
+        if not r:
+            continue
+        if f.get("kind") not in roots - {"budget"}:
+            errs.append(f"bad-replaces: {q['id']} is a {f.get('kind')!r} answer; only a scope-change or shape answer "
+                        f"replaces a refuted kill assumption (a budget change goes back to the outline)")
+        elif r not in refuted:
+            errs.append(f"bad-replaces: {q['id']} replaces {r}, which is not a refuted kill assumption")
+        elif f.get("answer") and latest in pm.applies_to(q, latest):
+            replaced.add(r)
+    refuted -= replaced
     if refuted:  # the shape rests on an assumption the evidence refutes: nothing to score, reshape it
         need = ("reshape", None)
     elif blocking_open:

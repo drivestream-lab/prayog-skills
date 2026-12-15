@@ -96,7 +96,11 @@ Follow these steps in order. They are not advice.
      check would be lost;
    - **a market or behaviour bet** only real use settles — `accepted-risk`, tied to the kill threshold that
      will show it false; never "confirmed".
-   A confirmed, carried or accepted kill assumption is a fold (`closes: [ASM-nn]`); a refuted one reshapes.
+   A confirmed, carried or accepted kill assumption is a fold (`closes: [ASM-nn]`); a refuted one reshapes —
+   unless the PM decides its replacement inside the same job this round: ask it as a `scope-change` or
+   `shape` question with `replaces: ASM-nn` in its meta, and the candidate is revised, not reshaped. Never a
+   `budget` answer (a budget change goes back to the outline) and never an assumption that is not refuted
+   (`bad-replaces`).
    **Then every other open assumption, up to the round's cap** (`unasked-unknown`), in this order: the ones a
    decision rests on (a scope cut, a chosen shape), then the rest — the low-stakes, cheap-to-reverse ones
    together in one question. **Confirmed and refuted need a check:** the record's `checked-by:` names who
@@ -161,6 +165,7 @@ this skill. Declare every file read in manifest `read`.
 
 | Facts (checked in this order) | `recommend.action` | `n` |
 |---|---|---|
+| a kill assumption is refuted (its status, or an answered `assumption` question closing it refuted) and no answered `scope-change` or `shape` question applying to the latest candidate `replaces` it | `reshape` — `/write-outline` | — |
 | a `blocks: true` question has an empty `answer` | `answer-questions` — the next run asks it in chat (§ Sequence 4–5) | latest |
 | an answered **root** question (`decision_packet.roots`: `scope-change`, `budget`, `shape`) whose `applies-to` includes the latest candidate is not yet a decision (`source_stage: readiness`, `q`) in it — it reshapes the candidate | `revise` — `/write-prd` revise | latest |
 | the latest candidate is the red team's **rival**, judged and handover **no**, and an earlier candidate is handover yes | `promote` — ask the **promote question** with "revise the rival" as an option; the PM's choice of the earlier candidate closes the rival as refused (`promote_decision.rival`, `rival-refusal-unrecorded`); "revise" → `revise` latest. Never rewrite the rival into the earlier shape | an earlier handover-yes `n` |

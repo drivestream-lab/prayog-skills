@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **A refuted kill assumption with its replacement decided revises instead of reshaping (walk 5b, R4).** A
+  `scope-change` or `shape` answer carrying `replaces: ASM-nn` decides the new shape inside the same job in the
+  round, so `/run-readiness` sends the candidate to `/write-prd` revise, not back to `/write-outline`. Without one,
+  refuted still reshapes. `bad-replaces` refuses a `budget` answer that replaces, and a `replaces` naming an
+  assumption that is not a refuted kill assumption.
 - **A reshape records each readiness answer once (walk 5b, R15).** `/write-outline` on a reshape reads this item's
   `docs/readiness/{id}/questions.md` and carries each answered question with `carried_from: "readiness Q<n>"`;
   `/write-prd` copies it onto the decision, and `/run-readiness` counts the answer as recorded instead of sending the
