@@ -7,6 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **A one-person team may sign its own gate, when the programme says so.** Governance `gate_self_sign` (off by
+  default) lets a gate's decider sign papers they authored; `attest.py` writes `self-signed: true` on the
+  attestation and the receipt accepts it. Launchpad must write the key into policy.json.
 - **The owner reviews the promoted PRD before the prd gate (gap closure).** After promote, the next step is
   `/resolve-decisions`, a human skill the owner runs in person, every time. `prd_review.py` sweeps the live PRD:
   a con of the chosen promote option the PRD does not carry (`unowned-con`), a promote reason that is an option

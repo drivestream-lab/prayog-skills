@@ -986,6 +986,9 @@ governance:
   wave_signoff:       { scope: repo, values: wave_signoff.options, default: none }
   required_checks:    { scope: repo, shape: 'branch-role: [check-name]', default: {} }
   verify_independent: { scope: programme, values: [true, false], default: true }
+  # a gate's decider may sign papers they authored (a one-person team: the owner who reviewed and edited the paper
+  # also signs its gate) — off by default; when used, the attestation says so (self-signed: true)
+  gate_self_sign:     { scope: programme, values: [true, false], default: false }
   kind_flows:         { scope: programme, shape: 'kind: {flow, integrate_decider}', default: kind_flows }
   agents:             { scope: programme, shape: '[{login, type, model}]', default: [] }
   # item ids (item_id): per-kind formats merged over item_id.formats; each
@@ -1637,6 +1640,7 @@ github:
       org: the programme org
       task_gate: a task_gates level
       independent: governance verify_independent
+      gate_self_sign: governance gate_self_sign — a gate's decider may sign papers they authored, recorded on the attestation
       wave_signoff: a wave_signoff option
       verified_label: task/verified
       guarded_paths: '[{path, deciders: [login]}]'

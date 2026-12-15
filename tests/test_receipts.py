@@ -181,6 +181,20 @@ class AcceptRulesTest(unittest.TestCase):
             out = receipt.check("spec", ID, "initiative", repo, att, alone, ignored)
             self.assertTrue(out[0].startswith("missing-receipt:") and "builder is an author" in out[0], out)
 
+    def test_an_author_signs_only_where_the_programme_allows_self_sign(self) -> None:
+        """governance gate_self_sign (off by default): a one-person team's owner signs the paper they edited."""
+        with tempfile.TemporaryDirectory() as d:
+            repo, text, head = self.signed_package(Path(d), True)
+            alone = self.pr(head, comment("builder", text, "2026-12-01T11:00:00Z"))
+            pol = repo / pm.contract()["policy_json"]["path"]
+            data = json.loads(pol.read_text())
+            att, ignored = receipt.choose("spec", ID, "initiative", repo, alone)
+            self.assertIsNone(att)                       # off: the author's attestation is ignored
+            pol.write_text(json.dumps(dict(data, gate_self_sign=True)))
+            att, ignored = receipt.choose("spec", ID, "initiative", repo, alone)
+            self.assertEqual(att and att["head"], head)  # on: accepted
+            self.assertEqual(receipt.check("spec", ID, "initiative", repo, att, alone, ignored), [])
+
     def test_the_other_accept_rules(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             repo, text, head = self.signed_package(Path(d), True)

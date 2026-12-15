@@ -269,10 +269,15 @@ def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -
     if pr["headRefOid"] != head:
         return f"HEAD {head[:7]} is not pull request #{n}'s head {pr['headRefOid'][:7]} — push the drop (git push), " \
                f"then re-run"
-    if c["independence"].get("reviewer") == "not-an-author" and unattributed(pr) \
+    import receipt
+    self_sign = bool((receipt.policy(repo) or {}).get("gate_self_sign"))  # governance gate_self_sign
+    if self_sign and opts["--signer"].lower() in authors(pr):
+        opts["self-signed"] = True   # allowed by the programme, and said on the attestation
+    elif c["independence"].get("reviewer") == "not-an-author" and unattributed(pr) \
             and opts["--signer"].lower() not in authors(pr):
         return UNATTRIBUTED.format(shas=", ".join(unattributed(pr)))
-    if c["independence"].get("reviewer") == "not-an-author" and opts["--signer"].lower() in authors(pr):
+    if c["independence"].get("reviewer") == "not-an-author" and opts["--signer"].lower() in authors(pr) \
+            and not opts.get("self-signed"):
         return f"{opts['--signer']} is among pull request #{n}'s authors; the signer must not be an author " \
                f"(independence) — another member of the {pm.gate_decider(gate, kind)} team signs"
     up, ups = pm.gates()[gate].get("upstream"), opts.get("--upstream") or []
@@ -358,6 +363,7 @@ def main(argv: list[str]) -> int:
              "model": opts.get("--model") or "n/a"}
     out = ["attestation:", f"  item: {iid}", f"  kind: {kind}", f"  gate: {gate}", f"  repo: {slug}",
            f"  pull-request: {int(opts['--pr'])}", f"  head: {head}", f"  facts-head: {facts}",
+           *(["  self-signed: true"] if opts.get("self-signed") else []),
            f"  digest-algorithm: {pm.contract()['attestation_digest']['algorithm']}",
            "  artifact-paths:" + ("" if paths else " []")] + [f"    - {p}" for p in paths]
     out += ["  digests:" + ("" if paths else " {}")] + [f"    {p}: {digests[p]}" for p in paths]

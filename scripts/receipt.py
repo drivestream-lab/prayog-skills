@@ -257,7 +257,7 @@ def accept_problem(gate: str, kind: str, repo: Path, pol: dict | None, post: dic
     editor = _login(post, "editor")
     if editor and editor != who:
         return f"edited by {editor}"
-    if pol.get("independent", True) and who in attest.authors(pr):
+    if pol.get("independent", True) and who in attest.authors(pr) and not pol.get("gate_self_sign"):
         return f"{who} is an author"
     if pol.get("independent", True) and attest.unattributed(pr):
         return "unattributed commits: " + ", ".join(attest.unattributed(pr))
@@ -331,7 +331,8 @@ def approved_by_decider(gate: str, kind: str, repo: Path, pr: dict | None) -> st
         who = _login(rv)
         if rv.get("state") == "APPROVED" and (rv.get("commit") or {}).get("oid") == pr["headRefOid"] \
                 and who in deciders and allowed(pol, "sign", kind, who, gate) \
-                and not (pol.get("independent", True) and who in attest.authors(pr)):
+                and not (pol.get("independent", True) and who in attest.authors(pr)
+                         and not pol.get("gate_self_sign")):
             return who
     return None
 

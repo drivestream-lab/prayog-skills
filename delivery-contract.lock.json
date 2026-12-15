@@ -3043,6 +3043,14 @@
       ],
       "default": true
     },
+    "gate_self_sign": {
+      "scope": "programme",
+      "values": [
+        true,
+        false
+      ],
+      "default": false
+    },
     "kind_flows": {
       "scope": "programme",
       "shape": "kind: {flow, integrate_decider}",
@@ -3931,6 +3939,7 @@
       "org": "the programme org",
       "task_gate": "a task_gates level",
       "independent": "governance verify_independent",
+      "gate_self_sign": "governance gate_self_sign \u2014 a gate's decider may sign papers they authored, recorded on the attestation",
       "wave_signoff": "a wave_signoff option",
       "verified_label": "task/verified",
       "guarded_paths": "[{path, deciders: [login]}]",
