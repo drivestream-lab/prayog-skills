@@ -162,7 +162,9 @@ class Frontier:
         if not files:
             return []
         text = (repo / files[0]).read_text(encoding="utf-8")
-        blocks, cycle = pm.question_blocks(text), pm.packet_cycle(pm.packet_header(text))
+        blocks = [b for b in pm.question_blocks(text)  # the gate's review is routed at the gate, not here
+                  if not pm.REVIEW_FROM.match(str(b["fields"].get("from", "")))]
+        cycle = pm.packet_cycle(pm.packet_header(text))
         if pm.packet_status(blocks, cycle) != "awaiting-owner":
             return []
         return [b for b in pm.packet_current(blocks, cycle)

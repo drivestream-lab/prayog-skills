@@ -645,8 +645,12 @@ def check_promote(path: Path, own: str, promote) -> list[str]:
     if pdec is None:
         errs.append("promote-unasked: readiness recorded no promote_decision; ask the promote question first")
         return errs
+    lm = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
+    reviewed = {str(x.get("from")) for x in ((lm.get("review") or {}).get("entries") or []) if isinstance(x, dict)}
     for key, want in (("q", pdec.get("q")), ("chosen_n", pdec.get("chosen_n")), ("why", pdec.get("why")),
                       ("readiness_recommended", r.get("n"))):
+        if key == "why" and f"review reason-not-given {pdec.get('q')}" in reviewed and not pm.blank(promote.get(key)):
+            continue  # the owner's review replaced a reason that was only a letter (gates.prd.review)
         if promote.get(key) != want:
             errs.append(f"promote-mismatch: promote.{key} {promote.get(key)!r} is not readiness's {want!r}")
     if (promote.get("answers") or []) != (pdec.get("answers") or []):

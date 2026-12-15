@@ -392,7 +392,8 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     # the owner's decision packet (decision_packet): owner decisions an agent answered wait there for the owner
     packet = path.parent / Path(pm.contract()["artifacts"][pm.node_packet(SKILL)]["path"]).name
     ptext = packet.read_text(encoding="utf-8") if packet.is_file() else ""
-    pblocks = pm.question_blocks(ptext)
+    pblocks = [b for b in pm.question_blocks(ptext)   # the owner's review of the promoted paper is the gate's,
+               if not pm.REVIEW_FROM.match(str(b["fields"].get("from", "")))]   # never an answer this judge routes
     if packet.is_file():
         errs += [f"decision-packet: {e}" for e in questions_lint.lint(packet)]
     pcycle = pm.packet_cycle(pm.packet_header(ptext))

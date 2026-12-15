@@ -206,6 +206,26 @@ class Packet(Base):
         self.assertFalse([w for w in warns if "unknown-role" in w], warns)
 
 
+class SharedPacket(Base):
+    """The review lives in the readiness packet; readiness never routes its entries as its own owner decisions."""
+
+    def test_a_review_entry_of_kind_promote_is_not_the_promote_answer(self):
+        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\n---\n# Decisions\n\n"
+                               "- status: resolved\n- cycle: 1\n- checked-at: 2026-12-15T00:00:00Z\n"
+                               + ENTRY.replace("ROLE", "legal"))
+        self.record()
+        out = prd_gate.gate(ID, "initiative", self.ws, "prd")
+        self.assertFalse([r for r in out if "promote-unasked" in r or "wrong-next-step" in r], out)
+
+    def test_the_reviewed_reason_replaces_the_letter(self):
+        manifest_edit(self.prd, lambda m: m["promote"].__setitem__("why", "A"))
+        self.assertIn("reason-not-given Q2", self.checks())
+        manifest_edit(self.prd, lambda m: m["promote"].__setitem__("why", "the shared screen must stay clean"))
+        self.record([{"check": "reason-not-given", "ref": "Q2"}])
+        self.assertNotIn("reason-not-given Q2", self.checks())
+        self.assertFalse([e for e in prd_lint.lint(self.prd) if "promote-mismatch: promote.why" in e])
+
+
 class Declared(Base):
     def test_a_declared_close_needs_its_role(self):
         manifest_edit(self.prd, lambda m: m["assumptions"][0].update(evidence="declared"))
