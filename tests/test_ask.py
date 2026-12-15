@@ -102,6 +102,21 @@ class AskTest(unittest.TestCase):
             self.assertEqual(text.count("## Q"), 1)
             self.assertIn("- answer: A — one app", text)
 
+    def test_an_open_question_answered_in_place_keeps_its_place_in_the_round(self) -> None:
+        """walk 5b: answering Q1 while Q2 was still open renumbered it '2 of 2'."""
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "q" / "questions.md"
+            log.parent.mkdir()
+            unanswered = META.replace("answer: {answer}\n", "")
+            second = BODY.replace("## Q1 — How the save skips sign-in · round 1, 1 of 2",
+                                  "## Q2 — Second · round 1, 2 of 2").replace(
+                "How should the service accept a save with no account?", "Which deploy carries the save?")
+            self.assertEqual(run("record", str(log), "--open", text=BODY + unanswered).returncode, 0)
+            self.assertEqual(run("record", str(log), "--open", text=second + unanswered).returncode, 0)
+            r = run("record", str(log), text=BODY + META.format(answer="A — one app"))
+            self.assertIn("PASS  answered open Q1", r.stdout)
+            self.assertIn("## Q1 — How the save skips sign-in · round 1, 1 of 2", log.read_text(encoding="utf-8"))
+
     def test_help_prints_usage(self) -> None:
         r = run("record", "--help", text="")
         self.assertEqual(r.returncode, 2)

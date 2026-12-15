@@ -7,6 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Folds are checked against the candidate promote copies.** When the PM promotes an earlier candidate (over a
+  refused rival, or over a rival that also passed), readiness checks each fold's targets, and which answers still
+  need a fold, against that candidate instead of the latest one. Walk 5b's judge had to drop six targets and mislabel
+  two new ids to pass.
+- **An open question answered in place keeps its place in the round.** `ask.py` keeps the open entry's `i of k`
+  instead of renumbering it, which used to refuse an answer given while later entries were still open (walk 5b).
 - **A refused rival is closed, not revised; the red team is still never skipped.** When the red team's rival
   is judged and fails while an earlier candidate passed, readiness asks the promote question with "revise the
   rival" as an option. Choosing the earlier candidate promotes it as it is; the owner's later answers fold at

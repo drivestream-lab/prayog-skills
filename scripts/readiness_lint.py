@@ -377,11 +377,17 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
         latest = max(on_disk) if on_disk else max(scored, default=1)
         lfile = cand_dir / f"{latest}.md"
     lm = pm.manifest(lfile.read_text(encoding="utf-8"))[0] if lfile.is_file() else None
-    folded = {d.get("q") for d in (lm or {}).get("decisions", []) if isinstance(d, dict)
+    # the folds go into the candidate promote copies: the PM's chosen one (an earlier candidate over its rival),
+    # else the latest
+    chosen = pdec_m.get("chosen_n")
+    fold_n = chosen if (not post_promote and isinstance(chosen, int) and chosen != latest
+                        and (cand_dir / f"{chosen}.md").is_file()) else latest
+    fm = pm.manifest((cand_dir / f"{fold_n}.md").read_text(encoding="utf-8"))[0] if fold_n != latest else lm
+    folded = {d.get("q") for d in (fm or {}).get("decisions", []) if isinstance(d, dict)
               and d.get("source_stage") == "readiness"}
     executed = {d.get("q") for d in (m.get("promote_decision"), m.get("red_team_skip")) if isinstance(d, dict)}
     unfolded = [q["id"] for q in qblocks if q["fields"].get("answer")       # promote / skip answers are
-                and latest in pm.applies_to(q, latest) and q["id"] not in folded   # executed, not folded
+                and fold_n in pm.applies_to(q, latest) and q["id"] not in folded   # executed, not folded
                 and q["id"] not in executed]
 
     answered = {q["id"]: q["fields"] for q in qblocks if q["fields"].get("answer")}
@@ -392,7 +398,7 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
                 .get("escalation")]                       # an escalation is executed (its choice), not folded
     reshaping = [q for q in unfolded if (answered.get(q) or {}).get("kind") in roots]
     if not post_promote:
-        errs += check_folds(m.get("folds"), unfolded, answered, roots, lm or {})
+        errs += check_folds(m.get("folds"), unfolded, answered, roots, fm or {})
     # the owner's decision packet (decision_packet): owner decisions an agent answered wait there for the owner
     packet = path.parent / Path(pm.contract()["artifacts"][pm.node_packet(SKILL)]["path"]).name
     ptext = packet.read_text(encoding="utf-8") if packet.is_file() else ""

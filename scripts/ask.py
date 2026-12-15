@@ -306,9 +306,13 @@ def main(argv: list[str]) -> int:
         if r and rnds and int(r.group(0)) < max(rnds):
             errs.append(f"bad-numbering: round {r.group(0)} after round {max(rnds)} in this log; rounds only go up "
                         f"(the round is the report's current round)")
-        same = sum(1 for x in rnds if r and x == int(r.group(0)))
-        q["i"] = same + 1
-        q["k"] = max(int(q.get("k") or 0), q["i"])
+        held = ROUND_HEAD.search(resume.group(0)) if resume else None
+        if held:  # an open entry answered in place keeps its own place in the round
+            q["i"], q["k"] = int(held.group(4)), int(held.group(5))
+        else:
+            same = sum(1 for x in rnds if r and x == int(r.group(0)))
+            q["i"] = same + 1
+            q["k"] = max(int(q.get("k") or 0), q["i"])
     if is_open and not pm.blank(str(q.get("answer", ""))):
         errs.append("bad-field: --open records an unanswered question; drop the answer, or record without --open")
     if not is_open and pm.blank(str(q.get("answer", ""))) and pm.blank(str(q.get("send-back", ""))):
