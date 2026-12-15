@@ -7,6 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **A readiness round asks up to 15 questions (was 10; walk 5c, E1).** A first round of a real PRD (12 open
+  questions and 13 assumptions in walk 5c) hit the 10-question cap and spent the loop's one extension in round 1.
+  `nodes.run-readiness.loop.max-questions` is 15 for now; the escalation at the cap is unchanged.
 - **An accepted risk is a bet only real use settles (walk 5c, G1b).** Readiness offered "accepted risk, the log is
   read before the PRD gate" for the operations lead's desk log, which is a checkable fact relabelled as a risk.
   `checkable-accepted` refuses it twice: `questions_lint` on record, when a question `asked-to:` someone offers an

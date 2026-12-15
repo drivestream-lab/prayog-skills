@@ -1579,7 +1579,7 @@
       },
       "loop": {
         "max-rounds": 5,
-        "max-questions": 10,
+        "max-questions": 15,
         "on-exhausted": "escalate",
         "kind": "prd-escalation"
       },
