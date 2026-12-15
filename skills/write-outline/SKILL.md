@@ -63,10 +63,17 @@ questions with empty `answer`, and stop. The next `/write-outline` run asks
 the open questions in chat, one per turn, fills each answer and removes the
 status line; `write-prd` refuses the outline until then.
 
+**Reshaping.** When `/run-readiness` sends the item back (`reshape`), read this item's
+`docs/readiness/{id}/questions.md` and carry each answered readiness question as an outline question with its
+answer, never asked again, and `carried_from: "readiness Q<n>"` on its `questions[]` entry; ask only what the
+reshape newly raises. `/write-prd` copies `carried_from` onto the decision, so readiness counts the answer as
+recorded once (`bad-carried-from` when it names no answered readiness question).
+
 ### Read scope
 
 Read only: the brief, live PRDs `docs/prd/*.md`, and
-`config/service-catalog*.yaml`, plus this skill's references. Never the
+`config/service-catalog*.yaml`, plus this skill's references; on a reshape, also this item's
+`docs/readiness/{id}/questions.md`. Never the
 skills repo's `tests/`; run `outline_lint.py`, do not read its source to
 learn the format — the shape is in § Manifest. You may open another initiative's in-flight
 candidate (`docs/prd/{other}/*.md`) **only** to name a conflict in
@@ -241,7 +248,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `thresholds[].for` | `success` (C7) / `kill` (C6); each names its `q` |
 | `challenge.C*.verdict` | `settled` / `asked` / `parked`; `asked` names its `q` |
 | `questions[].checks` | the C-checks this question settles |
-| `questions[]` fields | `question`, `scenario`, `example` (the **Example to paste**), `options[]` (≥2, each `id`/`text`/`pros`/`cons`), `recommendation` (letter **and** why), `rests_on` (`<fact> [<status>]; …`, `question-message.md`), `answer`, `answered_by` — `owner`, or `acting` when the reply says it answers for the PM (`question-message.md` § Who answers; readiness then puts it to the PM in the decision packet); never `policy` (`unrecorded-policy`) |
+| `questions[]` fields | `question`, `scenario`, `example` (the **Example to paste**), `options[]` (≥2, each `id`/`text`/`pros`/`cons`), `recommendation` (letter **and** why), `rests_on` (`<fact> [<status>]; …`, `question-message.md`), `answer`, `carried_from` (a reshape: `readiness Q<n>`, the readiness question it carries), `answered_by` — `owner`, or `acting` when the reply says it answers for the PM (`question-message.md` § Who answers; readiness then puts it to the PM in the decision packet); never `policy` (`unrecorded-policy`) |
 | `problem` | C11: `frequency`, `cost`, `source`, `evidence` (`assumption_evidence`), `workaround`, `settled_by` (`brief`, a question id, or `parked`). Not `brief` → C11 asked. Evidence not `observed` → an `assumptions` entry with `of: problem` |
 | `why_now` | C2: `trigger` (empty when there is none) and `settled_by`. No trigger → C2 asked; never `brief` (`unasked-owner-decision`) |
 | `budget` | C10: `repos` and `waves` (each ≥ 1) and the `q` that set them (`missing-budget`); with one repo in the service catalogue, `repos: 1, waves: 1, settled_by: catalogue` and no question |

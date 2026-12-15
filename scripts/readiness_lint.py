@@ -32,6 +32,9 @@ Findings:
                         or assumption
   weak-rival            a RIVAL that names no cost of the candidate it removes
   red-team-lost         a rival candidate exists but the report has no red_team
+  bad-carried-from      a decision's carried_from is not 'readiness Q<n>' naming an
+                        answered question (a reshape records each readiness answer
+                        once, under its outline number)
   rival-refusal-unrecorded  the PM promotes an earlier candidate over a rival that
                         failed, and promote_decision.rival {n, why} does not record
                         the refusal in the PM's words (a refused rival is closed,
@@ -385,12 +388,22 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     fm = pm.manifest((cand_dir / f"{fold_n}.md").read_text(encoding="utf-8"))[0] if fold_n != latest else lm
     folded = {d.get("q") for d in (fm or {}).get("decisions", []) if isinstance(d, dict)
               and d.get("source_stage") == "readiness"}
+    # a reshape carries readiness answers into the outline: the decision names where it came from
+    # (carried_from: "readiness Q2"), so the answer is recorded once, under its outline number
+    carried = {d["carried_from"].split()[-1]: d.get("id") for d in (fm or {}).get("decisions", [])
+               if isinstance(d, dict) and re.fullmatch(r"readiness Q\d+", str(d.get("carried_from") or ""))}
+    folded |= set(carried)
     executed = {d.get("q") for d in (m.get("promote_decision"), m.get("red_team_skip")) if isinstance(d, dict)}
     unfolded = [q["id"] for q in qblocks if q["fields"].get("answer")       # promote / skip answers are
                 and fold_n in pm.applies_to(q, latest) and q["id"] not in folded   # executed, not folded
                 and q["id"] not in executed]
 
     answered = {q["id"]: q["fields"] for q in qblocks if q["fields"].get("answer")}
+    errs += [f"bad-carried-from: {did} is carried_from readiness {q}, which questions.md has no answer for"
+             for q, did in carried.items() if q not in answered]
+    errs += [f"bad-carried-from: {d.get('id')} carried_from {d.get('carried_from')!r} — write it as 'readiness Q<n>'"
+             for d in (fm or {}).get("decisions", []) if isinstance(d, dict) and d.get("carried_from") is not None
+             and not re.fullmatch(r"readiness Q\d+", str(d.get("carried_from")))]
     # an answer closes its question in the round: a root (decision_packet.roots) reshapes the candidate and
     # loops (revise); any other answer is a fold — the exact change, recorded here, applied once at promote
     roots = set(pm.contract()["decision_packet"]["roots"])

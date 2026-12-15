@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **A reshape records each readiness answer once (walk 5b, R15).** `/write-outline` on a reshape reads this item's
+  `docs/readiness/{id}/questions.md` and carries each answered question with `carried_from: "readiness Q<n>"`;
+  `/write-prd` copies it onto the decision, and `/run-readiness` counts the answer as recorded instead of sending the
+  candidate back to record it again. `bad-carried-from` refuses one that names no answered readiness question.
 - **Programme YAML with an apostrophe reads without PyYAML.** The stdlib reader (`miniyaml`) opened a quote at any
   `'`, so a one-line catalogue entry like `description: Rides API; a ride's lifecycle` crashed the next-steps
   script (seen on develop once the PRD papers are there, in a Python without PyYAML). A quote now opens only where a

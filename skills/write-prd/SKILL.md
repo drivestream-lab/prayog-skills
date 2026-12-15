@@ -83,7 +83,7 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    **Won't** and **Later**) — the domain states and the
    lifecycle (into `states`), shapes considered, adjacent lines, exposures,
    the challenge table, **every outline question as a decision** with its
-   `q`, and **every outline assumption as an `ASM`** (`from_outline`, the
+   `q` (and its `carried_from` when the outline carried a readiness answer), and **every outline assumption as an `ASM`** (`from_outline`, the
    fact word for word) — an unknown a recommendation rested on stays visible
    until someone closes it. Evidence keeps its status: an `assumed` fact is
    never written as `observed`. **Name who can check it**: a fact about the code or a repo is checked by the
