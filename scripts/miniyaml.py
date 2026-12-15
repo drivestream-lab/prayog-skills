@@ -29,15 +29,36 @@ def load_file(path: Path) -> Any:
     return load(Path(path).read_text(encoding="utf-8"))
 
 
-def _strip_comment(s: str) -> str:
-    out, q = [], None
-    for i, ch in enumerate(s):
+def _quoted(s: str) -> list[bool]:
+    """For each character of s, whether it is inside a quoted scalar (its quotes included). A quote opens one only
+    where a scalar starts (line start, after `:`, `-`, `[`, `{` or `,`); inside a plain scalar it is a character
+    (`a ride's`). In single quotes `''` is a quote; in double quotes a backslash escapes the next character."""
+    flags, q, i = [False] * len(s), None, 0
+    while i < len(s):
+        ch = s[i]
         if q:
+            flags[i] = True
+            if q == "'" and ch == "'" and i + 1 < len(s) and s[i + 1] == "'":
+                flags[i + 1] = True
+                i += 2
+                continue
+            if q == '"' and ch == "\\" and i + 1 < len(s):
+                flags[i + 1] = True
+                i += 2
+                continue
             if ch == q:
                 q = None
-        elif ch in "'\"":
-            q = ch
-        elif ch == "#" and (i == 0 or s[i - 1] in " \t"):
+        elif ch in "'\"" and (not s[:i].rstrip() or s[:i].rstrip()[-1] in ":[{,-"):
+            q, flags[i] = ch, True
+        i += 1
+    return flags
+
+
+def _strip_comment(s: str) -> str:
+    out = []
+    inq = _quoted(s)
+    for i, ch in enumerate(s):
+        if not inq[i] and ch == "#" and (i == 0 or s[i - 1] in " \t"):
             break
         out.append(ch)
     return "".join(out).rstrip()
@@ -78,9 +99,12 @@ def _flow(s: str, line: int) -> Any:
                 if pos < len(s) and s[pos] == "}":
                     pos += 1
                     return out
-                k = token(":")
-                pos += 1
-                out[str(_scalar(k))] = value()
+                k = token(":,}")
+                if pos < len(s) and s[pos] == ":":
+                    pos += 1
+                    out[str(_scalar(k))] = value()
+                else:  # a flow entry with no `:` is a key with a null value, as in YAML
+                    out[str(_scalar(k))] = None
         if pos < len(s) and s[pos] == "[":
             pos += 1
             arr: list = []
@@ -93,19 +117,17 @@ def _flow(s: str, line: int) -> Any:
                 arr.append(value())
         return _scalar(token(",}]"))
 
+    inq = _quoted(s)
+
     def token(stops: str) -> str:
         nonlocal pos
-        start, q = pos, None
+        start = pos
         while pos < len(s):
             ch = s[pos]
-            if q:
-                q = None if ch == q else q
-            elif ch in "'\"":
-                q = ch
-            elif ch in stops and (ch != ":" or pos + 1 == len(s) or s[pos + 1] == " "):
+            if not inq[pos] and ch in stops and (ch != ":" or pos + 1 == len(s) or s[pos + 1] == " "):
                 break
             pos += 1
-        if pos >= len(s) and ":" in stops:
+        if pos >= len(s) and stops == ":,}":
             raise MiniYamlError(f"line {line}: cannot read flow mapping {s!r} (install PyYAML)")
         return s[start:pos].strip()
 
@@ -209,13 +231,12 @@ class _Reader:
 
 
 def _depth(s: str) -> int:
-    d, q = 0, None
-    for ch in s:
-        if q:
-            q = None if ch == q else q
-        elif ch in "'\"":
-            q = ch
-        elif ch in "{[":
+    d = 0
+    inq = _quoted(s)
+    for i, ch in enumerate(s):
+        if inq[i]:
+            continue
+        if ch in "{[":
             d += 1
         elif ch in "}]":
             d -= 1

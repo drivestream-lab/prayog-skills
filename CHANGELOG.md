@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Programme YAML with an apostrophe reads without PyYAML.** The stdlib reader (`miniyaml`) opened a quote at any
+  `'`, so a one-line catalogue entry like `description: Rides API; a ride's lifecycle` crashed the next-steps
+  script (seen on develop once the PRD papers are there, in a Python without PyYAML). A quote now opens only where a
+  scalar starts; `''` and `\"` escapes stay inside their quotes, and a flow-map entry with no `:` is a key with a
+  null value, as in YAML. The reader matches PyYAML on every programme YAML file in the lab.
 - **Folds are checked against the candidate promote copies.** When the PM promotes an earlier candidate (over a
   refused rival, or over a rival that also passed), readiness checks each fold's targets, and which answers still
   need a fold, against that candidate instead of the latest one. Walk 5b's judge had to drop six targets and mislabel

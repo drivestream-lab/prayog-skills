@@ -37,6 +37,23 @@ class MiniYaml(unittest.TestCase):
             self.skipTest("PyYAML not installed to compare")
         self.assertEqual(got, yaml.safe_load(CATALOG))
 
+    def test_an_apostrophe_inside_a_plain_scalar_is_a_character(self):
+        """rc.9: `a ride's` in a one-line catalogue entry opened a quote and the next-steps script crashed."""
+        text = ("services:\n"
+                "  rides: {owner: rides-team, description: Rides API; a ride's lifecycle, apis: [r, s]}  # c\n"
+                "  quoted: {q: 'it''s, one', n: \"x, y\", tag: d#e}\n"
+                "  common: {description: Shared types (RideStatus, DriverStatus), apis: [t]}\n")
+        self.assertEqual(miniyaml._Reader(text).doc(), {"services": {
+            "rides": {"owner": "rides-team", "description": "Rides API; a ride's lifecycle", "apis": ["r", "s"]},
+            "quoted": {"q": "it's, one", "n": "x, y", "tag": "d#e"},
+            # YAML reads an unquoted comma in a flow map as the next entry: a key with no value
+            "common": {"description": "Shared types (RideStatus", "DriverStatus)": None, "apis": ["t"]}}})
+        try:
+            import yaml
+        except ImportError:
+            return
+        self.assertEqual(miniyaml._Reader(text).doc(), yaml.safe_load(text))
+
     def test_what_it_cannot_read_is_an_error_not_empty(self):
         with self.assertRaises(miniyaml.MiniYamlError):
             miniyaml._Reader("a: |\n  text\n").doc()
