@@ -178,6 +178,41 @@ class ReadinessPassPromotes(unittest.TestCase):
             self.assertNotEqual(by.get("prd", {}).get("state"), "runnable", by.get("prd"))
 
 
+class ReadinessPassDraftsRival(unittest.TestCase):
+    """Readiness passing a lone candidate recommends the red team's rival: /write-prd drafts candidate 2, never
+    promote; once candidate 2 exists, readiness judges it."""
+
+    def run_frontier(self, d, with_rival: bool):
+        fx = Path(__file__).resolve().parent / "fixtures" / "readiness" / "good-fold"
+        meta = repo(Path(d), "fx-meta", {"config/harness-fx.yaml": "x: 1\n"})
+        git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
+        for f in fx.rglob("*.md"):
+            (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
+            (meta / f.relative_to(fx)).write_text(f.read_text())
+        if with_rival:
+            c = meta / "docs" / "prd" / "INIT-FX-030"
+            (c / "2.md").write_text((c / "1.md").read_text())
+        git(meta, "add", "-A")
+        git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "candidate and readiness")
+        f = frontier.Frontier(meta, "INIT-FX-030", "initiative")
+        real = f.step_state
+        f.step_state = lambda node, *a: ("done", "") if node in ("write-outline", "run-readiness") else real(node, *a)
+        fr = f.run()
+        return {(e.get("step") or e.get("gate")): e for e in fr["entries"]}
+
+    def test_a_lone_ready_candidate_drafts_the_rival_not_promote(self):
+        with tempfile.TemporaryDirectory() as d:
+            by = self.run_frontier(d, with_rival=False)
+            self.assertEqual((by["write-prd"]["state"], by["write-prd"].get("command")), ("runnable", "/write-prd"))
+            self.assertIn("drafts candidate 2", by["write-prd"]["reason"])
+
+    def test_once_the_rival_exists_readiness_judges_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            by = self.run_frontier(d, with_rival=True)
+            self.assertEqual(by["run-readiness"]["state"], "runnable", by["run-readiness"])
+            self.assertIn("judge candidate 2", by["run-readiness"]["reason"])
+
+
 class AfterPromote(unittest.TestCase):
     """Promote drops the outline and the candidates before any gate: the steps that wrote them stay done, and
     readiness that passed and was handed on is done though the papers it read are gone."""

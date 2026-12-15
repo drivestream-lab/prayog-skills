@@ -7,6 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Next steps follow readiness's recommendation when it passes.** A lone ready candidate recommends the red
+  team's rival: the next step is `/write-prd` drafting candidate n (with the rival's shape), never promote; once
+  candidate n exists, readiness judges it.
 - **A local programme commits on the work branch too.** `/commit-workspace` with no remote commits on the bound
   head, the work branch `{kind}/{id}` (created from the integration branch when missing), never on the integration
   branch; `check.py` warns `on-integration` when a walk paper is written there, and the commit line names the

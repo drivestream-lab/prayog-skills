@@ -683,10 +683,26 @@ class Frontier:
         nxt, forward = self.forward_papers(node)
         if not forward or any(pm.artifact_files(art, self.iid, repo) for _, art in forward):
             return None
-        o, art = forward[0]
-        mode = o[:-1] if o.endswith("ed") else o
         author = next((x for x in reversed(self.entries) if x.get("step") == nxt and x.get("repo") == e.get("repo")
                        and x.get("instance") == e.get("instance")), None)
+        import check
+        path = check.handoff_path(node, self.iid, repo, at)[0]
+        doc = pm.artifact_doc(path) if path else {}
+        rec = doc.get("recommend") if isinstance(doc.get("recommend"), dict) else {}
+        if rec.get("action") == "draft-rival":  # a lone ready candidate: the red team's rival is drafted first
+            n = rec.get("n")
+            if any(f.endswith(f"/{n}.md") for f in pm.artifact_files("prd-candidate", self.iid, repo)):
+                return {"state": "runnable", "command": f"/{node}", "reason": f"round {(doc.get('round') or 0) + 1}: "
+                        f"judge candidate {n} (the rival) beside candidate {n - 1}"}
+            rival = str((doc.get("red_team") or {}).get("rival_shape") or "")[:140]
+            if author:
+                author.update(state="runnable", command=f"/{nxt}",
+                              reason=f"draft-rival: /{node} passed candidate {n - 1} — /{nxt} drafts candidate {n}, "
+                                     f"the red team's rival" + (f" ({rival})" if rival else ""))
+                author.pop("by", None)
+            return {"state": "waiting", "reason": f"passed — after /{nxt} drafts candidate {n}"}
+        o, art = forward[0]
+        mode = o[:-1] if o.endswith("ed") else o
         why = f"{mode}: /{node} passed — /{nxt} {mode} writes the {art}"
         if author:
             author.update(state="runnable", command=f"/{nxt} {mode}", reason=why)
