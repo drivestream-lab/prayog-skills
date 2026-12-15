@@ -734,7 +734,17 @@ class Frontier:
                 self.sent_back(gid, repo, at, e)
                 if e["state"] == "runnable":
                     refusals = self.gate_refusals(gid, repo, at)
-                    if refusals:  # say why it does not proceed; whoever runs the walk resolves it
+                    review = [r for r in refusals if r.startswith("review-unresolved:")]
+                    if review:  # the owner reviews the promoted paper first (gap closure): a human step
+                        lane = (self.c.get("gate_lanes") or {}).get(gid)
+                        owner = ((self.c["lanes"].get(lane) or {}).get("personas") or [None])[0]
+                        self.entries.append({"state": "runnable", "type": "step", "step": "resolve-decisions",
+                                             "lane": lane, "repo": repo.name, "instance": e["instance"],
+                                             "command": "/resolve-decisions", "owner": owner,
+                                             "reason": review[0].removeprefix("review-unresolved: ").split(" — ", 1)[0]})
+                        e.update(state="waiting", reason="after /resolve-decisions — the owner's review of the "
+                                                         "promoted paper")
+                    elif refusals:  # say why it does not proceed; whoever runs the walk resolves it
                         more = f" (+{len(refusals) - 1} more)" if len(refusals) > 1 else ""
                         e.update(state="blocked", reason=f"{refusals[0][:160]}{more} — "
                                                          f"{self.c['gates'][gid]['script']} prints them all")
@@ -855,7 +865,7 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
         lines.append(f"- Stale: {_name(e)}{where(e)} — {e.get('reason', '')}.")
     for e in [x for x in entries if x["state"] == "runnable" and not x.get("optional")]:
         who = (f"signed by {e.get('who')}" if e.get("gate") else "an agent may run it" if e.get("driver") == "agent"
-               else f"{e['owner']}, in person" if e.get("owner") else "")
+               else f"{e['owner']}, in person — a human skill" if e.get("owner") else "")
         lines.append(f"- {'Then run' if pending else 'Run'} {what(e)}{where(e)}" + (f" ({who})" if who else "")
                      + (f". Why: {e['reason']}" if e.get("reason") else "") + ".")
     for e in [x for x in entries if x["state"] == "elsewhere"]:

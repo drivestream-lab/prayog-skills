@@ -92,6 +92,7 @@ def build() -> dict:
         "drop_points": drop_points(contract),
         "repo_roles": contract["repo_roles"],
         "deciders": contract["roles"]["deciders"],
+        "roles": contract["roles"],
         "branches": contract["branches"],
         "repo_layout": contract["repo_layout"],
         "code_owners": contract["github"]["code_owners"],

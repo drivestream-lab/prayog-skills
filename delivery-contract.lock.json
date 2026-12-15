@@ -494,6 +494,7 @@
       ],
       "assumption_evidence": [
         "observed",
+        "declared",
         "assumed",
         "none"
       ],
@@ -2540,6 +2541,7 @@
         "meta-pm"
       ],
       "packet": "decision-packet",
+      "review": "prd_review.py",
       "escalation": "prd-escalation"
     },
     "spec": {
@@ -3573,6 +3575,27 @@
     "release-decider",
     "housekeeping-decider"
   ],
+  "roles": {
+    "core": [
+      "product-manager",
+      "tech-lead",
+      "software-engineer",
+      "code-reviewer",
+      "quality-engineer",
+      "platform-engineer"
+    ],
+    "deciders": [
+      "intent-decider",
+      "design-decider",
+      "release-decider",
+      "housekeeping-decider"
+    ],
+    "optional": [
+      "sre",
+      "security-engineer",
+      "legal"
+    ]
+  },
   "branches": {
     "roles": {
       "integration": {

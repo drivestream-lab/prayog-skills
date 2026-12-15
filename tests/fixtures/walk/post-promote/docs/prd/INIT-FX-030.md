@@ -106,6 +106,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
 ## manifest
 ```json
 {
+  "review": {"cycle": 1, "status": "resolved", "entries": [{"q": "Q90", "from": "review unowned-con Q2-A", "answer": "A \u2014 the recommendation, accepted"}, {"q": "Q91", "from": "review guardrail-fit success", "answer": "A \u2014 the recommendation, accepted"}], "comments": []},
   "id": "INIT-FX-030",
   "candidate": null,
   "supersedes": null,

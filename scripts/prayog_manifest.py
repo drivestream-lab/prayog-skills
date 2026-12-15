@@ -2174,6 +2174,23 @@ def answered_questions(repo: Path, iid: str) -> dict[str, dict]:
 # ------------------------------------------------------------------ the owner's decision packet
 PACKET_REF = re.compile(r"^([a-z][a-z-]*) (Q\d+)$")
 PACKET_HEAD = ("status", "cycle", "checked-at")
+REVIEW_FROM = re.compile(r"^review [a-z-]+ \S+$")   # a review entry (gates.<gate>.review): `review <check> <ref>`
+
+
+def registry_roles() -> list[str]:
+    """Every role the contract names: who works (core, optional) and who signs (deciders)."""
+    r = contract()["roles"]
+    return [x for k in ("core", "optional", "deciders") for x in r.get(k) or []]
+
+
+def role_warning(role: str, where: str) -> None:
+    """A role the registry lacks is the owner's declaration all the same: warn, never refuse."""
+    import difflib
+    if role and role not in registry_roles():
+        near = difflib.get_close_matches(role, registry_roles(), n=1)
+        _WARNINGS.append(f"unknown-role: {where} names {role!r}, not a role in the registry (roles)"
+                         + (f" — did you mean {near[0]}?" if near else " — add it to roles.optional if the "
+                            "programme has one"))
 
 
 def packet_artifacts() -> dict[str, str]:
@@ -2289,7 +2306,8 @@ def packet_problems(path: Path, text: str, blocks: list[dict]) -> list[str]:
     roots, seen_other = set(dp["roots"]), None
     for b in blocks:
         f, qid = b["fields"], b["id"]
-        if not PACKET_REF.match(str(f.get("from", ""))) or blank(f.get("provisional")):
+        review = REVIEW_FROM.match(str(f.get("from", "")))   # the owner's review: asked, never answered for them
+        if not review and (not PACKET_REF.match(str(f.get("from", ""))) or blank(f.get("provisional"))):
             errs.append(f"bad-packet-entry: {qid} names `from` (the question it was answered in: `<artifact> Q<n>`) "
                         f"and `provisional` (the answer given for the owner)")
         if (not blank(f.get("answer")) or not blank(f.get("send-back"))) and f.get("answered-by") != "owner":

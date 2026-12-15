@@ -288,6 +288,8 @@ roles:
   optional:
     - sre
     - security-engineer
+    # the owner of a lane may answer on legal's behalf (on-behalf-of: legal, a declaration) after consulting it
+    - legal
 
 # Roles do the work and own a lane's decisions; deciders (above) sign gates.
 # A role is a hat for one act (fluid roles): one identity, human or agent, may
@@ -466,7 +468,9 @@ manifest:
     nfr_areas: [security, reliability, performance, observability, privacy, migration, rollback, operations]
     nfr_area_value: [specified, n/a]
     counted_by: [actor, system]
-    assumption_evidence: [observed, assumed, none]
+    # declared: a role stated it (declared_by: the role, on whose behalf the owner answered) — trusted as
+    # evidence; a role the registry lacks is a warning, never a refusal
+    assumption_evidence: [observed, declared, assumed, none]
     # when an assumption is confirmed: before or at the prd gate, or by a downstream lane that can check it
     # (carry_stage) — an assumption carried there is closed by that lane, never left open
     confirm_stage: [promote, prd-gate, spike, grounding, spec]
@@ -608,6 +612,10 @@ gates:
     labels: true
     profiles: [meta-pm]
     packet: decision-packet   # the owner resolves it before the gate (decision_packet)
+    # the owner's review of the promoted paper (gap closure, /resolve-decisions): the sweep finds what the
+    # chosen shape leaves open and what later lanes will need; the owner answers each in the packet and the
+    # paper records the review (manifest `review`), which outlives the drop; the gate refuses without it
+    review: prd_review.py
     escalation: prd-escalation   # a refusal past gate_rounds is this kind's question to its owner
   spec:
     class: design

@@ -222,8 +222,14 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-field: {qid} answered-by is one of {', '.join(pm.answered_by())}")
         errs += pm.escalation_problems(fields, qid, capped_loop=capped(fields, loop))
         errs += pm.policy_problems(fields, qid)
+    for b in blocks:  # the owner answered on a role's behalf (a declaration): a role the registry lacks warns
+        pm.role_warning(str(b["fields"].get("on-behalf-of") or ""), f"{b['id']} on-behalf-of")
     if art in pm.packet_artifacts().values():
         errs += pm.packet_problems(path, text, blocks)
+        import importlib
+        for g in pm.contract()["gates"].values():  # the gate's review (gap closure) is answered in this packet
+            if isinstance(g, dict) and g.get("packet") == art and g.get("review"):
+                errs += importlib.import_module(g["review"].removesuffix(".py")).review_problems(path, text, blocks)
     return errs
 
 

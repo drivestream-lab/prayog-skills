@@ -7,6 +7,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **The owner reviews the promoted PRD before the prd gate (gap closure).** After promote, the next step is
+  `/resolve-decisions`, a human skill the owner runs in person, every time. `prd_review.py` sweeps the live PRD:
+  a con of the chosen promote option the PRD does not carry (`unowned-con`), a promote reason that is an option
+  letter (`reason-not-given`), a rival's bet that is not an assumption (`rival-bet-missing`), a closed assumption
+  about an item the shape dropped (`moot-assumption`), whether the guardrail fits the shape (`guardrail-fit`),
+  and the gate refusals later lanes rely on. Each is an ask-format entry in the decision packet with an edit per
+  option; the skill applies the answered edits to the PRD (never a root) and records the review in the PRD's
+  manifest (`review`), so the record outlives the drop. The prd gate refuses without it (`review-unresolved`);
+  the packet check refuses a gap never asked (`unreviewed-gap`), an option with no edit (`bad-review-entry`) and
+  a resolved review the PRD does not record (`review-unrecorded`). The owner may answer on a role's behalf
+  (`on-behalf-of`); a declared fact is evidence (`evidence: declared`, `declared_by`); `legal` joins the
+  optional roles; a role the registry lacks is a warning (`unknown-role`), never a refusal. A planted eval
+  (`evals/planted/review`) scores the review from its packet.
 - **A rival carries what is settled; readiness never asks it twice.** A rival does the same job: `/write-prd`
   carries every assumption an earlier candidate closed and every readiness decision (`q`), and names in `reopens`
   `[{ref, why}]` — by id (`ASM-nn`, `PDC-nn`), never a question label — only what its shape changes and replaces —

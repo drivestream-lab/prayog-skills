@@ -1,12 +1,14 @@
 ---
 name: resolve-decisions
 description: >-
-  The owner resolves the decision packet a lane's judge wrote: every owner
-  decision that agents (or a colleague, or an answer policy) answered for the
-  owner while they ran the lane, put to the owner one at a time before the
-  gate. The owner confirms, picks another option, answers in their own words,
-  or sends an entry back. For the person who owns the decisions, in person.
-  Use when the next steps names it (decision packet awaiting-owner).
+  The owner closes what stands between the lane's paper and its gate, in
+  person: the decision packet a lane's judge wrote (owner decisions agents
+  answered for the owner), and the review of the promoted paper — every gap
+  the chosen shape leaves open and everything the lanes after the gate will
+  need, put one at a time with a recommendation, pros and cons. The owner
+  accepts, picks another option, answers in their own words (on a role's
+  behalf if they consulted it), or sends an entry back; the skill applies
+  each answer's edit to the paper. Use when the next steps names it.
 disable-model-invocation: true
 ---
 
@@ -33,6 +35,50 @@ to the outline.
 One skill for every lane that adopts a packet: the lane's gate names its
 `packet` artifact; the steps below read whatever that artifact holds.
 
+## Review the promoted paper (gap closure)
+
+When the lane's gate names a `review` (contract `gates.<gate>.review`, its
+sweep script), the owner reviews the promoted paper before the gate, every
+time — an empty review is confirmed in one line, never skipped. Its job: the
+lanes after the gate find nothing the owner could have closed now.
+
+1. **Sweep.** `python3 prayog-skills/scripts/<the gate's review> <the
+   promoted paper>` lists the entries (`review <check> <ref>`) and the notes.
+   Write each entry into the packet (`ask.py record <the packet> --open`, its
+   round the next cycle, `from: review <check> <ref>`, `raiser:` this
+   skill) **before asking**, so what was found is on record if the owner
+   stops halfway. A judgement entry (`guardrail-fit`) is written from your
+   own reading of the paper: does what it measures catch the harm this shape
+   can cause.
+2. **Each entry is a full question** (`question-message.md` § Body): the
+   question, When, the recommendation first **and why** — argued from the
+   facts, never "you already said so" — and the options with pros, cons and
+   an **edit** column: exactly what the option changes in the paper (ids
+   added, fields changed, callouts added; the fold shape `{change, targets,
+   new}`). An option that changes a root (`decision_packet.roots`) has the
+   edit `back into the cycle`.
+3. **Ask one entry per turn** (§ Sequence 4). The owner accepts the
+   recommendation, picks another option, **modifies** it (show the changed
+   edit and confirm it before you record), or sends it back. An answer may be
+   given **on a role's behalf** — the owner consulted it (`on-behalf-of:
+   <role>`, a role of the registry `roles`; one the registry lacks is
+   recorded with a warning, never refused). A fact so declared is evidence
+   (`evidence: declared`, `declared_by: <role>`).
+4. **Apply each answered edit to the paper**, then run its check
+   (`check.py <the paper's step> {id}`) and fix only what your own edit left
+   incomplete (an assumption's dependent requirements, its callout). **A root
+   is never edited here**: record the answer and say the item goes back into
+   the cycle.
+5. **Record the review in the paper** (manifest `review`): `{cycle, status:
+   resolved, entries: [{q, from, answer, on_behalf_of}], comments}` — the
+   comments are the sweep's notes and what your final reading of the edited
+   paper noticed that nobody was asked. It outlives the packet the gate
+   drops. Anything the lanes after the gate would refuse is not a comment: ask
+   it as one more entry.
+6. **Validate**: `check.py resolve-decisions {id}` (`unreviewed-gap`,
+   `bad-review-entry`, `review-unrecorded`) and the gate's check
+   (`review-unresolved`). Commit the packet and the paper. Stop (§ End of run).
+
 ## Inputs
 
 | Input | Mandatory |
@@ -45,8 +91,10 @@ One skill for every lane that adopts a packet: the lane's gate names its
 Follow these steps in order. They are not advice.
 
 1. **Read** `prayog-skills/references/question-message.md` — every entry is
-   put to the owner in its full body — and the packet. Refuse
-   `nothing-to-resolve` when its `status` is not `awaiting-owner`.
+   put to the owner in its full body — and the packet. When the gate's check
+   says `review-unresolved`, review the promoted paper (§ Review the promoted
+   paper). Refuse `nothing-to-resolve` when the packet's `status` is not
+   `awaiting-owner` and no review is owed.
 2. **Check what moved.** Compare `checked-at` with the newest commit of each
    repo an entry's `rests-on` cites as `observed` (`git log -1 --format=%cI`).
    A repo that moved since: re-check those facts first and say in the entry's
@@ -126,7 +174,7 @@ stamp once); this skill's answers carry `answered-by: owner`. For reference:
 | actor | from `stamp.py` (the session's identity, never typed): the owner's login |
 | actor-type | from `stamp.py`: human |
 | on-behalf-of | from `stamp.py`, an agent's stamp only — not this skill's: the owner answers in person |
-| contributors | everyone else who wrote part of this paper, as logins; none of them signs it |
+| contributors | everyone else who wrote part of this paper, as logins; none of them signs it. A review that edits the promoted paper adds this skill's actor to that paper's `contributors` |
 | model | n/a — the owner is a person |
 
 ## NON-NEGOTIABLE
@@ -136,8 +184,10 @@ stamp once); this skill's answers carry `answered-by: owner`. For reference:
    record (`question-message.md` § Who answers).
 2. One entry per turn, the full body every time, the provisional answer
    shown. Never decide for the owner, never write an answer before they give it.
-3. Write only the packet, through `ask.py`. Never edit the candidate, the
-   outline or `questions.md`; the judge and the author fold the answers.
+3. Write the packet through `ask.py`. In a decision packet never edit the
+   candidate, the outline or `questions.md` — the judge and the author fold
+   the answers. In a review, edit the promoted paper only as the answered
+   options' edits say, and never a root.
 4. An `ask: always` entry is answered on its own; only defaults are accepted
    together.
 5. Same skill for a person and an agent — an agent may read the packet aloud

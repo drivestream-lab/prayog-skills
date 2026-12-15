@@ -22,6 +22,10 @@ base (e.g. an earlier round's question log); every question log in it must
 pass questions_lint. An expectation {"action": "owner-decides", "packet_from":
 "question-log Q2"} is met when the report recommends that action and the
 decision packet beside it has an entry from that question.
+Review lane ("lane": "review"): the judge is the owner's review of a promoted PRD (/resolve-decisions,
+gates.prd.review). "base" is a promoted walk (docs/ with the live PRD and its readiness papers), "target" the
+live PRD the edits apply to; it must stay prd_lint-clean. An expectation {"review_from": "review <check> <ref>"}
+is met when the decision packet has an entry from it.
 A flag counts only when its quote cites the planted text (quote_has), so a
 judge that fails everything does not score as detecting the defect. A control
 spec ("control": true, no edits) is the base unchanged: it scores when the
@@ -102,6 +106,8 @@ def build_spec(spec: dict, root: Path, ws: Path) -> Path:
 
 
 def report_path(spec: dict, ws: Path, initiative: str) -> Path:
+    if spec.get("lane", "pm") == "review":
+        return ws / Path(pm.contract()["artifacts"]["decision-packet"]["path"].format(id=initiative))
     if spec.get("lane", "pm") == "spec":
         return ws / "docs" / "spec" / initiative / "review.md"
     return ws / "docs" / "readiness" / initiative / "report.md"
@@ -111,6 +117,14 @@ def build(spec: dict, root: Path, ws: Path) -> Path:
     """Copy the base candidate's docs tree into ws, apply the defect, keep it lint-clean."""
     if spec.get("lane", "pm") == "spec":
         return build_spec(spec, root, ws)
+    if spec.get("lane", "pm") == "review":
+        shutil.copytree(root / spec["base"], ws, dirs_exist_ok=True)
+        target = ws / spec["target"]
+        target.write_text(apply(target.read_text(encoding="utf-8"), spec["edits"]), encoding="utf-8")
+        errs = prd_lint.lint(target)
+        if errs:
+            raise ValueError(f"planted {spec['id']}: the live PRD must stay lint-clean, got {errs[:3]}")
+        return target
     base = root / spec["base"]
     docs_src = base.parents[2]                       # …/docs
     shutil.copytree(docs_src, ws / "docs", dirs_exist_ok=True)
@@ -130,6 +144,10 @@ def build(spec: dict, root: Path, ws: Path) -> Path:
 def detected(spec: dict, report: Path, n: int = 1) -> dict:
     if not report.is_file():
         return {"detected": False, "detail": "no readiness report"}
+    if spec.get("lane", "pm") == "review":            # the packet is the report: its review entries
+        froms = {b["fields"].get("from") for b in pm.question_blocks(report.read_text(encoding="utf-8"))}
+        hit = next((e["review_from"] for e in spec["expect_any"] if e.get("review_from") in froms), None)
+        return {"detected": True, "by": hit} if hit else {"detected": False, "detail": "no review entry for the gap"}
     m, why = pm.manifest(report.read_text(encoding="utf-8"))
     if m is None:
         return {"detected": False, "detail": why}

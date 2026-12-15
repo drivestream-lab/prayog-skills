@@ -45,7 +45,11 @@ Findings:
   open-question-at-gate      (--gate prd) an OPQ-* still open: a signed PRD carries no open product question
   refuted-kill-assumption    the assumption the shape rests on is refuted: reshape, never forward
   uncalled-risk              an accepted-risk assumption with no callout in the PRD
-  unevidenced-close          an assumption confirmed or refuted whose evidence is not observed
+  unevidenced-close          an assumption confirmed or refuted whose evidence is not observed or declared
+  declared-without-role      evidence declared with no declared_by (the role the owner declared for); a role
+                             the registry lacks is a warning (unknown-role), never a refusal
+  bad-review                 (live) a review record that is not {cycle, status, entries [{q, from, answer}],
+                             comments}
   carried-without-plan       a carried assumption without a downstream lane that checks it (carry_stage),
                              its who, its if_false, or a callout
   uncopied-acceptance        (live) a row the owner accepted in readiness is not in the PRD's callouts
@@ -306,10 +310,17 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                                                      if isinstance(co, dict)}:
             errs.append(f"uncalled-risk: {aid} is accepted-risk; name it in callouts "
                         f"{{source: assumption, ref: {aid}, what, effect, accepted_by}} so the gate shows it")
-        if status in ("confirmed", "refuted") and ev != "observed":
+        if status in ("confirmed", "refuted") and ev not in ("observed", "declared"):
             errs.append(f"unevidenced-close: {aid} is {status} but its evidence is {ev!r} — a confirmed or refuted "
                         f"assumption was checked, so its evidence is observed (status_note names who checked and the "
-                        f"source); a decision without a check is overridden or accepted-risk")
+                        f"source) or declared by a role (declared_by); a decision without a check is overridden or "
+                        f"accepted-risk")
+        if ev == "declared":
+            if pm.blank(a.get("declared_by")):
+                errs.append(f"declared-without-role: {aid} evidence is declared but names no declared_by — the role "
+                            f"the owner declared on behalf of (on-behalf-of)")
+            else:
+                pm.role_warning(str(a.get("declared_by")), f"{aid}.declared_by")
         if status == "carried":
             miss = ([f"confirm_by.stage {stage!r} is not a lane that checks it ({', '.join(pm.vocab('carry_stage'))})"]
                     if stage not in pm.vocab("carry_stage") else []) + \
@@ -598,6 +609,16 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     promote = m.get("promote")
     if is_live:
         errs += check_promote(path, own, promote)
+        rv = m.get("review")
+        if rv is not None and not (isinstance(rv, dict) and isinstance(rv.get("cycle"), int)
+                                   and rv.get("status") in pm.vocab("packet_status")
+                                   and isinstance(rv.get("comments", []), list)
+                                   and isinstance(rv.get("entries"), list) and all(
+                                       isinstance(x, dict) and pm.REVIEW_FROM.match(str(x.get("from", "")))
+                                       and not pm.blank(x.get("q")) and not pm.blank(x.get("answer"))
+                                       for x in rv["entries"])):
+            errs.append("bad-review: review is {cycle, status, entries: [{q, from: review <check> <ref>, answer, "
+                        "on_behalf_of}], comments: [...]} — the owner's review as the packet recorded it")
     elif promote is not None:
         bad("a candidate has no promote block")
 
