@@ -60,7 +60,7 @@ lanes after the gate find nothing the owner could have closed now.
 3. **Ask one entry per turn** (§ Sequence 4). The owner accepts the
    recommendation, picks another option, **modifies** it (show the changed
    edit and confirm it before you record), or sends it back. An answer may be
-   given **on a role's behalf** — the owner consulted it (`on-behalf-of:
+   given **on a role's behalf** — the owner consulted it (`declared-by:
    <role>`, a role of the registry `roles`; one the registry lacks is
    recorded with a warning, never refused). A fact so declared is evidence
    (`evidence: declared`, `declared_by: <role>`). **This is where the owner
@@ -75,7 +75,7 @@ lanes after the gate find nothing the owner could have closed now.
    is never edited here**: record the answer and say the item goes back into
    the cycle.
 5. **Record the review in the paper** (manifest `review`): `{cycle, status:
-   resolved, entries: [{q, from, answer, on_behalf_of}], comments}` — the
+   resolved, entries: [{q, from, answer, declared_by}], comments}` — the
    comments are the sweep's notes and what your final reading of the edited
    paper noticed that nobody was asked. It outlives the packet the gate
    drops. Anything the lanes after the gate would refuse is not a comment: ask

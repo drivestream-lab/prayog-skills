@@ -97,8 +97,8 @@ Follow these steps in order. They are not advice.
      check would be lost;
    - **an outside party's answer** (legal, security, operations, a vendor) — the PM brings it: declared on the
      party's behalf (`evidence: declared`, `declared_by`). Never offer "a planned check before signing": when
-     the PM does not have it yet, the answer is `acting` and its option closes `open` ("waits for the PM"), so
-     it waits in the decision packet and the PM brings the answer at `/resolve-decisions`; promote waits
+     the PM does not have it yet, the PM's answer (`answered-by: owner`) chooses the option that closes `open`
+     ("I'll bring it"), so it waits in the decision packet and the PM brings the answer at `/resolve-decisions`; promote waits
      (`owner-decides`). A question `asked-to:` someone never offers `accepted-risk` (`checkable-accepted`);
    - **a market or behaviour bet** only real use settles — `accepted-risk`, `confirm_by.stage: release` and
      `shown_false_by` the measure and threshold that will show it false (`checkable-accepted`); never

@@ -32,6 +32,8 @@ Findings:
                         or assumption
   weak-rival            a RIVAL that names no cost of the candidate it removes
   red-team-lost         a rival candidate exists but the report has no red_team
+  asked-to-mismatch     an assumption question's asked-to is not the assumption's
+                        confirm_by.who (who checks a fact is named once)
   bad-replaces          replaces: ASM-nn on an answer that is not scope-change or
                         shape, or naming an assumption that is not a refuted kill
                         assumption (a refuted kill assumption whose replacement is
@@ -485,6 +487,17 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
             body = " ".join(str(v) for v in f.values())
             if pm.chosen_close(q) == "refuted":
                 refuted |= {k for k in kills if re.search(rf"\b{re.escape(str(k))}\b", body)}
+    # who checks a fact is the assumption's confirm_by.who; the question's asked-to is the log's copy, never another
+    asm_who = {a.get("id"): str((a.get("confirm_by") or {}).get("who") or "")
+               for a in (lm or {}).get("assumptions") or [] if isinstance(a, dict)}
+    norm = lambda w: re.sub(r"[\s_-]+", " ", w.strip().lower())   # noqa: E731
+    for q in qblocks:
+        f = q["fields"]
+        cited = sorted(set(re.findall(r"\bASM-\d+\b", f.get("question") or "")))
+        if f.get("kind") == "assumption" and not pm.blank(f.get("asked-to")) and len(cited) == 1 \
+                and asm_who.get(cited[0]) and norm(f["asked-to"]) != norm(asm_who[cited[0]]):
+            errs.append(f"asked-to-mismatch: {q['id']} is asked to {f['asked-to']!r} but {cited[0]}'s confirm_by.who "
+                        f"is {asm_who[cited[0]]!r} — who checks a fact is named once, on the assumption")
     # a root answer (scope-change or shape, never budget) that replaces a refuted kill assumption within the same
     # job decides the new shape in the round: the candidate is revised, not sent back to the outline
     replaced = set()

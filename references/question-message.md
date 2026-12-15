@@ -183,7 +183,8 @@ each with its impact; the meta block names them (`closes: A=confirmed,
 B=refuted, C=accepted-risk`), and `ask.py` writes and checks them
 (`not-a-close`). "Keep it open" is never the owner's answer: a live PRD carries no
 open assumption (`assumption-open-at-gate`); `open` is only the close of an `acting` answer that waits in the
-decision packet for the owner to bring the answer at `/resolve-decisions` (`kept-open`). The meta also names the ASM's
+decision packet: the owner saying they will bring the answer (`answered-by: owner`), or an acting answer,
+until the owner brings it at `/resolve-decisions`. The meta also names the ASM's
 `evidence`; an answer that closes it **confirmed or refuted** names who checked it and the source in
 `checked-by:` (`unchecked-close`) — deciding without a check is overridden; a **checkable fact** (`evidence: none`) is asked of whoever can
 check it (`asked-to:` the ASM's `confirm_by.who`), with both confirmed and

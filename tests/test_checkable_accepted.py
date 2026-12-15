@@ -39,12 +39,12 @@ class QuestionOffers(unittest.TestCase):
         r = self.record("evidence: assumed\ncloses: A=accepted-risk, B=refuted")
         self.assertEqual(r.returncode, 0, r.stdout)
 
-    def test_open_waits_in_the_packet_only_on_an_acting_answer(self):
-        r = self.record("evidence: none\nasked-to: legal\ncloses: A=confirmed, B=open\nanswered-by: owner", "B")
-        self.assertIn("kept-open: Q1", r.stdout)
-        r = self.record("evidence: none\nasked-to: legal\ncloses: A=confirmed, B=open\nanswered-by: acting", "B")
-        self.assertNotIn("kept-open", r.stdout)
-        self.assertNotIn("not-a-close", r.stdout)
+    def test_open_is_the_owner_bringing_the_answer_never_a_policy(self):
+        """Walk 5c: the PM said 'I'll bring legal's answer' — that is the owner's answer, `open`, not acting."""
+        r = self.record("evidence: none\nasked-to: legal\ncloses: A=confirmed, B=refuted, C=open\nanswered-by: owner", "C")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        r = self.record("evidence: none\nasked-to: legal\ncloses: A=confirmed, B=refuted, C=open\nanswered-by: policy", "C")
+        self.assertIn("unrecorded-policy: Q1", r.stdout)   # an owner decision is never a policy's
 
 
 class PaperCloses(unittest.TestCase):

@@ -194,7 +194,7 @@ ENTRY = """
 - kind: promote
 - answer: A — candidate 1, because the shared screen must stay clean
 - answered-by: owner
-- on-behalf-of: ROLE
+- declared-by: ROLE
 - round: 1
 - applies-to: 1
 """

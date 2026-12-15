@@ -2264,7 +2264,8 @@ def lane_answers(repo: Path, iid: str, lane: str) -> list[dict]:
                 text = (repo / rel).read_text(encoding="utf-8")
                 if "question" in art:
                     out += [{"ref": f"{art} {b['id']}", "kind": b["fields"].get("kind", ""),
-                             "answered_by": b["fields"].get("answered-by") or "owner"}
+                             "answered_by": b["fields"].get("answered-by") or "owner",
+                             "waits": b["fields"].get("kind") == "assumption" and chosen_close(b) == "open"}
                             for b in question_blocks(text) if not blank(b["fields"].get("answer"))]
                     continue
                 for q in artifact_doc(repo / rel).get("questions") or []:
@@ -2276,12 +2277,13 @@ def lane_answers(repo: Path, iid: str, lane: str) -> list[dict]:
 
 
 def owner_answers_owed(repo: Path, iid: str, lane: str) -> list[dict]:
-    """The lane's owner decisions someone other than the owner answered (acting, policy): each waits in the
-    packet for its owner. A question with no kind is a challenge check's (an outline's): the owner's."""
+    """The lane's owner decisions someone other than the owner answered (acting, policy), and the assumptions the
+    owner left `open` to bring the answer later: each waits in the packet for its owner. A question with no kind is
+    a challenge check's (an outline's): the owner's."""
     out = []
     for a in lane_answers(repo, iid, lane):
         dk = decision_kind(a["kind"]) or {}
-        if a["answered_by"] == "owner" or dk.get("escalation"):
+        if (a["answered_by"] == "owner" and not a.get("waits")) or dk.get("escalation"):
             continue
         if not a["kind"] or dk.get("ask") in ("always", "on-fail"):
             out.append(a)

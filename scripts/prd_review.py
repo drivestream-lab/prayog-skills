@@ -184,7 +184,7 @@ def review_problems(packet: Path, text: str, blocks: list[dict]) -> list[str]:
         if rec.get("status") != "resolved" or rec.get("cycle") != cycle or miss:
             errs.append(f"review-unrecorded: the review (cycle {cycle}) is resolved but docs/prd/{iid}.md does not "
                         f"record it — manifest review {{cycle: {cycle}, status: resolved, entries: [{{q, from, answer, "
-                        f"on_behalf_of}}], comments}}" + (f"; missing {', '.join(miss)}" if miss else ""))
+                        f"declared_by}}], comments}}" + (f"; missing {', '.join(miss)}" if miss else ""))
     return errs
 
 

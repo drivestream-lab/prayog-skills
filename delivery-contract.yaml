@@ -288,7 +288,7 @@ roles:
   optional:
     - sre
     - security-engineer
-    # the owner of a lane may answer on legal's behalf (on-behalf-of: legal, a declaration) after consulting it
+    # the owner of a lane may answer on legal's behalf (declared-by: legal, a declaration) after consulting it
     - legal
 
 # Roles do the work and own a lane's decisions; deciders (above) sign gates.

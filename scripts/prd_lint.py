@@ -339,7 +339,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         if ev == "declared":
             if pm.blank(a.get("declared_by")):
                 errs.append(f"declared-without-role: {aid} evidence is declared but names no declared_by — the role "
-                            f"the owner declared on behalf of (on-behalf-of)")
+                            f"the owner declared on behalf of (the answer's declared-by)")
             else:
                 pm.role_warning(str(a.get("declared_by")), f"{aid}.declared_by")
         if status == "carried":
@@ -645,7 +645,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                                        and not pm.blank(x.get("q")) and not pm.blank(x.get("answer"))
                                        for x in rv["entries"])):
             errs.append("bad-review: review is {cycle, status, entries: [{q, from: review <check> <ref>, answer, "
-                        "on_behalf_of}], comments: [...]} — the owner's review as the packet recorded it")
+                        "declared_by}], comments: [...]} — the owner's review as the packet recorded it")
     elif promote is not None:
         bad("a candidate has no promote block")
 

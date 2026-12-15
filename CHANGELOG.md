@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Each identity field has one purpose (walk 5c).** `on-behalf-of` is only the stamp's person, whose session an
+  agent works in. The role an owner answers for is now `declared-by` on the answer and `declared_by` in a review
+  entry (was `on-behalf-of` / `on_behalf_of`), the same name the PRD already uses. Who checks a fact is the
+  assumption's `confirm_by.who`; a question's `asked-to` is its copy, and `asked-to-mismatch` (readiness_lint)
+  refuses another name. The owner who will bring an answer later answers in person (`answered-by: owner`) with the
+  close `open`; it waits in the decision packet like an acting answer, and `acting` again means only someone
+  standing in for the owner.
 - **A readiness round asks up to 15 questions (was 10; walk 5c, E1).** A first round of a real PRD (12 open
   questions and 13 assumptions in walk 5c) hit the 10-question cap and spent the loop's one extension in round 1.
   `nodes.run-readiness.loop.max-questions` is 15 for now; the escalation at the cap is unchanged.
@@ -14,8 +21,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   read before the PRD gate" for the operations lead's desk log, which is a checkable fact relabelled as a risk.
   `checkable-accepted` refuses it twice: `questions_lint` on record, when a question `asked-to:` someone offers an
   accepted-risk close; and `prd_lint` on the paper, unless the assumption names `confirm_by.stage: release` (new
-  `confirm_stage`) and `shown_false_by`. The PM brings a checkable fact's answer, or the question waits `open` on an
-  acting answer in the decision packet for `/resolve-decisions` (`kept-open` refuses `open` on any other answer).
+  `confirm_stage`) and `shown_false_by`. The PM brings a checkable fact's answer, or the question waits `open` in the
+  decision packet for `/resolve-decisions`.
   `question-message.md` no longer calls accepted-risk "the last option" for a checkable fact. The planted eval
   `checkable-fact-as-risk` is now a lint test.
 - **The PM brings every outside party's answer; nothing is carried "as a planned check before signing" (walk 5b,
