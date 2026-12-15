@@ -7,6 +7,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.0.0-rc.9] — 2026-12-15
+
+Pre-release for v3 programmes only (sdd-delivery/v3). Programmes on v2 stay on
+v0.5.x. Paired with launchpad v0.5.40-rc.9; needs `channel: pre-release`.
+`main` and the Latest release are unchanged.
+
+rc.9 adds the solution, contract and plan lanes (many repos, coordinated), the graph v2
+engine, the frontier and NEXT box, session stamps, and the PM lane's quality bar,
+proven in agent and human walks of the sapota playground.
+
+### Fixed — PRD quality from walks 5a–5c
+
 - **Each identity field has one purpose (walk 5c).** `on-behalf-of` is only the stamp's person, whose session an
   agent works in. The role an owner answers for is now `declared-by` on the answer and `declared_by` in a review
   entry (was `on-behalf-of` / `on_behalf_of`), the same name the PRD already uses. Who checks a fact is the
