@@ -955,7 +955,10 @@
       "outcomes": {
         "pass": "stop",
         "failed": "stop"
-      }
+      },
+      "produces": [
+        "intake-local"
+      ]
     },
     "write-contract": {
       "lane": "contract",
@@ -1093,6 +1096,12 @@
       "path": "docs/grounding/{id}/intake.md",
       "lifecycle": "walk-time",
       "drop-at": "spec"
+    },
+    "intake-local": {
+      "role": "any",
+      "path": "docs/intake/{id}.md",
+      "lifecycle": "keep-on-integration",
+      "drop-at": null
     },
     "finding": {
       "role": "meta",
@@ -3978,6 +3987,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "write-outline"
       },
       {
@@ -4311,6 +4323,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "ground-prd"
       },
       {
@@ -4435,6 +4450,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "ground-prd"
       },
       {
@@ -4559,6 +4577,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "wave-loop"
       },
       {
@@ -4651,6 +4672,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "spike-record"
       },
       {
@@ -4669,6 +4693,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "write-tests"
       },
       {
@@ -4758,6 +4785,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "rollout"
       },
       {
@@ -4776,6 +4806,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "ground-prd"
       },
       {
@@ -4899,6 +4932,9 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
+        "produces": [
+          "intake-local"
+        ],
         "next": "ground-prd"
       },
       {

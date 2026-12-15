@@ -1090,6 +1090,13 @@ artifacts:
     path: docs/grounding/{id}/intake.md
     lifecycle: walk-time
     drop-at: spec
+  # a local programme (the repo has no forge remote): the intake issue as a file in the repo that holds the
+  # item — its title, labels, body with the board marker, and the triage stamp; never written when there is
+  # a remote (the record is then the issue itself)
+  intake-local:
+    role: any
+    path: docs/intake/{id}.md
+    lifecycle: keep-on-integration
   finding:
     role: meta
     path: docs/spike/{id}.md

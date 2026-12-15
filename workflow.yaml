@@ -28,6 +28,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: write-outline
       - block: step
         skill: write-outline
@@ -217,6 +218,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: ground-prd
       - block: review
         skill: ground-prd
@@ -286,6 +288,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: ground-prd
       - block: review
         skill: ground-prd
@@ -355,6 +358,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: wave-loop
       - block: loop
         id: wave-loop
@@ -410,6 +414,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: spike-record
       - block: gate
         id: spike-record
@@ -422,6 +427,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: write-tests
       - block: step
         skill: write-tests
@@ -473,6 +479,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: rollout
       - block: gate
         id: rollout
@@ -485,6 +492,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: ground-prd
       - block: review
         skill: ground-prd
@@ -554,6 +562,7 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
+        produces: [intake-local]
         next: ground-prd
       - block: review
         skill: ground-prd

@@ -86,6 +86,7 @@ EXPECTED_ARTIFACTS = {
         "spec",
     ),
     "finding": ("meta", "docs/spike/{id}.md", "walk-time", "closure"),
+    "intake-local": ("any", "docs/intake/{id}.md", "keep-on-integration", None),
     "grounding-prd": ("service", "docs/grounding/{id}/prd.md", "walk-time", "spec"),
     "grounding-intake": ("service", "docs/grounding/{id}/intake.md", "walk-time", "spec"),
     "spec-questions": ("service", "docs/spec/{id}/questions.md", "walk-time", "spec"),

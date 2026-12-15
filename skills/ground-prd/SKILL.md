@@ -55,7 +55,9 @@ with the board marker, and the triage stamp comment (contract
   number,title,body,comments`) instead of a PRD, and writes the snapshot
   **grounding-intake** → `docs/grounding/{id}/intake.md` (§ Intake
   snapshot) instead of `prd.md`; the manifest records `intake_source {repo,
-  issue}` instead of `prd_source`;
+  issue}` instead of `prd_source`. On a local programme (no forge remote) the intake is the local intake
+  file `docs/intake/{id}.md`: read it instead of the issue, and record `intake_source {local:
+  docs/intake/{id}.md}` (the snapshot's `intake` the same);
 - the snapshot mints the requirements: one `REQ-nn` per behaviour the issue
   states, each quoting the issue body it comes from (`unquoted-req`); a
   requirement the issue does not state is a question to its owner, never

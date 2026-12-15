@@ -90,6 +90,17 @@ filed on; `/sync-board` adopts it there):
 3. The stamp (§ Stamp) as a comment on the issue.
 
 The item ticket then shows `planned` from triage on (the board sync the next steps names).
+### Local programme (the repo has no forge remote)
+
+When `git remote` in the repo that holds the item is empty, there is no intake issue to label or comment on —
+never advise provisioning one. Write the **local intake** instead (contract `intake-local`,
+`docs/intake/{id}.md` in that repo): the stamp (§ Stamp) as its frontmatter; `## issue` with `**Title:**`,
+`**Labels:**` (`kind/{kind}`, `attr/{attr}`), the ask as the body, and the board marker; `## triage` with the
+kind, attributes and id and why. Validate it with `python3 prayog-skills/scripts/intake_lint.py
+docs/intake/{id}.md` and fix every finding. The ids in use (`{nnn}`) are read from every programme repo's
+`docs/intake/*.md` markers and local branch names; a daily kind's `{issue}` is the next free number among that
+repo's local intakes. Report "recorded locally". `/commit-workspace` commits it; `/sync-board` has no board.
+
 For **spike**, also write the finding:
 
 - **finding** → `docs/spike/{id}.md`

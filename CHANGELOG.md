@@ -7,6 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **A local programme has a designed intake.** When the repo has no forge remote, `/triage-item` writes the
+  intake issue as a file — contract `intake-local`, `docs/intake/{id}.md`: title, labels, body with the board
+  marker, and the triage stamp — checked by `intake_lint.py` (`has-remote`, `unmarked-intake`,
+  `unlabelled-intake`, …); every kind's triage step produces it, so `/commit-workspace` commits it and the walk
+  reads the item's kind from it. `/sync-board` is a no-op there; `/ground-prd` grounds a daily kind on it
+  (`intake_source {local}`). Nothing changes on a forge.
 - **A close needs a check, and the PRD is not its own evidence.** A confirmed or refuted assumption has
   `evidence: observed` (`unevidenced-close`), and an answer that cites only the candidate itself in `checked-by:`
   is refused (`unchecked-close`) — deciding without a check is overridden. `/write-prd` self-checks that each

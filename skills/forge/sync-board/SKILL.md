@@ -85,6 +85,8 @@ applies the same plan with its own client; it never re-derives the rules.
 
 ## Process
 
+0. **A local programme** (the repo has no forge remote; the intake is `docs/intake/{id}.md`): there is no
+   board. Report a justified no-op — "no board: local programme" — and end the run; never a failure.
 1. **Facts.** From GitHub, write the facts file `board_plan.py` documents:
    - `reached`: item-level steps (`triage-item` done; `{gate}/approved` on a
      merged meta pull request: `prd`, `release`, `closure`).

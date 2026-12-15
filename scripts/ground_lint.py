@@ -263,9 +263,14 @@ def intake_snapshot(repo: Path, own: str, kind: str, m: dict) -> tuple[dict | No
     if "prd_source" in m:
         errs.append(f"bad-manifest: prd_source names a PRD; {why} (intake_source)")
     src = m.get("intake_source") if isinstance(m.get("intake_source"), dict) else {}
-    if not re.fullmatch(r"[\w.-]+/[\w.-]+", str(src.get("repo", ""))) or not isinstance(src.get("issue"), int):
+    local = str(pm.contract()["artifacts"]["intake-local"]["path"]).replace("{id}", own)
+    if "local" in src:                      # a local programme (no forge remote): the intake is a file here
+        if src.get("local") != local or not (repo / local).is_file():
+            errs.append(f"ungrounded-intake: intake_source local names {src.get('local')!r}; a local programme's "
+                        f"intake is {local} in this repo (/triage-item writes it)")
+    elif not re.fullmatch(r"[\w.-]+/[\w.-]+", str(src.get("repo", ""))) or not isinstance(src.get("issue"), int):
         errs.append("ungrounded-intake: intake_source needs repo (owner/name of the repo that holds the intake "
-                    "issue) and issue (its number)")
+                    "issue) and issue (its number), or local (the local intake file, when the repo has no remote)")
     text = snap.read_text(encoding="utf-8")
     secs = pm.sections(text)
     errs += [f"missing-section: intake snapshot ## {s}" for s in INTAKE_SECTIONS if s not in secs]
@@ -273,7 +278,7 @@ def intake_snapshot(repo: Path, own: str, kind: str, m: dict) -> tuple[dict | No
     if sm is None:
         return None, errs + [f"ungrounded-intake: the intake snapshot has no manifest ({bad})"]
     got = sm.get("intake") if isinstance(sm.get("intake"), dict) else {}
-    if src and (got.get("repo") != src.get("repo") or got.get("issue") != src.get("issue")):
+    if src and any(got.get(k) != src.get(k) for k in (("local",) if "local" in src else ("repo", "issue"))):
         errs.append(f"ungrounded-intake: the snapshot is of {got.get('repo')}#{got.get('issue')}, not intake_source "
                     f"{src.get('repo')}#{src.get('issue')}; snapshot the item's intake issue again")
     issue = secs.get("issue", "")
