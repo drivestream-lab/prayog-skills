@@ -67,8 +67,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed — prayog-skills owns enforcement (#210)
 
 - **The policy checks live here.** `prayog/rules/policy.py` (the rules) and `prayog/ci/github.py` (the GitHub
-  adapter the workflows run, `prayog policy`) moved from launchpad with their tests; the setup copies both from the repo's pinned
-  release. The rules name no forge API, so another code host is another adapter. What the checks enforce:
+  adapter the workflows run, `prayog policy`) moved from launchpad with their tests. The contract names the files
+  the setup copies (`github.evaluator`: under `.github/prayog/` with the package layout kept, run as
+  `PYTHONPATH=.github/prayog python3 -m prayog.ci.github <mode>`), and the lock carries their text, so the setup
+  copies the code of the commit whose contract it renders and keeps no copy of its own. The rules name no forge API, so another code host is another adapter. What the checks enforce:
   [docs/policy-checks.md](docs/policy-checks.md).
 - **Decider teams are read live and fail closed.** `policy.json` (schema 2) names teams, never people
   (`decider_source: read: live`, `token_secret`). A missing token, or one that cannot read a team, fails every

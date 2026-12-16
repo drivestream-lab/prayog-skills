@@ -98,6 +98,8 @@ def build() -> dict:
         "code_owners": contract["github"]["code_owners"],
         "rulesets": contract["github"]["rulesets"],
         "policy_checks": contract["github"]["policy_checks"],
+        "evaluator": contract["github"]["evaluator"]
+        | {"sources": {f: (ROOT / f).read_text(encoding="utf-8") for f in contract["github"]["evaluator"]["files"]}},
         "generated_workflows": contract["github"]["workflows"],
         "provenance": contract["github"]["provenance"],
         "decider_source": contract["github"]["decider_source"],

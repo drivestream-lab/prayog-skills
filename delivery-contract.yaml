@@ -1616,6 +1616,16 @@ github:
       posted_by: [policy-audit, policy]
       reads: [pushes, merged-pull-requests, commit-statuses, workflow-runs]
       passes: every commit pushed to an integration or feature branch arrived through a merged pull request whose policy status passed on its head with provenance; a finding opens an issue with a NEXT line (repair with /sign-gate --repair, or revert). On a pull request into integration or release the evaluator posts the head branch's audit result (for an integrate head, the result of the feature branch it contains; n/a for any other head that is not an audited branch)
+  # The policy checks' code: these files of prayog-skills, copied verbatim (the
+  # package layout kept) under `dir` from the repo's pinned commit, and run by the
+  # generated workflows from there. The lock carries each file's text
+  # (`sources`), so the setup copies the code of the same commit as the
+  # contract it renders, and never carries a copy of its own.
+  evaluator:
+    dir: .github/prayog
+    files: [prayog/__init__.py, prayog/rules/__init__.py, prayog/rules/policy.py, prayog/ci/__init__.py,
+            prayog/ci/github.py]
+    run: PYTHONPATH=.github/prayog python3 -m prayog.ci.github {mode}
   # A policy status counts only if github-actions[bot] posted it from the
   # generated evaluator workflow on a trusted event (code from the base or
   # default branch). Anything else — a hand-posted status, a status from a

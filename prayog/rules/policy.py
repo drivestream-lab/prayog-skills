@@ -1,14 +1,15 @@
 """The policy checks' rules: prayog-skills owns the delivery rules and their enforcement.
 
 The setup copies this file and its forge adapter (prayog/ci/github.py) verbatim,
-from the repo's pinned prayog-skills, to `.github/prayog/`; the generated
-workflows run the adapter from the commit their own definition was loaded
+from the repo's pinned prayog-skills, under `.github/prayog/` with the package
+layout kept (contract `github.evaluator`; the lock carries their text); the
+generated workflows run the adapter from the commit their own definition was loaded
 from (pull_request_target, issue_comment and workflow_run: the default branch,
 which the setup makes the integration branch; the branch checks: the pull
 request's base commit, or the default branch's when the base has no policy
 files yet, e.g. the release branch before its first release). It never checks out or runs pull-request code, and
-reads its configuration, `.github/prayog/policy.json`, from that same checkout
-(the file next to it), so the evaluator and its configuration never come from
+reads its configuration, `.github/prayog/policy.json`, from that same checkout,
+so the evaluator and its configuration never come from
 different harness versions. policy.json carries `schema_version`; on any other
 version, or any error, the evaluator still posts a failure that names the fix
 (re-apply the setup and land its pull request), never crashes silently.

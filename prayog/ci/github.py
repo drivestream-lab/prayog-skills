@@ -71,7 +71,7 @@ from prayog.rules.policy import (  # noqa: E402 — the rules, vendored beside t
 
 class GitHub:
     def __init__(self, token: str, repo: str, api: str = "https://api.github.com",
-                 policy_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "policy.json")) -> None:
+                 policy_path: str = POLICY_JSON) -> None:
         self.token, self.repo, self.api = token, repo, api.rstrip("/")
         self.policy_path = policy_path
 
@@ -393,7 +393,7 @@ def run_audit(gh: GitHub, event: dict[str, Any], actor: str, run_url: str) -> in
     try:
         cfg = gh.trusted_config()
         if cfg is None:
-            raise ConfigError(f"no {POLICY_JSON} next to the evaluator — {HARNESS_FIX}")
+            raise ConfigError(f"no {POLICY_JSON} in the checkout the evaluator runs from — {HARNESS_FIX}")
         live_teams(gh, cfg, os.environ.get("POLICY_TOKEN", ""))
         return _audit_push(gh, cfg, branch, sha, actor, run_url)
     except Exception as exc:  # never end without a status
@@ -510,3 +510,7 @@ def main(argv: list[str]) -> int:
     if mode == "audit":
         return run_audit(gh, event, os.environ.get("GITHUB_ACTOR", ""), run_url)
     return run_branch_check(mode, gh, event)
+
+
+if __name__ == "__main__":  # the workflows: PYTHONPATH=.github/prayog python3 -m prayog.ci.github <mode>
+    sys.exit(main(sys.argv))
