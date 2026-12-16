@@ -4,9 +4,9 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import prayog_manifest as pm  # noqa: E402
-import stamp                   # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog import manifest as pm
+from prayog.commands import stamp
 
 RC9 = "3.0.0-rc.9"
 import io  # noqa: E402
@@ -14,9 +14,9 @@ import shutil  # noqa: E402
 import tempfile  # noqa: E402
 from contextlib import redirect_stdout  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import board_plan  # noqa: E402
-import prd_lint  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog.commands import board_plan
+from prayog.rules.papers import prd as prd_lint
 PRD = ROOT / "tests" / "fixtures" / "board" / "shop-meta" / "docs" / "prd" / "INIT-SHOP-012.md"
 def stamped(dst: Path, version: str, act: str) -> Path:
     """A copy of the board fixture's PRD stamped by write-prd at `version` with `act`."""
@@ -77,7 +77,7 @@ class StampVocabularyTest(unittest.TestCase):
             prd = stamped(Path(d) / "meta", "3.0.0-rc.7", "write-prd")
             buf = io.StringIO()
             with redirect_stdout(buf):
-                rc = prd_lint.main(["prd_lint.py", str(prd)])
+                rc = prd_lint.main(["prayog lint prd", str(prd)])
             self.assertEqual(rc, 1, buf.getvalue())
             self.assertIn("bad-stamp: act 'write-prd'", buf.getvalue())
             # board_plan reads the same PRD as its source: no bad-source
@@ -102,7 +102,7 @@ class Unattributed(unittest.TestCase):
     """a commit whose git author has no GitHub login fails independence closed."""
 
     def test_an_unlinked_author_is_named(self):
-        import attest
+        from prayog.commands import attest
         pr = {"commits": [{"oid": "a" * 40, "authors": [{"login": "dev-c"}]},
                           {"oid": "b" * 40, "authors": [{"login": ""}]}]}
         self.assertEqual(attest.unattributed(pr), ["b" * 12])

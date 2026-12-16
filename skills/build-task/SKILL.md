@@ -64,16 +64,16 @@ Follow these steps in order. They are not advice.
 2. **Hold.** If the item ticket carries the contract's `hold` label (`hold.label`;
    "The labels on the item ticket" in `prayog-skills/references/forge-reads.md`), say the item is
    held and end the run. A hold is a pause, not a stop: no stop comment.
-   `task_lint.py plan` and `check.py` exit 3 with `HELD …` on a held item:
+   `prayog lint task plan` and `prayog check` exit 3 with `HELD …` on a held item:
    that is this case, never a pass.
 3. **Claim.** Check the task ticket's assignee (§ Roles are hats).
 4. **Receipt.** When the task gate's upstream gate (`gates.task.upstream`,
    the spec gate) is on the item's kind path, run
-   `python3 prayog-skills/scripts/receipt.py spec {id}`. A refusal is a stop
+   `python3 prayog-skills/bin/prayog receipt spec {id}`. A refusal is a stop
    (§ Stop) whose NEXT is the repair line it printed
    (`/sign-gate spec {id} --repair`). A kind with no spec on its path (a
    chore) has no receipt to check.
-5. **Plan.** Run `python3 prayog-skills/scripts/task_lint.py plan . {id} {task}`.
+5. **Plan.** Run `python3 prayog-skills/bin/prayog lint task plan . {id} {task}`.
    It prints the task branch, its base, the flow, the cases, the declared
    files and the team handle a stop mentions. Use them verbatim.
    - **Flow.** The kind flow (`kind_flows`) decides the base. `feature`: the
@@ -87,7 +87,7 @@ Follow these steps in order. They are not advice.
      with one task and now has more. Stop (§ Stop) with the four commands the
      finding prints, verbatim: (1) cut `feature/{id}` from the integration
      branch and push it; (2) on the first task's branch run
-     `task_lint.py to-feature . {id}` (it rewrites that record's flow, base,
+     `prayog lint task to-feature . {id}` (it rewrites that record's flow, base,
      handoff and forge `base_ref` onto `feature/{id}` and removes the
      shortcut closeout), commit and push; (3) retarget its pull request to
      `feature/{id}`; (4) cut this task's branch from `feature/{id}` and re-run
@@ -119,12 +119,12 @@ Follow these steps in order. They are not advice.
     cases → tests, files touched, the commits from step 10, deviations, the
     flow, branch and base, and the handoff (`pass` → the forge baton for the
     task pull request; `shortcut` on the single-task path). Stamp it (§ Stamp).
-12. **Validate.** Run `python3 prayog-skills/scripts/check.py build-task {id}`
+12. **Validate.** Run `python3 prayog-skills/bin/prayog check build-task {id}`
     and fix every finding. Commit the record. An `open-escalation` (a
     `spec-change`, `blocked` or `reclassify` question in the record with no
     answer) is never fixed by you: stop (§ Stop) mentioning the team the
     finding names; the owner answers in person, then re-run.
-13. **Hold again**, then end the run with what `check.py` printed: its next steps
+13. **Hold again**, then end the run with what `prayog check` printed: its next steps
     names what comes next, including the forge step for the record's
     `handoff.forge` (§ End of run).
 
@@ -149,12 +149,12 @@ not check how they verified.
   attribute from the label event: who (human or agent) and when; a removed
   label shows as unverified.
 - **At the gate:** the repo's task gate level (`task_gates`) decides whether
-  it is needed: `verified` and `reviewed` need it, `open` does not. `task_gate.py` and the `policy-review` check refuse without it.
+  it is needed: `verified` and `reviewed` need it, `open` does not. `prayog gate task` and the `policy-review` check refuse without it.
 
 ## Stop
 
 When this skill stops (a missing receipt, a grown shortcut, an escalation, a
-proof or check finding you cannot fix inside the task, or `task_gate.py`'s
+proof or check finding you cannot fix inside the task, or `prayog gate task`'s
 `no-eligible-verifier` / `no-eligible-reviewer`: nobody who is not an author
 of the task may still verify or approve it), it does three things
 (`prayog-skills/references/stop.md`):
@@ -162,7 +162,7 @@ of the task may still verify or approve it), it does three things
 1. **A comment** on the task pull request (or the task ticket when there is
    no pull request yet) with the finding, a `NEXT` line naming the fix and the
    command that resumes, and the owning team's handle (`mention:` from
-   `task_lint.py plan`: the decider team governance binds; escalations
+   `prayog lint task plan`: the decider team governance binds; escalations
    mention the team their decision kind names).
 2. **A stop record** in that comment (`records.stop`), `status: open`; the
    board shows the task `blocked` after `/sync-board`.
@@ -207,7 +207,7 @@ Do not ask what the files decide.
 ## End of run
 
 Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run built, then the next steps `check.py` printed
+paragraph) saying what this run built, then the next steps `prayog check` printed
 after `PASS` (the lines from `Next for …`), **verbatim**. Never improvise the
 next step.
 
@@ -225,11 +225,11 @@ Write these fields in the task record's frontmatter. `contract-version` is 3.
 | role | software-engineer |
 | lane | build (from `delivery-contract.yaml` lanes) |
 | act | code |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

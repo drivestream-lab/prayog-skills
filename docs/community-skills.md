@@ -16,7 +16,7 @@ policy and keeps its own record (see [A programme's own adoption](#a-programmes-
 
 | Skill | Use |
 |-------|-----|
-| `/setup-required-checks` | Wire a repo's CI to the check names its governance requires (`repos.<repo>.required_checks`); writes the workflow in the programme's repo; `scripts/required_checks.py` proves the names match and refuses anything that could pass a required check without running it |
+| `/setup-required-checks` | Wire a repo's CI to the check names its governance requires (`repos.<repo>.required_checks`); writes the workflow in the programme's repo; `bin/prayog required-checks` proves the names match and refuses anything that could pass a required check without running it |
 
 ## Curated community skills
 
@@ -61,7 +61,7 @@ recorded, and removable.
 
 - Pin to a **full commit sha**. Record the tag too, for people, but the
   commit is the pin: tags can move.
-- Vendored files are recorded by **git blob id**. `scripts/prove_community.py`
+- Vendored files are recorded by **git blob id**. `tools/prove_community.py`
   recomputes each id, so a vendored file cannot drift from upstream unnoticed.
   Re-check an id against upstream with
   `git -C <upstream clone> rev-parse <commit>:<path>`.
@@ -106,8 +106,8 @@ records the outcome in `review.notes`:
 One entry per skill in
 [`skills/community/registry.yaml`](../skills/community/registry.yaml); its
 header comment defines every field (upstream repo, tag and commit, license,
-files, blob ids, review, status). `scripts/prove_community.py` (in
-`scripts/prove.sh`) checks every entry and that every folder under
+files, blob ids, review, status). `tools/prove_community.py` (in
+`tools/prove.sh`) checks every entry and that every folder under
 `skills/community/` has one. The product-free prompt scan skips vendored files
 (third-party text, pinned by blob id) and still scans a wrapper's own
 `SKILL.md`.

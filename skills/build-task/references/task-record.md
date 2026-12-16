@@ -22,7 +22,7 @@ Frontmatter: the stamp (`SKILL.md` § Stamp). Sections, in order:
 |---|---|
 | `task` | the task id (`TSK-W{wave}-{nn}`), the file's name (`bad-task`) |
 | `wave` | the task's wave in the work-manifest |
-| `flow` | `feature` or `shortcut`, as `task_lint.py plan` printed (`wrong-flow`) |
+| `flow` | `feature` or `shortcut`, as `prayog lint task plan` printed (`wrong-flow`) |
 | `branch` | the task branch, `{kind}/{id}-{task}` (`bad-branch`) |
 | `base` | `feature/{id}`, or the integration branch on the shortcut (`bad-base`) |
 | `cases[]` | `{case, test}` for every case that covers the task; `test` is `tests/acceptance/{id}/<file>::<test>` and the file names the case id (`untested-case`, `missing-case-test`, `unnamed-case-test`, `bad-case`). A test that passed before the code (it never failed first, e.g. an earlier task's generic behaviour already meets the case) says so: `"failed-first": false` with a `why` (`unexplained-pass-first`); omitted means it failed first. `/review-change` checks each such case |

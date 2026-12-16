@@ -49,7 +49,7 @@ Follow these steps in order. They are not advice.
    run (a pause, not a stop: no stop comment). Check it again before each
    forge action.
 2. **Receipt.** Check the upstream gate's receipt:
-   `python3 prayog-skills/scripts/receipt.py spec {id}`. A refusal stops the
+   `python3 prayog-skills/bin/prayog receipt spec {id}`. A refusal stops the
    run; its `/sign-gate spec {id} --repair` is the way back (§ Stop).
 3. **The wave.** Read `docs/spec/{id}/manifest.yaml`: the wave's tasks and
    the `REQ-nn` each `implements`. A kind whose path writes no work-manifest
@@ -80,7 +80,7 @@ Follow these steps in order. They are not advice.
    escalation is answered by its owner in person, never by a policy
    (the question message reference, § Who answers).
 6. **Write** `docs/spec/{id}/closeout/W{wave}.md` (§ Closeout).
-7. **Validate.** Run `python3 prayog-skills/scripts/check.py close-wave {id}`
+7. **Validate.** Run `python3 prayog-skills/bin/prayog check close-wave {id}`
    and fix every finding. Then end the run (§ End of run).
 
 ### Shortcut (one task, kind flow `shortcut` or `shortcut-if-single-task`)
@@ -109,7 +109,7 @@ After the last wave, cut the integrate branch `{kind}/{id}-integrate` from
 the tip of `feature/{id}`; its pull request into the integration branch
 carries every closeout to `/sign-gate integrate {id}`. `feature/{id}` never
 merges into the integration branch itself, and after the integrate merge it
-is deleted. `check.py close-wave` prints the right chain.
+is deleted. `prayog check close-wave` prints the right chain.
 
 ### Read scope
 
@@ -178,7 +178,7 @@ else — an open escalation, a broken receipt, an unverified task:
    `records.stop` fields: `item`, `step: close-wave`, `finding`, `next`,
    `mention`, `actor`, `actor-type`, `at`, `status: open`. The board shows the
    item `blocked`.
-3. End with what `check.py` printed: the open question and who answers it;
+3. End with what `prayog check` printed: the open question and who answers it;
    the run resumes once it is answered.
 
 Fix-and-resume: the owner fixes it directly (an answer recorded in the task
@@ -188,7 +188,7 @@ re-reads the state, sets the stop record's `status: resolved` and continues.
 ## End of run
 
 Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `check.py`
+paragraph) saying what this run produced, then the next steps `prayog check`
 printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
 improvise the next step.
 
@@ -200,17 +200,17 @@ Write these fields on the closeout. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | close-wave |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the item's kind (initiative, bug, …) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |
 | lane | integrate (from `delivery-contract.yaml` lanes) |
 | act | close |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

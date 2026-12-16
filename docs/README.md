@@ -1,7 +1,7 @@
 # Contributing to prayog-skills
 
 The rules live in [`delivery-contract.yaml`](../delivery-contract.yaml) and
-[`workflow.yaml`](../workflow.yaml); `scripts/gen_contract_lock.py` compiles
+[`workflow.yaml`](../workflow.yaml); `tools/gen_contract_lock.py` compiles
 them into `delivery-contract.lock.json`, which the scripts and launchpad read.
 These pages never restate them.
 
@@ -24,15 +24,16 @@ These pages never restate them.
 | `delivery-contract.yaml`, `workflow.yaml`, `delivery-contract.lock.json` | The contract and its generated lock |
 | `skills/{name}/` | One package per skill (`SKILL.md`, `references/`); `skills/forge/` and `skills/community/` |
 | `references/` | Shared modules every skill cites by path (questions, next step, stops, ids, gate scripts) |
-| `scripts/` | Validators (`*_lint.py`), gate scripts (`*_gate.py`), `check.py`, `walk_check.py`, `attest.py`, `receipt.py`, `board_plan.py`, the policy checks (`policy_eval.py` rules, `policy_github.py` adapter, `teams.py`), the proofs and `release.py` |
+| `bin/prayog`, `prayog/` | The one entry point and the product code: paper and gate rules (`prayog/rules/`), forge and session facts (`prayog/facts/`), commands (`prayog/commands/`), the policy checks' adapter (`prayog/ci/`) — [architecture.md](architecture.md) |
+| `tools/` | This repo only: the proofs (`prove_*.py`, `prove.sh`), the lock generator, `release.py`, the eval runner |
 | `profiles/` | Skill lists and repo layout per stack, read by launchpad |
 | `tests/` | Unit tests and fixtures |
-| `evals/`, `scripts/eval/` | Planted judge-only defects (`tests/` keeps each lint-clean) and the live cross-model runner (`evals/README.md`) |
+| `evals/`, `tools/eval/` | Planted judge-only defects (`tests/` keeps each lint-clean) and the live cross-model runner (`evals/README.md`) |
 
 ## Tests
 
 ```bash
-bash scripts/prove.sh   # what CI runs: every guard (scripts/prove_*.py), then every test
+bash tools/prove.sh   # what CI runs: every guard (tools/prove_*.py), then every test
 ```
 
 Checks only gain: a new rule comes with a negative fixture and a case that
@@ -42,9 +43,9 @@ in anything this repo ships; fixtures use neutral names.
 ## Extending the workflow (a step, a gate, a ticket type, a kind)
 
 Each extension is YAML plus, at most, one validator or gate script. No tool
-changes: `check.py`, `attest.py`, `walk_check.py`, `receipt.py` and
-`board_plan.py` name no step, gate or ticket type. After editing the YAML,
-regenerate the lock with `scripts/gen_contract_lock.py`. `tests/test_extend_in_yaml.py`
+changes: `prayog check`, `prayog attest`, `prayog walk`, `prayog receipt` and
+`prayog board-plan` name no step, gate or ticket type. After editing the YAML,
+regenerate the lock with `tools/gen_contract_lock.py`. `tests/test_extend_in_yaml.py`
 walks a toy of each through every tool.
 
 **Add a step.**
@@ -53,7 +54,7 @@ walks a toy of each through every tool.
    `path` (built from `{id}`; `{n}`, `{task}`, `{wave}` for several per item),
    `lifecycle` and `drop-at` (the gate id that drops it, or a step drop point).
 2. In `delivery-contract.yaml` `steps`, add the step (workflow.yaml holds the flow only): `type: skill`, `lane`, `validator`
-   (a script in `scripts/` with `lint(path) -> [findings]`, and optionally
+   (`papers.<paper>`: a module in `prayog/rules/papers/` with `lint(path) -> [findings]`, and optionally
    `after_pass(path)`, a `gate` keyword for its check inside a gate's walk, and
    `record(path, item, repo, checks)` for the walk record), `handoff_from` (the
    artifact whose manifest carries the handoff), and `outcomes`.
@@ -88,7 +89,7 @@ The item's kind is the `kind:` stamp on its artifacts. `--kind` overrides it. Af
 
 ## Board plan (interface for walkers)
 
-`python3 prayog-skills/scripts/board_plan.py --id <id> --kind <kind> --intake <owner/name>
+`python3 prayog-skills/bin/prayog board-plan --id <id> --kind <kind> --intake <owner/name>
 --facts <facts.json> [--prd <meta>/docs/prd/<id>.md] [--manifest <repo>/docs/spec/<id>/manifest.yaml
 --repo owner/name …] [--flow <override>]` prints the board projection as versioned
 JSON (`schema_version: 2`): `id`, `kind`, `flow` (`shortcut` when the kind flow
@@ -111,19 +112,19 @@ A change to the shape raises `schema_version`.
 
 ## Releasing
 
-Maintainers release with [`scripts/release.py`](../scripts/release.py). Every
+Maintainers release with [`tools/release.py`](../tools/release.py). Every
 step is a dry run that prints each action; add `--apply` to act. Each run ends
 with the next steps naming the next command.
 
 ```bash
-scripts/release.py 3.0.0-rc.8 prepare --apply   # release/v3.0.0-rc.8 from contract-v3, VERSION written
+tools/release.py 3.0.0-rc.8 prepare --apply   # release/v3.0.0-rc.8 from contract-v3, VERSION written
 # edit README.md + CHANGELOG.md on the branch, commit
-scripts/release.py 3.0.0-rc.8 pr --apply        # checks VERSION/README/CHANGELOG, opens the PR to contract-v3
+tools/release.py 3.0.0-rc.8 pr --apply        # checks VERSION/README/CHANGELOG, opens the PR to contract-v3
 # PR reviewed and merged with a merge commit
-scripts/release.py 3.0.0-rc.8 tag --apply       # tags the verified merge commit
-scripts/release.py 3.0.0-rc.8 notes --notes rn.md --apply   # template; fill it
-scripts/release.py 3.0.0-rc.8 publish --notes rn.md --apply # --prerelease --latest=false
-scripts/release.py 3.0.0-rc.8 verify            # pre-release, Latest and main untouched, clean clone
+tools/release.py 3.0.0-rc.8 tag --apply       # tags the verified merge commit
+tools/release.py 3.0.0-rc.8 notes --notes rn.md --apply   # template; fill it
+tools/release.py 3.0.0-rc.8 publish --notes rn.md --apply # --prerelease --latest=false
+tools/release.py 3.0.0-rc.8 verify            # pre-release, Latest and main untouched, clean clone
 ```
 
 Guards: an rc comes only from `contract-v3` and is never Latest; `main` is

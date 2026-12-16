@@ -31,10 +31,10 @@ only decisions, and facts you cannot check from here, go to a person.
 4. **End the turn.**
 5. **On each answer:** recap it in one sentence; where the skill keeps a
    questions log, pipe the question's body with a meta block (the answer and
-   the fields) to `ask.py record LOG` (`prayog-skills/references/next-step.md`
+   the fields) to `prayog ask record LOG` (`prayog-skills/references/next-step.md`
    § Scripts) — it
    checks the body is complete, writes the persisted shape and runs
-   `questions_lint`; fix every finding. Then ask the next question exactly
+   `prayog lint questions`; fix every finding. Then ask the next question exactly
    like the first. One question per turn. Q2 and every later question carry
    the same full body as Q1 (table with pros and cons, example,
    recommendation and why); a shorter follow-up is a failed run
@@ -42,7 +42,7 @@ only decisions, and facts you cannot check from here, go to a person.
 **A runtime with no chat** (an orchestrated agent): the walker names the
 channel that stands in for the reply — for example a comment on the work
 item. Post the same full body there and end the turn; the answer comes back
-through that channel, and the answer turn still runs `ask.py record`. The
+through that channel, and the answer turn still runs `prayog ask record`. The
 body is never skipped or shortened because nobody reads a chat.
 
 6. **Name every id the first time** (`unnamed-id`; `references/ids.md`).
@@ -69,7 +69,7 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
    the question and the answer are written to the log together, in the turn
    that receives the answer (`log-before-answer`). Only when the person
    pauses the interview are open questions written with an empty answer
-   (`ask.py record LOG --open`); the next run asks them in chat, one per
+   (`prayog ask record LOG --open`); the next run asks them in chat, one per
    turn, and the answer fills the open question in place.
 4. **End your turn after the question**, and wait for the answer. Do not
    write the artifact in the same turn as a question.
@@ -90,7 +90,7 @@ Skills point here wherever they ask (`Ask (question-message.md § Asking)`).
 ## Body
 
 You write this body in your reply — in every skill that asks a person
-anything, with no exception; `scripts/ask.py record` checks it when the
+anything, with no exception; `bin/prayog ask record` checks it when the
 answer comes back and writes the log.
 
 ```markdown
@@ -119,13 +119,13 @@ Reply **A**, **B**, **C**, or your own words. I'll wait.
 This block is the only example of a question to copy: the template's lines
 carry nothing but the template. **Rests on:** follows § What the
 recommendation rests on; **Decision:** names a contract decision kind and its
-owner (§ Who answers). A skill's log shows what `ask.py record` writes from
+owner (§ Who answers). A skill's log shows what `prayog ask record` writes from
 it (`- question:`, an option / text / pros / cons table): that is the log,
 never a way to ask.
 
 **Numbering.** `Q{id}` is unique across the whole log and continues from round
 to round (round 2 starts after the last id of round 1). `round {r}` is the
-round the question is asked in — the report's current round; `ask.py record`
+round the question is asked in — the report's current round; `prayog ask record`
 refuses a round below one already in the log: rounds only go up, and a
 round's questions sit together. `{i} of {k}` counts within that round: `i` is
 1, 2, … for its questions in order, and `k` is how many the round has once its
@@ -167,7 +167,7 @@ carry it into the paper you write as an assumption or a parked item (each
 skill says where) — it never disappears with the answer. When the papers
 contradict each other on a fact, it is not `observed`: name both sources and
 offer the option that settles it (a check, a spike, or the owner's answer).
-`ask.py` refuses a body without the line, or a fact without a status
+`prayog ask` refuses a body without the line, or a fact without a status
 (`bad-rests-on`).
 
 ### Options are decisions, never requests for facts
@@ -180,7 +180,7 @@ it changes, and the person chooses.
 
 An assumption question (`kind: assumption`) offers the assumption's closes,
 each with its impact; the meta block names them (`closes: A=confirmed,
-B=refuted, C=accepted-risk`), and `ask.py` writes and checks them
+B=refuted, C=accepted-risk`), and `prayog ask` writes and checks them
 (`not-a-close`). "Keep it open" is never the owner's answer: a live PRD carries no
 open assumption (`assumption-open-at-gate`); `open` is only the close of an `acting` answer that waits in the
 decision packet: the owner saying they will bring the answer (`answered-by: owner`), or an acting answer,
@@ -236,7 +236,7 @@ contract (`prd-escalation`, `spec-escalation`, `spec-change`, `blocked`,
 reached the loop node's `loop.max-rounds`), whatever kind its record names:
 a loop at its cap waits for its owner, so a review that keeps failing can
 never run on unattended. On a capped loop the kind is the loop's own
-(`loop.kind`, an escalation kind of that lane). `questions_lint`, `ask.py` and
+(`loop.kind`, an escalation kind of that lane). `prayog lint questions`, `prayog ask` and
 the judges' `check_escalation` refuse an escalation answered any other way
 (`policy-answered-escalation`) or labelled with a routine kind on a capped
 loop (`bad-escalation-kind`).
@@ -245,7 +245,7 @@ When an agent stops on an escalation it posts the full body as a comment on
 the pull request or ticket and mentions the team of the kind's `mention`
 decider (the handle governance binds to it), writes the stop record, and
 ends with a `Next:` line. The owner answers there; the answer is recorded
-with `ask.py record` (`answered-by: owner`) and committed; the agent re-reads
+with `prayog ask record` (`answered-by: owner`) and committed; the agent re-reads
 the record and resumes (fix-and-resume).
 
 ### Mid-build escalation kinds (build lane)
@@ -258,7 +258,7 @@ the record and resumes (fix-and-resume).
 
 A build-lane question is recorded in the task record of the task that raised
 it (`docs/spec/{id}/tasks/{task}.md`, same persisted shape). An unanswered
-escalation or blocking question holds the wave: `closeout_lint` and the
+escalation or blocking question holds the wave: `prayog lint closeout` and the
 integrate gate refuse `open-escalation` until it is answered.
 
 ## Fields to persist

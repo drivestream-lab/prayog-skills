@@ -55,7 +55,7 @@ Follow these steps in order. They are not advice.
    `prayog-skills/references/question-message.md` — every question in this
    run uses it.
 2. **Gate.** Read the grounding report `docs/grounding/{id}/report.md`. It
-   must pass `ground_lint.py` with verdict `in` and outcome `pass`; anything
+   must pass `prayog lint ground` with verdict `in` and outcome `pass`; anything
    else is `ungrounded-prd` — stop. For a kind with no prd gate on its path
    the grounding is on the triaged intake issue (`docs/grounding/{id}/intake.md`,
    its REQs minted there): that satisfies this gate, and every "PRD" below
@@ -94,13 +94,13 @@ Follow these steps in order. They are not advice.
    the body (`tool-in-question-turn`).
 6. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer, `raiser`,
    `blocks`, `round`; `applies-to: 1`, the default: one document; and, for
-   the log's stamp on the first record, `actor`, `actor-type`, `model`) to `python3 prayog-skills/scripts/ask.py
-   record docs/spec/{id}/questions.md` — it checks the body and runs `questions_lint.py` — and fix
+   the log's stamp on the first record, `actor`, `actor-type`, `model`) to `python3 prayog-skills/bin/prayog ask
+   record docs/spec/{id}/questions.md` — it checks the body and runs `prayog lint questions` — and fix
    every finding; then ask the next
    question **with the full body again**, exactly like Q1 — body in your
    reply, **End your turn**. Q2 and every later question carry the same full
    body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
-   If the person pauses, record each open question with `ask.py record docs/spec/{id}/questions.md --open` (empty `answer`) and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
+   If the person pauses, record each open question with `prayog ask record docs/spec/{id}/questions.md --open` (empty `answer`) and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
    When every listed question is answered, name each answer in its
    decision's `q` (`unasked-disposition`, `unasked-owner-decision`). An
    `adr-required` answer means an ADR file with its `concern`; first read the
@@ -132,7 +132,7 @@ Follow these steps in order. They are not advice.
    and the ADR files ([references/spec-schema.md](references/spec-schema.md)).
    `round` is 1 on the first draft; revising after `/review-spec` findings
    bumps it (`prayog-skills/references/escalation.md`).
-12. **Validate.** Run `python3 prayog-skills/scripts/check.py write-spec {id}` (it checks every ADR too)
+12. **Validate.** Run `python3 prayog-skills/bin/prayog check write-spec {id}` (it checks every ADR too)
    and fix every finding. Then stop and end the run (§ End of run).
 
 If a decision would change what a user sees, stop: it is a product item
@@ -183,7 +183,7 @@ each wave in the work-manifest declares the contracts it touches, as
 ## End of run
 
 Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `check.py`
+paragraph) saying what this run produced, then the next steps `prayog check`
 printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
 improvise the next step.
 
@@ -206,17 +206,17 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
 |---|---|
 | contract-version | 3 |
 | skill | write-spec |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | act | author |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 
@@ -230,7 +230,7 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
 3. ADR decisions, and the disposition of every triggered decision, are the
    owner's answer, never your choice (`unasked-owner-decision`,
    `unasked-disposition`);
-   ADR files follow MADR 4.0 and pass `adr_lint.py`; an accepted ADR is never
+   ADR files follow MADR 4.0 and pass `prayog lint adr`; an accepted ADR is never
    edited.
 4. No product decision in the spec (`misrouted`).
 5. Every task has files, context, exit criteria and a proof (`no-proof`,

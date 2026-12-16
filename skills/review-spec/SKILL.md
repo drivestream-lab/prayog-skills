@@ -54,7 +54,7 @@ Follow these steps in order. They are not advice.
    it is the brief's only variable part.) Otherwise end with `Next: /review-spec {id} — in a
    new chat`. Record `judge {mode: new-chat | sub-agent, brief}` in the
    manifest (`leaked-brief`).
-2. **Gate.** `spec_lint.py` on `docs/spec/{id}/spec.md` and `tests_lint.py`
+2. **Gate.** `prayog lint spec` on `docs/spec/{id}/spec.md` and `prayog lint tests`
    on `docs/spec/{id}/test-cases.md` must pass; otherwise the outcome is
    `findings` with the lint findings as reasons — do not score rows.
 3. **Read** only what § Read scope allows: the package, the grounding, the
@@ -85,7 +85,7 @@ Follow these steps in order. They are not advice.
    identity that will sign the spec gate**: a commit makes its author an
    author of the change, and an author cannot sign (`independence`). A judge
    running as the signing identity hands the file over uncommitted.
-9. **Validate.** Run `python3 prayog-skills/scripts/check.py review-spec {id}` and fix every finding. Then stop and end the
+9. **Validate.** Run `python3 prayog-skills/bin/prayog check review-spec {id}` and fix every finding. Then stop and end the
    run (§ End of run); on `pass` the manifest's `handoff.forge` carries the
    baton (§ Forge baton).
 
@@ -104,7 +104,7 @@ session that wrote this spec — or the skills repo's `tests/`
 
 ## Next step
 
-`review_lint.py` derives it from the rows; declare the same one.
+`prayog lint spec-review` derives it from the rows; declare the same one.
 
 | Rows | `recommend.action` | Outcome → next |
 |---|---|---|
@@ -115,7 +115,7 @@ session that wrote this spec — or the skills repo's `tests/`
 ## End of run
 
 Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `check.py`
+paragraph) saying what this run produced, then the next steps `prayog check`
 printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
 improvise the next step.
 
@@ -194,17 +194,17 @@ Write these fields on `review.md`. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | review-spec |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

@@ -13,9 +13,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import prayog_manifest as pm  # noqa: E402
-import prd_gate  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog import manifest as pm
+from prayog.rules.gates import prd as prd_gate
 
 FX = ROOT / "tests" / "fixtures" / "readiness"
 ID = "INIT-FX-030"
@@ -47,7 +47,7 @@ def ask(log: Path, meta: str, *flags: str) -> subprocess.CompletedProcess:
                                                              "GH_TOKEN", "GITHUB_TOKEN")}
     env.update(GH_CONFIG_DIR=str(log.parents[3] / ".no-gh"), GIT_CONFIG_COUNT="1",
                GIT_CONFIG_KEY_0="user.name", GIT_CONFIG_VALUE_0="owner-a")
-    return subprocess.run([sys.executable, str(ROOT / "scripts" / "ask.py"), "record", str(log), *flags],
+    return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ask", "record", str(log), *flags],
                           input=BODY + f"\n<!-- meta\nraiser: product-manager\nblocks: false\nround: 1\n"
                                        f"applies-to: 1\n{meta}-->\n", capture_output=True, text=True, env=env)
 
@@ -114,7 +114,7 @@ class PacketFrontierTest(unittest.TestCase):
     """While the packet waits for its owner the judge waits, and /resolve-decisions is the owner's runnable step."""
 
     def test_the_owner_is_up(self) -> None:
-        import frontier
+        from prayog.commands import frontier
 
         def git(r, *a):
             subprocess.run(["git", "-C", str(r), *a], check=True, capture_output=True)

@@ -3,9 +3,9 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import graph                      # noqa: E402
-import prayog_manifest as pm      # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog import graph
+from prayog import manifest as pm
 
 
 class GateWalk(unittest.TestCase):

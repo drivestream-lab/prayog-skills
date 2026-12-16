@@ -1,13 +1,13 @@
 # Ids (v3)
 
-Generated from `delivery-contract.yaml` `item_id` and `ids` by `scripts/gen_contract_lock.py` — edit the contract,
+Generated from `delivery-contract.yaml` `item_id` and `ids` by `tools/gen_contract_lock.py` — edit the contract,
 not this file. Validators build every id pattern from the same block.
 
 ## Item ids — one format per kind
 
 Every item id matches `^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+$` (at most 64 characters). Inside it
 each kind has a format: governance `item_ids` over these defaults; a kind without one takes `*`.
-`/triage-item` proposes the id (`scripts/item_ids.py`); the gates refuse one outside its format.
+`/triage-item` proposes the id (`bin/prayog ids`); the gates refuse one outside its format.
 
 | Kind | Default format |
 |---|---|

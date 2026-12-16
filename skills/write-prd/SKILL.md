@@ -18,7 +18,7 @@ disable-model-invocation: true
 Write the PRD by challenging the brief, following
 `prayog-skills/references/prompt-architecture.md`: you **decide** (the prose),
 **declare** every decision in the `## manifest`, **validate** with
-`prd_lint.py`, and `/run-readiness` **judges**. Schema name: **prd**. Schema
+`prayog lint prd`, and `/run-readiness` **judges**. Schema name: **prd**. Schema
 and manifest: [references/prd-schema.md](references/prd-schema.md).
 
 `{n}` is a **rival product shape**, not a revision number. Answers fold into
@@ -51,7 +51,7 @@ change to what users see goes through `/ground-prd`, never a PRD here.
 ### Draft — `n=1`, or `n+1` when readiness named a rival shape (`n < n-max`)
 
 1. **Read** only § Read scope.
-2. **Outline gate** (`n=1`): run `python3 prayog-skills/scripts/check.py write-outline {id}`. Any finding → refuse `outline-not-ready` and send the
+2. **Outline gate** (`n=1`): run `python3 prayog-skills/bin/prayog check write-outline {id}`. Any finding → refuse `outline-not-ready` and send the
    PM back to `/write-outline`. For `n+1`: refuse
    `unanswered-blocking-question` if `docs/readiness/{id}/questions.md` has a
    `blocks: true` row with an empty `answer`.
@@ -114,7 +114,7 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    path** before you validate: the requirement it names has *that* path's trigger (its "when"). A path whose
    situation no requirement's trigger covers gets its own requirement — never the happy path's, never a
    neighbour's (readiness scores the mismatch an H1 critical).
-7. **Validate**: `python3 prayog-skills/scripts/check.py write-prd {id}` (the latest candidate).
+7. **Validate**: `python3 prayog-skills/bin/prayog check write-prd {id}` (the latest candidate).
    Fix every finding in the prose **and** the manifest. Never edit only the
    manifest to pass (`manifest-dishonest`, judged by readiness H1).
 8. **Stop** and end the run (§ End of run): `/run-readiness` runs in a
@@ -136,7 +136,7 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    words, or a send-back note): a decision row with `source_stage: owner` and
    `q` the packet's id; the provisional decision it overrides names it in
    `replaced_by`. Rework only what the owner changed or sent back.
-3. **Validate** with `python3 prayog-skills/scripts/check.py write-prd {id}`; fix prose and manifest together.
+3. **Validate** with `python3 prayog-skills/bin/prayog check write-prd {id}`; fix prose and manifest together.
 4. **Stop** and end the run (§ End of run).
 
 ### Promote — only after readiness recorded the PM's promote decision
@@ -164,7 +164,7 @@ recorded the answer (`promote_decision` in its report manifest).
    and drop `candidate:` from frontmatter.
 4. Close or override every assumption due by `promote`
    (`assumption-open-at-gate`). Write the ≤10-line `summary` last.
-5. **Validate** with `python3 prayog-skills/scripts/check.py write-prd {id}` (the live PRD once it exists).
+5. **Validate** with `python3 prayog-skills/bin/prayog check write-prd {id}` (the live PRD once it exists).
 6. Delete the working papers in the same change (`drop-at: promote`): the
    candidates `docs/prd/{id}/` and the outline `docs/outline/{id}.md`. Write
    the manifest `handoff` with **`outcome: promoted`** — `pass` would send
@@ -191,7 +191,7 @@ recorded the answer (`promote_decision` in its report manifest).
    When the answer does not close it, stop: the service's `/ground-prd` owns
    that question. The revised PRD passes the prd gate again, which refuses an
    open assumption (`assumption-open-at-gate`).
-3. Validate with `python3 prayog-skills/scripts/check.py write-prd {id}`; the manifest keeps its `handoff.forge`.
+3. Validate with `python3 prayog-skills/bin/prayog check write-prd {id}`; the manifest keeps its `handoff.forge`.
 
 If the live PRD exists and this is not revise-live, do not rewrite it; its
 manifest already carries the baton for `/open-pr`.
@@ -210,7 +210,7 @@ every file read in the manifest `read` list.
 ## End of run
 
 Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `check.py`
+paragraph) saying what this run produced, then the next steps `prayog check`
 printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
 improvise the next step, and never print a handoff or forge block in chat.
 
@@ -283,17 +283,17 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 |---|---|
 | contract-version | 3 |
 | skill | write-prd |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the item's kind, as triage recorded it (contract `kind_graphs`). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |
 | lane | pm (from `delivery-contract.yaml` lanes) |
 | act | author |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 
@@ -306,7 +306,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 3. Every schema section and a complete `## manifest`. The manifest declares
    what the prose says; changing only the manifest to pass the validator is
    a failed run (`manifest-dishonest`).
-4. `check.py write-prd` passes before you stop. Its findings include
+4. `prayog check write-prd` passes before you stop. Its findings include
    `manifest-drift`, `dangling-id`, `uncovered-cap`, `negative-path-gap`,
    `decision-without-question`, `outline-answer-lost`,
    `assumption-open-at-gate`,
@@ -341,7 +341,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 **Person or agent.** Open this `SKILL.md` and the schema. Pick the mode from
 § Sequence and follow its steps. Do not fill `answer` for the PM. Do not
 draft `n+1` in the same turn as `/run-readiness`. After draft or revise:
-`/run-readiness`. After promote or revise-live: what `check.py write-prd`
+`/run-readiness`. After promote or revise-live: what `prayog check write-prd`
 printed, verbatim (its next steps).
 
 ## This pin

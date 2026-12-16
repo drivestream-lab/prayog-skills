@@ -2,9 +2,9 @@
 
 A gate is declared once, in the contract's `gates:` (decider, repo role, merge,
 `signs`, `upstream`, `script`, …). Its order is the kind graph in
-`workflow.yaml`. A gate script (`gates.<gate>.script`, in `scripts/`) holds only
-the judgement that is particular to that gate. `check.py`, `attest.py` and
-`walk_check.py` do everything else from the lock, and no gate name appears in
+`workflow.yaml`. A gate script (`gates.<gate>.script: gates.<gate>`, `prayog/rules/gates/<gate>.py`) holds only
+the judgement that is particular to that gate. `prayog check`, `prayog attest` and
+`prayog walk` do everything else from the lock, and no gate name appears in
 their code.
 
 ## The interface
@@ -20,24 +20,24 @@ def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:
 
 | Argument | Value |
 |---|---|
-| `item` | the work item id. `check.py` has already checked it against `item_id` and its kind's id format |
-| `kind` | the item's kind: the `kind:` stamp on the item's artifacts in this repo (`--kind` overrides it). Once a gate dropped the papers: the checked-out branch (`{kind}/{id}-integrate`), the papers before the drop, the facts-head, or the merged pull request's branch and attestation (`prayog_manifest.resolve_kind`). Sources that disagree are `ambiguous-kind`; none is `unknown-kind`. Never guessed |
+| `item` | the work item id. `prayog check` has already checked it against `item_id` and its kind's id format |
+| `kind` | the item's kind: the `kind:` stamp on the item's artifacts in this repo (`--kind` overrides it). Once a gate dropped the papers: the checked-out branch (`{kind}/{id}-integrate`), the papers before the drop, the facts-head, or the merged pull request's branch and attestation (`prayog.manifest.resolve_kind`). Sources that disagree are `ambiguous-kind`; none is `unknown-kind`. Never guessed |
 | `repo` | the root of the repo where the gate's pull request lives (`gates.<gate>.repo_role`): the meta repo root for a meta gate, never `docs/` |
 | `gate` | the gate id, so one script can serve several gates |
 
 A gate script never computes drops, never reads another gate's rules, and never
-prints. Its CLI is shared (`prayog_manifest.gate_main`):
+prints. Its CLI is shared (`prayog.manifest.gate_main`):
 
 ```
-python3 prayog-skills/scripts/<script> REPO ID [--kind KIND] [--ref SHA]
+python3 prayog-skills/bin/prayog gate <gate> REPO ID [--kind KIND] [--ref SHA]
 ```
 
 It prints `REFUSE` lines, the derived `drop:` lines, `ACCEPTED RISK` lines and
 `PASS` / `FAIL` for the gate. `--ref` reads the tree at that commit.
 
-## What check.py does around the script
+## What prayog check does around the script
 
-`check.py <gate> <id>` runs these checks in order. Every finding is a refusal,
+`prayog check <gate> <id>` runs these checks in order. Every finding is a refusal,
 and nothing is dropped from a gate that refuses.
 
 1. **Item and kind.** The id matches `item_id`, and its kind's id format
@@ -71,11 +71,11 @@ and nothing is dropped from a gate that refuses.
    artifact's path pattern. Otherwise it refuses `unconfined-drop` and drops
    nothing for it.
 
-## What attest.py does
+## What prayog attest does
 
-`attest.py <gate> <id> --pr N --facts-ref SHA --signer LOGIN --actor-type human|agent [--model M] [--kind K] [--upstream owner/name#PR@SHA ...]`
+`prayog attest <gate> <id> --pr N --facts-ref SHA --signer LOGIN --actor-type human|agent [--model M] [--kind K] [--upstream owner/name#PR@SHA ...]`
 
-- It digests what the gate `signs`, using the same path resolution as check.py.
+- It digests what the gate `signs`, using the same path resolution as prayog check.
 - It requires `--upstream` only when `gates.<gate>.upstream` is on the item's
   kind path.
 - It fails closed when the pull request cannot be read
@@ -101,7 +101,7 @@ Every step checks its upstream gate's receipt (`receipts.checks`: attestation,
 digests, dropped):
 
 ```
-python3 prayog-skills/scripts/receipt.py <gate> <id> [--repo DIR] [--pr N]
+python3 prayog-skills/bin/prayog receipt <gate> <id> [--repo DIR] [--pr N]
 ```
 
 It reads the gate's attestations from the merged pull request's Approve

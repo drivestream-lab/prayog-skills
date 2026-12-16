@@ -1,4 +1,4 @@
-"""scripts/release.py guards a release: rc only from contract-v3, pre-release only, Latest and main untouched.
+"""tools/release.py guards a release: rc only from contract-v3, pre-release only, Latest and main untouched.
 
 git and gh are mocked; nothing here touches the network or a real repo."""
 
@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-spec = importlib.util.spec_from_file_location("release", ROOT / "scripts" / "release.py")
+spec = importlib.util.spec_from_file_location("release", ROOT / "tools" / "release.py")
 release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
 
@@ -105,7 +105,7 @@ class VersionGuards(unittest.TestCase):
         rc, out, _ = run(["3.0.0-rc.9.1.1", "prepare"])
         self.assertEqual(rc, 1)
         self.assertIn("N.N.N-rc.N.M", out)
-        stamps = importlib.util.spec_from_file_location("prove_stamps", ROOT / "scripts" / "prove_stamps.py")
+        stamps = importlib.util.spec_from_file_location("prove_stamps", ROOT / "tools" / "prove_stamps.py")
         ps = importlib.util.module_from_spec(stamps)
         stamps.loader.exec_module(ps)
         order = sorted(["3.0.0-rc.10", "3.0.0-rc.9.1", "3.0.0-rc.9", "3.0.0-rc.9.2"], key=ps.rc)
@@ -202,7 +202,7 @@ class Tag(unittest.TestCase):
     def test_no_merged_pr_is_refused(self) -> None:
         rc, out, _ = run([V, "tag"], {r"^gh pr list": (0, "[]")})
         self.assertEqual(rc, 1)
-        self.assertIn(f"scripts/release.py {V} pr --apply", out)
+        self.assertIn(f"tools/release.py {V} pr --apply", out)
 
     def test_version_at_the_merge_commit_must_match(self) -> None:
         rc, out, _ = run([V, "tag"], {r"^git show \S+:VERSION": (0, "3.0.0-rc.7")})

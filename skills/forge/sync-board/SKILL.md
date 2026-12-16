@@ -6,7 +6,7 @@ description: >-
   tickets as sub-issues, each task linked to its task pull request with its
   verified attribute, and every ticket's derived state, at every step that
   carries `forge.sync_board`. One-way and safe to repeat. The same plan
-  (`board_plan.py`, schema v2) serves a person (this skill, with `gh`) and a
+  (`prayog board-plan`, schema v2) serves a person (this skill, with `gh`) and a
   walker that writes tickets itself.
 disable-model-invocation: true
 ---
@@ -25,7 +25,7 @@ applies the same plan with its own client; it never re-derives the rules.
 
 ## NON-NEGOTIABLE
 
-1. **Plan before you touch GitHub.** Run `python3 prayog-skills/scripts/board_plan.py`
+1. **Plan before you touch GitHub.** Run `python3 prayog-skills/bin/prayog board-plan`
    (§ Process 2). It decides every ticket — key, type, repo, title, body,
    labels, parent, link, attributes, state, held — from the contract's
    `board` block. Do not add, rename or re-shape a ticket the plan does not
@@ -87,7 +87,7 @@ applies the same plan with its own client; it never re-derives the rules.
 
 0. **A local programme** (the repo has no forge remote; the intake is `docs/intake/{id}.md`): there is no
    board. Report a justified no-op — "no board: local programme" — and end the run; never a failure.
-1. **Facts.** From GitHub, write the facts file `board_plan.py` documents:
+1. **Facts.** From GitHub, write the facts file `prayog board-plan` documents:
    - `reached`: item-level steps (`triage-item` done; `{gate}/approved` on a
      merged meta pull request: `prd`, `release`, `closure`).
    - `repos.{owner/name}`: gates signed in that repo (`spec`, `integrate`).
@@ -100,7 +100,7 @@ applies the same plan with its own client; it never re-derives the rules.
      (`gh api repos/{owner}/{repo}/issues/{n}/events`).
    - `hold` (the item issue carries `hold`), `stopped` (the owner chose
      stop), `stops` (stop records on the item, with their `status`).
-2. **Plan.** `python3 prayog-skills/scripts/board_plan.py --id {id} --kind {kind}
+2. **Plan.** `python3 prayog-skills/bin/prayog board-plan --id {id} --kind {kind}
    --intake {owner}/{intake repo} --facts facts.json [--prd <meta>/docs/prd/{id}.md]
    [--manifest <repo>/docs/spec/{id}/manifest.yaml --repo owner/name …]
    [--manifest <repo>/docs/spec/{id}/tasks --repo owner/name …  (no work-manifest on the kind path)]
@@ -162,7 +162,7 @@ Write these fields on the sync record (a comment on the item issue).
 |---|---|
 | contract-version | 3 |
 | skill | sync-board |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the work item's kind |
 | repo | meta `owner/name` |
 | role | the decider who signed the step, or platform-engineer |

@@ -5,9 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import frontier  # noqa: E402
-import stamp  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog.commands import frontier
+from prayog.commands import stamp
 
 for _v in ("AI_AGENT", "CLAUDECODE", "CURSOR_AGENT"):  # a test run inside an agent session is not an agent's claim
     __import__("os").environ.pop(_v, None)
@@ -95,7 +95,7 @@ class Programme(unittest.TestCase):
     def test_a_taken_step_says_how_to_free_a_stale_claim(self):
         git(self.api, "config", f"prayog.claim.{ID}.ground-prd", "claude-code for lena")
         box = frontier.render(frontier.Frontier(self.meta, ID).run())
-        self.assertIn(f"claim.py ground-prd {ID} --release", box)
+        self.assertIn(f"prayog claim ground-prd {ID} --release", box)
 
 
 class AdvisoryGate(unittest.TestCase):
@@ -145,7 +145,7 @@ class AdvisoryGate(unittest.TestCase):
     def test_papers_written_on_the_integration_branch_are_flagged_and_the_commit_names_the_work_branch(self):
         """Walk papers live on the work branch and reach the integration branch through a gate: written on
         develop, the check warns (on-integration) and the commit line names the work branch."""
-        import check
+        from prayog.commands import check
         fx = Path(__file__).resolve().parent / "fixtures" / "outline"
         with tempfile.TemporaryDirectory() as d:
             files = {str(p.relative_to(fx)).replace("outline/", "docs/outline/", 1): p.read_text()
@@ -307,9 +307,9 @@ class Reasons(unittest.TestCase):
     def test_a_refusal_reads_as_words_then_its_code(self):
         why = frontier._why(["bad-reopen: PDC-06 decided items this shape keeps unchanged or drops — dropping an "
                              "item does not reopen the decision on the ones that remain, only adding does", "x", "y"],
-                            "check.py write-prd INIT-SAP-001")
+                            "prayog check write-prd INIT-SAP-001")
         self.assertTrue(why.startswith("PDC-06 decided items"), why)
-        self.assertTrue(why.endswith("(bad-reopen; +2 more — check.py write-prd INIT-SAP-001)"), why)
+        self.assertTrue(why.endswith("(bad-reopen; +2 more — prayog check write-prd INIT-SAP-001)"), why)
         words = {w.strip(",") for w in "PDC-06 decided items this shape keeps unchanged or drops — dropping an item "
                  "does not reopen the decision on the ones that remain, only adding does …".split()}
         self.assertTrue({w.strip(",") for w in why.split(" (")[0].split()} <= words, why)  # no word cut in half
@@ -395,7 +395,7 @@ class Claims(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.r = repo(Path(self.tmp.name), "tst-api", {"README.md": "x"})
-        import claim
+        from prayog.commands import claim
         self.claim = claim
 
     def tearDown(self):
@@ -447,7 +447,7 @@ class DroppedPapers(unittest.TestCase):
     """a step checked after its gate dropped the papers is N/A, not a failure."""
 
     def test_a_step_after_a_passed_gate_is_not_applicable(self):
-        import check
+        from prayog.commands import check
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             meta = repo(root, "tst-meta", {"config/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
@@ -464,7 +464,7 @@ class LaneBranch(unittest.TestCase):
         root = Path(self.tmp.name)
         self.meta = repo(root, "tst-meta", {"config/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
         repo(root, "tst-api", {"README.md": "api\n"})
-        import claim
+        from prayog.commands import claim
         self.claim = claim
 
     def tearDown(self):
@@ -482,12 +482,12 @@ class LaneBranch(unittest.TestCase):
         import contextlib, io
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            rc = self.claim.main(["map-impact", "--repo", str(self.meta)])
+            rc = self.claim.main(["prayog claim", "map-impact", "--repo", str(self.meta)])
         self.assertEqual(rc, 1)
         self.assertIn(f"git switch -c initiative/{ID}-solution", out.getvalue())
         git(self.meta, "switch", "-q", "-c", f"initiative/{ID}-solution")
         with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(self.claim.main(["map-impact", "--repo", str(self.meta)]), 0)
+            self.assertEqual(self.claim.main(["prayog claim", "map-impact", "--repo", str(self.meta)]), 0)
 
     def test_claim_on_a_branch_of_its_own_making_is_refused(self):
         """An agent once grounded on initiative/<id>-CTR-02, a branch no lane names, and claimed under that id."""
@@ -495,12 +495,12 @@ class LaneBranch(unittest.TestCase):
         git(self.meta, "switch", "-q", "-c", f"initiative/{ID}-CTR-02")
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            rc = self.claim.main(["map-impact", ID, "--repo", str(self.meta)])
+            rc = self.claim.main(["prayog claim", "map-impact", ID, "--repo", str(self.meta)])
         self.assertEqual(rc, 1)
         self.assertIn(f"initiative/{ID}-solution", out.getvalue())
 
     def test_an_item_id_is_what_the_id_formats_write(self):
-        import prayog_manifest as pm
+        from prayog import manifest as pm
         self.assertIsNone(pm.item_from_branch(f"initiative/{ID}-CTR-02"))
         self.assertEqual(pm.item_from_branch(f"initiative/{ID}-contract-CTR-02"), ID)
 
@@ -524,7 +524,7 @@ class InFlight(unittest.TestCase):
 
 class ContractClaims(unittest.TestCase):
     def test_two_contracts_in_one_repo_are_two_claims(self):
-        import claim
+        from prayog.commands import claim
         with tempfile.TemporaryDirectory() as d:
             r = repo(Path(d), "tst-api", {"README.md": "x"})
             self.assertTrue(claim.claim(r, ID, "write-contract", "CTR-02")[0])
@@ -535,7 +535,7 @@ class ContractClaims(unittest.TestCase):
 
 class ContractFiles(unittest.TestCase):
     def test_a_contract_version_belongs_to_the_item_its_manifest_names(self):
-        import prayog_manifest as pm
+        from prayog import manifest as pm
         with tempfile.TemporaryDirectory() as d:
             r = Path(d)
             for c, item in (("CTR-01", ID), ("CTR-02", "INIT-TST-009")):
@@ -559,7 +559,7 @@ class ReviewLoop(unittest.TestCase):
             review.write_text('## manifest\n\n```json\n{"round": 1, "handoff": {"outcome": "findings", '
                               '"next": "write-contract"}}\n```\n')
             os.utime(work, (time.time() - 60, time.time() - 60))
-            import check
+            from prayog.commands import check
             real = check.handoff_path
             check.handoff_path = lambda n, *a, **k: (review if n == "review-contract" else work, [], None)
             try:
@@ -609,7 +609,7 @@ class BuildFollowsThePlan(unittest.TestCase):
 
 class Uncommitted(unittest.TestCase):
     def test_uncommitted_papers_are_not_done(self):
-        import prayog_manifest as pm
+        from prayog import manifest as pm
         with tempfile.TemporaryDirectory() as d:
             r = repo(Path(d), "tst-api", {"docs/a.md": "x"})
             self.assertFalse(pm.uncommitted(r / "docs" / "a.md"))

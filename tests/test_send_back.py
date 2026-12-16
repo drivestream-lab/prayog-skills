@@ -12,13 +12,13 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import check  # noqa: E402
-import frontier  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
-import send_back  # noqa: E402
-import stamp  # noqa: E402
+from prayog.commands import check
+from prayog.commands import frontier
+from prayog import manifest as pm
+from prayog.commands import send_back
+from prayog.commands import stamp
 
 for _v in ("AI_AGENT", "CLAUDECODE", "CURSOR_AGENT"):
     os.environ.pop(_v, None)
@@ -39,7 +39,7 @@ QLOG = f"""# Solution questions
 def run(*args: str) -> tuple[int, str]:
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        rc = send_back.main(list(args))
+        rc = send_back.main(["prayog send-back", *args])
     return rc, out.getvalue()
 
 

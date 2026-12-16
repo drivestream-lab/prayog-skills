@@ -2,8 +2,8 @@
 
 The contract's gates are enforced by checks that run in every governed repo,
 not by native approval counts. prayog-skills owns them: the rules
-(`scripts/policy_eval.py`), the GitHub adapter that gathers facts and posts
-results (`scripts/policy_github.py`), and the shape of their configuration
+(`prayog/rules/policy.py`), the GitHub adapter that gathers facts and posts
+results (`prayog/ci/github.py`), and the shape of their configuration
 (`delivery-contract.yaml` `github.policy_json`). The setup copies both files
 from the repo's pinned prayog-skills to `.github/prayog/`, renders
 `policy.json` and the workflows, and makes the checks required; it decides
@@ -24,8 +24,8 @@ its people: people are added to the teams by hand in the forge. On every run
 the checks read the teams' members with the org secret `policy.json` names
 (`token_secret`, a token with `read:org`; `GITHUB_TOKEN` cannot read teams). A
 missing token, or one that cannot read a team, fails every check closed, and
-the status names the secret to set. `attest.py`, `receipt.py` and
-`task_gate.py` read the same teams through the user's `gh` session and refuse
+the status names the secret to set. `prayog attest`, `prayog receipt` and
+`prayog gate task` read the same teams through the user's `gh` session and refuse
 the same way (`gh auth refresh -s read:org`).
 
 An agent signs only where `autonomy.sign.<gate>.<kind>` lets agents sign, and

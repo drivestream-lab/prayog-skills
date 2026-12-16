@@ -10,19 +10,18 @@ import tempfile
 import unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
-import check  # noqa: E402
-import integrate_gate  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
+from prayog.commands import check
+from prayog.rules.gates import integrate as integrate_gate
+from prayog import manifest as pm
 from support import GH_TEAMS_PY  # noqa: E402
 from test_integrate_lane import ID, Fixture  # noqa: E402
-def run(script: str, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], capture_output=True, text=True)
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ground_lint  # noqa: E402
-import spec_gate  # noqa: E402
-import walk_check  # noqa: E402
+def run(command: str, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), command, *args], capture_output=True, text=True)
+from prayog.rules.papers import ground as ground_lint
+from prayog.rules.gates import spec as spec_gate
+from prayog.commands import walk_check
 from intake_grounding import ground_on_intake  # noqa: E402
 FX = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
 def codes(findings) -> set[str]:
@@ -56,8 +55,8 @@ def chore_closeout() -> str:
               f"\n\n## leftover-risk\n- none: documentation only\n\n## manifest\n```json\n"
             + json.dumps(m, indent=2) + "\n```\n")
 import os
-import board_plan  # noqa: E402
-import task_lint  # noqa: E402
+from prayog.commands import board_plan
+from prayog.rules.papers import task as task_lint
 LANE = ROOT / "tests" / "fixtures" / "build-lane"
 SHOP = "INIT-SHOP-012"
 def fake_gh(tmp: Path, script: str) -> dict:
@@ -104,19 +103,19 @@ class ChoreTest(unittest.TestCase):
         self.assertEqual(b["verdict"], "PASS", b["findings"])
 
     def test_a_grown_shortcut_resumes_by_following_its_stop(self) -> None:
-        import task_lint
+        from prayog.rules.papers import task as task_lint
         _, refuse = task_lint.plan(self.repo, CHR, "TSK-W1-02", None)
         self.assertEqual(codes(refuse), {"grown-shortcut"}, refuse)
         stop = refuse[0]
         for cmd in (f"git switch -c feature/{CHR} origin/develop && git push -u origin feature/{CHR}",
-                    f"task_lint.py to-feature . {CHR}", f"gh pr edit <TSK-W1-01 pull request> --base feature/{CHR}",
+                    f"prayog lint task to-feature . {CHR}", f"gh pr edit <TSK-W1-01 pull request> --base feature/{CHR}",
                     f"git switch -c chore/{CHR}-TSK-W1-02 origin/feature/{CHR}", f"/build-task {CHR} TSK-W1-02"):
             self.assertIn(cmd, stop)
         # follow it: (1) cut feature/{id}; (2) rewrite the first record on its branch, commit, push
         git(self.repo, "switch", "-q", "-c", f"feature/{CHR}", "origin/develop")
         git(self.repo, "push", "-q", "-u", "origin", f"feature/{CHR}")
         git(self.repo, "switch", "-q", self.t1)
-        out = subprocess.run([sys.executable, str(ROOT / "scripts" / "task_lint.py"), "to-feature", ".", CHR],
+        out = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "lint", "task", "to-feature", ".", CHR],
                              cwd=self.repo, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout)
         self.assertFalse((self.repo / "docs" / "spec" / CHR / "closeout" / "W1.md").exists())
@@ -155,7 +154,7 @@ class ChoreIntegrateTest(unittest.TestCase):
         self.assertFalse(any("no work-manifest docs" in f["message"] for f in r["findings"]), r["findings"])
         drop = git(self.repo, "rev-parse", "--short=12", "HEAD")
         self.assertIn(f"--ref {drop}^", r["next"][0])  # check where the papers were: the commit before the drop
-        out = run("check.py", "integrate", CHR, "--repo", str(self.repo), "--ref", pre)
+        out = run("check", "integrate", CHR, "--repo", str(self.repo), "--ref", pre)
         self.assertEqual(out.returncode, 0, out.stdout)
         self.assertIn(f"PASS  integrate {CHR}", out.stdout)
 
@@ -191,7 +190,7 @@ class IntakeGroundingTest(unittest.TestCase):
                 self.assertIn(f"docs/grounding/{iid}/", r["drop"])
                 w = walk_check.walk("spec", iid, repo)
                 self.assertTrue(w["pass"], w["checks"])
-                self.assertIn("ground_lint", [c["check"] for c in w["checks"]])  # ground-prd is on the path
+                self.assertIn("papers.ground", [c["check"] for c in w["checks"]])  # ground-prd is on the path
                 self.assertEqual(spec_gate.gate(iid, kind, repo, "spec"), [])
                 # the sign names the triaged intake issue as the attestation's upstream
                 flags = check._attest_flags("spec", iid, kind, repo, None)
@@ -289,13 +288,14 @@ class HoldTest(unittest.TestCase):
                  "repository": {"nameWithOwner": "example-org/shop-meta"}}]
         held = json.dumps(hits)
         env = os.environ | fake_gh(tmp, f"print({held!r} if args[:2] == ['search', 'issues'] else '[]')")
-        run = lambda *a: subprocess.run([sys.executable, *a], capture_output=True, text=True, env=env, cwd=repo)  # noqa: E731
-        for out in (run(str(ROOT / "scripts" / "task_lint.py"), "plan", ".", SHOP, "TSK-W1-01"),
-                    run(str(ROOT / "scripts" / "check.py"), "build-task", SHOP)):
+        run = lambda *a: subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), *a], capture_output=True, text=True,
+                                         env=env, cwd=repo)  # noqa: E731
+        for out in (run("lint", "task", "plan", ".", SHOP, "TSK-W1-01"),
+                    run("check", "build-task", SHOP)):
             self.assertEqual(out.returncode, 3, out.stdout + out.stderr)
             self.assertTrue(out.stdout.startswith("HELD  example-org/shop-meta#3 carries hold"), out.stdout)
             self.assertNotIn("PASS", out.stdout)
-        out = run(str(ROOT / "scripts" / "check.py"), "build-task", SHOP, "--json")
+        out = run("check", "build-task", SHOP, "--json")
         self.assertEqual((out.returncode, json.loads(out.stdout)["verdict"]), (pm.HELD_EXIT, "HELD"))
         self.assertEqual(pm.HELD_EXIT, 3)
         # only a wave ticket carries hold: the item is not held

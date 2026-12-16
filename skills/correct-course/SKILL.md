@@ -42,7 +42,7 @@ you are). No claim: this skill opens a question, it does not do a step.
 3. Raise the question through `prayog-skills/references/question-message.md`
    (scenario, options, recommendation), recorded in the log of the lane that
    reopens; it mentions the owner's team.
-4. Stop. End with the next steps (`frontier.py`): the item now shows the question
+4. Stop. End with the next steps (`prayog frontier`): the item now shows the question
    as blocking, and who answers it.
 
 ## Stamp
@@ -51,17 +51,17 @@ you are). No claim: this skill opens a question, it does not do a step.
 |---|---|
 | contract-version | 3 |
 | skill | correct-course |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the item's kind |
 | repo | `owner/name` of this repo |
 | role | the role you act in |
 | lane | ops (from `delivery-contract.yaml` lanes) |
 | act | triage |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

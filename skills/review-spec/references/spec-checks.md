@@ -3,7 +3,7 @@
 `/review-spec` scores every row for the spec package: `spec.md`, the
 work-manifest, the ADRs and `test-cases.md`, against the grounding
 and the live PRD. Each row gets `PASS`, `FAIL` or `N/A`, a **verbatim quote**
-from one of those files (copied, not paraphrased — `review_lint.py` checks
+from one of those files (copied, not paraphrased — `prayog lint spec-review` checks
 it occurs), and a severity.
 
 | Row | Check |
@@ -30,7 +30,7 @@ example.
 | `should-fix` | Worth fixing; the build can proceed. Listed for the builder. |
 | `none` | `PASS` or `N/A`. |
 
-`review_lint.py` derives the next step from the rows:
+`prayog lint spec-review` derives the next step from the rows:
 
 | Rows | `recommend.action` | Outcome → next |
 |---|---|---|

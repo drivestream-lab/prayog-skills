@@ -1,4 +1,4 @@
-"""ask.py record checks an answered question's body and writes the log."""
+"""prayog ask record checks an answered question's body and writes the log."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASK = ROOT / "scripts" / "ask.py"
+PRAYOG = ROOT / "bin" / "prayog"
 BODY = """## Q1 — How the save skips sign-in · round 1, 1 of 2
 
 How should the service accept a save with no account?
@@ -42,7 +42,7 @@ answer: {answer}
 
 
 def run(*args: str, text: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(ASK), *args], input=text, capture_output=True, text=True)
+    return subprocess.run([sys.executable, str(PRAYOG), "ask", *args], input=text, capture_output=True, text=True)
 
 
 class AskTest(unittest.TestCase):
@@ -120,7 +120,7 @@ class AskTest(unittest.TestCase):
     def test_help_prints_usage(self) -> None:
         r = run("record", "--help", text="")
         self.assertEqual(r.returncode, 2)
-        self.assertIn("ask.py record LOG", r.stdout)
+        self.assertIn("prayog ask record LOG", r.stdout)
 
     def test_record_writes_a_lint_clean_log_and_numbers_on(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -181,8 +181,8 @@ class AskTest(unittest.TestCase):
             self.assertIn("- kind: scope", log.read_text(encoding="utf-8"))
 
     def test_bare_heading_fails_the_lint(self) -> None:
-        sys.path.insert(0, str(ROOT / "scripts"))
-        import questions_lint
+        sys.path.insert(0, str(ROOT))
+        from prayog.rules.papers import questions as questions_lint
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "q" / "questions.md"
             log.parent.mkdir()
@@ -197,16 +197,16 @@ class RoundNumbering(unittest.TestCase):
     """a log that recorded Q6–Q8 as round 4 after Q5's round 5 is refused."""
 
     def test_rounds_only_go_up(self) -> None:
-        sys.path.insert(0, str(ROOT / "scripts"))
-        import questions_lint
+        sys.path.insert(0, str(ROOT))
+        from prayog.rules.papers import questions as questions_lint
         blocks = [{"id": f"Q{i}", "fields": {"round": r}} for i, r in enumerate(["1", "2", "5", "4"], 1)]
         errs = questions_lint.rounds_go_up(blocks)
         self.assertEqual(len(errs), 1)
         self.assertIn("Q4 is round 4 after round 5", errs[0])
 
     def test_i_of_k_counts_within_the_round(self) -> None:
-        sys.path.insert(0, str(ROOT / "scripts"))
-        import questions_lint
+        sys.path.insert(0, str(ROOT))
+        from prayog.rules.papers import questions as questions_lint
         text = ("## Q1 — a · round 1, 1 of 1\n\n## Q2 — b · round 2, 1 of 2\n\n## Q3 — c · round 2, 2 of 2\n\n"
                 "## Q4 — d · round 2, 1 of 1\n")
         blocks = [{"id": f"Q{i}", "fields": {"round": r}} for i, r in enumerate(["1", "2", "2", "2"], 1)]
@@ -216,11 +216,11 @@ class RoundNumbering(unittest.TestCase):
 
 
     def test_the_documented_chat_body_records(self) -> None:
-        """#185: the one example of a question (question-message.md § Body), filled, is what ask.py records — the
+        """#185: the one example of a question (question-message.md § Body), filled, is what prayog ask records — the
         same chat body on every runtime (the trace tests run it as Cursor and as Claude Code)."""
         sys.path.insert(0, str(ROOT / "tests"))
-        sys.path.insert(0, str(ROOT / "scripts"))
-        import questions_lint
+        sys.path.insert(0, str(ROOT))
+        from prayog.rules.papers import questions as questions_lint
         from support import documented_body
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "q" / "questions.md"

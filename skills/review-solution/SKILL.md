@@ -69,7 +69,7 @@ At the loop's cap (contract `steps.review-solution.loop`) the way out is a
 question (kind `solution-escalation`, `prayog-skills/references/escalation.md`).
 
 Write `docs/solution/{id}-review.md` to `references/solution-review-schema.md`,
-run `check.py review-solution {id}` (the id may be left out), and end with one
+run `prayog check review-solution {id}` (the id may be left out), and end with one
 line saying what this run produced, then what it printed, verbatim
 (`prayog-skills/references/next-step.md` § End). On `pass` the manifest's
 `handoff.forge` carries the pull request's title, body and branch; the review
@@ -77,7 +77,7 @@ is its first comment.
 
 ## Checks
 
-| Check (`solution_review_lint.py`, `check.py`) | Refuses |
+| Check (`prayog lint solution-review`, `prayog check`) | Refuses |
 |---|---|
 | sources | a missing PRD, impact map or solution; a status git does not show; a non-signed source with no callout |
 | rows | a row D1–D8 without a verdict and a quote |
@@ -91,17 +91,17 @@ is its first comment.
 |---|---|
 | contract-version | 3 |
 | skill | review-solution |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the item's kind |
 | repo | `owner/name` of the meta repo |
 | role | the lane's role from the contract (`lanes.solution.personas`) |
 | lane | solution (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | from `stamp.py` (the session's identity, never typed) |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as; n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed) |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as; n/a for a person |
 
 ## NON-NEGOTIABLE
 

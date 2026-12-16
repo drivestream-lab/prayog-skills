@@ -12,11 +12,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import prayog_manifest as pm  # noqa: E402
-import prd_lint  # noqa: E402
-import readiness_lint  # noqa: E402
+from prayog import manifest as pm
+from prayog.rules.papers import prd as prd_lint
+from prayog.rules.papers import readiness as readiness_lint
 
 ID = "INIT-XXX-001"
 QLOG = """# Plan questions

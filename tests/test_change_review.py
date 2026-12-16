@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import change_review_lint  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog.rules.papers import change_review as change_review_lint
 
 STAMP = ("---\ncontract-version: 3\nskill: review-change\nskill-version: 3.0.0-rc.9\nkind: initiative\nrepo: o/x\n"
          "role: code-reviewer\nlane: build\nact: review\nactor: nikd10x\nactor-type: human\nmodel: n/a\n---\n")

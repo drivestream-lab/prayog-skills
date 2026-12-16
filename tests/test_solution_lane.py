@@ -7,11 +7,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import prayog_manifest as pm  # noqa: E402
-import solution_gate         # noqa: E402
-import solution_lint         # noqa: E402
-import solution_review_lint  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog import manifest as pm
+from prayog.rules.gates import solution as solution_gate
+from prayog.rules.papers import solution as solution_lint
+from prayog.rules.papers import solution_review as solution_review_lint
 
 ID = "INIT-TST-001"
 
@@ -135,7 +135,7 @@ class Lane(unittest.TestCase):
 
     def test_a_prd_that_passes_prd_lint_traces_its_contracts(self):
         """The solution reads the contract ids where prd_lint keeps them, so a signed PRD's contracts trace."""
-        import prd_lint
+        from prayog.rules.papers import prd as prd_lint
         src = ROOT / "tests" / "fixtures" / "prd" / "INIT-FX-010.md"
         self.assertEqual(prd_lint.lint(src), [])
         ids = [c["id"] for c in pm.prd_contracts(pm.artifact_doc(src))]
@@ -197,7 +197,7 @@ if __name__ == "__main__":
 
 class SpecLaneReads(unittest.TestCase):
     def test_the_spec_lane_may_read_what_it_is_told_to_ground_on(self):
-        import prayog_manifest as pm
+        from prayog import manifest as pm
         reads = ["../tst-meta/docs/solution/INIT-TST-001.md", "../tst-meta/docs/contracts/ledger.yaml",
                  "contracts/INIT-TST-001-CTR-01/v1/contract.md", "../tst-api/contracts/CTR-02/v1/openapi.yaml"]
         self.assertEqual(pm.read_scope(reads, pm.DESIGN_READS, "INIT-TST-001"), [])
@@ -217,17 +217,17 @@ class RepoLayout(unittest.TestCase):
     def test_a_repos_own_code_is_readable_at_any_depth_but_not_another_items_papers(self):
         self.assertEqual(pm.read_scope(["notify/mail.py", "app/orders/[id]/page.tsx", "docs/grounding/INIT-TST-001/prd.md"],
                                        [], "INIT-TST-001", repo_wide=True), [])
-        for r in ("docs/spec/INIT-TST-002/spec.md", "prayog-skills/scripts/check.py", ".claude/projects/x.jsonl"):
+        for r in ("docs/spec/INIT-TST-002/spec.md", "prayog-skills/bin/prayog check", ".claude/projects/x.jsonl"):
             self.assertTrue(pm.read_scope([r], [], "INIT-TST-001", repo_wide=True), r)
 
 
 class PrdFromSpecReview(unittest.TestCase):
     def test_a_spec_review_decision_names_its_row_and_repo(self):
-        import prd_lint
+        from prayog.rules.papers import prd as prd_lint
         import inspect
         src = inspect.getsource(prd_lint)
         self.assertIn('src == "spec-review"', src)
-        import prayog_manifest as pm
+        from prayog import manifest as pm
         self.assertIn("spec-review", pm.source_stages())
         self.assertEqual(pm.read_scope(["../x-web/docs/spec/INIT-TST-001/review.md"], prd_lint.READ_SCOPE,
                                        "INIT-TST-001"), [])

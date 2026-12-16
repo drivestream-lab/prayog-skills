@@ -1,6 +1,6 @@
 # Curated community skills: provenance record.
 #
-# Policy: docs/community-skills.md. scripts/prove_community.py checks every
+# Policy: docs/community-skills.md. tools/prove_community.py checks every
 # entry: the license is on the allow list, the pin is a full commit, every
 # vendored file is byte-for-byte the upstream blob (git blob id), the upstream
 # LICENSE travels with it, and the skill folder is mountable by name.

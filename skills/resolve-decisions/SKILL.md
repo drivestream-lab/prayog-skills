@@ -42,9 +42,9 @@ sweep script), the owner reviews the promoted paper before the gate, every
 time — an empty review is confirmed in one line, never skipped. Its job: the
 lanes after the gate find nothing the owner could have closed now.
 
-1. **Sweep.** `python3 prayog-skills/scripts/<the gate's review> <the
+1. **Sweep.** `python3 prayog-skills/bin/prayog lint <the gate's review> <the
    promoted paper>` lists the entries (`review <check> <ref>`) and the notes.
-   Write each entry into the packet (`ask.py record <the packet> --open`, its
+   Write each entry into the packet (`prayog ask record <the packet> --open`, its
    round the next cycle, `from: review <check> <ref>`, `raiser:` this
    skill) **before asking**, so what was found is on record if the owner
    stops halfway. A judgement entry (`guardrail-fit`) is written from your
@@ -70,7 +70,7 @@ lanes after the gate find nothing the owner could have closed now.
    "check it later" as an option: an owner without the answer yet leaves the
    entry open and the gate waits.
 4. **Apply each answered edit to the paper**, then run its check
-   (`check.py <the paper's step> {id}`) and fix only what your own edit left
+   (`prayog check <the paper's step> {id}`) and fix only what your own edit left
    incomplete (an assumption's dependent requirements, its callout). **A root
    is never edited here**: record the answer and say the item goes back into
    the cycle.
@@ -80,7 +80,7 @@ lanes after the gate find nothing the owner could have closed now.
    paper noticed that nobody was asked. It outlives the packet the gate
    drops. Anything the lanes after the gate would refuse is not a comment: ask
    it as one more entry.
-6. **Validate**: `check.py resolve-decisions {id}` (`unreviewed-gap`,
+6. **Validate**: `prayog check resolve-decisions {id}` (`unreviewed-gap`,
    `bad-review-entry`, `review-unrecorded`) and the gate's check
    (`review-unresolved`). Commit the packet and the paper. Stop (§ End of run).
 
@@ -125,9 +125,9 @@ Follow these steps in order. They are not advice.
 5. **On each answer:** recap it in one sentence; pipe the entry's body with a
    meta block — the answer (or `send-back: <the owner's note>` and no
    answer), `answered-by: owner`, and the entry's `raiser`, `blocks`, `round`,
-   `applies-to` — to `python3 prayog-skills/scripts/ask.py record
+   `applies-to` — to `python3 prayog-skills/bin/prayog ask record
    <the packet>`: it fills the entry in place, keeps its `from` and
-   `provisional`, sets the packet's `status`, and runs `questions_lint`; fix
+   `provisional`, sets the packet's `status`, and runs `prayog lint questions`; fix
    every finding. Then ask the next entry **with the full body again**,
    exactly like Q1 — body in your reply, **End your turn**. Q2 and every
    later question carry the same full body as Q1 (`short-question`). One
@@ -141,7 +141,7 @@ Follow these steps in order. They are not advice.
    differently from its provisional answer): say in the recap that the item
    goes back to the outline and every answer that rested on it is asked
    again — then go on; the owner may still answer the rest.
-7. **Validate**: `python3 prayog-skills/scripts/check.py resolve-decisions {id}`
+7. **Validate**: `python3 prayog-skills/bin/prayog check resolve-decisions {id}`
    and fix every finding (`not-owner-answer`, `packet-status-drift`,
    `send-back-limit`). Commit the packet. Stop (§ End of run).
 
@@ -159,27 +159,27 @@ send-back (`send-back-limit`).
 
 Follow `prayog-skills/references/next-step.md`: **one line** (never a
 paragraph) saying what was resolved (confirmed, changed, sent back), then the
-next steps `check.py` printed after `PASS` (the lines from `Next for …`),
+next steps `prayog check` printed after `PASS` (the lines from `Next for …`),
 **verbatim**. Never improvise the next step.
 
 ## Stamp
 
-The packet keeps the stamp the judge wrote on it (`ask.py` writes a log's
+The packet keeps the stamp the judge wrote on it (`prayog ask` writes a log's
 stamp once); this skill's answers carry `answered-by: owner`. For reference:
 
 | Field | Value |
 |---|---|
 | contract-version | 3 |
 | skill | resolve-decisions |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the item's kind, as triage recorded it (contract `kind_graphs`) |
 | repo | `owner/name` of the repo the packet is in |
 | role | the owner of the packet's decision kinds (`decision_kinds`) |
 | lane | the lane of the gate whose packet it is (pm here) |
 | act | decide |
-| actor | from `stamp.py` (the session's identity, never typed): the owner's login |
-| actor-type | from `stamp.py`: human |
-| on-behalf-of | from `stamp.py`, an agent's stamp only — not this skill's: the owner answers in person |
+| actor | from `prayog stamp` (the session's identity, never typed): the owner's login |
+| actor-type | from `prayog stamp`: human |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only — not this skill's: the owner answers in person |
 | contributors | everyone else who wrote part of this paper, as logins; none of them signs it. A review that edits the promoted paper adds this skill's actor to that paper's `contributors` |
 | model | n/a — the owner is a person |
 
@@ -190,7 +190,7 @@ stamp once); this skill's answers carry `answered-by: owner`. For reference:
    record (`question-message.md` § Who answers).
 2. One entry per turn, the full body every time, the provisional answer
    shown. Never decide for the owner, never write an answer before they give it.
-3. Write the packet through `ask.py`. In a decision packet never edit the
+3. Write the packet through `prayog ask`. In a decision packet never edit the
    candidate, the outline or `questions.md` — the judge and the author fold
    the answers. In a review, edit the promoted paper only as the answered
    options' edits say, and never a root.
@@ -203,6 +203,6 @@ stamp once); this skill's answers carry `answered-by: owner`. For reference:
 
 **The owner.** Open this `SKILL.md` and the packet; answer each entry in chat
 (or edit the packet's `answer` lines in the pull request, then run
-`check.py resolve-decisions {id}`).
+`prayog check resolve-decisions {id}`).
 
 **An agent clerking for the owner.** Follow § Sequence; the owner replies.

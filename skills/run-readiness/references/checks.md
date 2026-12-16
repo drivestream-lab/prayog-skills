@@ -38,7 +38,7 @@ Two passes per candidate. The schema they check is `skills/write-prd/references/
    re-score the choice, and open a question only for a fact no answered
    outline question settled (or for discovered surface, R18). A carried
    decision you think is wrong is a `reshape` reason, not a re-ask.
-9. **Lint is evidence.** `readiness_lint.py` runs `prd_lint.py` on every
+9. **Lint is evidence.** `prayog lint readiness` runs `prayog lint prd` on every
    candidate: a finding fails its row and makes handover **no**; a table
    PASS never overrules it. `WARN cites-superseded-prd` is a V2 finding.
 

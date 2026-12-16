@@ -74,7 +74,7 @@ never disappears with the answer (`unrecorded-assumption`).
 
 Declare the manifest honestly first; the triggers follow from it. `stands`
 for a line you changed, or `[]` exposures when the shape exposes something,
-is the same failure as answering for the PM. `outline_lint.py` validates the
+is the same failure as answering for the PM. `prayog lint outline` validates the
 manifest; `/run-readiness` H1 (manifest honesty) judges whether it matches
 the prose.
 
@@ -93,6 +93,6 @@ turn and wait. Never write the outline in the same turn as a question.
 The outline's `challenge` section is a table: C1–C12, verdict
 (settled / asked / parked), one line of evidence. An `asked` row names its
 `Q{n}`; the `questions` section quotes the PM's answer; the `manifest`
-declares both. `outline_lint.py` fails a fired trigger whose check is not
+declares both. `prayog lint outline` fails a fired trigger whose check is not
 `asked` (`unasked-owner-decision`), and an `asked` check with no answered question
 (`asked-without-answer`).

@@ -11,16 +11,16 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-sys.path.insert(0, str(ROOT / "scripts" / "eval"))
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools" / "eval"))
 sys.path.insert(0, str(ROOT / "tests"))
-import frontier  # noqa: E402
+from prayog.commands import frontier
 import planted  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
-import prd_gate  # noqa: E402
-import prd_lint  # noqa: E402
-import prd_review  # noqa: E402
-import questions_lint  # noqa: E402
+from prayog import manifest as pm
+from prayog.rules.gates import prd as prd_gate
+from prayog.rules.papers import prd as prd_lint
+from prayog.rules.papers import prd_review
+from prayog.rules.papers import questions as questions_lint
 
 ID = "INIT-FX-030"
 WALK = ROOT / "evals" / "planted" / "review" / "base"   # a promoted walk, not yet reviewed
@@ -245,11 +245,11 @@ class Packet(Base):
         self.assertTrue(any(e.startswith("bad-review-entry: Q1 options need an edit") for e in errs), errs)
 
     def test_a_review_question_recorded_through_ask_keeps_its_edit_column(self):
-        """walk 5: ask.py, the packet's only writer, folded the edit into cons, so no review could pass."""
+        """walk 5: prayog ask, the packet's only writer, folded the edit into cons, so no review could pass."""
         body = (CHAT_ENTRY + "\n<!-- meta\nraiser: resolve-decisions\nblocks: true\nround: 1\napplies-to: 1\n"
                 "from: review reason-not-given Q2\n-->\n")
-        self.write("")  # the packet's header; the entry goes in through ask.py, as /resolve-decisions writes it
-        r = subprocess.run([sys.executable, str(ROOT / "scripts" / "ask.py"), "record", str(self.packet), "--open"],
+        self.write("")  # the packet's header; the entry goes in through prayog ask, as /resolve-decisions writes it
+        r = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ask", "record", str(self.packet), "--open"],
                            input=body, capture_output=True, text=True)
         q = pm.question_blocks(self.packet.read_text(encoding="utf-8"))[0]
         self.assertEqual(q["option_parts"]["A"]["edit"], "change: promote.why to the owner's words; targets: promote")

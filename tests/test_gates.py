@@ -1,5 +1,5 @@
 """Gates: re-runs at the attested head, the drops the contract derives, the kind after a drop, the spec
-gate's stamp and meta clone, and what check.py says to do next at a gate."""
+gate's stamp and meta clone, and what prayog check says to do next at a gate."""
 from __future__ import annotations
 
 import shutil
@@ -9,15 +9,16 @@ import tempfile
 import unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import prayog_manifest as pm  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog import manifest as pm
 FIX = ROOT / "tests" / "fixtures"
 def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, *args], capture_output=True, text=True, cwd=cwd)
-import check  # noqa: E402
+    return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), *args], capture_output=True, text=True,
+                          cwd=cwd)
+from prayog.commands import check
 FX = ROOT / "tests" / "fixtures"
 sys.path.insert(0, str(ROOT / "tests"))
-import receipt  # noqa: E402
+from prayog.commands import receipt
 from support import fake_gh_run  # noqa: E402
 from test_receipts import review  # noqa: E402
 ID = "INIT-SHOP-012"
@@ -37,9 +38,8 @@ class GateAtRefTest(unittest.TestCase):
             signed = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
             shutil.rmtree(repo / "docs" / "readiness")
             g("add", "-A"); g("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "drop")
-            gate = str(ROOT / "scripts" / "prd_gate.py")
-            self.assertIn("FAIL  prd gate", run(gate, str(repo), "INIT-FX-010").stdout)
-            self.assertIn("PASS  prd gate", run(gate, str(repo), "INIT-FX-010", "--ref", signed).stdout)
+            self.assertIn("FAIL  prd gate", run("gate", "prd", str(repo), "INIT-FX-010").stdout)
+            self.assertIn("PASS  prd gate", run("gate", "prd", str(repo), "INIT-FX-010", "--ref", signed).stdout)
 
 
 class DropsContractTest(unittest.TestCase):
@@ -59,7 +59,7 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(r["next"], [])
         self.assertTrue(r["drop"])
         skill = (ROOT / "skills" / "sign-gate" / "SKILL.md").read_text(encoding="utf-8")
-        for step in ("**never the signer** — commits", "check.py <gate> {id} --ref H", "attest.py <gate> {id} --pr",
+        for step in ("**never the signer** — commits", "prayog check <gate> {id} --ref H", "prayog attest <gate> {id} --pr",
                      "/sync-board {id}"):
             self.assertIn(step, skill)
 
@@ -73,10 +73,10 @@ class CheckTest(unittest.TestCase):
             subprocess.run([*g, "add", "-A"], check=True)
             subprocess.run([*g, "commit", "-qm", "facts"], check=True)
             facts = subprocess.run([*g, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-            run = lambda: subprocess.run([sys.executable, str(ROOT / "scripts" / "check.py"), "spec", "INIT-FX-030",
+            run = lambda: subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "check", "spec", "INIT-FX-030",
                                           "--repo", str(repo), "--ref", facts], capture_output=True, text=True)
             self.assertNotIn("commit the drop", run().stdout)  # before the drop: /sign-gate says what comes next
-            for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # attest.py signs after the drop
+            for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # prayog attest signs after the drop
                 subprocess.run([*g, "rm", "-rqf", d.rstrip("/")], check=True)
             subprocess.run([*g, "commit", "-qm", "drop"], check=True)
             out = run().stdout
@@ -172,20 +172,20 @@ class KindAfterTheDropTest(unittest.TestCase):
         self.assertEqual(pm.resolve_kind(self.repo, ID, "initiative"), ("initiative", []))
 
     def test_check_after_the_drop_names_the_flags_it_needs(self) -> None:
-        run = lambda *a: subprocess.run([sys.executable, str(ROOT / "scripts" / "check.py"), "integrate", ID,  # noqa: E731
+        run = lambda *a: subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "check", "integrate", ID,  # noqa: E731
                                          "--repo", str(self.repo), *a], capture_output=True, text=True)
         out = run()
         self.assertNotIn("unknown-kind", out.stdout)
-        self.assertIn(f"check.py integrate {ID} --ref {self.head[:12]}^", out.stdout)
+        self.assertIn(f"prayog check integrate {ID} --ref {self.head[:12]}^", out.stdout)
         out = run("--ref", self.facts)
         self.assertEqual(out.returncode, 0, out.stdout)
         sign = next(ln for ln in out.stdout.splitlines() if ln.startswith("Next: sign on HEAD"))
         self.assertIn(f"--facts-ref {self.facts}", sign)
-        self.assertNotIn("--kind", sign)  # attest.py finds it on its own
+        self.assertNotIn("--kind", sign)  # prayog attest finds it on its own
         self.assertIn("--upstream <owner/name>#<PR>@<head> (the merged spec pull request", sign)
-        self.assertIn(f"receipt.py spec {ID}", sign)
+        self.assertIn(f"prayog receipt spec {ID}", sign)
         self.assertEqual(check._attest_flags("integrate", ID, "bug", self.repo, self.facts).split()[:2],
-                         ["--kind", "bug"])  # a kind attest.py would not find names --kind
+                         ["--kind", "bug"])  # a kind prayog attest would not find names --kind
 
     def test_attest_after_the_drop_needs_no_kind(self) -> None:
         pr = {"headRefOid": self.head, "isDraft": False, "author": {"login": "agent-bot"}, "commits": []}
@@ -232,7 +232,7 @@ class RedTeamSettledByTheOwnerTest(unittest.TestCase):
             doc = json.loads(m.group(1))
             change(doc)
             report.write_text(text[:m.start(1)] + json.dumps(doc, indent=2) + text[m.end(1):], encoding="utf-8")
-            r = run(str(ROOT / "scripts" / "prd_gate.py"), str(repo), "INIT-FX-010")
+            r = run("gate", "prd", str(repo), "INIT-FX-010")
             return r.stdout
 
     def test_one_candidate_without_the_owners_decision_is_refused(self):
@@ -250,7 +250,7 @@ class SpikeIsBeforeThePrdGateTest(unittest.TestCase):
     def test_an_open_spike_assumption_fails_the_gate(self):
         import json
         import re
-        import prd_lint
+        from prayog.rules.papers import prd as prd_lint
         src = ROOT / "tests" / "fixtures" / "gate" / "good"
         with tempfile.TemporaryDirectory() as d:
             repo = Path(d) / "repo"
@@ -272,7 +272,7 @@ class OpenQuestionAtThePrdGateTest(unittest.TestCase):
     def test_an_open_question_fails_the_gate(self):
         import json
         import re
-        import prd_lint
+        from prayog.rules.papers import prd as prd_lint
         with tempfile.TemporaryDirectory() as d:
             repo = Path(d) / "repo"
             shutil.copytree(ROOT / "tests" / "fixtures" / "gate" / "good", repo)

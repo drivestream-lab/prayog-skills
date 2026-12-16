@@ -8,9 +8,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import prd_lint  # noqa: E402
+from prayog.rules.papers import prd as prd_lint
 
 GOOD = ROOT / "tests" / "fixtures" / "gate" / "good-supersede"
 IID = "INIT-FX-010"

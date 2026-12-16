@@ -9,14 +9,14 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts" / "eval"))
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tools" / "eval"))
+sys.path.insert(0, str(ROOT))
 
 import must_ask  # noqa: E402
 import run_evals  # noqa: E402
-import walk_check  # noqa: E402
+from prayog.commands import walk_check
 import planted  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
+from prayog import manifest as pm
 import simulated_pm  # noqa: E402
 import trace_grader  # noqa: E402
 import transcript  # noqa: E402

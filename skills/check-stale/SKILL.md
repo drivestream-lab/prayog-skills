@@ -31,7 +31,7 @@ meta, also report, from the PRD manifests: **superseded pairs** — a live
 `docs/prd/{id}.md` whose manifest `supersedes` names a PRD still in
 `docs/prd/` (expected until the new PRD's prd gate; stale after it) — and
 **cites-superseded** PRDs — a live PRD or candidate whose manifest
-`adjacent` touches a PRD another initiative supersedes (`prd_lint.py`
+`adjacent` touches a PRD another initiative supersedes (`prayog lint prd`
 reports it). The
 person finds this as a report on the pull-request or a file they can
 open — never a notice only another tool shows.
@@ -47,7 +47,7 @@ Write these fields on the report. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | check-stale |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | initiative (or the recorded kind) |
 | repo | the repository being checked |
 | role | the gate's decider (`intent-decider` at prd; `design-decider`
@@ -55,11 +55,11 @@ at spec; `release-decider` at wave/release; `housekeeping-decider` at
 closure). Helper default: intent-decider |
 | lane | ops (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

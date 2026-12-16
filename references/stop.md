@@ -7,7 +7,7 @@ of their persona (fluid roles): only independence and autonomy limit who
 signs, reviews, verifies or accepts. Skills check the `hold` label at the
 start and before each forge action; a held item is a pause, not a stop: say
 it is held and end the run, with no stop comment and no stop record (the board
-shows it held). `check.py` and `task_lint.py plan` exit 3 (`HELD …`) on a held
+shows it held). `prayog check` and `prayog lint task plan` exit 3 (`HELD …`) on a held
 item: treat exit 3 as held, never as a pass. Whoever set `hold` removes it, then re-runs the skill.
 
 ## The comment
@@ -37,7 +37,7 @@ stop:
 ````
 
 A stop ends the step's claim: release it in the same run
-(`python3 prayog-skills/scripts/claim.py <step> {id} --release`) — the step is
+(`python3 prayog-skills/bin/prayog claim <step> {id} --release`) — the step is
 no longer in progress, and whoever resumes it claims it again.
 
 ## Who is mentioned
@@ -45,7 +45,7 @@ no longer in progress, and whoever resumes it claims it again.
 | Stop | Team |
 |---|---|
 | a missing or stale receipt | the team of that gate's decider (the repair is `/sign-gate <gate> <id> --repair`) |
-| build-task: a grown shortcut, a check you cannot fix in the task | the design decider's team (`mention:` from `task_lint.py plan`) |
+| build-task: a grown shortcut, a check you cannot fix in the task | the design decider's team (`mention:` from `prayog lint task plan`) |
 | an escalation (`prd-escalation`, `spec-escalation`, `spec-change`, `blocked`, `reclassify`) | the team its decision kind names (`decision_kinds.<kind>.mention`) |
 | close-wave: an unverified or unreviewed task | the verifiers team (governance `verifiers`), or the reviewers |
 | build-task / review-change: `no-eligible-verifier` or `no-eligible-reviewer` (every identity that may verify or approve is an author of the task, or autonomy does not allow it) | the verifiers team (governance `verifiers`), else the design decider's team; the comment names who may act: a person who is not an author added to that team, or an agent identity autonomy allows that is not an author |

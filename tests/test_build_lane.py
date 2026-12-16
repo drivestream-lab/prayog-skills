@@ -21,18 +21,17 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import check  # noqa: E402
-import task_gate  # noqa: E402
-import task_lint  # noqa: E402
+from prayog.commands import check
+from prayog.rules.gates import task as task_gate
+from prayog.rules.papers import task as task_lint
 
 FIX = ROOT / "tests" / "fixtures" / "build-lane"
 ID = "INIT-SHOP-012"
 REC = f"docs/spec/{ID}/tasks/TSK-W1-01.md"
 J = re.compile(r"```json\n(.*?)\n```", re.S)
 HAPPY = json.loads((FIX / "pr" / "happy.json").read_text(encoding="utf-8"))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 ESCALATION = """
 ## Q1 — The public read returns the note · round 1, 1 of 1
 
@@ -60,7 +59,7 @@ def git(repo: Path, *a: str) -> str:
                           check=True, capture_output=True, text=True).stdout.strip()
 LANE = ROOT / "tests" / "fixtures" / "build-lane"
 SHOP = "INIT-SHOP-012"
-import spec_lint  # noqa: E402
+from prayog.rules.papers import spec as spec_lint
 SPEC = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
 FX_ID = "INIT-FX-030"
 
@@ -241,7 +240,7 @@ class TaskLintTest(Base):
     def test_a_later_task_modifies_a_file_an_earlier_task_creates(self) -> None:
         """A page an earlier task creates may be modified by a later one: spec_lint accepts the manifest
         and task_lint the record, with no task-scope deviation."""
-        import spec_lint
+        from prayog.rules.papers import spec as spec_lint
         self.edit_work_manifest(lambda d: d["work"][0]["tasks"][1]["files"].append(
             {"path": "src/api/suggest.py", "action": "modify"}))
         (self.repo / "src" / "api" / "suggest.py").unlink()  # spec time: TSK-W1-01 has not built it yet
@@ -304,7 +303,7 @@ class PlanTest(Base):
         self.assertIn("branch:  initiative/INIT-SHOP-012-TSK-W1-01", text)
         self.assertIn("base:    feature/INIT-SHOP-012", text)
         self.assertIn("mention: @example-org/shop-api-design", text)
-        self.assertIn("receipt.py spec INIT-SHOP-012", text)
+        self.assertIn("prayog receipt spec INIT-SHOP-012", text)
 
     def test_single_task_bug_takes_the_shortcut(self) -> None:
         self.single_task()
@@ -464,7 +463,7 @@ class TaskGateTest(Base):
         self.assertIn("wrong-base", codes(self.gate(dict(facts, baseRefName="feature/INIT-SHOP-012"), "bug")))
 
     def test_cli_reads_pr_json(self) -> None:
-        r = subprocess.run([sys.executable, str(ROOT / "scripts" / "task_gate.py"), str(self.repo), ID,
+        r = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "gate", "task", str(self.repo), ID,
                             "--pr-json", str(FIX / "pr" / "happy.json")], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("PASS  task gate", r.stdout)
@@ -472,7 +471,7 @@ class TaskGateTest(Base):
 
 class OpenEscalationTest(unittest.TestCase):
     def test_build_task_refuses_an_open_escalation(self) -> None:
-        import task_lint
+        from prayog.rules.papers import task as task_lint
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
         shutil.copytree(ROOT / "tests" / "fixtures" / "build-lane" / "base" / "shop-api", tmp / "shop-api")
@@ -522,7 +521,7 @@ class ShortcutTaskGateTest(unittest.TestCase):
         rec.write_text(J.sub(lambda _: "```json\n" + json.dumps(m, indent=2) + "\n```", text, count=1), encoding="utf-8")
 
     def test_the_shortcut_task_gate_reads_the_record_at_the_facts_head(self) -> None:
-        import task_gate
+        from prayog.rules.gates import task as task_gate
         self.shortcut_bug()
         git(self.repo, "init", "-q"); git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "task")
         facts_head = git(self.repo, "rev-parse", "HEAD")
@@ -538,14 +537,14 @@ class ShortcutTaskGateTest(unittest.TestCase):
         found = task_gate.gate(SHOP, "bug", self.repo, "task")
         self.assertNotIn("missing-task-record", codes(found), found)
         self.assertEqual(found, [])
-        # task_gate.py --ref <facts-head> --pr-json works too (the forge is read from the live clone)
-        out = subprocess.run([sys.executable, str(ROOT / "scripts" / "task_gate.py"), str(self.repo), SHOP, "--kind",
+        # prayog gate task --ref <facts-head> --pr-json works too (the forge is read from the live clone)
+        out = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "gate", "task", str(self.repo), SHOP, "--kind",
                               "bug", "--ref", facts_head, "--pr-json", str(self.tmp / "pr.json")],
                              capture_output=True, text=True)
         self.assertIn("PASS  task gate", out.stdout, out.stdout)
 
     def test_a_stop_when_nobody_may_verify_or_review(self) -> None:
-        import task_gate
+        from prayog.rules.gates import task as task_gate
         pol = self.repo / ".github" / "prayog" / "policy.json"
         doc = json.loads(pol.read_text(encoding="utf-8"))
         doc.update(guarded_paths=[], agents=["build-bot"],

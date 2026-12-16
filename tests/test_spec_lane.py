@@ -17,15 +17,15 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import adr_lint  # noqa: E402
-import ground_lint  # noqa: E402
-import review_lint  # noqa: E402
-import spec_gate  # noqa: E402
-import spec_lint  # noqa: E402
-import tests_lint  # noqa: E402
-import walk_check  # noqa: E402
+from prayog.rules.papers import adr as adr_lint
+from prayog.rules.papers import ground as ground_lint
+from prayog.rules.papers import spec_review as review_lint
+from prayog.rules.gates import spec as spec_gate
+from prayog.rules.papers import spec as spec_lint
+from prayog.rules.papers import tests as tests_lint
+from prayog.commands import walk_check
 
 FIX = ROOT / "tests" / "fixtures" / "spec-lane"
 ID = "INIT-FX-030"
@@ -40,7 +40,7 @@ RUN = {
     "walk_spec": lambda p: [f for c in walk_check.walk("spec", ID, p)["checks"] for f in c["findings"]],
 }
 import subprocess  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
+from prayog import manifest as pm
 SPEC = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
 FX_ID = "INIT-FX-030"
 ASK_BODY = (ROOT / "tests" / "test_ask.py").read_text(encoding="utf-8").split('BODY = """', 1)[1].split('"""', 1)[0]
@@ -90,7 +90,7 @@ def apply(root: Path, edit: dict) -> None:
 
 class SpecLaneTest(unittest.TestCase):
     def test_next_block_follows_the_workflow(self) -> None:
-        import prayog_manifest as pm
+        from prayog import manifest as pm
         review = pm.next_step("review-spec", "pass", ID, others=["fx-web"], notes=["S8 should-fix"])
         self.assertEqual(review[0], f"Next: /commit-workspace → /open-pr → /sign-gate spec (design-decider) "
                                     f"→ /sync-board → /build-task {ID} (software-engineer)")
@@ -107,7 +107,7 @@ class SpecLaneTest(unittest.TestCase):
         self.assertIn("(optional: /sign-gate outline (intent-decider) on a pull request)", outline)
 
     def test_other_repos_are_programme_repos_only(self) -> None:
-        import prayog_manifest as pm
+        from prayog import manifest as pm
         prd = {"ids": {"contracts": [{"id": "CTR-01", "provider": "api", "consumer": "web"},
                                      {"id": "CTR-02", "provider": "OutsideService", "consumer": "api"}]}}
         self.assertEqual(pm.other_repos(prd, "org/api", ["api", "web"]), ["web"])
@@ -200,7 +200,7 @@ class GroundingQuestionTest(unittest.TestCase):
                                                                  "GH_TOKEN", "GITHUB_TOKEN")}
         env.update(GH_CONFIG_DIR=str(log.parents[3] / ".no-gh"), GIT_CONFIG_COUNT="1",
                    GIT_CONFIG_KEY_0="user.name", GIT_CONFIG_VALUE_0="lead-a", **({"AI_AGENT": "claude-code"} if agent else {}))
-        return subprocess.run([sys.executable, str(ROOT / "scripts" / "ask.py"), "record", str(log)],
+        return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ask", "record", str(log)],
                               input=ASK_BODY + f"\n<!-- meta\nraiser: tech-lead\nblocks: true\nround: 1\n{meta}"
                                                   f"answer: A\n-->\n", capture_output=True, text=True, env=env)
 
@@ -223,7 +223,7 @@ class GroundingQuestionTest(unittest.TestCase):
                               "lead-a", "claude-opus-5-5"))
             self.assertIn("- applies-to: 1", text)
             self.assertNotIn("- model:", text)  # the stamp's, not the question's
-            self.assertIn("PASS", subprocess.run([sys.executable, str(ROOT / "scripts" / "questions_lint.py"),
+            self.assertIn("PASS", subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "lint", "questions",
                                                   str(log)], capture_output=True, text=True).stdout)
 
     def test_a_person_stamps_as_themself(self) -> None:

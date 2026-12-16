@@ -58,11 +58,11 @@ def chore_closeout() -> str:
             + json.dumps(m, indent=2) + "\n```\n")
 
 
-def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.py") -> subprocess.CompletedProcess:
+def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, command: str = "attest") -> subprocess.CompletedProcess:
     """Run a script with a fake `gh` on PATH that prints `pr` as JSON (or fails with rc)."""
     bin_dir = tmp / "fake-bin"
     bin_dir.mkdir(exist_ok=True)
-    # attest.py reads the pull request through GraphQL: the same facts in the API's shape
+    # prayog attest reads the pull request through GraphQL: the same facts in the API's shape
     user = lambda a: {"user": {"login": (a or {}).get("login", "")}}  # noqa: E731
     gql = {"headRefOid": pr.get("headRefOid"), "isDraft": pr.get("isDraft"), "author": pr.get("author"),
            "commits": {"nodes": [{"commit": {"oid": c.get("oid"), "parents": {"totalCount": c.get("parents", 1)},
@@ -76,7 +76,7 @@ def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.
     gh.write_text(f"#!/bin/sh\n{GH_TEAMS_SH}[ {rc} -eq 0 ] || exit {rc}\ncat '{bin_dir / 'pr.json'}'\n")
     gh.chmod(0o755)
     env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
-    return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], capture_output=True, text=True,
+    return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), command, *args], capture_output=True, text=True,
                           env=env)
 
 

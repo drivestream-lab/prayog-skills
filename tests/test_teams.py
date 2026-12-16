@@ -1,4 +1,4 @@
-"""The skills' scripts read who is in a team live, through gh, and refuse when they cannot (teams.py)."""
+"""The skills' scripts read who is in a team live, through gh, and refuse when they cannot (prayog/facts/teams.py)."""
 
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import attest  # noqa: E402
-import teams  # noqa: E402
+from prayog.commands import attest
+from prayog.facts import teams
 
 
 def _gh(tmp: Path, monkeypatch, body: str) -> None:

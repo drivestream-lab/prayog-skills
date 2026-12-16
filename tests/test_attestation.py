@@ -11,9 +11,9 @@ import tempfile
 import unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import attest  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog.commands import attest
+from prayog import manifest as pm
 FX = ROOT / "tests" / "fixtures"
 GQL = FX / "forge" / "integrate-pr-github-merges.json"
 ID = "INIT-SHOP-012"
@@ -27,9 +27,8 @@ def git(repo: Path, *a: str) -> str:
 def nodes() -> list[dict]:
     return [n["commit"] for n in json.loads(GQL.read_text())["data"]["repository"]["pullRequest"]["commits"]["nodes"]]
 sys.path.insert(0, str(ROOT / "tests"))
-import check  # noqa: E402
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import task_gate  # noqa: E402
+from prayog.commands import check
+from prayog.rules.gates import task as task_gate
 from support import GH_TEAMS_PY, GH_TEAMS_SH, codes  # noqa: E402
 LANE = ROOT / "tests" / "fixtures" / "build-lane"
 SHOP = "INIT-SHOP-012"
@@ -46,13 +45,13 @@ def fake_gh(tmp: Path, script: str) -> dict:
     gh.write_text(f"#!{sys.executable}\n{GH_TEAMS_PY}import json, sys\nargs = sys.argv[1:]\n{script}\n", encoding="utf-8")
     gh.chmod(0o755)
     return {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
-def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.py") -> subprocess.CompletedProcess:
+def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, command: str = "attest") -> subprocess.CompletedProcess:
     """Run a script with a fake `gh` on PATH that prints `pr` as JSON (or fails with rc)."""
     import json
     import os
     bin_dir = tmp / "fake-bin"
     bin_dir.mkdir(exist_ok=True)
-    # attest.py reads the pull request through GraphQL: the same facts in the API's shape
+    # prayog attest reads the pull request through GraphQL: the same facts in the API's shape
     user = lambda a: {"user": {"login": (a or {}).get("login", "")}}  # noqa: E731
     gql = {"headRefOid": pr.get("headRefOid"), "isDraft": pr.get("isDraft"), "author": pr.get("author"),
            "commits": {"nodes": [{"commit": {"oid": c.get("oid"), "parents": {"totalCount": c.get("parents", 1)},
@@ -66,7 +65,7 @@ def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.
     gh.write_text(f"#!/bin/sh\n{GH_TEAMS_SH}[ {rc} -eq 0 ] || exit {rc}\ncat '{bin_dir / 'pr.json'}'\n")
     gh.chmod(0o755)
     env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
-    return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], capture_output=True, text=True,
+    return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), command, *args], capture_output=True, text=True,
                           env=env)
 
 
@@ -134,7 +133,7 @@ class IntegrateSignTest(unittest.TestCase):
         self.env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
 
     def sign(self, signer: str, actor_type: str, *extra: str) -> subprocess.CompletedProcess:
-        return subprocess.run([sys.executable, str(ROOT / "scripts" / "attest.py"), "integrate", ID, "--pr", "28",
+        return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "attest", "integrate", ID, "--pr", "28",
                                "--facts-ref", self.facts, "--signer", signer, "--actor-type", actor_type,
                                "--repo", str(self.repo), "--upstream", f"acme/shop-api#7@{self.facts}", *extra],
                               capture_output=True, text=True, env=self.env)
@@ -247,7 +246,7 @@ class AttestationDigestAlgorithmTest(unittest.TestCase):
 
     def test_an_attestation_names_its_digest_algorithm(self) -> None:
         """every attestation names sha256, whatever skill-version wrote it."""
-        import receipt
+        from prayog.commands import receipt
         self.assertIn("lacks digest-algorithm", receipt.digest_problem(self.att("3.0.0-rc.8"), "release", ROOT))
         self.assertIn("lacks digest-algorithm", receipt.digest_problem(self.att("3.0.0-rc.9"), "release", ROOT))
         self.assertIn("is not sha256", receipt.digest_problem(self.att("3.0.0-rc.8", **{"digest-algorithm": "md5"}),
@@ -302,13 +301,13 @@ class MergeAuthorsTest(unittest.TestCase):
         repo = self.tmp / "fx-api"
         shutil.copytree(ROOT / "tests" / "fixtures" / "spec-lane" / "base" / "fx-api", repo)
         (repo / ".github" / "prayog").mkdir(parents=True)
-        (repo / ".github" / "prayog" / "policy.json").write_text(  # attest.py reads the spec signers here
+        (repo / ".github" / "prayog" / "policy.json").write_text(  # prayog attest reads the spec signers here
             '{"org": "fx-org", "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider"], "attesters": []}}}')
         git(repo, "init", "-q")
         git(repo, "remote", "add", "origin", "https://github.com/acme/fx-api.git")
         git(repo, "add", "-A"); git(repo, "commit", "-qm", "facts")
         facts = git(repo, "rev-parse", "HEAD")
-        for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # attest.py signs after the drop
+        for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # prayog attest signs after the drop
             git(repo, "rm", "-rq", d)
         git(repo, "commit", "-qm", "drop")
         head = git(repo, "rev-parse", "HEAD")
@@ -371,7 +370,7 @@ class AttestTest(unittest.TestCase):
             repo = tmp / "fx-api"
             shutil.copytree(FX / "spec-lane" / "base" / "fx-api", repo)
             (repo / ".github" / "prayog").mkdir(parents=True)
-            (repo / ".github" / "prayog" / "policy.json").write_text(  # attest.py reads the spec signers here
+            (repo / ".github" / "prayog" / "policy.json").write_text(  # prayog attest reads the spec signers here
                 '{"org": "fx-org", "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider", "builder", "merger"], '
                 '"attesters": []}}}')
             g = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
@@ -379,7 +378,7 @@ class AttestTest(unittest.TestCase):
             g("remote", "add", "origin", "https://github.com/acme/fx-api.git")
             g("add", "-A"); g("commit", "-qm", "facts")
             facts = g("rev-parse", "HEAD")
-            for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # attest.py signs after the drop
+            for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # prayog attest signs after the drop
                 g("rm", "-rq", d)
             g("commit", "-q", "-m", "drop")
             head = g("rev-parse", "HEAD")

@@ -5,19 +5,20 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import prayog_manifest as pm  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog import manifest as pm
 
 ID = "INIT-TST-001"
 import subprocess  # noqa: E402
 import tempfile  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 FIX = ROOT / "tests" / "fixtures"
 def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, *args], capture_output=True, text=True, cwd=cwd)
+    return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), *args], capture_output=True, text=True,
+                          cwd=cwd)
 from unittest import mock  # noqa: E402
-import ground_lint  # noqa: E402
+from prayog.rules.papers import ground as ground_lint
 PRD = ROOT / "tests" / "fixtures" / "board" / "shop-meta" / "docs" / "prd" / "INIT-SHOP-012.md"
 SPEC = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
 FX_ID = "INIT-FX-030"
@@ -48,7 +49,7 @@ class Handoff(unittest.TestCase):
 
 class HandoffAndIncludableTest(unittest.TestCase):
     def test_validators_print_where_the_handoff_is(self) -> None:
-        out = run(str(ROOT / "scripts" / "prd_lint.py"), str(FIX / "promote/good-follow/docs/prd/INIT-FX-010.md")).stdout
+        out = run("lint", "prd", str(FIX / "promote/good-follow/docs/prd/INIT-FX-010.md")).stdout
         self.assertIn("Handoff: ", out)
         self.assertIn("(manifest; prd)", out)
         self.assertEqual(pm.handoff_artifact("write-prd", "pass"), "prd-candidate")

@@ -73,5 +73,5 @@ Commits the workspace papers a step produced
    (`forge.action` or `forge.commit_workspace`); the programme continues on
    that step's outcome.
 3. End with the item's next steps, now that the papers are committed: run
-   `python3 prayog-skills/scripts/frontier.py {id}` and copy its lines verbatim
+   `python3 prayog-skills/bin/prayog frontier {id}` and copy its lines verbatim
    (`prayog-skills/references/next-step.md`). Never summarise them in prose.

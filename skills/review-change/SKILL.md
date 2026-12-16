@@ -36,7 +36,7 @@ Anyone may review — a person or an agent. This skill never refuses because of 
 refuses only what the contract refuses: an identity that is an author of the
 task pull request (the opener or any commit author, `independence.reviewer:
 not-an-author`) does not review it (`not-independent`). Then run
-`python3 prayog-skills/scripts/task_gate.py . {id} --pr <n>`: when it prints
+`python3 prayog-skills/bin/prayog gate task . {id} --pr <n>`: when it prints
 `no-eligible-reviewer` or `no-eligible-verifier`, nobody who may review or
 verify remains, so post a stop (§ Stop, `prayog-skills/references/stop.md`)
 whose comment names who may act, as the finding prints it (a person who is
@@ -70,7 +70,7 @@ Follow these steps in order. They are not advice.
    branch" button, does not). If you are one of them,
    refuse `not-independent` (§ Roles are hats).
 4. **Receipt.** When the spec gate is on the item's kind path, run
-   `python3 prayog-skills/scripts/receipt.py spec {id}`. A refusal is a stop
+   `python3 prayog-skills/bin/prayog receipt spec {id}`. A refusal is a stop
    (§ Stop).
 5. **Load only the task's context:** the task record
    `docs/spec/{id}/tasks/{task}.md` on the pull request's head; the task's
@@ -153,7 +153,7 @@ after the review makes it stale: review the new head again.
 **Keep the block in the repo too.** Write the same block as the manifest of
 `docs/spec/{id}/reviews/{task}.md` on the task branch (`## manifest`, one
 json block, with `handoff: {stage: review-change, outcome}`), commit it, and
-run `check.py review-change {id} --task {task}`. The comment is the review on
+run `prayog check review-change {id} --task {task}`. The comment is the review on
 the pull request; the file is the outcome the item's progress reads — a review
 with blocking findings sends the task back.
 
@@ -166,7 +166,7 @@ pull request while `verify_independent` is on. The policy evaluator removes
 the label on every push, so a fix after review needs a new verify. The task
 ticket shows who verified (human or agent) and when, from the label event
 (`/sync-board`). The repo's task gate level decides whether the label and an
-approval are needed (`task_gates`); `task_gate.py` checks both.
+approval are needed (`task_gates`); `prayog gate task` checks both.
 
 ## Stop
 
@@ -189,7 +189,7 @@ transcripts, or the builder's reasoning (`borrowed-answer`).
 ## End of run
 
 Follow `prayog-skills/references/next-step.md` § End: one line saying what this
-run produced, then what `check.py review-change {id} --task {task}` printed,
+run produced, then what `prayog check review-change {id} --task {task}` printed,
 verbatim — its next steps says what the task gate level needs on `pass`, and
 sends the task back on `findings`.
 

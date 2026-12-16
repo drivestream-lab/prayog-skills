@@ -49,7 +49,7 @@ the kind upper-cased.
 
 1. Propose the id from the format. Run it in the repo that holds the intake
    issue (or pass `--policy DIR`):
-   `python3 prayog-skills/scripts/item_ids.py propose --kind {kind} --repo {repo} --issue {n} --existing-text -`
+   `python3 prayog-skills/bin/prayog ids propose --kind {kind} --repo {repo} --issue {n} --existing-text -`
    with the ids already in use across the whole programme on stdin, so
    `{nnn}` is the next free number programme-wide (contract
    `item_id.nnn_sources`): the intake issue bodies of every programme repo
@@ -72,8 +72,8 @@ the kind upper-cased.
    (`tool-in-question-turn`). An agent running without a person takes the
    proposed id.
 3. Check the chosen id before you write the marker:
-   `python3 prayog-skills/scripts/item_ids.py check {id} --kind {kind} --repo {repo} --issue {n}`. A refusal
-   names the format and an example (an id of another repo or issue is refused too); pick an id inside it. The gates (`check.py`, `walk_check.py`)
+   `python3 prayog-skills/bin/prayog ids check {id} --kind {kind} --repo {repo} --issue {n}`. A refusal
+   names the format and an example (an id of another repo or issue is refused too); pick an id inside it. The gates (`prayog check`, `prayog walk`)
    refuse an id outside its kind's format the same way.
 
 ## Outputs
@@ -96,7 +96,7 @@ When `git remote` in the repo that holds the item is empty, there is no intake i
 never advise provisioning one. Write the **local intake** instead (contract `intake-local`,
 `docs/intake/{id}.md` in that repo): the stamp (§ Stamp) as its frontmatter; `## issue` with `**Title:**`,
 `**Labels:**` (`kind/{kind}`, `attr/{attr}`), the ask as the body, and the board marker; `## triage` with the
-kind, attributes and id and why. Validate it with `python3 prayog-skills/scripts/intake_lint.py
+kind, attributes and id and why. Validate it with `python3 prayog-skills/bin/prayog lint intake
 docs/intake/{id}.md` and fix every finding. The ids in use (`{nnn}`) are read from every programme repo's
 `docs/intake/*.md` markers and local branch names; a daily kind's `{issue}` is the next free number among that
 repo's local intakes. Report "recorded locally". `/commit-workspace` commits it; `/sync-board` has no board.
@@ -139,18 +139,18 @@ stamp comment on the intake issue).
 |---|---|
 | contract-version | 3 |
 | skill | triage-item |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the recorded kind |
 | repo | the repo that holds this item |
 | role | product-manager on **initiative** (meta). **tech-lead** on daily
 kinds in a service repo (enhancement, bug, chore, spike, …) |
 | lane | ops (from `delivery-contract.yaml` lanes) |
 | act | triage |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

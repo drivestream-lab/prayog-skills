@@ -1,5 +1,5 @@
 """Item id formats per kind (contract item_id.formats, governance item_ids): render, validate, the
-item_ids.py CLI triage-item runs, and the gates' refusal of an id outside its kind's format."""
+prayog ids CLI triage-item runs, and the gates' refusal of an id outside its kind's format."""
 
 from __future__ import annotations
 
@@ -12,22 +12,20 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import prayog_manifest as pm  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog import manifest as pm
 
-CLI = str(ROOT / "scripts" / "item_ids.py")
-CHECK = str(ROOT / "scripts" / "check.py")
+PRAYOG = str(ROOT / "bin" / "prayog")
 FX_API = ROOT / "tests" / "fixtures" / "spec-lane" / "base" / "fx-api"
 
 IDS = {"item_ids": pm.id_formats({}), "programme_code": "SHOP",
        "repo_codes": {"shop-meta": "META", "shop-api": "API", "shop-web": "WEB"}}
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from support import git  # noqa: E402
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
 def cli(*args: str, stdin: str = "") -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, CLI, *args], capture_output=True, text=True, input=stdin)
+    return subprocess.run([sys.executable, PRAYOG, "ids", *args], capture_output=True, text=True, input=stdin)
 
 
 class RenderTest(unittest.TestCase):
@@ -118,7 +116,7 @@ class CliTest(unittest.TestCase):
 
 
 class GateTest(unittest.TestCase):
-    """check.py refuses an id outside its kind's format once policy.json carries the formats."""
+    """prayog check refuses an id outside its kind's format once policy.json carries the formats."""
 
     def gate(self, code: str) -> dict:
         with tempfile.TemporaryDirectory() as d:
@@ -128,7 +126,7 @@ class GateTest(unittest.TestCase):
             p.parent.mkdir(parents=True, exist_ok=True)
             data = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
             p.write_text(json.dumps(data | IDS | {"programme_code": code}), encoding="utf-8")
-            r = subprocess.run([sys.executable, CHECK, "spec", "INIT-FX-030", "--repo", str(repo), "--json"],
+            r = subprocess.run([sys.executable, PRAYOG, "check", "spec", "INIT-FX-030", "--repo", str(repo), "--json"],
                                capture_output=True, text=True)
             return json.loads(r.stdout)
 
@@ -162,7 +160,7 @@ class ItemIdBindingTest(unittest.TestCase):
         pol.write_text(json.dumps(self.IDS), encoding="utf-8")
         git(tmp, "init", "-q")
         git(tmp, "remote", "add", "origin", "git@github.com:example-org/shop-api.git")
-        cli = lambda *a: subprocess.run([sys.executable, str(ROOT / "scripts" / "item_ids.py"), *a, "--policy", str(tmp)],  # noqa: E731
+        cli = lambda *a: subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ids", *a, "--policy", str(tmp)],  # noqa: E731
                                         capture_output=True, text=True)
         self.assertEqual(cli("check", "BUG-API-48", "--kind", "bug", "--issue", "48").returncode, 0)
         out = cli("check", "BUG-WEB-48", "--kind", "bug", "--issue", "48")
@@ -170,7 +168,7 @@ class ItemIdBindingTest(unittest.TestCase):
         self.assertIn("e.g. BUG-API-48", out.stdout)
 
     def test_an_abandoned_pull_request_head_counts(self) -> None:
-        import item_ids
+        from prayog.commands import item_ids
         self.assertIn("pr-heads", pm.contract()["item_id"]["nnn_sources"])
         seen = "enhancement/ENH-SHOP-002-TSK-W1-01\n"  # a closed, unmerged pull request's head (branch deleted)
         self.assertEqual(pm.render_item_id("enhancement", self.IDS,

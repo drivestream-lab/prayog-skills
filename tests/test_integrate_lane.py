@@ -17,17 +17,17 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import check  # noqa: E402
-import closeout_lint  # noqa: E402
-import integrate_gate  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
-import questions_lint  # noqa: E402
-import receipt  # noqa: E402
-import walk_check  # noqa: E402
-import wave_gate  # noqa: E402
+from prayog.commands import check
+from prayog.rules.papers import closeout as closeout_lint
+from prayog.rules.gates import integrate as integrate_gate
+from prayog import manifest as pm
+from prayog.rules.papers import questions as questions_lint
+from prayog.commands import receipt
+from prayog.commands import walk_check
+from prayog.rules.gates import wave as wave_gate
 from support import fake_gh_run  # noqa: E402
 
 FX = ROOT / "tests" / "fixtures"
@@ -312,8 +312,8 @@ class GateTest(unittest.TestCase):
         self.assertIn("the walk is the gate alone", w["checks"][-1]["findings"][0])
 
     def test_fold_acceptance_cli_reads_the_json_area(self) -> None:
-        """fold_acceptance.py ID folds into the work-manifest's area (a JSON manifest), not core."""
-        import fold_acceptance
+        """prayog fold ID folds into the work-manifest's area (a JSON manifest), not core."""
+        from prayog.commands import fold_acceptance
         repo = self.fx.repo
         (repo / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
         git(repo, "init", "-q"); git(repo, "add", "-A")
@@ -324,7 +324,7 @@ class GateTest(unittest.TestCase):
         (acc / "__pycache__" / "test_suggest.pyc").write_bytes(b"ignored")
         (acc / "scratch.txt").write_text("untracked", encoding="utf-8")
         self.assertEqual(fold_acceptance.area_from_manifest(repo / "docs" / "spec" / ID / "manifest.yaml"), "search")
-        out = subprocess.run([sys.executable, str(ROOT / "scripts" / "fold_acceptance.py"), ID, "--repo", str(repo)],
+        out = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "fold", ID, "--repo", str(repo)],
                              capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("folded 1 tracked file(s) into tests/acceptance/search/", out.stdout)
@@ -338,7 +338,7 @@ class GateTest(unittest.TestCase):
         self.assertFalse((repo / "tests" / "acceptance" / ID).exists())
         self.assertFalse((repo / "docs" / "spec" / ID).exists())
         # the manifest is gone now: no area, and no silent core
-        out = subprocess.run([sys.executable, str(ROOT / "scripts" / "fold_acceptance.py"), ID, "--repo", str(repo)],
+        out = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "fold", ID, "--repo", str(repo)],
                              capture_output=True, text=True)
         self.assertEqual(out.returncode, 1)
         self.assertIn("pass --area", out.stdout)
@@ -365,7 +365,7 @@ class GateTest(unittest.TestCase):
 
     def test_mistaken_human_merge_then_the_repair_path(self) -> None:
         """A person merged feature → develop without the integrate sign (admin bypass): the receipt is
-        missing and names the repair; the repair pull request is signed with attest.py and the receipt holds."""
+        missing and names the repair; the repair pull request is signed with prayog attest and the receipt holds."""
         repo = self.fx.repo
         git(repo, "init", "-q", "-b", "develop")
         git(repo, "config", "user.email", "t@t"); git(repo, "config", "user.name", "t")
@@ -481,7 +481,7 @@ answered-by: {by}
             log.parent.mkdir(parents=True)
             log.write_text("---\nlane: build\n---\n\n# Task record\n", encoding="utf-8")
             for by, rc in (("policy", 1), ("acting", 1), ("owner", 0)):
-                r = subprocess.run([sys.executable, str(ROOT / "scripts" / "ask.py"), "record", str(log)],
+                r = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ask", "record", str(log)],
                                    input=body.format(by=by), capture_output=True, text=True)
                 self.assertEqual(r.returncode, rc, (by, r.stdout))
                 if rc:
@@ -496,7 +496,7 @@ if __name__ == "__main__":
 class WaveReviewTest(unittest.TestCase):
     """review-wave: every claimed requirement is judged against the test that proves it."""
     def test_an_unevidenced_claim_needs_findings(self) -> None:
-        import wave_review_lint
+        from prayog.rules.papers import wave_review as wave_review_lint
         fx = Fixture("feature")
         try:
             p = fx.path(ID, "closeout/reviews/W1.md")

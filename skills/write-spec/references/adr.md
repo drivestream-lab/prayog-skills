@@ -126,5 +126,5 @@ Chosen option: "<option 1>", because <rationale tied to the drivers>.
 4. An ADR never decides what a user sees. It cites REQ / CTR ids and does not
    restate or change their behaviour; a decision that needs new user-visible
    behaviour goes back to the PM (`review_action: back-to-pm`).
-5. `adr_lint.py` checks the structure; whether the trade-off is real is the
+5. `prayog lint adr` checks the structure; whether the trade-off is real is the
    judge's row (`/review-spec` S4).

@@ -2,7 +2,7 @@
 
 Corner cases (tests/fixtures/receipts/cases.json): merged without a gate, edited after a gate, an admin
 bypass (merged at a head the attestation does not sign), and papers left on the tree. The attestation is
-the one attest.py prints for the spec package; receipt.py reads it and the merged pull request offline.
+the one prayog attest prints for the spec package; prayog receipt reads it and the merged pull request offline.
 """
 from __future__ import annotations
 
@@ -16,11 +16,11 @@ from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import check  # noqa: E402
-import receipt  # noqa: E402
+from prayog.commands import check
+from prayog.commands import receipt
 from support import GH_TEAMS_PY, fake_gh_run  # noqa: E402
 
 FX = ROOT / "tests" / "fixtures"
@@ -32,13 +32,13 @@ POLICY = {"org": "fx-org", "independent": True, "agents": ["agent-bot"],
           "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider", "agent-bot", "builder"],
                              "attesters": ["agent-bot"]},
                     "harness": {"deciders": ["keeper"]}}}
-import prayog_manifest as pm  # noqa: E402
+from prayog import manifest as pm
 from test_integrate_lane import Fixture  # noqa: E402
-def run(script: str, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], capture_output=True, text=True)
+def run(command: str, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), command, *args], capture_output=True, text=True)
 import os  # noqa: E402
 import re  # noqa: E402
-import attest  # noqa: E402
+from prayog.commands import attest
 import test_receipts  # noqa: E402
 SHOP_ITEM = "INIT-SHOP-012"
 def selections(query: str) -> dict:
@@ -112,7 +112,7 @@ class ReceiptTest(unittest.TestCase):
         drops = check.check("spec", ID, repo)["drop"]
         for d in drops:
             git(repo, "rm", "-rq", d)
-        git(repo, "commit", "-qm", "drop")  # attest.py signs only once the drop is committed
+        git(repo, "commit", "-qm", "drop")  # prayog attest signs only once the drop is committed
         head = git(repo, "rev-parse", "HEAD")
         pr = {"headRefOid": head, "isDraft": False, "author": {"login": "builder"}, "commits": []}
         out = fake_gh_run(tmp, pr, 0, "spec", ID, "--pr", "9", "--facts-ref", facts, "--signer", "decider",
@@ -135,7 +135,7 @@ class ReceiptTest(unittest.TestCase):
                 (Path(d) / "pr.json").write_text(json.dumps({
                     "number": 9, "headRefOid": merged, "state": "MERGED", "author": {"login": "builder"},
                     "commits": [{"authors": [{"login": "builder"}]}], "reviews": posts, "comments": []}))
-                r = subprocess.run([sys.executable, str(ROOT / "scripts" / "receipt.py"), "spec", ID, "--repo", str(repo),
+                r = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "receipt", "spec", ID, "--repo", str(repo),
                                     "--pr-json", str(Path(d) / "pr.json")], capture_output=True, text=True)
                 if case["expect"] is None:
                     self.assertEqual(r.returncode, 0, r.stdout)
@@ -309,7 +309,7 @@ class WaveReceiptNaTest(unittest.TestCase):
         for setting in ("none", "label"):
             with self.subTest(wave_signoff=setting):
                 self.fx.policy(wave_signoff=setting)
-                out = run("receipt.py", "wave", SHOP_ITEM, "--repo", str(self.fx.repo))
+                out = run("receipt", "wave", SHOP_ITEM, "--repo", str(self.fx.repo))
                 self.assertEqual(out.returncode, 0, out.stdout)
                 self.assertIn(f"N/A   wave receipt for {SHOP_ITEM}: no wave gate (wave_signoff {setting})", out.stdout)
                 self.assertNotIn("missing-receipt", out.stdout)
@@ -320,7 +320,7 @@ class WaveReceiptNaTest(unittest.TestCase):
         pr = self.fx.tmp / "pr.json"
         pr.write_text(json.dumps({"number": 4, "headRefOid": "a" * 40, "headRefName": f"initiative/{SHOP_ITEM}-W1",
                                   "author": {"login": "builder"}, "commits": [], "reviews": [], "comments": []}))
-        out = run("receipt.py", "wave", SHOP_ITEM, "--repo", str(self.fx.repo), "--pr-json", str(pr))
+        out = run("receipt", "wave", SHOP_ITEM, "--repo", str(self.fx.repo), "--pr-json", str(pr))
         self.assertEqual(out.returncode, 1, out.stdout)
         self.assertIn("REFUSE  missing-receipt:", out.stdout)
 
@@ -371,7 +371,7 @@ class ReceiptQueryTest(unittest.TestCase):
                 bad = receipt.VIEW_Q.replace("signature{isValid wasSignedByGitHub}}}}", "signature{isValid wasSignedByGitHub}}}}}")
                 with mock.patch.object(receipt, "VIEW_Q", bad), self.assertRaises(receipt.GraphQLError):
                     receipt.view(repo, 28)
-                out = subprocess.run([sys.executable, str(ROOT / "scripts" / "receipt.py"), "spec", SHOP_ITEM,
+                out = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "receipt", "spec", SHOP_ITEM,
                                       "--repo", str(repo), "--kind", "initiative", "--pr", "28"],
                                      capture_output=True, text=True, env=os.environ | env)
                 self.assertNotIn("graphql-error", out.stdout)

@@ -1,4 +1,4 @@
-"""board_plan.py (schema v2) decides every ticket from the lock's board block, the artifacts and forge facts."""
+"""prayog board-plan (schema v2) decides every ticket from the lock's board block, the artifacts and forge facts."""
 
 from __future__ import annotations
 
@@ -13,10 +13,10 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import board_plan  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
+from prayog.commands import board_plan
+from prayog import manifest as pm
 
 FX = ROOT / "tests" / "fixtures" / "board"
 PRD = FX / "shop-meta" / "docs" / "prd" / "INIT-SHOP-012.md"
@@ -30,8 +30,8 @@ STOP = {"item": "INIT-SHOP-012", "step": "task", "finding": "unverified-task: TS
 import subprocess  # noqa: E402
 FIX = ROOT / "tests" / "fixtures"
 def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, *args], capture_output=True, text=True, cwd=cwd)
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+    return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), *args], capture_output=True, text=True,
+                          cwd=cwd)
 
 
 def facts(name: str) -> dict:
@@ -269,7 +269,7 @@ class GenericTicketTypesTest(unittest.TestCase):
         self.assertEqual(out["tickets"][3]["parent"], "BUG-API-31/shop-api/TSK-W1-01")
 
     def test_the_script_names_no_ticket_type(self) -> None:
-        code = (ROOT / "scripts" / "board_plan.py").read_text(encoding="utf-8").split('"""', 2)[2]
+        code = (ROOT / "prayog" / "commands" / "board_plan.py").read_text(encoding="utf-8").split('"""', 2)[2]
         # record fields read with .get() (a stop's `item`, a manifest's `initiative`) are not ticket types
         self.assertEqual(re.findall(r"""(?<!get\()["'](?:item|wave|task|initiative)["']""", code), [])
 
@@ -277,7 +277,7 @@ class GenericTicketTypesTest(unittest.TestCase):
 class BoardPlanInterfaceTest(unittest.TestCase):
     def test_versioned_shape(self) -> None:
         board = FIX / "board"
-        out = run(str(ROOT / "scripts" / "board_plan.py"), "--id", "INIT-SHOP-012", "--kind", "initiative",
+        out = run("board-plan", "--id", "INIT-SHOP-012", "--kind", "initiative",
                   "--intake", "org/shop-meta", "--facts", str(board / "INIT-SHOP-012.facts.json"),
                   "--prd", str(board / "shop-meta/docs/prd/INIT-SHOP-012.md"),
                   "--manifest", str(board / "shop-api/docs/spec/INIT-SHOP-012/manifest.yaml"), "--repo", "org/shop-api",
@@ -293,7 +293,7 @@ class BoardPlanInterfaceTest(unittest.TestCase):
 
 class BoardAndIdsTest(unittest.TestCase):
     def test_a_bug_item_ticket_is_in_the_service_repo_that_holds_its_intake(self) -> None:
-        import board_plan
+        from prayog.commands import board_plan
         board = ROOT / "tests" / "fixtures" / "board"
         facts = json.loads((board / "BUG-API-31.facts.json").read_text(encoding="utf-8"))
         out, errs = board_plan.plan("BUG-API-31", "bug", "org/shop-api", facts, None,
@@ -314,7 +314,7 @@ class BoardAndIdsTest(unittest.TestCase):
         self.assertIn("repos.order-desk-api.code (recommended: API", str(e.exception))
 
     def test_nnn_is_counted_programme_wide(self) -> None:
-        import item_ids
+        from prayog.commands import item_ids
         self.assertEqual((pm.contract()["item_id"]["nnn_scope"], pm.contract()["item_id"]["nnn_sources"]),
                          ("programme", ["intake-markers", "branches", "pr-heads", "merge-subjects"]))
         ids = {"programme_code": "OD", "repo_codes": {"order-desk-meta": "META", "order-desk-api": "API"}}

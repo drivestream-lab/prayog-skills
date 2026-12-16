@@ -66,8 +66,8 @@ artifact-path. Use the contract's worked folder example as the shared test.
 records the approved PRD in the meta repo that way. When the kind's path has
 no prd gate, the spec grounded on the triaged intake issue instead
 (`gates.spec.upstream_else: intake`), recorded as `{repo, issue}`
-(`attest.py --upstream owner/name#ISSUE`, the grounding's `intake_source`;
-`check.py spec` prints it). Empty list when the gate has no upstream.
+(`prayog attest --upstream owner/name#ISSUE`, the grounding's `intake_source`;
+`prayog check spec` prints it). Empty list when the gate has no upstream.
 
 A gate that signs artifacts (`gates.<gate>.signs` not empty: outline, prd,
 spec, wave, integrate, spike-record) needs this attestation: `policy-gate`
@@ -75,12 +75,12 @@ verifies its digests at `facts-head` (`digest-algorithm`, the paths in
 `artifact-paths`) and the receipt reads it. A gate that signs nothing
 (`signs: []`: release, rollout, closure, harness) needs no attestation: a
 decider's approval on the head, by someone who is not an author, is its sign
-and its receipt (`receipt.py` accepts it).
+and its receipt (`prayog receipt` accepts it).
 
 The attestation on the pull request is the record; there is no second copy
 elsewhere. A person who signs by approving uses the Approve review body; an
 agent identity (an App or a machine user) that cannot approve posts it as a
-pull-request comment. `check-stale` and `receipt.py` parse this same block.
+pull-request comment. `check-stale` and `prayog receipt` parse this same block.
 
 ### Example (spec gate)
 
@@ -125,17 +125,17 @@ Refuse a document missing a required section, **naming the gap**:
 - outline: problem, users, outcome, out-of-scope, success-measure, job,
   actors, non-goals
 - prd: intent, requirements, journeys, constraints, open-questions, job,
-  actors, non-goals. In the meta repo run `python3 prayog-skills/scripts/check.py prd {id}` and refuse
+  actors, non-goals. In the meta repo run `python3 prayog-skills/bin/prayog check prd {id}` and refuse
   on every finding. It runs the gate's validator from the workflow
-  (`prd_gate.py`: the live PRD under `--gate prd`, so `assumption-open-at-gate`;
+  (`prayog gate prd`: the live PRD under `--gate prd`, so `assumption-open-at-gate`;
   the readiness report, `promote-without-readiness`, `unred-teamed-prd`;
   `questions.md`, `unanswered-blocking-question`; the other live PRDs,
   `cites-superseded-prd`; `unpromoted-prd` when the live PRD is missing) and
-  the walk record (`readiness_lint --post-promote`: rows, red team, the PM's
+  the walk record (`prayog lint readiness --post-promote`: rows, red team, the PM's
   promote decision, answers folded into the live PRD), and prints the drop
   paths and accepted risks. Show the signer the result.
-- spec: in the service repo run `python3 prayog-skills/scripts/check.py spec {id}` and refuse on every
-  finding. It runs `spec_gate.py` (`spec_lint`, `tests_lint`, `review_lint`;
+- spec: in the service repo run `python3 prayog-skills/bin/prayog check spec {id}` and refuse on every
+  finding. It runs `prayog gate spec` (`prayog lint spec`, `prayog lint tests`, `prayog lint spec-review`;
   `review-not-pass`, `adr-not-accepted`, `unanswered-blocking-question`,
   `missing-artifact`, and `stale-prd` when a meta clone is beside the repo)
   and the spec walk record. The PRD checks apply only when the prd gate is on
@@ -147,19 +147,19 @@ Refuse a document missing a required section, **naming the gap**:
   the grounding's `prd_source`), and refuse `stale-prd` if they differ.
 
 - wave (only when the repo's `wave_signoff` is `gate`): in the service repo
-  run `python3 prayog-skills/scripts/check.py wave {id}` on the closeout pull
-  request and refuse on every finding. It runs the walk (`closeout_lint` on
+  run `python3 prayog-skills/bin/prayog check wave {id}` on the closeout pull
+  request and refuse on every finding. It runs the walk (`prayog lint closeout` on
   the wave's closeout: `untraced-req`, `unmerged-task`, `unverified-task`,
-  `open-escalation`, …) and `wave_gate.py` (`missing-closeout` for an earlier
+  `open-escalation`, …) and `prayog gate wave` (`missing-closeout` for an earlier
   wave, `shortcut-closeout`, `wave-signoff-not-gate`, `undropped-papers`).
   With `wave_signoff: label` the wave closes on `wave/accepted` on the wave
   ticket (the accept act), with `none` on the required checks: nothing to sign.
-- integrate: in the service repo run `python3 prayog-skills/scripts/check.py integrate {id}`
+- integrate: in the service repo run `python3 prayog-skills/bin/prayog check integrate {id}`
   on the integrate pull request (the integrate branch `{kind}/{id}-integrate`,
   cut from the tip of `feature/{id}`, → the integration branch; on a shortcut,
-  the task pull request, whose task gate `task_gate.py` still checks after the
+  the task pull request, whose task gate `prayog gate task` still checks after the
   drop: it reads the task record at the facts-head) and refuse on every finding. It runs
-  `integrate_gate.py`: the branch checks (`feature-head`: the pull request is
+  `prayog gate integrate`: the branch checks (`feature-head`: the pull request is
   from `feature/{id}` itself, which never merges into the integration branch;
   `integrate-behind`: the integrate branch must contain the integration branch
   — merge it into the integrate branch and re-run; `feature-not-contained`:
@@ -170,10 +170,10 @@ Refuse a document missing a required section, **naming the gap**:
   The drop and any merge of the integration branch are commits on the
   integrate branch, by its opener or its agent (never the signer):
   `feature/{id}` takes task and closeout pull requests only. After the merge,
-  delete `feature/{id}` (the integrate branch is deleted on merge; check.py's
+  delete `feature/{id}` (the integrate branch is deleted on merge; prayog check's
   Next names it).
-  Run `receipt.py spec {id}` too (the spec gate's attestation and digests on
-  the forge) and, when the repo's `wave_signoff` is `gate`, `receipt.py wave {id}`
+  Run `prayog receipt spec {id}` too (the spec gate's attestation and digests on
+  the forge) and, when the repo's `wave_signoff` is `gate`, `prayog receipt wave {id}`
   (under none or label it prints `N/A` and exits 0: there is no wave gate),
   **before the drop commit** (on the integrate branch's pre-drop commit, the
   facts-head: `git switch --detach <facts-head>`). On the drop head the spec
@@ -191,10 +191,10 @@ ok (already gone). Do not add a purge skill.
 
 | Gate | Delete if present |
 |---|---|
-| `prd` | Every `drop:` path `check.py prd {id}` prints (derived from `drop-at`; `prd_gate.py` refuses): `docs/readiness/{id}/`, a leftover `docs/prd/{id}/` or `docs/outline/{id}.md`, and — when the live PRD's manifest and frontmatter set `supersedes: {other-id}` — the superseded PRD (`superseded-prd`, from the contract's `superseded-drop-at`). **Keep** `docs/prd/{id}.md` until `closure`. |
-| `spec` | Every `drop:` path `check.py spec {id}` prints (`drop-at: spec`; `spec_gate.py` refuses): the grounding folder, `docs/spec/{id}/questions.md` and `docs/spec/{id}/review.md`. **Keep** the spec, the work-manifest, the tests and the ADRs. |
+| `prd` | Every `drop:` path `prayog check prd {id}` prints (derived from `drop-at`; `prayog gate prd` refuses): `docs/readiness/{id}/`, a leftover `docs/prd/{id}/` or `docs/outline/{id}.md`, and — when the live PRD's manifest and frontmatter set `supersedes: {other-id}` — the superseded PRD (`superseded-prd`, from the contract's `superseded-drop-at`). **Keep** `docs/prd/{id}.md` until `closure`. |
+| `spec` | Every `drop:` path `prayog check spec {id}` prints (`drop-at: spec`; `prayog gate spec` refuses): the grounding folder, `docs/spec/{id}/questions.md` and `docs/spec/{id}/review.md`. **Keep** the spec, the work-manifest, the tests and the ADRs. |
 | `wave` | nothing: the closeout stays on the feature branch until integrate. |
-| `integrate` | On the integrate branch `{kind}/{id}-integrate`: every `drop:` path `check.py integrate {id}` prints (`drop-at: integrate`): first fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/` (`python3 prayog-skills/scripts/fold_acceptance.py {id}`; the area is the work-manifest's `area`; a case-id test file takes the item id in its name, and a file the area already has with other content refuses `fold-conflict`), then delete `docs/spec/{id}/` (spec, work-manifest, test cases, task records, closeouts) and `tests/acceptance/{id}/`. The attestation digests the closeouts at `facts-head`, before the drop. |
+| `integrate` | On the integrate branch `{kind}/{id}-integrate`: every `drop:` path `prayog check integrate {id}` prints (`drop-at: integrate`): first fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/` (`python3 prayog-skills/bin/prayog fold {id}`; the area is the work-manifest's `area`; a case-id test file takes the item id in its name, and a file the area already has with other content refuses `fold-conflict`), then delete `docs/spec/{id}/` (spec, work-manifest, test cases, task records, closeouts) and `tests/acceptance/{id}/`. The attestation digests the closeouts at `facts-head`, before the drop. |
 | `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
 
 ### LEARN clerk (walk-time)
@@ -216,7 +216,7 @@ clusters the rows into a change to the producer skill.
 ## Repair (`/sign-gate <gate> {id} --repair`)
 
 Every step checks its upstream gate's receipt before it starts:
-`python3 prayog-skills/scripts/receipt.py <gate> {id}` on the integration
+`python3 prayog-skills/bin/prayog receipt <gate> {id}` on the integration
 branch of the repo the gate merged into (`prayog-skills/references/gate-script.md`
 § Receipts). A broken receipt stops the step. The stop names this repair. The
 repair restores the receipt; it never edits history.
@@ -228,17 +228,17 @@ repair restores the receipt; it never edits history.
 | `stale-receipt` | a signed path changed or went after the gate | revert the edit, or keep it and re-sign the new content |
 | `undropped-papers` | a paper the gate drops is still on the tree | commit the drop |
 
-1. Run `receipt.py <gate> {id}` and name each refusal to the decider team.
+1. Run `prayog receipt <gate> {id}` and name each refusal to the decider team.
 2. Branch from the integration branch as the gate's own pull request would
    (`gates.<gate>.merge.from`). The opener (or its agent), never the signer,
    commits the fix: the revert or the drop. When nothing changes on the tree
    (a re-sign), make one empty commit,
    `repair: <gate> receipt for {id}`.
 3. Open the pull request ready, with the title `repair: <gate> {id}`, and run
-   this skill's sign on it as usual: `check.py <gate> {id}` must pass, then
-   drop, then sign, and `attest.py` prints the attestation (§ NON-NEGOTIABLE 11).
+   this skill's sign on it as usual: `prayog check <gate> {id}` must pass, then
+   drop, then sign, and `prayog attest` prints the attestation (§ NON-NEGOTIABLE 11).
    The gate's policy check guards the merge like any other signing of this gate.
-4. After the merge, `receipt.py <gate> {id}` must print `PASS`: the latest
+4. After the merge, `prayog receipt <gate> {id}` must print `PASS`: the latest
    merged repair pull request for the gate and item supersedes the original.
    Then resume the stopped step (fix-and-resume).
 
@@ -260,11 +260,11 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 | role | the gate's decider (§ Who signs: `intent-decider` at prd; `design-decider` at spec and wave; the kind's integrate decider at integrate; `release-decider` at release/rollout; `housekeeping-decider` at closure and harness). Helper default: intent-decider |
 | lane | forge (from `delivery-contract.yaml` lanes) |
 | act | sign |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 
@@ -273,7 +273,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    deciders, autonomy, independence), never from the pull request under review.
 3. Distinct decider: the signer **must** not be an author of the change (the
    pull request's opener or any commit author; `independence`). Refuse
-   `author-is-decider` and stop; `attest.py` refuses it too. Never refuse a
+   `author-is-decider` and stop; `prayog attest` refuses it too. Never refuse a
    signer for their persona: only the decider team, autonomy and
    independence decide who may sign (§ Who signs).
 4. Refuse a draft pull request. The PR must already be reviewable.
@@ -285,18 +285,18 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    `release/approved`, `rollout/approved`, `closure/approved`). On revise: `*/revised`. Never
    invent extra label vocabularies.
 7. Same skill for a person and an agent.
-8. At `prd`: `check.py prd {id}` (meta repo) must print `PASS`, and
-   `walk_check.py prd {id}` must pass. The gate refuses
+8. At `prd`: `prayog check prd {id}` (meta repo) must print `PASS`, and
+   `prayog walk prd {id}` must pass. The gate refuses
    `unpromoted-prd`, `unanswered-blocking-question`,
-   `assumption-open-at-gate` (`prd_lint --gate prd`),
+   `assumption-open-at-gate` (`prayog lint prd --gate prd`),
    `promote-without-readiness`, `unred-teamed-prd`, `bad-supersedes`
    (`supersedes:` names no PRD under `docs/prd/`), and
    `cites-superseded-prd` (another live PRD still touches the PRD being
    dropped; fix it first with `/write-prd revise-live`). Drop every `drop:`
    path in the same change, including the PRD named by `supersedes:`
    (`superseded-prd`).
-9. At `spec`: `check.py spec {id}` (service repo) must print `PASS`, and
-    `walk_check.py spec {id}` must pass. Drop every `drop:` path in
+9. At `spec`: `prayog check spec {id}` (service repo) must print `PASS`, and
+    `prayog walk spec {id}` must pass. Drop every `drop:` path in
     the same change.
 10. **Accepted risks are the second key.** When a loop was escalated and its
     owner accepted failing rows (`prayog-skills/references/escalation.md`),
@@ -305,7 +305,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     back.
 11a. **Refuse a version, or stop the item — two different acts.** A decider
     who will not sign *this version* refuses it:
-    `python3 prayog-skills/scripts/send_back.py <gate> {id} --at gate --reason
+    `python3 prayog-skills/bin/prayog send-back <gate> {id} --at gate --reason
     "<why>" --finding "<row: what fails>"…` (plus the instance), committed on
     the pull request's branch. The work goes back to the producer (the
     gate's `revise` outcome), then the review runs again, then the gate; the
@@ -315,20 +315,20 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     owner decides, as for a capped review loop
     (`prayog-skills/references/escalation.md`; extend once · accept: sign,
     the findings become callouts · stop), and the answer is recorded with
-    `send_back.py <gate> {id} --escalated <decision> --question Q<n>`.
+    `prayog send-back <gate> {id} --escalated <decision> --question Q<n>`.
     `failed` — stopping the item — is § Stop, never a refusal.
 11. **Drop, then sign** — one approval per gate, never dismissed:
-    (a) read the facts on the pull request's head H: `check.py <gate> {id}`;
+    (a) read the facts on the pull request's head H: `prayog check <gate> {id}`;
     (b) the pull request's opener or its agent — **never the signer** — commits
     every `drop:` path as the next commit of the same pull request (head H′) —
     policy-gate refuses while any `drop:` path (policy.json
     `gates.<gate>.drops`) is still at the head (`undropped-papers`), so the
     drop is never skipped; a signer who commits the drop becomes an author and cannot sign
     (independence) — the same holds for every earlier commit of the pull
-    request (the spec's `review.md` included: the opener commits it); (c) re-check the facts at H: `check.py <gate> {id} --ref H`
+    request (the spec's `review.md` included: the opener commits it); (c) re-check the facts at H: `prayog check <gate> {id} --ref H`
     (its Next then reads "sign on HEAD");
     (d) submit the attestation on **H′** with `facts-head: H` —
-    `python3 prayog-skills/scripts/attest.py <gate> {id} --pr <number>
+    `python3 prayog-skills/bin/prayog attest <gate> {id} --pr <number>
     --facts-ref H --signer <your login> --actor-type human|agent [--model <id>]`
     prints it with every digest computed. It refuses while a paper the gate
     drops is still at the head (`papers not dropped`, as policy-gate), a draft,
@@ -349,7 +349,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     issue) after `prd`; the wave and task sub-issues (`{id}/{repo}/W{wave}`,
     `{id}/{repo}/{task}`) after `spec`; their derived states after `task`,
     `wave`, `integrate` and `closure`.
-14. **At `wave` and `integrate`:** `check.py wave {id}` / `check.py integrate {id}`
+14. **At `wave` and `integrate`:** `prayog check wave {id}` / `prayog check integrate {id}`
     must print `PASS`. Sign `wave` only when the repo's `wave_signoff` is
     `gate`. Sign `integrate` only on the integrate branch `{kind}/{id}-integrate`
     (or a shortcut task branch), on a head that contains the integration
@@ -359,7 +359,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 ## How to run
 
 **Person.** Open this `SKILL.md`. Confirm the document standard. If the PR is a draft, stop. Run
-`attest.py` (digests of artifact-paths from the contract digest rule).
+`prayog attest` (digests of artifact-paths from the contract digest rule).
 Submit an Approve review whose body is the YAML attestation, on the attested
 SHA, with Stamp. Stop.
 
@@ -372,16 +372,16 @@ Each gate's decider is the contract's (`gates.<gate>.decider`; the integrate
 gate's may be overridden per kind, `kind_flows.<kind>.integrate_decider`),
 bound to a team in governance. `.github/prayog/policy.json` names the
 team (`gates.<gate>.decider_team`), never its people: they are added to the
-team by hand in the forge, and the policy checks and `attest.py` read its
+team by hand in the forge, and the policy checks and `prayog attest` read its
 members live. When a team cannot be read (the session lacks `read:org`),
-`attest.py` refuses and names the fix; never sign around it.
+`prayog attest` refuses and names the fix; never sign around it.
 
 `autonomy.sign.<gate>.<kind>` (governance; default `human` everywhere) says
 who of that team may sign:
 
 - `human`: a person of the decider team approves the pull request (`policy-gate`
   accepts the approval) and posts the attestation in the Approve body, signing
-  with `attest.py … --signer <login> --actor-type human`.
+  with `prayog attest … --signer <login> --actor-type human`.
 - `agent`: a person as above, **or** an agent identity governance lists under
   `agents` posts the attestation (`--signer <agent login> --actor-type agent
   --model <model id>`). An unlisted bot counts as a person and is not allowed

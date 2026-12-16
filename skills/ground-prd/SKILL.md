@@ -170,18 +170,18 @@ Follow these steps in order. They are not advice.
    otherwise guess what a user sees, is refused, or keeps after a failure.
 8. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer, `raiser`,
    `blocks`, `round`; `applies-to: 1`, the default: one document; and, for
-   the log's stamp on the first record, `actor`, `actor-type`, `model`) to `python3 prayog-skills/scripts/ask.py
-   record docs/grounding/{id}/questions.md` — it checks the body and runs `questions_lint.py` — and fix
+   the log's stamp on the first record, `actor`, `actor-type`, `model`) to `python3 prayog-skills/bin/prayog ask
+   record docs/grounding/{id}/questions.md` — it checks the body and runs `prayog lint questions` — and fix
    every finding; then ask the next
    question **with the full body again**, exactly like Q1 — body in your
    reply, **End your turn**. Q2 and every later question carry the same full
    body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
-   If the PM pauses, record each open question with `ask.py record docs/grounding/{id}/questions.md --open` (empty `answer`) and stop (`needs-input`); the next run asks them in chat, one per turn, and its answer fills the open question in place.
+   If the PM pauses, record each open question with `prayog ask record docs/grounding/{id}/questions.md --open` (empty `answer`) and stop (`needs-input`); the next run asks them in chat, one per turn, and its answer fills the open question in place.
    Mark the item `changes_prd: true` when the answer changes what the PRD
    says.
 9. **Write** the report and its `## manifest` (§ Manifest); set the verdict
    from the facts (G7).
-10. **Validate.** Run `python3 prayog-skills/scripts/check.py ground-prd {id}` (it runs this step's
+10. **Validate.** Run `python3 prayog-skills/bin/prayog check ground-prd {id}` (it runs this step's
    validator from the workflow) and fix every finding. Then stop and end
    the run (§ End of run).
 
@@ -209,7 +209,7 @@ recommendation and why); a shorter follow-up is a failed run
 
 ## Verdict and next step
 
-`ground_lint.py` derives the verdict and outcome from the facts; declare the
+`prayog lint ground` derives the verdict and outcome from the facts; declare the
 same ones.
 
 | Facts (in this order) | `verdict` | Outcome → next |
@@ -226,7 +226,7 @@ evidence off-tree).
 ## End of run
 
 Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `check.py`
+paragraph) saying what this run produced, then the next steps `prayog check`
 printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
 improvise the next step.
 
@@ -248,17 +248,17 @@ Write these fields on both files. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | ground-prd |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | a contract kind (the triaged kind; it decides PRD or intake grounding) |
 | repo | `owner/name` of **this** service repo |
 | role | tech-lead |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

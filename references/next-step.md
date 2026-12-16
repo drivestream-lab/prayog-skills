@@ -8,9 +8,9 @@ work the same step at once.
 ## Start
 
 1. **The item comes from where you are.** Leave the id out when the branch or
-   the repo names it (`check.py <step>` and `claim.py <step>` infer it; several
+   the repo names it (`prayog check <step>` and `prayog claim <step>` infer it; several
    items → they list the choices and you ask the person which one). Never guess.
-2. **Claim the step:** `claim.py <step>` (a contract step: `--contract CTR-nn`).
+2. **Claim the step:** `prayog claim <step>` (a contract step: `--contract CTR-nn`).
    If it says `REFUSED taken by …`, stop and tell the person who holds it. If it
    says `REFUSED on develop`, switch to the branch it names (the lane's papers
    go to their own pull request) and claim again. The claim is the session's identity,
@@ -20,9 +20,9 @@ work the same step at once.
 
 3. **One line saying what this run produced** — the artifact and its verdict. One line, never a
    paragraph.
-4. **The next steps, verbatim, in chat.** Run `check.py <step>`; after `PASS` it releases
+4. **The next steps, verbatim, in chat.** Run `prayog check <step>`; after `PASS` it releases
    your claim and ends with the next steps from the item's frontier
-   (`scripts/frontier.py`), as plain lines a person and an agent read alike, told from the
+   (`bin/prayog frontier`), as plain lines a person and an agent read alike, told from the
    lane the next step belongs to:
    - `Next for <id> (<kind>) — <lane> lane:` — the header names the lane.
    - `Loop:` — the author and its judge (`/write-prd ↔ /run-readiness`), round of cap and the
@@ -37,7 +37,7 @@ work the same step at once.
    - `Pending in the <lane> lane:` — the lane's steps left, in order, through its gate.
    - `Done in the <lane> lane:` — a loop as one pair with its rounds; when a lane has just opened,
      one line closes the lane before it (`Done in the pm lane: prd gate signed.`).
-   Nothing beyond the lane, and no count of steps that wait (`frontier.py --all` lists them).
+   Nothing beyond the lane, and no count of steps that wait (`prayog frontier --all` lists them).
    Copy the lines as they are, outside any code block; never write your own next step. A gate's
    check states its facts (PASS, the refusals, the `drop:` paths); signing is `/sign-gate`'s
    procedure (§ Drop, then sign). Where no programme is around the repo (a bare checkout), the
@@ -56,13 +56,13 @@ work the same step at once.
 
 ## Scripts
 
-Every script a skill runs — `check.py`, `ask.py`, `claim.py`, the validators —
-runs from the repo root as `python3 prayog-skills/scripts/<script> …`, the same
-command for a person, an agent and every runtime. When `prayog-skills/scripts/`
+Every command a skill runs — `prayog check`, `prayog ask`, `prayog claim`, the validators —
+runs from the repo root as `python3 prayog-skills/bin/prayog <command> …`, the
+same command for a person, an agent and every runtime. When `prayog-skills/bin/prayog`
 is not on disk (the skills were copied without the harness), nothing can be
-checked or recorded: stop with the line `check.py` prints for a step whose
+checked or recorded: stop with the line `prayog check` prints for a step whose
 validator is missing, and do not write a log or a paper by hand.
 
 There is no `/next` skill: the next steps at the end of every skill is where a
 person sees the item's progress, and the board shows it for everyone. Agents
-read the same frontier as JSON: `frontier.py --json`.
+read the same frontier as JSON: `prayog frontier --json`.

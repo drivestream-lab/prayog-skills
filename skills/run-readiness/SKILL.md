@@ -28,7 +28,7 @@ maps the PRD onto the real codebase). A round that stops asking while an unknown
 candidate against [references/checks.md](references/checks.md), asks the
 blocking questions, red-teams a lone ready candidate, and recommends the next
 step. Every judgment is declared in the report's `## manifest`;
-`readiness_lint.py` computes handover and the next step from the facts and
+`prayog lint readiness` computes handover and the next step from the facts and
 refuses a report that disagrees. Do **not** map the PRD onto as-built code —
 that is `/ground-prd` on each service after the prd gate
 (`codebase-map-from-meta`).
@@ -66,7 +66,7 @@ Follow these steps in order. They are not advice.
 1. **Read** only § Read scope, plus
    `prayog-skills/references/question-message.md` — every question in this
    run uses it.
-2. **Lint.** Run `python3 prayog-skills/scripts/prd_lint.py` on every
+2. **Lint.** Run `python3 prayog-skills/bin/prayog lint prd` on every
    candidate `docs/prd/{id}/{n}.md`. Each finding is evidence for its row
    and makes that candidate's handover **no** (checks rule 9).
 3. **Score blind.** For each candidate alone: R1–R18, V1–V6 and H1 from
@@ -136,14 +136,14 @@ Follow these steps in order. They are not advice.
    REQ-03: wait 30 s, then 60 s, then MSG-04; OPQ-03 closes"), so the person sees the change as they answer
    and can correct it there; write it in the report's `folds` (§ Folds); pipe the question's body with a meta block (the answer, `raiser`,
    `blocks`, `round`, `applies-to`; and, for the log's stamp on the first
-   record, `actor`, `actor-type`, `model`) to `python3 prayog-skills/scripts/ask.py
-   record docs/readiness/{id}/questions.md` — it checks the body and runs `questions_lint.py` — and fix
+   record, `actor`, `actor-type`, `model`) to `python3 prayog-skills/bin/prayog ask
+   record docs/readiness/{id}/questions.md` — it checks the body and runs `prayog lint questions` — and fix
    every finding; then ask the next
    question **with the full body again**, exactly like Q1 — body in your
    reply, **End your turn**. Q2 and every later question carry the same full
    body as Q1 (`short-question`). **One question per turn**: never two questions in one message. At the
    question cap (§ Scope hammering 3) ask the escalation question instead. If the PM pauses, record each open
-   question with `ask.py record docs/readiness/{id}/questions.md --open`
+   question with `prayog ask record docs/readiness/{id}/questions.md --open`
    (empty `answer`) and stop (`answer-questions`); the next run asks them in
    chat, one per turn, and its answer fills the open question in place.
    **A plain answer never sends the candidate back:** score its rows with the answer as settled (the row's
@@ -154,7 +154,7 @@ Follow these steps in order. They are not advice.
 7. **Recommend** the next step with **numbered** reasons (§ Next step). A reason names a failing row or a
    reshaping answer — never an answer waiting for its fold (a revise or promote folds it anyway).
 8. **Write** `report.md` (§ Report) ending with `## manifest`, then run
-   `python3 prayog-skills/scripts/check.py run-readiness {id}` and fix every finding. Stop.
+   `python3 prayog-skills/bin/prayog check run-readiness {id}` and fix every finding. Stop.
 
 ### Read scope
 
@@ -168,7 +168,7 @@ this skill. Declare every file read in manifest `read`.
 
 ## Next step
 
-`readiness_lint.py` derives the step from the facts; declare the same one.
+`prayog lint readiness` derives the step from the facts; declare the same one.
 
 | Facts (checked in this order) | `recommend.action` | `n` |
 |---|---|---|
@@ -192,7 +192,7 @@ call `/write-prd` in this turn. Do not draft or promote here.
 ## End of run
 
 Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `check.py`
+paragraph) saying what this run produced, then the next steps `prayog check`
 printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
 improvise the next step, and never print a handoff or forge block in chat.
 
@@ -203,11 +203,11 @@ promote applies every answer once. One entry per plain answer (not a root):
 `{q, option, change, targets, closes, new}` — `option` is the letter the answer chose; `change` is the exact
 words promote writes (the recap sentence); `targets` the candidate ids it changes (`REQ`, `MSG`, `STA` …);
 `new` the ids it adds (absent from the candidate); `closes` the `OPQ-*` it settles. Your check
-(`readiness_lint`) refuses a fold with no answered question, a root answer (it loops), another option than the
+(`prayog lint readiness`) refuses a fold with no answered question, a root answer (it loops), another option than the
 answer, no change, a target the candidate does not define nor the fold declares new, or an `OPQ` that is not
 open (`bad-fold`), and a plain answer with no fold when the candidate moves on (`fold-missing`) — fix the fold
 in this run; nothing leaves readiness with a bad fold. A revise folds every answer itself, so a report that
-recommends `revise` needs no folds. After promote, `prd_lint` checks the live PRD applied each fold
+recommends `revise` needs no folds. After promote, `prayog lint prd` checks the live PRD applied each fold
 (`fold-unapplied`, back to `/write-prd`).
 
 ## Promote question
@@ -261,7 +261,7 @@ Each row in `questions.md`:
 | round | the 1-based readiness round (`references/escalation.md` round ledger); a later round may judge the same candidate again |
 | applies-to | the candidate `n` (or comma-separated `n`s) the answer must be folded into. A question about candidate 1 does not bind a rival unless it lists it |
 
-**What `ask.py` writes** — the log, for reading it back; never type it, and
+**What `prayog ask` writes** — the log, for reading it back; never type it, and
 never copy it into chat. What you ask is the chat body of
 `question-message.md` § Body, the only example of a question:
 
@@ -298,7 +298,7 @@ later question carry the same full body as Q1 (table with pros and cons,
 example, recommendation and why); a shorter follow-up is a failed run
 (`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`).
 There is one path: ask in chat, one question per turn, and record each
-answer with `ask.py` (§ Sequence 4–5). Start that interview in this turn.
+answer with `prayog ask` (§ Sequence 4–5). Start that interview in this turn.
 **One question per turn overrides any interview skill** that asks a whole
 round at once: the priority above picks the next question.
 
@@ -384,7 +384,7 @@ does (`policy`). Those answers stand **provisionally** — the work goes on, and
 the owner decides them all in one place before the gate. When the facts reach
 promote (after the promote question) or the loop reaches its cap (with the
 escalation question open), write the packet `docs/readiness/{id}/decisions.md`
-(contract `decision_packet`, `ask.py`'s packet shape):
+(contract `decision_packet`, `prayog ask`'s packet shape):
 
 1. **What goes in.** Every question of the item answered `acting` or `policy`
    — in the outline's `questions` and in `questions.md` — whose kind the owner
@@ -392,7 +392,7 @@ escalation question open), write the packet `docs/readiness/{id}/decisions.md`
    Escalations are never in it: the owner answers them in person already.
    Nothing answered for the owner → no packet; promote as usual.
 2. **Each entry** is the original question re-asked of the owner, recorded
-   with `ask.py record docs/readiness/{id}/decisions.md --open`; its meta block
+   with `prayog ask record docs/readiness/{id}/decisions.md --open`; its meta block
    adds `from:` (`outline Q3`, `question-log Q7`) and `provisional:` (the answer
    given for the owner), `round:` the packet's cycle, and `kind:` the decision
    kind it settles (`bad-packet-entry`). An `ask: always` kind holds the
@@ -408,7 +408,7 @@ escalation question open), write the packet `docs/readiness/{id}/decisions.md`
    the packet opens with a `scope-change` question recommending a smaller
    phase (`packet-over-cap`).
 4. **Then recommend `owner-decides`** and stop. The owner resolves it
-   (`check.py resolve-decisions {id}` validates it); `ask.py` keeps its header
+   (`prayog check resolve-decisions {id}` validates it); `prayog ask` keeps its header
    (`status`, `cycle`, `checked-at`).
 5. **On the next run** read the packet first. An owner's answer equal to the
    provisional one confirms it — nothing to fold. Another option, their own
@@ -500,17 +500,17 @@ counts, handover, comparison, recommendation with numbered reasons),
 |---|---|
 | contract-version | 3 |
 | skill | run-readiness |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the item's kind, as triage recorded it (contract `kind_graphs`). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |
 | lane | pm (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 
@@ -526,7 +526,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 5. Do not recommend `n+1` to fold answers — that is revise. Never invent a
    candidate past `n-max`. Do not recommend promote of a lone candidate without a RIVAL red
    team or an answered red-team skip question (`unred-teamed-prd`).
-6. `readiness_lint.py` passes before you stop: `missing-row`,
+6. `prayog lint readiness` passes before you stop: `missing-row`,
    `unquoted-verdict`, `bad-severity`, `lint-overruled`, `handover-mismatch`,
    `question-log`, `wrong-next-step`, `unred-teamed-prd`, `strawman-rival`,
    `weak-rival`, `red-team-lost`, `rival-required`, `rival-over-budget`,

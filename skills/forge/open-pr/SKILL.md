@@ -38,7 +38,7 @@ gate**. Looking at papers happens on the branch before you run this skill.
 7. Check the item's `hold` label at the start and again before opening or updating the pull request; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
 8. **Hold, don't kill.** The person (or agent) authorizing the pull request
    may decline it for a reason the papers can fix: record the hold —
-   `python3 prayog-skills/scripts/send_back.py <gate> {id} --at pr --reason
+   `python3 prayog-skills/bin/prayog send-back <gate> {id} --at pr --reason
    "<why>" [--finding "<row: what fails>"]` (plus `--contract`, `--task` or
    `--wave` for an instance) — commit it, and stop. The work goes back to
    the producer of the papers (the step's `revise` outcome); the frontier
@@ -79,7 +79,7 @@ gate**. Looking at papers happens on the branch before you run this skill.
    opener's (or its agent's) commits, and it must keep containing the tip of
    `feature/{id}` (`gates.integrate.contains`).
    **Every other pull request** (PRD, spec, solution, contract, plan): its
-   branches are the contract's, never typed in a manifest — `check.py <step>`
+   branches are the contract's, never typed in a manifest — `prayog check <step>`
    prints them (`Forge: <head> → <base>`; `forge_refs` in `--json`): the
    lane's branch (`{kind}/{id}-{lane}`, a contract's
    `{kind}/{id}-contract-{contract}`, the work branch `{kind}/{id}`) into the

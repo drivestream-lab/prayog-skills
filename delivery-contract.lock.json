@@ -1517,7 +1517,7 @@
         "failed": "stop"
       },
       "handoff_from": "outline",
-      "validator": "outline_lint.py",
+      "validator": "papers.outline",
       "produces": [
         "outline"
       ],
@@ -1551,7 +1551,7 @@
         "findings": "prd-candidate",
         "promoted": "prd"
       },
-      "validator": "prd_lint.py",
+      "validator": "papers.prd",
       "produces": [
         "prd-candidate",
         "prd"
@@ -1584,7 +1584,7 @@
         "kind": "prd-escalation"
       },
       "handoff_from": "readiness-report",
-      "validator": "readiness_lint.py",
+      "validator": "papers.readiness",
       "produces": [
         "readiness-report",
         "question-log",
@@ -1613,7 +1613,7 @@
         "failed": "stop"
       },
       "handoff_from": "decision-packet",
-      "validator": "questions_lint.py",
+      "validator": "papers.questions",
       "forge": {
         "commit_workspace": "required"
       }
@@ -1649,7 +1649,7 @@
       },
       "blocking": true,
       "skill": "sign-gate",
-      "validator": "prd_gate.py",
+      "validator": "gates.prd",
       "forge": {
         "sync_board": "required"
       }
@@ -1666,7 +1666,7 @@
         "failed": "stop"
       },
       "handoff_from": "grounding-report",
-      "validator": "ground_lint.py",
+      "validator": "papers.ground",
       "produces": [
         "grounding-report",
         "grounding-questions",
@@ -1700,7 +1700,7 @@
         "failed": "stop"
       },
       "handoff_from": "spec",
-      "validator": "spec_lint.py",
+      "validator": "papers.spec",
       "produces": [
         "spec",
         "work-manifest",
@@ -1734,7 +1734,7 @@
         "failed": "stop"
       },
       "handoff_from": "test-cases",
-      "validator": "tests_lint.py",
+      "validator": "papers.tests",
       "produces": [
         "test-cases"
       ],
@@ -1764,7 +1764,7 @@
         "kind": "spec-escalation"
       },
       "handoff_from": "spec-review",
-      "validator": "review_lint.py",
+      "validator": "papers.spec_review",
       "produces": [
         "spec-review"
       ],
@@ -1813,7 +1813,7 @@
       },
       "blocking": true,
       "skill": "sign-gate",
-      "validator": "spec_gate.py",
+      "validator": "gates.spec",
       "forge": {
         "sync_board": "required"
       }
@@ -1829,7 +1829,7 @@
         "failed": "stop"
       },
       "handoff_from": "task-record",
-      "validator": "task_lint.py",
+      "validator": "papers.task",
       "produces": [
         "code-change",
         "tests",
@@ -1876,7 +1876,7 @@
         "failed": "stop"
       },
       "handoff_from": "change-review",
-      "validator": "change_review_lint.py",
+      "validator": "papers.change_review",
       "produces": [
         "change-review"
       ],
@@ -1905,7 +1905,7 @@
         "into": "feature"
       },
       "blocking": true,
-      "validator": "task_gate.py",
+      "validator": "gates.task",
       "forge": {
         "sync_board": "required"
       }
@@ -1920,7 +1920,7 @@
         "failed": "stop"
       },
       "handoff_from": "closeout",
-      "validator": "closeout_lint.py",
+      "validator": "papers.closeout",
       "produces": [
         "closeout"
       ],
@@ -1949,7 +1949,7 @@
         "kind": "wave-escalation"
       },
       "handoff_from": "wave-review",
-      "validator": "wave_review_lint.py",
+      "validator": "papers.wave_review",
       "produces": [
         "wave-review"
       ],
@@ -2005,7 +2005,7 @@
       },
       "blocking": true,
       "skill": "sign-gate",
-      "validator": "wave_gate.py",
+      "validator": "gates.wave",
       "forge": {
         "sync_board": "required"
       }
@@ -2043,7 +2043,7 @@
       },
       "blocking": true,
       "skill": "sign-gate",
-      "validator": "integrate_gate.py",
+      "validator": "gates.integrate",
       "forge": {
         "sync_board": "required"
       }
@@ -2134,7 +2134,7 @@
         "failed": "stop"
       },
       "handoff_from": "impact",
-      "validator": "impact_lint.py",
+      "validator": "papers.impact",
       "produces": [
         "impact",
         "impact-questions"
@@ -2160,7 +2160,7 @@
         "failed": "stop"
       },
       "handoff_from": "solution",
-      "validator": "solution_lint.py",
+      "validator": "papers.solution",
       "produces": [
         "solution",
         "solution-questions"
@@ -2199,7 +2199,7 @@
         "kind": "solution-escalation"
       },
       "handoff_from": "solution-review",
-      "validator": "solution_review_lint.py",
+      "validator": "papers.solution_review",
       "produces": [
         "solution-review"
       ],
@@ -2254,7 +2254,7 @@
       },
       "blocking": true,
       "skill": "sign-gate",
-      "validator": "solution_gate.py",
+      "validator": "gates.solution",
       "forge": {
         "sync_board": "required"
       }
@@ -2269,7 +2269,7 @@
         "failed": "stop"
       },
       "handoff_from": "contract",
-      "validator": "contract_lint.py",
+      "validator": "papers.contract",
       "produces": [
         "contract",
         "contract-questions"
@@ -2303,7 +2303,7 @@
         "kind": "contract-escalation"
       },
       "handoff_from": "contract-review",
-      "validator": "contract_review_lint.py",
+      "validator": "papers.contract_review",
       "produces": [
         "contract-review"
       ],
@@ -2353,7 +2353,7 @@
       },
       "blocking": true,
       "skill": "sign-gate",
-      "validator": "contract_gate.py",
+      "validator": "gates.contract",
       "forge": {
         "sync_board": "required"
       }
@@ -2368,7 +2368,7 @@
         "failed": "stop"
       },
       "handoff_from": "plan",
-      "validator": "plan_lint.py",
+      "validator": "papers.plan",
       "produces": [
         "plan",
         "plan-questions"
@@ -2402,7 +2402,7 @@
         "kind": "plan-escalation"
       },
       "handoff_from": "plan-review",
-      "validator": "plan_review_lint.py",
+      "validator": "papers.plan_review",
       "produces": [
         "plan-review"
       ],
@@ -2457,7 +2457,7 @@
       },
       "blocking": true,
       "skill": "sign-gate",
-      "validator": "plan_gate.py",
+      "validator": "gates.plan",
       "forge": {
         "sync_board": "required"
       }
@@ -2564,14 +2564,14 @@
       "signs": [
         "prd"
       ],
-      "script": "prd_gate.py",
+      "script": "gates.prd",
       "enforced_by": "policy-gate",
       "labels": true,
       "profiles": [
         "meta-pm"
       ],
       "packet": "decision-packet",
-      "review": "prd_review.py",
+      "review": "papers.prd_review",
       "escalation": "prd-escalation"
     },
     "spec": {
@@ -2591,7 +2591,7 @@
       ],
       "upstream": "prd",
       "upstream_else": "intake",
-      "script": "spec_gate.py",
+      "script": "gates.spec",
       "enforced_by": "policy-gate",
       "labels": true,
       "profiles": [
@@ -2613,7 +2613,7 @@
         "task-record"
       ],
       "upstream": "spec",
-      "script": "task_gate.py",
+      "script": "gates.task",
       "enforced_by": "policy-review",
       "profiles": [
         "app"
@@ -2633,7 +2633,7 @@
         "closeout"
       ],
       "upstream": "spec",
-      "script": "wave_gate.py",
+      "script": "gates.wave",
       "enforced_by": "policy-gate",
       "labels": true,
       "profiles": [
@@ -2664,7 +2664,7 @@
         "closeout"
       ],
       "upstream": "spec",
-      "script": "integrate_gate.py",
+      "script": "gates.integrate",
       "enforced_by": "policy-gate",
       "up_to_date": "required",
       "labels": true,
@@ -2769,7 +2769,7 @@
         "solution"
       ],
       "upstream": "prd",
-      "script": "solution_gate.py",
+      "script": "gates.solution",
       "enforced_by": "policy-gate",
       "labels": true,
       "profiles": [
@@ -2791,7 +2791,7 @@
         "contract"
       ],
       "upstream": "solution",
-      "script": "contract_gate.py",
+      "script": "gates.contract",
       "enforced_by": "policy-gate",
       "labels": true,
       "profiles": [
@@ -2813,7 +2813,7 @@
         "plan"
       ],
       "upstream": "spec",
-      "script": "plan_gate.py",
+      "script": "gates.plan",
       "enforced_by": "policy-gate",
       "labels": true,
       "profiles": [

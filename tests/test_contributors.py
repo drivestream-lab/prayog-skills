@@ -10,9 +10,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import prayog_manifest as pm  # noqa: E402
+from prayog import manifest as pm
 
 
 def git(repo: Path, *a: str) -> None:
@@ -36,7 +36,7 @@ class Contributors(unittest.TestCase):
             git(r, "-c", "user.name=Ravi Kumar", "-c", "user.email=42+ravi@users.noreply.github.com",
                 "commit", "-qam", "ravi edits")
             self.assertEqual(pm.git_contributors(r, paper), {"claude", "ravi"})
-            # the stamp names lena (on-behalf-of) and the agent's commit identity, not ravi: check.py warns
+            # the stamp names lena (on-behalf-of) and the agent's commit identity, not ravi: prayog check warns
             fm = {"actor": "claude", "on-behalf-of": "lena"}
             self.assertEqual(pm.git_contributors(r, paper) - pm.stamp_people(fm), {"ravi"})
 

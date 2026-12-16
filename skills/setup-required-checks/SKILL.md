@@ -4,7 +4,7 @@ description: >-
   Enabler. Wire a repo's CI to the check names its programme governance
   requires (repos.<repo>.required_checks per branch role): pick a tool per
   name for the repo's toolchain, write the workflow in the programme's repo,
-  and prove the names match with required_checks.py. Use when a repo is
+  and prove the names match with prayog required-checks. Use when a repo is
   onboarded, when governance adds a required check, or when a pull request
   waits on a check that never reports. Never changes rulesets or governance
   and never bypasses a gate.
@@ -25,7 +25,7 @@ and launchpad writes them into the repo's rulesets next to the contract's own
 request into that branch waits. This skill closes that gap: for each required
 name it helps the team choose a tool for the repo's toolchain, writes one
 workflow job that reports exactly that name, and proves the wiring with
-`required_checks.py`.
+`prayog required-checks`.
 
 The workflow is the **programme's** file, written in the programme's repo on
 a task branch. Nothing is written in the skills repo or the launchpad repo.
@@ -68,7 +68,7 @@ Follow these steps in order.
 5. **Write the workflow.** One file, `.github/workflows/required-checks.yml`
    (or extend the repo's existing CI workflow when it has one). For every
    required name, one job whose `name:` is **exactly** the check name. Rules
-   that keep the check honest (`required_checks.py` refuses each one):
+   that keep the check honest (`prayog required-checks` refuses each one):
    - trigger on `pull_request` with a branches filter that covers every role
      the name is required on (integration, `feature/**`, release); never
      `pull_request_target`;
@@ -87,14 +87,14 @@ Follow these steps in order.
    first CI run is not the first run. Report what failed; do not change
    tests or code to make a new check pass — that is a task of its own.
 7. **Validate.** Run
-   `python3 prayog-skills/scripts/required_checks.py --governance <file> --repo <repo>`
+   `python3 prayog-skills/bin/prayog required-checks --governance <file> --repo <repo>`
    (add `--branch <role>=<branch>` for a renamed branch) and fix every
    refusal. Warnings are reported to the team, not hidden.
 8. **Hand off.** The workflow is a code change like any other: commit it on
    a task branch and open the task pull request (`/commit-workspace`,
    `/open-pr`). A `.github/` change is a guarded path
    (`task_gates.guarded_paths`): it waits for the approval its guard names
-   (`task_gates.guarded_paths`) at every level. Say so, and end with the `next:` line `required_checks.py`
+   (`task_gates.guarded_paths`) at every level. Say so, and end with the `next:` line `prayog required-checks`
    printed.
 
 ## NON-NEGOTIABLE
@@ -119,17 +119,17 @@ Write these fields as a comment block at the top of the workflow file.
 |---|---|
 | contract-version | 3 |
 | skill | setup-required-checks |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the recorded kind (chore when there is no item) |
 | repo | `owner/name` of this repo |
 | role | platform-engineer |
 | lane | none (enabler; not on a delivery lane) |
 | act | configure |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## How to run
 

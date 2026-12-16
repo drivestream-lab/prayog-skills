@@ -46,7 +46,7 @@ a missing mandatory upstream stops the run.
 
 Follow these steps in order. They are not advice.
 
-1. **Gate.** `docs/spec/{id}/spec.md` must pass `spec_lint.py`; otherwise
+1. **Gate.** `docs/spec/{id}/spec.md` must pass `prayog lint spec`; otherwise
    stop (`unspecified`).
 2. **List what must be proved:** every `ACT-nn` in the spec manifest and every
    task in the work-manifest (its exit criteria and proof).
@@ -61,7 +61,7 @@ Follow these steps in order. They are not advice.
    listed in `not_covered` with why (`uncovered`).
 5. **Write** `docs/spec/{id}/test-cases.md` with its `## manifest`
    (§ Manifest).
-6. **Validate.** Run `python3 prayog-skills/scripts/check.py write-tests {id}` and fix every finding. Then stop and end the
+6. **Validate.** Run `python3 prayog-skills/bin/prayog check write-tests {id}` and fix every finding. Then stop and end the
    run (§ End of run).
 
 Do not write test code or production code, and do not edit the spec or the
@@ -79,7 +79,7 @@ file read in the manifest `read` list.
 ## End of run
 
 Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `check.py`
+paragraph) saying what this run produced, then the next steps `prayog check`
 printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
 improvise the next step.
 
@@ -119,17 +119,17 @@ Write these fields on `test-cases.md`. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | write-tests |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | quality-engineer |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | act | author |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 

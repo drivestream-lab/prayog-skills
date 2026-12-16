@@ -89,7 +89,7 @@ item_id:
   # so an abandoned pull request's id is not issued again), and merge commit
   # subjects on the integration branch (`Merge pull request #N from
   # owner/{kind}/{id}…`). The next number is one more than the highest found;
-  # item_ids.py propose and launchpad count alike.
+  # prayog ids propose and launchpad count alike.
   nnn_scope: programme
   nnn_sources: [intake-markers, branches, pr-heads, merge-subjects]
   formats:
@@ -130,7 +130,7 @@ sources:
 
 # Code access: where the solution lane reads the programme's code, and
 # what never counts as evidence. A step that `needs: code-access` names the source it
-# used; its citations are re-checked with git (impact_lint), never taken on its word.
+# used; its citations are re-checked with git (prayog lint impact), never taken on its word.
 code_access:
   sources: [workspace, github-search, code-graph]
   # how a repo is linked to a change (an impact row's `link`); each breaks its own way
@@ -583,8 +583,8 @@ attributes:
 #                gate is not on the kind path (spec: the triaged intake issue
 #                for a kind with no prd gate; derived from kind_graphs, never
 #                from a kind name)
-#   script       the gate validator (scripts/; refusals only); check.py and
-#                attest.py run it. The walk record it checks is derived from
+#   script       the gate's rule module (gates.<gate>: prayog/rules/gates/; refusals only); prayog check and
+#                prayog attest run it. The walk record it checks is derived from
 #                the item's kind path: the steps since the previous gate
 #   enforced_by  the generated policy check that guards the merge
 #   labels       true: the gate has {gate}/approved|revised|stale labels
@@ -609,7 +609,7 @@ gates:
     repo_role: meta
     merge: { from: work, into: integration }
     signs: [prd]
-    script: prd_gate.py
+    script: gates.prd
     enforced_by: policy-gate
     labels: true
     profiles: [meta-pm]
@@ -617,7 +617,7 @@ gates:
     # the owner's review of the promoted paper (gap closure, /resolve-decisions): the sweep finds what the
     # chosen shape leaves open and what later lanes will need; the owner answers each in the packet and the
     # paper records the review (manifest `review`), which outlives the drop; the gate refuses without it
-    review: prd_review.py
+    review: papers.prd_review
     escalation: prd-escalation   # a refusal past gate_rounds is this kind's question to its owner
   spec:
     class: design
@@ -628,7 +628,7 @@ gates:
     signs: [spec, work-manifest, test-cases, adr]
     upstream: prd
     upstream_else: intake
-    script: spec_gate.py
+    script: gates.spec
     enforced_by: policy-gate
     labels: true
     profiles: [app]
@@ -645,7 +645,7 @@ gates:
     merge: { from: task, into: feature }
     signs: [task-record]
     upstream: spec
-    script: task_gate.py
+    script: gates.task
     enforced_by: policy-review
     profiles: [app]
   # The wave gate is optional: it exists for a repo whose wave_signoff is
@@ -661,7 +661,7 @@ gates:
     merge: { from: closeout, into: feature }
     signs: [closeout]
     upstream: spec
-    script: wave_gate.py
+    script: gates.wave
     enforced_by: policy-gate
     labels: true
     profiles: [app]
@@ -687,7 +687,7 @@ gates:
     deletes_after_merge: [feature]
     signs: [closeout]
     upstream: spec
-    script: integrate_gate.py
+    script: gates.integrate
     enforced_by: policy-gate
     up_to_date: required
     labels: true
@@ -770,7 +770,7 @@ gates:
     merge: { from: lane, into: integration, lane: solution }
     signs: [impact, solution]
     upstream: prd
-    script: solution_gate.py
+    script: gates.solution
     enforced_by: policy-gate
     labels: true
     profiles: [meta-pm]
@@ -784,7 +784,7 @@ gates:
     merge: { from: contract_lane, into: integration }
     signs: [contract]
     upstream: solution
-    script: contract_gate.py
+    script: gates.contract
     enforced_by: policy-gate
     labels: true
     profiles: [app]
@@ -797,7 +797,7 @@ gates:
     merge: { from: lane, into: integration, lane: plan }
     signs: [plan]
     upstream: spec
-    script: plan_gate.py
+    script: gates.plan
     enforced_by: policy-gate
     labels: true
     profiles: [meta-pm]
@@ -879,8 +879,8 @@ task_gates:
 # (its tree equals a clean merge of its parents) so that other clean merges are
 # exempt too is not done: every other merge commit counts. A Co-Authored-By trailer never makes an author: GitHub lists the git
 # author first in a commit's `authors`, then the trailers' co-authors, and only
-# the first counts (`not_authors`). policy_eval, attest.py, receipt.py and
-# task_gate.py apply the same rule.
+# the first counts (`not_authors`). prayog/rules/policy.py, prayog attest, prayog receipt and
+# prayog gate task apply the same rule.
 independence:
   per: task
   authors: [opener, commit-authors, commit-committers]
@@ -1232,7 +1232,7 @@ artifacts:
   # a gate's send-back record — the pull request authorizer's holds (`at: pr`)
   # and the signer's refusals (`at: gate`), each with its reason, for one gate (and
   # instance: `{gate}` is `contract-CTR-02`, `task-TSK-W1-01`, `wave-W2`). Written
-  # by send_back.py in the gate's repo; dropped when that gate passes.
+  # by prayog send-back in the gate's repo; dropped when that gate passes.
   send-back:
     role: any
     path: docs/send-back/{id}/{gate}.md
@@ -1336,7 +1336,7 @@ stamp:
   agent_fields: [on-behalf-of, model]
   # Everyone else who wrote part of the paper — a person who edited an agent's
   # paper, a second person: `contributors: [login, …]`. The actor stays the one
-  # who ran the skill. check.py derives the paper's committers from git and warns
+  # who ran the skill. prayog check derives the paper's committers from git and warns
   # when the stamp leaves one out (uncredited-contributor); independence counts
   # every contributor: none of them signs the paper.
   contributor_field: contributors
@@ -1476,7 +1476,7 @@ decision_packet:
 
 defaults:
   # a gate that signs papers may refuse a version and send it back (outcome
-  # `revise`, recorded with send_back.py) this many times; the next refusal is
+  # `revise`, recorded with prayog send-back) this many times; the next refusal is
   # the owner's escalation question (the gate's `escalation` kind): extend once,
   # accept (sign with the findings as callouts) or stop. `failed` stops the item.
   gate_rounds: 2
@@ -1731,7 +1731,7 @@ steps:
 
   write-outline:
     type: skill
-    validator: outline_lint.py   # check: scripts/check.py write-outline <id>
+    validator: papers.outline   # check: bin/prayog check write-outline <id>
     handoff_from: outline   # the artifact whose manifest carries this step's handoff
     lane: pm
     profile: meta-pm
@@ -1752,7 +1752,7 @@ steps:
 
   write-prd:
     type: skill
-    validator: prd_lint.py   # check: scripts/check.py write-prd <id>
+    validator: papers.prd   # check: bin/prayog check write-prd <id>
     handoff_from: { pass: prd-candidate, findings: prd-candidate, promoted: prd }   # the artifact whose manifest carries this step's handoff
     consumes: [{artifact: outline, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: pm
@@ -1769,7 +1769,7 @@ steps:
 
   run-readiness:
     type: skill
-    validator: readiness_lint.py   # check: scripts/check.py run-readiness <id>
+    validator: papers.readiness   # check: bin/prayog check run-readiness <id>
     handoff_from: readiness-report   # the artifact whose manifest carries this step's handoff
     consumes: [{artifact: prd-candidate, mandatory: true}, {artifact: outline, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: pm
@@ -1792,7 +1792,7 @@ steps:
   # routes the answers: promote, fold the changes (revise), or reshape on a changed root
   resolve-decisions:
     type: skill
-    validator: questions_lint.py   # check: scripts/check.py resolve-decisions <id>
+    validator: papers.questions   # check: bin/prayog check resolve-decisions <id>
     handoff_from: decision-packet
     lane: pm
     profile: meta-pm
@@ -1819,7 +1819,7 @@ steps:
       failed: stop
 
   prd:
-    type: gate   # check: scripts/check.py prd <id> (with walk_check)
+    type: gate   # check: bin/prayog check prd <id> (with prayog walk)
     forge:
       sync_board: required
     outcomes:
@@ -1829,7 +1829,7 @@ steps:
 
   ground-prd:
     type: skill
-    validator: ground_lint.py   # check: scripts/check.py ground-prd <id>
+    validator: papers.ground   # check: bin/prayog check ground-prd <id>
     handoff_from: grounding-report   # the artifact whose manifest carries this step's handoff
     consumes: [{artifact: prd, mandatory: true}, {artifact: solution, mandatory: false}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: spec
@@ -1849,7 +1849,7 @@ steps:
 
   write-spec:
     type: skill
-    validator: spec_lint.py   # check: scripts/check.py write-spec <id>
+    validator: papers.spec   # check: bin/prayog check write-spec <id>
     handoff_from: spec   # the artifact whose manifest carries this step's handoff
     consumes: [{artifact: grounding-report, mandatory: true}, {artifact: solution, mandatory: false}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: spec
@@ -1864,7 +1864,7 @@ steps:
 
   write-tests:
     type: skill
-    validator: tests_lint.py   # check: scripts/check.py write-tests <id>
+    validator: papers.tests   # check: bin/prayog check write-tests <id>
     handoff_from: test-cases   # the artifact whose manifest carries this step's handoff
     consumes: [{artifact: spec, mandatory: true}]   # upstream inputs (references/sources.md)
     lane: spec
@@ -1879,7 +1879,7 @@ steps:
 
   review-spec:
     type: skill
-    validator: review_lint.py   # check: scripts/check.py review-spec <id>
+    validator: papers.spec_review   # check: bin/prayog check review-spec <id>
     handoff_from: spec-review   # the artifact whose manifest carries this step's handoff
     consumes: [{artifact: spec, mandatory: true}, {artifact: test-cases, mandatory: true}]   # upstream inputs (references/sources.md)
     lane: spec
@@ -1910,7 +1910,7 @@ steps:
       failed: stop
 
   spec:
-    type: gate   # check: scripts/check.py spec <id> (with walk_check)
+    type: gate   # check: bin/prayog check spec <id> (with prayog walk)
     forge:
       sync_board: required
     outcomes:
@@ -1924,7 +1924,7 @@ steps:
   # and integrate gates.
   build-task:
     type: skill
-    validator: task_lint.py   # check: scripts/check.py build-task <id>
+    validator: papers.task   # check: bin/prayog check build-task <id>
     handoff_from: task-record   # the artifact whose manifest carries this step's handoff
     consumes: [{artifact: work-manifest, mandatory: true}, {artifact: test-cases, mandatory: true}]   # upstream inputs (references/sources.md)
     lane: build
@@ -1957,7 +1957,7 @@ steps:
   # GitHub review is the record
   review-change:
     type: skill
-    validator: change_review_lint.py   # check: scripts/check.py review-change <id> --task <task>
+    validator: papers.change_review   # check: bin/prayog check review-change <id> --task <task>
     handoff_from: change-review
     consumes: [{artifact: task-record, mandatory: true}]   # upstream inputs (references/sources.md)
     produces: [change-review]
@@ -1985,7 +1985,7 @@ steps:
   # integrate lane
   close-wave:
     type: skill
-    validator: closeout_lint.py   # check: scripts/check.py close-wave <id>
+    validator: papers.closeout   # check: bin/prayog check close-wave <id>
     handoff_from: closeout   # the artifact whose manifest carries this step's handoff
     consumes: [{artifact: work-manifest, mandatory: true}]   # upstream inputs (references/sources.md)
     lane: integrate
@@ -2001,7 +2001,7 @@ steps:
 
   review-wave:
     type: skill
-    validator: wave_review_lint.py   # check: scripts/check.py review-wave <id> --wave <n>
+    validator: papers.wave_review   # check: bin/prayog check review-wave <id> --wave <n>
     handoff_from: wave-review
     lane: integrate
     profile: app
@@ -2060,7 +2060,7 @@ steps:
       failed: stop
 
   integrate:
-    type: gate   # check: scripts/check.py integrate <id>
+    type: gate   # check: bin/prayog check integrate <id>
     forge:
       sync_board: required
     outcomes:
@@ -2126,7 +2126,7 @@ steps:
   # rc.9 lanes ----------------------------------------------------------------------------------
   map-impact:
     type: skill
-    validator: impact_lint.py   # check: scripts/check.py map-impact <id>
+    validator: papers.impact   # check: bin/prayog check map-impact <id>
     handoff_from: impact
     lane: solution
     profile: meta-pm
@@ -2142,7 +2142,7 @@ steps:
       failed: stop
   write-solution:
     type: skill
-    validator: solution_lint.py   # check: scripts/check.py write-solution <id>
+    validator: papers.solution   # check: bin/prayog check write-solution <id>
     handoff_from: solution
     lane: solution
     profile: meta-pm
@@ -2157,7 +2157,7 @@ steps:
       failed: stop
   review-solution:
     type: skill
-    validator: solution_review_lint.py   # check: scripts/check.py review-solution <id>
+    validator: papers.solution_review   # check: bin/prayog check review-solution <id>
     handoff_from: solution-review
     lane: solution
     profile: meta-pm
@@ -2186,7 +2186,7 @@ steps:
       revise: write-solution
       failed: stop
   solution:
-    type: gate   # check: scripts/check.py solution <id>
+    type: gate   # check: bin/prayog check solution <id>
     forge:
       sync_board: required
     outcomes:
@@ -2196,7 +2196,7 @@ steps:
       failed: stop
   write-contract:
     type: skill
-    validator: contract_lint.py   # check: scripts/check.py write-contract <id>
+    validator: papers.contract   # check: bin/prayog check write-contract <id>
     handoff_from: contract
     lane: contract
     profile: app
@@ -2211,7 +2211,7 @@ steps:
       failed: stop
   review-contract:
     type: skill
-    validator: contract_review_lint.py   # check: scripts/check.py review-contract <id>
+    validator: papers.contract_review   # check: bin/prayog check review-contract <id>
     handoff_from: contract-review
     lane: contract
     profile: app
@@ -2239,7 +2239,7 @@ steps:
       revise: write-contract
       failed: stop
   contract:
-    type: gate   # check: scripts/check.py contract <id>
+    type: gate   # check: bin/prayog check contract <id>
     forge:
       sync_board: required
     outcomes:
@@ -2249,7 +2249,7 @@ steps:
       failed: stop
   plan-build:
     type: skill
-    validator: plan_lint.py   # check: scripts/check.py plan-build <id>
+    validator: papers.plan   # check: bin/prayog check plan-build <id>
     handoff_from: plan
     lane: plan
     profile: meta-pm
@@ -2264,7 +2264,7 @@ steps:
       failed: stop
   review-plan:
     type: skill
-    validator: plan_review_lint.py   # check: scripts/check.py review-plan <id>
+    validator: papers.plan_review   # check: bin/prayog check review-plan <id>
     handoff_from: plan-review
     lane: plan
     profile: meta-pm
@@ -2292,7 +2292,7 @@ steps:
       revise: plan-build
       failed: stop
   plan:
-    type: gate   # check: scripts/check.py plan <id>
+    type: gate   # check: bin/prayog check plan <id>
     forge:
       sync_board: required
     outcomes:

@@ -1,7 +1,7 @@
 # PRD schema (candidate and live)
 
 The PRD's headings and manifest, built on `prayog-skills/references/prompt-architecture.md`: the **prose** is for
-people; the **manifest** declares every decision; `scripts/prd_lint.py`
+people; the **manifest** declares every decision; `bin/prayog lint prd`
 validates the manifest; `/run-readiness` judges whether the prose and the
 manifest agree (H1) and whether the content is good.
 
@@ -119,7 +119,7 @@ Decisions and the id graph only — never REQ text.
 | `reopens` | (candidate n > 1) `[{ref, why}]`: `ref` the id (`ASM-nn`, `PDC-nn`, never a question label) of what an earlier candidate settled that this shape changes, `why` what changes. A reopened decision is replaced here, a reopened assumption is open; dropping an item (an exposure, a data flow) never reopens the decision on those kept — only an item added or changed does (`bad-reopen`). Everything else settled is carried — a closed assumption keeps its status, a readiness decision its `q` (`uncarried-answer`) |
 | `assumptions[].from_outline` | the outline `assumptions[].fact` this ASM carries, word for word. Every outline assumption is an ASM (`outline-assumption-lost`) |
 | `assumptions[].evidence` | `observed` / `declared` (a role stated it: `declared_by` names the role the owner answered on behalf of; a role the registry lacks warns) / `assumed` (a belief about people only release can test) / `none` (a **checkable fact** nobody checked yet) |
-| `review` | (live, written by `/resolve-decisions`) the owner's review of the promoted PRD: `{cycle, status, entries: [{q, from: review <check> <ref>, answer, declared_by}], comments}`; the prd gate refuses without a resolved one that asked every gap the sweep (`prd_review.py`) finds (`review-unresolved`, `bad-review`) |
+| `review` | (live, written by `/resolve-decisions`) the owner's review of the promoted PRD: `{cycle, status, entries: [{q, from: review <check> <ref>, answer, declared_by}], comments}`; the prd gate refuses without a resolved one that asked every gap the sweep (`prayog lint prd-review`) finds (`review-unresolved`, `bad-review`) |
 | `assumptions[].kills_shape` | `true` when the default-if-false kills the shape or the initiative: a **kill assumption**. Every assumption is closed before the prd gate |
 | `confirm_by.stage` | `promote` / `prd-gate` / `spike` (a spike runs before the gate) |
 | `assumptions[].status` | `open` / `confirmed` (the evidence holds) / `overridden` (the owner decided without evidence either way) / `refuted` (the evidence shows it is false) / `accepted-risk` (false or unproven, and the owner goes on knowingly); every status but `open` carries `status_note`. A `refuted` kill assumption sends the PRD to reshape (`refuted-kill-assumption`); an `accepted-risk` one is named in `callouts` as `{source: assumption, ref: ASM-nn, what, effect, accepted_by}` (`uncalled-risk`). At promote, the rows the readiness owner accepted are copied into `callouts` too (`uncopied-acceptance`). Due by `promote` and still `open` fails the live PRD; **any** assumption still `open` fails `--gate prd` — the refusal says why the walk does not proceed, and whoever runs it (a person or an agent) closes it: `confirmed` / `refuted` with the evidence, `accepted-risk` / `overridden` with the owner's explanation |

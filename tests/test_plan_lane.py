@@ -5,9 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import plan_gate  # noqa: E402
-import plan_lint  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog.rules.gates import plan as plan_gate
+from prayog.rules.papers import plan as plan_lint
 
 ID = "INIT-TST-001"
 

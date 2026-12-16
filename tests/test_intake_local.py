@@ -8,10 +8,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import check  # noqa: E402
-import frontier  # noqa: E402
-import intake_lint  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog.commands import check
+from prayog.commands import frontier
+from prayog.rules.papers import intake as intake_lint
 sys.path.insert(0, str(ROOT / "tests"))
 from intake_grounding import _manifest, ground_on_intake  # noqa: E402
 

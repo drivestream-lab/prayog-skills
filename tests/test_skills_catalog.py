@@ -13,10 +13,11 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
 
 import prove_community  # noqa: E402
-import required_checks  # noqa: E402
+from prayog.commands import required_checks
 
 LOCK = required_checks.load_lock()
 GOVERNANCE = {
@@ -149,16 +150,16 @@ class RequiredChecksTest(unittest.TestCase):
             (wf / "ci.yml").write_text(GOOD, encoding="utf-8")
             gov = Path(tmp) / "governance.yaml"
             gov.write_text(yaml.safe_dump(GOVERNANCE), encoding="utf-8")
-            script = str(ROOT / "scripts" / "required_checks.py")
-            ok = subprocess.run([sys.executable, script, "--governance", str(gov), "--repo", "shop-api",
+            script = [str(ROOT / "bin" / "prayog"), "required-checks"]
+            ok = subprocess.run([sys.executable, *script, "--governance", str(gov), "--repo", "shop-api",
                                  "--workflows", str(wf)], capture_output=True, text=True)
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
             self.assertIn("next:", ok.stdout)
-            bad = subprocess.run([sys.executable, script, "--governance", str(gov), "--repo", "nope",
+            bad = subprocess.run([sys.executable, *script, "--governance", str(gov), "--repo", "nope",
                                   "--workflows", str(wf)], capture_output=True, text=True)
             self.assertEqual(bad.returncode, 1)
             self.assertIn("fix:", bad.stdout)
-            usage = subprocess.run([sys.executable, script, "--governance", str(gov), "--repo", "shop-api",
+            usage = subprocess.run([sys.executable, *script, "--governance", str(gov), "--repo", "shop-api",
                                     "--workflows", str(Path(tmp) / "absent")], capture_output=True, text=True)
             self.assertEqual(usage.returncode, 2)
 
@@ -167,8 +168,8 @@ class SetupRequiredChecksSkillTest(unittest.TestCase):
     def test_skill_is_flat_stamped_and_on_app_profiles(self) -> None:
         text = (ROOT / "skills" / "setup-required-checks" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("name: setup-required-checks", text)
-        self.assertIn("| skill-version | 3.0.0-rc.9 |", text)
-        self.assertIn("scripts/required_checks.py", text)
+        self.assertIn("| skill-version | 3.0.0-rc.9.1 |", text)
+        self.assertIn("bin/prayog required-checks", text)
         for profile in sorted((ROOT / "profiles").glob("*.yaml")):
             data = yaml.safe_load(profile.read_text(encoding="utf-8"))
             with self.subTest(profile=profile.stem):

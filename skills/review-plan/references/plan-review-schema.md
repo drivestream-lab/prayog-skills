@@ -36,4 +36,4 @@
 | `rows[]` | P1–P6 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote`; an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
 | `critical_path` | the waves the finish waits on, in order |
 | `recommend.action` | derived: any FAIL (an `ACCEPTED` row is not one) → `findings`, else `pass` |
-| `handoff.forge` | on `pass`: the pull request's title, body, paths and first comment; its branches are the contract's (`check.py` prints them) |
+| `handoff.forge` | on `pass`: the pull request's title, body, paths and first comment; its branches are the contract's (`prayog check` prints them) |

@@ -80,14 +80,14 @@ Record each in `sources` and anything not as it should be in `callouts`
    the body (`tool-in-question-turn`).
 11. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
-   `python3 prayog-skills/scripts/ask.py record docs/solution/{id}-questions.md` — it checks the body and runs
-   `questions_lint.py` — and fix every finding; then ask the next question **with the full body again**,
+   `python3 prayog-skills/bin/prayog ask record docs/solution/{id}-questions.md` — it checks the body and runs
+   `prayog lint questions` — and fix every finding; then ask the next question **with the full body again**,
    exactly like Q1 — body in your reply, **End your turn**. Q2 and every later question carry the same
    full body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
-   If the person pauses, record each open question with `ask.py record docs/solution/{id}-questions.md --open` (empty `answer`)
+   If the person pauses, record each open question with `prayog ask record docs/solution/{id}-questions.md --open` (empty `answer`)
    and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
 12. **Write** `docs/solution/{id}.md` to `references/solution-schema.md`, then run
-   `check.py write-solution {id}` (the id may be left out). Fix what it
+   `prayog check write-solution {id}` (the id may be left out). Fix what it
    reports; never argue with it.
 
 ## Outcome
@@ -97,13 +97,13 @@ Record each in `sources` and anything not as it should be in `callouts`
 | a question is unanswered | `needs-input` |
 | otherwise | `pass` |
 
-End with one line saying what this run produced, then what `check.py
+End with one line saying what this run produced, then what `prayog check
 write-solution` printed, verbatim (`prayog-skills/references/next-step.md` §
 End).
 
 ## Checks
 
-| Check (`solution_lint.py`, `check.py`) | Refuses |
+| Check (`prayog lint solution`, `prayog check`) | Refuses |
 |---|---|
 | sources | a missing PRD or impact map; a status git does not show; a non-signed source with no callout |
 | trace | a CTR the PRD does not define, with no question (`untraced-contract`) |
@@ -122,17 +122,17 @@ Write these fields in the frontmatter of both files. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | write-solution |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the item's kind |
 | repo | `owner/name` of the meta repo |
 | role | the lane's role from the contract (`lanes.solution.personas`) |
 | lane | solution (from `delivery-contract.yaml` lanes) |
 | act | author |
-| actor | from `stamp.py` (the session's identity, never typed) |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as; n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed) |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as; n/a for a person |
 
 ## NON-NEGOTIABLE
 

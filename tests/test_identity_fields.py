@@ -9,11 +9,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import prayog_manifest as pm  # noqa: E402
-import prd_gate  # noqa: E402
-import questions_lint  # noqa: E402
-import readiness_lint  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog import manifest as pm
+from prayog.rules.gates import prd as prd_gate
+from prayog.rules.papers import questions as questions_lint
+from prayog.rules.papers import readiness as readiness_lint
 
 FX = ROOT / "tests" / "fixtures" / "readiness" / "good-promote"
 ID = "INIT-FX-030"

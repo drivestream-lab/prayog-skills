@@ -7,16 +7,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — one entry point, the product apart from the repo's tooling
+
+- **`bin/prayog <command>`** replaces the 50-odd `scripts/*.py`: `check`, `frontier`, `ids`, `stamp`, `ask`,
+  `claim`, `attest`, `send-back`, `receipt`, `walk`, `board-plan`, `fold`, `required-checks`, `policy`; a paper's
+  rules run as `prayog lint <paper>` and a gate's refusals as `prayog gate <gate>`. Every skill, reference and
+  doc names the command; `prayog help` lists them.
+- **The contract names rule modules, not files**: `validator: papers.<paper>`, `script: gates.<gate>`,
+  `review: papers.<paper>` (`prayog/rules/papers/`, `prayog/rules/gates/`). The walk record names each check
+  the same way.
+- **`prayog/` is the product, `tools/` is this repo's own** (proofs, `prove.sh`, lock generator, release, the
+  eval runner). Layout: [docs/architecture.md](docs/architecture.md).
+
 ### Changed — prayog-skills owns enforcement (#210)
 
-- **The policy checks live here.** `scripts/policy_eval.py` (the rules) and `scripts/policy_github.py` (the GitHub
-  adapter the workflows run) moved from launchpad with their tests; the setup copies both from the repo's pinned
+- **The policy checks live here.** `prayog/rules/policy.py` (the rules) and `prayog/ci/github.py` (the GitHub
+  adapter the workflows run, `prayog policy`) moved from launchpad with their tests; the setup copies both from the repo's pinned
   release. The rules name no forge API, so another code host is another adapter. What the checks enforce:
   [docs/policy-checks.md](docs/policy-checks.md).
 - **Decider teams are read live and fail closed.** `policy.json` (schema 2) names teams, never people
   (`decider_source: read: live`, `token_secret`). A missing token, or one that cannot read a team, fails every
-  check and names the secret. `attest.py`, `receipt.py` and `task_gate.py` read the same teams through `gh`
-  (`scripts/teams.py`) and refuse when they cannot.
+  check and names the secret. `prayog attest`, `prayog receipt` and `prayog gate task` read the same teams through `gh`
+  (`prayog/facts/teams.py`) and refuse when they cannot.
 - **No agent signs through a team.** A bot `agents` does not list never verifies, reviews or signs; a listed agent
   signs only where `autonomy.sign` lets it, whatever team it sits in.
 - **CODEOWNERS routes reviews only.** The `code-owner` task gate level and `policy.json` `owners` are gone; a

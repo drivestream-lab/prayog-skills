@@ -24,7 +24,7 @@ upstream license is in `upstream/LICENSE`.
 2. **Single model.** Skip the upstream cross-model mode (step 7).
 3. **Findings only, in the reply.** Write no file, ask the person nothing,
    never sign a gate or set a label. `/run-readiness` owns the gate, the ids,
-   the question format and `ask.py`: it takes the ranked kill-assumptions as
+   the question format and `prayog ask`: it takes the ranked kill-assumptions as
    input to its own red-team tests and the rival it names, and any decision
    they raise goes through its own questions.
 4. **Claims from the candidate.** Take the load-bearing claims from the

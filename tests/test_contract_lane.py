@@ -5,9 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import contract_gate  # noqa: E402
-import contract_lint  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog.rules.gates import contract as contract_gate
+from prayog.rules.papers import contract as contract_lint
 
 ID = "INIT-TST-001"
 
@@ -124,7 +124,7 @@ class Lane(unittest.TestCase):
 
 
     def test_the_review_checks_each_consumers_real_use(self):
-        import contract_review_lint
+        from prayog.rules.papers import contract_review as contract_review_lint
         rev = self.api / "docs" / "contracts" / ID / "CTR-01-review.md"
         self.assertNotIn("unchecked-consumer", self.codes(contract_review_lint.lint(rev)))
         rev.write_text(rev.read_text().replace('"verdict": "fits"', '"verdict": "fits", "x": 1').replace(
@@ -140,7 +140,7 @@ class SpecWaves(unittest.TestCase):
     """a repo's waves declare the contracts the signed solution gives it."""
 
     def test_provides_and_needs_follow_the_solution(self):
-        import spec_lint
+        from prayog.rules.papers import spec as spec_lint
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             api, meta = root / "tst-api", root / "tst-meta"
@@ -161,7 +161,7 @@ class SpecWaves(unittest.TestCase):
 
 class PerContractDrops(unittest.TestCase):
     def test_a_contract_gate_drops_only_its_own_review(self):
-        import prayog_manifest as pm
+        from prayog import manifest as pm
         tpl = "docs/contracts/{id}/{contract}-review.md"
         self.assertTrue(pm._instance_match(tpl, "docs/contracts/INIT-A-001/CTR-03-review.md", "INIT-A-001",
                                            {"contract": "CTR-03"}))

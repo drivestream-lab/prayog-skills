@@ -55,7 +55,7 @@ Follow these steps in order. They are not advice.
 5. **Write** `docs/outline/{id}.md` only when every listed question has the
    PM's answer. Each `asked` row in `challenge` names its question; the
    `questions` section quotes the answer; the `manifest` declares it all.
-6. **Gate.** Run `python3 prayog-skills/scripts/check.py write-outline {id}` and fix every finding. Then stop and end the run (§ End of run).
+6. **Gate.** Run `python3 prayog-skills/bin/prayog check write-outline {id}` and fix every finding. Then stop and end the run (§ End of run).
 
 **Pausing.** If the PM must leave before all answers are in, you may write
 the outline with `status: questions-open` in its frontmatter, the open
@@ -74,7 +74,7 @@ recorded once (`bad-carried-from` when it names no answered readiness question).
 Read only: the brief, live PRDs `docs/prd/*.md`, and
 `config/service-catalog*.yaml`, plus this skill's references; on a reshape, also this item's
 `docs/readiness/{id}/questions.md`. Never the
-skills repo's `tests/`; run `outline_lint.py`, do not read its source to
+skills repo's `tests/`; run `prayog lint outline`, do not read its source to
 learn the format — the shape is in § Manifest. You may open another initiative's in-flight
 candidate (`docs/prd/{other}/*.md`) **only** to name a conflict in
 `adjacent`. Never read other initiatives' outlines, readiness papers,
@@ -92,7 +92,7 @@ recommendation and why); a shorter follow-up is a failed run
 ## End of run
 
 Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `check.py`
+paragraph) saying what this run produced, then the next steps `prayog check`
 printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
 improvise the next step, and never print a handoff or forge block in chat.
 
@@ -130,7 +130,7 @@ One heading set. Removing a section fails **with the section named**
 | `non-goals` | `out-of-scope` | load-bearing exclusions |
 | `success-measure` | — | what is counted, and the guardrail |
 
-**The manifest is the checked copy.** `outline_lint.py` reads the
+**The manifest is the checked copy.** `prayog lint outline` reads the
 manifest, never the prose; the prose says it for people and cites the ids
 (`SCP-01`, a state's name, `Q5`) rather than restating every field. No field
 is required twice: the `scope` section names the intent and cites the `SCP`
@@ -152,7 +152,7 @@ manifest.
 | `adjacent` | Live PRD lines this initiative touches, quoted, with what happens to each (C5). "None" when no line is touched |
 | `challenge` | Table C1–C12: verdict (settled / asked / parked), `Q{n}`, one line of evidence |
 | `questions` | Each question asked, the options, the recommendation, and the PM's answer quoted |
-| `manifest` | **Last section.** One fenced `json` block declaring every decision (§ Manifest). The prose above is for people; the manifest is what `outline_lint.py` validates. They must agree: `/run-readiness` judges a manifest that contradicts the prose |
+| `manifest` | **Last section.** One fenced `json` block declaring every decision (§ Manifest). The prose above is for people; the manifest is what `prayog lint outline` validates. They must agree: `/run-readiness` judges a manifest that contradicts the prose |
 
 `problem` carries the problem's evidence — how often, what it costs, the source
 and its status — and what people do today (C11). `success-measure` names what
@@ -271,17 +271,17 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 |---|---|
 | contract-version | 3 |
 | skill | write-outline |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the item's kind, as triage recorded it (contract `kind_graphs`) |
 | repo | the meta repo that holds the outline |
 | role | product-manager |
 | lane | pm (from `delivery-contract.yaml` lanes) |
 | act | author |
-| actor | from `stamp.py` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as (never n/a); n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only: the person whose session the agent works in (they never sign this work) |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as (never n/a); n/a for a person |
 
 ## NON-NEGOTIABLE
 
@@ -300,9 +300,9 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
     `status: questions-open` pause) is a failed run
     (`outline-before-answers`).
 2f. Reading outside § Read scope is a failed run (`borrowed-answer`).
-2g. `outline_lint.py` must pass before you stop.
+2g. `prayog lint outline` must pass before you stop.
 2h. **Turn discipline** (2b, 2e, the body in chat, no picker) is judged
-    from the transcript by evals; `outline_lint.py` cannot see it. The
+    from the transcript by evals; `prayog lint outline` cannot see it. The
     manifest proves what was decided, not that it was asked one question
     per turn.
 3. Labels later in the graph are only
@@ -315,7 +315,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 **Person.** Open this `SKILL.md`. Collect Inputs. Follow § Sequence: run
 C1–C12 from `references/challenge.md`, ask every must-ask question one per
 turn, then write `docs/outline/{id}.md` with every required section and
-Stamp, and run `outline_lint.py`. Stop; end the run (§ End of run).
+Stamp, and run `prayog lint outline`. Stop; end the run (§ End of run).
 
 **Agent.** Read this `SKILL.md` and do the same steps, same path, same stamp.
 Do not invent a second outline path.

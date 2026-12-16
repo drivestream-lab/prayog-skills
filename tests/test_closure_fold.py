@@ -10,14 +10,13 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-from fold_acceptance import area_from_manifest, drop_prd, drop_superseded, fold_item  # noqa: E402
+from prayog.commands.fold_acceptance import area_from_manifest, drop_prd, drop_superseded, fold_item  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "close-fold"
 ITEM, OTHER = "INIT-FOLD-001", "INIT-OTHER"
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import fold_acceptance  # noqa: E402
+from prayog.commands import fold_acceptance
 from support import git  # noqa: E402
 SHOP = "INIT-SHOP-012"
 
@@ -92,7 +91,7 @@ class FoldTest(unittest.TestCase):
     def test_a_different_shared_file_refuses_the_fold(self) -> None:
         (self.repo / "tests" / "acceptance" / SHOP / "conftest.py").write_text("SHARED = 2\n", encoding="utf-8")
         git(self.repo, "commit", "-qam", "other conftest")
-        out = subprocess.run([sys.executable, str(ROOT / "scripts" / "fold_acceptance.py"), SHOP, "--repo",
+        out = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "fold", SHOP, "--repo",
                               str(self.repo), "--area", "search"], capture_output=True, text=True)
         self.assertEqual(out.returncode, 1, out.stdout)
         self.assertIn("fold-conflict: tests/acceptance/search/ already has tests/acceptance/search/conftest.py", out.stdout)

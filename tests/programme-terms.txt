@@ -1,5 +1,5 @@
 # Our own throwaway test programmes (regression and gate walks). They must not
-# appear anywhere this repo ships — docs, changelog, scripts, tests, fixtures.
+# appear anywhere this repo ships — docs, changelog, code, tests, fixtures.
 # Fixtures use neutral names (fx-meta, fx-api, fx-web). One term per line,
 # case-insensitive, whole word. Lines starting with # are comments.
 orange-man

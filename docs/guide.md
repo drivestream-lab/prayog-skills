@@ -46,7 +46,7 @@ its independent check.
 | Outline | product-manager | `/write-outline` | `docs/outline/{id}.md`: challenge C1–C12 in three rounds — problem truth and size (evidence, today's workaround, why now, the candidate shapes with the repos each touches, listed but not chosen, then the budget priced from them, then scope and phases: in, out, later, and a standalone first phase when the job does not fit the budget), the shape choice within the budget (job and shapes, actors, adjacent PRDs), states and outcome (domain states, lifecycle, kill rule, success and guardrail). Only what the brief leaves open is asked; every assumed fact a recommendation rests on is carried |
 | PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4): carries the outline, adds numbered journeys, domain states (`STA`) and the words of every message (`MSG`). Asks nothing: what nobody settled becomes an `OPQ` readiness asks |
 | Readiness | product-manager | `/run-readiness` | score R1–R18, V1–V6, H1; one-question interview with **scope hammering** — the outline's scope holds (frozen once, in the outline), discovered surface is put to the PM as cut / later / bring-in, and at the contract's cap (`loop.max-questions` per round, `loop.max-rounds`) the escalation recommends cutting to what is ready; after handover yes on one `n`, **red-team** a rival shape (required, within a smaller budget, for a large item). Catalogue seams only — not as-built |
-| Answer questions | product-manager | chat, one question per turn | readiness records each answer with `ask.py` (options, example, rec + why) |
+| Answer questions | product-manager | chat, one question per turn | readiness records each answer with `prayog ask` (options, example, rec + why) |
 | Resolve decisions | product-manager, in person | `/resolve-decisions` | when agents ran the rounds for the PM, every owner decision they (or an answer policy) answered waits in **one decision packet** `docs/readiness/{id}/decisions.md` (readiness writes it: roots first, at most `decision_packet.cap` owner decisions before it recommends a smaller phase). The PM confirms, changes or **sends back** each entry, one per turn; defaults may be accepted together, owner decisions never. Readiness routes the answers: a changed answer is folded (`/write-prd` revise, `source_stage: owner`), a changed root goes back to the outline. The prd gate refuses until the packet is resolved and every answer in it is the PM's |
 | Fold answers | product-manager | `/write-prd` | **revise** latest `n` from those answers |
 | Red-team rival | product-manager | `/write-prd` | `n+1` from the named rival shape (or answer readiness's red-team skip question) |
@@ -166,7 +166,7 @@ it at the start and before each forge action). Detail: [`references/stop.md`](..
 
 ## Checking a step (people and walkers)
 
-`python3 prayog-skills/scripts/check.py <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND] [--task TSK-…] [--json]` runs the
+`python3 prayog-skills/bin/prayog check <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND] [--task TSK-…] [--json]` runs the
 validator the workflow names for that node (`validator:`) on the artifact it
 hands off (`handoff_from`). That is the same check the skill's agent ran. Use it
 to verify an agent's PASS: a developer in the IDE terminal, a reviewer, a
@@ -196,11 +196,11 @@ finding (papers not committed yet). After a gate drops the papers, the kind come
 from the checked-out branch (`{kind}/{id}-integrate`) or the papers as they were
 before the drop, so `--kind` is needed only when those disagree.
 
-`walk_check.py <gate> <id> [--repo DIR] [--task TSK-…] [--wave N] [--json]` checks the walk to a gate as
+`prayog walk <gate> <id> [--repo DIR] [--task TSK-…] [--wave N] [--json]` checks the walk to a gate as
 far as it has got and writes the walk record. On `feature/{id}`, where several task records
 exist, name the task with `--task` (else `ambiguous-task`); `--wave` names a wave the same way.
 The wave gate in a repo whose `wave_signoff` is `none` or `label` is reported n/a (no wave
-gate), not a failure. `attest.py <gate> <id> --pr N
+gate), not a failure. `prayog attest <gate> <id> --pr N
 --facts-ref SHA --signer LOGIN --actor-type human|agent` prints the
-attestation. `receipt.py <gate> <id>` checks a gate's receipt (attestation,
+attestation. `prayog receipt <gate> <id>` checks a gate's receipt (attestation,
 digests, drops). A broken receipt names `/sign-gate <gate> <id> --repair`.

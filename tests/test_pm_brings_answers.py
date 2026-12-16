@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import prd_lint  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from prayog.rules.papers import prd as prd_lint
 
 FX = ROOT / "tests" / "fixtures" / "prd" / "bad" / "carried-without-plan" / "INIT-FX-010"
 

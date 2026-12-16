@@ -66,7 +66,7 @@ At the loop's cap (contract `steps.review-wave.loop`) the way out is a
 question (kind `wave-escalation`, `prayog-skills/references/escalation.md`).
 
 Write `docs/spec/{id}/closeout/reviews/W{wave}.md` to
-`references/wave-review-schema.md`, run `check.py review-wave {id} --wave <n>`
+`references/wave-review-schema.md`, run `prayog check review-wave {id} --wave <n>`
 (the ids may be left out on the closeout's branch), and end with one line
 saying what this run produced, then what it printed, verbatim
 (`prayog-skills/references/next-step.md` § End). Post the review on the
@@ -74,7 +74,7 @@ closeout pull request as a comment.
 
 ## Checks
 
-| Check (`wave_review_lint.py`, `check.py`) | Refuses |
+| Check (`prayog lint wave-review`, `prayog check`) | Refuses |
 |---|---|
 | sources | a missing closeout or test cases; a status git does not show; a non-signed source with no callout |
 | rows | a row W1–W5 without a verdict and a quote |
@@ -87,17 +87,17 @@ closeout pull request as a comment.
 |---|---|
 | contract-version | 3 |
 | skill | review-wave |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the item's kind |
 | repo | `owner/name` of this repo |
 | role | the lane's role from the contract (`lanes.integrate.personas`) |
 | lane | integrate (from `delivery-contract.yaml` lanes) |
 | act | judge |
-| actor | from `stamp.py` (the session's identity, never typed) |
-| actor-type | from `stamp.py`: human, or agent when an agent runtime runs the skill |
-| on-behalf-of | from `stamp.py`, an agent's stamp only |
-| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `check.py` warns on one git shows and the stamp leaves out; none of them signs it |
-| model | from `stamp.py --model <id>`: the model an agent runs as; n/a for a person |
+| actor | from `prayog stamp` (the session's identity, never typed) |
+| actor-type | from `prayog stamp`: human, or agent when an agent runtime runs the skill |
+| on-behalf-of | from `prayog stamp`, an agent's stamp only |
+| contributors | everyone else who wrote part of this paper (a person who edited an agent's work), as logins; `prayog check` warns on one git shows and the stamp leaves out; none of them signs it |
+| model | from `prayog stamp --model <id>`: the model an agent runs as; n/a for a person |
 
 ## NON-NEGOTIABLE
 

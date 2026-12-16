@@ -9,12 +9,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-import check  # noqa: E402
-import prd_gate  # noqa: E402
-import prd_lint  # noqa: E402
-import prayog_manifest as pm  # noqa: E402
+from prayog.commands import check
+from prayog.rules.gates import prd as prd_gate
+from prayog.rules.papers import prd as prd_lint
+from prayog import manifest as pm
 
 GOOD = ROOT / "tests" / "fixtures" / "gate" / "good-supersede"
 BAD = ROOT / "tests" / "fixtures" / "gate" / "bad-supersedes-path"

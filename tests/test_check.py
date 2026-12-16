@@ -1,4 +1,4 @@
-"""check.py: one check per workflow node, the same result as text (people) and JSON (walkers)."""
+"""prayog check: one check per workflow node, the same result as text (people) and JSON (walkers)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures"
-CHECK = str(ROOT / "scripts" / "check.py")
+PRAYOG = str(ROOT / "bin" / "prayog")
 BASE = FIX / "spec-lane" / "base"
 
 CASES = [  # node, id, repo, verdict
@@ -32,7 +32,7 @@ KEYS = {"schema_version", "node", "kind", "id", "validator", "verdict", "finding
 
 
 def run(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, CHECK, *args], capture_output=True, text=True)
+    return subprocess.run([sys.executable, PRAYOG, "check", *args], capture_output=True, text=True)
 
 
 class CheckTest(unittest.TestCase):
@@ -98,7 +98,7 @@ class CheckTest(unittest.TestCase):
             text = run("prd", "INIT-FX-030", "--repo", str(repo))
             self.assertEqual(text.returncode, 1)
             self.assertIn("unknown-kind: INIT-FX-030 has no kind stamp; pass --kind <one of: initiative", text.stdout)
-            self.assertIn("Next: check.py prd INIT-FX-030 --kind <kind>", text.stdout)
+            self.assertIn("Next: prayog check prd INIT-FX-030 --kind <kind>", text.stdout)
             self.assertEqual(json.loads(run("prd", "INIT-FX-030", "--repo", str(repo), "--json").stdout)["drop"], [])
             self.assertEqual(json.loads(run("prd", "INIT-FX-030", "--repo", str(repo), "--kind", "initiative",
                                             "--json").stdout)["verdict"], "PASS")

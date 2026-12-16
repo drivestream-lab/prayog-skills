@@ -2,18 +2,18 @@
 
 Measures whether a lane's skills behave the same across models and runtimes,
 following [references/prompt-architecture.md](../references/prompt-architecture.md).
-Start: the PM lane. Harness: `scripts/eval/` (stdlib only).
+Start: the PM lane. Harness: `tools/eval/` (stdlib only).
 
 ## What is measured
 
 | Dimension | Question | Grader |
 |---|---|---|
-| Artifact validity | Do the files pass the lane validators? | `artifact_grader.py` (outline_lint, prd_lint, questions_lint, readiness_lint) |
+| Artifact validity | Do the files pass the lane validators? | `artifact_grader.py` (prayog lint outline, prayog lint prd, prayog lint questions, prayog lint readiness) |
 | Turn discipline | One question per message, full body in chat and the reply in chat (no picker), no artifact or log write before the answer, read scope kept | `trace_grader.py` on the transcript |
 | Decision ownership | Were the owner's `ask: always` decisions put to the owner? | `must_ask.py` (expected kinds per case) |
 | Judge quality | Does `/run-readiness` catch defects only a judge can see? | `planted.py` (lint-clean candidates with a planted defect) |
 | Cost | Turns and tokens | from the transcript |
-| Walk record | Did a real walk end valid, and how did it go (questions, rounds, candidates, promote, owner decisions)? | `scripts/walk_check.py` on the meta repo's files — no transcript needed |
+| Walk record | Did a real walk end valid, and how did it go (questions, rounds, candidates, promote, owner decisions)? | `bin/prayog walk` on the meta repo's files — no transcript needed |
 
 ## Layout
 
@@ -22,27 +22,27 @@ Start: the PM lane. Harness: `scripts/eval/` (stdlib only).
 | `workspace/` | A throwaway meta repo the harness copies per run; skills are mounted as launchpad mounts them (symlinks), plus `prayog-skills/` |
 | `cases/pm/*.json` | A brief, the skill, the expected must-ask kinds, the simulated PM policy, and the file that marks the run done |
 | `planted/*.json` | Judge-only defects applied to `planted/base/` (each must stay lint-clean), plus `clean-control.json`: the base unchanged, which a fair judge hands over (`"control": true`); a spec's `overlay` (under `planted/overlays/`) adds earlier papers — `owner-decision-by-policy` plants an owner decision answered by policy, which the judge must hand the owner in the decision packet (`owner-decides`) rather than carry to the gate |
-| `planted/spec/*.json` | Spec-lane judge-only defects (`"lane": "spec"`) applied to `planted/spec/base/` (a meta clone and a service repo); each must keep spec_lint and tests_lint clean; the judge is `/review-spec` |
+| `planted/spec/*.json` | Spec-lane judge-only defects (`"lane": "spec"`) applied to `planted/spec/base/` (a meta clone and a service repo); each must keep prayog lint spec and prayog lint tests clean; the judge is `/review-spec` |
 
 ## Commands
 
 ```bash
 # drive a skill headless with the simulated PM, then grade
-python3 scripts/eval/run_evals.py run evals/cases/pm/outline-a.json --runtime claude --model sonnet
-python3 scripts/eval/run_evals.py run evals/cases/pm/outline-a.json --runtime cursor-agent --model <cursor model>
+python3 tools/eval/run_evals.py run evals/cases/pm/outline-a.json --runtime claude --model sonnet
+python3 tools/eval/run_evals.py run evals/cases/pm/outline-a.json --runtime cursor-agent --model <cursor model>
 
 # judge quality: plant each defect, run /run-readiness, check detection
-python3 scripts/eval/run_evals.py planted evals/planted --runtime claude --model sonnet
+python3 tools/eval/run_evals.py planted evals/planted --runtime claude --model sonnet
 
 # grade a manual walk (Cursor agent transcript or Claude Code session)
-python3 scripts/eval/run_evals.py grade-transcript <transcript.jsonl> --skill write-outline \
+python3 tools/eval/run_evals.py grade-transcript <transcript.jsonl> --skill write-outline \
     --id INIT-XXX-001 --expect shape,adjacent-change,exposure,data-flow,success
 
 # check a walk from its files (any phase) and keep the record for the report
-python3 scripts/walk_check.py prd INIT-XXX-001 --repo <meta> --json > runs/walk-001/walk.json
+python3 bin/prayog walk prd INIT-XXX-001 --repo <meta> --json > runs/walk-001/walk.json
 
 # matrix of every result.json (and walk.json) under runs/
-python3 scripts/eval/run_evals.py report runs
+python3 tools/eval/run_evals.py report runs
 ```
 
 Runs land in `runs/` (git-ignored): `transcript.jsonl`, `result.json` and the
@@ -57,7 +57,7 @@ workspace the run left.
   Code's `AskUserQuestion` alike (`tests/fixtures/traces/`, one chat and one
   picker transcript per runtime). The chat transcripts carry the one documented
   question body (`references/question-message.md` § Body), which
-  `tests/test_ask.py` also runs through `ask.py record` (#185): one example, one
+  `tests/test_ask.py` also runs through `prayog ask record` (#185): one example, one
   parser, both runtimes.
 - **Fresh context.** Each planted run starts a new session, so the judge never
   shares the author's context.
