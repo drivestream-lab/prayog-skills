@@ -1,0 +1,246 @@
+"""Judges' rows and reasons, and the owner's decision packet."""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from prayog import manifest as pm
+
+__all__ = [
+    'PACKET_REF', 'PACKET_HEAD', 'REVIEW_FROM', 'packet_artifacts', 'node_packet', 'packet_header',
+    'packet_cycle', 'packet_current', 'packet_status', 'chosen_option', 'packet_changed', 'lane_answers',
+    'owner_answers_owed', 'packet_problems', 'acceptance_problems', 'judge_rows', 'reason_problems',
+    'judge_close', 'carried_unsettled', 'chosen_close',
+]
+
+
+PACKET_REF = re.compile(r"^([a-z][a-z-]*) (Q\d+)$")
+
+
+PACKET_HEAD = ("status", "cycle", "checked-at")
+
+
+REVIEW_FROM = re.compile(r"^review [a-z-]+ \S+$")   # a review entry (gates.<gate>.review): `review <check> <ref>`
+
+
+def packet_artifacts() -> dict[str, str]:
+    """gate → the artifact its owner resolves before it (gates.<gate>.packet, decision_packet)."""
+    return {g: v["packet"] for g, v in pm.contract()["gates"].items() if isinstance(v, dict) and v.get("packet")}
+
+
+def node_packet(node: str) -> str | None:
+    """The packet artifact this node writes (a lane judge), or None."""
+    made = (pm.contract()["nodes"].get(node) or {}).get("produces") or []
+    return next((a for a in packet_artifacts().values() if a in made), None)
+
+
+def packet_header(text: str) -> dict[str, str]:
+    """The packet's `- status:` / `- cycle:` / `- checked-at:` lines, above its first question."""
+    head = re.split(r"^##\s+Q\d+\b", pm.body(text), maxsplit=1, flags=re.M)[0]
+    return {m.group(1): m.group(2).strip() for m in re.finditer(r"^-[ \t]*([a-z-]+):[ \t]*(.*)$", head, re.M)
+            if m.group(1) in PACKET_HEAD}
+
+
+def packet_cycle(header: dict) -> int:
+    return int(header["cycle"]) if str(header.get("cycle", "")).isdigit() else 0
+
+
+def packet_current(blocks: list[dict], cycle: int) -> list[dict]:
+    """The entries of the packet's current cycle (each cycle is one round of the log)."""
+    return [b for b in blocks if str(b["fields"].get("round", "")).strip() == str(cycle)]
+
+
+def packet_status(blocks: list[dict], cycle: int) -> str:
+    """What the current cycle's entries say: any sent back → sent-back; any unanswered → awaiting-owner."""
+    cur = packet_current(blocks, cycle)
+    if any(not pm.blank(b["fields"].get("send-back")) for b in cur):
+        return "sent-back"
+    if any(pm.blank(b["fields"].get("answer")) for b in cur):
+        return "awaiting-owner"
+    return "resolved"
+
+
+def chosen_option(text: str) -> str:
+    """The option letter an answer or a provisional answer leads with ('' for the owner's own words)."""
+    m = re.match(r"^\**([A-E])\**(?:\b|$)", str(text or "").strip())
+    return m.group(1) if m else ""
+
+
+def packet_changed(entry: dict) -> bool:
+    """The owner's answer is not the provisional one: another option, their own words, or a send-back."""
+    f = entry["fields"]
+    if not pm.blank(f.get("send-back")):
+        return True
+    if pm.blank(f.get("answer")):
+        return False
+    mine = chosen_option(f.get("answer"))
+    return not mine or mine != chosen_option(f.get("provisional"))
+
+
+def lane_answers(repo: Path, iid: str, lane: str) -> list[dict]:
+    """Every answered question of the item in the lane's papers (its question logs, and the `questions` of its
+    manifests — the outline's), the packet excepted: [{ref, kind, answered_by}]. The ref is `<artifact> Q<n>`."""
+    packets = set(packet_artifacts().values())
+    out: list[dict] = []
+    for node, n in pm.contract()["nodes"].items():
+        if n.get("lane") != lane:
+            continue
+        for art in n.get("produces") or []:
+            if art in packets or art not in pm.contract()["artifacts"]:
+                continue
+            for rel in pm.artifact_files(art, iid, repo):
+                text = (repo / rel).read_text(encoding="utf-8")
+                if "question" in art:
+                    out += [{"ref": f"{art} {b['id']}", "kind": b["fields"].get("kind", ""),
+                             "answered_by": b["fields"].get("answered-by") or "owner",
+                             "waits": b["fields"].get("kind") == "assumption" and chosen_close(b) == "open"}
+                            for b in pm.question_blocks(text) if not pm.blank(b["fields"].get("answer"))]
+                    continue
+                for q in pm.artifact_doc(repo / rel).get("questions") or []:
+                    if isinstance(q, dict) and isinstance(q.get("id"), str) and not pm.blank(q.get("answer")):
+                        out.append({"ref": f"{art} {q['id']}", "kind": "",
+                                    "answered_by": q.get("answered_by") or "owner"})
+    seen: set[str] = set()
+    return [a for a in out if not (a["ref"] in seen or seen.add(a["ref"]))]
+
+
+def owner_answers_owed(repo: Path, iid: str, lane: str) -> list[dict]:
+    """The lane's owner decisions someone other than the owner answered (acting, policy), and the assumptions the
+    owner left `open` to bring the answer later: each waits in the packet for its owner. A question with no kind is
+    a challenge check's (an outline's): the owner's."""
+    out = []
+    for a in lane_answers(repo, iid, lane):
+        dk = pm.decision_kind(a["kind"]) or {}
+        if (a["answered_by"] == "owner" and not a.get("waits")) or dk.get("escalation"):
+            continue
+        if not a["kind"] or dk.get("ask") in ("always", "on-fail"):
+            out.append(a)
+    return out
+
+
+def packet_problems(path: Path, text: str, blocks: list[dict]) -> list[str]:
+    """The decision packet's own rules (decision_packet): its header, every entry the owner's, owner
+    decisions never batched, roots first, the cap, and the send-back limit."""
+    errs: list[str] = []
+    dp = pm.contract()["decision_packet"]
+    head = packet_header(text)
+    cycle = packet_cycle(head)
+    if head.get("status") not in pm.vocab("packet_status") or cycle < 1 or pm.blank(head.get("checked-at")):
+        errs.append(f"bad-packet-header: the packet opens with `- status:` ({', '.join(pm.vocab('packet_status'))}), "
+                    f"`- cycle:` (1, 2, …) and `- checked-at:` (when its facts were checked)")
+        return errs
+    now = packet_status(blocks, cycle)
+    if head["status"] != now:
+        errs.append(f"packet-status-drift: status is {head['status']}, its entries say {now}")
+    cur = packet_current(blocks, cycle)
+    if not cur:
+        errs.append(f"bad-packet-header: cycle {cycle} has no entries (each cycle is one round of the packet)")
+    roots, seen_other = set(dp["roots"]), None
+    for b in blocks:
+        f, qid = b["fields"], b["id"]
+        review = REVIEW_FROM.match(str(f.get("from", "")))   # the owner's review: asked, never answered for them
+        if not review and (not PACKET_REF.match(str(f.get("from", ""))) or pm.blank(f.get("provisional"))):
+            errs.append(f"bad-packet-entry: {qid} names `from` (the question it was answered in: `<artifact> Q<n>`) "
+                        f"and `provisional` (the answer given for the owner)")
+        if (not pm.blank(f.get("answer")) or not pm.blank(f.get("send-back"))) and f.get("answered-by") != "owner":
+            errs.append(f"not-owner-answer: {qid} is answered by {f.get('answered-by') or 'nobody named'}; only "
+                        f"its owner answers the packet (answered-by: owner)")
+        dk = pm.decision_kind(str(f.get("kind", ""))) or {}
+        if dk.get("ask") == "always" and str(f.get("blocks", "")).lower() != "true":
+            errs.append(f"batched-owner-decision: {qid} is an owner decision ({f.get('kind')}); it holds the "
+                        f"packet (blocks: true) and is answered on its own, never accepted with the defaults")
+    for b in cur:
+        if b["fields"].get("kind") in roots:
+            if seen_other:
+                errs.append(f"roots-not-first: {b['id']} ({b['fields'].get('kind')}) comes after {seen_other}; "
+                            f"the roots ({', '.join(dp['roots'])}) are decided first")
+        elif seen_other is None:
+            seen_other = b["id"]
+    owner_now = [b for b in cur if str(b["fields"].get("blocks", "")).lower() == "true"]
+    if len(owner_now) > dp["cap"] and (not cur or cur[0]["fields"].get("kind") != "scope-change"):
+        errs.append(f"packet-over-cap: {len(owner_now)} owner decisions in one packet (cap {dp['cap']}); the "
+                    f"packet opens with a scope-change question recommending a smaller phase")
+    if cycle > dp["send_backs"] and any(not pm.blank(b["fields"].get("send-back")) for b in cur):
+        errs.append(f"send-back-limit: cycle {cycle} is past the {dp['send_backs']} send-backs; the owner's way "
+                    f"out is the loop's escalation (promote, cut to what is ready, or stop)")
+    return errs
+
+
+def acceptance_problems(accepted: list[dict], paper: Path | None, stage: str, answered: dict[str, dict]) -> list[str]:
+    """#206 rule 3: a failing row the owner accepts is recorded as accepted, never as a pass or an override —
+    it names the owner's question, answered in person (answered-by: owner), and a reason; and it is copied into
+    the signed paper's callouts ({source: <stage>, ref: <row>, what, effect, accepted_by}) so it outlives the
+    review the gate drops."""
+    errs: list[str] = []
+    refs = {str(co.get("ref")) for co in (pm.artifact_doc(paper).get("callouts") or [] if paper and paper.is_file() else [])
+            if isinstance(co, dict) and co.get("source") == stage}
+    for a in accepted:
+        rid, q = str(a.get("id") or a.get("row")), str(a.get("question") or a.get("q") or "")
+        if q not in answered:
+            errs.append(f"unanswered-acceptance: {rid} is accepted but names no answered question of its owner ({q or 'none'})")
+        elif str(answered[q].get("answered-by") or "").strip() != "owner":
+            errs.append(f"policy-answered-acceptance: {rid} rests on {q}, answered-by "
+                        f"{answered[q].get('answered-by')!r}; only its owner accepts a failing row, in person")
+        if pm.blank(a.get("reason") or a.get("risk")):
+            errs.append(f"bad-manifest: accepted {rid} needs the owner's reason")
+        if rid not in refs:
+            errs.append(f"uncopied-acceptance: copy accepted {rid} into {paper.name if paper else 'the signed paper'}'s "
+                        f"callouts as {{source: {stage}, ref: {rid}, what, effect, accepted_by}} — the review is dropped "
+                        f"at the gate, the paper is not")
+    return errs
+
+
+def judge_rows(m: dict, rows: tuple[str, ...], review: Path, paper_art: str, stage: str) -> tuple[dict, list[str]]:
+    """A judge's rows: each PASS, FAIL or ACCEPTED (the owner accepts a failing row) with a quote; returns
+    {row: verdict} and the findings, the acceptance problems included."""
+    errs, got = [], {}
+    for rid in rows:
+        r = next((x for x in m.get("rows") or [] if isinstance(x, dict) and str(x.get("id")) == rid), {})
+        if r.get("verdict") not in ("PASS", "FAIL", "ACCEPTED") or not str(r.get("quote") or "").strip():
+            errs.append(f"missing-row: {rid} needs a PASS / FAIL / ACCEPTED verdict and a quote from the files")
+        got[rid] = r.get("verdict")
+    accepted = [x for x in m.get("rows") or [] if isinstance(x, dict) and x.get("verdict") == "ACCEPTED"]
+    if accepted:
+        repo = pm.docs_root(review)
+        src = next((s for s in m.get("sources") or [] if isinstance(s, dict) and s.get("artifact") == paper_art), {})
+        paper = repo / str(src["path"]) if src.get("path") else None
+        errs += acceptance_problems(accepted, paper, stage, pm.answered_questions(repo, str(m.get("item") or "")))
+    return got, errs
+
+
+def reason_problems(m: dict, rows: tuple[str, ...]) -> list[str]:
+    """A judge's recommend.reasons: each {id, text, rows} names the rows it rests on (a field, not a phrase)."""
+    rs = (m.get("recommend") or {}).get("reasons")
+    if not isinstance(rs, list) or not rs:
+        return ["unnumbered-reasons: recommend.reasons needs [{id, text, rows}, ...]"]
+    return [f"unanchored-reason: reason {r.get('id') if isinstance(r, dict) else r} names no rows "
+            f"(rows: [{rows[0]}, …])" for r in rs
+            if not (isinstance(r, dict) and r.get("text") and r.get("rows") and set(map(str, r["rows"])) <= set(rows))]
+
+
+def judge_close(m: dict, rows: tuple[str, ...], stage: str, want: str, by: str = "the rows") -> list[str]:
+    """The end every row judge shares: reasons anchored to rows, recommend.action is what the rows (and the
+    judge's own extra facts: `by`) require, and the handoff carries the outcome."""
+    errs = reason_problems(m, rows)
+    got = (m.get("recommend") or {}).get("action")
+    if got != want:
+        errs.append(f"wrong-next-step: recommend.action is {got!r}; {by} require {want!r}")
+    return errs + pm.check_handoff(m, stage, (m.get("handoff") or {}).get("outcome"))
+
+
+def carried_unsettled(prd_m: dict, stage: str, text: str) -> list[str]:
+    """Assumptions the PM lane carried to this lane (status carried, confirm_by.stage) that its papers never name."""
+    return [str(a.get("id")) for a in (prd_m or {}).get("assumptions") or []
+            if isinstance(a, dict) and a.get("status") == "carried"
+            and (a.get("confirm_by") or {}).get("stage") == stage
+            and not re.search(rf"\b{re.escape(str(a.get('id')))}\b", text)]
+
+
+def chosen_close(block: dict) -> str:
+    """The close an answered assumption question chose: its option's `closes` cell, or the meta `closes:` map."""
+    letter = chosen_option(block["fields"].get("answer", ""))
+    cell = ((block.get("option_parts") or {}).get(letter) or {}).get("closes")
+    if cell:
+        return cell
+    got = dict(x.strip().split("=", 1) for x in (block["fields"].get("closes") or "").split(",") if "=" in x)
+    return got.get(letter, "")

@@ -19,6 +19,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **`prayog/` is the product, `tools/` is this repo's own** (proofs, `prove.sh`, lock generator, release, the
   eval runner). Layout: [docs/architecture.md](docs/architecture.md).
 
+### Changed — shared code without copies
+
+- **`prayog/manifest.py` (2,400 lines) is the package `prayog/manifest/`**: one module per concern (the
+  contract, paper text, ids, read scope, the repo, forge reads, shared checks, loops, judges, grounding,
+  send-back, sources). Callers still use the one namespace `pm`.
+- **One runner per rule kind:** `prayog lint` and `prayog gate` run a rule module through the shared runner
+  unless it has its own flags; 25 copy-pasted `main`s are gone. The four row judges share their ending
+  (`pm.judge_close`).
+
 ### Changed — `prayog walk` is `prayog check <gate> --record`
 
 - `prayog check <gate>` already checks every step of the walk to the gate; `/sign-gate` ran `prayog walk` as

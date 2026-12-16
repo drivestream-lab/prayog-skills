@@ -1,0 +1,129 @@
+"""What a run may read: the harness paths and each skill's read scope."""
+from __future__ import annotations
+
+import fnmatch
+import re
+from pathlib import Path
+
+from prayog import manifest as pm
+
+__all__ = [
+    'HARNESS', 'HARNESS_PATHS', 'harness_problem', 'SKILL_READS', 'NEVER_READ', 'other_item_paper',
+    'read_scope', 'DESIGN_READS', 'consumer_reads',
+]
+
+
+HARNESS = "prayog-skills"
+
+
+# everything launchpad manages in a programme repo besides the skills: the profile copy and the constitution
+HARNESS_PATHS = (HARNESS, ".harness", ".cursor/rules")
+
+
+def harness_problem(repo: Path) -> str:
+    """'' when the repo's harness (HARNESS_PATHS) is what launchpad landed on its integration branch, untouched;
+    else why not. The harness is set up by launchpad apply-harness and never edited in a programme repo: a
+    defect in it is a blocker to fix through launchpad or upstream, not to patch here."""
+    import subprocess
+    sub = repo / HARNESS
+    if not (sub / ".git").exists():
+        return ""
+
+    def git(where: Path, *a: str) -> str:
+        r = subprocess.run(["git", "-C", str(where), *a], capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    fix = "report the defect upstream; the harness is never edited in a programme repo"
+    changed = git(sub, "status", "--porcelain")
+    if changed:
+        return (f"harness-modified: {HARNESS}/ has local changes ({len(changed.splitlines())} paths) — restore it "
+                f"(git -C {HARNESS} checkout -- . && git -C {HARNESS} clean -fd) and {fix}")
+    integ = pm.integration_ref(repo)
+    others = [p for p in HARNESS_PATHS[1:] if (repo / p).exists()]
+    edited = git(repo, "status", "--porcelain", "--", *others) if others else ""
+    moved = git(repo, "diff", "--name-only", integ, "HEAD", "--", *others) if others else ""
+    if edited or moved:
+        paths = sorted({ln.split(maxsplit=1)[-1] for ln in edited.splitlines()} | set(moved.splitlines()))
+        return (f"harness-modified: {', '.join(paths)} differ from what launchpad landed on {integ} — restore them "
+                f"(git checkout {integ} -- {' '.join(others)}); change the harness only through launchpad "
+                f"apply-harness, and {fix}")
+    pinned = (git(repo, "ls-tree", integ, HARNESS).split() or ["", "", ""])[2]
+    here = (git(repo, "ls-tree", "HEAD", HARNESS).split() or ["", "", ""])[2]
+    if pinned and here and here != pinned:
+        return (f"harness-modified: this branch pins {HARNESS} at {here[:7]}, not the pin on {integ} "
+                f"({pinned[:7]}) — only launchpad apply-harness moves the pin: merge {integ} if it carries a newer "
+                f"pin, else restore it (git checkout {integ} -- {HARNESS} && git submodule update), and {fix}")
+    head = git(sub, "rev-parse", "HEAD")
+    if here and head and head != here:
+        return (f"harness-modified: {HARNESS}/ is checked out at {head[:7]}, not this branch's pin {here[:7]} — "
+                f"git submodule update {HARNESS}, and {fix}")
+    return ""
+
+
+SKILL_READS = ["prayog-skills/skills/{skill}/*", "prayog-skills/references/*",
+               "prayog-skills/delivery-contract.yaml", "prayog-skills/delivery-contract.lock.json",
+               "prayog-skills/workflow.yaml"]
+
+
+# never read in a programme repo, whatever the scope: the harness beyond a skill's own package and the shared
+# references (SKILL_READS), and the agent runtimes (skill links, chat and agent transcripts)
+NEVER_READ = ["prayog-skills/*", ".claude/*", ".cursor/*", ".agents/*", ".harness/skills/*"]
+
+
+def other_item_paper(rel: str, own: str) -> bool:
+    """`rel` is an item-scoped paper (a contract artifact path with {id}) of another item than `own`."""
+    for spec in pm.contract()["artifacts"].values():
+        tpl = str(spec.get("path") or "")
+        if "{id}" not in tpl:
+            continue
+        rx, named = "", False
+        for i, p in enumerate(pm.PLACEHOLDER.split(tpl)):  # literal, placeholder, literal, …
+            if i % 2 == 0:
+                rx += re.escape(p)
+            elif p == "id":
+                rx += "(?P=id)" if named else "(?P<id>[^/]+)"
+                named = True
+            else:
+                rx += "[^/]+"
+        m = re.match(rx + ("" if tpl.endswith("/") else "(/|$)"), rel)
+        if m and m.group("id") != own:
+            return True
+    return False
+
+
+def read_scope(reads, patterns: list[str], own: str, skill: str | None = None, repo_wide: bool = False) -> list[str]:
+    """Declared reads within the scope. `patterns` are the reads allowed by name (outside the repo: the PRD, the
+    design papers, a provider's contract). With `repo_wide`, anything in this repo is readable too — its code at
+    any depth, tests, docs, configs — except another item's papers and NEVER_READ. With `skill`, the skill's own
+    package, the shared references and the contract are in scope: a skill tells the agent to read them and to
+    declare every read. Another skill's package, the skills repo's tests and the validators' source stay out
+    (borrowed-answer)."""
+    errs = []
+    pats = [p.replace("{own}", own) for p in patterns]
+    if skill:
+        pats += [p.replace("{skill}", skill) for p in SKILL_READS]
+
+    def in_repo(r: str) -> bool:
+        return (not r.startswith(("/", "../")) and ":" not in r and ".." not in Path(r).parts
+                and not any(fnmatch.fnmatch(r, p) for p in NEVER_READ) and not other_item_paper(r, own))
+    for r in reads if isinstance(reads, list) else []:
+        if not isinstance(r, str) or not (any(fnmatch.fnmatch(r, p) for p in pats) or (repo_wide and in_repo(r))):
+            errs.append(f"borrowed-answer: read {r!r} is outside the read scope")
+    return errs
+
+
+# what the spec lane grounds on beside the PRD — the signed solution and impact map at meta, the contract
+# ledger, and the signed contracts (this repo's own and those it consumes, from a provider clone beside it)
+DESIGN_READS = ["../*-meta/docs/solution/{own}.md", "../*-meta/docs/impact/{own}.md",
+                "../*-meta/docs/contracts/ledger.yaml", "contracts/*", "../*/contracts/*"]
+
+
+def consumer_reads(repo: Path, own: str) -> list[str]:
+    """Read-scope patterns a consumer repo adds for the contracts it consumes (write-spec and review-spec
+    § Read scope): the provider repo's spec, where the provider decided the CTR's interface, from a clone
+    beside this repo or through the forge (`owner/name:path`). Empty unless the grounding names a consumer
+    contract. The meta PRD's CTR row is in every spec-lane scope already."""
+    gm = pm.manifest((repo / "docs" / "grounding" / own / "report.md").read_text(encoding="utf-8"))[0] \
+        if (repo / "docs" / "grounding" / own / "report.md").is_file() else None
+    if not any(isinstance(c, dict) and c.get("role") == "consumer" for c in (gm or {}).get("contracts") or []):
+        return []
+    return [f"../*/docs/spec/{own}/spec.md", f"*/*:docs/spec/{own}/spec.md"]

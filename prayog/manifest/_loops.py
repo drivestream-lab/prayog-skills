@@ -1,0 +1,168 @@
+"""Rounds, ledgers and escalation (references/escalation.md), and questions' context."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from prayog import manifest as pm
+
+__all__ = [
+    'no_entity', 'shape_na', 'catalog_services', 'check_ledger', 'names_dependency', 'policy_problems',
+    'is_blocking', 'escalation_problems', 'check_escalation', 'cites_context', 'uncontextual_questions',
+    'answered_questions',
+]
+
+
+def no_entity(m: dict) -> bool:
+    """The shape keeps no durable entity: lifecycle.entity is null with a why (no stages, no states)."""
+    life = m.get("lifecycle")
+    return isinstance(life, dict) and "entity" in life and life["entity"] is None and not pm.blank(life.get("why"))
+
+
+def shape_na(m: dict) -> dict[str, str]:
+    """Readiness rows the candidate's shape makes N/A, with why: no durable entity → R17 (states and
+    lifecycle); no human-facing actor (user_facing: false) → R16 (user-facing detail)."""
+    out = {}
+    if no_entity(m):
+        out["R17"] = "the shape keeps no durable entity (lifecycle.entity: null)"
+    if m.get("user_facing") is False:
+        out["R16"] = "no human-facing actor (user_facing: false)"
+    return out
+
+
+def catalog_services(meta: Path) -> set[str]:
+    """The service catalogue's service repos (not the meta repo); empty without a catalogue."""
+    from prayog import yamlread as miniyaml
+    files = sorted((meta / "config").glob("service-catalog-*.yaml"))
+    svcs = ((miniyaml.load_file(files[0]) or {}).get("services") or {}) if files else {}
+    return {n for n, s in svcs.items() if isinstance(s, dict) and s.get("type", "service") != "meta"
+            and s.get("stack") != "meta-pm" and n != meta.name}
+
+
+def check_ledger(m: dict) -> tuple[list[str], int, list[dict]]:
+    """round is an int >= 1 and history keeps every earlier round in order."""
+    errs: list[str] = []
+    rnd = m.get("round")
+    if not isinstance(rnd, int) or rnd < 1:
+        return ["bad-manifest: round must be an int >= 1"], 1, []
+    hist = [h for h in m.get("history") or [] if isinstance(h, dict)]
+    if [h.get("round") for h in hist] != list(range(1, rnd)):
+        errs.append(f"lost-history: round {rnd} keeps history for rounds {[h.get('round') for h in hist]}; "
+                    f"it must list every earlier round 1..{rnd - 1} (copy the previous round's ledger forward)")
+    return errs, rnd, hist
+
+
+def names_dependency(fields: dict) -> bool:
+    """A question of a `dependency:` kind names what it waits on in that field, not true/false."""
+    field = pm.dependency_field(str(fields.get("kind") or ""))
+    return bool(field) and str(fields.get(field, "")).strip().lower() not in ("", "true", "false")
+
+
+def policy_problems(fields: dict, qid: str) -> list[str]:
+    """`answered-by: policy` names an answer policy the owner recorded; rc.9 records none, so a policy may not
+    answer a question that holds the step (`blocks: true`) or an `ask: always` owner decision."""
+    if str(fields.get("answered-by") or "").strip() != "policy":
+        return []
+    kind = pm.decision_kind(str(fields.get("kind") or "")) or {}
+    if is_blocking(fields) or kind.get("ask") == "always":
+        errs: list[str] = []
+        errs.append(f"unrecorded-policy: {qid} is answered by policy, but no answer policy is recorded for it and it "
+               f"{'holds the step' if is_blocking(fields) else 'is an owner decision (ask: always)'} — its owner "
+               f"answers (answered-by: owner)")
+        return errs
+    return []
+
+
+def is_blocking(fields: dict) -> bool:
+    """A question that holds the step: `blocks: true`, or a `dependency:` kind naming its dependency."""
+    return str(fields.get("blocks", "")).strip().lower() == "true" or names_dependency(fields)
+
+
+def escalation_problems(fields: dict, qid: str, *, capped_loop: str | None = None) -> list[str]:
+    """An escalation (an `escalation: true` kind, or any question raised on the capped loop of
+    node `capped_loop`) is answered by its owner in person, never by a policy or by whoever is
+    acting; on a capped loop its kind is an escalation kind of that loop's lane."""
+    kind = str(fields.get("kind") or "")
+    dk = pm.decision_kind(kind) or {}
+    if not (dk.get("escalation") or capped_loop):
+        return []
+    errs = []
+    if capped_loop:
+        node = pm.contract()["nodes"].get(capped_loop) or {}
+        lane, want = node.get("lane"), (node.get("loop") or {}).get("kind")
+        if kind not in pm.escalation_kinds(lane):
+            errs.append(f"bad-escalation-kind: {qid} is raised on the capped {capped_loop} loop, so it is an "
+                        f"escalation; its kind is {kind or 'missing'!r}, not an escalation kind of the {lane} "
+                        f"lane — write kind: {want}")
+        dk = dk if dk.get("escalation") else pm.decision_kind(str(want)) or {}
+    answer, by = str(fields.get("answer") or "").strip(), str(fields.get("answered-by") or "").strip()
+    if answer and by != "owner":
+        team = f"the {dk['mention']} team" if dk.get("mention") else "the owner"
+        errs.append(f"policy-answered-escalation: {qid} is an escalation answered-by {by or 'nobody named'!r}; "
+                    f"only its owner ({dk.get('owner', 'the owner')}) answers it in person (answered-by: owner), "
+                    f"never a policy or whoever is acting — clear the answer and ask {team}")
+    return errs
+
+
+def check_escalation(m: dict, *, rnd: int, hist: list[dict], cap: int, looping: bool,
+                     answered: dict[str, dict], open_critical: list[str],
+                     node: str) -> tuple[list[str], str | None]:
+    """At the cap, a loop that would go round again asks its owner (escalation). `answered` maps
+    each answered question id to its fields; the escalation question is raised on node's capped
+    loop, so it is an escalation of the loop's kind whatever kind its record names."""
+    errs: list[str] = []
+    extended = [h for h in hist if h.get("choice") == "extend"]
+    effective = cap + sum(int(h.get("extra_rounds") or 0) for h in extended)
+    esc = m.get("escalation") if isinstance(m.get("escalation"), dict) else None
+    if looping and rnd >= effective and esc is None:
+        errs.append(f"unescalated-exhaustion: round {rnd} of {effective} would loop again; ask the owner the "
+                    f"escalation question (accept / extend / upstream / stop)")
+    if esc is None:
+        return errs, None
+    choice = esc.get("choice")
+    if esc.get("q") not in answered:
+        errs.append("unescalated-exhaustion: escalation names no answered question in the questions log")
+    else:
+        errs += escalation_problems(answered[esc["q"]], esc["q"], capped_loop=node)
+    if choice not in pm.vocab("escalation_choice"):
+        errs.append(f"bad-manifest: escalation.choice {choice!r} not in {pm.vocab('escalation_choice')}")
+        return errs, None
+    if pm.blank(esc.get("why")):
+        errs.append("bad-manifest: escalation.why is the owner's reason, in their words")
+    if choice == "extend":
+        if extended:
+            errs.append("second-extension: a loop is extended once; choose accept, upstream or stop")
+        if not isinstance(esc.get("extra_rounds"), int) or esc["extra_rounds"] < 1:
+            errs.append("bad-manifest: an extension grants extra_rounds >= 1")
+    if choice == "accept":
+        covered = {a.get("row") for a in esc.get("accepted") or [] if isinstance(a, dict) and not pm.blank(a.get("risk"))}
+        missing = [r for r in open_critical if r not in covered]
+        if missing:
+            errs.append(f"uncovered-risk: accepting leaves {missing} without an accepted risk and its reason")
+    return errs, choice
+
+
+def cites_context(text: str, repo: Path | None = None) -> bool:
+    """True when text cites this initiative: a PRD / spec id, or a path that exists in the repo."""
+    if pm.CONTEXT_ID.search(text or ""):
+        return True
+    return bool(repo) and any((repo / m.group(0)).exists() for m in pm.PATHLIKE.finditer(text or ""))
+
+
+def uncontextual_questions(blocks: list[dict], repo: Path) -> list[str]:
+    """Spec-lane questions whose scenario and example cite nothing of this initiative."""
+    return [f"uncontextual-question: {q['id']} scenario and example cite no PRD or spec id and no repo path; "
+            f"build them from this initiative" for q in blocks
+            if not cites_context(q["fields"].get("scenario", "") + " " + q["fields"].get("example", ""), repo)]
+
+
+def answered_questions(repo: Path, iid: str) -> dict[str, dict]:
+    """Every answered question of the item in this repo, across its question logs: id → fields."""
+    out: dict[str, dict] = {}
+    for art in pm.contract()["artifacts"]:
+        if "question" not in art:
+            continue
+        for rel in pm.artifact_files(art, iid, repo):
+            for q in pm.question_blocks((repo / rel).read_text(encoding="utf-8")):
+                if not pm.blank(q["fields"].get("answer")):
+                    out[q["id"]] = q["fields"]
+    return out

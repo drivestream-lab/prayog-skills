@@ -31,7 +31,9 @@ bin/prayog                  the one entry point: python3 prayog-skills/bin/prayo
 prayog/                     the product (a package, stdlib only)
   cli.py                    the command table
   session.py                the session's mode (attended | governed), person and forge (docs/governor.md)
-  manifest.py               contract lookups and the shared paper parsing every rule uses
+  manifest/                 `pm`: contract lookups and the shared paper parsing every rule uses — one namespace,
+                            one private module per concern (_contract, _text, _ids, _scope, _repo, _forge,
+                            _checks, _loops, _judge, _grounding, _send_back, _sources)
   graph.py                  kind graphs (graph v2)
   yamlread.py               the stdlib YAML reader
   rules/
