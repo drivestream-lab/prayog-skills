@@ -1026,11 +1026,12 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
     if not any(g.get("path") == ".github/" and g.get("decider") in ((contract.get("roles") or {}).get("deciders") or [])
                for g in tg.get("guarded_paths") or []):
         fail("task_gates.guarded_paths: a .github/ change needs a decider approval at every level (guarded path)", errors)
-    if not any(g.get("path") == "config/" and g.get("roles") == ["meta"]
-               and g.get("decider") in ((contract.get("roles") or {}).get("deciders") or [])
+    if not any(g.get("path") == ".prayog/" and g.get("decider") in ((contract.get("roles") or {}).get("deciders") or [])
                for g in tg.get("guarded_paths") or []):
-        fail("task_gates.guarded_paths: a change to the meta repo's config/ (the delivery file) needs a decider "
-             "approval at every level", errors)
+        fail("task_gates.guarded_paths: a change to .prayog/ (the programme's files) needs a decider approval at "
+             "every level, in every repo", errors)
+    if any("roles" in g for g in tg.get("guarded_paths") or []):
+        fail("task_gates.guarded_paths: a guarded path holds in every repo (no roles)", errors)
     if not {"bypass", "repo_visibility"} <= set(contract.get("governance") or {}):
         fail("governance declares bypass and repo_visibility", errors)
     if ((contract.get("governance") or {}).get("autonomy") or {}).get("interview") != "ask":

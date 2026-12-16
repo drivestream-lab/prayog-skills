@@ -199,7 +199,7 @@ manifest already carries the baton for `/open-pr`.
 ### Read scope
 
 Read only: the outline (or brief), live `docs/prd/*.md`, this initiative's
-own candidates and readiness papers, and `config/service-catalog*.yaml`.
+own candidates and readiness papers, and `.prayog/service-catalog*.yaml`.
 Another initiative's candidate may be read only to name a conflict in
 `non-goals`. Never other initiatives' outlines or readiness papers,
 chat and agent transcripts, or the skills repo's `tests/`

@@ -45,7 +45,7 @@ applies the same plan with its own client; it never re-derives the rules.
    found → print `/triage-item {id}` (it writes the marker) and stop
    (`no-intake`).
 4. **Board binding from meta governance** (read-only):
-   `config/governance-*.yaml` → `project_board` (number, url). Missing → print
+   `.prayog/governance-*.yaml` → `project_board` (number, url). Missing → print
    `launchpad board-bind --meta` and stop (`unbound-board`).
 5. **Hosting gate.** Every target repo has Issues enabled
    (`gh api repos/{owner}/{repo} --jq .has_issues`). If not, print the exact fix

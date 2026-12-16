@@ -99,8 +99,8 @@ class ImpactLint(unittest.TestCase):
 
 
     def test_every_catalog_repo_has_a_row_and_a_link(self):
-        (self.meta / "config").mkdir()
-        (self.meta / "config" / "service-catalog-tst.yaml").write_text(
+        (self.meta / ".prayog").mkdir()
+        (self.meta / ".prayog" / "service-catalog-tst.yaml").write_text(
             "services:\n  tst-meta: {type: meta}\n  tst-api: {type: service}\n  tst-billing: {type: service}\n")
         row = self.api_in()
         del row["link"]

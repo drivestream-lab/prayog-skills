@@ -72,7 +72,7 @@ recorded once (`bad-carried-from` when it names no answered readiness question).
 ### Read scope
 
 Read only: the brief, live PRDs `docs/prd/*.md`, and
-`config/service-catalog*.yaml`, plus this skill's references; on a reshape, also this item's
+`.prayog/service-catalog*.yaml`, plus this skill's references; on a reshape, also this item's
 `docs/readiness/{id}/questions.md`. Never the
 skills repo's `tests/`; run `prayog lint outline`, do not read its source to
 learn the format — the shape is in § Manifest. You may open another initiative's in-flight
@@ -169,7 +169,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 {
   "id": "<id>",
   "status": "complete",
-  "read": ["brief", "docs/prd/<other-id>.md", "config/service-catalog-….yaml"],
+  "read": ["brief", "docs/prd/<other-id>.md", ".prayog/service-catalog-….yaml"],
   "jobs": [
     {"name": "<job-a>", "actor": "<actor who benefits>"}
   ],
@@ -237,7 +237,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 |---|---|
 | `status` | `complete` / `questions-open` (pause only) |
 | `handoff` | `{stage: write-outline, outcome, next}`: `pass` → `outline` when complete; `needs-input` → `stop` on a pause (`bad-handoff`) |
-| `read` | every file you read: `brief`, `docs/prd/*.md`, `docs/prd/<other-id>/{n}.md` (conflicts only), `config/service-catalog*.yaml` |
+| `read` | every file you read: `brief`, `docs/prd/*.md`, `docs/prd/<other-id>/{n}.md` (conflicts only), `.prayog/service-catalog*.yaml` |
 | `jobs[]` | every job the brief asks for, each with the **actor** it serves. Two or more is a **bundle**: C1 is `asked` (the PM decides split or keep together) and at least one shape covers a strict subset of the jobs (`bundle-undecided`, `bundle-unsplit`) |
 | `shapes[].jobs` | the job names the shape does; `[]` for no-build |
 | `shapes[].repos` | the service-catalogue repos the shape touches, listed in round 1 to price the budget (`unpriced-shape`; `[]` only for no-build). The chosen shape fits the budget unless the fit is `budget-raised` (`shape-over-budget`) |

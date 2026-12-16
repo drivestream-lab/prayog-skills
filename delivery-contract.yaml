@@ -851,12 +851,12 @@ task_gates:
     reviewed:   { needs: [verified, approval] }
   # At every level, open included: a pull request that touches a guarded path
   # (the policy machinery) also needs an independent approval on the current
-  # head by the path's decider. `roles` limits a path to those repo roles
-  # (absent: every role): config/ holds the programme's delivery file in the
-  # meta repo, while a service repo's config/ is its own.
+  # head by the path's decider, in every repo: .github/ (the policy
+  # machinery) and .prayog/ (the programme's files: its delivery settings in
+  # the meta repo, the repo's own pin elsewhere). A repo's config/ is its own.
   guarded_paths:
     - { path: .github/, decider: release-decider }
-    - { path: config/, decider: release-decider, roles: [meta] }
+    - { path: .prayog/, decider: release-decider }
 
 # Independence, per task across all authors of the task PR: the reviewer and
 # the verifier are not any author. Governance `verify_independent` (default

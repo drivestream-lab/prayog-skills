@@ -94,7 +94,7 @@ Decisions and the id graph only — never REQ text.
 |---|---|
 | `candidate` | the candidate `n`; `null` on the live PRD (must match frontmatter) |
 | `supersedes` | the item id (`{id}`) of the PRD this one replaces, or `null` (must match frontmatter) |
-| `read` | every file read: `brief`, own outline, live `docs/prd/*.md`, own candidates and readiness papers, other in-flight candidates (conflicts only), `config/service-catalog*.yaml` |
+| `read` | every file read: `brief`, own outline, live `docs/prd/*.md`, own candidates and readiness papers, other in-flight candidates (conflicts only), `.prayog/service-catalog*.yaml` |
 | `outline_questions` | every question id in the outline manifest; each becomes a decision with that `q` (`[]` with no outline) |
 | `ids.*` | exactly the ids defined in the prose tables (`manifest-drift`); every CAP has ≥1 REQ and ≥1 journey |
 | `reqs[].evidence` | `unit` / `live` / `inspection` |

@@ -261,15 +261,15 @@ def test_harness_pin_pr_passes_through_the_housekeeping_decider() -> None:
     assert verdicts(cfg, facts(pin, "develop", files=wf, reviews=[approve("ops"), approve("rel")]))["policy-gate"].ok
 
 
-def test_the_meta_repos_config_needs_the_guard_decider_and_a_service_repos_does_not() -> None:
-    """config/ holds the programme's delivery file in the meta repo (guarded_paths roles: [meta]); a service
-    repo's config/ is its own."""
+def test_prayog_dir_needs_the_guard_decider_in_every_repo_and_a_repos_config_does_not() -> None:
+    """.prayog/ holds the programme's files (the delivery settings in meta, the repo's pin elsewhere): guarded in
+    every repo. A repo's own config/ is not."""
     pin = "harness/HARNESS-SHOP-001"
-    delivery = [{"filename": "config/delivery-acme.yaml", "status": "modified"}]
-    meta = cfg_for(name="shop-meta", role="meta")
-    assert not verdicts(meta, facts(pin, "develop", files=delivery, reviews=[approve("ops")]))["policy-gate"].ok
-    assert verdicts(meta, facts(pin, "develop", files=delivery, reviews=[approve("ops"), approve("rel")]))[
-        "policy-gate"].ok
+    for cfg, name in ((cfg_for(name="shop-meta", role="meta"), "delivery-acme.yaml"), (cfg_for(), "pin.yaml")):
+        changed = [{"filename": f".prayog/{name}", "status": "modified"}]
+        assert not verdicts(cfg, facts(pin, "develop", files=changed, reviews=[approve("ops")]))["policy-gate"].ok
+        assert verdicts(cfg, facts(pin, "develop", files=changed, reviews=[approve("ops"), approve("rel")]))[
+            "policy-gate"].ok
     app = [{"filename": "config/app.yaml", "status": "modified"}]
     assert verdicts(cfg_for(), facts(pin, "develop", files=app, reviews=[approve("ops")]))["policy-gate"].ok
 

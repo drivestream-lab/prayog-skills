@@ -86,7 +86,7 @@ THRESHOLD_CHECK = {"success": "C7", "kill": "C6", "guardrail": "C7"}
 BRIEF = "brief"  # settled_by: the brief says it (quoted in the prose), so nobody had to be asked
 CATALOGUE = "catalogue"  # budget.settled_by: the service catalogue names one repo, so the budget is 1 and 1
 READ_SCOPE = ["brief", "brief:*", "docs/prd/*.md", "docs/prd/*/*.md",
-              "config/service-catalog*.yaml",
+              ".prayog/service-catalog*.yaml",
               "docs/readiness/{own}/questions.md"]   # a reshape carries this item's readiness answers
 EMPTY = {"", "-", "—", "tbd", "pending", "none", "n/a"}
 

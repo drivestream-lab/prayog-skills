@@ -78,7 +78,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
   "read": [
     "brief",
     "docs/prd/INIT-FX-000.md",
-    "config/service-catalog.yaml",
+    ".prayog/service-catalog.yaml",
     "~/.cursor/projects/x/agent-transcripts/a.jsonl"
   ],
   "shapes": [

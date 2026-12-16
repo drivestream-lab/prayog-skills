@@ -37,7 +37,7 @@ Commits the workspace papers a step produced
    that point (at promote: `docs/prd/{id}/` and `docs/outline/{id}.md`) with
    `git add -u -- <path>`, which stages deletions and never adds a file.
    Dirty harness, pin, submodule,
-   `AGENTS.md`, `.gitmodules`, and `config/` stay **unstaged**. Do not
+   `AGENTS.md`, `.gitmodules`, and `.prayog/` stay **unstaged**. Do not
    `git add -A` or `git add .`.
 10. Check the item's `hold` label at the start and again before the push; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
 

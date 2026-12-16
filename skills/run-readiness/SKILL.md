@@ -159,7 +159,7 @@ Follow these steps in order. They are not advice.
 ### Read scope
 
 Read only: this initiative's candidates and readiness papers, live
-`docs/prd/*.md`, `config/service-catalog*.yaml`, and — for V2 only — other
+`docs/prd/*.md`, `.prayog/service-catalog*.yaml`, and — for V2 only — other
 in-flight candidates' manifests (`supersedes`, `adjacent`). Never other
 initiatives' readiness papers or outlines, chat and agent
 transcripts, or the skills repo's `tests/` (`borrowed-answer`). Run the
@@ -434,7 +434,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 ```json
 {
   "id": "<id>", "round": 1, "history": [], "escalation": null,
-  "read": ["docs/prd/<id>/1.md", "docs/prd/<other-id>.md", "config/service-catalog-….yaml"],
+  "read": ["docs/prd/<id>/1.md", "docs/prd/<other-id>.md", ".prayog/service-catalog-….yaml"],
   "candidates": [
     {"n": 1, "handover": "yes", "rows": {
       "R1": {"verdict": "PASS", "quote": "job: \"…\""},

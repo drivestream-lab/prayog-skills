@@ -123,8 +123,8 @@ class PacketFrontierTest(unittest.TestCase):
             meta = Path(d) / "fx-meta"
             meta.mkdir()
             git(meta, "init", "-q", "-b", "develop")
-            (meta / "config").mkdir()
-            (meta / "config" / "harness-fx.yaml").write_text("x: 1\n")
+            (meta / ".prayog").mkdir()
+            (meta / ".prayog" / "harness-fx.yaml").write_text("x: 1\n")
             git(meta, "add", "-A")
             git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "seed")
             git(meta, "switch", "-q", "-c", f"initiative/{ID}")

@@ -64,13 +64,13 @@ def _why(messages: list[str], cmd: str = "") -> str:
 
 
 class Programme:
-    """The repos side by side: the meta repo (has config/harness-*.yaml or docs/prd) and the service repos."""
+    """The repos side by side: the meta repo (has .prayog/harness-*.yaml or docs/prd) and the service repos."""
 
     def __init__(self, repo: Path):
         self.repo = repo.resolve()
         root = self.repo.parent
         sibs = [d for d in sorted(root.iterdir()) if (d / ".git").exists() and d.name != "prayog-skills"]
-        self.meta = next((d for d in sibs if list((d / "config").glob("harness-*.yaml"))), None) or \
+        self.meta = next((d for d in sibs if list((d / ".prayog").glob("harness-*.yaml"))), None) or \
             next((d for d in sibs if d.name.endswith("-meta")), None)
         self.services = [d for d in sibs if d != self.meta]
         self._trees: dict[tuple[str, str], set[str]] = {}
@@ -79,9 +79,9 @@ class Programme:
         return "meta" if repo == self.meta else "service"
 
     def config(self, prefix: str) -> dict:
-        """config/<prefix>-*.yaml in the meta repo ({} without the file; an unreadable file is an error, never
+        """.prayog/<prefix>-*.yaml in the meta repo ({} without the file; an unreadable file is an error, never
         an empty config — that would make the frontier skip what the config switches on)."""
-        files = sorted((self.meta / "config").glob(f"{prefix}-*.yaml")) if self.meta else []
+        files = sorted((self.meta / ".prayog").glob(f"{prefix}-*.yaml")) if self.meta else []
         if not files:
             return {}
         from prayog import yamlread as miniyaml

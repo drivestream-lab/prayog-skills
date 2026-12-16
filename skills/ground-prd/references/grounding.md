@@ -7,7 +7,7 @@ example from **this** PRD and this repo; this file states rules only.
 
 | Check | Rule |
 |---|---|
-| **G1 Ownership** | For each CAP and REQ: is this repo where it is built or changed? Use the PRD's contracts (provider, consumer), the repo's role in `config/service-catalog*.yaml` on meta when present, and the code. `out` needs a why naming what this repo owns instead. |
+| **G1 Ownership** | For each CAP and REQ: is this repo where it is built or changed? Use the PRD's contracts (provider, consumer), the repo's role in `.prayog/service-catalog*.yaml` on meta when present, and the code. `out` needs a why naming what this repo owns instead. |
 | **G2 As-built** | For each in id: the code that exists now — a path in this repo and a symbol in it (function, class, route, component, table, test name). When nothing exists yet, `searched`: the paths you looked in. An in id is never left without one of the two. |
 | **G3 Contracts** | For each CTR: this repo's role, `provider`, `consumer` or `none`, with the evidence (the handler or client that exists) or the paths searched. A provider or consumer role means the repo is in for the REQs that contract serves. |
 | **G4 Fit** | Does the PRD's wording fit what the code does today (names, states, limits, existing behaviour it would change)? A mismatch the PRD did not foresee is an open item. |

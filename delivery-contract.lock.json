@@ -2917,11 +2917,8 @@
         "decider": "release-decider"
       },
       {
-        "path": "config/",
-        "decider": "release-decider",
-        "roles": [
-          "meta"
-        ]
+        "path": ".prayog/",
+        "decider": "release-decider"
       }
     ]
   },

@@ -330,6 +330,10 @@
     {
      "path": ".github/",
      "decider_team": "shop-rel"
+    },
+    {
+     "path": ".prayog/",
+     "decider_team": "shop-rel"
     }
    ],
    "gates": {
@@ -382,7 +386,7 @@
      "contains": {
       "branch": "feature",
       "applies_to": "integrate",
-      "refuses": "feature-not-contained: {head} does not contain the tip of feature/{id} ({sha}) \u2014 merge feature/{id} into {head}, push, and re-run"
+      "refuses": "feature-not-contained: {head} does not contain the tip of feature/{id} ({sha}) — merge feature/{id} into {head}, push, and re-run"
      }
     },
     "release": {
@@ -995,7 +999,7 @@
      "decider_team": "shop-rel"
     },
     {
-     "path": "config/",
+     "path": ".prayog/",
      "decider_team": "shop-rel"
     }
    ],
@@ -2053,6 +2057,10 @@
      {
       "path": ".github/",
       "decider_team": "shop-rel"
+     },
+     {
+      "path": ".prayog/",
+      "decider_team": "shop-rel"
      }
     ],
     "gates": {
@@ -2105,7 +2113,7 @@
       "contains": {
        "branch": "feature",
        "applies_to": "integrate",
-       "refuses": "feature-not-contained: {head} does not contain the tip of feature/{id} ({sha}) \u2014 merge feature/{id} into {head}, push, and re-run"
+       "refuses": "feature-not-contained: {head} does not contain the tip of feature/{id} ({sha}) — merge feature/{id} into {head}, push, and re-run"
       }
      },
      "release": {

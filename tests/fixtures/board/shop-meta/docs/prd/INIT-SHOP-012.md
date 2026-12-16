@@ -112,7 +112,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   "read": [
     "docs/outline/INIT-SHOP-012.md",
     "docs/prd/INIT-SHOP-000.md",
-    "config/service-catalog.yaml"
+    ".prayog/service-catalog.yaml"
   ],
   "outline_questions": [
     "Q1",

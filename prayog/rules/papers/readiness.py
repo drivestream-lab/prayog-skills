@@ -136,7 +136,7 @@ LINT_ROW = {                                     # prd_lint finding → the row 
 }
 NOT_A_ROUND_QUESTION = ("promote", "red-team-skip")  # and every escalation kind: the way out, not the work
 READ_SCOPE = ["docs/outline/{own}.md", "docs/prd/{own}/*.md", "docs/prd/*.md", "docs/prd/*/*.md",
-              "docs/readiness/{own}/*", "config/service-catalog*.yaml"]
+              "docs/readiness/{own}/*", ".prayog/service-catalog*.yaml"]
 ITEM_CHECKS = (  # (candidate manifest list, report check list, match keys, finding)
     ("adjacent", "adjacent_checks", ("prd", "line"), "unjudged-adjacent"),
     ("exposures", "exposure_checks", ("what",), "unjudged-exposure"),

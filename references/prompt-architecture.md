@@ -118,7 +118,7 @@ refuses in prompts; it grows after every walk.
 
 Product facts — names,
 shapes, ids, repos, organisations, domain nouns — live only in the
-programme's repos (`docs/`, `config/`). Examples in prompts use placeholders
+programme's repos (`docs/`, `.prayog/`). Examples in prompts use placeholders
 (`<shape-a>`, `<service-a>`, `INIT-XXX-001`) and, where a concrete example
 helps, more than one domain, so no single product anchors the model.
 `tools/prove_product_free.py` fails any prompt that contains a term from

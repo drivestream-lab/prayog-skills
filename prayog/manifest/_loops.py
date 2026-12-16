@@ -32,7 +32,7 @@ def shape_na(m: dict) -> dict[str, str]:
 def catalog_services(meta: Path) -> set[str]:
     """The service catalogue's service repos (not the meta repo); empty without a catalogue."""
     from prayog import yamlread as miniyaml
-    files = sorted((meta / "config").glob("service-catalog-*.yaml"))
+    files = sorted((meta / ".prayog").glob("service-catalog-*.yaml"))
     svcs = ((miniyaml.load_file(files[0]) or {}).get("services") or {}) if files else {}
     return {n for n, s in svcs.items() if isinstance(s, dict) and s.get("type", "service") != "meta"
             and s.get("stack") != "meta-pm" and n != meta.name}

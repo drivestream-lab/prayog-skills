@@ -45,8 +45,8 @@ class Lane(unittest.TestCase):
             git(r, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "seed")
         api = git(root / "tst-api", "rev-parse", "HEAD")
         web = git(root / "tst-web", "rev-parse", "HEAD")
-        (self.meta / "config").mkdir()
-        (self.meta / "config" / "service-catalog-tst.yaml").write_text(
+        (self.meta / ".prayog").mkdir()
+        (self.meta / ".prayog" / "service-catalog-tst.yaml").write_text(
             "services:\n  tst-api: {type: service, providesApis: [tst-items-api]}\n"
             "  tst-web: {type: service, consumesApis: [tst-items-api]}\n  tst-billing: {type: service, consumesApis: [tst-items-api]}\n")
         self.impact_rows = [

@@ -39,9 +39,9 @@ nothing. A bot that `agents` does not list never verifies, reviews or signs.
 
 At every task gate level, `open` included, a pull request that touches a
 guarded path (`task_gates.guarded_paths`) also needs an independent approval on
-the current head by the path's decider: `.github/` (the policy machinery) in
-every repo, and `config/` in the meta repo (the programme's delivery file). A
-service repo's `config/` is its own.
+the current head by the path's decider, in every repo: `.github/` (the policy
+machinery) and `.prayog/` (the programme's files). A repo's own `config/` is
+not guarded.
 
 CODEOWNERS routes review requests only; no check reads it.
 

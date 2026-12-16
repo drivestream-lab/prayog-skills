@@ -25,7 +25,7 @@ repos and the links that carry the change.
 | Upstream (contract `steps.map-impact.consumes`) | Mandatory | Read from |
 |---|---|---|
 | the PRD (`docs/prd/{id}.md`) | yes — without it there is nothing to trace | the meta repo's integration branch |
-| the service catalog (`config/service-catalog-*.yaml`) | context | the meta repo |
+| the service catalog (`.prayog/service-catalog-*.yaml`) | context | the meta repo |
 | the code of every service repo | yes — one code-access source at least | see § Code access |
 
 Record each upstream in `sources` and anything not as it should be in

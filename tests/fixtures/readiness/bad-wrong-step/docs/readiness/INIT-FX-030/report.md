@@ -38,7 +38,7 @@ RIVAL.
   "read": [
     "docs/prd/INIT-FX-030/1.md",
     "docs/prd/INIT-FX-000.md",
-    "config/service-catalog.yaml"
+    ".prayog/service-catalog.yaml"
   ],
   "candidates": [
     {

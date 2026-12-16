@@ -27,8 +27,8 @@ from prayog.rules.papers import solution_review as solution_review_lint
 
 
 def catalog_consumers(meta: Path) -> dict[str, set[str]]:
-    """{contract id (lower): {repo}} from config/service-catalog-*.yaml consumesApis (Backstage names)."""
-    files = sorted((meta / "config").glob("service-catalog-*.yaml"))
+    """{contract id (lower): {repo}} from .prayog/service-catalog-*.yaml consumesApis (Backstage names)."""
+    files = sorted((meta / ".prayog").glob("service-catalog-*.yaml"))
     if not files:
         return {}
     from prayog import yamlread as miniyaml  # never {} for an unreadable catalog: that would skip unasked-consumer (fail open)

@@ -7,10 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — the programme's files live in `.prayog/`, guarded in every repo
+
+- The meta repo's `config/` (harness, governance, service catalog) is now `.prayog/`; every read, skill and
+  fixture follows. A repo's own `config/` is its own again: nothing of prayog's lives there.
+- `task_gates.guarded_paths` guards `.prayog/` in every repo, beside `.github/`; a guarded path takes no
+  `roles` (prove_contract refuses one).
+
 ### Changed — one entry point, the product apart from the repo's tooling
 
 - **`bin/prayog <command>`** replaces the 50-odd `scripts/*.py`: `check`, `frontier`, `ids`, `stamp`, `ask`,
-  `claim`, `attest`, `send-back`, `receipt`, `walk`, `board-plan`, `fold`, `required-checks`, `policy`; a paper's
+  `claim`, `attest`, `send-back`, `receipt`, `board-plan`, `fold`, `required-checks`, `policy`; a paper's
   rules run as `prayog lint <paper>` and a gate's refusals as `prayog gate <gate>`. Every skill, reference and
   doc names the command; `prayog help` lists them.
 - **The contract names rule modules, not files**: `validator: papers.<paper>`, `script: gates.<gate>`,

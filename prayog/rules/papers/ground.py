@@ -67,7 +67,7 @@ from prayog.rules.papers import questions as questions_lint
 SKILL = "ground-prd"
 SECTIONS = ("in-or-out", "as-built", "gaps", "impact", "harness", "risks", "questions", "manifest")
 # beside this repo, by name; inside it, anything but another item's papers and the harness (pm.read_scope)
-FIXED_READS = ["../*-meta/docs/prd/{own}.md", "../*-meta/config/service-catalog*.yaml"]
+FIXED_READS = ["../*-meta/docs/prd/{own}.md", "../*-meta/.prayog/service-catalog*.yaml"]
 
 
 def exists(repo: Path, rel) -> bool:
