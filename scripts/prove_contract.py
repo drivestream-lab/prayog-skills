@@ -21,7 +21,7 @@ LABELLED_GATES = ("prd", "spec", "wave", "integrate", "release", "rollout", "clo
 EXPECTED_GATES = LABELLED_GATES + ("outline", "task", "spike-record")
 BRANCH_KINDS = {"work", "feature", "task", "closeout", "integrate", "integration", "lane", "contract_lane"}
 FLOWS = {"feature", "shortcut", "shortcut-if-single-task", "none"}
-TASK_NEEDS = {"verified", "approval", "code-owner-approval"}
+TASK_NEEDS = {"verified", "approval"}
 EXPECTED_KINDS = (
     "initiative",
     "harness",
@@ -970,8 +970,8 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
             fail(f"kind_flows.{kind}: done_at {f.get('done_at')!r} is not on the kind's path", errors)
     tg = contract.get("task_gates") or {}
     levels = tg.get("levels") or {}
-    if list(levels) != ["open", "verified", "reviewed", "code-owner"] or tg.get("default") != "reviewed":
-        fail("task_gates: levels open, verified, reviewed, code-owner; default reviewed", errors)
+    if list(levels) != ["open", "verified", "reviewed"] or tg.get("default") != "reviewed":
+        fail("task_gates: levels open, verified, reviewed; default reviewed", errors)
     prev: set = set()
     for name, lv in levels.items():
         needs = set(lv.get("needs") or [])
@@ -1025,6 +1025,11 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
     if not any(g.get("path") == ".github/" and g.get("decider") in ((contract.get("roles") or {}).get("deciders") or [])
                for g in tg.get("guarded_paths") or []):
         fail("task_gates.guarded_paths: a .github/ change needs a decider approval at every level (guarded path)", errors)
+    if not any(g.get("path") == "config/" and g.get("roles") == ["meta"]
+               and g.get("decider") in ((contract.get("roles") or {}).get("deciders") or [])
+               for g in tg.get("guarded_paths") or []):
+        fail("task_gates.guarded_paths: a change to the meta repo's config/ (the delivery file) needs a decider "
+             "approval at every level", errors)
     if not {"bypass", "repo_visibility"} <= set(contract.get("governance") or {}):
         fail("governance declares bypass and repo_visibility", errors)
     if ((contract.get("governance") or {}).get("autonomy") or {}).get("interview") != "ask":

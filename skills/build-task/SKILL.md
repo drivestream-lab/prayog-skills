@@ -149,8 +149,7 @@ not check how they verified.
   attribute from the label event: who (human or agent) and when; a removed
   label shows as unverified.
 - **At the gate:** the repo's task gate level (`task_gates`) decides whether
-  it is needed: `verified`, `reviewed` and `code-owner` need it, `open` does
-  not. `task_gate.py` and the `policy-review` check refuse without it.
+  it is needed: `verified` and `reviewed` need it, `open` does not. `task_gate.py` and the `policy-review` check refuse without it.
 
 ## Stop
 

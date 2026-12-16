@@ -39,7 +39,7 @@ class ContractStructureTest(unittest.TestCase):
             "not a branch kind": lambda c: c["branches"]["roles"]["feature"]["accepts"].append("wave"),
             "is not a decider": lambda c: c["gates"]["integrate"].update(decider="tech-lead"),
             "kind_flows covers every kind": lambda c: c["kind_flows"].pop("bug"),
-            "levels are cumulative": lambda c: c["task_gates"]["levels"]["code-owner"].update(needs=["approval"]),
+            "levels are cumulative": lambda c: c["task_gates"]["levels"]["reviewed"].update(needs=["approval"]),
             "neither a gate id": lambda c: c["artifacts"]["spec"].update({"drop-at": "last-wave"}),
             "only a source carries": lambda c: c["github"]["labels"][0].update(cleared_by="policy"),
             "an escalation is asked always": lambda c: c["decision_kinds"]["spec-change"].update(mention="tech-lead"),

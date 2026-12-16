@@ -332,16 +332,6 @@
      "decider_team": "shop-rel"
     }
    ],
-   "owners": [
-    {
-     "path": "*",
-     "decider_team": "shop-arch",
-     "deciders": [
-      "ana",
-      "raj"
-     ]
-    }
-   ],
    "gates": {
     "spec": {
      "decider_team": "shop-arch",
@@ -1003,15 +993,10 @@
     {
      "path": ".github/",
      "decider_team": "shop-rel"
-    }
-   ],
-   "owners": [
+    },
     {
-     "path": "*",
-     "decider_team": "shop-pm",
-     "deciders": [
-      "pat"
-     ]
+     "path": "config/",
+     "decider_team": "shop-rel"
     }
    ],
    "gates": {
@@ -1400,20 +1385,6 @@
       "deprecation": "agent"
      }
     }
-   }
-  },
-  {
-   "role": "service",
-   "programme": {},
-   "repo": {
-    "task_gate": "code-owner"
-   },
-   "patch": {
-    "task_gate": "code-owner",
-    "task_gate_needs": [
-     "verified",
-     "code-owner-approval"
-    ]
    }
   },
   {
@@ -2082,16 +2053,6 @@
      {
       "path": ".github/",
       "decider_team": "shop-rel"
-     }
-    ],
-    "owners": [
-     {
-      "path": "*",
-      "decider_team": "shop-arch",
-      "deciders": [
-       "ana",
-       "raj"
-      ]
      }
     ],
     "gates": {

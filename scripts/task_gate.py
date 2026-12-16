@@ -24,7 +24,6 @@ same through the environment: PRAYOG_PR_JSON=FILE or PRAYOG_PR=N.
 Levels are cumulative (task_gates.levels.<level>.needs):
   verified             task/verified on the PR, applied after the last push
   approval             an APPROVED review on the current head
-  code-owner-approval  an approval as above from a code owner of every touched path
 
 Refuses:
   no-task-pr / not-a-task-pr   no pull request, or its head is not this item's task branch
@@ -47,7 +46,7 @@ Refuses:
   verifier-not-allowed / reviewer-not-allowed
                                an agent where autonomy says human, or a verifier outside
                                the verifiers team
-  needs-approval / needs-code-owner-approval / no-code-owner
+  needs-approval
   needs-guarded-approval       a guarded path (task_gates.guarded_paths, e.g. .github/)
                                without a fresh independent approval by its deciders, at every level
   no-eligible-verifier / no-eligible-reviewer
@@ -206,23 +205,12 @@ def fresh_approvers(facts: dict) -> tuple[list[str], list[str]]:
     return fresh, stale
 
 
-def owners_of(path: str, entries: list[dict]) -> list[str] | None:
-    """The deciders of the last matching owners line (CODEOWNERS order), or None."""
-    hit = None
-    for e in entries:
-        p = str(e.get("path", "")).lstrip("/")
-        if p in ("*", "") or path == p or path.startswith(p.rstrip("/") + "/"):
-            hit = list(e.get("deciders") or [])
-    return hit
-
-
 def known_identities(pol: dict) -> set[str]:
-    """Every identity policy.json names: the gates' deciders and attesters, the code owners, the guarded
-    paths' deciders, the verifiers and the agents."""
+    """Every identity that may act: the gates' deciders and attesters, the guarded paths' deciders (each
+    read from its team), the verifiers and the agents."""
     out = {x for g in (pol.get("gates") or {}).values() if isinstance(g, dict)
            for x in [*(g.get("deciders") or []), *(g.get("attesters") or [])]}
-    out |= {x for e in [*(pol.get("owners") or []), *(pol.get("guarded_paths") or [])] if isinstance(e, dict)
-            for x in e.get("deciders") or []}
+    out |= {x for e in pol.get("guarded_paths") or [] if isinstance(e, dict) for x in e.get("deciders") or []}
     more = [*(pol.get("verifiers") or []), *(pol.get("agents") or [])]
     return {str(_login(x)) for x in [*out, *more] if _login(x)}
 
@@ -356,15 +344,6 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         refuse.append(f"needs-approval: no approval on {head[:7]} by a non-author{old}; a reviewer approves the "
                       f"current head")
     files = [str(f.get("path")) for f in facts.get("files") or [] if isinstance(f, dict)]
-    if "code-owner-approval" in needs:
-        for f in files:
-            own = owners_of(f, pol.get("owners") or [])
-            if not own:
-                refuse.append(f"no-code-owner: {f} has no code owner in policy.json owners; add a code_owners_extra line "
-                              f"in governance and re-run launchpad apply")
-            elif not set(own) & set(ok_approvers):
-                refuse.append(f"needs-code-owner-approval: {f} needs an approval on {head[:7]} from one of "
-                              f"{', '.join(own)}")
     for gp in pol.get("guarded_paths") or []:
         hit = [f for f in files if f.startswith(str(gp.get("path", "")))]
         if hit and not set(gp.get("deciders") or []) & set(ok_approvers):

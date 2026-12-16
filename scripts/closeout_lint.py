@@ -41,7 +41,6 @@ Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
 
-import json
 import re
 import sys
 from pathlib import Path
@@ -199,7 +198,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         if merged and "verified" in needs and _actor(t, "verified") is None:
             errs.append(f"unverified-task: {tid} merged without a verifier; the repo's task gate "
                         f"({policy(repo)['task_gate']}) needs task/verified — record who verified it, or verify it now")
-        if merged and needs & {"approval", "code-owner-approval"} and _actor(t, "reviewed") is None:
+        if merged and "approval" in needs and _actor(t, "reviewed") is None:
             errs.append(f"unreviewed-task: {tid} merged without a reviewer; the task gate "
                         f"({policy(repo)['task_gate']}) needs an approval")
         coder = (_actor(t, "coded") or {}).get("actor")

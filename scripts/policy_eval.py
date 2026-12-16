@@ -483,7 +483,7 @@ def short(sha: str) -> str:
     return sha[:7]
 
 
-# ── code owners (CODEOWNERS globbing, last match wins) ─────────────────────────
+# ── paths (CODEOWNERS-style globbing) ─────────────────────────────────────────
 
 
 def _glob_regex(pattern: str) -> re.Pattern[str]:
@@ -517,15 +517,6 @@ def path_matches(path: str, pattern: str) -> bool:
     if pattern == "*":
         return True
     return bool(_glob_regex(pattern).match(path))
-
-
-def owners_of(path: str, owners: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """The owners entry for a path: the last matching line wins (CODEOWNERS semantics)."""
-    hit = None
-    for entry in owners:
-        if path_matches(path, entry["path"]):
-            hit = entry
-    return hit
 
 
 # ── attestations ─────────────────────────────────────────────────────────────
@@ -856,14 +847,14 @@ def guard_verdict(cfg: dict[str, Any], f: Facts, gates: list[str] | None = None,
 
 
 def known_identities(cfg: dict[str, Any]) -> list[str]:
-    """Every identity policy.json names (deciders and attesters of each gate, code owners, guard deciders,
-    verifiers, agents): the people and agents who may act on a pull request, as far as the evaluator knows."""
+    """Every identity the evaluator knows (deciders and attesters of each gate, guard deciders, verifiers,
+    agents): the people and agents who may act on a pull request."""
     out: set[str] = set(cfg.get("verifiers") or []) | set(cfg.get("agents") or [])
     for rule in (cfg.get("gates") or {}).values():
         for r in [rule, *(rule.get("kinds") or {}).values()]:
             out |= set(r.get("deciders") or []) | set(r.get("attesters") or [])
-    for entry in [*(cfg.get("owners") or []), *(cfg.get("guarded_paths") or [])]:
-        out |= {d for d in entry.get("deciders") or [] if not d.startswith("@")}
+    for entry in cfg.get("guarded_paths") or []:
+        out |= set(entry.get("deciders") or [])
     return sorted(out)
 
 
@@ -911,7 +902,6 @@ def review_verdict(cfg: dict[str, Any], f: Facts) -> Verdict:
     known = known_identities(cfg)
     verifiers_team = str(cfg.get("verifiers_team") or "")
     team = verifiers_team or "the verifiers team (governance verifiers:)"
-    owner_team = team
     if "verified" in needs:
         by = next((e["actor"] for e in reversed(f.label_events) if e["event"] == "labeled" and e["label"] == label), "")
         pool = may_act(cfg, f, "verify", kind, cfg.get("verifiers") or known)
@@ -935,22 +925,7 @@ def review_verdict(cfg: dict[str, Any], f: Facts) -> Verdict:
         else:
             wanted.append((f"an approval on {short(f.head_sha)}", may_act(cfg, f, "review", kind, known),
                            f"an approval on {short(f.head_sha)} by a non-author (authors: {', '.join(sorted(who))})"))
-    if "code-owner-approval" in needs:
-        uncovered = []
-        for x in f.files:
-            entry = owners_of(x["filename"], cfg.get("owners") or [])
-            if not entry or not any(a in entry["deciders"] for a in approvers):
-                uncovered.append((x["filename"], (entry or {}).get("decider_team") or "no owner", entry))
-        if uncovered:
-            teams = sorted({t for _, t, _ in uncovered})
-            owners = sorted({d for _, _, e in uncovered for d in (e or {}).get("deciders") or []})
-            owner_team = " or ".join(teams)
-            wanted.append((f"a code-owner approval on {short(f.head_sha)}", may_act(cfg, f, "review", kind, owners),
-                           f"a code-owner approval on {short(f.head_sha)} from {', '.join(teams)} "
-                           f"({len(uncovered)} file(s), e.g. {uncovered[0][0]})"))
-        else:
-            passed.append(f"code-owner approval by {named(cfg, approvers)}")
-    if ("approval" in needs or "code-owner-approval" in needs) and blockers(f):
+    if "approval" in needs and blockers(f):
         text = f"changes requested by {', '.join(blockers(f))} are resolved (they approve or dismiss)"
         wanted.append((text, None, text))
     wanted += [(g, None, g) for g in guard_verdict(cfg, f)[1]]
@@ -961,7 +936,6 @@ def review_verdict(cfg: dict[str, Any], f: Facts) -> Verdict:
     stuck = next((what for what, pool, _ in wanted if pool == []), None)
     if stuck is not None:
         role = "verifier" if stuck.startswith(label) else "reviewer"
-        team = owner_team if stuck.startswith("a code-owner") else team
         lead = f"{level}: {no_one_left(cfg, f, role, team)}"
         return Verdict(ctx, False, f"{lead}; needs " + "; ".join(missing),
                        [f"add a {role} to {team} (not an author of this change), or {REDO}", *missing])

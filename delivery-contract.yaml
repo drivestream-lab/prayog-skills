@@ -840,8 +840,6 @@ kind_flows:
 #                        or an agent autonomy.review allows), or an Approve
 #                        review carrying an attestation (gate task) from such
 #                        an agent
-#   code-owner-approval  an approval as above from a CODEOWNERS owner of every
-#                        path the PR touches
 # On top of every level: the programme's required checks for the role.
 # Task gate levels apply to task pull requests only; a closeout pull request
 # follows wave_signoff (policy-review passes it n/a).
@@ -851,12 +849,14 @@ task_gates:
     open:       { needs: [] }
     verified:   { needs: [verified] }
     reviewed:   { needs: [verified, approval] }
-    code-owner: { needs: [verified, code-owner-approval] }
   # At every level, open included: a pull request that touches a guarded path
   # (the policy machinery) also needs an independent approval on the current
-  # head by the path's decider.
+  # head by the path's decider. `roles` limits a path to those repo roles
+  # (absent: every role): config/ holds the programme's delivery file in the
+  # meta repo, while a service repo's config/ is its own.
   guarded_paths:
     - { path: .github/, decider: release-decider }
+    - { path: config/, decider: release-decider, roles: [meta] }
 
 # Independence, per task across all authors of the task PR: the reviewer and
 # the verifier are not any author. Governance `verify_independent` (default
@@ -1543,14 +1543,13 @@ github:
     - { name: hold, color: D73A4A, description: pauses the item; skills check it at start and before each forge action, type: source, set_by: anyone, target: item, profiles: [meta-pm, app] }
     - { name: task/verified, color: 0E8A16, description: verified by the identity that applied it; removed on any push, type: source, set_by: verify, cleared_by: policy, target: pr, profiles: [app] }
     - { name: wave/accepted, color: 0E8A16, description: wave accepted (wave_signoff label), type: source, set_by: accept, target: wave, profiles: [app] }
-  # Code owners per repo role: who must approve a task pull request's files at
-  # the `code-owner` task gate level (task_gates), the last matching line
-  # winning (CODEOWNERS order). launchpad writes .github/CODEOWNERS (GitHub
-  # then requests their review; rulesets never enforce it) and policy.json
-  # `owners` from these lines, each decider bound to the programme's team, plus
-  # the programme's governance `code_owners_extra`. Gates are signed by their
+  # Code owners per repo role: review routing only. The setup renders
+  # .github/CODEOWNERS from these lines, each decider bound to the programme's
+  # team, plus the programme's governance `code_owners_extra`; the forge then
+  # requests their review. Nothing enforces it (rulesets keep code-owner
+  # reviews off, no task gate level reads it): gates are signed by their
   # decider (gates.<gate>.decider) and the policy machinery by task_gates
-  # .guarded_paths — never by a code owner line.
+  # .guarded_paths.
   code_owners:
     meta:
       - { path: '*', decider: intent-decider }
@@ -1653,7 +1652,6 @@ github:
       wave_signoff: a wave_signoff option
       verified_label: task/verified
       guarded_paths: '[{path, decider_team: slug}]'
-      owners: '[{path, deciders: [login]}] — the code-owner map, from github.code_owners and governance code_owners_extra'
       gates: '{<gate>: {decider_team: slug, attesters: [login], signs: [artifact path template], drops: [artifact path template], sign: "/sign-gate <gate> {id}"}} — drops: the artifacts whose drop-at is the gate — signs empty: a decider approval is the sign; signs set: an accepted attestation (records.attestation.accept)'
       attestation_digest: 'the lock attestation_digest (records.attestation.digest without the example): the rule the evaluator verifies digests with'
       agents: '[login] — governance agents (any other identity is a person)'

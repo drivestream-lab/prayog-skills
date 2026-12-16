@@ -433,13 +433,11 @@ class TaskGateTest(Base):
         facts["labels"] = []
         self.assertEqual(self.gate(facts), [])
 
-    def test_code_owner_level(self) -> None:
+    def test_code_owners_route_reviews_and_gate_nothing(self) -> None:
+        """CODEOWNERS is review routing only: no task gate level reads it, so a policy.json still on the
+        retired code-owner level is refused, never read as reviewed."""
         self.policy(task_gate="code-owner")
-        self.assertIn("needs-code-owner-approval", codes(self.gate(HAPPY)))
-        facts = copy.deepcopy(HAPPY)
-        facts["reviews"].append({"author": {"login": "api-owner"}, "state": "APPROVED",
-                                 "commit": {"oid": HAPPY["headRefOid"]}})
-        self.assertEqual(self.gate(facts), [])
+        self.assertEqual(codes(self.gate(HAPPY)), {"bad-level"})
 
     def test_guarded_path_at_every_level(self) -> None:
         self.policy(task_gate="open")
@@ -550,7 +548,7 @@ class ShortcutTaskGateTest(unittest.TestCase):
         import task_gate
         pol = self.repo / ".github" / "prayog" / "policy.json"
         doc = json.loads(pol.read_text(encoding="utf-8"))
-        doc.update(owners=[], guarded_paths=[], agents=["build-bot"],
+        doc.update(guarded_paths=[], agents=["build-bot"],
                    gates={g: {"decider_team": "shop-api-design", "deciders": ["lead-h"], "attesters": []}
                           for g in ("spec", "wave", "integrate")})
         pol.write_text(json.dumps(doc), encoding="utf-8")

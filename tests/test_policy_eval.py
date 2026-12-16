@@ -182,16 +182,6 @@ def test_task_gate_reviewed_needs_a_fresh_independent_approval() -> None:
     assert not verdicts(cfg, facts(TASK, FEATURE, **base, reviews=blocked))["policy-review"].ok
 
 
-def test_task_gate_code_owner_uses_the_owner_map() -> None:
-    cfg = cfg_for(repo={"task_gate": "code-owner"})
-    files = [{"filename": "docs/spec/INIT-SHOP-012/spec.md", "status": "modified"},
-             {"filename": "src/api.py", "status": "modified"}]
-    base = {**_verified_by("quinn"), "files": files}
-    assert verdicts(cfg, facts(TASK, FEATURE, **base, reviews=[approve("ana")]))["policy-review"].ok
-    v = verdicts(cfg, facts(TASK, FEATURE, **base, reviews=[approve("quinn")]))["policy-review"]
-    assert not v.ok and "shop-arch" in v.why
-
-
 @pytest.mark.parametrize("path, pattern, hit", [
     ("docs/spec/x.md", "docs/spec/", True), ("a/docs/spec/x.md", "docs/spec/", False),  # middle slash anchors
         ("a/apps/x.md", "apps/", True),
@@ -200,7 +190,7 @@ def test_task_gate_code_owner_uses_the_owner_map() -> None:
     ("x/z.md", "x/**/z.md", True), ("docs/specs/x.md", "docs/spec/", False), ("anything", "*", True),
     (".github/workflows/policy.yml", ".github/", True),
 ])
-def test_code_owner_globbing(path, pattern, hit) -> None:
+def test_guarded_path_globbing(path, pattern, hit) -> None:
     assert pe.path_matches(path, pattern) is hit
 
 
@@ -268,6 +258,19 @@ def test_harness_pin_pr_passes_through_the_housekeeping_decider() -> None:
     wf = files + [{"filename": ".github/workflows/policy.yml", "status": "modified"}]
     assert not verdicts(cfg, facts(pin, "develop", files=wf, reviews=[approve("ops")]))["policy-gate"].ok
     assert verdicts(cfg, facts(pin, "develop", files=wf, reviews=[approve("ops"), approve("rel")]))["policy-gate"].ok
+
+
+def test_the_meta_repos_config_needs_the_guard_decider_and_a_service_repos_does_not() -> None:
+    """config/ holds the programme's delivery file in the meta repo (guarded_paths roles: [meta]); a service
+    repo's config/ is its own."""
+    pin = "harness/HARNESS-SHOP-001"
+    delivery = [{"filename": "config/delivery-acme.yaml", "status": "modified"}]
+    meta = cfg_for(name="shop-meta", role="meta")
+    assert not verdicts(meta, facts(pin, "develop", files=delivery, reviews=[approve("ops")]))["policy-gate"].ok
+    assert verdicts(meta, facts(pin, "develop", files=delivery, reviews=[approve("ops"), approve("rel")]))[
+        "policy-gate"].ok
+    app = [{"filename": "config/app.yaml", "status": "modified"}]
+    assert verdicts(cfg_for(), facts(pin, "develop", files=app, reviews=[approve("ops")]))["policy-gate"].ok
 
 
 @pytest.mark.parametrize("setting", ["none", "label", "gate"])
@@ -1432,7 +1435,7 @@ def _two_identities(extra: dict | None = None) -> dict:
         for r in [rule, *(rule.get("kinds") or {}).values()]:
             if "deciders" in r:
                 r["deciders"] = ["nik"]
-    for entry in [*cfg["guarded_paths"], *cfg["owners"]]:
+    for entry in cfg["guarded_paths"]:
         entry["deciders"] = ["nik"]
     if "verifiers" in cfg:
         cfg["verifiers"] = ["nik"]
