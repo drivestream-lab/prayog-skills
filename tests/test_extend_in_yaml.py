@@ -25,6 +25,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from intake_grounding import ground_on_intake  # noqa: E402
+from support import GH_TEAMS_SH  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FX = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
@@ -183,7 +184,7 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         bin_dir.mkdir()
         (bin_dir / "pr.json").write_text(json.dumps({"data": {"repository": {"pullRequest": {
             "headRefOid": head, "isDraft": False, "author": {"login": "builder"}, "commits": {"nodes": []}}}}}))
-        (bin_dir / "gh").write_text(f"#!/bin/sh\ncat '{bin_dir / 'pr.json'}'\n")
+        (bin_dir / "gh").write_text(f"#!/bin/sh\n{GH_TEAMS_SH}cat '{bin_dir / 'pr.json'}'\n")
         (bin_dir / "gh").chmod(0o755)
         env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
         out = self.run_script("attest.py", "toy-gate", ID, "--pr", "5", "--facts-ref", facts, "--signer", "lead",

@@ -17,7 +17,7 @@ import prayog_manifest as pm  # noqa: E402
 FX = ROOT / "tests" / "fixtures"
 GQL = FX / "forge" / "integrate-pr-github-merges.json"
 ID = "INIT-SHOP-012"
-POLICY = {"agents": ["agent-bot"], "independent": True,
+POLICY = {"org": "shop-org", "agents": ["agent-bot"], "independent": True,
           "autonomy": {"sign": {"integrate": {"*": "human"}}},
           "gates": {"integrate": {"decider_team": "shop-release", "deciders": ["release-lead"],
                                   "attesters": ["agent-bot"]}}}
@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import check  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import task_gate  # noqa: E402
-from support import codes  # noqa: E402
+from support import GH_TEAMS_PY, GH_TEAMS_SH, codes  # noqa: E402
 LANE = ROOT / "tests" / "fixtures" / "build-lane"
 SHOP = "INIT-SHOP-012"
 MERGE = "4444444444444444444444444444444444444444"
@@ -43,7 +43,7 @@ def fake_gh(tmp: Path, script: str) -> dict:
     bin_dir = tmp / "fake-bin"
     bin_dir.mkdir(exist_ok=True)
     gh = bin_dir / "gh"
-    gh.write_text(f"#!{sys.executable}\nimport json, sys\nargs = sys.argv[1:]\n{script}\n", encoding="utf-8")
+    gh.write_text(f"#!{sys.executable}\n{GH_TEAMS_PY}import json, sys\nargs = sys.argv[1:]\n{script}\n", encoding="utf-8")
     gh.chmod(0o755)
     return {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
 def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.py") -> subprocess.CompletedProcess:
@@ -63,7 +63,7 @@ def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.
                                  for c in pr.get("commits") or []]}}
     (bin_dir / "pr.json").write_text(json.dumps({"data": {"repository": {"pullRequest": gql}}}))
     gh = bin_dir / "gh"
-    gh.write_text(f"#!/bin/sh\n[ {rc} -eq 0 ] || exit {rc}\ncat '{bin_dir / 'pr.json'}'\n")
+    gh.write_text(f"#!/bin/sh\n{GH_TEAMS_SH}[ {rc} -eq 0 ] || exit {rc}\ncat '{bin_dir / 'pr.json'}'\n")
     gh.chmod(0o755)
     env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
     return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], capture_output=True, text=True,
@@ -129,7 +129,7 @@ class IntegrateSignTest(unittest.TestCase):
         bin_dir = self.tmp / "bin"
         bin_dir.mkdir()
         (bin_dir / "pr.json").write_text(GQL.read_text().replace('"HEAD"', f'"{head}"'))
-        (bin_dir / "gh").write_text(f"#!/bin/sh\ncat '{bin_dir / 'pr.json'}'\n")
+        (bin_dir / "gh").write_text(f"#!/bin/sh\n{GH_TEAMS_SH}cat '{bin_dir / 'pr.json'}'\n")
         (bin_dir / "gh").chmod(0o755)
         self.env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
 
@@ -205,7 +205,7 @@ class AttestPapersNotDroppedTest(unittest.TestCase):
         self.repo = self.tmp / "fx-api"
         (self.repo / ".github" / "prayog").mkdir(parents=True)
         (self.repo / ".github" / "prayog" / "policy.json").write_text(
-            '{"gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider"], "attesters": []}}}')
+            '{"org": "fx-org", "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider"], "attesters": []}}}')
         git(self.repo, "init", "-q")
         git(self.repo, "remote", "add", "origin", "https://github.com/drivestream-lab/fx-api.git")
         git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "facts")
@@ -303,7 +303,7 @@ class MergeAuthorsTest(unittest.TestCase):
         shutil.copytree(ROOT / "tests" / "fixtures" / "spec-lane" / "base" / "fx-api", repo)
         (repo / ".github" / "prayog").mkdir(parents=True)
         (repo / ".github" / "prayog" / "policy.json").write_text(  # attest.py reads the spec signers here
-            '{"gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider"], "attesters": []}}}')
+            '{"org": "fx-org", "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider"], "attesters": []}}}')
         git(repo, "init", "-q")
         git(repo, "remote", "add", "origin", "https://github.com/acme/fx-api.git")
         git(repo, "add", "-A"); git(repo, "commit", "-qm", "facts")
@@ -372,7 +372,7 @@ class AttestTest(unittest.TestCase):
             shutil.copytree(FX / "spec-lane" / "base" / "fx-api", repo)
             (repo / ".github" / "prayog").mkdir(parents=True)
             (repo / ".github" / "prayog" / "policy.json").write_text(  # attest.py reads the spec signers here
-                '{"gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider", "builder", "merger"], '
+                '{"org": "fx-org", "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider", "builder", "merger"], '
                 '"attesters": []}}}')
             g = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
             g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t")

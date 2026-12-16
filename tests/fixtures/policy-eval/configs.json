@@ -1,8 +1,26 @@
 {
- "about": "policy.json inputs for the evaluator's tests: a base per repo role (service: shop-api, meta: shop-meta) and, per governance variant, a JSON merge patch (RFC 7386) over its role's base (or the whole config where key order differs: gate order is meaningful). The renderer's tests render the same variants and expect the same configs.",
+ "about": "policy.json inputs for the evaluator's tests: a base per repo role (service: shop-api, meta: shop-meta) and, per governance variant, a JSON merge patch (RFC 7386) over its role's base (or the whole config where key order differs: gate order is meaningful). The renderer's tests render the same variants and expect the same configs. teams: each team's members, as the evaluator reads them live.",
+ "teams": {
+  "shop-rel": [
+   "rel"
+  ],
+  "shop-arch": [
+   "ana",
+   "raj"
+  ],
+  "shop-ops": [
+   "ops"
+  ],
+  "shop-pm": [
+   "pat"
+  ],
+  "shop-qa": [
+   "quinn"
+  ]
+ },
  "base": {
   "service": {
-   "schema_version": 1,
+   "schema_version": 2,
    "generated_by": "launchpad",
    "contract": "sdd-delivery/v3",
    "org": "acme",
@@ -311,10 +329,7 @@
    "guarded_paths": [
     {
      "path": ".github/",
-     "decider_team": "shop-rel",
-     "deciders": [
-      "rel"
-     ]
+     "decider_team": "shop-rel"
     }
    ],
    "owners": [
@@ -330,10 +345,6 @@
    "gates": {
     "spec": {
      "decider_team": "shop-arch",
-     "deciders": [
-      "ana",
-      "raj"
-     ],
      "attesters": [],
      "signs": [
       "docs/spec/{id}/spec.md",
@@ -353,10 +364,6 @@
     },
     "wave": {
      "decider_team": "shop-arch",
-     "deciders": [
-      "ana",
-      "raj"
-     ],
      "attesters": [],
      "signs": [
       "docs/spec/{id}/closeout/W{wave}.md"
@@ -366,9 +373,6 @@
     },
     "integrate": {
      "decider_team": "shop-rel",
-     "deciders": [
-      "rel"
-     ],
      "attesters": [],
      "signs": [
       "docs/spec/{id}/closeout/W{wave}.md"
@@ -393,9 +397,6 @@
     },
     "release": {
      "decider_team": "shop-rel",
-     "deciders": [
-      "rel"
-     ],
      "attesters": [],
      "signs": [],
      "drops": [],
@@ -403,9 +404,6 @@
     },
     "rollout": {
      "decider_team": "shop-rel",
-     "deciders": [
-      "rel"
-     ],
      "attesters": [],
      "signs": [],
      "drops": [],
@@ -413,9 +411,6 @@
     },
     "closure": {
      "decider_team": "shop-ops",
-     "deciders": [
-      "ops"
-     ],
      "attesters": [],
      "signs": [],
      "drops": [
@@ -430,9 +425,6 @@
     },
     "harness": {
      "decider_team": "shop-ops",
-     "deciders": [
-      "ops"
-     ],
      "attesters": [],
      "signs": [],
      "drops": [],
@@ -440,10 +432,6 @@
     },
     "contract": {
      "decider_team": "shop-arch",
-     "deciders": [
-      "ana",
-      "raj"
-     ],
      "attesters": [],
      "signs": [
       "contracts/{id}-{contract}/v{version}/contract.md"
@@ -702,12 +690,10 @@
     "separator": "\n",
     "trailing-newline": true
    },
-   "decider_source": {
-    "type": "generated"
-   }
+   "token_secret": "PRAYOG_POLICY_TOKEN"
   },
   "meta": {
-   "schema_version": 1,
+   "schema_version": 2,
    "generated_by": "launchpad",
    "contract": "sdd-delivery/v3",
    "org": "acme",
@@ -1016,10 +1002,7 @@
    "guarded_paths": [
     {
      "path": ".github/",
-     "decider_team": "shop-rel",
-     "deciders": [
-      "rel"
-     ]
+     "decider_team": "shop-rel"
     }
    ],
    "owners": [
@@ -1034,9 +1017,6 @@
    "gates": {
     "prd": {
      "decider_team": "shop-pm",
-     "deciders": [
-      "pat"
-     ],
      "attesters": [],
      "signs": [
       "docs/prd/{id}.md"
@@ -1050,9 +1030,6 @@
     },
     "release": {
      "decider_team": "shop-rel",
-     "deciders": [
-      "rel"
-     ],
      "attesters": [],
      "signs": [],
      "drops": [],
@@ -1060,9 +1037,6 @@
     },
     "closure": {
      "decider_team": "shop-ops",
-     "deciders": [
-      "ops"
-     ],
      "attesters": [],
      "signs": [],
      "drops": [
@@ -1077,9 +1051,6 @@
     },
     "harness": {
      "decider_team": "shop-ops",
-     "deciders": [
-      "ops"
-     ],
      "attesters": [],
      "signs": [],
      "drops": [],
@@ -1087,10 +1058,6 @@
     },
     "solution": {
      "decider_team": "shop-arch",
-     "deciders": [
-      "ana",
-      "raj"
-     ],
      "attesters": [],
      "signs": [
       "docs/impact/{id}.md",
@@ -1105,9 +1072,6 @@
     },
     "plan": {
      "decider_team": "shop-rel",
-     "deciders": [
-      "rel"
-     ],
      "attesters": [],
      "signs": [
       "docs/plan/{id}.md"
@@ -1120,10 +1084,6 @@
     },
     "ux": {
      "decider_team": "shop-arch",
-     "deciders": [
-      "ana",
-      "raj"
-     ],
      "attesters": [],
      "signs": [
       "docs/ux/{id}.md"
@@ -1380,9 +1340,7 @@
     "separator": "\n",
     "trailing-newline": true
    },
-   "decider_source": {
-    "type": "generated"
-   }
+   "token_secret": "PRAYOG_POLICY_TOKEN"
   }
  },
  "variants": [
@@ -1579,10 +1537,7 @@
      "integrate": {
       "kinds": {
        "chore": {
-        "decider_team": "shop-ops",
-        "deciders": [
-         "ops"
-        ]
+        "decider_team": "shop-ops"
        }
       }
      }
@@ -1816,7 +1771,7 @@
    },
    "repo": {},
    "config": {
-    "schema_version": 1,
+    "schema_version": 2,
     "generated_by": "launchpad",
     "contract": "sdd-delivery/v3",
     "org": "acme",
@@ -2123,16 +2078,10 @@
      "ux": "ux"
     },
     "verifiers_team": "shop-qa",
-    "verifiers": [
-     "quinn"
-    ],
     "guarded_paths": [
      {
       "path": ".github/",
-      "decider_team": "shop-rel",
-      "deciders": [
-       "rel"
-      ]
+      "decider_team": "shop-rel"
      }
     ],
     "owners": [
@@ -2148,10 +2097,6 @@
     "gates": {
      "spec": {
       "decider_team": "shop-arch",
-      "deciders": [
-       "ana",
-       "raj"
-      ],
       "attesters": [],
       "signs": [
        "docs/spec/{id}/spec.md",
@@ -2171,10 +2116,6 @@
      },
      "wave": {
       "decider_team": "shop-arch",
-      "deciders": [
-       "ana",
-       "raj"
-      ],
       "attesters": [],
       "signs": [
        "docs/spec/{id}/closeout/W{wave}.md"
@@ -2184,9 +2125,6 @@
      },
      "integrate": {
       "decider_team": "shop-rel",
-      "deciders": [
-       "rel"
-      ],
       "attesters": [],
       "signs": [
        "docs/spec/{id}/closeout/W{wave}.md"
@@ -2211,9 +2149,6 @@
      },
      "release": {
       "decider_team": "shop-rel",
-      "deciders": [
-       "rel"
-      ],
       "attesters": [],
       "signs": [],
       "drops": [],
@@ -2221,9 +2156,6 @@
      },
      "rollout": {
       "decider_team": "shop-rel",
-      "deciders": [
-       "rel"
-      ],
       "attesters": [],
       "signs": [],
       "drops": [],
@@ -2231,9 +2163,6 @@
      },
      "closure": {
       "decider_team": "shop-ops",
-      "deciders": [
-       "ops"
-      ],
       "attesters": [],
       "signs": [],
       "drops": [
@@ -2248,9 +2177,6 @@
      },
      "harness": {
       "decider_team": "shop-ops",
-      "deciders": [
-       "ops"
-      ],
       "attesters": [],
       "signs": [],
       "drops": [],
@@ -2258,10 +2184,6 @@
      },
      "contract": {
       "decider_team": "shop-arch",
-      "deciders": [
-       "ana",
-       "raj"
-      ],
       "attesters": [],
       "signs": [
        "contracts/{id}-{contract}/v{version}/contract.md"
@@ -2520,9 +2442,7 @@
      "separator": "\n",
      "trailing-newline": true
     },
-    "decider_source": {
-     "type": "generated"
-    }
+    "token_secret": "PRAYOG_POLICY_TOKEN"
    }
   }
  ]

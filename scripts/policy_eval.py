@@ -58,12 +58,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 POLICY_JSON = ".github/prayog/policy.json"
 # The policy.json shape this evaluator reads. The setup renders it into policy.json;
 # bump it with any change to the shape the evaluator relies on.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 HARNESS_FIX = "re-apply the programme setup on this repo and land its pull request"
 NA = "n/a"
 BOOTSTRAP = "policy files not yet on the base branch: bootstrap PR"
@@ -401,12 +401,13 @@ def blockers(f: Facts) -> list[str]:
 
 
 def allowed(cfg: dict[str, Any], act: str, kind: str, login: str, gate: str | None = None) -> bool:
-    """An agent identity acts only where autonomy lets an agent do the act; people always may.
+    """An agent identity acts only where autonomy lets an agent do the act; people always may; a bot policy.json
+    does not list under agents never does (whatever team it sits in, it is no person and no declared agent).
 
     sign is keyed by gate, then kind (autonomy.sign.<gate>.<kind>); the other acts by kind. '*' is the
     fallback at each level."""
     if login not in (cfg.get("agents") or []):
-        return True
+        return not is_bot(login)
     rule = (cfg.get("autonomy") or {}).get(act) or {}
     if any(isinstance(v, dict) for v in rule.values()):
         rule = rule.get(gate or "*") or rule.get("*") or {}
@@ -441,9 +442,8 @@ def driven_by_a_person(cfg: dict[str, Any], f: Facts, gates: list[str]) -> str:
 
 
 def actor_type(cfg: dict[str, Any], login: str) -> str:
-    """agent when policy.json lists the login under agents; any other identity counts as human, an unlisted
-    bot too (agents.unlisted)."""
-    return "agent" if login in (cfg.get("agents") or []) else "human"
+    """agent when policy.json lists the login under agents or it is a bot; any other identity counts as human."""
+    return "agent" if login in (cfg.get("agents") or []) or is_bot(login) else "human"
 
 
 def named(cfg: dict[str, Any], logins: list[str], how: str = "") -> str:
@@ -451,7 +451,8 @@ def named(cfg: dict[str, Any], logins: list[str], how: str = "") -> str:
     out = []
     for login in logins:
         kind = actor_type(cfg, login)
-        tags = [kind] + (["unlisted bot"] if kind == "human" and is_bot(login) else []) + ([how] if how else [])
+        unlisted = is_bot(login) and login not in (cfg.get("agents") or [])
+        tags = [kind] + (["unlisted bot"] if unlisted else []) + ([how] if how else [])
         out.append(f"{login} ({', '.join(tags)})")
     return ", ".join(out)
 
@@ -1309,7 +1310,16 @@ def audit_prefix(branch: str) -> str:
 
 
 class ConfigError(Exception):
-    """policy.json is unreadable or of a schema this evaluator does not read; the message names the fix."""
+    """policy.json is unreadable or of a schema this evaluator does not read, or the teams it names cannot be
+    read; the message names the fix, and `fix` is the NEXT line."""
+
+    def __init__(self, message: str, fix: str = HARNESS_FIX) -> None:
+        super().__init__(message)
+        self.fix = fix
+
+
+def next_fix(exc: BaseException) -> str:
+    return exc.fix if isinstance(exc, ConfigError) else HARNESS_FIX
 
 
 def check_config(cfg: Any) -> dict[str, Any]:
@@ -1375,6 +1385,10 @@ class GitHub:
 
     def graphql(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
         return self.req("POST", "/graphql", {"query": query, "variables": variables}).get("data") or {}
+
+    def team_members(self, token: str, org: str, team: str) -> list[str]:
+        """A team's members, read with the policy token (GITHUB_TOKEN cannot read org teams)."""
+        return [m["login"] for m in GitHub(token, self.repo, self.api).paginate(f"/orgs/{org}/teams/{team}/members")]
 
     def r(self, tail: str) -> str:
         return f"/repos/{self.repo}{tail}"
@@ -1569,22 +1583,40 @@ class GitHub:
                                                       "description": description(v.why), "target_url": run_url})
 
 
-def live_deciders(gh: GitHub, cfg: dict[str, Any], token: str) -> None:
-    """decider_source app-token: replace the generated decider lists with live team membership."""
-    teams: dict[str, list[str]] = {}
+def token_fix(cfg: dict[str, Any]) -> str:
+    secret = cfg.get("token_secret") or "the policy token secret"
+    return (f"set the org secret {secret} to a token that reads the org's teams (read:org), then re-run this "
+            f"check")
 
-    def members(team: str) -> list[str]:
-        if team not in teams:
-            got = gh.__class__(token, gh.repo, gh.api).paginate(f"/orgs/{cfg['org']}/teams/{team}/members")
-            teams[team] = [m["login"] for m in got]
-        return teams[team]
 
-    for entry in [*cfg.get("guarded_paths", []), *cfg.get("owners", []), *cfg.get("gates", {}).values(),
+def fill_teams(cfg: dict[str, Any], members: Callable[[str], list[str]]) -> None:
+    """Set every decider list (gates, a kind's own decider, guarded paths) and the verifiers from their teams.
+    policy.json names teams only: people are added to the teams by hand in the forge and no file lists them."""
+    for entry in [*cfg.get("guarded_paths", []), *cfg.get("gates", {}).values(),
                   *[k for g in cfg.get("gates", {}).values() for k in (g.get("kinds") or {}).values()]]:
         if entry.get("decider_team"):
             entry["deciders"] = members(entry["decider_team"])
     if cfg.get("verifiers_team"):
         cfg["verifiers"] = members(cfg["verifiers_team"])
+
+
+def live_teams(gh: GitHub, cfg: dict[str, Any], token: str) -> None:
+    """fill_teams from the teams read live with the policy token. Fails closed (ConfigError) when the token is
+    missing or cannot read a team: a check that cannot tell who may sign never passes."""
+    if not token:
+        raise ConfigError(f"no POLICY_TOKEN: the decider teams cannot be read — {token_fix(cfg)}", token_fix(cfg))
+    teams: dict[str, list[str]] = {}
+
+    def members(team: str) -> list[str]:
+        if team not in teams:
+            try:
+                teams[team] = gh.team_members(token, str(cfg["org"]), team)
+            except urllib.error.HTTPError as exc:
+                raise ConfigError(f"the team {cfg['org']}/{team} cannot be read (HTTP {exc.code}) — "
+                                  f"{token_fix(cfg)}", token_fix(cfg)) from exc
+        return teams[team]
+
+    fill_teams(cfg, members)
 
 
 def _summary(lines: list[str]) -> None:
@@ -1625,11 +1657,11 @@ def run_evaluate(gh: GitHub, event_name: str, event: dict[str, Any], run_url: st
     except Exception as exc:  # never end without a status: post the failure and its fix, then fail the job
         traceback.print_exc()
         why = failure_text(exc)
-        role = base_role(pr["base"]["ref"], cfg) if cfg and not isinstance(exc, ConfigError) else None
+        role = base_role(pr["base"]["ref"], cfg) if cfg else None
         contexts = (cfg or {}).get("role_checks", {}).get(role) if role else None
         for context in contexts or ["policy-gate"]:
-            gh.status(pr["head"]["sha"], Verdict(context, False, why, [HARNESS_FIX]), run_url)
-        _summary([f"## policy on #{number}: failure — {why}", f"  - NEXT: {HARNESS_FIX}"])
+            gh.status(pr["head"]["sha"], Verdict(context, False, why, [next_fix(exc)]), run_url)
+        _summary([f"## policy on #{number}: failure — {why}", f"  - NEXT: {next_fix(exc)}"])
         return 1
 
 
@@ -1647,9 +1679,7 @@ def _evaluate_pr(gh: GitHub, event_name: str, event: dict[str, Any], run_url: st
             if label in names:
                 gh.req("DELETE", gh.r(f"/issues/{number}/labels/{urllib.parse.quote(label)}"))
                 print(f"removed {label}: new push {short(pr['head']['sha'])}")
-    token = os.environ.get("POLICY_TOKEN", "")
-    if cfg.get("decider_source", {}).get("type") == "app-token" and token:
-        live_deciders(gh, cfg, token)
+    live_teams(gh, cfg, os.environ.get("POLICY_TOKEN", ""))
     f = gh.facts(number, cfg)
     verdicts = evaluate(cfg, f)
     lines = [f"## policy on #{number} ({f.head_ref} → {f.base_ref}, head {short(f.head_sha)})"]
@@ -1668,12 +1698,13 @@ def run_audit(gh: GitHub, event: dict[str, Any], actor: str, run_url: str) -> in
         cfg = gh.trusted_config()
         if cfg is None:
             raise ConfigError(f"no {POLICY_JSON} next to the evaluator — {HARNESS_FIX}")
+        live_teams(gh, cfg, os.environ.get("POLICY_TOKEN", ""))
         return _audit_push(gh, cfg, branch, sha, actor, run_url)
     except Exception as exc:  # never end without a status
         traceback.print_exc()
         why = failure_text(exc)
-        gh.status(sha, Verdict("policy-audit", False, why, [HARNESS_FIX]), run_url)
-        _summary([f"## policy-audit {branch} {short(sha)}: failure — {why}", f"  - NEXT: {HARNESS_FIX}"])
+        gh.status(sha, Verdict("policy-audit", False, why, [next_fix(exc)]), run_url)
+        _summary([f"## policy-audit {branch} {short(sha)}: failure — {why}", f"  - NEXT: {next_fix(exc)}"])
         return 1
 
 

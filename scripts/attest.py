@@ -208,9 +208,12 @@ def signer_refusal(gate: str, kind: str, opts: dict, repo: Path) -> str | None:
     The refusal names who may sign."""
     import receipt  # receipt imports this module; read the shared policy rules lazily
     path = pm.contract()["policy_json"]["path"]
-    pol = receipt.policy(repo)
+    try:
+        pol = receipt.policy(repo)
+    except receipt.teams.TeamsUnreadable as e:
+        return f"the {gate} signers cannot be read: {e}"
     if pol is None:
-        return f"no {path} in {repo.name} to read the {gate} signers from — run launchpad apply-harness on the " \
+        return f"no {path} in {repo.name} to read the {gate} signers from — apply the programme setup to the " \
                f"repo (it writes the file), then re-run"
     who, kind_of = opts["--signer"].lower(), opts["--actor-type"]
     rule, mode = receipt.gate_rule(pol, gate, kind), receipt.autonomy(pol, "sign", kind, gate)
@@ -218,14 +221,14 @@ def signer_refusal(gate: str, kind: str, opts: dict, repo: Path) -> str | None:
     people = sorted(d for d in rule["deciders"] if d.lower() not in agents)
     bots = sorted({a for a in [*rule["deciders"], *rule["attesters"]] if a.lower() in agents}) if mode == "agent" else []
     team = rule["decider_team"] or pm.gate_decider(gate, kind)
-    may = (", ".join(people) or f"nobody (the {team} team has no members in {path})") + \
+    may = (", ".join(people) or f"nobody (the {team} team has no members — add one in the forge)") + \
         (f"; agents: {', '.join(bots)}" if bots else "")
     if kind_of == "agent" and mode != "agent":
         return f"the {gate} gate needs a human signer for kind {kind} (autonomy.sign.{gate}.{kind}: {mode}) — " \
                f"a person of the {team} team signs: {may}"
     if kind_of == "agent" and who not in agents:
         return f"{opts['--signer']} is not a governance agent ({path} agents) — sign as --actor-type human, or list " \
-               f"the identity in governance agents and re-run launchpad; who may sign: {may}"
+               f"the identity in governance agents and re-apply the setup; who may sign: {may}"
     if kind_of == "human" and who in agents:
         return f"{opts['--signer']} is a governance agent — sign with --actor-type agent --model <id>, or a person " \
                f"signs; who may sign: {may}"
@@ -270,7 +273,7 @@ def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -
         return f"HEAD {head[:7]} is not pull request #{n}'s head {pr['headRefOid'][:7]} — push the drop (git push), " \
                f"then re-run"
     import receipt
-    self_sign = bool((receipt.policy(repo) or {}).get("gate_self_sign"))  # governance gate_self_sign
+    self_sign = bool((receipt.policy_file(repo) or {}).get("gate_self_sign"))  # governance gate_self_sign
     if self_sign and opts["--signer"].lower() in authors(pr):
         opts["self-signed"] = True   # allowed by the programme, and said on the attestation
     elif c["independence"].get("reviewer") == "not-an-author" and unattributed(pr) \

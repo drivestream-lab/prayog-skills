@@ -71,6 +71,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import attest  # noqa: E402
 import prayog_manifest as pm  # noqa: E402
 import task_lint  # noqa: E402
+import teams  # noqa: E402
 
 FIELDS = "number,headRefName,baseRefName,headRefOid,isDraft,author,labels,commits,reviews,files"
 
@@ -296,6 +297,10 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         refuse.append(f"draft-pr: #{facts.get('number')} is a draft; mark it ready for review")
 
     pol, c = task_lint.policy(repo), pm.contract()
+    try:
+        pol = teams.filled(pol, repo) if pol else pol
+    except teams.TeamsUnreadable as e:
+        return refuse + [f"teams-unreadable: {e}"]
     level = str(pol.get("task_gate") or c["task_gates"]["default"])
     if level not in c["task_gates"]["levels"]:
         return refuse + [f"bad-level: policy.json task_gate {level!r} is not a task_gates level "

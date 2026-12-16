@@ -10,6 +10,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# A fake `gh` answers a team read (gh api /orgs/<org>/teams/<team>/members) from the repo's test policy.json
+# (fake_gh_teams.py): these lead a fake's sh or Python script.
+_TEAMS = ROOT / "tests" / "fake_gh_teams.py"
+GH_TEAMS_SH = f'case "$*" in *orgs/*/teams/*/members*) exec "{sys.executable}" "{_TEAMS}" "$@";; esac\n'
+GH_TEAMS_PY = (f"import os as _os, sys as _sys\nif any('/teams/' in _a for _a in _sys.argv[1:]):\n"
+               f"    _os.execv({sys.executable!r}, [{sys.executable!r}, {str(_TEAMS)!r}, *_sys.argv[1:]])\n")
+
 
 def codes(findings) -> set[str]:
     return {str(f).split(":", 1)[0] for f in findings}
@@ -66,7 +73,7 @@ def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, script: str = "attest.
                                  for c in pr.get("commits") or []]}}
     (bin_dir / "pr.json").write_text(json.dumps({"data": {"repository": {"pullRequest": gql}}}))
     gh = bin_dir / "gh"
-    gh.write_text(f"#!/bin/sh\n[ {rc} -eq 0 ] || exit {rc}\ncat '{bin_dir / 'pr.json'}'\n")
+    gh.write_text(f"#!/bin/sh\n{GH_TEAMS_SH}[ {rc} -eq 0 ] || exit {rc}\ncat '{bin_dir / 'pr.json'}'\n")
     gh.chmod(0o755)
     env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
     return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], capture_output=True, text=True,

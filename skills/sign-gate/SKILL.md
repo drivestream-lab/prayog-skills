@@ -42,9 +42,9 @@ count). Top-level key: `attestation`. Extra
 keys are closed. `gate` is the gate id (`prd`, `spec`, `wave`, `integrate`,
 `release`, `rollout`, `closure`, `harness`) — not a label. `policy-gate`
 counts it only when (`records.attestation.accept`): its author is a decider
-of the gate or listed in its attesters (`.github/prayog/policy.json`
-`gates.<gate>.deciders` / `attesters`) and `autonomy.sign.<gate>.<kind>`
-allows them, its `gate` is the gate this pull request leads to, its `item`
+of the gate (a member of `.github/prayog/policy.json`
+`gates.<gate>.decider_team`, read live) or listed in its `attesters`, and
+`autonomy.sign.<gate>.<kind>` allows them, its `gate` is the gate this pull request leads to, its `item`
 is the item the head branch names, its `head` is the pull request's
 current head, its author is not among the change's authors, nobody edited
 it after posting, and its digests verify (below).
@@ -333,7 +333,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     prints it with every digest computed. It refuses while a paper the gate
     drops is still at the head (`papers not dropped`, as policy-gate), a draft,
     a head it cannot read, a signer who is among the change's authors, and a signer policy-gate
-    would not accept (not a decider or attester of the gate in policy.json,
+    would not accept (not in the gate's decider team nor its attesters,
     an `--actor-type` that does not match the governance agents list, or an
     agent where `autonomy.sign.<gate>.<kind>` is human); the refusal names
     who may sign. A push after the
@@ -370,8 +370,11 @@ to paste digests by hand.
 
 Each gate's decider is the contract's (`gates.<gate>.decider`; the integrate
 gate's may be overridden per kind, `kind_flows.<kind>.integrate_decider`),
-bound to a team in governance. `.github/prayog/policy.json` carries the
-resolved team and its members (`gates.<gate>.decider_team`, `deciders`).
+bound to a team in governance. `.github/prayog/policy.json` names the
+team (`gates.<gate>.decider_team`), never its people: they are added to the
+team by hand in the forge, and the policy checks and `attest.py` read its
+members live. When a team cannot be read (the session lacks `read:org`),
+`attest.py` refuses and names the fix; never sign around it.
 
 `autonomy.sign.<gate>.<kind>` (governance; default `human` everywhere) says
 who of that team may sign:

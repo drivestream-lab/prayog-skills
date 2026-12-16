@@ -3957,33 +3957,30 @@
     ]
   },
   "decider_source": {
-    "default": "policy-json",
-    "options": [
-      "policy-json",
-      "app-token"
-    ],
-    "app_token_secret": "PRAYOG_POLICY_TOKEN",
-    "drift_check": "launchpad-status"
+    "read": "live",
+    "token_secret": "PRAYOG_POLICY_TOKEN",
+    "on_error": "fail-closed"
   },
   "policy_json": {
     "path": ".github/prayog/policy.json",
     "read_at": "the commit the evaluator runs from",
     "shape": {
-      "schema_version": "1 \u2014 the shape of this file (raised when a key changes meaning)",
+      "schema_version": "2 \u2014 the shape of this file (raised when a key changes meaning)",
       "org": "the programme org",
       "task_gate": "a task_gates level",
       "independent": "governance verify_independent",
       "gate_self_sign": "governance gate_self_sign \u2014 a gate's decider may sign papers they authored, recorded on the attestation",
       "wave_signoff": "a wave_signoff option",
       "verified_label": "task/verified",
-      "guarded_paths": "[{path, deciders: [login]}]",
+      "guarded_paths": "[{path, decider_team: slug}]",
       "owners": "[{path, deciders: [login]}] \u2014 the code-owner map, from github.code_owners and governance code_owners_extra",
-      "gates": "{<gate>: {decider_team: slug, deciders: [login], attesters: [login], signs: [artifact path template], drops: [artifact path template], sign: \"/sign-gate <gate> {id}\"}} \u2014 drops: the artifacts whose drop-at is the gate \u2014 signs empty: a decider approval is the sign; signs set: an accepted attestation (records.attestation.accept)",
+      "gates": "{<gate>: {decider_team: slug, attesters: [login], signs: [artifact path template], drops: [artifact path template], sign: \"/sign-gate <gate> {id}\"}} \u2014 drops: the artifacts whose drop-at is the gate \u2014 signs empty: a decider approval is the sign; signs set: an accepted attestation (records.attestation.accept)",
       "attestation_digest": "the lock attestation_digest (records.attestation.digest without the example): the rule the evaluator verifies digests with",
       "agents": "[login] \u2014 governance agents (any other identity is a person)",
       "autonomy": "{sign|review|verify|accept: {<gate>|<kind>|*: human|agent}, authorize: {<lane>|*: human|agent}} \u2014 governance autonomy (sign: {<gate>: {<kind>|*: \u2026}}; authorize: who drives each lane)",
       "gate_lanes": "{<gate>: lane} \u2014 the lock gate_lanes: the lane whose papers each gate's pull request carries (policy-gate reads who drives it)",
-      "verifiers": "[login] \u2014 the verifiers team, or absent",
+      "verifiers_team": "slug \u2014 the verifiers team, or absent",
+      "token_secret": "decider_source.token_secret: the org secret the evaluator reads the teams with",
       "kind_flows": "{<kind>: {flow, integrate_decider}} \u2014 governance overrides of kind_flows",
       "item_ids": "{<kind>|*: format} \u2014 the effective id formats: item_id.formats merged with governance item_ids",
       "programme_code": "governance programme_code, or absent",

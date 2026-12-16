@@ -21,12 +21,13 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import check  # noqa: E402
 import receipt  # noqa: E402
-from support import fake_gh_run  # noqa: E402
+from support import GH_TEAMS_PY, fake_gh_run  # noqa: E402
 
 FX = ROOT / "tests" / "fixtures"
 ID = "INIT-FX-030"
-# the policy.json launchpad generates (the parts the accept rules read): a human and an agent decider
-POLICY = {"independent": True, "agents": ["agent-bot"],
+# the policy.json the setup renders (the parts the accept rules read), with the fx-design team's people beside it
+# (the fake gh serves them): a human and an agent decider
+POLICY = {"org": "fx-org", "independent": True, "agents": ["agent-bot"],
           "autonomy": {"sign": {"*": {"*": "human"}, "spec": {"*": "agent"}}},
           "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider", "agent-bot", "builder"],
                              "attesters": ["agent-bot"]},
@@ -67,7 +68,7 @@ def selections(query: str) -> dict:
         raise ValueError(f"{len(stack) - 1} brace(s) left open")
     return root
 FAKE_GH = '''#!{python}
-import json, re, sys
+{teams}import json, re, sys
 q = next(a[6:] for a in sys.argv if a.startswith("query="))
 depth = 0
 for ch in q:
@@ -355,7 +356,7 @@ class ReceiptQueryTest(unittest.TestCase):
             (tmp / "answer.json").write_text(json.dumps(answer))
             gh = tmp / "bin" / "gh"
             gh.parent.mkdir()
-            gh.write_text(FAKE_GH.format(python=sys.executable, answer=str(tmp / "answer.json")))
+            gh.write_text(FAKE_GH.format(python=sys.executable, teams=GH_TEAMS_PY, answer=str(tmp / "answer.json")))
             gh.chmod(0o755)
             repo = tmp / "repo"
             repo.mkdir()

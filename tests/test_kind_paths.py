@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import check  # noqa: E402
 import integrate_gate  # noqa: E402
 import prayog_manifest as pm  # noqa: E402
+from support import GH_TEAMS_PY  # noqa: E402
 from test_integrate_lane import ID, Fixture  # noqa: E402
 def run(script: str, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args], capture_output=True, text=True)
@@ -64,7 +65,7 @@ def fake_gh(tmp: Path, script: str) -> dict:
     bin_dir = tmp / "fake-bin"
     bin_dir.mkdir(exist_ok=True)
     gh = bin_dir / "gh"
-    gh.write_text(f"#!{sys.executable}\nimport json, sys\nargs = sys.argv[1:]\n{script}\n", encoding="utf-8")
+    gh.write_text(f"#!{sys.executable}\n{GH_TEAMS_PY}import json, sys\nargs = sys.argv[1:]\n{script}\n", encoding="utf-8")
     gh.chmod(0o755)
     return {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
 

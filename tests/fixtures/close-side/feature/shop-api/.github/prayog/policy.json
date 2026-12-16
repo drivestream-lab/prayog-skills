@@ -1,4 +1,5 @@
 {
+  "org": "example-org",
   "task_gate": "reviewed",
   "independent": true,
   "wave_signoff": "none",

@@ -65,6 +65,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import attest  # noqa: E402
 import prayog_manifest as pm  # noqa: E402
+import teams  # noqa: E402
 
 
 def parse_attestation(text: str) -> dict | None:
@@ -169,11 +170,19 @@ def merged_prs(repo: Path, iid: str) -> list[dict]:
     return sorted(hits, key=lambda p: p.get("mergedAt") or "", reverse=True)
 
 
-def policy(repo: Path) -> dict | None:
+def policy_file(repo: Path) -> dict | None:
+    """The repo's policy.json as written (teams, no people), or None when the repo has none."""
     try:
         return json.loads((repo / pm.contract()["policy_json"]["path"]).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
+
+
+def policy(repo: Path) -> dict | None:
+    """policy_file with every decider list read from its team (teams.filled; TeamsUnreadable when a team
+    cannot be read)."""
+    pol = policy_file(repo)
+    return None if pol is None else teams.filled(pol, repo)
 
 
 def gate_rule(pol: dict, gate: str, kind: str) -> dict:
@@ -425,6 +434,9 @@ def main(argv: list[str]) -> int:
     except GraphQLError as e:
         print(f"REFUSE  graphql-error: GitHub refused the query ({e}) — check gh auth; if it names the query, "
               f"report it against receipt.py\nFAIL  {gate} receipt for {iid}")
+        return 1
+    except teams.TeamsUnreadable as e:
+        print(f"REFUSE  teams-unreadable: {e}\nFAIL  {gate} receipt for {iid}")
         return 1
     for r in refuse:
         print(f"REFUSE  {r}")

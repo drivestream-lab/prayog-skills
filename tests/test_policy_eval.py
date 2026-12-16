@@ -37,9 +37,8 @@ def _merge(base, patch):
     return out
 
 
-def cfg_for(extra: dict | None = None, repo: dict | None = None, name: str = "shop-api", role: str = "service"):
-    """The policy.json the setup renders for a governance variant (fixtures/policy-eval/configs.json; `name` is
-    shop-meta for the meta role, shop-api for service)."""
+def rendered(extra: dict | None = None, repo: dict | None = None, role: str = "service") -> dict:
+    """The policy.json the setup renders for a governance variant (fixtures/policy-eval/configs.json)."""
     base = CONFIGS["base"][role]
     if not extra and not repo:
         return copy.deepcopy(base)
@@ -47,6 +46,21 @@ def cfg_for(extra: dict | None = None, repo: dict | None = None, name: str = "sh
         if v["role"] == role and v["programme"] == (extra or {}) and v["repo"] == (repo or {}):
             return copy.deepcopy(v["config"]) if "config" in v else _merge(base, v["patch"])
     raise KeyError(f"no policy.json fixture for role={role} programme={extra} repo={repo}")
+
+
+def cfg_for(extra: dict | None = None, repo: dict | None = None, name: str = "shop-api", role: str = "service"):
+    """policy.json as the evaluator holds it once the teams are read (`name`: shop-meta for meta, shop-api for
+    service)."""
+    cfg = rendered(extra, repo, role)
+    pe.fill_teams(cfg, lambda team: list(CONFIGS["teams"][team]))
+    return cfg
+
+
+@pytest.fixture(autouse=True)
+def _teams_read_live(monkeypatch):
+    """The policy token is set and reads the fixture teams; tests of a missing or failing token undo it."""
+    monkeypatch.setenv("POLICY_TOKEN", "policy-token")
+    monkeypatch.setattr(pe.GitHub, "team_members", lambda self, token, org, team: list(CONFIGS["teams"][team]))
 
 
 def facts(head_ref: str, base_ref: str, **kw) -> Facts:
@@ -483,13 +497,32 @@ def test_statuses_name_who_acted_and_whether_human_or_agent() -> None:
     assert gate.why == f"integrate: signed by {BOT} (agent, attestation)"
 
 
-def test_an_unlisted_bot_counts_as_a_person() -> None:
-    cfg = cfg_for(repo={"task_gate": "verified"})  # verify is human: an unlisted bot passes as a person
-    v = verdicts(cfg, facts(TASK, FEATURE, **_verified_by("octo-agent[bot]")))["policy-review"]
-    assert v.ok and "verified by octo-agent[bot] (human, unlisted bot)" in v.why
-    listed = cfg_for({"agents": [{"login": "octo-agent[bot]", "type": "app", "model": "m1"}]},
-                     repo={"task_gate": "verified"})
-    assert not verdicts(listed, facts(TASK, FEATURE, **_verified_by("octo-agent[bot]")))["policy-review"].ok
+def test_an_unlisted_bot_is_never_a_person() -> None:
+    """A bot policy.json does not list under agents never verifies, reviews or signs: no team makes it a person."""
+    bot = "octo-agent[bot]"
+    cfg = cfg_for(repo={"task_gate": "verified"})
+    v = verdicts(cfg, facts(TASK, FEATURE, **_verified_by(bot)))["policy-review"]
+    assert not v.ok and "a person sets it" in v.why + " ".join(v.needs)
+    reviewed = cfg_for()
+    v = verdicts(reviewed, facts(TASK, FEATURE, reviews=[approve(bot)], **_verified_by("quinn")))["policy-review"]
+    assert not v.ok and "approved by" not in v.why
+    assert pe.named(cfg, [bot]) == f"{bot} (agent, unlisted bot)"
+
+
+def test_an_agent_in_a_decider_team_never_signs() -> None:
+    """Someone adds an agent to a decider team in the forge: its approval still signs nothing, at a gate or on a
+    guarded path; the person in the team still signs."""
+    bot = "octo-agent[bot]"
+    for agents in ({}, {"agents": [{"login": bot, "type": "app", "model": "m1"}]}):
+        cfg = rendered(agents, {"task_gate": "verified"})
+        pe.fill_teams(cfg, lambda team: [*CONFIGS["teams"][team], bot])
+        pin = "harness/HARNESS-SHOP-001"
+        wf = [{"filename": ".github/workflows/ci.yml", "status": "modified"}]
+        assert not verdicts(cfg, facts(pin, "develop", files=wf, reviews=[approve(bot)]))["policy-gate"].ok
+        f = facts(TASK, FEATURE, files=wf, reviews=[approve("ana")], **_verified_by("quinn"))
+        f.reviews.append(approve(bot))
+        assert not verdicts(cfg, f)["policy-review"].ok  # .github/ needs the guard decider: the bot is not one
+        assert verdicts(cfg, facts(pin, "develop", files=wf, reviews=[approve("ops"), approve("rel")]))["policy-gate"].ok
 
 
 def test_status_descriptions_fit_githubs_140_characters() -> None:
@@ -637,7 +670,6 @@ class _AuditGitHub(pe.GitHub):
 
 def test_the_audit_accepts_the_bootstrap_merge_a_decider_approved(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "s.md"))
-    monkeypatch.delenv("POLICY_TOKEN", raising=False)
     cfg = cfg_for(name="shop-meta", role="meta")
     signed = [{"user": {"login": u}, "state": "APPROVED", "commit_id": OLD} for u in ("ops", "rel")]
     gh = _AuditGitHub(cfg, signed)
@@ -1167,6 +1199,48 @@ def test_an_evaluator_exception_still_posts_every_required_status(tmp_path, monk
     why = posted["policy-gate"]["description"]
     assert posted["policy-gate"]["state"] == "failure"
     assert why.startswith("policy evaluator failed — re-apply the programme setup") and len(why) <= pe.STATUS_MAX
+
+
+def test_policy_json_names_teams_never_people() -> None:
+    cfg = rendered()
+    entries = [*cfg["guarded_paths"], *cfg["gates"].values()]
+    assert all("deciders" not in e for e in entries if e.get("decider_team")) and "verifiers" not in cfg
+    assert "decider_source" not in cfg and cfg["token_secret"] == "PRAYOG_POLICY_TOKEN"
+
+
+def _review_and_gate(tmp_path, monkeypatch) -> tuple[FakeGitHub, dict]:
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "s.md"))
+    gh = FakeGitHub(rendered(), [approve("ana"), approve("rel")])
+    return gh, {"action": "opened", "pull_request": {"number": 7}}
+
+
+def test_without_the_policy_token_every_check_fails_closed(tmp_path, monkeypatch) -> None:
+    """No token, no team read: who may sign is unknown, so nothing passes; the fix names the org secret."""
+    monkeypatch.delenv("POLICY_TOKEN")
+    gh, event = _review_and_gate(tmp_path, monkeypatch)
+    assert pe.run_evaluate(gh, "pull_request_target", event, "run") == 1
+    posted = {b["context"]: b for m, p, b in gh.calls if m == "POST" and "/statuses/" in p}
+    assert set(posted) == set(cfg_for()["role_checks"]["feature"]) & {"policy-review", "policy-gate"}
+    assert {b["state"] for b in posted.values()} == {"failure"}
+    assert all(b["description"].startswith("no POLICY_TOKEN") for b in posted.values())
+    assert "NEXT: set the org secret PRAYOG_POLICY_TOKEN" in (tmp_path / "s.md").read_text(encoding="utf-8")
+    audit = FakeGitHub(rendered(), [])
+    assert pe.run_audit(audit, {"ref": "refs/heads/develop", "after": HEAD}, "ops", "run") == 1
+    assert [(b["context"], b["state"]) for m, p, b in audit.calls if "/statuses/" in p] == [("policy-audit", "failure")]
+
+
+def test_a_token_that_cannot_read_a_team_fails_closed(tmp_path, monkeypatch) -> None:
+    """An expired or under-scoped token: the team read fails, so every check fails and names the secret."""
+    import urllib.error
+
+    def expired(self, token, org, team):
+        raise urllib.error.HTTPError(f"/orgs/{org}/teams/{team}/members", 401, "Bad credentials", {}, None)
+
+    monkeypatch.setattr(pe.GitHub, "team_members", expired)
+    gh, event = _review_and_gate(tmp_path, monkeypatch)
+    assert pe.run_evaluate(gh, "pull_request_target", event, "run") == 1
+    posted = [b for m, p, b in gh.calls if m == "POST" and "/statuses/" in p]
+    assert posted and all(b["state"] == "failure" and "cannot be read (HTTP 401)" in b["description"] for b in posted)
 
 
 def test_the_audit_posts_a_failure_on_an_old_policy_json(tmp_path, monkeypatch) -> None:

@@ -1011,13 +1011,14 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
     if (gh.get("provenance") or {}).get("creator") != "github-actions[bot]" or \
             set((gh.get("provenance") or {}).get("events") or []) != trig:
         fail("github.provenance: github-actions[bot] from the evaluator on its trusted events", errors)
-    if (gh.get("decider_source") or {}).get("default") != "policy-json" or \
+    src = gh.get("decider_source") or {}
+    if src.get("read") != "live" or src.get("on_error") != "fail-closed" or not src.get("token_secret") or \
             (gh.get("policy_json") or {}).get("read_at") != "the commit the evaluator runs from" or \
-            not {"schema_version", "org", "task_gate", "independent", "gates", "agents", "autonomy", "verifiers", "kind_flows"} \
-            <= set((gh.get("policy_json") or {}).get("shape") or {}):
-        fail("github.decider_source defaults to policy.json, read at the commit the evaluator runs from, with "
-             "schema_version, org, task_gate, independent, "
-             "gates, agents, autonomy, verifiers, kind_flows", errors)
+            not {"schema_version", "org", "task_gate", "independent", "gates", "agents", "autonomy", "verifiers_team",
+                 "kind_flows", "token_secret"} <= set((gh.get("policy_json") or {}).get("shape") or {}):
+        fail("github.decider_source reads the teams live with token_secret and fails closed; policy.json is read at "
+             "the commit the evaluator runs from, with schema_version, org, task_gate, independent, "
+             "gates, agents, autonomy, verifiers_team, kind_flows, token_secret", errors)
     for role in ("integration", "release"):
         if "policy-audit" not in ((((gh.get("rulesets") or {}).get("roles") or {}).get(role) or {}).get("checks") or []):
             fail(f"policy-audit is required on the {role} ruleset", errors)
