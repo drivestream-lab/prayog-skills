@@ -250,7 +250,7 @@ class GenericTicketTypesTest(unittest.TestCase):
                            "title": "{story} touches {path}", "parent": "story"}
         b["tickets"] = tickets
         b["derive"] = {ren[k]: v for k, v in b["derive"].items()} | {"file": {"spec": "planned"}}
-        lock["labels"] = lock["labels"] + [{"name": "story/checked"}]
+        lock["bindings"]["github"]["labels"] = lock["bindings"]["github"]["labels"] + [{"name": "story/checked"}]
         return lock
 
     def test_a_toy_ticket_tree_plans(self) -> None:

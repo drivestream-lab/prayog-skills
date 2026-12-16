@@ -99,7 +99,7 @@ def signer_policy(gate: str, kind: str, signer: str, repo: Path) -> tuple[dict |
     sign."""
     pol = git_repo.policy_file(repo)
     if pol is None:
-        return None, f"no {pm.contract()['policy_json']['path']} in {repo.name} to read the {gate} signers from — " \
+        return None, f"no {pm.binding()['policy_json']['path']} in {repo.name} to read the {gate} signers from — " \
                      f"apply the programme setup to the repo (it writes the file), then re-run", ""
     pol, unread = teams.for_signers(pol, repo, gate, [signer])
     return pol, "", unread

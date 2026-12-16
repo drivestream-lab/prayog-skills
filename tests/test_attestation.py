@@ -85,7 +85,7 @@ class IntegrateSignTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         shutil.copytree(FX / "close-side" / "feature", self.tmp / "feature")
         self.repo = self.tmp / "feature" / "shop-api"
-        (self.repo / pm.contract()["policy_json"]["path"]).write_text(json.dumps(POLICY))
+        (self.repo / pm.binding()["policy_json"]["path"]).write_text(json.dumps(POLICY))
         git(self.repo, "init", "-q", "-b", "develop")
         git(self.repo, "remote", "add", "origin", "https://github.com/acme/shop-api.git")
         git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "papers")
@@ -144,7 +144,7 @@ class SignerRuleTest(unittest.TestCase):
 
     def refusal(self, signer: str, actor_type: str, policy: dict | None) -> str | None:
         if policy is not None:
-            pol = self.repo / pm.contract()["policy_json"]["path"]
+            pol = self.repo / pm.binding()["policy_json"]["path"]
             pol.parent.mkdir(parents=True, exist_ok=True)
             pol.write_text(json.dumps(policy))
         from prayog.commands import attest

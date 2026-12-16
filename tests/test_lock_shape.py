@@ -36,8 +36,8 @@ def test_a_removal_without_a_bump_is_refused() -> None:
 
 def test_a_rename_or_a_removed_member_without_a_bump_is_refused() -> None:
     lock = copy.deepcopy(LOCK)
-    lock["bindings"] = {"github": lock.pop("rulesets")}
-    assert "rulesets" in gen.shape_problem(PREV, lock)
+    lock["bindings"]["github"]["branch_rules"] = lock["bindings"]["github"].pop("rulesets")
+    assert "bindings.github.rulesets" in gen.shape_problem(PREV, lock)
     lock = copy.deepcopy(LOCK)
     state = lock["board"]["states"].pop()
     assert f"board.states[]={state}" in gen.shape_problem(PREV, lock)

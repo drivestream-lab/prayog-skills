@@ -65,6 +65,6 @@ def path_digest(repo: Path, ref: str | None, path: str, algo: str) -> str | None
 def policy_file(repo: Path) -> dict | None:
     """The repo's policy.json as written (teams, no people), or None when the repo has none."""
     try:
-        return json.loads((repo / pm.contract()["policy_json"]["path"]).read_text(encoding="utf-8"))
+        return json.loads((repo / pm.binding()["policy_json"]["path"]).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None

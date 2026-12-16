@@ -212,7 +212,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     # what the setup renders from the lock, for a policy.json written before it carried them
     pol.setdefault("task_gate", level)
     pol.setdefault("task_gate_needs", c["task_gates"]["levels"][level]["needs"])
-    pol.setdefault("verified_label", next(lb["name"] for lb in c["labels"] if lb.get("set_by") == "verify"))
+    pol.setdefault("verified_label", next(lb["name"] for lb in pm.binding(c)["labels"] if lb.get("set_by") == "verify"))
     pol.setdefault("independent", c["independence"]["verify_independent_default"])
     f = pr_facts.from_view(facts)
     lost = policy.unattributed_problem(pol, f)

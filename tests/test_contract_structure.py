@@ -42,32 +42,32 @@ class ContractStructureTest(unittest.TestCase):
             "kind_flows covers every kind": lambda c: c["kind_flows"].pop("bug"),
             "levels are cumulative": lambda c: c["task_gates"]["levels"]["reviewed"].update(needs=["approval"]),
             "neither a gate id": lambda c: c["artifacts"]["spec"].update({"drop-at": "last-wave"}),
-            "only a source carries": lambda c: c["github"]["labels"][0].update(cleared_by="policy"),
+            "only a source carries": lambda c: c["bindings"]["github"]["labels"][0].update(cleared_by="policy"),
             "an escalation is asked always": lambda c: c["decision_kinds"]["spec-change"].update(mention="tech-lead"),
             "board.tickets are item, wave and task": lambda c: c["board"]["tickets"].pop("task"),
             "names its scope and default": lambda c: c["governance"]["autonomy"].pop("default"),
             "a closeout PR never follows task rules": lambda c: c["wave_signoff"]["closeout_pr"]["none"].update(
                 needs=["required-checks", "approval"]),
-            "policy-review applies to task PRs only": lambda c: c["github"]["policy_checks"]["policy-review"].update(
+            "policy-review applies to task PRs only": lambda c: c["bindings"]["github"]["policy_checks"]["policy-review"].update(
                 applies_to=["task", "closeout"]),
-            "never pull_request": lambda c: c["github"]["workflows"]["policy"]["triggers"].update(pull_request=["opened"]),
-            "removes task/verified itself": lambda c: c["github"]["workflows"]["policy"].pop("removes_on_synchronize"),
+            "never pull_request": lambda c: c["bindings"]["github"]["workflows"]["policy"]["triggers"].update(pull_request=["opened"]),
+            "removes task/verified itself": lambda c: c["bindings"]["github"]["workflows"]["policy"].pop("removes_on_synchronize"),
             "accepts an attestation only": lambda c: c["records"]["attestation"]["accept"].remove("unedited"),
-            "policy-audit is required": lambda c: c["github"]["rulesets"]["roles"]["integration"]["checks"].remove("policy-audit"),
+            "policy-audit is required": lambda c: c["bindings"]["github"]["rulesets"]["roles"]["integration"]["checks"].remove("policy-audit"),
             "guarded path": lambda c: c["task_gates"].pop("guarded_paths"),
             "bypass and repo_visibility": lambda c: c["governance"].pop("bypass"),
             "interview asks it": lambda c: c["governance"]["autonomy"].pop("interview"),
             "is repo-qualified": lambda c: c["board"]["tickets"]["wave"].update(key="{id}/W{wave}"),
-            "each line is {path, decider}": lambda c: c["github"]["code_owners"]["meta"].append(
+            "each line is {path, decider}": lambda c: c["bindings"]["github"]["code_owners"]["meta"].append(
                 {"path": "*", "decider": "intent-decider", "mode": "blocking"}),
-            "with a decider": lambda c: c["github"]["code_owners"]["service"].__setitem__(
+            "with a decider": lambda c: c["bindings"]["github"]["code_owners"]["service"].__setitem__(
                 0, {"path": "src/", "decider": "tech-lead"}),
             "is no artifact's home": lambda c: c["repo_layout"]["meta"]["folders"].append("docs/spec"),
-            "covers every repo role": lambda c: c["github"]["code_owners"].pop("infra"),
-            "keeps native approvals off": lambda c: c["github"]["rulesets"]["common"].update(required_approvals=1),
-            "checks are generated policy checks": lambda c: c["github"]["rulesets"]["roles"]["feature"]["checks"]
+            "covers every repo role": lambda c: c["bindings"]["github"]["code_owners"].pop("infra"),
+            "keeps native approvals off": lambda c: c["bindings"]["github"]["rulesets"]["common"].update(required_approvals=1),
+            "checks are generated policy checks": lambda c: c["bindings"]["github"]["rulesets"]["roles"]["feature"]["checks"]
             .append("mandate/gate-decision"),
-            "one entry per branch role": lambda c: c["github"]["rulesets"]["roles"].pop("feature"),
+            "one entry per branch role": lambda c: c["bindings"]["github"]["rulesets"]["roles"].pop("feature"),
             # the integrate branch: only it merges into integration, containing the feature tip
             "does not accept feature": lambda c: c["gates"]["integrate"]["merge"].update({"from": "feature"}),
             "branches.integrate names": lambda c: c["branches"].update(integrate="integrate/{id}"),

@@ -365,7 +365,7 @@ def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: P
     if pm.gate_decider(node, kind) in ("", "none"):
         table = g.get("level_from")
         key = next((k for k, v in pm.contract()["governance"].items() if v.get("values") == f"{table}.levels"), None)
-        pol = repo / pm.contract()["policy_json"]["path"]
+        pol = repo / pm.binding()["policy_json"]["path"]
         try:
             doc = json.loads(pol.read_text(encoding="utf-8")) if pol.is_file() else {}
         except json.JSONDecodeError:

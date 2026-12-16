@@ -2,7 +2,7 @@
 
 The setup copies this file and its forge adapter (prayog/ci/github.py) verbatim,
 from the repo's pinned prayog-skills, under `.github/prayog/` with the package
-layout kept (contract `github.evaluator`; the lock carries their text); the
+layout kept (contract `bindings.github.evaluator`; the lock carries their text); the
 generated workflows run the adapter from the commit their own definition was loaded
 from (pull_request_target, issue_comment and workflow_run: the default branch,
 which the setup makes the integration branch; the branch checks: the pull

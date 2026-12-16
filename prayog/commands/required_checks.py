@@ -62,8 +62,8 @@ def load_lock() -> dict:
 
 
 def reserved_checks(lock: dict) -> set[str]:
-    names = set(lock.get("policy_checks") or {})
-    for role in ((lock.get("rulesets") or {}).get("roles") or {}).values():
+    names = set(lock["bindings"]["github"].get("policy_checks") or {})
+    for role in ((lock["bindings"]["github"].get("rulesets") or {}).get("roles") or {}).values():
         names |= set(role.get("checks") or [])
     return names
 
@@ -181,7 +181,7 @@ def check(governance: dict, repo: str, jobs: list[dict], lock: dict,
     required = entry.get("required_checks") or {}
     checks: dict[str, list[str]] = {}
 
-    generated = {Path(str(w.get("file") or "")).name for w in (lock.get("generated_workflows") or {}).values()}
+    generated = {Path(str(w.get("file") or "")).name for w in (lock["bindings"]["github"].get("workflows") or {}).values()}
     jobs = [j for j in jobs if j["file"] not in generated]
     for job in jobs:
         if job["name"] in reserved:

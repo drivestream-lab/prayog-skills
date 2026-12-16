@@ -441,7 +441,7 @@ class LaneDriver(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             r = Path(d)
             self.assertEqual(frontier.pm.lane_driver("spec", r), "human")  # the contract: a person drives
-            pol = r / frontier.pm.contract()["policy_json"]["path"]
+            pol = r / frontier.pm.binding()["policy_json"]["path"]
             pol.parent.mkdir(parents=True)
             pol.write_text('{"autonomy": {"authorize": {"spec": "agent", "build": "agent"}}}')
             self.assertEqual(frontier.pm.lane_driver("spec", r), "agent")

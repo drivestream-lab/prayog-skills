@@ -192,7 +192,7 @@ class AcceptRulesTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             repo, text, head = self.signed_package(Path(d), True)
             alone = self.pr(head, comment("builder", text, "2026-12-01T11:00:00Z"))
-            pol = repo / pm.contract()["policy_json"]["path"]
+            pol = repo / pm.binding()["policy_json"]["path"]
             data = json.loads(pol.read_text())
             att, ignored = choose("spec", ID, "initiative", repo, alone)
             self.assertIsNone(att)                       # off: the author's attestation is ignored

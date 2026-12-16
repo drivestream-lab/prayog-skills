@@ -357,7 +357,7 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
     if Path(spec_path).parent != Path(manifest_path).parent:
         fail("spec and work-manifest must share docs/spec/{id}/", errors)
 
-    github = contract.get("github") or {}
+    github = (contract.get("bindings") or {}).get("github") or {}
     labels = github.get("labels") or []
     names = {str(item.get("name") or "") for item in labels}
     expected = expected_labels()
@@ -735,30 +735,30 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         for f in (lay or {}).get("files") or []:
             if f not in art_paths.get(r, []):
                 fail(f"repo_layout.{r}: {f} is not an artifact of that role", errors)
-    gh = contract.get("github") or {}
+    gh = (contract.get("bindings") or {}).get("github") or {}
     owners = gh.get("code_owners") or {}
     if set(owners) != repo_roles:
-        fail("github.code_owners covers every repo role", errors)
+        fail("bindings.github.code_owners covers every repo role", errors)
     for r, rules in owners.items():
         for rule in rules or []:
             if set(rule) != {"path", "decider"} or rule.get("decider") not in deciders:
-                fail(f"github.code_owners.{r}: each line is {{path, decider}} with a decider ({rule})", errors)
+                fail(f"bindings.github.code_owners.{r}: each line is {{path, decider}} with a decider ({rule})", errors)
     rs = gh.get("rulesets") or {}
     if set(rs) != {"common", "roles"} or set(rs.get("roles") or {}) != roles_:
-        fail("github.rulesets has common plus one entry per branch role", errors)
+        fail("bindings.github.rulesets has common plus one entry per branch role", errors)
     common = rs.get("common") or {}
     if common.get("required_approvals") != 0 or common.get("require_code_owner_reviews") is not False:
-        fail("github.rulesets.common keeps native approvals off (the policy checks carry review and sign)", errors)
+        fail("bindings.github.rulesets.common keeps native approvals off (the policy checks carry review and sign)", errors)
     checks = gh.get("policy_checks") or {}
     for role, r in (rs.get("roles") or {}).items():
         if not r.get("checks") or not set(r["checks"]) <= set(checks):
-            fail(f"github.rulesets.roles.{role}: checks are generated policy checks", errors)
+            fail(f"bindings.github.rulesets.roles.{role}: checks are generated policy checks", errors)
     for name, pc in checks.items():
         if not name.startswith("policy-") or not pc.get("reads") or not pc.get("passes"):
-            fail(f"github.policy_checks.{name}: a policy-* check that names what it reads and when it passes", errors)
+            fail(f"bindings.github.policy_checks.{name}: a policy-* check that names what it reads and when it passes", errors)
     for g in (checks.get("policy-gate") or {}).get("applies_to") or []:
         if g not in gates:
-            fail(f"github.policy_checks.policy-gate applies to {g!r}, not a gate", errors)
+            fail(f"bindings.github.policy_checks.policy-gate applies to {g!r}, not a gate", errors)
     # escalation: a loop that escalates names an escalation decision kind of its lane
     for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items():
         lp = n.get("loop") or {}
@@ -904,8 +904,8 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
     gates = contract.get("gates") or {}
     nodes = workflow.get("nodes") or {}
     arts = set(contract.get("artifacts") or {})
-    checks = set(((contract.get("github") or {}).get("policy_checks")) or {})
-    labels = {x.get("name") for x in ((contract.get("github") or {}).get("labels") or [])}
+    checks = set((((contract.get("bindings") or {}).get("github") or {}).get("policy_checks")) or {})
+    labels = {x.get("name") for x in (((contract.get("bindings") or {}).get("github") or {}).get("labels") or [])}
     gate_nodes = {n for n, v in nodes.items() if v.get("type") == "gate"}
     if gate_nodes != set(gates):
         fail(f"workflow gate nodes {sorted(gate_nodes)} != contract gates {sorted(gates)}", errors)
@@ -992,32 +992,32 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
             or any((cp.get(o) or {}).get("checked_by") != "policy-gate" for o in ("label", "gate")):
         fail("wave_signoff.closeout_pr: none = required checks; label = wave/accepted, gate = the wave gate, "
              "both checked by policy-gate (a closeout PR never follows task rules)", errors)
-    pchecks = ((contract.get("github") or {}).get("policy_checks")) or {}
+    pchecks = (((contract.get("bindings") or {}).get("github") or {}).get("policy_checks")) or {}
     if (pchecks.get("policy-review") or {}).get("applies_to") != "task":
         fail("policy-review applies to task PRs only (a closeout PR passes it n/a)", errors)
-    gh = contract.get("github") or {}
+    gh = (contract.get("bindings") or {}).get("github") or {}
     wf = gh.get("workflows") or {}
     pol = wf.get("policy") or {}
     trig = set(pol.get("triggers") or {})
     if trig != {"pull_request_target", "issue_comment", "workflow_run"} or pol.get("checks_out_pr_code") is not False:
-        fail("github.workflows.policy: triggers pull_request_target, issue_comment, workflow_run (never pull_request "
+        fail("bindings.github.workflows.policy: triggers pull_request_target, issue_comment, workflow_run (never pull_request "
              "or pull_request_review) and never checks out PR code", errors)
     if (wf.get("policy-trigger") or {}).get("permissions") != {} or \
             "policy-trigger" not in str(((pol.get("triggers") or {}).get("workflow_run") or {}).get("workflows")):
-        fail("github.workflows.policy-trigger: no permissions; bridged to policy by workflow_run", errors)
+        fail("bindings.github.workflows.policy-trigger: no permissions; bridged to policy by workflow_run", errors)
     if "task/verified" not in (pol.get("removes_on_synchronize") or []):
-        fail("github.workflows.policy removes task/verified itself on synchronize", errors)
+        fail("bindings.github.workflows.policy removes task/verified itself on synchronize", errors)
     if set(pol.get("posts") or []) != {"policy-review", "policy-gate", "policy-audit"}:
-        fail("github.workflows.policy posts policy-review, policy-gate, policy-audit", errors)
+        fail("bindings.github.workflows.policy posts policy-review, policy-gate, policy-audit", errors)
     if (gh.get("provenance") or {}).get("creator") != "github-actions[bot]" or \
             set((gh.get("provenance") or {}).get("events") or []) != trig:
-        fail("github.provenance: github-actions[bot] from the evaluator on its trusted events", errors)
+        fail("bindings.github.provenance: github-actions[bot] from the evaluator on its trusted events", errors)
     src = gh.get("decider_source") or {}
     if src.get("read") != "live" or src.get("on_error") != "fail-closed" or not src.get("token_secret") or \
             (gh.get("policy_json") or {}).get("read_at") != "the commit the evaluator runs from" or \
             not {"schema_version", "org", "task_gate", "independent", "gates", "agents", "autonomy", "verifiers_team",
                  "kind_flows", "token_secret"} <= set((gh.get("policy_json") or {}).get("shape") or {}):
-        fail("github.decider_source reads the teams live with token_secret and fails closed; policy.json is read at "
+        fail("bindings.github.decider_source reads the teams live with token_secret and fails closed; policy.json is read at "
              "the commit the evaluator runs from, with schema_version, org, task_gate, independent, "
              "gates, agents, autonomy, verifiers_team, kind_flows, token_secret", errors)
     for role in ("integration", "release"):

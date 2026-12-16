@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 
 __all__ = [
-    'ROOT', 'LOCK', 'contract', 'vocab', 'lane_of', 'outcome_target', 'decision_kind', 'source_stages',
+    'ROOT', 'LOCK', 'contract', 'binding', 'vocab', 'lane_of', 'outcome_target', 'decision_kind', 'source_stages',
     'handoff_outcome', 'loop_cap', 'question_cap', 'loop_node', 'escalation_kinds', 'answered_by',
     'dependency_field', 'PLACEHOLDER', 'gates', 'kind_path', 'produces_on_path', 'walk_steps',
     'gate_decider', '_layout_keys', 'item_scoped', 'pr_step', 'rule', 'rule_exists', 'gate_script',
@@ -24,6 +24,12 @@ LOCK = ROOT / "delivery-contract.lock.json"
 @lru_cache(maxsize=1)
 def contract() -> dict:
     return json.loads(LOCK.read_text(encoding="utf-8"))
+
+
+def binding(c: dict | None = None) -> dict:
+    """The code host's binding of the contract (labels, rulesets, policy checks, policy.json): github, the only
+    host today."""
+    return (c or contract())["bindings"]["github"]
 
 
 def vocab(name: str) -> list[str]:

@@ -81,7 +81,7 @@ def judged(gate: str, iid: str, kind: str, repo: Path, pr: dict | None) -> dict:
             and a.get("gate") == gate and a.get("item") == iid]
     pol = git_repo.policy_file(repo)
     if pol is None:
-        out["ignored"] = [f"{n['author'] or '?'}: no {pm.contract()['policy_json']['path']} to read the {gate} "
+        out["ignored"] = [f"{n['author'] or '?'}: no {pm.binding()['policy_json']['path']} to read the {gate} "
                           f"deciders from" for n, _ in mine]
         return out
     pol, unread = teams.for_signers(pol, repo, gate, [n["author"] for n, _ in mine])

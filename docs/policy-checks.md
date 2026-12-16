@@ -4,9 +4,9 @@ The contract's gates are enforced by checks that run in every governed repo,
 not by native approval counts. prayog-skills owns them: the rules
 (`prayog/rules/policy.py`), the GitHub adapter that gathers facts and posts
 results (`prayog/ci/github.py`), and the shape of their configuration
-(`delivery-contract.yaml` `github.policy_json`). The setup copies both files,
+(`delivery-contract.yaml` `bindings.github.policy_json`). The setup copies both files,
 with their package layout, from the repo's pinned prayog-skills to
-`.github/prayog/` (`github.evaluator`; the lock carries their text, so the code
+`.github/prayog/` (`bindings.github.evaluator`; the lock carries their text, so the code
 and the contract come from one commit), renders `policy.json` and the
 workflows, which run `PYTHONPATH=.github/prayog python3 -m prayog.ci.github
 <mode>`, and makes the checks required; it decides nothing and carries no

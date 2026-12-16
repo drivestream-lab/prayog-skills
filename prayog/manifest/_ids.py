@@ -115,7 +115,7 @@ def id_policy(repo: Path) -> dict:
     """The id settings launchpad writes into the repo's policy.json (contract policy_json.path):
     item_ids, programme_code, repo_codes. {} when the file is missing (only the outer rule applies)."""
     try:
-        data = json.loads((repo / pm.contract()["policy_json"]["path"]).read_text(encoding="utf-8"))
+        data = json.loads((repo / pm.binding()["policy_json"]["path"]).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     return {k: data[k] for k in ID_KEYS if k in data} if isinstance(data, dict) else {}

@@ -11,7 +11,7 @@ workflow: workflow.yaml
 # refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
 # interface (the rendered manifest), under the same rule; a programme cannot
 # mix repos whose pins differ in it.
-lock_schema: 1
+lock_schema: 2
 manifest_schema: 1
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
@@ -1493,229 +1493,232 @@ defaults:
   max-attempts: 3
   on-exhausted: escalate
 
-github:
-  # The label registry. type source: set by a person or an agent and true as
-  # set; nobody undoes a source except by its declared `cleared_by` rule (an
-  # agent never reverts a person's change to a source). type projection:
-  # computed by `set_by` from sources and artifacts; never set by hand.
-  # set_by names a skill, or an act of `autonomy` (verify, accept), or
-  # anyone. target: the object it sits on (pr, or the item / wave ticket).
-  labels:
-    - { name: prd/approved, color: 0E8A16, description: prd gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
-    - { name: prd/revised, color: FBCA04, description: prd revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
-    - { name: prd/stale, color: E99695, description: prd approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
-    - { name: spec/approved, color: 0E8A16, description: spec gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
-    - { name: spec/revised, color: FBCA04, description: spec revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
-    - { name: spec/stale, color: E99695, description: spec approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
-    - { name: solution/approved, color: 0E8A16, description: solution gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
-    - { name: solution/revised, color: FBCA04, description: solution revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
-    - { name: solution/stale, color: E99695, description: solution approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
-    - { name: contract/approved, color: 0E8A16, description: contract gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
-    - { name: contract/revised, color: FBCA04, description: contract revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
-    - { name: contract/stale, color: E99695, description: contract approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
-    - { name: plan/approved, color: 0E8A16, description: plan gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
-    - { name: plan/revised, color: FBCA04, description: plan revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
-    - { name: plan/stale, color: E99695, description: plan approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
-    - { name: ux/approved, color: 0E8A16, description: ux gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
-    - { name: ux/revised, color: FBCA04, description: ux revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
-    - { name: ux/stale, color: E99695, description: ux approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
-    - { name: wave/approved, color: 0E8A16, description: wave gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
-    - { name: wave/revised, color: FBCA04, description: wave revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
-    - { name: wave/stale, color: E99695, description: wave approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
-    - { name: integrate/approved, color: 0E8A16, description: integrate gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
-    - { name: integrate/revised, color: FBCA04, description: integrate revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
-    - { name: integrate/stale, color: E99695, description: integrate approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
-    - { name: release/approved, color: 0E8A16, description: release gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
-    - { name: release/revised, color: FBCA04, description: release revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
-    - { name: release/stale, color: E99695, description: release approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
-    - { name: rollout/approved, color: 0E8A16, description: rollout step approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
-    - { name: rollout/revised, color: FBCA04, description: rollout revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
-    - { name: rollout/stale, color: E99695, description: rollout approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
-    - { name: closure/approved, color: 0E8A16, description: closure gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm, app] }
-    - { name: closure/revised, color: FBCA04, description: closure revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm, app] }
-    - { name: closure/stale, color: E99695, description: closure approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm, app] }
-    - { name: kind/initiative, color: BFD4F2, description: kind initiative, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: kind/harness, color: BFD4F2, description: kind harness, type: source, set_by: launchpad, target: pr, profiles: [meta-pm, app] }
-    - { name: kind/enhancement, color: BFD4F2, description: kind enhancement, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: kind/bug, color: BFD4F2, description: kind bug, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: kind/incident-fix, color: BFD4F2, description: kind incident-fix, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: kind/chore, color: BFD4F2, description: kind chore, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: kind/spike, color: BFD4F2, description: kind spike, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: kind/rollout, color: BFD4F2, description: kind rollout, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: kind/data-migration, color: BFD4F2, description: kind data-migration, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: kind/deprecation, color: BFD4F2, description: kind deprecation, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: attr/security, color: D4C5F9, description: attribute security, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: attr/performance, color: D4C5F9, description: attribute performance, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: attr/infrastructure, color: D4C5F9, description: attribute infrastructure, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: attr/docs, color: D4C5F9, description: attribute docs, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-    - { name: hold, color: D73A4A, description: pauses the item; skills check it at start and before each forge action, type: source, set_by: anyone, target: item, profiles: [meta-pm, app] }
-    - { name: task/verified, color: 0E8A16, description: verified by the identity that applied it; removed on any push, type: source, set_by: verify, cleared_by: policy, target: pr, profiles: [app] }
-    - { name: wave/accepted, color: 0E8A16, description: wave accepted (wave_signoff label), type: source, set_by: accept, target: wave, profiles: [app] }
-  # Code owners per repo role: review routing only. The setup renders
-  # .github/CODEOWNERS from these lines, each decider bound to the programme's
-  # team, plus the programme's governance `code_owners_extra`; the forge then
-  # requests their review. Nothing enforces it (rulesets keep code-owner
-  # reviews off, no task gate level reads it): gates are signed by their
-  # decider (gates.<gate>.decider) and the policy machinery by task_gates
-  # .guarded_paths.
-  code_owners:
-    meta:
-      - { path: '*', decider: intent-decider }
-    service: &app_code_owners
-      - { path: '*', decider: design-decider }
-    frontend: *app_code_owners
-    infra: *app_code_owners
-  # Branch rulesets per branch role. launchpad applies them; native approval
-  # counts and code-owner reviews stay off — the generated policy checks
-  # carry review and sign rules (a ruleset cannot express OR). Each role
-  # requires its `checks` plus the programme's governance
-  # `required_checks.<role>` for the repo.
-  rulesets:
-    common:
-      merge_methods: [merge]
-      required_pull_request: true
-      required_approvals: 0
-      require_code_owner_reviews: false
-      dismiss_stale_reviews: true
-      block_force_push: true
-      block_deletion: true
-      enforcement: active
-      bypass: []
-    roles:
-      integration:
-        checks: [policy-branch-name, policy-merge-source, policy-gate, policy-review, policy-audit]
-        require_up_to_date: true
-        merge_queue: optional
-      feature:
-        checks: [policy-branch-name, policy-merge-source, policy-gate, policy-review]
-        require_up_to_date: false
-        block_deletion: false
-      release:
-        checks: [policy-merge-source, policy-gate, policy-audit]
-        require_up_to_date: true
-  # Generated policy checks. policy-review, policy-gate and policy-audit are
-  # commit statuses (context = the check name) posted by github-actions[bot]
-  # from the generated workflows below; policy-branch-name and
-  # policy-merge-source are jobs of the same evaluator. Each passes `n/a` on
-  # a pull request it does not apply to. Inputs are things a person can
-  # produce with gh — reviews, labels, comments, commit statuses — never an
-  # App-only check run. A status counts only with provenance (`provenance`).
-  policy_checks:
-    policy-branch-name:
-      reads: [head-ref]
-      passes: the head branch matches a branch kind the base role accepts (branches)
-    policy-merge-source:
-      reads: [head-ref, base-ref, kind_flows, compare]
-      passes: the head's branch kind is in the base role's accepts, or accepts_shortcut for a shortcut kind flow; an integrate head also passes the integrate gate's containment rule (gates.integrate.contains, read through the compare API)
-    policy-review:
-      applies_to: task   # task branches only; a closeout branch passes n/a
-      posted_by: policy
-      reads: [reviews, labels, attestations, commits, files, policy-json]
-      passes: the repo's task gate level's needs are met on the current head (task_gates, guarded_paths, independence)
-    policy-gate:
-      # wave: the closeout PR when the repo's wave_signoff is label (wave/accepted
-      # on the wave ticket) or gate (the wave gate's sign); n/a on none
-      applies_to: [prd, spec, wave, integrate, release, rollout, closure, harness]
-      posted_by: policy
-      reads: [reviews, attestations, commits, files, policy-json, audit-findings]
-      passes: for a gate that signs nothing (signs empty), an approval on the current head by a decider of the gate (policy.json gates.<gate>.deciders); for a gate that signs artifacts, an accepted attestation (records.attestation.accept, digests included) posted by a decider in its Approve review on the current head or by an agent autonomy.sign allows; guarded_paths met; the upstream receipt is present; no path the gate drops (policy.json gates.<gate>.drops, resolved for the item) exists at the head (refusal undropped-papers — commit the drop, then sign); and no open policy-audit finding on the head branch (for an integrate head, on the feature branch it contains)
-    policy-audit:
-      applies_to: [integration, feature]   # pushes it audits
-      posted_by: [policy-audit, policy]
-      reads: [pushes, merged-pull-requests, commit-statuses, workflow-runs]
-      passes: every commit pushed to an integration or feature branch arrived through a merged pull request whose policy status passed on its head with provenance; a finding opens an issue with a NEXT line (repair with /sign-gate --repair, or revert). On a pull request into integration or release the evaluator posts the head branch's audit result (for an integrate head, the result of the feature branch it contains; n/a for any other head that is not an audited branch)
-  # The policy checks' code: these files of prayog-skills, copied verbatim (the
-  # package layout kept) under `dir` from the repo's pinned commit, and run by the
-  # generated workflows from there. The lock carries each file's text
-  # (`sources`), so the setup copies the code of the same commit as the
-  # contract it renders, and never carries a copy of its own.
-  evaluator:
-    dir: .github/prayog
-    files: [prayog/__init__.py, prayog/rules/__init__.py, prayog/rules/policy.py, prayog/ci/__init__.py,
-            prayog/ci/github.py]
-    run: PYTHONPATH=.github/prayog python3 -m prayog.ci.github {mode}
-  # A policy status counts only if github-actions[bot] posted it from the
-  # generated evaluator workflow on a trusted event (code from the base or
-  # default branch). Anything else — a hand-posted status, a status from a
-  # workflow the pull request controls — is a policy-audit finding.
-  provenance:
-    creator: github-actions[bot]
-    workflow: .github/workflows/policy.yml
-    events: [pull_request_target, issue_comment, workflow_run]
-  # Where the evaluator learns who the deciders are: the teams, read live on
-  # every run. policy.json names each gate's and guarded path's team, never its
-  # people (they are added to the teams by hand). GITHUB_TOKEN cannot read team
-  # membership, so the evaluator reads it with the org secret below (a token
-  # with read:org). A missing token, or one that cannot read a team, fails
-  # every check closed and names the secret.
-  decider_source:
-    read: live
-    token_secret: PRAYOG_POLICY_TOKEN
-    on_error: fail-closed
-  # The evaluator's config, rendered by the setup from governance and read
-  # from the commit the evaluator runs from (never from PR code): the default
-  # branch for policy.yml, the base commit for the branch checks. Code and
-  # config always come from the same commit, so a harness bump cannot skew
-  # them; schema_version names the shape, and an evaluator refuses (with a
-  # status naming the fix) a policy.json whose schema_version it does not know.
-  policy_json:
-    path: .github/prayog/policy.json
-    read_at: the commit the evaluator runs from
-    shape:
-      schema_version: 2 — the shape of this file (raised when a key changes meaning)
-      org: the programme org
-      task_gate: a task_gates level
-      independent: governance verify_independent
-      gate_self_sign: governance gate_self_sign — a gate's decider may sign papers they authored, recorded on the attestation
-      wave_signoff: a wave_signoff option
-      verified_label: task/verified
-      guarded_paths: '[{path, decider_team: slug}]'
-      gates: '{<gate>: {decider_team: slug, attesters: [login], signs: [artifact path template], drops: [artifact path template], sign: "/sign-gate <gate> {id}"}} — drops: the artifacts whose drop-at is the gate — signs empty: a decider approval is the sign; signs set: an accepted attestation (records.attestation.accept)'
-      attestation_digest: 'the lock attestation_digest (records.attestation.digest without the example): the rule the evaluator verifies digests with'
-      merge_commits: the lock independence.merge_commits
-      merge_exempt_committers: the lock independence.merge_exempt_committers
-      merge_exempt_requires: the lock independence.merge_exempt_requires
-      agents: '[login] — governance agents (any other identity is a person)'
-      autonomy: '{sign|review|verify|accept: {<gate>|<kind>|*: human|agent}, authorize: {<lane>|*: human|agent}} — governance autonomy (sign: {<gate>: {<kind>|*: …}}; authorize: who drives each lane)'
-      gate_lanes: '{<gate>: lane} — the lock gate_lanes: the lane whose papers each gate''s pull request carries (policy-gate reads who drives it)'
-      verifiers_team: 'slug — the verifiers team, or absent'
-      token_secret: 'decider_source.token_secret: the org secret the evaluator reads the teams with'
-      kind_flows: '{<kind>: {flow, integrate_decider}} — governance overrides of kind_flows'
-      item_ids: '{<kind>|*: format} — the effective id formats: item_id.formats merged with governance item_ids'
-      programme_code: governance programme_code, or absent
-      repo_codes: '{<repo>: code} — governance repos.<name>.code of every programme repo that sets one'
-  # The generated workflows. The evaluator never checks out pull-request code;
-  # plain pull_request / pull_request_review triggers are never used (they run
-  # workflow code the pull request controls). Reviews reach the evaluator
-  # through the no-permission policy-trigger workflow and a workflow_run
-  # bridge. On synchronize the evaluator removes task/verified in the same
-  # job (a label removed with GITHUB_TOKEN triggers no further workflow).
-  workflows:
-    policy:
-      file: .github/workflows/policy.yml
-      triggers:
-        pull_request_target: [opened, synchronize, reopened, labeled, unlabeled, edited, ready_for_review]
-        issue_comment: [created, edited, deleted]
-        workflow_run: { workflows: [policy-trigger], types: [completed] }
-      permissions: { contents: read, pull-requests: write, issues: write, statuses: write }
-      checks_out_pr_code: false
-      posts: [policy-review, policy-gate, policy-audit]
-      removes_on_synchronize: [task/verified]
-    policy-trigger:
-      file: .github/workflows/policy-trigger.yml
-      triggers:
-        pull_request_review: [submitted, dismissed, edited]
-      permissions: {}
-    policy-audit:
-      file: .github/workflows/policy-audit.yml
-      triggers:
-        push: [integration, feature]
-      permissions: { contents: read, pull-requests: read, issues: write, statuses: write }
-      posts: [policy-audit]
+bindings:
+  # What each code host needs to enforce the contract. Only github today; another
+  # host gets its own binding beside it, read by its own adapter.
+  github:
+    # The label registry. type source: set by a person or an agent and true as
+    # set; nobody undoes a source except by its declared `cleared_by` rule (an
+    # agent never reverts a person's change to a source). type projection:
+    # computed by `set_by` from sources and artifacts; never set by hand.
+    # set_by names a skill, or an act of `autonomy` (verify, accept), or
+    # anyone. target: the object it sits on (pr, or the item / wave ticket).
+    labels:
+      - { name: prd/approved, color: 0E8A16, description: prd gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
+      - { name: prd/revised, color: FBCA04, description: prd revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
+      - { name: prd/stale, color: E99695, description: prd approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
+      - { name: spec/approved, color: 0E8A16, description: spec gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+      - { name: spec/revised, color: FBCA04, description: spec revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+      - { name: spec/stale, color: E99695, description: spec approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+      - { name: solution/approved, color: 0E8A16, description: solution gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
+      - { name: solution/revised, color: FBCA04, description: solution revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
+      - { name: solution/stale, color: E99695, description: solution approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
+      - { name: contract/approved, color: 0E8A16, description: contract gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+      - { name: contract/revised, color: FBCA04, description: contract revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+      - { name: contract/stale, color: E99695, description: contract approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+      - { name: plan/approved, color: 0E8A16, description: plan gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
+      - { name: plan/revised, color: FBCA04, description: plan revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
+      - { name: plan/stale, color: E99695, description: plan approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
+      - { name: ux/approved, color: 0E8A16, description: ux gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
+      - { name: ux/revised, color: FBCA04, description: ux revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
+      - { name: ux/stale, color: E99695, description: ux approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
+      - { name: wave/approved, color: 0E8A16, description: wave gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+      - { name: wave/revised, color: FBCA04, description: wave revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+      - { name: wave/stale, color: E99695, description: wave approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+      - { name: integrate/approved, color: 0E8A16, description: integrate gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+      - { name: integrate/revised, color: FBCA04, description: integrate revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+      - { name: integrate/stale, color: E99695, description: integrate approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+      - { name: release/approved, color: 0E8A16, description: release gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+      - { name: release/revised, color: FBCA04, description: release revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+      - { name: release/stale, color: E99695, description: release approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+      - { name: rollout/approved, color: 0E8A16, description: rollout step approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
+      - { name: rollout/revised, color: FBCA04, description: rollout revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
+      - { name: rollout/stale, color: E99695, description: rollout approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
+      - { name: closure/approved, color: 0E8A16, description: closure gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm, app] }
+      - { name: closure/revised, color: FBCA04, description: closure revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm, app] }
+      - { name: closure/stale, color: E99695, description: closure approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm, app] }
+      - { name: kind/initiative, color: BFD4F2, description: kind initiative, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/harness, color: BFD4F2, description: kind harness, type: source, set_by: launchpad, target: pr, profiles: [meta-pm, app] }
+      - { name: kind/enhancement, color: BFD4F2, description: kind enhancement, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/bug, color: BFD4F2, description: kind bug, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/incident-fix, color: BFD4F2, description: kind incident-fix, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/chore, color: BFD4F2, description: kind chore, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/spike, color: BFD4F2, description: kind spike, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/rollout, color: BFD4F2, description: kind rollout, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/data-migration, color: BFD4F2, description: kind data-migration, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/deprecation, color: BFD4F2, description: kind deprecation, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: attr/security, color: D4C5F9, description: attribute security, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: attr/performance, color: D4C5F9, description: attribute performance, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: attr/infrastructure, color: D4C5F9, description: attribute infrastructure, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: attr/docs, color: D4C5F9, description: attribute docs, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: hold, color: D73A4A, description: pauses the item; skills check it at start and before each forge action, type: source, set_by: anyone, target: item, profiles: [meta-pm, app] }
+      - { name: task/verified, color: 0E8A16, description: verified by the identity that applied it; removed on any push, type: source, set_by: verify, cleared_by: policy, target: pr, profiles: [app] }
+      - { name: wave/accepted, color: 0E8A16, description: wave accepted (wave_signoff label), type: source, set_by: accept, target: wave, profiles: [app] }
+    # Code owners per repo role: review routing only. The setup renders
+    # .github/CODEOWNERS from these lines, each decider bound to the programme's
+    # team, plus the programme's governance `code_owners_extra`; the forge then
+    # requests their review. Nothing enforces it (rulesets keep code-owner
+    # reviews off, no task gate level reads it): gates are signed by their
+    # decider (gates.<gate>.decider) and the policy machinery by task_gates
+    # .guarded_paths.
+    code_owners:
+      meta:
+        - { path: '*', decider: intent-decider }
+      service: &app_code_owners
+        - { path: '*', decider: design-decider }
+      frontend: *app_code_owners
+      infra: *app_code_owners
+    # Branch rulesets per branch role. launchpad applies them; native approval
+    # counts and code-owner reviews stay off — the generated policy checks
+    # carry review and sign rules (a ruleset cannot express OR). Each role
+    # requires its `checks` plus the programme's governance
+    # `required_checks.<role>` for the repo.
+    rulesets:
+      common:
+        merge_methods: [merge]
+        required_pull_request: true
+        required_approvals: 0
+        require_code_owner_reviews: false
+        dismiss_stale_reviews: true
+        block_force_push: true
+        block_deletion: true
+        enforcement: active
+        bypass: []
+      roles:
+        integration:
+          checks: [policy-branch-name, policy-merge-source, policy-gate, policy-review, policy-audit]
+          require_up_to_date: true
+          merge_queue: optional
+        feature:
+          checks: [policy-branch-name, policy-merge-source, policy-gate, policy-review]
+          require_up_to_date: false
+          block_deletion: false
+        release:
+          checks: [policy-merge-source, policy-gate, policy-audit]
+          require_up_to_date: true
+    # Generated policy checks. policy-review, policy-gate and policy-audit are
+    # commit statuses (context = the check name) posted by github-actions[bot]
+    # from the generated workflows below; policy-branch-name and
+    # policy-merge-source are jobs of the same evaluator. Each passes `n/a` on
+    # a pull request it does not apply to. Inputs are things a person can
+    # produce with gh — reviews, labels, comments, commit statuses — never an
+    # App-only check run. A status counts only with provenance (`provenance`).
+    policy_checks:
+      policy-branch-name:
+        reads: [head-ref]
+        passes: the head branch matches a branch kind the base role accepts (branches)
+      policy-merge-source:
+        reads: [head-ref, base-ref, kind_flows, compare]
+        passes: the head's branch kind is in the base role's accepts, or accepts_shortcut for a shortcut kind flow; an integrate head also passes the integrate gate's containment rule (gates.integrate.contains, read through the compare API)
+      policy-review:
+        applies_to: task   # task branches only; a closeout branch passes n/a
+        posted_by: policy
+        reads: [reviews, labels, attestations, commits, files, policy-json]
+        passes: the repo's task gate level's needs are met on the current head (task_gates, guarded_paths, independence)
+      policy-gate:
+        # wave: the closeout PR when the repo's wave_signoff is label (wave/accepted
+        # on the wave ticket) or gate (the wave gate's sign); n/a on none
+        applies_to: [prd, spec, wave, integrate, release, rollout, closure, harness]
+        posted_by: policy
+        reads: [reviews, attestations, commits, files, policy-json, audit-findings]
+        passes: for a gate that signs nothing (signs empty), an approval on the current head by a decider of the gate (policy.json gates.<gate>.deciders); for a gate that signs artifacts, an accepted attestation (records.attestation.accept, digests included) posted by a decider in its Approve review on the current head or by an agent autonomy.sign allows; guarded_paths met; the upstream receipt is present; no path the gate drops (policy.json gates.<gate>.drops, resolved for the item) exists at the head (refusal undropped-papers — commit the drop, then sign); and no open policy-audit finding on the head branch (for an integrate head, on the feature branch it contains)
+      policy-audit:
+        applies_to: [integration, feature]   # pushes it audits
+        posted_by: [policy-audit, policy]
+        reads: [pushes, merged-pull-requests, commit-statuses, workflow-runs]
+        passes: every commit pushed to an integration or feature branch arrived through a merged pull request whose policy status passed on its head with provenance; a finding opens an issue with a NEXT line (repair with /sign-gate --repair, or revert). On a pull request into integration or release the evaluator posts the head branch's audit result (for an integrate head, the result of the feature branch it contains; n/a for any other head that is not an audited branch)
+    # The policy checks' code: these files of prayog-skills, copied verbatim (the
+    # package layout kept) under `dir` from the repo's pinned commit, and run by the
+    # generated workflows from there. The lock carries each file's text
+    # (`sources`), so the setup copies the code of the same commit as the
+    # contract it renders, and never carries a copy of its own.
+    evaluator:
+      dir: .github/prayog
+      files: [prayog/__init__.py, prayog/rules/__init__.py, prayog/rules/policy.py, prayog/ci/__init__.py,
+              prayog/ci/github.py]
+      run: PYTHONPATH=.github/prayog python3 -m prayog.ci.github {mode}
+    # A policy status counts only if github-actions[bot] posted it from the
+    # generated evaluator workflow on a trusted event (code from the base or
+    # default branch). Anything else — a hand-posted status, a status from a
+    # workflow the pull request controls — is a policy-audit finding.
+    provenance:
+      creator: github-actions[bot]
+      workflow: .github/workflows/policy.yml
+      events: [pull_request_target, issue_comment, workflow_run]
+    # Where the evaluator learns who the deciders are: the teams, read live on
+    # every run. policy.json names each gate's and guarded path's team, never its
+    # people (they are added to the teams by hand). GITHUB_TOKEN cannot read team
+    # membership, so the evaluator reads it with the org secret below (a token
+    # with read:org). A missing token, or one that cannot read a team, fails
+    # every check closed and names the secret.
+    decider_source:
+      read: live
+      token_secret: PRAYOG_POLICY_TOKEN
+      on_error: fail-closed
+    # The evaluator's config, rendered by the setup from governance and read
+    # from the commit the evaluator runs from (never from PR code): the default
+    # branch for policy.yml, the base commit for the branch checks. Code and
+    # config always come from the same commit, so a harness bump cannot skew
+    # them; schema_version names the shape, and an evaluator refuses (with a
+    # status naming the fix) a policy.json whose schema_version it does not know.
+    policy_json:
+      path: .github/prayog/policy.json
+      read_at: the commit the evaluator runs from
+      shape:
+        schema_version: 2 — the shape of this file (raised when a key changes meaning)
+        org: the programme org
+        task_gate: a task_gates level
+        independent: governance verify_independent
+        gate_self_sign: governance gate_self_sign — a gate's decider may sign papers they authored, recorded on the attestation
+        wave_signoff: a wave_signoff option
+        verified_label: task/verified
+        guarded_paths: '[{path, decider_team: slug}]'
+        gates: '{<gate>: {decider_team: slug, attesters: [login], signs: [artifact path template], drops: [artifact path template], sign: "/sign-gate <gate> {id}"}} — drops: the artifacts whose drop-at is the gate — signs empty: a decider approval is the sign; signs set: an accepted attestation (records.attestation.accept)'
+        attestation_digest: 'the lock attestation_digest (records.attestation.digest without the example): the rule the evaluator verifies digests with'
+        merge_commits: the lock independence.merge_commits
+        merge_exempt_committers: the lock independence.merge_exempt_committers
+        merge_exempt_requires: the lock independence.merge_exempt_requires
+        agents: '[login] — governance agents (any other identity is a person)'
+        autonomy: '{sign|review|verify|accept: {<gate>|<kind>|*: human|agent}, authorize: {<lane>|*: human|agent}} — governance autonomy (sign: {<gate>: {<kind>|*: …}}; authorize: who drives each lane)'
+        gate_lanes: '{<gate>: lane} — the lock gate_lanes: the lane whose papers each gate''s pull request carries (policy-gate reads who drives it)'
+        verifiers_team: 'slug — the verifiers team, or absent'
+        token_secret: 'decider_source.token_secret: the org secret the evaluator reads the teams with'
+        kind_flows: '{<kind>: {flow, integrate_decider}} — governance overrides of kind_flows'
+        item_ids: '{<kind>|*: format} — the effective id formats: item_id.formats merged with governance item_ids'
+        programme_code: governance programme_code, or absent
+        repo_codes: '{<repo>: code} — governance repos.<name>.code of every programme repo that sets one'
+    # The generated workflows. The evaluator never checks out pull-request code;
+    # plain pull_request / pull_request_review triggers are never used (they run
+    # workflow code the pull request controls). Reviews reach the evaluator
+    # through the no-permission policy-trigger workflow and a workflow_run
+    # bridge. On synchronize the evaluator removes task/verified in the same
+    # job (a label removed with GITHUB_TOKEN triggers no further workflow).
+    workflows:
+      policy:
+        file: .github/workflows/policy.yml
+        triggers:
+          pull_request_target: [opened, synchronize, reopened, labeled, unlabeled, edited, ready_for_review]
+          issue_comment: [created, edited, deleted]
+          workflow_run: { workflows: [policy-trigger], types: [completed] }
+        permissions: { contents: read, pull-requests: write, issues: write, statuses: write }
+        checks_out_pr_code: false
+        posts: [policy-review, policy-gate, policy-audit]
+        removes_on_synchronize: [task/verified]
+      policy-trigger:
+        file: .github/workflows/policy-trigger.yml
+        triggers:
+          pull_request_review: [submitted, dismissed, edited]
+        permissions: {}
+      policy-audit:
+        file: .github/workflows/policy-audit.yml
+        triggers:
+          push: [integration, feature]
+        permissions: { contents: read, pull-requests: read, issues: write, statuses: write }
+        posts: [policy-audit]
 
-# Steps: the rules of every step and gate node — type, lane,
-# profile, validator, handoff, forge actions, loop and outcomes. workflow.yaml holds the
-# flow only (kinds and their graphs); the lock merges both. Moved from workflow.yaml `nodes:`.
+  # Steps: the rules of every step and gate node — type, lane,
+  # profile, validator, handoff, forge actions, loop and outcomes. workflow.yaml holds the
+  # flow only (kinds and their graphs); the lock merges both. Moved from workflow.yaml `nodes:`.
 steps:
   triage-item:
     type: skill

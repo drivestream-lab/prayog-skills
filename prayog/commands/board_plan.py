@@ -206,7 +206,7 @@ class _Planner:
         self.done_at = (c["kind_flows"].get(kind) or {}).get("done_at")
         self.repos_f = {r: set(s or []) & path for r, s in (facts.get("repos") or {}).items()}
         self.tickets_f = facts.get("tickets") or {}
-        self.labels = {lab["name"] for lab in c["labels"]}
+        self.labels = {lab["name"] for lab in pm.binding(c)["labels"]}
         self.held = bool(facts.get("hold"))
         self.out: list[dict] = []
 

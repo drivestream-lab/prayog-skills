@@ -1,4 +1,4 @@
-"""The policy checks run from their vendored copy alone (contract github.evaluator): the files the lock carries,
+"""The policy checks run from their vendored copy alone (contract bindings.github.evaluator): the files the lock carries,
 laid out under the evaluator dir, import nothing else of prayog-skills and read policy.json at its contract path."""
 from __future__ import annotations
 
@@ -16,13 +16,13 @@ LOCK = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf
 
 class VendoredEvaluatorTest(unittest.TestCase):
     def test_the_lock_carries_each_file_as_it_is(self) -> None:
-        ev = LOCK["evaluator"]
+        ev = LOCK["bindings"]["github"]["evaluator"]
         self.assertEqual(sorted(ev["sources"]), sorted(ev["files"]))
         for f in ev["files"]:
             self.assertEqual(ev["sources"][f], (ROOT / f).read_text(encoding="utf-8"), f)
 
     def test_the_copy_runs_alone(self) -> None:
-        ev = LOCK["evaluator"]
+        ev = LOCK["bindings"]["github"]["evaluator"]
         with tempfile.TemporaryDirectory() as d:
             repo = Path(d)
             for f, text in ev["sources"].items():

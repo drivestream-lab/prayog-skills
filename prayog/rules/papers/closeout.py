@@ -55,7 +55,7 @@ FILE = re.compile(r"^W(\d+)\.md$")
 def policy(repo: Path) -> dict:
     """The repo's policy file (contract policy_json.path), with the contract defaults."""
     c = pm.contract()
-    p = repo / c["policy_json"]["path"]
+    p = repo / pm.binding(c)["policy_json"]["path"]
     data = pm.json_doc(p)[0] if p.is_file() else None
     data = data or {}
     return {"task_gate": data.get("task_gate") or c["task_gates"]["default"],

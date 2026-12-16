@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — the code host's needs are a binding (#239)
+
+- The contract's `github:` section is `bindings.github` (labels, code owners, rulesets, policy checks, the
+  evaluator, workflows, provenance, decider source, policy.json); another host gets its own binding beside it.
+  The lock carries `bindings.github` instead of those top-level keys: `lock_schema` 2. Readers go through
+  `pm.binding()`.
+
 ### Changed — the lock declares what it is (#213)
 
 - The lock carries `contract`, `lock_schema` and `manifest_schema` (declared in the contract), so a reader is

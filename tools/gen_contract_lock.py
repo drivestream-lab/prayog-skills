@@ -51,6 +51,7 @@ def build() -> dict:
         "contract": f"{contract['id']}/v{contract['version']}",
         "lock_schema": contract["lock_schema"],
         "manifest_schema": contract["manifest_schema"],
+        "bindings": {"github": github_binding(contract["bindings"]["github"])},
         "generated_from": ["delivery-contract.yaml", contract.get("workflow", "workflow.yaml")],
         "lanes": contract["lanes"],
         "decision_kinds": contract["decision_kinds"],
@@ -97,15 +98,6 @@ def build() -> dict:
         "roles": contract["roles"],
         "branches": contract["branches"],
         "repo_layout": contract["repo_layout"],
-        "code_owners": contract["github"]["code_owners"],
-        "rulesets": contract["github"]["rulesets"],
-        "policy_checks": contract["github"]["policy_checks"],
-        "evaluator": contract["github"]["evaluator"]
-        | {"sources": {f: (ROOT / f).read_text(encoding="utf-8") for f in contract["github"]["evaluator"]["files"]}},
-        "generated_workflows": contract["github"]["workflows"],
-        "provenance": contract["github"]["provenance"],
-        "decider_source": contract["github"]["decider_source"],
-        "policy_json": contract["github"]["policy_json"],
         "decision_kinds_lanes": {k: v["lane"] for k, v in contract["decision_kinds"].items()},
         "forge_actions": contract["forge_actions"],
         "kinds": contract["kinds"],
@@ -117,9 +109,14 @@ def build() -> dict:
         "sources": contract.get("sources") or {},
         "code_access": contract.get("code_access") or {},
         "attributes": contract["attributes"],
-        "labels": contract["github"]["labels"],
         "board": contract["board"],
     }
+
+
+def github_binding(gh: dict) -> dict:
+    """The github binding as the contract states it, with the text of the evaluator's files (setup copies them)."""
+    ev = gh["evaluator"]
+    return {**gh, "evaluator": {**ev, "sources": {f: (ROOT / f).read_text(encoding="utf-8") for f in ev["files"]}}}
 
 
 def gate_rules(contract: dict, name: str, node: dict) -> dict:

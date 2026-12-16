@@ -119,7 +119,7 @@ def item_flow(repo: Path, kind: str, iid: str, tasks: int) -> str:
     kind_flows). shortcut-if-single-task is the shortcut while the item has one task and no feature/{id}; a
     second task, or feature/{id} once it is cut (a grown shortcut moved), makes it feature."""
     try:
-        pol = json.loads((repo / pm.contract()["policy_json"]["path"]).read_text(encoding="utf-8"))
+        pol = json.loads((repo / pm.binding()["policy_json"]["path"]).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         pol = {}
     over = (((pol if isinstance(pol, dict) else {}).get("kind_flows") or {}).get(kind) or {}).get("flow")
@@ -405,7 +405,7 @@ def lane_driver(lane: str | None, repo: Path | None = None) -> str:
     rules = []
     if repo is not None:
         try:
-            rules.append(json.loads((repo / pm.contract()["policy_json"]["path"]).read_text(encoding="utf-8"))
+            rules.append(json.loads((repo / pm.binding()["policy_json"]["path"]).read_text(encoding="utf-8"))
                          .get("autonomy", {}).get("authorize") or {})
         except (OSError, ValueError):
             pass

@@ -41,7 +41,7 @@ class GateAtRefTest(unittest.TestCase):
 
 class DropsContractTest(unittest.TestCase):
     def test_policy_gate_refuses_while_a_drop_path_is_at_the_head(self) -> None:
-        passes = pm.contract()["policy_checks"]["policy-gate"]["passes"]
+        passes = pm.binding()["policy_checks"]["policy-gate"]["passes"]
         self.assertIn("no path the gate drops (policy.json gates.<gate>.drops", passes)
         self.assertIn("undropped-papers", passes)
         self.assertIn("policy-gate refuses while any `drop:` path",

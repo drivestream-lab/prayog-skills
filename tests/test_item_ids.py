@@ -82,7 +82,7 @@ class ValidateTest(unittest.TestCase):
 
     def test_policy_is_read_from_the_lock_path(self) -> None:
         with tempfile.TemporaryDirectory() as d:
-            p = Path(d) / pm.contract()["policy_json"]["path"]
+            p = Path(d) / pm.binding()["policy_json"]["path"]
             p.parent.mkdir(parents=True)
             p.write_text(json.dumps({"org": "o", **IDS}), encoding="utf-8")
             self.assertEqual(pm.id_policy(Path(d)), IDS)
@@ -122,7 +122,7 @@ class GateTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             repo = Path(d) / "fx-api"
             shutil.copytree(FX_API, repo)
-            p = repo / pm.contract()["policy_json"]["path"]
+            p = repo / pm.binding()["policy_json"]["path"]
             p.parent.mkdir(parents=True, exist_ok=True)
             data = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
             p.write_text(json.dumps(data | IDS | {"programme_code": code}), encoding="utf-8")
