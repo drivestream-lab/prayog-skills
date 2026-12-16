@@ -421,7 +421,3 @@ def counterparts(repo: Path, iid: str, gm: dict) -> list[str]:
         sha = ((pm.manifest(g.read_text(encoding="utf-8"))[0] or {}).get("prd_source") or {}).get("sha")
         out.append(f"{other}: {'same PRD version' if sha == mine else 'a different PRD version (' + str(sha)[:7] + ')'}")
     return out
-
-
-def main(argv: list[str]) -> int:
-    return pm.run_main(argv, lint, __doc__, after_pass)

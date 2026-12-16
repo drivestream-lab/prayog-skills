@@ -44,8 +44,8 @@ def lint(path: Path) -> list[str]:
     if m is None:
         return errs + [f"bad-manifest: {why}"]
     item = str(m.get("item") or path.stem.replace("-review", ""))
-    rows = {str(r.get("id")): r for r in m.get("rows") or [] if isinstance(r, dict)}
-    errs += pm.judge_rows(m, ROWS, path, "solution", SKILL)[1]
+    verdicts, problems = pm.judge_rows(m, ROWS, path, "solution", SKILL)
+    errs += problems
     impact = path.resolve().parents[1] / "impact" / f"{item}.md"
     outs = set()
     if impact.is_file():
@@ -57,7 +57,7 @@ def lint(path: Path) -> list[str]:
         errs.append(f"unchallenged-out: {r} is out in the impact map; challenge it (agree | disagree, why)")
     if any(o.get("verdict") == "disagree" for o in judged.values()):
         want = "impact"
-    elif any((rows.get(r) or {}).get("verdict") == "FAIL" for r in ROWS):
+    elif "FAIL" in verdicts.values():
         want = "findings"
     else:
         want = "pass"
@@ -65,20 +65,5 @@ def lint(path: Path) -> list[str]:
         if not isinstance(r, dict) or not pm.id_regex("REQ").match(str(r.get("threatens"))) or not r.get("from") \
                 or not r.get("why"):
             errs.append(f"bad-risk: a risk is {{from: <SLD-nn | CTR-nn>, threatens: REQ-nn, why}}: {r}")
-    errs += pm.reason_problems(m, ROWS)
-    got = (m.get("recommend") or {}).get("action")
-    if got != want:
-        errs.append(f"wrong-next-step: recommend.action is {got!r}; the rows require {want!r}")
-    errs += pm.check_handoff(m, SKILL, (m.get("handoff") or {}).get("outcome"))
+    errs += pm.judge_close(m, ROWS, SKILL, want)
     return errs
-
-
-def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print(__doc__)
-        return 2
-    errs = lint(Path(argv[1]))
-    print("FAIL" if errs else "PASS", argv[1])
-    for e in errs:
-        print("  " + e)
-    return 1 if errs else 0

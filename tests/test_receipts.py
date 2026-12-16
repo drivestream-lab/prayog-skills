@@ -21,13 +21,12 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from prayog.commands import check
 from prayog.commands import receipt
-from support import GH_TEAMS_PY, fake_gh_run  # noqa: E402
+from support import fake_gh_run, GH_TEAMS_PY, git, independence  # noqa: E402
 
 FX = ROOT / "tests" / "fixtures"
 ID = "INIT-FX-030"
 # the policy.json the setup renders (the parts the accept rules read), with the fx-design team's people beside it
 # (the fake gh serves them): a human and an agent decider
-from support import independence  # noqa: E402
 SPEC_SIGNS = ["docs/spec/{id}/spec.md", "docs/spec/{id}/manifest.yaml", "docs/spec/{id}/test-cases.md",
               "{adr_dir}/adr-{nnnn}-{slug}.md"]  # the lock's spec signs, as the setup renders them
 POLICY = {**independence(), "org": "fx-org", "independent": True, "agents": ["agent-bot"],
@@ -100,11 +99,6 @@ def review(who: str, body: str, at: str, oid: str, editor: str = "") -> dict:
 
 def comment(who: str, body: str, at: str, editor: str = "") -> dict:
     return {"author": {"login": who}, "body": body, "createdAt": at, "editor": {"login": editor}}
-
-
-def git(repo: Path, *a: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@t", "-c", "user.name=t", *a],
-                          check=True, capture_output=True, text=True).stdout.strip()
 
 
 class ReceiptTest(unittest.TestCase):

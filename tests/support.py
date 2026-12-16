@@ -80,6 +80,16 @@ def chore_closeout() -> str:
             + json.dumps(m, indent=2) + "\n```\n")
 
 
+def fake_gh(tmp: Path, script: str) -> dict:
+    """An environment whose `gh` is a Python script (argv in sys.argv[1:])."""
+    bin_dir = tmp / "fake-bin"
+    bin_dir.mkdir(exist_ok=True)
+    gh = bin_dir / "gh"
+    gh.write_text(f"#!{sys.executable}\n{GH_TEAMS_PY}import json, sys\nargs = sys.argv[1:]\n{script}\n", encoding="utf-8")
+    gh.chmod(0o755)
+    return {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
+
+
 def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, command: str = "attest") -> subprocess.CompletedProcess:
     """Run a script with a fake `gh` on PATH that prints `pr` as JSON (or fails with rc)."""
     bin_dir = tmp / "fake-bin"

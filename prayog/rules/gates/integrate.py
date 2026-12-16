@@ -96,7 +96,3 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                          f"work-manifest: its waves are its task records)"]
     refuse += wave_gate.wave_problems(item, sorted(waves), wave_gate.closeouts(item, repo))
     return refuse + wave_gate.upstream_receipt(item, kind, repo, gate)
-
-
-def main(argv: list[str]) -> int:
-    return pm.gate_main(argv, __name__, __doc__)

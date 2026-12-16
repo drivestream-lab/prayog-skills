@@ -1,6 +1,5 @@
 """/map-impact's check: citations read back with git, outs are searched again, harness never counts."""
 import json
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,10 +11,7 @@ from prayog.rules.papers import impact as impact_lint
 ID = "INIT-TST-001"
 
 
-def git(repo, *a):
-    return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
-
-
+from support import git  # noqa: E402
 def repo(root: Path, name: str, files: dict[str, str]) -> tuple[Path, str]:
     r = root / name
     r.mkdir()
@@ -116,7 +112,6 @@ class ImpactLint(unittest.TestCase):
         legacy.update(verdict="maybe", q="Q1", link="call")
         d = self.meta / "docs" / "impact"
         p = self.write([self.api_in(), legacy])
-        import json as _j
         text = p.read_text().replace('"repos"', '"callouts": [{"source": "code", "what": "tst-legacy is not readable"}], "repos"')
         p.write_text(text)
         self.assertNotIn("bad-access", self.codes(p))

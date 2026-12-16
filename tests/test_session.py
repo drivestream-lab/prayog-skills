@@ -27,11 +27,7 @@ LANE = ROOT / "tests" / "fixtures" / "build-lane"
 SHOP = "INIT-SHOP-012"
 
 
-def git(repo: Path, *a: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com", *a],
-                          capture_output=True, text=True, check=True).stdout.strip()
-
-
+from support import git  # noqa: E402
 class ModeTest(unittest.TestCase):
     def test_declared_never_guessed(self) -> None:
         self.assertEqual((session.mode({}), session.forge({})), ("attended", "gh"))

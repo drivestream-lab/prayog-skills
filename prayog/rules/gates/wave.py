@@ -75,7 +75,3 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         refuse.append(f"wave-signoff-not-gate: {repo.name}'s wave_signoff is {sign}: the closeout PR merges on "
                       f"{how}, with no wave sign (governance wave_signoff: gate to sign waves)")
     return refuse + upstream_receipt(item, kind, repo, gate)
-
-
-def main(argv: list[str]) -> int:
-    return pm.gate_main(argv, __name__, __doc__)

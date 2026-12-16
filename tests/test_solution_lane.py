@@ -1,6 +1,5 @@
 """The solution lane: solution and review checks, the solution gate, the contract ledger."""
 import json
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -26,10 +25,7 @@ def doc(skill, act, m, body=""):
     return stamp(skill, act) + f"# {skill}\n\n{body}\n## manifest\n\n```json\n" + json.dumps(m) + "\n```\n"
 
 
-def git(r, *a):
-    return subprocess.run(["git", "-C", str(r), *a], check=True, capture_output=True, text=True).stdout.strip()
-
-
+from support import git  # noqa: E402
 class Lane(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

@@ -24,7 +24,7 @@ from pathlib import Path
 import yaml
 
 from intake_grounding import ground_on_intake  # noqa: E402
-from support import GH_TEAMS_SH  # noqa: E402
+from support import GH_TEAMS_SH, git  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FX = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
@@ -101,10 +101,6 @@ def extend(root: Path) -> None:
     (root / "prayog" / "rules" / "gates" / "toy.py").write_text(TOY_GATE)
     gen = subprocess.run([sys.executable, str(root / "tools" / "gen_contract_lock.py")], capture_output=True, text=True)
     assert gen.returncode == 0, gen.stdout + gen.stderr
-
-
-def git(repo: Path, *a: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
 
 
 class YamlOnlyExtensionTest(unittest.TestCase):

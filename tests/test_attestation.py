@@ -19,20 +19,16 @@ FX = ROOT / "tests" / "fixtures"
 GQL = FX / "forge" / "integrate-pr-github-merges.json"
 ID = "INIT-SHOP-012"
 sys.path.insert(0, str(ROOT / "tests"))
-from support import independence  # noqa: E402
+from support import authors, codes, fake_gh, fake_gh_run, GH_TEAMS_SH, git, github_merge, independence  # noqa: E402
 POLICY = {**independence(), "org": "shop-org", "agents": ["agent-bot"], "independent": True,
           "autonomy": {"sign": {"integrate": {"*": "human"}}},
           "gates": {"integrate": {"decider_team": "shop-release", "deciders": ["release-lead"],
                                   "attesters": ["agent-bot"]}}}
-def git(repo: Path, *a: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@t", "-c", "user.name=t", *a],
-                          check=True, capture_output=True, text=True).stdout.strip()
 def nodes() -> list[dict]:
     return [n["commit"] for n in json.loads(GQL.read_text())["data"]["repository"]["pullRequest"]["commits"]["nodes"]]
 sys.path.insert(0, str(ROOT / "tests"))
 from prayog.commands import check
 from prayog.rules.gates import task as task_gate
-from support import GH_TEAMS_PY, GH_TEAMS_SH, authors, codes, github_merge  # noqa: E402
 LANE = ROOT / "tests" / "fixtures" / "build-lane"
 SHOP = "INIT-SHOP-012"
 MERGE = "4444444444444444444444444444444444444444"
@@ -40,36 +36,6 @@ def merge_commit(committer: str, author: str = "qa-b") -> dict:
     """A merge commit on the task pull request (two parents) between its two commits."""
     return {"oid": MERGE, "committedDate": "2026-12-07T09:15:00Z", "parents": 2,
             "authors": [{"login": author}], "committer": {"login": committer}, "github_signed": committer == "web-flow"}
-def fake_gh(tmp: Path, script: str) -> dict:
-    """An environment whose `gh` is a Python script (argv in sys.argv[1:])."""
-    bin_dir = tmp / "fake-bin"
-    bin_dir.mkdir(exist_ok=True)
-    gh = bin_dir / "gh"
-    gh.write_text(f"#!{sys.executable}\n{GH_TEAMS_PY}import json, sys\nargs = sys.argv[1:]\n{script}\n", encoding="utf-8")
-    gh.chmod(0o755)
-    return {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
-def fake_gh_run(tmp: Path, pr: dict, rc: int, *args: str, command: str = "attest") -> subprocess.CompletedProcess:
-    """Run a script with a fake `gh` on PATH that prints `pr` as JSON (or fails with rc)."""
-    import json
-    import os
-    bin_dir = tmp / "fake-bin"
-    bin_dir.mkdir(exist_ok=True)
-    # prayog attest reads the pull request through GraphQL: the same facts in the API's shape
-    user = lambda a: {"user": {"login": (a or {}).get("login", "")}}  # noqa: E731
-    gql = {"headRefOid": pr.get("headRefOid"), "isDraft": pr.get("isDraft"), "author": pr.get("author"),
-           "commits": {"nodes": [{"commit": {"oid": c.get("oid"), "parents": {"totalCount": c.get("parents", 1)},
-                                              "authors": {"nodes": [user(a) for a in c.get("authors") or []]},
-                                              "committer": user(c.get("committer")),
-                                              "signature": {"isValid": bool(c.get("github_signed")),
-                                                            "wasSignedByGitHub": bool(c.get("github_signed"))}}}
-                                 for c in pr.get("commits") or []]}}
-    (bin_dir / "pr.json").write_text(json.dumps({"data": {"repository": {"pullRequest": gql}}}))
-    gh = bin_dir / "gh"
-    gh.write_text(f"#!/bin/sh\n{GH_TEAMS_SH}[ {rc} -eq 0 ] || exit {rc}\ncat '{bin_dir / 'pr.json'}'\n")
-    gh.chmod(0o755)
-    env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
-    return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), command, *args], capture_output=True, text=True,
-                          env=env)
 
 
 class GitHubMergeTest(unittest.TestCase):

@@ -142,14 +142,3 @@ def lint(path: Path) -> list[str]:
                     f"is computed from the previous version, not chosen")
     errs += pm.check_handoff(m, SKILL, (m.get("handoff") or {}).get("outcome"))
     return errs
-
-
-def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print(__doc__)
-        return 2
-    errs = lint(Path(argv[1]))
-    print("FAIL" if errs else "PASS", argv[1])
-    for e in errs:
-        print("  " + e)
-    return 1 if errs else 0

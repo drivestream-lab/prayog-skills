@@ -240,17 +240,3 @@ def capped(fields: dict, loop: str | None) -> str | None:
     """The loop node when the question was raised on that loop at its cap (round >= max-rounds)."""
     rnd = re.match(r"\d+", fields.get("round", ""))
     return loop if loop and rnd and int(rnd.group(0)) >= pm.loop_cap(loop) else None
-
-
-def main(argv: list[str]) -> int:
-    if len(argv) < 2:
-        print(__doc__)
-        return 2
-    bad = 0
-    for arg in argv[1:]:
-        errs = lint(Path(arg))
-        print(("FAIL  " if errs else "PASS  ") + arg)
-        for e in errs:
-            print(f"      {e}")
-        bad += bool(errs)
-    return 1 if bad else 0

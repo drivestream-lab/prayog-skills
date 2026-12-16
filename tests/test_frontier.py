@@ -26,10 +26,7 @@ def tearDownModule() -> None:
 ID = "INIT-TST-001"
 
 
-def git(repo, *a):
-    subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
-
-
+from support import git  # noqa: E402
 def repo(root: Path, name: str, files: dict[str, str]) -> Path:
     r = root / name
     r.mkdir()

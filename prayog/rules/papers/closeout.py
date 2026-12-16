@@ -288,7 +288,3 @@ def record(path: Path, item: str, repo: Path, checks: list[dict]) -> dict:
     actors = [f"{t.get('task')}: " + ", ".join(f"{a} {(t.get(a) or {}).get('actor-type', '—')}" for a in ACTS)
               for t in m.get("tasks") or [] if isinstance(t, dict)]
     return {"wave": m.get("wave"), "trace": trace, "actors": actors, "risks": m.get("risks") or []}
-
-
-def main(argv: list[str]) -> int:
-    return pm.run_main(argv, lint, __doc__, after_pass)

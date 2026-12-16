@@ -1,6 +1,5 @@
 """Sources and callouts (references/sources.md): refuse only a missing mandatory upstream; statuses are what git
 shows; every non-signed source is called out; the gate accepts callouts and refuses an unsigned mandatory one."""
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -11,11 +10,7 @@ from prayog import manifest as pm
 
 ID = "INIT-TST-001"
 
-def git(repo, *a):
-    return subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True,
-                          capture_output=True, text=True).stdout.strip()
-
-
+from support import git  # noqa: E402
 class Sources(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

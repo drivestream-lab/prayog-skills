@@ -79,7 +79,3 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         if isinstance(s, dict) and s.get("blocking") and s.get("status") != "closed":
             refuse.append(f"open-spike: {s.get('id')} ({s.get('question')}) blocks the solution until it closes")
     return refuse
-
-
-def main(argv: list[str]) -> int:
-    return pm.gate_main(argv, __name__, __doc__)

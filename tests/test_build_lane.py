@@ -54,18 +54,12 @@ ESCALATION = """
 - round: 1
 - applies-to: 1
 {by}"""
-def git(repo: Path, *a: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com", *a],
-                          check=True, capture_output=True, text=True).stdout.strip()
+from support import codes, git  # noqa: E402
 LANE = ROOT / "tests" / "fixtures" / "build-lane"
 SHOP = "INIT-SHOP-012"
 from prayog.rules.papers import spec as spec_lint
 SPEC = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
 FX_ID = "INIT-FX-030"
-
-
-def codes(findings: list[str]) -> set[str]:
-    return {f.split(":", 1)[0] for f in findings}
 
 
 class Base(unittest.TestCase):

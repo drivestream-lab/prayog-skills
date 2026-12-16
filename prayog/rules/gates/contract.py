@@ -70,7 +70,3 @@ def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = No
         if (cid, str(v), item) not in claims:
             refuse.append(f"unclaimed-version: the ledger holds no claim of {item} on {cid} v{v}")
     return refuse
-
-
-def main(argv: list[str]) -> int:
-    return pm.gate_main(argv, __name__, __doc__)

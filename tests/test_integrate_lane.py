@@ -28,14 +28,10 @@ from prayog.rules.papers import questions as questions_lint
 from prayog.commands import receipt
 from prayog.rules import policy
 from prayog.rules.gates import wave as wave_gate
-from support import fake_gh_run  # noqa: E402
+from support import fake_gh_run, git  # noqa: E402
 
 FX = ROOT / "tests" / "fixtures"
 ID, BUG = "INIT-SHOP-012", "BUG-API-31"
-
-
-def git(repo: Path, *a: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
 
 
 def codes(errs: list[str]) -> set[str]:

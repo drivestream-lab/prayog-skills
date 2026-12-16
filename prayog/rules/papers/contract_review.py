@@ -35,8 +35,8 @@ def lint(path: Path) -> list[str]:
     m, why = pm.manifest(text)
     if m is None:
         return errs + [f"bad-manifest: {why}"]
-    rows = {str(r.get("id")): r for r in m.get("rows") or [] if isinstance(r, dict)}
-    errs += pm.judge_rows(m, ROWS, path, "contract", SKILL)[1]
+    verdicts, problems = pm.judge_rows(m, ROWS, path, "contract", SKILL)
+    errs += problems
     cpath = path.resolve().parents[3] / "contracts" / f"{m.get('item')}-{m.get('contract')}" / f"v{m.get('version')}" \
         / "contract.md"
     cm = pm.manifest(cpath.read_text(encoding="utf-8"))[0] or {} if cpath.is_file() else {}
@@ -52,21 +52,6 @@ def lint(path: Path) -> list[str]:
     rerun = m.get("stub_rerun") if isinstance(m.get("stub_rerun"), dict) else {}
     if n_ex and rerun.get("examples") != n_ex:
         errs.append(f"unrun-stub: re-run all {n_ex} examples against the stub and record it (stub_rerun)")
-    want = "findings" if any((rows.get(r) or {}).get("verdict") == "FAIL" for r in ROWS) else "pass"
-    errs += pm.reason_problems(m, ROWS)
-    got = (m.get("recommend") or {}).get("action")
-    if got != want:
-        errs.append(f"wrong-next-step: recommend.action is {got!r}; the rows require {want!r}")
-    errs += pm.check_handoff(m, SKILL, (m.get("handoff") or {}).get("outcome"))
+    want = "findings" if "FAIL" in verdicts.values() else "pass"
+    errs += pm.judge_close(m, ROWS, SKILL, want)
     return errs
-
-
-def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print(__doc__)
-        return 2
-    errs = lint(Path(argv[1]))
-    print("FAIL" if errs else "PASS", argv[1])
-    for e in errs:
-        print("  " + e)
-    return 1 if errs else 0

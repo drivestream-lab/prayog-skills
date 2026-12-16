@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from prayog.commands import check
 from prayog.rules.gates import integrate as integrate_gate
 from prayog import manifest as pm
-from support import GH_TEAMS_PY  # noqa: E402
+from support import codes, fake_gh, git  # noqa: E402
 from test_integrate_lane import ID, Fixture  # noqa: E402
 def run(command: str, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), command, *args], capture_output=True, text=True)
@@ -23,11 +23,6 @@ from prayog.rules.papers import ground as ground_lint
 from prayog.rules.gates import spec as spec_gate
 from intake_grounding import ground_on_intake  # noqa: E402
 FX = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
-def codes(findings) -> set[str]:
-    return {str(f).split(":", 1)[0] for f in findings}
-def git(repo: Path, *a: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com", *a],
-                          check=True, capture_output=True, text=True).stdout.strip()
 CHR = "CHR-API-7"
 STAMP = ("---\ncontract-version: 3\nskill: {skill}\nskill-version: 3.0.0-rc.8\nkind: chore\nrepo: acme/shop-api\n"
          "role: {role}\nlane: {lane}\nact: {act}\nactor: dev-c\nactor-type: human\nmodel: n/a\n---\n")
@@ -58,14 +53,6 @@ from prayog.commands import board_plan
 from prayog.rules.papers import task as task_lint
 LANE = ROOT / "tests" / "fixtures" / "build-lane"
 SHOP = "INIT-SHOP-012"
-def fake_gh(tmp: Path, script: str) -> dict:
-    """An environment whose `gh` is a Python script (argv in sys.argv[1:])."""
-    bin_dir = tmp / "fake-bin"
-    bin_dir.mkdir(exist_ok=True)
-    gh = bin_dir / "gh"
-    gh.write_text(f"#!{sys.executable}\n{GH_TEAMS_PY}import json, sys\nargs = sys.argv[1:]\n{script}\n", encoding="utf-8")
-    gh.chmod(0o755)
-    return {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
 
 
 class ChoreTest(unittest.TestCase):

@@ -3,7 +3,6 @@ every contributor (a person who edited an agent's paper). git shows who committe
 leaves one out; no contributor signs the paper."""
 from __future__ import annotations
 
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -15,10 +14,7 @@ sys.path.insert(0, str(ROOT))
 from prayog import manifest as pm
 
 
-def git(repo: Path, *a: str) -> None:
-    subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
-
-
+from support import git  # noqa: E402
 class Contributors(unittest.TestCase):
     def test_the_stamp_counts_actor_person_and_contributors(self):
         fm = {"actor": "claude-code", "on-behalf-of": "lena", "contributors": "[ravi, Asha]"}

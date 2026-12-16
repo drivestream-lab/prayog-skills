@@ -1,7 +1,6 @@
 """A local programme (no forge remote): /triage-item records the intake as docs/intake/{id}.md, and the walk reads
 the item's kind from its stamp as it would from the stamp comment on an issue."""
 import json
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -45,10 +44,7 @@ Kind initiative, no attributes; id {ID} from the initiative format.
 """
 
 
-def git(repo, *a):
-    subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
-
-
+from support import git  # noqa: E402
 class LocalIntakeTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()

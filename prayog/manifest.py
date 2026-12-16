@@ -2405,6 +2405,16 @@ def reason_problems(m: dict, rows: tuple[str, ...]) -> list[str]:
             if not (isinstance(r, dict) and r.get("text") and r.get("rows") and set(map(str, r["rows"])) <= set(rows))]
 
 
+def judge_close(m: dict, rows: tuple[str, ...], stage: str, want: str, by: str = "the rows") -> list[str]:
+    """The end every row judge shares: reasons anchored to rows, recommend.action is what the rows (and the
+    judge's own extra facts: `by`) require, and the handoff carries the outcome."""
+    errs = reason_problems(m, rows)
+    got = (m.get("recommend") or {}).get("action")
+    if got != want:
+        errs.append(f"wrong-next-step: recommend.action is {got!r}; {by} require {want!r}")
+    return errs + check_handoff(m, stage, (m.get("handoff") or {}).get("outcome"))
+
+
 def carried_unsettled(prd_m: dict, stage: str, text: str) -> list[str]:
     """Assumptions the PM lane carried to this lane (status carried, confirm_by.stage) that its papers never name."""
     return [str(a.get("id")) for a in (prd_m or {}).get("assumptions") or []

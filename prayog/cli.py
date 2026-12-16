@@ -57,7 +57,13 @@ def main(argv: list[str]) -> int:
         except ModuleNotFoundError:
             print(f"unknown {pkg[:-1]}: {rest[0]}")
             return 2
-        return mod.main([f"prayog {cmd} {rest[0]}", *rest[1:]])
+        args = [f"prayog {cmd} {rest[0]}", *rest[1:]]
+        if hasattr(mod, "main"):  # a rule module with its own flags or output
+            return mod.main(args)
+        from prayog import manifest as pm
+        if cmd == "lint":
+            return pm.run_main(args, mod.lint, mod.__doc__, getattr(mod, "after_pass", None))
+        return pm.gate_main(args, mod.__name__, mod.__doc__)
     if cmd not in COMMANDS:
         print(f"unknown command: {cmd}\n")
         return _usage()

@@ -44,7 +44,3 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     for r in sorted(impacted - seen):
         refuse.append(f"uncovered-repo: {r} is impacted but neither covered nor waiting in the plan")
     return refuse
-
-
-def main(argv: list[str]) -> int:
-    return pm.gate_main(argv, __name__, __doc__)

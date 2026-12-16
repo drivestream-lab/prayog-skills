@@ -19,12 +19,9 @@ from prayog.commands import check
 FX = ROOT / "tests" / "fixtures"
 sys.path.insert(0, str(ROOT / "tests"))
 from prayog.commands import receipt
-from support import fake_gh_run  # noqa: E402
+from support import fake_gh_run, git  # noqa: E402
 from test_receipts import review  # noqa: E402
 ID = "INIT-SHOP-012"
-def git(repo: Path, *a: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@t", "-c", "user.name=t", *a],
-                          check=True, capture_output=True, text=True).stdout.strip()
 
 
 class GateAtRefTest(unittest.TestCase):

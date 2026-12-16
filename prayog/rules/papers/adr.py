@@ -93,17 +93,3 @@ def lint(path: Path) -> list[str]:
         if "Good, because" not in block or "Bad, because" not in block:
             errs.append(f"thin-options: option {opt!r} has no pros and cons")
     return errs
-
-
-def main(argv: list[str]) -> int:
-    if len(argv) < 2:
-        print(__doc__)
-        return 2
-    bad = 0
-    for arg in argv[1:]:
-        errs = lint(Path(arg))
-        print(("FAIL  " if errs else "PASS  ") + arg)
-        for e in errs:
-            print(f"      {e}")
-        bad += bool(errs)
-    return 1 if bad else 0

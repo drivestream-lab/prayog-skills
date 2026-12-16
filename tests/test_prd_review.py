@@ -34,10 +34,7 @@ def manifest_edit(path: Path, change) -> None:
     path.write_text(text[:block.start(1)] + json.dumps(m, indent=2) + text[block.end(1):])
 
 
-def git(repo: Path, *args: str) -> None:
-    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
-
-
+from support import git  # noqa: E402
 class Base(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())

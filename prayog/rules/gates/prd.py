@@ -144,7 +144,3 @@ def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         return []
     return [f"{a.get('row')}: {a.get('risk')} (PM: {esc.get('why')})" for a in esc.get("accepted") or []
             if isinstance(a, dict)]
-
-
-def main(argv: list[str]) -> int:
-    return pm.gate_main(argv, __name__, __doc__)

@@ -408,20 +408,3 @@ def lint(path: Path) -> list[str]:
 
 def after_pass(path: Path) -> list[str]:
     return pm.ending(path, SKILL, path.stem)
-
-
-def main(argv: list[str]) -> int:
-    if len(argv) < 2:
-        print(__doc__)
-        return 2
-    bad = 0
-    for arg in argv[1:]:
-        errs = lint(Path(arg))
-        print(("FAIL  " if errs else "PASS  ") + arg)
-        for e in errs:
-            print(f"      {e}")
-        bad += bool(errs)
-    if not bad and len(argv) == 2:
-        print()
-        print("\n".join(after_pass(Path(argv[1]))))
-    return 1 if bad else 0

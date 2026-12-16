@@ -60,17 +60,3 @@ def lint(path: Path) -> list[str]:
     if "issue" in secs and kind and not (labels and re.search(rf"`?kind/{re.escape(kind)}`?", labels.group(1))):
         errs.append(f"unlabelled-intake: the issue's **Labels:** line does not carry kind/{kind}")
     return errs
-
-
-def main(argv: list[str]) -> int:
-    if len(argv) < 2:
-        print(__doc__)
-        return 2
-    bad = 0
-    for arg in argv[1:]:
-        errs = lint(Path(arg))
-        print(("FAIL  " if errs else "PASS  ") + arg)
-        for e in errs:
-            print(f"      {e}")
-        bad += bool(errs)
-    return 1 if bad else 0
