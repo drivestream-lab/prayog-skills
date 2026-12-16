@@ -20,6 +20,7 @@ COMMANDS = {
     "frontier": "commands.frontier",
     "ids": "commands.item_ids",
     "session": "commands.session",
+    "delivery": "commands.delivery",
     "stamp": "commands.stamp",
     "ask": "commands.ask",
     "claim": "commands.claim",

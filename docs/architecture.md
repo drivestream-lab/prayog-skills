@@ -60,6 +60,7 @@ tests/
 | `frontier <id>` | what can run now, what waits and on what | every session |
 | `ids` | proposes or checks a work item id | triage |
 | `session` | the session's mode, person, stamp and forge | every run's start |
+| `delivery [META_DIR]` | checks the delivery file and service catalogue ([delivery-file.md](delivery-file.md)) | the PM, after editing them |
 | `stamp` | the identity part of a stamp, from the session | every paper |
 | `ask` | records questions and answers | every lane that asks |
 | `claim` | claims a step while working on it | every step |

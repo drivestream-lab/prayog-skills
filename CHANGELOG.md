@@ -13,6 +13,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   evaluator, workflows, provenance, decider source, policy.json); another host gets its own binding beside it.
   The lock carries `bindings.github` instead of those top-level keys: `lock_schema` 2. Readers go through
   `pm.binding()`.
+- **The delivery file and the service catalogue** (`docs/delivery-file.md`, examples in `docs/examples/.prayog/`):
+  `delivery-<org>.yaml` holds the decider team per role, the contract's governance keys (programme scope at the
+  top, repo scope under `repos.<name>`) and extra skills per stack; `service-catalog-<org>.yaml` holds owner,
+  type and the APIs and dependencies of each repo, never stack, teams or status. `prayog/delivery.py` checks both
+  against the pin (a key the pin does not know is a warning); `prayog delivery [META_DIR]` runs it.
 
 ### Changed — the lock declares what it is (#213)
 
