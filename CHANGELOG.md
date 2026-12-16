@@ -32,7 +32,7 @@ v0.5.x. Paired with launchpad v0.5.40-rc.9; needs `channel: pre-release`.
 
 rc.9 adds the solution, contract and plan lanes (many repos, coordinated), the graph v2
 engine, the frontier and NEXT box, session stamps, and the PM lane's quality bar,
-proven in agent and human walks of the sapota playground.
+proven in agent and human walks of a playground programme.
 
 ### Fixed — PRD quality from walks 5a–5c
 

@@ -148,7 +148,7 @@ def delivery_roles() -> list[str]:
 
 
 def delivery_role(who: str) -> str | None:
-    """The delivery role `who` names ('Platform engineer', 'the tech lead of sapota-rides'), or None."""
+    """The delivery role `who` names ('Platform engineer', 'the tech lead of fx-api'), or None."""
     w = re.sub(r"^the-", "", re.sub(r"[\s_]+", "-", who.strip().lower()))
     return next((r for r in delivery_roles() if w == r or w.startswith(r + "-") or w.startswith(r + "(")), None)
 

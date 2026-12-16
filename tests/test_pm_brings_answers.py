@@ -40,7 +40,7 @@ class PmBringsAnswers(unittest.TestCase):
 
     def test_a_fact_a_delivery_role_checks_downstream_may_be_carried(self):
         self.assertEqual(self.asm(confirm_by={"who": "Platform engineer", "stage": "grounding"}), [])
-        self.assertEqual(self.asm(confirm_by={"who": "the tech lead of sapota-rides", "stage": "spike"}), [])
+        self.assertEqual(self.asm(confirm_by={"who": "the tech lead of fx-api", "stage": "spike"}), [])
 
     def test_an_outside_partys_answer_is_never_carried(self):
         for who in ("operations lead", "legal", "security team", "product-manager"):
