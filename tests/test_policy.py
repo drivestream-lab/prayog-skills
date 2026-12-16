@@ -1622,3 +1622,18 @@ def test_the_rules_name_no_forge_api() -> None:
     assert not {m.split(".")[0] for m in imported} & {"urllib", "http", "socket", "subprocess"}
     assert not [m for m in imported if m.startswith(("prayog.ci", "prayog.facts", "prayog.commands"))]
     assert "api.github.com" not in src and "/repos/" not in src and "class GitHub" not in src
+
+
+def test_every_policy_check_problem_names_its_fix() -> None:
+    """Each problem the evaluator reports says who acts next (the status description and the job summary)."""
+    cases = [facts(TASK, FEATURE, files=[{"filename": ".github/x.yml", "status": "added"}]),
+             facts(FEATURE, "develop", open_findings=["policy-audit: ungated change on feature/x (abc1234)"]),
+             facts("initiative/INIT-SHOP-012-W1", FEATURE), facts("bug/BUG-API-1-TSK-W1-01", "main")]
+    failed = 0
+    for cfg in (cfg_for(), cfg_for(repo={"task_gate": "verified"}), cfg_for(repo={"wave_signoff": "label"})):
+        for f in cases:
+            for v in pe.evaluate(cfg, f):
+                if not v.ok:
+                    failed += 1
+                    assert v.needs, (v.context, v.why)
+    assert failed  # the cases do fail: the rule is exercised
