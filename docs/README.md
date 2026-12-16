@@ -10,6 +10,7 @@ These pages never restate them.
 | Walk the pin (PM, tech lead, engineer, QA, decider) | [guide.md](guide.md) |
 | Re-check an agent's PASS | [guide.md § Checking a step](guide.md#checking-a-step-people-and-walkers) |
 | Know what the policy checks enforce and why one fails | [policy-checks.md](policy-checks.md) |
+| Run prayog under a governor (no person steering), or know what it sets and gets back | [governor.md](governor.md) |
 | Build or change a skill | [../references/prompt-architecture.md](../references/prompt-architecture.md), [../references/manifest-core.md](../references/manifest-core.md) |
 | Add a step, gate, ticket type or kind | [§ Extending the workflow](#extending-the-workflow-a-step-a-gate-a-ticket-type-a-kind), [../references/gate-script.md](../references/gate-script.md) |
 | Apply the board plan yourself | [§ Board plan](#board-plan-interface-for-walkers) |

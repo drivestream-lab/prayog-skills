@@ -7,6 +7,10 @@ work the same step at once.
 
 ## Start
 
+0. **Know the session:** `prayog session`. **Attended** — a person steers in
+   chat. **Governed** — a governor launched the run and nobody steers it: ask
+   nothing in chat (`question-message.md` § Asking), and read the forge only
+   where `forge: gh`. If it prints `MISSING`, stop and name what is missing.
 1. **The item comes from where you are.** Leave the id out when the branch or
    the repo names it (`prayog check <step>` and `prayog claim <step>` infer it; several
    items → they list the choices and you ask the person which one). Never guess.
@@ -19,7 +23,10 @@ work the same step at once.
 ## End
 
 3. **One line saying what this run produced** — the artifact and its verdict. One line, never a
-   paragraph.
+   paragraph. Then every `NOT CHECKED HERE` line the run's commands printed, verbatim: what this
+   session could not read. It is never a pass. Attended, tell the person what to check;
+   governed, the governor checks it. A command that exits 4 (`UNCHECKED`) could check nothing
+   here: the run waits on that check, as it would on a refusal.
 4. **The next steps, verbatim, in chat.** Run `prayog check <step>`; after `PASS` it releases
    your claim and ends with the next steps from the item's frontier
    (`bin/prayog frontier`), as plain lines a person and an agent read alike, told from the

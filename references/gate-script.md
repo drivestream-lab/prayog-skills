@@ -112,6 +112,8 @@ counts. A merged repair pull request (`receipts.repair_title`,
 `repair: <gate> <id>`) supersedes the original. `--pr` reads one pull request;
 `--pr-json FILE` gives it without gh, for a walker that already fetched it
 (the shape `prayog/facts/pr.py` `view` returns).
+In a session that reads no forge and has no `--pr-json`, it prints
+`UNCHECKED` and exits 4: the receipt is not checked here, never passed.
 The forge reads are retried briefly (GitHub lags right after a merge). It
 refuses when:
 

@@ -7,13 +7,21 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from prayog.commands import frontier
-from prayog.commands import stamp
+from prayog import session
 
 for _v in ("AI_AGENT", "CLAUDECODE", "CURSOR_AGENT"):  # a test run inside an agent session is not an agent's claim
     __import__("os").environ.pop(_v, None)
 # the tests switch people by git user.name; the session's GitHub login is not theirs
-stamp.person = lambda repo: subprocess.run(["git", "-C", str(repo), "config", "user.name"], capture_output=True,
-                                           text=True).stdout.strip()
+_REAL_PERSON = session.person
+
+
+def setUpModule() -> None:
+    session.person = lambda repo, env=None: (subprocess.run(["git", "-C", str(repo), "config", "user.name"],
+                                                            capture_output=True, text=True).stdout.strip(), "git")
+
+
+def tearDownModule() -> None:
+    session.person = _REAL_PERSON
 
 ID = "INIT-TST-001"
 
@@ -267,7 +275,7 @@ class AfterPromote(unittest.TestCase):
             self.assertIn("/resolve-decisions.", box)
             # once the pull request is open, the gate is the step: named by its command
             from unittest import mock
-            with mock.patch.object(frontier.pm, "open_pr", return_value=7):
+            with mock.patch.object(frontier.pm, "open_pr", return_value=(7, "")):
                 git(meta, "remote", "add", "origin", "https://example.invalid/fx-meta.git")
                 box = frontier.render(frontier.Frontier(meta, "INIT-FX-030", "initiative").run())
             self.assertIn("- Run /sign-gate prd INIT-FX-030 in fx-meta (signed by intent-decider).", box)

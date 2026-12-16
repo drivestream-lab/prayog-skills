@@ -907,7 +907,7 @@ class Frontier:
         node = self.pr_node(gid)
         if not node:
             return
-        number = pm.open_pr(repo) if _git(repo, "remote") else None
+        number, unread = pm.open_pr(repo) if _git(repo, "remote") else (None, "")
         base = {"lane": e.get("lane"), "repo": repo.name, "instance": e.get("instance"), "type": "step",
                 "step": "open-pr"}
         if number:
@@ -915,7 +915,8 @@ class Frontier:
             return
         head, into = self.gate_branches(gid, repo, at)
         self.entries.append({**base, "state": "runnable", "command": "/open-pr",
-                             "note": f"a ready pull request from {head} into {into}, not a draft"})
+                             "note": f"a ready pull request from {head} into {into}, not a draft"
+                                     + (f" ({pm.unchecked_line(unread)})" if unread else "")})
         e.update(state="waiting", reason="after /open-pr — the gate is signed on its pull request")
 
     def gate_lane(self, gid: str) -> str | None:

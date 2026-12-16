@@ -39,11 +39,13 @@ only decisions, and facts you cannot check from here, go to a person.
    the same full body as Q1 (table with pros and cons, example,
    recommendation and why); a shorter follow-up is a failed run
    (`short-question`).
-**A runtime with no chat** (an orchestrated agent): the walker names the
-channel that stands in for the reply — for example a comment on the work
-item. Post the same full body there and end the turn; the answer comes back
-through that channel, and the answer turn still runs `prayog ask record`. The
-body is never skipped or shortened because nobody reads a chat.
+**A governed session** (`prayog session` says `governed`; nobody reads the
+chat): pipe each question's full body, with its meta block and no answer, to
+`prayog ask record LOG --open`, then end the run as a pause — not a stop. The
+governor takes the open questions from the log to whoever answers, and re-runs
+the step with the answer; that run records it (step 5) and the question is
+filled in place (step 7). The body is never skipped or shortened because
+nobody reads a chat.
 
 6. **Name every id the first time** (`unnamed-id`; `references/ids.md`).
 7. **Resume, never re-ask.** On a re-run, read the questions log first: an

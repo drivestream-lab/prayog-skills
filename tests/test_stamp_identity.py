@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from prayog import manifest as pm
 from prayog.commands import stamp
+from prayog import session
 
 RC9 = "3.0.0-rc.9"
 import io  # noqa: E402
@@ -54,9 +55,9 @@ class AgentStamp(unittest.TestCase):
 
 class SessionIdentity(unittest.TestCase):
     def test_runtime_detection(self):
-        self.assertEqual(stamp.agent_runtime({"AI_AGENT": "claude-code_2-1-333_agent"}), "claude-code")
-        self.assertEqual(stamp.agent_runtime({"CURSOR_AGENT": "1"}), "cursor-agent")
-        self.assertIsNone(stamp.agent_runtime({}))
+        self.assertEqual(session.agent_runtime({"AI_AGENT": "claude-code_2-1-333_agent"}), "claude-code")
+        self.assertEqual(session.agent_runtime({"CURSOR_AGENT": "1"}), "cursor-agent")
+        self.assertIsNone(session.agent_runtime({}))
 
     def test_an_agent_without_a_model_is_refused(self):
         s, problem = stamp.identity(Path("."), None, {"AI_AGENT": "claude-code_x"})

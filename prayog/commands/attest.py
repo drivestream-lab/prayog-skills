@@ -67,6 +67,7 @@ import subprocess
 from pathlib import Path
 
 from prayog import manifest as pm
+from prayog.facts import forge
 from prayog.facts import pr as pr_facts
 from prayog.facts import repo as git_repo
 from prayog.facts import teams
@@ -141,6 +142,9 @@ def refusal(gate: str, iid: str, opts: dict, repo: Path, kind: str, head: str) -
         return f"papers not dropped: {', '.join(undropped)} — commit the drop (the PR's opener or agent), then sign"
     n = opts["--pr"]
     # the forge lags right after a push: re-read briefly until the head shows (pm.retry)
+    if forge.unread():
+        return f"cannot read pull request #{n}: {forge.unread()} — an attestation is made where the forge is read " \
+               f"(PRAYOG_FORGE=gh with a credential)"
     pr = pm.retry(lambda: pr_facts.view(repo, n), lambda p: p is not None and p.get("headRefOid") == head)
     if pr is None or not pr.get("headRefOid"):
         return f"cannot read pull request #{n}'s head — check gh auth and the network, then re-run (nothing is attested)"
@@ -253,5 +257,5 @@ def main(argv: list[str]) -> int:
     out += ["  stamp:"] + [f"    {k}: {stamp[k]}" for k in fields if k in stamp] + ["```"]
     print("\n".join(out))
     if opts.get("unchecked"):
-        print(f"\nNOT CHECKED HERE  {opts['unchecked']} — policy-gate reads the team when you post it")
+        print("\n" + pm.unchecked_line(f"{opts['unchecked']} — policy-gate reads the team when you post it"))
     return 0

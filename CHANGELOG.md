@@ -19,6 +19,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **`prayog/` is the product, `tools/` is this repo's own** (proofs, `prove.sh`, lock generator, release, the
   eval runner). Layout: [docs/architecture.md](docs/architecture.md).
 
+### Added — session modes: attended and governed
+
+- **A run is attended or governed, declared by `PRAYOG_GOVERNOR`** ([docs/governor.md](docs/governor.md)).
+  A governor sets `PRAYOG_ON_BEHALF_OF` (the person accountable for the run: the stamp's `on-behalf-of`) and
+  `PRAYOG_MODEL`; `prayog stamp` takes them, and refuses a governed run that lacks either.
+- **`prayog session`** prints the mode, the person, the stamp and whether the session reads the forge.
+- **One forge seam** (`prayog/facts/forge.py`): every `gh` call goes through it. A governed run reads the
+  forge only with `PRAYOG_FORGE=gh`; otherwise gh never runs.
+- **What a session cannot read is `NOT CHECKED HERE`, never a pass.** The hold label (`prayog check`,
+  `prayog lint task plan`) and whether the pull request is open (`frontier`, the grounding's next step) used to
+  read as "not held" / "none open" when gh failed; they now say they were not checked. `prayog receipt` with no
+  forge and no `--pr-json` prints `UNCHECKED` and exits 4.
+- **A governed question is recorded open and the run pauses** (`prayog ask record --open`); the governor
+  routes it and re-runs the step. Every skill learns its mode at the start of a run (`references/next-step.md`).
+
 ### Changed — one rule set: the local commands judge as CI does
 
 - **`attest`, `receipt` and `gate task` call `prayog/rules/policy.py`**, the rules the CI checks run, through

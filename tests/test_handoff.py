@@ -89,12 +89,12 @@ class StaleAdviceTest(unittest.TestCase):
 
     def test_unblock_names_the_open_pull_request(self) -> None:
         sm, rm = {"x": 1}, {"recommend": {"action": "pass"}}
-        with mock.patch.object(pm, "open_pr", return_value=6):
+        with mock.patch.object(pm, "open_pr", return_value=(6, "")):
             state, unblock = ground_lint.spec_state(SPEC / "fx-api", FX_ID, [], {"verdict": "in"}, sm, rm)
         self.assertEqual(state, "the spec pull request #6 is open")
         self.assertNotIn("/open-pr", unblock)
         self.assertIn("/sign-gate spec", unblock)
-        with mock.patch.object(pm, "open_pr", return_value=None):
+        with mock.patch.object(pm, "open_pr", return_value=(None, "")):
             self.assertIn("/open-pr", ground_lint.spec_state(SPEC / "fx-api", FX_ID, [], {"verdict": "in"}, sm, rm)[1])
 
 

@@ -65,6 +65,7 @@ import subprocess
 from pathlib import Path
 
 from prayog import manifest as pm
+from prayog.facts import forge
 from prayog.facts import pr as pr_facts
 from prayog.facts import teams
 from prayog.rules import policy
@@ -74,17 +75,16 @@ FIELDS = "number,headRefName,baseRefName,headRefOid,isDraft,author,labels,commit
 
 
 def _gh(repo: Path, *args: str) -> str | None:
-    try:
-        r = subprocess.run(["gh", *args], cwd=repo, capture_output=True, text=True)
-    except FileNotFoundError:
-        return None
-    return r.stdout if r.returncode == 0 else None
+    r = forge.gh(*args, cwd=repo)
+    return r.stdout if r is not None and r.returncode == 0 else None
 
 
 def fetch(repo: Path, pr: str | None) -> tuple[dict | None, str]:
     """The pull request's facts from the forge: (facts, why not). gh runs in the live clone (PRAYOG_LIVE_REPO,
     set by main), never in the temporary tree --ref checks out."""
     repo = Path(os.environ.get("PRAYOG_LIVE_REPO") or repo)
+    if forge.unread():
+        return None, f"cannot read the pull request: {forge.unread()} — or pass --pr-json FILE"
     view = _gh(repo, "pr", "view", *([pr] if pr else []), "--json", FIELDS)
     if not view:
         return None, (f"cannot read pull request {pr}" if pr else "no open pull request for the checked-out branch") + \
@@ -134,11 +134,8 @@ def head_text(repo: Path, facts: dict, rel: str) -> tuple[str | None, str]:
         r = git("show", f"{head}:{rel}")
         return (r.stdout if r.returncode == 0 else None), ""
     nwo = (_gh(repo, "repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner") or "").strip()
-    try:
-        r = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw",
-                            f"repos/{nwo}/contents/{rel}?ref={head}"], cwd=repo, capture_output=True, text=True)
-    except FileNotFoundError:
-        r = None
+    r = forge.gh("api", "-H", "Accept: application/vnd.github.raw", f"repos/{nwo}/contents/{rel}?ref={head}",
+                 cwd=repo)
     if r is not None and r.returncode == 0:
         return r.stdout, ""
     if r is not None and nwo and ("404" in r.stderr or "Not Found" in r.stderr):

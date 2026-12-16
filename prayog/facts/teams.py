@@ -8,9 +8,9 @@ membership is not checked here and never guesses it; the policy checks read the 
 
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
 
+from prayog.facts import forge
 from prayog.rules.policy import fill_teams
 
 FIX = "run `gh auth refresh -s read:org` (the session must read the org's teams), then re-run"
@@ -24,8 +24,11 @@ def members(org: str, team: str, cwd: Path) -> list[str]:
     if not org:
         raise TeamsUnreadable(f"policy.json names the team {team} but no org — re-apply the programme setup to "
                               f"the repo, then re-run")
-    r = subprocess.run(["gh", "api", "--paginate", f"/orgs/{org}/teams/{team}/members", "--jq", ".[].login"],
-                       cwd=cwd, capture_output=True, text=True)
+    if forge.unread():
+        raise TeamsUnreadable(f"cannot read the team {org}/{team}: {forge.unread()}")
+    r = forge.gh("api", "--paginate", f"/orgs/{org}/teams/{team}/members", "--jq", ".[].login", cwd=cwd)
+    if r is None:
+        raise TeamsUnreadable(f"cannot read the team {org}/{team} (gh is not installed) — install gh, then re-run")
     if r.returncode != 0:
         why = (r.stderr.strip().splitlines() or [f"gh exited {r.returncode}"])[-1]
         raise TeamsUnreadable(f"cannot read the team {org}/{team} ({why}) — {FIX}")

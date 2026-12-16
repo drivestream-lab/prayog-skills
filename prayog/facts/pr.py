@@ -10,10 +10,10 @@ editor}].
 from __future__ import annotations
 
 import json
-import subprocess
 from pathlib import Path
 from typing import Any
 
+from prayog.facts import forge
 from prayog.facts import repo as git_repo
 from prayog.rules import policy
 
@@ -35,7 +35,9 @@ LIST_Q = ("query($o:String!,$r:String!){repository(owner:$o,name:$r){pullRequest
 
 def _gh(repo: Path, *args: str) -> Any:
     """gh's JSON answer, or None; a GraphQL `errors` answer raises GraphQLError (never read as "nothing found")."""
-    r = subprocess.run(["gh", *args], cwd=repo, capture_output=True, text=True)
+    r = forge.gh(*args, cwd=repo)
+    if r is None:
+        return None
     try:
         out = json.loads(r.stdout)
     except json.JSONDecodeError:

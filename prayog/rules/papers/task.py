@@ -550,11 +550,12 @@ def main(argv: list[str]) -> int:
             print(__doc__)
             return 2
         repo, iid, task = Path(args[0]).resolve(), args[1], args[2]
-        held = pm.item_hold(repo, iid)
+        held, unread = pm.item_hold(repo, iid)
         if held:
             print(pm.held_line(held))
             return pm.HELD_EXIT
         lines, refuse = plan(repo, iid, task, kind)
+        lines += [pm.unchecked_line(unread)] if unread else []
         print(f"{'FAIL' if refuse else 'PLAN'}  {iid} {task}")
         print("\n".join(lines + [f"REFUSE  {r}" for r in refuse]))
         return 1 if refuse else 0

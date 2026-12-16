@@ -260,20 +260,25 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
     return out
 
 
-def open_pr(repo: Path) -> int | None:
-    """The number of the open pull request from the repo's current branch (one gh read, no retry), or None
-    when there is none or it cannot be read (no gh, no network, not a GitHub repo)."""
+def open_pr(repo: Path) -> tuple[int | None, str]:
+    """(the number of the open pull request from the repo's current branch, or None; why it could not be read,
+    or '' — no gh, no network, a session that reads no forge). One gh read, no retry."""
     import subprocess
+    from prayog.facts import forge
     br = subprocess.run(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True)
     if br.returncode != 0 or br.stdout.strip() in ("", "HEAD"):
-        return None
+        return None, ""
+    what = f"whether a pull request from {br.stdout.strip()} is open"
+    if forge.unread():
+        return None, f"{what}: {forge.unread()}"
+    r = forge.gh("pr", "list", "--state", "open", "--head", br.stdout.strip(), "--json", "number", cwd=repo, timeout=20)
     try:
-        r = subprocess.run(["gh", "pr", "list", "--state", "open", "--head", br.stdout.strip(), "--json", "number"],
-                           cwd=repo, capture_output=True, text=True, timeout=20)
-        prs = json.loads(r.stdout) if r.returncode == 0 else []
-    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
-        return None
-    return int(prs[0]["number"]) if prs else None
+        prs = json.loads(r.stdout) if r is not None and r.returncode == 0 else None
+    except json.JSONDecodeError:
+        prs = None
+    if prs is None:
+        return None, f"{what}: gh could not list the pull requests (gh auth, the network)"
+    return (int(prs[0]["number"]) if prs else None), ""
 
 
 def grounded_beside(root: Path, name: str, iid: str) -> bool:
@@ -1588,31 +1593,43 @@ def dropped_kind(repo: Path, iid: str) -> tuple[str, str] | None:
     return (k, sha) if k else None
 
 
-def item_hold(repo: Path, iid: str) -> str | None:
-    """Where the item is held: 'owner/name#N carries hold' when the item ticket (the issue whose body has
-    the whole board marker, in any repo of the checkout's GitHub owner) carries the contract's hold label;
-    None when it does not, or when the forge cannot be read (no GitHub origin, no gh): the skills check the
-    hold label themselves at start and before each forge action."""
-    import subprocess
+def item_hold(repo: Path, iid: str) -> tuple[str | None, str]:
+    """(where the item is held: 'owner/name#N carries hold' when the item ticket (the issue whose body has the
+    whole board marker, in any repo of the checkout's GitHub owner) carries the contract's hold label, else None;
+    why the hold could not be read, or ''). A repo with no GitHub origin has no tickets: not held, nothing
+    unread. The skills check the hold label themselves at start and before each forge action."""
+    from prayog.facts import forge
     m = re.search(r"github\.com[:/]([\w.-]+)/", _git(repo, "config", "--get", "remote.origin.url") or "")
     if not m:
-        return None
+        return None, ""
     marker = contract()["board"]["marker"].format(key=iid)
     label = contract()["hold"]["label"]
-    try:  # the search finds the item's and its wave/task tickets' markers; only the whole item marker counts
-        r = subprocess.run(["gh", "search", "issues", f"prayog-board: {iid}", "--owner", m.group(1),
-                            "--include-prs=false", "--json", "number,labels,body,repository", "--limit", "50"],
-                           cwd=repo, capture_output=True, text=True, timeout=30)
-        hits = json.loads(r.stdout) if r.returncode == 0 else []
-    except (OSError, subprocess.TimeoutExpired, ValueError):
-        return None
-    for issue in hits if isinstance(hits, list) else []:
+    what = f"whether {iid} is held ({label})"
+    if forge.unread():
+        return None, f"{what}: {forge.unread()}"
+    # the search finds the item's and its wave/task tickets' markers; only the whole item marker counts
+    r = forge.gh("search", "issues", f"prayog-board: {iid}", "--owner", m.group(1), "--include-prs=false",
+                 "--json", "number,labels,body,repository", "--limit", "50", cwd=repo, timeout=30)
+    try:
+        hits = json.loads(r.stdout) if r is not None and r.returncode == 0 else None
+    except ValueError:
+        hits = None
+    if not isinstance(hits, list):
+        return None, f"{what}: gh could not search the tickets (gh auth, the network)"
+    for issue in hits:
         if marker in (issue.get("body") or "") and label in {x.get("name") for x in issue.get("labels") or []}:
-            return f"{(issue.get('repository') or {}).get('nameWithOwner', '?')}#{issue.get('number')} carries {label}"
-    return None
+            repo_name = (issue.get("repository") or {}).get("nameWithOwner", "?")
+            return f"{repo_name}#{issue.get('number')} carries {label}", ""
+    return None, ""
 
 
 HELD_EXIT = 3  # prayog check and prayog lint task plan on a held item: never 0, so no caller reads a hold as PASS
+UNCHECKED_EXIT = 4  # the command's whole answer is a read this session cannot make (docs/governor.md): never a pass
+
+
+def unchecked_line(what: str) -> str:
+    """What a command prints for each thing this session could not read: never a pass, never a refusal."""
+    return f"NOT CHECKED HERE  {what}"
 
 
 def held_line(where: str) -> str:

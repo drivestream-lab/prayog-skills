@@ -419,6 +419,7 @@ def render_text(r: dict) -> str:
     out = [f"{r['verdict']}  {r['node']} {r['id']}  ({r['validator']})"]
     out += [f"      {f['message']}" for f in r["findings"]]
     out += [f"WARN  {w}" for w in r.get("warnings") or []]
+    out += [pm.unchecked_line(u) for u in r.get("unchecked") or []]
     if any(f["code"] in ("unknown-kind", "ambiguous-kind") for f in r["findings"]):
         out += ["", f"Next: prayog check {r['node']} {r['id']} --kind <kind>"]
     out += [f"drop: {d}" for d in r["drop"]]
@@ -499,7 +500,7 @@ def main(argv: list[str]) -> int:
         return 2
     node, iid = args
     repo = live = Path(opts.get("--repo", ".")).resolve()
-    held = pm.item_hold(live, iid)
+    held, unread = pm.item_hold(live, iid)
     if held:
         print(json.dumps({"schema_version": SCHEMA_VERSION, "node": node, "id": iid, "verdict": "HELD",
                           "held": held, "findings": []}, indent=2) if as_json else pm.held_line(held))
@@ -533,6 +534,7 @@ def main(argv: list[str]) -> int:
         r["next"] = [ln for ln in r["next"] if not ln.startswith("Next:")]
     r["frontier"] = box
     r.setdefault("forge_refs", None)
+    r["unchecked"] = [unread] if unread else []
     print(json.dumps(r, indent=2, ensure_ascii=False) if as_json else
           render_text(r) + (("\n\n" + _frontier_text(box, live)) if box else ""))
     return 0 if r["verdict"] in ("PASS", "N/A") else 1

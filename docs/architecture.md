@@ -30,6 +30,7 @@ installed in a programme repo or on a runner.
 bin/prayog                  the one entry point: python3 prayog-skills/bin/prayog <command> …
 prayog/                     the product (a package, stdlib only)
   cli.py                    the command table
+  session.py                the session's mode (attended | governed), person and forge (docs/governor.md)
   manifest.py               contract lookups and the shared paper parsing every rule uses
   graph.py                  kind graphs (graph v2)
   yamlread.py               the stdlib YAML reader
@@ -38,6 +39,7 @@ prayog/                     the product (a package, stdlib only)
     gates/<gate>.py         one per gate: refusals only (contract `script: gates.<gate>`)
     policy.py               who may sign, review, verify; autonomy; agents; independence; attestations
   facts/                    the seams commands read facts through (rules never read the forge or git)
+    forge.py                the one place gh runs, only where the session may read the forge
     pr.py                   one pull request from the forge, as the rules' Facts
     repo.py                 the local clone: commits, ancestry, file digests, policy.json
     teams.py                who is in a team, read through the session's forge
@@ -55,6 +57,7 @@ tests/
 | `check <step-or-gate> <id>` | checks one step's paper or one gate's walk and refusals | every session |
 | `frontier <id>` | what can run now, what waits and on what | every session |
 | `ids` | proposes or checks a work item id | triage |
+| `session` | the session's mode, person, stamp and forge | every run's start |
 | `stamp` | the identity part of a stamp, from the session | every paper |
 | `ask` | records questions and answers | every lane that asks |
 | `claim` | claims a step while working on it | every step |
@@ -68,6 +71,16 @@ tests/
 | `lint <paper> …` | one paper's rules on a file | a step's own check (`check` runs it) |
 | `gate <gate> REPO ID` | one gate's refusals | a gate's own check (`check` runs it) |
 | `policy <mode>` | the policy checks (`evaluate`, `audit`, `branch-name`, `merge-source`) | the generated workflows |
+
+## Session modes and the forge seam
+
+A run is **attended** (a person steers in chat) or **governed** (a governor
+launched it: `PRAYOG_GOVERNOR`). The mode is declared, never guessed;
+`prayog/session.py` reads it, with the person and whether the forge may be
+read. Every forge read goes through `prayog/facts/forge.py`: in a session that
+may not read the forge, gh never runs and the read is `NOT CHECKED HERE` (or
+`UNCHECKED`, exit 4, when it was the command's whole answer). What a governor
+sets and gets back: [governor.md](governor.md).
 
 ## The policy checks
 

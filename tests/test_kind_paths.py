@@ -301,7 +301,19 @@ class HoldTest(unittest.TestCase):
         # only a wave ticket carries hold: the item is not held
         from unittest import mock
         with mock.patch.dict(os.environ, fake_gh(tmp, f"print({json.dumps(hits[:1])!r})")):
-            self.assertIsNone(pm.item_hold(repo, SHOP))
+            self.assertEqual(pm.item_hold(repo, SHOP), (None, ""))
+        # a governed session that reads no forge never searches: the hold is not checked here, never "not held"
+        with mock.patch.dict(os.environ, {**fake_gh(tmp, f"print({held!r})"), "PRAYOG_GOVERNOR": "gov"}):
+            where, unread = pm.item_hold(repo, SHOP)
+            self.assertIsNone(where)
+            self.assertIn("this session reads no forge (governed by gov", unread)
+        out = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "check", "build-task", SHOP],
+                             capture_output=True, text=True, cwd=repo, env=env | {"PRAYOG_GOVERNOR": "gov"})
+        self.assertNotEqual(out.returncode, 3, out.stdout)
+        self.assertIn(f"NOT CHECKED HERE  whether {SHOP} is held (hold)", out.stdout)
+        # gh that cannot search (no auth, no network) is not checked here either
+        with mock.patch.dict(os.environ, fake_gh(tmp, "sys.exit(1)")):
+            self.assertIn("gh could not search the tickets", pm.item_hold(repo, SHOP)[1])
 
 
 if __name__ == "__main__":

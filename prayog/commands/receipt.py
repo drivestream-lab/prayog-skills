@@ -51,8 +51,9 @@ wave_signoff none or label) has no receipt: it prints `N/A` with the setting
 and exits 0, never missing-receipt with a repair nobody can make.
 
 Exit 0 when the receipt holds (or the gate is n/a), 1 otherwise, 2 on a usage
-error. A fact it cannot read here (a team, a signed commit not in the clone) is
-printed as NOT CHECKED HERE, never guessed. Stdlib only.
+error, 4 (UNCHECKED) when the session reads no forge and no --pr-json is given
+(docs/governor.md). A fact it cannot read here (a team, a signed commit not in
+the clone) is printed as NOT CHECKED HERE, never guessed. Stdlib only.
 """
 from __future__ import annotations
 
@@ -60,6 +61,7 @@ import json
 from pathlib import Path
 
 from prayog import manifest as pm
+from prayog.facts import forge
 from prayog.facts import pr as pr_facts
 from prayog.facts import repo as git_repo
 from prayog.facts import teams
@@ -224,6 +226,10 @@ def main(argv: list[str]) -> int:
         if bad:
             print(f"REFUSE  {bad[0]}\nFAIL  {gate} receipt for {iid}\n\nNext: prayog receipt {gate} {iid} --kind <kind>")
             return 1
+        if pr is None and forge.unread():
+            print(pm.unchecked_line(f"the {gate} receipt for {iid}: {forge.unread()} (or pass --pr-json FILE)"))
+            print(f"UNCHECKED  {gate} receipt for {iid}")
+            return pm.UNCHECKED_EXIT
         if pr is None:
             pr = fetch(gate, iid, kind, repo, opts.get("--pr"))
         j = judged(gate, iid, kind, repo, pr)
@@ -236,7 +242,7 @@ def main(argv: list[str]) -> int:
     for r in refuse:
         print(f"REFUSE  {r}")
     for u in dict.fromkeys(unchecked):
-        print(f"NOT CHECKED HERE  {u}")
+        print(pm.unchecked_line(u))
     print(f"{'FAIL' if refuse else 'PASS'}  {gate} receipt for {iid}")
     att = j["att"]
     if not refuse and att and pr and pr.get("number"):

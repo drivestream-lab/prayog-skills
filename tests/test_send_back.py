@@ -18,7 +18,7 @@ from prayog.commands import check
 from prayog.commands import frontier
 from prayog import manifest as pm
 from prayog.commands import send_back
-from prayog.commands import stamp
+from prayog import session
 
 for _v in ("AI_AGENT", "CLAUDECODE", "CURSOR_AGENT"):
     os.environ.pop(_v, None)
@@ -51,14 +51,14 @@ class SendBack(unittest.TestCase):
         self.work, self.review = self.repo / "solution.md", self.repo / "review.md"
         self.work.write_text("v1")
         self.review.write_text("r1")
-        self.real, self.person = check.handoff_path, stamp.person
-        stamp.person = lambda repo: "lena"
+        self.real, self.person = check.handoff_path, session.person
+        session.person = lambda repo, env=None: ("lena", "test")
         check.handoff_path = lambda node, *a, **k: (
             self.work if node in ("write-solution", "write-spec") else
             self.review if node in ("review-solution", "review-spec") else None, [], None)
 
     def tearDown(self):
-        check.handoff_path, stamp.person = self.real, self.person
+        check.handoff_path, session.person = self.real, self.person
         self.tmp.cleanup()
 
     def refuse(self, at: str = "gate", gate: str = "solution") -> tuple[int, str]:

@@ -191,8 +191,9 @@ not with a sign. It prints the drop paths and the accepted risks. `--ref` checks
 `facts-head` after the drop. `--json` prints the same result as versioned JSON
 (`schema_version: 1`: node, kind, id, validator, verdict, findings
 `[{code, message}]`, outcome, handoff `{path, artifact}`, next, drop,
-accepted_risks, forge_refs, warnings). A warning is information, not a
-finding (papers not committed yet). After a gate drops the papers, the kind comes
+accepted_risks, forge_refs, warnings, unchecked). A warning is information, not a
+finding (papers not committed yet); an `unchecked` entry is a read this session could
+not make (`NOT CHECKED HERE`), never a pass. After a gate drops the papers, the kind comes
 from the checked-out branch (`{kind}/{id}-integrate`) or the papers as they were
 before the drop, so `--kind` is needed only when those disagree.
 
