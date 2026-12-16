@@ -48,7 +48,7 @@ def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None, *, r
 
 def layout(repo: Path) -> dict:
     """The repo's profile layout (adr_dir, the tests directories, …): its stack's, from the lock, by the
-    `profile:` key launchpad writes in .harness/profile.yaml."""
+    `profile:` key the setup writes in .harness/profile.yaml."""
     prof = repo / ".harness" / "profile.yaml"
     if not prof.is_file():
         return {}

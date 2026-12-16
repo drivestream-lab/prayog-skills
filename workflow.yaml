@@ -400,7 +400,7 @@ kinds:
       - block: stop
         id: stop
         reason: chore-complete
-  # a harness change: launchpad opens the work PR; the housekeeping decider signs
+  # a harness change: the setup opens the work PR; the housekeeping decider signs
   harness:
     graph:
       - block: gate

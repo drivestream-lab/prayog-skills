@@ -112,7 +112,7 @@ class ItemIdError(ValueError):
 
 
 def id_policy(repo: Path) -> dict:
-    """The id settings launchpad writes into the repo's policy.json (contract policy_json.path):
+    """The id settings the setup writes into the repo's policy.json (contract policy_json.path):
     item_ids, programme_code, repo_codes. {} when the file is missing (only the outer rule applies)."""
     try:
         data = json.loads((repo / pm.binding()["policy_json"]["path"]).read_text(encoding="utf-8"))
@@ -177,7 +177,7 @@ def item_id_regex(kind: str, ids: dict, fixed: dict | None = None) -> re.Pattern
 
 
 def suggest_code(name: str, prefix: str = "") -> str:
-    """A code recommended from a name (launchpad recommends alike): the initials of its hyphen-joined words,
+    """A code recommended from a name (the setup recommends alike): the initials of its hyphen-joined words,
     or the one word upper-cased, after dropping the programme prefix (`shop-api` with prefix `shop` → API;
     `order-desk` → OD); '' when none fits item_id.code_pattern."""
     rest = name[len(prefix) + 1:] if prefix and name.startswith(prefix + "-") else name
@@ -228,7 +228,7 @@ def render_item_id(kind: str, ids: dict, repo: str | None = None, issue: int | N
         if slot == "prog":
             if not ids.get("programme_code"):
                 raise ItemIdError(f"no-programme-code: {where} needs {{prog}}: set programme_code"
-                                  f"{_code_hint(slug)} in the governance file and run launchpad (it writes "
+                                  f"{_code_hint(slug)} in the delivery file and apply the setup (it writes "
                                   f"policy.json)")
             vals[slot] = ids["programme_code"]
         elif slot == "repo":
@@ -236,7 +236,7 @@ def render_item_id(kind: str, ids: dict, repo: str | None = None, issue: int | N
             if not code:
                 raise ItemIdError(f"no-repo-code: {where} needs {{repo}}: set repos.{repo or '<repo>'}.code"
                                   f"{_code_hint(repo or '', slug)} in "
-                                  f"the governance file and run launchpad (it writes policy.json)"
+                                  f"the delivery file and apply the setup (it writes policy.json)"
                                   + ("" if repo else "; name the repo that holds the intake issue (--repo)"))
             vals[slot] = code
         elif slot == "issue":

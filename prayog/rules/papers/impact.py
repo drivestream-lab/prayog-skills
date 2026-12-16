@@ -3,7 +3,7 @@
 Usage: prayog lint impact docs/impact/{id}.md
 
 The impact map lives in the meta repo; the programme's repos are cloned beside it
-(the layout launchpad sets up). Every claim is re-checked here, without the agent
+(the layout the setup lays down). Every claim is re-checked here, without the agent
 and without any MCP: what was cited is read back with git, and what was declared
 absent is searched for again.
 

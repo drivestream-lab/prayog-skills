@@ -63,7 +63,7 @@ The contract is the source; this table is a reading aid.
 **Roles and deciders.** A role (`roles.core`) does a lane's work and owns its
 decisions: one owner per lane — product-manager for `pm`, tech-lead for
 `spec` (with quality-engineer for acceptance tests). A decider
-(`roles.deciders`) signs a gate; launchpad binds each decider to a team. A
+(`roles.deciders`) signs a gate; the delivery file binds each decider to a team. A
 judge is never a separate title: it is the lane's own role in a fresh context,
 and for `spec` a tech lead who did not write the spec.
 

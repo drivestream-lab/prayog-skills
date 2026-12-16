@@ -10,7 +10,7 @@ tips (a gate has passed when the artifacts it signs are on the branch it merges
 into), skip records and step claims. A step is done once a gate after it is done
 (so papers a gate dropped never make a correct walk look undone). The programme is
 the folder holding the repo: the meta repo and the service repos side by side, the
-layout launchpad sets up. The forge is read once per gate, only to tell whether the
+layout the setup lays down. The forge is read once per gate, only to tell whether the
 gate's pull request is open (a repo with no remote has none); a receipt check stays
 prayog receipt's.
 

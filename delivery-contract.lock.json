@@ -388,7 +388,7 @@
           "color": "BFD4F2",
           "description": "kind harness",
           "type": "source",
-          "set_by": "launchpad",
+          "set_by": "setup",
           "target": "pr",
           "profiles": [
             "meta-pm",
@@ -3979,7 +3979,7 @@
       "scope": "programme",
       "requirement": "public-repo-or-paid-plan",
       "default": "required",
-      "preflight": "launchpad"
+      "preflight": "setup"
     }
   },
   "records": {

@@ -42,7 +42,7 @@ import transcript  # noqa: E402
 # --- workspace ----------------------------------------------------------------
 
 def build_workspace(ws: Path, template: bool = True) -> None:
-    """evals/workspace template (a meta repo) + skills mounted as launchpad would (symlinks).
+    """evals/workspace template (a meta repo) + skills mounted as the setup would (symlinks).
 
     template=False mounts the skills into an existing repo (a service repo for
     the spec lane) without copying the meta template.

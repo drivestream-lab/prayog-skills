@@ -8,7 +8,7 @@ checks, for every entry:
     (git blob id), and an upstream LICENSE file travels with the skill
   - the folder has one SKILL.md whose frontmatter name is the folder name,
     and no other SKILL.md below it (a mount finds skills by name)
-  - the name is unique across skills/ (launchpad mounts by name)
+  - the name is unique across skills/ (the setup mounts by name)
   - a wrapper's SKILL.md is ours (not a vendored file); review.gate_neutral
     is true; status is active or deprecated
 And that every folder under skills/community/ has an entry.

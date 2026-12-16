@@ -92,7 +92,7 @@ def repo_of(record: Path) -> Path:
 
 
 def policy(repo: Path) -> dict:
-    """The evaluator's config (contract policy_json.path), {} when launchpad has not written it."""
+    """The evaluator's config (contract policy_json.path), {} when the setup has not written it."""
     p = repo / pm.binding()["policy_json"]["path"]
     try:
         doc = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}

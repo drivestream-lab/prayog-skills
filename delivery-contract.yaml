@@ -71,7 +71,7 @@ ids:
 # max_length; every id, whatever its kind, matches it. Inside it each kind has
 # an id format (governance `item_ids` merged over `formats`; a kind with no
 # format of its own takes '*'). triage-item proposes the id from the kind's
-# format; validators refuse an id that does not match it, once launchpad has
+# format; validators refuse an id that does not match it, once the setup has
 # written the formats into the repo's policy.json (without it only the outer
 # rule applies). Placeholders:
 #   {prog}   governance programme_code
@@ -97,7 +97,7 @@ item_id:
   # so an abandoned pull request's id is not issued again), and merge commit
   # subjects on the integration branch (`Merge pull request #N from
   # owner/{kind}/{id}…`). The next number is one more than the highest found;
-  # prayog ids propose and launchpad count alike.
+  # prayog ids propose and the setup count alike.
   nnn_scope: programme
   nnn_sources: [intake-markers, branches, pr-heads, merge-subjects]
   formats:
@@ -157,7 +157,7 @@ repo_roles:
   - infra
 
 # Branches (gitflow). The delivery model names branch roles; a programme names
-# the integration and release branches (its governance) and launchpad binds
+# the integration and release branches (its governance) and the setup binds
 # them. Branch kinds a role accepts:
 #   work     `{kind}/{id}` — a paper pull request (PRD, spec) for one item
 #   feature  `feature/{id}` — in-progress code of one item (the feature role)
@@ -221,7 +221,7 @@ board:
   # issue; sync-board writes it on wave and task tickets): a re-run finds a
   # ticket by its whole marker, never by title. {key} is the ticket's key.
   marker: '<!-- prayog-board: {key} -->'
-  # fields the board carries beside Status; launchpad creates them,
+  # fields the board carries beside Status; the setup creates them,
   # /sync-board fills them. options_from: lanes = the contract's lane names.
   fields:
     Lane: { type: single_select, options_from: lanes }
@@ -267,7 +267,7 @@ board:
     wave: { spec: planned, task-pr-action: in-progress, wave: done }
     task: { spec: planned, task-pr-action: in-progress, task: done }
 
-# Artifact homes per repo role: launchpad creates them on a new repo (empty,
+# Artifact homes per repo role: the setup creates them on a new repo (empty,
 # with a keep file) and seeds the files. Each folder is the home of an
 # artifact of that role.
 repo_layout:
@@ -734,7 +734,7 @@ gates:
     enforced_by: policy-gate
     labels: true
     profiles: [meta-pm, app]
-  # A harness change (launchpad's pin move or harness files): one work pull
+  # A harness change (the setup's pin move or harness files): one work pull
   # request `harness/{id}` straight into the integration branch, signed by the
   # housekeeping decider — an approval by that team or an attestation by an
   # agent autonomy.sign allows (policy-gate). Nothing is built; no papers.
@@ -987,9 +987,9 @@ hold:
 teams:
   visibility: visible
 
-# Programme governance keys (launchpad's governance file). Each names its
+# Programme governance keys (the delivery file, docs/delivery-file.md). Each names its
 # scope, its values (or the contract block that holds them) and its default;
-# launchpad validates governance against this block and generates rulesets
+# prayog/delivery.py checks the delivery file against this block; the setup generates rulesets
 # and policy checks from it.
 governance:
   task_gate:          { scope: repo, values: task_gates.levels, default: reviewed }
@@ -1008,7 +1008,7 @@ governance:
   item_ids:           { scope: programme, shape: 'kind-or-*: format', default: item_id.formats }
   programme_code:     { scope: programme, shape: code, pattern: item_id.code_pattern, default: none, required_when: '{prog}' }
   code:               { scope: repo, shape: code, pattern: item_id.code_pattern, default: none, required_when: '{repo}' }
-  # interview: ask — launchpad's interview asks it explicitly (never a silent
+  # interview: ask — the setup interview asks it explicitly (never a silent
   # default). The default `verify: human` with `task_gate: reviewed` means every
   # task PR waits for a person's `task/verified`; an agent-only programme sets
   # `verify: agent`.
@@ -1018,10 +1018,10 @@ governance:
   # never drops; each is a recorded decision. An agent
   # identity may not appear (agents.forbidden_rights).
   bypass:             { scope: programme, shape: '[{actor, type: team|repository-role|integration|org-admin, mode: always|pull-request}]', default: [] }
-  # launchpad preflight: rulesets (and so every gate) are enforced only on a
-  # public repo or a paid-plan org; otherwise launchpad refuses the repo,
+  # setup preflight: rulesets (and so every gate) are enforced only on a
+  # public repo or a paid-plan org; otherwise the setup refuses the repo,
   # naming the fix (make it public or move the org to a paid plan).
-  repo_visibility:    { scope: programme, requirement: public-repo-or-paid-plan, default: required, preflight: launchpad }
+  repo_visibility:    { scope: programme, requirement: public-repo-or-paid-plan, default: required, preflight: setup }
 
 recorded_decisions:
   tech-review:
@@ -1501,8 +1501,8 @@ bindings:
     # set; nobody undoes a source except by its declared `cleared_by` rule (an
     # agent never reverts a person's change to a source). type projection:
     # computed by `set_by` from sources and artifacts; never set by hand.
-    # set_by names a skill, or an act of `autonomy` (verify, accept), or
-    # anyone. target: the object it sits on (pr, or the item / wave ticket).
+    # set_by names a skill, an act of `autonomy` (verify, accept), the setup,
+    # or anyone. target: the object it sits on (pr, or the item / wave ticket).
     labels:
       - { name: prd/approved, color: 0E8A16, description: prd gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
       - { name: prd/revised, color: FBCA04, description: prd revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
@@ -1538,7 +1538,7 @@ bindings:
       - { name: closure/revised, color: FBCA04, description: closure revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm, app] }
       - { name: closure/stale, color: E99695, description: closure approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm, app] }
       - { name: kind/initiative, color: BFD4F2, description: kind initiative, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: kind/harness, color: BFD4F2, description: kind harness, type: source, set_by: launchpad, target: pr, profiles: [meta-pm, app] }
+      - { name: kind/harness, color: BFD4F2, description: kind harness, type: source, set_by: setup, target: pr, profiles: [meta-pm, app] }
       - { name: kind/enhancement, color: BFD4F2, description: kind enhancement, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: kind/bug, color: BFD4F2, description: kind bug, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: kind/incident-fix, color: BFD4F2, description: kind incident-fix, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
@@ -1568,7 +1568,7 @@ bindings:
         - { path: '*', decider: design-decider }
       frontend: *app_code_owners
       infra: *app_code_owners
-    # Branch rulesets per branch role. launchpad applies them; native approval
+    # Branch rulesets per branch role. the setup applies them; native approval
     # counts and code-owner reviews stay off — the generated policy checks
     # carry review and sign rules (a ruleset cannot express OR). Each role
     # requires its `checks` plus the programme's governance

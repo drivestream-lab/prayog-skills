@@ -16,14 +16,14 @@ __all__ = [
 HARNESS = "prayog-skills"
 
 
-# everything launchpad manages in a programme repo besides the skills: the profile copy and the constitution
+# everything the setup manages in a programme repo besides the skills: the profile copy and the constitution
 HARNESS_PATHS = (HARNESS, ".harness", ".cursor/rules")
 
 
 def harness_problem(repo: Path) -> str:
-    """'' when the repo's harness (HARNESS_PATHS) is what launchpad landed on its integration branch, untouched;
-    else why not. The harness is set up by launchpad apply-harness and never edited in a programme repo: a
-    defect in it is a blocker to fix through launchpad or upstream, not to patch here."""
+    """'' when the repo's harness (HARNESS_PATHS) is what the setup landed on its integration branch, untouched;
+    else why not. The harness is laid down by the setup and never edited in a programme repo: a
+    defect in it is a blocker to fix through the setup or upstream, not to patch here."""
     import subprocess
     sub = repo / HARNESS
     if not (sub / ".git").exists():
@@ -43,14 +43,14 @@ def harness_problem(repo: Path) -> str:
     moved = git(repo, "diff", "--name-only", integ, "HEAD", "--", *others) if others else ""
     if edited or moved:
         paths = sorted({ln.split(maxsplit=1)[-1] for ln in edited.splitlines()} | set(moved.splitlines()))
-        return (f"harness-modified: {', '.join(paths)} differ from what launchpad landed on {integ} — restore them "
-                f"(git checkout {integ} -- {' '.join(others)}); change the harness only through launchpad "
+        return (f"harness-modified: {', '.join(paths)} differ from what the setup landed on {integ} — restore them "
+                f"(git checkout {integ} -- {' '.join(others)}); change the harness only through the setup "
                 f"apply-harness, and {fix}")
     pinned = (git(repo, "ls-tree", integ, HARNESS).split() or ["", "", ""])[2]
     here = (git(repo, "ls-tree", "HEAD", HARNESS).split() or ["", "", ""])[2]
     if pinned and here and here != pinned:
         return (f"harness-modified: this branch pins {HARNESS} at {here[:7]}, not the pin on {integ} "
-                f"({pinned[:7]}) — only launchpad apply-harness moves the pin: merge {integ} if it carries a newer "
+                f"({pinned[:7]}) — only the setup moves the pin: merge {integ} if it carries a newer "
                 f"pin, else restore it (git checkout {integ} -- {HARNESS} && git submodule update), and {fix}")
     head = git(sub, "rev-parse", "HEAD")
     if here and head and head != here:

@@ -18,6 +18,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   top, repo scope under `repos.<name>`) and extra skills per stack; `service-catalog-<org>.yaml` holds owner,
   type and the APIs and dependencies of each repo, never stack, teams or status. `prayog/delivery.py` checks both
   against the pin (a key the pin does not know is a warning); `prayog delivery [META_DIR]` runs it.
+- Skills, references, rules and the contract name "the setup", never a setup tool: a guarded harness, a
+  missing policy.json and the board binding say what to apply, not which tool (`preflight: setup`,
+  `set_by: setup`).
 
 ### Changed — the lock declares what it is (#213)
 

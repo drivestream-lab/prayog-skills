@@ -1,5 +1,5 @@
 # Flink streaming monorepo SDD harness — the repo's layout and the skills it mounts.
-# launchpad apply-harness copies this to .harness/profile.yaml in consumer app repos.
+# the setup copies this to .harness/profile.yaml in consumer app repos.
 
 profile: flink
 

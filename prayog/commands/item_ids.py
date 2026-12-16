@@ -27,7 +27,7 @@ Usage: prayog ids propose --kind KIND [--repo NAME] [--issue N]
                        (default: the common prefix of the repo names)
   --policy DIR         a repo whose .github/prayog/policy.json (contract
                        policy_json.path) holds item_ids, programme_code and
-                       repo_codes, as launchpad writes them (default: .)
+                       repo_codes, as the setup writes them (default: .)
   --governance FILE    read them from the programme's governance file instead
                        (item_ids, programme_code, repos.<name>.code)
   --json               print {verdict, id, kind, format, example, findings}

@@ -185,7 +185,7 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
     if not pm.rule_exists(n["validator"]):
         return res | empty | {"verdict": "FAIL", "findings": [_finding(
             f"missing-validator: {node} names {n['validator']}, which is not in prayog-skills/prayog/rules/ — "
-            f"the harness is not mounted here; Next: launchpad apply-harness on this repo, then run the step again")]}
+            f"the harness is not mounted here; Next: apply the programme setup to this repo, then run the step again")]}
     mod = pm.rule(n["validator"])
     harness = pm.harness_problem(repo)
     if harness:  # the rules this check runs are not the pinned ones: nothing it says can be trusted

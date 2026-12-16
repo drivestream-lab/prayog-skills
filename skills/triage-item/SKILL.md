@@ -30,7 +30,7 @@ kind's, from the contract — whoever runs this skill.
 ## Item id
 
 Each kind has an id format: governance `item_ids` over the contract's
-`item_id.formats` (a kind without its own takes `*`), written by launchpad
+`item_id.formats` (a kind without its own takes `*`), written by the setup
 into `.github/prayog/policy.json`. The defaults:
 
 | Kind | Format | Example |
@@ -60,7 +60,7 @@ the kind upper-cased.
    `prayog-skills/references/forge-reads.md`), and its integration branch's
    merge subjects (`git log --merges --format=%s origin/<integration>`).
    A refusal names its fix (a missing code is set in governance, then
-   launchpad; the refusal recommends one from the programme's name); stop
+   the setup; the refusal recommends one from the programme's name); stop
    there and say it.
 2. Offer the proposed id as the **recommended** option when you ask the
    person to confirm the kind (`question-message.md` § Asking). They, or an

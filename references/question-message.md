@@ -140,11 +140,11 @@ leave it out where the skill has none. Two options are allowed when only two
 are real; never pad with a strawman.
 
 No option edits the harness: `prayog-skills/`, `.harness/` and
-`.cursor/rules/`, which launchpad sets up. A defect in it (a check that is
+`.cursor/rules/`, which the setup lays down. A defect in it (a check that is
 wrong, two scripts that disagree) is not a question but a stop
-(`prayog-skills/references/stop.md`), fixed through launchpad or upstream;
+(`prayog-skills/references/stop.md`), fixed through the setup or upstream;
 every check refuses `harness-modified` while the harness differs from what
-launchpad landed.
+the setup landed.
 
 The recommendation can be taken as it stands: choosing it is a complete
 answer. An option that needs facts only the answerer has (a name, a date, a

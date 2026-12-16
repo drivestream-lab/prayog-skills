@@ -1035,7 +1035,7 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
     if not {"bypass", "repo_visibility"} <= set(contract.get("governance") or {}):
         fail("governance declares bypass and repo_visibility", errors)
     if ((contract.get("governance") or {}).get("autonomy") or {}).get("interview") != "ask":
-        fail("governance.autonomy: launchpad's interview asks it (interview: ask)", errors)
+        fail("governance.autonomy: the setup interview asks it (interview: ask)", errors)
     board = contract.get("board") or {}
     for tt in ("wave", "task"):
         if "{repo}" not in str(((board.get("tickets") or {}).get(tt) or {}).get("key")):

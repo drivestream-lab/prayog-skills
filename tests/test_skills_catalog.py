@@ -192,7 +192,7 @@ class CommunitySkillsTest(unittest.TestCase):
         self.assertEqual(prove_community.prove(ROOT), [])
 
     def test_each_curated_skill_mounts_by_name(self) -> None:
-        """launchpad finds a community skill at skills/**/{name}/SKILL.md in the pinned source."""
+        """the setup finds a community skill at skills/**/{name}/SKILL.md in the pinned source."""
         reg = yaml.safe_load((ROOT / "skills" / "community" / "registry.yaml").read_text())
         self.assertGreaterEqual(len(reg["skills"]), 2)
         for entry in reg["skills"]:
