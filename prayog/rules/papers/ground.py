@@ -38,7 +38,7 @@ Findings:
   unsearched         an in id with neither evidence nor searched paths
   thin-as-built      an in REQ the as-built section does not mention
   bad-programme      programme_repos missing, or not naming this repo (it is read
-                     from the programme's service catalog on meta)
+                     from meta's .prayog/programme.json)
   harness-gap        no harness {command, runs_acceptance}, or a harness that
                      cannot run tests/acceptance/ without an engineering item
                      carrying the gap to /write-spec
@@ -67,7 +67,8 @@ from prayog.rules.papers import questions as questions_lint
 SKILL = "ground-prd"
 SECTIONS = ("in-or-out", "as-built", "gaps", "impact", "harness", "risks", "questions", "manifest")
 # beside this repo, by name; inside it, anything but another item's papers and the harness (pm.read_scope)
-FIXED_READS = ["../*-meta/docs/prd/{own}.md", "../*-meta/.prayog/service-catalog*.yaml"]
+FIXED_READS = ["../*-meta/docs/prd/{own}.md", "../*-meta/.prayog/service-catalog*.yaml",
+               "../*-meta/.prayog/programme.json"]
 
 
 def exists(repo: Path, rel) -> bool:
@@ -210,7 +211,7 @@ def lint(path: Path) -> list[str]:
     prog = m.get("programme_repos")
     me = fm.get("repo", "").split("/")[-1]
     if not isinstance(prog, list) or me not in {str(x).split("/")[-1] for x in prog}:
-        errs.append(f"bad-programme: programme_repos must list the programme's repos from meta's service catalog, "
+        errs.append(f"bad-programme: programme_repos must list the programme's repos from meta's programme.json, "
                     f"including this one ({me})")
 
     # harness: can this repo run the acceptance tests the build will write? -----

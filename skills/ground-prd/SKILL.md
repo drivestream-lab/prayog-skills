@@ -141,7 +141,7 @@ Follow these steps in order. They are not advice.
    service tree is `prd-not-from-meta`. Stop on either.
 3. **Read the repo's layout** from `.harness/profile.yaml`: the tests
    directories, `adr_dir`, the as-built file if it names one; and
-   the **programme's repos** from meta's `.prayog/service-catalog*.yaml` (on
+   the **programme's repos** from meta's `.prayog/programme.json` (on
    the clone, or through the forge on the integration branch) into `programme_repos`, this
    repo included — the run's ending sends the other ones to `/ground-prd`;
    outside systems a contract names are never repos (`bad-programme`). Read

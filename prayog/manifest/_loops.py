@@ -6,7 +6,7 @@ from pathlib import Path
 from prayog import manifest as pm
 
 __all__ = [
-    'no_entity', 'shape_na', 'catalog_services', 'check_ledger', 'names_dependency', 'policy_problems',
+    'no_entity', 'shape_na', 'check_ledger', 'names_dependency', 'policy_problems',
     'is_blocking', 'escalation_problems', 'check_escalation', 'cites_context', 'uncontextual_questions',
     'answered_questions',
 ]
@@ -27,15 +27,6 @@ def shape_na(m: dict) -> dict[str, str]:
     if m.get("user_facing") is False:
         out["R16"] = "no human-facing actor (user_facing: false)"
     return out
-
-
-def catalog_services(meta: Path) -> set[str]:
-    """The service catalogue's service repos (not the meta repo); empty without a catalogue."""
-    from prayog import yamlread as miniyaml
-    files = sorted((meta / ".prayog").glob("service-catalog-*.yaml"))
-    svcs = ((miniyaml.load_file(files[0]) or {}).get("services") or {}) if files else {}
-    return {n for n, s in svcs.items() if isinstance(s, dict) and s.get("type", "service") != "meta"
-            and s.get("stack") != "meta-pm" and n != meta.name}
 
 
 def check_ledger(m: dict) -> tuple[list[str], int, list[dict]]:

@@ -92,21 +92,24 @@ class ValidateTest(unittest.TestCase):
 class CliTest(unittest.TestCase):
     def test_propose_scans_existing_ids_and_check_refuses(self) -> None:
         with tempfile.TemporaryDirectory() as d:
-            gov = Path(d) / "governance.yaml"
-            gov.write_text("org: o\nprogramme_code: SHOP\nrepos:\n  shop-api: {stack: s, teams: [t], code: API}\n",
-                           encoding="utf-8")
-            r = cli("propose", "--kind", "initiative", "--governance", str(gov), "--existing-text", "-", "--json",
+            meta = Path(d)
+            (meta / ".prayog").mkdir()
+            (meta / ".prayog" / "delivery-o.yaml").write_text("programme_code: SHOP\nrepos:\n  shop-api: {code: API}\n",
+                                                             encoding="utf-8")
+            (meta / ".prayog" / "programme.json").write_text(json.dumps({"repos": {
+                "shop-meta": {"role": "meta"}, "shop-api": {"role": "service"}, "shop-web": {"role": "service"}}}))
+            r = cli("propose", "--kind", "initiative", "--meta", str(meta), "--existing-text", "-", "--json",
                     stdin="<!-- prayog-board: INIT-SHOP-012 -->\nINIT-SHOP-003/shop-api/W1\n")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(json.loads(r.stdout)["id"], "INIT-SHOP-013")
-            r = cli("propose", "--kind", "bug", "--repo", "shop-api", "--issue", "31", "--governance", str(gov))
+            r = cli("propose", "--kind", "bug", "--repo", "shop-api", "--issue", "31", "--meta", str(meta))
             self.assertEqual(r.returncode, 0)
             self.assertIn("BUG-API-31", r.stdout)
             self.assertIn("Next:", r.stdout)
-            r = cli("check", "rk-bug-7", "--kind", "bug", "--governance", str(gov))
+            r = cli("check", "rk-bug-7", "--kind", "bug", "--meta", str(meta))
             self.assertEqual(r.returncode, 1)
             self.assertIn("BUG-{repo}-{issue} (e.g. BUG-API-31)", r.stdout)
-            r = cli("propose", "--kind", "bug", "--repo", "shop-web", "--issue", "4", "--governance", str(gov))
+            r = cli("propose", "--kind", "bug", "--repo", "shop-web", "--issue", "4", "--meta", str(meta))
             self.assertEqual(r.returncode, 1)
             self.assertIn("set repos.shop-web.code", r.stdout)
 

@@ -47,7 +47,7 @@ class Programme(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
-        self.meta = repo(root, "tst-meta", {".prayog/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
+        self.meta = repo(root, "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD})
         self.api = repo(root, "tst-api", {"README.md": "api\n"})
 
     def tearDown(self):
@@ -111,7 +111,7 @@ class AdvisoryGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             files = {str(p.relative_to(fx)).replace("outline/", "docs/outline/", 1): p.read_text()
                      for p in fx.rglob("INIT-FX-010*") if p.is_file()}
-            meta = repo(Path(d), "tst-meta", {".prayog/harness-tst.yaml": "x: 1\n"})
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})
             git(meta, "switch", "-q", "-c", "initiative/INIT-FX-010")  # the outline is on its work branch, unsigned
             for rel, text in files.items():
                 (meta / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -131,7 +131,7 @@ class AdvisoryGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             files = {str(p.relative_to(fx)).replace("outline/", "docs/outline/", 1): p.read_text()
                      for p in fx.rglob("INIT-FX-010*") if p.is_file()}
-            meta = repo(Path(d), "tst-meta", {".prayog/harness-tst.yaml": "x: 1\n"})
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})
             git(meta, "switch", "-q", "-c", "initiative/INIT-FX-010")
             for rel, text in files.items():  # written, not committed
                 (meta / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -155,7 +155,7 @@ class AdvisoryGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             files = {str(p.relative_to(fx)).replace("outline/", "docs/outline/", 1): p.read_text()
                      for p in fx.rglob("INIT-FX-010*") if p.is_file()}
-            meta = repo(Path(d), "tst-meta", {".prayog/harness-tst.yaml": "x: 1\n"})  # on develop
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})  # on develop
             for rel, text in files.items():
                 (meta / rel).parent.mkdir(parents=True, exist_ok=True)
                 (meta / rel).write_text(text)
@@ -171,7 +171,7 @@ class ReadinessPassPromotes(unittest.TestCase):
     def test_promote_runs_before_the_prd_gate(self):
         fx = Path(__file__).resolve().parent / "fixtures" / "readiness" / "good-promote"
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "fx-meta", {".prayog/harness-fx.yaml": "x: 1\n"})  # the report read fx-meta
+            meta = repo(Path(d), "fx-meta", {".prayog/programme.json": "{}\n"})  # the report read fx-meta
             git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
             for f in fx.rglob("*.md"):
                 (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
@@ -193,7 +193,7 @@ class ReadinessPassDraftsRival(unittest.TestCase):
 
     def run_frontier(self, d, with_rival: bool):
         fx = Path(__file__).resolve().parent / "fixtures" / "readiness" / "good-fold"
-        meta = repo(Path(d), "fx-meta", {".prayog/harness-fx.yaml": "x: 1\n"})
+        meta = repo(Path(d), "fx-meta", {".prayog/programme.json": "{}\n"})
         git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
         for f in fx.rglob("*.md"):
             (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
@@ -245,7 +245,7 @@ class AfterPromote(unittest.TestCase):
     def test_the_pm_lane_is_done_up_to_the_prd_gate(self):
         fx = Path(__file__).resolve().parent / "fixtures" / "walk" / "post-promote"
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "fx-meta", {".prayog/harness-fx.yaml": "x: 1\n"})
+            meta = repo(Path(d), "fx-meta", {".prayog/programme.json": "{}\n"})
             git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
             for f in fx.rglob("*.md"):
                 (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
@@ -375,7 +375,7 @@ class SaysWhyItDoesNotProceed(unittest.TestCase):
         import re
         fx = Path(__file__).resolve().parent / "fixtures" / "walk" / "post-promote"
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "fx-meta", {".prayog/harness-fx.yaml": "x: 1\n"})
+            meta = repo(Path(d), "fx-meta", {".prayog/programme.json": "{}\n"})
             git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
             for f in fx.rglob("*.md"):
                 (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
@@ -455,7 +455,7 @@ class DroppedPapers(unittest.TestCase):
         from prayog.commands import check
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            meta = repo(root, "tst-meta", {".prayog/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
+            meta = repo(root, "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD})
             repo(root, "tst-api", {"README.md": "x"})
             r = check.check("run-readiness", ID, meta)
             self.assertEqual(r["verdict"], "N/A", r)
@@ -467,7 +467,7 @@ class LaneBranch(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
-        self.meta = repo(root, "tst-meta", {".prayog/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
+        self.meta = repo(root, "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD})
         repo(root, "tst-api", {"README.md": "api\n"})
         from prayog.commands import claim
         self.claim = claim
@@ -513,7 +513,7 @@ class LaneBranch(unittest.TestCase):
 class InFlight(unittest.TestCase):
     def test_a_paper_on_its_lane_branch_shows_as_in_progress_there(self):
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "tst-meta", {".prayog/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD})
             repo(Path(d), "tst-api", {"README.md": "x"})
             repo(Path(d), "tst-web", {"README.md": "x"})
             git(meta, "switch", "-q", "-c", f"initiative/{ID}-solution")
@@ -582,7 +582,7 @@ class ReviewLoop(unittest.TestCase):
 class GateSignedWithoutAnAdr(unittest.TestCase):
     def test_an_optional_repo_level_artifact_does_not_keep_a_gate_open(self):
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "tst-meta", {".prayog/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD})
             api = repo(Path(d), "tst-api", {f"docs/spec/{ID}/spec.md": "x", f"docs/spec/{ID}/manifest.yaml": "x",
                                              f"docs/spec/{ID}/test-cases.md": "x"})
             f = frontier.Frontier(meta, ID)
@@ -598,7 +598,7 @@ class BuildFollowsThePlan(unittest.TestCase):
             sol = {"contracts": [{"id": "CTR-01", "version": 1, "type": "library"}]}
             plan = {"covers": ["tst-common", "tst-api"], "order": [{"repo": "tst-common", "wave": 1},
                                                                    {"repo": "tst-api", "wave": 1}]}
-            meta = repo(Path(d), "tst-meta", {".prayog/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD,
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD,
                                                f"docs/solution/{ID}.md": f"# s\n\n## manifest\n\n```json\n{_j.dumps(sol)}\n```\n",
                                                f"docs/plan/{ID}.md": f"# p\n\n## manifest\n\n```json\n{_j.dumps(plan)}\n```\n"})
             spec = lambda w: {f"docs/spec/{ID}/manifest.yaml": _j.dumps({"work": [w]})}
@@ -627,7 +627,7 @@ class Uncommitted(unittest.TestCase):
 class WaitWording(unittest.TestCase):
     def test_a_wait_behind_a_fork_names_the_open_lane_not_the_fork(self):
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "tst-meta", {".prayog/harness-tst.yaml": "x: 1\n", f"docs/prd/{ID}.md": PRD})
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD})
             repo(Path(d), "tst-api", {"README.md": "x"})
             repo(Path(d), "tst-web", {"README.md": "x"})
             fr = frontier.Frontier(meta, ID).run()
@@ -639,10 +639,37 @@ class WaitWording(unittest.TestCase):
 class FreshItem(unittest.TestCase):
     def test_a_triaged_item_with_no_papers_yet_offers_the_outline(self):
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "tst-meta", {".prayog/harness-tst.yaml": "x: 1\n"})
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})
             fr = frontier.Frontier(meta, ID, "initiative").run()
             runnable = [e.get("step") for e in fr["entries"] if e["state"] == "runnable"]
             self.assertEqual(runnable, ["write-outline"])
+
+
+
+class ProgrammeFacts(unittest.TestCase):
+    """The frontier reads the programme from .prayog/programme.json and the delivery file, nothing of the setup's."""
+
+    def test_service_repos_come_from_programme_json_and_the_ux_lane_from_the_delivery_file(self):
+        import json
+        facts = {"branches": {"integration": "develop"}, "repos": {
+            "tst-meta": {"role": "meta", "status": "live"}, "tst-api": {"role": "service", "status": "live"},
+            "tst-web": {"role": "service", "status": "planned"}, "tst-old": {"role": "service", "status": "archived"}}}
+        with tempfile.TemporaryDirectory() as d:
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": json.dumps(facts)})
+            repo(Path(d), "tst-api", {})
+            fr = frontier.Frontier(meta, ID, "initiative")
+            self.assertEqual(fr.p.service_names(), ["tst-api", "tst-web"])
+            self.assertTrue(fr.cond("programme.services_gt_1"))
+            self.assertFalse(fr.cond("lanes.ux.enabled"))
+            (meta / ".prayog" / "delivery-tst.yaml").write_text("ux_lane: true\n")
+            self.assertTrue(frontier.Frontier(meta, ID, "initiative").cond("lanes.ux.enabled"))
+
+    def test_without_programme_json_the_meta_repo_is_the_one_named_meta(self):
+        with tempfile.TemporaryDirectory() as d:
+            meta = repo(Path(d), "tst-meta", {})
+            repo(Path(d), "tst-api", {})
+            fr = frontier.Frontier(meta, ID, "initiative")
+            self.assertEqual((fr.p.meta, fr.p.service_names()), (meta.resolve(), ["tst-api"]))
 
 
 if __name__ == "__main__":

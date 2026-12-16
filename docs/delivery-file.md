@@ -4,7 +4,7 @@ The programme's config is split by owner, each fact written once:
 
 | File (meta repo, `.prayog/`) | Format owner | Holds |
 |---|---|---|
-| `setup-<org>.yaml` | the setup tool | org, code host and tracker, repos (role, stack, visibility, status, code host name), teams, agent logins, branch names, board |
+| `programme.json` | prayog-skills (the setup writes it from the manifest) | the setup facts the lanes read: org, code host, meta repo, repos (role, stack, status), branch names, board ([setup-interface.md](setup-interface.md)) |
 | `delivery-<org>.yaml` | prayog-skills | the delivery choices below |
 | `service-catalog-<org>.yaml` | prayog-skills | what each repo provides, consumes and depends on |
 

@@ -72,7 +72,7 @@ recorded once (`bad-carried-from` when it names no answered readiness question).
 ### Read scope
 
 Read only: the brief, live PRDs `docs/prd/*.md`, and
-`.prayog/service-catalog*.yaml`, plus this skill's references; on a reshape, also this item's
+`.prayog/service-catalog*.yaml`, `.prayog/programme.json`, plus this skill's references; on a reshape, also this item's
 `docs/readiness/{id}/questions.md`. Never the
 skills repo's `tests/`; run `prayog lint outline`, do not read its source to
 learn the format — the shape is in § Manifest. You may open another initiative's in-flight
@@ -169,7 +169,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 {
   "id": "<id>",
   "status": "complete",
-  "read": ["brief", "docs/prd/<other-id>.md", ".prayog/service-catalog-….yaml"],
+  "read": ["brief", "docs/prd/<other-id>.md", ".prayog/programme.json"],
   "jobs": [
     {"name": "<job-a>", "actor": "<actor who benefits>"}
   ],
@@ -237,10 +237,10 @@ vocabularies: `delivery-contract.yaml`. Shape:
 |---|---|
 | `status` | `complete` / `questions-open` (pause only) |
 | `handoff` | `{stage: write-outline, outcome, next}`: `pass` → `outline` when complete; `needs-input` → `stop` on a pause (`bad-handoff`) |
-| `read` | every file you read: `brief`, `docs/prd/*.md`, `docs/prd/<other-id>/{n}.md` (conflicts only), `.prayog/service-catalog*.yaml` |
+| `read` | every file you read: `brief`, `docs/prd/*.md`, `docs/prd/<other-id>/{n}.md` (conflicts only), `.prayog/service-catalog*.yaml`, `.prayog/programme.json` |
 | `jobs[]` | every job the brief asks for, each with the **actor** it serves. Two or more is a **bundle**: C1 is `asked` (the PM decides split or keep together) and at least one shape covers a strict subset of the jobs (`bundle-undecided`, `bundle-unsplit`) |
 | `shapes[].jobs` | the job names the shape does; `[]` for no-build |
-| `shapes[].repos` | the service-catalogue repos the shape touches, listed in round 1 to price the budget (`unpriced-shape`; `[]` only for no-build). The chosen shape fits the budget unless the fit is `budget-raised` (`shape-over-budget`) |
+| `shapes[].repos` | the programme's service repos (`.prayog/programme.json`) the shape touches, listed in round 1 to price the budget (`unpriced-shape`; `[]` only for no-build). The chosen shape fits the budget unless the fit is `budget-raised` (`shape-over-budget`) |
 | `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q` |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `q` |
 | `exposures[]` | anything the shape lets someone see or send that they did not enter; each names its `q`. `[]` when none |
@@ -251,7 +251,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `questions[]` fields | `question`, `scenario`, `example` (the **Example to paste**), `options[]` (≥2, each `id`/`text`/`pros`/`cons`), `recommendation` (letter **and** why), `rests_on` (`<fact> [<status>]; …`, `question-message.md`), `answer`, `carried_from` (a reshape: `readiness Q<n>`, the readiness question it carries), `answered_by` — `owner`, or `acting` when the reply says it answers for the PM (`question-message.md` § Who answers; readiness then puts it to the PM in the decision packet); never `policy` (`unrecorded-policy`) |
 | `problem` | C11: `frequency`, `cost`, `source`, `evidence` (`assumption_evidence`), `workaround`, `settled_by` (`brief`, a question id, or `parked`). Not `brief` → C11 asked. Evidence not `observed` → an `assumptions` entry with `of: problem` |
 | `why_now` | C2: `trigger` (empty when there is none) and `settled_by`. No trigger → C2 asked; never `brief` (`unasked-owner-decision`) |
-| `budget` | C10: `repos` and `waves` (each ≥ 1) and the `q` that set them (`missing-budget`); with one repo in the service catalogue, `repos: 1, waves: 1, settled_by: catalogue` and no question |
+| `budget` | C10: `repos` and `waves` (each ≥ 1) and the `q` that set them (`missing-budget`); with one service repo in `.prayog/programme.json`, `repos: 1, waves: 1, settled_by: catalogue` and no question |
 | `scope` | C12: `intent`; `in[]` (`id` `SCP-{nn}`, `what`, `settled_by`); `out[]` and `later[]` (`what`, `why`, `settled_by`); `fit` (`scope_fit`) and its `q` — asked, unless the brief names every item and the job fits (`settled_by: brief`, `fit: fits`, no `q`). `out` names at least one item; `phased` defers at least one `later` item (`missing-scope`). `budget-raised` is decided in a question that also lists C10 (`budget-grown-unasked`) |
 | `shapes[].scope`, `states[].scope`, `lifecycle.stages.*.scp` | the `SCP` ids the chosen shape, each state and each stage `in` serve (`out-of-scope-item`) |
 | `states[]` | C8: `name`, `meaning`, `mover`, `settled_by`. Not `brief` → C8 asked, or `parked` with C8 parked |

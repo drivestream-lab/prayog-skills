@@ -7,6 +7,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — lanes read `.prayog/programme.json` (#240)
+
+- The PM lane's service repos (outline budget C10 and `shapes[].repos`, map-impact coverage), the frontier's
+  meta repo, service repos and integration branch, `role_branch`, `ground-prd`'s `programme_repos` and
+  `sync-board`'s board come from the meta repo's `.prayog/programme.json` (planned and live repos; archived and
+  external take no work). The read scopes add it beside the catalogue, which keeps the APIs.
+- The ux lane switch is the contract governance key `ux_lane` (delivery file); the condition
+  `catalog.services_gt_1` is `programme.services_gt_1`: `lock_schema` 3.
+- `prayog required-checks --meta DIR` and `prayog ids --meta DIR` read the delivery file and programme.json
+  (`--governance` and `--branch` are gone: the branch names are programme.json's).
+- The renderer refuses a stack skill the pin does not carry; community skills are opted into per stack in the
+  delivery file (`docs/community-skills.md`).
+- `tools/prove_setup_files.py`: no script, skill or doc reads a setup configuration file.
+
 ### Added — the setup renderer (#238)
 
 - `prayog render-setup --facts F --meta M --repo R` (`prayog/setup/`): the setup facts, the delivery file and the

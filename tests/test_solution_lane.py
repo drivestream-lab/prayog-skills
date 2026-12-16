@@ -49,6 +49,9 @@ class Lane(unittest.TestCase):
         (self.meta / ".prayog" / "service-catalog-tst.yaml").write_text(
             "services:\n  tst-api: {type: service, providesApis: [tst-items-api]}\n"
             "  tst-web: {type: service, consumesApis: [tst-items-api]}\n  tst-billing: {type: service, consumesApis: [tst-items-api]}\n")
+        (self.meta / ".prayog" / "programme.json").write_text(json.dumps({"repos": {
+            n: {"role": "meta" if n == "tst-meta" else "service", "status": "live"}
+            for n in ("tst-meta", "tst-api", "tst-web", "tst-billing")}}))
         self.impact_rows = [
             {"repo": "tst-api", "verdict": "in", "why": "REQ-03", "link": "event", "evidence": [
                 {"source": "workspace", "at": f"tst-api@{api}", "path": "src/items.py", "line": 1,

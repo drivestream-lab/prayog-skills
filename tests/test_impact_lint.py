@@ -100,11 +100,14 @@ class ImpactLint(unittest.TestCase):
 
     def test_every_catalog_repo_has_a_row_and_a_link(self):
         (self.meta / ".prayog").mkdir()
-        (self.meta / ".prayog" / "service-catalog-tst.yaml").write_text(
-            "services:\n  tst-meta: {type: meta}\n  tst-api: {type: service}\n  tst-billing: {type: service}\n")
+        (self.meta / ".prayog" / "programme.json").write_text(json.dumps({"repos": {
+            "tst-meta": {"role": "meta", "status": "live"}, "tst-api": {"role": "service", "status": "live"},
+            "tst-billing": {"role": "service", "status": "live"}, "tst-old": {"role": "service", "status": "archived"}}}))
         row = self.api_in()
         del row["link"]
+        errs = impact_lint.lint(self.write([row]))
         self.assertEqual(sorted(set(self.codes(self.write([row])))), ["missing-link", "unmapped-repo"])
+        self.assertEqual([e.split(":")[1].split()[0] for e in errs if e.startswith("unmapped-repo")], ["tst-billing"])
 
     def test_an_unreadable_repo_is_a_called_out_maybe(self):
         legacy = {"repo": "tst-legacy", "verdict": "out", "why": "catalog", "access": "catalog-only"}

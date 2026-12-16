@@ -131,6 +131,15 @@ def test_an_invalid_delivery_key_or_an_unknown_team_is_refused() -> None:
     refused("team 'pe-team' is not in the setup facts", {**FACTS, "teams": ["pm-team", "backend-devs"]})
 
 
+def test_a_stack_skill_the_pin_does_not_carry_is_refused() -> None:
+    with tempfile.TemporaryDirectory() as d:
+        meta = Path(d)
+        shutil.copytree(EXAMPLES / ".prayog", meta / ".prayog")
+        f = meta / ".prayog" / "delivery-example-org.yaml"
+        f.write_text(f.read_text().replace("skills: [test-driven-development]", "skills: [test-driven-developmnt]"))
+        refused("'test-driven-developmnt' is not a community skill this pin carries", meta=meta)
+
+
 def test_an_external_repo_is_not_set_up() -> None:
     facts = copy.deepcopy(FACTS)
     facts["repos"]["example-api"]["status"] = "external"

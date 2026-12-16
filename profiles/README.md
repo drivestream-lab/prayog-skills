@@ -1,8 +1,8 @@
 # Harness profiles
 
 One profile per stack: the repo's layout and the skills it mounts. **Identity equality:** the filename stem,
-the YAML `profile:` field, the setup's harness profile name and `.harness-pin.yaml` `profile:` /
-`agent_skills.profile` are the **same** `stack_key` (no aliases).
+the YAML `profile:` field and the repo's `stack` in the setup facts are the **same** name (no aliases); a stack
+with no profile mounts `generic.yaml`.
 
 `skills:` lists every skill the repo mounts — lane skills and forge skills alike. Each skill's lane is the
 contract's (`steps.<skill>.lane`); the setup mounts `skills/<name>/` (or `skills/forge/<name>/`)
@@ -26,6 +26,6 @@ to `.harness/profile.yaml`.
 App profiles mount `/ground-prd` (spec lane) before `/write-spec`, never meta. Every profile mounts `/review-learnings`
 and the forge skills; app profiles also mount the enabler
 `/setup-required-checks`. Curated community skills are not on profile lists: a programme mounts them through
-the setup's `community_skills` (`docs/community-skills.md`).
+the delivery file's `stacks.<stack>.skills` (`docs/community-skills.md`).
 
 Domain or team names (e.g. `data-platform-devs`) are **not** profile names.

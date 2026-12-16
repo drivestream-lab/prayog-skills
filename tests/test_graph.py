@@ -53,7 +53,7 @@ class Fork(unittest.TestCase):
 
 class Grammar(unittest.TestCase):
     BLOCKS = ["step", "review", "gate", "parallel", "loop", "fork", "stop"]
-    CONDS = {"lanes.ux.enabled": "", "catalog.services_gt_1": ""}
+    CONDS = {"lanes.ux.enabled": "", "programme.services_gt_1": ""}
     SRCS = {"impact.in": {}, "solution.contracts": {}}
 
     def errs(self, g):

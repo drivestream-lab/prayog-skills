@@ -73,7 +73,7 @@ kinds:
               - block: gate
                 id: ux
           - lane: solution
-            when: catalog.services_gt_1
+            when: programme.services_gt_1
             body:
               - block: review
                 skill: map-impact
@@ -150,17 +150,17 @@ kinds:
         role: tech-lead
         produces: [plan, plan-questions]
         covers: per-repo
-        when: catalog.services_gt_1
+        when: programme.services_gt_1
         next: review-plan
       - block: review
         skill: review-plan
         role: tech-lead
         produces: [plan-review]
-        when: catalog.services_gt_1
+        when: programme.services_gt_1
         next: plan
       - block: gate
         id: plan
-        when: catalog.services_gt_1
+        when: programme.services_gt_1
         next: build
       - block: parallel
         id: build

@@ -1,6 +1,6 @@
 {
   "contract": "sdd-delivery/v3",
-  "lock_schema": 2,
+  "lock_schema": 3,
   "manifest_schema": 1,
   "bindings": {
     "github": {
@@ -3944,6 +3944,14 @@
       ],
       "default": false
     },
+    "ux_lane": {
+      "scope": "programme",
+      "values": [
+        true,
+        false
+      ],
+      "default": false
+    },
     "kind_flows": {
       "scope": "programme",
       "shape": "kind: {flow, integrate_decider}",
@@ -4738,7 +4746,7 @@
           },
           {
             "lane": "solution",
-            "when": "catalog.services_gt_1",
+            "when": "programme.services_gt_1",
             "body": [
               {
                 "block": "review",
@@ -4880,7 +4888,7 @@
           "plan-questions"
         ],
         "covers": "per-repo",
-        "when": "catalog.services_gt_1",
+        "when": "programme.services_gt_1",
         "next": "review-plan"
       },
       {
@@ -4890,13 +4898,13 @@
         "produces": [
           "plan-review"
         ],
-        "when": "catalog.services_gt_1",
+        "when": "programme.services_gt_1",
         "next": "plan"
       },
       {
         "block": "gate",
         "id": "plan",
-        "when": "catalog.services_gt_1",
+        "when": "programme.services_gt_1",
         "next": "build"
       },
       {
@@ -5737,9 +5745,9 @@
     "stop"
   ],
   "conditions": {
-    "lanes.ux.enabled": "governance enables the ux lane (its skills installed)",
+    "lanes.ux.enabled": "the delivery file enables the ux lane (ux_lane set to true)",
     "prd.user_visible": "the signed PRD has user-visible requirements",
-    "catalog.services_gt_1": "the catalog lists more than one service repo",
+    "programme.services_gt_1": "the programme has more than one planned or live service repo (.prayog/programme.json)",
     "solution.has_contracts": "the signed solution names at least one contract"
   },
   "sources": {

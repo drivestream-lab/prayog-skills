@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import sys
@@ -20,14 +21,8 @@ import prove_community  # noqa: E402
 from prayog.commands import required_checks
 
 LOCK = required_checks.load_lock()
-GOVERNANCE = {
-    "repos": {
-        "shop-api": {
-            "stack": "python-backend",
-            "required_checks": {"integration": ["tests", "security-scan"], "release": ["tests"]},
-        }
-    }
-}
+DELIVERY = {"repos": {"shop-api": {"required_checks": {"integration": ["tests", "security-scan"], "release": ["tests"]}}}}
+PROGRAMME = {"repos": {"shop-meta": {"role": "meta"}, "shop-api": {"role": "service"}}}
 GOOD = """
 name: ci
 on:
@@ -44,13 +39,13 @@ jobs:
 """
 
 
-def run(files: dict[str, str], governance: dict | None = None, repo: str = "shop-api",
-        overrides: dict | None = None) -> dict:
+def run(files: dict[str, str], delivery: dict | None = None, repo: str = "shop-api",
+        branches: dict | None = None) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         for name, body in files.items():
             (Path(tmp) / name).write_text(textwrap.dedent(body), encoding="utf-8")
         jobs = required_checks.load_workflows(Path(tmp))
-    return required_checks.check(governance or GOVERNANCE, repo, jobs, LOCK, overrides or {})
+    return required_checks.check({**PROGRAMME, "branches": branches or {}}, delivery or DELIVERY, repo, jobs, LOCK)
 
 
 def codes(result: dict) -> set[str]:
@@ -79,7 +74,7 @@ class RequiredChecksTest(unittest.TestCase):
     def test_branch_override(self) -> None:
         body = GOOD.replace("[develop, main, 'feature/**']", "[dev, main]")
         self.assertEqual(codes(run({"ci.yml": body})), {"not-on-branch"})
-        self.assertEqual(run({"ci.yml": body}, overrides={"integration": "dev"})["verdict"], "PASS")
+        self.assertEqual(run({"ci.yml": body}, branches={"integration": "dev"})["verdict"], "PASS")
 
     def test_negated_branch_filter(self) -> None:
         body = GOOD.replace("[develop, main, 'feature/**']", "['**', '!develop']")
@@ -117,13 +112,13 @@ class RequiredChecksTest(unittest.TestCase):
         self.assertEqual(run({"ci.yml": GOOD, "policy.yml": policy})["verdict"], "PASS")
 
     def test_reserved_required(self) -> None:
-        gov = {"repos": {"shop-api": {"required_checks": {"integration": ["policy-gate"]}}}}
-        self.assertEqual(codes(run({"ci.yml": GOOD}, governance=gov)), {"reserved-required"})
+        d = {"repos": {"shop-api": {"required_checks": {"integration": ["policy-gate"]}}}}
+        self.assertEqual(codes(run({"ci.yml": GOOD}, delivery=d)), {"reserved-required"})
 
     def test_unknown_repo_and_role(self) -> None:
         self.assertEqual(codes(run({"ci.yml": GOOD}, repo="shop-web")), {"unknown-repo"})
-        gov = {"repos": {"shop-api": {"required_checks": {"staging": ["tests"]}}}}
-        self.assertEqual(codes(run({"ci.yml": GOOD}, governance=gov)), {"unknown-role"})
+        d = {"repos": {"shop-api": {"required_checks": {"staging": ["tests"]}}}}
+        self.assertEqual(codes(run({"ci.yml": GOOD}, delivery=d)), {"unknown-role"})
 
     def test_duplicate_check(self) -> None:
         other = "on: pull_request\njobs:\n  quick:\n    name: tests\n    runs-on: ubuntu-latest\n    steps: [{run: exit 0}]\n"
@@ -148,20 +143,26 @@ class RequiredChecksTest(unittest.TestCase):
             wf = Path(tmp) / "wf"
             wf.mkdir()
             (wf / "ci.yml").write_text(GOOD, encoding="utf-8")
-            gov = Path(tmp) / "governance.yaml"
-            gov.write_text(yaml.safe_dump(GOVERNANCE), encoding="utf-8")
+            meta = Path(tmp) / "shop-meta"
+            (meta / ".prayog").mkdir(parents=True)
+            (meta / ".prayog" / "delivery-shop.yaml").write_text(yaml.safe_dump(DELIVERY), encoding="utf-8")
+            (meta / ".prayog" / "programme.json").write_text(json.dumps(PROGRAMME), encoding="utf-8")
             script = [str(ROOT / "bin" / "prayog"), "required-checks"]
-            ok = subprocess.run([sys.executable, *script, "--governance", str(gov), "--repo", "shop-api",
+            ok = subprocess.run([sys.executable, *script, "--meta", str(meta), "--repo", "shop-api",
                                  "--workflows", str(wf)], capture_output=True, text=True)
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
             self.assertIn("next:", ok.stdout)
-            bad = subprocess.run([sys.executable, *script, "--governance", str(gov), "--repo", "nope",
+            bad = subprocess.run([sys.executable, *script, "--meta", str(meta), "--repo", "nope",
                                   "--workflows", str(wf)], capture_output=True, text=True)
             self.assertEqual(bad.returncode, 1)
             self.assertIn("fix:", bad.stdout)
-            usage = subprocess.run([sys.executable, *script, "--governance", str(gov), "--repo", "shop-api",
+            usage = subprocess.run([sys.executable, *script, "--meta", str(meta), "--repo", "shop-api",
                                     "--workflows", str(Path(tmp) / "absent")], capture_output=True, text=True)
             self.assertEqual(usage.returncode, 2)
+            no_facts = subprocess.run([sys.executable, *script, "--meta", str(wf), "--repo", "shop-api",
+                                       "--workflows", str(wf)], capture_output=True, text=True)
+            self.assertEqual(no_facts.returncode, 2)
+            self.assertIn("programme.json", no_facts.stderr)
 
 
 class SetupRequiredChecksSkillTest(unittest.TestCase):

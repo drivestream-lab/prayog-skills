@@ -1,5 +1,5 @@
 {
-"lock_schema": 2,
+"lock_schema": 3,
 "paths": [
 "agents",
 "agents.fields",
@@ -637,9 +637,9 @@
 "code_access.sources[]=github-search",
 "code_access.sources[]=workspace",
 "conditions",
-"conditions.catalog.services_gt_1",
 "conditions.lanes.ux.enabled",
 "conditions.prd.user_visible",
+"conditions.programme.services_gt_1",
 "conditions.solution.has_contracts",
 "contract",
 "deciders",
@@ -1217,6 +1217,10 @@
 "governance.task_gate.default",
 "governance.task_gate.scope",
 "governance.task_gate.values",
+"governance.ux_lane",
+"governance.ux_lane.default",
+"governance.ux_lane.scope",
+"governance.ux_lane.values",
 "governance.verifiers",
 "governance.verifiers.default",
 "governance.verifiers.scope",

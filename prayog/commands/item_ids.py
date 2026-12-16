@@ -3,9 +3,9 @@
 
 Usage: prayog ids propose --kind KIND [--repo NAME] [--issue N]
                            [--existing ID ...] [--existing-text FILE|-]
-                           [--policy DIR | --governance FILE] [--json]
+                           [--policy DIR | --meta DIR] [--json]
        prayog ids check ID --kind KIND [--repo NAME] [--issue N]
-                           [--policy DIR | --governance FILE] [--json]
+                           [--policy DIR | --meta DIR] [--json]
 
   --kind KIND          the item's kind (a contract kind)
   --repo NAME          the repo that holds the intake issue ({repo} is its code;
@@ -28,11 +28,12 @@ Usage: prayog ids propose --kind KIND [--repo NAME] [--issue N]
   --policy DIR         a repo whose .github/prayog/policy.json (contract
                        policy_json.path) holds item_ids, programme_code and
                        repo_codes, as the setup writes them (default: .)
-  --governance FILE    read them from the programme's governance file instead
-                       (item_ids, programme_code, repos.<name>.code)
+  --meta DIR           read them from the meta repo's delivery file instead
+                       (item_ids, programme_code, repos.<name>.code) and the
+                       repo names from its .prayog/programme.json
   --json               print {verdict, id, kind, format, example, findings}
 
-The formats are the contract's item_id.formats with governance item_ids over
+The formats are the contract's item_id.formats with the delivery file's item_ids over
 them; a kind with no format of its own takes '*'. Placeholders: {prog}
 programme_code, {repo} repos.<repo>.code, {issue} the intake issue number,
 {nnn} the next free number of the kind (zero-padded to the count of n),
@@ -44,7 +45,7 @@ recommended option). check refuses an id outside its kind's format, naming
 the format and an example; {repo} must be the intake repo's code and, with
 --issue, {issue} the intake issue (a BUG-WEB-48 is refused in the api repo, a
 BUG-API-31 for issue 48). With no formats written (no policy.json item_ids,
-no --governance) only the outer rule applies.
+no --meta) only the outer rule applies.
 
 Exit 0 on a proposal or a valid id, 1 on a refusal, 2 on a usage error.
 """
@@ -60,10 +61,12 @@ from pathlib import Path
 from prayog import manifest as pm
 
 
-def from_governance(path: Path) -> dict:
-    """item_ids (merged over the contract formats), programme_code and repo_codes from a governance file."""
+def from_meta(meta: Path) -> dict:
+    """item_ids (merged over the contract formats), programme_code and repo_codes from the meta repo's delivery
+    file; the repo names from its programme.json."""
     from prayog import yamlread as miniyaml
-    raw = miniyaml.load_file(path) or {}
+    files = sorted((meta / ".prayog").glob("delivery-*.yaml"))
+    raw = (miniyaml.load_file(files[0]) or {}) if files else {}
     ids = {"item_ids": pm.id_formats({"item_ids": raw.get("item_ids") or {}})}
     if raw.get("programme_code"):
         ids["programme_code"] = str(raw["programme_code"])
@@ -71,7 +74,8 @@ def from_governance(path: Path) -> dict:
              if isinstance(r, dict) and r.get("code")}
     if codes:
         ids["repo_codes"] = codes
-    ids["repo_names"] = list(raw.get("repos") or {})  # the programme slug a missing code is recommended from
+    # the programme slug a missing code is recommended from
+    ids["repo_names"] = list(pm.programme(meta).get("repos") or raw.get("repos") or {})
     return ids
 
 
@@ -107,14 +111,14 @@ def main(argv: list[str]) -> int:
                                         "common prefix of the programme's repo names)")
     src = ap.add_mutually_exclusive_group()
     src.add_argument("--policy", default=".")
-    src.add_argument("--governance")
+    src.add_argument("--meta")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv[1:])
     if a.kind not in pm.contract()["kinds"]:
         ap.error(f"--kind {a.kind!r} is not a contract kind (one of: {', '.join(pm.contract()['kinds'])})")
     if (a.action == "check") != bool(a.id):
         ap.error("check takes the id to check; propose takes none")
-    ids = from_governance(Path(a.governance)) if a.governance else pm.id_policy(Path(a.policy))
+    ids = from_meta(Path(a.meta)) if a.meta else pm.id_policy(Path(a.policy))
     repo = a.repo or origin_name(Path(a.policy))
     fmt, example = pm.id_format(a.kind, ids), pm.item_id_example(a.kind, ids, repo, a.issue)
     out = {"kind": a.kind, "format": fmt, "example": example, "id": a.id, "findings": []}

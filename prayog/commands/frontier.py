@@ -64,42 +64,42 @@ def _why(messages: list[str], cmd: str = "") -> str:
 
 
 class Programme:
-    """The repos side by side: the meta repo (has .prayog/harness-*.yaml or docs/prd) and the service repos."""
+    """The repos side by side: the meta repo (holds .prayog/programme.json, else is named *-meta) and the service
+    repos."""
 
     def __init__(self, repo: Path):
         self.repo = repo.resolve()
         root = self.repo.parent
         sibs = [d for d in sorted(root.iterdir()) if (d / ".git").exists() and d.name != "prayog-skills"]
-        self.meta = next((d for d in sibs if list((d / ".prayog").glob("harness-*.yaml"))), None) or \
+        self.meta = next((d for d in sibs if (d / pm.PROGRAMME_JSON).is_file()), None) or \
             next((d for d in sibs if d.name.endswith("-meta")), None)
         self.services = [d for d in sibs if d != self.meta]
+        self.facts = pm.programme(self.meta)
         self._trees: dict[tuple[str, str], set[str]] = {}
 
     def role(self, repo: Path) -> str:
         return "meta" if repo == self.meta else "service"
 
-    def config(self, prefix: str) -> dict:
-        """.prayog/<prefix>-*.yaml in the meta repo ({} without the file; an unreadable file is an error, never
-        an empty config — that would make the frontier skip what the config switches on)."""
-        files = sorted((self.meta / ".prayog").glob(f"{prefix}-*.yaml")) if self.meta else []
+    def delivery(self) -> dict:
+        """The meta repo's delivery file ({} without one; an unreadable file is an error, never an empty file —
+        that would make the frontier skip what the file switches on)."""
+        files = sorted((self.meta / ".prayog").glob("delivery-*.yaml")) if self.meta else []
         if not files:
             return {}
         from prayog import yamlread as miniyaml
         return miniyaml.load_file(files[0]) or {}
 
     def service_names(self) -> list[str]:
-        cat = (self.config("service-catalog").get("services") or {})
-        named = [n for n, s in cat.items() if isinstance(s, dict) and s.get("type", "service") != "meta"
-                 and (s.get("stack") or "") != "meta-pm" and (self.meta is None or n != self.meta.name)]
-        return named or [d.name for d in self.services]
+        """The programme's service repos (programme.json), else the checkouts beside the meta repo."""
+        return sorted(pm.service_repos(self.meta)) if self.facts else [d.name for d in self.services]
 
     def by_name(self, name: str) -> Path | None:
         d = self.repo.parent / name.split("/")[-1]
         return d if (d / ".git").exists() else None
 
     def integration(self, repo: Path) -> str:
-        """The programme's integration branch (governance policy.integration_branch), else the contract's."""
-        named = str((self.config("governance").get("policy") or {}).get("integration_branch") or "")
+        """The programme's integration branch (programme.json branches), else the contract's."""
+        named = str((self.facts.get("branches") or {}).get("integration") or "")
         for ref in ([f"origin/{named}", named] if named else []):
             if _git(repo, "rev-parse", "--verify", "-q", ref):
                 return ref
@@ -197,9 +197,8 @@ class Frontier:
         if not name:
             return True
         if name == "lanes.ux.enabled":
-            lanes = self.p.config("governance").get("lanes") or {}
-            return bool((lanes.get("ux") or {}).get("enabled"))
-        if name == "catalog.services_gt_1":
+            return bool(self.p.delivery().get("ux_lane", pm.contract()["governance"]["ux_lane"]["default"]))
+        if name == "programme.services_gt_1":
             return len(self.p.service_names()) > 1
         if name == "solution.has_contracts":
             return bool(self.instances("solution.contracts"))

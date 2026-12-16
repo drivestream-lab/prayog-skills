@@ -26,7 +26,7 @@ Findings:
                                         not settle (C8), unless C8 is parked
                            scope        a lifecycle stage marked in or out (C9)
                            budget       the PM sets repos and waves (C10), unless the
-                                        service catalogue names one repo (settled_by:
+                                        programme has one service repo (settled_by:
                                         catalogue; the budget is then 1 repo, 1 wave)
                            scope-change the PM decides how the scope meets the budget
                                         (C12), unless the brief names every in, out and
@@ -84,9 +84,9 @@ ALIASES = {"job": "problem", "actors": "users", "non-goals": "out-of-scope"}
 CHECKS = pm.check_rows("C")
 THRESHOLD_CHECK = {"success": "C7", "kill": "C6", "guardrail": "C7"}
 BRIEF = "brief"  # settled_by: the brief says it (quoted in the prose), so nobody had to be asked
-CATALOGUE = "catalogue"  # budget.settled_by: the service catalogue names one repo, so the budget is 1 and 1
+CATALOGUE = "catalogue"  # budget.settled_by: the programme has one service repo, so the budget is 1 and 1
 READ_SCOPE = ["brief", "brief:*", "docs/prd/*.md", "docs/prd/*/*.md",
-              ".prayog/service-catalog*.yaml",
+              ".prayog/service-catalog*.yaml", ".prayog/programme.json",
               "docs/readiness/{own}/questions.md"]   # a reshape carries this item's readiness answers
 EMPTY = {"", "-", "—", "tbd", "pending", "none", "n/a"}
 
@@ -311,11 +311,11 @@ def lint(path: Path) -> list[str]:
                                                for k in ("repos", "waves")):
         errs.append("missing-budget: budget names repos and waves (each at least 1), the PM's answer (C10)")
     elif budget.get("settled_by") == CATALOGUE:
-        # one service repo in the catalogue: one repo and one wave is the only budget, so nobody is asked
-        svcs = pm.catalog_services(path.resolve().parents[2])
+        # one service repo in the programme: one repo and one wave is the only budget, so nobody is asked
+        svcs = pm.service_repos(path.resolve().parents[2])
         if len(svcs) != 1 or (budget["repos"], budget["waves"]) != (1, 1):
-            errs.append(f"unasked-owner-decision: budget is settled by the catalogue only when the catalogue "
-                        f"names one service repo and the budget is 1 repo and 1 wave (catalogue: "
+            errs.append(f"unasked-owner-decision: budget is settled by the catalogue only when the programme "
+                        f"has one service repo (.prayog/programme.json) and the budget is 1 repo and 1 wave (repos: "
                         f"{sorted(svcs) or 'none'}; budget {budget['repos']} repos, {budget['waves']} waves); "
                         f"otherwise the PM sets it (C10)")
     else:

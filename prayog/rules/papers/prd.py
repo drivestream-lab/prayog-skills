@@ -132,7 +132,7 @@ SECTIONS = ["summary", "intent", "job", "why-now", "success-measure", "actors", 
 CHECKS = pm.check_rows("C")
 READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/*.md",
               "docs/prd/{own}/*.md", "docs/prd/*/*.md", "docs/readiness/{own}/*",
-              ".prayog/service-catalog*.yaml",
+              ".prayog/service-catalog*.yaml", ".prayog/programme.json",
               # revise-live folds answers raised in the service repos (clones beside meta)
               "../*/docs/grounding/{own}/questions.md", "../*/docs/grounding/{own}/report.md",
               "../*/docs/spec/{own}/questions.md", "../*/docs/spec/{own}/review.md"]

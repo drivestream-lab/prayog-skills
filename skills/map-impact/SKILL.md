@@ -2,7 +2,7 @@
 name: map-impact
 description: >-
   Decide which of a programme's repos a signed PRD changes, and why, from the
-  code itself: every catalog repo is in, maybe or out; in and maybe cite the
+  code itself: every programme repo is in, maybe or out; in and maybe cite the
   line that links it to the change, out records what was searched, maybes
   become questions. Writes docs/impact/{id}.md in the meta repo. One skill for
   a person and an agent.
@@ -25,7 +25,7 @@ repos and the links that carry the change.
 | Upstream (contract `steps.map-impact.consumes`) | Mandatory | Read from |
 |---|---|---|
 | the PRD (`docs/prd/{id}.md`) | yes — without it there is nothing to trace | the meta repo's integration branch |
-| the service catalog (`.prayog/service-catalog-*.yaml`) | context | the meta repo |
+| the programme's repos (`.prayog/programme.json`) and the service catalog (`.prayog/service-catalog-*.yaml`) | context | the meta repo |
 | the code of every service repo | yes — one code-access source at least | see § Code access |
 
 Record each upstream in `sources` and anything not as it should be in
@@ -117,7 +117,7 @@ this run produced, then what `prayog check map-impact` printed, verbatim
 |---|---|
 | sources | a missing PRD; a source status git does not show; a non-signed source with no callout |
 | code access | no code-access source (`no-code-access`) |
-| coverage | a catalog repo with no row (`unmapped-repo`) |
+| coverage | a programme service repo with no row (`unmapped-repo`) |
 | evidence | an in or maybe row with no use site, one that does not read back, or one in harness files |
 | links | an in or maybe row with no link type (`missing-link`) |
 | outs | an out with no searches, or one a search contradicts |
@@ -147,7 +147,7 @@ Write these fields in the frontmatter of both files. `contract-version` is 3.
 ## NON-NEGOTIABLE
 
 1. Write only `docs/impact/`. Name repos and links; design nothing.
-2. Every service repo in the catalog has a row.
+2. Every service repo of the programme (`.prayog/programme.json`) has a row.
 3. In and maybe cite a use site that reads back; out records its searches.
 4. A maybe is asked, never settled here.
 5. What was not as it should be is said in `callouts`, never left out.

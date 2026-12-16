@@ -13,6 +13,7 @@ from prayog.manifest._repo import *  # noqa: F401,F403
 from prayog.manifest._forge import *  # noqa: F401,F403
 from prayog.manifest._checks import *  # noqa: F401,F403
 from prayog.manifest._loops import *  # noqa: F401,F403
+from prayog.manifest._programme import *  # noqa: F401,F403
 from prayog.manifest._judge import *  # noqa: F401,F403
 from prayog.manifest._grounding import *  # noqa: F401,F403
 from prayog.manifest._send_back import *  # noqa: F401,F403

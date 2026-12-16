@@ -11,7 +11,7 @@ workflow: workflow.yaml
 # refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
 # interface (the rendered manifest), under the same rule; a programme cannot
 # mix repos whose pins differ in it.
-lock_schema: 2
+lock_schema: 3
 manifest_schema: 1
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
@@ -125,12 +125,12 @@ blocks:
 
 # Graph v2: the conditions a kind graph may use in `when:` and the
 # instance sources a `parallel` may name in `from:`. Fixed vocabularies: each is
-# computed by the engine from files (catalog, governance, artifacts, answered
+# computed by the engine from files (programme.json, the delivery file, artifacts, answered
 # questions); a graph that names anything else is refused when the lock is built.
 conditions:
-  lanes.ux.enabled: governance enables the ux lane (its skills installed)
+  lanes.ux.enabled: the delivery file enables the ux lane (ux_lane set to true)
   prd.user_visible: the signed PRD has user-visible requirements
-  catalog.services_gt_1: the catalog lists more than one service repo
+  programme.services_gt_1: the programme has more than one planned or live service repo (.prayog/programme.json)
   solution.has_contracts: the signed solution names at least one contract
 sources:
   solution.contracts: {artifact: solution, field: contracts, key: id}
@@ -999,6 +999,8 @@ governance:
   # a gate's decider may sign papers they authored (a one-person team: the owner who reviewed and edited the paper
   # also signs its gate) — off by default; when used, the attestation says so (self-signed: true)
   gate_self_sign:     { scope: programme, values: [true, false], default: false }
+  # the ux lane runs for user-visible work (condition lanes.ux.enabled) — off by default
+  ux_lane:            { scope: programme, values: [true, false], default: false }
   kind_flows:         { scope: programme, shape: 'kind: {flow, integrate_decider}', default: kind_flows }
   agents:             { scope: programme, shape: '[{login, type, model}]', default: [] }
   # item ids (item_id): per-kind formats merged over item_id.formats; each

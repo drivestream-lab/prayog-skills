@@ -180,6 +180,18 @@ def _profile_skills(name: str) -> list[str]:
     return [str(s) for s in (yamlread.load_file(ROOT / "profiles" / f"{name}.yaml") or {}).get("skills") or []]
 
 
+def community_skills(stack: str, wanted: list[str]) -> list[str]:
+    """The delivery file's extra skills for a stack, each a curated community skill this pin carries (active)."""
+    from prayog import yamlread
+    reg = yamlread.load_file(ROOT / "skills" / "community" / "registry.yaml") or {}
+    carried = sorted(s["name"] for s in reg.get("skills") or [] if s.get("status") == "active")
+    for name in wanted:
+        if name not in carried:
+            raise DeliveryError(f"delivery.stacks.{stack}.skills", f"{name!r} is not a community skill this pin carries",
+                                f"use one of: {', '.join(carried)} (docs/community-skills.md)")
+    return list(wanted)
+
+
 def labels(lock: dict[str, Any], profile: str) -> list[dict[str, str]]:
     """The contract's labels for the repo's profile (`app`: any profile but meta-pm)."""
     out = []
@@ -234,7 +246,7 @@ def manifest(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]:
         "folders": list(layout.get("folders") or []),
         "empty_files": list(layout.get("files") or []),
         "skills": {"profile": profile, "skills": _profile_skills(profile),
-                   "extra": list(p.delivery.stacks.get(r["stack"]) or [])},
+                   "extra": community_skills(r["stack"], list(p.delivery.stacks.get(r["stack"]) or []))},
         "protected_branches": [
             {"role": role, "branch": branch,
              "required_checks": [c for rule in rs["rules"] if rule["type"] == "required_status_checks"

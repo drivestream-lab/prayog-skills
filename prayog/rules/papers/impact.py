@@ -116,9 +116,9 @@ def lint(path: Path) -> list[str]:
     if not isinstance(rows, list) or not rows:
         return errs + ["bad-manifest: repos is a non-empty list of rows"]
     meta = path.resolve().parents[2]
-    for name in sorted(pm.catalog_services(meta) - {str(r.get("repo")).split("/")[-1] for r in rows
+    for name in sorted(pm.service_repos(meta) - {str(r.get("repo")).split("/")[-1] for r in rows
                                                   if isinstance(r, dict)}):
-        errs.append(f"unmapped-repo: {name} is a service repo in the catalog with no row — every repo is in, "
+        errs.append(f"unmapped-repo: {name} is a service repo of the programme with no row — every repo is in, "
                     f"maybe or out")
     links = set(code_access().get("link_types") or {})
     called = " ".join(str(c.get("what", "")) for c in m.get("callouts") or [] if isinstance(c, dict))

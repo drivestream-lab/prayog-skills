@@ -1,27 +1,26 @@
 #!/usr/bin/env python3
-"""Check that a repo's CI reports every check name its governance requires.
+"""Check that a repo's CI reports every check name the delivery file requires of it.
 
-Usage: prayog required-checks --governance FILE --repo NAME [--workflows DIR]
-                          [--branch ROLE=BRANCH ...] [--json]
+Usage: prayog required-checks --meta DIR --repo NAME [--workflows DIR] [--json]
 
-  --governance FILE  the programme's governance file (launchpad GovernanceConfig);
-                     reads repos.<NAME>.required_checks = {branch-role: [check-name]}
+  --meta DIR         the meta repo: its delivery file's
+                     repos.<NAME>.required_checks = {branch-role: [check-name]},
+                     and its .prayog/programme.json (the programme's repos and
+                     branch names; a role it does not name takes the contract's)
   --repo NAME        the repository name without the owner
   --workflows DIR    the repo's workflow folder (default: .github/workflows)
-  --branch ROLE=BR   the branch a role binds to when the programme renamed it
-                     (default: the contract's branches.roles.<role>.default)
   --json             print {verdict, repo, findings, warnings, checks} as JSON
 
-The governance file names the checks; the ruleset (written by launchpad from
-the contract's rulesets plus governance required_checks) makes them required.
+The delivery file names the checks; the ruleset (rendered by the setup renderer
+from the contract's rulesets plus those checks) makes them required.
 This script only proves the repo's own workflows report those names on a pull
 request into each role's branch, and that no workflow can make a required
 check pass without running it or impersonate a check the contract owns.
 
 Refusals (exit 1), each with its fix:
-  unknown-repo          the repo has no governance entry
+  unknown-repo          the programme has no such repo
   unknown-role          required_checks names a role the contract has no branch for
-  reserved-required     governance requires a check the contract already owns
+  reserved-required     the delivery file requires a check the contract already owns
   reserved-name         a workflow job reports a check name the contract owns
                         (the contract's generated workflows are exempt)
   missing-check         no pull_request job reports the name
@@ -159,8 +158,7 @@ def runs_on_pr_into(job: dict, branch: str) -> bool:
     return spec is not None and branch_matches(spec if isinstance(spec, dict) else {}, branch)
 
 
-def check(governance: dict, repo: str, jobs: list[dict], lock: dict,
-          branch_overrides: dict[str, str]) -> dict:
+def check(programme: dict, delivery: dict, repo: str, jobs: list[dict], lock: dict) -> dict:
     findings: list[dict] = []
     warnings: list[dict] = []
 
@@ -170,15 +168,15 @@ def check(governance: dict, repo: str, jobs: list[dict], lock: dict,
     def warn(code: str, message: str) -> None:
         warnings.append({"code": code, "message": message})
 
-    entry = ((governance.get("repos") or {}).get(repo))
-    if not isinstance(entry, dict):
-        refuse("unknown-repo", f"governance has no repos.{repo}",
-               "add the repo to the governance file, or pass the repository name without the owner")
+    if repo not in (programme.get("repos") or {}):
+        refuse("unknown-repo", f"the programme has no repo {repo!r} (.prayog/programme.json)",
+               "pass the repository name without the owner, or add the repo through the setup")
         return {"verdict": "FAIL", "repo": repo, "findings": findings, "warnings": warnings, "checks": {}}
 
     roles = (lock.get("branches") or {}).get("roles") or {}
     reserved = reserved_checks(lock)
-    required = entry.get("required_checks") or {}
+    required = (((delivery.get("repos") or {}).get(repo) or {}).get("required_checks")) or {}
+    named = programme.get("branches") or {}
     checks: dict[str, list[str]] = {}
 
     generated = {Path(str(w.get("file") or "")).name for w in (lock["bindings"]["github"].get("workflows") or {}).values()}
@@ -194,13 +192,13 @@ def check(governance: dict, repo: str, jobs: list[dict], lock: dict,
             refuse("unknown-role", f"required_checks.{role}: the contract has no branch role {role!r}",
                    f"use one of: {', '.join(sorted(roles))}")
             continue
-        branch = branch_overrides.get(role) or sample_branch(str(roles[role].get("default") or role))
+        branch = sample_branch(str(named.get(role) or roles[role].get("default") or role))
         for name in names or []:
             name = str(name)
             if name in reserved:
                 refuse("reserved-required",
                        f"required_checks.{role} names {name!r}, which the contract already requires",
-                       "remove it from governance required_checks; the ruleset already requires it")
+                       "remove it from the delivery file's required_checks; the ruleset already requires it")
                 continue
             same = [j for j in jobs if j["name"] == name]
             pr_jobs = [j for j in same if any(e in j["on"] for e in PR_EVENTS)]
@@ -285,30 +283,25 @@ def render(result: dict) -> str:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--governance", required=True)
+    ap.add_argument("--meta", required=True)
     ap.add_argument("--repo", required=True)
     ap.add_argument("--workflows", default=".github/workflows")
-    ap.add_argument("--branch", action="append", default=[])
     ap.add_argument("--json", action="store_true")
     try:
         args = ap.parse_args(argv[1:])
     except SystemExit:
         return 2
-    overrides = {}
-    for item in args.branch:
-        role, sep, branch = item.partition("=")
-        if not sep or not role or not branch:
-            print(f"usage: --branch ROLE=BRANCH (got {item!r})", file=sys.stderr)
-            return 2
-        overrides[role] = branch
-    gov_path, wf = Path(args.governance), Path(args.workflows)
-    if not gov_path.is_file():
-        print(f"governance file not found: {gov_path}", file=sys.stderr)
+    meta, wf = Path(args.meta), Path(args.workflows)
+    sys.path.insert(0, str(ROOT))
+    from prayog import manifest as pm
+    if not (meta / pm.PROGRAMME_JSON).is_file():
+        print(f"no {pm.PROGRAMME_JSON} in {meta}: pass the meta repo (the setup writes the file)", file=sys.stderr)
         return 2
     if not wf.is_dir():
         print(f"workflow folder not found: {wf} (create it, or pass --workflows)", file=sys.stderr)
         return 2
-    governance = yaml.safe_load(gov_path.read_text(encoding="utf-8")) or {}
-    result = check(governance, args.repo, load_workflows(wf), load_lock(), overrides)
+    files = sorted((meta / ".prayog").glob("delivery-*.yaml"))
+    delivery = (yaml.safe_load(files[0].read_text(encoding="utf-8")) or {}) if files else {}
+    result = check(pm.programme(meta), delivery, args.repo, load_workflows(wf), load_lock())
     print(json.dumps(result, indent=2) if args.json else render(result))
     return 0 if result["verdict"] == "PASS" else 1

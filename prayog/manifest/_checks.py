@@ -224,17 +224,12 @@ def FORGE_DERIVED_TARGETS() -> set[str]:
 
 
 def role_branch(role: str, repo: Path | None = None) -> str:
-    """A branch role's name: the programme's (governance policy.<role>_branch in the meta repo beside), else the
+    """A branch role's name: the programme's (.prayog/programme.json branches, in the meta repo beside), else the
     contract's default."""
+    from prayog.manifest._programme import programme, programme_meta
     default = str(pm.contract()["branches"]["roles"][role]["default"])
-    if repo is not None:
-        for d in [repo, *sorted(repo.parent.glob("*-meta"))]:
-            files = sorted((d / ".prayog").glob("governance-*.yaml"))
-            if files:
-                from prayog import yamlread as miniyaml
-                pol = (miniyaml.load_file(files[0]) or {}).get("policy") or {}
-                return str(pol.get(f"{role}_branch") or default)
-    return default
+    named = (programme(programme_meta(repo)).get("branches") or {}) if repo is not None else {}
+    return str(named.get(role) or default)
 
 
 def forge_refs(stage: str, outcome: str, iid: str, kind: str, values: dict | None = None,

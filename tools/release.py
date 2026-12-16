@@ -42,7 +42,7 @@ NOTES_TEMPLATE = """**Pre-release for v3 programmes only (sdd-delivery/v3).** Pa
 
 ### Upgrade (v3 programmes)
 1. Install launchpad {pair}.
-2. Set the prayog-skills ref in `.prayog/harness-<org>.yaml` to `{tag}`.
+2. Set the programme's prayog-skills pin to `{tag}` in the setup.
 3. `launchpad --client <id> apply-harness --meta` (dry run), then `--apply`; land the pin move through the pull request NEXT prints.
 
 Full notes: CHANGELOG.md.

@@ -1,0 +1,19 @@
+{
+  "repos": {
+    "fx-meta": {
+      "role": "meta",
+      "stack": "meta-pm",
+      "status": "live"
+    },
+    "fx-web": {
+      "role": "service",
+      "stack": "web",
+      "status": "live"
+    },
+    "fx-api": {
+      "role": "service",
+      "stack": "web",
+      "status": "live"
+    }
+  }
+}
