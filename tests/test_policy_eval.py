@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import policy_eval as pe  # noqa: E402
+import policy_github as pg  # noqa: E402
 from policy_eval import Facts  # noqa: E402
 
 LOCK = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
@@ -60,7 +61,7 @@ def cfg_for(extra: dict | None = None, repo: dict | None = None, name: str = "sh
 def _teams_read_live(monkeypatch):
     """The policy token is set and reads the fixture teams; tests of a missing or failing token undo it."""
     monkeypatch.setenv("POLICY_TOKEN", "policy-token")
-    monkeypatch.setattr(pe.GitHub, "team_members", lambda self, token, org, team: list(CONFIGS["teams"][team]))
+    monkeypatch.setattr(pg.GitHub, "team_members", lambda self, token, org, team: list(CONFIGS["teams"][team]))
 
 
 def facts(head_ref: str, base_ref: str, **kw) -> Facts:
@@ -428,7 +429,7 @@ def test_audit_push() -> None:
     assert "untrusted" in pe.audit_push(cfg, "feature/INIT-SHOP-012", HEAD, "rel", pr, ok, other)
 
 
-class FakeGitHub(pe.GitHub):
+class FakeGitHub(pg.GitHub):
     """Canned GitHub API: enough for run_evaluate end to end."""
 
     def __init__(self, cfg: dict, labels: list[str]) -> None:
@@ -462,13 +463,13 @@ class FakeGitHub(pe.GitHub):
 def test_a_push_removes_task_verified_in_the_same_job(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
     gh = FakeGitHub(cfg_for(), ["task/verified"])
-    pe.run_evaluate(gh, "pull_request_target", {"action": "synchronize", "pull_request": {"number": 7}}, "run")
+    pg.run_evaluate(gh, "pull_request_target", {"action": "synchronize", "pull_request": {"number": 7}}, "run")
     assert ("DELETE", "/repos/acme/shop-api/issues/7/labels/task/verified", None) in gh.calls
     posted = {b["context"]: b for m, p, b in gh.calls if m == "POST" and "/statuses/" in p}
     assert posted["policy-review"]["state"] == "failure"  # the label went with the push
     assert "NEXT:" in (tmp_path / "summary.md").read_text(encoding="utf-8")
     gh = FakeGitHub(cfg_for(), ["task/verified"])
-    pe.run_evaluate(gh, "pull_request_target", {"action": "labeled", "pull_request": {"number": 7}}, "run")
+    pg.run_evaluate(gh, "pull_request_target", {"action": "labeled", "pull_request": {"number": 7}}, "run")
     assert not any(m == "DELETE" for m, _, _ in gh.calls)
 
 
@@ -627,14 +628,14 @@ def test_the_repair_hint_names_the_gate_and_item() -> None:
 
 
 def test_without_policy_json_next_to_the_evaluator_the_bootstrap_pr_passes(tmp_path, capsys) -> None:
-    gh = pe.GitHub("t", "acme/shop-api", policy_path=str(tmp_path / "policy.json"))
+    gh = pg.GitHub("t", "acme/shop-api", policy_path=str(tmp_path / "policy.json"))
     assert gh.trusted_config() is None
     event = {"pull_request": {"head": {"ref": "harness/HARNESS-SHOP-001"}, "base": {"ref": "main"}}, "repository": {}}
-    assert pe.run_branch_check("branch-name", gh, event) == 0
+    assert pg.run_branch_check("branch-name", gh, event) == 0
     assert pe.BOOTSTRAP in capsys.readouterr().out
 
 
-class _AuditGitHub(pe.GitHub):
+class _AuditGitHub(pg.GitHub):
     """A push to develop that merged PR #7 (harness/HARNESS-SHOP-001), whose base had no policy files."""
 
     def __init__(self, cfg: dict, reviews: list[dict]) -> None:
@@ -676,11 +677,11 @@ def test_the_audit_accepts_the_bootstrap_merge_a_decider_approved(tmp_path, monk
     cfg = cfg_for(name="shop-meta", role="meta")
     signed = [{"user": {"login": u}, "state": "APPROVED", "commit_id": OLD} for u in ("ops", "rel")]
     gh = _AuditGitHub(cfg, signed)
-    pe.run_audit(gh, {"ref": "refs/heads/develop", "after": HEAD}, "ops", "run")
+    pg.run_audit(gh, {"ref": "refs/heads/develop", "after": HEAD}, "ops", "run")
     assert not [c for c in gh.calls if c[0] == "POST" and c[1].endswith("/issues")]
     assert [b for m, p, b in gh.calls if "/statuses/" in p][0]["state"] == "success"
     gh = _AuditGitHub(cfg, [])
-    pe.run_audit(gh, {"ref": "refs/heads/develop", "after": HEAD}, "ops", "run")
+    pg.run_audit(gh, {"ref": "refs/heads/develop", "after": HEAD}, "ops", "run")
     issue = [b for m, p, b in gh.calls if m == "POST" and p.endswith("/issues")][0]
     assert "/sign-gate harness HARNESS-SHOP-001 --repair" in issue["body"] and "{gate}" not in issue["body"]
 
@@ -922,7 +923,7 @@ def test_the_containment_rule_comes_from_policy_json() -> None:
     assert pe.merge_source_verdict(INTEGRATE, "develop", cfg, {FEATURE: (OLD, False)})[0]
 
 
-class _BranchGitHub(pe.GitHub):
+class _BranchGitHub(pg.GitHub):
     """policy-merge-source's reads: the feature branch tip, then the compare API (tip...head)."""
 
     def __init__(self, cfg: dict, compare: str | None) -> None:
@@ -951,7 +952,7 @@ class _BranchGitHub(pe.GitHub):
 def test_merge_source_reads_the_feature_tip_through_the_compare_api(compare, code, text, capsys) -> None:
     event = {"pull_request": {"head": {"ref": INTEGRATE, "sha": HEAD}, "base": {"ref": "develop"}}, "repository": {}}
     gh = _BranchGitHub(cfg_for(), compare)
-    assert pe.run_branch_check("merge-source", gh, event) == code
+    assert pg.run_branch_check("merge-source", gh, event) == code
     assert text in capsys.readouterr().out
 
 
@@ -1157,7 +1158,7 @@ class _LocalConfigGitHub(FakeGitHub):
         super().__init__({}, labels or [])
         self.policy_path = path
 
-    trusted_config = pe.GitHub.trusted_config
+    trusted_config = pg.GitHub.trusted_config
 
 
 def test_policy_json_carries_the_schema_version_the_evaluator_reads() -> None:
@@ -1171,7 +1172,7 @@ def test_an_old_format_policy_json_posts_a_failure_naming_the_fix(tmp_path, monk
     old = {k: v for k, v in cfg_for().items() if k != "schema_version"}
     del old["branches"]["match_order"]  # the shape before the harness bump (KeyError 'match_order' in the walk)
     gh = _LocalConfigGitHub(_write(tmp_path, old))
-    assert pe.run_evaluate(gh, "pull_request_target", {"action": "opened", "pull_request": {"number": 7}}, "run") == 1
+    assert pg.run_evaluate(gh, "pull_request_target", {"action": "opened", "pull_request": {"number": 7}}, "run") == 1
     posted = [b for m, p, b in gh.calls if m == "POST" and p.endswith(f"/statuses/{HEAD}")]
     assert [b["context"] for b in posted] == ["policy-gate"]
     assert posted[0]["state"] == "failure" and len(posted[0]["description"]) <= pe.STATUS_MAX
@@ -1194,9 +1195,9 @@ def test_an_evaluator_exception_still_posts_every_required_status(tmp_path, monk
     def boom(*_a, **_k):
         raise RuntimeError("compare API down")
 
-    monkeypatch.setattr(pe, "evaluate", boom)
+    monkeypatch.setattr(pg, "evaluate", boom)
     gh = FakeGitHub(cfg_for(), [])
-    assert pe.run_evaluate(gh, "pull_request_target", {"action": "opened", "pull_request": {"number": 7}}, "run") == 1
+    assert pg.run_evaluate(gh, "pull_request_target", {"action": "opened", "pull_request": {"number": 7}}, "run") == 1
     posted = {b["context"]: b for m, p, b in gh.calls if m == "POST" and "/statuses/" in p}
     assert set(posted) == set(cfg_for()["role_checks"]["feature"]) & {"policy-review", "policy-gate"}
     why = posted["policy-gate"]["description"]
@@ -1221,14 +1222,14 @@ def test_without_the_policy_token_every_check_fails_closed(tmp_path, monkeypatch
     """No token, no team read: who may sign is unknown, so nothing passes; the fix names the org secret."""
     monkeypatch.delenv("POLICY_TOKEN")
     gh, event = _review_and_gate(tmp_path, monkeypatch)
-    assert pe.run_evaluate(gh, "pull_request_target", event, "run") == 1
+    assert pg.run_evaluate(gh, "pull_request_target", event, "run") == 1
     posted = {b["context"]: b for m, p, b in gh.calls if m == "POST" and "/statuses/" in p}
     assert set(posted) == set(cfg_for()["role_checks"]["feature"]) & {"policy-review", "policy-gate"}
     assert {b["state"] for b in posted.values()} == {"failure"}
     assert all(b["description"].startswith("no POLICY_TOKEN") for b in posted.values())
     assert "NEXT: set the org secret PRAYOG_POLICY_TOKEN" in (tmp_path / "s.md").read_text(encoding="utf-8")
     audit = FakeGitHub(rendered(), [])
-    assert pe.run_audit(audit, {"ref": "refs/heads/develop", "after": HEAD}, "ops", "run") == 1
+    assert pg.run_audit(audit, {"ref": "refs/heads/develop", "after": HEAD}, "ops", "run") == 1
     assert [(b["context"], b["state"]) for m, p, b in audit.calls if "/statuses/" in p] == [("policy-audit", "failure")]
 
 
@@ -1239,9 +1240,9 @@ def test_a_token_that_cannot_read_a_team_fails_closed(tmp_path, monkeypatch) -> 
     def expired(self, token, org, team):
         raise urllib.error.HTTPError(f"/orgs/{org}/teams/{team}/members", 401, "Bad credentials", {}, None)
 
-    monkeypatch.setattr(pe.GitHub, "team_members", expired)
+    monkeypatch.setattr(pg.GitHub, "team_members", expired)
     gh, event = _review_and_gate(tmp_path, monkeypatch)
-    assert pe.run_evaluate(gh, "pull_request_target", event, "run") == 1
+    assert pg.run_evaluate(gh, "pull_request_target", event, "run") == 1
     posted = [b for m, p, b in gh.calls if m == "POST" and "/statuses/" in p]
     assert posted and all(b["state"] == "failure" and "cannot be read (HTTP 401)" in b["description"] for b in posted)
 
@@ -1249,7 +1250,7 @@ def test_a_token_that_cannot_read_a_team_fails_closed(tmp_path, monkeypatch) -> 
 def test_the_audit_posts_a_failure_on_an_old_policy_json(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "s.md"))
     gh = _LocalConfigGitHub(_write(tmp_path, {"generated_by": "the setup"}))
-    assert pe.run_audit(gh, {"ref": "refs/heads/develop", "after": HEAD}, "ops", "run") == 1
+    assert pg.run_audit(gh, {"ref": "refs/heads/develop", "after": HEAD}, "ops", "run") == 1
     posted = [b for m, p, b in gh.calls if m == "POST" and "/statuses/" in p]
     assert [(b["context"], b["state"]) for b in posted] == [("policy-audit", "failure")]
     assert "re-apply the programme setup" in posted[0]["description"]
@@ -1258,7 +1259,7 @@ def test_the_audit_posts_a_failure_on_an_old_policy_json(tmp_path, monkeypatch) 
 def test_a_branch_check_on_an_old_policy_json_refuses_with_the_fix(tmp_path, capsys) -> None:
     gh = _LocalConfigGitHub(_write(tmp_path, {"generated_by": "the setup"}))
     event = {"pull_request": {"number": 7, "head": {"ref": INTEGRATE, "sha": HEAD}, "base": {"ref": "develop"}}}
-    assert pe.run_branch_check("merge-source", gh, event) == 1
+    assert pg.run_branch_check("merge-source", gh, event) == 1
     out = capsys.readouterr().out
     assert "::error title=policy-merge-source::" in out and "re-apply the programme setup" in out
 
@@ -1267,7 +1268,7 @@ def test_a_branch_check_refusal_is_the_checks_description_and_names_the_pr(monke
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "s.md"))
     event = {"pull_request": {"number": 24, "head": {"ref": FEATURE, "sha": HEAD}, "base": {"ref": "develop"}}}
     gh = _BranchGitHub(cfg_for(), "ahead")
-    assert pe.run_branch_check("merge-source", gh, event) == 1
+    assert pg.run_branch_check("merge-source", gh, event) == 1
     out = capsys.readouterr().out
     line = next(ln for ln in out.splitlines() if ln.startswith("::error title=policy-merge-source::"))
     desc = line.split("::", 2)[2]
@@ -1275,13 +1276,13 @@ def test_a_branch_check_refusal_is_the_checks_description_and_names_the_pr(monke
     assert len(desc) <= pe.STATUS_MAX
     assert f"REFUSED: #24 {FEATURE} cannot merge" in out
     assert "policy-merge-source: failure" in (tmp_path / "s.md").read_text(encoding="utf-8")
-    assert pe.run_branch_check("branch-name", gh, event) == 1
+    assert pg.run_branch_check("branch-name", gh, event) == 1
     assert f"::error title=policy-branch-name::#24 {FEATURE} is not a branch develop accepts" in capsys.readouterr().out
 
 
 def test_a_branch_check_pass_names_the_pr_too(capsys) -> None:
     event = {"pull_request": {"number": 25, "head": {"ref": INTEGRATE, "sha": HEAD}, "base": {"ref": "develop"}}}
-    assert pe.run_branch_check("merge-source", _BranchGitHub(cfg_for(), "ahead"), event) == 0
+    assert pg.run_branch_check("merge-source", _BranchGitHub(cfg_for(), "ahead"), event) == 0
     assert f"::notice title=policy-merge-source::#25 {INTEGRATE} → develop" in capsys.readouterr().out
 
 
@@ -1609,3 +1610,14 @@ def test_an_agent_opens_a_pull_request_only_in_a_lane_an_agent_drives() -> None:
     assert "which a person drives" not in delegated.why
     by_person = verdicts(cfg_for(), facts(INTEGRATE, "develop"))["policy-gate"]
     assert "which a person drives" not in by_person.why
+
+
+def test_the_rules_name_no_forge_api() -> None:
+    """policy_eval.py is the rules: no network, no API path; the GitHub adapter (policy_github.py) does all I/O,
+    so another code host is another adapter over the same rules."""
+    import ast
+    src = (ROOT / "scripts" / "policy_eval.py").read_text(encoding="utf-8")
+    imported = {a.name.split(".")[0] for n in ast.walk(ast.parse(src)) if isinstance(n, (ast.Import, ast.ImportFrom))
+                for a in (n.names if isinstance(n, ast.Import) else [ast.alias(n.module or "")])}
+    assert not imported & {"urllib", "http", "socket", "subprocess", "policy_github"}
+    assert "api.github.com" not in src and "/repos/" not in src and "class GitHub" not in src

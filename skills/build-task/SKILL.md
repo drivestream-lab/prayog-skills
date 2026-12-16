@@ -219,7 +219,7 @@ Write these fields in the task record's frontmatter. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | build-task |
-| skill-version | 3.0.0-rc.9 |
+| skill-version | 3.0.0-rc.9.1 |
 | kind | the item's kind |
 | repo | `owner/name` of this service repo |
 | role | software-engineer |

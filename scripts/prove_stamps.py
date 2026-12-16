@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STAMP = re.compile(r"\|\s*skill-version\s*\|\s*([0-9][^\s|]*)\s*\|")
-TAG = re.compile(r"^v3\.0\.0-rc\.(\d+)$")
+TAG = re.compile(r"^v3\.0\.0-rc\.\d+(?:\.\d+)?$")
 
 
 def git(*args: str) -> str:
@@ -27,9 +27,10 @@ def git(*args: str) -> str:
     ).stdout
 
 
-def rc(version: str) -> int:
-    m = re.match(r"^3\.0\.0-rc\.(\d+)$", version)
-    return int(m.group(1)) if m else -1
+def rc(version: str) -> tuple[int, int]:
+    """An rc's order: rc.9 < rc.9.1 < rc.10 (a lane release, rc.N.M, sits between rc.N and rc.N+1)."""
+    m = re.match(r"^3\.0\.0-rc\.(\d+)(?:\.(\d+))?$", version)
+    return (int(m.group(1)), int(m.group(2) or 0)) if m else (-1, -1)
 
 
 def normalise(text: str) -> str:
@@ -66,7 +67,7 @@ def main() -> int:
     try:
         tags = sorted(
             (t for t in git("tag", "--list", "v3.0.0-rc.*").split() if TAG.match(t)),
-            key=lambda t: int(TAG.match(t).group(1)),
+            key=lambda t: rc(t[1:]),
         )
     except (subprocess.CalledProcessError, FileNotFoundError):
         print("SKIP  stamps: no git history")

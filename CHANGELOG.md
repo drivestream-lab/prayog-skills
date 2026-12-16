@@ -7,6 +7,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — prayog-skills owns enforcement (#210)
+
+- **The policy checks live here.** `scripts/policy_eval.py` (the rules) and `scripts/policy_github.py` (the GitHub
+  adapter the workflows run) moved from launchpad with their tests; the setup copies both from the repo's pinned
+  release. The rules name no forge API, so another code host is another adapter. What the checks enforce:
+  [docs/policy-checks.md](docs/policy-checks.md).
+- **Decider teams are read live and fail closed.** `policy.json` (schema 2) names teams, never people
+  (`decider_source: read: live`, `token_secret`). A missing token, or one that cannot read a team, fails every
+  check and names the secret. `attest.py`, `receipt.py` and `task_gate.py` read the same teams through `gh`
+  (`scripts/teams.py`) and refuse when they cannot.
+- **No agent signs through a team.** A bot `agents` does not list never verifies, reviews or signs; a listed agent
+  signs only where `autonomy.sign` lets it, whatever team it sits in.
+- **CODEOWNERS routes reviews only.** The `code-owner` task gate level and `policy.json` `owners` are gone; a
+  `policy.json` still on that level is refused.
+- **The meta repo's `config/` is guarded** (`task_gates.guarded_paths`, `roles: [meta]`): a change to the delivery
+  file needs the release decider's approval at every level.
+
 ## [3.0.0-rc.9] — 2026-12-15
 
 Pre-release for v3 programmes only (sdd-delivery/v3). Programmes on v2 stay on

@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO = "drivestream-lab/prayog-skills"
 RC_BASE = "contract-v3"
 STABLE_BASE = "main"
-VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(-rc\.\d+)?$")
+VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(-rc\.\d+(\.\d+)?)?$")  # rc.N, or a lane release rc.N.M
 STEPS = ("prepare", "pr", "tag", "notes", "publish", "verify")
 NOTES_TEMPLATE = """**Pre-release for v3 programmes only (sdd-delivery/v3).** Paired with **launchpad {pair}**.
 `main` and the Latest release are unchanged.
@@ -127,7 +127,7 @@ class Release:
     # ---- guards -------------------------------------------------------
     def check_version(self) -> None:
         if not VERSION_RE.match(self.version):
-            raise Refusal(f"{self.version!r} is not N.N.N or N.N.N-rc.N",
+            raise Refusal(f"{self.version!r} is not N.N.N, N.N.N-rc.N or N.N.N-rc.N.M",
                           "pass the version without a leading v, e.g. 3.0.0-rc.8")
         is_rc = "-rc." in self.version
         if not is_rc and not self.stable:

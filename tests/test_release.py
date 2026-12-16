@@ -100,6 +100,18 @@ class VersionGuards(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("e.g. 3.0.0-rc.8", out)
 
+    def test_a_lane_release_is_rc_n_m_and_no_deeper(self) -> None:
+        self.assertTrue(release.VERSION_RE.match("3.0.0-rc.9.1"))
+        rc, out, _ = run(["3.0.0-rc.9.1.1", "prepare"])
+        self.assertEqual(rc, 1)
+        self.assertIn("N.N.N-rc.N.M", out)
+        stamps = importlib.util.spec_from_file_location("prove_stamps", ROOT / "scripts" / "prove_stamps.py")
+        ps = importlib.util.module_from_spec(stamps)
+        stamps.loader.exec_module(ps)
+        order = sorted(["3.0.0-rc.10", "3.0.0-rc.9.1", "3.0.0-rc.9", "3.0.0-rc.9.2"], key=ps.rc)
+        self.assertEqual(order, ["3.0.0-rc.9", "3.0.0-rc.9.1", "3.0.0-rc.9.2", "3.0.0-rc.10"])
+        self.assertTrue(ps.TAG.match("v3.0.0-rc.9.1") and not ps.TAG.match("v3.0.0-rc.9.1.1"))
+
     def test_stable_runs_from_main(self) -> None:
         rc, out, fake = run(["3.0.0", "prepare", "--stable"], {r"^git ls-remote": (0, "")})
         self.assertEqual(rc, 0, out)

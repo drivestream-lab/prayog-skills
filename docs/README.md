@@ -9,6 +9,7 @@ These pages never restate them.
 |---|---|
 | Walk the pin (PM, tech lead, engineer, QA, decider) | [guide.md](guide.md) |
 | Re-check an agent's PASS | [guide.md § Checking a step](guide.md#checking-a-step-people-and-walkers) |
+| Know what the policy checks enforce and why one fails | [policy-checks.md](policy-checks.md) |
 | Build or change a skill | [../references/prompt-architecture.md](../references/prompt-architecture.md), [../references/manifest-core.md](../references/manifest-core.md) |
 | Add a step, gate, ticket type or kind | [§ Extending the workflow](#extending-the-workflow-a-step-a-gate-a-ticket-type-a-kind), [../references/gate-script.md](../references/gate-script.md) |
 | Apply the board plan yourself | [§ Board plan](#board-plan-interface-for-walkers) |
@@ -23,7 +24,7 @@ These pages never restate them.
 | `delivery-contract.yaml`, `workflow.yaml`, `delivery-contract.lock.json` | The contract and its generated lock |
 | `skills/{name}/` | One package per skill (`SKILL.md`, `references/`); `skills/forge/` and `skills/community/` |
 | `references/` | Shared modules every skill cites by path (questions, next step, stops, ids, gate scripts) |
-| `scripts/` | Validators (`*_lint.py`), gate scripts (`*_gate.py`), `check.py`, `walk_check.py`, `attest.py`, `receipt.py`, `board_plan.py`, the proofs and `release.py` |
+| `scripts/` | Validators (`*_lint.py`), gate scripts (`*_gate.py`), `check.py`, `walk_check.py`, `attest.py`, `receipt.py`, `board_plan.py`, the policy checks (`policy_eval.py` rules, `policy_github.py` adapter, `teams.py`), the proofs and `release.py` |
 | `profiles/` | Skill lists and repo layout per stack, read by launchpad |
 | `tests/` | Unit tests and fixtures |
 | `evals/`, `scripts/eval/` | Planted judge-only defects (`tests/` keeps each lint-clean) and the live cross-model runner (`evals/README.md`) |
