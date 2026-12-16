@@ -1,0 +1,47 @@
+# The setup interface
+
+The setup tool (whatever creates the repos, teams and board) and prayog meet at one command. The setup gathers
+the **setup facts**, calls the renderer **of each repo's own pin**, and applies the manifest it gets back as it is.
+It interprets nothing in it: every rule, file and check comes from the pin.
+
+```
+prayog render-setup --facts FACTS.json --meta META_DIR --repo NAME
+```
+
+- stdout: the manifest (JSON). stderr: one `WARN` line per warning.
+- Exit 0; 1 with `FAIL  <where>: <problem> — <fix>`; 2 on a usage error.
+
+## Input
+
+| Input | Owner | Holds |
+|-------|-------|-------|
+| setup facts (`--facts`, JSON) | the setup | org, code host, meta repo, branch names, board, team slugs, and per repo: role, stack, visibility, status, own CODEOWNERS lines, check Apps, the checks its CI posts |
+| `META_DIR/.prayog/delivery-<org>.yaml` | the PM | decider team per role, governance choices, agents, skills per stack ([delivery-file.md](delivery-file.md)) |
+| `META_DIR/.prayog/service-catalog-<org>.yaml` | the PM | owner, type, APIs and dependencies per repo |
+
+Example facts: [examples/setup-facts.json](examples/setup-facts.json). Only `code_host: github` is supported.
+The renderer refuses a team, repo or decider the files name that the facts do not have, an `external` repo (it is
+referenced, never set up), and a format naming `{repo}` while a repo has no `code`.
+
+## The manifest
+
+`manifest_schema` (in the lock) versions its shape: a renamed or removed key bumps it.
+
+| Key | What the setup does with it |
+|-----|-----------------------------|
+| `files` | writes each path with its text (policy files, evaluator, workflows, CODEOWNERS, issue forms, PR template; `.harness/profile.yaml` in an app repo; `.prayog/programme.json` in the meta repo) |
+| `folders`, `empty_files` | creates them if missing |
+| `skills` | mounts the profile's skills plus `extra` (the delivery file's skills for the repo's stack) |
+| `protected_branches` | each role's branch and its required checks |
+| `default_branch` | sets it |
+| `labels` | creates or updates them |
+| `board` | ensures its states and fields (the union over the repos' pins) |
+| `github.rulesets`, `github.event_policies` | applies them; resolves the symbolic ids: `bypass` actors (team slug, App slug) and each check's `app` slug |
+| `warnings` | shows them |
+
+A stack with no profile in the pin mounts `profiles/generic.yaml` with a warning.
+
+`.prayog/programme.json` is what the lanes read about the programme: org, code host, meta repo, branches, board
+and each repo's role, stack and status.
+
+Golden manifests for the example: `tests/fixtures/setup/`.

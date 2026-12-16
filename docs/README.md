@@ -12,6 +12,7 @@ never restate the rules.
 |---|---|
 | Walk the pin (PM, tech lead, engineer, QA, decider) | [guide.md](guide.md) |
 | Write the delivery file or the service catalogue | [delivery-file.md](delivery-file.md) |
+| Build or change the setup tool (what it passes, what it applies) | [setup-interface.md](setup-interface.md) |
 | Re-check an agent's PASS | [guide.md § Checking a step](guide.md#checking-a-step-people-and-walkers) |
 | Know what the policy checks enforce and why one fails | [policy-checks.md](policy-checks.md) |
 | Run prayog under a governor (no person steering), or know what it sets and gets back | [governor.md](governor.md) |

@@ -21,6 +21,7 @@ to `.harness/profile.yaml`.
 | [android-kotlin.yaml](android-kotlin.yaml) | Android / Kotlin apps |
 | [ios-swift.yaml](ios-swift.yaml) | iOS / Swift apps |
 | [rust-device.yaml](rust-device.yaml) | Rust device daemons |
+| [generic.yaml](generic.yaml) | an app repo whose stack has no profile (the renderer warns) |
 
 App profiles mount `/ground-prd` (spec lane) before `/write-spec`, never meta. Every profile mounts `/review-learnings`
 and the forge skills; app profiles also mount the enabler

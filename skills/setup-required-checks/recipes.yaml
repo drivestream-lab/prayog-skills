@@ -19,6 +19,7 @@ profiles:
   rust-device: rust
   edge-agent: detect
   edge-inference-engine: detect
+  generic: detect
   meta-pm: docs
 
 detect:

@@ -7,6 +7,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — the setup renderer (#238)
+
+- `prayog render-setup --facts F --meta M --repo R` (`prayog/setup/`): the setup facts, the delivery file and the
+  catalogue → one repo's manifest (`docs/setup-interface.md`): its files (policy.json, evaluator, workflows,
+  CODEOWNERS, issue forms, PR template, profile, and `.prayog/programme.json` in the meta repo), folders, skills,
+  protected branches, labels, board and the GitHub rulesets and event policies with symbolic ids. The setup
+  applies it and renders nothing itself. Parity with the setup's former renderers checked on the example.
+- `profiles/generic.yaml`: what a repo mounts when its stack has no profile (the renderer warns).
+
 ### Changed — the code host's needs are a binding (#239)
 
 - The contract's `github:` section is `bindings.github` (labels, code owners, rulesets, policy checks, the

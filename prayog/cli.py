@@ -21,6 +21,7 @@ COMMANDS = {
     "ids": "commands.item_ids",
     "session": "commands.session",
     "delivery": "commands.delivery",
+    "render-setup": "commands.render_setup",
     "stamp": "commands.stamp",
     "ask": "commands.ask",
     "claim": "commands.claim",

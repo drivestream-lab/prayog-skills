@@ -61,6 +61,7 @@ tests/
 | `ids` | proposes or checks a work item id | triage |
 | `session` | the session's mode, person, stamp and forge | every run's start |
 | `delivery [META_DIR]` | checks the delivery file and service catalogue ([delivery-file.md](delivery-file.md)) | the PM, after editing them |
+| `render-setup --facts F --meta M --repo R` | renders one repo's setup manifest ([setup-interface.md](setup-interface.md)) | the setup, with the repo's pin |
 | `stamp` | the identity part of a stamp, from the session | every paper |
 | `ask` | records questions and answers | every lane that asks |
 | `claim` | claims a step while working on it | every step |

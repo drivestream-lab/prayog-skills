@@ -2233,6 +2233,20 @@
       "fixtures_dir": "tests/fixtures",
       "debug_tests_dir": "tests/debug"
     },
+    "generic": {
+      "constitution": "AGENTS.md",
+      "rules_glob": ".cursor/rules/*.mdc",
+      "spec_root": "docs/specification",
+      "product_spec_dir": "docs/specification/product",
+      "as_built": "docs/specification/as-built/implementation-status.md",
+      "adr_dir": "docs/specification/adr",
+      "reports_dir": "docs/specification/reports",
+      "tests_readme": "tests/README.md",
+      "unit_tests_dir": "tests/unit",
+      "live_verify_dir": "tests/verify",
+      "fixtures_dir": "tests/fixtures",
+      "debug_tests_dir": "tests/debug"
+    },
     "ios-swift": {
       "constitution": "AGENTS.md",
       "rules_glob": ".cursor/rules/*.mdc",
