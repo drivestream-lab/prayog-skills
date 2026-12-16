@@ -2,8 +2,11 @@
 
 The rules live in [`delivery-contract.yaml`](../delivery-contract.yaml) and
 [`workflow.yaml`](../workflow.yaml); `tools/gen_contract_lock.py` compiles
-them into `delivery-contract.lock.json`, which the scripts and launchpad read.
-These pages never restate them.
+them into `delivery-contract.lock.json`, which `bin/prayog` and launchpad read.
+The lock declares what it is (`contract`, `lock_schema`, `manifest_schema`):
+renaming or removing anything in it needs a `lock_schema` bump, or the
+generator refuses (`tools/lock-shape.json` holds the last shape). These pages
+never restate the rules.
 
 | You | Read |
 |---|---|

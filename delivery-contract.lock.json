@@ -1,5 +1,7 @@
 {
   "contract": "sdd-delivery/v3",
+  "lock_schema": 1,
+  "manifest_schema": 1,
   "generated_from": [
     "delivery-contract.yaml",
     "workflow.yaml"

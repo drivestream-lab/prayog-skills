@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — the lock declares what it is (#213)
+
+- The lock carries `contract`, `lock_schema` and `manifest_schema` (declared in the contract), so a reader is
+  compatible by version, never by tag. Adding a key, field or list member keeps `lock_schema`; renaming or
+  removing one needs a bump: `tools/gen_contract_lock.py` refuses otherwise, against the last shape in
+  `tools/lock-shape.json`.
+
 ### Changed — the programme's files live in `.prayog/`, guarded in every repo
 
 - The meta repo's `config/` (harness, governance, service catalog) is now `.prayog/`; every read, skill and

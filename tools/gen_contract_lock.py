@@ -49,6 +49,8 @@ def build() -> dict:
                 have += [x for x in b["produces"] if x not in have]
     return {
         "contract": f"{contract['id']}/v{contract['version']}",
+        "lock_schema": contract["lock_schema"],
+        "manifest_schema": contract["manifest_schema"],
         "generated_from": ["delivery-contract.yaml", contract.get("workflow", "workflow.yaml")],
         "lanes": contract["lanes"],
         "decision_kinds": contract["decision_kinds"],
@@ -180,6 +182,41 @@ def render() -> str:
     return json.dumps(build(), indent=2, sort_keys=False) + "\n"
 
 
+SHAPE = ROOT / "tools" / "lock-shape.json"
+
+
+def shape(node, at: str = "") -> set[str]:
+    """Every key path of the lock and every member of a list of names: what a reader may rely on."""
+    out: set[str] = set()
+    if isinstance(node, dict):
+        for k, v in node.items():
+            p = f"{at}.{k}" if at else str(k)
+            out |= {p} | shape(v, p)
+    elif isinstance(node, list):
+        for v in node:
+            if isinstance(v, (dict, list)):
+                out |= shape(v, f"{at}[]")
+            elif isinstance(v, (str, int)) and not isinstance(v, bool):
+                out.add(f"{at}[]={v}")
+    return out
+
+
+def shape_problem(prev: dict, lock: dict) -> str:
+    """Why the lock cannot keep prev's lock_schema ("" when it can): a path removed or renamed needs a bump."""
+    gone = sorted(set(prev.get("paths") or []) - shape(lock))
+    if prev.get("lock_schema") is not None and lock["lock_schema"] < prev["lock_schema"]:
+        return f"lock_schema {lock['lock_schema']} is below {prev['lock_schema']}"
+    if gone and lock["lock_schema"] == prev.get("lock_schema"):
+        more = f" and {len(gone) - 5} more" if len(gone) > 5 else ""
+        return (f"the lock no longer has {', '.join(gone[:5])}{more}: a rename or removal — bump lock_schema in "
+                f"delivery-contract.yaml")
+    return ""
+
+
+def render_shape(lock: dict) -> str:
+    return json.dumps({"lock_schema": lock["lock_schema"], "paths": sorted(shape(lock))}, indent=0) + "\n"
+
+
 IDS_DOC = ROOT / "references" / "ids.md"
 
 
@@ -218,17 +255,25 @@ def render_ids() -> str:
 
 def main(argv: list[str]) -> int:
     text, ids = render(), render_ids()
+    lock = json.loads(text)
+    prev = json.loads(SHAPE.read_text(encoding="utf-8")) if SHAPE.is_file() else {}
+    problem = shape_problem(prev, lock)
+    if problem:
+        print(f"FAIL  {problem}")
+        return 1
+    shaped = render_shape(lock)
     if argv[1:] == ["--check"]:
-        stale = [p.name for p, t in ((LOCK, text), (IDS_DOC, ids))
+        stale = [p.name for p, t in ((LOCK, text), (IDS_DOC, ids), (SHAPE, shaped))
                  if not p.is_file() or p.read_text(encoding="utf-8") != t]
         if stale:
             print(f"FAIL  {', '.join(stale)} stale; run tools/gen_contract_lock.py")
             return 1
-        print("PASS  delivery-contract.lock.json and references/ids.md match the contract and workflow")
+        print("PASS  delivery-contract.lock.json, references/ids.md and tools/lock-shape.json match the contract")
         return 0
     LOCK.write_text(text, encoding="utf-8")
     IDS_DOC.write_text(ids, encoding="utf-8")
-    print(f"wrote {LOCK.name} and references/{IDS_DOC.name}")
+    SHAPE.write_text(shaped, encoding="utf-8")
+    print(f"wrote {LOCK.name}, references/{IDS_DOC.name} and tools/{SHAPE.name}")
     return 0
 
 

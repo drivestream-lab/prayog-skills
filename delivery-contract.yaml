@@ -5,6 +5,14 @@ id: sdd-delivery
 version: 3
 status: rc
 workflow: workflow.yaml
+# What the lock declares about itself, so a reader is compatible by version,
+# never by tag. lock_schema: the lock's shape — adding a key, field or list
+# member keeps it; renaming or removing one bumps it (tools/gen_contract_lock.py
+# refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
+# interface (the rendered manifest), under the same rule; a programme cannot
+# mix repos whose pins differ in it.
+lock_schema: 1
+manifest_schema: 1
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
 # fields): ^[a-z][a-z0-9-]{0,19}$ — lowercase, at most 20 characters, compared
