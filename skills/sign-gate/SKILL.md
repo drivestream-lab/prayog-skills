@@ -285,8 +285,8 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    `release/approved`, `rollout/approved`, `closure/approved`). On revise: `*/revised`. Never
    invent extra label vocabularies.
 7. Same skill for a person and an agent.
-8. At `prd`: `prayog check prd {id}` (meta repo) must print `PASS`, and
-   `prayog walk prd {id}` must pass. The gate refuses
+8. At `prd`: `prayog check prd {id}` (meta repo) must print `PASS` (it
+   checks the walk to the gate too). The gate refuses
    `unpromoted-prd`, `unanswered-blocking-question`,
    `assumption-open-at-gate` (`prayog lint prd --gate prd`),
    `promote-without-readiness`, `unred-teamed-prd`, `bad-supersedes`
@@ -295,8 +295,8 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    dropped; fix it first with `/write-prd revise-live`). Drop every `drop:`
    path in the same change, including the PRD named by `supersedes:`
    (`superseded-prd`).
-9. At `spec`: `prayog check spec {id}` (service repo) must print `PASS`, and
-    `prayog walk spec {id}` must pass. Drop every `drop:` path in
+9. At `spec`: `prayog check spec {id}` (service repo) must print `PASS` (it
+    checks the walk to the gate too). Drop every `drop:` path in
     the same change.
 10. **Accepted risks are the second key.** When a loop was escalated and its
     owner accepted failing rows (`prayog-skills/references/escalation.md`),

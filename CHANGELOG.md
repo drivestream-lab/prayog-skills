@@ -19,6 +19,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **`prayog/` is the product, `tools/` is this repo's own** (proofs, `prove.sh`, lock generator, release, the
   eval runner). Layout: [docs/architecture.md](docs/architecture.md).
 
+### Changed — `prayog walk` is `prayog check <gate> --record`
+
+- `prayog check <gate>` already checks every step of the walk to the gate; `/sign-gate` ran `prayog walk` as
+  well, so every check ran twice. `prayog walk` is gone: `prayog check <gate> <id> --record` adds the walk
+  record (phase, questions and rounds, candidates, the promote decision, the review loop, where the lane
+  stands) from the same run, in text and `--json` (`record`). The eval harness reads it.
+
 ### Added — session modes: attended and governed
 
 - **A run is attended or governed, declared by `PRAYOG_GOVERNOR`** ([docs/governor.md](docs/governor.md)).

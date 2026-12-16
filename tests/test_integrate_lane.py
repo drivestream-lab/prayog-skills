@@ -27,7 +27,6 @@ from prayog import manifest as pm
 from prayog.rules.papers import questions as questions_lint
 from prayog.commands import receipt
 from prayog.rules import policy
-from prayog.commands import walk_check
 from prayog.rules.gates import wave as wave_gate
 from support import fake_gh_run  # noqa: E402
 
@@ -286,31 +285,18 @@ class GateTest(unittest.TestCase):
         # a closeout without learnings fails, whatever skill-version stamped it
         self.assertIn("bad-manifest", codes(closeout_lint.lint(w1)))
 
-    def test_walk_check_wave_without_a_wave_gate_is_na(self) -> None:
-        """wave_signoff none or label has no wave gate: the walk reports n/a, not a failure."""
-        for setting in ("none", "label"):
-            self.fx.policy(wave_signoff=setting)
-            w = walk_check.walk("wave", ID, self.fx.repo)
-            self.assertTrue(w["pass"], w["checks"])
-            self.assertTrue(w["checks"][-1].get("na"))
-            self.assertIn(f"no wave gate (wave_signoff {setting})", walk_check.markdown(w))
-        self.fx.policy(wave_signoff="gate")
-        w = walk_check.walk("wave", ID, self.fx.repo)
-        self.assertTrue(w["pass"], w["checks"])
-        self.assertFalse(w["checks"][-1].get("na"))
-
-    def test_walk_check_integrate_is_a_gate_only_walk(self) -> None:
+    def test_integrate_is_a_gate_only_walk(self) -> None:
         """no validated step lies between the last wave and integrate; the walk is the gate."""
         self.assertEqual([s for s in pm.walk_steps("initiative", "integrate")
                           if pm.contract()["nodes"][s].get("validator")], [])
-        w = walk_check.walk("integrate", ID, self.fx.repo)
-        self.assertTrue(w["pass"], w["checks"])
-        self.assertEqual(w["phase"], "at the integrate gate")
-        self.assertIn("gate only", w["record"]["walk"])
+        r = check.check("integrate", ID, self.fx.repo, record=True)
+        self.assertEqual(r["verdict"], "PASS", r["findings"])
+        self.assertEqual(r["record"]["phase"], "at the integrate gate")
+        self.assertIn("gate only", r["record"]["walk"])
         shutil.rmtree(self.fx.path(ID, "closeout"))
-        w = walk_check.walk("integrate", ID, self.fx.repo)
-        self.assertFalse(w["pass"])
-        self.assertIn("the walk is the gate alone", w["checks"][-1]["findings"][0])
+        r = check.check("integrate", ID, self.fx.repo, record=True)
+        self.assertEqual(r["verdict"], "FAIL")
+        self.assertEqual(r["record"]["phase"], "not started")
 
     def test_fold_acceptance_cli_reads_the_json_area(self) -> None:
         """prayog fold ID folds into the work-manifest's area (a JSON manifest), not core."""

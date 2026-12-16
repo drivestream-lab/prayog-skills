@@ -3,8 +3,8 @@
 A gate is declared once, in the contract's `gates:` (decider, repo role, merge,
 `signs`, `upstream`, `script`, …). Its order is the kind graph in
 `workflow.yaml`. A gate script (`gates.<gate>.script: gates.<gate>`, `prayog/rules/gates/<gate>.py`) holds only
-the judgement that is particular to that gate. `prayog check`, `prayog attest` and
-`prayog walk` do everything else from the lock, and no gate name appears in
+the judgement that is particular to that gate. `prayog check` and `prayog attest`
+do everything else from the lock, and no gate name appears in
 their code.
 
 ## The interface

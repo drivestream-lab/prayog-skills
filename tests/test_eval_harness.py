@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 import must_ask  # noqa: E402
 import run_evals  # noqa: E402
-from prayog.commands import walk_check
+from prayog.commands import check
 import planted  # noqa: E402
 from prayog import manifest as pm
 import simulated_pm  # noqa: E402
@@ -212,20 +212,20 @@ class ItemIdTest(unittest.TestCase):
         self.assertEqual(short, ["030 REQ-01"])
 
 
-class WalkCheckTest(unittest.TestCase):
+class WalkRecordTest(unittest.TestCase):
     def test_post_promote_record(self) -> None:
-        w = walk_check.walk("prd", "INIT-FX-030", ROOT / "tests/fixtures/walk/post-promote")
-        self.assertTrue(w["pass"], w)
-        self.assertEqual(w["phase"], "at the prd gate")
-        self.assertEqual(w["record"]["promote"]["chosen_n"], 1)
-        self.assertEqual(w["record"]["outline_questions"], 3)  # from the live PRD: the outline is dropped
-        self.assertFalse(w["record"]["promote"]["override"])
+        r = check.check("prd", "INIT-FX-030", ROOT / "tests/fixtures/walk/post-promote", record=True)
+        self.assertEqual(r["verdict"], "PASS", r["findings"])
+        self.assertEqual(r["record"]["phase"], "at the prd gate")
+        self.assertEqual(r["record"]["promote"]["chosen_n"], 1)
+        self.assertEqual(r["record"]["outline_questions"], 3)  # from the live PRD: the outline is dropped
+        self.assertFalse(r["record"]["promote"]["override"])
 
     def test_report_joins_walk_records(self) -> None:
         import contextlib, io, types
         with tempfile.TemporaryDirectory() as d:
-            w = walk_check.walk("prd", "INIT-FX-030", ROOT / "tests/fixtures/walk/post-promote")
-            (Path(d) / "walk.json").write_text(json.dumps(w), encoding="utf-8")
+            r = check.check("prd", "INIT-FX-030", ROOT / "tests/fixtures/walk/post-promote", record=True)
+            (Path(d) / "walk.json").write_text(json.dumps(r), encoding="utf-8")
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 run_evals.cmd_report(types.SimpleNamespace(dir=d))

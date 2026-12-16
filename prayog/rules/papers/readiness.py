@@ -662,7 +662,7 @@ def after_pass(path: Path) -> list[str]:
 
 
 def record(path: Path, item: str, repo: Path, checks: list[dict]) -> dict:
-    """The PM walk record (walk_check): questions and rounds, candidates scored, red team, the promote
+    """The PM walk record (prayog check prd --record): questions and rounds, candidates scored, red team, the promote
     decision (recommended, chosen, override, the PM's why), and owner decisions made by their owner."""
     docs = path.resolve().parents[2]
     live, cand_dir = docs / "prd" / f"{item}.md", docs / "prd" / item

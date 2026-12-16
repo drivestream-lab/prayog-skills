@@ -18,7 +18,7 @@ issue timeline's labeled / unlabeled / head_ref_force_pushed events as
 {event, label, actor, created_at}); each commit may add `parents` (a count)
 `committer` ({login, name, email}) and `github_signed`, which the forge
 read adds from GraphQL (without them a commit is never a merge GitHub
-committed and signed, so its author counts). prayog check and prayog walk pass the
+committed and signed, so its author counts). prayog check passes the
 same through the environment: PRAYOG_PR_JSON=FILE or PRAYOG_PR=N.
 
 Levels are cumulative (task_gates.levels.<level>.needs):

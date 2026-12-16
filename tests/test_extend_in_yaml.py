@@ -1,5 +1,5 @@
-"""a step, a gate, a ticket type and a kind added in YAML alone work through prayog check, prayog attest,
-prayog walk, prayog receipt and prayog board-plan.
+"""a step, a gate, a ticket type and a kind added in YAML alone work through prayog check (and its walk
+record), prayog attest, prayog receipt and prayog board-plan.
 
 The test copies the framework (prayog, bin, tools, skills, profiles, references, contract, workflow) to a temporary
 root and changes only the YAML there:
@@ -168,9 +168,9 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         g = self.check("spec")
         self.assertEqual(g["verdict"], "PASS", g["findings"])
         self.assertIn(f"docs/toy/{ID}/", g["drop"])  # everything in the toy folder is dropped at or before spec
-        w = json.loads(self.run_script("walk", "spec", ID, "--repo", str(self.repo), "--json").stdout)
-        self.assertEqual([c["check"] for c in w["checks"]], ["papers.spec", "papers.tests", "papers.spec_review", "gates.spec"])  # the bug order, from the toy graph
-        self.assertEqual(w["kind"], "toy")
+        w = json.loads(self.run_script("check", "spec", ID, "--repo", str(self.repo), "--record", "--json").stdout)
+        self.assertEqual(w["record"]["walked"], ["papers.spec", "papers.tests", "papers.spec_review"])  # the bug order, from the toy graph
+        self.assertEqual(w["record"]["phase"], "at the spec gate")
         self.assertEqual(self.check("prd")["findings"][0]["code"], "gate-not-on-path")
 
     def test_attest_and_receipt(self) -> None:

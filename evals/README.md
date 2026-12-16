@@ -13,7 +13,7 @@ Start: the PM lane. Harness: `tools/eval/` (stdlib only).
 | Decision ownership | Were the owner's `ask: always` decisions put to the owner? | `must_ask.py` (expected kinds per case) |
 | Judge quality | Does `/run-readiness` catch defects only a judge can see? | `planted.py` (lint-clean candidates with a planted defect) |
 | Cost | Turns and tokens | from the transcript |
-| Walk record | Did a real walk end valid, and how did it go (questions, rounds, candidates, promote, owner decisions)? | `bin/prayog walk` on the meta repo's files — no transcript needed |
+| Walk record | Did a real walk end valid, and how did it go (questions, rounds, candidates, promote, owner decisions)? | `bin/prayog check prd <id> --record` on the meta repo's files — no transcript needed |
 
 ## Layout
 
@@ -39,7 +39,7 @@ python3 tools/eval/run_evals.py grade-transcript <transcript.jsonl> --skill writ
     --id INIT-XXX-001 --expect shape,adjacent-change,exposure,data-flow,success
 
 # check a walk from its files (any phase) and keep the record for the report
-python3 bin/prayog walk prd INIT-XXX-001 --repo <meta> --json > runs/walk-001/walk.json
+python3 bin/prayog check prd INIT-XXX-001 --repo <meta> --record --json > runs/walk-001/walk.json
 
 # matrix of every result.json (and walk.json) under runs/
 python3 tools/eval/run_evals.py report runs

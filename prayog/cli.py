@@ -26,7 +26,6 @@ COMMANDS = {
     "attest": "commands.attest",
     "send-back": "commands.send_back",
     "receipt": "commands.receipt",
-    "walk": "commands.walk_check",
     "board-plan": "commands.board_plan",
     "fold": "commands.fold_acceptance",
     "required-checks": "commands.required_checks",

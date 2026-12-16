@@ -12,7 +12,7 @@
       Grade an existing Cursor or Claude Code transcript (e.g. a manual walk).
   run_evals.py report DIR
       Aggregate result.json files into a model × runtime × case matrix (markdown),
-      plus any walk records (walk.json from `prayog walk prd <id> --json`) under DIR.
+      plus any walk records (walk.json from `prayog check prd <id> --record --json`) under DIR.
 
 Stdlib only; live runs need the runtime's CLI and an authenticated account.
 """
@@ -226,12 +226,12 @@ def cmd_report(args) -> int:
                    ", ".join(f"{r['case']} {'✅' if r['pass'] else '❌'}" for r in rs) + " |")
     walks = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(args.dir).rglob("walk.json"))]
     if walks:
-        out += ["", "## Walk records (prayog walk prd)", "",
+        out += ["", "## Walk records (prayog check prd --record)", "",
                 "| Item | Phase | Pass | Readiness questions / rounds | Candidates | Promote | Owner decisions |",
                 "|---|---|---|---|---|---|---|"]
-        for w in (w for w in walks if "promote" in w["record"]):
+        for w in (w for w in walks if "promote" in (w.get("record") or {})):
             r, p = w["record"], w["record"]["promote"]
-            out.append(f"| {w['item']} | {w['phase']} | {'✅' if w['pass'] else '❌'} | "
+            out.append(f"| {w['id']} | {r['phase']} | {'✅' if w['verdict'] == 'PASS' else '❌'} | "
                        f"{r['readiness_questions']} / {r['readiness_rounds']} | {r['candidates_scored']} | "
                        f"{'—' if p is None else 'n=%s%s' % (p['chosen_n'], ' override' if p['override'] else '')} | "
                        f"{r['owner_decisions']['made_by_owner']}/{r['owner_decisions']['total']} |")

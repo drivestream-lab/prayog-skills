@@ -313,7 +313,7 @@ def after_pass(path: Path) -> list[str]:
 
 
 def record(path: Path, item: str, repo: Path, checks: list[dict]) -> dict:
-    """The spec-lane walk record (walk_check): the grounding verdict, PRD ids in scope, open items by
+    """The spec-lane walk record (prayog check spec --record): the grounding verdict, PRD ids in scope, open items by
     route, questions, decisions by disposition and ADRs, waves and tasks, test cases, the review's
     action and failed rows, the review loop, counterparts, and where the lane stands (state, unblock)."""
     sdir = repo / "docs" / "spec" / item
@@ -358,7 +358,7 @@ def record(path: Path, item: str, repo: Path, checks: list[dict]) -> dict:
 
 
 def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm: dict) -> tuple[str, str]:
-    """Where the spec lane stands and the one-line way out, from this repo's files alone (walk_check works
+    """Where the spec lane stands and the one-line way out, from this repo's files alone (the walk record works
     without the programme; the next steps, prayog frontier, reads the whole programme)."""
     findings = [f for c in checks for f in c["findings"]]
     gq = repo / "docs" / "grounding" / iid / "questions.md"

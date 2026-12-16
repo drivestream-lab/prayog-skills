@@ -25,7 +25,6 @@ from prayog.rules.papers import spec_review as review_lint
 from prayog.rules.gates import spec as spec_gate
 from prayog.rules.papers import spec as spec_lint
 from prayog.rules.papers import tests as tests_lint
-from prayog.commands import walk_check
 
 FIX = ROOT / "tests" / "fixtures" / "spec-lane"
 ID = "INIT-FX-030"
@@ -37,10 +36,11 @@ RUN = {
     "review_lint": lambda p: review_lint.lint(p),
     "adr_lint": lambda p: adr_lint.lint(p),
     "spec_gate": lambda p: spec_gate.gate(ID, "initiative", p, "spec"),
-    "walk_spec": lambda p: [f for c in walk_check.walk("spec", ID, p)["checks"] for f in c["findings"]],
+    "walk_spec": lambda p: [f["message"] for f in check.check("spec", ID, p)["findings"]],
 }
 import subprocess  # noqa: E402
 from prayog import manifest as pm
+from prayog.commands import check
 SPEC = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
 FX_ID = "INIT-FX-030"
 ASK_BODY = (ROOT / "tests" / "test_ask.py").read_text(encoding="utf-8").split('BODY = """', 1)[1].split('"""', 1)[0]
@@ -134,14 +134,14 @@ class SpecLaneTest(unittest.TestCase):
                 shutil.copytree(FIX / "base", root)
                 for e in cases[name]["edits"]:
                     apply(root, e)
-                rec = walk_check.walk("spec", ID, root / "fx-api")["record"]
+                rec = check.check("spec", ID, root / "fx-api", record=True)["record"]
                 self.assertEqual(rec["state"], state, rec)
                 self.assertTrue(rec["unblock"])
 
     def test_walk_record(self) -> None:
-        w = walk_check.walk("spec", ID, FIX / "base" / "fx-api")
-        self.assertTrue(w["pass"], w)
-        self.assertEqual((w["record"]["review"], w["record"]["test_cases"], w["record"]["negative_cases"]), ("pass", 3, 2))
+        r = check.check("spec", ID, FIX / "base" / "fx-api", record=True)
+        self.assertEqual(r["verdict"], "PASS", r["findings"])
+        self.assertEqual((r["record"]["review"], r["record"]["test_cases"], r["record"]["negative_cases"]), ("pass", 3, 2))
 
     def test_cases(self) -> None:
         cases = json.loads((FIX / "cases.json").read_text(encoding="utf-8"))

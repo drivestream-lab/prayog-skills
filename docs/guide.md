@@ -197,11 +197,10 @@ not make (`NOT CHECKED HERE`), never a pass. After a gate drops the papers, the 
 from the checked-out branch (`{kind}/{id}-integrate`) or the papers as they were
 before the drop, so `--kind` is needed only when those disagree.
 
-`prayog walk <gate> <id> [--repo DIR] [--task TSK-…] [--wave N] [--json]` checks the walk to a gate as
-far as it has got and writes the walk record. On `feature/{id}`, where several task records
-exist, name the task with `--task` (else `ambiguous-task`); `--wave` names a wave the same way.
-The wave gate in a repo whose `wave_signoff` is `none` or `label` is reported n/a (no wave
-gate), not a failure. `prayog attest <gate> <id> --pr N
+`prayog check <gate> <id> --record` adds the walk record: how far the walk to the gate has
+got and what its papers say (questions, rounds, candidates, the promote decision, the review
+loop, where the lane stands). On `feature/{id}`, where several task records
+exist, name the task with `--task` (else `ambiguous-task`); `--wave` names a wave the same way. `prayog attest <gate> <id> --pr N
 --facts-ref SHA --signer LOGIN --actor-type human|agent` prints the
 attestation. `prayog receipt <gate> <id>` checks a gate's receipt (attestation,
 digests, drops). A broken receipt names `/sign-gate <gate> <id> --repair`.

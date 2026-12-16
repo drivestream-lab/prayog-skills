@@ -2,7 +2,7 @@
 """Check one workflow step or gate — the same check for a person and a walker.
 
 Usage: prayog check <step-or-gate> [<id>] [--repo DIR] [--ref SHA] [--kind KIND]
-                [--task TSK-W{wave}-{nn}] [--wave N] [--json]
+                [--task TSK-W{wave}-{nn}] [--wave N] [--record] [--json]
 
   <step-or-gate>  a step that names a validator (contract `steps:` `validator:`),
                   or any contract gate (`gates:`)
@@ -21,6 +21,10 @@ Usage: prayog check <step-or-gate> [<id>] [--repo DIR] [--ref SHA] [--kind KIND]
                   {kind}/{id}-{task}), else the only one. Several tasks (a
                   parallel block) and none named is refused (ambiguous-task);
                   several waves (a sequential loop) read the latest
+  --record        on a gate: add the walk record — how far the walk to the gate
+                  has got (phase) and what its steps' papers say (questions and
+                  rounds, candidates, the promote decision, the review loop,
+                  where the lane stands), from the files alone
   --json          print the result as JSON (schema_version 1) instead of text
 
 The contract decides which validator judges the node (`validator`) and which
@@ -38,7 +42,8 @@ JSON (schema_version 1):
   {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL|HELD|N/A,
    findings: [{code, message}], outcome, handoff: {path, artifact} | null,
    next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines],
-   frontier: the item's frontier (bin/prayog frontier) after a PASS, or null}
+   frontier: the item's frontier (bin/prayog frontier) after a PASS, or null,
+   unchecked: [what this session could not read], record: the walk record (--record on a gate) or null}
   On a PASS the text ends with the next steps from the frontier; a step's own
   skill-to-skill Next line gives way to it; a gate's check states its facts and drops — signing is
   /sign-gate's procedure (the --ref re-check at the drop's head prints where to sign).
@@ -258,20 +263,23 @@ def _passed_since(node: str, iid: str, repo: Path, at: dict | None) -> str | Non
     return None
 
 
-def walk_findings(gate: str, iid: str, kind: str, repo: Path, at: dict | None = None) -> list[str]:
-    """The walk a gate checks: every step on the kind path since the previous gate that names a validator."""
+def walk_checks(gate: str, iid: str, kind: str, repo: Path, at: dict | None = None) -> list[dict]:
+    """The walk a gate checks: every step on the kind path since the previous gate that names a validator,
+    each checked in the gate's walk: {step, check: the validator, path: its artifact or None, pass, findings}."""
     nodes = pm.contract()["nodes"]
-    out: list[str] = []
+    out = []
     for step in pm.walk_steps(kind, gate):
         if (nodes.get(step) or {}).get("validator"):
-            out += [f["message"] for f in check_step(step, iid, repo, gate, at)["findings"]]
+            r = check_step(step, iid, repo, gate, at)
+            out.append({"step": step, "check": nodes[step]["validator"], "path": handoff_path(step, iid, repo, at)[0],
+                        "pass": r["verdict"] in ("PASS", "N/A"), "findings": [f["message"] for f in r["findings"]]})
     return out
 
 
-def gate_refusals(gate: str, iid: str, kind: str, repo: Path,
-                  walk: bool = True, at: dict | None = None) -> tuple[list[str], list[str], list[str]]:
-    """(refusals, drops, accepted risks) of a gate, from its contract declaration (walk_check runs
-    the walk's steps itself: walk=False)."""
+def gate_refusals(gate: str, iid: str, kind: str, repo: Path, at: dict | None = None,
+                  steps: list[dict] | None = None) -> tuple[list[str], list[str], list[str]]:
+    """(refusals, drops, accepted risks) of a gate, from its contract declaration; steps: the walk's
+    checks (walk_checks), when the caller has them already."""
     g = pm.gates()[gate]
     bad_id = pm.item_id_problems(iid, kind, pm.id_policy(repo))
     if bad_id:
@@ -284,10 +292,10 @@ def gate_refusals(gate: str, iid: str, kind: str, repo: Path,
     if want != "any" and role and role != want:
         refuse.append(f"wrong-repo: the {gate} gate runs in a {want} repo; {repo.name} is a {role} repo "
                       f"(run it there: --repo <the {want} repo>)")
-    steps = walk_findings(gate, iid, kind, repo, at) if walk else []
+    walked = [f for s in (walk_checks(gate, iid, kind, repo, at) if steps is None else steps) for f in s["findings"]]
     mod = pm.gate_script(gate)
     own = mod.gate(iid, kind, repo, gate) if mod else []
-    refuse += [f for f in steps if not any(r.endswith(": " + f) for r in own)] + own
+    refuse += [f for f in walked if not any(r.endswith(": " + f) for r in own)] + own
     signed = pm.signed_paths(gate, iid, repo)
     for a in g.get("signs") or []:
         if pm.item_scoped(a) and not pm.artifact_files(a, iid, repo) and \
@@ -304,10 +312,36 @@ def gate_refusals(gate: str, iid: str, kind: str, repo: Path,
     return list(dict.fromkeys(refuse)), drops, risks
 
 
+def walk_record(gate: str, iid: str, repo: Path, steps: list[dict], refuse: list[str]) -> dict:
+    """The walk record (--record): how far the walk to the gate has got (`phase`), the steps' validators in walk
+    order (`walked`), and what the reached steps'
+    validators add (`record(path, item, repo, checks)`: questions and rounds, candidates, the promote decision,
+    waves and tasks, the review loop, where the lane stands) — from the files alone, no transcript."""
+    signs = pm.gates()[gate].get("signs") or []
+    reached = [s for s in steps if s["path"] is not None]
+    at_gate = all(pm.artifact_files(a, iid, repo) or not pm.item_scoped(a) for a in signs) and \
+        (not steps or (bool(reached) and reached[-1]["step"] == steps[-1]["step"]))
+    walked = {f for s in steps for f in s["findings"]}
+    checks = [{k: s[k] for k in ("check", "pass", "findings")} for s in steps] + \
+        [{"check": pm.gates()[gate].get("script") or f"{gate} gate", "gate": True,
+          "pass": not refuse, "findings": [r for r in refuse if r not in walked]}]
+    out: dict = {"phase": f"at the {gate} gate" if at_gate else (reached[-1]["step"] if reached else "not started"),
+                 "walked": [s["check"] for s in steps]}
+    if not steps:
+        out["walk"] = (f"gate only: no validated step since the previous gate; the {gate} gate checks "
+                       f"{', '.join(signs) or 'its rules'}")
+    for s in reached:
+        mod = pm.rule(s["check"])
+        if hasattr(mod, "record"):
+            out |= mod.record(s["path"], iid, repo, checks)
+    return out
+
+
 def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list[str],
-               at: dict | None = None) -> dict:
+               at: dict | None = None, record: bool = False) -> dict:
     n = pm.contract()["nodes"][node]
-    refuse, drop, risks = (bad_kind, [], []) if bad_kind else gate_refusals(node, iid, kind, repo, at=at)
+    steps = [] if bad_kind else walk_checks(node, iid, kind, repo, at)
+    refuse, drop, risks = (bad_kind, [], []) if bad_kind else gate_refusals(node, iid, kind, repo, at, steps)
     ok = not refuse
     nxt = (n.get("outcomes") or {}).get("pass")
     return {"node": node, "kind": "gate", "id": iid, "validator": pm.gates()[node].get("script") or "",
@@ -318,7 +352,8 @@ def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list
             "next": [_gate_next(node, n, nxt, iid, kind, repo)]
             if ok and pm.gate_decider(node, kind) in ("", "none") else [],
             "drop": drop if ok else [],  # nothing is dropped from a gate that fails
-            "accepted_risks": risks}
+            "accepted_risks": risks,
+            "record": walk_record(node, iid, repo, steps, refuse) if record and not bad_kind else None}
 
 
 def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: Path,
@@ -415,6 +450,23 @@ def _has_branch(name: str, iid: str, kind: str, repo: Path) -> bool:
     return cl.flow(kind, cl.work_waves(repo, iid, kind), repo, iid) == "feature"
 
 
+def _cell(v) -> str:
+    if isinstance(v, dict):
+        return ", ".join(f"{k} {_cell(x)}" for k, x in v.items()) or "—"
+    if isinstance(v, list):
+        return "; ".join(map(str, v)) or "—"
+    return "—" if v is None else str(v)
+
+
+def record_text(rec: dict | None) -> list[str]:
+    """The walk record as a table, then where the lane stands and the way out."""
+    if not rec:
+        return []
+    rows = {k: v for k, v in rec.items() if k not in ("state", "unblock")}
+    out = ["", "| Walk | |", "|---|---|"] + [f"| {k.replace('_', ' ')} | {_cell(v)} |" for k, v in rows.items()]
+    return out + [f"\n**{k.capitalize()}:** {rec[k]}" for k in ("state", "unblock") if rec.get(k)]
+
+
 def render_text(r: dict) -> str:
     out = [f"{r['verdict']}  {r['node']} {r['id']}  ({r['validator']})"]
     out += [f"      {f['message']}" for f in r["findings"]]
@@ -424,6 +476,7 @@ def render_text(r: dict) -> str:
         out += ["", f"Next: prayog check {r['node']} {r['id']} --kind <kind>"]
     out += [f"drop: {d}" for d in r["drop"]]
     out += [f"ACCEPTED RISK  {a} — signing this gate accepts it" for a in r["accepted_risks"]]
+    out += record_text(r.get("record"))
     if r["next"] or r["handoff"]:
         out.append("")
         out += r["next"]
@@ -439,18 +492,19 @@ def _relative(text: str, repo: Path) -> str:
     return text
 
 
-def check(node: str, iid: str, repo: Path, kind: str | None = None, at: dict | None = None) -> dict:
+def check(node: str, iid: str, repo: Path, kind: str | None = None, at: dict | None = None,
+          record: bool = False) -> dict:
     repo = repo.resolve()
     pm.warnings()  # start clean: the warnings below are this run's (stamp.since)
     if node in pm.gates():
         k, bad = pm.resolve_kind(repo, iid, kind)
-        r = check_gate(node, iid, repo, k, bad, at)
+        r = check_gate(node, iid, repo, k, bad, at, record)
         dropped = pm.dropped_kind(repo, iid) if r["verdict"] == "FAIL" and not bad else None
         if dropped and pm.item_kind(repo, iid) == (None, []):
             r["next"] = [f"Next: the papers left in {dropped[1][:12]} (the drop): check the gate where they were, "
                          f"prayog check {node} {iid} --ref {dropped[1][:12]}^"]
     elif (pm.contract()["nodes"].get(node) or {}).get("validator"):
-        r = check_step(node, iid, repo, at=at, kind=kind)
+        r = check_step(node, iid, repo, at=at, kind=kind) | {"record": None}
     else:
         raise KeyError(node)
     r["findings"] = [f | {"message": _relative(f["message"], repo)} for f in r["findings"]]
@@ -479,8 +533,8 @@ def _dropped_at_head(repo: Path, ref: str | None, r: dict) -> str | None:
 
 def main(argv: list[str]) -> int:
     args = argv[1:]
-    as_json = "--json" in args
-    args = [a for a in args if a != "--json"]
+    as_json, record = "--json" in args, "--record" in args
+    args = [a for a in args if a not in ("--json", "--record")]
     opts = {}
     for flag in ("--repo", "--ref", "--kind", *INSTANCE_FLAGS):
         if flag in args:
@@ -512,7 +566,7 @@ def main(argv: list[str]) -> int:
         if tmp and node in pm.gates() and not opts.get("--kind") and pm.item_kind(repo, iid) == (None, []):
             kind = pm.resolve_kind(live, iid)[0]  # no stamp at --ref: the branch or the drop names the kind
         r = check(node, iid, repo, kind or opts.get("--kind"),
-                  {f[2:]: opts[f] for f in INSTANCE_FLAGS if opts.get(f)})
+                  {f[2:]: opts[f] for f in INSTANCE_FLAGS if opts.get(f)}, record)
         head = _dropped_at_head(live, opts.get("--ref"), r)
         if head:
             n = pm.contract()["nodes"][node]

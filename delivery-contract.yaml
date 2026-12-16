@@ -584,7 +584,7 @@ attributes:
 #                for a kind with no prd gate; derived from kind_graphs, never
 #                from a kind name)
 #   script       the gate's rule module (gates.<gate>: prayog/rules/gates/; refusals only); prayog check and
-#                prayog attest run it. The walk record it checks is derived from
+#                prayog attest run it. The walk it checks is derived from
 #                the item's kind path: the steps since the previous gate
 #   enforced_by  the generated policy check that guards the merge
 #   labels       true: the gate has {gate}/approved|revised|stale labels
@@ -1822,7 +1822,7 @@ steps:
       failed: stop
 
   prd:
-    type: gate   # check: bin/prayog check prd <id> (with prayog walk)
+    type: gate   # check: bin/prayog check prd <id>
     forge:
       sync_board: required
     outcomes:
@@ -1913,7 +1913,7 @@ steps:
       failed: stop
 
   spec:
-    type: gate   # check: bin/prayog check spec <id> (with prayog walk)
+    type: gate   # check: bin/prayog check spec <id>
     forge:
       sync_board: required
     outcomes:

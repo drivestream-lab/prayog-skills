@@ -73,7 +73,7 @@ the kind upper-cased.
    proposed id.
 3. Check the chosen id before you write the marker:
    `python3 prayog-skills/bin/prayog ids check {id} --kind {kind} --repo {repo} --issue {n}`. A refusal
-   names the format and an example (an id of another repo or issue is refused too); pick an id inside it. The gates (`prayog check`, `prayog walk`)
+   names the format and an example (an id of another repo or issue is refused too); pick an id inside it. The gates (`prayog check`)
    refuse an id outside its kind's format the same way.
 
 ## Outputs

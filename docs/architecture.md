@@ -54,7 +54,7 @@ tests/
 
 | Command | Does | Run by |
 |---|---|---|
-| `check <step-or-gate> <id>` | checks one step's paper or one gate's walk and refusals | every session |
+| `check <step-or-gate> <id>` | checks one step's paper, or one gate's walk and refusals (`--record`: the walk record) | every session |
 | `frontier <id>` | what can run now, what waits and on what | every session |
 | `ids` | proposes or checks a work item id | triage |
 | `session` | the session's mode, person, stamp and forge | every run's start |
@@ -67,7 +67,6 @@ tests/
 | `board-plan` | the board projection for one item | sync-board |
 | `fold` | folds acceptance tests at integrate | integrate |
 | `required-checks` | a repo's CI reports every required check | setup-required-checks |
-| `walk <gate> <id>` | the walk to a gate from the files alone, and its walk record | sign-gate |
 | `lint <paper> …` | one paper's rules on a file | a step's own check (`check` runs it) |
 | `gate <gate> REPO ID` | one gate's refusals | a gate's own check (`check` runs it) |
 | `policy <mode>` | the policy checks (`evaluate`, `audit`, `branch-name`, `merge-source`) | the generated workflows |

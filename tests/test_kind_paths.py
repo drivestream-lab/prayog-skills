@@ -21,7 +21,6 @@ def run(command: str, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), command, *args], capture_output=True, text=True)
 from prayog.rules.papers import ground as ground_lint
 from prayog.rules.gates import spec as spec_gate
-from prayog.commands import walk_check
 from intake_grounding import ground_on_intake  # noqa: E402
 FX = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
 def codes(findings) -> set[str]:
@@ -188,9 +187,7 @@ class IntakeGroundingTest(unittest.TestCase):
                 r = check.check("spec", iid, repo)
                 self.assertEqual(r["verdict"], "PASS", r["findings"])
                 self.assertIn(f"docs/grounding/{iid}/", r["drop"])
-                w = walk_check.walk("spec", iid, repo)
-                self.assertTrue(w["pass"], w["checks"])
-                self.assertIn("papers.ground", [c["check"] for c in w["checks"]])  # ground-prd is on the path
+                self.assertIn("papers.ground", [c["check"] for c in check.walk_checks("spec", iid, kind, repo)])
                 self.assertEqual(spec_gate.gate(iid, kind, repo, "spec"), [])
                 # the sign names the triaged intake issue as the attestation's upstream
                 flags = check._attest_flags("spec", iid, kind, repo, None)

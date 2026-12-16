@@ -425,8 +425,8 @@ def prove_sync_board(errors: list[str]) -> None:
 def prove_sign_gate(text: str, errors: list[str]) -> None:
     if "cites-superseded-prd" not in text:
         fail("sign-gate: prd gate must refuse dropping a PRD another live PRD builds on", errors)
-    for code in ("prayog gate prd", "prayog walk prd", "--post-promote", "promote-without-readiness", "unpromoted-prd", "drop:",
-                 "prayog gate spec", "prayog walk spec", "review-not-pass", "adr-not-accepted"):
+    for code in ("prayog gate prd", "prayog check prd", "--post-promote", "promote-without-readiness", "unpromoted-prd", "drop:",
+                 "prayog gate spec", "prayog check spec", "review-not-pass", "adr-not-accepted"):
         if code not in text:
             fail(f"sign-gate: prd gate must carry {code}", errors)
     if "superseded-prd" not in text or "supersedes:" not in text:
