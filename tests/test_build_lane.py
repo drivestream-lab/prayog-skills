@@ -410,7 +410,7 @@ class TaskGateTest(Base):
         self.assertEqual(self.gate(facts), [])
 
     def test_agent_verifier_needs_autonomy(self) -> None:
-        self.policy(agents=[{"login": "shop-agent[bot]", "type": "app", "model": "m"}])
+        self.policy(agents=["shop-agent[bot]"])  # policy.json lists agents by login
         facts = copy.deepcopy(HAPPY)
         facts["labelEvents"][0]["actor"] = "shop-agent[bot]"
         self.assertIn("verifier-not-allowed", codes(self.gate(facts)))

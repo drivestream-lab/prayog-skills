@@ -326,31 +326,31 @@ class Facts:
 def authors(cfg: dict[str, Any], f: Facts) -> set[str]:
     """The change's authors (policy.json from the contract's independence block): the opener and every commit's
     author and committer, by their GitHub login. A merge commit counts too (merge_commits: count): its author may
-    have resolved a conflict in it, and that is code. The exception is a merge whose committer is in
-    merge_exempt_committers (login web-flow or GitHub's noreply email, with a signature GitHub verified:
-    merge_exempt_requires; the "Update branch" button, or a pull request merged on the forge), which carries no
-    hand-written change; an exempt committer is never itself an author. Co-Authored-By trailers never
+    have resolved a conflict in it, and that is code. The exception is a merge GitHub made (github_merge), which
+    carries no hand-written change; an exempt committer is never itself an author. Co-Authored-By trailers never
     count: a co-author named in a commit message is not an identity that acted on the forge."""
     exempt = {str(e).lower() for e in cfg.get("merge_exempt_committers") or []}
     count_merges = cfg.get("merge_commits", "count") == "count"
-    signed = str(cfg.get("merge_exempt_requires") or "github-signature") == "github-signature"
-    out = {f.opener}
+    out = {f.opener} - {""}
     for c in f.commits:
-        if len(c.get("parents") or []) >= 2 and (not count_merges or exempt_merge(c, exempt, signed)):
+        if len(c.get("parents") or []) >= 2 and (not count_merges or github_merge(cfg, c)):
             continue
         out |= {c[k] for k in ("author", "committer") if c.get(k) and c[k].lower() not in exempt}
     return out
 
 
-def exempt_merge(c: dict[str, Any], exempt: set[str], signed: bool = True) -> bool:
-    """A merge commit GitHub made: its committer is in merge_exempt_committers (lower-cased), by GitHub login
-    (web-flow, as REST reports it) or by git committer email (GitHub's noreply identity), ignoring case; and, with
-    merge_exempt_requires github-signature (the default, so an older policy.json fails closed), GitHub verified
-    its signature (REST verification: verified, reason valid). A local merge that only names noreply@github.com
-    as its committer, unsigned or unverified, is authorship."""
+def github_merge(cfg: dict[str, Any], c: dict[str, Any]) -> bool:
+    """A merge commit GitHub made (its merge and "Update branch" buttons): two or more parents, a committer in
+    merge_exempt_committers (lower-cased), by GitHub login (web-flow, as REST reports it) or by git committer
+    email (GitHub's noreply identity), ignoring case; and, with merge_exempt_requires github-signature (the
+    default, so an older policy.json fails closed), a signature GitHub verified. A local merge that only names
+    noreply@github.com as its committer, unsigned or unverified, is authorship; a commit read without its
+    parents never is a merge."""
+    exempt = {str(e).lower() for e in cfg.get("merge_exempt_committers") or []}
+    signed = str(cfg.get("merge_exempt_requires") or "github-signature") == "github-signature"
     named = bool((c.get("committer") and c["committer"].lower() in exempt)
                  or (c.get("committer_email") and c["committer_email"].lower() in exempt))
-    return named and (not signed or bool(c.get("github_signed")))
+    return len(c.get("parents") or []) >= 2 and named and (not signed or bool(c.get("github_signed")))
 
 
 def commit_facts(c: dict[str, Any]) -> dict[str, Any]:
@@ -382,18 +382,21 @@ def blockers(f: Facts) -> list[str]:
     return [u for u, r in latest_reviews(f).items() if r["state"] == "CHANGES_REQUESTED"]
 
 
-def allowed(cfg: dict[str, Any], act: str, kind: str, login: str, gate: str | None = None) -> bool:
-    """An agent identity acts only where autonomy lets an agent do the act; people always may; a bot policy.json
-    does not list under agents never does (whatever team it sits in, it is no person and no declared agent).
-
-    sign is keyed by gate, then kind (autonomy.sign.<gate>.<kind>); the other acts by kind. '*' is the
-    fallback at each level."""
-    if login not in (cfg.get("agents") or []):
-        return not is_bot(login)
+def autonomy(cfg: dict[str, Any], act: str, kind: str, gate: str | None = None) -> str:
+    """human | agent: who may do the act (policy.json autonomy). sign is keyed by gate, then kind
+    (autonomy.sign.<gate>.<kind>); the other acts by kind. '*' is the fallback at each level, human when unset."""
     rule = (cfg.get("autonomy") or {}).get(act) or {}
     if any(isinstance(v, dict) for v in rule.values()):
         rule = rule.get(gate or "*") or rule.get("*") or {}
-    return str(rule.get(kind, rule.get("*", "human"))) == "agent"
+    return str(rule.get(kind, rule.get("*", "human")))
+
+
+def allowed(cfg: dict[str, Any], act: str, kind: str, login: str, gate: str | None = None) -> bool:
+    """An agent identity acts only where autonomy lets an agent do the act; people always may; a bot policy.json
+    does not list under agents never does (whatever team it sits in, it is no person and no declared agent)."""
+    if login not in (cfg.get("agents") or []):
+        return not is_bot(login)
+    return autonomy(cfg, act, kind, gate) == "agent"
 
 
 def agent_refused(gates: list[str], login: str) -> str:
@@ -440,20 +443,21 @@ def named(cfg: dict[str, Any], logins: list[str], how: str = "") -> str:
 
 
 def unattributed(cfg: dict[str, Any], f: Facts) -> list[str]:
-    """Non-exempt commits whose git author has no GitHub login (fail closed): independence cannot tell who
-    wrote them — the signer or verifier included — so the policy checks refuse instead of skipping them."""
-    exempt = {str(e).lower() for e in cfg.get("merge_exempt_committers") or []}
-    signed = str(cfg.get("merge_exempt_requires") or "github-signature") == "github-signature"
-    return [short(str(c.get("sha") or "")) for c in f.commits
-            if not (len(c.get("parents") or []) >= 2 and exempt_merge(c, exempt, signed)) and not c.get("author")]
+    """Commits whose git author has no GitHub login (fail closed), GitHub's own merges apart: independence cannot
+    tell who wrote them — the signer or verifier included — so the policy checks refuse instead of skipping them."""
+    return [short(str(c.get("sha") or "")) for c in f.commits if not github_merge(cfg, c) and not c.get("author")]
+
+
+# who wrote a commit with no GitHub author cannot be told, so independence fails closed until it is re-made
+UNATTRIBUTED_FIX = ("no GitHub author — set git user.email to an address linked to the committing account, "
+                    "re-make the commits and push")
 
 
 def unattributed_verdict(cfg: dict[str, Any], f: Facts, ctx: str) -> "Verdict | None":
     lost = unattributed(cfg, f) if cfg.get("independent", True) else []
     if not lost:
         return None
-    why = (f"unattributed commits {', '.join(lost)}: no GitHub author — set git user.email to an address linked "
-           f"to the committing account, re-make the commits and push")
+    why = f"unattributed commits {', '.join(lost)}: {UNATTRIBUTED_FIX}"
     return Verdict(ctx, False, why, [why])
 
 
@@ -654,10 +658,39 @@ def self_signed(cfg: dict[str, Any], fields: dict[str, Any]) -> bool:
     return bool(cfg.get("gate_self_sign")) and str(fields.get("self-signed", "")).strip().lower() == "true"
 
 
+def attestation_problem(cfg: dict[str, Any], f: Facts, note: dict[str, Any], fields: dict[str, Any],
+                        gates: list[str], kind: str, item: str, at_head: bool = True, digests: bool = True) -> str:
+    """'' when an attestation passes records.attestation.accept, else why it is ignored: its gate is one of
+    `gates`, its item is the head's, its head is the pull request's head (at_head; a receipt asks without it to
+    tell a bypass from a missing sign), its signer is a decider or attester of the gate whom autonomy.sign lets
+    sign this kind, independent, unedited, and, for a gate that signs artifacts, its digests hold (digests; a
+    receipt read where the signed commit is not in the clone says so instead)."""
+    who = note.get("author") or ""
+    gate = str(fields.get("gate") or "")
+    rule = gate_rule(cfg, gate, kind) if gate in gates else None
+    named_item = str(fields.get("item") or "")
+    return (f"gate {gate or '?'} is not {'/'.join(gates)}" if rule is None
+            else f"item {named_item or '?'} is not {item}" if item and named_item != item
+            else f"head {short(str(fields.get('head') or '')) or '?'} is not {short(f.head_sha)}"
+            if at_head and fields.get("head") != f.head_sha
+            else f"{gate} needs a human signer; {who} is an agent" if not allowed(cfg, "sign", kind, who, gate)
+            else f"{who} is not a {rule['decider_team'] or gate} decider" if who not in rule["deciders"]
+            and who not in rule["attesters"]
+            else f"edited by {note['editor']}" if note.get("editor") and note["editor"] != who
+            else f"{who} is an author" if not independent(cfg, f, who) and not self_signed(cfg, fields)
+            else unattributed_problem(cfg, f) if not self_signed(cfg, fields)
+            else ""
+            ) or (digest_problem(cfg, f, fields, gate, item or named_item) if digests and signs(cfg, gate) else "")
+
+
+def unattributed_problem(cfg: dict[str, Any], f: Facts) -> str:
+    lost = unattributed(cfg, f) if cfg.get("independent", True) else []
+    return f"unattributed commits {', '.join(lost)}" if lost else ""
+
+
 def accepted_attestations(cfg: dict[str, Any], f: Facts, gates: list[str], kind: str) -> tuple[list[str], list[str]]:
-    """(attesters, why-ignored) for attestations that pass records.attestation.accept: gate, item, head,
-    signer (a decider of the gate, or an agent identity, that autonomy.sign lets sign it for this kind),
-    independent, unedited; and, for a gate that signs artifacts, digests that match the files at the head."""
+    """(attesters, why-ignored) for the attestations on the head that pass records.attestation.accept
+    (attestation_problem)."""
     ok: list[str] = []
     ignored: list[str] = []
     item = head_item(cfg, f)
@@ -665,26 +698,55 @@ def accepted_attestations(cfg: dict[str, Any], f: Facts, gates: list[str], kind:
         fields = parse_attestation(note.get("body") or "")
         if fields is None:
             continue
+        why = attestation_problem(cfg, f, note, fields, gates, kind, item)
         who = note.get("author") or ""
-        gate = str(fields.get("gate") or "")
-        rule = gate_rule(cfg, gate, kind) if gate in gates else None
-        named_item = str(fields.get("item") or "")
-        why = (f"gate {gate or '?'} is not {'/'.join(gates)}" if rule is None
-               else f"item {named_item or '?'} is not {item}" if item and named_item != item
-               else f"head {short(str(fields.get('head') or '')) or '?'} is not {short(f.head_sha)}"
-               if fields.get("head") != f.head_sha
-               else f"{gate} needs a human signer; {who} is an agent" if not allowed(cfg, "sign", kind, who, gate)
-               else f"{who} is not a {rule['decider_team'] or gate} decider" if who not in rule["deciders"]
-               and who not in rule["attesters"]
-               else f"edited by {note['editor']}" if note.get("editor") and note["editor"] != who
-               else f"{who} is an author" if not independent(cfg, f, who) and not self_signed(cfg, fields)
-               else digest_problem(cfg, f, fields, gate, item or named_item) if signs(cfg, gate)
-               else "")
         if why:
             ignored.append(f"{who or note.get('url') or '?'}: {why}")
         else:
             ok.append(who)
     return ok, ignored
+
+
+def signer_problem(cfg: dict[str, Any], gate: str, kind: str, login: str, actor: str) -> str:
+    """'' when policy-gate would take this signer's attestation for the gate and kind, else why, naming who may
+    sign: a decider or attester of the gate; an agent only where it is listed under agents and autonomy.sign
+    lets an agent sign; the actor type the signer gives matches the agents list."""
+    rule = gate_rule(cfg, gate, kind)
+    agents = set(cfg.get("agents") or [])
+    people = sorted(d for d in rule["deciders"] if d not in agents)
+    bots = sorted({a for a in [*rule["deciders"], *rule["attesters"]] if a in agents and allowed(cfg, "sign", kind, a, gate)})
+    team = rule["decider_team"] or gate
+    may = (", ".join(people) or f"nobody (the {team} team has no members — add one in the forge)") + \
+        (f"; agents: {', '.join(bots)}" if bots else "")
+    if actor == "agent" and autonomy(cfg, "sign", kind, gate) != "agent":
+        return (f"the {gate} gate needs a human signer for kind {kind} (autonomy.sign.{gate}.{kind}: "
+                f"{autonomy(cfg, 'sign', kind, gate)}) — a person of the {team} team signs: {may}")
+    if actor == "agent" and login not in agents:
+        return (f"{login} is not a governance agent (policy.json agents) — sign as --actor-type human, or list the "
+                f"identity in governance agents and re-apply the setup; who may sign: {may}")
+    if actor == "human" and login in agents:
+        return f"{login} is a governance agent — sign with --actor-type agent --model <id>, or a person signs; " \
+               f"who may sign: {may}"
+    if not allowed(cfg, "sign", kind, login, gate):
+        return f"{login} is a bot policy.json does not list under agents: it never signs — who may sign: {may}"
+    if login not in rule["deciders"] and login not in rule["attesters"]:
+        return f"{login} is not a signer of the {gate} gate (gates.{gate} deciders and attesters) — who may sign: {may}"
+    return ""
+
+
+def wanted_contents(f: Facts) -> dict[str, set[str]]:
+    """What the digest rule reads for the attestations in f.notes on the head: ref → the signed paths, at the
+    head and at each facts-head already known to be the head or an ancestor of it (f.ancestors)."""
+    wanted: dict[str, set[str]] = {}
+    for note in f.notes:
+        got = parse_attestation(note.get("body") or "")
+        paths = (got or {}).get("artifact-paths")
+        facts_head = str((got or {}).get("facts-head") or "")
+        if not got or not isinstance(paths, list) or facts_head not in f.ancestors:
+            continue
+        for ref in (f.head_sha, facts_head):
+            wanted.setdefault(ref, set()).update(str(p) for p in paths)
+    return wanted
 
 
 # ── verdicts ─────────────────────────────────────────────────────────────────
@@ -863,9 +925,102 @@ def no_one_left(cfg: dict[str, Any], f: Facts, who: str, team: str) -> str:
             f"or {REDO}")
 
 
+@dataclass
+class Finding:
+    """One unmet need of a rule: a code (what a person or a walker matches on), what is missing, who may still
+    act ([] when nobody independent and allowed is left; None when no one person acts), and the detail."""
+    code: str
+    what: str
+    pool: list[str] | None
+    detail: str
+
+
+def _at(s: Any) -> str:
+    return str(s or "")
+
+
+def review_findings(cfg: dict[str, Any], f: Facts, kind: str) -> tuple[list[Finding], list[str]]:
+    """(the unmet needs of the repo's task-gate level on the head, what passed). policy-review renders them for
+    the forge; the task gate (prayog gate task) prints them as `code: detail` lines.
+
+    verified: the verified label on the head, set by someone who is not an author (when independence applies),
+    allowed by autonomy.verify, in the verifiers team when there is one, and (when the facts carry times: a
+    local read; on the forge the label is removed on every push) after the last push. approval: an approval on
+    the head by a non-author whom autonomy.review allows. Changes requested block an approval level. A guarded
+    path needs its deciders' approval at every level."""
+    needs = list(cfg.get("task_gate_needs") or [])
+    label = cfg["verified_label"]
+    known = known_identities(cfg)
+    who = authors(cfg, f)
+    out: list[Finding] = []
+    passed: list[str] = []
+    if "verified" in needs:
+        set_ = [e for e in f.label_events if e.get("event") == "labeled" and e.get("label") == label]
+        by, at = (set_[-1].get("actor") or "", _at(set_[-1].get("at"))) if set_ else ("", "")
+        pool = may_act(cfg, f, "verify", kind, cfg.get("verifiers") or known)
+        pushes = [_at(c.get("at")) for c in f.commits if c.get("at")] + \
+            [_at(e.get("at")) for e in f.label_events if e.get("event") == "head_ref_force_pushed" and e.get("at")]
+        if label not in f.labels:
+            out.append(Finding("unverified", label, pool, f"someone who verified the change (not an author) adds "
+                                                          f"{label} on {short(f.head_sha)} (a push removes it)"))
+        elif not by:
+            out.append(Finding("unattributed-verified", label, pool,
+                               f"no label event names who added {label}; remove it and add it again"))
+        elif at and pushes and at < max(pushes):
+            out.append(Finding("stale-verified", f"{label} again", pool,
+                               f"{by} added {label} before the last push to {short(f.head_sha)}; verify again "
+                               f"and re-add it"))
+        elif not independent(cfg, f, by):
+            out.append(Finding("not-independent", f"{label} again", pool,
+                               f"{label} was set by an author ({by}); a non-author who verified it sets it again "
+                               f"(independence.verifier)"))
+        elif not allowed(cfg, "verify", kind, by):
+            out.append(Finding("verifier-not-allowed", f"{label} by a person", pool,
+                               f"{label} was set by the agent {by}, but verify is human for {kind}; a person sets it"))
+        elif cfg.get("verifiers") and by not in cfg["verifiers"]:
+            out.append(Finding("verifier-not-allowed", f"{label} by the verifier team", pool,
+                               f"{label} was set by {by}, who is not in the verifier team "
+                               f"{cfg.get('verifiers_team') or ''}".rstrip()))
+        else:
+            passed.append(f"verified by {named(cfg, [by])}")
+    fresh = fresh_approvers(f)
+    approvers = [a for a in fresh if independent(cfg, f, a) and allowed(cfg, "review", kind, a)]
+    if "approval" in needs:
+        if approvers:
+            passed.append(f"approved by {named(cfg, approvers)}")
+        else:
+            pool = may_act(cfg, f, "review", kind, known)
+            out += [Finding("not-independent", f"an approval on {short(f.head_sha)}", pool,
+                            f"{a} approved but is an author (the opener or a commit author); another identity "
+                            f"reviews (independence.reviewer)") for a in fresh if not independent(cfg, f, a)]
+            out += [Finding("reviewer-not-allowed", f"an approval on {short(f.head_sha)}", pool,
+                            f"{a} is an agent and autonomy.review for {kind} is human; a person reviews")
+                    for a in fresh if independent(cfg, f, a) and not allowed(cfg, "review", kind, a)]
+            older = [u for u, r in latest_reviews(f).items() if r["state"] == "APPROVED" and u not in fresh]
+            stale = f" (older heads: {', '.join(older)} — the approval is stale after a push)" if older else ""
+            out.append(Finding("needs-approval", f"an approval on {short(f.head_sha)}", pool,
+                               f"an approval on {short(f.head_sha)} by a non-author (authors: "
+                               f"{', '.join(sorted(who))}){stale}"))
+        if blockers(f):
+            text = f"changes requested by {', '.join(blockers(f))} are resolved (they approve or dismiss)"
+            out.append(Finding("changes-requested", text, None, text))
+    out += [Finding("needs-guarded-approval", g, None, g) for g in guard_verdict(cfg, f)[1]]
+    return out, passed
+
+
+def stuck_findings(cfg: dict[str, Any], f: Facts, found: list[Finding]) -> list[Finding]:
+    """A stop for each act (verify, review) the level still needs when nobody independent and allowed is left to
+    give it: it names the team to add someone to, or the redo."""
+    team = str(cfg.get("verifiers_team") or "") or "the verifiers team (governance verifiers:)"
+    roles = dict.fromkeys("verifier" if x.what.startswith(cfg["verified_label"]) else "reviewer"
+                          for x in found if x.pool == [])
+    return [Finding(f"no-eligible-{role}", f"add a {role} to {team} (not an author of this change), or {REDO}", [],
+                    no_one_left(cfg, f, role, team)) for role in roles]
+
+
 def review_verdict(cfg: dict[str, Any], f: Facts) -> Verdict:
     """policy-review on a task PR (into the feature branch, or a shortcut task PR into the integration branch):
-    the repo's task-gate level's needs on the head.
+    the repo's task-gate level's needs on the head (review_findings).
 
     The description leads with what is missing and who may still act (not an author, allowed by autonomy),
     then the detail; when nobody independent remains it names the fix instead (add a verifier to the team,
@@ -874,61 +1029,25 @@ def review_verdict(cfg: dict[str, Any], f: Facts) -> Verdict:
     lost = unattributed_verdict(cfg, f, ctx)
     if lost:
         return lost
-    head = classify(f.head_ref, cfg) or {}
-    kind = head.get("kind", "")
-    needs = list(cfg.get("task_gate_needs") or [])
-    wanted: list[tuple[str, list[str] | None, str]] = []  # (what is missing, who may act or None, the detail)
-    passed: list[str] = []
-    who = authors(cfg, f)
-    label = cfg["verified_label"]
-    known = known_identities(cfg)
-    verifiers_team = str(cfg.get("verifiers_team") or "")
-    team = verifiers_team or "the verifiers team (governance verifiers:)"
-    if "verified" in needs:
-        by = next((e["actor"] for e in reversed(f.label_events) if e["event"] == "labeled" and e["label"] == label), "")
-        pool = may_act(cfg, f, "verify", kind, cfg.get("verifiers") or known)
-        if label not in f.labels or not by:
-            wanted.append((label, pool, f"someone who verified the change (not an author) adds {label}"))
-        elif not independent(cfg, f, by):
-            wanted.append((f"{label} again", pool, f"{label} was set by an author ({by}); a non-author who "
-                                                   f"verified it sets it again"))
-        elif not allowed(cfg, "verify", kind, by):
-            wanted.append((f"{label} by a person", pool,
-                           f"{label} was set by the agent {by}, but verify is human for {kind}; a person sets it"))
-        elif cfg.get("verifiers") and by not in cfg["verifiers"]:
-            wanted.append((f"{label} by the verifier team", pool,
-                           f"{label} was set by {by}, who is not in the verifier team {verifiers_team}"))
-        else:
-            passed.append(f"verified by {named(cfg, [by])}")
-    approvers = [a for a in fresh_approvers(f) if independent(cfg, f, a) and allowed(cfg, "review", kind, a)]
-    if "approval" in needs:
-        if approvers:
-            passed.append(f"approved by {named(cfg, approvers)}")
-        else:
-            wanted.append((f"an approval on {short(f.head_sha)}", may_act(cfg, f, "review", kind, known),
-                           f"an approval on {short(f.head_sha)} by a non-author (authors: {', '.join(sorted(who))})"))
-    if "approval" in needs and blockers(f):
-        text = f"changes requested by {', '.join(blockers(f))} are resolved (they approve or dismiss)"
-        wanted.append((text, None, text))
-    wanted += [(g, None, g) for g in guard_verdict(cfg, f)[1]]
-    if not wanted:
-        return Verdict(ctx, True, f"{cfg['task_gate']}: " + ("; ".join(passed) or "nothing required"))
+    kind = (classify(f.head_ref, cfg) or {}).get("kind", "")
+    found, passed = review_findings(cfg, f, kind)
     level = cfg["task_gate"]
-    missing = [detail for _, _, detail in wanted]
-    stuck = next((what for what, pool, _ in wanted if pool == []), None)
-    if stuck is not None:
-        role = "verifier" if stuck.startswith(label) else "reviewer"
-        lead = f"{level}: {no_one_left(cfg, f, role, team)}"
-        return Verdict(ctx, False, f"{lead}; needs " + "; ".join(missing),
-                       [f"add a {role} to {team} (not an author of this change), or {REDO}", *missing])
+    if not found:
+        return Verdict(ctx, True, f"{level}: " + ("; ".join(passed) or "nothing required"))
+    missing = [x.detail for x in found]
+    stuck = stuck_findings(cfg, f, found)
+    if stuck:
+        return Verdict(ctx, False, f"{level}: {stuck[0].detail}; needs " + "; ".join(missing),
+                       [stuck[0].what, *missing])
     groups: list[tuple[list[str], list[str] | None]] = []
-    for what, pool, _ in wanted:
-        if groups and pool and groups[-1][1] == pool:
-            groups[-1][0].append(what)
+    for x in found:
+        if groups and x.pool and groups[-1][1] == x.pool:
+            if x.what not in groups[-1][0]:
+                groups[-1][0].append(x.what)
         else:
-            groups.append(([what], pool))
+            groups.append(([x.what], x.pool))
     lead = "; ".join(" and ".join(acts) + (f" by {one_of(pool)}" if pool else "") for acts, pool in groups)
-    details = [d for what, _, d in wanted if d != what]
+    details = [x.detail for x in found if x.detail != x.what]
     return Verdict(ctx, False, f"{level}: needs {lead}" + (f" — {'; '.join(details)}" if details else ""), missing)
 
 
@@ -972,10 +1091,11 @@ def gate_verdict(cfg: dict[str, Any], f: Facts, gates: list[str], kind: str) -> 
     signers: list[str] = []
     unattested: list[str] = []
     refused: list[str] = []
+    plain_ok = {a for g in plain for a in plain_signers(cfg, f, g, kind)}
     for a in approvers:
         own = [g for g, r in rules.items() if a in r["deciders"]]
         may = [g for g in own if allowed(cfg, "sign", kind, a, g)]
-        if any(g in plain for g in may):
+        if a in plain_ok:
             signers.append(a)
         elif may:
             unattested.append(a)
@@ -1039,6 +1159,14 @@ def gate_verdict(cfg: dict[str, Any], f: Facts, gates: list[str], kind: str) -> 
         return Verdict(ctx, False, f"{label}: {detail}", missing)
     by = named(cfg, signers, "approval") if signers else named(cfg, attested, "attestation")
     return Verdict(ctx, True, f"{label}: signed by {by}")
+
+
+def plain_signers(cfg: dict[str, Any], f: Facts, gate: str, kind: str) -> list[str]:
+    """For a gate that signs nothing (signs: [], e.g. harness): the deciders of the gate whom autonomy lets sign
+    this kind, who approved the head and are not its authors — each one's approval is the sign."""
+    deciders = gate_rule(cfg, gate, kind)["deciders"]
+    return [a for a in fresh_approvers(f)
+            if a in deciders and independent(cfg, f, a) and allowed(cfg, "sign", kind, a, gate)]
 
 
 def undropped_papers(cfg: dict[str, Any], f: Facts, gates: list[str]) -> list[str]:
@@ -1310,15 +1438,20 @@ def failure_text(exc: BaseException) -> str:
 
 
 # ── teams ───────────────────────────────────────────────────────────────────────
-def fill_teams(cfg: dict[str, Any], members: Callable[[str], list[str]]) -> None:
-    """Set every decider list (gates, a kind's own decider, guarded paths) and the verifiers from their teams.
-    policy.json names teams only: people are added to the teams by hand in the forge and no file lists them."""
-    for entry in [*cfg.get("guarded_paths", []), *cfg.get("gates", {}).values(),
-                  *[k for g in cfg.get("gates", {}).values() for k in (g.get("kinds") or {}).values()]]:
+def fill_teams(cfg: dict[str, Any], members: Callable[[str], list[str]], gates: list[str] | None = None,
+               verifiers: bool = True, guarded: bool = True) -> None:
+    """Set the decider lists (each gate's and its kinds', the guarded paths') and the verifiers from their teams.
+    policy.json names teams only: people are added to the teams by hand in the forge and no file lists them.
+    gates, verifiers and guarded choose what is read (all of it by default): a check that judges one gate's
+    signer reads that gate's teams only."""
+    chosen = {g: r for g, r in (cfg.get("gates") or {}).items() if gates is None or g in gates}
+    for entry in [*(cfg.get("guarded_paths", []) if guarded else []), *chosen.values(),
+                  *[k for g in chosen.values() for k in (g.get("kinds") or {}).values()]]:
         if entry.get("decider_team"):
             entry["deciders"] = members(entry["decider_team"])
-    if cfg.get("verifiers_team"):
+    if verifiers and cfg.get("verifiers_team"):
         cfg["verifiers"] = members(cfg["verifiers_team"])
+
 
 def token_fix(cfg: dict[str, Any]) -> str:
     secret = cfg.get("token_secret") or "the policy token secret"

@@ -26,6 +26,7 @@ from prayog.rules.gates import integrate as integrate_gate
 from prayog import manifest as pm
 from prayog.rules.papers import questions as questions_lint
 from prayog.commands import receipt
+from prayog.rules import policy
 from prayog.commands import walk_check
 from prayog.rules.gates import wave as wave_gate
 from support import fake_gh_run  # noqa: E402
@@ -387,7 +388,7 @@ class GateTest(unittest.TestCase):
                           "release-lead", "--actor-type", "human", "--repo", str(repo), "--kind", kind,
                           "--upstream", f"acme/shop-api#12@{facts}")
         self.assertEqual(out.returncode, 0, out.stdout)
-        att = receipt.parse_attestation(out.stdout)
+        att = policy.parse_attestation(out.stdout)
         self.assertIn(f"docs/spec/{ID}/closeout/W1.md", att["digests"])  # signed at facts-head, then dropped
         self.assertEqual(att["stamp"]["role"], "release-decider")
         self.assertEqual(receipt.check("integrate", ID, kind, repo, att, {"number": 41, "headRefOid": head}), [])

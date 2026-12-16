@@ -102,11 +102,13 @@ class Unattributed(unittest.TestCase):
     """a commit whose git author has no GitHub login fails independence closed."""
 
     def test_an_unlinked_author_is_named(self):
-        from prayog.commands import attest
+        from prayog.facts import pr as pr_facts
+        from prayog.rules import policy
+        lost = lambda pr: policy.unattributed({}, pr_facts.to_facts(pr))  # noqa: E731
         pr = {"commits": [{"oid": "a" * 40, "authors": [{"login": "dev-c"}]},
                           {"oid": "b" * 40, "authors": [{"login": ""}]}]}
-        self.assertEqual(attest.unattributed(pr), ["b" * 12])
-        self.assertEqual(attest.unattributed({"commits": [{"oid": "a" * 40, "authors": [{"login": "x"}]}]}), [])
+        self.assertEqual(lost(pr), ["b" * 7])
+        self.assertEqual(lost({"commits": [{"oid": "a" * 40, "authors": [{"login": "x"}]}]}), [])
 
 
 class PolicyAnswers(unittest.TestCase):

@@ -31,7 +31,8 @@ def _repo(tmp: Path, pol: dict) -> Path:
     return tmp / "repo"
 
 
-POLICY = {"org": "fx-org", "agents": [], "gates": {"spec": {"decider_team": "fx-design", "attesters": []}},
+from support import independence  # noqa: E402
+POLICY = {**independence(), "org": "fx-org", "agents": [], "gates": {"spec": {"decider_team": "fx-design", "attesters": []}},
           "verifiers_team": "fx-qa"}
 
 
@@ -45,10 +46,19 @@ def test_a_team_gh_cannot_read_refuses_naming_the_fix(tmp_path, monkeypatch) -> 
     _gh(tmp_path, monkeypatch, 'echo "gh: Bad credentials (HTTP 401)" >&2; exit 1')
     with pytest.raises(teams.TeamsUnreadable, match=r"fx-org/fx-design \(gh: Bad credentials \(HTTP 401\)\).*read:org"):
         teams.filled(json.loads(json.dumps(POLICY)), tmp_path)
+    # a command judging a person signer says the membership is not checked here, and judges the rest
     repo = _repo(tmp_path, POLICY)
-    opts = {"--signer": "ana", "--actor-type": "human"}
-    why = attest.signer_refusal("spec", "initiative", opts, repo)
-    assert why and why.startswith("the spec signers cannot be read: cannot read the team fx-org/fx-design")
+    pol, why, unread = attest.signer_policy("spec", "initiative", "ana", repo)
+    assert why == "" and unread.startswith("ana in the spec deciders' team: cannot read the team fx-org/fx-design")
+    assert pol["gates"]["spec"]["deciders"] == ["ana"]
+
+
+def test_a_declared_agent_signer_reads_no_team(tmp_path, monkeypatch) -> None:
+    """an agent is judged from policy.json alone: a forge session that cannot read teams does not matter."""
+    _gh(tmp_path, monkeypatch, 'echo "gh: Bad credentials (HTTP 401)" >&2; exit 1')
+    repo = _repo(tmp_path, {**POLICY, "agents": ["fx-bot"]})
+    pol, why, unread = attest.signer_policy("spec", "initiative", "fx-bot", repo)
+    assert (why, unread) == ("", "") and "deciders" not in pol["gates"]["spec"]
 
 
 def test_a_policy_without_an_org_refuses(tmp_path, monkeypatch) -> None:

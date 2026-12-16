@@ -62,13 +62,13 @@ import json
 import os
 import re
 import subprocess
-from datetime import datetime
 from pathlib import Path
 
-from prayog.commands import attest
 from prayog import manifest as pm
-from prayog.rules.papers import task as task_lint
+from prayog.facts import pr as pr_facts
 from prayog.facts import teams
+from prayog.rules import policy
+from prayog.rules.papers import task as task_lint
 
 FIELDS = "number,headRefName,baseRefName,headRefOid,isDraft,author,labels,commits,reviews,files"
 
@@ -102,8 +102,8 @@ def fetch(repo: Path, pr: str | None) -> tuple[dict | None, str]:
             events.append({"event": e["event"], "label": (e.get("label") or {}).get("name"),
                            "actor": (e.get("actor") or {}).get("login"), "created_at": e.get("created_at")})
     facts["labelEvents"] = events
-    # gh's commits carry no parents, committer or signature; the independence rule needs them (attest.authors)
-    gql = {c["oid"]: c for c in (attest.read_pr(repo, str(facts["number"])) or {}).get("commits") or []}
+    # gh's commits carry no parents, committer or signature; the independence rule needs them (policy.authors)
+    gql = pr_facts.graphql_commits(repo, facts["number"])
     for cm in facts.get("commits") or []:
         g = gql.get(cm.get("oid"))
         if g:
@@ -169,85 +169,6 @@ def facts_head_text(repo: Path, facts: dict, rel: str) -> str | None:
     return None
 
 
-def _t(s) -> datetime | None:
-    try:
-        return datetime.fromisoformat(str(s).replace("Z", "+00:00"))
-    except ValueError:
-        return None
-
-
-def _login(x) -> str | None:
-    return (x or {}).get("login") if isinstance(x, dict) else x
-
-
-def allowed(act: str, kind: str, pol: dict) -> str:
-    """autonomy.<act> for the kind: human | agent (policy.json autonomy, else the contract default)."""
-    for src in (pol.get("autonomy") or {}, pm.contract()["autonomy"]["default"]):
-        rule = src.get(act)
-        if isinstance(rule, dict):
-            for k in (kind, "*"):
-                if k in rule:
-                    return str(rule[k])
-    return "human"
-
-
-def fresh_approvers(facts: dict) -> tuple[list[str], list[str]]:
-    """(approvers on the current head, approvers whose approval is on an older head): each reviewer's
-    latest decisive review counts."""
-    head, last = facts.get("headRefOid"), {}
-    for rv in facts.get("reviews") or []:
-        if rv.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
-            last[_login(rv.get("author"))] = rv
-    fresh = [a for a, rv in last.items() if rv["state"] == "APPROVED" and (rv.get("commit") or {}).get("oid") == head]
-    stale = [a for a, rv in last.items() if rv["state"] == "APPROVED" and a not in fresh]
-    return fresh, stale
-
-
-def known_identities(pol: dict) -> set[str]:
-    """Every identity that may act: the gates' deciders and attesters, the guarded paths' deciders (each
-    read from its team), the verifiers and the agents."""
-    out = {x for g in (pol.get("gates") or {}).values() if isinstance(g, dict)
-           for x in [*(g.get("deciders") or []), *(g.get("attesters") or [])]}
-    out |= {x for e in pol.get("guarded_paths") or [] if isinstance(e, dict) for x in e.get("deciders") or []}
-    more = [*(pol.get("verifiers") or []), *(pol.get("agents") or [])]
-    return {str(_login(x)) for x in [*out, *more] if _login(x)}
-
-
-def eligible(act: str, kind: str, pol: dict, authors: set[str], independent: bool, agents: set) -> list[str]:
-    """Who may still do the act (verify | review) on this task: the verifiers team for verify when governance
-    names one, else every identity policy.json names; never an author where independence applies, and an
-    agent only where autonomy.<act> allows it."""
-    pool = {str(_login(x)) for x in pol.get("verifiers") or []} if act == "verify" and pol.get("verifiers") \
-        else known_identities(pol)
-    indep = independent if act == "verify" else pm.contract()["independence"]["reviewer"] == "not-an-author"
-    return sorted(x for x in pool if not (indep and x.lower() in authors)
-                  and not (x in agents and allowed(act, kind, pol) != "agent"))
-
-
-def nobody_left(repo: Path, kind: str, task: str, pol: dict, needs: list[str], authors: set[str],
-                independent: bool, agents: set, refuse: list[str]) -> list[str]:
-    """A stop finding when the task gate still needs a verify or an approval and no identity that may give it
-    remains (every one is an author, or autonomy does not allow it): the run posts a stop (references/stop.md)
-    naming who may act, mentioning the team."""
-    out = []
-    team = task_lint.mention(repo) or "the design-decider team (no bound team in policy.json)"
-    for act, need, codes in (("verify", "verified", ("unverified", "not-independent", "verifier-not-allowed")),
-                             ("review", "approval", ("needs-approval", "not-independent", "reviewer-not-allowed"))):
-        if need not in needs or not any(r.split(":", 1)[0] in codes for r in refuse):
-            continue
-        if eligible(act, kind, pol, authors, independent, agents):
-            continue
-        agent_way = ("an agent identity that is not an author (autonomy." + act + " for " + kind + " is agent)"
-                     if allowed(act, kind, pol) == "agent" else
-                     f"an agent once autonomy.{act} for {kind} is agent (a recorded decision)")
-        team_of = "the verifiers team (governance verifiers)" if act == "verify" and pol.get("verifiers") else team
-        out.append(f"no-eligible-{'verifier' if act == 'verify' else 'reviewer'}: nobody left to {act} {task}: every "
-                   f"identity that may (policy.json: {', '.join(sorted(known_identities(pol))) or 'none'}) is an author "
-                   f"({', '.join(sorted(authors))}) or not allowed — stop (references/stop.md) mentioning {team}; who "
-                   f"may act: a person who is not an author, added to {team_of}, or {agent_way}")
-    return out
-
-
 def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     facts, why = load_facts(repo)
     if facts is None:
@@ -282,73 +203,32 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     if facts.get("isDraft"):
         refuse.append(f"draft-pr: #{facts.get('number')} is a draft; mark it ready for review")
 
-    pol, c = task_lint.policy(repo), pm.contract()
+    pol, c = task_lint.policy(repo) or {}, pm.contract()
     try:
-        pol = teams.filled(pol, repo) if pol else pol
+        pol = teams.filled(pol, repo)
     except teams.TeamsUnreadable as e:
         return refuse + [f"teams-unreadable: {e}"]
     level = str(pol.get("task_gate") or c["task_gates"]["default"])
     if level not in c["task_gates"]["levels"]:
         return refuse + [f"bad-level: policy.json task_gate {level!r} is not a task_gates level "
-                         f"({', '.join(c['task_gates']['levels'])}); re-run launchpad apply"]
-    needs = c["task_gates"]["levels"][level]["needs"]
-    head = str(facts.get("headRefOid", ""))
-    authors = attest.authors(facts)  # the opener, git authors and committers; never Co-Authored-By co-authors
-    independent = bool(pol.get("independent", c["independence"]["verify_independent_default"]))
-    lost = attest.unattributed(facts) if independent else []
+                         f"({', '.join(c['task_gates']['levels'])}); re-apply the programme setup"]
+    # what the setup renders from the lock, for a policy.json written before it carried them
+    pol.setdefault("task_gate", level)
+    pol.setdefault("task_gate_needs", c["task_gates"]["levels"][level]["needs"])
+    pol.setdefault("verified_label", next(lb["name"] for lb in c["labels"] if lb.get("set_by") == "verify"))
+    pol.setdefault("independent", c["independence"]["verify_independent_default"])
+    f = pr_facts.from_view(facts)
+    lost = policy.unattributed_problem(pol, f)
     if lost:  # fail closed — an unattributed commit could be the verifier's own
-        refuse.append("unattributed-commit: " + attest.UNATTRIBUTED.format(shas=", ".join(lost)))
-    agents = {_login(a) for a in pol.get("agents") or []}
-    label = pol.get("verified_label") or next(lb["name"] for lb in c["labels"] if lb.get("set_by") == "verify")
-
-    fresh, stale = fresh_approvers(facts)
-    ok_approvers = []
-    for a in fresh:
-        if str(a).lower() in authors:
-            refuse.append(f"not-independent: {a} approved but is an author of {task} (the opener or a commit "
-                          f"author); another identity reviews (independence.reviewer)")
-        elif a in agents and allowed("review", kind, pol) != "agent":
-            refuse.append(f"reviewer-not-allowed: {a} is an agent and autonomy.review for {kind} is human; "
-                          f"a person reviews")
-        else:
-            ok_approvers.append(a)
-
-    if "verified" in needs:
-        if label not in {lb.get("name") for lb in facts.get("labels") or []}:
-            refuse.append(f"unverified: {task} has no {label} on {head[:7]} (a push removes it); someone who is "
-                          f"not an author verifies the change and adds {label} after the last push")
-        else:
-            ev = [e for e in facts.get("labelEvents") or [] if e.get("event") == "labeled" and e.get("label") == label]
-            by, at = (ev[-1].get("actor"), _t(ev[-1].get("created_at"))) if ev else (None, None)
-            pushes = [_t(cm.get("committedDate")) for cm in facts.get("commits") or []] + \
-                [_t(e.get("created_at")) for e in facts.get("labelEvents") or [] if e.get("event") == "head_ref_force_pushed"]
-            pushes = [p for p in pushes if p]
-            if not by:
-                refuse.append(f"unattributed-verified: no label event names who added {label}; remove it and "
-                              f"add it again")
-            elif at and pushes and at < max(pushes):
-                refuse.append(f"stale-verified: {by} added {label} before the last push to {head[:7]}; verify "
-                              f"again and re-add it")
-            elif independent and str(by).lower() in authors:
-                refuse.append(f"not-independent: {by} added {label} but is an author of {task} (the opener or a "
-                              f"commit author); someone else verifies (independence.verifier)")
-            elif by in agents and allowed("verify", kind, pol) != "agent":
-                refuse.append(f"verifier-not-allowed: {by} is an agent and autonomy.verify for {kind} is human; "
-                              f"a person verifies")
-            elif pol.get("verifiers") and by not in pol["verifiers"]:
-                refuse.append(f"verifier-not-allowed: {by} is not in the verifiers team; a verifier adds {label}")
-    if "approval" in needs and not ok_approvers:
-        old = f" (older heads: {', '.join(stale)} — the approval is stale after a push)" if stale else ""
-        refuse.append(f"needs-approval: no approval on {head[:7]} by a non-author{old}; a reviewer approves the "
-                      f"current head")
-    files = [str(f.get("path")) for f in facts.get("files") or [] if isinstance(f, dict)]
-    for gp in pol.get("guarded_paths") or []:
-        hit = [f for f in files if f.startswith(str(gp.get("path", "")))]
-        if hit and not set(gp.get("deciders") or []) & set(ok_approvers):
-            refuse.append(f"needs-guarded-approval: {', '.join(hit)} is under {gp.get('path')}; it needs an "
-                          f"independent approval on {head[:7]} by a decider of that path, at every level")
-
-    refuse += nobody_left(repo, kind, task, pol, needs, authors, independent, agents, refuse)
+        refuse.append(f"unattributed-commit: {lost}: {policy.UNATTRIBUTED_FIX}")
+    found, _ = policy.review_findings(pol, f, kind)
+    refuse += [f"{x.code}: {x.detail}" for x in found]
+    team = task_lint.mention(repo) or "the design-decider team (no bound team in policy.json)"
+    for x in policy.stuck_findings(pol, f, found):
+        act = "verify" if x.code.endswith("verifier") else "review"
+        refuse.append(f"{x.code}: nobody left to {act} {task}: {x.detail} — stop (references/stop.md) mentioning "
+                      f"{team}; who may act: a person who is not an author, added to {team}, or an agent where "
+                      f"autonomy.{act} for {kind} is agent")
 
     if record is not None:
         oids = [str(cm.get("oid", "")) for cm in facts.get("commits") or []]

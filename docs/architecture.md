@@ -37,7 +37,9 @@ prayog/                     the product (a package, stdlib only)
     papers/<paper>.py       one per paper type: lint(path, …) -> findings (contract `validator: papers.<paper>`)
     gates/<gate>.py         one per gate: refusals only (contract `script: gates.<gate>`)
     policy.py               who may sign, review, verify; autonomy; agents; independence; attestations
-  facts/
+  facts/                    the seams commands read facts through (rules never read the forge or git)
+    pr.py                   one pull request from the forge, as the rules' Facts
+    repo.py                 the local clone: commits, ancestry, file digests, policy.json
     teams.py                who is in a team, read through the session's forge
   commands/                 one module per command (below)
   ci/
@@ -72,6 +74,12 @@ tests/
 The CI checks (`policy-review`, `policy-gate`, `policy-audit`, the branch
 checks) run `prayog/ci/github.py`, which gathers facts through the GitHub API and
 calls the rules in `prayog/rules/policy.py`. See [policy-checks.md](policy-checks.md).
+
+The commands that judge the same things locally — `attest` (may this person
+sign), `receipt` (was the gate signed), `gate task` (is the task verified and
+reviewed) — build the same facts through `prayog/facts/` and call the same
+rules, so a local answer and the CI answer never differ. A team a command cannot
+read is reported as `NOT CHECKED HERE`, never guessed; CI reads it.
 
 ## Tests
 

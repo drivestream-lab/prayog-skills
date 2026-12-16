@@ -1654,6 +1654,9 @@ github:
       guarded_paths: '[{path, decider_team: slug}]'
       gates: '{<gate>: {decider_team: slug, attesters: [login], signs: [artifact path template], drops: [artifact path template], sign: "/sign-gate <gate> {id}"}} — drops: the artifacts whose drop-at is the gate — signs empty: a decider approval is the sign; signs set: an accepted attestation (records.attestation.accept)'
       attestation_digest: 'the lock attestation_digest (records.attestation.digest without the example): the rule the evaluator verifies digests with'
+      merge_commits: the lock independence.merge_commits
+      merge_exempt_committers: the lock independence.merge_exempt_committers
+      merge_exempt_requires: the lock independence.merge_exempt_requires
       agents: '[login] — governance agents (any other identity is a person)'
       autonomy: '{sign|review|verify|accept: {<gate>|<kind>|*: human|agent}, authorize: {<lane>|*: human|agent}} — governance autonomy (sign: {<gate>: {<kind>|*: …}}; authorize: who drives each lane)'
       gate_lanes: '{<gate>: lane} — the lock gate_lanes: the lane whose papers each gate''s pull request carries (policy-gate reads who drives it)'

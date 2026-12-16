@@ -202,7 +202,7 @@ class KindAfterTheDropTest(unittest.TestCase):
     def test_receipt_reads_the_kind_from_the_merged_pull_request(self) -> None:
         pr = {"number": 28, "headRefName": f"initiative/{ID}-integrate", "reviews": [], "comments": []}
         self.assertEqual(set(receipt.pr_kinds("integrate", ID, pr).values()), {"initiative"})
-        att = "attestation:\n  item: " + ID + "\n  kind: bug\n  gate: integrate\n"
+        att = "```yaml\nattestation:\n  item: " + ID + "\n  kind: bug\n  gate: integrate\n```\n"  # records.attestation.format
         pr["reviews"] = [review("decider", att, "2026-12-08T10:00:00Z", "a" * 40)]
         empty = self.tmp / "empty"
         empty.mkdir()

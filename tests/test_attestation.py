@@ -12,12 +12,15 @@ import unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from prayog.commands import attest
 from prayog import manifest as pm
+from prayog.facts import pr as pr_facts
+from prayog.facts import repo as git_repo
 FX = ROOT / "tests" / "fixtures"
 GQL = FX / "forge" / "integrate-pr-github-merges.json"
 ID = "INIT-SHOP-012"
-POLICY = {"org": "shop-org", "agents": ["agent-bot"], "independent": True,
+sys.path.insert(0, str(ROOT / "tests"))
+from support import independence  # noqa: E402
+POLICY = {**independence(), "org": "shop-org", "agents": ["agent-bot"], "independent": True,
           "autonomy": {"sign": {"integrate": {"*": "human"}}},
           "gates": {"integrate": {"decider_team": "shop-release", "deciders": ["release-lead"],
                                   "attesters": ["agent-bot"]}}}
@@ -29,7 +32,7 @@ def nodes() -> list[dict]:
 sys.path.insert(0, str(ROOT / "tests"))
 from prayog.commands import check
 from prayog.rules.gates import task as task_gate
-from support import GH_TEAMS_PY, GH_TEAMS_SH, codes  # noqa: E402
+from support import GH_TEAMS_PY, GH_TEAMS_SH, authors, codes, github_merge  # noqa: E402
 LANE = ROOT / "tests" / "fixtures" / "build-lane"
 SHOP = "INIT-SHOP-012"
 MERGE = "4444444444444444444444444444444444444444"
@@ -76,24 +79,24 @@ class GitHubMergeTest(unittest.TestCase):
         self.assertEqual(ind["merge_exempt_requires"], "github-signature")
 
     def test_a_merge_github_committed_reads_with_no_committer_user(self) -> None:
-        merge = attest.commit_of(nodes()[1])
+        merge = pr_facts.commit_of(nodes()[1])
         self.assertEqual(merge["committer"], {"login": "", "name": "GitHub", "email": "noreply@github.com"})
         self.assertTrue(merge["github_signed"])
-        self.assertTrue(attest.exempt_merge(merge))
+        self.assertTrue(github_merge(merge))
         # the person who pressed the merge button is the merge's git author; it does not make them an author
-        pr = {"author": {"login": "agent-bot"}, "commits": [attest.commit_of(c) for c in nodes()]}
-        self.assertEqual(attest.authors(pr), {"agent-bot"})
+        pr = {"author": {"login": "agent-bot"}, "commits": [pr_facts.commit_of(c) for c in nodes()]}
+        self.assertEqual(authors(pr), {"agent-bot"})
 
     def test_only_a_merge_github_committed_is_exempt(self) -> None:
         github = {"login": "", "name": "GitHub", "email": "NoReply@GitHub.com"}
-        self.assertTrue(attest.exempt_merge({"parents": 2, "committer": github, "github_signed": True}))
-        self.assertTrue(attest.exempt_merge({"parents": 2, "committer": {"login": "web-flow"}, "github_signed": True}))
+        self.assertTrue(github_merge({"parents": 2, "committer": github, "github_signed": True}))
+        self.assertTrue(github_merge({"parents": 2, "committer": {"login": "web-flow"}, "github_signed": True}))
         # a web edit (one parent), a commit read without parents, and a merge a person committed all count
-        self.assertFalse(attest.exempt_merge({"parents": 1, "committer": github, "github_signed": True}))
-        self.assertFalse(attest.exempt_merge({"committer": github, "github_signed": True}))
+        self.assertFalse(github_merge({"parents": 1, "committer": github, "github_signed": True}))
+        self.assertFalse(github_merge({"committer": github, "github_signed": True}))
         person = {"login": "release-lead", "name": "Release Lead", "email": "lead@example.com"}
-        self.assertFalse(attest.exempt_merge({"parents": 2, "committer": person, "github_signed": True}))
-        self.assertIn("release-lead", attest.authors({"commits": [{"parents": 2, "authors": [{"login": "x"}],
+        self.assertFalse(github_merge({"parents": 2, "committer": person, "github_signed": True}))
+        self.assertIn("release-lead", authors({"commits": [{"parents": 2, "authors": [{"login": "x"}],
                                                                   "committer": person}]}))
 
 
@@ -103,9 +106,9 @@ class GitHubMergeTest(unittest.TestCase):
         node = dict(nodes()[1])
         for sig in (None, {"isValid": False, "wasSignedByGitHub": False}, {"isValid": True, "wasSignedByGitHub": False},
                     {"isValid": False, "wasSignedByGitHub": True}):
-            c = attest.commit_of(node | {"signature": sig})
-            self.assertFalse(attest.exempt_merge(c), sig)
-            self.assertIn("release-lead", attest.authors({"author": {"login": "agent-bot"}, "commits": [c]}))
+            c = pr_facts.commit_of(node | {"signature": sig})
+            self.assertFalse(github_merge(c), sig)
+            self.assertIn("release-lead", authors({"author": {"login": "agent-bot"}, "commits": [c]}))
 
 
 class IntegrateSignTest(unittest.TestCase):
@@ -178,8 +181,10 @@ class SignerRuleTest(unittest.TestCase):
             pol = self.repo / pm.contract()["policy_json"]["path"]
             pol.parent.mkdir(parents=True, exist_ok=True)
             pol.write_text(json.dumps(policy))
-        return attest.signer_refusal("integrate", "initiative", {"--signer": signer, "--actor-type": actor_type},
-                                     self.repo)
+        from prayog.commands import attest
+        from prayog.rules import policy
+        pol, why, _ = attest.signer_policy("integrate", "initiative", signer, self.repo)
+        return why or policy.signer_problem(pol, "integrate", "initiative", signer, actor_type) or None
 
     def test_no_policy_file_fails_closed(self) -> None:
         self.assertIn("no .github/prayog/policy.json", self.refusal("release-lead", "human", None))
@@ -204,7 +209,8 @@ class AttestPapersNotDroppedTest(unittest.TestCase):
         self.repo = self.tmp / "fx-api"
         (self.repo / ".github" / "prayog").mkdir(parents=True)
         (self.repo / ".github" / "prayog" / "policy.json").write_text(
-            '{"org": "fx-org", "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider"], "attesters": []}}}')
+            json.dumps({**independence(), "org": "fx-org",
+                        "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider"], "attesters": []}}}))
         git(self.repo, "init", "-q")
         git(self.repo, "remote", "add", "origin", "https://github.com/drivestream-lab/fx-api.git")
         git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "facts")
@@ -245,14 +251,17 @@ class AttestationDigestAlgorithmTest(unittest.TestCase):
                 "upstream-heads": [], "stamp": {"skill": "sign-gate", "skill-version": version}, **extra}
 
     def test_an_attestation_names_its_digest_algorithm(self) -> None:
-        """every attestation names sha256, whatever skill-version wrote it."""
-        from prayog.commands import receipt
-        self.assertIn("lacks digest-algorithm", receipt.digest_problem(self.att("3.0.0-rc.8"), "release", ROOT))
-        self.assertIn("lacks digest-algorithm", receipt.digest_problem(self.att("3.0.0-rc.9"), "release", ROOT))
-        self.assertIn("is not sha256", receipt.digest_problem(self.att("3.0.0-rc.8", **{"digest-algorithm": "md5"}),
-                                                              "release", ROOT))
-        self.assertEqual(receipt.digest_problem(self.att("3.0.0-rc.9", **{"digest-algorithm": "sha256"}), "release",
-                                                ROOT), "")
+        """every attestation names sha256, whatever skill-version wrote it (policy.digest_problem)."""
+        from prayog.rules import policy
+        f = policy.Facts(number=9, head_sha="a" * 40, head_ref="", base_ref="", opener="",
+                         ancestors={"a" * 40}, contents={"a" * 40: {"x.md": "d"}})
+        problem = lambda att: policy.digest_problem({}, f, att, "release", "INIT-SHOP-012")  # noqa: E731
+        self.assertIn("lacks digest-algorithm", problem(self.att("3.0.0-rc.8")))
+        self.assertIn("lacks digest-algorithm", problem(self.att("3.0.0-rc.9")))
+        self.assertIn("is not sha256", problem(self.att("3.0.0-rc.8", **{"digest-algorithm": "md5"})))
+        signed = self.att("3.0.0-rc.9", **{"digest-algorithm": "sha256", "artifact-paths": ["x.md"],
+                                           "digests": {"x.md": "d"}})
+        self.assertEqual(problem(signed), "")
 
 
 class MergeAuthorsTest(unittest.TestCase):
@@ -275,16 +284,16 @@ class MergeAuthorsTest(unittest.TestCase):
         self.assertEqual((ind["merge_commits"], ind["merge_exempt_committers"]), ("count", ["web-flow", "noreply@github.com"]))
         self.assertEqual(ind["merge_exempt_requires"], "github-signature")
         pr = {"author": {"login": "dev-c"}, "commits": [merge_commit("qa-b")]}
-        self.assertEqual(attest.authors(pr), {"dev-c", "qa-b"})
+        self.assertEqual(authors(pr), {"dev-c", "qa-b"})
         pr["commits"] = [merge_commit("web-flow", author="qa-b")]
-        self.assertEqual(attest.authors(pr), {"dev-c"})
+        self.assertEqual(authors(pr), {"dev-c"})
         # web-flow on an ordinary commit (a web edit) exempts nothing; a commit read without parents never is
         pr["commits"] = [{"parents": 1, "authors": [{"login": "qa-b"}], "committer": {"login": "web-flow"}},
                          {"authors": [{"login": "rev-d"}], "committer": {"login": "web-flow"}}]
-        self.assertEqual(attest.authors(pr), {"dev-c", "qa-b", "rev-d", "web-flow"})
+        self.assertEqual(authors(pr), {"dev-c", "qa-b", "rev-d"})  # GitHub's identity is never an author
         # a Co-Authored-By co-author still never counts, merge or not
         pr["commits"] = [merge_commit("qa-b") | {"authors": [{"login": "qa-b"}, {"login": "rev-d"}]}]
-        self.assertNotIn("rev-d", attest.authors(pr))
+        self.assertNotIn("rev-d", authors(pr))
 
     def test_a_conflict_resolution_in_a_merge_makes_the_verifier_an_author(self) -> None:
         self.assertEqual(self.gate(self.happy), [])
@@ -292,7 +301,7 @@ class MergeAuthorsTest(unittest.TestCase):
         facts["commits"].insert(1, merge_commit("qa-b"))  # qa-b, the verifier, resolved a conflict by hand
         found = self.gate(facts)
         self.assertIn("not-independent", codes(found), found)
-        self.assertTrue(any("qa-b added task/verified but is an author" in f for f in found), found)
+        self.assertTrue(any("task/verified was set by an author (qa-b)" in f for f in found), found)
         # the same merge made with GitHub's "Update branch" button (committer web-flow) makes no author
         facts["commits"][1] = merge_commit("web-flow")
         self.assertEqual(self.gate(facts), [])
@@ -302,7 +311,8 @@ class MergeAuthorsTest(unittest.TestCase):
         shutil.copytree(ROOT / "tests" / "fixtures" / "spec-lane" / "base" / "fx-api", repo)
         (repo / ".github" / "prayog").mkdir(parents=True)
         (repo / ".github" / "prayog" / "policy.json").write_text(  # prayog attest reads the spec signers here
-            '{"org": "fx-org", "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider"], "attesters": []}}}')
+            json.dumps({**independence(), "org": "fx-org",
+                        "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider"], "attesters": []}}}))
         git(repo, "init", "-q")
         git(repo, "remote", "add", "origin", "https://github.com/acme/fx-api.git")
         git(repo, "add", "-A"); git(repo, "commit", "-qm", "facts")
@@ -353,16 +363,16 @@ else: sys.exit(1)""")
         self.assertEqual(why, "")
         m = next(c for c in facts["commits"] if c["oid"] == MERGE)
         self.assertEqual((m["parents"], m["committer"]["login"]), (2, "web-flow"))
-        self.assertNotIn("qa-b", attest.authors(facts))  # the "Update branch" merge: qa-b may verify
+        self.assertNotIn("qa-b", authors(facts))  # the "Update branch" merge: qa-b may verify
 
 
 class AttestTest(unittest.TestCase):
     def test_folder_digest_matches_the_contract_example(self):
         import yaml
         ex = yaml.safe_load((ROOT / "delivery-contract.yaml").read_text())["records"]["attestation"]["digest"]["example"]
-        self.assertEqual(attest.digest(ROOT, ex["directory"]), ex["digest"])
+        self.assertEqual(git_repo.path_digest(ROOT, None, ex["directory"], "sha256"), ex["digest"])
         for path, want in ex["files"].items():
-            self.assertEqual(attest.digest(ROOT, path), want)
+            self.assertEqual(git_repo.path_digest(ROOT, None, path, "sha256"), want)
 
     def test_prints_head_and_facts_head(self):
         tmp = Path(tempfile.mkdtemp())

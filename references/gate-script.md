@@ -110,7 +110,8 @@ passes policy-gate's accept rules (`records.attestation.accept`, read from
 `.github/prayog/policy.json`) on the merged head; an ignored attestation never
 counts. A merged repair pull request (`receipts.repair_title`,
 `repair: <gate> <id>`) supersedes the original. `--pr` reads one pull request;
-`--pr-json FILE` gives it without gh, for a walker that already fetched it.
+`--pr-json FILE` gives it without gh, for a walker that already fetched it
+(the shape `prayog/facts/pr.py` `view` returns).
 The forge reads are retried briefly (GitHub lags right after a merge). It
 refuses when:
 

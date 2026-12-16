@@ -27,10 +27,13 @@ FX = ROOT / "tests" / "fixtures"
 ID = "INIT-FX-030"
 # the policy.json the setup renders (the parts the accept rules read), with the fx-design team's people beside it
 # (the fake gh serves them): a human and an agent decider
-POLICY = {"org": "fx-org", "independent": True, "agents": ["agent-bot"],
+from support import independence  # noqa: E402
+SPEC_SIGNS = ["docs/spec/{id}/spec.md", "docs/spec/{id}/manifest.yaml", "docs/spec/{id}/test-cases.md",
+              "{adr_dir}/adr-{nnnn}-{slug}.md"]  # the lock's spec signs, as the setup renders them
+POLICY = {**independence(), "org": "fx-org", "independent": True, "agents": ["agent-bot"],
           "autonomy": {"sign": {"*": {"*": "human"}, "spec": {"*": "agent"}}},
           "gates": {"spec": {"decider_team": "fx-design", "deciders": ["decider", "agent-bot", "builder"],
-                             "attesters": ["agent-bot"]},
+                             "attesters": ["agent-bot"], "signs": SPEC_SIGNS},
                     "harness": {"deciders": ["keeper"]}}}
 from prayog import manifest as pm
 from test_integrate_lane import Fixture  # noqa: E402
@@ -38,9 +41,17 @@ def run(command: str, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), command, *args], capture_output=True, text=True)
 import os  # noqa: E402
 import re  # noqa: E402
-from prayog.commands import attest
+import re  # noqa: E402
+from prayog.facts import pr as pr_facts
+from prayog.rules import policy
 import test_receipts  # noqa: E402
 SHOP_ITEM = "INIT-SHOP-012"
+
+
+def choose(gate: str, iid: str, kind: str, repo: Path, pr: dict | None) -> tuple[dict | None, list[str]]:
+    """The receipt's attestation and why each other one was ignored (receipt.judged)."""
+    j = receipt.judged(gate, iid, kind, repo, pr)
+    return j["att"], j["ignored"]
 def selections(query: str) -> dict:
     """A GraphQL query's selection tree ({field: subtree}), arguments and variables skipped. Raises
     ValueError on unbalanced braces or parentheses, the way GitHub answers a parse error."""
@@ -130,7 +141,7 @@ class ReceiptTest(unittest.TestCase):
                     with (repo / e["file"]).open("a", encoding="utf-8") as f:
                         f.write(e["append"])
                 merged = head if case["merged_head"] == "attested" else "f" * 40
-                posts = [review("decider", "```yaml\n" + text + "```\n", "2026-12-01T10:00:00Z", merged)] \
+                posts = [review("decider", text, "2026-12-01T10:00:00Z", merged)] \
                     if case["attested"] else [review("decider", "LGTM", "2026-12-01T10:00:00Z", merged)]
                 (Path(d) / "pr.json").write_text(json.dumps({
                     "number": 9, "headRefOid": merged, "state": "MERGED", "author": {"login": "builder"},
@@ -147,7 +158,7 @@ class ReceiptTest(unittest.TestCase):
     def test_parses_what_attest_prints(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             _, text, head = self.signed_package(Path(d), True)
-            att = receipt.parse_attestation("Approved.\n\n" + text)
+            att = policy.parse_attestation("Approved.\n\n" + text)
             self.assertEqual((att["gate"], att["item"], att["kind"], att["head"]), ("spec", ID, "initiative", head))
             self.assertIn(f"docs/spec/{ID}/spec.md", att["digests"])
             self.assertEqual(att["upstream-heads"][0]["pull-request"], "3")
@@ -172,13 +183,13 @@ class AcceptRulesTest(unittest.TestCase):
             probe = text.replace(head, "e" * 40)  # the author's probe on the pre-drop head, posted as a comment
             pr = self.pr(head, comment("builder", probe, "2026-12-01T11:00:00Z"),
                          review("decider", text, "2026-12-01T10:00:00Z", head))
-            att, ignored = receipt.choose("spec", ID, "initiative", repo, pr)
+            att, ignored = choose("spec", ID, "initiative", repo, pr)
             self.assertEqual(att and att["head"], head)
             self.assertTrue(any(i.startswith("builder: builder is an author") for i in ignored), ignored)
             self.assertEqual(receipt.check("spec", ID, "initiative", repo, att, pr, ignored), [])
             # alone, the probe is no receipt, and the refusal says why it was ignored
             alone = self.pr(head, comment("builder", text, "2026-12-01T11:00:00Z"))
-            att, ignored = receipt.choose("spec", ID, "initiative", repo, alone)
+            att, ignored = choose("spec", ID, "initiative", repo, alone)
             out = receipt.check("spec", ID, "initiative", repo, att, alone, ignored)
             self.assertTrue(out[0].startswith("missing-receipt:") and "builder is an author" in out[0], out)
 
@@ -189,11 +200,16 @@ class AcceptRulesTest(unittest.TestCase):
             alone = self.pr(head, comment("builder", text, "2026-12-01T11:00:00Z"))
             pol = repo / pm.contract()["policy_json"]["path"]
             data = json.loads(pol.read_text())
-            att, ignored = receipt.choose("spec", ID, "initiative", repo, alone)
+            att, ignored = choose("spec", ID, "initiative", repo, alone)
             self.assertIsNone(att)                       # off: the author's attestation is ignored
             pol.write_text(json.dumps(dict(data, gate_self_sign=True)))
-            att, ignored = receipt.choose("spec", ID, "initiative", repo, alone)
-            self.assertEqual(att and att["head"], head)  # on: accepted
+            att, ignored = choose("spec", ID, "initiative", repo, alone)
+            self.assertIsNone(att)                       # on, but the attestation does not say it: ignored
+            self.assertTrue(any("builder is an author" in i for i in ignored), ignored)
+            said = re.sub(r"(  facts-head: \w+\n)", r"\1  self-signed: true\n", text, count=1)
+            alone = self.pr(head, comment("builder", said, "2026-12-01T11:00:00Z"))
+            att, ignored = choose("spec", ID, "initiative", repo, alone)
+            self.assertEqual(att and att["head"], head)  # on and said (self-signed: true): accepted
             self.assertEqual(receipt.check("spec", ID, "initiative", repo, att, alone, ignored), [])
 
     def test_the_other_accept_rules(self) -> None:
@@ -205,14 +221,14 @@ class AcceptRulesTest(unittest.TestCase):
             for name, (who, editor, why) in cases.items():
                 with self.subTest(name):
                     pr = self.pr(head, comment(who, text, "2026-12-01T10:00:00Z", editor))
-                    att, ignored = receipt.choose("spec", ID, "initiative", repo, pr)
+                    att, ignored = choose("spec", ID, "initiative", repo, pr)
                     if why:
                         self.assertIsNone(att)
                         self.assertIn(why, ignored[0])
                     else:  # autonomy.sign.spec lets an agent sign
                         self.assertIsNotNone(att, ignored)
-            bad = text.replace(next(iter(receipt.parse_attestation(text)["digests"].values())), "0" * 64)
-            att, ignored = receipt.choose("spec", ID, "initiative", repo,
+            bad = text.replace(next(iter(policy.parse_attestation(text)["digests"].values())), "0" * 64)
+            att, ignored = choose("spec", ID, "initiative", repo,
                                           self.pr(head, comment("decider", bad, "2026-12-01T10:00:00Z")))
             self.assertIsNone(att)
             self.assertIn("digest mismatch", ignored[0])
@@ -223,11 +239,11 @@ class AcceptRulesTest(unittest.TestCase):
             early = text.replace("actor: decider", "actor: agent-bot")
             pr = self.pr(head, review("decider", text, "2026-12-01T12:00:00Z", head),
                          comment("agent-bot", early, "2026-12-01T09:00:00Z"))
-            att, _ = receipt.choose("spec", ID, "initiative", repo, pr)
+            att, _ = choose("spec", ID, "initiative", repo, pr)
             self.assertEqual(att["stamp"]["actor"], "decider")  # the review is later, though comments come second
             pr = self.pr(head, review("decider", text, "2026-12-01T08:00:00Z", head),
                          comment("agent-bot", early, "2026-12-01T09:00:00Z"))
-            att, _ = receipt.choose("spec", ID, "initiative", repo, pr)
+            att, _ = choose("spec", ID, "initiative", repo, pr)
             self.assertEqual(att["stamp"]["actor"], "agent-bot")
 
     def test_a_repair_wins_over_the_original(self) -> None:
@@ -243,18 +259,18 @@ class AcceptRulesTest(unittest.TestCase):
                        {"number": 8, "title": f"build: {ID} TSK-W1-01", "headRefName": f"task/{ID}-TSK-W1-01",
                         "mergedAt": "2026-12-03T10:05:00Z"}]
             views = {6: original, 7: repair, 8: self.pr(head)}
-            with mock.patch.object(receipt, "merged_prs", lambda r, i: sorted(
+            with mock.patch.object(pr_facts, "merged", lambda r, i: sorted(
                     listing, key=lambda p: p["mergedAt"], reverse=True)), \
-                    mock.patch.object(receipt, "view", lambda r, n: views[n]):
+                    mock.patch.object(pr_facts, "view", lambda r, n: views[int(n)]):
                 pr = receipt.fetch("spec", ID, "initiative", repo, None)
                 self.assertEqual(pr["number"], 7)
-                att, ignored = receipt.choose("spec", ID, "initiative", repo, pr)
+                att, ignored = choose("spec", ID, "initiative", repo, pr)
                 self.assertEqual(receipt.check("spec", ID, "initiative", repo, att, pr, ignored), [])
                 # without the repair, the original's bypass is what the receipt finds
                 listing.pop(1)
                 pr = receipt.fetch("spec", ID, "initiative", repo, None)
                 self.assertEqual(pr["number"], 6)
-                att, ignored = receipt.choose("spec", ID, "initiative", repo, pr)
+                att, ignored = choose("spec", ID, "initiative", repo, pr)
                 self.assertEqual(receipt.check("spec", ID, "initiative", repo, att, pr, ignored)[0].split(":")[0],
                                  "bypassed-receipt")
 
@@ -332,19 +348,17 @@ class ReceiptQueryTest(unittest.TestCase):
     """an extra '}' in VIEW_Q made GitHub answer a parse error, so every receipt was missing-receipt."""
 
     def test_queries_parse_into_the_shape_view_reads(self) -> None:
-        for q in (receipt.VIEW_Q, receipt.LIST_Q, attest.PR_Q):
+        for q in (pr_facts.VIEW_Q, pr_facts.LIST_Q):
             selections(q)
-        pr = selections(receipt.VIEW_Q)["query"]["repository"]["pullRequest"]
-        for field in ("number", "title", "state", "mergedAt", "headRefOid", "headRefName", "author", "commits",
-                      "reviews", "comments"):
+        pr = selections(pr_facts.VIEW_Q)["query"]["repository"]["pullRequest"]
+        for field in ("number", "title", "state", "mergedAt", "isDraft", "headRefOid", "headRefName", "baseRefName",
+                      "author", "commits", "reviews", "comments"):
             self.assertIn(field, pr)
         commit = pr["commits"]["nodes"]["commit"]
         self.assertEqual(set(commit), {"oid", "parents", "authors", "committer", "signature"})
         self.assertIn("editor", pr["reviews"]["nodes"])
-        self.assertEqual(set(selections(attest.PR_Q)["query"]["repository"]["pullRequest"]),
-                         {"headRefOid", "isDraft", "author", "commits"})
         with self.assertRaises(ValueError):  # the shipped bug: one brace too many after committer{…}
-            selections(receipt.VIEW_Q.replace("signature{isValid wasSignedByGitHub}}}}", "signature{isValid wasSignedByGitHub}}}}}"))
+            selections(pr_facts.VIEW_Q.replace("signature{isValid wasSignedByGitHub}}}}", "signature{isValid wasSignedByGitHub}}}}}"))
 
     def test_view_through_a_gh_that_parses_the_query(self) -> None:
         answer = {"data": {"repository": {"pullRequest": {
@@ -365,12 +379,12 @@ class ReceiptQueryTest(unittest.TestCase):
                             "https://github.com/acme/shop-api.git"], check=True)
             env = {"PATH": f"{gh.parent}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0"}
             with mock.patch.dict(os.environ, env):
-                pr = receipt.view(repo, 28)
+                pr = pr_facts.view(repo, 28)
                 self.assertEqual((pr["number"], pr["headRefName"]), (28, f"initiative/{SHOP_ITEM}-integrate"))
                 # a parse error is loud, never "no pull request" (that read as missing-receipt everywhere)
-                bad = receipt.VIEW_Q.replace("signature{isValid wasSignedByGitHub}}}}", "signature{isValid wasSignedByGitHub}}}}}")
-                with mock.patch.object(receipt, "VIEW_Q", bad), self.assertRaises(receipt.GraphQLError):
-                    receipt.view(repo, 28)
+                bad = pr_facts.VIEW_Q.replace("signature{isValid wasSignedByGitHub}}}}", "signature{isValid wasSignedByGitHub}}}}}")
+                with mock.patch.object(pr_facts, "VIEW_Q", bad), self.assertRaises(pr_facts.GraphQLError):
+                    pr_facts.view(repo, 28)
                 out = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "receipt", "spec", SHOP_ITEM,
                                       "--repo", str(repo), "--kind", "initiative", "--pr", "28"],
                                      capture_output=True, text=True, env=os.environ | env)
@@ -391,9 +405,9 @@ class SpecReceiptAfterIntegrateTest(unittest.TestCase):
             git(repo, "commit", "-qm", "integrate drop")
             pr = {"number": 9, "headRefOid": head, "state": "MERGED", "author": {"login": "builder"},
                   "commits": [{"authors": [{"login": "builder"}]}],
-                  "reviews": [review("decider", "```yaml\n" + text + "```\n", "2026-12-01T10:00:00Z", head)],
+                  "reviews": [review("decider", text, "2026-12-01T10:00:00Z", head)],
                   "comments": []}
-            att, ignored = receipt.choose("spec", iid, "initiative", repo, pr)
+            att, ignored = choose("spec", iid, "initiative", repo, pr)
             self.assertIsNotNone(att, ignored)
             with mock.patch.object(receipt, "later_receipt_holds", return_value=True) as later:
                 self.assertEqual(receipt.check("spec", iid, "initiative", repo, att, pr, ignored), [])

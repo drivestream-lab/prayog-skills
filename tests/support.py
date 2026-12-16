@@ -18,6 +18,28 @@ GH_TEAMS_PY = (f"import os as _os, sys as _sys\nif any('/teams/' in _a for _a in
                f"    _os.execv({sys.executable!r}, [{sys.executable!r}, {str(_TEAMS)!r}, *_sys.argv[1:]])\n")
 
 
+def independence() -> dict:
+    """The contract's independence block as the setup renders it into policy.json."""
+    sys.path.insert(0, str(ROOT))
+    from prayog import manifest as pm
+    ind = pm.contract()["independence"]
+    return {k: ind[k] for k in ("merge_commits", "merge_exempt_committers", "merge_exempt_requires")}
+
+
+def authors(pr: dict, cfg: dict | None = None) -> set[str]:
+    """The change's authors (policy.authors) of a pull request in the file shape (prayog/facts/pr.py)."""
+    from prayog.facts import pr as pr_facts
+    from prayog.rules import policy
+    return policy.authors(cfg or independence(), pr_facts.to_facts(pr))
+
+
+def github_merge(commit: dict) -> bool:
+    """policy.github_merge for one commit in the file shape."""
+    from prayog.facts import pr as pr_facts
+    from prayog.rules import policy
+    return policy.github_merge(independence(), pr_facts.to_facts({"commits": [commit]}).commits[0])
+
+
 def codes(findings) -> set[str]:
     return {str(f).split(":", 1)[0] for f in findings}
 

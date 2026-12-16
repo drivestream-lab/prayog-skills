@@ -19,6 +19,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **`prayog/` is the product, `tools/` is this repo's own** (proofs, `prove.sh`, lock generator, release, the
   eval runner). Layout: [docs/architecture.md](docs/architecture.md).
 
+### Changed — one rule set: the local commands judge as CI does
+
+- **`attest`, `receipt` and `gate task` call `prayog/rules/policy.py`**, the rules the CI checks run, through
+  `prayog/facts/pr.py` and `prayog/facts/repo.py`; their own copies of the signer, independence, digest and
+  review rules are gone. Where the copies had drifted, the local answer now matches CI:
+  - a bot `agents` does not list never signs (the copies let it sign as a person);
+  - an author's attestation counts only where `gate_self_sign` is on **and** it says `self-signed: true`;
+  - `attest` prints the fenced ```` ```yaml ```` block `records.attestation.format` requires;
+  - a signer typed in another case is matched to the login `policy.json` and the team spell.
+- **`policy.json` carries the merge rule** (`merge_commits`, `merge_exempt_committers`, `merge_exempt_requires`,
+  from the lock's `independence`), so a GitHub merge is judged the same everywhere.
+- **A team a command cannot read is `NOT CHECKED HERE`**, not a refusal: the command judges everything else and
+  CI reads the team. A declared agent signer reads no team at all.
+
 ### Changed — prayog-skills owns enforcement (#210)
 
 - **The policy checks live here.** `prayog/rules/policy.py` (the rules) and `prayog/ci/github.py` (the GitHub
@@ -28,7 +42,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Decider teams are read live and fail closed.** `policy.json` (schema 2) names teams, never people
   (`decider_source: read: live`, `token_secret`). A missing token, or one that cannot read a team, fails every
   check and names the secret. `prayog attest`, `prayog receipt` and `prayog gate task` read the same teams through `gh`
-  (`prayog/facts/teams.py`) and refuse when they cannot.
+  (`prayog/facts/teams.py`); `gate task` refuses when it cannot, `attest` and `receipt` say `NOT CHECKED HERE`.
 - **No agent signs through a team.** A bot `agents` does not list never verifies, reviews or signs; a listed agent
   signs only where `autonomy.sign` lets it, whatever team it sits in.
 - **CODEOWNERS routes reviews only.** The `code-owner` task gate level and `policy.json` `owners` are gone; a
