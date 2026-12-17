@@ -79,6 +79,19 @@ def test_the_meta_repo_carries_programme_json_and_the_lanes_facts() -> None:
     assert json.loads(api["files"][".github/prayog/policy.json"])["gates"]["integrate"]["decider_team"] == "pe-team"
 
 
+def test_the_setup_change_request_is_a_branch_the_integration_branch_accepts() -> None:
+    """The setup's pull request is a harness work branch: the branch checks accept it into the integration branch
+    and the harness gate signs it. A branch of the setup's own (setup/…) is accepted by no role."""
+    lock = pm.contract()
+    for repo in FACTS["repos"]:
+        cr = render(repo)["change_request"]
+        policy = json.loads(render(repo)["files"][".github/prayog/policy.json"])
+        assert cr == {"kind": "harness", "branch": "harness/{id}"}
+        assert "work" in policy["branches"]["accepts"]["integration"] and policy["branches"]["work"] == "{kind}/{id}"
+        assert lock["gates"]["harness"]["merge"] == {"from": "work", "into": "integration"}
+        assert not any(str(v).startswith("setup/") for v in policy["branches"].values())
+
+
 def test_the_manual_steps_name_the_token_secret_and_only_the_decider_teams() -> None:
     """The setup cannot set an org secret or add people: the manifest names both, so the setup can say so and check
     them. The teams are the ones policy.json reads; a team that decides nothing (backend-devs) is not one."""

@@ -18,6 +18,8 @@ from prayog.setup.programme import Programme, gate_applies
 ROOT = Path(__file__).resolve().parent.parent.parent
 PROGRAMME_JSON = ".prayog/programme.json"
 GENERIC_PROFILE = "generic"
+# The kind of the setup's own change (a pin move, harness files): one work pull request per repo.
+SETUP_KIND = "harness"
 
 
 # ── policy.json ──────────────────────────────────────────────────────────────
@@ -174,6 +176,14 @@ def decider_teams(policy: dict[str, Any]) -> list[str]:
                   ({policy["verifiers_team"]} if policy.get("verifiers_team") else set()))
 
 
+def change_request(lock: dict[str, Any], p: Programme) -> dict[str, str]:
+    """The pull request the setup lands content through on a repo that exists: a `harness` work branch, its id
+    one number per repo (`prayog ids propose --kind harness`, counted programme-wide)."""
+    if SETUP_KIND not in lock["kinds"]:
+        raise DeliveryError("render-setup", f"the contract has no {SETUP_KIND} kind", "pin a prayog-skills release")
+    return {"kind": SETUP_KIND, "branch": p.branch_patterns()["work"].replace("{kind}", SETUP_KIND)}
+
+
 def manual_steps(lock: dict[str, Any], policy: dict[str, Any]) -> list[dict[str, Any]]:
     """What the setup cannot do and a person must, each with its fix: the setup checks each one it can read."""
     secret = github.binding(lock)["decider_source"]["token_secret"]
@@ -279,6 +289,7 @@ def manifest(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]:
         "labels": labels(lock, profile),
         "board": board(lock, p),
         "github": {"rulesets": rulesets, "event_policies": github.event_policies(lock)},
+        "change_request": change_request(lock, p),
         "manual_steps": manual_steps(lock, policy),
         "warnings": list(p.delivery.warnings) + warnings,
     }

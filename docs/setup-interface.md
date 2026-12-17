@@ -37,6 +37,7 @@ referenced, never set up), and a format naming `{repo}` while a repo has no `cod
 | `labels` | creates or updates them |
 | `board` | ensures its states and fields (the union over the repos' pins) |
 | `github.rulesets`, `github.event_policies` | applies them; resolves the symbolic ids: `bypass` actors (team slug, App slug) and each check's `app` slug |
+| `change_request` | the pull request content lands through on a repo that exists: `kind` and `branch` (`harness/{id}`); one id per repo, from `prayog ids propose --kind <kind> --meta META --existing-text -` given the programme's branches, pull request heads (any state), merge subjects and board markers |
 | `manual_steps` | names each one not done yet: `secret` (the org secret the policy checks read the teams with) and `team-members` (the decider teams, which need people); each carries its `fix` |
 | `warnings` | shows them |
 

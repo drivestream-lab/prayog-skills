@@ -12,6 +12,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `manual_steps`: what the setup cannot do — the org secret the policy checks read the teams with, and people in
   the decider teams — each with its fix, so the setup names and checks them instead of a programme looking set up
   while every policy check fails.
+- `change_request`: the setup lands content on an existing repo through a `harness/{id}` pull request, one id per
+  repo, so the branch checks accept it and the harness gate signs it (it opened `setup/prayog-<ref>`, which no
+  branch role accepts).
 
 ### Fixed
 
