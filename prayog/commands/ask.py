@@ -105,7 +105,8 @@ def stamp(log: Path, skill: str, q: dict) -> tuple[str, list[str]]:
         return "", [f"missing: {problem} (model: in the meta block) — the stamp of the new log {log.name}"]
     md = (pm.ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
     version = (re.search(r"^\| skill-version \| ([^|]+?) \|$", md, re.M) or [None, ""])[1]
-    slug = re.sub(r"\.git$", "", re.sub(r"^.*github\.com[:/]", "", git("config", "--get", "remote.origin.url")))
+    slug = re.sub(r"\.git$", "", re.sub(r"^.*github\.com[:/]", "", git("config", "--get", "remote.origin.url"))) \
+        or "/".join(x for x in (str(pm.programme(pm.programme_meta(repo)).get("org") or ""), repo.name) if x)
     c = pm.contract()
     fields = {"contract-version": '"3"', "skill": skill, "skill-version": version, "kind": kind, "repo": slug,
               "role": c["skill_roles"].get(skill, ""), "lane": pm.lane_of(skill) or "",

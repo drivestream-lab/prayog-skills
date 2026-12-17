@@ -359,7 +359,10 @@ absorbing the problem space:
 2. **One-way and two-way doors.** A decision that is expensive to undo (data
    kept or exposed, a contract other repos build on, a reversed live line)
    blocks (`blocks: true`). One that is cheap to change later is an `OPQ` with
-   a default the spec uses — recorded, not blocking.
+   a default the spec uses — recorded, not blocking. Message wording is a
+   two-way door: propose the words, never spend an owner question on copy
+   alone; a message whose meaning presumes a surface the PRD lacks is scope
+   (rule 1), not wording (R16).
 3. **One cap, the contract's.** A round asks at most the loop's
    `max-questions` (lock, `nodes.run-readiness.loop`; the escalation, promote
    and red-team-skip questions are not counted, `over-question-cap`), and the

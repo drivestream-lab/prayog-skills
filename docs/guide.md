@@ -164,6 +164,18 @@ resumes (`NEXT:`), and the board shows the item `blocked`. Fix it and run the
 step again. A `hold` label on the item stops skills the same way (they check
 it at the start and before each forge action). Detail: [`references/stop.md`](../references/stop.md).
 
+## When something changes mid-way
+
+Found a change partway through — a repo the impact map missed, a contract that
+must change, a spec that cannot be built as written, a broken order, a blocker,
+or work that is really another kind? Run `/correct-course {id}` in the repo
+where you found it. It asks what changed in one sentence, raises one question of
+the right kind to its owner (the contract's `decision_kinds`) in the log of the
+lane that reopens, and stops; the frontier then shows the question as blocking
+and who answers it. It never decides the change. Its route table is in
+[`skills/correct-course/SKILL.md`](../skills/correct-course/SKILL.md); every row
+is walked in `tests/fixtures/correct-course/routes.json`.
+
 ## Checking a step (people and walkers)
 
 `python3 prayog-skills/bin/prayog check <step-or-gate> <id> [--repo DIR] [--ref SHA] [--kind KIND] [--task TSK-…] [--json]` runs the

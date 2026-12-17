@@ -127,3 +127,15 @@ class PolicyAnswers(unittest.TestCase):
         self.assertTrue(pm.owner_decided(d))
         self.assertFalse(pm.owner_decided(d, {"Q4": "policy"}))
         self.assertTrue(pm.owner_decided(d, {"Q4": "owner"}))
+
+
+class EmptyStampField(unittest.TestCase):
+    """Walk 5 M2: the questions log's stamp had `repo:` blank, and no lint refused it."""
+
+    def test_an_empty_stamp_field_is_refused_on_any_paper(self) -> None:
+        stamp = {"contract-version": "3", "skill": "write-outline", "skill-version": pm.pin_version(), "kind": "initiative",
+                 "repo": "", "role": "pm", "lane": "pm", "act": "author", "actor": "a", "actor-type": "human",
+                 "model": "n/a"}
+        errs = [e for e in pm.check_stamp(stamp, "write-outline") if e.startswith("bad-stamp: repo")]
+        self.assertEqual(len(errs), 1, pm.check_stamp(stamp, "write-outline"))
+        self.assertFalse([e for e in pm.check_stamp({**stamp, "repo": "o/r"}, "write-outline") if "empty" in e])

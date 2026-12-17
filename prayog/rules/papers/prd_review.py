@@ -10,9 +10,11 @@ Entries (each one question in the decision packet, `from: review <check> <ref>`)
   reason-not-given   promote.why is an option letter or the option's own text, not the owner's reason
   rival-bet-missing  the promoted candidate is the red team's rival and the bet it rests on
                      (red_team.assumption) is not an assumption of the PRD
-  moot-assumption    a closed assumption speaks of an item (a data flow, an exposure, an adjacent change,
-                     an input) the other candidates had and the chosen shape dropped — moot here, or
-                     still true for another reason
+  moot-assumption    a closed assumption belongs to what the chosen shape dropped, matched by its ASM id
+                     (never by shared words): an item (a data flow, an exposure, an adjacent change, an input)
+                     only the other candidates had names it, it is the bet of a rival the owner did not
+                     choose (red_team.assumption), or another candidate's kill assumption the chosen PRD
+                     does not hold as its own — moot here, or still true for another reason
   guardrail-fit      (judgement, always when the PRD has a guardrail) does the guardrail measure the harm
                      this shape can cause
   later-lane         a refusal of the PRD at its gate (prd_lint --gate prd) the lanes after it rely on
@@ -34,7 +36,6 @@ from pathlib import Path
 from prayog import manifest as pm
 
 ITEMS = ("data_flows", "exposures", "adjacent", "untrusted_input")
-TEXT = ("data", "what", "line", "input")      # the field that names each item
 STOP = {"that", "this", "with", "from", "into", "their", "there", "which", "while", "when", "where", "what",
         "will", "would", "does", "have", "been", "were", "only", "each", "every", "other", "than", "them", "they",
         "read", "used", "uses", "shown", "show", "kept", "keep", "stays", "about", "after", "before", "until"}
@@ -82,6 +83,30 @@ def promote_question(repo: Path, iid: str, q: str | None) -> dict | None:
     return next((b for b in pm.question_blocks(log.read_text(encoding="utf-8")) if b["id"] == q), None)
 
 
+ASM = re.compile(r"\bASM-\d+\b")
+
+
+def moot_reason(a: dict, m: dict, repo: Path, iid: str, promote: dict, rt: dict) -> str:
+    """Why an assumption belongs to what the chosen shape dropped, by its id; '' when nothing ties it there."""
+    aid = str(a.get("id") or "")
+    live = {item_key(i) for k in ITEMS for i in m.get(k) or [] if isinstance(i, dict)}
+    cands = candidates(repo, iid)
+    chosen = promote.get("chosen_n")
+    for c in cands.values():
+        for k in ITEMS:
+            for i in c.get(k) or []:
+                if isinstance(i, dict) and item_key(i) not in live and aid in ASM.findall(json.dumps(i)):
+                    return f"is named by a {k.replace('_', ' ')} item another candidate had"
+    if rt.get("verdict") == "RIVAL" and chosen == 1 and aid in ASM.findall(str(rt.get("assumption") or "")):
+        return "is the bet of the red team's rival, not chosen"
+    own_kill = bool(a.get("kills_shape"))
+    for n, c in cands.items():
+        if n != chosen and not own_kill and any(isinstance(x, dict) and x.get("id") == aid and x.get("kills_shape")
+                                                for x in c.get("assumptions") or []):
+            return f"is candidate {n}'s kill assumption"
+    return ""
+
+
 def sweep(prd: Path) -> dict:
     """{entries: [{check, ref, kind, what}], comments: [str]} for the promoted PRD."""
     repo, iid = repo_of(prd), prd.stem
@@ -117,20 +142,12 @@ def sweep(prd: Path) -> dict:
             entries.append({"check": "rival-bet-missing", "ref": "red-team", "kind": "assumption",
                             "what": f"the rival rests on {bet!r}, which is not an assumption of the PRD"})
 
-    live = {item_key(i) for k in ITEMS for i in m.get(k) or [] if isinstance(i, dict)}
-    live_words = set().union(*[words(" ".join(str(i.get(t, "")) for t in TEXT))
-                               for k in ITEMS for i in m.get(k) or [] if isinstance(i, dict)] or [set()])
-    dropped = [i for c in candidates(repo, iid).values() for k in ITEMS for i in c.get(k) or []
-               if isinstance(i, dict) and item_key(i) not in live]
-    gone = set().union(*[words(" ".join(str(i.get(t, "")) for t in TEXT)) for i in dropped] or [set()]) - live_words
     for a in asm:
-        if a.get("status") in (None, "open"):
-            continue
-        hit = sorted(words(f"{a.get('from_outline') or ''} {a.get('text') or ''}") & gone)
-        if hit:
+        why = moot_reason(a, m, repo, iid, promote, rt)
+        if why and a.get("status") not in (None, "open"):
             entries.append({"check": "moot-assumption", "ref": str(a.get("id")), "kind": "assumption",
-                            "what": f"{a.get('id')} ({a.get('status')}) speaks of {', '.join(hit)}, which this shape "
-                                    f"dropped — moot here, or still true for another reason"})
+                            "what": f"{a.get('id')} ({a.get('status')}) {why}, which this shape dropped — moot "
+                                    f"here, or still true for another reason"})
 
     if isinstance((m.get("success") or {}).get("guardrail"), dict):
         entries.append({"check": "guardrail-fit", "ref": "success", "kind": "success",

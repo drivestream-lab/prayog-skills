@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — rc.9 follow-ups (#214)
+
+- The review's `moot-assumption` matches by ASM id, never shared words: a dropped item names it, it is the
+  unchosen rival's bet, or another candidate's kill assumption the chosen PRD does not hold (walk 5 D3).
+- An empty stamp field is refused on every paper (`bad-stamp`); `prayog ask` stamps `repo` from the programme
+  when the checkout has no origin (walk 5 M2).
+- Readiness: message wording is a two-way door, never an owner question alone; a message that presumes a
+  surface the PRD lacks is scope (`scope-grew`), not wording (walk 5 R6, R7).
+- `/correct-course` is in the guide; `tests/fixtures/correct-course/routes.json` walks every route (#196).
+- `tests/test_tooling_gaps.py` traces each readiness tooling gap of #207 item 4 to its resolution and test.
+
 ### Changed — releases name schemas, never a setup release (#212)
 
 - `tools/release.py prepare` keeps a VERSION already set on the base (no empty commit); `rc.N.M` lane releases

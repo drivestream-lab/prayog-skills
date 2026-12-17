@@ -75,17 +75,32 @@ class Sweep(Base):
     def test_a_guardrail_is_always_judged_against_the_shape(self):
         self.assertIn("guardrail-fit success", self.checks())
 
-    def test_an_assumption_about_an_item_the_shape_dropped_is_moot(self):
-        """A rival candidate had a flow the chosen shape dropped; a closed assumption speaks of it."""
+    def rival(self, flow: dict | None = None, kill: bool = False) -> None:
+        """Candidate 2, not chosen: the PRD plus a flow the chosen shape dropped, ASM-01 its kill assumption or not."""
         cdir = self.prd.parent / ID
-        cdir.mkdir()
+        cdir.mkdir(exist_ok=True)
+        (cdir / "2.md").write_text(self.prd.read_text())
+        manifest_edit(cdir / "2.md", lambda m: (m.__setitem__("data_flows", [flow] if flow else []),
+                                                m["assumptions"][0].__setitem__("kills_shape", kill)))
+        manifest_edit(self.prd, lambda m: m["assumptions"][0].__setitem__("kills_shape", False))
+
+    FLOW = {"data": "the visitor fingerprint", "from": "client", "to": "server-store", "who_can_see": "nobody",
+            "retention": "a day", "basis": "consent", "decision": "PDC-01"}
+
+    def test_an_assumption_a_dropped_item_names_by_id_is_moot(self):
+        self.rival({**self.FLOW, "basis": "consent (ASM-01)"})
+        self.assertIn("moot-assumption ASM-01", self.checks())
+
+    def test_another_candidates_kill_assumption_is_moot(self):
+        self.rival(kill=True)
+        self.assertIn("moot-assumption ASM-01", self.checks())
+
+    def test_shared_words_alone_are_not_moot(self):
+        """Walk 5b D3: four live assumptions flagged for sharing one word with the dropped rival."""
         manifest_edit(self.prd, lambda m: m["assumptions"][0].__setitem__(
             "from_outline", "storing the visitor fingerprint is acceptable"))
-        (cdir / "2.md").write_text(self.prd.read_text())
-        manifest_edit(cdir / "2.md", lambda m: m.__setitem__("data_flows", [
-            {"data": "the visitor fingerprint", "from": "client", "to": "server-store", "who_can_see": "nobody",
-             "retention": "a day", "basis": "consent", "decision": "PDC-01"}]))
-        self.assertIn("moot-assumption ASM-01", self.checks())
+        self.rival(self.FLOW)
+        self.assertNotIn("moot-assumption ASM-01", self.checks())
 
     def test_a_rival_whose_bet_is_not_an_assumption(self):
         manifest_edit(self.prd, lambda m: m["promote"].__setitem__("chosen_n", 2))
