@@ -166,6 +166,28 @@ def policy_json(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]
 # ── the rest of the manifest ─────────────────────────────────────────────────
 
 
+def decider_teams(policy: dict[str, Any]) -> list[str]:
+    """The teams policy.json reads its deciders and verifiers from."""
+    entries = [*policy["guarded_paths"], *policy["gates"].values(),
+               *[k for g in policy["gates"].values() for k in (g.get("kinds") or {}).values()]]
+    return sorted({e["decider_team"] for e in entries if e.get("decider_team")} |
+                  ({policy["verifiers_team"]} if policy.get("verifiers_team") else set()))
+
+
+def manual_steps(lock: dict[str, Any], policy: dict[str, Any]) -> list[dict[str, Any]]:
+    """What the setup cannot do and a person must, each with its fix: the setup checks each one it can read."""
+    secret = github.binding(lock)["decider_source"]["token_secret"]
+    return [
+        {"kind": "secret", "scope": "org", "name": secret,
+         "fix": f"set the org secret {secret} to a token that reads the org's teams (read:org): the policy checks "
+                f"read the deciders with it and fail closed without it"},
+        {"kind": "team-members", "teams": decider_teams(policy),
+         "fix": "add the people to each decider team in the code host: the policy checks read who may sign from the "
+                "teams, and an empty team means no one may"},
+    ]
+
+
+
 def _profile(stack: str, role: str) -> tuple[str, list[str]]:
     """(the profile a repo mounts, warnings): its stack's, else the generic one (a meta repo: meta-pm)."""
     if (ROOT / "profiles" / f"{stack}.yaml").is_file():
@@ -228,7 +250,8 @@ def manifest(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]:
         raise DeliveryError(f"--repo {repo}", "is external: the programme references it and sets nothing up",
                             "render a planned, live or archived repo")
     profile, warnings = _profile(r["stack"], r["role"])
-    files = {github.binding(lock)["policy_json"]["path"]: json.dumps(policy_json(lock, p, repo), indent=2) + "\n",
+    policy = policy_json(lock, p, repo)
+    files = {github.binding(lock)["policy_json"]["path"]: json.dumps(policy, indent=2) + "\n",
              **github.evaluator_files(lock), **github.workflow_files(lock, p),
              ".github/CODEOWNERS": github.render_codeowners(lock, p, repo), **github.form_files(lock, p, repo)}
     if r["role"] == "meta":
@@ -256,5 +279,6 @@ def manifest(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]:
         "labels": labels(lock, profile),
         "board": board(lock, p),
         "github": {"rulesets": rulesets, "event_policies": github.event_policies(lock)},
+        "manual_steps": manual_steps(lock, policy),
         "warnings": list(p.delivery.warnings) + warnings,
     }

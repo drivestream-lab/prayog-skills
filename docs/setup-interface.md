@@ -37,6 +37,7 @@ referenced, never set up), and a format naming `{repo}` while a repo has no `cod
 | `labels` | creates or updates them |
 | `board` | ensures its states and fields (the union over the repos' pins) |
 | `github.rulesets`, `github.event_policies` | applies them; resolves the symbolic ids: `bypass` actors (team slug, App slug) and each check's `app` slug |
+| `manual_steps` | names each one not done yet: `secret` (the org secret the policy checks read the teams with) and `team-members` (the decider teams, which need people); each carries its `fix` |
 | `warnings` | shows them |
 
 A stack with no profile in the pin mounts `profiles/generic.yaml` with a warning.

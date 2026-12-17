@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — the manual steps in the manifest (the first setup on real GitHub)
+
+- `manual_steps`: what the setup cannot do — the org secret the policy checks read the teams with, and people in
+  the decider teams — each with its fix, so the setup names and checks them instead of a programme looking set up
+  while every policy check fails.
+
+### Fixed
+
+- A missing policy token is logged as its refusal and fix, not a traceback; an unexpected exception keeps its
+  traceback.
+
 ### Fixed — rc.9 follow-ups (#214)
 
 - The review's `moot-assumption` matches by ASM id, never shared words: a dropped item names it, it is the

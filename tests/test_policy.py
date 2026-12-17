@@ -1189,7 +1189,8 @@ def test_an_unknown_schema_version_is_refused_too(tmp_path) -> None:
         pe.load_config(str(bad))
 
 
-def test_an_evaluator_exception_still_posts_every_required_status(tmp_path, monkeypatch) -> None:
+def test_an_evaluator_exception_still_posts_every_required_status(tmp_path, monkeypatch, capsys) -> None:
+    """An unexpected exception is a bug: every status still fails closed, and the job log keeps its traceback."""
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "s.md"))
 
     def boom(*_a, **_k):
@@ -1203,6 +1204,7 @@ def test_an_evaluator_exception_still_posts_every_required_status(tmp_path, monk
     why = posted["policy-gate"]["description"]
     assert posted["policy-gate"]["state"] == "failure"
     assert why.startswith("policy evaluator failed — re-apply the programme setup") and len(why) <= pe.STATUS_MAX
+    assert "Traceback" in capsys.readouterr().err
 
 
 def test_policy_json_names_teams_never_people() -> None:
@@ -1218,8 +1220,9 @@ def _review_and_gate(tmp_path, monkeypatch) -> tuple[FakeGitHub, dict]:
     return gh, {"action": "opened", "pull_request": {"number": 7}}
 
 
-def test_without_the_policy_token_every_check_fails_closed(tmp_path, monkeypatch) -> None:
-    """No token, no team read: who may sign is unknown, so nothing passes; the fix names the org secret."""
+def test_without_the_policy_token_every_check_fails_closed(tmp_path, monkeypatch, capsys) -> None:
+    """No token, no team read: who may sign is unknown, so nothing passes; the fix names the org secret. The job
+    log names it too, with no traceback: a missing token is a refusal, not a crash."""
     monkeypatch.delenv("POLICY_TOKEN")
     gh, event = _review_and_gate(tmp_path, monkeypatch)
     assert pg.run_evaluate(gh, "pull_request_target", event, "run") == 1
@@ -1228,6 +1231,8 @@ def test_without_the_policy_token_every_check_fails_closed(tmp_path, monkeypatch
     assert {b["state"] for b in posted.values()} == {"failure"}
     assert all(b["description"].startswith("no POLICY_TOKEN") for b in posted.values())
     assert "NEXT: set the org secret PRAYOG_POLICY_TOKEN" in (tmp_path / "s.md").read_text(encoding="utf-8")
+    err = capsys.readouterr().err
+    assert "FAIL  no POLICY_TOKEN" in err and "Traceback" not in err
     audit = FakeGitHub(rendered(), [])
     assert pg.run_audit(audit, {"ref": "refs/heads/develop", "after": HEAD}, "ops", "run") == 1
     assert [(b["context"], b["state"]) for m, p, b in audit.calls if "/statuses/" in p] == [("policy-audit", "failure")]

@@ -315,6 +315,14 @@ def live_teams(gh: GitHub, cfg: dict[str, Any], token: str) -> None:
     fill_teams(cfg, members)
 
 
+def _log_failure(exc: BaseException) -> None:
+    """The job log: a known refusal (ConfigError) is its message and fix; anything else is a bug, so its traceback."""
+    if isinstance(exc, ConfigError):
+        print(f"FAIL  {exc}", file=sys.stderr)
+    else:
+        traceback.print_exc()
+
+
 def _summary(lines: list[str]) -> None:
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     print("\n".join(lines))
@@ -351,7 +359,7 @@ def run_evaluate(gh: GitHub, event_name: str, event: dict[str, Any], run_url: st
         cfg = gh.trusted_config()
         return _evaluate_pr(gh, event_name, event, run_url, number, pr, cfg)
     except Exception as exc:  # never end without a status: post the failure and its fix, then fail the job
-        traceback.print_exc()
+        _log_failure(exc)
         why = failure_text(exc)
         role = base_role(pr["base"]["ref"], cfg) if cfg else None
         contexts = (cfg or {}).get("role_checks", {}).get(role) if role else None
@@ -397,7 +405,7 @@ def run_audit(gh: GitHub, event: dict[str, Any], actor: str, run_url: str) -> in
         live_teams(gh, cfg, os.environ.get("POLICY_TOKEN", ""))
         return _audit_push(gh, cfg, branch, sha, actor, run_url)
     except Exception as exc:  # never end without a status
-        traceback.print_exc()
+        _log_failure(exc)
         why = failure_text(exc)
         gh.status(sha, Verdict("policy-audit", False, why, [next_fix(exc)]), run_url)
         _summary([f"## policy-audit {branch} {short(sha)}: failure — {why}", f"  - NEXT: {next_fix(exc)}"])
@@ -487,7 +495,7 @@ def run_branch_check(mode: str, gh: GitHub, event: dict[str, Any]) -> int:
             tips = {r["branch"]: tip for r in rules if (tip := gh.tip_contained(r["branch"], pr["head"]["sha"]))}
             ok, why = merge_source_verdict(head, base, cfg, tips)
     except Exception as exc:  # never a bare failure: name the fix
-        traceback.print_exc()
+        _log_failure(exc)
         ok, why = False, failure_text(exc)
     number = f"#{pr.get('number', '?')}"
     report_branch_check(mode, ok, f"{number} {why}" if why.startswith(head) else f"{number} {head}: {why}")

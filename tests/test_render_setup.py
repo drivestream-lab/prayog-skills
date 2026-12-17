@@ -79,6 +79,19 @@ def test_the_meta_repo_carries_programme_json_and_the_lanes_facts() -> None:
     assert json.loads(api["files"][".github/prayog/policy.json"])["gates"]["integrate"]["decider_team"] == "pe-team"
 
 
+def test_the_manual_steps_name_the_token_secret_and_only_the_decider_teams() -> None:
+    """The setup cannot set an org secret or add people: the manifest names both, so the setup can say so and check
+    them. The teams are the ones policy.json reads; a team that decides nothing (backend-devs) is not one."""
+    for repo in FACTS["repos"]:
+        m = render(repo)
+        secret, members = m["manual_steps"]
+        assert secret["kind"] == "secret" and secret["name"] == pm.contract()["bindings"]["github"]["decider_source"]["token_secret"]
+        policy = json.loads(m["files"][".github/prayog/policy.json"])
+        assert members["kind"] == "team-members"
+        assert set(members["teams"]) == {g["decider_team"] for g in [*policy["gates"].values(), *policy["guarded_paths"]]}
+        assert "backend-devs" not in members["teams"]
+
+
 def test_an_unknown_stack_mounts_the_generic_profile_with_a_warning() -> None:
     facts = copy.deepcopy(FACTS)
     facts["repos"]["example-api"]["stack"] = "cobol-batch"
