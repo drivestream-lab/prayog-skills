@@ -2,7 +2,7 @@
 
 The rules live in [`delivery-contract.yaml`](../delivery-contract.yaml) and
 [`workflow.yaml`](../workflow.yaml); `tools/gen_contract_lock.py` compiles
-them into `delivery-contract.lock.json`, which `bin/prayog` and launchpad read.
+them into `delivery-contract.lock.json`, which `bin/prayog` and the setup renderer read.
 The lock declares what it is (`contract`, `lock_schema`, `manifest_schema`):
 renaming or removing anything in it needs a `lock_schema` bump, or the
 generator refuses (`tools/lock-shape.json` holds the last shape). These pages
@@ -32,7 +32,7 @@ never restate the rules.
 | `references/` | Shared modules every skill cites by path (questions, next step, stops, ids, gate scripts) |
 | `bin/prayog`, `prayog/` | The one entry point and the product code: paper and gate rules (`prayog/rules/`), forge and session facts (`prayog/facts/`), commands (`prayog/commands/`), the policy checks' adapter (`prayog/ci/`) — [architecture.md](architecture.md) |
 | `tools/` | This repo only: the proofs (`prove_*.py`, `prove.sh`), the lock generator, `release.py`, the eval runner |
-| `profiles/` | Skill lists and repo layout per stack, read by launchpad |
+| `profiles/` | Skill lists and repo layout per stack, read by the setup renderer |
 | `tests/` | Unit tests and fixtures |
 | `evals/`, `tools/eval/` | Planted judge-only defects (`tests/` keeps each lint-clean) and the live cross-model runner (`evals/README.md`) |
 
@@ -139,4 +139,5 @@ runs from `main`. The script refuses an existing tag, a dirty tree, a PR merged
 into another base or without a merge commit, a VERSION or README that does not
 name the version, and notes that name a test programme
 (`tests/programme-terms.txt`, `tests/release-notes-terms.txt`) or still say
-TODO. Release launchpad after prayog: its release pins this tag.
+TODO, or pair the release with a setup release: the notes name the lock and manifest schemas instead. Programmes
+move their pin through the setup.

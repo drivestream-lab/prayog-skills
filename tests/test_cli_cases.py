@@ -46,7 +46,7 @@ CASES = [
     ("product-free guard fails a stack name in a skill prompt", "prove_product_free.py", ["tests/fixtures/tech-term"], "fail"),
     ("product-free guard fails a hardcoded walk example", "prove_product_free.py", ["tests/fixtures/walk-flavour"], "fail"),
     ("product-free guard fails a prompt with product terms", "prove_product_free.py", ["tests/fixtures/product-free"], "fail"),
-    ("setup-files guard fails a skill or script that reads the setup's files", "prove_setup_files.py", ["tests/fixtures/setup-files"], "says:prayog/reader.py:1: 'harness-\\*\\.yaml'(.|\\n)*skills/x/SKILL.md:5: 'governance-\\*\\.yaml'"),
+    ("setup-files guard fails a reference to the setup's files or a setup tool by name", "prove_setup_files.py", ["tests/fixtures/setup-files"], "says:prayog/reader.py:1: 'harness-\\*\\.yaml'(.|\\n)*skills/x/SKILL.md:5: 'governance-\\*\\.yaml'(.|\\n)*README.md:1: 'launchpad' names a setup tool"),
     ("outline_lint passes INIT-FX-010", "prayog lint outline", ["tests/fixtures/outline/outline/INIT-FX-010.md"], "pass"),
     ("outline_lint passes INIT-FX-011", "prayog lint outline", ["tests/fixtures/outline/outline/INIT-FX-011.md"], "pass"),
     ("outline_lint fails bad-all-or-nothing", "prayog lint outline", ["tests/fixtures/outline/outline/bad-all-or-nothing.md"], "fail"),

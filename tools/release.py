@@ -34,19 +34,30 @@ RC_BASE = "contract-v3"
 STABLE_BASE = "main"
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(-rc\.\d+(\.\d+)?)?$")  # rc.N, or a lane release rc.N.M
 STEPS = ("prepare", "pr", "tag", "notes", "publish", "verify")
-NOTES_TEMPLATE = """**Pre-release for v3 programmes only (sdd-delivery/v3).** Paired with **launchpad {pair}**.
+NOTES_TEMPLATE = """**Pre-release for v3 programmes only (sdd-delivery/v3).** Set up with any setup that supports
+`sdd-delivery/v3`, lock schema {lock_schema} and manifest schema {manifest_schema} (docs/setup-interface.md).
 `main` and the Latest release are unchanged.
 
 ### Highlights
 - TODO one line per user-visible change
 
 ### Upgrade (v3 programmes)
-1. Install launchpad {pair}.
+1. Check the setup supports lock schema {lock_schema} and manifest schema {manifest_schema}.
 2. Set the programme's prayog-skills pin to `{tag}` in the setup.
-3. `launchpad --client <id> apply-harness --meta` (dry run), then `--apply`; land the pin move through the pull request NEXT prints.
+3. Re-apply the setup (dry run first); land the pin move through the pull request it opens.
 
 Full notes: CHANGELOG.md.
 """
+
+
+# a release pairs with no setup release: it names the schemas a setup must support
+PAIRING = re.compile(r"\bpair(?:s|ed)?\s+with\b|\blaunchpad\s+v?\d", re.I)
+
+
+def schemas(root: Path) -> dict[str, int]:
+    """The lock and manifest schemas this release speaks (the setup interface's versions)."""
+    lock = json.loads((root / "delivery-contract.lock.json").read_text(encoding="utf-8"))
+    return {"lock_schema": lock["lock_schema"], "manifest_schema": lock["manifest_schema"]}
 
 
 class Refusal(Exception):
@@ -198,6 +209,10 @@ class Release:
                           "use a neutral example (INIT-SHOP-012, shop-api / shop-web) and re-run")
         if "TODO" in text:
             raise Refusal("release notes still contain TODO", f"fill every TODO in {self.notes}")
+        pairing = PAIRING.search(text)
+        if pairing:
+            raise Refusal(f"release notes pair this release with a setup release ({pairing.group(0)!r})",
+                          "name the lock and manifest schemas a setup must support instead (the notes template does)")
         if self.tag not in text and self.version not in text:
             raise Refusal(f"release notes do not name {self.tag}", f"name {self.tag} in {self.notes}")
         return text
@@ -222,11 +237,15 @@ class Release:
                           f"continue on it with the pr step, or delete it (git branch -D {self.branch})",
                           f"{self.cmd} pr")
         self.run.act("git", "switch", "-c", self.branch, f"origin/{self.base}")
-        print(f"  {'write' if self.run.apply else 'would write':<10} VERSION = {self.version}")
-        if self.run.apply:
-            (self.root / "VERSION").write_text(self.version + "\n", encoding="utf-8")
-        self.run.act("git", "commit", "-q", "-m", f"chore: release {self.tag}.", "--", "VERSION")
-        return [f"Edit README.md (header + Version + Pairs with) and add `## [{self.version}]` to",
+        rc, base_version = self.run.read("git", "show", f"origin/{self.base}:VERSION")
+        if rc == 0 and base_version.strip() == self.version:
+            print(f"  kept       VERSION = {self.version} (already set on {self.base}; no commit)")
+        else:
+            print(f"  {'write' if self.run.apply else 'would write':<10} VERSION = {self.version}")
+            if self.run.apply:
+                (self.root / "VERSION").write_text(self.version + "\n", encoding="utf-8")
+            self.run.act("git", "commit", "-q", "-m", f"chore: release {self.tag}.", "--", "VERSION")
+        return [f"Edit README.md (header + Version + Set up with) and add `## [{self.version}]` to",
                 "CHANGELOG.md; commit on the branch, then:",
                 f"{self.cmd} pr"]
 
@@ -269,9 +288,8 @@ class Release:
         if self.notes is not None and not self.notes.exists():
             print(f"  {'write' if self.run.apply else 'would write':<10} {self.notes} from the template")
             if self.run.apply:
-                pair = "v<launchpad version>"
-                self.notes.write_text(NOTES_TEMPLATE.format(tag=self.tag, pair=pair), encoding="utf-8")
-                return [f"Fill every TODO and the launchpad version in {self.notes}, then:",
+                self.notes.write_text(NOTES_TEMPLATE.format(tag=self.tag, **schemas(ROOT)), encoding="utf-8")
+                return [f"Fill every TODO in {self.notes}, then:",
                         f"{self.cmd} notes --notes {self.notes}"]
             return [f"{self.cmd} notes --notes {self.notes} --apply"]
         self.check_notes()
@@ -342,7 +360,7 @@ class Release:
             lock = self.run.out("git", "-C", str(clone), "show", "HEAD:delivery-contract.lock.json")
             json.loads(lock)
         print(f"  checked    clean clone of {self.tag}: VERSION {self.version}, contract lock present")
-        return [f"Release launchpad pinning {self.tag} (launchpad tools/release.py), or announce {self.tag}."]
+        return [f"Announce {self.tag}: programmes move their pin through the setup (the notes' upgrade steps)."]
 
 
 def main(argv: list[str] | None = None, run: Runner | None = None, root: Path = ROOT) -> int:

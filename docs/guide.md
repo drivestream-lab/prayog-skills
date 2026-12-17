@@ -3,21 +3,21 @@
 Our names. Not BMAD-compliant. Artifacts answer the same questions (why,
 capabilities, constraints, non-goals, success) under **our** headings.
 
-Works with **Cursor**, **Claude Code**, PI, and OpenCode. After
-`launchpad apply-harness --apply`:
+Works with **Cursor**, **Claude Code**, PI, and OpenCode. After the setup
+applies the repo's manifest (`docs/setup-interface.md`):
 
 | Runtime | Skills live at | Invoke |
 |---|---|---|
 | Cursor / PI / OpenCode | `.agents/skills/<name>/` | `/<name>` |
 | Claude Code | `.claude/skills/<name>/` | `/<name>` |
 
-Open the **repo root**. Clone + apply-harness is required; `.claude/skills/*`
+Open the **repo root**. Clone + the setup are required; `.claude/skills/*`
 is gitignored.
 
 Gates are enforced by generated checks, not native approval counts: a task PR
 merges at its repo's `task_gates` level (`policy-review`); a gate PR merges on
 a decider-team approval or an attestation `autonomy` allows (`policy-gate`).
-launchpad generates both checks in every governed repo.
+The setup writes both checks, rendered by the pin, into every governed repo.
 
 ## Lanes
 
@@ -96,7 +96,7 @@ format, such as BUG-API-31 for a bug filed as shop-api issue 31). Then:
 | bug | failing test first → tasks → integrate; one task takes the shortcut (task PR straight into the integration branch) |
 | chore | tasks + existing tests; no new PRD; one task takes the shortcut |
 | spike | `docs/spike/{id}.md`; **no merge** |
-| harness | launchpad opens `harness/{id}` (a pin move or harness files) into the integration branch; the housekeeping decider signs (no build, no papers) |
+| harness | the setup opens `harness/{id}` (a pin move or harness files) into the integration branch; the housekeeping decider signs (no build, no papers) |
 | initiative | table above; first programme initiative is the walking skeleton |
 
 The PM lane (outline, PRD, readiness) is the initiative's path only, not the

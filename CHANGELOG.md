@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — releases name schemas, never a setup release (#212)
+
+- `tools/release.py prepare` keeps a VERSION already set on the base (no empty commit); `rc.N.M` lane releases
+  order between rc.N and rc.N+1.
+- Release notes say "set up with any setup supporting `sdd-delivery/v3`, lock schema N, manifest schema M"; notes
+  that pair the release with a setup release are refused. README and docs say "the setup".
+- `tools/prove_setup_files.py` also refuses a setup tool by name in what prayog ships.
+
 ### Added — the repo lifecycle in the lanes (#241)
 
 - No new work lands in an archived repo, and an external repo is a reference only: the chosen outline shape, the
