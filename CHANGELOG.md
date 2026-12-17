@@ -7,6 +7,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — the repo lifecycle in the lanes (#241)
+
+- No new work lands in an archived repo, and an external repo is a reference only: the chosen outline shape, the
+  impact map's in and maybe rows and the plan refuse them (`archived-repo`, `external-repo`). A repo the setup has
+  not created yet may be named.
+- Build in such a repo waits on the setup: the frontier's `waiting-on-setup` names the repo, its role, stack and
+  owner team, and clears once the repo is live and cloned.
+- A paper a newer prayog wrote (stamp `skill-version` or `contract-version` past this pin) is refused
+  (`newer-paper`), naming the fix: raise the repo's pin. `pm.version_key` orders rc.N < rc.N.M < rc.N+1 < final.
+
 ### Changed — lanes read `.prayog/programme.json` (#240)
 
 - The PM lane's service repos (outline budget C10 and `shapes[].repos`, map-impact coverage), the frontier's

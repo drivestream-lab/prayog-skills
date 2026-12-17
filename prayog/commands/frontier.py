@@ -601,8 +601,18 @@ class Frontier:
             else:
                 repo, at = self.p.by_name(key), {}
             if repo is None:
-                self.entries.append({"state": "waiting", "type": "parallel", "name": b.get("id"), "instance": key,
-                                     "reason": f"clone {inst.get('provider') or key} beside the meta repo"})
+                name = str(inst.get("provider") or key)
+                need = pm.setup_needed(self.p.meta, name) if self.p.facts else None
+                if need:  # a repo the setup has not created yet (planned) or not been told of (missing)
+                    what = ", ".join(f"{k} {need[k]}" for k in ("role", "stack", "team") if need[k]) or \
+                        "its role, stack and owner team"
+                    self.entries.append({"state": "waiting", "type": "parallel", "name": b.get("id"), "instance": key,
+                                         "code": "waiting-on-setup", "setup": need,
+                                         "reason": f"waiting-on-setup: the setup creates {name} ({what}) — it is "
+                                                   f"{need['status']}; build continues once it is live and cloned"})
+                else:
+                    self.entries.append({"state": "waiting", "type": "parallel", "name": b.get("id"), "instance": key,
+                                         "reason": f"clone {name} beside the meta repo"})
                 res.append("open")
                 continue
             unmet = self.needs_unmet(b.get("needs"), key)

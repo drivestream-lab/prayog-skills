@@ -44,4 +44,16 @@ A stack with no profile in the pin mounts `profiles/generic.yaml` with a warning
 `.prayog/programme.json` is what the lanes read about the programme: org, code host, meta repo, branches, board
 and each repo's role, stack and status.
 
+## Repo lifecycle
+
+| Status | The lanes |
+|--------|-----------|
+| `planned` | may be named by a shape, solution or plan; build waits (`waiting-on-setup`, naming repo, role, stack and owner team) until the setup creates it |
+| `live` | takes work once cloned beside the meta repo |
+| `archived` | takes no new work (`archived-repo`); the repo that replaced it is named instead |
+| `external` | a reference only (`external-repo`): a dependency, never a target |
+
+A repo no file lists yet may be named too: build waits on the setup to add it. Repos may run different pins; a
+lane refuses a paper a newer prayog wrote (`newer-paper`) and names the fix: raise that repo's pin.
+
 Golden manifests for the example: `tests/fixtures/setup/`.

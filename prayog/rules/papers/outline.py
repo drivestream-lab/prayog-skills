@@ -36,8 +36,10 @@ Findings:
   state-without-entity   lifecycle.entity is null (no durable entity, with a why) but states
                          or lifecycle stages are named
   missing-budget         no budget (repos and waves, each at least 1)
-  unpriced-shape         a candidate shape names no repos (the catalogue repos it touches;
+  unpriced-shape         a candidate shape names no repos (the programme repos it touches;
                          [] only for a no-build shape): the budget is priced from the shapes
+  archived-repo          the chosen shape names an archived repo (one not set up yet is allowed)
+  external-repo          the chosen shape names an external repo (a reference only)
   shape-over-budget      the chosen shape touches more repos than the budget and the fit is
                          not budget-raised
   missing-scope          no scope: an intent, in-scope items (SCP ids), at least one
@@ -196,8 +198,11 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-manifest: shape {s.get('name')!r} jobs must be names from `jobs`")
         elif not isinstance(s.get("repos"), list) or any(not isinstance(r, str) or empty(r) for r in s["repos"]) \
                 or (s["jobs"] and not s["repos"]):
-            errs.append(f"unpriced-shape: shape {s.get('name')!r} names no repos (the service catalogue repos it "
+            errs.append(f"unpriced-shape: shape {s.get('name')!r} names no repos (the programme repos it "
                         f"touches; [] only for no-build) — the budget (C10) is set from what each shape costs")
+    for s in shapes:  # the chosen shape is where the work lands; a rejected one may weigh any repo
+        if isinstance(s, dict) and s.get("verdict") == "chosen" and isinstance(s.get("repos"), list):
+            errs += pm.target_problems(path.resolve().parents[2], s["repos"], f"the chosen shape {s.get('name')!r}")
     if len(job_names) >= 2:
         if verdict.get("C1") != "asked":
             errs.append(f"bundle-undecided: {len(job_names)} jobs ({', '.join(job_names)}) and C1 is "

@@ -12,7 +12,9 @@ reach the validators through `delivery-contract.lock.json`.
 The frontmatter carries the contract `stamp.fields`, including **`lane`** —
 the lane of the skill that wrote the artifact (`pm`, `spec`, `build`, `integrate`,
 `ops`). A stamp whose `skill` or `lane` disagrees with the contract is
-`bad-stamp-lane`.
+`bad-stamp-lane`. A paper whose `skill-version` (or `contract-version`) is newer
+than this repo's prayog-skills pin is `newer-paper`: this pin cannot judge
+rules it does not know — raise the repo's pin, never edit the stamp.
 
 ## Ids
 

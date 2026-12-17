@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-__all__ = ['PROGRAMME_JSON', 'programme', 'programme_meta', 'service_repos']
+__all__ = ['PROGRAMME_JSON', 'programme', 'programme_meta', 'service_repos', 'target_problems', 'setup_needed']
 
 PROGRAMME_JSON = ".prayog/programme.json"
 BUILDABLE = ("planned", "live")  # a repo work can land in (archived and external repos take none)
@@ -23,6 +23,39 @@ def programme_meta(repo: Path) -> Path | None:
         return repo
     return next((d for d in sorted(repo.parent.iterdir()) if (d / PROGRAMME_JSON).is_file()), None) \
         if repo.parent.is_dir() else None
+
+
+def target_problems(meta: Path, repos: list[str], where: str) -> list[str]:
+    """A repo work may not land in: archived (retired) or external (a reference only). A repo programme.json does
+    not list yet is allowed — the setup creates it before build (waiting-on-setup)."""
+    known = programme(meta).get("repos") or {}
+    errs = []
+    for name in dict.fromkeys(str(r).split("/")[-1] for r in repos):
+        status = (known.get(name) or {}).get("status")
+        if status == "archived":
+            errs.append(f"archived-repo: {where} names {name}, an archived repo; no new work lands there — "
+                        f"name the repo that replaced it, or the setup revives it (status live)")
+        elif status == "external":
+            errs.append(f"external-repo: {where} names {name}, an external repo the programme only references — "
+                        f"name the programme repo that changes, and keep {name} as a dependency")
+    return errs
+
+
+def setup_needed(meta: Path | None, name: str) -> dict | None:
+    """What the setup must do before work lands in a repo, or None when the repo is live: {repo, status, role,
+    stack, team} (the team is the catalogue's owner); status is `missing` when programme.json does not list it."""
+    entry = (programme(meta).get("repos") or {}).get(name)
+    if entry is not None and entry.get("status", "live") == "live":
+        return None
+    team = ""
+    if meta is not None:
+        from prayog import yamlread
+        files = sorted((meta / ".prayog").glob("service-catalog-*.yaml"))
+        services = ((yamlread.load_file(files[0]) or {}).get("services") or {}) if files else {}
+        team = str((services.get(name) or {}).get("owner") or "")
+    entry = entry or {}
+    return {"repo": name, "status": entry.get("status", "missing"), "role": entry.get("role", ""),
+            "stack": entry.get("stack", ""), "team": team}
 
 
 def service_repos(meta: Path) -> set[str]:

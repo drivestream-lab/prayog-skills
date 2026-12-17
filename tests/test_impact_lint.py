@@ -109,6 +109,12 @@ class ImpactLint(unittest.TestCase):
         self.assertEqual(sorted(set(self.codes(self.write([row])))), ["missing-link", "unmapped-repo"])
         self.assertEqual([e.split(":")[1].split()[0] for e in errs if e.startswith("unmapped-repo")], ["tst-billing"])
 
+    def test_an_archived_repo_is_no_target(self):
+        self.test_every_catalog_repo_has_a_row_and_a_link()  # writes programme.json with tst-old archived
+        old = {**self.api_in(), "repo": "tst-old"}
+        self.assertIn("archived-repo", self.codes(self.write([self.api_in(), old])))
+        self.assertNotIn("archived-repo", self.codes(self.write([self.api_in(), {**old, "verdict": "out", "searched": ["x"]}])))
+
     def test_an_unreadable_repo_is_a_called_out_maybe(self):
         legacy = {"repo": "tst-legacy", "verdict": "out", "why": "catalog", "access": "catalog-only"}
         self.assertIn("bad-access", self.codes(self.write([self.api_in(), legacy])))

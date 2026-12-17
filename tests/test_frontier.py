@@ -612,6 +612,39 @@ class BuildFollowsThePlan(unittest.TestCase):
             self.assertEqual(f.plan_waits(api, 1), [])
 
 
+class WaitingOnSetup(unittest.TestCase):
+    """A repo the plan names that the setup has not created yet: build waits on the setup, naming what to set up,
+    and continues once the repo is live and cloned."""
+
+    def test_build_waits_on_the_setup_then_continues(self):
+        import json as _j
+        facts = {"repos": {"tst-meta": {"role": "meta", "status": "live"},
+                           "tst-new": {"role": "service", "stack": "python-backend", "status": "planned"}}}
+        with tempfile.TemporaryDirectory() as d:
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": _j.dumps(facts),
+                                               ".prayog/service-catalog-tst.yaml": "services:\n  tst-new: {owner: backend-devs}\n"})
+            block = {"id": "build", "from": "plan.covers", "of": "repo", "body": []}
+
+            def entries(f):
+                f.instances = lambda _src: [("tst-new", {"repo": "tst-new"}), ("tst-gone", {"repo": "tst-gone"})]
+                f.entries = []
+                f.parallel_from(block, {})
+                return {e["instance"]: e for e in f.entries if e.get("instance")}
+
+            got = entries(frontier.Frontier(meta, ID))
+            self.assertEqual(got["tst-new"]["code"], "waiting-on-setup")
+            self.assertEqual(got["tst-new"]["setup"], {"repo": "tst-new", "status": "planned", "role": "service",
+                                                       "stack": "python-backend", "team": "backend-devs"})
+            self.assertIn("role service, stack python-backend, team backend-devs", got["tst-new"]["reason"])
+            self.assertEqual(got["tst-gone"]["setup"]["status"], "missing")  # named, but not in the setup yet
+
+            facts["repos"]["tst-new"]["status"] = "live"  # the setup created it
+            (meta / ".prayog" / "programme.json").write_text(_j.dumps(facts))
+            self.assertEqual(entries(frontier.Frontier(meta, ID))["tst-new"]["reason"], "clone tst-new beside the meta repo")
+            repo(Path(d), "tst-new", {"README.md": "x"})
+            self.assertNotIn("tst-new", entries(frontier.Frontier(meta, ID)))
+
+
 class Uncommitted(unittest.TestCase):
     def test_uncommitted_papers_are_not_done(self):
         from prayog import manifest as pm

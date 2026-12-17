@@ -118,6 +118,7 @@ this run produced, then what `prayog check map-impact` printed, verbatim
 | sources | a missing PRD; a source status git does not show; a non-signed source with no callout |
 | code access | no code-access source (`no-code-access`) |
 | coverage | a programme service repo with no row (`unmapped-repo`) |
+| target | an in or maybe row naming an archived repo (`archived-repo`) or an external one, a reference only (`external-repo`) |
 | evidence | an in or maybe row with no use site, one that does not read back, or one in harness files |
 | links | an in or maybe row with no link type (`missing-link`) |
 | outs | an out with no searches, or one a search contradicts |

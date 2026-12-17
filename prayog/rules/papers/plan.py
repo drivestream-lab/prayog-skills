@@ -17,6 +17,8 @@ Findings:
   bad-manifest      missing / invalid manifest
   bad-stamp-lane    the stamp does not name plan-build and its lane
   unknown-spec      a covered repo has no work-manifest beside meta
+  archived-repo     the plan covers or orders an archived repo
+  external-repo     the plan covers or orders an external repo (a reference only)
   unplanned-wave    a wave of a covered repo is not in the order
   unmet-need        a wave needs a contract no wave (covered or waiting) provides
   release-order     a wave needs a library contract before the providing wave in the order
@@ -70,6 +72,7 @@ def lint(path: Path) -> list[str]:
     covers = [str(r).split("/")[-1] for r in m.get("covers") or []]
     waiting = [str(r).split("/")[-1] for r in m.get("waiting") or []]
     order = [(str(o.get("repo")).split("/")[-1], o.get("wave")) for o in m.get("order") or [] if isinstance(o, dict)]
+    errs += pm.target_problems(meta, covers + [r for r, _ in order], "the plan")
     types = contract_types(meta, item)
     planned: dict[tuple[str, int], dict] = {}
     for r in covers:

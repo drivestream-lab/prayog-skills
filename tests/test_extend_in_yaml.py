@@ -110,7 +110,7 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         cls.root = cls.tmp / "framework"
         for d in ("prayog", "bin", "tools", "skills", "profiles", "references"):
             shutil.copytree(ROOT / d, cls.root / d, ignore=shutil.ignore_patterns("__pycache__"))
-        for f in ("delivery-contract.yaml", "workflow.yaml"):
+        for f in ("delivery-contract.yaml", "workflow.yaml", "VERSION"):
             shutil.copy(ROOT / f, cls.root / f)
         extend(cls.root)
 

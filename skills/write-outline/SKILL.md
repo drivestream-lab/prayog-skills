@@ -240,7 +240,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `read` | every file you read: `brief`, `docs/prd/*.md`, `docs/prd/<other-id>/{n}.md` (conflicts only), `.prayog/service-catalog*.yaml`, `.prayog/programme.json` |
 | `jobs[]` | every job the brief asks for, each with the **actor** it serves. Two or more is a **bundle**: C1 is `asked` (the PM decides split or keep together) and at least one shape covers a strict subset of the jobs (`bundle-undecided`, `bundle-unsplit`) |
 | `shapes[].jobs` | the job names the shape does; `[]` for no-build |
-| `shapes[].repos` | the programme's service repos (`.prayog/programme.json`) the shape touches, listed in round 1 to price the budget (`unpriced-shape`; `[]` only for no-build). The chosen shape fits the budget unless the fit is `budget-raised` (`shape-over-budget`) |
+| `shapes[].repos` | the programme's service repos (`.prayog/programme.json`) the shape touches, listed in round 1 to price the budget (`unpriced-shape`; `[]` only for no-build). The chosen shape fits the budget unless the fit is `budget-raised` (`shape-over-budget`) A repo the setup has not created yet may be named (build waits on the setup); the chosen shape never names an archived repo (`archived-repo`) or an external one (`external-repo`). |
 | `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q` |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `q` |
 | `exposures[]` | anything the shape lets someone see or send that they did not enter; each names its `q`. `[]` when none |

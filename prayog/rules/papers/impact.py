@@ -31,7 +31,9 @@ Findings:
   out-contradicted      a search an out row records finds the text in that repo
   unasked-maybe         a maybe row names no question, or its question is not in the log
   unknown-repo          a row names a repo that is not cloned beside the meta repo (and is not catalog-only)
-  unmapped-repo         a service repo in the catalog has no row
+  unmapped-repo         a planned or live service repo of the programme has no row
+  archived-repo         an in or maybe row names an archived repo
+  external-repo         an in or maybe row names an external repo (a reference only)
   missing-link          an in / maybe row names no link type (contract code_access.link_types)
   bad-access            a catalog-only row is out, or no callout names it
   bad-handoff           handoff does not match the outcome and the workflow
@@ -120,6 +122,8 @@ def lint(path: Path) -> list[str]:
                                                   if isinstance(r, dict)}):
         errs.append(f"unmapped-repo: {name} is a service repo of the programme with no row — every repo is in, "
                     f"maybe or out")
+    errs += pm.target_problems(meta, [str(r.get("repo")) for r in rows if isinstance(r, dict)
+                                       and r.get("verdict") in ("in", "maybe")], "the impact map (in or maybe)")
     links = set(code_access().get("link_types") or {})
     called = " ".join(str(c.get("what", "")) for c in m.get("callouts") or [] if isinstance(c, dict))
     asked = {q["id"] for p in path.parent.glob(f"{path.stem}-questions.md")

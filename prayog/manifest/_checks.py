@@ -12,6 +12,7 @@ __all__ = [
     'agent_stamp_problems', 'stamp_people', 'git_contributors', 'check_handoff', 'PIN_OWNED', 'check_forge',
     'FORGE_DERIVED_TARGETS', 'role_branch', 'forge_refs', 'kind_problems', 'artifact_at', 'producer_lane',
     'handoff_artifact', 'handoff_line', 'ending', 'owner_decided', 'gate_main', 'role_warning',
+    'version_key', 'pin_version',
 ]
 
 
@@ -107,9 +108,46 @@ def missing_fields(record: str, m: dict, fm: dict) -> list[str]:
     return [f for f in pm.contract()["records"][record] if f not in m]
 
 
+def version_key(version: str) -> tuple | None:
+    """A prayog version's order (3.0.0-rc.9 < 3.0.0-rc.9.1 < 3.0.0-rc.10 < 3.0.0), or None when it is not one."""
+    m = re.match(r"^(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+)(?:\.(\d+))?)?$", str(version).strip().strip('"'))
+    if not m:
+        return None
+    major, minor, patch, rc, lane = m.groups()
+    return (int(major), int(minor), int(patch), 0 if rc else 1, int(rc or 0), int(lane or 0))
+
+
+_PIN: list[str] = []
+
+
+def pin_version() -> str:
+    """This pin's prayog version: the newest of VERSION and its skills' skill-version (the unreleased next one)."""
+    if not _PIN:
+        found = [(pm.ROOT / "VERSION").read_text(encoding="utf-8").strip()]
+        for md in pm.ROOT.glob("skills/**/SKILL.md"):
+            m = re.search(r"^\| skill-version \| (\S+) \|$", md.read_text(encoding="utf-8"), re.M)
+            found += [m.group(1)] if m else []
+        _PIN.append(max((v for v in found if version_key(v)), key=version_key))
+    return _PIN[0]
+
+
+def newer_paper(fm: dict[str, str]) -> list[str]:
+    """A paper a newer prayog wrote: this pin cannot judge rules it does not know."""
+    mine, theirs = pin_version(), str(fm.get("skill-version") or "").strip().strip('"')
+    major = int(re.sub(r"\D", "", str(pm.contract()["contract"])) or 0)
+    contract = str(fm.get("contract-version") or "").strip().strip('"')
+    if contract.isdigit() and int(contract) > major:
+        return [f"newer-paper: written under contract v{contract}; this repo's prayog-skills pin speaks v{major} — "
+                f"raise this repo's pin to a release of contract v{contract}"]
+    if version_key(theirs) and version_key(theirs) > version_key(mine):
+        return [f"newer-paper: written by prayog-skills {theirs}; this repo's pin is {mine} — raise this repo's "
+                f"pin to {theirs} or later, then run this again"]
+    return []
+
+
 def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
-    """The artifact's stamp names this skill and its lane from the contract."""
-    errs = []
+    """The artifact's stamp names this skill and its lane from the contract; a newer prayog's paper is refused."""
+    errs = newer_paper(fm)
     if fm.get("skill") != skill:
         errs.append(f"bad-stamp-lane: stamp skill {fm.get('skill')!r} is not {skill}")
     want = pm.lane_of(skill)
