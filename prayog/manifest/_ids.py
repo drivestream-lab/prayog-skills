@@ -12,7 +12,7 @@ __all__ = [
     'ID_KINDS', 'TASK_ID', 'CONTEXT_ID', 'item_id_ok', 'ID_SLOT', 'ID_KEYS', 'ItemIdError', 'id_policy',
     'id_formats', 'id_format', 'item_id_regex', 'suggest_code', 'programme_slug', 'render_item_id',
     'item_id_example', 'item_id_problems', 'initiative_of', 'prd_items', 'external_refs', 'kind_from_id',
-    'item_formats_regex', 'item_from_branch',
+    'item_formats_regex', 'item_from_branch', 'names_item',
 ]
 
 
@@ -374,6 +374,13 @@ def item_formats_regex(repo: Path | None = None) -> str:
                     for i, p in enumerate(pm.PLACEHOLDER.split(fmt)))
             for fmt in id_formats(id_policy(repo) if repo else {}).values()]
     return "(?:" + "|".join(alts) + ")"
+
+
+def names_item(text: str, iid: str) -> bool:
+    """Text (a path, a pull request title, a branch) names this item: the id as a whole token, never the start
+    of a longer id — `INIT-X-010` does not name `INIT-X-010-001` (another item: `-` and digits continue an id),
+    while `docs/solution/INIT-X-010-review.md` and `…/INIT-X-010-CTR-01/` name it."""
+    return re.search(rf"(?<![A-Za-z0-9]){re.escape(iid)}(?![A-Za-z0-9]|-\d)", text or "") is not None
 
 
 def item_from_branch(branch: str, repo: Path | None = None) -> str | None:

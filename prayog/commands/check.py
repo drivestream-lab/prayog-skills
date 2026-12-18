@@ -101,6 +101,8 @@ def _branch(repo: Path) -> str:
 def _from_branch(repo: Path, iid: str, key: str) -> str | None:
     """The {key} value named by the checked-out branch, from the contract's branch patterns (`{kind}/{id}-{task}`)."""
     br = _branch(repo)
+    if pm.item_from_branch(br or "", repo) != iid:  # another item's branch (INIT-X-010-001 is not INIT-X-010's)
+        return None
     for pat in pm.contract()["branches"].values():
         if not (isinstance(pat, str) and "{" + key + "}" in pat):
             continue
@@ -409,7 +411,7 @@ def _attest_flags(node: str, iid: str, kind: str, repo: Path, facts: str | None)
         if pm.resolve_kind(repo, iid, None, hint)[0] != kind:
             out += f" --kind {kind}"
     else:
-        out += f" --kind {kind}" if pm.kind_from_branch(_branch(repo), iid) != kind else ""
+        out += f" --kind {kind}" if pm.kind_from_branch(_branch(repo), iid, repo) != kind else ""
     up, alt = pm.gates()[node].get("upstream"), pm.gates()[node].get("upstream_else")
     if up and up in pm.kind_path(kind):
         out += (f" --upstream <owner/name>#<PR>@<head> (the merged {up} pull request and its attested head: "

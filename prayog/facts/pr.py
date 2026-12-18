@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from prayog import manifest as pm
 from prayog.facts import forge
 from prayog.facts import repo as git_repo
 from prayog.rules import policy
@@ -94,7 +95,7 @@ def merged(repo: Path, iid: str) -> list[dict]:
     """The merged pull requests that name the item in their title or head branch, latest merge first (listed
     directly, not through the search index, which lags)."""
     found = (_graphql(repo, LIST_Q).get("pullRequests") or {}).get("nodes") or []
-    hits = [p for p in found if iid in (p.get("title") or "") or iid in (p.get("headRefName") or "")]
+    hits = [p for p in found if pm.names_item(p.get("title") or "", iid) or pm.names_item(p.get("headRefName") or "", iid)]
     return sorted(hits, key=lambda p: p.get("mergedAt") or "", reverse=True)
 
 

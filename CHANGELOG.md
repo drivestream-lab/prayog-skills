@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — an item id is matched exactly (#248 A)
+
+- `pm.names_item`: an id names an item as a whole token, never as the start of a longer id (`INIT-TST-010` is not
+  `INIT-TST-010-001`). The frontier's uncommitted papers and the merged pull requests (`prayog/facts/pr.py`) use
+  it; they matched the id as a substring.
+- The branch readers (`kind_from_branch`, the check's `--task` / `--wave` from the branch) read only the item's
+  own branches (`item_from_branch`): the old id read `…/INIT-TST-010-001` as task `001` of `INIT-TST-010`.
+
 ### Added — the owner decides at the design gates (#246 D3)
 
 - The solution and contract lanes adopt the decision packet: review-solution writes

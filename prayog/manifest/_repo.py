@@ -235,8 +235,11 @@ def item_kind(repo: Path, iid: str) -> tuple[str | None, list[str]]:
     return (next(iter(seen)) if len(seen) == 1 else None), bad
 
 
-def kind_from_branch(branch: str, iid: str) -> str | None:
-    """The contract kind a branch name carries for this item (`{kind}/{id}`, `{kind}/{id}-integrate`, …), or None."""
+def kind_from_branch(branch: str, iid: str, repo: Path | None = None) -> str | None:
+    """The contract kind a branch name carries for this item (`{kind}/{id}`, `{kind}/{id}-integrate`, …), or None
+    — None on another item's branch (`…/INIT-X-010-001` is not `INIT-X-010`'s)."""
+    if pm.item_from_branch(branch or "", repo) != iid:
+        return None
     for pat in pm.contract()["branches"].values():
         if not (isinstance(pat, str) and "{kind}" in pat and "{id}" in pat):
             continue
@@ -301,8 +304,8 @@ def resolve_kind(repo: Path, iid: str, override: str | None = None,
         return (k if not bad else None), bad
     found: dict[str, str] = {}
     branch = _git(repo, "symbolic-ref", "--short", "-q", "HEAD") or ""
-    if kind_from_branch(branch, iid):
-        found[f"branch {branch}"] = kind_from_branch(branch, iid)
+    if kind_from_branch(branch, iid, repo):
+        found[f"branch {branch}"] = kind_from_branch(branch, iid, repo)
     dropped = dropped_kind(repo, iid)
     if dropped:
         found[f"the artifacts before {dropped[1][:7]}"] = dropped[0]

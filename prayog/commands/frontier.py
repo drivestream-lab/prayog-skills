@@ -137,7 +137,7 @@ class Frontier:
                 k, _ = pm.item_kind(r, self.iid)
                 if k:
                     return k
-        return pm.kind_from_branch(_git(self.p.repo, "branch", "--show-current"), self.iid)
+        return pm.kind_from_branch(_git(self.p.repo, "branch", "--show-current"), self.iid, self.p.repo)
 
     def node_repo_role(self, node: str) -> str:
         if node in self.c["gates"]:
@@ -940,7 +940,7 @@ class Frontier:
         """The item's uncommitted papers in the repo, and the step that changed them when it is not the step
         that owns the paper: a decision packet written beside them is the owner's review or decisions."""
         out = _git(repo, "status", "--porcelain", "--untracked-files=all")
-        paths = [ln.split(maxsplit=1)[1] for ln in out.splitlines() if self.iid in ln]
+        paths = [ln.split(maxsplit=1)[1] for ln in out.splitlines() if pm.names_item(ln, self.iid)]
         for rel in paths:  # the owner answered in the packet since the last commit: /resolve-decisions wrote it
             if pm.artifact_at(repo / rel) not in set(pm.packet_artifacts().values()):
                 continue
