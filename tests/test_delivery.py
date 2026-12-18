@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import io
+import json
 import shutil
 import tempfile
 from contextlib import redirect_stdout
@@ -98,6 +99,23 @@ def test_a_catalogue_entry_with_setup_facts_or_for_an_unknown_repo_is_refused() 
     raw["services"]["example-api"]["consumesApis"] = "payments-api"
     with pytest.raises(delivery.DeliveryError, match="list of names"):
         delivery.check_catalog(raw)
+
+
+def test_the_command_refuses_a_catalogue_entry_for_a_repo_programme_json_does_not_list() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copytree(EXAMPLES / ".prayog", Path(tmp) / ".prayog")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            assert command.main(["prayog delivery", tmp]) == 0  # before the setup: no programme.json to check against
+        (Path(tmp) / ".prayog" / "programme.json").write_text(json.dumps({"repos": {"example-meta": {}}}))
+        out = io.StringIO()
+        with redirect_stdout(out):
+            assert command.main(["prayog delivery", tmp]) == 1
+        assert "is not a repo of the programme" in out.getvalue()
+        listed = {name: {} for name in yamlread.load_file(next((Path(tmp) / ".prayog").glob("service-catalog-*.yaml")))["services"]}
+        (Path(tmp) / ".prayog" / "programme.json").write_text(json.dumps({"repos": listed}))
+        with redirect_stdout(io.StringIO()):
+            assert command.main(["prayog delivery", tmp]) == 0
 
 
 def test_the_command_refuses_a_missing_file() -> None:

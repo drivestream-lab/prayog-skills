@@ -16,6 +16,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   repo, so the branch checks accept it and the harness gate signs it (it opened `setup/prayog-<ref>`, which no
   branch role accepts).
 
+### Fixed — the rc.9.1 audit
+
+- `prayog delivery` refuses a catalogue entry for a repo `.prayog/programme.json` does not list, once the setup
+  has written it (#239).
+- docs/setup-interface.md says how `skills` are mounted: the pin as a submodule, committed relative links (#238).
+
 ### Changed — the developer's clone
 
 - The skill links are committed by the setup: `git clone --recurse-submodules` has them, with no setup tool and no

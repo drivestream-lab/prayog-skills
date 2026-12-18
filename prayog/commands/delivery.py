@@ -4,7 +4,8 @@
 Usage: prayog delivery [META_DIR]   (default: the current directory)
 
 Reads META_DIR/.prayog/delivery-*.yaml and .prayog/service-catalog-*.yaml (prayog/delivery.py has the formats).
-A key this pin does not know is a warning; a bad value is a refusal naming the fix.
+A key this pin does not know is a warning; a bad value is a refusal naming the fix. Once the setup has written
+.prayog/programme.json, a catalogue entry for a repo it does not list is a refusal.
 Exit 0 when both pass (warnings printed), 1 on a refusal, 2 on a usage error. Stdlib only.
 """
 from __future__ import annotations
@@ -31,7 +32,8 @@ def check(meta: Path) -> tuple[list[str], list[str]]:
             if pattern.startswith("delivery"):
                 warnings += delivery.Delivery(raw, lock, where=found[0].name).warnings
             else:
-                delivery.check_catalog(raw, where=found[0].name)
+                known = pm.programme(meta).get("repos")
+                delivery.check_catalog(raw, where=found[0].name, repos=set(known) if known else None)
         except (delivery.DeliveryError, yamlread.MiniYamlError) as exc:
             problems.append(str(exc))
     return problems, warnings

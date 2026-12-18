@@ -31,7 +31,7 @@ referenced, never set up), and a format naming `{repo}` while a repo has no `cod
 |-----|-----------------------------|
 | `files` | writes each path with its text (policy files, evaluator, workflows, CODEOWNERS, issue forms, PR template; `.harness/profile.yaml` in an app repo; `.prayog/programme.json` in the meta repo) |
 | `folders`, `empty_files` | creates them if missing |
-| `skills` | mounts the profile's skills plus `extra` (the delivery file's skills for the repo's stack) |
+| `skills` | mounts the profile's skills plus `extra` (the delivery file's skills for the repo's stack): the pin as the submodule `prayog-skills/`, and per skill a committed relative symlink `.harness/skills/<name>` into it, linked again from `.agents/skills/<name>` and `.claude/skills/<name>`, so a clone with its submodule has them ([guide.md](guide.md)) |
 | `protected_branches` | each role's branch and its required checks |
 | `default_branch` | sets it |
 | `labels` | creates or updates them |
