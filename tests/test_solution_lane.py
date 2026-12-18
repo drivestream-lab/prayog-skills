@@ -13,6 +13,7 @@ from prayog.rules.papers import solution as solution_lint
 from prayog.rules.papers import solution_review as solution_review_lint
 
 ID = "INIT-TST-001"
+QLOG = "## Q1 which store?\n\n- raiser: tech-lead\n- blocks: true\n- answer: {answer}\n"
 
 
 def stamp(skill, act):
@@ -112,6 +113,15 @@ class Lane(unittest.TestCase):
         self.assertEqual(self.codes(solution_lint.lint(self.sol())), [])
         self.assertEqual(self.codes(solution_gate.gate(ID, "initiative", self.meta, "solution")),
                          ["unasked-consumer"])  # billing: the catalog says it consumes tst-items-api
+
+    def test_an_open_design_question_holds_the_gate(self):
+        log = self.meta / "docs" / "solution" / f"{ID}-questions.md"
+        log.write_text(QLOG.format(answer=""))
+        errs = solution_gate.gate(ID, "initiative", self.meta, "solution")
+        self.assertIn(f"unanswered-blocking-question: docs/solution/{ID}-questions.md Q1", errs)
+        log.write_text(QLOG.format(answer="A"))
+        self.assertNotIn("unanswered-blocking-question", self.codes(solution_gate.gate(ID, "initiative", self.meta,
+                                                                                         "solution")))
 
     def test_a_declared_consumer_must_be_considered(self):
         self.impact_rows[2] = {"repo": "tst-billing", "verdict": "maybe", "why": "consumes tst-items-api", "q": "Q1", "link": "library",

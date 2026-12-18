@@ -15,7 +15,7 @@ Manifest (```json under ## manifest):
    spec: "<path to the OpenAPI / AsyncAPI / schema file, relative to the repo>" | null,
    stub: "<path to the published stub, relative to the repo>",
    breaking: bool,
-   handoff: {stage: write-contract, outcome: pass | findings, next}}
+   handoff: {stage: write-contract, outcome: pass | needs-input, next}}
 
 Findings:
   bad-manifest           missing / invalid manifest or vocabulary

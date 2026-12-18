@@ -1,6 +1,6 @@
 {
   "contract": "sdd-delivery/v3",
-  "lock_schema": 3,
+  "lock_schema": 4,
   "manifest_schema": 1,
   "bindings": {
     "github": {
@@ -1818,7 +1818,7 @@
       "lane": "contract",
       "outcomes": {
         "pass": "review-contract",
-        "findings": "write-contract",
+        "needs-input": "write-contract",
         "failed": "stop"
       },
       "produces": [
@@ -1854,7 +1854,7 @@
       "lane": "solution",
       "outcomes": {
         "pass": "review-solution",
-        "findings": "write-solution",
+        "needs-input": "write-solution",
         "failed": "stop"
       },
       "produces": [
@@ -3021,7 +3021,7 @@
       "profile": "meta-pm",
       "outcomes": {
         "pass": "review-solution",
-        "findings": "write-solution",
+        "needs-input": "write-solution",
         "failed": "stop"
       },
       "handoff_from": "solution",
@@ -3130,7 +3130,7 @@
       "profile": "app",
       "outcomes": {
         "pass": "review-contract",
-        "findings": "write-contract",
+        "needs-input": "write-contract",
         "failed": "stop"
       },
       "handoff_from": "contract",

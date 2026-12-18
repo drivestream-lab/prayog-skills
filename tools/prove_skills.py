@@ -756,6 +756,30 @@ def prove_one_question_path(name: str, text: str, errors: list[str]) -> None:
         fail(f"{name}: a pause records the open questions with prayog ask record --open", errors)
 
 
+def outcome_table(text: str) -> list[str]:
+    """The outcomes a skill's `## Outcome` table writes (the backticked values of its second column)."""
+    m = re.search(r"^## Outcome\b[^\n]*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not m:
+        return []
+    return [o for row in re.findall(r"^\|[^|\n]*\|([^|\n]*)\|", m.group(1), re.M)
+            for o in re.findall(r"`([a-z-]+)`", row)]
+
+
+def prove_outcomes_declared(name: str, text: str, outcomes: dict, errors: list[str]) -> None:
+    """Every outcome a skill's Outcome table writes is one the workflow declares for its step, and the workflow
+    declares no outcome the skill never writes (failed aside: the validator's)."""
+    written = outcome_table(text)
+    if not written:
+        return
+    for o in dict.fromkeys(written):
+        if o not in outcomes:
+            fail(f"{name}: its Outcome table writes `{o}`, which the workflow does not declare for {name} "
+                 f"(the handoff would fail: bad-handoff)", errors)
+    for o in outcomes:
+        if o != "failed" and o not in written:
+            fail(f"{name}: the workflow declares `{o}` for {name}, which its Outcome table never writes", errors)
+
+
 def prove_stamp(name: str, text: str, errors: list[str]) -> None:
     if not has_ci(text, "skill"):
         fail(f"{name}: missing stamp field skill", errors)
@@ -839,6 +863,9 @@ def main() -> int:
         prove_write_spec(texts["write-spec"], errors)
     prove_sync_board(errors)
     lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
+    for skill_name, skill_text in texts.items():
+        prove_outcomes_declared(skill_name, skill_text, (lock["nodes"].get(skill_name) or {}).get("outcomes") or {},
+                                errors)
     for node, n in lock["nodes"].items():
         if n.get("type") == "skill" and n.get("validator") \
                 and (ROOT / "skills" / node / "SKILL.md").is_file():

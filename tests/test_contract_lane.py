@@ -10,6 +10,7 @@ from prayog.rules.gates import contract as contract_gate
 from prayog.rules.papers import contract as contract_lint
 
 ID = "INIT-TST-001"
+QLOG = "## Q1 which store?\n\n- raiser: tech-lead\n- blocks: true\n- answer: {answer}\n"
 
 
 SECTIONS = ("summary", "operations", "fields", "errors", "examples", "compatibility", "stub", "callouts")
@@ -76,6 +77,14 @@ class Lane(unittest.TestCase):
 
     def test_an_additive_version_passes(self):
         self.assertEqual(self.codes(contract_lint.lint(self.api / f"contracts/{ID}-CTR-01/v2/contract.md")), [])
+        self.assertEqual(self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")), [])
+
+    def test_an_open_contract_question_holds_the_gate(self):
+        log = self.api / "docs" / "contracts" / ID / "CTR-01-questions.md"
+        log.write_text(QLOG.format(answer=""))
+        errs = contract_gate.gate(ID, "initiative", self.api, "contract")
+        self.assertIn(f"unanswered-blocking-question: docs/contracts/{ID}/CTR-01-questions.md Q1", errs)
+        log.write_text(QLOG.format(answer="A"))
         self.assertEqual(self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")), [])
 
     def test_a_removed_field_is_breaking_whatever_is_declared(self):

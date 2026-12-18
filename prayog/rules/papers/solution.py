@@ -9,7 +9,7 @@ payload fields) belongs to repo specs; a size limit keeps it out.
 Manifest (```json under ## manifest):
   {item, contracts: [{id, type, provider, consumers: [...], version, breaking}],
    order: [repo, ...], environment: [...], spikes: [{id, question, kill, blocking, status}],
-   handoff: {stage: write-solution, outcome: pass | findings, next}}
+   handoff: {stage: write-solution, outcome: pass | needs-input, next}}
 
 Findings:
   bad-manifest        missing / invalid manifest, contract envelope or vocabulary

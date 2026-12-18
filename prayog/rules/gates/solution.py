@@ -9,7 +9,7 @@ Refuses:
   missing-artifact      impact, solution or review is missing
   impact-lint / solution-lint / review-lint   a validator fails the package
   review-not-pass       the review recommends findings or a new impact
-  unanswered-blocking-question   a blocking impact question is open
+  unanswered-blocking-question   a blocking question is open in a log this gate drops (impact, solution)
   unasked-consumer      a repo the catalog declares as a consumer of a contract the solution changes
                         is neither in nor a maybe in the impact map (rule: changed-contract consumers)
   ledger-conflict       another item claims the same interface (api) version in the ledger
@@ -53,11 +53,8 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     action = ((pm.manifest(review.read_text(encoding="utf-8"))[0] or {}).get("recommend") or {}).get("action")
     if action != "pass":
         refuse.append(f"review-not-pass: the review recommends {action!r}")
-    qlog = repo / "docs" / "impact" / f"{item}-questions.md"
-    if qlog.is_file():
-        for b in pm.question_blocks(qlog.read_text(encoding="utf-8")):
-            if pm.is_blocking(b["fields"]) and not b["fields"].get("answer"):
-                refuse.append(f"unanswered-blocking-question: {qlog.relative_to(repo)} {b['id']}")
+    for log in pm.gate_question_logs("solution", item):
+        refuse += pm.open_blocking(repo / log, repo)
     im = pm.manifest(impact.read_text(encoding="utf-8"))[0] or {}
     considered = {str(r.get("repo")).split("/")[-1] for r in im.get("repos") or []
                   if isinstance(r, dict) and r.get("verdict") in ("in", "maybe")}

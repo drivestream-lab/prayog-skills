@@ -8,7 +8,7 @@ from prayog import manifest as pm
 __all__ = [
     'no_entity', 'shape_na', 'check_ledger', 'names_dependency', 'policy_problems',
     'is_blocking', 'escalation_problems', 'check_escalation', 'cites_context', 'uncontextual_questions',
-    'answered_questions',
+    'answered_questions', 'open_blocking', 'gate_question_logs',
 ]
 
 
@@ -157,3 +157,21 @@ def answered_questions(repo: Path, iid: str) -> dict[str, dict]:
                 if not pm.blank(q["fields"].get("answer")):
                     out[q["id"]] = q["fields"]
     return out
+
+
+def open_blocking(log: Path, repo: Path) -> list[str]:
+    """`unanswered-blocking-question` refusals for one question log: each blocking question with no answer (none
+    when the log is missing)."""
+    if not log.is_file():
+        return []
+    return [f"unanswered-blocking-question: {log.relative_to(repo)} {b['id']}"
+            for b in pm.question_blocks(log.read_text(encoding="utf-8"))
+            if pm.is_blocking(b["fields"]) and not b["fields"].get("answer")]
+
+
+def gate_question_logs(gate: str, item: str, contract: str = "") -> list[str]:
+    """The question logs a gate drops (contract artifacts `*-questions` with `drop-at: <gate>`), as paths relative
+    to the gate's repo: every lane question the gate ends must be answered before it passes."""
+    return [str(a["path"]).replace("{id}", item).replace("{contract}", contract)
+            for name, a in pm.contract()["artifacts"].items()
+            if name.endswith("-questions") and a.get("drop-at") == gate]

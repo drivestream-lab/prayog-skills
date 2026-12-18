@@ -11,7 +11,7 @@ workflow: workflow.yaml
 # refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
 # interface (the rendered manifest), under the same rule; a programme cannot
 # mix repos whose pins differ in it.
-lock_schema: 3
+lock_schema: 4
 manifest_schema: 1
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
@@ -2179,7 +2179,7 @@ steps:
     produces: [solution, solution-questions]
     outcomes:
       pass: review-solution
-      findings: write-solution
+      needs-input: write-solution
       failed: stop
   review-solution:
     type: skill
@@ -2233,7 +2233,7 @@ steps:
     produces: [contract, contract-questions]
     outcomes:
       pass: review-contract
-      findings: write-contract
+      needs-input: write-contract
       failed: stop
   review-contract:
     type: skill

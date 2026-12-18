@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — the design lanes pause and their gates hold (#246 D1, D2)
+
+- write-solution and write-contract pause on an unanswered question with `needs-input` (back to themselves on
+  the next run), which their Outcome tables already wrote: the workflow declared `findings` instead, so a paused
+  write-solution failed its handoff (`bad-handoff`). `lock_schema` 4 (the authors' `findings` outcome is gone).
+- tools/prove_skills.py checks every skill's Outcome table against the outcomes the workflow declares for it,
+  both ways.
+- The solution gate refuses an open blocking question in every question log it drops (impact and solution); the
+  contract gate in the contract's own log. Both read the logs from the contract (`drop-at`), as the plan gate now
+  does.
+
 ## [3.0.0-rc.9.1] — 2026-12-18
 
 Lane release: prayog-skills owns the rules and releases on its own (#234). Set up with any setup supporting

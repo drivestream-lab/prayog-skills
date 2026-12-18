@@ -28,11 +28,8 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     if not plan.is_file():
         return [f"missing-artifact: docs/plan/{item}.md"]
     refuse = [f"plan-lint: {e}" for e in plan_lint.lint(plan)]
-    qlog = repo / "docs" / "plan" / f"{item}-questions.md"
-    if qlog.is_file():
-        for b in pm.question_blocks(qlog.read_text(encoding="utf-8")):
-            if pm.is_blocking(b["fields"]) and not b["fields"].get("answer"):
-                refuse.append(f"unanswered-blocking-question: {qlog.relative_to(repo)} {b['id']}")
+    for log in pm.gate_question_logs("plan", item):
+        refuse += pm.open_blocking(repo / log, repo)
     review = repo / "docs" / "plan" / f"{item}-review.md"
     rm = pm.manifest(review.read_text(encoding="utf-8"))[0] or {} if review.is_file() else {}
     if (rm.get("recommend") or {}).get("action") != "pass":

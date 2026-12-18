@@ -20,6 +20,21 @@ class TextTest(unittest.TestCase):
         text = (ROOT / "skills" / "build-task" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("Learn the test harness (the app factory, clients, fixtures) from `tests/`", text)
 
+    def test_an_outcome_the_workflow_does_not_declare_is_refused(self) -> None:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        table = "## Outcome\n\n| Facts | `handoff.outcome` |\n|---|---|\n| a question is unanswered | `needs-input` |\n" \
+                "| otherwise | `pass` |\n\n## Checks\n"
+        errors: list[str] = []
+        prove_skills.prove_outcomes_declared("x", table, {"pass": "y", "findings": "x", "failed": "stop"}, errors)
+        self.assertTrue(any("writes `needs-input`, which the workflow does not declare" in e for e in errors), errors)
+        self.assertTrue(any("declares `findings`" in e for e in errors), errors)
+        errors = []
+        prove_skills.prove_outcomes_declared("x", table, {"pass": "y", "needs-input": "x", "failed": "stop"}, errors)
+        self.assertEqual(errors, [])
+        judged = table.replace("## Outcome\n", "## Outcome (derived, never chosen)\n")
+        self.assertEqual(prove_skills.outcome_table(judged), ["needs-input", "pass"])
+
 
 if __name__ == "__main__":
     unittest.main()
