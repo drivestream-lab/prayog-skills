@@ -38,12 +38,9 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
             break
         if kind == "skill":
             role = roles.get(target, "")
-            back_to_pm = node.get("lane") == "pm" and nodes.get(stage, {}).get("lane") != "pm"
             judge = any(l.get("judge") == target for l in c["lanes"].values())
             if chain:
                 chain.append(f"/{target} {iid} ({role})")
-            elif back_to_pm:
-                chain.append(f"/{target} revise-live {iid} — {role}, in the meta repo; then /ground-prd {iid} here")
             elif judge:
                 chain.append(f"/{target} {iid} — {role}, in a new chat or a sub-agent given only the files")
             else:
@@ -383,7 +380,7 @@ def owner_decided(decision: dict | None, answered_by: dict[str, str] | None = No
         return True
     if answered_by is not None and answered_by.get(str(decision.get("q"))) not in (None, "", "owner"):
         return False
-    return decision.get("source_stage") in ("outline", "readiness", "grounding", "owner") \
+    return decision.get("source_stage") in ("outline", "readiness", "owner") \
         and isinstance(decision.get("q"), str) and bool(pm.QID.match(decision["q"]))
 
 

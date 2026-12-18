@@ -7,6 +7,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Removed — revise-live: a later lane rejects a signed PRD (#248 D/E)
+
+- A signed PRD is never rewritten. `/write-prd` has no revise-live mode, reads no service repo, and a PRD
+  decision can no longer come from `grounding` or `spec-review` (`manifest.source_stages`; lock_schema 5).
+- The lanes that found the PRD wrong now reject it: `/ground-prd` (an answered `changes_prd: true` item:
+  `prd-findings` → `failed`), `/review-spec` (S10 FAIL, or the owner's upstream at the cap: `stop`; the
+  `back-to-pm` action and `product` outcome are gone) and `/review-solution` (the owner's upstream: `failed`;
+  the `product` outcome is gone). Each stops with "PRD rejected: re-triage" (references/stop.md, mentioning the
+  prd gate's decider team); the PM re-triages the item as the next revision of its id.
+- prove_contract: no step outside the pm lane routes into it. prove_skills: the three lanes name the stop reason;
+  no skill or reference names a live revision.
+- The prd gate lets another live PRD's touch on a revision's predecessor carry over (`cites-superseded-prd`
+  still refuses a cross-initiative supersede; its fix is that PRD's re-triage).
+- references/escalation.md: `upstream` into the PRD is the rejection; at the circuit breaker a design lane's
+  cut is out of the item (the PM triages it as a new item).
+
 ### Added — a revision restarts its item (#248 C)
 
 - A revision's PRD supersedes the item before it (`unsuperseded-revision`). Every paper of the items it supersedes

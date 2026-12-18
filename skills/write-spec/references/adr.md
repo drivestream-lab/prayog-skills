@@ -125,6 +125,6 @@ Chosen option: "<option 1>", because <rationale tied to the drivers>.
    cons; consequences name at least one good and one bad.
 4. An ADR never decides what a user sees. It cites REQ / CTR ids and does not
    restate or change their behaviour; a decision that needs new user-visible
-   behaviour goes back to the PM (`review_action: back-to-pm`).
+   behaviour is a PRD the spec lane rejects (S10, "PRD rejected: re-triage").
 5. `prayog lint adr` checks the structure; whether the trade-off is real is the
    judge's row (`/review-spec` S4).

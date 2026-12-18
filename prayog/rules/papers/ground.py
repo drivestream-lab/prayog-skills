@@ -51,7 +51,8 @@ Findings:
   unasked-product    a product / domain item without its question
   question-log       questions.md fails questions_lint
   carried-unsettled  an assumption the PRD carried to grounding that the report and its questions never name
-  wrong-verdict      verdict or outcome differs from what the facts require
+  wrong-verdict      verdict or outcome differs from what the facts require (an answered item that
+                     changes_prd rejects the PRD: the outcome is failed, the stop "PRD rejected: re-triage")
   bad-handoff        handoff does not match the outcome and the workflow
   borrowed-answer    a declared read outside the read scope
 Exit 0 when clean, 1 otherwise. Stdlib only.
@@ -174,8 +175,6 @@ def lint(path: Path) -> list[str]:
     qids = {q["id"]: q for q in blocks}
     asked_by = set()
     escapes = []
-    carried = {(d.get("q"), d.get("repo")) for d in prd_m.get("decisions") or []
-               if isinstance(d, dict) and d.get("source_stage") == "grounding"}
     errs += pm.bad_ids("GRI", [it.get("id") for it in m.get("items") or [] if isinstance(it, dict)])
     for it in m.get("items") or []:
         if not isinstance(it, dict):
@@ -197,7 +196,7 @@ def lint(path: Path) -> list[str]:
                 continue
             if not isinstance(it.get("changes_prd"), bool):
                 errs.append(f"bad-manifest: {route} item {label} needs changes_prd true/false")
-            elif it["changes_prd"] and q["fields"].get("answer") and (q["id"], fm.get("repo")) not in carried:
+            elif it["changes_prd"] and q["fields"].get("answer"):
                 escapes.append(label)
         else:
             if it.get("q"):
@@ -234,8 +233,9 @@ def lint(path: Path) -> list[str]:
         errs.append(f"wrong-verdict: declared {m.get('verdict')!r}; the facts give {verdict!r} "
                     f"(any in: {any_in}, blocking open: {blocking_open or 'none'})")
     if escapes and (m.get("handoff") or {}).get("outcome") != outcome:
-        errs.append(f"wrong-verdict: items {escapes} change the PRD and the live PRD carries no grounding "
-                    f"decision for them; outcome is {outcome} (the PM runs /write-prd revise-live)")
+        errs.append(f"wrong-verdict: items {escapes} change the signed PRD, which rejects it: outcome is "
+                    f"{outcome} — stop with \"PRD rejected: re-triage\" (references/stop.md); the PM re-triages "
+                    f"the item as the next revision of its id")
     errs += pm.check_handoff(m, SKILL, outcome)
 
     errs += pm.read_scope(m.get("read"), FIXED_READS + pm.DESIGN_READS, own, SKILL, repo_wide=True)
@@ -377,8 +377,8 @@ def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm:
         return "stale PRD", f"re-run /ground-prd {iid}, then the lane from there"
     if open_in(gq):
         return "waiting on the product-manager", f"answer the blocking questions in {gq.relative_to(repo)}, then /ground-prd {iid}"
-    if (gm.get("handoff") or {}).get("outcome") == "findings":
-        return "the PRD must change first", f"/write-prd revise-live {iid} in the meta repo, then /ground-prd {iid}"
+    if (gm.get("handoff") or {}).get("outcome") == "failed":
+        return "PRD rejected", f"stopped: the PM re-triages {iid} as its next revision (/triage-item)"
     if open_in(sq):
         return "waiting on the tech-lead", f"answer the blocking questions in {sq.relative_to(repo)}, then /write-spec {iid}"
     action = (rm.get("recommend") or {}).get("action")
@@ -387,14 +387,12 @@ def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm:
     if not rm:
         return "progressing", f"/write-tests {iid}, then /review-spec {iid} in a new chat"
     rnd, cap = rm.get("round") or 1, pm.loop_cap("review-spec")
-    if action == "back-to-pm":
-        return "a product decision in the spec", f"/write-prd revise-live {iid} in the meta repo, then /ground-prd {iid}"
     if action == "findings":
         if rnd >= cap and not rm.get("escalation"):
             return f"review loop exhausted (round {rnd} of {cap})", "answer the escalation question: accept / extend once / upstream / stop"
         return f"review loop (round {rnd} of {cap})", f"/write-spec {iid} to revise, then /review-spec {iid} in a new chat"
     if action == "stop":
-        return "stopped", "the PM may split the item"
+        return "stopped", f"the PM may split the item, or re-triage {iid} as its next revision (/triage-item)"
     gate = next((c for c in checks if c.get("gate")), None)
     if gate and not gate["pass"]:
         return "the gate refuses", gate["findings"][0]

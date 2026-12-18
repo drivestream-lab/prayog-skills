@@ -58,7 +58,7 @@ agree | disagree, note}` and search for what the author did not.
 |---|---|
 | an out is disagreed | `impact` |
 | a row FAILs, or the owner changed an answer in the decision packet that the solution has not folded | `findings` |
-| at the loop's cap, the owner chose upstream: the cause is in the signed PRD | `product` |
+| at the loop's cap, the owner chose upstream: the cause is in the signed PRD, which this lane rejects — stop with "PRD rejected: re-triage" (`prayog-skills/references/stop.md`) | `failed` |
 | at the loop's cap, the owner chose stop | `failed` |
 | otherwise | `pass` |
 

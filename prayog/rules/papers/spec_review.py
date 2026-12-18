@@ -136,7 +136,7 @@ def lint(path: Path) -> list[str]:
             elif c["status"] == "still-open" and (rows.get(f) or {}).get("verdict") != "FAIL":
                 errs.append(f"dropped-finding: {f} is carried still-open but this round scores it "
                             f"{(rows.get(f) or {}).get('verdict')}")
-    need = "back-to-pm" if s10_fail else "findings" if critical or lint_errs else "pass"
+    need = "stop" if s10_fail else "findings" if critical or lint_errs else "pass"   # S10: the PRD is rejected
     answered = {b["id"]: b["fields"] for b in pm.question_blocks((repo / "docs/spec" / own / "questions.md").read_text(
         encoding="utf-8")) if b["fields"].get("answer")} if (repo / "docs/spec" / own / "questions.md").is_file() else {}
     open_critical = [rid for rid in ROWS if isinstance(rows.get(rid), dict) and rows[rid].get("verdict") == "FAIL"
@@ -145,7 +145,7 @@ def lint(path: Path) -> list[str]:
                                         answered=answered, open_critical=open_critical, node=SKILL)
     errs += eerrs
     if choice:
-        need = {"accept": "pass", "extend": "findings", "upstream": "back-to-pm", "stop": "stop"}[choice]
+        need = {"accept": "pass", "extend": "findings", "upstream": "stop", "stop": "stop"}[choice]
         if choice == "accept" and lint_errs:
             errs.append(f"lint-overruled: a lint finding cannot be accepted as a risk ({lint_errs[0]})")
         if choice == "accept":  # the accepted rows outlive this review in the spec's callouts

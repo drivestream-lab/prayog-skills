@@ -42,6 +42,8 @@ class ContractStructureTest(unittest.TestCase):
             "kind_flows covers every kind": lambda c: c["kind_flows"].pop("bug"),
             "levels are cumulative": lambda c: c["task_gates"]["levels"]["reviewed"].update(needs=["approval"]),
             "neither a gate id": lambda c: c["artifacts"]["spec"].update({"drop-at": "last-wave"}),
+            "routes into the pm lane (write-prd)": lambda c: c["steps"]["review-spec"]["outcomes"].update(
+                product="write-prd"),
             "superseded_drop_at: 'grounding' is not a gate id": lambda c: c["item_id"].update(
                 superseded_drop_at=["prd", "grounding"]),
             "only a source carries": lambda c: c["bindings"]["github"]["labels"][0].update(cleared_by="policy"),

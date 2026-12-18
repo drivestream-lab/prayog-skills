@@ -683,6 +683,15 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
                 continue  # dropped by the gate its path names (the send-back record)
             if key and key not in gates and key not in steps:
                 fail(f"artifact {name}: drop-at {key!r} is neither a gate id nor a close.step_drops point", errors)
+    # #248: a signed PRD is never revised in place — no node outside the pm lane routes into it (a later lane
+    # that finds the PRD wrong stops; the PM re-triages the item as the next revision of its id)
+    for name, node in (contract.get("steps") or {}).items():
+        if (node.get("lane") or "pm") == "pm":
+            continue
+        for outcome, target in (node.get("outcomes") or {}).items():
+            if ((contract.get("steps") or {}).get(target) or {}).get("lane") == "pm":
+                fail(f"steps.{name}: outcome {outcome} routes into the pm lane ({target}); a later lane rejects "
+                     f"the PRD (failed: stop) and the item is re-triaged as a revision", errors)
     for g in (contract.get("item_id") or {}).get("superseded_drop_at") or []:
         if g not in gates:
             fail(f"item_id.superseded_drop_at: {g!r} is not a gate id", errors)

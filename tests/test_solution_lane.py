@@ -194,7 +194,7 @@ class Lane(unittest.TestCase):
             {"row": "D2", "status": "resolved", "quote": "one provider"}]})
         self.assertEqual(self.review(), [])
 
-    def test_at_the_cap_the_owner_chooses_and_upstream_goes_to_the_prd(self):
+    def test_at_the_cap_the_owner_chooses_upstream_and_the_lane_rejects_the_prd(self):
         hist = [{"round": r, "action": "findings", "failed": ["D3"]} for r in range(1, 5)]
         carried = [{"row": "D3", "status": "still-open"}]
         self.write_review(action="findings", fail=("D3",), loop={"round": 5, "history": hist, "carried": carried})
@@ -206,7 +206,7 @@ class Lane(unittest.TestCase):
                 "escalation": {"q": "Q1", "choice": "upstream", "why": "REQ-03 asks for two orders at once"}}
         self.write_review(action="findings", fail=("D3",), loop=loop)
         self.assertIn("wrong-next-step", self.review())   # the owner chose upstream: the PRD, not another round
-        self.write_review(action="product", fail=("D3",), loop=loop)
+        self.write_review(action="failed", fail=("D3",), loop=loop)   # rejected: "PRD rejected: re-triage"
         self.assertEqual(self.review(), [])
 
     def test_a_round_asks_at_most_the_question_cap(self):
@@ -331,13 +331,16 @@ class RepoLayout(unittest.TestCase):
             self.assertTrue(pm.read_scope([r], [], "INIT-TST-001", repo_wide=True), r)
 
 
-class PrdFromSpecReview(unittest.TestCase):
-    def test_a_spec_review_decision_names_its_row_and_repo(self):
+class NoLaneWritesIntoASignedPrd(unittest.TestCase):
+    """#248: a later lane rejects a signed PRD, it never writes into it — no grounding or spec-review decision,
+    and write-prd reads no service repo."""
+
+    def test_a_later_lanes_decision_in_a_prd_is_refused(self):
         from prayog.rules.papers import prd as prd_lint
-        import inspect
-        src = inspect.getsource(prd_lint)
-        self.assertIn('src == "spec-review"', src)
         from prayog import manifest as pm
-        self.assertIn("spec-review", pm.source_stages())
-        self.assertEqual(pm.read_scope(["../x-web/docs/spec/INIT-TST-001/review.md"], prd_lint.READ_SCOPE,
-                                       "INIT-TST-001"), [])
+        self.assertNotIn("grounding", pm.source_stages())
+        self.assertNotIn("spec-review", pm.source_stages())
+        self.assertTrue(pm.read_scope(["../x-web/docs/spec/INIT-TST-001/review.md"], prd_lint.READ_SCOPE,
+                                      "INIT-TST-001"))
+        self.assertTrue(pm.read_scope(["../x-api/docs/grounding/INIT-TST-001/questions.md"], prd_lint.READ_SCOPE,
+                                      "INIT-TST-001"))

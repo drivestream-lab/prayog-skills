@@ -254,7 +254,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | sign-gate |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | initiative (or the recorded kind) |
 | repo | the repository of this pull-request |
 | role | the gate's decider (§ Who signs: `intent-decider` at prd; `design-decider` at spec and wave; the kind's integrate decider at integrate; `release-decider` at release/rollout; `housekeeping-decider` at closure and harness). Helper default: intent-decider |
@@ -292,7 +292,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    `promote-without-readiness`, `unred-teamed-prd`, `bad-supersedes`
    (`supersedes:` names no PRD under `docs/prd/`), and
    `cites-superseded-prd` (another live PRD still touches the PRD being
-   dropped; fix it first with `/write-prd revise-live`). Drop every `drop:`
+   dropped, unless it is a revision of the same item; its PM re-triages it first). Drop every `drop:`
    path in the same change, including the PRD named by `supersedes:`
    (`superseded-prd`).
 9. At `spec`: `prayog check spec {id}` (service repo) must print `PASS` (it

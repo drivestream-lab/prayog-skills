@@ -34,7 +34,7 @@ example.
 
 | Rows | `recommend.action` | Outcome → next |
 |---|---|---|
-| S10 `FAIL` | `back-to-pm` | `product` → `/write-prd` revise-live on meta, then `/ground-prd` again |
+| S10 `FAIL` | `stop` | `failed` → the stop "PRD rejected: re-triage": the PM re-triages the item as the next revision of its id |
 | any other `critical` `FAIL` | `findings` | `findings` → `/write-spec` |
 | otherwise | `pass` | `pass` → the spec pull request |
 

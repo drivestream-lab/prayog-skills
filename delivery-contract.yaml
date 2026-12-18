@@ -11,7 +11,7 @@ workflow: workflow.yaml
 # refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
 # interface (the rendered manifest), under the same rule; a programme cannot
 # mix repos whose pins differ in it.
-lock_schema: 4
+lock_schema: 5
 manifest_schema: 1
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
@@ -451,8 +451,6 @@ manifest:
     write-prd: pm
     promote: pm
     owner: pm      # the owner's answer in the decision packet (decision_packet), its q the packet's
-    grounding: spec
-    spec-review: spec
   vocab:
     outline_status: [complete, questions-open]
     challenge_verdict: [settled, asked, parked]
@@ -528,7 +526,7 @@ manifest:
     file_action: [create, modify, delete, inspect]
     proof_kind: [unit, live, inspection]
     case_path: [happy, negative]
-    review_action: [pass, findings, back-to-pm, stop]
+    review_action: [pass, findings, stop]
     judge_mode: [new-chat, sub-agent]
     # mixed teams: the act a stamp records and who did it (stamp.acts: each skill's act)
     act: [triage, author, judge, code, review, verify, sign, accept, decide, close, sync, configure]
@@ -550,15 +548,16 @@ handoff:
     promote: pass
     reshape: reshape
     stop: failed
+  # A lane that finds the signed PRD wrong rejects it: it stops ("PRD rejected: re-triage",
+  # references/stop.md) and the PM re-triages the item as the next revision of its id (item_id.revision)
   ground_outcome:
     in: pass
     out: out
     needs-input: needs-input
-    prd-findings: findings
+    prd-findings: failed
   review_outcome:
     pass: pass
     findings: findings
-    back-to-pm: product
     stop: failed
 
 kinds:
@@ -1893,7 +1892,6 @@ steps:
       pass: write-spec
       out: stop
       needs-input: ground-prd
-      findings: write-prd
       failed: stop
 
   write-spec:
@@ -1941,7 +1939,6 @@ steps:
     outcomes:
       pass: spec-pr-action
       findings: write-spec
-      product: write-prd
       failed: stop
 
   spec-pr-action:
@@ -2222,8 +2219,7 @@ steps:
       pass: solution-pr-action
       findings: write-solution
       impact: map-impact
-      product: write-prd   # upstream: the cause is in the signed PRD (an escalation's upstream, or a scope question)
-      failed: stop
+      failed: stop   # also the PRD rejected (an escalation's upstream: the cause is in the signed PRD)
   solution-pr-action:
     type: external-action
     owner: engineering

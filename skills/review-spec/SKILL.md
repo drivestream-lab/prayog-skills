@@ -4,7 +4,7 @@ description: >-
   Judge this service's spec package — spec, work-manifest, ADRs and test
   cases — against the grounding and the live PRD, row by row with
   verbatim quotes, in a fresh context. Writes docs/spec/{id}/review.md and
-  recommends pass, findings or back-to-pm. Use after write-tests, before the
+  recommends pass, findings or stop. Use after write-tests, before the
   spec gate. One skill for a person and an agent.
 disable-model-invocation: true
 ---
@@ -108,7 +108,7 @@ session that wrote this spec — or the skills repo's `tests/`
 
 | Rows | `recommend.action` | Outcome → next |
 |---|---|---|
-| S10 `FAIL` | `back-to-pm` | `product` — the PRD is revised live, then grounded again |
+| S10 `FAIL` | `stop` | `failed` — the signed PRD is wrong: stop with "PRD rejected: re-triage" (`prayog-skills/references/stop.md`) |
 | any other `critical` `FAIL` | `findings` | `findings` |
 | otherwise | `pass` | `pass` → the spec pull request |
 
@@ -155,7 +155,7 @@ path in the brief>"}`: the check rebuilds the brief from `at` and compares the t
 | `rows` | S1–S10, each with a contract `row_verdict`, a `quote` that occurs verbatim in its `source` file, and a contract `severity`: `none` for `PASS` / `N/A`, `should-fix` or `critical` for `FAIL`; S1, S7 and S10 `FAIL`s are `critical`. S4 `covers` every decision id (`unscored-decision`) |
 | `recommend` | `action` is a contract `review_action`, as derived; numbered `reasons`, each citing a row |
 | `round`, `history`, `carried` | the round ledger (`escalation.md`): same round as the spec and test cases (`round-mismatch`); every earlier round kept (`lost-history`); every finding of last round carried (`dropped-finding`) |
-| `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every open critical row with its risk (`uncovered-risk`); `extend` once (`second-extension`); the action follows the choice: accept → `pass`, extend → `findings`, upstream → `back-to-pm`, stop → `stop` |
+| `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every open critical row with its risk (`uncovered-risk`); `extend` once (`second-extension`); the action follows the choice: accept → `pass`, extend → `findings`, upstream (the cause is in the signed PRD) → `stop` with "PRD rejected: re-triage", stop → `stop` |
 | `judge` | `mode` is a contract `judge_mode`; a `sub-agent` carries exactly the fixed brief of § Sequence step 1 (`leaked-brief`) |
 | `handoff` | `outcome` from the contract `handoff.review_outcome`; `next` from the workflow |
 
@@ -194,7 +194,7 @@ Write these fields on `review.md`. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | review-spec |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |

@@ -96,9 +96,7 @@ class SpecLaneTest(unittest.TestCase):
                                     f"→ /sync-board → /build-task {ID} (software-engineer)")
         self.assertEqual(review[1], f"Also: /ground-prd {ID} — in fx-web")
         self.assertEqual(review[2], "Notes: S8 should-fix")
-        back = pm.next_step("review-spec", "product", ID)
-        self.assertEqual(back, [f"Next: /write-prd revise-live {ID} — product-manager, in the meta repo; "
-                                f"then /ground-prd {ID} here"])
+        self.assertEqual(pm.next_step("review-spec", "failed", ID), [f"Next: nothing for {ID} in this repo"])
         judge = pm.next_step("write-tests", "pass", ID)
         self.assertIn("in a new chat or a sub-agent", judge[0])
         self.assertEqual(pm.next_step("ground-prd", "pass", ID),

@@ -119,14 +119,14 @@ def prove_review_spec(text: str, errors: list[str]) -> None:
         "review-spec",
         text,
         ["## Sequence", "### Read scope", "Fresh context", "references/spec-checks.md", "prayog check review-spec",
-         "docs/spec/{id}/review.md", "verbatim", "back-to-pm", "unquoted-verdict", "wrong-next-step",
+         "docs/spec/{id}/review.md", "verbatim", "unquoted-verdict", "wrong-next-step",
          "comment-from", "borrowed-answer", "| role | tech-lead |", "not the author", "sub-agent", "leaked-brief",
          "next-step.md", "escalation.md", "carried", "unescalated-exhaustion", "dropped-finding"],
         errors,
         label="v3 architecture",
     )
     prove_reference("review-spec/references/spec-checks.md",
-                    [f"**S{i} " for i in range(1, 11)] + ["critical", "should-fix", "back-to-pm"], errors)
+                    [f"**S{i} " for i in range(1, 11)] + ["critical", "should-fix", PRD_REJECTED], errors)
 
 
 def prove_write_outline(text: str, errors: list[str]) -> None:
@@ -208,8 +208,6 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: must refuse n+1 only to fold answers", errors)
     if "unred-teamed-prd" not in text:
         fail("write-prd: missing refuse unred-teamed-prd", errors)
-    if "revise-live" not in text.lower():
-        fail("write-prd: missing revise-live after ground-prd", errors)
     if "promote" not in text.lower():
         fail("write-prd: missing promote mode", errors)
     if "docs/outline/{id}.md" not in text or "delete" not in text.lower():
@@ -244,7 +242,7 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
     for code in ("outline-content-lost", "promote-unasked", "outline-not-ready",
                  "cross-candidate-reference", "self-contained", "Closing an `OPQ-*`",
                  "never a bare `Q{n}`", "## Sequence", "### Draft", "### Revise", "### Promote",
-                 "### Revise-live", "### Read scope", "## manifest", "manifest-dishonest",
+                 "### Read scope", "## manifest", "manifest-dishonest",
                  "prompt-architecture.md", "prayog check write-outline", "prayog check write-prd", "borrowed-answer",
                  "manifest-drift", "dangling-id", "uncovered-cap", "negative-path-gap",
                  "decision-without-question", "outline-answer-lost",
@@ -806,6 +804,21 @@ LEAK_ROLE = re.compile(r"\b(product[- ]manager|tech[- ]lead|software[- ]engineer
 LEAK_NEXT = re.compile(r"(^|\s)Next:\s|→\s*`?/[a-z]|then `?/[a-z][a-z-]+|run `/[a-z][a-z-]+`", re.I)
 
 
+PRD_REJECTED = "PRD rejected: re-triage"
+
+
+def prove_prd_rejection(errors: list[str]) -> None:
+    """#248: a signed PRD is never revised in place. A lane that finds it wrong stops with the reason the PM
+    re-triages on (the next revision of the id); no skill or reference names a live revision."""
+    for node in ("ground-prd", "review-spec", "review-solution"):
+        if PRD_REJECTED not in (ROOT / "skills" / node / "SKILL.md").read_text(encoding="utf-8"):
+            fail(f"{node}: a PRD it finds wrong is rejected — say the stop reason \"{PRD_REJECTED}\"", errors)
+    for p in sorted([*(ROOT / "skills").rglob("*.md"), *(ROOT / "references").glob("*.md")]):
+        if re.search(r"revise[- ]live", p.read_text(encoding="utf-8"), re.I):
+            fail(f"{p.relative_to(ROOT)}: names a live PRD revision — a rejected PRD is re-triaged as the next "
+                 f"revision of its id (references/ids.md § Revisions)", errors)
+
+
 def prove_separation(errors: list[str]) -> None:
     """A skill owns its craft, not the workflow: no role names (they are the contract's — the stamp table and
     examples excepted) and no instruction to run another skill next (the next steps is the frontier's)."""
@@ -857,6 +870,7 @@ def main() -> int:
     for ref in sorted((ROOT / "references").glob("*.md")):
         prove_one_question_path(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
     prove_separation(errors)
+    prove_prd_rejection(errors)
     if "write-prd" in texts:
         prove_write_prd_baton(texts["write-prd"], errors)
     if "write-spec" in texts:

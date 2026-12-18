@@ -33,7 +33,7 @@
 | option | text | pros | cons |
 |---|---|---|---|
 | **A** | Keep 90 days | the PRD's default, no new decision | none for this repo |
-| **B** | Keep 30 days | less data held | departs from the PRD and needs a revise-live |
+| **B** | Keep 30 days | less data held | departs from the PRD, which rejects it (re-triage) |
 
 - raiser: tech-lead
 - blocks: false

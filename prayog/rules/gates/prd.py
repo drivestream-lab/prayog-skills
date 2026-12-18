@@ -19,7 +19,8 @@ Refusals:
                                 review never asked
   owner-decisions-unresolved    the decision packet is not resolved, or an owner decision answered
                                 for the owner (acting or policy) has no owner's answer in it
-  cites-superseded-prd          another live PRD still touches the PRD this one supersedes
+  cites-superseded-prd          another live PRD still touches the PRD this one supersedes (a revision's
+                                predecessor is the same initiative: the touch carries over)
   bad-supersedes                supersedes is not an item id, or its PRD path leaves docs/prd/
                                 (nothing is dropped for it)
 
@@ -78,8 +79,8 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     sup = pm.scalar((lm or {}).get("supersedes"))
     if sup and not superseded_path_ok(docs, sup):
         refuse.append(f"bad-supersedes: {sup!r} does not name a PRD in {docs / 'prd'}/; set supersedes "
-                      f"to the superseded item id (/write-prd revise-live) before this gate drops anything")
-    elif sup:
+                      f"to the superseded item id before this gate drops anything")
+    elif sup and sup not in pm.superseded_ids(item, kind, pm.id_policy(repo)):
         for other in sorted(p for p in (docs / "prd").glob("*.md") if pm.item_id_ok(p.stem)):
             if other.stem in (item, sup):
                 continue
@@ -87,7 +88,8 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
             touched = {a.get("prd") for a in (om or {}).get("adjacent") or [] if isinstance(a, dict)}
             if sup in touched:
                 refuse.append(f"cites-superseded-prd: {other.stem} still touches {sup}; "
-                              f"revise it (/write-prd revise-live) before this gate drops {sup}")
+                              f"its PM re-triages it as its next revision, touching {item} instead "
+                              f"(references/ids.md § Revisions), before this gate drops {sup}")
     return refuse
 
 

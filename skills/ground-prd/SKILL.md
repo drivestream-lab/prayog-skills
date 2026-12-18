@@ -216,7 +216,7 @@ same ones.
 |---|---|---|
 | no PRD id is in for this repo | `out` | `out` → stop; this repo writes no spec |
 | a `blocks: true` question has an empty `answer` | `needs-input` | `needs-input` → re-run this skill: it asks the open questions in chat, one per turn (step 8) |
-| an answered item says `changes_prd: true` and the live PRD carries no `{source_stage: grounding, q, repo}` decision for it | `in` | `prd-findings` → the PM runs `/write-prd` revise-live on meta, then re-run this skill |
+| an answered item says `changes_prd: true`: the signed PRD is wrong, and this lane rejects it | `in` | `failed` (`prd-findings`) → stop with "PRD rejected: re-triage" (`prayog-skills/references/stop.md`); the PM re-triages the item as the next revision of its id and brings these answers to it |
 | otherwise | `in` | `pass` |
 
 When the verdict is `needs-input`, also post the unanswered blocking rows on
@@ -248,7 +248,7 @@ Write these fields on both files. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | ground-prd |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | a contract kind (the triaged kind; it decides PRD or intake grounding) |
 | repo | `owner/name` of **this** service repo |
 | role | tech-lead |

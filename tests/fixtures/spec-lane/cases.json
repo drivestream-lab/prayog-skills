@@ -37,7 +37,7 @@
   ]
  },
  {
-  "name": "ground good-prd-findings",
+  "name": "ground good-prd-rejected",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
   "edits": [
@@ -59,13 +59,13 @@
     ],
     "value": {
      "stage": "ground-prd",
-     "outcome": "findings"
+     "outcome": "failed"
     }
    }
   ]
  },
  {
-  "name": "ground good-carried",
+  "name": "ground wrong-verdict a grounding decision in the PRD does not absorb a PRD change",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
   "edits": [
@@ -107,7 +107,8 @@
      "repo": "drivestream-lab/fx-api"
     }
    }
-  ]
+  ],
+  "expect": "wrong-verdict"
  },
  {
   "name": "ground good-out",
@@ -1294,7 +1295,7 @@
   ]
  },
  {
-  "name": "review good-back-to-pm",
+  "name": "review good S10 rejects the PRD",
   "run": "review_lint",
   "target": "fx-api/docs/spec/INIT-FX-030/review.md",
   "edits": [
@@ -1325,7 +1326,7 @@
      "recommend"
     ],
     "value": {
-     "action": "back-to-pm",
+     "action": "stop",
      "reasons": [
       {
        "id": "1",
@@ -1345,7 +1346,7 @@
     ],
     "value": {
      "stage": "review-spec",
-     "outcome": "product"
+     "outcome": "failed"
     }
    }
   ]

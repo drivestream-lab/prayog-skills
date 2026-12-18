@@ -1,6 +1,6 @@
 {
   "contract": "sdd-delivery/v3",
-  "lock_schema": 4,
+  "lock_schema": 5,
   "manifest_schema": 1,
   "bindings": {
     "github": {
@@ -1234,9 +1234,7 @@
       "red-team": "pm",
       "write-prd": "pm",
       "promote": "pm",
-      "owner": "pm",
-      "grounding": "spec",
-      "spec-review": "spec"
+      "owner": "pm"
     },
     "vocab": {
       "outline_status": [
@@ -1467,7 +1465,6 @@
       "review_action": [
         "pass",
         "findings",
-        "back-to-pm",
         "stop"
       ],
       "judge_mode": [
@@ -1518,12 +1515,11 @@
       "in": "pass",
       "out": "out",
       "needs-input": "needs-input",
-      "prd-findings": "findings"
+      "prd-findings": "failed"
     },
     "review_outcome": {
       "pass": "pass",
       "findings": "findings",
-      "back-to-pm": "product",
       "stop": "failed"
     }
   },
@@ -1650,7 +1646,6 @@
         "pass": "write-spec",
         "out": "stop",
         "needs-input": "ground-prd",
-        "findings": "write-prd",
         "failed": "stop"
       },
       "produces": [
@@ -1743,7 +1738,6 @@
         "pass": "solution-pr-action",
         "findings": "write-solution",
         "impact": "map-impact",
-        "product": "write-prd",
         "failed": "stop"
       },
       "produces": [
@@ -1756,7 +1750,6 @@
       "outcomes": {
         "pass": "spec-pr-action",
         "findings": "write-spec",
-        "product": "write-prd",
         "failed": "stop"
       }
     },
@@ -2544,7 +2537,6 @@
         "pass": "write-spec",
         "out": "stop",
         "needs-input": "ground-prd",
-        "findings": "write-prd",
         "failed": "stop"
       },
       "handoff_from": "grounding-report",
@@ -2637,7 +2629,6 @@
       "outcomes": {
         "pass": "spec-pr-action",
         "findings": "write-spec",
-        "product": "write-prd",
         "failed": "stop"
       },
       "loop": {
@@ -3073,7 +3064,6 @@
         "pass": "solution-pr-action",
         "findings": "write-solution",
         "impact": "map-impact",
-        "product": "write-prd",
         "failed": "stop"
       },
       "loop": {

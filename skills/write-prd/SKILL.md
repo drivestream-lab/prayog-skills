@@ -4,8 +4,8 @@ description: >-
   Write a PRD candidate at docs/prd/{id}/{n}.md (n up to the contract's n-max) by challenging the
   brief. Fold answered questions into the latest n (revise). Promote a named
   candidate to docs/prd/{id}.md when the PM chooses. Use after write-outline;
-  run-readiness evaluates. Revise-live folds grounding answers into
-  the promoted PRD. Do not write the live PRD on the first run.
+  run-readiness evaluates. A promoted PRD is never rewritten. Do not write
+  the live PRD on the first run.
 disable-model-invocation: true
 ---
 
@@ -172,29 +172,12 @@ recorded the answer (`promote_decision` in its report manifest).
 (§ Forge baton; `bad-forge`). Do not open
    the PR. End the run (§ End of run).
 
-### Revise-live — after promote, when `/ground-prd` raised answered WHAT questions
-
-1. Read `docs/grounding/{id}/questions.md` (and `docs/spec/{id}/questions.md`
-   when `/review-spec` sent a product item back) on the service that raised
-   them. Refuse `unanswered-blocking-question` if a `blocks: true` row is empty.
-2. Fold every answer whose grounding item says `changes_prd: true` into
-   `docs/prd/{id}.md`: prose, and a decision `{source_stage: grounding, q,
-   repo}` naming the question and the service (`owner/name`) that raised it,
-   so that service's `/ground-prd` sees the PRD carries it. Do not open `n+1`.
-   An assumption a fold opens or reopens is closed in the same revise, from
-   the grounding answer that raised it: `confirmed` or `refuted` with the
-   evidence, `accepted-risk` (a bet only release settles: `confirm_by.stage: release`, `shown_false_by`;
-   `checkable-accepted`) or `overridden` with the owner's explanation,
-   or `carried` to the lane that checks it (`confirm_by.stage` in `carry_stage`, its `who` a delivery role of
-   that lane, `if_false`, and a callout `{source: assumption, ref}`; `carried-without-plan`,
-   `carried-to-outside-party` — an outside party's answer is the PM's to bring, declared).
-   When the answer does not close it, stop: the service's `/ground-prd` owns
-   that question. The revised PRD passes the prd gate again, which refuses an
-   open assumption (`assumption-open-at-gate`).
-3. Validate with `python3 prayog-skills/bin/prayog check write-prd {id}`; the manifest keeps its `handoff.forge`.
-
-If the live PRD exists and this is not revise-live, do not rewrite it; its
-manifest already carries the baton for `/open-pr`.
+If the live PRD exists, do not rewrite it; its manifest already carries the
+baton for `/open-pr`. A later lane that finds a signed PRD wrong rejects it,
+and the item is triaged again as the next revision of its id
+(`prayog-skills/references/ids.md` § Revisions): a new item whose PRD
+supersedes this one. Its answers reach this skill only through the person,
+as their own input in the new item's outline.
 
 ### Read scope
 
@@ -223,7 +206,6 @@ improvise the next step, and never print a handoff or forge block in chat.
 4. `docs/readiness/{id}/questions.md` with every `blocks: true` row answered
    (revise, draft `n>1`, promote).
 5. Promote: the PM's named `n` (may differ from the recommendation).
-6. Revise-live: the service's `docs/grounding/{id}/questions.md`.
 
 Record the upstream you read (the outline, contract `steps.write-prd.consumes`)
 in the manifest's `sources`, pinned to the commit you read it at, and whatever
@@ -331,7 +313,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 8. Do not score candidates or recommend another round (`/run-readiness`).
 9. Labels: `prd/approved`, `prd/revised`, `prd/stale`, `kind/*`, `attr/*`,
    `hold`.
-10. On promote, revise-live, or live already present: emit `handoff.forge`
+10. On promote, or live already present: emit `handoff.forge`
     with `title`, `body-from`, and `includable`. Do not write `pr-body.md`.
     Do not open the PR. Do not `git add` outside `includable`.
 11. Same skill for a person and an agent.
@@ -341,7 +323,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 **Person or agent.** Open this `SKILL.md` and the schema. Pick the mode from
 § Sequence and follow its steps. Do not fill `answer` for the PM. Do not
 draft `n+1` in the same turn as `/run-readiness`. After draft or revise:
-`/run-readiness`. After promote or revise-live: what `prayog check write-prd`
+`/run-readiness`. After promote: what `prayog check write-prd`
 printed, verbatim (its next steps).
 
 ## This pin

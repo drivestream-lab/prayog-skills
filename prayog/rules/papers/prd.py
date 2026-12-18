@@ -32,9 +32,7 @@ Findings:
   uncovered-cap              a CAP with no REQ or no journey
   negative-path-gap          a CAP missing a negative-path category, or waiting
                              without a bound
-  decision-without-question  an outline / readiness / grounding / owner (decision packet) decision with no
-                             Q id (a spec-review
-                             decision names its review row S<n> and repo instead)
+  decision-without-question  an outline / readiness / owner (decision packet) decision with no Q id
   outline-answer-lost        an outline question not carried into decisions
   unasked-owner-decision     a decision of a kind its owner must make (contract
                              decision_kinds, ask: always) that the owner did not
@@ -133,10 +131,7 @@ SECTIONS = ["summary", "intent", "job", "why-now", "success-measure", "actors", 
 CHECKS = pm.check_rows("C")
 READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/*.md",
               "docs/prd/{own}/*.md", "docs/prd/*/*.md", "docs/readiness/{own}/*",
-              ".prayog/service-catalog*.yaml", ".prayog/programme.json",
-              # revise-live folds answers raised in the service repos (clones beside meta)
-              "../*/docs/grounding/{own}/questions.md", "../*/docs/grounding/{own}/report.md",
-              "../*/docs/spec/{own}/questions.md", "../*/docs/spec/{own}/review.md"]
+              ".prayog/service-catalog*.yaml", ".prayog/programme.json"]
 ITEM_KIND = {"exposures": "exposure", "data_flows": "data-flow", "adjacent": "adjacent-change"}
 
 
@@ -269,15 +264,9 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         src = d.get("source_stage")
         if src not in pm.source_stages():
             bad(f"{d['id']}.source_stage {src!r} not in {pm.source_stages()}")
-        elif src in ("outline", "readiness", "grounding", "owner") and not (isinstance(d.get("q"), str)
-                                                                            and pm.QID.match(d["q"])):
+        elif src in ("outline", "readiness", "owner") and not (isinstance(d.get("q"), str)
+                                                              and pm.QID.match(d["q"])):
             errs.append(f"decision-without-question: {d['id']} from {src} names no Q id")
-        elif src == "spec-review" and not (re.fullmatch(r"S\d+", str(d.get("row") or ""))
-                                           and not pm.blank(d.get("repo"))):
-            errs.append(f"decision-without-question: {d['id']} from spec-review names no review row (S<n>) and "
-                        f"repo (whose review.md)")
-        elif src == "grounding" and pm.blank(d.get("repo")):
-            errs.append(f"decision-without-question: {d['id']} from grounding names no repo (whose questions.md)")
         kind = pm.decision_kind(d.get("kind", ""))
         if kind is None:
             bad(f"{d['id']}.kind {d.get('kind')!r} is not a contract decision kind")
@@ -365,8 +354,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             who = cb.get("who") or "its owner"
             errs.append(f"assumption-open-at-gate: {aid} is open ({who} confirms) — a live PRD carries no open "
                         f"assumption: close it (confirmed / refuted with the evidence, accepted-risk / overridden with "
-                        f"the owner's explanation) from the answer that raised it — readiness before promote, the "
-                        f"grounding question on a revise-live — or that lane asks it (kind: assumption)")
+                        f"the owner's explanation) from the answer that raised it at readiness, before promote — or "
+                        f"that lane asks it (kind: assumption)")
 
     if gate == "prd":  # a signed PRD carries no open product question: every lane after it reads one answer
         errs += [f"open-question-at-gate: {q.get('id')} is open — settle it before the prd gate: the PM accepts its "

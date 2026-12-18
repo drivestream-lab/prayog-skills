@@ -8,8 +8,8 @@ challenges every `out` row of the impact map; the next step is derived from them
 Manifest (```json under ## manifest):
   {item, round, rows: [{id: D1..D8, verdict: PASS | FAIL | ACCEPTED, quote, question?, reason?}],
    outs: [{repo, verdict: agree | disagree, note}],
-   recommend: {action: pass | findings | impact | product | failed}, history, carried, escalation?,
-   handoff: {stage: review-solution, outcome: pass | findings | impact | product | failed, next}}
+   recommend: {action: pass | findings | impact | failed}, history, carried, escalation?,
+   handoff: {stage: review-solution, outcome: pass | findings | impact | failed, next}}
 
 Rows: D1 every PRD requirement lands in an impacted repo · D2 one provider per contract ·
 D3 no cycle in the order · D4 in/maybe evidence is a use site that reads back · D5 every out challenged ·
@@ -26,7 +26,7 @@ Findings:
                     any FAIL, or an owner's changed answer the solution has not folded → findings; else pass)
   lost-history / dropped-finding / over-question-cap / unescalated-exhaustion   the loop
                     (references/escalation.md; the questions counted in docs/solution/{id}-questions.md): at the
-                    cap the owner's choice decides — accept → pass, upstream → product (/write-prd), stop → failed
+                    cap the owner's choice decides — accept → pass, upstream (the PRD rejected) → failed, stop → failed
   decision-packet   the decision packet (docs/solution/{id}-decisions.md) fails questions_lint
   owner-decisions-unpacked   pass while an owner decision answered for the owner (acting, policy) is not in
                     the decision packet: every one waits there for its owner (decision_packet)
@@ -74,7 +74,7 @@ def lint(path: Path) -> list[str]:
         want = "pass"
     failing = [r for r, v in verdicts.items() if v == "FAIL"]
     lerrs, want = pm.judge_loop(m, SKILL, want, meta / "docs" / "solution" / f"{item}-questions.md", failing,
-                                "product", sol)
+                                "failed", sol)
     errs += lerrs
     for r in m.get("risks") or []:
         if not isinstance(r, dict) or not pm.id_regex("REQ").match(str(r.get("threatens"))) or not r.get("from") \

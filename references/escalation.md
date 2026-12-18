@@ -41,7 +41,7 @@ mentions the team of the kind's `mention` decider.
 |---|---|---|
 | **accept** | what fails is understood and bounded | each failing row is listed with the risk the owner accepts and why; the work goes on to its pull request; the gate's decider sees every accepted risk and signs knowing them — the second key (`uncovered-risk`) |
 | **extend** | the loop is converging (fewer findings each round) | extra rounds with a reason — **once**, so the loop stays bounded (`second-extension`) |
-| **upstream** | the same finding keeps coming back: the cause is before this loop | the judge's upstream outcome (contract `steps.<judge>.outcomes`): pm lane `reshape` (`/write-outline`); solution lane `product` (`/write-prd` revise-live); contract lane `solution` (`/write-solution`); spec lane `product` (`/write-prd` revise-live, or re-ground); the round count restarts on the new input |
+| **upstream** | the same finding keeps coming back: the cause is before this loop | the judge's upstream outcome (contract `steps.<judge>.outcomes`): pm lane `reshape` (`/write-outline`); contract lane `solution` (`/write-solution`); the round count restarts on the new input. Where the cause is the signed PRD (solution and spec lanes), the lane rejects it: the stop "PRD rejected: re-triage" (`stop.md`), and the PM re-triages the item as the next revision of its id (`ids.md` § Revisions) |
 | **stop** | it cannot be done as scoped | stop with the reason; the PM may split the item |
 
 **The recommendation comes from facts**: the same row failing in three or
@@ -54,8 +54,8 @@ has one cap of each kind: `max-rounds`, and `max-questions` for one round
 **accept with the scope cut to what is ready**, and the cut is the risk the
 owner accepts: in the pm lane the CAPs whose rows pass are this phase and every
 other CAP moves to the PRD's Later list as a `scope-change` decision; in a
-design lane the contracts and repos whose rows pass go on, and the rest goes
-back to the PRD as a `scope-change` question. Extend and upstream are the
+design lane the contracts and repos whose rows pass go on, and the rest is out
+of this item: the PM triages it as a new item. Extend and upstream are the
 options the owner may take instead.
 
 A loop that reaches its cap without the escalation is `unescalated-exhaustion`.

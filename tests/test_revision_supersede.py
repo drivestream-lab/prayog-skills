@@ -73,6 +73,26 @@ class PrdNamesItsPredecessor(unittest.TestCase):
                                  for e in prd_lint.lint(repo / "docs" / "prd" / f"{OLD}.md")))
 
 
+class AnotherPrdTouchingThePredecessor(unittest.TestCase):
+    """Another live PRD that touches the item a revision supersedes touches the same initiative: the gate lets the
+    touch carry over (a cross-initiative supersede still refuses: tests/test_cli_cases.py bad-cites-superseded)."""
+
+    def test_a_revision_is_not_refused_for_a_touch_on_its_predecessor(self) -> None:
+        from prayog.rules.gates import prd as prd_gate
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d) / "repo"
+            shutil.copytree(ROOT / "tests" / "fixtures" / "gate" / "bad-cites-superseded", repo)
+            prd = repo / "docs" / "prd"
+            cross = prd_gate.gate("INIT-FX-010", "initiative", repo, "prd")
+            self.assertTrue(any(r.startswith("cites-superseded-prd") for r in cross), cross)
+            rev = "INIT-FX-000-001"   # the same PRD, as INIT-FX-000's revision (it supersedes INIT-FX-000)
+            (prd / f"{rev}.md").write_text((prd / "INIT-FX-010.md").read_text(encoding="utf-8")
+                                           .replace("INIT-FX-010", rev), encoding="utf-8")
+            (prd / "INIT-FX-010.md").unlink()
+            refuse = prd_gate.gate(rev, "initiative", repo, "prd")
+            self.assertFalse(any(r.startswith("cites-superseded-prd") for r in refuse), refuse)
+
+
 class LedgerClaims(unittest.TestCase):
     def setUp(self) -> None:
         lane = sl.Lane("test_a_good_package_passes_the_gate")   # its fixture: a solution package and a ledger
