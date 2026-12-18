@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Propose or check a work item id from its kind's id format.
 
-Usage: prayog ids propose --kind KIND [--repo NAME] [--issue N]
+Usage: prayog ids propose --kind KIND [--repo NAME] [--issue N] [--revision-of ID]
                            [--existing ID ...] [--existing-text FILE|-]
                            [--policy DIR | --meta DIR] [--json]
        prayog ids check ID --kind KIND [--repo NAME] [--issue N]
@@ -11,6 +11,9 @@ Usage: prayog ids propose --kind KIND [--repo NAME] [--issue N]
   --repo NAME          the repo that holds the intake issue ({repo} is its code;
                        default: the --policy repo's GitHub origin name)
   --issue N            the intake issue number ({issue})
+  --revision-of ID     propose the next revision of a rejected item (contract
+                       item_id.revision: INIT-XXX-010 → INIT-XXX-010-001),
+                       one more than the highest revision in use
   --existing ID        an item id already in use (repeatable)
   --existing-text F    text to scan for ids in use, '-' for stdin; the next
                        free {nnn} of the kind is one more than the highest id of
@@ -105,6 +108,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--kind", required=True)
     ap.add_argument("--repo")
     ap.add_argument("--issue", type=int)
+    ap.add_argument("--revision-of")
     ap.add_argument("--existing", action="append", default=[])
     ap.add_argument("--existing-text")
     ap.add_argument("--programme", help="the programme slug a missing code is recommended from (default: the "
@@ -118,6 +122,8 @@ def main(argv: list[str]) -> int:
         ap.error(f"--kind {a.kind!r} is not a contract kind (one of: {', '.join(pm.contract()['kinds'])})")
     if (a.action == "check") != bool(a.id):
         ap.error("check takes the id to check; propose takes none")
+    if a.revision_of and a.action != "propose":
+        ap.error("--revision-of goes with propose")
     ids = from_meta(Path(a.meta)) if a.meta else pm.id_policy(Path(a.policy))
     repo = a.repo or origin_name(Path(a.policy))
     fmt, example = pm.id_format(a.kind, ids), pm.item_id_example(a.kind, ids, repo, a.issue)
@@ -127,8 +133,9 @@ def main(argv: list[str]) -> int:
         if a.existing_text:
             text = sys.stdin.read() if a.existing_text == "-" else Path(a.existing_text).read_text(encoding="utf-8")
         try:
-            out["id"] = pm.render_item_id(a.kind, ids, repo, a.issue,
-                                          existing_ids(a.kind, ids, a.existing, text), a.programme)
+            used = existing_ids(a.kind, ids, a.existing, text)
+            out["id"] = (pm.next_revision(a.revision_of, a.kind, ids, used) if a.revision_of
+                         else pm.render_item_id(a.kind, ids, repo, a.issue, used, a.programme))
         except pm.ItemIdError as e:
             out["findings"] = [str(e)]
     else:

@@ -7,6 +7,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — revision ids (#248 B)
+
+- `item_id.revision` (`-{rrr}`): every kind's id format may end with a three-digit revision. A PRD a later lane
+  rejected is re-triaged as the next revision of its id (`INIT-XXX-010` → `INIT-XXX-010-001`); a revision keeps
+  its base id's number, so the next new id skips it. references/ids.md § Revisions.
+- `prayog ids propose --revision-of <id>`; `pm.next_revision`, `pm.revision_base`.
+- The evaluator reads the revision from policy.json (`item_id_revision`, rendered by the setup).
+- /triage-item § Re-triage: a rejected PRD.
+
 ### Fixed — an item id is matched exactly (#248 A)
 
 - `pm.names_item`: an id names an item as a whole token, never as the start of a longer id (`INIT-TST-010` is not

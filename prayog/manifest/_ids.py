@@ -12,7 +12,7 @@ __all__ = [
     'ID_KINDS', 'TASK_ID', 'CONTEXT_ID', 'item_id_ok', 'ID_SLOT', 'ID_KEYS', 'ItemIdError', 'id_policy',
     'id_formats', 'id_format', 'item_id_regex', 'suggest_code', 'programme_slug', 'render_item_id',
     'item_id_example', 'item_id_problems', 'initiative_of', 'prd_items', 'external_refs', 'kind_from_id',
-    'item_formats_regex', 'item_from_branch', 'names_item',
+    'item_formats_regex', 'item_from_branch', 'names_item', 'revision_regex', 'revision_base', 'next_revision',
 ]
 
 
@@ -173,7 +173,36 @@ def item_id_regex(kind: str, ids: dict, fixed: dict | None = None) -> re.Pattern
             w = _nnn(slot)
             out.append(f"(?P<nnn>[0-9]{{{w}}}|[1-9][0-9]{{{w},}})")
     out.append(re.escape(fmt[pos:]))
-    return re.compile("".join(out))
+    return re.compile("".join(out) + revision_regex(named=True))
+
+
+def revision_regex(named: bool = False) -> str:
+    """The optional revision an item id may end with (contract item_id.revision, `-{rrr}`): a regex part; `named`
+    captures the number as group `rev`."""
+    tpl = str(pm.contract()["item_id"]["revision"])
+    m = pm.PLACEHOLDER.search(tpl)
+    digits = rf"[0-9]{{{len(m.group(1))}}}" if m else ""
+    part = re.escape(tpl[:m.start()]) + (f"(?P<rev>{digits})" if named else digits) + re.escape(tpl[m.end():])
+    return f"(?:{part})?"
+
+
+def revision_base(iid: str, kind: str, ids: dict) -> tuple[str, int]:
+    """(the base id, its revision number — 0 for none) of an id of the kind's format."""
+    m = item_id_regex(kind, ids).fullmatch(iid)
+    if not m or not m.group("rev"):
+        return iid, 0
+    return iid[:m.start("rev")].rstrip("-"), int(m.group("rev"))
+
+
+def next_revision(iid: str, kind: str, ids: dict, existing: list[str]) -> str:
+    """The next revision of an item (#248): its base id with one more than the highest revision in use."""
+    if not item_id_regex(kind, ids).fullmatch(iid):
+        raise ItemIdError(f"not-an-item: {iid!r} is not a {kind} id of its format; re-triage names the rejected item")
+    base, _ = revision_base(iid, kind, ids)
+    used = [r for e in [iid, *existing] for b, r in [revision_base(e, kind, ids)] if b == base]
+    tpl = str(pm.contract()["item_id"]["revision"])
+    width = len(pm.PLACEHOLDER.search(tpl).group(1))
+    return base + pm.PLACEHOLDER.sub(str(max(used, default=0) + 1).zfill(width), tpl)
 
 
 def suggest_code(name: str, prefix: str = "") -> str:
@@ -373,7 +402,7 @@ def item_formats_regex(repo: Path | None = None) -> str:
     alts = ["".join(re.escape(p).replace(re.escape("{KIND}"), "[A-Z][A-Z0-9]*") if i % 2 == 0 else slot(p)
                     for i, p in enumerate(pm.PLACEHOLDER.split(fmt)))
             for fmt in id_formats(id_policy(repo) if repo else {}).values()]
-    return "(?:" + "|".join(alts) + ")"
+    return "(?:" + "|".join(alts) + ")" + revision_regex()
 
 
 def names_item(text: str, iid: str) -> bool:

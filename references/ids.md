@@ -20,6 +20,10 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 
 `{prog}` governance programme_code · `{repo}` the intake repo's `repos.<repo>.code` · `{issue}` the intake issue number · `{nnn}` the next free number of the kind, zero-padded · `{KIND}` the kind upper-cased.
 
+## Revisions
+
+A PRD a later lane rejected is re-triaged as the next revision of its item's id: every format may end with `-{rrr}` (`INIT-XXX-010` → `INIT-XXX-010-001`, then `-002`). A revision is a new item whose PRD supersedes the one before; it keeps its base id's number (`bin/prayog ids propose --revision-of <id>`).
+
 ## Artifact ids — three letters, a hyphen, two digits
 
 | Id | Name | Namespace | Minted by | Lives in |

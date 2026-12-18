@@ -100,6 +100,10 @@ item_id:
   # prayog ids propose and the setup count alike.
   nnn_scope: programme
   nnn_sources: [intake-markers, branches, pr-heads, merge-subjects]
+  # A PRD a later lane rejected is re-triaged as the next revision of its item's id (INIT-XXX-010 →
+  # INIT-XXX-010-001, -002, …): a new item whose PRD supersedes the old one. Every kind's format takes it,
+  # optional; {rrr} is the revision, zero-padded to its width. A revision uses its base id's number.
+  revision: '-{rrr}'
   formats:
     initiative:   'INIT-{prog}-{nnn}'
     enhancement:  'ENH-{prog}-{nnn}'
@@ -1701,6 +1705,7 @@ bindings:
         token_secret: 'decider_source.token_secret: the org secret the evaluator reads the teams with'
         kind_flows: '{<kind>: {flow, integrate_decider}} — governance overrides of kind_flows'
         item_ids: '{<kind>|*: format} — the effective id formats: item_id.formats merged with governance item_ids'
+        item_id_revision: 'item_id.revision — the optional revision every kind''s format may end with (`-{rrr}`)'
         programme_code: governance programme_code, or absent
         repo_codes: '{<repo>: code} — governance repos.<name>.code of every programme repo that sets one'
     # The generated workflows. The evaluator never checks out pull-request code;

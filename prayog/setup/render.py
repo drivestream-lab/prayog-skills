@@ -144,6 +144,7 @@ def policy_json(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]
         "kind_flows": {k: {f: p.kind_flow(k)[f] for f in ("flow", "integrate_decider") if p.kind_flow(k).get(f)}
                        for k in kinds},
         "item_id": lock["item_id"]["pattern"],
+        "item_id_revision": lock["item_id"]["revision"],
         "item_ids": p.item_ids,
         **({"programme_code": p.programme_code} if p.programme_code else {}),
         "repo_codes": p.repo_codes,

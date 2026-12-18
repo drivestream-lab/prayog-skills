@@ -233,6 +233,11 @@ def render_ids() -> str:
     out += ["", "`{prog}` governance programme_code · `{repo}` the intake repo's `repos.<repo>.code` · "
             "`{issue}` the intake issue number · `{nnn}` the next free number of the kind, zero-padded · "
             "`{KIND}` the kind upper-cased.", "",
+           "## Revisions", "",
+           f"A PRD a later lane rejected is re-triaged as the next revision of its item's id: every "
+           f"format may end with `{item['revision']}` (`INIT-XXX-010` → `INIT-XXX-010-001`, then `-002`). A "
+           f"revision is a new item whose PRD supersedes the one before; it keeps its base id's number "
+           f"(`bin/prayog ids propose --revision-of <id>`).", "",
            "## Artifact ids — three letters, a hyphen, two digits", "",
            "| Id | Name | Namespace | Minted by | Lives in |", "|---|---|---|---|---|"]
     for prefix, a in ids["artifact"].items():

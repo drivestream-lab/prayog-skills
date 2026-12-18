@@ -76,6 +76,20 @@ the kind upper-cased.
    names the format and an example (an id of another repo or issue is refused too); pick an id inside it. The gates (`prayog check`)
    refuse an id outside its kind's format the same way.
 
+### Re-triage: a rejected PRD
+
+When a later lane rejected the item's signed PRD (it stopped with "PRD
+rejected: re-triage", `prayog-skills/references/stop.md`), the item is
+triaged again as the **next revision of its id**
+(`prayog-skills/references/ids.md` § Revisions): propose it with
+`python3 prayog-skills/bin/prayog ids propose --kind {kind} --revision-of {old id} --existing-text -`
+(the same ids in use on stdin). The revision is a new item with a new intake
+issue that links the old one; the old item's ticket closes as stopped. Its
+PRD supersedes the old one (`supersedes: {old id}`). The downstream findings
+reach it through the person: they bring them into the intake as their own
+input, naming the role that raised them (`question-message.md` § Who
+answers) — this skill reads no other lane's papers.
+
 ## Outputs
 
 A recorded triage on the intake issue (the item's GitHub issue in the repo
@@ -139,7 +153,7 @@ stamp comment on the intake issue).
 |---|---|
 | contract-version | 3 |
 | skill | triage-item |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the recorded kind |
 | repo | the repo that holds this item |
 | role | product-manager on **initiative** (meta). **tech-lead** on daily

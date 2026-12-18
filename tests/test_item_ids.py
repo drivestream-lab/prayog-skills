@@ -190,5 +190,49 @@ class ItemFromBranch(unittest.TestCase):
         self.assertIsNone(pm.item_from_branch("develop"))
 
 
+
+class Revisions(unittest.TestCase):
+    """A rejected PRD is re-triaged as the next revision of its id (#248, contract item_id.revision)."""
+
+    def test_every_format_takes_an_optional_three_digit_revision(self) -> None:
+        for iid, kind in (("INIT-SHOP-010-001", "initiative"), ("BUG-API-31-002", "bug")):
+            self.assertEqual(pm.item_id_problems(iid, kind, IDS), [], iid)
+        for iid in ("INIT-SHOP-010-01", "INIT-SHOP-010-0001", "INIT-SHOP-010-001-002", "INIT-SHOP-010-A01"):
+            self.assertTrue(pm.item_id_problems(iid, "initiative", IDS), iid)
+
+    def test_a_revision_keeps_its_base_number_and_counts_up(self) -> None:
+        self.assertEqual(pm.render_item_id("initiative", IDS, existing=["INIT-SHOP-010-001"]), "INIT-SHOP-011")
+        self.assertEqual(pm.next_revision("INIT-SHOP-010", "initiative", IDS, []), "INIT-SHOP-010-001")
+        self.assertEqual(pm.next_revision("INIT-SHOP-010-001", "initiative", IDS,
+                                          ["INIT-SHOP-010-002", "INIT-SHOP-011-005"]), "INIT-SHOP-010-003")
+        with self.assertRaises(pm.ItemIdError):
+            pm.next_revision("INIT-SHOP-1", "initiative", IDS, [])
+
+    def test_the_cli_proposes_the_next_revision(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            meta = Path(d)
+            (meta / ".prayog").mkdir()
+            (meta / ".prayog" / "delivery-o.yaml").write_text("programme_code: SHOP\n", encoding="utf-8")
+            (meta / ".prayog" / "programme.json").write_text(json.dumps({"repos": {"shop-meta": {"role": "meta"}}}))
+            r = cli("propose", "--kind", "initiative", "--meta", str(meta), "--revision-of", "INIT-SHOP-010",
+                    "--existing-text", "-", "--json", stdin="initiative/INIT-SHOP-010-001-solution\n")
+            self.assertEqual(json.loads(r.stdout)["id"], "INIT-SHOP-010-002", r.stdout)
+            self.assertEqual(cli("check", "INIT-SHOP-010", "--kind", "initiative", "--revision-of",
+                                 "INIT-SHOP-009").returncode, 2)
+
+    def test_the_evaluator_takes_a_revision_from_policy_json(self) -> None:
+        from prayog.rules import policy
+        cfg = {"item_ids": {"initiative": "INIT-{prog}-{nnn}", "bug": "BUG-{repo}-{issue}"},
+               "programme_code": "SHOP", "repo_codes": {"shop-api": "API"}, "item_id_revision": "-{rrr}"}
+        self.assertTrue(policy.item_id_matches(cfg, "initiative", "INIT-SHOP-010-001"))
+        self.assertFalse(policy.item_id_matches(cfg, "initiative", "INIT-SHOP-010-01"))
+        self.assertEqual(policy.item_id_fields(cfg, "bug", "BUG-API-31-001"), {"repo": "API", "issue": "31"})
+        self.assertFalse(policy.item_id_matches({**cfg, "item_id_revision": ""}, "initiative", "INIT-SHOP-010-001"))
+
+    def test_a_revisions_branch_names_the_revision(self) -> None:
+        self.assertEqual(pm.item_from_branch("initiative/INIT-SHOP-010-001-TSK-W1-01"), "INIT-SHOP-010-001")
+        self.assertEqual(pm.item_from_branch("initiative/INIT-SHOP-010-TSK-W1-01"), "INIT-SHOP-010")
+
+
 if __name__ == "__main__":
     unittest.main()

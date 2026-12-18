@@ -196,10 +196,18 @@ def _placeholder_regex(name: str, kind: str, cfg: dict[str, Any]) -> str:
     return rf"(?:\d{{{width}}}|[1-9]\d{{{width},}})"
 
 
+def _revision_regex(cfg: dict[str, Any]) -> str:
+    """The optional revision any item id may end with (policy.json item_id_revision, `-{rrr}`), as a regex."""
+    parts = _PLACEHOLDER_RE.split(str(cfg.get("item_id_revision") or ""))
+    if len(parts) < 3:
+        return ""
+    return "(?:" + "".join(re.escape(p) if i % 2 == 0 else rf"\d{{{len(p)}}}" for i, p in enumerate(parts)) + ")?"
+
+
 def item_id_regex(fmt: str, kind: str, cfg: dict[str, Any]) -> re.Pattern[str]:
     parts = _PLACEHOLDER_RE.split(fmt)  # literal, name, literal, name, …
     return re.compile("^" + "".join(re.escape(p) if i % 2 == 0 else _placeholder_regex(p, kind, cfg)
-                                    for i, p in enumerate(parts)) + "$")
+                                    for i, p in enumerate(parts)) + _revision_regex(cfg) + "$")
 
 
 def render_item_id(fmt: str, kind: str, *, prog: str, repo: str, issue: int | str = 1, number: int | str = 1) -> str:
@@ -246,7 +254,7 @@ def item_id_fields(cfg: dict[str, Any], kind: str, item: str) -> dict[str, str]:
             rx += f"(?P<{p}>{_placeholder_regex(p, kind, cfg)})"
         else:
             rx += f"(?:{_placeholder_regex(p, kind, cfg)})"
-    m = re.fullmatch(rx, item)
+    m = re.fullmatch(rx + _revision_regex(cfg), item)
     return {k: v for k, v in m.groupdict().items() if v} if m else {}
 
 
