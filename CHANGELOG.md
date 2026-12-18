@@ -168,7 +168,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **The policy checks live here.** `prayog/rules/policy.py` (the rules) and `prayog/ci/github.py` (the GitHub
   adapter the workflows run, `prayog policy`) moved from launchpad with their tests. The contract names the files
-  the setup copies (`github.evaluator`: under `.github/prayog/` with the package layout kept, run as
+  the setup copies (`bindings.github.evaluator`: under `.github/prayog/` with the package layout kept, run as
   `PYTHONPATH=.github/prayog python3 -m prayog.ci.github <mode>`), and the lock carries their text, so the setup
   copies the code of the commit whose contract it renders and keeps no copy of its own. The rules name no forge API, so another code host is another adapter. What the checks enforce:
   [docs/policy-checks.md](docs/policy-checks.md).
@@ -180,8 +180,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   signs only where `autonomy.sign` lets it, whatever team it sits in.
 - **CODEOWNERS routes reviews only.** The `code-owner` task gate level and `policy.json` `owners` are gone; a
   `policy.json` still on that level is refused.
-- **The meta repo's `config/` is guarded** (`task_gates.guarded_paths`, `roles: [meta]`): a change to the delivery
-  file needs the release decider's approval at every level.
+- **`.prayog/` is guarded in every repo** (`task_gates.guarded_paths`; a guarded path takes no `roles`): a change
+  to the programme's files needs the release decider's approval at every level.
 
 ## [3.0.0-rc.9] — 2026-12-15
 

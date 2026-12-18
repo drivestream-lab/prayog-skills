@@ -1,5 +1,5 @@
 {
- "about": "policy.json inputs for the evaluator's tests: a base per repo role (service: shop-api, meta: shop-meta) and, per governance variant, a JSON merge patch (RFC 7386) over its role's base (or the whole config where key order differs: gate order is meaningful). The renderer's tests render the same variants and expect the same configs. teams: each team's members, as the evaluator reads them live.",
+ "about": "policy.json inputs for the evaluator's tests: a base per repo role (service: shop-api, meta: shop-meta) and, per governance variant, a JSON merge patch (RFC 7386) over its role's base (or the whole config where key order differs: gate order is meaningful). teams: each team's members, as the evaluator reads them live.",
  "teams": {
   "shop-rel": [
    "rel"
@@ -21,7 +21,7 @@
  "base": {
   "service": {
    "schema_version": 2,
-   "generated_by": "launchpad",
+   "generated_by": "prayog-skills",
    "contract": "sdd-delivery/v3",
    "org": "acme",
    "repo": "shop-api",
@@ -688,7 +688,7 @@
   },
   "meta": {
    "schema_version": 2,
-   "generated_by": "launchpad",
+   "generated_by": "prayog-skills",
    "contract": "sdd-delivery/v3",
    "org": "acme",
    "repo": "shop-meta",
@@ -1747,7 +1747,7 @@
    "repo": {},
    "config": {
     "schema_version": 2,
-    "generated_by": "launchpad",
+    "generated_by": "prayog-skills",
     "contract": "sdd-delivery/v3",
     "org": "acme",
     "repo": "shop-api",

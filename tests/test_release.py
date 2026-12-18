@@ -108,7 +108,7 @@ class VersionGuards(unittest.TestCase):
         stamps = importlib.util.spec_from_file_location("prove_stamps", ROOT / "tools" / "prove_stamps.py")
         ps = importlib.util.module_from_spec(stamps)
         stamps.loader.exec_module(ps)
-        order = sorted(["3.0.0-rc.10", "3.0.0-rc.9.1", "3.0.0-rc.9", "3.0.0-rc.9.2"], key=ps.rc)
+        order = sorted(["3.0.0-rc.10", "3.0.0-rc.9.1", "3.0.0-rc.9", "3.0.0-rc.9.2"], key=ps.version_key)
         self.assertEqual(order, ["3.0.0-rc.9", "3.0.0-rc.9.1", "3.0.0-rc.9.2", "3.0.0-rc.10"])
         self.assertTrue(ps.TAG.match("v3.0.0-rc.9.1") and not ps.TAG.match("v3.0.0-rc.9.1.1"))
 

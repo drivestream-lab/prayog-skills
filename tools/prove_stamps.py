@@ -17,6 +17,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from prayog.manifest._checks import version_key  # noqa: E402  (rc.9 < rc.9.1 < rc.10)
 STAMP = re.compile(r"\|\s*skill-version\s*\|\s*([0-9][^\s|]*)\s*\|")
 TAG = re.compile(r"^v3\.0\.0-rc\.\d+(?:\.\d+)?$")
 
@@ -25,12 +27,6 @@ def git(*args: str) -> str:
     return subprocess.run(
         ["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True
     ).stdout
-
-
-def rc(version: str) -> tuple[int, int]:
-    """An rc's order: rc.9 < rc.9.1 < rc.10 (a lane release, rc.N.M, sits between rc.N and rc.N+1)."""
-    m = re.match(r"^3\.0\.0-rc\.(\d+)(?:\.(\d+))?$", version)
-    return (int(m.group(1)), int(m.group(2) or 0)) if m else (-1, -1)
 
 
 def normalise(text: str) -> str:
@@ -67,7 +63,7 @@ def main() -> int:
     try:
         tags = sorted(
             (t for t in git("tag", "--list", "v3.0.0-rc.*").split() if TAG.match(t)),
-            key=lambda t: rc(t[1:]),
+            key=lambda t: version_key(t[1:]),
         )
     except (subprocess.CalledProcessError, FileNotFoundError):
         print("SKIP  stamps: no git history")
@@ -92,7 +88,7 @@ def main() -> int:
         dirty = behaviour_tree(None, rel) != behaviour_tree(latest, rel)
         name = rel.split("/")[-1]
         if dirty:
-            if rc(stamp) <= rc(latest[1:]):
+            if (version_key(stamp) or ()) <= version_key(latest[1:]):
                 errors.append(f"{name}: changed since {latest} but stamps {stamp}; bump to the next rc")
         elif last and stamp != last[1:]:
             errors.append(f"{name}: last changed in {last} but stamps {stamp}")
