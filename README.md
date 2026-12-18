@@ -20,8 +20,9 @@ Through the setup only; it owns the pin and the Cursor and Claude Code mirrors
 lane) and every service repo (spec, build and integrate)
 ([docs/setup-interface.md](docs/setup-interface.md)).
 
-Skills are gitignored until clone + apply. Open the **repo root** and invoke
-`/<name>`.
+The skill links are committed: clone with `--recurse-submodules` (on Windows,
+with symlinks on — [docs/guide.md](docs/guide.md)), open the **repo root** and
+invoke `/<name>`.
 
 ## Read next
 

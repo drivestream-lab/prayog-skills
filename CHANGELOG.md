@@ -16,6 +16,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   repo, so the branch checks accept it and the harness gate signs it (it opened `setup/prayog-<ref>`, which no
   branch role accepts).
 
+### Changed — the developer's clone
+
+- The skill links are committed by the setup: `git clone --recurse-submodules` has them, with no setup tool and no
+  token. The guide names `submodule.recurse` (a pull that moves the pin) and, on Windows, `core.symlinks`.
+
 ### Fixed
 
 - A missing policy token is logged as its refusal and fix, not a traceback; an unexpected exception keeps its

@@ -11,8 +11,23 @@ applies the repo's manifest (`docs/setup-interface.md`):
 | Cursor / PI / OpenCode | `.agents/skills/<name>/` | `/<name>` |
 | Claude Code | `.claude/skills/<name>/` | `/<name>` |
 
-Open the **repo root**. Clone + the setup are required; `.claude/skills/*`
-is gitignored.
+Open the **repo root**. The skill links are committed (relative symlinks into
+the `prayog-skills` submodule), so a clone with its submodule has them — no
+setup tool, no token:
+
+```bash
+git clone --recurse-submodules <repo>     # or: git clone <repo> && git submodule update --init
+git config --global submodule.recurse true   # once: pull and checkout keep prayog-skills in step
+```
+
+Without `submodule.recurse`, a `git pull` that moves the pin leaves
+`prayog-skills` behind: run `git submodule update`.
+
+**On Windows**, Git checks the links out as text files unless symlinks are on
+and the skills silently do not load: turn on Developer Mode, run
+`git config --global core.symlinks true`, then clone again — or use WSL. In a
+clone made without it: `git config core.symlinks true` and
+`git checkout -- .harness .claude .agents`.
 
 Gates are enforced by generated checks, not native approval counts: a task PR
 merges at its repo's `task_gates` level (`policy-review`); a gate PR merges on
