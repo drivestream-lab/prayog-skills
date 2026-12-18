@@ -24,6 +24,8 @@ run with rc.9.2.
 
 ### Fixed — the rc.9.1 audit
 
+- CI runs the tests with pytest: without it, prove.sh fell back to unittest, which skips the hook that keeps team
+  reads offline (tests/conftest.py), so the gate tests read real teams and failed. prove.sh now needs pytest.
 - `prayog delivery` refuses a catalogue entry for a repo `.prayog/programme.json` does not list, once the setup
   has written it (#239).
 - docs/setup-interface.md says how `skills` are mounted: the pin as a submodule, committed relative links (#238).
