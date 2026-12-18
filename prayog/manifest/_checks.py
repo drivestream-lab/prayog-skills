@@ -321,16 +321,18 @@ def kind_problems(kind: str, lane: str) -> list[str]:
 
 
 def artifact_at(path: Path) -> str | None:
-    """The contract artifact whose path pattern a file's path ends with (any item id), or None."""
+    """The contract artifact whose path pattern a file's path ends with (any item id), or None. Of several, the
+    most specific (the most literal characters): `docs/solution/{id}-review.md` over `docs/solution/{id}.md`."""
     parts = path.resolve().parts
+    hits = []
     for name, a in pm.contract()["artifacts"].items():
         tpl = str(a["path"]).rstrip("/")
         if "/" not in tpl:
             continue
         pat = re.compile(pm.PLACEHOLDER.sub("[^/]+", re.escape(tpl).replace(r"\{", "{").replace(r"\}", "}")))
         if any(pat.fullmatch("/".join(parts[i:])) for i in range(len(parts))):
-            return name
-    return None
+            hits.append((len(pm.PLACEHOLDER.sub("", tpl)), name))
+    return max(hits)[1] if hits else None
 
 
 def producer_lane(path: Path) -> str | None:

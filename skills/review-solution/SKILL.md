@@ -57,8 +57,13 @@ agree | disagree, note}` and search for what the author did not.
 | Facts | `recommend.action` |
 |---|---|
 | an out is disagreed | `impact` |
-| a row FAILs | `findings` |
+| a row FAILs, or the owner changed an answer in the decision packet that the solution has not folded | `findings` |
 | otherwise | `pass` |
+
+**Decision packet.** At `pass`, every owner decision of the lane answered for
+the owner (`acting`, `policy`) waits in `docs/solution/{id}-decisions.md` for
+its owner (`decision_kinds`; `prayog-skills/references/decision-packet.md` §
+The judge); the gate signs only once it is resolved.
 
 A row its owner knowingly accepts is `ACCEPTED`, not a pass: its owner answers one
 question in the lane's question log, then copy the row into the signed paper's
@@ -91,7 +96,7 @@ is its first comment.
 |---|---|
 | contract-version | 3 |
 | skill | review-solution |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of the meta repo |
 | role | the lane's role from the contract (`lanes.solution.personas`) |

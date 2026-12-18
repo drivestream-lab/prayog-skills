@@ -14,6 +14,8 @@ Refuses:
                         is neither in nor a maybe in the impact map (rule: changed-contract consumers)
   ledger-conflict       another item claims the same interface (api) version in the ledger
   open-spike            a blocking spike is still open
+  owner-decisions-unresolved   the decision packet (docs/solution/{id}-decisions.md) is not resolved, or an
+                        owner decision answered for the owner has no owner's answer in it
 Exit 0 on PASS, 1 on FAIL. Stdlib (+ PyYAML for the catalog and ledger when present).
 """
 from __future__ import annotations
@@ -55,6 +57,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         refuse.append(f"review-not-pass: the review recommends {action!r}")
     for log in pm.gate_question_logs("solution", item):
         refuse += pm.open_blocking(repo / log, repo)
+    refuse += pm.owner_unresolved(item, repo, gate)
     im = pm.manifest(impact.read_text(encoding="utf-8"))[0] or {}
     considered = {str(r.get("repo")).split("/")[-1] for r in im.get("repos") or []
                   if isinstance(r, dict) and r.get("verdict") in ("in", "maybe")}

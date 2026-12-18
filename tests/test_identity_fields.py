@@ -11,7 +11,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from prayog import manifest as pm
-from prayog.rules.gates import prd as prd_gate
 from prayog.rules.papers import questions as questions_lint
 from prayog.rules.papers import readiness as readiness_lint
 
@@ -68,7 +67,7 @@ class IdentityFields(unittest.TestCase):
         self.add("Platform engineer", "A=confirmed, B=refuted, C=open", "C — the PM brings it at /resolve-decisions")
         owed = [a["ref"] for a in pm.owner_answers_owed(self.repo, ID, "pm")]
         self.assertIn("question-log Q3", owed)
-        self.assertTrue(any("question-log Q3" in r for r in prd_gate.owner_unresolved(ID, self.repo, "prd")))
+        self.assertTrue(any("question-log Q3" in r for r in pm.owner_unresolved(ID, self.repo, "prd")))
 
     def test_the_owners_closing_answer_owes_nothing(self):
         self.add("Platform engineer", "A=confirmed, B=refuted, C=open", "A — confirmed",

@@ -942,8 +942,7 @@ class Frontier:
         out = _git(repo, "status", "--porcelain", "--untracked-files=all")
         paths = [ln.split(maxsplit=1)[1] for ln in out.splitlines() if self.iid in ln]
         for rel in paths:  # the owner answered in the packet since the last commit: /resolve-decisions wrote it
-            if rel not in {pm.contract()["artifacts"][a]["path"].format(id=self.iid)
-                           for a in set(pm.packet_artifacts().values())}:
+            if pm.artifact_at(repo / rel) not in set(pm.packet_artifacts().values()):
                 continue
             def answered(text: str) -> set[str]:
                 return {b["id"] + str(b["fields"].get("answer")) for b in pm.question_blocks(text)

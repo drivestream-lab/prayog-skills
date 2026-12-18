@@ -13,6 +13,35 @@ from prayog.rules.papers import solution as solution_lint
 from prayog.rules.papers import solution_review as solution_review_lint
 
 ID = "INIT-TST-001"
+ENTRY = """## Q1 — Which store · round 1, 1 of 1
+
+- question: Which store keeps the bought items?
+- scenario: The api writes each purchase; billing reads them later.
+- example: A purchase at 10:00 is invoiced at 10:05.
+- recommendation: A — the existing store keeps one place to back up.
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | The existing store | one backup | shared load |
+| **B** | A new store | isolated | a second backup |
+
+- raiser: tech-lead
+- blocks: false
+- kind: solution-design
+- answer: {answer}
+- answered-by: {by}
+- round: 1
+- applies-to: 1
+"""
+PACKET = """# Decisions — INIT-TST-001
+
+- status: {status}
+- cycle: 1
+- checked-at: 2026-12-18T10:00:00Z
+
+""" + ENTRY.replace("- answered-by: {by}\n", "") + "- from: solution-questions Q1\n- provisional: A — the existing store\n"
 QLOG = "## Q1 which store?\n\n- raiser: tech-lead\n- blocks: true\n- answer: {answer}\n"
 
 
@@ -123,6 +152,34 @@ class Lane(unittest.TestCase):
         self.assertNotIn("unanswered-blocking-question", self.codes(solution_gate.gate(ID, "initiative", self.meta,
                                                                                          "solution")))
 
+    def test_an_owner_decision_answered_for_the_owner_waits_in_the_packet(self):
+        d = self.meta / "docs" / "solution"
+        (d / f"{ID}-questions.md").write_text(ENTRY.format(answer="A — the existing store", by="acting"))
+        review = d / f"{ID}-review.md"
+        self.assertIn("owner-decisions-unpacked", self.codes(solution_review_lint.lint(review)))
+        gate = solution_gate.gate(ID, "initiative", self.meta, "solution")
+        self.assertTrue(any("solution-questions Q1 answered for the owner" in r for r in gate), gate)
+        packet = d / f"{ID}-decisions.md"
+        packet.write_text(PACKET.format(status="awaiting-owner", answer=""))
+        self.assertEqual([c for c in self.codes(solution_review_lint.lint(review)) if c != "bad-risk"], [])
+        gate = solution_gate.gate(ID, "initiative", self.meta, "solution")
+        self.assertTrue(any("decision packet is awaiting-owner" in r for r in gate), gate)
+        packet.write_text(PACKET.format(status="resolved", answer="A — the existing store").replace(
+            "- round: 1\n- applies-to: 1\n- from", "- answered-by: owner\n- round: 1\n- applies-to: 1\n- from"))
+        self.assertNotIn("owner-decisions-unresolved", self.codes(solution_gate.gate(ID, "initiative", self.meta,
+                                                                                       "solution")))
+
+    def test_an_owners_changed_answer_is_folded_before_the_judge_passes(self):
+        d = self.meta / "docs" / "solution"
+        (d / f"{ID}-questions.md").write_text(ENTRY.format(answer="A — the existing store", by="acting"))
+        (d / f"{ID}-decisions.md").write_text(PACKET.format(status="resolved", answer="B — a new store").replace(
+            "- round: 1\n- applies-to: 1\n- from", "- answered-by: owner\n- round: 1\n- applies-to: 1\n- from"))
+        review = d / f"{ID}-review.md"
+        self.assertIn("wrong-next-step", self.codes(solution_review_lint.lint(review)))
+        sol = self.sol().read_text().replace('"spikes": []', '"spikes": [], "folded": ["Q1"]')
+        self.sol().write_text(sol)
+        self.assertNotIn("wrong-next-step", self.codes(solution_review_lint.lint(review)))
+
     def test_a_declared_consumer_must_be_considered(self):
         self.impact_rows[2] = {"repo": "tst-billing", "verdict": "maybe", "why": "consumes tst-items-api", "q": "Q1", "link": "library",
                                "evidence": self.impact_rows[1]["evidence"]}
@@ -202,6 +259,16 @@ class Lane(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ArtifactAt(unittest.TestCase):
+    def test_a_path_is_its_most_specific_artifact(self):
+        # {id} matches `INIT-TST-001-review` too: the review, questions and packet are never the solution
+        for rel, art in ((f"docs/solution/{ID}.md", "solution"), (f"docs/solution/{ID}-review.md", "solution-review"),
+                         (f"docs/solution/{ID}-decisions.md", "solution-decisions"),
+                         (f"docs/impact/{ID}-questions.md", "impact-questions"),
+                         (f"docs/plan/{ID}-review.md", "plan-review")):
+            self.assertEqual(pm.artifact_at(Path("/m") / rel), art, rel)
 
 
 class SpecLaneReads(unittest.TestCase):

@@ -72,7 +72,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
             if q["fields"].get("blocks", "").lower() == "true" and not q["fields"].get("answer"):
                 refuse.append(f"unanswered-blocking-question: {q['id']}")
 
-    refuse += owner_unresolved(item, repo, gate)
+    refuse += pm.owner_unresolved(item, repo, gate)
     refuse += review_unresolved(live, item, gate)
 
     sup = pm.scalar((lm or {}).get("supersedes"))
@@ -109,30 +109,6 @@ def review_unresolved(live: Path, item: str, gate: str) -> list[str]:
     asked = {str(x.get("from")) for x in rv.get("entries") or [] if isinstance(x, dict)}
     return [f"review-unresolved: {sweep.entry_from(e)} — {e['what']} — is not in the owner's review; run "
             f"/resolve-decisions {item} again" for e in found if sweep.entry_from(e) not in asked]
-
-
-def owner_unresolved(item: str, repo: Path, gate: str) -> list[str]:
-    """The gate's decision packet (decision_packet) is resolved, and every owner decision someone answered for
-    the owner has the owner's own answer in it. No packet and nothing answered for the owner: nothing owed."""
-    art = pm.packet_artifacts().get(gate)
-    if not art:
-        return []
-    files = pm.artifact_files(art, item, repo)
-    text = (repo / files[0]).read_text(encoding="utf-8") if files else ""
-    blocks = pm.question_blocks(text)
-    out = []
-    status = pm.packet_header(text).get("status")
-    if files and status != "resolved":
-        out.append(f"owner-decisions-unresolved: the decision packet is {status or 'without a status'} — the owner "
-                   f"resolves it (/resolve-decisions)")
-    mine = {b["fields"].get("from") for b in blocks
-            if b["fields"].get("answered-by") == "owner" and not pm.blank(b["fields"].get("answer"))}
-    owed = [a["ref"] for a in pm.owner_answers_owed(repo, item, pm.contract()["gate_lanes"][gate])
-            if a["ref"] not in mine]
-    if owed:
-        out.append(f"owner-decisions-unresolved: {', '.join(owed)} answered for the owner (acting or policy) with "
-                   f"no owner's answer in the decision packet")
-    return out
 
 
 def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:

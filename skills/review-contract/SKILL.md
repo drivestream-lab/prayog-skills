@@ -52,8 +52,14 @@ fits | misfits | unread, evidence, note}`; `unread` needs a callout.
 
 | Facts | `recommend.action` |
 |---|---|
-| a row FAILs | `findings` |
+| a row FAILs, or the owner changed an answer in the decision packet that the contract has not folded | `findings` |
 | otherwise | `pass` |
+
+**Decision packet.** At `pass`, every owner decision of this contract answered
+for the owner (`acting`, `policy`) waits in
+`docs/contracts/{id}/{contract}-decisions.md` for its owner (`decision_kinds`,
+in the provider's team; `prayog-skills/references/decision-packet.md` § The
+judge); the gate signs only once it is resolved.
 
 A row its owner knowingly accepts is `ACCEPTED`, not a pass: its owner answers one
 question in the lane's question log, then copy the row into the signed paper's
@@ -87,7 +93,7 @@ paths; the review is its first comment.
 |---|---|
 | contract-version | 3 |
 | skill | review-contract |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of this (the provider) repo |
 | role | the lane's role from the contract (`lanes.contract.personas`) |

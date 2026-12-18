@@ -23,7 +23,10 @@ Findings:
   unchallenged-out  an out row of the impact map is not in `outs`
   bad-risk          a risk names no requirement it threatens (REQ-nn), or no decision/contract it comes from
   wrong-next-step   recommend.action differs from what the rows require (a disagreed out → impact;
-                    any FAIL → findings; else pass)
+                    any FAIL, or an owner's changed answer the solution has not folded → findings; else pass)
+  decision-packet   the decision packet (docs/solution/{id}-decisions.md) fails questions_lint
+  owner-decisions-unpacked   pass while an owner decision answered for the owner (acting, policy) is not in
+                    the decision packet: every one waits there for its owner (decision_packet)
   bad-handoff       handoff does not match the outcome and the workflow
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
@@ -32,6 +35,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from prayog import manifest as pm
+from prayog.rules.papers import questions as questions_lint
 
 SKILL = "review-solution"
 ROWS = ("D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8")
@@ -55,9 +59,13 @@ def lint(path: Path) -> list[str]:
     judged = {str(o.get("repo")).split("/")[-1]: o for o in m.get("outs") or [] if isinstance(o, dict)}
     for r in sorted(outs - set(judged)):
         errs.append(f"unchallenged-out: {r} is out in the impact map; challenge it (agree | disagree, why)")
+    meta = path.resolve().parents[2]
+    sol = meta / "docs" / "solution" / f"{item}.md"
+    folded = (pm.manifest(sol.read_text(encoding="utf-8"))[0] or {}).get("folded") if sol.is_file() else []
+    errs += packet_findings("solution", item, meta, m)
     if any(o.get("verdict") == "disagree" for o in judged.values()):
         want = "impact"
-    elif "FAIL" in verdicts.values():
+    elif "FAIL" in verdicts.values() or pm.packet_unfolded("solution", item, meta, folded):
         want = "findings"
     else:
         want = "pass"
@@ -66,4 +74,17 @@ def lint(path: Path) -> list[str]:
                 or not r.get("why"):
             errs.append(f"bad-risk: a risk is {{from: <SLD-nn | CTR-nn>, threatens: REQ-nn, why}}: {r}")
     errs += pm.judge_close(m, ROWS, SKILL, want)
+    return errs
+
+
+def packet_findings(gate: str, item: str, repo: Path, m: dict, contract: str = "") -> list[str]:
+    """The judge's half of the decision packet (decision_packet): it lints, and at handover (pass) it holds every
+    owner decision answered for the owner."""
+    packet = pm.lane_packet(gate, item, repo, contract)
+    errs = [f"decision-packet: {e}" for e in questions_lint.lint(packet)] if packet and packet.is_file() else []
+    unpacked = pm.packet_owed(gate, item, repo, contract)
+    if (m.get("recommend") or {}).get("action") == "pass" and unpacked:
+        errs.append(f"owner-decisions-unpacked: {', '.join(unpacked)} answered for the owner (acting or policy) and "
+                    f"not in the decision packet; every one waits there for its owner (prayog ask record "
+                    f"{packet.relative_to(repo).as_posix()} --open)")
     return errs

@@ -30,6 +30,7 @@ examples, and a stub. Write what consumers need — not how this repo builds it.
 | the PRD's row for this CTR | no | the meta clone |
 | the previous version of the same `api` | context | `contracts/*/v{version-1}/` in this repo, whichever item wrote it |
 | how each consumer uses the interface today | context | the consumer repos beside this one (their call sites and handlers) |
+| the decision packet (`docs/contracts/{id}/{contract}-decisions.md`), when the owner has resolved one: fold each changed answer (`prayog-skills/references/decision-packet.md` § The author) | when present | this repo |
 
 Record each in `sources` and what was not as it should be in `callouts`
 (`prayog-skills/references/sources.md`): a consumer whose code could not be
@@ -118,7 +119,7 @@ End).
 |---|---|
 | contract-version | 3 |
 | skill | write-contract |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of this (the provider) repo |
 | role | the lane's role from the contract (`lanes.contract.personas`) |

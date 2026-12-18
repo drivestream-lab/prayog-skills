@@ -54,4 +54,5 @@ the contract outlives its item.
 | `spec` | the OpenAPI / AsyncAPI / JSON Schema file, when the type has one |
 | `stub` | what consumers test against — generated from the spec when there is one; never a consumer's own fake |
 | `stub_run` | every example run against the stub, and how many passed — all of them |
+| `folded` | (optional) the decision packet's ids (`Q2`) whose owner's changed answer this contract has folded (`prayog-skills/references/decision-packet.md` § The author) |
 | `breaking` | computed against the previous version of the same `api`, never chosen: a field gone, a type changed, an optional field made required, a required field added to a request, or a value added to a closed set |

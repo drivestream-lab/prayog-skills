@@ -28,6 +28,7 @@ classes or payload fields (they belong in the contracts and the repos' specs).
 | the PRD (`docs/prd/{id}.md`): its requirements and its `## contracts` rows | yes | the meta repo's integration branch |
 | the impact map (`docs/impact/{id}.md`): the in repos and answered maybes | yes | the meta repo (its lane branch while unsigned) |
 | the contract ledger (`docs/contracts/ledger.yaml`) | no | the meta repo |
+| the decision packet (`docs/solution/{id}-decisions.md`), when the owner has resolved one: fold each changed answer (`prayog-skills/references/decision-packet.md` § The author) | when present | the meta repo |
 | the service catalog (`providesApis`, `consumesApis`) | context | the meta repo |
 
 Record each in `sources` and anything not as it should be in `callouts`
@@ -122,7 +123,7 @@ Write these fields in the frontmatter of both files. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | write-solution |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of the meta repo |
 | role | the lane's role from the contract (`lanes.solution.personas`) |

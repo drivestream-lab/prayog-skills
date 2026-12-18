@@ -7,6 +7,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — the owner decides at the design gates (#246 D3)
+
+- The solution and contract lanes adopt the decision packet: review-solution writes
+  `docs/solution/{id}-decisions.md`, review-contract `docs/contracts/{id}/{contract}-decisions.md`, with every
+  owner decision of the lane answered for the owner (`acting`, `policy`); the owner resolves it with
+  /resolve-decisions; the author folds a changed answer (`folded`); the gates refuse until it is resolved
+  (`owner-decisions-unresolved`). One reference for both lanes: references/decision-packet.md.
+- The judges refuse `pass` with an owner decision answered for the owner left out of the packet
+  (`owner-decisions-unpacked`), and send an owner's changed answer the author has not folded back (`findings`).
+- `owner_unresolved` is shared (`pm.owner_unresolved`), scoped to one contract where a lane has one paper per
+  contract.
+
+### Fixed
+
+- A path is its most specific artifact: `docs/solution/{id}-review.md` was read as the solution (`{id}` matched
+  `<id>-review`), so a paper's producing lane and a packet's own rules could be the wrong ones.
+
 ### Fixed — the design lanes pause and their gates hold (#246 D1, D2)
 
 - write-solution and write-contract pause on an unanswered question with `needs-input` (back to themselves on

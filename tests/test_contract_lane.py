@@ -8,8 +8,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from prayog.rules.gates import contract as contract_gate
 from prayog.rules.papers import contract as contract_lint
+from prayog.rules.papers import contract_review as contract_review_lint
 
 ID = "INIT-TST-001"
+from test_solution_lane import ENTRY, PACKET  # noqa: E402
 QLOG = "## Q1 which store?\n\n- raiser: tech-lead\n- blocks: true\n- answer: {answer}\n"
 
 
@@ -87,6 +89,22 @@ class Lane(unittest.TestCase):
         log.write_text(QLOG.format(answer="A"))
         self.assertEqual(self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")), [])
 
+    def test_a_contracts_owner_decisions_wait_in_its_own_packet(self):
+        d = self.api / "docs" / "contracts" / ID
+        entry = ENTRY.replace("solution-design", "contract-scope")
+        (d / "CTR-01-questions.md").write_text(entry.format(answer="A — the existing store", by="acting"))
+        (d / "CTR-02-decisions.md").write_text("unrelated contract")  # another contract's packet never counts
+        review = d / "CTR-01-review.md"
+        self.assertIn("owner-decisions-unpacked", self.codes(contract_review_lint.lint(review)))
+        self.assertIn("owner-decisions-unresolved", self.codes(contract_gate.gate(ID, "initiative", self.api,
+                                                                                    "contract")))
+        packet = PACKET.replace("solution-design", "contract-scope").replace("solution-questions", "contract-questions")
+        (d / "CTR-01-decisions.md").write_text(packet.format(status="resolved", answer="A — the existing store")
+                                               .replace("- round: 1\n- applies-to: 1\n- from",
+                                                        "- answered-by: owner\n- round: 1\n- applies-to: 1\n- from"))
+        self.assertEqual(self.codes(contract_review_lint.lint(review)), [], contract_review_lint.lint(review))
+        self.assertEqual(self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")), [])
+
     def test_a_removed_field_is_breaking_whatever_is_declared(self):
         p = self.write(2, [field("bought.id")], False)
         errs = contract_lint.lint(p)
@@ -133,7 +151,6 @@ class Lane(unittest.TestCase):
 
 
     def test_the_review_checks_each_consumers_real_use(self):
-        from prayog.rules.papers import contract_review as contract_review_lint
         rev = self.api / "docs" / "contracts" / ID / "CTR-01-review.md"
         self.assertNotIn("unchecked-consumer", self.codes(contract_review_lint.lint(rev)))
         rev.write_text(rev.read_text().replace('"verdict": "fits"', '"verdict": "fits", "x": 1').replace(

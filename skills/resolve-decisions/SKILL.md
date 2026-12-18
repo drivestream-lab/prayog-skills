@@ -22,15 +22,17 @@ Agents can run a lane's rounds for its owner: they answer the owner's
 questions **provisionally** (`answered-by: acting`, or under an answer
 policy), and the lane's judge collects every such answer into one **decision
 packet** (contract `decision_packet`; the gate's `packet` artifact — the PM
-lane's is `docs/readiness/{id}/decisions.md`). This skill is that packet's
+lane's is `docs/readiness/{id}/decisions.md`, the solution lane's
+`docs/solution/{id}-decisions.md`, a contract's
+`docs/contracts/{id}/{contract}-decisions.md`). This skill is that packet's
 other half: **its user is the owner**, a person deciding in person. Every
 answer recorded here is the owner's (`answered-by: owner`); the gate refuses
 until the packet is resolved and every answer in it is the owner's.
 
 This skill decides nothing for the owner and edits no other paper. The judge
 runs again afterwards and routes the answers: confirmed answers stand,
-changed ones are folded, a changed root (`decision_packet.roots`) goes back
-to the outline.
+changed ones are folded by the lane's author, a changed root
+(`decision_packet.roots`) goes back to the outline.
 
 One skill for every lane that adopts a packet: the lane's gate names its
 `packet` artifact; the steps below read whatever that artifact holds.
@@ -88,8 +90,8 @@ lanes after the gate find nothing the owner could have closed now.
 
 | Input | Mandatory |
 |---|---|
-| the packet (`decision-packet`, `docs/readiness/{id}/decisions.md` in the PM lane) | yes |
-| the papers each entry's `from` names (the outline, `questions.md`) and the files its `rests-on` cites | read as needed |
+| the packet (the gate's `packet` artifact: `docs/readiness/{id}/decisions.md` in the PM lane, `docs/solution/{id}-decisions.md` in the solution lane, `docs/contracts/{id}/{contract}-decisions.md` for a contract) | yes |
+| the papers each entry's `from` names (the outline, a question log) and the files its `rests-on` cites | read as needed |
 
 ## Sequence
 
@@ -171,11 +173,11 @@ stamp once); this skill's answers carry `answered-by: owner`. For reference:
 |---|---|
 | contract-version | 3 |
 | skill | resolve-decisions |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind, as triage recorded it (contract `kind_graphs`) |
 | repo | `owner/name` of the repo the packet is in |
 | role | the owner of the packet's decision kinds (`decision_kinds`) |
-| lane | the lane of the gate whose packet it is (pm here) |
+| lane | the lane of the gate whose packet it is |
 | act | decide |
 | actor | from `prayog stamp` (the session's identity, never typed): the owner's login |
 | actor-type | from `prayog stamp`: human |
@@ -191,8 +193,8 @@ stamp once); this skill's answers carry `answered-by: owner`. For reference:
 2. One entry per turn, the full body every time, the provisional answer
    shown. Never decide for the owner, never write an answer before they give it.
 3. Write the packet through `prayog ask`. In a decision packet never edit the
-   candidate, the outline or `questions.md` — the judge and the author fold
-   the answers. In a review, edit the promoted paper only as the answered
+   lane's papers (a candidate, the outline, a solution, a contract, a question
+   log) — the judge and the author fold the answers. In a review, edit the promoted paper only as the answered
    options' edits say, and never a root.
 4. An `ask: always` entry is answered on its own; only defaults are accepted
    together.

@@ -13,6 +13,8 @@ Refuses:
   envelope-mismatch     the contract's version, consumers or breaking differ from the signed solution
   unclaimed-version     the ledger does not hold this item's claim for the version
   unanswered-blocking-question   a blocking question is open in the contract's questions log
+  owner-decisions-unresolved     the contract's decision packet (docs/contracts/{id}/{contract}-decisions.md) is
+                        not resolved, or an owner decision answered for the owner has no owner's answer in it
   solution-unchecked    no meta clone beside the repo to read the solution and ledger from
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
 """
@@ -72,4 +74,5 @@ def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = No
             refuse.append(f"unclaimed-version: the ledger holds no claim of {item} on {cid} v{v}")
         for log in pm.gate_question_logs("contract", item, cid):
             refuse += pm.open_blocking(repo / log, repo)
+        refuse += pm.owner_unresolved(item, repo, "contract", cid)
     return refuse

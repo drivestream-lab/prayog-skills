@@ -9,7 +9,7 @@ from prayog import manifest as pm
 __all__ = [
     'PACKET_REF', 'PACKET_HEAD', 'REVIEW_FROM', 'packet_artifacts', 'node_packet', 'packet_header',
     'packet_cycle', 'packet_current', 'packet_status', 'chosen_option', 'packet_changed', 'lane_answers',
-    'owner_answers_owed', 'packet_problems', 'acceptance_problems', 'judge_rows', 'reason_problems',
+    'owner_answers_owed', 'lane_packet', 'owner_unresolved', 'packet_owed', 'packet_unfolded', 'packet_problems', 'acceptance_problems', 'judge_rows', 'reason_problems',
     'judge_close', 'carried_unsettled', 'chosen_close',
 ]
 
@@ -77,9 +77,16 @@ def packet_changed(entry: dict) -> bool:
     return not mine or mine != chosen_option(f.get("provisional"))
 
 
-def lane_answers(repo: Path, iid: str, lane: str) -> list[dict]:
+def _one_contract(art: str, rel: str, iid: str, contract: str) -> bool:
+    """A file of a per-contract artifact ({contract} in its path) belongs to the given contract ('' = any)."""
+    tpl = str(pm.contract()["artifacts"][art]["path"])
+    return not contract or "{contract}" not in tpl or rel == tpl.replace("{id}", iid).replace("{contract}", contract)
+
+
+def lane_answers(repo: Path, iid: str, lane: str, contract: str = "") -> list[dict]:
     """Every answered question of the item in the lane's papers (its question logs, and the `questions` of its
-    manifests — the outline's), the packet excepted: [{ref, kind, answered_by}]. The ref is `<artifact> Q<n>`."""
+    manifests — the outline's), the packet excepted: [{ref, kind, answered_by}]. The ref is `<artifact> Q<n>`.
+    `contract`: only that contract's papers (a lane with one paper per contract)."""
     packets = set(packet_artifacts().values())
     out: list[dict] = []
     for node, n in pm.contract()["nodes"].items():
@@ -89,6 +96,8 @@ def lane_answers(repo: Path, iid: str, lane: str) -> list[dict]:
             if art in packets or art not in pm.contract()["artifacts"]:
                 continue
             for rel in pm.artifact_files(art, iid, repo):
+                if not _one_contract(art, rel, iid, contract):
+                    continue
                 text = (repo / rel).read_text(encoding="utf-8")
                 if "question" in art:
                     out += [{"ref": f"{art} {b['id']}", "kind": b["fields"].get("kind", ""),
@@ -104,12 +113,12 @@ def lane_answers(repo: Path, iid: str, lane: str) -> list[dict]:
     return [a for a in out if not (a["ref"] in seen or seen.add(a["ref"]))]
 
 
-def owner_answers_owed(repo: Path, iid: str, lane: str) -> list[dict]:
+def owner_answers_owed(repo: Path, iid: str, lane: str, contract: str = "") -> list[dict]:
     """The lane's owner decisions someone other than the owner answered (acting, policy), and the assumptions the
     owner left `open` to bring the answer later: each waits in the packet for its owner. A question with no kind is
     a challenge check's (an outline's): the owner's."""
     out = []
-    for a in lane_answers(repo, iid, lane):
+    for a in lane_answers(repo, iid, lane, contract):
         dk = pm.decision_kind(a["kind"]) or {}
         if (a["answered_by"] == "owner" and not a.get("waits")) or dk.get("escalation"):
             continue
@@ -244,3 +253,58 @@ def chosen_close(block: dict) -> str:
         return cell
     got = dict(x.strip().split("=", 1) for x in (block["fields"].get("closes") or "").split(",") if "=" in x)
     return got.get(letter, "")
+
+
+def lane_packet(gate: str, iid: str, repo: Path, contract: str = "") -> Path | None:
+    """The gate's decision packet (gates.<gate>.packet) for the item (and contract), or None when the gate has
+    none. The path whether or not the file exists."""
+    art = packet_artifacts().get(gate)
+    if not art:
+        return None
+    return repo / str(pm.contract()["artifacts"][art]["path"]).replace("{id}", iid).replace("{contract}", contract)
+
+
+def packet_owed(gate: str, iid: str, repo: Path, contract: str = "") -> list[str]:
+    """The refs of the lane's owner decisions answered for the owner (acting, policy) that are not in the gate's
+    packet: each must wait there for its owner (decision_packet). The judge writes them before it hands over."""
+    packet = lane_packet(gate, iid, repo, contract)
+    if packet is None:
+        return []
+    text = packet.read_text(encoding="utf-8") if packet.is_file() else ""
+    have = {b["fields"].get("from") for b in pm.question_blocks(text)}
+    return [a["ref"] for a in owner_answers_owed(repo, iid, pm.contract()["gate_lanes"][gate], contract)
+            if a["ref"] not in have]
+
+
+def owner_unresolved(item: str, repo: Path, gate: str, contract: str = "") -> list[str]:
+    """The gate's decision packet (decision_packet) is resolved, and every owner decision someone answered for
+    the owner has the owner's own answer in it. No packet and nothing answered for the owner: nothing owed."""
+    packet = lane_packet(gate, item, repo, contract)
+    if packet is None:
+        return []
+    text = packet.read_text(encoding="utf-8") if packet.is_file() else ""
+    blocks = pm.question_blocks(text)
+    out = []
+    status = packet_header(text).get("status")
+    if packet.is_file() and status != "resolved":
+        out.append(f"owner-decisions-unresolved: the decision packet is {status or 'without a status'} — the owner "
+                   f"resolves it (/resolve-decisions, {packet.relative_to(repo).as_posix()})")
+    mine = {b["fields"].get("from") for b in blocks
+            if b["fields"].get("answered-by") == "owner" and not pm.blank(b["fields"].get("answer"))}
+    owed = [a["ref"] for a in owner_answers_owed(repo, item, pm.contract()["gate_lanes"][gate], contract)
+            if a["ref"] not in mine]
+    if owed:
+        out.append(f"owner-decisions-unresolved: {', '.join(owed)} answered for the owner (acting or policy) with "
+                   f"no owner's answer in the decision packet")
+    return out
+
+
+def packet_unfolded(gate: str, iid: str, repo: Path, folded, contract: str = "") -> list[str]:
+    """The packet entries whose owner's answer changed the provisional one (another option, their own words, a
+    send-back) and that the author has not folded (`folded: [Q<n>]` in its manifest): the judge sends them back."""
+    packet = lane_packet(gate, iid, repo, contract)
+    if packet is None or not packet.is_file():
+        return []
+    done = {str(q) for q in folded or []}
+    return [b["id"] for b in pm.question_blocks(packet.read_text(encoding="utf-8"))
+            if packet_changed(b) and b["id"] not in done]

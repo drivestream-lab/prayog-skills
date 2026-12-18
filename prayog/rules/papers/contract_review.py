@@ -17,6 +17,9 @@ Findings:
   bad-manifest / bad-stamp-lane / missing-row / wrong-next-step / bad-handoff (as review-solution)
   unchecked-consumer  a consumer of the contract without a verdict, or a fit / misfit without evidence
   unrun-stub          the examples were not re-run against the stub (I3 rests on running them, not reading)
+  decision-packet / owner-decisions-unpacked (as review-solution; the packet is
+                      docs/contracts/{id}/{contract}-decisions.md); an owner's changed answer the contract has
+                      not folded (`folded`) → findings
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
@@ -24,6 +27,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from prayog import manifest as pm
+from prayog.rules.papers.solution_review import packet_findings
 
 SKILL = "review-contract"
 ROWS = ("I1", "I2", "I3", "I4", "I5")
@@ -52,6 +56,9 @@ def lint(path: Path) -> list[str]:
     rerun = m.get("stub_rerun") if isinstance(m.get("stub_rerun"), dict) else {}
     if n_ex and rerun.get("examples") != n_ex:
         errs.append(f"unrun-stub: re-run all {n_ex} examples against the stub and record it (stub_rerun)")
-    want = "findings" if "FAIL" in verdicts.values() else "pass"
+    repo, item, cid = path.resolve().parents[3], str(m.get("item")), str(m.get("contract"))
+    errs += packet_findings("contract", item, repo, m, cid)
+    unfolded = pm.packet_unfolded("contract", item, repo, cm.get("folded"), cid)
+    want = "findings" if "FAIL" in verdicts.values() or unfolded else "pass"
     errs += pm.judge_close(m, ROWS, SKILL, want)
     return errs

@@ -88,7 +88,7 @@ kinds:
               - block: review
                 skill: review-solution
                 role: tech-lead
-                produces: [solution-review]
+                produces: [solution-review, solution-decisions]
                 next: solution
               - block: gate
                 id: solution
@@ -109,7 +109,7 @@ kinds:
           - block: review
             skill: review-contract
             role: tech-lead
-            produces: [contract-review]
+            produces: [contract-review, contract-decisions]
             next: contract
           - block: gate
             id: contract

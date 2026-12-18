@@ -1713,7 +1713,8 @@
         "failed": "stop"
       },
       "produces": [
-        "contract-review"
+        "contract-review",
+        "contract-decisions"
       ]
     },
     "review-learnings": {
@@ -1743,7 +1744,8 @@
         "failed": "stop"
       },
       "produces": [
-        "solution-review"
+        "solution-review",
+        "solution-decisions"
       ]
     },
     "review-spec": {
@@ -2120,6 +2122,12 @@
       "lifecycle": "walk-time",
       "drop-at": "solution"
     },
+    "solution-decisions": {
+      "role": "meta",
+      "path": "docs/solution/{id}-decisions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "solution"
+    },
     "contract": {
       "role": "service",
       "path": "contracts/{id}-{contract}/v{version}/contract.md",
@@ -2135,6 +2143,12 @@
     "contract-questions": {
       "role": "service",
       "path": "docs/contracts/{id}/{contract}-questions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "contract"
+    },
+    "contract-decisions": {
+      "role": "service",
+      "path": "docs/contracts/{id}/{contract}-decisions.md",
       "lifecycle": "walk-time",
       "drop-at": "contract"
     },
@@ -3066,7 +3080,8 @@
       "handoff_from": "solution-review",
       "validator": "papers.solution_review",
       "produces": [
-        "solution-review"
+        "solution-review",
+        "solution-decisions"
       ],
       "consumes": [
         {
@@ -3170,7 +3185,8 @@
       "handoff_from": "contract-review",
       "validator": "papers.contract_review",
       "produces": [
-        "contract-review"
+        "contract-review",
+        "contract-decisions"
       ],
       "consumes": [
         {
@@ -3640,6 +3656,7 @@
       "profiles": [
         "meta-pm"
       ],
+      "packet": "solution-decisions",
       "escalation": "solution-escalation"
     },
     "contract": {
@@ -3662,6 +3679,7 @@
       "profiles": [
         "app"
       ],
+      "packet": "contract-decisions",
       "escalation": "contract-escalation"
     },
     "plan": {
@@ -4773,7 +4791,8 @@
                 "skill": "review-solution",
                 "role": "tech-lead",
                 "produces": [
-                  "solution-review"
+                  "solution-review",
+                  "solution-decisions"
                 ],
                 "next": "solution"
               },
@@ -4809,7 +4828,8 @@
             "skill": "review-contract",
             "role": "tech-lead",
             "produces": [
-              "contract-review"
+              "contract-review",
+              "contract-decisions"
             ],
             "next": "contract"
           },

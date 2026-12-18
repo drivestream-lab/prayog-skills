@@ -62,6 +62,7 @@ fields belong in the contracts and the repos' specs.
 | `decisions[]` | MADR: `id` (SLD-nn), `question`, `drivers`, `options` (two or more, with pros and cons), `chosen`, `consequences`; a choice the inputs do not settle carries `q` (kind `solution-design`) |
 | `order` | every impacted repo once; a provider before its consumers where rollout is `release` |
 | `environment`, `spikes` | what no repo owns yet; a `blocking` spike holds the solution until it closes |
+| `folded` | (optional) the decision packet's ids (`Q2`) whose owner's changed answer this solution has folded (`prayog-skills/references/decision-packet.md` § The author) |
 | `handoff` | `outcome` `pass`, or `needs-input` while a question is open; where it leads is the contract's, never written here |
 
 Every contract version is also claimed in `docs/contracts/ledger.yaml`:

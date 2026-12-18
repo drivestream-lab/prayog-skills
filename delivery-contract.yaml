@@ -782,6 +782,7 @@ gates:
     enforced_by: policy-gate
     labels: true
     profiles: [meta-pm]
+    packet: solution-decisions   # the owner resolves it before the gate (decision_packet)
     escalation: solution-escalation   # a refusal past gate_rounds is this kind's question to its owner
   contract:
     class: design
@@ -796,6 +797,7 @@ gates:
     enforced_by: policy-gate
     labels: true
     profiles: [app]
+    packet: contract-decisions   # the owner resolves it before the gate (decision_packet)
     escalation: contract-escalation   # a refusal past gate_rounds is this kind's question to its owner
   plan:
     class: release
@@ -1263,6 +1265,12 @@ artifacts:
     path: docs/solution/{id}-review.md
     lifecycle: walk-time
     drop-at: solution
+  # the solution lane's decision packet (decision_packet), written by review-solution
+  solution-decisions:
+    role: meta
+    path: docs/solution/{id}-decisions.md
+    lifecycle: walk-time
+    drop-at: solution
   contract:
     role: service
     path: contracts/{id}-{contract}/v{version}/contract.md
@@ -1275,6 +1283,12 @@ artifacts:
   contract-questions:
     role: service
     path: docs/contracts/{id}/{contract}-questions.md
+    lifecycle: walk-time
+    drop-at: contract
+  # one contract's decision packet (decision_packet), written by review-contract in the provider repo
+  contract-decisions:
+    role: service
+    path: docs/contracts/{id}/{contract}-decisions.md
     lifecycle: walk-time
     drop-at: contract
   ledger:
@@ -2189,7 +2203,7 @@ steps:
     profile: meta-pm
     dispatch: manual
     consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: solution, mandatory: true}]   # upstream inputs (references/sources.md)
-    produces: [solution-review]
+    produces: [solution-review, solution-decisions]
     forge:
       commit_workspace: optional
     loop: { max-rounds: 5, on-exhausted: escalate, kind: solution-escalation }
@@ -2243,7 +2257,7 @@ steps:
     profile: app
     dispatch: manual
     consumes: [{artifact: contract, mandatory: true}, {artifact: solution, mandatory: true}]   # upstream inputs (references/sources.md)
-    produces: [contract-review]
+    produces: [contract-review, contract-decisions]
     forge:
       commit_workspace: optional
     loop: { max-rounds: 5, on-exhausted: escalate, kind: contract-escalation }

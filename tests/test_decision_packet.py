@@ -15,7 +15,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from prayog import manifest as pm
-from prayog.rules.gates import prd as prd_gate
 
 FX = ROOT / "tests" / "fixtures" / "readiness"
 ID = "INIT-FX-030"
@@ -99,7 +98,7 @@ class PacketGateTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             repo = Path(d) / "repo"
             shutil.copytree(FX / name, repo)
-            return prd_gate.owner_unresolved(ID, repo, "prd")
+            return pm.owner_unresolved(ID, repo, "prd")
 
     def test_awaiting_and_unpacked_are_refused(self) -> None:
         self.assertTrue(any("decision packet is awaiting-owner" in r for r in self.refusals("good-owner-decides")))
