@@ -237,7 +237,9 @@ def render_ids() -> str:
            f"A PRD a later lane rejected is re-triaged as the next revision of its item's id: every "
            f"format may end with `{item['revision']}` (`INIT-XXX-010` → `INIT-XXX-010-001`, then `-002`). A "
            f"revision is a new item whose PRD supersedes the one before; it keeps its base id's number "
-           f"(`bin/prayog ids propose --revision-of <id>`).", "",
+           f"(`bin/prayog ids propose --revision-of <id>`). Its PRD supersedes the item before it (`supersedes:`); "
+           f"every paper of the items it supersedes drops at its {' and '.join(item['superseded_drop_at'])} gates "
+           f"(each in its repo), and their ledger claims are released at its solution gate.", "",
            "## Artifact ids — three letters, a hyphen, two digits", "",
            "| Id | Name | Namespace | Minted by | Lives in |", "|---|---|---|---|---|"]
     for prefix, a in ids["artifact"].items():

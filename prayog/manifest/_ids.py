@@ -13,6 +13,7 @@ __all__ = [
     'id_formats', 'id_format', 'item_id_regex', 'suggest_code', 'programme_slug', 'render_item_id',
     'item_id_example', 'item_id_problems', 'initiative_of', 'prd_items', 'external_refs', 'kind_from_id',
     'item_formats_regex', 'item_from_branch', 'names_item', 'revision_regex', 'revision_base', 'next_revision',
+    'superseded_ids',
 ]
 
 
@@ -192,6 +193,16 @@ def revision_base(iid: str, kind: str, ids: dict) -> tuple[str, int]:
     if not m or not m.group("rev"):
         return iid, 0
     return iid[:m.start("rev")].rstrip("-"), int(m.group("rev"))
+
+
+def superseded_ids(iid: str, kind: str, ids: dict) -> list[str]:
+    """The items a revision supersedes: its base id and every lower revision ([] for an id with no revision)."""
+    base, n = revision_base(iid, kind, ids)
+    if not n:
+        return []
+    tpl = str(pm.contract()["item_id"]["revision"])
+    width = len(pm.PLACEHOLDER.search(tpl).group(1))
+    return [base] + [base + pm.PLACEHOLDER.sub(str(r).zfill(width), tpl) for r in range(1, n)]
 
 
 def next_revision(iid: str, kind: str, ids: dict, existing: list[str]) -> str:

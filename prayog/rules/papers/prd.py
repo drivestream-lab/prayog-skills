@@ -98,6 +98,7 @@ Findings:
                              not carried as an ASM (from_outline)
   missing-supersedes         manifest supersedes differs from frontmatter supersedes
   bad-supersedes             supersedes is not an item id (a path or other text)
+  unsuperseded-revision      a revision's PRD (INIT-XXX-010-001) does not supersede the item before it (#248)
   summary-too-long           summary over 10 non-blank lines
   promote-unasked            readiness recorded no promote_decision (the PM's answer)
   uncarried-answer           (candidate n > 1) an answer settled for an earlier candidate is not
@@ -626,6 +627,11 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     if sup is not None and not (isinstance(sup, str) and pm.item_id_ok(sup)):
         errs.append(f"bad-supersedes: {sup!r} is not an item id; name the superseded PRD "
                   f"by its item id (the file stem in docs/prd/, e.g. INIT-SHOP-011), never a path")
+    kind = str(fm.get("kind") or "")
+    before = pm.superseded_ids(own, kind, pm.id_policy(pm.docs_root(path))) if kind in pm.contract()["kinds"] else []
+    if before and sup != before[-1]:
+        errs.append(f"unsuperseded-revision: {own} is a revision; its PRD supersedes the item before it "
+                    f"(supersedes: {before[-1]}, in frontmatter and manifest), not {sup!r}")
     lines = [l for l in secs.get("summary", "").splitlines() if l.strip()]
     if len(lines) > 10:
         errs.append(f"summary-too-long: {len(lines)} lines (max 10)")

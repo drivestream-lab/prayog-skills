@@ -392,6 +392,10 @@ def gate_drops(gate: str, iid: str, kind: str, repo: Path,
                               f"nothing is dropped for it")
             elif (repo / rel).exists():
                 drops.append(rel)
+    if gate in (c["item_id"].get("superseded_drop_at") or []) and not instance:
+        for old in pm.superseded_ids(iid, kind, pm.id_policy(repo)):  # a revision restarts the item (#248)
+            for a in sorted(arts):
+                drops += artifact_files(a, old, repo)
     drops += [r for r in pm.send_back_drops(gate, iid, kind, repo, instance) if r not in drops]
     return sorted(dict.fromkeys(drops)), refuse
 

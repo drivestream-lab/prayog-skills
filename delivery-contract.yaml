@@ -104,6 +104,10 @@ item_id:
   # INIT-XXX-010-001, -002, …): a new item whose PRD supersedes the old one. Every kind's format takes it,
   # optional; {rrr} is the revision, zero-padded to its width. A revision uses its base id's number.
   revision: '-{rrr}'
+  # A revision supersedes the items before it (its base id and every lower revision): in each repo, every
+  # paper of those items drops at the first of these gates the revision passes there (each runs in its
+  # gate's repo_role: the PRD gate in the meta repo, the spec gate in every service repo).
+  superseded_drop_at: [prd, spec]
   formats:
     initiative:   'INIT-{prog}-{nnn}'
     enhancement:  'ENH-{prog}-{nnn}'

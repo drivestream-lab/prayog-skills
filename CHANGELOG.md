@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — a revision restarts its item (#248 C)
+
+- A revision's PRD supersedes the item before it (`unsuperseded-revision`). Every paper of the items it supersedes
+  (its base id and lower revisions) drops at its PRD gate in the meta repo and its spec gate in each service repo
+  (`item_id.superseded_drop_at`, checked to name gates); their ledger claims are released at its solution gate
+  (`superseded-claim`) and never count as a `ledger-conflict`. A cross-item `supersedes` (one initiative's PRD
+  replacing another's) is unchanged: it drops the other PRD only.
+
 ### Added — revision ids (#248 B)
 
 - `item_id.revision` (`-{rrr}`): every kind's id format may end with a three-digit revision. A PRD a later lane

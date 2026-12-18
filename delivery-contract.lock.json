@@ -4182,6 +4182,10 @@
       "merge-subjects"
     ],
     "revision": "-{rrr}",
+    "superseded_drop_at": [
+      "prd",
+      "spec"
+    ],
     "formats": {
       "initiative": "INIT-{prog}-{nnn}",
       "enhancement": "ENH-{prog}-{nnn}",

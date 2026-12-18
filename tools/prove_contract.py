@@ -683,6 +683,9 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
                 continue  # dropped by the gate its path names (the send-back record)
             if key and key not in gates and key not in steps:
                 fail(f"artifact {name}: drop-at {key!r} is neither a gate id nor a close.step_drops point", errors)
+    for g in (contract.get("item_id") or {}).get("superseded_drop_at") or []:
+        if g not in gates:
+            fail(f"item_id.superseded_drop_at: {g!r} is not a gate id", errors)
     # #206 rules 1-2: every pull request step and every gate that signs papers can send back to its
     # producer (`revise`); a gate's refusals past defaults.gate_rounds escalate to its owner
     if not isinstance((contract.get("defaults") or {}).get("gate_rounds"), int):

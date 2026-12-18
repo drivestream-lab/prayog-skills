@@ -283,7 +283,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 |---|---|
 | contract-version | 3 |
 | skill | write-prd |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind, as triage recorded it (contract `kind_graphs`). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |

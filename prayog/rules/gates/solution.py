@@ -13,6 +13,7 @@ Refuses:
   unasked-consumer      a repo the catalog declares as a consumer of a contract the solution changes
                         is neither in nor a maybe in the impact map (rule: changed-contract consumers)
   ledger-conflict       another item claims the same interface (api) version in the ledger
+  superseded-claim      the ledger still holds a claim of an item this revision supersedes: release it here
   open-spike            a blocking spike is still open
   owner-decisions-unresolved   the decision packet (docs/solution/{id}-decisions.md) is not resolved, or an
                         owner decision answered for the owner has no owner's answer in it
@@ -63,6 +64,12 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                   if isinstance(r, dict) and r.get("verdict") in ("in", "maybe")}
     sm = pm.manifest(sol.read_text(encoding="utf-8"))[0] or {}
     consumers = catalog_consumers(repo)
+    superseded = set(pm.superseded_ids(item, kind, pm.id_policy(repo)))
+    for old in solution_lint.ledger_claims(repo):
+        if str(old.get("item")) in superseded:
+            refuse.append(f"superseded-claim: {old.get('item')} still claims {old.get('api')} v{old.get('version')} "
+                          f"({old.get('contract')}) in docs/contracts/ledger.yaml; {item} supersedes it — remove "
+                          f"the claim in this pull request")
     for c in sm.get("contracts") or []:
         if not isinstance(c, dict):
             continue
@@ -71,7 +78,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                           f"changes — make it in, or a maybe question to its owner, in the impact map")
         for other in solution_lint.ledger_claims(repo):
             if (str(other.get("api")), str(other.get("version"))) == (str(c.get("api")), str(c.get("version"))) \
-                    and str(other.get("item")) != item:
+                    and str(other.get("item")) not in {item, *superseded}:
                 refuse.append(f"ledger-conflict: {c.get('api')} v{c.get('version')} ({c.get('id')}) is claimed by "
                               f"{other.get('item')} {other.get('contract')} — "
                               f"take the next version, or agree an order with that item's owner")
