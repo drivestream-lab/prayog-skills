@@ -120,10 +120,10 @@ class Lane(unittest.TestCase):
         led.mkdir(parents=True, exist_ok=True)
         (led / "ledger.yaml").write_text("claims:\n" + "".join(f"  - {json.dumps(c)}\n" for c in self.claims))
 
-    def write_review(self, outs=None, action="pass"):
-        rows = [{"id": f"D{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 9)]
+    def write_review(self, outs=None, action="pass", fail=(), loop=None):
+        rows = [{"id": f"D{i}", "verdict": "FAIL" if f"D{i}" in fail else "PASS", "quote": "x"} for i in range(1, 9)]
         (self.meta / "docs" / "solution" / f"{ID}-review.md").write_text(doc("review-solution", "judge", {
-            "item": ID, "round": 1, "rows": rows,
+            "item": ID, "round": 1, **(loop or {}), "rows": rows,
             "outs": outs if outs is not None else [{"repo": "tst-billing", "verdict": "agree", "note": "invoices"}],
             "recommend": {"action": action, "reasons": [{"id": "1", "text": "x", "rows": ["D1"]}]},
             "handoff": {"stage": "review-solution", "outcome": action,
@@ -179,6 +179,40 @@ class Lane(unittest.TestCase):
         sol = self.sol().read_text().replace('"spikes": []', '"spikes": [], "folded": ["Q1"]')
         self.sol().write_text(sol)
         self.assertNotIn("wrong-next-step", self.codes(solution_review_lint.lint(review)))
+
+    def review(self):
+        return self.codes(solution_review_lint.lint(self.meta / "docs" / "solution" / f"{ID}-review.md"))
+
+    def test_the_loop_keeps_its_history_and_carries_last_rounds_failures(self):
+        self.write_review(action="findings", fail=("D3",), loop={"round": 2})
+        self.assertIn("lost-history", self.review())
+        self.write_review(action="findings", fail=("D3",), loop={"round": 2, "history": [
+            {"round": 1, "action": "findings", "failed": ["D2"]}]})
+        self.assertIn("dropped-finding", self.review())
+        self.write_review(action="findings", fail=("D3",), loop={"round": 2, "history": [
+            {"round": 1, "action": "findings", "failed": ["D2"]}], "carried": [
+            {"row": "D2", "status": "resolved", "quote": "one provider"}]})
+        self.assertEqual(self.review(), [])
+
+    def test_at_the_cap_the_owner_chooses_and_upstream_goes_to_the_prd(self):
+        hist = [{"round": r, "action": "findings", "failed": ["D3"]} for r in range(1, 5)]
+        carried = [{"row": "D3", "status": "still-open"}]
+        self.write_review(action="findings", fail=("D3",), loop={"round": 5, "history": hist, "carried": carried})
+        self.assertIn("unescalated-exhaustion", self.review())
+        esc = ENTRY.replace("solution-design", "solution-escalation").replace("blocks: false", "blocks: true")
+        (self.meta / "docs" / "solution" / f"{ID}-questions.md").write_text(
+            esc.format(answer="C — upstream: the PRD splits the order", by="owner"))
+        loop = {"round": 5, "history": hist, "carried": carried,
+                "escalation": {"q": "Q1", "choice": "upstream", "why": "REQ-03 asks for two orders at once"}}
+        self.write_review(action="findings", fail=("D3",), loop=loop)
+        self.assertIn("wrong-next-step", self.review())   # the owner chose upstream: the PRD, not another round
+        self.write_review(action="product", fail=("D3",), loop=loop)
+        self.assertEqual(self.review(), [])
+
+    def test_a_round_asks_at_most_the_question_cap(self):
+        many = "".join(ENTRY.replace("## Q1", f"## Q{n}").format(answer="A", by="owner") for n in range(1, 12))
+        (self.meta / "docs" / "solution" / f"{ID}-questions.md").write_text(many)
+        self.assertIn("over-question-cap", self.review())
 
     def test_a_declared_consumer_must_be_considered(self):
         self.impact_rows[2] = {"repo": "tst-billing", "verdict": "maybe", "why": "consumes tst-items-api", "q": "Q1", "link": "library",

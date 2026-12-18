@@ -105,6 +105,23 @@ class Lane(unittest.TestCase):
         self.assertEqual(self.codes(contract_review_lint.lint(review)), [], contract_review_lint.lint(review))
         self.assertEqual(self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")), [])
 
+    def test_at_the_cap_upstream_goes_back_to_the_solution(self):
+        d = self.api / "docs" / "contracts" / ID
+        esc = ENTRY.replace("solution-design", "contract-escalation").replace("blocks: false", "blocks: true")
+        (d / "CTR-01-questions.md").write_text(esc.format(answer="C — upstream: the envelope is wrong", by="owner"))
+        review = d / "CTR-01-review.md"
+        text = review.read_text()
+        hist = [{"round": r, "action": "findings", "failed": ["I1"]} for r in range(1, 5)]
+        m = {"round": 5, "history": hist, "carried": [{"row": "I1", "status": "still-open"}],
+             "escalation": {"q": "Q1", "choice": "upstream", "why": "tst-web needs a field the solution left out"}}
+        text = text.replace('"round": 1, "rows": [{"id": "I1", "verdict": "PASS"',
+                            json.dumps(m)[1:-1] + ', "rows": [{"id": "I1", "verdict": "FAIL"')
+        for action in ("findings", "solution"):
+            review.write_text(text.replace('"recommend": {"action": "pass"', f'"recommend": {{"action": "{action}"')
+                              .replace('"outcome": "pass"', f'"outcome": "{action}"'))
+            codes = self.codes(contract_review_lint.lint(review))
+            self.assertEqual("wrong-next-step" in codes, action == "findings", (action, codes))
+
     def test_a_removed_field_is_breaking_whatever_is_declared(self):
         p = self.write(2, [field("bought.id")], False)
         errs = contract_lint.lint(p)

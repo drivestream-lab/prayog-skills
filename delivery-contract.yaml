@@ -2206,11 +2206,14 @@ steps:
     produces: [solution-review, solution-decisions]
     forge:
       commit_workspace: optional
-    loop: { max-rounds: 5, on-exhausted: escalate, kind: solution-escalation }
+    # max-questions: the most questions one round of the loop asks (escalations not counted); at it, the
+    # judge asks the escalation question (references/escalation.md § Circuit breaker)
+    loop: { max-rounds: 5, max-questions: 10, on-exhausted: escalate, kind: solution-escalation }
     outcomes:
       pass: solution-pr-action
       findings: write-solution
       impact: map-impact
+      product: write-prd   # upstream: the cause is in the signed PRD (an escalation's upstream, or a scope question)
       failed: stop
   solution-pr-action:
     type: external-action
@@ -2260,10 +2263,11 @@ steps:
     produces: [contract-review, contract-decisions]
     forge:
       commit_workspace: optional
-    loop: { max-rounds: 5, on-exhausted: escalate, kind: contract-escalation }
+    loop: { max-rounds: 5, max-questions: 10, on-exhausted: escalate, kind: contract-escalation }
     outcomes:
       pass: contract-pr-action
       findings: write-contract
+      solution: write-solution   # upstream: the cause is in the signed solution's envelope
       failed: stop
   contract-pr-action:
     type: external-action

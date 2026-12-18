@@ -58,6 +58,8 @@ agree | disagree, note}` and search for what the author did not.
 |---|---|
 | an out is disagreed | `impact` |
 | a row FAILs, or the owner changed an answer in the decision packet that the solution has not folded | `findings` |
+| at the loop's cap, the owner chose upstream: the cause is in the signed PRD | `product` |
+| at the loop's cap, the owner chose stop | `failed` |
 | otherwise | `pass` |
 
 **Decision packet.** At `pass`, every owner decision of the lane answered for
@@ -70,8 +72,9 @@ question in the lane's question log, then copy the row into the signed paper's
 `callouts` (`prayog-skills/references/escalation.md` § Accepting one failing row).
 An accepted row does not count as failing.
 
-At the loop's cap (contract `steps.review-solution.loop`) the way out is a
-question (kind `solution-escalation`, `prayog-skills/references/escalation.md`).
+The loop is `prayog-skills/references/escalation.md` (contract
+`steps.review-solution.loop`: its round and question caps, its escalation
+kind; the questions counted are the solution questions log's).
 
 Write `docs/solution/{id}-review.md` to `references/solution-review-schema.md`,
 run `prayog check review-solution {id}` (the id may be left out), and end with one

@@ -8,7 +8,7 @@ from prayog import manifest as pm
 __all__ = [
     'no_entity', 'shape_na', 'check_ledger', 'names_dependency', 'policy_problems',
     'is_blocking', 'escalation_problems', 'check_escalation', 'cites_context', 'uncontextual_questions',
-    'answered_questions', 'open_blocking', 'gate_question_logs',
+    'answered_questions', 'open_blocking', 'gate_question_logs', 'judge_loop',
 ]
 
 
@@ -175,3 +175,50 @@ def gate_question_logs(gate: str, item: str, contract: str = "") -> list[str]:
     return [str(a["path"]).replace("{id}", item).replace("{contract}", contract)
             for name, a in pm.contract()["artifacts"].items()
             if name.endswith("-questions") and a.get("drop-at") == gate]
+
+
+def judge_loop(m: dict, node: str, want: str, log: Path, failing: list[str], upstream: str,
+               paper: Path) -> tuple[list[str], str]:
+    """A lane judge's capped loop (references/escalation.md), shared by the design judges: every earlier round
+    kept (lost-history), every row failed last round carried (dropped-finding), at most loop.max-questions asked
+    in one round of the lane's log (over-question-cap), and at the cap the owner's escalation question
+    (unescalated-exhaustion). Returns (findings, the outcome the facts require after the owner's choice):
+    accept → pass (the failing rows in the paper's callouts), extend → round again, upstream → `upstream`, stop
+    → failed."""
+    errs, rnd, hist = check_ledger(m)
+    if hist:
+        carried = {c.get("row"): c for c in m.get("carried") or [] if isinstance(c, dict)}
+        verdicts = {r.get("id"): r.get("verdict") for r in m.get("rows") or [] if isinstance(r, dict)}
+        for f in hist[-1].get("failed") or []:
+            c = carried.get(f)
+            if c is None or c.get("status") not in ("resolved", "still-open"):
+                errs.append(f"dropped-finding: {f} failed in round {rnd - 1}; carry it as resolved (with a quote "
+                            f"of the fix) or still-open")
+            elif c["status"] == "resolved" and pm.blank(c.get("quote")):
+                errs.append(f"dropped-finding: {f} is resolved without a quote of the fix")
+            elif c["status"] == "still-open" and verdicts.get(f) != "FAIL":
+                errs.append(f"dropped-finding: {f} is carried still-open but this round scores it {verdicts.get(f)}")
+    blocks = pm.question_blocks(log.read_text(encoding="utf-8")) if log.is_file() else []
+    per_round: dict[int, int] = {}
+    for q in blocks:
+        r = str(q["fields"].get("round", ""))
+        if r.isdigit() and not (pm.decision_kind(str(q["fields"].get("kind", ""))) or {}).get("escalation"):
+            per_round[int(r)] = per_round.get(int(r), 0) + 1
+    qcap = pm.question_cap(node)
+    for r, asked in sorted(per_round.items()):
+        if qcap and asked > qcap:
+            errs.append(f"over-question-cap: round {r} asked {asked} questions in {log.name}; a round asks at most "
+                        f"{qcap} (loop.max-questions) — at the cap stop asking and ask the escalation question, "
+                        f"recommending accept with the scope cut to what is ready")
+    at_qcap = bool(qcap) and per_round.get(rnd, 0) >= qcap
+    answered = {b["id"]: b["fields"] for b in blocks if not pm.blank(b["fields"].get("answer"))}
+    eerrs, choice = check_escalation(m, rnd=rnd, hist=hist, cap=1 if at_qcap else pm.loop_cap(node),
+                                     looping=want != "pass", answered=answered, open_critical=failing, node=node)
+    errs += eerrs
+    if choice == "accept":
+        esc = m.get("escalation") or {}
+        errs += pm.acceptance_problems([{**a, "question": esc.get("q")} for a in esc.get("accepted") or []
+                                        if isinstance(a, dict)], paper, node, answered)
+    if choice:
+        want = {"accept": "pass", "extend": want, "upstream": upstream, "stop": "failed"}[choice]
+    return errs, want

@@ -11,12 +11,16 @@ when it has one).
 Manifest: {item, contract, version, round, rows: [{id: I1..I5, verdict: PASS | FAIL | ACCEPTED, quote, question?, reason?}],
            consumers: [{repo, verdict: fits | misfits | unread, evidence: {at, path, line, quote} | null, note}],
            stub_rerun: {examples: <n>, passed: <n>},
-           recommend: {action: pass | findings}, handoff: {stage: review-contract, outcome, next, forge?}}
+           history, carried, escalation?,
+           recommend: {action: pass | findings | solution | failed}, handoff: {stage: review-contract, outcome, next,
+           forge?}}
 
 Findings:
   bad-manifest / bad-stamp-lane / missing-row / wrong-next-step / bad-handoff (as review-solution)
   unchecked-consumer  a consumer of the contract without a verdict, or a fit / misfit without evidence
   unrun-stub          the examples were not re-run against the stub (I3 rests on running them, not reading)
+  lost-history / dropped-finding / over-question-cap / unescalated-exhaustion (as review-solution; the questions
+                      counted in docs/contracts/{id}/{contract}-questions.md; upstream → solution, /write-solution)
   decision-packet / owner-decisions-unpacked (as review-solution; the packet is
                       docs/contracts/{id}/{contract}-decisions.md); an owner's changed answer the contract has
                       not folded (`folded`) → findings
@@ -60,5 +64,9 @@ def lint(path: Path) -> list[str]:
     errs += packet_findings("contract", item, repo, m, cid)
     unfolded = pm.packet_unfolded("contract", item, repo, cm.get("folded"), cid)
     want = "findings" if "FAIL" in verdicts.values() or unfolded else "pass"
+    failing = [r for r, v in verdicts.items() if v == "FAIL"]
+    lerrs, want = pm.judge_loop(m, SKILL, want, repo / "docs" / "contracts" / item / f"{cid}-questions.md", failing,
+                                "solution", cpath)
+    errs += lerrs
     errs += pm.judge_close(m, ROWS, SKILL, want)
     return errs

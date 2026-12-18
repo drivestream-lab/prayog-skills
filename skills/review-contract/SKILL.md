@@ -53,6 +53,8 @@ fits | misfits | unread, evidence, note}`; `unread` needs a callout.
 | Facts | `recommend.action` |
 |---|---|
 | a row FAILs, or the owner changed an answer in the decision packet that the contract has not folded | `findings` |
+| at the loop's cap, the owner chose upstream: the cause is in the signed solution's envelope | `solution` |
+| at the loop's cap, the owner chose stop | `failed` |
 | otherwise | `pass` |
 
 **Decision packet.** At `pass`, every owner decision of this contract answered
@@ -66,8 +68,9 @@ question in the lane's question log, then copy the row into the signed paper's
 `callouts` (`prayog-skills/references/escalation.md` § Accepting one failing row).
 An accepted row does not count as failing.
 
-At the loop's cap (contract `steps.review-contract.loop`) the way out is a
-question (kind `contract-escalation`, `prayog-skills/references/escalation.md`).
+The loop is `prayog-skills/references/escalation.md` (contract
+`steps.review-contract.loop`: its round and question caps, its escalation
+kind; the questions counted are this contract's questions log's).
 
 Write `docs/contracts/{id}/{contract}-review.md` to
 `references/contract-review-schema.md`, run `prayog check review-contract {id}

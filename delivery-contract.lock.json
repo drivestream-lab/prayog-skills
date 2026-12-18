@@ -1710,6 +1710,7 @@
       "outcomes": {
         "pass": "contract-pr-action",
         "findings": "write-contract",
+        "solution": "write-solution",
         "failed": "stop"
       },
       "produces": [
@@ -1741,6 +1742,7 @@
         "pass": "solution-pr-action",
         "findings": "write-solution",
         "impact": "map-impact",
+        "product": "write-prd",
         "failed": "stop"
       },
       "produces": [
@@ -3070,10 +3072,12 @@
         "pass": "solution-pr-action",
         "findings": "write-solution",
         "impact": "map-impact",
+        "product": "write-prd",
         "failed": "stop"
       },
       "loop": {
         "max-rounds": 5,
+        "max-questions": 10,
         "on-exhausted": "escalate",
         "kind": "solution-escalation"
       },
@@ -3175,10 +3179,12 @@
       "outcomes": {
         "pass": "contract-pr-action",
         "findings": "write-contract",
+        "solution": "write-solution",
         "failed": "stop"
       },
       "loop": {
         "max-rounds": 5,
+        "max-questions": 10,
         "on-exhausted": "escalate",
         "kind": "contract-escalation"
       },
