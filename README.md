@@ -7,7 +7,7 @@ The setup pins this repo into a programme; the same pin runs in **Cursor**,
 
 | | |
 |---|---|
-| **Tag** | **`v3.0.0-rc.9`** (pre-release on `contract-v3`, not `main`); [`VERSION`](VERSION) |
+| **Tag** | **`v3.0.0-rc.9.1`** (pre-release on `contract-v3`, not `main`); [`VERSION`](VERSION) |
 | **Set up with** | any setup supporting `sdd-delivery/v3`, lock schema 3 and manifest schema 1 ([docs/setup-interface.md](docs/setup-interface.md)) |
 | **Contract** | [`delivery-contract.yaml`](delivery-contract.yaml) and [`workflow.yaml`](workflow.yaml): the rules; these pages do not restate them |
 | **License** | [MIT](LICENSE) |
