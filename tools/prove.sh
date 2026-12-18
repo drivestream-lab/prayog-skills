@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 PYTHON=python3
-if ! "$PYTHON" -c 'import yaml' >/dev/null 2>&1; then
+if ! "$PYTHON" -c 'import yaml, pytest' >/dev/null 2>&1; then
   [[ -x .venv/bin/python ]] || { python3 -m venv .venv && .venv/bin/pip -q install pyyaml pytest; }
   PYTHON=.venv/bin/python
 fi
@@ -21,10 +21,7 @@ for guard in tools/prove_*.py; do
   fi
 done
 
-if "$PYTHON" -m pytest --version >/dev/null 2>&1; then
-  "$PYTHON" -m pytest -q tests || fail=1
-else
-  "$PYTHON" -m unittest discover -s tests -p "test_*.py" || fail=1
-fi
+# pytest, never unittest: tests/conftest.py keeps every team read offline (a pytest hook)
+"$PYTHON" -m pytest -q tests || fail=1
 
 exit "$fail"

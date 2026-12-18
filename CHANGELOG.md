@@ -7,6 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.0.0-rc.9.1] — 2026-12-18
+
+Lane release: prayog-skills owns the rules and releases on its own (#234). Set up with any setup supporting
+`sdd-delivery/v3`, lock schema 3 and manifest schema 1. The PM-lane agent evals on the `.prayog/` layout (#240)
+run with rc.9.2.
+
 ### Added — the manual steps in the manifest (the first setup on real GitHub)
 
 - `manual_steps`: what the setup cannot do — the org secret the policy checks read the teams with, and people in
@@ -18,6 +24,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed — the rc.9.1 audit
 
+- CI runs the tests with pytest: without it, prove.sh fell back to unittest, which skips the hook that keeps team
+  reads offline (tests/conftest.py), so the gate tests read real teams and failed. prove.sh now needs pytest.
 - `prayog delivery` refuses a catalogue entry for a repo `.prayog/programme.json` does not list, once the setup
   has written it (#239).
 - docs/setup-interface.md says how `skills` are mounted: the pin as a submodule, committed relative links (#238).
