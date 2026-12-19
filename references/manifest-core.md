@@ -10,8 +10,7 @@ reach the validators through `delivery-contract.lock.json`.
 ## Stamp
 
 The frontmatter carries the contract `stamp.fields`, including **`lane`** —
-the lane of the skill that wrote the artifact (`pm`, `spec`, `build`, `integrate`,
-`ops`). A stamp whose `skill` or `lane` disagrees with the contract is
+the lane of the skill that wrote the artifact (a contract `lanes` key). A stamp whose `skill` or `lane` disagrees with the contract is
 `bad-stamp-lane`. A paper whose `skill-version` (or `contract-version`) is newer
 than this repo's prayog-skills pin is `newer-paper`: this pin cannot judge
 rules it does not know — raise the repo's pin, never edit the stamp.
@@ -52,22 +51,12 @@ and are put to the owner when the judge finds them wrong.
 
 ## Lanes
 
-| Lane | Personas (contract `roles`) | Judge |
-|---|---|---|
-| `pm` | product-manager | run-readiness |
-| `spec` | tech-lead, quality-engineer | review-spec |
-| `build` | software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead | review-change |
-| `integrate` | tech-lead, software-engineer, quality-engineer | — |
-| `ops` | any core role | — |
-
-The contract is the source; this table is a reading aid.
+The lanes, their personas, skills and judge are the contract's `lanes`.
 
 **Roles and deciders.** A role (`roles.core`) does a lane's work and owns its
-decisions: one owner per lane — product-manager for `pm`, tech-lead for
-`spec` (with quality-engineer for acceptance tests). A decider
-(`roles.deciders`) signs a gate; the delivery file binds each decider to a team. A
-judge is never a separate title: it is the lane's own role in a fresh context,
-and for `spec` a tech lead who did not write the spec.
+decisions (`decision_kinds.<kind>.owner`). A decider (`roles.deciders`) signs a
+gate; the delivery file binds each decider to a team. A judge is never a
+separate title: it is the lane's own role in a fresh context, never the author.
 
 ## Routing an open item (spec lane)
 

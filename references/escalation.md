@@ -1,10 +1,18 @@
 # Rounds and escalation (every author ↔ judge loop)
 
-A loop is an author and its judge going round on the same artifacts:
-`/write-prd` ↔ `/run-readiness` in the pm lane, `/write-solution` ↔
-`/review-solution` in the solution lane, `/write-contract` ↔ `/review-contract`
-in the contract lane, `/write-spec` (and `/write-tests`) ↔ `/review-spec` in the
-spec lane. Loops are good — each round
+A loop is an author and its judge going round on the same artifacts; every
+contract step that declares a `loop` is a judge, and its loop is one of:
+
+| Lane | Author ↔ judge |
+|---|---|
+| pm | `/write-prd` ↔ `/run-readiness` |
+| solution | `/write-solution` ↔ `/review-solution` |
+| contract | `/write-contract` ↔ `/review-contract` |
+| spec | `/write-spec` (and `/write-tests`) ↔ `/review-spec` |
+| plan | `/plan-build` ↔ `/review-plan` |
+| integrate | `/close-wave` ↔ `/review-wave` |
+
+Loops are good — each round
 improves the work — but they must end, and a person must always be able to
 see where a loop stands and get it out.
 
@@ -24,8 +32,8 @@ copies.
 
 ## The cap and the way out
 
-Each loop's workflow node sets `loop.max-rounds` (lock) and
-`on-exhausted: escalate`. When the judge's facts would send the loop round
+Each loop's caps are the contract's `steps.<judge>.loop` (`max-rounds`,
+`max-questions` where set, `on-exhausted: escalate`, `kind`). When the judge's facts would send the loop round
 again at the cap, the judge does **not** loop: it asks the loop's owner the
 **escalation question** — asked like every question (`question-message.md`
 § Asking: the full body in the reply, the reply in chat, no question tool; the
@@ -41,14 +49,14 @@ mentions the team of the kind's `mention` decider.
 |---|---|---|
 | **accept** | what fails is understood and bounded | each failing row is listed with the risk the owner accepts and why; the work goes on to its pull request; the gate's decider sees every accepted risk and signs knowing them — the second key (`uncovered-risk`) |
 | **extend** | the loop is converging (fewer findings each round) | extra rounds with a reason — **once**, so the loop stays bounded (`second-extension`) |
-| **upstream** | the same finding keeps coming back: the cause is before this loop | the judge's upstream outcome (contract `steps.<judge>.outcomes`): pm lane `reshape` (`/write-outline`); contract lane `solution` (`/write-solution`); the round count restarts on the new input. Where the cause is the signed PRD (solution and spec lanes), the lane rejects it: the stop "PRD rejected: re-triage" (`stop.md`), and the PM re-triages the item as the next revision of its id (`ids.md` § Revisions) |
+| **upstream** | the same finding keeps coming back: the cause is before this loop | the judge's upstream outcome (contract `steps.<judge>.outcomes`): pm lane `reshape` (`/write-outline`); contract lane `solution` (`/write-solution`); the round count restarts on the new input. Where the cause is the signed PRD (solution and spec lanes), the lane rejects it: the stop "PRD rejected: re-triage" (`stop.md`), and the PM re-triages the item as the next revision of its id (`ids.md` § Revisions). Where it is another signed paper (plan and integrate lanes: the solution, a spec or the plan), the lane does not reopen it: `failed`, a stop naming that paper |
 | **stop** | it cannot be done as scoped | stop with the reason; the PM may split the item |
 
 **The recommendation comes from facts**: the same row failing in three or
 more rounds → `upstream`; only should-fix left → `accept`; the count falling
 round by round → `extend`; nothing converging and no upstream cause → `stop`.
 
-**Circuit breaker.** A loop whose node's `loop` (lock) sets `max-questions`
+**Circuit breaker.** A loop whose `steps.<judge>.loop` sets `max-questions`
 has one cap of each kind: `max-rounds`, and `max-questions` for one round
 (`over-question-cap`). At either, the escalation question's recommendation is
 **accept with the scope cut to what is ready**, and the cut is the risk the

@@ -232,10 +232,9 @@ or a colleague standing in) or `Answered by: policy` — is recorded as that.
 Never record `owner` for an answer the reply says someone else gave.
 
 **Escalations are answered by their owner in person, never by a policy or by
-whoever is acting.** An escalation is a kind marked `escalation: true` in the
-contract (`prd-escalation`, `spec-escalation`, `spec-change`, `blocked`,
-`reclassify`), and **any question raised on a capped loop** (the round has
-reached the loop node's `loop.max-rounds`), whatever kind its record names:
+whoever is acting.** An escalation is every kind marked `escalation: true` in
+the contract's `decision_kinds`, and **any question raised on a capped loop** (the round has
+reached its cap, contract `steps.<judge>.loop`), whatever kind its record names:
 a loop at its cap waits for its owner, so a review that keeps failing can
 never run on unattended. On a capped loop the kind is the loop's own
 (`loop.kind`, an escalation kind of that lane). `prayog lint questions`, `prayog ask` and

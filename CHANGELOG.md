@@ -7,6 +7,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — loop caps, enforcement and escalation kinds from the contract (#247 U6–U10)
+
+- Caps live in the contract (U6): ground-prd drops its unenforced "at most 10 questions"; review-spec,
+  run-readiness and sign-gate cite `steps.<judge>.loop` and references/escalation.md for the way out instead of
+  restating it. prove_skills refuses a restated cap (`max-rounds`, "at most N questions", "plus one extension").
+- Every declared loop is enforced (U7): plan_review and wave_review call `pm.judge_loop` (lost-history,
+  dropped-finding, unescalated-exhaustion; accept → pass, upstream → failed, stop → failed). review-plan and
+  review-wave gain the owner's-choice Outcome rows and a loop check; upstream there is a stop naming the signed
+  paper that holds the cause. The integrate lane gains its question log, contract artifact `wave-questions`
+  (`docs/spec/{id}/closeout/questions/W{wave}.md`, dropped at the integrate gate), produced by review-wave: the
+  wave escalation and the rows its owner accepts had nowhere to be recorded. escalation.md lists all six loops.
+  prove_contract: a step with a `loop` has a skill that cites escalation.md and `steps.<s>.loop`, a validator
+  that enforces it, and a row in escalation.md.
+- Escalation kinds from the contract (U8): question-message.md and stop.md say "every `decision_kinds` kind with
+  `escalation: true`" instead of a list that named five of ten; prove_skills refuses a hand list.
+- Stale references (U9, U10): prompt-architecture.md cites § Asking and § End and lists decision-packet.md;
+  manifest-core.md drops its lanes table (four lanes missing) for the contract's `lanes`.
+
 ### Changed — every run ends by citing next-step.md § End (#247 U2, U3)
 
 - The End of run sections (12) and the rc.9 skills' ending sentences (8) are one line citing

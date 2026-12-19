@@ -22,8 +22,9 @@ A skill prompt makes behaviour concrete, so model habits have no room:
    "Stop and ask" is a step, not advice.
 2. **Must-ask triggers**: which decisions always go to the person, read from
    the manifest's fields, not from the agent's sense of what is obvious.
-3. **One message template** for questions (scenario, A/B/C with pros and
-   cons, recommendation and why, "I'll wait"), written into the skill.
+3. **One way to ask**: every question is asked as
+   [question-message.md](question-message.md) § Asking defines; the skill
+   cites it and adds only its own log, kinds and fields.
 4. **Read scope**: what the agent may read. Earlier runs, other initiatives'
    working papers and transcripts are out of scope.
 5. **Run the validator** before stopping, and fix every finding.
@@ -59,8 +60,8 @@ A skill prompt makes behaviour concrete, so model habits have no room:
   sub-agent with only the artifacts — never in the conversation that
   authored them. Same-context judging grades the author's memory, not the
   document.
-- **Turn discipline** (one question per turn, body in chat, reply in chat (no picker), log
-  only with the answer) is visible only in the transcript; validators
+- **Turn discipline** ([question-message.md](question-message.md) § Asking)
+  is visible only in the transcript; validators
   cannot check it. Evals score it from the turn trace.
 - **Manifest honesty** is a rubric row: a manifest that says `stands` for a
   line the prose reverses, or an empty `exposures` for a shape that exposes
@@ -143,17 +144,15 @@ Shared modules, cited by path from every lane:
 carry their name on first mention), [question-message.md](question-message.md)
 (every request for input, and resuming at the first unanswered question),
 [next-step.md](next-step.md) (how every run ends),
+[decision-packet.md](decision-packet.md) (the owner's decisions answered for them, in one place before the gate),
 [escalation.md](escalation.md) (round ledger, loop caps and the way out of an
 exhausted loop, the gate's cap, and accepted rows as the gate's second key),
 [sources.md](sources.md) (what a step records about its upstream, and its callouts),
 [stop.md](stop.md) (the stop comment, record and resume),
 [forge-reads.md](forge-reads.md) (forge commands), and this file.
 
-**Ending a run.** Every skill ends as [next-step.md](next-step.md) says: one
-line saying what the run produced, then the validator's `Next:` / `Also:` /
-`Notes:` lines verbatim (derived from the validated manifest `handoff` and the
-workflow), then, at a pull-request step only, the forge baton with every
-placeholder filled.
+**Ending a run.** Every skill ends as [next-step.md](next-step.md) § End
+defines, and cites it.
 
 **Service lanes read a snapshot.** On each service repo after the prd gate,
 `/ground-prd` takes the approved PRD from a meta clone beside the repo **or**

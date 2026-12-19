@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from prayog.rules.gates import plan as plan_gate
 from prayog.rules.papers import plan as plan_lint
+from prayog.rules.papers import plan_review
 
 ID = "INIT-TST-001"
 
@@ -21,7 +22,9 @@ def doc(skill, act, lane, m, body=""):
 PLAN_SECTIONS = "".join(f"## {s}\n\nx\n\n" for s in ("summary", "order", "waits", "waiting", "callouts"))
 
 
-class Plan(unittest.TestCase):
+class PlanFixture(unittest.TestCase):
+    """A meta repo with a solution, an impact map and three repos' specs."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -66,6 +69,9 @@ class Plan(unittest.TestCase):
 
     def codes(self, errs):
         return sorted({e.split(":")[0] for e in errs if not e.startswith("bad-stamp")})
+
+
+class Plan(PlanFixture):
 
     def test_a_reconciled_plan_passes(self):
         p = self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
@@ -112,6 +118,64 @@ class Plan(unittest.TestCase):
         self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
         (self.meta / "docs" / "plan" / f"{ID}-review.md").unlink()
         self.assertIn("review-not-pass", self.codes(plan_gate.gate(ID, "initiative", self.meta, "plan")))
+
+
+ESCALATION = """## Q1 — The order keeps failing P4 · round 5, 1 of 1
+
+- question: Five rounds and P4 still fails; how does this loop end?
+- scenario: tst-api W1 waits on tst-common W1 in every order the plan tries.
+- example: docs/plan/INIT-TST-001.md puts tst-web W1 after tst-api W1.
+- recommendation: C — upstream: the signed solution makes tst-common a library.
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | accept | ships | P4 open |
+| **C** | upstream | fixes the cause | a new revision |
+
+- raiser: tech-lead
+- blocks: true
+- kind: plan-escalation
+- answer: C — upstream
+- answered-by: {by}
+- round: 5
+- applies-to: 1
+"""
+
+
+class PlanReviewLoop(PlanFixture):
+    """#247 U7: the plan review's declared loop (contract steps.review-plan.loop) is enforced."""
+
+    def review(self, action, loop, fail=()):
+        self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
+        r = self.meta / "docs" / "plan" / f"{ID}-review.md"
+        rows = [{"id": f"P{i}", "verdict": "FAIL" if f"P{i}" in fail else "PASS", "quote": "x"} for i in range(1, 7)]
+        r.write_text(doc("review-plan", "judge", "plan", {
+            "item": ID, "rows": rows, "critical_path": ["tst-common W1"], **loop,
+            "recommend": {"action": action, "reasons": [{"id": "1", "text": "x", "rows": ["P4"]}]},
+            "handoff": {"stage": "review-plan", "outcome": action}}))
+        return self.codes(plan_review.lint(r))
+
+    def test_a_round_keeps_its_history(self):
+        self.assertIn("lost-history", self.review("findings", {"round": 2}, fail=("P4",)))
+        self.assertIn("dropped-finding", self.review("findings", {"round": 2, "history": [
+            {"round": 1, "action": "findings", "failed": ["P4"]}]}, fail=("P4",)))
+        self.assertEqual(self.review("findings", {"round": 2, "history": [
+            {"round": 1, "action": "findings", "failed": ["P4"]}],
+            "carried": [{"row": "P4", "status": "still-open"}]}, fail=("P4",)), [])
+
+    def test_at_the_cap_the_owner_decides_and_upstream_stops_the_lane(self):
+        loop = {"round": 5, "history": [{"round": r, "action": "findings", "failed": ["P4"]} for r in range(1, 5)],
+                "carried": [{"row": "P4", "status": "still-open"}]}
+        self.assertIn("unescalated-exhaustion", self.review("findings", loop, fail=("P4",)))
+        log = self.meta / "docs" / "plan" / f"{ID}-questions.md"
+        log.write_text(ESCALATION.format(by="acting"))
+        esc = dict(loop, escalation={"q": "Q1", "choice": "upstream", "why": "the solution makes it a library"})
+        self.assertIn("policy-answered-escalation", self.review("failed", esc, fail=("P4",)))
+        log.write_text(ESCALATION.format(by="owner"))
+        self.assertIn("wrong-next-step", self.review("findings", esc, fail=("P4",)))
+        self.assertEqual(self.review("failed", esc, fail=("P4",)), [])
 
 
 if __name__ == "__main__":

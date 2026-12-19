@@ -121,7 +121,7 @@ def prove_review_spec(text: str, errors: list[str]) -> None:
         ["## Sequence", "### Read scope", "Fresh context", "references/spec-checks.md", "prayog check review-spec",
          "docs/spec/{id}/review.md", "verbatim", "unquoted-verdict", "wrong-next-step",
          "comment-from", "borrowed-answer", "| role | tech-lead |", "not the author", "sub-agent", "leaked-brief",
-         "next-step.md", "escalation.md", "carried", "unescalated-exhaustion", "dropped-finding"],
+         "next-step.md", "escalation.md", "carried", "dropped-finding"],
         errors,
         label="v3 architecture",
     )
@@ -322,6 +322,33 @@ def prove_end_cites_next_step(name: str, text: str, errors: list[str]) -> None:
     for phrase in END_COPY:
         if phrase.lower() in flat.lower():
             fail(f"{name}: restates next-step.md § End ({phrase!r}); cite it", errors)
+
+
+# a loop's caps are the contract's (steps.<judge>.loop) and the way out is escalation.md's: a skill that restates
+# a cap goes stale when the contract changes it
+CAP_COPY = re.compile(r"max-rounds|at most \d+ questions|plus one (granted )?extension", re.I)
+
+
+def prove_caps_cited(name: str, text: str, errors: list[str]) -> None:
+    """#247 U6: a skill names its loop as contract `steps.<skill>.loop` and cites escalation.md; it never
+    restates a cap or the at-cap procedure."""
+    m = CAP_COPY.search(" ".join(text.split()))
+    if m:
+        fail(f"{name}: restates a loop cap ({m.group(0)!r}); cite contract `steps.<judge>.loop` and "
+             f"`escalation.md`", errors)
+
+
+LOOP_ESCALATION = re.compile(r"`([a-z]+-escalation)`")
+
+
+def prove_escalations_not_listed(name: str, text: str, errors: list[str]) -> None:
+    """#247 U8: which kinds are escalations is the contract's (`decision_kinds.<kind>.escalation`); a hand list of
+    the lanes' escalation kinds goes stale (one listed two of seven)."""
+    for para in re.split(r"\n\s*\n", text):
+        kinds = sorted(set(LOOP_ESCALATION.findall(para)))
+        if len(kinds) >= 2:
+            fail(f"{name}: hand-lists escalation kinds ({', '.join(kinds)}); say every contract `decision_kinds` "
+                 f"kind with `escalation: true`", errors)
 
 
 def own_skill_texts() -> dict[str, str]:
@@ -551,7 +578,7 @@ def prove_reference(rel: str, needles: list[str], errors: list[str]) -> None:
 def prove_loop_references(errors: list[str]) -> None:
     root = Path(__file__).resolve().parent.parent / "references"
     for name, needles in (("escalation.md", ["accept", "extend", "upstream", "stop", "once", "second key",
-                                             "loop.max-rounds", "history", "carried", "unescalated-exhaustion"]),
+                                             "steps.<judge>.loop", "history", "carried", "unescalated-exhaustion"]),
                           ("question-message.md", ["Resume, never re-ask"])):
         body = (root / name).read_text(encoding="utf-8") if (root / name).is_file() else ""
         for n in needles:
@@ -858,11 +885,14 @@ def main() -> int:
     for skill_name, skill_text in own_skill_texts().items():   # every skill, not only the workflow's (U4)
         prove_asks_cite_the_module(skill_name, skill_text, errors)
         prove_asks_cite_asking(skill_name, skill_text, errors)
+        prove_caps_cited(skill_name, skill_text, errors)
+        prove_escalations_not_listed(skill_name, skill_text, errors)
         prove_one_question_path(skill_name, skill_text, errors)
         if not (ROOT / "skills" / "forge" / skill_name).is_dir():
             prove_end_cites_next_step(skill_name, skill_text, errors)
     for ref in sorted((ROOT / "references").glob("*.md")):
         prove_one_question_path(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
+        prove_escalations_not_listed(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
     prove_separation(errors)
     prove_prd_rejection(errors)
     if "write-prd" in texts:

@@ -12,12 +12,15 @@ P6 the repos still specifying are honestly waiting, and what they will change is
 
 Manifest (```json under ## manifest):
   {item, round, rows: [{id: P1..P6, verdict: PASS | FAIL | ACCEPTED, quote, question?, reason?}],
-   critical_path: ["<repo> W<n>", ...],
-   recommend: {action: pass | findings}, handoff: {stage: review-plan, outcome, forge?}}
+   critical_path: ["<repo> W<n>", ...], history, carried, escalation?,
+   recommend: {action: pass | findings | failed}, handoff: {stage: review-plan, outcome, forge?}}
 
 Findings:
   bad-manifest / bad-stamp-lane / missing-row / wrong-next-step / bad-handoff (as the other judges)
   no-critical-path   the critical path is not named (P4 rests on it)
+  lost-history / dropped-finding / unescalated-exhaustion   the loop (references/escalation.md; its questions in
+                     docs/plan/{id}-questions.md): at the cap the owner's choice decides — accept → pass,
+                     upstream (the cause is in a signed paper) → failed, stop → failed
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
@@ -41,5 +44,10 @@ def lint(path: Path) -> list[str]:
     if not m.get("critical_path"):
         errs.append("no-critical-path: name the critical path (the chain of waves the item's finish waits on)")
     want = "findings" if "FAIL" in verdicts.values() else "pass"
+    item = str(m.get("item") or path.stem.replace("-review", ""))
+    plans = path.resolve().parent
+    lerrs, want = pm.judge_loop(m, SKILL, want, plans / f"{item}-questions.md",
+                                [r for r, v in verdicts.items() if v == "FAIL"], "failed", plans / f"{item}.md")
+    errs += lerrs
     errs += pm.judge_close(m, ROWS, SKILL, want)
     return errs

@@ -87,6 +87,12 @@ class ContractStructureTest(unittest.TestCase):
             "<code>: <message": lambda c: c["gates"]["integrate"]["contains"].update(refuses="no colon here"),
             "does not merge itself": lambda c: c["gates"]["integrate"]["deletes_after_merge"].append("task"),
             "merges and goes away": lambda c: c["branches"]["delete_on_merge"].append("feature"),
+            "close-wave declares a loop: its skill cites escalation.md": lambda c: c["steps"]["close-wave"].update(
+                loop={"max-rounds": 5, "on-exhausted": "escalate", "kind": "wave-escalation"}),
+            "close-wave declares a loop: its validator": lambda c: c["steps"]["close-wave"].update(
+                loop={"max-rounds": 5, "on-exhausted": "escalate", "kind": "wave-escalation"}),
+            "close-wave declares a loop: references/escalation.md lists it": lambda c: c["steps"]["close-wave"].update(
+                loop={"max-rounds": 5, "on-exhausted": "escalate", "kind": "wave-escalation"}),
         }
         for want, mutate in cases.items():
             with self.subTest(case=want):

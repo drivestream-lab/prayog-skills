@@ -92,3 +92,45 @@ class RunEndIsCited(unittest.TestCase):
         errs = self.errors("Follow `next-step.md` § End: one line saying what this run produced, then the next "
                            "steps, verbatim. Never improvise the next step.")
         self.assertEqual(sum("restates next-step.md" in e for e in errs), 2, errs)
+
+
+class CapsAreTheContracts(unittest.TestCase):
+    """#247 U6: a skill cites its loop's caps (contract `steps.<judge>.loop`), never restates them."""
+
+    def errors(self, text: str) -> list[str]:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        errs: list[str] = []
+        prove_skills.prove_caps_cited("x", text, errs)
+        return errs
+
+    def test_the_citation_passes(self) -> None:
+        self.assertEqual(self.errors("At the cap (contract `steps.review-spec.loop`) ask the escalation question as "
+                                     "`escalation.md` § The cap and the way out defines."), [])
+
+    def test_a_restated_cap_is_refused(self) -> None:
+        for text in ("`round` ≥ the workflow's `loop.max-rounds`, plus one extension if one was granted",
+                     "Ask the persona. At most 10 questions.",
+                     "round ≥ cap (plus one granted extension)"):
+            with self.subTest(text=text):
+                self.assertTrue(any("restates a loop cap" in e for e in self.errors(text)), text)
+
+
+class EscalationKindsAreTheContracts(unittest.TestCase):
+    """#247 U8: which kinds are escalations is the contract's; a reference never hand-lists them."""
+
+    def errors(self, text: str) -> list[str]:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        errs: list[str] = []
+        prove_skills.prove_escalations_not_listed("x", text, errs)
+        return errs
+
+    def test_the_contract_rule_passes(self) -> None:
+        self.assertEqual(self.errors("An escalation is every kind marked `escalation: true` in the contract's "
+                                     "`decision_kinds`; a capped loop raises its own (`plan-escalation`)."), [])
+
+    def test_a_hand_list_is_refused(self) -> None:
+        errs = self.errors("An escalation (`prd-escalation`, `spec-escalation`, `spec-change`) waits for its owner.")
+        self.assertTrue(any("hand-lists escalation kinds" in e for e in errs), errs)
+

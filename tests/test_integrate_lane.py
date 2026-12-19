@@ -489,3 +489,36 @@ class WaveReviewTest(unittest.TestCase):
             self.assertTrue(any(e.startswith("wrong-next-step") for e in wave_review_lint.lint(p)))
         finally:
             fx.close()
+
+    def test_the_wave_loop_is_enforced_and_escalates_in_the_wave_log(self) -> None:
+        """#247 U7: the loop contract steps.review-wave.loop declares; its questions are the wave log's."""
+        from prayog.rules.papers import wave_review as wave_review_lint
+        fx = Fixture("feature")
+        try:
+            p = fx.path(ID, "closeout/reviews/W1.md")
+            head, body = p.read_text().split("```json\n", 1)
+            m = json.loads(body.split("\n```", 1)[0])
+
+            def lint(**kv) -> list[str]:
+                p.write_text(head + "```json\n" + json.dumps({**m, **kv}) + "\n```\n")
+                return sorted({e.split(":")[0] for e in wave_review_lint.lint(p) if not e.startswith("bad-stamp")})
+
+            rows = [dict(r, verdict="FAIL") if r["id"] == "W3" else r for r in m["rows"]]
+            hist = [{"round": r, "action": "findings", "failed": ["W3"]} for r in range(1, 5)]
+            carried = [{"row": "W3", "status": "still-open"}]
+            act = lambda a: {"recommend": {**m["recommend"], "action": a}, "handoff": {**m["handoff"], "outcome": a}}
+            self.assertIn("lost-history", lint(round=2, rows=rows, **act("findings")))
+            self.assertIn("unescalated-exhaustion", lint(round=5, history=hist, carried=carried, rows=rows,
+                                                         **act("findings")))
+            log = pm.contract()["artifacts"]["wave-questions"]["path"].replace("{id}", ID).replace("{wave}", "1")
+            (fx.repo / log).parent.mkdir(parents=True, exist_ok=True)
+            (fx.repo / log).write_text(
+                "## Q1 — W3 fails five rounds · round 5, 1 of 1\n\n- question: How does this loop end?\n"
+                "- raiser: tech-lead\n- blocks: true\n- kind: wave-escalation\n- answer: D — stop\n"
+                "- answered-by: owner\n- round: 5\n")
+            esc = {"q": "Q1", "choice": "stop", "why": "the cases cannot run on this wave's stubs"}
+            loop = dict(round=5, history=hist, carried=carried, rows=rows, escalation=esc)
+            self.assertIn("wrong-next-step", lint(**loop, **act("findings")))
+            self.assertEqual(lint(**loop, **act("failed")), [])
+        finally:
+            fx.close()

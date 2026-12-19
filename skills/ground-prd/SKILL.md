@@ -191,7 +191,7 @@ format. Declare every file read in the manifest `read` list.
 Every question is asked as `prayog-skills/references/question-message.md`
 § Asking defines — read it before Q1. Its scenario and example are built
 from **this** PRD and this repo. `raiser` is this lane's role (contract
-`lanes.spec.personas`). At most 10 questions.
+`lanes.spec.personas`).
 
 ## Verdict and next step
 

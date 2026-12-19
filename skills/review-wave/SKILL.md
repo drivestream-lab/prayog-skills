@@ -56,14 +56,20 @@ unevidenced, evidence}`; quote the files for each row.
 |---|---|
 | a row FAILs, or a claim is unevidenced | `findings` |
 | otherwise | `pass` |
+| at the loop's cap, the owner chose upstream: the cause is in a signed paper (the spec or the plan), which this lane does not reopen — stop with the reason (`prayog-skills/references/stop.md`) | `failed` |
+| at the loop's cap, the owner chose stop | `failed` |
 
 A row its owner knowingly accepts is `ACCEPTED`, not a pass: its owner answers one
-question in the lane's question log, then copy the row into the signed paper's
+question in the wave's question log, then copy the row into the signed paper's
 `callouts` (`prayog-skills/references/escalation.md` § Accepting one failing row).
 An accepted row does not count as failing.
 
-At the loop's cap (contract `steps.review-wave.loop`) the way out is a
-question (kind `wave-escalation`, `prayog-skills/references/escalation.md`).
+The loop is `prayog-skills/references/escalation.md` (contract
+`steps.review-wave.loop`: its round cap, its escalation kind). Its questions
+are asked as `prayog-skills/references/question-message.md` § Asking defines
+and recorded in the wave's question log,
+`docs/spec/{id}/closeout/questions/W{wave}.md`
+(`python3 prayog-skills/bin/prayog ask record <log>`).
 
 Write `docs/spec/{id}/closeout/reviews/W{wave}.md` to
 `references/wave-review-schema.md`, run `prayog check review-wave {id} --wave <n>`
@@ -77,7 +83,8 @@ closeout pull request as a comment.
 | sources | a missing closeout or test cases; a status git does not show; a non-signed source with no callout |
 | rows | a row W1–W5 without a verdict and a quote |
 | claims | a claimed requirement not judged, or "evidenced" with no evidence (`unjudged-claim`) |
-| outcome | `recommend.action` other than what the rows and claims require |
+| loop | a round without the earlier rounds' history, a finding of last round not carried, the cap passed without the owner's escalation (`lost-history`, `dropped-finding`, `unescalated-exhaustion`) |
+| outcome | `recommend.action` other than what the rows and claims (and the owner's choice at the cap) require |
 
 ## Stamp
 
@@ -99,7 +106,7 @@ closeout pull request as a comment.
 
 ## NON-NEGOTIABLE
 
-1. Write only `docs/spec/{id}/closeout/reviews/W{wave}.md`.
+1. Write only `docs/spec/{id}/closeout/reviews/W{wave}.md` and the wave's question log.
 2. Every claimed requirement is judged against the test that proves it.
 3. The outcome follows the table; never choose it.
 4. Fresh context only.

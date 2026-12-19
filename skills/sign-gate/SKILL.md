@@ -315,11 +315,9 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
     gate's `revise` outcome), then the review runs again, then the gate; the
     record is walk-time and this gate drops it when it passes. A gate refuses
     at most `gate_rounds` times (the lock's `gate_rounds`); the next refusal
-    is refused by the script, which names the gate's `escalation` kind: the
-    owner decides, as for a capped review loop
-    (`prayog-skills/references/escalation.md`; extend once · accept: sign,
-    the findings become callouts · stop), and the answer is recorded with
-    `prayog send-back <gate> {id} --escalated <decision> --question Q<n>`.
+    is refused by the script, which names the gate's `escalation` kind: its
+    owner decides as `prayog-skills/references/escalation.md` § The gate's cap
+    (`gate_rounds`) defines.
     `failed` — stopping the item — is § Stop, never a refusal.
 11. **Drop, then sign** — one approval per gate, never dismissed:
     (a) read the facts on the pull request's head H: `prayog check <gate> {id}`;

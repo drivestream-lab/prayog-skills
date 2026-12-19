@@ -13,11 +13,15 @@ W5 nothing is left open (blocking review findings resolved, stops answered).
 Manifest (```json under ## manifest):
   {item, wave, round, rows: [{id: W1..W5, verdict: PASS | FAIL | ACCEPTED, quote, question?, reason?}],
    claims: [{req: REQ-nn, verdict: evidenced | unevidenced, evidence: "<test or case that proves it>"}],
-   recommend: {action: pass | findings}, handoff: {stage: review-wave, outcome}}
+   history, carried, escalation?,
+   recommend: {action: pass | findings | failed}, handoff: {stage: review-wave, outcome}}
 
 Findings:
   bad-manifest / bad-stamp-lane / missing-row / wrong-next-step / bad-handoff (as the other judges)
   unjudged-claim   a requirement the closeout claims is not judged, or is "evidenced" with no evidence
+  lost-history / dropped-finding / unescalated-exhaustion   the loop (references/escalation.md; its questions in
+                   docs/spec/{id}/closeout/questions/W{wave}.md): at the cap the owner's choice decides —
+                   accept → pass, upstream (the cause is in a signed paper) → failed, stop → failed
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
@@ -39,6 +43,7 @@ def lint(path: Path) -> list[str]:
     verdicts, problems = pm.judge_rows(m, ROWS, path, "closeout", SKILL)
     errs += problems
     closeout = path.resolve().parents[1] / f"W{m.get('wave')}.md"
+    log = path.resolve().parents[1] / "questions" / f"W{m.get('wave')}.md"
     claimed = {str(r.get("req")) for r in (pm.manifest(closeout.read_text(encoding="utf-8"))[0] or {}).get("reqs")
                or [] if isinstance(r, dict)} if closeout.is_file() else set()
     judged = {str(c.get("req")): c for c in m.get("claims") or [] if isinstance(c, dict)}
@@ -50,5 +55,9 @@ def lint(path: Path) -> list[str]:
                         f"that proves it, or unevidenced)")
     want = "findings" if "FAIL" in verdicts.values() or \
         any(c.get("verdict") == "unevidenced" for c in judged.values()) else "pass"
+    failing = [r for r, v in verdicts.items() if v == "FAIL"] + \
+        sorted(q for q, c in judged.items() if c.get("verdict") == "unevidenced")
+    lerrs, want = pm.judge_loop(m, SKILL, want, log, failing, "failed", closeout)
+    errs += lerrs
     errs += pm.judge_close(m, ROWS, SKILL, want, "the rows and claims")
     return errs

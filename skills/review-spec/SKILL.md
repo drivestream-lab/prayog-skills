@@ -70,14 +70,11 @@ Follow these steps in order. They are not advice.
    spec's own description of itself.
 6. **Recommend** the action the rows derive (§ Next step), with numbered
    reasons, each citing its row.
-7. **At the cap**, when the rows would send the spec round again
-   (`round` ≥ the workflow's `loop.max-rounds`, plus one extension if one
-   was granted): do not loop. **Ask** the escalation question (to its owner, contract `decision_kinds`)
-   (`prayog-skills/references/question-message.md` § Asking): options accept /
-   extend once / upstream / stop from `escalation.md`, recommendation from
-   the facts there. On
-   the answer, record `escalation`; the action follows the choice
-   (`unescalated-exhaustion`).
+7. **At the cap** (contract `steps.review-spec.loop`), when the rows would
+   send the spec round again: do not loop; ask the escalation question
+   (`prayog-skills/references/question-message.md` § Asking) as
+   `prayog-skills/references/escalation.md` § The cap and the way out
+   defines, and record `escalation` (§ Manifest).
 8. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).
    The spec pull request's opener (or its agent) commits it, **never the
    identity that will sign the spec gate**: a commit makes its author an

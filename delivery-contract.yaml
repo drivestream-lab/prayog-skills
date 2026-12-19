@@ -1214,6 +1214,12 @@ artifacts:
     path: docs/spec/{id}/closeout/reviews/W{wave}.md
     lifecycle: walk-time
     drop-at: integrate
+  # the wave judge's question log: its loop's escalation and the rows its owner accepts
+  wave-questions:
+    role: service
+    path: docs/spec/{id}/closeout/questions/W{wave}.md
+    lifecycle: walk-time
+    drop-at: integrate
   # the intake issue an item ticket adopts (triage writes the item id and key):
   # in meta for an initiative, in the service repo a daily kind was filed on
   intake:
@@ -2054,7 +2060,7 @@ steps:
     profile: app
     dispatch: manual
     consumes: [{artifact: closeout, mandatory: true}, {artifact: test-cases, mandatory: true}, {artifact: work-manifest, mandatory: false}]   # upstream inputs (references/sources.md)
-    produces: [wave-review]
+    produces: [wave-review, wave-questions]
     forge:
       commit_workspace: optional
     loop: { max-rounds: 5, on-exhausted: escalate, kind: wave-escalation }

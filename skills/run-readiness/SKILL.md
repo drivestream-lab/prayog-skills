@@ -171,7 +171,7 @@ this skill. Declare every file read in manifest `read`.
 | two or more candidates scored, or the PM decided to skip the red team, and an owner decision was answered for the owner (`acting` or `policy`, in the outline or `questions.md`) that has no owner's answer in the packet yet | `owner-decides` — after the promote question, write the **decision packet** (§ Decision packet) | — |
 | two or more candidates scored, or the PM decided to skip the red team | `promote` — ask the **promote question** (§ Promote question) | a handover-yes `n` |
 | one handover-yes candidate, `n < n-max` | `draft-rival` — after the red team, ask the **red-team skip question**; on "skip", the facts become `promote` | latest + 1 |
-| **at the cap** — the facts above say `revise` or `draft-rival` and `round` ≥ the workflow's `loop.max-rounds` (plus one granted extension) | ask the PM the **escalation question** (`prayog-skills/references/escalation.md`; asked like every question, step 4): accept → `promote` (the candidate's failing rows recorded as accepted risks), extend once → the action above, upstream → `reshape` (`/write-outline`), stop → `stop` | as chosen |
+| **at the cap** (contract `steps.run-readiness.loop`) — the facts above say `revise` or `draft-rival` | the **escalation question**, as `prayog-skills/references/escalation.md` § The cap and the way out defines: accept → `promote` (the candidate's failing rows recorded as accepted risks), extend once → the action above, upstream → `reshape` (`/write-outline`), stop → `stop` | as chosen |
 
 After this skill stops, the owner's turn is: answer the open blocking
 questions in chat if a blocking row is empty; resolve the decision packet
@@ -346,14 +346,11 @@ absorbing the problem space:
    two-way door: propose the words, never spend an owner question on copy
    alone; a message whose meaning presumes a surface the PRD lacks is scope
    (rule 1), not wording (R16).
-3. **One cap, the contract's.** A round asks at most the loop's
-   `max-questions` (lock, `nodes.run-readiness.loop`; the escalation, promote
-   and red-team-skip questions are not counted, `over-question-cap`), and the
-   loop runs at most `max-rounds`. At either cap, stop asking and ask the
-   escalation question, recommending **accept with the scope cut to what is
-   ready**: the CAPs whose rows pass ship as this phase, the rest moves to
-   Later. Extend and upstream (reshape the outline) are its other options
-   (`references/escalation.md`).
+3. **One cap, the contract's.** The loop's caps are contract
+   `steps.run-readiness.loop`; at either, the escalation question follows
+   `prayog-skills/references/escalation.md` § The cap and the way out
+   (Circuit breaker). The promote and
+   red-team-skip questions are not counted against `max-questions` either.
 4. **Checkable facts are checked, not accepted.** An assumption with evidence
    `none` is asked of whoever can check it (`confirm_by.who`; meta
    `asked-to`, `evidence: none`), with confirmed and refuted as the first

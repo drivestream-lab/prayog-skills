@@ -1775,7 +1775,8 @@
         "failed": "stop"
       },
       "produces": [
-        "wave-review"
+        "wave-review",
+        "wave-questions"
       ]
     },
     "run-readiness": {
@@ -2058,6 +2059,12 @@
     "wave-review": {
       "role": "service",
       "path": "docs/spec/{id}/closeout/reviews/W{wave}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "integrate"
+    },
+    "wave-questions": {
+      "role": "service",
+      "path": "docs/spec/{id}/closeout/questions/W{wave}.md",
       "lifecycle": "walk-time",
       "drop-at": "integrate"
     },
@@ -2837,7 +2844,8 @@
       "handoff_from": "wave-review",
       "validator": "papers.wave_review",
       "produces": [
-        "wave-review"
+        "wave-review",
+        "wave-questions"
       ],
       "consumes": [
         {

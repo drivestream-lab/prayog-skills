@@ -460,6 +460,27 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
             fail(f"records fixture {name}.yaml missing {missing}", errors)
 
 
+def prove_loops_enforced(contract: dict, errors: list[str]) -> None:
+    """#247 U7: every loop the contract declares is enforced — its judge cites escalation.md and its own
+    `steps.<judge>.loop`, its validator checks the cap (pm.judge_loop, or check_escalation directly), and
+    escalation.md lists it."""
+    esc = (ROOT / "references" / "escalation.md").read_text(encoding="utf-8")
+    for name, n in (contract.get("steps") or {}).items():
+        if not n.get("loop"):
+            continue
+        skill = ROOT / "skills" / name / "SKILL.md"
+        text = " ".join(skill.read_text(encoding="utf-8").split()) if skill.is_file() else ""
+        if "escalation.md" not in text or f"steps.{name}.loop" not in text:
+            fail(f"step {name} declares a loop: its skill cites escalation.md and contract steps.{name}.loop", errors)
+        src = ROOT / "prayog" / "rules" / (str(n.get("validator") or "").replace(".", "/") + ".py")
+        code = src.read_text(encoding="utf-8") if src.is_file() else ""
+        if "judge_loop(" not in code and "check_escalation(" not in code:
+            fail(f"step {name} declares a loop: its validator ({n.get('validator')}) enforces it "
+                 f"(pm.judge_loop)", errors)
+        if f"↔ `/{name}`" not in esc:
+            fail(f"step {name} declares a loop: references/escalation.md lists it (author ↔ `/{name}`)", errors)
+
+
 def prove_workflow(workflow: dict, errors: list[str]) -> None:
     if workflow.get("contract") != "sdd-delivery/v3":
         fail(f"workflow contract is {workflow.get('contract')!r}", errors)
@@ -611,6 +632,7 @@ def prove_front_doors(errors: list[str]) -> None:
 
 
 def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
+    """Lanes reuse roles; ownership stays inside lanes; workflow and lock agree."""
     workflow = {**(workflow or {}), "nodes": contract.get("steps") or (workflow or {}).get("nodes") or {}}
     from prayog import graph as _graph
     for _kind, _spec in ((workflow or {}).get("kinds") or {}).items():
@@ -621,7 +643,6 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             if isinstance(b, dict) and "produces" in b:
                 fail(f"kind {_kind}: {b.get('skill') or b.get('id')} declares produces in workflow.yaml; "
                      f"it is the contract's steps.<step>.produces", errors)
-    """Lanes reuse roles; ownership stays inside lanes; workflow and lock agree."""
     for _step, _n in (contract.get("steps") or {}).items():  # references/sources.md
         for _c in (_n or {}).get("consumes") or []:
             if not isinstance(_c, dict) or _c.get("artifact") not in (contract.get("artifacts") or {}) \
@@ -787,6 +808,7 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         j = spec.get("judge")
         if j and lane in ("pm", "spec") and not ((contract.get("steps") or workflow.get("nodes") or {}).get(j) or {}).get("loop"):
             fail(f"workflow node {j} (judge of {lane}) declares its own loop", errors)
+    prove_loops_enforced(contract, errors)
     if "max-rounds" in (contract.get("defaults") or {}) or "max-rounds" in (workflow.get("defaults") or {}):
         fail("defaults carry no max-rounds: every author-judge loop declares its own loop", errors)
     # handoff_from: every pm / spec step names the artifact carrying its handoff

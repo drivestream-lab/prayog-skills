@@ -53,14 +53,17 @@ Quote the files for each verdict and name the critical path.
 |---|---|
 | a row FAILs | `findings` |
 | otherwise | `pass` |
+| at the loop's cap, the owner chose upstream: the cause is in a signed paper (the solution or a spec), which this lane does not reopen — stop with the reason (`prayog-skills/references/stop.md`) | `failed` |
+| at the loop's cap, the owner chose stop | `failed` |
 
 A row its owner knowingly accepts is `ACCEPTED`, not a pass: its owner answers one
 question in the lane's question log, then copy the row into the signed paper's
 `callouts` (`prayog-skills/references/escalation.md` § Accepting one failing row).
 An accepted row does not count as failing.
 
-At the loop's cap (contract `steps.review-plan.loop`) the way out is a
-question (kind `plan-escalation`, `prayog-skills/references/escalation.md`).
+The loop is `prayog-skills/references/escalation.md` (contract
+`steps.review-plan.loop`: its round cap, its escalation kind); its questions
+are the plan questions log's (`docs/plan/{id}-questions.md`).
 
 Write `docs/plan/{id}-review.md` to `references/plan-review-schema.md`, run
 `prayog check review-plan {id}` (the id may be left out), and end the run as `prayog-skills/references/next-step.md` § End defines. On `pass` the manifest's
@@ -74,7 +77,8 @@ is its first comment.
 | sources | a missing plan, solution or work manifest; a status git does not show; a non-signed source with no callout |
 | rows | a row P1–P6 without a verdict and a quote |
 | critical path | the critical path not named |
-| outcome | `recommend.action` other than what the rows require |
+| loop | a round without the earlier rounds' history, a finding of last round not carried, the cap passed without the owner's escalation (`lost-history`, `dropped-finding`, `unescalated-exhaustion`) |
+| outcome | `recommend.action` other than what the rows (and the owner's choice at the cap) require |
 
 ## Stamp
 
