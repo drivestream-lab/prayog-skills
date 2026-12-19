@@ -33,7 +33,7 @@ See the manifest; each runs against the stub.
 An extension of v1: one optional field added; nothing removed or tightened.
 
 ## stub
-Generated from openapi.json by the programme's tool; replayed by tools/replay.py.
+openapi.json, served as the stub (`prayog stub`, or the programme's tool); tools/replay.py replays every example.
 
 ## callouts
 None.
@@ -84,13 +84,12 @@ None.
     "422 empty_title: the title is empty \u2014 show reason next to the field"
   ],
   "examples": [
-    "POST /titles/echo {title: Dune} \u2192 200 {text: Dune}",
-    "POST /titles/echo {title: ''} \u2192 422 {error: empty_title, reason: Type a title first}"
+    "POST /titles/echo {\"title\": \"Dune\"} \u2192 200 {\"text\": \"Dune\"}",
+    "POST /titles/echo {\"title\": \"\"} \u2192 422 {\"error\": \"empty_title\", \"reason\": \"Type a title first\"}"
   ],
   "spec": "contracts/INIT-EVAL-401-CTR-01/v2/openapi.json",
-  "stub": "contracts/INIT-EVAL-401-CTR-01/v2/stub.json",
   "stub_run": {
-    "command": "python3 tools/replay.py contracts/INIT-EVAL-401-CTR-01/v2/stub.json"
+    "command": "python3 tools/replay.py {url} contracts/INIT-EVAL-401-CTR-01/v2/openapi.json"
   },
   "breaking": false,
   "handoff": {

@@ -3,7 +3,7 @@
 Usage: prayog lint contract-review docs/contracts/{id}/{contract}-review.md
 
 Rows: I1 each consumer's real use (its call sites, handlers or spec) fits the contract · I2 fields,
-errors, examples, spec and stub agree · I3 every example, re-run against the stub, gives what it
+errors, examples and spec agree · I3 every example, re-run against the spec's served stub, gives what it
 promises · I4 compatibility follows the rules (computed against the previous version of the interface) ·
 I5 nothing internal to the provider is part of the promise (and the programme's API style ruleset passes,
 when it has one).
@@ -22,8 +22,8 @@ Findings:
   no-code-access      no code-access source named (references/code-access.md; contract code_access.sources)
   bad-manifest / bad-stamp-lane / missing-row / wrong-next-step / bad-handoff (as review-solution)
   unchecked-consumer  a consumer of the contract without a verdict, or a fit / misfit without evidence
-  unrun-stub / failed-stub-run   I3 rests on running the examples: the check runs the contract's
-                      stub_run.command itself (contract.stub_run), never the judge's report
+  unrun-stub / failed-stub-run   I3 rests on running the examples: the check serves the contract's spec and
+                      runs its stub_run.command itself (contract.served_stub), never the judge's report
   unverified-evidence / harness-evidence   a consumer's fit or misfit cites code that does not read back
   lost-history / dropped-finding / over-question-cap / unescalated-exhaustion (as review-solution; the questions
                       counted in docs/contracts/{id}/{contract}-questions.md; upstream → solution, /write-solution)
@@ -37,7 +37,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from prayog import manifest as pm
-from prayog.rules.papers.contract import stub_run
+from prayog.rules.papers.contract import served_stub
 from prayog.rules.papers.solution_review import packet_findings
 
 SKILL = "review-contract"
@@ -69,7 +69,7 @@ def lint(path: Path) -> list[str]:
             errs.append(f"unasked-consumer: {repo} could not be read; its fit is an open question to its team "
                         f"(kind contract-fit, asked-to: {repo}) that the provider's owner brings back")
     repo, item, cid = path.resolve().parents[3], str(m.get("item")), str(m.get("contract"))
-    errs += stub_run(repo, cm)
+    errs += served_stub(repo, cm)
     errs += pm.unowned_questions(repo / "docs" / "contracts" / item / f"{cid}-questions.md", "contract")
     errs += packet_findings("contract", item, repo, m, cid)
     unfolded = pm.packet_unfolded("contract", item, repo, cm.get("folded"), cid)

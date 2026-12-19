@@ -273,16 +273,17 @@ def _item_ids(lock, key, spec, value, where, **_):
 
 
 def _stub_tools(lock, key, spec, value, where, **_):
-    types = list(((lock.get("manifest") or {}).get("vocab") or {}).get("contract_type") or [])
+    types = ("api", "event")   # the types whose spec is served as a stub; a library or schema is released instead
     if not isinstance(value, dict):
-        raise DeliveryError(where, "must map a contract type to the command that generates its stub",
-                            f"e.g. {where}: {{api: \"<generator> {{spec}} -o {{out}}\"}} (types: {', '.join(types)})")
+        raise DeliveryError(where, "must map a contract type to the command that serves its stub from the spec",
+                            f"e.g. {where}: {{api: \"<server> {{spec}} --port {{port}}\"}} (types: {', '.join(types)})")
     for t, cmd in value.items():
         if t not in types:
-            raise DeliveryError(f"{where}.{t}", "not a contract type", f"use one of: {', '.join(types)}")
-        if not isinstance(cmd, str) or "{out}" not in cmd:
-            raise DeliveryError(f"{where}.{t}", "must be a command that writes the stub to {out}",
-                                f"e.g. {where}: {{{t}: \"<generator> {{spec}} -o {{out}}\"}}")
+            raise DeliveryError(f"{where}.{t}", "not a contract type with a stub",
+                                f"use one of: {', '.join(types)} (a library or schema is released, not stubbed)")
+        if not isinstance(cmd, str) or "{spec}" not in cmd or "{port}" not in cmd:
+            raise DeliveryError(f"{where}.{t}", "must be a command that serves {spec} on {port}",
+                                f"e.g. {where}: {{{t}: \"<server> {{spec}} --port {{port}}\"}}")
     return dict(value)
 
 

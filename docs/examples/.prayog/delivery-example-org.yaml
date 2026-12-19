@@ -13,9 +13,10 @@ deciders:
 # programme scope: the contract's governance keys
 programme_code: EX
 verify_independent: true
-# the tool that generates each contract type's stub ({spec} in, {out} written)
+# the tool that serves an api or event contract's stub from its spec ({spec}, {port}); a type left out is
+# served by prayog's own `prayog stub`
 stub_tools:
-  api: "example-stub-gen {spec} --out {out}"
+  api: "example-stub-server {spec} --port {port}"
 agents:
   - {login: "example-agent[bot]", type: app, model: example-model}
 autonomy:

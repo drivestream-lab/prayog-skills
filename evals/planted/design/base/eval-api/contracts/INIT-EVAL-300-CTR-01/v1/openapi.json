@@ -1,12 +1,59 @@
 {
-  "examples": [
-    {
-      "request": "POST /titles/echo {title: Dune}",
-      "response": "200 {text: Dune}"
-    },
-    {
-      "request": "POST /titles/echo {title: ''}",
-      "response": "422 empty_title"
+  "openapi": "3.1.0",
+  "info": {
+    "title": "eval-titles-api",
+    "version": "1"
+  },
+  "paths": {
+    "/titles/echo": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "dune": {
+                  "value": {
+                    "title": "Dune"
+                  }
+                },
+                "empty": {
+                  "value": {
+                    "title": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "dune": {
+                    "value": {
+                      "text": "Dune"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "empty": {
+                    "value": {
+                      "error": "empty_title"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
-  ]
+  }
 }

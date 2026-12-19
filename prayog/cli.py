@@ -30,6 +30,7 @@ COMMANDS = {
     "receipt": "commands.receipt",
     "board-plan": "commands.board_plan",
     "fold": "commands.fold_acceptance",
+    "stub": "commands.stub",
     "required-checks": "commands.required_checks",
     "policy": "ci.github",
 }

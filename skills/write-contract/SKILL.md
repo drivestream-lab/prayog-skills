@@ -4,7 +4,7 @@ description: >-
   In a provider repo, write one contract version the signed solution names, so
   consumers can build against it without asking: every operation or message, a
   typed field with an example for everything they use, the errors, runnable
-  examples, and a stub every example has been run against. Compatibility is
+  examples, and the spec served as the stub every example runs against. Compatibility is
   computed from the previous version of the same interface, never chosen.
   Writes contracts/{id}-{contract}/v{version}/. One skill for a person and an
   agent.
@@ -20,7 +20,7 @@ disable-model-invocation: true
 Turn one contract of the signed solution (its CTR id, interface, consumers,
 version, compatibility) into **the promise consumers build against**: what
 they call or receive, every field typed with an example, the errors, runnable
-examples, and a stub. Write what consumers need — not how this repo builds it.
+examples, and the spec that is their stub. Write what consumers need — not how this repo builds it.
 
 ## Inputs
 
@@ -59,14 +59,15 @@ read, or no previous version to compare with. Declare every file read in
    body, and what the consumer does (show it, retry, refresh).
 6. **Examples that run.** One per operation or message and per error; each is a
    request → response (or a message) a consumer can replay.
-7. **The stub is executable.** Generate it with the programme's tool for the
-   contract's type (the delivery file's `stub_tools`, `{spec}` in, `{out}`
-   written) and commit its output unchanged: the check runs the tool and
-   refuses a stub that differs (`hand-written-stub`), or a type the programme
-   has no tool for (`undeclared-stub-tool`). Name the command that **replays
-   every example against it** (`stub_run.command`, run from the repo root). The check
-   runs that command; nobody reports a count. Consumers never write their own
-   fake of this repo.
+7. **The spec is the stub.** An api or event contract carries its OpenAPI or
+   AsyncAPI file (`spec`) with every example in it; that file is what
+   consumers build against, served by the programme's tool for the type (the
+   delivery file's `stub_tools`) or by `prayog stub`. Never write a stub by
+   hand. Name the command that **replays every example against the served
+   stub** (`stub_run.command`, with `{url}`, run from the repo root): the check
+   serves the spec, runs it, and stops the stub; nobody reports a count. A
+   library or schema contract has no stub: consumers use its release.
+   Consumers never write their own fake of this repo.
 8. **Compatibility is computed.** The check compares with the previous version
    of the same `api` (oasdiff when installed, else the fields) and refuses a
    `breaking` that disagrees. If it disagrees with the solution, that is a
@@ -113,7 +114,7 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 | sources | a missing solution; a status git does not show; a non-signed source with no callout |
 | place | a contract not at `contracts/{id}-{contract}/v{version}/` |
 | fields | a field without a type and an example (`untyped-field`) |
-| stub | no stub in the repo; a stub the programme's tool did not generate, or no tool for the type (`hand-written-stub`, `undeclared-stub-tool`); no replay command (`unrun-stub`); the command, run by the check, failing (`failed-stub-run`) |
+| stub | an api or event contract with no spec (`missing-spec`); the spec not served (`stub-not-served`); no replay command (`unrun-stub`); the replay, run by the check against the served spec, failing (`failed-stub-run`) |
 | compatibility | `breaking` disagreeing with what the previous version shows (`mislabelled-breaking`) |
 | sections | a schema section missing |
 | consumers (gate) | a consumer team without its fit question answered fits, in person (`unsigned-consumer`) |
@@ -139,6 +140,6 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 ## NON-NEGOTIABLE
 
 1. Write only `contracts/{id}-{contract}/v{version}/` and this contract's questions log.
-2. Every field a consumer uses is typed, with an example; every example runs against the stub.
+2. Every field a consumer uses is typed, with an example; every example runs against the spec, served as the stub.
 3. Compatibility is computed, never chosen; a difference from the solution is a question.
 4. Nothing internal to this repo (tables, classes) is part of the promise.

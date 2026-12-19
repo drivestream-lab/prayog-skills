@@ -104,8 +104,8 @@ Follow these steps in order. They are not advice.
    or consumes, as decided; the data this initiative adds or changes, with
    ownership, lifetime and migrations. For a contract this repo **consumes**,
    build against the **signed contract** in the provider repo:
-   `../<provider>/contracts/{id}-{contract}/v{version}/contract.md` and its stub
-   (on the provider's integration branch; the solution names the provider and
+   `../<provider>/contracts/{id}-{contract}/v{version}/contract.md` and its spec,
+   served as the stub (`prayog stub <spec>`, or the programme's tool) (on the provider's integration branch; the solution names the provider and
    version). Then, for how the provider builds it, read the provider's
    `docs/spec/{id}/spec.md` § interfaces (a clone beside this repo, or a file
    on its integration branch through the forge,
@@ -162,7 +162,7 @@ each wave in the work-manifest declares the contracts it touches, as
   one wave; `unprovided-contract`);
 - `needs`: the contract versions this repo **consumes** that the wave builds
   against (`undeclared-need`). An api or event contract is built against its
-  **published stub**, never a fake of your own; a library contract needs its
+  **published stub** (its spec, served), never a fake of your own; a library contract needs its
   release.
 
 `/plan-build` at meta reconciles these across repos into one order.

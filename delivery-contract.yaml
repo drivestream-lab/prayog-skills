@@ -1046,10 +1046,11 @@ governance:
   # public repo or a paid-plan org; otherwise the setup refuses the repo,
   # naming the fix (make it public or move the org to a paid plan).
   repo_visibility:    { scope: programme, requirement: public-repo-or-paid-plan, default: required, preflight: setup }
-  # the tool that generates each contract type's stub (vocab contract_type): a command run from the provider
-  # repo's root, with {spec} (the contract's spec file) and {out} (where to write the stub). The contract check
-  # runs it and refuses a stub that differs from its output: consumers test against a generated stub, never a
-  # hand-written fake. A type with no tool here has no stub a contract can publish.
+  # the tool that serves an api or event contract's stub from its spec (spec-first: the spec is the stub): a
+  # command run from the provider repo's root with {spec} (the contract's OpenAPI or AsyncAPI file) and {port}
+  # (where to listen). The contract check serves the spec with it and replays every example against it. A type
+  # with no tool here is served by prayog's own `prayog stub` (the spec's examples only). A library or schema
+  # contract has no stub: consumers build on the released version.
   stub_tools:         { scope: programme, shape: 'contract-type: command', default: {} }
 
 recorded_decisions:
@@ -1744,7 +1745,7 @@ bindings:
         item_id_revision: 'item_id.revision — the optional revision every kind''s format may end with (`-{rrr}`)'
         programme_code: governance programme_code, or absent
         repo_codes: '{<repo>: code} — governance repos.<name>.code of every programme repo that sets one'
-        stub_tools: '{<contract type>: command} — governance stub_tools: the tool that generates each type''s stub'
+        stub_tools: '{api|event: command} — governance stub_tools: the tool that serves each type''s stub from its spec'
     # The generated workflows. The evaluator never checks out pull-request code;
     # plain pull_request / pull_request_review triggers are never used (they run
     # workflow code the pull request controls). Reviews reach the evaluator

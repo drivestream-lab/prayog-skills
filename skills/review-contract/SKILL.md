@@ -3,7 +3,7 @@ name: review-contract
 description: >-
   Judge one contract version in a fresh context, given only the files: check it
   against each consumer's real use (its call sites, handlers or spec), have
-  the check replay every example against the stub, check fields, errors, examples, spec and stub
+  the check replay every example against the spec served as the stub, check fields, errors, examples and spec
   agree, that compatibility follows the rules, and that nothing internal is
   promised; derive the outcome. Writes docs/contracts/{id}/{contract}-review.md
   in the provider repo. One skill for a person and an agent.
@@ -43,8 +43,8 @@ Read scope; `borrowed-answer`).
 | Row | Pass when |
 |---|---|
 | I1 consumers | each consumer's **real use** — the call site, the handler, the field it reads — is served by an operation or message here with the fields it reads, and its error handling covers the errors here |
-| I2 agreement | fields, errors, examples, spec and stub say the same thing |
-| I3 executable | every example, replayed against the stub by the contract's `stub_run.command` (the check runs it), returns what it promises |
+| I2 agreement | fields, errors, examples and spec say the same thing |
+| I3 executable | every example, replayed against the spec served as the stub by the contract's `stub_run.command` (the check serves and runs it), returns what it promises |
 | I4 compatibility | against the previous version of the same interface, only optional things were added — or it is a new version the solution names; a value added to a set that is not extensible breaks |
 | I5 boundary | nothing internal to the provider (tables, classes, internal names) is part of the promise; the programme's API style ruleset passes, when it has one |
 
@@ -98,7 +98,7 @@ paths; the review is its first comment.
 | context | no `judge` record, or a sub-agent brief carrying more than the fixed one (`leaked-brief`) |
 | rows | a row I1–I5 without a verdict and a quote |
 | consumers | a consumer without a verdict, or a fit / misfit without evidence (`unchecked-consumer`); an unread one without its fit question (`unasked-consumer`) |
-| stub | the replay command missing or failing when the check runs it (`unrun-stub`, `failed-stub-run`) |
+| stub | the replay command missing, the spec not served, or the replay failing when the check runs it (`unrun-stub`, `stub-not-served`, `failed-stub-run`) |
 | evidence | a consumer's citation, a row's quote or code citation that does not read back (`unverified-evidence`, `unquoted-verdict`) |
 | outcome | `recommend.action` other than what the rows require |
 

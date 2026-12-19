@@ -1,5 +1,0 @@
-{
-  "stub_tools": {
-    "api": "python3 tools/stub_gen.py {spec} {out}"
-  }
-}

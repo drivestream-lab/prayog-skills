@@ -775,7 +775,7 @@
           "item_id_revision": "item_id.revision \u2014 the optional revision every kind's format may end with (`-{rrr}`)",
           "programme_code": "governance programme_code, or absent",
           "repo_codes": "{<repo>: code} \u2014 governance repos.<name>.code of every programme repo that sets one",
-          "stub_tools": "{<contract type>: command} \u2014 governance stub_tools: the tool that generates each type's stub"
+          "stub_tools": "{api|event: command} \u2014 governance stub_tools: the tool that serves each type's stub from its spec"
         }
       },
       "workflows": {

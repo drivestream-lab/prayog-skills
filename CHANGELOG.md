@@ -18,9 +18,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added — stub tools, the ledger's publication and release, catalogue drift, impact amendments (#218, #219)
 
-- #219: the programme declares the tool that generates each contract type's stub (delivery file `stub_tools`,
-  `{spec}` in, `{out}` written; policy.json `stub_tools`). The contract check runs it and refuses a stub that
-  differs (`hand-written-stub`) or a type with no tool (`undeclared-stub-tool`).
+- #219, spec-first (as Specmatic, Microcks and Prism do it): the spec is the stub. An api or event contract names
+  its OpenAPI or AsyncAPI file (`missing-spec`); there is no stub file. The contract check serves the spec with the
+  programme's tool for the type (delivery file `stub_tools`, `{spec}` and `{port}`; policy.json `stub_tools`) or
+  with prayog's own `prayog stub` (stdlib: the spec's examples; a gap answers 501), replays every example against
+  it (`stub_run.command` with `{url}`) and stops it (`stub-not-served`, `failed-stub-run`). A library or schema
+  contract has no stub: consumers build on its release. `missing-stub` is gone.
 - #219: the ledger records `published: {repo, commit}` on a claim once its contract gate is signed. The plan lane
   writes it from the gate's receipt (the signer never commits), and the plan gate refuses a covered provider's
   unpublished contract (`unpublished-contract`). The closure gate has a script: the item's claims move to
