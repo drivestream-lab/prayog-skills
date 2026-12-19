@@ -70,3 +70,25 @@ class AskingIsCitedNotCopied(unittest.TestCase):
         names = set(self.p.own_skill_texts())
         self.assertTrue({"correct-course", "setup-required-checks", "review-learnings", "open-pr"} <= names, names)
         self.assertFalse(any(n in names for n in ("strategy-red-team", "two-axis-review")))
+
+
+class RunEndIsCited(unittest.TestCase):
+    """#247 U2/U3: every skill ends its run as next-step.md § End defines, and never restates it."""
+
+    def errors(self, text: str) -> list[str]:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        errs: list[str] = []
+        prove_skills.prove_end_cites_next_step("x", text, errs)
+        return errs
+
+    def test_the_citation_passes(self) -> None:
+        self.assertEqual(self.errors("## End of run\n\nFollow `prayog-skills/references/next-step.md` § End.\n"), [])
+
+    def test_a_skill_without_it_is_refused(self) -> None:
+        self.assertTrue(any("does not end its run" in e for e in self.errors("## Stamp\n")))
+
+    def test_a_paraphrase_is_refused(self) -> None:
+        errs = self.errors("Follow `next-step.md` § End: one line saying what this run produced, then the next "
+                           "steps, verbatim. Never improvise the next step.")
+        self.assertEqual(sum("restates next-step.md" in e for e in errs), 2, errs)

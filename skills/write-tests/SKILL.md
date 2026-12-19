@@ -78,10 +78,7 @@ file read in the manifest `read` list.
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `prayog check`
-printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
-improvise the next step.
+Follow `prayog-skills/references/next-step.md` § End.
 
 ## Manifest
 
@@ -119,7 +116,7 @@ Write these fields on `test-cases.md`. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | write-tests |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | initiative (or the recorded kind) |
 | repo | `owner/name` of this service repo |
 | role | quality-engineer |

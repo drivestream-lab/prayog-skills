@@ -67,9 +67,7 @@ question (kind `wave-escalation`, `prayog-skills/references/escalation.md`).
 
 Write `docs/spec/{id}/closeout/reviews/W{wave}.md` to
 `references/wave-review-schema.md`, run `prayog check review-wave {id} --wave <n>`
-(the ids may be left out on the closeout's branch), and end with one line
-saying what this run produced, then what it printed, verbatim
-(`prayog-skills/references/next-step.md` § End). Post the review on the
+(the ids may be left out on the closeout's branch), and end the run as `prayog-skills/references/next-step.md` § End defines. Post the review on the
 closeout pull request as a comment.
 
 ## Checks
@@ -87,7 +85,7 @@ closeout pull request as a comment.
 |---|---|
 | contract-version | 3 |
 | skill | review-wave |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of this repo |
 | role | the lane's role from the contract (`lanes.integrate.personas`) |

@@ -307,6 +307,23 @@ def prove_asks_cite_asking(name: str, text: str, errors: list[str]) -> None:
                  f"only the skill's own log, kinds and fields", errors)
 
 
+END = re.compile(r"next-step\.md`?\s*§\s*End\b")
+# next-step.md § End's own wording: a skill cites the section, never paraphrases it (the paraphrases dropped
+# the NOT CHECKED HERE lines and the no-forge-block rule)
+END_COPY = ("Never improvise the next step", "(the lines from `Next for", "one line saying what this run")
+
+
+def prove_end_cites_next_step(name: str, text: str, errors: list[str]) -> None:
+    """#247 U2/U3: every skill on the workflow's side (forge skills end with their own one line) ends its run as
+    next-step.md § End defines, and never restates it."""
+    flat = " ".join(text.split())
+    if not END.search(flat):
+        fail(f"{name}: does not end its run by citing `next-step.md` § End", errors)
+    for phrase in END_COPY:
+        if phrase.lower() in flat.lower():
+            fail(f"{name}: restates next-step.md § End ({phrase!r}); cite it", errors)
+
+
 def own_skill_texts() -> dict[str, str]:
     """Every skill this repo writes (vendored community skills keep their upstream text)."""
     return {p.parent.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "skills").rglob("SKILL.md"))
@@ -673,7 +690,7 @@ def prove_close_wave(text: str, errors: list[str]) -> None:
          "wave/accepted", "/sign-gate wave {id}", "never follows task rules", "on the task branch",
          "before the task pull request opens", "coded", "reviewed", "verified", "actor-type", "untraced-req",
          "unverified-task", "open-escalation", "prayog receipt spec {id}", "records.stop", "mentioning",
-         "Fix-and-resume", "hold", "| act | close |", "| skill-version | 3.0.0-rc.9.1 |"],
+         "Fix-and-resume", "hold", "| act | close |", "| skill-version | 3.0.0-rc."],
         errors,
         label="node shape",
     )
@@ -842,6 +859,8 @@ def main() -> int:
         prove_asks_cite_the_module(skill_name, skill_text, errors)
         prove_asks_cite_asking(skill_name, skill_text, errors)
         prove_one_question_path(skill_name, skill_text, errors)
+        if not (ROOT / "skills" / "forge" / skill_name).is_dir():
+            prove_end_cites_next_step(skill_name, skill_text, errors)
     for ref in sorted((ROOT / "references").glob("*.md")):
         prove_one_question_path(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
     prove_separation(errors)

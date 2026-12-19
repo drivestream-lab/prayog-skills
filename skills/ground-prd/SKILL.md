@@ -211,10 +211,7 @@ evidence off-tree).
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `prayog check`
-printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
-improvise the next step.
+Follow `prayog-skills/references/next-step.md` § End.
 
 ## Manifest
 

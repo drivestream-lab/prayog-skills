@@ -203,10 +203,7 @@ what the files decide.
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run built, then the next steps `prayog check` printed
-after `PASS` (the lines from `Next for …`), **verbatim**. Never improvise the
-next step.
+Follow `prayog-skills/references/next-step.md` § End.
 
 ## Stamp
 

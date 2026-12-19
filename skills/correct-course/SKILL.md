@@ -45,8 +45,9 @@ Every question this skill puts to the person is asked as
 3. Raise the question of the row's kind (§ Body: scenario, options,
    recommendation), recorded in the log of the lane that reopens; it
    mentions the owner's team.
-4. Stop. End with the next steps (`prayog frontier`): the item now shows the question
-   as blocking, and who answers it.
+4. Stop, and end the run as `prayog-skills/references/next-step.md` § End
+   defines, its next steps from `prayog frontier`: the item now shows the
+   question as blocking, and who answers it.
 
 ## Stamp
 

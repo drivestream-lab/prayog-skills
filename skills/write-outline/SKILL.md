@@ -78,10 +78,7 @@ Every question is asked as `prayog-skills/references/question-message.md`
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `prayog check`
-printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
-improvise the next step, and never print a handoff or forge block in chat.
+Follow `prayog-skills/references/next-step.md` § End.
 
 ## Inputs
 

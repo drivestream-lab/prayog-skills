@@ -75,8 +75,7 @@ kind; the questions counted are this contract's questions log's).
 Write `docs/contracts/{id}/{contract}-review.md` to
 `references/contract-review-schema.md`, run `prayog check review-contract {id}
 --contract <CTR-nn> --version <n>` (the ids may be left out on the contract's
-branch), and end with one line saying what this run produced, then what it
-printed, verbatim (`prayog-skills/references/next-step.md` § End). On `pass`
+branch), and end the run as `prayog-skills/references/next-step.md` § End defines. On `pass`
 the manifest's `handoff.forge` carries the pull request's title, body and
 paths; the review is its first comment.
 

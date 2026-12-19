@@ -76,8 +76,7 @@ When another spec is signed later, the plan is written again to cover it.
 | a question is unanswered | `needs-input` |
 | otherwise | `pass` |
 
-End with one line saying what this run produced, then what `prayog check
-plan-build` printed, verbatim (`prayog-skills/references/next-step.md` § End).
+End the run as `prayog-skills/references/next-step.md` § End defines.
 
 ## Checks
 

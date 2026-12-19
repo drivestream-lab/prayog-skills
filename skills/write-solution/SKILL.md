@@ -89,9 +89,7 @@ Record each in `sources` and anything not as it should be in `callouts`
 | a question is unanswered | `needs-input` |
 | otherwise | `pass` |
 
-End with one line saying what this run produced, then what `prayog check
-write-solution` printed, verbatim (`prayog-skills/references/next-step.md` §
-End).
+End the run as `prayog-skills/references/next-step.md` § End defines.
 
 ## Checks
 

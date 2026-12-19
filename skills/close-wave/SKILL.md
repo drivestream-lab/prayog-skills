@@ -187,10 +187,7 @@ re-reads the state, sets the stop record's `status: resolved` and continues.
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `prayog check`
-printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
-improvise the next step.
+Follow `prayog-skills/references/next-step.md` § End.
 
 ## Stamp
 
@@ -200,7 +197,7 @@ Write these fields on the closeout. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | close-wave |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind (initiative, bug, …) |
 | repo | `owner/name` of this service repo |
 | role | tech-lead |

@@ -89,9 +89,7 @@ read, or no previous version to compare with.
 | a question is unanswered | `needs-input` |
 | otherwise | `pass` |
 
-End with one line saying what this run produced, then what `prayog check
-write-contract` printed, verbatim (`prayog-skills/references/next-step.md` §
-End).
+End the run as `prayog-skills/references/next-step.md` § End defines.
 
 ## Checks
 

@@ -98,9 +98,7 @@ requirement and prove nothing.
 | a maybe's question is unanswered | `needs-input` |
 | otherwise | `pass` |
 
-The output is `references/impact-schema.md`. End with one line saying what
-this run produced, then what `prayog check map-impact` printed, verbatim
-(`prayog-skills/references/next-step.md` § End).
+The output is `references/impact-schema.md`. End the run as `prayog-skills/references/next-step.md` § End defines.
 
 ## Checks
 

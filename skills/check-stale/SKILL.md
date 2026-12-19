@@ -38,6 +38,10 @@ open — never a notice only another tool shows.
 
 This skill does **not** merge and does **not** rewrite attestations.
 
+## End of run
+
+Follow `prayog-skills/references/next-step.md` § End.
+
 ## Stamp
 
 Write these fields on the report. `skill` is this skill.
@@ -47,7 +51,7 @@ Write these fields on the report. `skill` is this skill.
 |---|---|
 | contract-version | 3 |
 | skill | check-stale |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | initiative (or the recorded kind) |
 | repo | the repository being checked |
 | role | the gate's decider (`intent-decider` at prd; `design-decider`

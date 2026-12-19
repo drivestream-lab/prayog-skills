@@ -109,6 +109,10 @@ Follow these steps in order.
 4. Never write in the skills repo or the setup's.
 5. Same skill for a person and an agent.
 
+## End of run
+
+Follow `prayog-skills/references/next-step.md` § End.
+
 ## Stamp
 
 Write these fields as a comment block at the top of the workflow file.

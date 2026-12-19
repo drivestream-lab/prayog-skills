@@ -63,9 +63,7 @@ At the loop's cap (contract `steps.review-plan.loop`) the way out is a
 question (kind `plan-escalation`, `prayog-skills/references/escalation.md`).
 
 Write `docs/plan/{id}-review.md` to `references/plan-review-schema.md`, run
-`prayog check review-plan {id}` (the id may be left out), and end with one line
-saying what this run produced, then what it printed, verbatim
-(`prayog-skills/references/next-step.md` § End). On `pass` the manifest's
+`prayog check review-plan {id}` (the id may be left out), and end the run as `prayog-skills/references/next-step.md` § End defines. On `pass` the manifest's
 `handoff.forge` carries the pull request's title, body and paths; the review
 is its first comment.
 
@@ -84,7 +82,7 @@ is its first comment.
 |---|---|
 | contract-version | 3 |
 | skill | review-plan |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of the meta repo |
 | role | the lane's role from the contract (`lanes.plan.personas`) |

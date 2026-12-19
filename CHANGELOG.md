@@ -7,6 +7,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — every run ends by citing next-step.md § End (#247 U2, U3)
+
+- The End of run sections (12) and the rc.9 skills' ending sentences (8) are one line citing
+  references/next-step.md § End, plus only what is the skill's own (resolve-decisions' resolved counts,
+  review-change's check). The paraphrases had dropped the `NOT CHECKED HERE` lines and the no-forge-block rule.
+- sign-gate, setup-required-checks, check-stale, triage-item, review-learnings gain an End of run;
+  correct-course cites it.
+- prove_skills: every skill outside forge/ cites § End and never restates it.
+
 ### Changed — asking cited, not copied (#247 U1, U4)
 
 - The asking turn is defined once, in references/question-message.md § Asking. Twelve skills (write-outline,

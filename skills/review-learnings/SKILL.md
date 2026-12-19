@@ -31,13 +31,17 @@ bumps skill-version.
 
 A summary on the pull-request or chat. Not a new report on the integration branch.
 
+## End of run
+
+Follow `prayog-skills/references/next-step.md` § End.
+
 ## Stamp
 
 | Field | Value |
 |---|---|
 | contract-version | 3 |
 | skill | review-learnings |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | chore |
 | repo | the repo that holds the LEARN files |
 | role | platform-engineer |

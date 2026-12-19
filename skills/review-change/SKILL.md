@@ -188,10 +188,7 @@ transcripts, or the builder's reasoning (`borrowed-answer`).
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md` § End: one line saying what this
-run produced, then what `prayog check review-change {id} --task {task}` printed,
-verbatim — its next steps says what the task gate level needs on `pass`, and
-sends the task back on `findings`.
+Follow `prayog-skills/references/next-step.md` § End. The check is `prayog check review-change {id} --task {task}`: on `pass` its next steps say what the task gate level needs; on `findings` it sends the task back.
 
 ## NON-NEGOTIABLE
 

@@ -139,6 +139,10 @@ body (with the marker) and the stamp comment are what `/ground-prd`
 snapshots, so state the problem, the expected behaviour and how to see it in
 the issue body.
 
+## End of run
+
+Follow `prayog-skills/references/next-step.md` § End.
+
 ## Stamp
 
 Write these fields on the triage record (finding for spike, otherwise the

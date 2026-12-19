@@ -245,6 +245,10 @@ repair restores the receipt; it never edits history.
 A repair is a full sign. The same decider rules, independence and autonomy
 apply, and an author of the edit that broke the receipt does not sign its repair.
 
+## End of run
+
+Follow `prayog-skills/references/next-step.md` § End.
+
 ## Stamp
 
 Write these fields inside the attestation `stamp`. `skill` is this skill.

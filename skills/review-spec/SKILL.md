@@ -112,13 +112,7 @@ session that wrote this spec — or the skills repo's `tests/`
 
 ## End of run
 
-Follow `prayog-skills/references/next-step.md`: **one line** (never a
-paragraph) saying what this run produced, then the next steps `prayog check`
-printed after `PASS` (the lines from `Next for …`), **verbatim**. Never
-improvise the next step.
-
-Never print a handoff or forge block in chat: at a pass the baton is in the
-manifest (§ Forge baton).
+Follow `prayog-skills/references/next-step.md` § End.
 
 ## Manifest
 

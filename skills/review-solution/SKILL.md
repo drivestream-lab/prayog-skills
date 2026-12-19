@@ -77,9 +77,7 @@ The loop is `prayog-skills/references/escalation.md` (contract
 kind; the questions counted are the solution questions log's).
 
 Write `docs/solution/{id}-review.md` to `references/solution-review-schema.md`,
-run `prayog check review-solution {id}` (the id may be left out), and end with one
-line saying what this run produced, then what it printed, verbatim
-(`prayog-skills/references/next-step.md` § End). On `pass` the manifest's
+run `prayog check review-solution {id}` (the id may be left out), and end the run as `prayog-skills/references/next-step.md` § End defines. On `pass` the manifest's
 `handoff.forge` carries the pull request's title, body and branch; the review
 is its first comment.
 
