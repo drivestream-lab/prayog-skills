@@ -34,7 +34,8 @@ examples, and a stub. Write what consumers need — not how this repo builds it.
 
 Record each in `sources` and what was not as it should be in `callouts`
 (`prayog-skills/references/sources.md`): a consumer whose code could not be
-read, or no previous version to compare with.
+read, or no previous version to compare with. Declare every file read in
+`read` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`).
 
 ## Sequence
 
@@ -71,7 +72,10 @@ read, or no previous version to compare with.
 9. **Questions.** A choice the solution does not settle (an error shape, where
    identity comes from, a field's meaning) is a question (kind
    `contract-scope`, `prayog-skills/references/question-message.md`), asked in the Ask step and
-   recorded in `docs/contracts/{id}/{contract}-questions.md`.
+   recorded in `docs/contracts/{id}/{contract}-questions.md`. The lane has more
+   than one persona, so each names its kind — a contract-lane decision kind, whose owner
+   (`decision_kinds`) answers it — and its raiser, one of the lane's personas
+   (`lanes.contract.personas`; `unowned-question`).
 10. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
 11. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to

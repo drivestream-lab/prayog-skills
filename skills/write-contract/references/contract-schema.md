@@ -29,6 +29,7 @@ the contract outlives its item.
     {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
+  "read": ["docs/prd/INIT-XXX-001.md", "../<repo>/<path>"],
   "code_access": ["workspace"],
   "fields": [
     {"name": "<operation>.<entity>_id", "type": "string", "required": true, "example": "<id>", "constraint": "<pattern>"},
@@ -48,6 +49,7 @@ the contract outlives its item.
 
 | Key | Rule |
 |---|---|
+| `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the solution is mandatory; the PRD optional |
 | `api`, `version`, `consumers`, `breaking` | as the signed solution's envelope for this CTR; a difference is a question, not an edit |

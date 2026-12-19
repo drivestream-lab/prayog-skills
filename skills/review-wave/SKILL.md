@@ -22,8 +22,9 @@ promises (a time limit never measured, a limit never exercised), a contract
 that holds against the stub but not against the real code. Check the records
 — the closeout, the task records, the test cases, the change reviews.
 
-Run **in a new chat or a sub-agent given only the files**: the author's
-reasoning must not reach the judge.
+Run **in another context than the author's**, as
+`prayog-skills/references/judge-context.md` defines (its invocation
+`/review-wave {id} --wave <n>`), and record `judge` in the manifest (`leaked-brief`).
 
 ## Inputs
 
@@ -81,6 +82,7 @@ closeout pull request as a comment.
 | Check (`prayog lint wave-review`, `prayog check`) | Refuses |
 |---|---|
 | sources | a missing closeout or test cases; a status git does not show; a non-signed source with no callout |
+| context | no `judge` record, or a sub-agent brief carrying more than the fixed one (`leaked-brief`) |
 | rows | a row W1–W5 without a verdict and a quote |
 | claims | a claimed requirement not judged, or "evidenced" with no evidence (`unjudged-claim`) |
 | loop | a round without the earlier rounds' history, a finding of last round not carried, the cap passed without the owner's escalation (`lost-history`, `dropped-finding`, `unescalated-exhaustion`) |

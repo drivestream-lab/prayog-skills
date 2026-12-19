@@ -16,6 +16,7 @@ Manifest (```json under ## manifest):
    recommend: {action: pass | findings | failed}, handoff: {stage: review-plan, outcome, forge?}}
 
 Findings:
+  leaked-brief        no judge {mode: new-chat | sub-agent}, or a sub-agent brief carrying more than the fixed one
   bad-manifest / bad-stamp-lane / missing-row / wrong-next-step / bad-handoff (as the other judges)
   no-critical-path   the critical path is not named (P4 rests on it)
   lost-history / dropped-finding / unescalated-exhaustion   the loop (references/escalation.md; its questions in
@@ -49,5 +50,6 @@ def lint(path: Path) -> list[str]:
     lerrs, want = pm.judge_loop(m, SKILL, want, plans / f"{item}-questions.md",
                                 [r for r, v in verdicts.items() if v == "FAIL"], "failed", plans / f"{item}.md")
     errs += lerrs
+    errs += pm.judge_context(m, SKILL, item)
     errs += pm.judge_close(m, ROWS, SKILL, want)
     return errs

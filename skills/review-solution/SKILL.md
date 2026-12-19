@@ -21,8 +21,9 @@ them. A wrong **out** is the costliest miss in a programme of many repos; a
 compatible-looking change that breaks a consumer is the next. Challenge both,
 with evidence.
 
-Run **in a new chat or a sub-agent given only the files**: the author's
-reasoning must not reach the judge.
+Run **in another context than the author's**, as
+`prayog-skills/references/judge-context.md` defines (its invocation
+`/review-solution {id}`), and record `judge` in the manifest (`leaked-brief`).
 
 ## Inputs
 
@@ -35,6 +36,8 @@ reasoning must not reach the judge.
 
 Record each in `sources`, anything not as it should be in `callouts`
 (`prayog-skills/references/sources.md`).
+Declare every file read in `read` (`prayog-skills/references/code-access.md` §
+Read scope; `borrowed-answer`).
 
 ## Rows
 
@@ -76,7 +79,10 @@ An accepted row does not count as failing.
 
 The loop is `prayog-skills/references/escalation.md` (contract
 `steps.review-solution.loop`: its round and question caps, its escalation
-kind; the questions counted are the solution questions log's).
+kind; the questions counted are the solution questions log's). Its questions
+(an accepted row, the escalation) are asked as
+`prayog-skills/references/question-message.md` § Asking defines and recorded
+with `python3 prayog-skills/bin/prayog ask record docs/solution/{id}-questions.md`.
 
 Write `docs/solution/{id}-review.md` to `references/solution-review-schema.md`,
 run `prayog check review-solution {id}` (the id may be left out), and end the run as `prayog-skills/references/next-step.md` § End defines. On `pass` the manifest's
@@ -88,6 +94,7 @@ is its first comment.
 | Check (`prayog lint solution-review`, `prayog check`) | Refuses |
 |---|---|
 | sources | a missing PRD, impact map or solution; a status git does not show; a non-signed source with no callout |
+| context | no `judge` record, or a sub-agent brief carrying more than the fixed one (`leaked-brief`) |
 | rows | a row D1–D8 without a verdict and a quote |
 | outs | an out of the impact map not challenged; an agreement without searches, or one a search contradicts; a disagreement without code (`out-contradicted`) |
 | evidence | a quote that is not in a source paper, a citation that does not read back (`unquoted-verdict`, `unverified-evidence`) |

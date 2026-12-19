@@ -20,8 +20,9 @@ switches a feature on before its provider is live, a library needed before it
 is released, a repo waiting on a dependency it does not have, a wave nobody can
 test on its own. The checks catch the mechanical ones; judge the rest.
 
-Run **in a new chat or a sub-agent given only the files**: the author's
-reasoning must not reach the judge.
+Run **in another context than the author's**, as
+`prayog-skills/references/judge-context.md` defines (its invocation
+`/review-plan {id}`), and record `judge` in the manifest (`leaked-brief`).
 
 ## Inputs
 
@@ -62,8 +63,10 @@ question in the lane's question log, then copy the row into the signed paper's
 An accepted row does not count as failing.
 
 The loop is `prayog-skills/references/escalation.md` (contract
-`steps.review-plan.loop`: its round cap, its escalation kind); its questions
-are the plan questions log's (`docs/plan/{id}-questions.md`).
+`steps.review-plan.loop`: its round cap, its escalation kind). Its questions
+(an accepted row, the escalation) are asked as
+`prayog-skills/references/question-message.md` § Asking defines and recorded
+with `python3 prayog-skills/bin/prayog ask record docs/plan/{id}-questions.md`.
 
 Write `docs/plan/{id}-review.md` to `references/plan-review-schema.md`, run
 `prayog check review-plan {id}` (the id may be left out), and end the run as `prayog-skills/references/next-step.md` § End defines. On `pass` the manifest's
@@ -75,6 +78,7 @@ is its first comment.
 | Check (`prayog lint plan-review`, `prayog check`) | Refuses |
 |---|---|
 | sources | a missing plan, solution or work manifest; a status git does not show; a non-signed source with no callout |
+| context | no `judge` record, or a sub-agent brief carrying more than the fixed one (`leaked-brief`) |
 | rows | a row P1–P6 without a verdict and a quote |
 | critical path | the critical path not named |
 | loop | a round without the earlier rounds' history, a finding of last round not carried, the cap passed without the owner's escalation (`lost-history`, `dropped-finding`, `unescalated-exhaustion`) |

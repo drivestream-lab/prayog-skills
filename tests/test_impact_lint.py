@@ -46,7 +46,7 @@ class ImpactLint(unittest.TestCase):
     def write(self, rows, questions=True, sources=("workspace",)):
         d = self.meta / "docs" / "impact"
         d.mkdir(parents=True, exist_ok=True)
-        m = {"item": ID, "code_access": list(sources), "repos": rows,
+        m = {"item": ID, "code_access": list(sources), "read": [], "repos": rows,
              "handoff": {"stage": "map-impact", "outcome": "pass"}}
         (d / f"{ID}.md").write_text(STAMP + "# Impact\n\n## manifest\n\n```json\n" + json.dumps(m) + "\n```\n")
         if questions:

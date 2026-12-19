@@ -19,6 +19,8 @@ Manifest (```json under ## manifest):
    handoff: {stage: write-contract, outcome: pass | needs-input, next}}
 
 Findings:
+  unowned-question       a question in the contract's log without a contract-lane kind or a lane persona as raiser
+  borrowed-answer     a declared read outside the read scope (another item's papers, the harness, transcripts)
   no-code-access      no code-access source named (references/code-access.md; contract code_access.sources)
   bad-manifest           missing / invalid manifest or vocabulary
   bad-stamp-lane         the stamp does not name write-contract and its lane
@@ -152,6 +154,7 @@ def lint(path: Path) -> list[str]:
             errs.append(f"untyped-field: every field is {{name, type, required, example}} — consumers build "
                         f"against types and examples: {f}")
     errs += stub_run(repo, m)
+    errs += pm.unowned_questions(repo / "docs" / "contracts" / str(m["item"]) / f"{m['contract']}-questions.md", "contract")
     secs = pm.sections(text)
     for s in SECTIONS:
         if s not in secs:
@@ -161,5 +164,6 @@ def lint(path: Path) -> list[str]:
         errs.append(f"mislabelled-breaking: declared breaking={str(m['breaking']).lower()}, but {how} — breaking "
                     f"is computed from the previous version, not chosen")
     errs += pm.code_access_problems(m)
+    errs += pm.design_reads(m, str(m.get("item")), SKILL)
     errs += pm.check_handoff(m, SKILL, (m.get("handoff") or {}).get("outcome"))
     return errs

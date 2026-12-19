@@ -44,16 +44,10 @@ a missing mandatory upstream stops the run.
 
 Follow these steps in order. They are not advice.
 
-1. **Fresh context, not the author.** A judge that drafted the work grades
-   its memory, not the files. If this chat wrote the spec or the test cases,
-   launch the judge as a **sub-agent** when the runtime can, with exactly this
-   brief and nothing else — no summary, no reasons, no view of the package:
-   `Run /review-spec {id} in the repo at <path>. Read only the files your
-   read scope allows; you have no other context.` (`<path>` is the repo's
-   absolute path, so a sub-agent that does not start in the repo finds it;
-   it is the brief's only variable part.) Otherwise end with `Next: /review-spec {id} — in a
-   new chat`. Record `judge {mode: new-chat | sub-agent, brief}` in the
-   manifest (`leaked-brief`).
+1. **Fresh context, not the author.** If this chat wrote the spec or the
+   test cases, the judge runs as `prayog-skills/references/judge-context.md`
+   defines (a sub-agent, or a new chat), its invocation `/review-spec {id}`;
+   record `judge` in the manifest (`leaked-brief`).
 2. **Gate.** `prayog lint spec` on `docs/spec/{id}/spec.md` and `prayog lint tests`
    on `docs/spec/{id}/test-cases.md` must pass; otherwise the outcome is
    `findings` with the lint findings as reasons — do not score rows.

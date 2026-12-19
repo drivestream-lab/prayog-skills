@@ -29,7 +29,9 @@ repos and the links that carry the change.
 | the code of every service repo | yes — one code-access source at least | `prayog-skills/references/code-access.md` |
 
 Record each upstream in `sources` and anything not as it should be in
-`callouts` (`prayog-skills/references/sources.md`). A PRD not yet signed, or
+`callouts` (`prayog-skills/references/sources.md`).
+Declare every file read in `read` (`prayog-skills/references/code-access.md` §
+Read scope; `borrowed-answer`). A PRD not yet signed, or
 one that changed after you read it, is a callout, not a stop.
 
 ## Code access (check first)

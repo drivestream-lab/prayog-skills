@@ -32,6 +32,7 @@ fields belong in the contracts and the repos' specs.
     {"artifact": "ledger", "repo": "<meta-repo>", "path": "docs/contracts/ledger.yaml", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
+  "read": ["docs/prd/INIT-XXX-001.md", "../<repo>/<path>"],
   "code_access": ["workspace"],
   "contracts": [
     {"id": "CTR-02", "api": "<provider-repo>-api", "type": "api", "provider": "<provider-repo>", "consumers": ["<consumer-repo>"],
@@ -55,6 +56,7 @@ fields belong in the contracts and the repos' specs.
 
 | Key | Rule |
 |---|---|
+| `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the PRD and the impact map are mandatory, the ledger optional |
 | `contracts[].id` | a CTR the signed PRD defines; a contract the PRD does not name carries `q` (a `scope` question to the PRD) until the PRD adds it |

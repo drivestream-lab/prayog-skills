@@ -12,6 +12,7 @@ Manifest (```json under ## manifest):
    handoff: {stage: write-solution, outcome: pass | needs-input, next}}
 
 Findings:
+  borrowed-answer     a declared read outside the read scope (another item's papers, the harness, transcripts)
   no-code-access      no code-access source named (references/code-access.md; contract code_access.sources)
   bad-manifest        missing / invalid manifest, contract envelope or vocabulary
   bad-stamp-lane      the stamp does not name write-solution and its lane
@@ -131,5 +132,6 @@ def lint(path: Path) -> list[str]:
         errs.append(f"oversized-solution: {size} lines outside the manifest (limit {MAX_LINES}) — keep tables, "
                     f"classes and payload fields in the repo specs")
     errs += pm.code_access_problems(m)
+    errs += pm.design_reads(m, item, SKILL)
     errs += pm.check_handoff(m, SKILL, (m.get("handoff") or {}).get("outcome"))
     return errs

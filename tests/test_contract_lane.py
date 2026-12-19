@@ -13,7 +13,7 @@ from prayog.rules.papers import contract_review as contract_review_lint
 ID = "INIT-TST-001"
 from test_solution_lane import ENTRY, PACKET  # noqa: E402
 from support import git  # noqa: E402
-QLOG = "## Q1 which store?\n\n- raiser: tech-lead\n- blocks: true\n- answer: {answer}\n"
+QLOG = "## Q1 which store?\n\n- raiser: tech-lead\n- kind: contract-scope\n- blocks: true\n- answer: {answer}\n"
 
 
 SECTIONS = ("summary", "operations", "fields", "errors", "examples", "compatibility", "stub", "callouts")
@@ -57,8 +57,9 @@ class Lane(unittest.TestCase):
         rev.mkdir(parents=True)
         rows = [{"id": f"I{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 6)]
         (rev / "CTR-01-review.md").write_text(doc("review-contract", "judge", "contract", {
-            "item": ID, "contract": "CTR-01", "version": 2, "code_access": ["workspace"],
-            "sources": [{"artifact": "contract", "path": f"contracts/{ID}-CTR-01/v2/contract.md"}], "round": 1, "rows": rows, "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "x", "rows": ["I1"]}]},
+            "item": ID, "contract": "CTR-01", "version": 2, "code_access": ["workspace"], "read": [],
+            "sources": [{"artifact": "contract", "path": f"contracts/{ID}-CTR-01/v2/contract.md"}],
+            "judge": {"mode": "new-chat"}, "round": 1, "rows": rows, "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "x", "rows": ["I1"]}]},
             "consumers": [{"repo": "tst-web", "verdict": "fits", "note": "x",
                            "evidence": {"at": f"tst-web@{self.web_sha}", "path": "src/a.ts", "line": 1,
                                         "quote": "fetch('/bought')"}}],
@@ -77,7 +78,7 @@ class Lane(unittest.TestCase):
             (d / "stub.json").write_text("{}")
         (d / "contract.md").write_text(doc("write-contract", "author", "contract", {
             "item": ID, "contract": "CTR-01", "api": "tst-items-api", "version": v, "type": "api", "provider": "tst-api",
-            "code_access": ["workspace"],
+            "code_access": ["workspace"], "read": [],
             "consumers": list(consumers), "fields": fields, "errors": [], "examples": [],
             "stub": f"contracts/{ID}-CTR-01/v{v}/stub.json" if stub else None, "spec": None, "breaking": breaking,
             "handoff": {"stage": "write-contract", "outcome": "pass"}},
@@ -92,7 +93,7 @@ class Lane(unittest.TestCase):
         review = self.api / "docs" / "contracts" / ID / "CTR-01-review.md"
         contract = self.api / f"contracts/{ID}-CTR-01/v2/contract.md"
         for p, lint in ((contract, contract_lint.lint), (review, contract_review_lint.lint)):
-            p.write_text(p.read_text().replace('"code_access": ["workspace"], ', ""))
+            p.write_text(p.read_text().replace('"code_access": ["workspace"], "read": [], ', ""))
             self.assertIn("no-code-access", self.codes(lint(p)), p.name)
 
     def test_the_stub_is_run_by_the_check_not_reported(self):
@@ -110,6 +111,17 @@ class Lane(unittest.TestCase):
             self.assertEqual(self.codes(contract_lint.lint(p)), want, cmd)
             self.assertEqual([c for c in self.codes(contract_review_lint.lint(review)) if c.endswith("stub-run")],
                              want, cmd)
+
+    def test_each_contract_question_names_its_owner(self):
+        """#246 D17: the contract lane has two personas; a question names its kind (the owner) and a lane raiser."""
+        log = self.api / "docs" / "contracts" / ID / "CTR-01-questions.md"
+        p = self.api / f"contracts/{ID}-CTR-01/v2/contract.md"
+        log.write_text(QLOG.format(answer="A").replace("- kind: contract-scope\n", ""))
+        self.assertIn("unowned-question", self.codes(contract_lint.lint(p)))
+        log.write_text(QLOG.format(answer="A").replace("raiser: tech-lead", "raiser: product-manager"))
+        self.assertIn("unowned-question", self.codes(contract_lint.lint(p)))
+        log.write_text(QLOG.format(answer="A").replace("raiser: tech-lead", "raiser: quality-engineer"))
+        self.assertNotIn("unowned-question", self.codes(contract_lint.lint(p)))
 
     def test_a_consumers_fit_is_read_back(self):
         review = self.api / "docs" / "contracts" / ID / "CTR-01-review.md"

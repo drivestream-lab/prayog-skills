@@ -10,7 +10,8 @@ __all__ = [
     'PACKET_REF', 'PACKET_HEAD', 'REVIEW_FROM', 'packet_artifacts', 'node_packet', 'packet_header',
     'packet_cycle', 'packet_current', 'packet_status', 'chosen_option', 'packet_changed', 'lane_answers',
     'owner_answers_owed', 'lane_packet', 'owner_unresolved', 'packet_owed', 'packet_unfolded', 'packet_problems', 'acceptance_problems', 'judge_rows', 'reason_problems',
-    'judge_close', 'carried_unsettled', 'chosen_close', 'source_files',
+    'judge_close', 'carried_unsettled', 'chosen_close', 'source_files', 'JUDGE_BRIEF', 'brief_ok',
+    'judge_context',
 ]
 
 
@@ -197,6 +198,34 @@ def acceptance_problems(accepted: list[dict], paper: Path | None, stage: str, an
                         f"callouts as {{source: {stage}, ref: {rid}, what, effect, accepted_by}} — the review is dropped "
                         f"at the gate, the paper is not")
     return errs
+
+
+# a judge launched from the author's chat gets exactly this and nothing more: the author's context must not reach it
+JUDGE_BRIEF = "Run /{skill} {args}{at}. Read only the files your read scope allows; you have no other context."
+JUDGE_AT = " in the repo at <path>"  # the one variable part: where the repo is (a judge that does not start in it)
+
+
+def brief_ok(brief: str, skill: str, args: str, at: str | None = None) -> bool:
+    """The brief is exactly the fixed sentence, with the repo location the record names in `judge.at` (one path,
+    no spaces) — compared as strings, never matched as a pattern."""
+    if at is not None and (not str(at).strip() or len(str(at).split()) != 1):
+        return False
+    want = JUDGE_BRIEF.format(skill=skill, args=args, at=JUDGE_AT.replace("<path>", str(at)) if at else "")
+    return " ".join(str(brief or "").split()) == want
+
+
+def judge_context(m: dict, skill: str, args: str) -> list[str]:
+    """A judge runs in another context than the author's (#246 D14): `judge {mode: new-chat | sub-agent, brief,
+    at?}`, and a sub-agent's brief is exactly JUDGE_BRIEF (`leaked-brief`)."""
+    judge = m.get("judge") if isinstance(m.get("judge"), dict) else {}
+    if judge.get("mode") not in pm.vocab("judge_mode"):
+        return [f"leaked-brief: judge.mode must be one of {pm.vocab('judge_mode')} — a judge runs in a new chat or "
+                f"a sub-agent, never in the author's context"]
+    if judge["mode"] == "sub-agent" and not brief_ok(judge.get("brief"), skill, args, judge.get("at")):
+        return [f"leaked-brief: a sub-agent's brief is exactly "
+                f"{JUDGE_BRIEF.format(skill=skill, args=args, at=JUDGE_AT)!r}, with the repo location named in "
+                f"judge.at (or neither); anything more carries the author's context"]
+    return []
 
 
 def source_files(m: dict, repo: Path) -> list[Path]:

@@ -23,6 +23,8 @@
     {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"}
   ],
   "callouts": [],
+  "read": ["docs/prd/INIT-XXX-001.md", "../<repo>/<path>"],
+  "judge": {"mode": "new-chat"},
   "code_access": ["workspace"],
   "rows": [{"id": "D1", "verdict": "PASS", "quote": "…"}, {"id": "D2", "verdict": "PASS", "quote": "…"},
            {"id": "D3", "verdict": "PASS", "quote": "…"}, {"id": "D4", "verdict": "PASS", "quote": "…"},
@@ -45,6 +47,8 @@
 
 | Key | Rule |
 |---|---|
+| `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
+| `judge` | `{mode: new-chat | sub-agent, brief, at?}` (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `rows[]` | D1–D8 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote` that occurs verbatim in a source paper, or `evidence` (a code citation read back) when the row rests on code (`unquoted-verdict`); an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
 | `outs[]` | every out of the impact map: `agree` with `searched` (the judge's own searches, run again by the check: `out-contradicted`) or `disagree` with `evidence` (the code that links it, read back) |

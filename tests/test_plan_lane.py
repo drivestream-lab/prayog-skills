@@ -61,7 +61,7 @@ class PlanFixture(unittest.TestCase):
             "handoff": {"stage": "plan-build", "outcome": "pass"}}, PLAN_SECTIONS))
         (self.meta / "docs" / "plan" / f"{ID}-review.md").write_text(doc("review-plan", "judge", "plan", {
             "item": ID, "round": 1, "rows": [{"id": f"P{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 7)],
-            "sources": [{"artifact": "plan", "path": f"docs/plan/{ID}.md"}],
+            "sources": [{"artifact": "plan", "path": f"docs/plan/{ID}.md"}], "judge": {"mode": "new-chat"},
             "critical_path": ["tst-common W1"], "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "x", "rows": ["P1"]}]},
             "handoff": {"stage": "review-plan", "outcome": "pass",
                         "forge": {"title": f"plan: {ID}", "body-from": f"docs/plan/{ID}.md",
@@ -154,7 +154,7 @@ class PlanReviewLoop(PlanFixture):
         rows = [{"id": f"P{i}", "verdict": "FAIL" if f"P{i}" in fail else "PASS", "quote": "x"} for i in range(1, 7)]
         r.write_text(doc("review-plan", "judge", "plan", {
             "item": ID, "rows": rows, "critical_path": ["tst-common W1"], **loop,
-            "sources": [{"artifact": "plan", "path": f"docs/plan/{ID}.md"}],
+            "sources": [{"artifact": "plan", "path": f"docs/plan/{ID}.md"}], "judge": {"mode": "new-chat"},
             "recommend": {"action": action, "reasons": [{"id": "1", "text": "x", "rows": ["P4"]}]},
             "handoff": {"stage": "review-plan", "outcome": action}}))
         return self.codes(plan_review.lint(r))

@@ -17,6 +17,7 @@ Manifest (```json under ## manifest):
    recommend: {action: pass | findings | failed}, handoff: {stage: review-wave, outcome}}
 
 Findings:
+  leaked-brief        no judge {mode: new-chat | sub-agent}, or a sub-agent brief carrying more than the fixed one
   bad-manifest / bad-stamp-lane / missing-row / wrong-next-step / bad-handoff (as the other judges)
   unjudged-claim   a requirement the closeout claims is not judged, or is "evidenced" with no evidence
   lost-history / dropped-finding / unescalated-exhaustion   the loop (references/escalation.md; its questions in
@@ -59,5 +60,6 @@ def lint(path: Path) -> list[str]:
         sorted(q for q, c in judged.items() if c.get("verdict") == "unevidenced")
     lerrs, want = pm.judge_loop(m, SKILL, want, log, failing, "failed", closeout)
     errs += lerrs
+    errs += pm.judge_context(m, SKILL, f"{m.get('item')} --wave {m.get('wave')}")
     errs += pm.judge_close(m, ROWS, SKILL, want, "the rows and claims")
     return errs

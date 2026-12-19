@@ -21,6 +21,12 @@ code-graph tool in this session." With some repos unreadable, go on and call
 each one out (`sources.md`); a paper that rows repos marks them `access:
 catalog-only`.
 
+## Read scope
+
+Every design paper declares what it read in its manifest's `read`: this
+repo's paths, and a clone beside it as `../<repo>/…`. Another item's papers,
+the harness and the agent runtimes' files are never read (`borrowed-answer`).
+
 ## What is never evidence
 
 Harness files mention every requirement and prove nothing: never cite or

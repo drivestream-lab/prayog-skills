@@ -25,6 +25,7 @@ evidence anyone can re-read. One row per service repo in the catalog.
     {"source": "code", "what": "<repo-e> is not readable by this session", "effect": "its verdict comes from the catalog only"}
   ],
   "code_access": ["workspace"],
+  "read": ["docs/prd/INIT-XXX-001.md", "../<repo>/<path>"],
   "repos": [
     {"repo": "<service-repo>", "verdict": "in", "why": "REQ-03: it emits the event that changes",
      "link": "event",
@@ -45,6 +46,7 @@ evidence anyone can re-read. One row per service repo in the catalog.
 
 | Key | Rule |
 |---|---|
+| `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the PRD is mandatory |
 | `code_access` | the sources used to read code (contract `code_access.sources`); at least one |
 | `repos[]` | every service repo in the catalog, once |

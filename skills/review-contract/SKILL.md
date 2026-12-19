@@ -20,8 +20,9 @@ Find out whether consumers can build against this contract version without
 asking the provider anything — by **running** it and **reading the consumers'
 code**, not by reading the contract alone.
 
-Run **in a new chat or a sub-agent given only the files**: the author's
-reasoning must not reach the judge.
+Run **in another context than the author's**, as
+`prayog-skills/references/judge-context.md` defines (its invocation
+`/review-contract {id} --contract <CTR-nn>`), and record `judge` in the manifest (`leaked-brief`).
 
 ## Inputs
 
@@ -34,6 +35,8 @@ reasoning must not reach the judge.
 
 Record each in `sources` and what was not as it should be in `callouts`
 (`prayog-skills/references/sources.md`).
+Declare every file read in `read` (`prayog-skills/references/code-access.md` §
+Read scope; `borrowed-answer`).
 
 ## Rows
 
@@ -70,7 +73,13 @@ An accepted row does not count as failing.
 
 The loop is `prayog-skills/references/escalation.md` (contract
 `steps.review-contract.loop`: its round and question caps, its escalation
-kind; the questions counted are this contract's questions log's).
+kind; the questions counted are this contract's questions log's). Its
+questions (an accepted row, the escalation) are asked as
+`prayog-skills/references/question-message.md` § Asking defines and recorded
+with `python3 prayog-skills/bin/prayog ask record docs/contracts/{id}/{contract}-questions.md`;
+each names its kind — a contract-lane decision kind, whose owner
+(`decision_kinds`) answers it — and its raiser, one of the lane's personas
+(`lanes.contract.personas`; `unowned-question`).
 
 Write `docs/contracts/{id}/{contract}-review.md` to
 `references/contract-review-schema.md`, run `prayog check review-contract {id}
@@ -84,6 +93,7 @@ paths; the review is its first comment.
 | Check (`prayog lint contract-review`, `prayog check`) | Refuses |
 |---|---|
 | sources | a missing contract or solution; a status git does not show; a non-signed source with no callout |
+| context | no `judge` record, or a sub-agent brief carrying more than the fixed one (`leaked-brief`) |
 | rows | a row I1–I5 without a verdict and a quote |
 | consumers | a consumer without a verdict, or a fit / misfit without evidence (`unchecked-consumer`) |
 | stub | the replay command missing or failing when the check runs it (`unrun-stub`, `failed-stub-run`) |

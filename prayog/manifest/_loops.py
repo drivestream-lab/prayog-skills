@@ -8,7 +8,7 @@ from prayog import manifest as pm
 __all__ = [
     'no_entity', 'shape_na', 'check_ledger', 'names_dependency', 'policy_problems',
     'is_blocking', 'escalation_problems', 'check_escalation', 'cites_context', 'uncontextual_questions',
-    'answered_questions', 'open_blocking', 'gate_question_logs', 'judge_loop',
+    'answered_questions', 'open_blocking', 'gate_question_logs', 'judge_loop', 'unowned_questions',
 ]
 
 
@@ -222,3 +222,22 @@ def judge_loop(m: dict, node: str, want: str, log: Path, failing: list[str], ups
     if choice:
         want = {"accept": "pass", "extend": want, "upstream": upstream, "stop": "failed"}[choice]
     return errs, want
+
+
+def unowned_questions(log: Path, lane: str) -> list[str]:
+    """A lane with more than one persona names each question's owner (#246 D17): its `kind` is a decision kind of
+    the lane (whose `owner` is the role that answers) and its `raiser` is one of the lane's personas."""
+    if not log.is_file():
+        return []
+    personas = set((pm.contract()["lanes"].get(lane) or {}).get("personas") or [])
+    errs = []
+    for q in pm.question_blocks(log.read_text(encoding="utf-8")):
+        kind, raiser = str(q["fields"].get("kind") or ""), str(q["fields"].get("raiser") or "")
+        if (pm.decision_kind(kind) or {}).get("lane") != lane:
+            errs.append(f"unowned-question: {log.name} {q['id']} names kind {kind or 'none'!r}; name a {lane}-lane "
+                        f"decision kind, whose owner (decision_kinds) answers it")
+        if raiser not in personas:
+            errs.append(f"unowned-question: {log.name} {q['id']} is raised by {raiser or 'nobody'!r}; the raiser is "
+                        f"one of the {lane} lane's personas ({', '.join(sorted(personas))})")
+    return errs
+

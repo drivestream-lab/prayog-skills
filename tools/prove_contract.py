@@ -481,6 +481,23 @@ def prove_loops_enforced(contract: dict, errors: list[str]) -> None:
             fail(f"step {name} declares a loop: references/escalation.md lists it (author ↔ `/{name}`)", errors)
 
 
+def prove_judges_fresh(contract: dict, errors: list[str]) -> None:
+    """#246 D14: every row judge (its validator scores rows: pm.judge_rows, or the spec review's own) runs in another
+    context than the author's — its validator checks the `judge` record (pm.judge_context) and its skill cites
+    references/judge-context.md."""
+    for name, n in (contract.get("steps") or {}).items():
+        src = ROOT / "prayog" / "rules" / (str(n.get("validator") or "").replace(".", "/") + ".py")
+        code = src.read_text(encoding="utf-8") if src.is_file() else ""
+        if "judge_rows(" not in code and name != "review-spec":
+            continue
+        if "judge_context(" not in code:
+            fail(f"step {name} is a row judge: its validator ({n.get('validator')}) checks the judge's context "
+                 f"(pm.judge_context)", errors)
+        skill = ROOT / "skills" / name / "SKILL.md"
+        if "references/judge-context.md" not in (skill.read_text(encoding="utf-8") if skill.is_file() else ""):
+            fail(f"step {name} is a row judge: its skill cites references/judge-context.md", errors)
+
+
 def prove_workflow(workflow: dict, errors: list[str]) -> None:
     if workflow.get("contract") != "sdd-delivery/v3":
         fail(f"workflow contract is {workflow.get('contract')!r}", errors)
@@ -809,6 +826,7 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         if j and lane in ("pm", "spec") and not ((contract.get("steps") or workflow.get("nodes") or {}).get(j) or {}).get("loop"):
             fail(f"workflow node {j} (judge of {lane}) declares its own loop", errors)
     prove_loops_enforced(contract, errors)
+    prove_judges_fresh(contract, errors)
     if "max-rounds" in (contract.get("defaults") or {}) or "max-rounds" in (workflow.get("defaults") or {}):
         fail("defaults carry no max-rounds: every author-judge loop declares its own loop", errors)
     # handoff_from: every pm / spec step names the artifact carrying its handoff

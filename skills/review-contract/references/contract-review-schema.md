@@ -21,6 +21,8 @@
     {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
+  "read": ["docs/prd/INIT-XXX-001.md", "../<repo>/<path>"],
+  "judge": {"mode": "new-chat"},
   "code_access": ["workspace"],
   "rows": [{"id": "I1", "verdict": "PASS", "quote": "…"}, {"id": "I2", "verdict": "PASS", "quote": "…"},
            {"id": "I3", "verdict": "PASS", "quote": "…"}, {"id": "I4", "verdict": "PASS", "quote": "…"},
@@ -39,6 +41,8 @@
 
 | Key | Rule |
 |---|---|
+| `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
+| `judge` | `{mode: new-chat | sub-agent, brief, at?}` (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `rows[]` | I1–I5 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote`; an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
 | `consumers[]` | every consumer the contract names: `fits` / `misfits` with the line of its code or spec that shows it (`evidence`, read back with git: `prayog-skills/references/code-access.md`), or `unread` (with a callout) when its code could not be read |

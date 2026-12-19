@@ -7,6 +7,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — the design judges: fresh context, shared asking, read scope, owned questions (#246 D14–D17)
+
+- D14: references/judge-context.md defines the fresh-context rule and the fixed sub-agent brief once (review-spec's
+  copy now cites it). Every row judge (review-solution, review-contract, review-plan, review-wave, review-spec)
+  records `judge {mode, brief, at?}` and is checked by one `pm.judge_context` (`leaked-brief`); prove_contract
+  requires it of every step whose validator scores rows.
+- D15: review-solution, review-contract and review-plan ask their questions (an accepted row, the escalation)
+  through question-message.md § Asking and record them with `prayog ask record` in the lane's log.
+- D16: every solution- and contract-lane paper declares `read` (code-access.md § Read scope): its repo and the
+  clones beside it, never another item's papers, the harness or the runtimes (`borrowed-answer`;
+  `pm.read_scope(…, siblings=True)`).
+- D17: a contract-lane question names a contract-lane decision kind (its owner) and a lane persona as raiser
+  (`unowned-question`).
+
 ### Changed — the design judges' evidence is read back (#246 D12)
 
 - A judge's row quote must occur verbatim in one of its source papers, or the row cites the code it rests on

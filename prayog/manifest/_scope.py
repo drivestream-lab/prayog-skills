@@ -10,7 +10,7 @@ from prayog import manifest as pm
 
 __all__ = [
     'HARNESS', 'HARNESS_PATHS', 'harness_problem', 'SKILL_READS', 'NEVER_READ', 'other_item_paper',
-    'read_scope', 'DESIGN_READS', 'consumer_reads', 'code_access_problems', 'code_excluded', 'read_back',
+    'read_scope', 'DESIGN_READS', 'consumer_reads', 'code_access_problems', 'design_reads', 'code_excluded', 'read_back',
     'search_code', 'citation_problems',
 ]
 
@@ -92,13 +92,15 @@ def other_item_paper(rel: str, own: str) -> bool:
     return False
 
 
-def read_scope(reads, patterns: list[str], own: str, skill: str | None = None, repo_wide: bool = False) -> list[str]:
+def read_scope(reads, patterns: list[str], own: str, skill: str | None = None, repo_wide: bool = False,
+               siblings: bool = False) -> list[str]:
     """Declared reads within the scope. `patterns` are the reads allowed by name (outside the repo: the PRD, the
     design papers, a provider's contract). With `repo_wide`, anything in this repo is readable too — its code at
     any depth, tests, docs, configs — except another item's papers and NEVER_READ. With `skill`, the skill's own
     package, the shared references and the contract are in scope: a skill tells the agent to read them and to
     declare every read. Another skill's package, the skills repo's tests and the validators' source stay out
-    (borrowed-answer)."""
+    (borrowed-answer). With `siblings` (the design lanes, which read the programme's code), a clone beside the
+    repo (`../<repo>/…`) is read under the same rule as this repo."""
     errs = []
     pats = [p.replace("{own}", own) for p in patterns]
     if skill:
@@ -107,8 +109,12 @@ def read_scope(reads, patterns: list[str], own: str, skill: str | None = None, r
     def in_repo(r: str) -> bool:
         return (not r.startswith(("/", "../")) and ":" not in r and ".." not in Path(r).parts
                 and not any(fnmatch.fnmatch(r, p) for p in NEVER_READ) and not other_item_paper(r, own))
+    def beside(r: str) -> bool:
+        parts = r.split("/", 2)
+        return len(parts) == 3 and parts[0] == ".." and parts[1] not in ("", ".", "..") and in_repo(parts[2])
     for r in reads if isinstance(reads, list) else []:
-        if not isinstance(r, str) or not (any(fnmatch.fnmatch(r, p) for p in pats) or (repo_wide and in_repo(r))):
+        if not isinstance(r, str) or not (any(fnmatch.fnmatch(r, p) for p in pats) or (repo_wide and in_repo(r))
+                                          or (siblings and beside(r))):
             errs.append(f"borrowed-answer: read {r!r} is outside the read scope")
     return errs
 
@@ -129,6 +135,14 @@ def consumer_reads(repo: Path, own: str) -> list[str]:
     if not any(isinstance(c, dict) and c.get("role") == "consumer" for c in (gm or {}).get("contracts") or []):
         return []
     return [f"../*/docs/spec/{own}/spec.md", f"*/*:docs/spec/{own}/spec.md"]
+
+
+def design_reads(m: dict, own: str, skill: str) -> list[str]:
+    """A design paper declares what it read (`read`, #246 D16): anything in its repo or a clone beside it except
+    another item's papers, the harness and the agent runtimes (`borrowed-answer`)."""
+    if not isinstance(m.get("read"), list):
+        return ["bad-manifest: read lists every file read (the repo's own paths, a clone beside it as ../<repo>/…)"]
+    return read_scope(m["read"], [], own, skill, repo_wide=True, siblings=True)
 
 
 def code_access_problems(m: dict) -> list[str]:

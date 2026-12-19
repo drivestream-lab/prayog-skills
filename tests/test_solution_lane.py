@@ -104,7 +104,7 @@ class Lane(unittest.TestCase):
         d = self.meta / "docs" / "impact"
         d.mkdir(parents=True, exist_ok=True)
         (d / f"{ID}.md").write_text(doc("map-impact", "author", {
-            "item": ID, "code_access": ["workspace"], "repos": self.impact_rows,
+            "item": ID, "code_access": ["workspace"], "read": [], "repos": self.impact_rows,
             "handoff": {"stage": "map-impact", "outcome": "pass"}}))
 
     def write_solution(self):
@@ -113,7 +113,7 @@ class Lane(unittest.TestCase):
         body = "".join(f"## {s}\n\nx\n\n" for s in ("summary", "context", "contracts", "decisions", "order",
                                                      "callouts"))
         (d / f"{ID}.md").write_text(doc("write-solution", "author", {
-            "item": ID, "code_access": ["workspace"], "contracts": self.contracts, "decisions": self.decisions,
+            "item": ID, "code_access": ["workspace"], "read": [], "contracts": self.contracts, "decisions": self.decisions,
             "order": ["tst-api", "tst-web"],
             "spikes": [], "handoff": {"stage": "write-solution", "outcome": "pass"}},
             body))
@@ -124,8 +124,8 @@ class Lane(unittest.TestCase):
     def write_review(self, outs=None, action="pass", fail=(), loop=None):
         rows = [{"id": f"D{i}", "verdict": "FAIL" if f"D{i}" in fail else "PASS", "quote": "x"} for i in range(1, 9)]
         (self.meta / "docs" / "solution" / f"{ID}-review.md").write_text(doc("review-solution", "judge", {
-            "item": ID, "round": 1, "code_access": ["workspace"], **(loop or {}), "rows": rows,
-            "sources": [{"artifact": "solution", "path": f"docs/solution/{ID}.md"}],
+            "item": ID, "round": 1, "code_access": ["workspace"], "read": [], **(loop or {}), "rows": rows,
+            "sources": [{"artifact": "solution", "path": f"docs/solution/{ID}.md"}], "judge": {"mode": "new-chat"},
             "outs": outs if outs is not None else [{"repo": "tst-billing", "verdict": "agree", "note": "invoices",
                                                     "searched": ["item.bought", "tst-items-api"]}],
             "recommend": {"action": action, "reasons": [{"id": "1", "text": "x", "rows": ["D1"]}]},
@@ -145,7 +145,7 @@ class Lane(unittest.TestCase):
         """#245: the solution and its review name the source that read the code (references/code-access.md)."""
         review = self.meta / "docs" / "solution" / f"{ID}-review.md"
         for p, lint in ((self.sol(), solution_lint.lint), (review, solution_review_lint.lint)):
-            p.write_text(p.read_text().replace('"code_access": ["workspace"], ', ""))
+            p.write_text(p.read_text().replace('"code_access": ["workspace"], "read": [], ', ""))
             self.assertIn("no-code-access", self.codes(lint(p)), p.name)
 
     def test_a_good_package_passes_the_gate(self):
@@ -302,6 +302,26 @@ class Lane(unittest.TestCase):
         self.write_review(outs=[{"repo": "tst-billing", "verdict": "disagree", "note": "x", "evidence": cite}],
                           action="impact")
         self.assertEqual(self.codes(solution_review_lint.lint(rev)), [])
+
+    def test_the_judge_runs_in_another_context_and_declares_its_reads(self):
+        """#246 D14, D16: a fresh-context judge with the fixed brief; every paper declares a read scope."""
+        rev = self.meta / "docs" / "solution" / f"{ID}-review.md"
+        lint = lambda: self.codes(solution_review_lint.lint(rev))
+        text = rev.read_text()
+        rev.write_text(text.replace('"judge": {"mode": "new-chat"}', '"judge": {"mode": "same-chat"}'))
+        self.assertIn("leaked-brief", lint())
+        brief = f"Run /review-solution {ID}. Read only the files your read scope allows; you have no other context."
+        rev.write_text(text.replace('"judge": {"mode": "new-chat"}',
+                                    '"judge": ' + json.dumps({"mode": "sub-agent", "brief": brief})))
+        self.assertEqual(lint(), [])
+        rev.write_text(text.replace('"judge": {"mode": "new-chat"}', '"judge": ' + json.dumps(
+            {"mode": "sub-agent", "brief": brief + " The author chose an event for SLD-01."})))
+        self.assertIn("leaked-brief", lint())
+        for read, ok in (("../tst-api/src/items.py", True), ("docs/prd/" + ID + ".md", True),
+                         ("../tst-api/docs/spec/INIT-TST-009/spec.md", False), ("docs/solution/INIT-TST-009.md", False),
+                         (".claude/projects/x.jsonl", False), ("../tst-api/prayog-skills/tests/x.py", False)):
+            rev.write_text(text.replace('"read": []', '"read": ' + json.dumps([read])))
+            self.assertEqual("borrowed-answer" in lint(), not ok, read)
 
     def test_the_judges_evidence_is_read_back(self):
         """#246 D12: quotes, out challenges and citations are read back, never taken on the judge's word."""

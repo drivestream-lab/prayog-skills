@@ -15,6 +15,9 @@ Manifest: {item, contract, version, round, rows: [{id: I1..I5, verdict: PASS | F
            forge?}}
 
 Findings:
+  unowned-question    (as write-contract) a question in the contract's log that does not name its owner
+  borrowed-answer     a declared read outside the read scope (another item's papers, the harness, transcripts)
+  leaked-brief        no judge {mode: new-chat | sub-agent}, or a sub-agent brief carrying more than the fixed one
   no-code-access      no code-access source named (references/code-access.md; contract code_access.sources)
   bad-manifest / bad-stamp-lane / missing-row / wrong-next-step / bad-handoff (as review-solution)
   unchecked-consumer  a consumer of the contract without a verdict, or a fit / misfit without evidence
@@ -63,6 +66,7 @@ def lint(path: Path) -> list[str]:
             errs += pm.citation_problems(path.resolve().parents[4], [c["evidence"]], repo)
     repo, item, cid = path.resolve().parents[3], str(m.get("item")), str(m.get("contract"))
     errs += stub_run(repo, cm)
+    errs += pm.unowned_questions(repo / "docs" / "contracts" / item / f"{cid}-questions.md", "contract")
     errs += packet_findings("contract", item, repo, m, cid)
     unfolded = pm.packet_unfolded("contract", item, repo, cm.get("folded"), cid)
     want = "findings" if "FAIL" in verdicts.values() or unfolded else "pass"
@@ -71,5 +75,7 @@ def lint(path: Path) -> list[str]:
                                 "solution", cpath)
     errs += lerrs
     errs += pm.code_access_problems(m)
+    errs += pm.design_reads(m, item, SKILL)
+    errs += pm.judge_context(m, SKILL, f"{item} --contract {cid}")
     errs += pm.judge_close(m, ROWS, SKILL, want)
     return errs

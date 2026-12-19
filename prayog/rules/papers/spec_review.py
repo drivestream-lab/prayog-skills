@@ -48,20 +48,9 @@ from prayog.rules.papers import tests as tests_lint
 SKILL = "review-spec"
 SECTIONS = ("summary", "rows", "recommendation", "manifest")
 ROWS = pm.check_rows("S")
-BRIEF = "Run /review-spec {id}{at}. Read only the files your read scope allows; you have no other context."
-AT = " in the repo at <path>"  # the one variable part: where the repo is (a judge that does not start in it)
 CRITICAL_WHY = {"S1": "a REQ is not built or tested as written", "S7": "a wave cannot prove its REQs",
                 "S10": "a product decision made by engineering"}
 FIXED_READS = ["../*-meta/docs/prd/{own}.md"]  # inside the repo: anything but another item's papers (pm.read_scope)
-
-
-def brief_ok(brief: str, own: str, at: str | None = None) -> bool:
-    """The brief is exactly the fixed sentence, with the repo location the record names in `judge.at` (one path,
-    no spaces) — compared as strings, never matched as a pattern."""
-    if at is not None and (not str(at).strip() or len(str(at).split()) != 1):
-        return False
-    want = BRIEF.format(id=own, at=AT.replace("<path>", str(at)) if at else "")
-    return " ".join(str(brief or "").split()) == want
 
 
 def squash(s: str) -> str:
@@ -111,12 +100,7 @@ def lint(path: Path) -> list[str]:
     if decision_ids - covers:
         errs.append(f"unscored-decision: S4 covers {sorted(covers)}; it must score every decision "
                     f"{sorted(decision_ids)}")
-    judge = m.get("judge") if isinstance(m.get("judge"), dict) else {}
-    if judge.get("mode") not in pm.vocab("judge_mode"):
-        errs.append(f"leaked-brief: judge.mode must be one of {pm.vocab('judge_mode')}")
-    elif judge["mode"] == "sub-agent" and not brief_ok(judge.get("brief"), own, judge.get("at")):
-        errs.append(f"leaked-brief: a sub-agent's brief is exactly {BRIEF.format(id=own, at=AT)!r}, with the "
-                    f"repo location named in judge.at (or neither); anything more carries the author's context")
+    errs += pm.judge_context(m, SKILL, own)
     # ledger: one round across the package, every earlier round kept, every finding carried
     cases_m = pm.manifest(cases.read_text(encoding="utf-8"))[0] or {} if cases.is_file() else {}
     lerrs, rnd, hist = pm.check_ledger(m)

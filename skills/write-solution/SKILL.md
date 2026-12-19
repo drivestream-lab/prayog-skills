@@ -34,6 +34,8 @@ classes or payload fields (they belong in the contracts and the repos' specs).
 
 Record each in `sources` and anything not as it should be in `callouts`
 (`prayog-skills/references/sources.md`).
+Declare every file read in `read` (`prayog-skills/references/code-access.md` §
+Read scope; `borrowed-answer`).
 
 ## Sequence
 

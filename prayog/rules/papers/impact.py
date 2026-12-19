@@ -19,6 +19,7 @@ Manifest (```json under ## manifest):
    handoff: {stage: map-impact, outcome: pass | needs-input, next}}
 
 Findings:
+  borrowed-answer     a declared read outside the read scope (another item's papers, the harness, transcripts)
   bad-manifest          missing / invalid manifest, repo row or vocabulary
   bad-stamp-lane        the stamp does not name map-impact and its lane
   no-code-access        no code-access source named (contract code_access.sources)
@@ -57,6 +58,7 @@ def lint(path: Path) -> list[str]:
         return errs + [f"bad-manifest: {why}"]
     root = path.resolve().parents[3] if len(path.resolve().parents) > 3 else path.resolve().parent
     errs += pm.code_access_problems(m)
+    errs += pm.design_reads(m, str(m.get("item") or path.stem), SKILL)
     rows = m.get("repos")
     if not isinstance(rows, list) or not rows:
         return errs + ["bad-manifest: repos is a non-empty list of rows"]
