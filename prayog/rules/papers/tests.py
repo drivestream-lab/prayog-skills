@@ -34,7 +34,7 @@ from prayog.rules.papers import spec as spec_lint
 
 SKILL = "write-tests"
 SECTIONS = ("cases", "coverage", "manifest")
-FIXED_READS = ["docs/spec/{own}/*", "docs/grounding/{own}/*", "tests/README.md"]
+FIXED_READS = ["docs/spec/{own}/*", "docs/grounding/{own}/*"]   # the harness: the grounding report's (G5)
 
 
 def internal_names(wm: dict) -> set[str]:

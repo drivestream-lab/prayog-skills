@@ -697,12 +697,17 @@ class ProgrammeFacts(unittest.TestCase):
             (meta / ".prayog" / "delivery-tst.yaml").write_text("ux_lane: true\n")
             self.assertTrue(frontier.Frontier(meta, ID, "initiative").cond("lanes.ux.enabled"))
 
-    def test_without_programme_json_the_meta_repo_is_the_one_named_meta(self):
+    def test_the_meta_repo_is_the_one_holding_programme_json_whatever_its_name(self):
+        """#22: no `*-meta` naming rule — a repo named like a meta without programme.json is a sibling."""
+        import json
+        facts = {"repos": {"hub": {"role": "meta", "status": "live"}, "tst-api": {"role": "service", "status": "live"}}}
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "tst-meta", {})
-            repo(Path(d), "tst-api", {})
+            meta = repo(Path(d), "hub", {".prayog/programme.json": json.dumps(facts)})
+            repo(Path(d), "tst-meta", {})
             fr = frontier.Frontier(meta, ID, "initiative")
-            self.assertEqual((fr.p.meta, fr.p.service_names()), (meta.resolve(), ["tst-api"]))
+            self.assertEqual(fr.p.meta, meta.resolve())
+            from prayog import manifest as pm
+            self.assertEqual(pm.meta_name(Path(d) / "tst-meta"), "hub")
 
 
 if __name__ == "__main__":

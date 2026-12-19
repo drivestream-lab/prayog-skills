@@ -96,16 +96,18 @@ def other_item_paper(rel: str, own: str) -> bool:
 
 
 def read_scope(reads, patterns: list[str], own: str, skill: str | None = None, repo_wide: bool = False,
-               siblings: bool = False) -> list[str]:
+               siblings: bool = False, meta: str | None = None) -> list[str]:
     """Declared reads within the scope. `patterns` are the reads allowed by name (outside the repo: the PRD, the
     design papers, a provider's contract). With `repo_wide`, anything in this repo is readable too — its code at
     any depth, tests, docs, configs — except another item's papers and NEVER_READ. With `skill`, the skill's own
     package, the shared references and the contract are in scope: a skill tells the agent to read them and to
     declare every read. Another skill's package, the skills repo's tests and the validators' source stay out
     (borrowed-answer). With `siblings` (the design lanes, which read the programme's code), a clone beside the
-    repo (`../<repo>/…`) is read under the same rule as this repo."""
+    repo (`../<repo>/…`) is read under the same rule as this repo. `{meta}` is the
+    meta repo's folder beside this one (pm.meta_name: the sibling holding programme.json, whatever its name);
+    without one, those reads are out."""
     errs = []
-    pats = [p.replace("{own}", own) for p in patterns]
+    pats = [p.replace("{own}", own).replace("{meta}", meta or "") for p in patterns if meta or "{meta}" not in p]
     if skill:
         pats += [p.replace("{skill}", skill) for p in SKILL_READS]
 
@@ -124,8 +126,8 @@ def read_scope(reads, patterns: list[str], own: str, skill: str | None = None, r
 
 # what the spec lane grounds on beside the PRD — the signed solution and impact map at meta, the contract
 # ledger, and the signed contracts (this repo's own and those it consumes, from a provider clone beside it)
-DESIGN_READS = ["../*-meta/docs/solution/{own}.md", "../*-meta/docs/impact/{own}.md",
-                "../*-meta/docs/contracts/ledger.yaml", "contracts/*", "../*/contracts/*"]
+DESIGN_READS = ["../{meta}/docs/solution/{own}.md", "../{meta}/docs/impact/{own}.md",
+                "../{meta}/docs/contracts/ledger.yaml", "contracts/*", "../*/contracts/*"]
 
 
 def consumer_reads(repo: Path, own: str) -> list[str]:

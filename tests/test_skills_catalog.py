@@ -21,8 +21,7 @@ import prove_community  # noqa: E402
 from prayog.commands import required_checks
 
 LOCK = required_checks.load_lock()
-DELIVERY = {"repos": {"shop-api": {"required_checks": {"integration": ["tests", "security-scan"], "release": ["tests"]}}}}
-PROGRAMME = {"repos": {"shop-meta": {"role": "meta"}, "shop-api": {"role": "service"}}}
+REQUIRED = {"integration": ["tests", "security-scan"], "release": ["tests"]}
 GOOD = """
 name: ci
 on:
@@ -39,13 +38,16 @@ jobs:
 """
 
 
-def run(files: dict[str, str], delivery: dict | None = None, repo: str = "shop-api",
-        branches: dict | None = None) -> dict:
+def run(files: dict[str, str], required: dict | None = None, repo: str = "shop-api",
+        branches: dict | None = None, apps: dict | None = None) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         for name, body in files.items():
             (Path(tmp) / name).write_text(textwrap.dedent(body), encoding="utf-8")
         jobs = required_checks.load_workflows(Path(tmp))
-    return required_checks.check({**PROGRAMME, "branches": branches or {}}, delivery or DELIVERY, repo, jobs, LOCK)
+    programme = {"repos": {"shop-meta": {"role": "meta"}, "shop-api": {
+        "role": "service", "required_checks": REQUIRED if required is None else required, "check_apps": apps or {}}},
+        "branches": branches or {}}
+    return required_checks.check(programme, repo, jobs, LOCK)
 
 
 def codes(result: dict) -> set[str]:
@@ -112,13 +114,33 @@ class RequiredChecksTest(unittest.TestCase):
         self.assertEqual(run({"ci.yml": GOOD, "policy.yml": policy})["verdict"], "PASS")
 
     def test_reserved_required(self) -> None:
-        d = {"repos": {"shop-api": {"required_checks": {"integration": ["policy-gate"]}}}}
-        self.assertEqual(codes(run({"ci.yml": GOOD}, delivery=d)), {"reserved-required"})
+        self.assertEqual(codes(run({"ci.yml": GOOD}, {"integration": ["policy-gate"]})), {"reserved-required"})
 
     def test_unknown_repo_and_role(self) -> None:
         self.assertEqual(codes(run({"ci.yml": GOOD}, repo="shop-web")), {"unknown-repo"})
-        d = {"repos": {"shop-api": {"required_checks": {"staging": ["tests"]}}}}
-        self.assertEqual(codes(run({"ci.yml": GOOD}, delivery=d)), {"unknown-role"})
+        self.assertEqual(codes(run({"ci.yml": GOOD}, {"staging": ["tests"]})), {"unknown-role"})
+
+    def test_the_checks_are_the_rulesets_whatever_their_source(self) -> None:
+        """#21: the check reads the set the setup resolved for the ruleset (delivery file, else the CI checks the
+        facts name) — a required name no job reports is refused; one an app posts is NOT CHECKED HERE."""
+        required = {"integration": ["tests", "security-scan", "jenkins/build"]}
+        self.assertEqual(codes(run({"ci.yml": GOOD}, required)), {"missing-check"})
+        result = run({"ci.yml": GOOD}, required, apps={"jenkins/build": "jenkins"})
+        self.assertEqual(result["verdict"], "PASS", result)
+        self.assertEqual(result["posted_by_apps"], {"jenkins/build": "jenkins"})
+
+    def test_the_pass_names_the_workflows_decider_from_the_contract(self) -> None:
+        """#21: who approves a workflow change is the contract's guarded_paths decider, not a fixed role name."""
+        lock = {**LOCK, "task_gates": {**LOCK["task_gates"], "guarded_paths": [{"path": ".github/", "decider": "ops-lead"}]}}
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "ci.yml").write_text(GOOD, encoding="utf-8")
+            jobs = required_checks.load_workflows(Path(tmp))
+        programme = {"repos": {"shop-api": {"role": "service", "required_checks": REQUIRED}}}
+        text = required_checks.render(required_checks.check(programme, "shop-api", jobs, lock))
+        self.assertIn("waits for approval by the ops-lead", text)
+        self.assertNotIn("release-decider", text)
+        unguarded = {**lock, "task_gates": {**LOCK["task_gates"], "guarded_paths": []}}
+        self.assertNotIn("approval", required_checks.render(required_checks.check(programme, "shop-api", jobs, unguarded)))
 
     def test_duplicate_check(self) -> None:
         other = "on: pull_request\njobs:\n  quick:\n    name: tests\n    runs-on: ubuntu-latest\n    steps: [{run: exit 0}]\n"
@@ -145,8 +167,9 @@ class RequiredChecksTest(unittest.TestCase):
             (wf / "ci.yml").write_text(GOOD, encoding="utf-8")
             meta = Path(tmp) / "shop-meta"
             (meta / ".prayog").mkdir(parents=True)
-            (meta / ".prayog" / "delivery-shop.yaml").write_text(yaml.safe_dump(DELIVERY), encoding="utf-8")
-            (meta / ".prayog" / "programme.json").write_text(json.dumps(PROGRAMME), encoding="utf-8")
+            (meta / ".prayog" / "programme.json").write_text(json.dumps({"repos": {
+                "shop-meta": {"role": "meta"}, "shop-api": {"role": "service", "required_checks": REQUIRED}}}),
+                encoding="utf-8")
             script = [str(ROOT / "bin" / "prayog"), "required-checks"]
             ok = subprocess.run([sys.executable, *script, "--meta", str(meta), "--repo", "shop-api",
                                  "--workflows", str(wf)], capture_output=True, text=True)

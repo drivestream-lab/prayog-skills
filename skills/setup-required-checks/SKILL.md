@@ -46,9 +46,11 @@ Follow these steps in order.
 
 1. **Hold check.** If the item or task carries the contract's `hold` label,
    say it is held and end the run (a pause, not a stop: no stop comment).
-2. **Read what is required.** From the delivery file, list
-   `repos.<repo>.required_checks` per branch role. If the repo has no entry
-   or no required checks, stop: there is nothing to wire. Say which file and
+2. **Read what is required.** From the meta repo's `.prayog/programme.json`,
+   list the repo's `required_checks` per branch role — the set its ruleset
+   requires (the delivery file's `repos.<repo>.required_checks`, else the CI
+   checks the setup facts name). A check an app posts (`check_apps`) is wired
+   in that app, not here. If nothing is left to wire, stop. Say which file and
    key you read. Never add, rename or remove a required check yourself: a
    change to the list is a delivery-file change the PM makes.
 3. **Detect the toolchain.** Use the repo's harness profile

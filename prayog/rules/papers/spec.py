@@ -63,7 +63,7 @@ from prayog.rules.papers import questions as questions_lint
 SKILL = "write-spec"
 SECTIONS = ("behaviour", "interfaces", "data", "decisions", "acceptance-tests", "waves", "manifest")
 TASK = pm.TASK_ID
-FIXED_READS = ["../*-meta/docs/prd/{own}.md"]  # inside the repo: anything but another item's papers (pm.read_scope)
+FIXED_READS = ["../{meta}/docs/prd/{own}.md"]  # inside the repo: anything but another item's papers (pm.read_scope)
 
 
 def inside(rel) -> bool:
@@ -362,7 +362,7 @@ def lint(path: Path) -> list[str]:
         errs.append("bad-manifest: round must be an int >= 1 (bump it when revising after review findings)")
     errs += pm.check_handoff(m, SKILL, "pass")
     scope = FIXED_READS + pm.DESIGN_READS + pm.consumer_reads(repo, own)
-    errs += pm.read_scope(m.get("read"), scope, own, SKILL, repo_wide=True)
+    errs += pm.read_scope(m.get("read"), scope, own, SKILL, repo_wide=True, meta=pm.meta_name(repo))
     return list(dict.fromkeys(errs))
 
 

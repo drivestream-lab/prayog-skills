@@ -68,8 +68,8 @@ from prayog.rules.papers import questions as questions_lint
 SKILL = "ground-prd"
 SECTIONS = ("in-or-out", "as-built", "gaps", "impact", "harness", "risks", "questions", "manifest")
 # beside this repo, by name; inside it, anything but another item's papers and the harness (pm.read_scope)
-FIXED_READS = ["../*-meta/docs/prd/{own}.md", "../*-meta/.prayog/service-catalog*.yaml",
-               "../*-meta/.prayog/programme.json"]
+FIXED_READS = ["../{meta}/docs/prd/{own}.md", "../{meta}/.prayog/service-catalog*.yaml",
+               "../{meta}/.prayog/programme.json"]
 
 
 def exists(repo: Path, rel) -> bool:
@@ -238,7 +238,8 @@ def lint(path: Path) -> list[str]:
                     f"the item as the next revision of its id")
     errs += pm.check_handoff(m, SKILL, outcome)
 
-    errs += pm.read_scope(m.get("read"), FIXED_READS + pm.DESIGN_READS, own, SKILL, repo_wide=True)
+    errs += pm.read_scope(m.get("read"), FIXED_READS + pm.DESIGN_READS, own, SKILL, repo_wide=True,
+                          meta=pm.meta_name(repo))
     return list(dict.fromkeys(errs))
 
 

@@ -11,15 +11,47 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `evals/planted/design/base/`: a meta repo and three service repos, seeded as git repos at build so citations
   read back. `evals/planted/solution/` plants one defect per row D1–D8 for `/review-solution` (D5 also scored by
-  a disagreed out); `evals/planted/contract/` plants I1, I2, I4 and I5 for `/review-contract` (I3 is the check's
-  own replay, never judge-only). Each lane has a clean control the judge must pass.
+  a disagreed out); `evals/planted/contract/` plants I1–I5 for `/review-contract`. Each lane has a clean control
+  the judge must pass.
 - `tools/eval/planted.py` builds the design lanes (`also` edits a second file, e.g. a repo's code) and keeps the
   judge's papers lint-clean; `run_evals.py planted` runs the judge in the meta or the provider repo.
 
-### Added — stub tools, the ledger's publication and release, catalogue drift, impact amendments (#218, #219)
+### Changed — prayog gives the artifacts and their guarantees; the team owns the toolchain (audit gaps)
 
-- #219: an api or event contract carries its machine-readable promise: its OpenAPI or AsyncAPI file, with the
-  contract's examples in it (`missing-spec`, `bad-spec`). How a consumer verifies against it (a mock served from the
+Pressure-tested against programmes far from a web service (an RTOS agent on a board, firmware, a mobile app):
+every rule that assumed one toolchain, one test layout or one regulation is now stated in the team's own words
+and checked for structure and traceability. Domain fit is the judge's and the owner's.
+
+- Contracts: the spec is in any machine-readable format the team uses (`bad-spec` is gone). Breaking is computed
+  from the fields alone, the same on every machine (no oasdiff). A field may say `in: request|response`; a new
+  required response field does not break consumers. The rollout is free text its owner answers.
+- Plan: an order entry may name `after: [{repo, wave}]`, so a reader is live before the writer switches on
+  (`early-enable`); a library orders by when its code is built.
+- PRD: the data's destination and lawful basis (or `not-personal`), untrusted-input handling, requirement
+  evidence and the acceptance proof are stated in the team's words. The closed lists `data_to`, `data_basis`,
+  `input_handling`, `req_evidence` and `proof_kind` are gone.
+- Build: a task proof is `{kind, expected, command or where}` — a rig, a schedule or a store review is a
+  `where`. A case test lives wherever the team keeps its tests (this repo or a sibling), named with its case id.
+  No test-runner parsing (`unknown-case-test`, `proof-misses-case` are gone). `failed-first: false` needs a why
+  saying how it is known the test can fail.
+- Removed: `tests/acceptance/{id}` and `tests/quarantine.yaml` seeding, the work manifest's `area`, the
+  integrate fold (`prayog fold`, `fold-conflict`); integrate drops only `docs/spec/{id}/` and the migration plan.
+  `harness-gap` asks whether the repo can run the item's acceptance tests where it keeps them.
+- `/write-tests` learns the harness from the grounding report, not a fixed `tests/README.md`.
+- `prayog required-checks` reads the set the ruleset requires (the setup writes each repo's resolved
+  `required_checks` and `check_apps` to programme.json); a check an app posts is NOT CHECKED HERE. Its PASS
+  line names the contract's guarded-path decider.
+- The meta repo is the sibling holding programme.json, whatever its name: `../{meta}/` replaces `../*-meta/`
+  in the read scopes, and frontier drops the `*-meta` fallback.
+- The hold check reads any GitHub host (Enterprise included) under the programme's org.
+- PM lane: a fold may define an id it `closes` (N2); an answered `replaces` question lets a refuted kill
+  assumption go forward revised (N3); `from_outline` may list merged assumptions (N4); readiness counts rounds
+  per candidate and a rival has its own cap, `loop.rival-max-rounds: 3` (N1).
+
+### Added — the ledger's publication and release, catalogue drift, impact amendments (#218, #219)
+
+- #219: an api or event contract carries its machine-readable promise, with the contract's examples in it
+  (`missing-spec`). How a consumer verifies against it (a mock served from the
   spec, the provider's build, any tool) is the team's verification strategy: the contract check runs nothing and
   names no tool. I3 is now judged: one example per operation and per error, each in the spec unchanged. The stub
   file, `stub_run` and `missing-stub` are gone.
@@ -86,9 +118,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - review-solution: an agreed out records the judge's own `searched`, run again on the repo's integration branch
   (`out-contradicted`); a disagreed out cites the code that links the repo, read back.
 - review-contract: a consumer's fit or misfit citation is read back (`unverified-evidence`).
-- The stub is run, not reported: a contract with examples names `stub_run.command` (run from the repo root;
-  `unrun-stub`), and the contract and review checks run it (`failed-stub-run`). The reported counts
-  (`stub_run.examples/passed`, `stub_rerun`) are gone.
 - The read-back helpers (`read_back`, `citation_problems`, `search_code`) moved from the impact lint to
   prayog/manifest (references/code-access.md).
 

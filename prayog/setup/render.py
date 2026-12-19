@@ -247,10 +247,13 @@ def board(lock: dict[str, Any], p: Programme) -> dict[str, Any]:
 
 
 def programme_json(p: Programme) -> dict[str, Any]:
-    """The facts the lanes read (`.prayog/programme.json` in the meta repo): repos, branches, board."""
+    """The facts the lanes read (`.prayog/programme.json` in the meta repo): repos (with the checks each one's
+    ruleset requires, and the apps that post them), branches, board."""
     return {"manifest_schema": p.lock["manifest_schema"], "org": p.org, "code_host": p.facts["code_host"],
             "meta_repo": p.facts["meta_repo"], "branches": p.branch_names(), "board": dict(p.facts["board"]),
-            "repos": {n: {"role": r["role"], "stack": r["stack"], "status": r["status"]} for n, r in p.repos.items()}}
+            "repos": {n: {"role": r["role"], "stack": r["stack"], "status": r["status"],
+                          "required_checks": p.required_checks(n), "check_apps": dict(r["check_apps"])}
+                      for n, r in p.repos.items()}}
 
 
 def manifest(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]:

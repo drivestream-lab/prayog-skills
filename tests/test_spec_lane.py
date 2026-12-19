@@ -112,6 +112,18 @@ class SpecLaneTest(unittest.TestCase):
             spec.write_text(text.replace('"proof": "unit"', '"proof": ""', 1))
             self.assertIn("bad-manifest", codes())
 
+    def test_the_tests_writer_learns_the_harness_from_grounding(self) -> None:
+        """#17: no fixed tests/README.md — the harness (test command, where tests live) is the grounding
+        report's; a README outside the read scope is a borrowed answer."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            shutil.copytree(SPEC, root, dirs_exist_ok=True)
+            cov = root / "fx-api" / "docs" / "spec" / ID / "test-cases.md"
+            self.assertNotIn("borrowed-answer", [e.split(":")[0] for e in tests_lint.lint(cov)])
+            apply(root, {"file": f"fx-api/docs/spec/{ID}/test-cases.md", "op": "manifest-append",
+                         "path": ["read"], "value": "tests/README.md"})
+            self.assertIn("borrowed-answer", [e.split(":")[0] for e in tests_lint.lint(cov)])
+
     def test_next_block_follows_the_workflow(self) -> None:
         from prayog import manifest as pm
         review = pm.next_step("review-spec", "pass", ID, others=["fx-web"], notes=["S8 should-fix"])

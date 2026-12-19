@@ -75,6 +75,8 @@ def ground_on_intake(root: Path, iid: str, kind: str, issue: int = 31, api: str 
         m["intake_source"] = {"repo": f"{owner}/{api}", "issue": issue}
         m["read"] = [r.replace("prd.md", "intake.md") for r in m.get("read") or []]
     _manifest(g / "report.md", report)
+    _manifest(repo / "docs" / "spec" / iid / "spec.md",   # no meta clone: the spec read the intake, not a PRD
+              lambda m: m.update(read=[r for r in m.get("read") or [] if not r.startswith("../fx-meta/")]))
     wm = repo / "docs" / "spec" / iid / "manifest.yaml"
     doc = json.loads(wm.read_text(encoding="utf-8"))
     for w in doc.get("work") or []:

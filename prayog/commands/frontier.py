@@ -64,15 +64,14 @@ def _why(messages: list[str], cmd: str = "") -> str:
 
 
 class Programme:
-    """The repos side by side: the meta repo (holds .prayog/programme.json, else is named *-meta) and the service
-    repos."""
+    """The repos side by side: the meta repo (the one holding .prayog/programme.json, whatever its name) and the
+    service repos."""
 
     def __init__(self, repo: Path):
         self.repo = repo.resolve()
         root = self.repo.parent
         sibs = [d for d in sorted(root.iterdir()) if (d / ".git").exists() and d.name != "prayog-skills"]
-        self.meta = next((d for d in sibs if (d / pm.PROGRAMME_JSON).is_file()), None) or \
-            next((d for d in sibs if d.name.endswith("-meta")), None)
+        self.meta = next((d for d in sibs if (d / pm.PROGRAMME_JSON).is_file()), None)
         self.services = [d for d in sibs if d != self.meta]
         self.facts = pm.programme(self.meta)
         self._trees: dict[tuple[str, str], set[str]] = {}

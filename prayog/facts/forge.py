@@ -3,6 +3,7 @@ read the forge (prayog/session.py forge). None means not read: the caller report
 or refuses when its whole answer is the read."""
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 from typing import Mapping
@@ -19,11 +20,13 @@ def unread(env: Mapping[str, str] | None = None) -> str:
 
 
 def gh(*args: str, cwd: Path, timeout: float | None = None, env: Mapping[str, str] | None = None,
-       ) -> subprocess.CompletedProcess | None:
-    """gh's result, or None when the session may not read the forge, gh is missing, or it timed out."""
+       host: str | None = None) -> subprocess.CompletedProcess | None:
+    """gh's result, or None when the session may not read the forge, gh is missing, or it timed out. `host`
+    (a GitHub Enterprise host) is where gh asks, for a command that has no repo to infer it from."""
     if unread(env):
         return None
     try:
-        return subprocess.run(["gh", *args], cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        return subprocess.run(["gh", *args], cwd=cwd, capture_output=True, text=True, timeout=timeout,
+                              env={**os.environ, "GH_HOST": host} if host else None)
     except (OSError, subprocess.TimeoutExpired):
         return None

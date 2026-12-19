@@ -539,7 +539,16 @@ class SpecLaneReads(unittest.TestCase):
         from prayog import manifest as pm
         reads = ["../tst-meta/docs/solution/INIT-TST-001.md", "../tst-meta/docs/contracts/ledger.yaml",
                  "contracts/INIT-TST-001-CTR-01/v1/contract.md", "../tst-api/contracts/CTR-02/v1/openapi.yaml"]
-        self.assertEqual(pm.read_scope(reads, pm.DESIGN_READS, "INIT-TST-001"), [])
+        self.assertEqual(pm.read_scope(reads, pm.DESIGN_READS, "INIT-TST-001", meta="tst-meta"), [])
+
+    def test_the_meta_read_is_the_programmes_meta_not_a_name_pattern(self):
+        """#22: `../{meta}/` is the sibling holding programme.json; another `*-meta` folder, or no meta, is out."""
+        from prayog import manifest as pm
+        read = ["../hub/docs/solution/INIT-TST-001.md"]
+        self.assertEqual(pm.read_scope(read, pm.DESIGN_READS, "INIT-TST-001", meta="hub"), [])
+        self.assertTrue(pm.read_scope(["../other-meta/docs/solution/INIT-TST-001.md"], pm.DESIGN_READS,
+                                      "INIT-TST-001", meta="hub"))
+        self.assertTrue(pm.read_scope(read, pm.DESIGN_READS, "INIT-TST-001"))
 
 
 class RepoLayout(unittest.TestCase):

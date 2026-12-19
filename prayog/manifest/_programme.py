@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-__all__ = ['PROGRAMME_JSON', 'programme', 'programme_meta', 'service_repos', 'target_problems', 'setup_needed',
+__all__ = ['PROGRAMME_JSON', 'programme', 'programme_meta', 'meta_name', 'service_repos', 'target_problems', 'setup_needed',
            'catalog_fingerprints', 'catalog_drift']
 
 PROGRAMME_JSON = ".prayog/programme.json"
@@ -24,6 +24,13 @@ def programme_meta(repo: Path) -> Path | None:
         return repo
     return next((d for d in sorted(repo.parent.iterdir()) if (d / PROGRAMME_JSON).is_file()), None) \
         if repo.parent.is_dir() else None
+
+
+def meta_name(repo: Path) -> str | None:
+    """The folder name of the meta repo beside a checkout — the one holding programme.json, whatever it is
+    called — for the `../{meta}/` reads; None when no sibling holds it."""
+    meta = programme_meta(repo.resolve())
+    return meta.name if meta is not None else None
 
 
 def target_problems(meta: Path, repos: list[str], where: str) -> list[str]:

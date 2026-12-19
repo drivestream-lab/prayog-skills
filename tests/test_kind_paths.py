@@ -299,6 +299,31 @@ class HoldTest(unittest.TestCase):
         with mock.patch.dict(os.environ, fake_gh(tmp, "sys.exit(1)")):
             self.assertIn("gh could not search the tickets", pm.item_hold(repo, SHOP)[1])
 
+    def test_an_enterprise_origin_is_searched_on_its_own_host_under_the_programmes_org(self) -> None:
+        """#23: the hold is read wherever the code host is — not only github.com — and under the programme's
+        org (programme.json), not a name parsed from the origin; a local path origin has no tickets."""
+        import os
+        from unittest import mock
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        (tmp / "hub" / ".prayog").mkdir(parents=True)
+        (tmp / "hub" / ".prayog" / "programme.json").write_text(json.dumps({"org": "platform", "repos": {}}))
+        repo = tmp / "shop-api"
+        repo.mkdir()
+        git(repo, "init", "-q")
+        git(repo, "remote", "add", "origin", "git@ghe.corp.example:someone/shop-api.git")
+        hit = [{"number": 9, "body": pm.contract()["board"]["marker"].format(key=SHOP), "labels": [{"name": "hold"}],
+                "repository": {"nameWithOwner": "platform/shop-meta"}}]
+        seen = tmp / "seen.json"
+        script = (f"import os\nopen({str(seen)!r}, 'w').write(json.dumps([os.environ.get('GH_HOST'), args]))\n"
+                  f"print({json.dumps(hit)!r})")
+        with mock.patch.dict(os.environ, fake_gh(tmp, script)):
+            self.assertEqual(pm.item_hold(repo, SHOP), ("platform/shop-meta#9 carries hold", ""))
+        host, args = json.loads(seen.read_text())
+        self.assertEqual((host, args[args.index("--owner") + 1]), ("ghe.corp.example", "platform"))
+        git(repo, "remote", "set-url", "origin", str(tmp / "local-origin"))
+        self.assertEqual(pm.item_hold(repo, SHOP), (None, ""))
+
 
 if __name__ == "__main__":
     unittest.main()

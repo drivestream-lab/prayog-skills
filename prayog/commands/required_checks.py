@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
-"""Check that a repo's CI reports every check name the delivery file requires of it.
+"""Check that a repo's CI reports every check name its ruleset requires of it.
 
 Usage: prayog required-checks --meta DIR --repo NAME [--workflows DIR] [--json]
 
-  --meta DIR         the meta repo: its delivery file's
-                     repos.<NAME>.required_checks = {branch-role: [check-name]},
-                     and its .prayog/programme.json (the programme's repos and
-                     branch names; a role it does not name takes the contract's)
+  --meta DIR         the meta repo: its .prayog/programme.json — each repo's
+                     required_checks {branch-role: [check-name]} as the setup
+                     resolved them for the ruleset (the delivery file's, else
+                     the CI checks the setup facts name), the apps that post
+                     checks (check_apps), and the branch names (a role it does
+                     not name takes the contract's)
   --repo NAME        the repository name without the owner
   --workflows DIR    the repo's workflow folder (default: .github/workflows)
   --json             print {verdict, repo, findings, warnings, checks} as JSON
 
-The delivery file names the checks; the ruleset (rendered by the setup renderer
-from the contract's rulesets plus those checks) makes them required.
-This script only proves the repo's own workflows report those names on a pull
-request into each role's branch, and that no workflow can make a required
-check pass without running it or impersonate a check the contract owns.
+The setup resolves the checks and the ruleset makes them required; this script
+reads the same set. It proves the repo's own workflows report those names on a
+pull request into each role's branch, and that no workflow can make a required
+check pass without running it or impersonate a check the contract owns. A check
+an app posts (check_apps: another CI, a scanner) is NOT CHECKED HERE: its
+wiring lives in that app.
 
 Refusals (exit 1), each with its fix:
   unknown-repo          the programme has no such repo
@@ -158,7 +161,7 @@ def runs_on_pr_into(job: dict, branch: str) -> bool:
     return spec is not None and branch_matches(spec if isinstance(spec, dict) else {}, branch)
 
 
-def check(programme: dict, delivery: dict, repo: str, jobs: list[dict], lock: dict) -> dict:
+def check(programme: dict, repo: str, jobs: list[dict], lock: dict) -> dict:
     findings: list[dict] = []
     warnings: list[dict] = []
 
@@ -175,7 +178,10 @@ def check(programme: dict, delivery: dict, repo: str, jobs: list[dict], lock: di
 
     roles = (lock.get("branches") or {}).get("roles") or {}
     reserved = reserved_checks(lock)
-    required = (((delivery.get("repos") or {}).get(repo) or {}).get("required_checks")) or {}
+    entry = (programme.get("repos") or {}).get(repo) or {}
+    required = entry.get("required_checks") or {}
+    apps = {str(k): str(v) for k, v in (entry.get("check_apps") or {}).items()}
+    elsewhere: dict[str, str] = {}
     named = programme.get("branches") or {}
     checks: dict[str, list[str]] = {}
 
@@ -199,6 +205,9 @@ def check(programme: dict, delivery: dict, repo: str, jobs: list[dict], lock: di
                 refuse("reserved-required",
                        f"required_checks.{role} names {name!r}, which the contract already requires",
                        "remove it from the delivery file's required_checks; the ruleset already requires it")
+                continue
+            if name in apps:
+                elsewhere[name] = apps[name]
                 continue
             same = [j for j in jobs if j["name"] == name]
             pr_jobs = [j for j in same if any(e in j["on"] for e in PR_EVENTS)]
@@ -261,7 +270,10 @@ def check(programme: dict, delivery: dict, repo: str, jobs: list[dict], lock: di
             checks.setdefault(role, []).append(name)
 
     verdict = "FAIL" if findings else "PASS"
-    return {"verdict": verdict, "repo": repo, "findings": findings, "warnings": warnings, "checks": checks}
+    workflows_by = next((str(g.get("decider")) for g in (lock.get("task_gates") or {}).get("guarded_paths") or []
+                         if ".github/workflows/x.yml".startswith(str(g.get("path")))), None)
+    return {"verdict": verdict, "repo": repo, "findings": findings, "warnings": warnings, "checks": checks,
+            "posted_by_apps": elsewhere, "workflows_guarded_by": workflows_by}
 
 
 def render(result: dict) -> str:
@@ -273,9 +285,12 @@ def render(result: dict) -> str:
         lines.append(f"  ! {w['code']}: {w['message']}")
     for role, names in sorted(result["checks"].items()):
         lines.append(f"  ✓ {role}: {', '.join(names)}")
+    for name, app in sorted((result.get("posted_by_apps") or {}).items()):
+        lines.append(f"  NOT CHECKED HERE  {name}: posted by {app}; its wiring lives in that app")
     if result["verdict"] == "PASS":
-        lines.append("next: commit the workflow on a task branch and open the task pull request; "
-                     "a .github/ change waits for a release-decider approval")
+        by = result.get("workflows_guarded_by")
+        lines.append("next: commit the workflow on a task branch and open the task pull request"
+                     + (f"; a workflow change waits for approval by the {by} (task_gates.guarded_paths)" if by else ""))
     else:
         lines.append("next: apply each fix, then run prayog required-checks again")
     return "\n".join(lines)
@@ -300,8 +315,6 @@ def main(argv: list[str]) -> int:
     if not wf.is_dir():
         print(f"workflow folder not found: {wf} (create it, or pass --workflows)", file=sys.stderr)
         return 2
-    files = sorted((meta / ".prayog").glob("delivery-*.yaml"))
-    delivery = (yaml.safe_load(files[0].read_text(encoding="utf-8")) or {}) if files else {}
-    result = check(pm.programme(meta), delivery, args.repo, load_workflows(wf), load_lock())
+    result = check(pm.programme(meta), args.repo, load_workflows(wf), load_lock())
     print(json.dumps(result, indent=2) if args.json else render(result))
     return 0 if result["verdict"] == "PASS" else 1

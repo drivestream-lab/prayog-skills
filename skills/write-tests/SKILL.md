@@ -27,7 +27,7 @@ In the build lane `/build-task` turns each case into an executable test
 **first**, then writes the code; `/review-change` checks every case has a test
 that matches it.
 
-Output (contract path, walk-time, dropped at the last wave):
+Output (contract path, walk-time, dropped at the integrate gate):
 
 - **test-cases** → `docs/spec/{id}/test-cases.md`
 
@@ -71,8 +71,8 @@ for `/review-spec`, not a reason to change it here.
 ### Read scope
 
 Read only: `docs/spec/{id}/` (spec, work-manifest), `docs/grounding/{id}/`
-(with the PRD snapshot), and this repo's `tests/` README to learn the
-harness. Never other initiatives' papers, chat or agent
+(with the PRD snapshot; its `harness` says how this repo runs its tests and
+where it keeps them). Never other initiatives' papers, chat or agent
 transcripts, or the skills repo's `tests/` (`borrowed-answer`). Declare every
 file read in the manifest `read` list.
 

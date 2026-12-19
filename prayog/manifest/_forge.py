@@ -49,23 +49,32 @@ def open_pr(repo: Path) -> tuple[int | None, str]:
     return (int(prs[0]["number"]) if prs else None), ""
 
 
+# a remote origin: [scheme://][user@]host[:port](: or /)owner/name[.git] — a local path or file:// URL matches nothing
+_REMOTE = re.compile(r"^(?:[\w+.-]+://)?(?:[^@/]+@)?([^/:]+)(?::\d+)?[:/]([\w.-]+)/[\w.-]+?(?:\.git)?/?$")
+
+
 def item_hold(repo: Path, iid: str) -> tuple[str | None, str]:
     """(where the item is held: 'owner/name#N carries hold' when the item ticket (the issue whose body has the
-    whole board marker, in any repo of the checkout's GitHub owner) carries the contract's hold label, else None;
-    why the hold could not be read, or ''). A repo with no GitHub origin has no tickets: not held, nothing
-    unread. The skills check the hold label themselves at start and before each forge action."""
+    whole board marker, in any repo of the programme's owner) carries the contract's hold label, else None;
+    why the hold could not be read, or ''). The owner is the programme's org (programme.json), else the origin's;
+    the host is the origin's, whatever it is (github.com or an Enterprise host). A repo with no remote origin has
+    no tickets: not held, nothing unread. The skills check the hold label themselves at start and before each
+    forge action."""
     from prayog.facts import forge
-    m = re.search(r"github\.com[:/]([\w.-]+)/", pm._git(repo, "config", "--get", "remote.origin.url") or "")
+    m = _REMOTE.match((pm._git(repo, "config", "--get", "remote.origin.url") or "").strip())
     if not m:
         return None, ""
+    host = m.group(1)
+    owner = str(pm.programme(pm.programme_meta(repo.resolve())).get("org") or "") or m.group(2)
     marker = pm.contract()["board"]["marker"].format(key=iid)
     label = pm.contract()["hold"]["label"]
     what = f"whether {iid} is held ({label})"
     if forge.unread():
         return None, f"{what}: {forge.unread()}"
     # the search finds the item's and its wave/task tickets' markers; only the whole item marker counts
-    r = forge.gh("search", "issues", f"prayog-board: {iid}", "--owner", m.group(1), "--include-prs=false",
-                 "--json", "number,labels,body,repository", "--limit", "50", cwd=repo, timeout=30)
+    r = forge.gh("search", "issues", f"prayog-board: {iid}", "--owner", owner, "--include-prs=false",
+                 "--json", "number,labels,body,repository", "--limit", "50", cwd=repo, timeout=30,
+                 host=None if host == "github.com" else host)
     try:
         hits = json.loads(r.stdout) if r is not None and r.returncode == 0 else None
     except ValueError:

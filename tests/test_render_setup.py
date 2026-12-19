@@ -72,7 +72,8 @@ def test_a_rename_or_removal_in_the_manifest_bumps_manifest_schema() -> None:
 def test_the_meta_repo_carries_programme_json_and_the_lanes_facts() -> None:
     m = render("example-meta")
     prog = json.loads(m["files"][".prayog/programme.json"])
-    assert prog["repos"]["example-api"] == {"role": "service", "stack": "python-backend", "status": "live"}
+    assert prog["repos"]["example-api"] == {"role": "service", "stack": "python-backend", "status": "live",
+                                            "required_checks": {"feature": ["pytest"]}, "check_apps": {}}
     assert prog["branches"]["integration"] == "develop" and ".harness/profile.yaml" not in m["files"]
     api = render("example-api")
     assert ".prayog/programme.json" not in api["files"] and api["skills"]["extra"] == ["test-driven-development"]
