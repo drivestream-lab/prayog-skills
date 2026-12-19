@@ -27,13 +27,10 @@ optional: present on a refusal).
 422 empty_title: the title is empty — show `reason` next to the field.
 
 ## examples
-See the manifest; each runs against the stub.
+See the manifest; each is in openapi.json.
 
 ## compatibility
 An extension of v1: one optional field added; nothing removed or tightened.
-
-## stub
-openapi.json, served as the stub (`prayog stub`, or the programme's tool); tools/replay.py replays every example.
 
 ## callouts
 None.
@@ -88,9 +85,6 @@ None.
     "POST /titles/echo {\"title\": \"\"} \u2192 422 {\"error\": \"empty_title\", \"reason\": \"Type a title first\"}"
   ],
   "spec": "contracts/INIT-EVAL-401-CTR-01/v2/openapi.json",
-  "stub_run": {
-    "command": "python3 tools/replay.py {url} contracts/INIT-EVAL-401-CTR-01/v2/openapi.json"
-  },
   "breaking": false,
   "handoff": {
     "stage": "write-contract",

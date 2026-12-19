@@ -19,7 +19,7 @@ disable-model-invocation: true
 A closeout says what a wave delivered. Find every claim that is true on paper
 but not proven: a requirement "met" whose only test does not check what it
 promises (a time limit never measured, a limit never exercised), a contract
-that holds against the stub but not against the real code. Check the records
+whose examples were never run against the real code. Check the records
 — the closeout, the task records, the test cases, the change reviews.
 
 Run **in another context than the author's**, as
@@ -45,7 +45,7 @@ Record each in `sources` and what was not as it should be in `callouts`
 | W1 traced | every requirement the closeout claims is implemented by the wave's merged tasks |
 | W2 evidenced | every claim has a test that proves it — **including its numbers**: a requirement with a time, a limit or a count is proven by a test that measures it, not by one that only calls the code |
 | W3 cases ran | the wave's acceptance cases ran and pass, as the task records show |
-| W4 contracts hold | each contract this wave provides holds against the real implementation: its examples run against the code, not only the stub |
+| W4 contracts hold | each contract this wave provides holds against the real implementation: its examples run against the code, not only against a stand-in |
 | W5 nothing open | every blocking change-review finding is resolved and every stop answered |
 
 For each requirement the closeout claims, write `{req, verdict: evidenced |

@@ -22,11 +22,6 @@ contract (`prayog/delivery.py` holds the formats). Examples:
   its default come from the contract; a key left out takes the default.
 - `stacks.<stack>.skills`: extra skills an agent gets in a repo of that stack;
   prayog's own skills always mount.
-- `stub_tools.<api|event>`: the command that serves a contract's stub from its
-  spec (`{spec}`, `{port}`), run from the provider repo's root. The spec is the
-  stub: the contract check serves it and replays every example against it. A
-  type left out is served by `prayog stub` (the spec's examples only). A
-  library or schema contract has no stub: consumers use the released version.
 
 A key the pin does not know is ignored with a warning, so repos pinned to
 different releases share one file; a known key with a bad value is refused,

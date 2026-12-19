@@ -4,7 +4,7 @@ description: >-
   In a provider repo, write one contract version the signed solution names, so
   consumers can build against it without asking: every operation or message, a
   typed field with an example for everything they use, the errors, runnable
-  examples, and the spec served as the stub every example runs against. Compatibility is
+  examples, and the machine-readable spec that carries them. Compatibility is
   computed from the previous version of the same interface, never chosen.
   Writes contracts/{id}-{contract}/v{version}/. One skill for a person and an
   agent.
@@ -20,7 +20,8 @@ disable-model-invocation: true
 Turn one contract of the signed solution (its CTR id, interface, consumers,
 version, compatibility) into **the promise consumers build against**: what
 they call or receive, every field typed with an example, the errors, runnable
-examples, and the spec that is their stub. Write what consumers need — not how this repo builds it.
+examples, and the spec that carries them. Write what consumers need — not how this repo builds it, nor
+how anyone verifies against it.
 
 ## Inputs
 
@@ -59,15 +60,12 @@ read, or no previous version to compare with. Declare every file read in
    body, and what the consumer does (show it, retry, refresh).
 6. **Examples that run.** One per operation or message and per error; each is a
    request → response (or a message) a consumer can replay.
-7. **The spec is the stub.** An api or event contract carries its OpenAPI or
-   AsyncAPI file (`spec`) with every example in it; that file is what
-   consumers build against, served by the programme's tool for the type (the
-   delivery file's `stub_tools`) or by `prayog stub`. Never write a stub by
-   hand. Name the command that **replays every example against the served
-   stub** (`stub_run.command`, with `{url}`, run from the repo root): the check
-   serves the spec, runs it, and stops the stub; nobody reports a count. A
-   library or schema contract has no stub: consumers use its release.
-   Consumers never write their own fake of this repo.
+7. **The spec carries the promise.** An api or event contract carries its
+   OpenAPI or AsyncAPI file (`spec`), with every example of step 6 in it, the
+   same status and body: it is the machine-readable promise consumers build
+   against (`missing-spec`, `bad-spec`). How a consumer verifies against it —
+   a mock served from the spec, the provider's build, any tool — is that
+   team's verification strategy; the contract names none.
 8. **Compatibility is computed.** The check compares with the previous version
    of the same `api` (oasdiff when installed, else the fields) and refuses a
    `breaking` that disagrees. If it disagrees with the solution, that is a
@@ -114,7 +112,7 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 | sources | a missing solution; a status git does not show; a non-signed source with no callout |
 | place | a contract not at `contracts/{id}-{contract}/v{version}/` |
 | fields | a field without a type and an example (`untyped-field`) |
-| stub | an api or event contract with no spec (`missing-spec`); the spec not served (`stub-not-served`); no replay command (`unrun-stub`); the replay, run by the check against the served spec, failing (`failed-stub-run`) |
+| spec | an api or event contract with no spec, or one not in the repo (`missing-spec`); a spec that does not read as OpenAPI or AsyncAPI (`bad-spec`) |
 | compatibility | `breaking` disagreeing with what the previous version shows (`mislabelled-breaking`) |
 | sections | a schema section missing |
 | consumers (gate) | a consumer team without its fit question answered fits, in person (`unsigned-consumer`) |
@@ -140,6 +138,6 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 ## NON-NEGOTIABLE
 
 1. Write only `contracts/{id}-{contract}/v{version}/` and this contract's questions log.
-2. Every field a consumer uses is typed, with an example; every example runs against the spec, served as the stub.
+2. Every field a consumer uses is typed, with an example; every example is in the spec, unchanged.
 3. Compatibility is computed, never chosen; a difference from the solution is a question.
 4. Nothing internal to this repo (tables, classes) is part of the promise.

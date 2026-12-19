@@ -73,8 +73,6 @@ def test_an_invalid_delivery_value_is_refused() -> None:
     refused("not a team slug", verifiers="QA Team")
     refused("must be \\{skills", stacks={"python-backend": ["tdd"]})
     refused("is not a Delivery file", kind="Governance")
-    refused("not a contract type with a stub", stub_tools={"library": "serve {spec} --port {port}"})
-    refused("serves \\{spec\\} on \\{port\\}", stub_tools={"api": "gen {spec} -o {out}"})
 
 
 def test_a_code_the_formats_need_is_required_and_repo_codes_are_distinct() -> None:

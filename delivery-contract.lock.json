@@ -774,8 +774,7 @@
           "item_ids": "{<kind>|*: format} \u2014 the effective id formats: item_id.formats merged with governance item_ids",
           "item_id_revision": "item_id.revision \u2014 the optional revision every kind's format may end with (`-{rrr}`)",
           "programme_code": "governance programme_code, or absent",
-          "repo_codes": "{<repo>: code} \u2014 governance repos.<name>.code of every programme repo that sets one",
-          "stub_tools": "{api|event: command} \u2014 governance stub_tools: the tool that serves each type's stub from its spec"
+          "repo_codes": "{<repo>: code} \u2014 governance repos.<name>.code of every programme repo that sets one"
         }
       },
       "workflows": {
@@ -4081,11 +4080,6 @@
       "requirement": "public-repo-or-paid-plan",
       "default": "required",
       "preflight": "setup"
-    },
-    "stub_tools": {
-      "scope": "programme",
-      "shape": "contract-type: command",
-      "default": {}
     }
   },
   "records": {

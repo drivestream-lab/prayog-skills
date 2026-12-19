@@ -1,4 +1,4 @@
-"""The contract lane: breaking is computed, the stub is published, the gate matches the solution."""
+"""The contract lane: breaking is computed, the spec is carried, the gate matches the solution."""
 import json
 import sys
 import tempfile
@@ -35,7 +35,7 @@ QLOG = "## Q1 which store?\n\n- raiser: tech-lead\n- kind: contract-scope\n- blo
     FIT.replace("{fit}", "A — fits").replace("{by}", "owner")
 
 
-SECTIONS = ("summary", "operations", "fields", "errors", "examples", "compatibility", "stub", "callouts")
+SECTIONS = ("summary", "operations", "fields", "errors", "examples", "compatibility", "callouts")
 
 
 def doc(skill, act, lane, m, body=""):
@@ -47,11 +47,6 @@ def doc(skill, act, lane, m, body=""):
 def field(name, **kw):
     return {"name": name, "type": kw.pop("type", "string"), "required": kw.pop("required", False),
             "example": kw.pop("example", "x"), **kw}
-
-
-# replays the example against the served stub: GET /bought answers 200 with the example's id
-REPLAY = (f"{sys.executable} -c \"import json, sys, urllib.request; r = urllib.request.urlopen(sys.argv[1] + '/bought'); "
-          f"sys.exit(0 if r.status == 200 and json.load(r) == {{'id': 'b1'}} else 1)\" {{url}}")
 
 
 class Lane(unittest.TestCase):
@@ -96,12 +91,6 @@ class Lane(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def tool(self, cmd):
-        """The programme's stub tool for api contracts, as the setup writes it into the repo's policy.json."""
-        p = self.api / ".github" / "prayog" / "policy.json"
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps({"stub_tools": {"api": cmd} if cmd else {}}))
-
     def write(self, v, fields, breaking, spec=True, consumers=("tst-web",)):
         d = self.api / "contracts" / f"{ID}-CTR-01" / f"v{v}"
         d.mkdir(parents=True, exist_ok=True)
@@ -112,7 +101,7 @@ class Lane(unittest.TestCase):
             "item": ID, "contract": "CTR-01", "api": "tst-items-api", "version": v, "type": "api", "provider": "tst-api",
             "code_access": ["workspace"], "read": [],
             "consumers": list(consumers), "fields": fields, "errors": [], "examples": [],
-            "spec": f"contracts/{ID}-CTR-01/v{v}/openapi.json" if spec else None, "stub_run": {"command": REPLAY},
+            "spec": f"contracts/{ID}-CTR-01/v{v}/openapi.json" if spec else None,
             "breaking": breaking,
             "handoff": {"stage": "write-contract", "outcome": "pass"}},
             "".join(f"## {s}\n\nx\n\n" for s in SECTIONS)))
@@ -128,19 +117,6 @@ class Lane(unittest.TestCase):
         for p, lint in ((contract, contract_lint.lint), (review, contract_review_lint.lint)):
             p.write_text(p.read_text().replace('"code_access": ["workspace"], "read": [], ', ""))
             self.assertIn("no-code-access", self.codes(lint(p)), p.name)
-
-    def test_the_stub_is_run_by_the_check_not_reported(self):
-        """#246 D12: the check serves the spec and runs the replay; a count the author typed proves nothing."""
-        p = self.api / f"contracts/{ID}-CTR-01/v2/contract.md"
-        review = self.api / "docs" / "contracts" / ID / "CTR-01-review.md"
-        text = p.read_text()
-        p.write_text(text.replace(json.dumps(REPLAY), '""'))
-        self.assertIn("unrun-stub", self.codes(contract_lint.lint(p)))
-        for cmd, want in ((f"{sys.executable} -c \"raise SystemExit(1)\" {{url}}", ["failed-stub-run"]), (REPLAY, [])):
-            p.write_text(text.replace(json.dumps(REPLAY), json.dumps(cmd)))
-            self.assertEqual(self.codes(contract_lint.lint(p)), want, cmd)
-            self.assertEqual([c for c in self.codes(contract_review_lint.lint(review)) if c.endswith("stub-run")],
-                             want, cmd)
 
     def test_each_contract_question_names_its_owner(self):
         """#246 D17: the contract lane has two personas; a question names its kind (the owner) and a lane raiser."""
@@ -241,25 +217,21 @@ class Lane(unittest.TestCase):
             "catalog": {"tst-api": "000000000000"}}))
         self.assertIn("catalog-drift", gate())
 
-    def test_the_spec_is_the_stub_served_by_the_programmes_tool(self):
-        """#219 spec-first: an api contract names its spec; the check serves it (the programme's tool, else
-        `prayog stub`) and replays the examples against it. A library is released, never stubbed."""
+    def test_an_api_contract_carries_its_spec_and_names_no_verification(self):
+        """#219: an api or event contract carries its OpenAPI or AsyncAPI file, the promise consumers build against;
+        how anyone verifies against it is the team's strategy, so the check runs nothing. A library has no spec."""
         p = self.api / f"contracts/{ID}-CTR-01/v2/contract.md"
         lint = lambda: self.codes(contract_lint.lint(p))
-        self.assertEqual(lint(), [])                                          # prayog stub serves the spec
-        prayog = Path(__file__).resolve().parents[1] / "bin" / "prayog"
-        self.tool(f"{sys.executable} {prayog} stub {{spec}} --port {{port}}")
-        self.assertEqual(lint(), [])                                          # the declared tool serves it
-        self.tool(f"{sys.executable} -c \"import sys\" {{spec}} {{port}}")
-        self.assertIn("stub-not-served", lint())                              # a tool that never listens
-        self.tool("")
+        self.assertEqual(lint(), [])
         spec = p.parent / "openapi.json"
-        spec.write_text(spec.read_text().replace('"b1"', '"b2"'))
-        self.assertIn("failed-stub-run", lint())                              # the spec's example is what is served
+        spec.write_text("{not json")
+        self.assertIn("bad-spec", lint())
+        spec.write_text(json.dumps({"asyncapi": "3.0.0"}))
+        self.assertIn("bad-spec", lint())                                     # an api contract's spec is OpenAPI
         p = self.write(2, [field("bought.id"), field("bought.by"), field("bought.at")], False, spec=False)
         self.assertIn("missing-spec", lint())
         p.write_text(p.read_text().replace('"type": "api"', '"type": "library"'))
-        self.assertNotIn("missing-spec", lint())                              # a library has no stub
+        self.assertNotIn("missing-spec", lint())                              # a library is released, not specced
 
     def test_the_gate_holds_the_solution_envelope(self):
         self.write(2, [field("bought.id"), field("bought.by")], False, consumers=("tst-web", "tst-mobile"))
@@ -292,7 +264,7 @@ class Lane(unittest.TestCase):
         p = self.write(2, [field("order.note", required=True)], False)
         self.assertTrue(any("made required" in e for e in contract_lint.lint(p)))
 
-    def test_fields_are_typed_and_examples_run_against_the_stub(self):
+    def test_fields_are_typed_with_examples(self):
         p = self.write(2, ["bought.id"], False)
         self.assertIn("untyped-field", self.codes(contract_lint.lint(p)))
 

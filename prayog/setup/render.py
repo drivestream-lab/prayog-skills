@@ -148,7 +148,6 @@ def policy_json(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]
         "item_ids": p.item_ids,
         **({"programme_code": p.programme_code} if p.programme_code else {}),
         "repo_codes": p.repo_codes,
-        "stub_tools": dict(p.setting("stub_tools") or {}),
         "task_id": lock["ids"]["artifact"]["TSK"]["format"],
         "branches": {
             **patterns,

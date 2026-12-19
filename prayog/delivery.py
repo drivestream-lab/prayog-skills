@@ -272,23 +272,7 @@ def _item_ids(lock, key, spec, value, where, **_):
     return {str(k): str(v) for k, v in value.items()}
 
 
-def _stub_tools(lock, key, spec, value, where, **_):
-    types = ("api", "event")   # the types whose spec is served as a stub; a library or schema is released instead
-    if not isinstance(value, dict):
-        raise DeliveryError(where, "must map a contract type to the command that serves its stub from the spec",
-                            f"e.g. {where}: {{api: \"<server> {{spec}} --port {{port}}\"}} (types: {', '.join(types)})")
-    for t, cmd in value.items():
-        if t not in types:
-            raise DeliveryError(f"{where}.{t}", "not a contract type with a stub",
-                                f"use one of: {', '.join(types)} (a library or schema is released, not stubbed)")
-        if not isinstance(cmd, str) or "{spec}" not in cmd or "{port}" not in cmd:
-            raise DeliveryError(f"{where}.{t}", "must be a command that serves {spec} on {port}",
-                                f"e.g. {where}: {{{t}: \"<server> {{spec}} --port {{port}}\"}}")
-    return dict(value)
-
-
-_BY_SHAPE: dict[str, Callable[..., Any]] = {"team": _team, "branch-role: [check-name]": _required_checks, "code": _code,
-                                            "contract-type: command": _stub_tools}
+_BY_SHAPE: dict[str, Callable[..., Any]] = {"team": _team, "branch-role: [check-name]": _required_checks, "code": _code}
 _BY_KEY: dict[str, Callable[..., Any]] = {"kind_flows": _kind_flows, "agents": _agents, "autonomy": _autonomy,
                                           "bypass": _bypass, "item_ids": _item_ids}
 

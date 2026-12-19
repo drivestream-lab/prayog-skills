@@ -31,9 +31,6 @@ See the manifest.
 ## compatibility
 The first version.
 
-## stub
-The spec, served (`prayog stub`); tools/replay.py replays its examples.
-
 ## callouts
 None.
 
@@ -80,9 +77,6 @@ None.
     "POST /titles/echo {\"title\": \"\"} \u2192 422 {\"error\": \"empty_title\"}"
   ],
   "spec": "contracts/INIT-EVAL-300-CTR-01/v1/openapi.json",
-  "stub_run": {
-    "command": "python3 tools/replay.py {url} contracts/INIT-EVAL-300-CTR-01/v1/openapi.json"
-  },
   "breaking": false,
   "handoff": {
     "stage": "write-contract",

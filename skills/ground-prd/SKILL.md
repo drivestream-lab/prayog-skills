@@ -36,8 +36,8 @@ meta, this repo is in because the impact map says so: do not re-decide in or
 out from scratch. Ground on the PRD **plus** the solution (the contracts this
 repo provides or consumes) **plus** the signed contract versions it consumes —
 in each provider repo beside this one,
-`../<provider>/contracts/{id}-{contract}/v{version}/contract.md` (its spec, the
-stub, beside it), on the provider's integration branch.
+`../<provider>/contracts/{id}-{contract}/v{version}/contract.md` (its spec beside
+it), on the provider's integration branch.
 If the repo cannot do its part as the solution says, raise it to the solution
 owner (`/correct-course`). A repo the impact put in that turns out to have
 nothing to do ends with outcome `out` (no change): its spec lane closes, and
