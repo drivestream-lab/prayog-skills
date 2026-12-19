@@ -5,7 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-__all__ = ['PROGRAMME_JSON', 'programme', 'programme_meta', 'service_repos', 'target_problems', 'setup_needed']
+__all__ = ['PROGRAMME_JSON', 'programme', 'programme_meta', 'service_repos', 'target_problems', 'setup_needed',
+           'catalog_fingerprints', 'catalog_drift']
 
 PROGRAMME_JSON = ".prayog/programme.json"
 BUILDABLE = ("planned", "live")  # a repo work can land in (archived and external repos take none)
@@ -62,3 +63,42 @@ def service_repos(meta: Path) -> set[str]:
     """The programme's service repos work can land in: every planned or live repo but the meta repo."""
     repos = programme(meta).get("repos") or {}
     return {n for n, r in repos.items() if r.get("role") != "meta" and r.get("status", "live") in BUILDABLE}
+
+
+def catalog_fingerprints(meta: Path) -> dict[str, str] | None:
+    """Each catalogue entry's fingerprint (the first 12 hex of the sha256 of its canonical JSON), keyed by repo;
+    None when the meta repo has no catalogue (an unreadable one is an error, never an empty catalogue)."""
+    import hashlib
+    from prayog import yamlread
+    files = sorted((meta / ".prayog").glob("service-catalog-*.yaml"))
+    if not files:
+        return None
+    services = (yamlread.load_file(files[0]) or {}).get("services") or {}
+    return {str(name): hashlib.sha256(json.dumps(entry, sort_keys=True, default=str).encode()).hexdigest()[:12]
+            for name, entry in services.items()}
+
+
+def catalog_drift(meta: Path, item: str) -> list[str]:
+    """The impact map's `catalog` against the catalogue now (#218): a repo whose entry changed (or appeared, or
+    went) since the map recorded it. The map rests on what the catalogue said; the fix is to amend it."""
+    p = meta / "docs" / "impact" / f"{item}.md"
+    now = catalog_fingerprints(meta)
+    if not p.is_file() or now is None:
+        return []
+    from prayog import manifest as pm
+    m = pm.manifest(p.read_text(encoding="utf-8"))[0] or {}
+    seen = m.get("catalog") if isinstance(m.get("catalog"), dict) else None
+    rows = {str(r.get("repo")).split("/")[-1] for r in m.get("repos") or [] if isinstance(r, dict)}
+    if seen is None:
+        want = json.dumps({r: now.get(r, "none") for r in sorted(rows)})
+        return [f"catalog-drift: docs/impact/{item}.md records no catalog — the catalogue entries the map relied "
+                f"on, as each row's fingerprint now: \"catalog\": {want}"]
+    out = []
+    for repo in sorted(rows | (set(now) & set(seen))):
+        was, is_ = seen.get(repo, "none"), now.get(repo, "none")
+        if was != is_:
+            how = "is new" if was == "none" else "is gone" if is_ == "none" else "changed"
+            out.append(f"catalog-drift: {repo}'s catalogue entry {how} since docs/impact/{item}.md recorded it — "
+                       f"amend the impact map (amendments) and re-sign the solution gate")
+    return out
+

@@ -93,6 +93,19 @@ its stop, what is never evidence, and the `code_access` record.
    `prayog check map-impact {id}` (the id may be left out). Fix what it reports;
    never argue with it.
 
+## Amend (after the solution gate)
+
+A signed map changes only by an amendment: a repo found later, or a catalogue
+entry that changed since the map recorded it (`catalog-drift`, which the
+solution, contract and plan gates refuse). In a new meta pull request on the
+solution lane's branch, fix the rows (with their evidence or searches),
+record the catalogue again (`catalog`), and add `amendments: [{n, repos,
+why}]` — what changed and why it was missed. A repo beyond the PRD's scope is
+still the PM's (step 7). The amended map is the solution gate's paper again:
+it is re-signed. What it re-opens follows from the papers: a contract the
+solution does not cover yet (solution), a consumer whose contract changes
+(contract), and a repo the plan neither covers nor waits for (plan).
+
 ## Outcome
 
 | Facts | `handoff.outcome` |
@@ -118,6 +131,8 @@ The output is `references/impact-schema.md`. End the run as `prayog-skills/refer
 | scope | an in or maybe repo beyond the PRD's `scope.repos` without the PM's answered choice and its cost; a bring-in not called out; a cut or later that does not stop (`beyond-scope`) |
 | carried | an assumption the PRD carried to impact that the map and its questions never name (`carried-unsettled`) |
 | access | a `catalog-only` row that is out, or not called out |
+| catalogue | no `catalog` record, or a repo's catalogue entry changed since the map recorded it (`catalog-drift`) |
+| amendments | an amendment without `n`, `repos` or `why`, or naming a repo with no row (`bad-amendment`) |
 
 ## Stamp
 

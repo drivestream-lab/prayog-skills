@@ -12,6 +12,9 @@ Refuses:
   unanswered-blocking-question   a blocking plan-order question is open (plan questions log)
   uncovered-repo      an impacted repo is neither covered nor waiting
   review-not-pass     the plan review is missing or does not recommend pass
+  catalog-drift       a repo's catalogue entry changed since the impact map recorded it (amend the map)
+  unpublished-contract  a contract the plan builds on (its provider covered) is not published in the ledger (its
+                      contract gate's sign records it)
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
 """
 from __future__ import annotations
@@ -27,7 +30,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     plan = repo / "docs" / "plan" / f"{item}.md"
     if not plan.is_file():
         return [f"missing-artifact: docs/plan/{item}.md"]
-    refuse = [f"plan-lint: {e}" for e in plan_lint.lint(plan)]
+    refuse = [f"plan-lint: {e}" for e in plan_lint.lint(plan)] + pm.catalog_drift(repo, item)
     for log in pm.gate_question_logs("plan", item):
         refuse += pm.open_blocking(repo / log, repo)
     review = repo / "docs" / "plan" / f"{item}-review.md"
@@ -40,4 +43,17 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     impacted = solution_lint.impact_in(repo, item) or set()
     for r in sorted(impacted - seen):
         refuse.append(f"uncovered-repo: {r} is impacted but neither covered nor waiting in the plan")
+    covered = {str(r).split("/")[-1] for r in m.get("covers") or []}
+    sol = repo / "docs" / "solution" / f"{item}.md"
+    sm = pm.manifest(sol.read_text(encoding="utf-8"))[0] or {} if sol.is_file() else {}
+    claims = {(str(c.get("contract")), str(c.get("version"))): c for c in solution_lint.ledger_claims(repo)
+              if str(c.get("item")) == item}
+    for c in sm.get("contracts") or []:
+        if not isinstance(c, dict) or str(c.get("provider")).split("/")[-1] not in covered:
+            continue
+        pub = (claims.get((str(c.get("id")), str(c.get("version")))) or {}).get("published")
+        if not isinstance(pub, dict) or pm.blank(pub.get("commit")):
+            refuse.append(f"unpublished-contract: {c.get('id')} v{c.get('version')} ({c.get('provider')}) has no "
+                          f"published record in docs/contracts/ledger.yaml — its contract gate is signed first, and "
+                          f"the sign records it")
     return refuse

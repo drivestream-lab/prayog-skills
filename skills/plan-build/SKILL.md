@@ -39,9 +39,16 @@ spec is not signed yet is **waiting**, not a callout.
    follows it.
 2. **Covered and waiting.** Every impacted repo is covered (its spec is signed)
    or waiting.
-3. **Read every covered wave**: what it builds (`provides`), what it needs
+3. **Published contracts.** Every contract whose provider is covered is
+   published: its contract gate is signed. Record it in the meta repo's
+   `docs/contracts/ledger.yaml`, on this item's claim, as `published: {repo,
+   commit}` — the provider repo and the commit its gate's receipt signed
+   (`prayog receipt contract {id} --repo <provider>`); the signer never
+   commits it. An unsigned contract gate keeps its provider waiting
+   (`unpublished-contract`).
+4. **Read every covered wave**: what it builds (`provides`), what it needs
    (`needs`), and whether it switches anything on for users (a flag, a toggle).
-4. **Order by what truly waits.**
+5. **Order by what truly waits.**
    - A **library** need waits for the providing wave's release: the provider
      comes first.
    - An **api or event** need is built against the published stub: it orders
@@ -49,21 +56,21 @@ spec is not signed yet is **waiting**, not a callout.
    - A wave that **switches something on** for users needs every provider it
      depends on to be **live**: it comes after them (`enables`). Building on a
      stub is fine; switching on before the provider is live is not.
-5. **The critical path.** Name the chain of waves the item's finish waits on.
+6. **The critical path.** Name the chain of waves the item's finish waits on.
    Move what can start earlier earlier; never make a repo wait on a dependency
    it does not have.
-6. **Questions.** Waves that wait on each other (a cycle), a need no wave
+7. **Questions.** Waves that wait on each other (a cycle), a need no wave
    provides, or an order that only a repo's re-waving can fix are questions
    (kind `plan-order`, `prayog-skills/references/question-message.md`), asked in the Ask step and
    recorded in `docs/plan/{id}-questions.md`.
-7. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
-8. **On each answer**, record it: pipe the question's body with a meta block (the answer,
+8. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+9. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
    `python3 prayog-skills/bin/prayog ask record docs/plan/{id}-questions.md` — it checks the body and runs
    `prayog lint questions` — and fix every finding.
    If the person pauses, record each open question with `prayog ask record docs/plan/{id}-questions.md --open` (empty `answer`)
    and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
-9. **Write** `docs/plan/{id}.md` to `references/plan-schema.md`, then run
+10. **Write** `docs/plan/{id}.md` to `references/plan-schema.md`, then run
    `prayog check plan-build {id}` (the id may be left out). Fix what it reports;
    never argue with it.
 
@@ -88,6 +95,7 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 | library order | a wave before the release of a library it needs; a cycle |
 | switch-on | a wave that switches something on before a provider it needs is live (`early-enable`) |
 | sections | a schema section missing |
+| published (gate) | a covered provider's contract with no `published` record on this item's ledger claim (`unpublished-contract`) |
 
 ## Stamp
 
@@ -109,7 +117,7 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 
 ## NON-NEGOTIABLE
 
-1. Write only `docs/plan/`. Never change a repo's waves here.
+1. Write only `docs/plan/` and the `published` records of this item's claims in `docs/contracts/ledger.yaml`. Never change a repo's waves here.
 2. Every wave of a covered repo is in the order; every impacted repo is covered or waiting.
 3. Nothing is switched on for users before every provider it needs is live.
 4. A cycle or an unmet need is asked, never settled here.

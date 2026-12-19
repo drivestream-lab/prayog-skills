@@ -41,12 +41,23 @@ class PlanFixture(unittest.TestCase):
         (self.meta / "docs" / "impact" / f"{ID}.md").write_text(doc("map-impact", "author", "solution", {
             "item": ID, "repos": [{"repo": r, "verdict": "in", "why": "x"} for r in
                                   ("tst-api", "tst-web", "tst-common")]}))
+        self.ledger(published=True)
         self.spec("tst-common", [{"wave": 1, "provides": ["CTR-07@v3"]}])
         self.spec("tst-api", [{"wave": 1, "needs": ["CTR-07@v3"], "provides": ["CTR-01@v2"]}])
         self.spec("tst-web", [{"wave": 1, "needs": ["CTR-01@v2"]}])
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def ledger(self, published):
+        (self.meta / "docs" / "contracts").mkdir(parents=True, exist_ok=True)
+        pub = ', published: {repo: %s, commit: abc1234}'
+        (self.meta / "docs" / "contracts" / "ledger.yaml").write_text(
+            "claims:\n"
+            f"  - {{item: {ID}, contract: CTR-01, api: tst-items-api, version: 2, breaking: false"
+            + (pub % "tst-api" if published else "") + "}\n"
+            f"  - {{item: {ID}, contract: CTR-07, api: tst-common-lib, version: 3, breaking: false"
+            + (pub % "tst-common" if published else "") + "}\n")
 
     def spec(self, repo, work):
         d = self.root / repo / "docs" / "spec" / ID
@@ -78,6 +89,24 @@ class Plan(PlanFixture):
         p = self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
         self.assertEqual(self.codes(plan_lint.lint(p)), [])
         self.assertEqual(self.codes(plan_gate.gate(ID, "initiative", self.meta, "plan")), [])
+
+    def test_the_plan_builds_only_on_published_contracts(self):
+        """#219: a contract whose provider the plan covers is published (its contract gate signed) first."""
+        self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
+        self.ledger(published=False)
+        refused = plan_gate.gate(ID, "initiative", self.meta, "plan")
+        self.assertEqual(sorted(e.split(":")[1].split()[0] for e in refused if e.startswith("unpublished")),
+                         ["CTR-01", "CTR-07"])
+        self.plan([("tst-common", 1)], covers=("tst-common",), waiting=("tst-api", "tst-web"))
+        self.assertEqual([e for e in plan_gate.gate(ID, "initiative", self.meta, "plan")
+                          if e.startswith("unpublished") and "CTR-01" in e], [])   # tst-api still waiting
+
+    def test_the_plan_refuses_a_map_the_catalogue_has_moved_past(self):
+        """#218: the plan gate reads the impact map's catalogue record too."""
+        self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
+        (self.meta / ".prayog").mkdir()
+        (self.meta / ".prayog" / "service-catalog-tst.yaml").write_text("services:\n  tst-api: {type: service}\n")
+        self.assertIn("catalog-drift", self.codes(plan_gate.gate(ID, "initiative", self.meta, "plan")))
 
     def test_an_api_need_does_not_order_but_a_library_does(self):
         # web before api is fine (stub); api before common is not (library release)

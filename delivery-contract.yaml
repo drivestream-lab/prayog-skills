@@ -477,6 +477,7 @@ manifest:
     # what happens to surface found after the outline: not in this item, a later phase, or brought in
     # at its stated cost
     scope_choice: [cut, later, bring-in]
+    contract_type: [api, event, schema, library]
     adjacent_effect: [stands, reversed, reversed-in-part, amended, read-as, replaced]
     # where data goes beyond the request: kept on the user's client, kept in a
     # store we run, written to a log, put in a URL, sent as a message to a
@@ -749,6 +750,7 @@ gates:
     repo_role: any
     merge: { from: work, into: integration }
     signs: []
+    script: gates.closure
     enforced_by: policy-gate
     labels: true
     profiles: [meta-pm, app]
@@ -1044,6 +1046,11 @@ governance:
   # public repo or a paid-plan org; otherwise the setup refuses the repo,
   # naming the fix (make it public or move the org to a paid plan).
   repo_visibility:    { scope: programme, requirement: public-repo-or-paid-plan, default: required, preflight: setup }
+  # the tool that generates each contract type's stub (vocab contract_type): a command run from the provider
+  # repo's root, with {spec} (the contract's spec file) and {out} (where to write the stub). The contract check
+  # runs it and refuses a stub that differs from its output: consumers test against a generated stub, never a
+  # hand-written fake. A type with no tool here has no stub a contract can publish.
+  stub_tools:         { scope: programme, shape: 'contract-type: command', default: {} }
 
 recorded_decisions:
   tech-review:
@@ -1322,6 +1329,8 @@ artifacts:
     path: docs/contracts/{id}/{contract}-decisions.md
     lifecycle: walk-time
     drop-at: contract
+  # every contract version an item claims (write-solution, `claims`), marked `published` when its contract gate
+  # is signed (sign-gate, in the meta repo's plan lane pull request) and moved to `released` at the item's closure
   ledger:
     role: meta
     path: docs/contracts/ledger.yaml
@@ -1735,6 +1744,7 @@ bindings:
         item_id_revision: 'item_id.revision — the optional revision every kind''s format may end with (`-{rrr}`)'
         programme_code: governance programme_code, or absent
         repo_codes: '{<repo>: code} — governance repos.<name>.code of every programme repo that sets one'
+        stub_tools: '{<contract type>: command} — governance stub_tools: the tool that generates each type''s stub'
     # The generated workflows. The evaluator never checks out pull-request code;
     # plain pull_request / pull_request_review triggers are never used (they run
     # workflow code the pull request controls). Reviews reach the evaluator

@@ -22,6 +22,10 @@ contract (`prayog/delivery.py` holds the formats). Examples:
   its default come from the contract; a key left out takes the default.
 - `stacks.<stack>.skills`: extra skills an agent gets in a repo of that stack;
   prayog's own skills always mount.
+- `stub_tools.<contract type>`: the command that generates a contract's stub
+  (`{spec}` in, `{out}` written), run from the provider repo's root. The
+  contract check runs it and refuses a stub that differs; a type with no tool
+  has no stub a contract can publish.
 
 A key the pin does not know is ignored with a warning, so repos pinned to
 different releases share one file; a known key with a bad value is refused,

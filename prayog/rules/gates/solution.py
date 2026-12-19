@@ -12,7 +12,7 @@ Refuses:
   unanswered-blocking-question   a blocking question is open in a log this gate drops (impact, solution)
   unasked-consumer      a repo the catalog declares as a consumer of a contract the solution changes
                         is neither in nor a maybe in the impact map (rule: changed-contract consumers)
-  ledger-conflict       another item claims the same interface (api) version in the ledger
+  ledger-conflict       another item claims the same interface (api) version in the ledger (names both owners)
   superseded-claim      the ledger still holds a claim of an item this revision supersedes: release it here
   open-spike            a blocking spike is still open
   owner-decisions-unresolved   the decision packet (docs/solution/{id}-decisions.md) is not resolved, or an
@@ -80,8 +80,10 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
             if (str(other.get("api")), str(other.get("version"))) == (str(c.get("api")), str(c.get("version"))) \
                     and str(other.get("item")) not in {item, *superseded}:
                 refuse.append(f"ledger-conflict: {c.get('api')} v{c.get('version')} ({c.get('id')}) is claimed by "
-                              f"{other.get('item')} {other.get('contract')} — "
-                              f"take the next version, or agree an order with that item's owner")
+                              f"{other.get('item')} {other.get('contract')} (owner "
+                              f"{solution_lint.item_owner(repo, str(other.get('item')))}) and by {item} (owner "
+                              f"{solution_lint.item_owner(repo, item)}) — the two owners agree an order, or "
+                              f"{item} takes the next version")
     for s in sm.get("spikes") or []:
         if isinstance(s, dict) and s.get("blocking") and s.get("status") != "closed":
             refuse.append(f"open-spike: {s.get('id')} ({s.get('question')}) blocks the solution until it closes")

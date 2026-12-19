@@ -15,6 +15,7 @@ Refuses:
   unanswered-blocking-question   a blocking question is open in the contract's questions log
   owner-decisions-unresolved     the contract's decision packet (docs/contracts/{id}/{contract}-decisions.md) is
                         not resolved, or an owner decision answered for the owner has no owner's answer in it
+  catalog-drift         a repo's catalogue entry changed since the impact map recorded it (amend the map)
   unsigned-consumer     a consumer team has not answered its fit question (contract-fit) fits, in person
   solution-unchecked    no meta clone beside the repo to read the solution and ledger from
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
@@ -49,7 +50,7 @@ def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = No
         return [f"not-provided-here: the signed solution has no {instance.get('contract')} provided by {repo.name}"]
     claims = {(str(c.get("contract")), str(c.get("version")), str(c.get("item")))
               for c in solution_lint.ledger_claims(meta)}
-    refuse: list[str] = []
+    refuse: list[str] = list(pm.catalog_drift(meta, item))
     for env in mine:
         cid, v = env["id"], env["version"]
         path = repo / "contracts" / f"{item}-{cid}" / f"v{v}" / "contract.md"

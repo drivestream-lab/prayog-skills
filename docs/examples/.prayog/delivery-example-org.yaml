@@ -13,6 +13,9 @@ deciders:
 # programme scope: the contract's governance keys
 programme_code: EX
 verify_independent: true
+# the tool that generates each contract type's stub ({spec} in, {out} written)
+stub_tools:
+  api: "example-stub-gen {spec} --out {out}"
 agents:
   - {login: "example-agent[bot]", type: app, model: example-model}
 autonomy:

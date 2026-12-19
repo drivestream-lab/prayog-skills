@@ -65,15 +65,27 @@ def impact_in(meta: Path, item: str) -> set[str] | None:
             if isinstance(r, dict) and r.get("verdict") in ("in", "maybe")}
 
 
-def ledger_claims(meta: Path) -> list[dict]:
-    """docs/contracts/ledger.yaml: `claims:` rows {item, contract, api, version, breaking}, one per line (JSON or
-    flow YAML), read without PyYAML."""
+def ledger_rows(meta: Path, part: str = "claims") -> list[dict]:
+    """docs/contracts/ledger.yaml, one row per line (JSON or flow YAML), read without PyYAML. `claims`: {item,
+    contract, api, version, breaking, published?: {repo, commit}} — claimed by the item's solution, published when
+    its contract gate is signed; `released`: the same rows, moved there at the item's closure."""
     p = meta / "docs" / "contracts" / "ledger.yaml"
     if not p.is_file():
         return []
     from prayog import yamlread as miniyaml  # never [] for an unreadable ledger: that reads as "nothing claimed" (missing-claim)
     data = miniyaml.load_file(p) or {}
-    return [c for c in data.get("claims") or [] if isinstance(c, dict)]
+    return [c for c in data.get(part) or [] if isinstance(c, dict)]
+
+
+def ledger_claims(meta: Path) -> list[dict]:
+    return ledger_rows(meta, "claims")
+
+
+def item_owner(meta: Path, item: str) -> str:
+    """Who answers for an item's claims: its solution's stamp — the person an agent worked for, else the actor."""
+    p = meta / "docs" / "solution" / f"{item}.md"
+    fm = pm.frontmatter(p.read_text(encoding="utf-8")) if p.is_file() else {}
+    return str(fm.get("on-behalf-of") or fm.get("actor") or "").strip() or "its owner (no solution stamp found)"
 
 
 def catalog_services(meta: Path) -> dict[str, dict] | None:
@@ -90,7 +102,7 @@ def latest_version(meta: Path, item: str, api: str, provider: str) -> int:
     beside the meta repo (contracts/<item>-<CTR>/v<n>/contract.md naming the api). 0 when it has none."""
     kind = pm.item_kind(meta, item)[0]
     mine = {item, *(pm.superseded_ids(item, kind, pm.id_policy(meta)) if kind else [])}
-    seen = [int(c.get("version") or 0) for c in ledger_claims(meta)
+    seen = [int(c.get("version") or 0) for c in [*ledger_claims(meta), *ledger_rows(meta, "released")]
             if str(c.get("api")) == api and str(c.get("item")) not in mine and str(c.get("version")).isdigit()]
     for p in (meta.parent / provider.split("/")[-1] / "contracts").glob("*/v*/contract.md"):
         cm = pm.manifest(p.read_text(encoding="utf-8"))[0] or {}

@@ -195,7 +195,7 @@ ok (already gone). Do not add a purge skill.
 | `spec` | Every `drop:` path `prayog check spec {id}` prints (`drop-at: spec`; `prayog gate spec` refuses): the grounding folder, `docs/spec/{id}/questions.md` and `docs/spec/{id}/review.md`. **Keep** the spec, the work-manifest, the tests and the ADRs. |
 | `wave` | nothing: the closeout stays on the feature branch until integrate. |
 | `integrate` | On the integrate branch `{kind}/{id}-integrate`: every `drop:` path `prayog check integrate {id}` prints (`drop-at: integrate`): first fold `tests/acceptance/{id}/` into `tests/acceptance/{area}/` (`python3 prayog-skills/bin/prayog fold {id}`; the area is the work-manifest's `area`; a case-id test file takes the item id in its name, and a file the area already has with other content refuses `fold-conflict`), then delete `docs/spec/{id}/` (spec, work-manifest, test cases, task records, closeouts) and `tests/acceptance/{id}/`. The attestation digests the closeouts at `facts-head`, before the drop. |
-| `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. |
+| `closure` on **meta** | `docs/prd/{id}.md` and leftover meta walk-time papers. The pull request's opener also moves the item's claims in `docs/contracts/ledger.yaml` from `claims:` to `released:`, each with its `published` record; the signer never commits it (`prayog gate closure` refuses `unreleased-claim`, `unpublished-release`). |
 
 ### LEARN clerk (walk-time)
 

@@ -55,6 +55,7 @@ class Lane(unittest.TestCase):
         root = Path(self.tmp.name)
         self.api, self.meta = root / "tst-api", root / "tst-meta"
         self.api.mkdir()
+        self.tool(f"{sys.executable} -c \"import sys; open(sys.argv[1], 'w').write('{{}}')\" {{out}}")
         web = root / "tst-web"
         (web / "src").mkdir(parents=True)
         (web / "src" / "a.ts").write_text("fetch('/bought')\n")
@@ -90,6 +91,12 @@ class Lane(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def tool(self, cmd):
+        """The programme's stub tool for api contracts, as the setup writes it into the repo's policy.json."""
+        p = self.api / ".github" / "prayog" / "policy.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"stub_tools": {"api": cmd} if cmd else {}}))
 
     def write(self, v, fields, breaking, stub=True, consumers=("tst-web",)):
         d = self.api / "contracts" / f"{ID}-CTR-01" / f"v{v}"
@@ -218,6 +225,33 @@ class Lane(unittest.TestCase):
         p = self.write(2, [field("bought.id")], False)
         errs = contract_lint.lint(p)
         self.assertTrue(any(e.startswith("mislabelled-breaking") and "bought.by" in e for e in errs), errs)
+
+    def test_the_contract_gate_refuses_catalogue_drift(self):
+        """#218: a contract gate reads the meta clone's impact map against its catalogue."""
+        gate = lambda: self.codes(contract_gate.gate(ID, "initiative", self.api, "contract"))
+        self.assertNotIn("catalog-drift", gate())
+        (self.meta / ".prayog").mkdir()
+        (self.meta / ".prayog" / "service-catalog-tst.yaml").write_text("services:\n  tst-api: {type: service}\n")
+        (self.meta / "docs" / "impact").mkdir(parents=True)
+        (self.meta / "docs" / "impact" / f"{ID}.md").write_text(doc("map-impact", "author", "solution", {
+            "item": ID, "repos": [{"repo": "tst-api", "verdict": "in", "why": "x"}],
+            "catalog": {"tst-api": "000000000000"}}))
+        self.assertIn("catalog-drift", gate())
+
+    def test_the_stub_is_what_the_declared_tool_generates(self):
+        """#219: the programme declares the tool per contract type; a stub it did not generate is refused."""
+        p = self.api / f"contracts/{ID}-CTR-01/v2/contract.md"
+        lint = lambda: self.codes(contract_lint.lint(p))
+        self.assertNotIn("hand-written-stub", lint())
+        (p.parent / "stub.json").write_text('{"hand": "written"}')
+        self.assertIn("hand-written-stub", lint())
+        (p.parent / "stub.json").write_text("{}")
+        self.tool(f"{sys.executable} -c \"raise SystemExit(2)\"")
+        self.assertIn("hand-written-stub", lint())                       # the tool fails: nothing generated it
+        self.tool("")
+        self.assertIn("undeclared-stub-tool", lint())
+        self.tool(f"{sys.executable} -c \"import shutil, sys; shutil.copy(sys.argv[1], sys.argv[2])\" {{spec}} {{out}}")
+        self.assertIn("missing-spec", lint())                            # a tool that reads the spec needs one
 
     def test_the_stub_is_published(self):
         p = self.write(2, [field("bought.id"), field("bought.by")], False, stub=False)

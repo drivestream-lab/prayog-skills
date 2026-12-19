@@ -8,7 +8,6 @@ Usage: prayog check <step-or-gate> [<id>] [--repo DIR] [--ref SHA] [--kind KIND]
                   or any contract gate (`gates:`)
   <id>            optional: inferred from the checked-out branch, else the only
                   item in the repo; several → the choices are listed (exit 2)
-  <id>            the work item id
   --repo DIR      the repo the step works in (default: .); a gate runs in the
                   repo its `repo_role` names
   --ref SHA       check the repo as it was at that commit (a gate re-run after

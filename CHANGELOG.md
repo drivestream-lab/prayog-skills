@@ -7,6 +7,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — stub tools, the ledger's publication and release, catalogue drift, impact amendments (#218, #219)
+
+- #219: the programme declares the tool that generates each contract type's stub (delivery file `stub_tools`,
+  `{spec}` in, `{out}` written; policy.json `stub_tools`). The contract check runs it and refuses a stub that
+  differs (`hand-written-stub`) or a type with no tool (`undeclared-stub-tool`).
+- #219: the ledger records `published: {repo, commit}` on a claim once its contract gate is signed. The plan lane
+  writes it from the gate's receipt (the signer never commits), and the plan gate refuses a covered provider's
+  unpublished contract (`unpublished-contract`). The closure gate has a script: the item's claims move to
+  `released` (`unreleased-claim`, `unpublished-release`). `latest_version` counts released rows.
+- #219: `ledger-conflict` names both items' owners (from each solution's stamp).
+- #218: the impact map records each row's catalogue entry fingerprint (`catalog`). The impact lint, the solution
+  gate (through its walk), the contract gate and the plan gate refuse a change since (`catalog-drift`). A signed
+  map changes by an amendment (`amendments: [{n, repos, why}]`, `bad-amendment`) and is re-signed at the solution
+  gate (map-impact § Amend).
+- Fixed: `prayog check`'s usage listed `<id>` twice.
+
 ### Added — consumer sign-off, scope beyond the PRD, a rival design (#246 D4, D9, D13)
 
 - D4: each consumer team signs off a contract version through its fit question (decision kind `contract-fit`,

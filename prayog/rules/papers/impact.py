@@ -17,6 +17,8 @@ Manifest (```json under ## manifest):
             q: "Q<n>",                                                      # maybe
             access: catalog-only}],                                         # an unreadable repo
    beyond_scope: [{repo, q, choice: cut | later | bring-in, cost: {repos, waves}}],     # beyond scope.repos
+   catalog: {<repo>: "<fingerprint>"},   # each row's catalogue entry when the map was written ("none": no entry)
+   amendments: [{n, repos: [...], why}],  # changes after the solution gate signed the map
    handoff: {stage: map-impact, outcome: pass | needs-input | failed, next}}
 
 Findings:
@@ -41,6 +43,8 @@ Findings:
                         cost; a bring-in not called out; a cut or later that does not stop the lane (failed)
   unasked-owner-decision   that choice not answered by the PM in person (kind scope-change) in the questions log
   carried-unsettled     an assumption the PRD carried to impact (confirm_by.stage impact) the map never names
+  catalog-drift         no catalog record, or a repo's catalogue entry changed since the map recorded it
+  bad-amendment         an amendment without n (from 1), repos or why, or naming a repo with no row
   bad-access            a catalog-only row is out, or no callout names it
   bad-handoff           handoff does not match the outcome and the workflow
 Exit 0 when clean, 1 otherwise. Stdlib only.
@@ -89,6 +93,23 @@ def beyond_scope(m: dict, rows: list, prd_m: dict, qlog: Path) -> list[str]:
         if b["choice"] in ("cut", "later") and (m.get("handoff") or {}).get("outcome") != "failed":
             errs.append(f"beyond-scope: the PM chose {b['choice']} for {r}, which changes the signed PRD's scope — "
                         f"stop with \"PRD rejected: re-triage\" (handoff outcome failed)")
+    return errs
+
+
+def amendment_problems(m: dict, rows: list) -> list[str]:
+    """A signed map changes only by an amendment (#218): {n, repos, why}, numbered from 1, each repo a row. The
+    amended map is the solution gate's paper again (re-signed); what it re-opens downstream is derived."""
+    errs, named = [], {str(r.get("repo")).split("/")[-1] for r in rows if isinstance(r, dict)}
+    for i, a in enumerate(m.get("amendments") or [], 1):
+        if not isinstance(a, dict) or a.get("n") != i or pm.blank(a.get("why")) \
+                or not isinstance(a.get("repos"), list) or not a["repos"]:
+            errs.append(f"bad-amendment: amendment {i} is {{n: {i}, repos: [...], why}} — what changed after the "
+                        f"map was signed, and why it was missed: {a!r}")
+            continue
+        for r in a["repos"]:
+            if str(r).split("/")[-1] not in named:
+                errs.append(f"bad-amendment: amendment {i} names {r}, which has no row — add its row (in, maybe "
+                            f"or out, with its evidence)")
     return errs
 
 
@@ -158,6 +179,8 @@ def lint(path: Path) -> list[str]:
              f"settle it here — check it against the code and record the close, or ask it (kind: assumption) in "
              f"{qlog.name}" for aid in pm.carried_unsettled(prd_m, "impact", said)]
     errs += beyond_scope(m, rows, prd_m, qlog)
+    errs += pm.catalog_drift(meta, str(m.get("item") or path.stem))
+    errs += amendment_problems(m, rows)
     outcome = (m.get("handoff") or {}).get("outcome")
     errs += pm.check_handoff(m, SKILL, outcome)
     return errs

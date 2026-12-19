@@ -127,12 +127,14 @@ class Lane(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def write_impact(self):
+    def write_impact(self, **extra):
         d = self.meta / "docs" / "impact"
         d.mkdir(parents=True, exist_ok=True)
+        now = pm.catalog_fingerprints(self.meta) or {}
         (d / f"{ID}.md").write_text(doc("map-impact", "author", {
             "item": ID, "code_access": ["workspace"], "read": [], "repos": self.impact_rows,
-            "handoff": {"stage": "map-impact", "outcome": "pass"}}))
+            "catalog": {r["repo"]: now.get(r["repo"], "none") for r in self.impact_rows},
+            "handoff": {"stage": "map-impact", "outcome": "pass"}, **extra}))
 
     def write_solution(self):
         d = self.meta / "docs" / "solution"
@@ -325,7 +327,48 @@ class Lane(unittest.TestCase):
     def test_the_ledger_refuses_a_version_another_item_holds(self):
         self.claims.append({"contract": "CTR-04", "api": "tst-items-api", "version": 2, "item": "INIT-TST-002", "breaking": True})
         self.write_solution()
-        self.assertIn("ledger-conflict", self.codes(solution_gate.gate(ID, "initiative", self.meta, "solution")))
+        other = self.meta / "docs" / "solution" / "INIT-TST-002.md"
+        other.write_text(stamp("write-solution", "author").replace("actor: nikd10x\nactor-type: human\nmodel: n/a",
+                                                                   "actor: bot\nactor-type: agent\nmodel: m\n"
+                                                                   "on-behalf-of: dana") + "# x\n")
+        refused = [e for e in solution_gate.gate(ID, "initiative", self.meta, "solution") if e.startswith("ledger-conflict")]
+        self.assertEqual(len(refused), 1)
+        self.assertIn("(owner dana)", refused[0])      # #219: both owners, so they can agree an order
+        self.assertIn("(owner nikd10x)", refused[0])
+
+    def test_a_changed_catalogue_entry_is_drift_until_the_map_is_amended(self):
+        """#218: the map records what the catalogue said; a later change refuses until the map is amended."""
+        from prayog.rules.papers import impact as impact_lint
+        impact = self.meta / "docs" / "impact" / f"{ID}.md"
+        drift = lambda: [e for e in impact_lint.lint(impact) if e.startswith("catalog-drift")]
+        self.assertEqual(drift(), [])
+        cat = self.meta / ".prayog" / "service-catalog-tst.yaml"
+        cat.write_text(cat.read_text().replace("tst-billing: {type: service, consumesApis: [tst-items-api]}",
+                                               "tst-billing: {type: service, consumesApis: [tst-items-api, tst-orders-api]}"))
+        self.assertTrue(any("tst-billing" in e for e in drift()), drift())
+        self.assertTrue(any("catalog-drift" in e for e in solution_gate.gate(ID, "initiative", self.meta, "solution")))
+        self.write_impact(amendments=[{"n": 1, "repos": ["tst-billing"], "why": "its catalogue entry changed"}])
+        self.assertEqual(drift(), [])                                   # re-recorded with the amendment
+        self.write_impact(amendments=[{"n": 2, "repos": ["tst-nowhere"], "why": ""}])
+        self.assertIn("bad-amendment", self.codes(impact_lint.lint(impact)))
+        m = pm.manifest(impact.read_text())[0]
+        m.pop("catalog")
+        impact.write_text(doc("map-impact", "author", m))
+        self.assertTrue(any('"catalog": {' in e for e in drift()))     # names the record to write
+
+    def test_closure_releases_the_items_claims(self):
+        """#219: closure moves every claim of the item to released, each with its published record."""
+        from prayog.rules.gates import closure as closure_gate
+        led = self.meta / "docs" / "contracts" / "ledger.yaml"
+        row = '{item: %s, contract: CTR-01, api: tst-items-api, version: 2, breaking: false%s}' % (ID, "%s")
+        pub = ", published: {repo: tst-api, commit: abc1234}"
+        led.write_text("claims:\n  - " + row % pub + "\n")
+        self.assertIn("unreleased-claim", self.codes(closure_gate.gate(ID, "initiative", self.meta, "closure")))
+        led.write_text("claims: []\nreleased:\n  - " + row % "" + "\n")
+        self.assertIn("unpublished-release", self.codes(closure_gate.gate(ID, "initiative", self.meta, "closure")))
+        led.write_text("claims: []\nreleased:\n  - " + row % pub + "\n")
+        self.assertEqual(closure_gate.gate(ID, "initiative", self.meta, "closure"), [])
+        self.assertEqual(solution_lint.latest_version(self.meta, "INIT-TST-009", "tst-items-api", "tst-api"), 2)
 
     def test_every_out_is_challenged(self):
         self.write_review(outs=[])

@@ -56,7 +56,7 @@ the contract outlives its item.
 | `fields[]` | every field a consumer uses: `name` (`<operation or message>.<field>`), `type`, `required`, `example`, and a `constraint` where a value is limited; a set of values names them in `values` and says whether it is `extensible` (consumers must accept values they do not know) |
 | `errors[]`, `examples[]` | every error a consumer handles; examples that cover each operation and each error |
 | `spec` | the OpenAPI / AsyncAPI / JSON Schema file, when the type has one |
-| `stub` | what consumers test against — generated from the spec when there is one; never a consumer's own fake |
+| `stub` | what consumers test against: the output of the programme's tool for the type (delivery file `stub_tools`), unchanged (`hand-written-stub`, `undeclared-stub-tool`); never a consumer's own fake |
 | `stub_run` | `command`: run from the repo root, it replays every example against the stub and exits 0 only when each returns what it promises. The check runs it (`unrun-stub`, `failed-stub-run`); a count is never reported |
 | `folded` | (optional) the decision packet's ids (`Q2`) whose owner's changed answer this contract has folded (`prayog-skills/references/decision-packet.md` § The author) |
 | `breaking` | computed against the previous version of the same `api`, never chosen: a field gone, a type changed, an optional field made required, a required field added to a request, or a value added to a closed set |

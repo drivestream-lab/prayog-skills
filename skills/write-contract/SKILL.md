@@ -59,10 +59,12 @@ read, or no previous version to compare with. Declare every file read in
    body, and what the consumer does (show it, retry, refresh).
 6. **Examples that run.** One per operation or message and per error; each is a
    request → response (or a message) a consumer can replay.
-7. **The stub is executable.** Publish it in this repo — generated from the
-   spec when there is one (OpenAPI, AsyncAPI, JSON Schema), else a small server
-   or fixture serving the examples, and the command that **replays every
-   example against it** (`stub_run.command`, run from the repo root). The check
+7. **The stub is executable.** Generate it with the programme's tool for the
+   contract's type (the delivery file's `stub_tools`, `{spec}` in, `{out}`
+   written) and commit its output unchanged: the check runs the tool and
+   refuses a stub that differs (`hand-written-stub`), or a type the programme
+   has no tool for (`undeclared-stub-tool`). Name the command that **replays
+   every example against it** (`stub_run.command`, run from the repo root). The check
    runs that command; nobody reports a count. Consumers never write their own
    fake of this repo.
 8. **Compatibility is computed.** The check compares with the previous version
@@ -111,7 +113,7 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 | sources | a missing solution; a status git does not show; a non-signed source with no callout |
 | place | a contract not at `contracts/{id}-{contract}/v{version}/` |
 | fields | a field without a type and an example (`untyped-field`) |
-| stub | no stub in the repo; no replay command (`unrun-stub`); the command, run by the check, failing (`failed-stub-run`) |
+| stub | no stub in the repo; a stub the programme's tool did not generate, or no tool for the type (`hand-written-stub`, `undeclared-stub-tool`); no replay command (`unrun-stub`); the command, run by the check, failing (`failed-stub-run`) |
 | compatibility | `breaking` disagreeing with what the previous version shows (`mislabelled-breaking`) |
 | sections | a schema section missing |
 | consumers (gate) | a consumer team without its fit question answered fits, in person (`unsigned-consumer`) |

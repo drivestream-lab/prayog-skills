@@ -272,7 +272,22 @@ def _item_ids(lock, key, spec, value, where, **_):
     return {str(k): str(v) for k, v in value.items()}
 
 
-_BY_SHAPE: dict[str, Callable[..., Any]] = {"team": _team, "branch-role: [check-name]": _required_checks, "code": _code}
+def _stub_tools(lock, key, spec, value, where, **_):
+    types = list(((lock.get("manifest") or {}).get("vocab") or {}).get("contract_type") or [])
+    if not isinstance(value, dict):
+        raise DeliveryError(where, "must map a contract type to the command that generates its stub",
+                            f"e.g. {where}: {{api: \"<generator> {{spec}} -o {{out}}\"}} (types: {', '.join(types)})")
+    for t, cmd in value.items():
+        if t not in types:
+            raise DeliveryError(f"{where}.{t}", "not a contract type", f"use one of: {', '.join(types)}")
+        if not isinstance(cmd, str) or "{out}" not in cmd:
+            raise DeliveryError(f"{where}.{t}", "must be a command that writes the stub to {out}",
+                                f"e.g. {where}: {{{t}: \"<generator> {{spec}} -o {{out}}\"}}")
+    return dict(value)
+
+
+_BY_SHAPE: dict[str, Callable[..., Any]] = {"team": _team, "branch-role: [check-name]": _required_checks, "code": _code,
+                                            "contract-type: command": _stub_tools}
 _BY_KEY: dict[str, Callable[..., Any]] = {"kind_flows": _kind_flows, "agents": _agents, "autonomy": _autonomy,
                                           "bypass": _bypass, "item_ids": _item_ids}
 

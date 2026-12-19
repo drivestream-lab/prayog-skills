@@ -40,12 +40,15 @@ evidence anyone can re-read. One row per service repo in the catalog.
     {"repo": "<repo-e>", "verdict": "maybe", "why": "the catalog lists it as a consumer of items-api", "q": "Q2",
      "access": "catalog-only"}
   ],
+  "catalog": {"<service-repo>": "3f9a1c0b7d2e", "<repo-c>": "a41b9e07c3d8", "<repo-d>": "none", "<repo-e>": "0c7e5b2a9f14"},
   "handoff": {"stage": "map-impact", "outcome": "pass"}
 }
 ```
 
 | Key | Rule |
 |---|---|
+| `catalog` | each row's catalogue entry fingerprint when the map was written (`"none"`: no entry); the check names the values to record and refuses a later change (`catalog-drift`) |
+| `amendments` | after the solution gate signed the map: `[{n, repos, why}]`, numbered from 1, each repo a row (`bad-amendment`); § Amend in the skill |
 | `beyond_scope` | each in or maybe repo the PRD's `scope.repos` does not name: `{repo, q, choice: cut, later or bring-in, cost: {repos, waves}}`; `q` is the PM's answered `scope-change` question (`beyond-scope`) |
 | `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the PRD is mandatory |

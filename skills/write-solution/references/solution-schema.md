@@ -72,4 +72,6 @@ fields belong in the contracts and the repos' specs.
 | `handoff` | `outcome` `pass`, or `needs-input` while a question is open; where it leads is the contract's, never written here |
 
 Every contract version is also claimed in `docs/contracts/ledger.yaml`:
-`{item, contract, api, version, breaking}` under `claims:`.
+`{item, contract, api, version, breaking}` under `claims:`. The plan lane adds
+`published: {repo, commit}` once the contract's gate is signed; the item's
+closure moves the row to `released:`.
