@@ -49,8 +49,10 @@ Record each in `sources`, anything not as it should be in `callouts`
 | D7 compatibility | each `extension` really adds only optional things (nothing a consumer relies on is removed or tightened); each `new-version` says why; each rollout fits (`flag` is switched on only once every provider it needs is live; `release` for libraries) |
 | D8 risks | each decision and contract is read for what could fail a requirement: a **risk** (it threatens a requirement), a **sensitivity point** (a small change here ripples into a requirement), or a **non-risk** (sound). Every risk names the requirement it threatens; an unmitigated risk to a requirement FAILs |
 
-Quote the files for each verdict. For every out row write `{repo, verdict:
-agree | disagree, note}` and search for what the author did not.
+Quote the files for each verdict, verbatim; a row that rests on code cites it
+(`evidence`, `prayog-skills/references/code-access.md`). For every out row,
+search for what the author did not: `agree` records your own `searched` (the
+check runs them again), `disagree` cites the code that links the repo.
 
 ## Outcome (derived, never chosen)
 
@@ -87,7 +89,8 @@ is its first comment.
 |---|---|
 | sources | a missing PRD, impact map or solution; a status git does not show; a non-signed source with no callout |
 | rows | a row D1–D8 without a verdict and a quote |
-| outs | an out of the impact map not challenged |
+| outs | an out of the impact map not challenged; an agreement without searches, or one a search contradicts; a disagreement without code (`out-contradicted`) |
+| evidence | a quote that is not in a source paper, a citation that does not read back (`unquoted-verdict`, `unverified-evidence`) |
 | risks | a risk without the requirement it threatens and where it comes from |
 | outcome | `recommend.action` other than what the rows require |
 

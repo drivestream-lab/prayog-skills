@@ -12,6 +12,7 @@ from prayog.rules.papers import contract_review as contract_review_lint
 
 ID = "INIT-TST-001"
 from test_solution_lane import ENTRY, PACKET  # noqa: E402
+from support import git  # noqa: E402
 QLOG = "## Q1 which store?\n\n- raiser: tech-lead\n- blocks: true\n- answer: {answer}\n"
 
 
@@ -35,6 +36,13 @@ class Lane(unittest.TestCase):
         root = Path(self.tmp.name)
         self.api, self.meta = root / "tst-api", root / "tst-meta"
         self.api.mkdir()
+        web = root / "tst-web"
+        (web / "src").mkdir(parents=True)
+        (web / "src" / "a.ts").write_text("fetch('/bought')\n")
+        git(web, "init", "-q", "-b", "develop")
+        git(web, "add", "-A")
+        git(web, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "seed")
+        self.web_sha = git(web, "rev-parse", "HEAD")
         (self.meta / "docs" / "solution").mkdir(parents=True)
         (self.meta / "docs" / "contracts").mkdir(parents=True)
         self.env = {"id": "CTR-01", "api": "tst-items-api", "type": "api", "provider": "tst-api", "consumers": ["tst-web"], "version": 2,
@@ -49,10 +57,11 @@ class Lane(unittest.TestCase):
         rev.mkdir(parents=True)
         rows = [{"id": f"I{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 6)]
         (rev / "CTR-01-review.md").write_text(doc("review-contract", "judge", "contract", {
-            "item": ID, "contract": "CTR-01", "version": 2, "code_access": ["workspace"], "round": 1, "rows": rows, "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "x", "rows": ["I1"]}]},
+            "item": ID, "contract": "CTR-01", "version": 2, "code_access": ["workspace"],
+            "sources": [{"artifact": "contract", "path": f"contracts/{ID}-CTR-01/v2/contract.md"}], "round": 1, "rows": rows, "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "x", "rows": ["I1"]}]},
             "consumers": [{"repo": "tst-web", "verdict": "fits", "note": "x",
-                           "evidence": {"at": "tst-web@x", "path": "src/a.ts", "line": 1, "quote": "fetch('/bought')"}}],
-            "stub_rerun": {"examples": 0, "passed": 0},
+                           "evidence": {"at": f"tst-web@{self.web_sha}", "path": "src/a.ts", "line": 1,
+                                        "quote": "fetch('/bought')"}}],
             "handoff": {"stage": "review-contract", "outcome": "pass",
                         "forge": {"title": "contract: CTR-01 v2", "body-from": f"contracts/{ID}-CTR-01/v2/contract.md",
                                   "comment-from": f"docs/contracts/{ID}/CTR-01-review.md",
@@ -85,6 +94,27 @@ class Lane(unittest.TestCase):
         for p, lint in ((contract, contract_lint.lint), (review, contract_review_lint.lint)):
             p.write_text(p.read_text().replace('"code_access": ["workspace"], ', ""))
             self.assertIn("no-code-access", self.codes(lint(p)), p.name)
+
+    def test_the_stub_is_run_by_the_check_not_reported(self):
+        """#246 D12: the check runs the contract's replay command; a count the author typed proves nothing."""
+        p = self.api / f"contracts/{ID}-CTR-01/v2/contract.md"
+        review = self.api / "docs" / "contracts" / ID / "CTR-01-review.md"
+        text = p.read_text()
+        with_examples = text.replace('"examples": []', '"examples": [{"request": "GET /bought", "response": 200}]')
+        p.write_text(with_examples)
+        self.assertIn("unrun-stub", self.codes(contract_lint.lint(p)))
+        for cmd, want in ((f"{sys.executable} -c \"raise SystemExit(1)\"", ["failed-stub-run"]),
+                          (f"{sys.executable} -c pass", [])):
+            p.write_text(with_examples.replace('"examples": [', '"stub_run": {"command": ' + json.dumps(cmd)
+                                               + '}, "examples": ['))
+            self.assertEqual(self.codes(contract_lint.lint(p)), want, cmd)
+            self.assertEqual([c for c in self.codes(contract_review_lint.lint(review)) if c.endswith("stub-run")],
+                             want, cmd)
+
+    def test_a_consumers_fit_is_read_back(self):
+        review = self.api / "docs" / "contracts" / ID / "CTR-01-review.md"
+        review.write_text(review.read_text().replace('"line": 1,', '"line": 2,', 1))
+        self.assertIn("unverified-evidence", self.codes(contract_review_lint.lint(review)))
 
     def test_an_additive_version_passes(self):
         self.assertEqual(self.codes(contract_lint.lint(self.api / f"contracts/{ID}-CTR-01/v2/contract.md")), [])
@@ -179,8 +209,11 @@ class Lane(unittest.TestCase):
     def test_the_review_checks_each_consumers_real_use(self):
         rev = self.api / "docs" / "contracts" / ID / "CTR-01-review.md"
         self.assertNotIn("unchecked-consumer", self.codes(contract_review_lint.lint(rev)))
-        rev.write_text(rev.read_text().replace('"verdict": "fits"', '"verdict": "fits", "x": 1').replace(
-            '"evidence": {"at": "tst-web@x", "path": "src/a.ts", "line": 1, "quote": "fetch(\'/bought\')"}', '"evidence": null'))
+        text = rev.read_text()
+        head, body = text.split("```json\n", 1)
+        m = json.loads(body.split("\n```", 1)[0])
+        m["consumers"][0]["evidence"] = None
+        rev.write_text(head + "```json\n" + json.dumps(m) + "\n```\n")
         self.assertIn("unchecked-consumer", self.codes(contract_review_lint.lint(rev)))
 
 

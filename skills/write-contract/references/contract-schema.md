@@ -40,7 +40,7 @@ the contract outlives its item.
   "examples": ["<call with an allowed id> → 200 {status: <state-b>}", "<call with a refused id> → 409 <not_allowed>"],
   "spec": "contracts/INIT-XXX-001-CTR-02/v2/openapi.yaml",
   "stub": "contracts/INIT-XXX-001-CTR-02/v2/stub.py",
-  "stub_run": {"examples": 2, "passed": 2},
+  "stub_run": {"command": "<the repo's command that replays every example against the stub>"},
   "breaking": false,
   "handoff": {"stage": "write-contract", "outcome": "pass"}
 }
@@ -55,6 +55,6 @@ the contract outlives its item.
 | `errors[]`, `examples[]` | every error a consumer handles; examples that cover each operation and each error |
 | `spec` | the OpenAPI / AsyncAPI / JSON Schema file, when the type has one |
 | `stub` | what consumers test against — generated from the spec when there is one; never a consumer's own fake |
-| `stub_run` | every example run against the stub, and how many passed — all of them |
+| `stub_run` | `command`: run from the repo root, it replays every example against the stub and exits 0 only when each returns what it promises. The check runs it (`unrun-stub`, `failed-stub-run`); a count is never reported |
 | `folded` | (optional) the decision packet's ids (`Q2`) whose owner's changed answer this contract has folded (`prayog-skills/references/decision-packet.md` § The author) |
 | `breaking` | computed against the previous version of the same `api`, never chosen: a field gone, a type changed, an optional field made required, a required field added to a request, or a value added to a closed set |

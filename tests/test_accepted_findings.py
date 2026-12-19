@@ -53,7 +53,7 @@ class AcceptedRow(unittest.TestCase):
     def write(self, by: str = "owner", copied: bool = True, question: str = "Q4") -> list[str]:
         callouts = [{"source": "review-plan", "ref": "P3", "what": "Cancel shows before the provider is live",
                      "effect": "the flag stays off until shop-orders W1 deploys", "accepted_by": "ravi"}]
-        self.plan.write_text("# Plan\n\n## manifest\n```json\n" + json.dumps({"item": ID, "callouts": callouts if copied
+        self.plan.write_text("# Plan\n\n… shop-web W2: TSK-W2-01 turns cancel_enabled on\n\n## manifest\n```json\n" + json.dumps({"item": ID, "callouts": callouts if copied
                                                                              else []}) + "\n```\n", encoding="utf-8")
         q = self.repo / pm.contract()["artifacts"]["plan-questions"]["path"].replace("{id}", ID)
         q.parent.mkdir(parents=True, exist_ok=True)

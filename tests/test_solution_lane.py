@@ -125,7 +125,9 @@ class Lane(unittest.TestCase):
         rows = [{"id": f"D{i}", "verdict": "FAIL" if f"D{i}" in fail else "PASS", "quote": "x"} for i in range(1, 9)]
         (self.meta / "docs" / "solution" / f"{ID}-review.md").write_text(doc("review-solution", "judge", {
             "item": ID, "round": 1, "code_access": ["workspace"], **(loop or {}), "rows": rows,
-            "outs": outs if outs is not None else [{"repo": "tst-billing", "verdict": "agree", "note": "invoices"}],
+            "sources": [{"artifact": "solution", "path": f"docs/solution/{ID}.md"}],
+            "outs": outs if outs is not None else [{"repo": "tst-billing", "verdict": "agree", "note": "invoices",
+                                                    "searched": ["item.bought", "tst-items-api"]}],
             "recommend": {"action": action, "reasons": [{"id": "1", "text": "x", "rows": ["D1"]}]},
             "handoff": {"stage": "review-solution", "outcome": action,
                         **({"forge": {"title": f"solution: {ID}", "body-from": f"docs/solution/{ID}.md",
@@ -292,11 +294,30 @@ class Lane(unittest.TestCase):
         self.assertIn("unchallenged-out", self.codes(solution_review_lint.lint(rev)))
 
     def test_a_disagreed_out_sends_it_back_to_impact(self):
-        self.write_review(outs=[{"repo": "tst-billing", "verdict": "disagree", "note": "it consumes ctr-01"}])
+        billing = git(self.meta.parent / "tst-billing", "rev-parse", "HEAD")
+        cite = [{"at": f"tst-billing@{billing}", "path": "src/inv.py", "line": 1, "quote": "def invoice()"}]
+        self.write_review(outs=[{"repo": "tst-billing", "verdict": "disagree", "note": "it invoices", "evidence": cite}])
         rev = self.meta / "docs" / "solution" / f"{ID}-review.md"
         self.assertIn("wrong-next-step", self.codes(solution_review_lint.lint(rev)))
-        self.write_review(outs=[{"repo": "tst-billing", "verdict": "disagree", "note": "x"}], action="impact")
+        self.write_review(outs=[{"repo": "tst-billing", "verdict": "disagree", "note": "x", "evidence": cite}],
+                          action="impact")
         self.assertEqual(self.codes(solution_review_lint.lint(rev)), [])
+
+    def test_the_judges_evidence_is_read_back(self):
+        """#246 D12: quotes, out challenges and citations are read back, never taken on the judge's word."""
+        rev = self.meta / "docs" / "solution" / f"{ID}-review.md"
+        lint = lambda: self.codes(solution_review_lint.lint(rev))
+        self.write_review(outs=[{"repo": "tst-billing", "verdict": "agree", "note": "x"}])
+        self.assertIn("unchallenged-out", lint())
+        self.write_review(outs=[{"repo": "tst-billing", "verdict": "agree", "note": "x", "searched": ["invoice"]}])
+        self.assertIn("out-contradicted", lint())
+        self.write_review(outs=[{"repo": "tst-billing", "verdict": "disagree", "note": "x", "evidence": [
+            {"at": "tst-billing@" + "0" * 40, "path": "src/inv.py", "line": 1, "quote": "def invoice()"}]}],
+            action="impact")
+        self.assertIn("unverified-evidence", lint())
+        self.write_review()
+        rev.write_text(rev.read_text().replace('"quote": "x"', '"quote": "every requirement is covered"', 1))
+        self.assertIn("unquoted-verdict", lint())
 
 
 if __name__ == "__main__":

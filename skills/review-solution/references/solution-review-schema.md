@@ -28,7 +28,8 @@
            {"id": "D3", "verdict": "PASS", "quote": "…"}, {"id": "D4", "verdict": "PASS", "quote": "…"},
            {"id": "D5", "verdict": "PASS", "quote": "…"}, {"id": "D6", "verdict": "PASS", "quote": "…"},
            {"id": "D7", "verdict": "PASS", "quote": "…"}, {"id": "D8", "verdict": "PASS", "quote": "…"}],
-  "outs": [{"repo": "<repo-d>", "verdict": "agree", "note": "searched item.*, ItemStatus, /items: its own records only"}],
+  "outs": [{"repo": "<repo-d>", "verdict": "agree", "note": "its own records only",
+            "searched": ["item.", "ItemStatus", "/items"]}],
   "risks": [{"from": "CTR-02", "threatens": "REQ-01", "why": "the change trusts a caller id no repo verifies",
              "mitigation": "SLD-02 names where identity comes from"}],
   "sensitivity": [{"from": "CTR-01", "touches": "REQ-02", "why": "a new status value reaches every importer"}],
@@ -45,8 +46,8 @@
 | Key | Rule |
 |---|---|
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
-| `rows[]` | D1–D8 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote` from the files; an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
-| `outs[]` | every out of the impact map: `agree` / `disagree` and a note naming what was searched |
+| `rows[]` | D1–D8 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote` that occurs verbatim in a source paper, or `evidence` (a code citation read back) when the row rests on code (`unquoted-verdict`); an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
+| `outs[]` | every out of the impact map: `agree` with `searched` (the judge's own searches, run again by the check: `out-contradicted`) or `disagree` with `evidence` (the code that links it, read back) |
 | `risks[]` | `from` (a decision `SLD-nn` or contract `CTR-nn`), `threatens` (a `REQ-nn`), `why`, and a `mitigation` when one exists — an unmitigated risk FAILs D8 |
 | `sensitivity[]` | where a small change ripples into a requirement; informs the reviewers of the contracts and specs |
 | `recommend.action` | derived: a disagreed out → `impact`; any FAIL (an `ACCEPTED` row is not one) → `findings`; else `pass` |

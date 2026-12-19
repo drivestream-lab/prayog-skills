@@ -6,7 +6,7 @@
 |---|---|
 | `## rows` | I1–I5: verdict, the quote it rests on, and what fails |
 | `## consumers` | one block per consumer: its real use (the call site, handler or spec line), and whether the contract fits it |
-| `## stub` | the examples re-run against the stub, and what each returned |
+| `## stub` | what the check's replay of the examples against the stub printed, and what it shows |
 | `## callouts` | what was not as it should be (`prayog-skills/references/sources.md`) |
 | `## recommendation` | the action the rows give, and the numbered reasons |
 | `## manifest` | the json below |
@@ -28,7 +28,6 @@
   "consumers": [{"repo": "<consumer-repo>", "verdict": "fits",
                  "evidence": {"at": "<consumer-repo>@<sha>", "path": "<client file>", "line": 4, "quote": "<the call as written>"},
                  "note": "reads status and id; both promised"}],
-  "stub_rerun": {"examples": 2, "passed": 2},
   "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "I1–I5 PASS", "rows": ["I1", "I2", "I3", "I4", "I5"]}]},
   "handoff": {
     "stage": "review-contract", "outcome": "pass",
@@ -42,7 +41,7 @@
 |---|---|
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `rows[]` | I1–I5 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote`; an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
-| `consumers[]` | every consumer the contract names: `fits` / `misfits` with the line of its code or spec that shows it, or `unread` (with a callout) when its code could not be read |
-| `stub_rerun` | every example of the contract re-run against the stub: I3 rests on running them, not reading them |
+| `consumers[]` | every consumer the contract names: `fits` / `misfits` with the line of its code or spec that shows it (`evidence`, read back with git: `prayog-skills/references/code-access.md`), or `unread` (with a callout) when its code could not be read |
+| I3 | rests on running the examples: the check runs the contract's `stub_run.command` itself; the review reports no count |
 | `recommend.action` | derived: any FAIL (an `ACCEPTED` row is not one) → `findings`, else `pass` |
 | `handoff.forge` | on `pass`: the pull request's title, body, paths and first comment; its branches are the contract's (`prayog check` prints them) |

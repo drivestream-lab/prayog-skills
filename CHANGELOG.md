@@ -7,6 +7,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — the design judges' evidence is read back (#246 D12)
+
+- A judge's row quote must occur verbatim in one of its source papers, or the row cites the code it rests on
+  (`evidence`, read back with git): `unquoted-verdict` for review-solution, review-contract, review-plan and
+  review-wave.
+- review-solution: an agreed out records the judge's own `searched`, run again on the repo's integration branch
+  (`out-contradicted`); a disagreed out cites the code that links the repo, read back.
+- review-contract: a consumer's fit or misfit citation is read back (`unverified-evidence`).
+- The stub is run, not reported: a contract with examples names `stub_run.command` (run from the repo root;
+  `unrun-stub`), and the contract and review checks run it (`failed-stub-run`). The reported counts
+  (`stub_run.examples/passed`, `stub_rerun`) are gone.
+- The read-back helpers (`read_back`, `citation_problems`, `search_code`) moved from the impact lint to
+  prayog/manifest (references/code-access.md).
+
 ### Added — one code-access reference (#245, #246 D18)
 
 - references/code-access.md: the order (a code-graph tool in the session → the workspace → forge code search),

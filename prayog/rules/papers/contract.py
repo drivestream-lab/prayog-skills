@@ -11,7 +11,8 @@ Manifest (```json under ## manifest):
    fields: [{name: "<operation or message>.<field>", type, required: bool, example, constraint?,
              values?: [...], extensible?: bool}],                      # every field typed, with an example
    errors: [...], examples: [...],
-   stub_run: {examples: <n>, passed: <n>},                              # every example run against the stub
+   stub_run: {command: "<run from the repo root: replays every example against the stub, exit 0 when all
+              return what they promise>"},                          # run by the check, never reported
    spec: "<path to the OpenAPI / AsyncAPI / schema file, relative to the repo>" | null,
    stub: "<path to the published stub, relative to the repo>",
    breaking: bool,
@@ -29,7 +30,8 @@ Findings:
                          else the fields): a field gone, its type changed, optional made required, or a
                          value added to a closed (non-extensible) set of values
   untyped-field          a field without a type and an example
-  unrun-stub             not every example was run against the stub, or one did not pass
+  unrun-stub             examples with no stub_run.command to replay them against the stub
+  failed-stub-run        the check ran stub_run.command and it did not pass (exit status, or no such command)
   missing-section        a schema section is absent (skills/write-contract/references/contract-schema.md)
   bad-handoff            handoff does not match the outcome and the workflow
 Exit 0 when clean, 1 otherwise. Stdlib only (oasdiff is used when it is installed).
@@ -37,6 +39,7 @@ Exit 0 when clean, 1 otherwise. Stdlib only (oasdiff is used when it is installe
 from __future__ import annotations
 
 import re
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
@@ -47,6 +50,7 @@ SKILL = "write-contract"
 SECTIONS = ("summary", "operations", "fields", "errors", "examples", "compatibility", "stub", "callouts",
             "manifest")
 TYPES = ("api", "event", "schema", "library")
+STUB_TIMEOUT = 300   # seconds: a replay of the examples, not a test suite
 
 
 def previous(path: Path, version: int, api: str = "") -> Path | None:
@@ -100,6 +104,25 @@ def computed_breaking(repo: Path, path: Path, m: dict) -> tuple[bool | None, str
     return bool(found), ("; ".join(found)) if found else "only optional additions since the previous version"
 
 
+def stub_run(repo: Path, m: dict) -> list[str]:
+    """The stub is run, not reported (#246 D12): the check runs the contract's own replay command from the repo
+    root. A contract with examples names one (`unrun-stub`); it passes only when the command exits 0."""
+    if not m.get("examples"):
+        return []
+    cmd = str((m.get("stub_run") or {}).get("command") or "") if isinstance(m.get("stub_run"), dict) else ""
+    if not cmd.strip():
+        return [f"unrun-stub: name the command that replays all {len(m['examples'])} examples against the stub "
+                f"(stub_run.command, run from the repo root); the check runs it"]
+    try:
+        r = subprocess.run(shlex.split(cmd), cwd=repo, capture_output=True, text=True, timeout=STUB_TIMEOUT)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+        return [f"failed-stub-run: {cmd!r} could not run ({e})"]
+    if r.returncode:
+        tail = (r.stdout + r.stderr).strip().splitlines()[-3:]
+        return [f"failed-stub-run: {cmd!r} exited {r.returncode}: {' / '.join(tail) or 'no output'}"]
+    return []
+
+
 def lint(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     errs = pm.check_stamp(pm.frontmatter(text), SKILL)
@@ -128,11 +151,7 @@ def lint(path: Path) -> list[str]:
         if not isinstance(f, dict) or not f.get("name") or not f.get("type") or "example" not in f:
             errs.append(f"untyped-field: every field is {{name, type, required, example}} — consumers build "
                         f"against types and examples: {f}")
-    run = m.get("stub_run") if isinstance(m.get("stub_run"), dict) else {}
-    n_ex = len(m.get("examples") or [])
-    if n_ex and (run.get("examples") != n_ex or run.get("passed") != n_ex):
-        errs.append(f"unrun-stub: run every example against the stub and record it (stub_run: {{examples: "
-                    f"{n_ex}, passed: {n_ex}}}); recorded {run or 'nothing'}")
+    errs += stub_run(repo, m)
     secs = pm.sections(text)
     for s in SECTIONS:
         if s not in secs:

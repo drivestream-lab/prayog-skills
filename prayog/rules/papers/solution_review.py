@@ -7,7 +7,7 @@ challenges every `out` row of the impact map; the next step is derived from them
 
 Manifest (```json under ## manifest):
   {item, round, rows: [{id: D1..D8, verdict: PASS | FAIL | ACCEPTED, quote, question?, reason?}],
-   outs: [{repo, verdict: agree | disagree, note}],
+   outs: [{repo, verdict: agree | disagree, note, searched: [...] (agree), evidence: [...] (disagree)}],
    recommend: {action: pass | findings | impact | failed}, history, carried, escalation?,
    handoff: {stage: review-solution, outcome: pass | findings | impact | failed, next}}
 
@@ -21,7 +21,11 @@ Findings:
   bad-manifest      missing / invalid manifest or vocabulary
   bad-stamp-lane    the stamp does not name review-solution and its lane
   missing-row       a row D1–D5 without a PASS / FAIL verdict and a quote
-  unchallenged-out  an out row of the impact map is not in `outs`
+  unchallenged-out  an out row of the impact map is not in `outs`, an agreed out records no searches of the
+                    judge's own, or a disagreed one cites no code
+  out-contradicted  a search the judge agreed on finds the text in that repo (re-run here)
+  unverified-evidence / harness-evidence   a disagreement's citation does not read back (references/code-access.md)
+  unquoted-verdict  a row's quote does not occur in a source paper, and it cites no code that reads back
   bad-risk          a risk names no requirement it threatens (REQ-nn), or no decision/contract it comes from
   wrong-next-step   recommend.action differs from what the rows require (a disagreed out → impact;
                     any FAIL, or an owner's changed answer the solution has not folded → findings; else pass)
@@ -63,6 +67,7 @@ def lint(path: Path) -> list[str]:
     judged = {str(o.get("repo")).split("/")[-1]: o for o in m.get("outs") or [] if isinstance(o, dict)}
     for r in sorted(outs - set(judged)):
         errs.append(f"unchallenged-out: {r} is out in the impact map; challenge it (agree | disagree, why)")
+    errs += out_challenges(judged, path.resolve().parents[3])
     meta = path.resolve().parents[2]
     sol = meta / "docs" / "solution" / f"{item}.md"
     folded = (pm.manifest(sol.read_text(encoding="utf-8"))[0] or {}).get("folded") if sol.is_file() else []
@@ -83,6 +88,29 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-risk: a risk is {{from: <SLD-nn | CTR-nn>, threatens: REQ-nn, why}}: {r}")
     errs += pm.code_access_problems(m)
     errs += pm.judge_close(m, ROWS, SKILL, want)
+    return errs
+
+
+def out_challenges(judged: dict[str, dict], root: Path) -> list[str]:
+    """The judge's challenge of each out, read back (#246 D12): an agreement records the judge's own searches, run
+    again here on the repo's integration branch; a disagreement cites the code that links the repo."""
+    errs = []
+    for name, o in sorted(judged.items()):
+        repo = root / name
+        if o.get("verdict") == "agree":
+            searched = [str(s) for s in o.get("searched") or [] if str(s).strip()]
+            if not searched:
+                errs.append(f"unchallenged-out: {name} is agreed out with no searches of the judge's own; record "
+                            f"what you searched for (searched)")
+            elif (repo / ".git").exists():
+                for s in searched:
+                    hit = pm.search_code(repo, s)
+                    if hit:
+                        errs.append(f"out-contradicted: the judge agrees {name} is out, but {s!r} is at {name}/{hit}")
+        elif o.get("verdict") == "disagree":
+            if not o.get("evidence"):
+                errs.append(f"unchallenged-out: {name} is disagreed with no citation; cite the code that links it")
+            errs += pm.citation_problems(root, o.get("evidence") or [], name)
     return errs
 
 

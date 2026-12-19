@@ -10,7 +10,6 @@ when it has one).
 
 Manifest: {item, contract, version, round, rows: [{id: I1..I5, verdict: PASS | FAIL | ACCEPTED, quote, question?, reason?}],
            consumers: [{repo, verdict: fits | misfits | unread, evidence: {at, path, line, quote} | null, note}],
-           stub_rerun: {examples: <n>, passed: <n>},
            history, carried, escalation?,
            recommend: {action: pass | findings | solution | failed}, handoff: {stage: review-contract, outcome, next,
            forge?}}
@@ -19,7 +18,9 @@ Findings:
   no-code-access      no code-access source named (references/code-access.md; contract code_access.sources)
   bad-manifest / bad-stamp-lane / missing-row / wrong-next-step / bad-handoff (as review-solution)
   unchecked-consumer  a consumer of the contract without a verdict, or a fit / misfit without evidence
-  unrun-stub          the examples were not re-run against the stub (I3 rests on running them, not reading)
+  unrun-stub / failed-stub-run   I3 rests on running the examples: the check runs the contract's
+                      stub_run.command itself (contract.stub_run), never the judge's report
+  unverified-evidence / harness-evidence   a consumer's fit or misfit cites code that does not read back
   lost-history / dropped-finding / over-question-cap / unescalated-exhaustion (as review-solution; the questions
                       counted in docs/contracts/{id}/{contract}-questions.md; upstream → solution, /write-solution)
   decision-packet / owner-decisions-unpacked (as review-solution; the packet is
@@ -32,6 +33,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from prayog import manifest as pm
+from prayog.rules.papers.contract import stub_run
 from prayog.rules.papers.solution_review import packet_findings
 
 SKILL = "review-contract"
@@ -57,11 +59,10 @@ def lint(path: Path) -> list[str]:
                         f"unread, with the call site or handler as evidence)")
         elif c["verdict"] != "unread" and not (isinstance(c.get("evidence"), dict) and c["evidence"].get("quote")):
             errs.append(f"unchecked-consumer: {repo} is {c['verdict']} with no evidence from its code or spec")
-    n_ex = len(cm.get("examples") or [])
-    rerun = m.get("stub_rerun") if isinstance(m.get("stub_rerun"), dict) else {}
-    if n_ex and rerun.get("examples") != n_ex:
-        errs.append(f"unrun-stub: re-run all {n_ex} examples against the stub and record it (stub_rerun)")
+        elif c["verdict"] != "unread":
+            errs += pm.citation_problems(path.resolve().parents[4], [c["evidence"]], repo)
     repo, item, cid = path.resolve().parents[3], str(m.get("item")), str(m.get("contract"))
+    errs += stub_run(repo, cm)
     errs += packet_findings("contract", item, repo, m, cid)
     unfolded = pm.packet_unfolded("contract", item, repo, cm.get("folded"), cid)
     want = "findings" if "FAIL" in verdicts.values() or unfolded else "pass"

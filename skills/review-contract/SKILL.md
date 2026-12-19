@@ -2,8 +2,8 @@
 name: review-contract
 description: >-
   Judge one contract version in a fresh context, given only the files: check it
-  against each consumer's real use (its call sites, handlers or spec), re-run
-  every example against the stub, check fields, errors, examples, spec and stub
+  against each consumer's real use (its call sites, handlers or spec), have
+  the check replay every example against the stub, check fields, errors, examples, spec and stub
   agree, that compatibility follows the rules, and that nothing internal is
   promised; derive the outcome. Writes docs/contracts/{id}/{contract}-review.md
   in the provider repo. One skill for a person and an agent.
@@ -41,7 +41,7 @@ Record each in `sources` and what was not as it should be in `callouts`
 |---|---|
 | I1 consumers | each consumer's **real use** — the call site, the handler, the field it reads — is served by an operation or message here with the fields it reads, and its error handling covers the errors here |
 | I2 agreement | fields, errors, examples, spec and stub say the same thing |
-| I3 executable | every example, **re-run** against the stub, returns what it promises |
+| I3 executable | every example, replayed against the stub by the contract's `stub_run.command` (the check runs it), returns what it promises |
 | I4 compatibility | against the previous version of the same interface, only optional things were added — or it is a new version the solution names; a value added to a set that is not extensible breaks |
 | I5 boundary | nothing internal to the provider (tables, classes, internal names) is part of the promise; the programme's API style ruleset passes, when it has one |
 
@@ -86,7 +86,8 @@ paths; the review is its first comment.
 | sources | a missing contract or solution; a status git does not show; a non-signed source with no callout |
 | rows | a row I1–I5 without a verdict and a quote |
 | consumers | a consumer without a verdict, or a fit / misfit without evidence (`unchecked-consumer`) |
-| stub | the examples not re-run against the stub (`unrun-stub`) |
+| stub | the replay command missing or failing when the check runs it (`unrun-stub`, `failed-stub-run`) |
+| evidence | a consumer's citation, a row's quote or code citation that does not read back (`unverified-evidence`, `unquoted-verdict`) |
 | outcome | `recommend.action` other than what the rows require |
 
 ## Stamp
@@ -110,6 +111,6 @@ paths; the review is its first comment.
 ## NON-NEGOTIABLE
 
 1. Write only `docs/contracts/{id}/{contract}-review.md`.
-2. Every consumer is checked against its real use; every example is re-run.
+2. Every consumer is checked against its real use; the check runs every example.
 3. The outcome follows the table; never choose it.
 4. Fresh context only.

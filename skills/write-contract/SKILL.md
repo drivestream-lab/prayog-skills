@@ -60,8 +60,10 @@ read, or no previous version to compare with.
    request → response (or a message) a consumer can replay.
 7. **The stub is executable.** Publish it in this repo — generated from the
    spec when there is one (OpenAPI, AsyncAPI, JSON Schema), else a small server
-   or fixture serving the examples. **Run every example against it** and record
-   the result (`stub_run`). Consumers never write their own fake of this repo.
+   or fixture serving the examples, and the command that **replays every
+   example against it** (`stub_run.command`, run from the repo root). The check
+   runs that command; nobody reports a count. Consumers never write their own
+   fake of this repo.
 8. **Compatibility is computed.** The check compares with the previous version
    of the same `api` (oasdiff when installed, else the fields) and refuses a
    `breaking` that disagrees. If it disagrees with the solution, that is a
@@ -98,7 +100,7 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 | sources | a missing solution; a status git does not show; a non-signed source with no callout |
 | place | a contract not at `contracts/{id}-{contract}/v{version}/` |
 | fields | a field without a type and an example (`untyped-field`) |
-| stub | no stub in the repo; an example not run against it, or one that failed (`unrun-stub`) |
+| stub | no stub in the repo; no replay command (`unrun-stub`); the command, run by the check, failing (`failed-stub-run`) |
 | compatibility | `breaking` disagreeing with what the previous version shows (`mislabelled-breaking`) |
 | sections | a schema section missing |
 

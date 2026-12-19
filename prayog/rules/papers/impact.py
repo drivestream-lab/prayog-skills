@@ -41,66 +41,12 @@ Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
 
 from prayog import manifest as pm
 
 SKILL = "map-impact"
 VERDICTS = ("in", "maybe", "out")
-
-
-def _git(repo: Path, *a: str) -> tuple[int, str]:
-    r = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
-    return r.returncode, r.stdout
-
-
-def code_access() -> dict:
-    return pm.contract().get("code_access") or {}
-
-
-def excluded(path: str) -> bool:
-    return any(path == x.rstrip("/") or path.startswith(x.rstrip("/") + "/") for x in code_access().get("exclude") or [])
-
-
-def integration(repo: Path) -> str:
-    return pm.integration_ref(repo)
-
-
-def verify(root: Path, ev: dict) -> str | None:
-    """None when the citation reads back; otherwise why not."""
-    try:
-        name, sha = str(ev["at"]).split("@", 1)
-        path, line, quote = str(ev["path"]), int(ev["line"]), str(ev["quote"])
-    except (KeyError, ValueError, TypeError):
-        return f"evidence needs at '<repo>@<commit>', path, line and quote: {ev}"
-    repo = root / name.split("/")[-1]
-    if not (repo / ".git").exists():
-        return f"{name} is not cloned beside the meta repo"
-    if excluded(path):
-        return "harness"
-    if _git(repo, "cat-file", "-e", f"{sha}^{{commit}}")[0]:
-        return f"{name}@{sha[:12]}: no such commit"
-    if _git(repo, "merge-base", "--is-ancestor", sha, integration(repo))[0]:
-        return f"{name}@{sha[:12]} is not on {integration(repo)}"
-    rc, text = _git(repo, "cat-file", "-p", f"{sha}:{path}")
-    if rc:
-        return f"{path} does not exist in {name}@{sha[:12]}"
-    lines = text.splitlines()
-    if not 0 < line <= len(lines) or quote not in lines[line - 1]:
-        got = lines[line - 1].strip() if 0 < line <= len(lines) else "(no such line)"
-        return f"{name}/{path}:{line} does not contain {quote!r} (it reads {got!r})"
-    return None
-
-
-def search(repo: Path, text: str) -> str | None:
-    """The first place the text occurs on the repo's integration branch (harness excluded), or None."""
-    spec = ["--", "."] + [f":(exclude){x.rstrip('/')}" for x in code_access().get("exclude") or []]
-    rc, out = _git(repo, "grep", "-n", "-F", text, integration(repo), *spec)
-    if rc or not out.strip():
-        return None
-    first = out.splitlines()[0].split(":", 3)  # <ref>:path:line:text
-    return f"{first[1]}:{first[2]}" if len(first) >= 3 else first[0]
 
 
 def lint(path: Path) -> list[str]:
@@ -121,7 +67,7 @@ def lint(path: Path) -> list[str]:
                     f"maybe or out")
     errs += pm.target_problems(meta, [str(r.get("repo")) for r in rows if isinstance(r, dict)
                                        and r.get("verdict") in ("in", "maybe")], "the impact map (in or maybe)")
-    links = set(code_access().get("link_types") or {})
+    links = set((pm.contract().get("code_access") or {}).get("link_types") or {})
     called = " ".join(str(c.get("what", "")) for c in m.get("callouts") or [] if isinstance(c, dict))
     asked = {q["id"] for p in path.parent.glob(f"{path.stem}-questions.md")
              for q in pm.question_blocks(p.read_text(encoding="utf-8"))}
@@ -147,19 +93,13 @@ def lint(path: Path) -> list[str]:
             evs = r.get("evidence") or []
             if not evs:
                 errs.append(f"missing-evidence: {name} is {r['verdict']} but cites no code")
-            for ev in evs:
-                bad = verify(root, ev if isinstance(ev, dict) else {})
-                if bad == "harness":
-                    errs.append(f"harness-evidence: {name} cites {ev.get('path')}, a harness file "
-                                f"(code_access.exclude) — cite the product code")
-                elif bad:
-                    errs.append(f"unverified-evidence: {bad}")
+            errs += pm.citation_problems(root, evs, name)
         if r["verdict"] == "out":
             searched = [s for s in r.get("searched") or [] if str(s).strip()]
             if not searched:
                 errs.append(f"unsearched-out: {name} is out but records no searches — list what you searched for")
             for s in searched:
-                hit = search(repo, str(s))
+                hit = pm.search_code(repo, str(s))
                 if hit:
                     errs.append(f"out-contradicted: {name} is out, but {s!r} is at {name}/{hit} — re-judge it "
                                 f"(in, or a maybe question for its owner)")

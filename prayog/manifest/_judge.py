@@ -10,7 +10,7 @@ __all__ = [
     'PACKET_REF', 'PACKET_HEAD', 'REVIEW_FROM', 'packet_artifacts', 'node_packet', 'packet_header',
     'packet_cycle', 'packet_current', 'packet_status', 'chosen_option', 'packet_changed', 'lane_answers',
     'owner_answers_owed', 'lane_packet', 'owner_unresolved', 'packet_owed', 'packet_unfolded', 'packet_problems', 'acceptance_problems', 'judge_rows', 'reason_problems',
-    'judge_close', 'carried_unsettled', 'chosen_close',
+    'judge_close', 'carried_unsettled', 'chosen_close', 'source_files',
 ]
 
 
@@ -199,18 +199,38 @@ def acceptance_problems(accepted: list[dict], paper: Path | None, stage: str, an
     return errs
 
 
+def source_files(m: dict, repo: Path) -> list[Path]:
+    """The files of a paper's `sources` that exist in this repo or a clone beside it."""
+    out = []
+    for s in m.get("sources") or []:
+        if isinstance(s, dict) and s.get("path") and ".." not in Path(str(s["path"])).parts:
+            p = pm.source_repo(repo, s.get("repo")) / str(s["path"])
+            if p.is_file():
+                out.append(p)
+    return out
+
+
 def judge_rows(m: dict, rows: tuple[str, ...], review: Path, paper_art: str, stage: str) -> tuple[dict, list[str]]:
-    """A judge's rows: each PASS, FAIL or ACCEPTED (the owner accepts a failing row) with a quote; returns
-    {row: verdict} and the findings, the acceptance problems included."""
+    """A judge's rows: each PASS, FAIL or ACCEPTED (the owner accepts a failing row) with a quote read back — it
+    occurs verbatim in a source paper, or the row cites the code it rests on (`evidence`, read back with git);
+    returns {row: verdict} and the findings, the acceptance problems included."""
     errs, got = [], {}
+    repo = pm.docs_root(review)
+    papers = " ".join(" ".join(p.read_text(encoding="utf-8", errors="replace").split())
+                      for p in source_files(m, repo))
     for rid in rows:
         r = next((x for x in m.get("rows") or [] if isinstance(x, dict) and str(x.get("id")) == rid), {})
-        if r.get("verdict") not in ("PASS", "FAIL", "ACCEPTED") or not str(r.get("quote") or "").strip():
+        quote = " ".join(str(r.get("quote") or "").split())
+        if r.get("verdict") not in ("PASS", "FAIL", "ACCEPTED") or not quote:
             errs.append(f"missing-row: {rid} needs a PASS / FAIL / ACCEPTED verdict and a quote from the files")
+        elif isinstance(r.get("evidence"), dict):
+            errs += pm.citation_problems(repo.parent, [r["evidence"]], rid)
+        elif quote not in papers:
+            errs.append(f"unquoted-verdict: {rid} quote {quote[:60]!r} does not occur verbatim in a source paper "
+                        f"(sources) — quote the file, or cite the code it rests on (evidence)")
         got[rid] = r.get("verdict")
     accepted = [x for x in m.get("rows") or [] if isinstance(x, dict) and x.get("verdict") == "ACCEPTED"]
     if accepted:
-        repo = pm.docs_root(review)
         src = next((s for s in m.get("sources") or [] if isinstance(s, dict) and s.get("artifact") == paper_art), {})
         paper = repo / str(src["path"]) if src.get("path") else None
         errs += acceptance_problems(accepted, paper, stage, pm.answered_questions(repo, str(m.get("item") or "")))

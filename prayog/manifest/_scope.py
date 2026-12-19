@@ -3,13 +3,15 @@ from __future__ import annotations
 
 import fnmatch
 import re
+import subprocess
 from pathlib import Path
 
 from prayog import manifest as pm
 
 __all__ = [
     'HARNESS', 'HARNESS_PATHS', 'harness_problem', 'SKILL_READS', 'NEVER_READ', 'other_item_paper',
-    'read_scope', 'DESIGN_READS', 'consumer_reads', 'code_access_problems',
+    'read_scope', 'DESIGN_READS', 'consumer_reads', 'code_access_problems', 'code_excluded', 'read_back',
+    'search_code', 'citation_problems',
 ]
 
 
@@ -136,4 +138,67 @@ def code_access_problems(m: dict) -> list[str]:
         return []
     return [f"no-code-access: name the code-access source used (code_access: [{' | '.join(allowed)}]); a paper "
             f"from the catalogue alone is a guess"]
+
+
+def _git(repo: Path, *a: str) -> tuple[int, str]:
+    r = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
+    return r.returncode, r.stdout
+
+
+def code_excluded(path: str) -> bool:
+    """A harness path (contract code_access.exclude): never evidence, never searched."""
+    return any(path == x.rstrip("/") or path.startswith(x.rstrip("/") + "/")
+               for x in (pm.contract().get("code_access") or {}).get("exclude") or [])
+
+
+def read_back(root: Path, ev: dict) -> str | None:
+    """None when a code citation {at: "<repo>@<commit>", path, line, quote} reads back with git from the clone
+    beside the paper (`root` holds the clones) on the repo's integration branch; "harness" for a harness path;
+    otherwise why not (references/code-access.md § The evidence, not the tool)."""
+    try:
+        name, sha = str(ev["at"]).split("@", 1)
+        path, line, quote = str(ev["path"]), int(ev["line"]), str(ev["quote"])
+    except (KeyError, ValueError, TypeError):
+        return f"evidence needs at '<repo>@<commit>', path, line and quote: {ev}"
+    repo = root / name.split("/")[-1]
+    if not (repo / ".git").exists():
+        return f"{name} is not cloned beside the paper's repo"
+    if code_excluded(path):
+        return "harness"
+    if _git(repo, "cat-file", "-e", f"{sha}^{{commit}}")[0]:
+        return f"{name}@{sha[:12]}: no such commit"
+    if _git(repo, "merge-base", "--is-ancestor", sha, pm.integration_ref(repo))[0]:
+        return f"{name}@{sha[:12]} is not on {pm.integration_ref(repo)}"
+    rc, text = _git(repo, "cat-file", "-p", f"{sha}:{path}")
+    if rc:
+        return f"{path} does not exist in {name}@{sha[:12]}"
+    lines = text.splitlines()
+    if not 0 < line <= len(lines) or quote not in lines[line - 1]:
+        got = lines[line - 1].strip() if 0 < line <= len(lines) else "(no such line)"
+        return f"{name}/{path}:{line} does not contain {quote!r} (it reads {got!r})"
+    return None
+
+
+def citation_problems(root: Path, evs: list, who: str) -> list[str]:
+    """`harness-evidence` / `unverified-evidence` for each citation of `who` that does not read back."""
+    errs = []
+    for ev in evs:
+        bad = read_back(root, ev if isinstance(ev, dict) else {})
+        if bad == "harness":
+            errs.append(f"harness-evidence: {who} cites {ev.get('path')}, a harness file (code_access.exclude) — "
+                        f"cite the product code")
+        elif bad:
+            errs.append(f"unverified-evidence: {who}: {bad}")
+    return errs
+
+
+def search_code(repo: Path, text: str) -> str | None:
+    """The first place the text occurs on the repo's integration branch (harness excluded), or None."""
+    spec = ["--", "."] + [f":(exclude){x.rstrip('/')}"
+                          for x in (pm.contract().get("code_access") or {}).get("exclude") or []]
+    rc, out = _git(repo, "grep", "-n", "-F", text, pm.integration_ref(repo), *spec)
+    if rc or not out.strip():
+        return None
+    first = out.splitlines()[0].split(":", 3)  # <ref>:path:line:text
+    return f"{first[1]}:{first[2]}" if len(first) >= 3 else first[0]
 
