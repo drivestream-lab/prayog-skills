@@ -137,7 +137,7 @@ def sweep(prd: Path) -> dict:
         bet = str(rt.get("assumption") or "")
         ids = {a.get("id") for a in asm}
         named = set(re.findall(r"\bASM-\d+\b", bet))
-        if bet and not (named & ids) and not any(words(bet) and words(bet) <= words(f"{a.get('from_outline')} "
+        if bet and not (named & ids) and not any(words(bet) and words(bet) <= words(f"{' '.join(map(str, fo if isinstance(fo := a.get('from_outline'), list) else [fo]))} "
                                                                                      f"{a.get('text')}") for a in asm):
             entries.append({"check": "rival-bet-missing", "ref": "red-team", "kind": "assumption",
                             "what": f"the rival rests on {bet!r}, which is not an assumption of the PRD"})

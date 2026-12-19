@@ -2477,6 +2477,7 @@
       },
       "loop": {
         "max-rounds": 5,
+        "rival-max-rounds": 3,
         "max-questions": 15,
         "on-exhausted": "escalate",
         "kind": "prd-escalation"

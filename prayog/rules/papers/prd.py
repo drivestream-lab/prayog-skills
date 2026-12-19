@@ -93,7 +93,7 @@ Findings:
                              may name an open question instead; on the live PRD: the owner's
                              decision), or out / n/a without a why
   outline-assumption-lost    (candidate, while the outline exists) an outline assumption
-                             not carried as an ASM (from_outline)
+                             not carried as an ASM (from_outline: one fact, or the facts it merges)
   missing-supersedes         manifest supersedes differs from frontmatter supersedes
   bad-supersedes             supersedes is not an item id (a path or other text)
   unsuperseded-revision      a revision's PRD (INIT-XXX-010-001) does not supersede the item before it (#248)
@@ -311,9 +311,10 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             bad(f"{aid} is {status} without status_note")
         if not isinstance(a.get("kills_shape"), bool):
             bad(f"{aid}.kills_shape must be true or false")
-        if status == "refuted" and a.get("kills_shape") is True:
+        if status == "refuted" and a.get("kills_shape") is True and aid not in replaced_kills(path, m):
             errs.append(f"refuted-kill-assumption: {aid} kills the shape and the evidence refutes it — reshape "
-                        f"(/write-outline); a PRD built on it does not go forward")
+                        f"(/write-outline), or the owner answers a scope-change or shape question that replaces "
+                        f"it (replaces: {aid}) and the candidate is revised; a PRD built on it does not go forward")
         if status == "accepted-risk" and aid not in {str(co.get("ref")) for co in m.get("callouts") or []
                                                      if isinstance(co, dict)}:
             errs.append(f"uncalled-risk: {aid} is accepted-risk; name it in callouts "
@@ -516,7 +517,9 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                     errs.append(f"scope-grew: {it.get('id')} ({it.get('what')!r}) is not in the outline's scope and "
                                 f"names no scope-change decision; discovered surface is put to the PM (cut, later, "
                                 f"bring-in), never absorbed")
-            carried_asm = {str(a.get("from_outline")) for a in assumptions if isinstance(a, dict)}
+            carried_asm = {str(x) for a in assumptions if isinstance(a, dict)       # one ASM may carry several
+                           for x in (a["from_outline"] if isinstance(a.get("from_outline"), list)
+                                     else [a.get("from_outline")])}            # facts that state one thing
             for oa in (om or {}).get("assumptions") or []:
                 fact = oa.get("fact") if isinstance(oa, dict) else None
                 if fact and fact not in carried_asm:
@@ -685,6 +688,26 @@ def check_promote(path: Path, own: str, promote) -> list[str]:
     return errs
 
 
+def replaced_kills(path: Path, m: dict) -> set[str]:
+    """The refuted kill assumptions an answered root question (scope-change or shape) replaces for this candidate
+    — the readiness log's `replaces: ASM-nn`: the owner decided the new shape, so the candidate is revised, not
+    reshaped (run-readiness, the same rule readiness applies)."""
+    docs = next((p for p in path.resolve().parents if p.name == "docs"), None)
+    _, own = pm.initiative_of(path)
+    log = docs / "readiness" / own / "questions.md" if docs else None
+    if not log or not log.is_file():
+        return set()
+    roots = set(pm.contract()["decision_packet"]["roots"]) - {"budget"}
+    cand = m.get("candidate")
+    out = set()
+    for q in pm.question_blocks(log.read_text(encoding="utf-8")):
+        f = q["fields"]
+        if f.get("kind") in roots and f.get("answer") and str(f.get("replaces") or "").strip() \
+                and (not isinstance(cand, int) or cand in pm.applies_to(q, cand)):
+            out.add(str(f["replaces"]).strip())
+    return out
+
+
 def answers_carried(path: Path, m: dict) -> list[str]:
     """A rival does the same job: what an earlier candidate settled holds for it unless its shape changes it.
     Each closed assumption stays closed, each readiness decision is carried — or `reopens` names it by its id
@@ -768,7 +791,8 @@ def folds_applied(path: Path, rm: dict) -> list[str]:
             continue
         q = f.get("q")
         miss = ([f"no decision (source_stage readiness, q {q})"] if q not in decided else []) + \
-               [f"{t} is not defined" for t in f.get("targets") or [] if t not in have] + \
+               [f"{t} is not defined" for t in f.get("targets") or [] if t not in have
+                and t not in (f.get("closes") or [])] + \
                [f"{o} is still open" for o in f.get("closes") or [] if o in still_open]
         if miss:
             errs.append(f"fold-unapplied: readiness folded {q} ({f.get('change')}), but the live PRD has "

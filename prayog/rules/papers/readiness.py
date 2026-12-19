@@ -543,8 +543,13 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     errs += lerrs
     pdec0 = m.get("promote_decision") if isinstance(m.get("promote_decision"), dict) else {}
     target = pdec0.get("chosen_n", rn)
-    eerrs, choice = pm.check_escalation(m, rnd=rnd, hist=hist, cap=pm.loop_cap(SKILL),
-                                        looping=need[0] in ("revise", "draft-rival"), answered=answered,
+    # rounds count per candidate (N1): the rounds this candidate has been judged, against its own cap — the
+    # rival the red team requires is never squeezed out by candidate 1 passing late
+    judged = lambda h: h.get("candidate", 1) if isinstance(h.get("candidate", 1), int) else 1   # noqa: E731
+    on_latest = 1 + sum(1 for h in hist if judged(h) == latest)
+    cap = pm.loop_cap(SKILL) if latest == 1 else (pm.rival_cap(SKILL) or pm.loop_cap(SKILL))
+    eerrs, choice = pm.check_escalation(m, rnd=on_latest, hist=hist, cap=cap,
+                                        looping=need[0] == "revise", answered=answered,   # a rival starts its own count
                                         open_critical=failing.get(target, []) if isinstance(target, int) else [],
                                         node=SKILL)
     errs += eerrs

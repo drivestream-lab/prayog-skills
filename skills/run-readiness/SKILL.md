@@ -470,7 +470,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 | H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
 | `red_team.removes_cost` | the candidate cost the rival removes (`weak-rival`); `red_team` is kept once run (`red-team-lost`) |
 | `red_team.budget` | `{repos, waves}` the rival fits in; required below the candidate's when the item is large (`rival-over-budget`); a large item cannot skip the rival (`rival-required`) |
-| `round`, `history` | the round ledger (`references/escalation.md`): every earlier round kept, in order (`lost-history`) |
+| `round`, `history` | the round ledger (`references/escalation.md`): every earlier round kept, in order (`lost-history`), each naming the `candidate` it judged — rounds count per candidate, so the rival has its own cap (`references/escalation.md`) |
 | `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every failing row of the promoted candidate with its risk (`uncovered-risk`); `extend` once (`second-extension`); missing at the cap is `unescalated-exhaustion` |
 | `promote_decision` | when `recommend.action` is `promote`: `{q, chosen_n, why, answers}` — `q` is the answered promote question in `questions.md`, `chosen_n` a handover-yes candidate, `why` the PM's words; when the owner answered promote in the packet, `owner_q` names that entry and `chosen_n` and `why` are theirs; when `chosen_n` differs from `recommend.n`, `answers` holds one `{reason_id, response}` per reason (`promote-unasked`, `override-unanswered`) |
 | `folds` | one entry per answered question that is not a root and not yet in the latest candidate, when the next step is not `revise` (§ Folds; `fold-missing`, `bad-fold`) |

@@ -8,7 +8,7 @@ from pathlib import Path
 
 __all__ = [
     'ROOT', 'LOCK', 'contract', 'binding', 'vocab', 'lane_of', 'outcome_target', 'decision_kind', 'source_stages',
-    'handoff_outcome', 'loop_cap', 'question_cap', 'loop_node', 'escalation_kinds', 'answered_by',
+    'handoff_outcome', 'loop_cap', 'rival_cap', 'question_cap', 'loop_node', 'escalation_kinds', 'answered_by',
     'dependency_field', 'PLACEHOLDER', 'gates', 'kind_path', 'produces_on_path', 'walk_steps',
     'gate_decider', '_layout_keys', 'item_scoped', 'pr_step', 'rule', 'rule_exists', 'gate_script',
     'registry_roles',
@@ -59,6 +59,12 @@ def handoff_outcome(table: str, key: str) -> str | None:
 def loop_cap(node: str) -> int:
     """The loop's max-rounds from the workflow node (lock)."""
     return int(((contract()["nodes"].get(node) or {}).get("loop") or {}).get("max-rounds") or 5)
+
+
+def rival_cap(node: str) -> int | None:
+    """The loop's rival-max-rounds (lock): the rounds a rival candidate gets, counted apart from candidate 1's."""
+    r = ((contract()["nodes"].get(node) or {}).get("loop") or {}).get("rival-max-rounds")
+    return int(r) if r else None
 
 
 def question_cap(node: str) -> int | None:

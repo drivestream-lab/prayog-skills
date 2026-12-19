@@ -1851,8 +1851,10 @@ steps:
       commit_workspace: required
     produces: [readiness-report, question-log, decision-packet]
     # max-questions: the most questions one readiness round asks (escalation, promote and red-team-skip
-    # questions not counted); at it, the round stops asking and asks the escalation question
-    loop: { max-rounds: 5, max-questions: 15, on-exhausted: escalate, kind: prd-escalation }
+    # questions not counted); at it, the round stops asking and asks the escalation question.
+    # Rounds count per candidate (history[].candidate, 1 when unnamed): candidate 1 has max-rounds, and the
+    # rival the red team requires has its own rival-max-rounds, so a late pass still leaves room for it
+    loop: { max-rounds: 5, rival-max-rounds: 3, max-questions: 15, on-exhausted: escalate, kind: prd-escalation }
     outcomes:
       pass: write-prd
       findings: write-prd

@@ -2610,6 +2610,7 @@
 "nodes.run-readiness.loop.max-questions",
 "nodes.run-readiness.loop.max-rounds",
 "nodes.run-readiness.loop.on-exhausted",
+"nodes.run-readiness.loop.rival-max-rounds",
 "nodes.run-readiness.outcomes",
 "nodes.run-readiness.outcomes.failed",
 "nodes.run-readiness.outcomes.findings",

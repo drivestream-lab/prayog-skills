@@ -227,7 +227,7 @@ CASES = [
     ("readiness_lint passes good-rival", "prayog lint readiness", ["tests/fixtures/readiness/good-rival/docs/readiness/INIT-FX-030/report.md"], "pass"),
     ("readiness_lint passes good-escalation-stop", "prayog lint readiness", ["tests/fixtures/readiness/good-escalation-stop/docs/readiness/INIT-FX-030/report.md"], "pass"),
     ("readiness_lint passes good-escalation-reshape", "prayog lint readiness", ["tests/fixtures/readiness/good-escalation-reshape/docs/readiness/INIT-FX-030/report.md"], "pass"),
-    ("readiness_lint fails bad-unescalated-exhaustion", "prayog lint readiness", ["tests/fixtures/readiness/bad-unescalated-exhaustion/docs/readiness/INIT-FX-030/report.md"], "says:unescalated-exhaustion"),
+    ("readiness_lint lets the rival start after candidate 1 passes at the cap (N1)", "prayog lint readiness", ["tests/fixtures/readiness/good-rival-after-late-pass/docs/readiness/INIT-FX-030/report.md"], "pass"),
     ("readiness_lint passes good-scoped-answer", "prayog lint readiness", ["tests/fixtures/readiness/good-scoped-answer/docs/readiness/INIT-FX-030/report.md"], "pass"),
     ("prd_lint promote fails bad-mismatch", "prayog lint prd", ["tests/fixtures/promote/bad-mismatch/docs/prd/INIT-FX-010.md"], "fail"),
     ("prd_lint promote fails bad-not-promote", "prayog lint prd", ["tests/fixtures/promote/bad-not-promote/docs/prd/INIT-FX-010.md"], "fail"),
