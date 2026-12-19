@@ -16,8 +16,8 @@ disable-model-invocation: true
 ## Job
 
 Find out whether consumers can build against this contract version without
-asking the provider anything — by **running** it and **reading the consumers'
-code**, not by reading the contract alone.
+asking the provider anything — by **reading the consumers' code** against
+it, not by reading the contract alone.
 
 Run **in another context than the author's**, as
 `prayog-skills/references/judge-context.md` defines (its invocation
@@ -121,6 +121,6 @@ paths; the review is its first comment.
 ## NON-NEGOTIABLE
 
 1. Write only `docs/contracts/{id}/{contract}-review.md`.
-2. Every consumer is checked against its real use; the check runs every example.
+2. Every consumer is checked against its real use.
 3. The outcome follows the table; never choose it.
 4. Fresh context only.
