@@ -38,3 +38,35 @@ class TextTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AskingIsCitedNotCopied(unittest.TestCase):
+    """#247 U1/U4: the asking turn is defined once (question-message.md § Asking); every skill cites it."""
+
+    def setUp(self) -> None:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        self.p = prove_skills
+
+    def errors(self, text: str) -> list[str]:
+        errs: list[str] = []
+        self.p.prove_asks_cite_asking("x", text, errs)
+        return errs
+
+    def test_a_cited_ask_passes(self) -> None:
+        self.assertEqual(self.errors("3. **Ask** (`prayog-skills/references/question-message.md` § Asking), one per "
+                                     "turn; record each with `prayog ask record docs/x/{id}-questions.md`."), [])
+
+    def test_an_ask_that_does_not_cite_the_section_is_refused(self) -> None:
+        errs = self.errors("Ask the team, options with a recommendation (`references/question-message.md`).")
+        self.assertTrue(any("does not cite `question-message.md` § Asking" in e for e in errs), errs)
+
+    def test_a_copied_procedure_is_refused(self) -> None:
+        errs = self.errors("Ask (`question-message.md` § Asking). **Never call a question tool** (no picker); "
+                           "Q2 and every later question carry the full body.")
+        self.assertEqual(sum("copies the asking procedure" in e for e in errs), 2, errs)
+
+    def test_every_skill_is_under_the_guard(self) -> None:
+        names = set(self.p.own_skill_texts())
+        self.assertTrue({"correct-course", "setup-required-checks", "review-learnings", "open-pr"} <= names, names)
+        self.assertFalse(any(n in names for n in ("strategy-red-team", "two-axis-review")))

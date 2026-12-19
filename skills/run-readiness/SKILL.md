@@ -80,7 +80,7 @@ Follow these steps in order. They are not advice.
    Any item that does not hold makes H1 a critical FAIL. Count material
    FAILs and Critical. Handover **yes** = zero material FAILs, zero
    Critical, and a clean lint.
-4. **Ask Q1 only** (`question-message.md` § Asking) — exactly like `/write-outline`; every FAIL or pending decision
+4. **Ask** (`prayog-skills/references/question-message.md` § Asking), one question per turn, Q1 first; every FAIL or pending decision
    that needs the PM becomes a question. **Every blocking `OPQ-*` the PM owns is asked this round**, its
    default recommended — a row never passes on a blocking open question's default, and it is not left for
    promote (`unasked-open-question`); whoever answers decides where it lands (the owner settles it, an
@@ -122,14 +122,7 @@ Follow these steps in order. They are not advice.
    never asked again (checks rule 8). **Scope hammering** (§ Scope) decides
    what is asked: the outline's scope holds, discovered surface is put as
    cut / later / bring-in, a round stops at the contract's question cap, and
-   a checkable fact goes to whoever can check it. In one turn:
-   (a) **write the full body in your reply** as chat text (§ Body: heading
-   `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
-   option's pros and cons, the example, the recommendation and why) — the
-   person never sees tool output, only your reply (`body-not-shown`);
-   (b) **End your turn** — the person replies in chat with a letter or their own words.
-   **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
-   the body (`tool-in-question-turn`).
+   a checkable fact goes to whoever can check it.
    **Do not write `questions.md` in a question turn** (`log-before-answer`).
 5. **On each answer:** the answer closes its question in this round. Recap it in one sentence that **is its
    fold** — the exact change the answer makes to the candidate, with the ids it touches ("Recorded Q5 →
@@ -138,10 +131,7 @@ Follow these steps in order. They are not advice.
    `blocks`, `round`, `applies-to`; and, for the log's stamp on the first
    record, `actor`, `actor-type`, `model`) to `python3 prayog-skills/bin/prayog ask
    record docs/readiness/{id}/questions.md` — it checks the body and runs `prayog lint questions` — and fix
-   every finding; then ask the next
-   question **with the full body again**, exactly like Q1 — body in your
-   reply, **End your turn**. Q2 and every later question carry the same full
-   body as Q1 (`short-question`). **One question per turn**: never two questions in one message. At the
+   every finding. At the
    question cap (§ Scope hammering 3) ask the escalation question instead. If the PM pauses, record each open
    question with `prayog ask record docs/readiness/{id}/questions.md --open`
    (empty `answer`) and stop (`answer-questions`); the next run asks them in
@@ -293,12 +283,8 @@ never copy it into chat. What you ask is the chat body of
 ```
 
 Priority: seam conflict → missing observable REQ → negative path. Every
-question uses the full body of `question-message.md` in chat. Q2 and every
-later question carry the same full body as Q1 (table with pros and cons,
-example, recommendation and why); a shorter follow-up is a failed run
-(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`).
-There is one path: ask in chat, one question per turn, and record each
-answer with `prayog ask` (§ Sequence 4–5). Start that interview in this turn.
+question is asked as `question-message.md` § Asking defines, and each
+answer is recorded with `prayog ask` (§ Sequence 4–5). Start that interview in this turn.
 **One question per turn overrides any interview skill** that asks a whole
 round at once: the priority above picks the next question.
 
@@ -503,7 +489,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 |---|---|
 | contract-version | 3 |
 | skill | run-readiness |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind, as triage recorded it (contract `kind_graphs`). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |

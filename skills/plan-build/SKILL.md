@@ -54,22 +54,13 @@ spec is not signed yet is **waiting**, not a callout.
    it does not have.
 6. **Questions.** Waves that wait on each other (a cycle), a need no wave
    provides, or an order that only a repo's re-waving can fix are questions
-   (kind `plan-order`, `prayog-skills/references/question-message.md`), asked in § Ask Q1 only and
+   (kind `plan-order`, `prayog-skills/references/question-message.md`), asked in the Ask step and
    recorded in `docs/plan/{id}-questions.md`.
-7. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
-   (a) **write the full body in your reply** as chat text (§ Body: heading
-   `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
-   option's pros and cons, the example, the recommendation and why) — the
-   person never sees tool output, only your reply (`body-not-shown`);
-   (b) **End your turn** — the person replies in chat with a letter or their own words.
-   **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
-   the body (`tool-in-question-turn`).
-8. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer,
+7. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+8. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
    `python3 prayog-skills/bin/prayog ask record docs/plan/{id}-questions.md` — it checks the body and runs
-   `prayog lint questions` — and fix every finding; then ask the next question **with the full body again**,
-   exactly like Q1 — body in your reply, **End your turn**. Q2 and every later question carry the same
-   full body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
+   `prayog lint questions` — and fix every finding.
    If the person pauses, record each open question with `prayog ask record docs/plan/{id}-questions.md --open` (empty `answer`)
    and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
 9. **Write** `docs/plan/{id}.md` to `references/plan-schema.md`, then run
@@ -105,7 +96,7 @@ plan-build` printed, verbatim (`prayog-skills/references/next-step.md` § End).
 |---|---|
 | contract-version | 3 |
 | skill | plan-build |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of the meta repo |
 | role | the lane's role from the contract (`lanes.plan.personas`) |

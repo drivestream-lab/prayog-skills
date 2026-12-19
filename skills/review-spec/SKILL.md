@@ -75,9 +75,7 @@ Follow these steps in order. They are not advice.
    was granted): do not loop. **Ask** the escalation question (to its owner, contract `decision_kinds`)
    (`prayog-skills/references/question-message.md` § Asking): options accept /
    extend once / upstream / stop from `escalation.md`, recommendation from
-   the facts there. Write the full body in your reply (the person never
-   sees tool output) and **End your turn** — the person replies in chat. **Never call a question tool** (no picker)
-   (`picker-call`); **No tool call in a question turn** after the body (`tool-in-question-turn`). On
+   the facts there. On
    the answer, record `escalation`; the action follows the choice
    (`unescalated-exhaustion`).
 8. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).

@@ -169,7 +169,7 @@ class SetupRequiredChecksSkillTest(unittest.TestCase):
     def test_skill_is_flat_stamped_and_on_app_profiles(self) -> None:
         text = (ROOT / "skills" / "setup-required-checks" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("name: setup-required-checks", text)
-        self.assertIn("| skill-version | 3.0.0-rc.9.1 |", text)
+        self.assertRegex(text, r"\| skill-version \| 3\.0\.0-rc\.[0-9.]+ \|")   # prove_stamps checks which rc
         self.assertIn("bin/prayog required-checks", text)
         for profile in sorted((ROOT / "profiles").glob("*.yaml")):
             data = yaml.safe_load(profile.read_text(encoding="utf-8"))

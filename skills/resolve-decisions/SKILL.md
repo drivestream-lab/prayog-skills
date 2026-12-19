@@ -112,28 +112,19 @@ Follow these steps in order. They are not advice.
    the roots come first. More owner decisions than `decision_packet.cap` is
    the item's phase signal: the first entry is the scope question that says
    so.
-4. **Ask Q1 only** (`question-message.md` § Asking): the first open entry of
-   the current cycle, in packet order. In one turn:
-   (a) **write the full body in your reply** as chat text (§ Body: the
-   entry's heading, the question, When, the table with every option's pros
-   and cons, the example, the recommendation and why), and add two lines:
+4. **Ask** each open entry of the current cycle, in packet order
+   (`prayog-skills/references/question-message.md` § Asking), one per turn.
+   The body (§ Body) uses the entry's heading and adds two lines:
    **Answered for you:** the entry's `provisional` answer, and who gave it
-   (its source, `from`); the person never sees tool output, only your reply
-   (`body-not-shown`);
-   (b) **End your turn** — the person replies in chat with a letter, their
-   own words, or **send back** with a note.
-   **Never call a question tool** (no picker) (`picker-call`) and **No tool
-   call in a question turn** after the body (`tool-in-question-turn`).
-5. **On each answer:** recap it in one sentence; pipe the entry's body with a
+   (its source, `from`). Besides a letter or their own words, the owner may
+   reply **send back** with a note.
+5. **On each answer**, record it: pipe the entry's body with a
    meta block — the answer (or `send-back: <the owner's note>` and no
    answer), `answered-by: owner`, and the entry's `raiser`, `blocks`, `round`,
    `applies-to` — to `python3 prayog-skills/bin/prayog ask record
    <the packet>`: it fills the entry in place, keeps its `from` and
    `provisional`, sets the packet's `status`, and runs `prayog lint questions`; fix
-   every finding. Then ask the next entry **with the full body again**,
-   exactly like Q1 — body in your reply, **End your turn**. Q2 and every
-   later question carry the same full body as Q1 (`short-question`). One
-   question per turn. **Defaults together:** once the owner decisions are
+   every finding. **Defaults together:** once the owner decisions are
    answered, the `blocks: false` entries may be put as one list (each with
    its provisional answer); "accept the defaults" records each as confirmed —
    never an `ask: always` entry (`batched-owner-decision`). If the owner

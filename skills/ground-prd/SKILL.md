@@ -159,23 +159,13 @@ Follow these steps in order. They are not advice.
    length is `{total}` in `Q{n} of {total}`. The signed PRD has no open
    product question (the prd gate refuses one), so grounding asks only what
    it finds in this repo.
-7. **Ask Q1 only** (`question-message.md` § Asking) of the product and domain questions. In one turn:
-   (a) **write the full body in your reply** as chat text (§ Body: heading
-   `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
-   option's pros and cons, the example, the recommendation and why) — the
-   person never sees tool output, only your reply (`body-not-shown`);
-   (b) **End your turn** — the person replies in chat with a letter or their own words.
-   **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
-   the body (`tool-in-question-turn`). `blocks: true` only when `/write-spec` would
+7. **Ask** the product and domain questions (`prayog-skills/references/question-message.md` § Asking), one per turn, Q1 first. `blocks: true` only when `/write-spec` would
    otherwise guess what a user sees, is refused, or keeps after a failure.
-8. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer, `raiser`,
+8. **On each answer**, record it: pipe the question's body with a meta block (the answer, `raiser`,
    `blocks`, `round`; `applies-to: 1`, the default: one document; and, for
    the log's stamp on the first record, `actor`, `actor-type`, `model`) to `python3 prayog-skills/bin/prayog ask
    record docs/grounding/{id}/questions.md` — it checks the body and runs `prayog lint questions` — and fix
-   every finding; then ask the next
-   question **with the full body again**, exactly like Q1 — body in your
-   reply, **End your turn**. Q2 and every later question carry the same full
-   body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
+   every finding.
    If the PM pauses, record each open question with `prayog ask record docs/grounding/{id}/questions.md --open` (empty `answer`) and stop (`needs-input`); the next run asks them in chat, one per turn, and its answer fills the open question in place.
    Mark the item `changes_prd: true` when the answer changes what the PRD
    says.
@@ -198,14 +188,10 @@ format. Declare every file read in the manifest `read` list.
 
 ### Question message
 
-Use `prayog-skills/references/question-message.md` for **every** question
-— read it before Q1: full body in chat (question, scenario and example
-built from **this** PRD and this repo, options with pros and cons,
-recommendation and why), then end the
-turn. Q2 and every later question
-carry the same full body as Q1 (table with pros and cons, example,
-recommendation and why); a shorter follow-up is a failed run
-(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`). `raiser` is this lane's role (contract `lanes.spec.personas`). At most 10 questions.
+Every question is asked as `prayog-skills/references/question-message.md`
+§ Asking defines — read it before Q1. Its scenario and example are built
+from **this** PRD and this repo. `raiser` is this lane's role (contract
+`lanes.spec.personas`). At most 10 questions.
 
 ## Verdict and next step
 

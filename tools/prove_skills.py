@@ -164,10 +164,9 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
         fail("write-outline: must refuse parked-without-owner", errors)
     for code in ("unasked-owner-decision", "asked-without-answer", "outline-before-answers",
                  "borrowed-answer", "prayog check write-outline", "## Sequence", "### Read scope",
-                 "### Question message", "End your turn", "### Manifest", "prompt-architecture.md",
+                 "### Question message", "### Manifest", "prompt-architecture.md",
                  "manifest-core.md", "\"handoff\"",
-                 "\"effect\"", "\"exposures\"", "\"thresholds\"", "question-message.md", "\"jobs\"", "bundle-undecided", "bundle-unsplit",
-                 "short-question", "with the full body again"):
+                 "\"effect\"", "\"exposures\"", "\"thresholds\"", "question-message.md", "\"jobs\"", "bundle-undecided", "bundle-unsplit"):
         if code not in text:
             fail(f"write-outline: must carry {code}", errors)
     prove_reference(
@@ -277,7 +276,8 @@ def prove_write_prd_baton(text: str, errors: list[str]) -> None:
 
 
 ASK_LINE = re.compile(r"(?<![-\w])(?:[Aa]sk|[Aa]sks)\b(?!: always)")
-NOT_AN_ASK = re.compile(r"(?i)(if asked|do not ask|must-ask|the ask\b|nothing left to ask|being asked|`/[a-z-]+` asks)")
+NOT_AN_ASK = re.compile(r"(?i)(if asked|do not ask|must-ask|the ask\b|nothing left to ask|being asked|`/[a-z-]+` asks|"
+                        r"hop \*\*asks|^\s*ask; there is no second)")
 
 
 def prove_asks_cite_the_module(name: str, text: str, errors: list[str]) -> None:
@@ -288,53 +288,29 @@ def prove_asks_cite_the_module(name: str, text: str, errors: list[str]) -> None:
             return
 
 
-def prove_one_renderer(name: str, text: str, errors: list[str]) -> None:
-    """Every skill that asks a person anything renders the question with prayog ask (no exception)."""
+ASKING = re.compile(r"question-message\.md`?\s*§\s*Asking")
+# the asking turn's own phrases (question-message.md § Asking): a skill cites the section, never copies it
+ASKING_COPY = ("Never call a question tool", "No tool call in a question turn", "Q2 and every later question",
+               "never sees tool output", "the person replies in chat", "with the full body again")
+
+
+def prove_asks_cite_asking(name: str, text: str, errors: list[str]) -> None:
+    """#247 U1/U4: the asking turn is defined once, in question-message.md § Asking. A skill that asks cites the
+    section and adds only its own log, kinds and fields; a copy of the procedure drifts (one already lost the
+    governed-session rule)."""
     flat = " ".join(text.split())
-    if "question-message.md" in flat:
-        for needle in ("in your reply", "End your turn", "never sees tool output", "the person replies in chat",
-                       "Never call a question tool", "No tool call in a question turn"):
-            if needle not in flat:
-                fail(f"{name}: asks a person but does not ask the prayog ask way (missing {needle!r}; "
-                     f"hand-written-question)", errors)
+    if ("question-message.md" in flat or "prayog ask record" in flat) and not ASKING.search(flat):
+        fail(f"{name}: asks a person but does not cite `question-message.md` § Asking (the asking turn)", errors)
+    for phrase in ASKING_COPY:
+        if phrase.lower() in flat.lower():
+            fail(f"{name}: copies the asking procedure ({phrase!r}); cite `question-message.md` § Asking and keep "
+                 f"only the skill's own log, kinds and fields", errors)
 
 
-def prove_followups_keep_the_body(name: str, text: str, errors: list[str]) -> None:
-    """A skill that asks several questions keeps the full body on Q2 and later (short-question).
-
-    The PM lane learned this the hard way: models give Q1 the full body and
-    drop it afterwards unless the skill itself says Q2 and later carry it.
-    """
-    flat = " ".join(text.split())
-    if "one per turn" in flat.lower() or "one question per turn" in flat.lower():
-        for needle in ("Q2 and every later question", "short-question", "with the full body again"):
-            if needle not in flat:
-                fail(f"{name}: asks several questions but lacks {needle!r} — follow-ups would lose the body", errors)
-        seq = text.split("## Sequence", 1)[-1].split("\n## ", 1)[0]
-        steps = {int(m.group(1)): m.group(2) for m in re.finditer(r"^(\d+)\. (.*)$", seq, re.M)}
-        body = {n: seq[seq.index(f"\n{n}. ") if f"\n{n}. " in seq else 0:] for n in steps}
-        ask = next((n for n, t in steps.items() if t.startswith("**Ask Q1 only**")), None)
-        each = next((n for n, t in steps.items() if t.startswith("**On each answer:**")), None)
-        write = next((n for n, t in sorted(steps.items()) if t.startswith("**Write")), None)
-        if ask is not None:
-            ask_text = body.get(ask, "").split(f"\n{ask + 1}. ", 1)[0]
-            for needle in ("in your reply", "the person replies in chat", "Never call a question tool"):
-                if needle not in " ".join(ask_text.split()):
-                    fail(f"{name}: 'Ask Q1 only' must write the body in the reply, the reply in chat, no question tool "
-                         f"(missing {needle!r})", errors)
-        if ask is None or each is None:
-            fail(f"{name}: asking must be its own numbered Sequence steps ('Ask Q1 only', 'On each answer:') "
-                 f"— buried in another step, follow-ups lose the body", errors)
-        else:
-            if "question-message.md" not in steps.get(1, "") + body.get(1, "").split("\n2. ", 1)[0]:
-                fail(f"{name}: Sequence step 1 must read question-message.md (the PM lane reads it first)", errors)
-            if write is not None and write < ask:
-                fail(f"{name}: the interview comes before writing (Ask Q1 only is step {ask}, Write is step {write})",
-                     errors)
-            each_text = body.get(each, "").split(f"\n{each + 1}. ", 1)[0]
-            if "questions.md" in each_text and "prayog lint questions" not in each_text:
-                fail(f"{name}: 'On each answer' writes the log but does not run prayog lint questions before the next "
-                     f"question", errors)
+def own_skill_texts() -> dict[str, str]:
+    """Every skill this repo writes (vendored community skills keep their upstream text)."""
+    return {p.parent.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "skills").rglob("SKILL.md"))
+            if "community" not in p.parts}
 
 
 def prove_write_spec(text: str, errors: list[str]) -> None:
@@ -585,7 +561,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
             fail(f"run-readiness: must carry {code!r}", errors)
     if "borrowed-answer" not in text:
         fail("run-readiness: must limit its read scope (borrowed-answer)", errors)
-    for code in ("question-message.md", "short-question", "prayog lint questions", "with the full body again",
+    for code in ("question-message.md", "prayog lint questions",
                  "## Sequence", "### Read scope", "## Next step", "### Manifest", "prayog check run-readiness",
                  "prompt-architecture.md", "H1", "missing-row", "unquoted-verdict", "bad-severity",
                  "lint-overruled", "handover-mismatch", "wrong-next-step", "unnumbered-reasons",
@@ -628,7 +604,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: missing eval section", errors)
     if "do not call" not in text.lower():
         fail("run-readiness: must stop and not call write-prd in the same turn", errors)
-    if "There is one path: ask in chat, one question per turn" not in text or "with empty answers and stop" in text:
+    if "with empty answers and stop" in text:
         fail("run-readiness: one question path (chat, one per turn, prayog ask); no questions.md-and-stop branch", errors)
     if "start that interview" not in text.lower():
         fail("run-readiness: must start the interview in this turn", errors)
@@ -862,10 +838,9 @@ def main() -> int:
     prove_loop_references(errors)
     if "escalation.md" not in texts.get("run-readiness", ""):
         fail("run-readiness: the readiness loop escalates at its cap (references/escalation.md)", errors)
-    for skill_name, skill_text in texts.items():
+    for skill_name, skill_text in own_skill_texts().items():   # every skill, not only the workflow's (U4)
         prove_asks_cite_the_module(skill_name, skill_text, errors)
-        prove_followups_keep_the_body(skill_name, skill_text, errors)
-        prove_one_renderer(skill_name, skill_text, errors)
+        prove_asks_cite_asking(skill_name, skill_text, errors)
         prove_one_question_path(skill_name, skill_text, errors)
     for ref in sorted((ROOT / "references").glob("*.md")):
         prove_one_question_path(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)

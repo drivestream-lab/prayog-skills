@@ -108,10 +108,8 @@ Follow these steps in order. They are not advice.
    - A change the spec does not allow is a `spec-change` escalation, a
      dependency you cannot build past is `blocked`, a different kind of work
      is `reclassify`: stop (§ Stop). Escalations are never deviations.
-   - Questions follow `question-message.md` § Asking: write the full body in
-     your reply (the person never sees tool output), the person replies in
-     chat, Never call a question tool, No tool call in a question turn, End
-     your turn. Record each answer in the record's `deviations` (`q`,
+   - Questions follow `prayog-skills/references/question-message.md` § Asking.
+     Record each answer in the record's `deviations` (`q`,
      `kind`, `decision`, and `answered_by` for an owner's decision).
 9. **Proof.** Run the task's `exit.proof` command and every test of the task.
 10. **Commit** the code and tests (`/commit-workspace`).
@@ -199,10 +197,9 @@ every file read in the record's `read` list.
 
 ### Question message
 
-Use `prayog-skills/references/question-message.md` for every question: the
-full body in chat (the decision, an example built from this task and repo,
-options with pros and cons, the recommendation and why), then end the turn.
-Do not ask what the files decide.
+Every question is asked as `prayog-skills/references/question-message.md`
+§ Asking defines, its example built from this task and repo. Do not ask
+what the files decide.
 
 ## End of run
 
@@ -219,7 +216,7 @@ Write these fields in the task record's frontmatter. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | build-task |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of this service repo |
 | role | software-engineer |

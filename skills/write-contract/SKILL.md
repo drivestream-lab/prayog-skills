@@ -68,22 +68,13 @@ read, or no previous version to compare with.
    question, not an edit.
 9. **Questions.** A choice the solution does not settle (an error shape, where
    identity comes from, a field's meaning) is a question (kind
-   `contract-scope`, `prayog-skills/references/question-message.md`), asked in § Ask Q1 only and
+   `contract-scope`, `prayog-skills/references/question-message.md`), asked in the Ask step and
    recorded in `docs/contracts/{id}/{contract}-questions.md`.
-10. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
-   (a) **write the full body in your reply** as chat text (§ Body: heading
-   `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
-   option's pros and cons, the example, the recommendation and why) — the
-   person never sees tool output, only your reply (`body-not-shown`);
-   (b) **End your turn** — the person replies in chat with a letter or their own words.
-   **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
-   the body (`tool-in-question-turn`).
-11. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer,
+10. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+11. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
    `python3 prayog-skills/bin/prayog ask record docs/contracts/{id}/{contract}-questions.md` — it checks the body and runs
-   `prayog lint questions` — and fix every finding; then ask the next question **with the full body again**,
-   exactly like Q1 — body in your reply, **End your turn**. Q2 and every later question carry the same
-   full body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
+   `prayog lint questions` — and fix every finding.
    If the person pauses, record each open question with `prayog ask record docs/contracts/{id}/{contract}-questions.md --open` (empty `answer`)
    and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
 12. **Write** `contracts/{id}-{contract}/v{version}/contract.md` to

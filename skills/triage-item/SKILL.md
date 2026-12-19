@@ -65,11 +65,7 @@ the kind upper-cased.
 2. Offer the proposed id as the **recommended** option when you ask the
    person to confirm the kind (`question-message.md` § Asking). They, or an
    agent, may name another id **within the format** (for example
-   INIT-XXX-020 to keep a number from an older tracker). Write the full
-   body in your reply (the person never sees tool output) and **End your
-   turn** — the person replies in chat. **Never call a question tool** (no
-   picker) (`picker-call`); **No tool call in a question turn** after the body
-   (`tool-in-question-turn`). An agent running without a person takes the
+   INIT-XXX-020 to keep a number from an older tracker). An agent running without a person takes the
    proposed id.
 3. Check the chosen id before you write the marker:
    `python3 prayog-skills/bin/prayog ids check {id} --kind {kind} --repo {repo} --issue {n}`. A refusal

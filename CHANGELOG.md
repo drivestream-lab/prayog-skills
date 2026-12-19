@@ -7,6 +7,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — asking cited, not copied (#247 U1, U4)
+
+- The asking turn is defined once, in references/question-message.md § Asking. Twelve skills (write-outline,
+  run-readiness, resolve-decisions, map-impact, write-solution, write-contract, ground-prd, write-spec, review-spec,
+  plan-build, triage-item, build-task) replace their copy of it, and their `### Question message` subsections, with
+  the citation plus what is theirs: the log, the kinds, the meta fields, the body's own lines. The copies had
+  drifted (none carried the governed-session rule).
+- correct-course, setup-required-checks and open-pr (its authorization question) ask through § Asking.
+- prove_skills: the guards that required the copied phrases are reversed — a skill that asks cites § Asking and
+  never carries the procedure's phrases — and the asking guards run over every skill this repo writes, not only
+  the workflow's.
+
 ### Changed — `produces` declared once (#247 U11)
 
 - A step's artifacts are declared only on the contract step (`steps.<s>.produces`); workflow.yaml's kind graphs

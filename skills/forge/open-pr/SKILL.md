@@ -61,8 +61,9 @@ gate**. Looking at papers happens on the branch before you run this skill.
 ## Process
 
 1. Validate `handoff.forge` against pin `requires` and label policy. Ask
-   for the authorization: open, **hold** (NON-NEGOTIABLE 8: the reason goes
-   in the send-back record) or stop the item.
+   for the authorization (`prayog-skills/references/question-message.md`
+   § Asking): open, **hold** (NON-NEGOTIABLE 8: the reason goes in the
+   send-back record) or stop the item.
 2. Ensure branch exists / matches readiness (without inventing policy).
    For `task-pr-action`, `closeout-pr-action` and `integrate-pr-action`,
    require `head_ref` and `base_ref` from the handoff: the task branch

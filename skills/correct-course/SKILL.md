@@ -37,11 +37,14 @@ you are). No claim: this skill opens a question, it does not do a step.
 
 ## Sequence
 
+Every question this skill puts to the person is asked as
+`prayog-skills/references/question-message.md` § Asking defines.
+
 1. Ask the person (or read from the finding) what changed, in one sentence.
 2. Pick the row above. If two fit, ask which.
-3. Raise the question through `prayog-skills/references/question-message.md`
-   (scenario, options, recommendation), recorded in the log of the lane that
-   reopens; it mentions the owner's team.
+3. Raise the question of the row's kind (§ Body: scenario, options,
+   recommendation), recorded in the log of the lane that reopens; it
+   mentions the owner's team.
 4. Stop. End with the next steps (`prayog frontier`): the item now shows the question
    as blocking, and who answers it.
 
@@ -51,7 +54,7 @@ you are). No claim: this skill opens a question, it does not do a step.
 |---|---|
 | contract-version | 3 |
 | skill | correct-course |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of this repo |
 | role | the role you act in |

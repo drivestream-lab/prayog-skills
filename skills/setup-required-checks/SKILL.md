@@ -62,8 +62,8 @@ Follow these steps in order.
    script in the manifest. Reuse it. When a name has no obvious purpose, or
    the purpose has more than one fitting tool and the repo shows no
    preference, ask the team: one question per name, options from
-   `recipes.yaml` with a recommendation and why (`references/question-message.md`).
-   Put the question in your reply; wait for the answer.
+   `recipes.yaml` with a recommendation and why, asked as
+   `prayog-skills/references/question-message.md` § Asking defines.
 5. **Write the workflow.** One file, `.github/workflows/required-checks.yml`
    (or extend the repo's existing CI workflow when it has one). For every
    required name, one job whose `name:` is **exactly** the check name. Rules
@@ -118,7 +118,7 @@ Write these fields as a comment block at the top of the workflow file.
 |---|---|
 | contract-version | 3 |
 | skill | setup-required-checks |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the recorded kind (chore when there is no item) |
 | repo | `owner/name` of this repo |
 | role | platform-engineer |

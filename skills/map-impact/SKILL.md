@@ -80,20 +80,11 @@ requirement and prove nothing.
      per turn, recorded in `docs/impact/{id}-questions.md`.
    - **out** — nothing it owns is touched: record what you searched for. The
      check runs every search again and refuses an out it can contradict.
-7. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
-   (a) **write the full body in your reply** as chat text (§ Body: heading
-   `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
-   option's pros and cons, the example, the recommendation and why) — the
-   person never sees tool output, only your reply (`body-not-shown`);
-   (b) **End your turn** — the person replies in chat with a letter or their own words.
-   **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
-   the body (`tool-in-question-turn`).
-8. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer,
+7. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+8. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
    `python3 prayog-skills/bin/prayog ask record docs/impact/{id}-questions.md` — it checks the body and runs
-   `prayog lint questions` — and fix every finding; then ask the next question **with the full body again**,
-   exactly like Q1 — body in your reply, **End your turn**. Q2 and every later question carry the same
-   full body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
+   `prayog lint questions` — and fix every finding.
    If the person pauses, record each open question with `prayog ask record docs/impact/{id}-questions.md --open` (empty `answer`)
    and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
 9. **Write** `docs/impact/{id}.md` to `references/impact-schema.md`, then run
@@ -133,7 +124,7 @@ Write these fields in the frontmatter of both files. `contract-version` is 3.
 |---|---|
 | contract-version | 3 |
 | skill | map-impact |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
 | repo | `owner/name` of the meta repo |
 | role | the lane's role from the contract (`lanes.solution.personas`) |

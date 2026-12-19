@@ -84,22 +84,12 @@ Follow these steps in order. They are not advice.
    under the PRD and contracts, a run-time difference, needed by later
    initiatives, one concern not already recorded); say which parts it
    passes. Options that break the PRD or a contract are not options.
-5. **Ask Q1 only** (`question-message.md` § Asking). In one turn:
-   (a) **write the full body in your reply** as chat text (§ Body: heading
-   `Q{id} — {title} · round {r}, {i} of {k}`, the question, When, the table with every
-   option's pros and cons, the example, the recommendation and why) — the
-   person never sees tool output, only your reply (`body-not-shown`);
-   (b) **End your turn** — the person replies in chat with a letter or their own words.
-   **Never call a question tool** (no picker) (`picker-call`) and **No tool call in a question turn** after
-   the body (`tool-in-question-turn`).
-6. **On each answer:** recap it in one sentence; pipe the question's body with a meta block (the answer, `raiser`,
+5. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+6. **On each answer**, record it: pipe the question's body with a meta block (the answer, `raiser`,
    `blocks`, `round`; `applies-to: 1`, the default: one document; and, for
    the log's stamp on the first record, `actor`, `actor-type`, `model`) to `python3 prayog-skills/bin/prayog ask
    record docs/spec/{id}/questions.md` — it checks the body and runs `prayog lint questions` — and fix
-   every finding; then ask the next
-   question **with the full body again**, exactly like Q1 — body in your
-   reply, **End your turn**. Q2 and every later question carry the same full
-   body as Q1 (`short-question`). **One question per turn**: never two questions in one message.
+   every finding.
    If the person pauses, record each open question with `prayog ask record docs/spec/{id}/questions.md --open` (empty `answer`) and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
    When every listed question is answered, name each answer in its
    decision's `q` (`unasked-disposition`, `unasked-owner-decision`). An
@@ -155,14 +145,11 @@ every file read in the manifest `read` list.
 
 ### Question message
 
-Use `prayog-skills/references/question-message.md` for **every** question
-to the owner — read it before Q1: full body in chat (the decision, a
-scenario and an example built from this PRD and this repo, options with
-pros and cons and the behaviour difference between them, recommendation
-and why), then end the turn. Q2 and every later question
-carry the same full body as Q1 (table with pros and cons, example,
-recommendation and why); a shorter follow-up is a failed run
-(`short-question`). **Never call a question tool** (no picker): the person replies in chat (`picker-call`). `raiser` is this lane's role (contract `lanes.spec.personas`).
+Every question to the owner is asked as
+`prayog-skills/references/question-message.md` § Asking defines — read it
+before Q1. Its scenario and example are built from this PRD and this repo,
+and its options show the behaviour difference between them. `raiser` is this
+lane's role (contract `lanes.spec.personas`).
 
 ## Contracts and waves (many repos, rc.9)
 
