@@ -33,8 +33,7 @@
  "folders": [
   "docs/grounding",
   "docs/spec",
-  "docs/migration",
-  "docs/incident"
+  "docs/migration"
  ],
  "empty_files": [],
  "skills": {

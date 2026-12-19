@@ -116,7 +116,6 @@ EXPECTED_ARTIFACTS = {
     "task-record": ("service", "docs/spec/{id}/tasks/{task}.md", "walk-time", "integrate"),
     "closeout": ("service", "docs/spec/{id}/closeout/W{wave}.md", "walk-time", "integrate"),
     "intake": ("any", "github-issue", "evidence-off-tree", None),
-    "incident": ("service", "docs/incident/{id}.md", "keep-on-integration", None),
 }
 WALK_TIME_ON_DEVELOP_FORBIDDEN = (
     "outline",
@@ -149,9 +148,6 @@ EXPECTED_RECORD_FIELDS = {
         "applies-to",
         "kind",
     ),
-    "deployment": ("commit", "environment", "started-at", "finished-at", "result"),
-    "incident": ("detected-at", "restored-at", "severity", "caused-by"),
-    "task-context": ("prd-sections", "spec-sections", "adrs", "code-paths"),
     "stop": ("item", "step", "finding", "next", "mention", "actor", "actor-type", "at", "status"),
     "task-record": ("task", "cases", "files", "commits", "deviations"),
     "closeout": ("repo", "wave", "reqs", "tasks", "risks", "learnings"),
@@ -164,18 +160,6 @@ EXPECTED_RECORD_FIELDS = {
         "category",
         "evidence",
         "human-artifact",
-    ),
-    "online-signal": (
-        "skill",
-        "skill-version",
-        "kind",
-        "repo",
-        "model",
-        "first-pass",
-        "fix-rounds",
-        "question-rounds",
-        "stale",
-        "escaped-defect",
     ),
 }
 EXPECTED_SKILLS = {

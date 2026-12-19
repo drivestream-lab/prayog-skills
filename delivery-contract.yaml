@@ -283,7 +283,7 @@ repo_layout:
     folders: [docs/outline, docs/prd, docs/readiness, docs/spike]
     files: []
   service: &app_layout
-    folders: [docs/grounding, docs/spec, docs/migration, docs/incident]
+    folders: [docs/grounding, docs/spec, docs/migration]
     files: []
   frontend: *app_layout
   infra: *app_layout
@@ -904,7 +904,7 @@ task_gates:
 # (its tree equals a clean merge of its parents) so that other clean merges are
 # exempt too is not done: every other merge commit counts. A Co-Authored-By trailer never makes an author: GitHub lists the git
 # author first in a commit's `authors`, then the trailers' co-authors, and only
-# the first counts (`not_authors`). prayog/rules/policy.py, prayog attest, prayog receipt and
+# the first counts. prayog/rules/policy.py, prayog attest, prayog receipt and
 # prayog gate task apply the same rule.
 independence:
   per: task
@@ -912,7 +912,6 @@ independence:
   merge_commits: count
   merge_exempt_committers: [web-flow, noreply@github.com]
   merge_exempt_requires: github-signature
-  not_authors: [co-authors]
   reviewer: not-an-author
   verifier: not-an-author
   verify_independent_default: true
@@ -1042,25 +1041,10 @@ governance:
   # naming the fix (make it public or move the org to a paid plan).
   repo_visibility:    { scope: programme, requirement: public-repo-or-paid-plan, default: required, preflight: setup }
 
-recorded_decisions:
-  tech-review:
-    class: design
-    blocking: false
-  triage:
-    class: design
-  outline:
-    class: intent
-  hire:
-    class: design
-  add-repo:
-    class: design
-  incident-review:
-    class: housekeeping
-
 # Papers: walk-time leaves the integration branch at drop-at — a gate id
 # (the drop rides in that gate's pull request) or a step drop point
 # (close.step_drops); keep-on-integration stays;
-# evidence-off-tree is never a repo file (GitHub PR / bundle / deployment).
+# evidence-off-tree is never a repo file (GitHub PR / bundle).
 # No /purge skill. No git file for a pull-request description — that is
 # evidence-off-tree on the PR (`code-change` / `decision`). Forge fills
 # title + body from the live artifact (`body-from`), never pr-body.md.
@@ -1173,11 +1157,13 @@ artifacts:
     path: docs/spec/{id}/manifest.yaml
     lifecycle: walk-time
     drop-at: integrate
+  # the kinds whose spec writes it (/write-spec; papers.spec refuses `missing-migration-plan`)
   migration-plan:
     role: service
     path: docs/migration/{id}.md
     lifecycle: walk-time
     drop-at: integrate
+    kinds: [data-migration]
   learning-log:
     role: any
     path: docs/records/{id}/learnings.yaml
@@ -1224,14 +1210,6 @@ artifacts:
     role: service
     path: pull-request
     lifecycle: evidence-off-tree
-  deployment:
-    role: service
-    path: github-deployment
-    lifecycle: evidence-off-tree
-  incident:
-    role: service
-    path: docs/incident/{id}.md
-    lifecycle: keep-on-integration
   decision:
     role: any
     path: pull-request
@@ -1470,12 +1448,6 @@ records:
   question:
     # answered-by is written with the answer (manifest.vocab.answered_by)
     fields: [question, scenario, example, recommendation, rests-on, options, raiser, blocks, answer, answered-by, round, applies-to, kind]
-  deployment:
-    fields: [commit, environment, started-at, finished-at, result]
-  incident:
-    fields: [detected-at, restored-at, severity, caused-by]
-  task-context:
-    fields: [prd-sections, spec-sections, adrs, code-paths]
   learning:
     fields: [id, source-event, artifact, skill, skill-version, category, evidence, human-artifact]
     path: docs/records/{id}/learnings.yaml
@@ -1490,8 +1462,6 @@ records:
   # would make the reviewer an author of the task (independence).
   closeout:
     fields: [repo, wave, reqs, tasks, risks, learnings]
-  online-signal:
-    fields: [skill, skill-version, kind, repo, model, first-pass, fix-rounds, question-rounds, stale, escaped-defect]
 
 # The owner's decision packet. Agents may run a lane's rounds, answering its owner decisions as
 # whoever is acting (answered-by acting) or under an answer policy; those answers stand provisionally.
@@ -1516,10 +1486,6 @@ defaults:
   # the owner's escalation question (the gate's `escalation` kind): extend once,
   # accept (sign with the findings as callouts) or stop. `failed` stops the item.
   gate_rounds: 2
-  # A failing step is retried at most max-attempts times (per step, per
-  # item). Author-judge loops declare their own `loop` on the node.
-  max-attempts: 3
-  on-exhausted: escalate
 
 bindings:
   # What each code host needs to enforce the contract. Only github today; another
@@ -1616,7 +1582,6 @@ bindings:
         integration:
           checks: [policy-branch-name, policy-merge-source, policy-gate, policy-review, policy-audit]
           require_up_to_date: true
-          merge_queue: optional
         feature:
           checks: [policy-branch-name, policy-merge-source, policy-gate, policy-review]
           require_up_to_date: false
@@ -1912,7 +1877,7 @@ steps:
     dispatch: orchestrated
     forge:
       commit_workspace: required
-    produces: [spec, work-manifest, spec-questions, adr, migration-plan]   # migration-plan: data-migration's
+    produces: [spec, work-manifest, spec-questions, adr, migration-plan]   # migration-plan: artifacts.migration-plan.kinds
     outcomes:
       pass: write-tests
       failed: stop

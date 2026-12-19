@@ -167,6 +167,25 @@ class IntakeGroundingTest(unittest.TestCase):
             want = "prd" if "prd" in pm.kind_path(kind) else ("intake" if "spec" in pm.kind_path(kind) else None)
             self.assertEqual(pm.grounding_source(kind), want, kind)
 
+    def test_a_data_migration_writes_its_migration_plan(self) -> None:
+        """#19: the migration-plan artifact is the contract's (artifacts.migration-plan.kinds): a data-migration's
+        spec writes it with its steps, how each is undone, and how the result is checked; a bug writes none."""
+        from prayog.rules.papers import spec as spec_lint
+        iid = "DMG-FX-31"
+        repo = self.make(iid, "data-migration")
+        spec = repo / "docs" / "spec" / iid / "spec.md"
+        self.assertIn(f"missing-migration-plan: a data-migration writes docs/migration/{iid}.md "
+                      "(## steps, ## undo, ## check)", spec_lint.lint(spec))
+        plan = repo / "docs" / "migration" / f"{iid}.md"
+        plan.parent.mkdir(parents=True)
+        plan.write_text("# Migration\n\n## steps\nBackfill the name column in batches.\n\n## undo\n\n"
+                        "## check\nRow counts match before and after.\n")
+        self.assertEqual([e for e in spec_lint.lint(spec) if e.startswith("missing-migration-plan")],
+                         [f"missing-migration-plan: docs/migration/{iid}.md § undo is not stated"])
+        plan.write_text(plan.read_text().replace("## undo\n", "## undo\nCannot be undone; the old column stays.\n"))
+        self.assertEqual(spec_lint.lint(spec), [])
+        self.assertEqual(spec_lint.migration_plan_problems(repo, "BUG-FX-31", "bug"), [])
+
     def test_bug_and_enhancement_pass_the_spec_gate(self) -> None:
         for iid, kind in (("BUG-FX-31", "bug"), ("ENH-FX-004", "enhancement")):
             with self.subTest(kind=kind):

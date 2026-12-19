@@ -8,12 +8,6 @@ entrypoints:
   meta-pm: triage-item
   development: write-spec
 
-defaults:
-  # A failing step is retried at most max-attempts times (per step, per
-  # item). Author-judge loops declare their own `loop` on the node.
-  max-attempts: 3
-  on-exhausted: escalate
-
 # Ten kinds. Initiative is the walking skeleton; daily kinds skip PRD: a kind
 # with no prd gate on its path grounds its spec on the triaged intake issue
 # (/ground-prd snapshots it; contract gates.spec.upstream_else). Gate

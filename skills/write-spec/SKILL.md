@@ -33,6 +33,8 @@ Outputs (contract paths):
   the owner's answer)
 - **adr** → `{adr_dir}/adr-{nnnn}-{slug}.md` for each `adr-required`
   decision
+- **migration-plan** → `docs/migration/{id}.md`, for the kinds the contract
+  names on the artifact (`artifacts.migration-plan.kinds`)
 
 ## Inputs
 
@@ -118,8 +120,9 @@ Follow these steps in order. They are not advice.
 10. **Waves and tasks.** Self-contained tasks: each names the files it
    touches, the context a builder loads (and only that), its dependencies,
    observable exit criteria and a proof command.
-11. **Write** `spec.md` with its `## manifest`, `manifest.yaml` (JSON form)
-   and the ADR files ([references/spec-schema.md](references/spec-schema.md)).
+11. **Write** `spec.md` with its `## manifest`, `manifest.yaml` (JSON form),
+   the ADR files and, for a kind that carries one, the migration plan
+   ([references/spec-schema.md](references/spec-schema.md)).
    `round` is 1 on the first draft; revising after `/review-spec` findings
    bumps it (`prayog-skills/references/escalation.md`).
 12. **Validate.** Run `python3 prayog-skills/bin/prayog check write-spec {id}` (it checks every ADR too)

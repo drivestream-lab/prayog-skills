@@ -46,6 +46,9 @@ Findings:
   question-log           questions.md fails questions_lint
   uncontextual-question  a question whose scenario and example cite nothing of
                          this initiative (a PRD or spec id or a repo path)
+  missing-migration-plan a kind whose spec writes the migration plan (contract
+                         artifacts.migration-plan.kinds) without docs/migration/{id}.md,
+                         or one missing a stated steps / undo / check section
   bad-handoff            handoff does not match the workflow
   borrowed-answer        a declared read outside the read scope
 Exit 0 when clean, 1 otherwise. Stdlib only.
@@ -62,6 +65,7 @@ from prayog.rules.papers import questions as questions_lint
 
 SKILL = "write-spec"
 SECTIONS = ("behaviour", "interfaces", "data", "decisions", "acceptance-tests", "waves", "manifest")
+MIGRATION_SECTIONS = ("steps", "undo", "check")   # in the team's words; "undo" may say it cannot be undone and why
 TASK = pm.TASK_ID
 FIXED_READS = ["../{meta}/docs/prd/{own}.md"]  # inside the repo: anything but another item's papers (pm.read_scope)
 
@@ -206,6 +210,20 @@ def trigger(d: dict, prd_m: dict) -> str:
     return ""
 
 
+def migration_plan_problems(repo: Path, own: str, kind: str) -> list[str]:
+    """A kind the contract names on artifacts.migration-plan writes its plan beside the spec."""
+    art = pm.contract()["artifacts"]["migration-plan"]
+    if kind not in (art.get("kinds") or []):
+        return []
+    rel = art["path"].format(id=own)
+    f = repo / rel
+    if not f.is_file():
+        return [f"missing-migration-plan: a {kind} writes {rel} (## steps, ## undo, ## check)"]
+    secs = pm.sections(f.read_text(encoding="utf-8"))
+    return [f"missing-migration-plan: {rel} § {s} is not stated" for s in MIGRATION_SECTIONS
+            if not (secs.get(s) or "").strip()]
+
+
 def lint(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     secs = pm.sections(text)
@@ -218,6 +236,7 @@ def lint(path: Path) -> list[str]:
     repo = path.resolve().parents[3]
     if (repo / "docs" / "prd" / f"{own}.md").exists():
         errs.append(f"prd-not-from-meta: docs/prd/{own}.md exists inside this service repo")
+    errs += migration_plan_problems(repo, own, str((pm.frontmatter(text) or {}).get("kind") or ""))
 
     # gate: grounding --------------------------------------------------------
     gpath = repo / "docs" / "grounding" / own / "report.md"

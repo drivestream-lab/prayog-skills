@@ -53,6 +53,17 @@ from **this** PRD, this grounding and this repo.
 | `traces[]` | one per in-scope REQ: its behaviour, the tasks that implement it, its acceptance tests — all defined (`untraced-req`) |
 | `handoff` | `pass` → `write-tests` |
 
+## migration plan
+
+For the kinds the contract names on `artifacts.migration-plan.kinds`, `docs/migration/{id}.md` beside the spec,
+in the team's words (`missing-migration-plan`):
+
+| Section | Content |
+|---|---|
+| `steps` | the order the data changes in, and what runs each step |
+| `undo` | how each step is undone, or why it cannot be and what stands in for it |
+| `check` | how the result is shown to be right, and who looks |
+
 ## manifest.yaml (work-manifest)
 
 Written as **JSON** (JSON is valid YAML), so stdlib tools read it:

@@ -624,8 +624,7 @@
               "policy-review",
               "policy-audit"
             ],
-            "require_up_to_date": true,
-            "merge_queue": "optional"
+            "require_up_to_date": true
           },
           "feature": {
             "checks": [
@@ -2009,7 +2008,10 @@
       "role": "service",
       "path": "docs/migration/{id}.md",
       "lifecycle": "walk-time",
-      "drop-at": "integrate"
+      "drop-at": "integrate",
+      "kinds": [
+        "data-migration"
+      ]
     },
     "learning-log": {
       "role": "any",
@@ -2057,18 +2059,6 @@
       "role": "service",
       "path": "pull-request",
       "lifecycle": "evidence-off-tree",
-      "drop-at": null
-    },
-    "deployment": {
-      "role": "service",
-      "path": "github-deployment",
-      "lifecycle": "evidence-off-tree",
-      "drop-at": null
-    },
-    "incident": {
-      "role": "service",
-      "path": "docs/incident/{id}.md",
-      "lifecycle": "keep-on-integration",
       "drop-at": null
     },
     "decision": {
@@ -3829,9 +3819,6 @@
       "noreply@github.com"
     ],
     "merge_exempt_requires": "github-signature",
-    "not_authors": [
-      "co-authors"
-    ],
     "reviewer": "not-an-author",
     "verifier": "not-an-author",
     "verify_independent_default": true
@@ -4070,25 +4057,6 @@
       "applies-to",
       "kind"
     ],
-    "deployment": [
-      "commit",
-      "environment",
-      "started-at",
-      "finished-at",
-      "result"
-    ],
-    "incident": [
-      "detected-at",
-      "restored-at",
-      "severity",
-      "caused-by"
-    ],
-    "task-context": [
-      "prd-sections",
-      "spec-sections",
-      "adrs",
-      "code-paths"
-    ],
     "learning": [
       "id",
       "source-event",
@@ -4124,18 +4092,6 @@
       "tasks",
       "risks",
       "learnings"
-    ],
-    "online-signal": [
-      "skill",
-      "skill-version",
-      "kind",
-      "repo",
-      "model",
-      "first-pass",
-      "fix-rounds",
-      "question-rounds",
-      "stale",
-      "escaped-defect"
     ]
   },
   "attestation_digest": {
@@ -4605,8 +4561,7 @@
       "folders": [
         "docs/grounding",
         "docs/spec",
-        "docs/migration",
-        "docs/incident"
+        "docs/migration"
       ],
       "files": []
     },
@@ -4614,8 +4569,7 @@
       "folders": [
         "docs/grounding",
         "docs/spec",
-        "docs/migration",
-        "docs/incident"
+        "docs/migration"
       ],
       "files": []
     },
@@ -4623,8 +4577,7 @@
       "folders": [
         "docs/grounding",
         "docs/spec",
-        "docs/migration",
-        "docs/incident"
+        "docs/migration"
       ],
       "files": []
     }

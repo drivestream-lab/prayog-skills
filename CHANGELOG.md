@@ -44,6 +44,12 @@ and checked for structure and traceability. Domain fit is the judge's and the ow
 - The meta repo is the sibling holding programme.json, whatever its name: `../{meta}/` replaces `../*-meta/`
   in the read scopes, and frontier drops the `*-meta` fallback.
 - The hold check reads any GitHub host (Enterprise included) under the programme's org.
+- Removed declarations nothing read: `records.deployment`, `incident`, `online-signal`, `task-context`;
+  `artifacts.deployment`, `incident` (and the seeded `docs/incident`); `recorded_decisions`;
+  `merge_queue: optional`; `independence.not_authors` (the rule stands in the code); `defaults.max-attempts` and
+  `on-exhausted` (contract and workflow.yaml). The migration plan is wired: `artifacts.migration-plan.kinds:
+  [data-migration]`, `/write-spec` writes `docs/migration/{id}.md` with stated `steps`, `undo` and `check`
+  (`missing-migration-plan`).
 - PM lane: a fold may define an id it `closes` (N2); an answered `replaces` question lets a refuted kill
   assumption go forward revised (N3); `from_outline` may list merged assumptions (N4); readiness counts rounds
   per candidate and a rival has its own cap, `loop.rival-max-rounds: 3` (N1).

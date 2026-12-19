@@ -138,7 +138,7 @@ on meta.
 | Spec + manifest, task records, closeouts | `docs/spec/{id}/` | no | `/sign-gate` **integrate** |
 | LEARN | `docs/records/{id}/learnings.yaml` | no | harvest |
 | Spike | `docs/spike/{id}.md` | until close | closure |
-| The team's tests, incidents | where the team keeps them | **yes** | — |
+| The team's tests | where the team keeps them | **yes** | — |
 | GitHub PR / Approve / verify bundle | not a repo file | evidence-off-tree | — |
 
 Do not add `pr-body.md`. Forge composes the PR body from the live artifact.
