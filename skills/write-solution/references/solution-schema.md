@@ -32,6 +32,7 @@ fields belong in the contracts and the repos' specs.
     {"artifact": "ledger", "repo": "<meta-repo>", "path": "docs/contracts/ledger.yaml", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
+  "code_access": ["workspace"],
   "contracts": [
     {"id": "CTR-02", "api": "<provider-repo>-api", "type": "api", "provider": "<provider-repo>", "consumers": ["<consumer-repo>"],
      "version": 2, "breaking": false, "compatibility": "extension", "rollout": "flag"},
@@ -54,6 +55,7 @@ fields belong in the contracts and the repos' specs.
 
 | Key | Rule |
 |---|---|
+| `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the PRD and the impact map are mandatory, the ledger optional |
 | `contracts[].id` | a CTR the signed PRD defines; a contract the PRD does not name carries `q` (a `scope` question to the PRD) until the PRD adds it |
 | `contracts[].api` | the interface it changes: the provider's `providesApis` name in the catalog. The version line belongs to the interface: `version` is the next after the latest of that `api` |

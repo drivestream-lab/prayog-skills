@@ -29,7 +29,7 @@ reasoning must not reach the judge.
 |---|---|
 | the contract version (`contracts/{id}-{contract}/v{version}/`) | yes |
 | the solution (`docs/solution/{id}.md`): this CTR's envelope | yes |
-| each consumer's code or spec (the repos beside this one) | context |
+| each consumer's code or spec (`prayog-skills/references/code-access.md`) | context |
 | the programme's API style ruleset (Spectral), when it has one | context |
 
 Record each in `sources` and what was not as it should be in `callouts`

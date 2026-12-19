@@ -9,7 +9,7 @@ from prayog import manifest as pm
 
 __all__ = [
     'HARNESS', 'HARNESS_PATHS', 'harness_problem', 'SKILL_READS', 'NEVER_READ', 'other_item_paper',
-    'read_scope', 'DESIGN_READS', 'consumer_reads',
+    'read_scope', 'DESIGN_READS', 'consumer_reads', 'code_access_problems',
 ]
 
 
@@ -127,3 +127,13 @@ def consumer_reads(repo: Path, own: str) -> list[str]:
     if not any(isinstance(c, dict) and c.get("role") == "consumer" for c in (gm or {}).get("contracts") or []):
         return []
     return [f"../*/docs/spec/{own}/spec.md", f"*/*:docs/spec/{own}/spec.md"]
+
+
+def code_access_problems(m: dict) -> list[str]:
+    """A design paper names the sources that read the code (references/code-access.md § Record the source)."""
+    allowed = (pm.contract().get("code_access") or {}).get("sources") or []
+    if [s for s in m.get("code_access") or [] if s in allowed]:
+        return []
+    return [f"no-code-access: name the code-access source used (code_access: [{' | '.join(allowed)}]); a paper "
+            f"from the catalogue alone is a guess"]
+

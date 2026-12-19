@@ -31,7 +31,7 @@ reasoning must not reach the judge.
 | the PRD (`docs/prd/{id}.md`) | yes |
 | the impact map (`docs/impact/{id}.md`) | yes |
 | the solution (`docs/solution/{id}.md`) | yes |
-| the code of the impacted and out repos (beside the meta repo), the catalog | context |
+| the code of the impacted and out repos (`prayog-skills/references/code-access.md`), the catalog | context |
 
 Record each in `sources`, anything not as it should be in `callouts`
 (`prayog-skills/references/sources.md`).

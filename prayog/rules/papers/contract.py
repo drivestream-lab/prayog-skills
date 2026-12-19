@@ -18,6 +18,7 @@ Manifest (```json under ## manifest):
    handoff: {stage: write-contract, outcome: pass | needs-input, next}}
 
 Findings:
+  no-code-access      no code-access source named (references/code-access.md; contract code_access.sources)
   bad-manifest           missing / invalid manifest or vocabulary
   bad-stamp-lane         the stamp does not name write-contract and its lane
   wrong-place            the file is not at contracts/{id}-{contract}/v{version}/contract.md (the CTR
@@ -140,5 +141,6 @@ def lint(path: Path) -> list[str]:
     if computed is not None and computed != m["breaking"]:
         errs.append(f"mislabelled-breaking: declared breaking={str(m['breaking']).lower()}, but {how} — breaking "
                     f"is computed from the previous version, not chosen")
+    errs += pm.code_access_problems(m)
     errs += pm.check_handoff(m, SKILL, (m.get("handoff") or {}).get("outcome"))
     return errs

@@ -26,7 +26,7 @@ repos and the links that carry the change.
 |---|---|---|
 | the PRD (`docs/prd/{id}.md`) | yes — without it there is nothing to trace | the meta repo's integration branch |
 | the programme's repos (`.prayog/programme.json`) and the service catalog (`.prayog/service-catalog-*.yaml`) | context | the meta repo |
-| the code of every service repo | yes — one code-access source at least | see § Code access |
+| the code of every service repo | yes — one code-access source at least | `prayog-skills/references/code-access.md` |
 
 Record each upstream in `sources` and anything not as it should be in
 `callouts` (`prayog-skills/references/sources.md`). A PRD not yet signed, or
@@ -34,20 +34,8 @@ one that changed after you read it, is a callout, not a stop.
 
 ## Code access (check first)
 
-Use, in this order, what the session has:
-
-1. the programme's **code-graph tool** (callers, subscribers, importers);
-2. the **workspace**: the repos cloned beside the meta repo (`../<repo>`);
-3. **GitHub code search** (`gh search code --owner <org> …`): text only.
-
-With none of them, **stop**: "Code access is not available: clone the
-programme's repos beside the meta repo or enable the programme's code-graph
-tool." With some repos unreadable, go on: mark those rows `access:
-catalog-only` and call each one out.
-
-Never cite harness files (`.cursor/`, `.claude/`, `.agents/`, `.harness/`,
-`prayog-skills/`, …; contract `code_access.exclude`): they mention every
-requirement and prove nothing.
+Read the code as `prayog-skills/references/code-access.md` defines: its order,
+its stop, what is never evidence, and the `code_access` record.
 
 ## Sequence
 
@@ -74,8 +62,9 @@ requirement and prove nothing.
    dependency is declared, not that the changed element is used.
 6. **Decide each repo.**
    - **in** — the code shows it must change: cite the use site and the link.
-   - **maybe** — a link the code cannot settle (it subscribes to every item
-     event; does it need to handle the new one?): cite it and ask (kind
+   - **maybe** — a link the code cannot settle (it subscribes to every
+     event of a kind; does it need to handle the new one? — or text cannot
+     follow it, `code-access.md` § What text cannot settle): cite it and ask (kind
      `impact`, `prayog-skills/references/question-message.md`), one question
      per turn, recorded in `docs/impact/{id}-questions.md`.
    - **out** — nothing it owns is touched: record what you searched for. The

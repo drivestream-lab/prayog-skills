@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — one code-access reference (#245, #246 D18)
+
+- references/code-access.md: the order (a code-graph tool in the session → the workspace → forge code search),
+  the stop and its fix, what is never evidence, recording the source, the evidence read back whatever the tool,
+  and a link text cannot settle stays a `maybe` for its owner. map-impact, write-solution, review-solution,
+  write-contract, review-contract and ground-prd cite it (ground-prd's "do not require a code-graph tool" is gone).
+- Every design paper (solution, contract and both reviews, as the impact map) names its `code_access`
+  (`no-code-access`, one shared check).
+- No forge command in a skill's text: map-impact's code search, triage-item's intake search and ground-prd's issue
+  read are operations in forge-reads.md; prove_skills refuses a `gh` command outside the forge skills.
+
 ### Changed — loop caps, enforcement and escalation kinds from the contract (#247 U6–U10)
 
 - Caps live in the contract (U6): ground-prd drops its unenforced "at most 10 questions"; review-spec,

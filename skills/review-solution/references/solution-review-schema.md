@@ -23,6 +23,7 @@
     {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"}
   ],
   "callouts": [],
+  "code_access": ["workspace"],
   "rows": [{"id": "D1", "verdict": "PASS", "quote": "…"}, {"id": "D2", "verdict": "PASS", "quote": "…"},
            {"id": "D3", "verdict": "PASS", "quote": "…"}, {"id": "D4", "verdict": "PASS", "quote": "…"},
            {"id": "D5", "verdict": "PASS", "quote": "…"}, {"id": "D6", "verdict": "PASS", "quote": "…"},
@@ -43,6 +44,7 @@
 
 | Key | Rule |
 |---|---|
+| `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `rows[]` | D1–D8 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote` from the files; an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
 | `outs[]` | every out of the impact map: `agree` / `disagree` and a note naming what was searched |
 | `risks[]` | `from` (a decision `SLD-nn` or contract `CTR-nn`), `threatens` (a `REQ-nn`), `why`, and a `mitigation` when one exists — an unmitigated risk FAILs D8 |

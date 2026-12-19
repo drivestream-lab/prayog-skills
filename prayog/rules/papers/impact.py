@@ -110,10 +110,7 @@ def lint(path: Path) -> list[str]:
     if m is None:
         return errs + [f"bad-manifest: {why}"]
     root = path.resolve().parents[3] if len(path.resolve().parents) > 3 else path.resolve().parent
-    allowed = code_access().get("sources") or []
-    if not [s for s in m.get("code_access") or [] if s in allowed]:
-        errs.append(f"no-code-access: name the code-access source used ({', '.join(allowed)}); an impact map "
-                    f"from the catalog alone is a guess")
+    errs += pm.code_access_problems(m)
     rows = m.get("repos")
     if not isinstance(rows, list) or not rows:
         return errs + ["bad-manifest: repos is a non-empty list of rows"]

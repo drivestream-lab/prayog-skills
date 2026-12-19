@@ -29,7 +29,7 @@ examples, and a stub. Write what consumers need — not how this repo builds it.
 | the solution (`docs/solution/{id}.md`): this CTR's envelope | yes — without it there is no contract to trace | the meta clone beside this repo |
 | the PRD's row for this CTR | no | the meta clone |
 | the previous version of the same `api` | context | `contracts/*/v{version-1}/` in this repo, whichever item wrote it |
-| how each consumer uses the interface today | context | the consumer repos beside this one (their call sites and handlers) |
+| how each consumer uses the interface today | context | the consumer repos' call sites and handlers (`prayog-skills/references/code-access.md`) |
 | the decision packet (`docs/contracts/{id}/{contract}-decisions.md`), when the owner has resolved one: fold each changed answer (`prayog-skills/references/decision-packet.md` § The author) | when present | this repo |
 
 Record each in `sources` and what was not as it should be in `callouts`

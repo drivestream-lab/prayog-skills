@@ -53,7 +53,7 @@ the kind upper-cased.
    with the ids already in use across the whole programme on stdin, so
    `{nnn}` is the next free number programme-wide (contract
    `item_id.nnn_sources`): the intake issue bodies of every programme repo
-   (`gh search issues "prayog-board" --owner {org} --json body`), plus every
+   ("Every intake issue body" in `prayog-skills/references/forge-reads.md`), plus every
    repo's branch names (`git ls-remote --heads origin`), the head branch of
    every pull request in any state, so an id an abandoned pull request used is
    not issued again ("The head branch of every pull request" in

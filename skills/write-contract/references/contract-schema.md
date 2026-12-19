@@ -29,6 +29,7 @@ the contract outlives its item.
     {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
+  "code_access": ["workspace"],
   "fields": [
     {"name": "<operation>.<entity>_id", "type": "string", "required": true, "example": "<id>", "constraint": "<pattern>"},
     {"name": "<entity>.status", "type": "string", "required": true, "example": "<state-b>",
@@ -47,6 +48,7 @@ the contract outlives its item.
 
 | Key | Rule |
 |---|---|
+| `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the solution is mandatory; the PRD optional |
 | `api`, `version`, `consumers`, `breaking` | as the signed solution's envelope for this CTR; a difference is a question, not an edit |
 | `fields[]` | every field a consumer uses: `name` (`<operation or message>.<field>`), `type`, `required`, `example`, and a `constraint` where a value is limited; a set of values names them in `values` and says whether it is `extensible` (consumers must accept values they do not know) |

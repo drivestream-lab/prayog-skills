@@ -17,6 +17,7 @@ D6 every PRD contract adopted by its CTR id · D7 compatibility and rollout fit 
 D8 risks and sensitivity points (each risk names the requirement it threatens).
 
 Findings:
+  no-code-access      no code-access source named (references/code-access.md; contract code_access.sources)
   bad-manifest      missing / invalid manifest or vocabulary
   bad-stamp-lane    the stamp does not name review-solution and its lane
   missing-row       a row D1–D5 without a PASS / FAIL verdict and a quote
@@ -80,6 +81,7 @@ def lint(path: Path) -> list[str]:
         if not isinstance(r, dict) or not pm.id_regex("REQ").match(str(r.get("threatens"))) or not r.get("from") \
                 or not r.get("why"):
             errs.append(f"bad-risk: a risk is {{from: <SLD-nn | CTR-nn>, threatens: REQ-nn, why}}: {r}")
+    errs += pm.code_access_problems(m)
     errs += pm.judge_close(m, ROWS, SKILL, want)
     return errs
 

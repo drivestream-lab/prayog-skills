@@ -30,6 +30,7 @@ classes or payload fields (they belong in the contracts and the repos' specs).
 | the contract ledger (`docs/contracts/ledger.yaml`) | no | the meta repo |
 | the decision packet (`docs/solution/{id}-decisions.md`), when the owner has resolved one: fold each changed answer (`prayog-skills/references/decision-packet.md` § The author) | when present | the meta repo |
 | the service catalog (`providesApis`, `consumesApis`) | context | the meta repo |
+| the code of the impacted repos, where a decision rests on it | context | `prayog-skills/references/code-access.md` |
 
 Record each in `sources` and anything not as it should be in `callouts`
 (`prayog-skills/references/sources.md`).

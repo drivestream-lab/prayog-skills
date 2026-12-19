@@ -51,8 +51,8 @@ written). When it is not (a bug, an enhancement, a data migration, …),
 with the board marker, and the triage stamp comment (contract
 `gates.spec.upstream_else: intake`). In intake mode:
 
-- step 2 reads the issue (`gh issue view {n} -R {owner/name} --json
-  number,title,body,comments`) instead of a PRD, and writes the snapshot
+- step 2 reads the issue ("An issue's number, title, body and comments" in
+  `prayog-skills/references/forge-reads.md`) instead of a PRD, and writes the snapshot
   **grounding-intake** → `docs/grounding/{id}/intake.md` (§ Intake
   snapshot) instead of `prd.md`; the manifest records `intake_source {repo,
   issue}` instead of `prd_source`. On a local programme (no forge remote) the intake is the local intake
@@ -258,7 +258,7 @@ Write these fields on both files. `contract-version` is 3.
    product items are never decided here (`misrouted`, `unasked-product`).
 5. Clerk every answer into `questions.md`; chat-only answers do not count.
 6. Do not call `/write-spec` unless the outcome is `pass`.
-7. Do not require a code-graph tool; read the code.
+7. Read the code as `prayog-skills/references/code-access.md` defines.
 8. Same skill for a person and an agent.
 9. `sign-gate` at the spec gate deletes `docs/grounding/{id}/`
    (`drop-at: spec`).

@@ -351,6 +351,19 @@ def prove_escalations_not_listed(name: str, text: str, errors: list[str]) -> Non
                  f"kind with `escalation: true`", errors)
 
 
+FORGE_COMMAND = re.compile(r"`gh [a-z]")
+CODE_READERS = ("map-impact", "write-solution", "review-solution", "write-contract", "review-contract", "ground-prd")
+
+
+def prove_code_access(name: str, text: str, errors: list[str]) -> None:
+    """#246 D18 / #245: a skill names forge operations, never a forge command (forge-reads.md holds them); the
+    design lanes and grounding read code as code-access.md defines, never with their own copy of it."""
+    if FORGE_COMMAND.search(text):
+        fail(f"{name}: carries a forge command; name the operation in `forge-reads.md`", errors)
+    if name in CODE_READERS and "references/code-access.md" not in text:
+        fail(f"{name}: reads the programme's code without citing `references/code-access.md`", errors)
+
+
 def own_skill_texts() -> dict[str, str]:
     """Every skill this repo writes (vendored community skills keep their upstream text)."""
     return {p.parent.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "skills").rglob("SKILL.md"))
@@ -416,8 +429,6 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
     )
     if "prd-not-from-meta" not in text:
         fail("ground-prd: missing refuse prd-not-from-meta", errors)
-    if "code-graph tool" not in text:
-        fail("ground-prd: must not require a code-graph tool", errors)
     if "ungrounded-prd" not in text:
         fail("ground-prd: must name ungrounded-prd for write-spec", errors)
     if "drop-at: spec`" not in text:
@@ -886,6 +897,8 @@ def main() -> int:
         prove_asks_cite_the_module(skill_name, skill_text, errors)
         prove_asks_cite_asking(skill_name, skill_text, errors)
         prove_caps_cited(skill_name, skill_text, errors)
+        if not (ROOT / "skills" / "forge" / skill_name).is_dir():
+            prove_code_access(skill_name, skill_text, errors)
         prove_escalations_not_listed(skill_name, skill_text, errors)
         prove_one_question_path(skill_name, skill_text, errors)
         if not (ROOT / "skills" / "forge" / skill_name).is_dir():

@@ -149,6 +149,7 @@ carry their name on first mention), [question-message.md](question-message.md)
 exhausted loop, the gate's cap, and accepted rows as the gate's second key),
 [sources.md](sources.md) (what a step records about its upstream, and its callouts),
 [stop.md](stop.md) (the stop comment, record and resume),
+[code-access.md](code-access.md) (how a skill reads the programme's code, and records the source),
 [forge-reads.md](forge-reads.md) (forge commands), and this file.
 
 **Ending a run.** Every skill ends as [next-step.md](next-step.md) § End

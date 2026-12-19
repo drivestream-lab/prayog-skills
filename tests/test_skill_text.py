@@ -134,3 +134,26 @@ class EscalationKindsAreTheContracts(unittest.TestCase):
         errs = self.errors("An escalation (`prd-escalation`, `spec-escalation`, `spec-change`) waits for its owner.")
         self.assertTrue(any("hand-lists escalation kinds" in e for e in errs), errs)
 
+
+class CodeAccessIsCited(unittest.TestCase):
+    """#246 D18 / #245: forge commands live in forge-reads.md; code is read as code-access.md defines."""
+
+    def errors(self, name: str, text: str) -> list[str]:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        errs: list[str] = []
+        prove_skills.prove_code_access(name, text, errs)
+        return errs
+
+    def test_the_citations_pass(self) -> None:
+        self.assertEqual(self.errors("map-impact", "Read the code as `prayog-skills/references/code-access.md` "
+                                                   "defines; code search is in `forge-reads.md`."), [])
+
+    def test_a_forge_command_is_refused(self) -> None:
+        errs = self.errors("x", "Search (`gh search code --owner <org> …`).")
+        self.assertTrue(any("carries a forge command" in e for e in errs), errs)
+
+    def test_a_code_reader_without_the_reference_is_refused(self) -> None:
+        errs = self.errors("write-contract", "Read each consumer's call sites in the repos beside this one.")
+        self.assertTrue(any("without citing" in e for e in errs), errs)
+

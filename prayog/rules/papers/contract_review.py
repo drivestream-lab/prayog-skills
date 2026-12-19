@@ -16,6 +16,7 @@ Manifest: {item, contract, version, round, rows: [{id: I1..I5, verdict: PASS | F
            forge?}}
 
 Findings:
+  no-code-access      no code-access source named (references/code-access.md; contract code_access.sources)
   bad-manifest / bad-stamp-lane / missing-row / wrong-next-step / bad-handoff (as review-solution)
   unchecked-consumer  a consumer of the contract without a verdict, or a fit / misfit without evidence
   unrun-stub          the examples were not re-run against the stub (I3 rests on running them, not reading)
@@ -68,5 +69,6 @@ def lint(path: Path) -> list[str]:
     lerrs, want = pm.judge_loop(m, SKILL, want, repo / "docs" / "contracts" / item / f"{cid}-questions.md", failing,
                                 "solution", cpath)
     errs += lerrs
+    errs += pm.code_access_problems(m)
     errs += pm.judge_close(m, ROWS, SKILL, want)
     return errs

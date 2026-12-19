@@ -113,7 +113,8 @@ class Lane(unittest.TestCase):
         body = "".join(f"## {s}\n\nx\n\n" for s in ("summary", "context", "contracts", "decisions", "order",
                                                      "callouts"))
         (d / f"{ID}.md").write_text(doc("write-solution", "author", {
-            "item": ID, "contracts": self.contracts, "decisions": self.decisions, "order": ["tst-api", "tst-web"],
+            "item": ID, "code_access": ["workspace"], "contracts": self.contracts, "decisions": self.decisions,
+            "order": ["tst-api", "tst-web"],
             "spikes": [], "handoff": {"stage": "write-solution", "outcome": "pass"}},
             body))
         led = self.meta / "docs" / "contracts"
@@ -123,7 +124,7 @@ class Lane(unittest.TestCase):
     def write_review(self, outs=None, action="pass", fail=(), loop=None):
         rows = [{"id": f"D{i}", "verdict": "FAIL" if f"D{i}" in fail else "PASS", "quote": "x"} for i in range(1, 9)]
         (self.meta / "docs" / "solution" / f"{ID}-review.md").write_text(doc("review-solution", "judge", {
-            "item": ID, "round": 1, **(loop or {}), "rows": rows,
+            "item": ID, "round": 1, "code_access": ["workspace"], **(loop or {}), "rows": rows,
             "outs": outs if outs is not None else [{"repo": "tst-billing", "verdict": "agree", "note": "invoices"}],
             "recommend": {"action": action, "reasons": [{"id": "1", "text": "x", "rows": ["D1"]}]},
             "handoff": {"stage": "review-solution", "outcome": action,
@@ -137,6 +138,13 @@ class Lane(unittest.TestCase):
 
     def sol(self):
         return self.meta / "docs" / "solution" / f"{ID}.md"
+
+    def test_a_design_paper_names_its_code_access(self):
+        """#245: the solution and its review name the source that read the code (references/code-access.md)."""
+        review = self.meta / "docs" / "solution" / f"{ID}-review.md"
+        for p, lint in ((self.sol(), solution_lint.lint), (review, solution_review_lint.lint)):
+            p.write_text(p.read_text().replace('"code_access": ["workspace"], ', ""))
+            self.assertIn("no-code-access", self.codes(lint(p)), p.name)
 
     def test_a_good_package_passes_the_gate(self):
         self.assertEqual(self.codes(solution_lint.lint(self.sol())), [])

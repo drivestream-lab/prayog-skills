@@ -49,7 +49,7 @@ class Lane(unittest.TestCase):
         rev.mkdir(parents=True)
         rows = [{"id": f"I{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 6)]
         (rev / "CTR-01-review.md").write_text(doc("review-contract", "judge", "contract", {
-            "item": ID, "contract": "CTR-01", "version": 2, "round": 1, "rows": rows, "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "x", "rows": ["I1"]}]},
+            "item": ID, "contract": "CTR-01", "version": 2, "code_access": ["workspace"], "round": 1, "rows": rows, "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "x", "rows": ["I1"]}]},
             "consumers": [{"repo": "tst-web", "verdict": "fits", "note": "x",
                            "evidence": {"at": "tst-web@x", "path": "src/a.ts", "line": 1, "quote": "fetch('/bought')"}}],
             "stub_rerun": {"examples": 0, "passed": 0},
@@ -68,6 +68,7 @@ class Lane(unittest.TestCase):
             (d / "stub.json").write_text("{}")
         (d / "contract.md").write_text(doc("write-contract", "author", "contract", {
             "item": ID, "contract": "CTR-01", "api": "tst-items-api", "version": v, "type": "api", "provider": "tst-api",
+            "code_access": ["workspace"],
             "consumers": list(consumers), "fields": fields, "errors": [], "examples": [],
             "stub": f"contracts/{ID}-CTR-01/v{v}/stub.json" if stub else None, "spec": None, "breaking": breaking,
             "handoff": {"stage": "write-contract", "outcome": "pass"}},
@@ -76,6 +77,14 @@ class Lane(unittest.TestCase):
 
     def codes(self, errs):
         return [e.split(":")[0] for e in errs if not e.startswith("bad-stamp")]
+
+    def test_a_contract_and_its_review_name_their_code_access(self):
+        """#245: a contract reads its consumers' code; the paper and its review name the source."""
+        review = self.api / "docs" / "contracts" / ID / "CTR-01-review.md"
+        contract = self.api / f"contracts/{ID}-CTR-01/v2/contract.md"
+        for p, lint in ((contract, contract_lint.lint), (review, contract_review_lint.lint)):
+            p.write_text(p.read_text().replace('"code_access": ["workspace"], ', ""))
+            self.assertIn("no-code-access", self.codes(lint(p)), p.name)
 
     def test_an_additive_version_passes(self):
         self.assertEqual(self.codes(contract_lint.lint(self.api / f"contracts/{ID}-CTR-01/v2/contract.md")), [])
