@@ -324,6 +324,16 @@ class Lane(unittest.TestCase):
         self.write_solution()
         self.assertFalse({"bad-contract", "bad-decision"} & set(self.codes(solution_lint.lint(self.sol()))))
 
+    def test_the_rollout_is_in_the_teams_own_words(self):
+        """A rollout is how the change reaches consumers and users, as the team does it (no fixed list); it is
+        still stated, and still its owner's answer."""
+        self.contracts[0]["rollout"] = "OTA to the pilot cohort, then 10% a week; ingest accepts v2 first"
+        self.write_solution()
+        self.assertNotIn("bad-contract", self.codes(solution_lint.lint(self.sol())))
+        self.contracts[0]["rollout"] = " "
+        self.write_solution()
+        self.assertIn("bad-contract", self.codes(solution_lint.lint(self.sol())))
+
     def test_the_ledger_refuses_a_version_another_item_holds(self):
         self.claims.append({"contract": "CTR-04", "api": "tst-items-api", "version": 2, "item": "INIT-TST-002", "breaking": True})
         self.write_solution()

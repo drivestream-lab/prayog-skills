@@ -15,8 +15,8 @@ fields belong in the contracts and the repos' specs.
 | `## context` | the impacted repos and the contracts between them (a short list or a C4 context diagram in text) |
 | `## contracts` | one block per CTR: the interface (`api`), type, provider, consumers, version, compatibility, rollout, and the PRD row it traces to |
 | `## decisions` | one block per solution decision (MADR): the question, drivers, options with pros and cons, the choice, consequences |
-| `## order` | how the change travels: providers before consumers, what can start on a stub |
-| `## cross-cutting` | (optional) concepts every repo applies the same way: identity, errors, versioning, flags |
+| `## order` | how the change travels: what builds on what, who must accept before who sends, what can start at once |
+| `## cross-cutting` | (optional) concepts every repo applies the same way: identity, errors, versioning, switching on |
 | `## spikes` | (optional) what must be learnt first, each with a kill criterion |
 | `## callouts` | what was not as it should be and its effect (`prayog-skills/references/sources.md`) |
 | `## manifest` | the json below |
@@ -36,9 +36,9 @@ fields belong in the contracts and the repos' specs.
   "code_access": ["workspace"],
   "contracts": [
     {"id": "CTR-02", "api": "<provider-repo>-api", "type": "api", "provider": "<provider-repo>", "consumers": ["<consumer-repo>"],
-     "version": 2, "breaking": false, "compatibility": "extension", "rollout": "flag", "asked": {"rollout": "Q3"}},
+     "version": 2, "breaking": false, "compatibility": "extension", "rollout": "<how it reaches consumers and users, in the team's words>", "asked": {"rollout": "Q3"}},
     {"id": "CTR-03", "api": "<provider-repo>-events", "type": "event", "provider": "<provider-repo>",
-     "consumers": ["<consumer-repo-b>"], "version": 1, "breaking": false, "compatibility": "extension", "rollout": "stub"}
+     "consumers": ["<consumer-repo-b>"], "version": 1, "breaking": false, "compatibility": "extension", "rollout": "<…>", "asked": {"rollout": "Q4"}}
   ],
   "decisions": [
     {"id": "SLD-01", "question": "How does the change reach <consumer-repo-b>?",
@@ -64,9 +64,9 @@ fields belong in the contracts and the repos' specs.
 | `contracts[].api` | the interface it changes: the provider's `providesApis` name in the catalog. The version line belongs to the interface: `version` is the next after the latest of that `api` |
 | `contracts[].compatibility` | `extension` (add only optional fields, operations or messages; nothing a consumer relies on changes) or `new-version` (anything else); `breaking` is true exactly for `new-version` |
 | `contracts[].asked` | the owner's questions behind the one-way doors, by decision kind: `rollout` always, `breaking-change` when `breaking` (`unasked-owner-decision`) |
-| `contracts[].rollout` | `stub` (consumers build on the published stub), `flag` (shipped dark, switched on when every provider it needs is live), `release` (consumers wait for the provider's release — libraries) |
+| `contracts[].rollout` | how the change reaches consumers and users, in the team's own words: what consumers build against before it is live, what is switched on when and for whom, which side goes first; its owner's answer (`asked.rollout`) |
 | `decisions[]` | MADR: `id` (SLD-nn), `question`, `drivers`, `options` (two or more, with pros and cons), `chosen`, `consequences`; a choice the inputs do not settle carries `q` (kind `solution-design`) |
-| `order` | every impacted repo once; a provider before its consumers where rollout is `release` |
+| `order` | every impacted repo once, in the order that keeps every consumer working: what builds on another repo's code after it; whoever must accept a change before whoever starts sending it |
 | `environment`, `spikes` | what no repo owns yet; a `blocking` spike holds the solution until it closes |
 | `folded` | (optional) the decision packet's ids (`Q2`) whose owner's changed answer this solution has folded (`prayog-skills/references/decision-packet.md` § The author) |
 | `handoff` | `outcome` `pass`, or `needs-input` while a question is open; where it leads is the contract's, never written here |

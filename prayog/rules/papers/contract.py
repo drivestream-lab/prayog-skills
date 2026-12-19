@@ -3,15 +3,15 @@
 Usage: prayog lint contract contracts/{id}-{contract}/v{version}/contract.md
 
 Lives in the provider repo. The detail a consumer builds against: the operations or
-messages and their fields, errors and examples, the spec (OpenAPI or AsyncAPI) they build against, and
+messages and their fields, errors and examples, the machine-readable spec they build against, and
 whether this version breaks the previous one — computed, never just declared.
 
 Manifest (```json under ## manifest):
   {item, contract, version, type: api | event | schema | library, provider, consumers: [...],
    fields: [{name: "<operation or message>.<field>", type, required: bool, example, constraint?,
-             values?: [...], extensible?: bool}],                      # every field typed, with an example
+             values?: [...], extensible?: bool, in?: request | response}],  # every field typed, with an example
    errors: [...], examples: [...],
-   spec: "<path to the OpenAPI / AsyncAPI / schema file, relative to the repo>",  # api, event: required
+   spec: "<path to the machine-readable spec, in the format the team uses, relative to the repo>",  # api, event
    breaking: bool,
    handoff: {stage: write-contract, outcome: pass | needs-input, next}}
 
@@ -24,21 +24,18 @@ Findings:
   wrong-place            the file is not at contracts/{id}-{contract}/v{version}/contract.md (the CTR
                          written in full: it outlives its item)
   missing-spec           an api or event contract with no spec, or a spec not in the repo
-  bad-spec               the spec does not read as OpenAPI (api) or AsyncAPI (event)
-  mislabelled-breaking   `breaking` differs from what the previous version shows (oasdiff when installed,
-                         else the fields): a field gone, its type changed, optional made required, or a
-                         value added to a closed (non-extensible) set of values
+  mislabelled-breaking   `breaking` differs from what the previous version's fields show: a field gone, its
+                         type changed, optional made required, a value added to a closed (non-extensible) set,
+                         or a required field added to what consumers send (an api field not `in: response`;
+                         a schema field)
   untyped-field          a field without a type and an example
   missing-section        a schema section is absent (skills/write-contract/references/contract-schema.md)
   bad-handoff            handoff does not match the outcome and the workflow
-Exit 0 when clean, 1 otherwise. Stdlib only (oasdiff is used when it is installed).
+Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
 
-import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
 from prayog import manifest as pm
@@ -47,7 +44,7 @@ SKILL = "write-contract"
 SECTIONS = ("summary", "operations", "fields", "errors", "examples", "compatibility", "callouts",
             "manifest")
 TYPES = tuple(pm.vocab("contract_type"))
-SPECCED = {"api": "OpenAPI", "event": "AsyncAPI"}   # the types whose promise is a spec file
+SPECCED = ("api", "event")   # the types whose promise is a spec file, in the format the team uses
 
 
 def previous(path: Path, version: int, api: str = "") -> Path | None:
@@ -67,7 +64,8 @@ def field_map(m: dict) -> dict[str, dict]:
 
 
 def breaks(old: dict, new: dict) -> list[str]:
-    """What in `new` breaks a consumer of `old` (Zalando compatibility: only optional additions are safe)."""
+    """What in `new` breaks a consumer of `old`: only optional additions, and additions consumers only read, are
+    safe."""
     a, b = field_map(old), field_map(new)
     out = [f"{n} gone" for n in sorted(set(a) - set(b))]
     for n in sorted(set(a) & set(b)):
@@ -80,46 +78,32 @@ def breaks(old: dict, new: dict) -> list[str]:
         if added and not y.get("extensible"):
             out.append(f"{n} gains {', '.join(sorted(added))} in a closed set (mark it extensible, or it breaks "
                        f"consumers that handle every value)")
-    out += [f"{n} added as required" for n in sorted(set(b) - set(a)) if b[n].get("required")
-            and str(new.get("type")) in ("api", "schema")]
+    out += [f"{n} added as required" for n in sorted(set(b) - set(a)) if b[n].get("required") and (
+        str(new.get("type")) == "schema" or (str(new.get("type")) == "api" and b[n].get("in") != "response"))]
     return out
 
 
-def computed_breaking(repo: Path, path: Path, m: dict) -> tuple[bool | None, str]:
-    """(breaking, how) from the previous version: oasdiff on the specs when both exist and it is installed,
-    else whether a field of the previous version is gone. None when there is no previous version."""
+def computed_breaking(path: Path, m: dict) -> tuple[bool | None, str]:
+    """(breaking, how) from the previous version's fields — the same answer on every machine, whatever tools are
+    installed. None when there is no previous version."""
     prev = previous(path, int(m.get("version") or 0), str(m.get("api") or ""))
     if not prev:
         return None, "first version"
     pm_ = pm.manifest(prev.read_text(encoding="utf-8"))[0] or {}
-    a, b = pm_.get("spec"), m.get("spec")
-    if a and b and shutil.which("oasdiff") and (repo / a).is_file() and (repo / b).is_file():
-        r = subprocess.run(["oasdiff", "breaking", str(repo / a), str(repo / b), "--fail-on", "ERR"],
-                           capture_output=True, text=True)
-        return r.returncode != 0, "oasdiff"
     found = breaks(pm_, m)
     return bool(found), ("; ".join(found)) if found else "only optional additions since the previous version"
 
 
 def spec_problems(repo: Path, m: dict) -> list[str]:
-    """An api or event contract carries its machine-readable promise (#219): the OpenAPI or AsyncAPI file, in the
-    repo, readable. How a consumer verifies against it — a mock, the provider's build, its own tool — is the
-    team's verification strategy, never prayog's."""
-    if m.get("type") not in SPECCED:
-        return [f"missing-spec: {m['spec']} is not in the repo"] if m.get("spec") and not (repo / str(m["spec"])).is_file() else []
+    """An api or event contract carries its machine-readable promise (#219), in whatever format the team uses
+    (OpenAPI, AsyncAPI, protobuf, a frame layout, ...); whether it agrees with the fields is the judge's I2. How a
+    consumer verifies against it is the team's verification strategy, never prayog's."""
     spec = str(m.get("spec") or "")
-    if not spec or not (repo / spec).is_file():
-        return [f"missing-spec: an {m.get('type')} contract names its {SPECCED[m['type']]} file (spec), the promise "
-                f"consumers build against" + (f" — {spec} is not in the repo" if spec else "")]
-    from prayog import yamlread
-    try:
-        text = (repo / spec).read_text(encoding="utf-8")
-        doc = json.loads(text) if spec.endswith(".json") else yamlread.load(text)
-    except (OSError, ValueError) as e:
-        return [f"bad-spec: {spec} does not read as {SPECCED[m['type']]} ({e})"]
-    key = SPECCED[m["type"]].lower()
-    if not isinstance(doc, dict) or key not in doc:
-        return [f"bad-spec: {spec} is not an {SPECCED[m['type']]} document (no `{key}:` version key)"]
+    if spec and not (repo / spec).is_file():
+        return [f"missing-spec: {spec} is not in the repo"]
+    if not spec and m.get("type") in SPECCED:
+        return [f"missing-spec: an {m.get('type')} contract names its machine-readable spec (spec), the promise "
+                f"consumers build against, in the format the team uses"]
     return []
 
 
@@ -147,12 +131,15 @@ def lint(path: Path) -> list[str]:
         if not isinstance(f, dict) or not f.get("name") or not f.get("type") or "example" not in f:
             errs.append(f"untyped-field: every field is {{name, type, required, example}} — consumers build "
                         f"against types and examples: {f}")
+        elif f.get("in") not in (None, "request", "response"):
+            errs.append(f"bad-manifest: {f['name']} in: {f['in']!r} — a field is in the request (consumers send "
+                        f"it) or the response (consumers read it)")
     errs += pm.unowned_questions(repo / "docs" / "contracts" / str(m["item"]) / f"{m['contract']}-questions.md", "contract")
     secs = pm.sections(text)
     for s in SECTIONS:
         if s not in secs:
             errs.append(f"missing-section: ## {s}")
-    computed, how = computed_breaking(repo, path, m)
+    computed, how = computed_breaking(path, m)
     if computed is not None and computed != m["breaking"]:
         errs.append(f"mislabelled-breaking: declared breaking={str(m['breaking']).lower()}, but {how} — breaking "
                     f"is computed from the previous version, not chosen")

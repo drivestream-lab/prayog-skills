@@ -2,7 +2,7 @@
 name: review-plan
 description: >-
   Judge a cross-repo build plan in a fresh context, given only the files: score
-  six rows (coverage, library order, switch-on after providers are live, the
+  six rows (coverage, library order, switch-on after what it depends on is live, the
   critical path, each wave testable on its own, honest waiting), name the
   critical path, and derive the outcome. Writes docs/plan/{id}-review.md in the
   meta repo. One skill for a person and an agent.
@@ -16,8 +16,8 @@ disable-model-invocation: true
 ## Job
 
 Find what is wrong with the build order before anyone builds on it: a wave that
-switches a feature on before its provider is live, a library needed before it
-is released, a repo waiting on a dependency it does not have, a wave nobody can
+switches something on before what it depends on is live, a library needed before
+it is built, a repo waiting on a dependency it does not have, a wave nobody can
 test on its own. The checks catch the mechanical ones; judge the rest.
 
 Run **in another context than the author's**, as
@@ -40,10 +40,10 @@ Record each in `sources` and what was not as it should be in `callouts`
 | Row | Pass when |
 |---|---|
 | P1 coverage | every wave of every covered repo is planned; every impacted repo is covered or waiting |
-| P2 releases | a library is released before any wave that needs it |
-| P3 switch-on | nothing is switched on for users (a flag, a toggle) before every provider it needs is live — read each wave's work, not only its `enables` field: a wave that turns a feature on without saying so FAILs |
-| P4 critical path | the critical path has no avoidable wait, and no repo is a bottleneck it need not be (a wave that could start on a stub is not made to wait) |
-| P5 testable | each wave can be tested on its own: its needs are met by a published stub or a released provider |
+| P2 library order | a library is built before any wave that needs it |
+| P3 switch-on | nothing is switched on for users before every wave it depends on is live, in whichever direction (a provider it needs; a reader that must accept before it sends) — read each wave's work, not only its `enables` field: a wave that turns something on without saying so FAILs |
+| P4 critical path | the critical path has no avoidable wait, and no repo is a bottleneck it need not be (a wave that could start against a signed contract is not made to wait) |
+| P5 testable | each wave can be tested on its own: the plan or the repo's spec says how its needs are met while it is tested |
 | P6 waiting | each waiting repo is truly still specifying, and what its spec may change in this order is said |
 
 Quote the files for each verdict and name the critical path.

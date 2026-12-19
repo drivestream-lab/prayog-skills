@@ -144,6 +144,24 @@ class Plan(PlanFixture):
         p.write_text(text.split("## manifest", 1)[0] + "## manifest\n\n```json\n" + _j.dumps(m) + "\n```\n")
         self.assertIn("early-enable", self.codes(plan_lint.lint(p)))
 
+    def test_a_reader_named_first_is_live_before_the_writer_switches_on(self):
+        """The dependency may run either way: a wave that switches on sending (a writer, the provider) names the
+        waves that must accept first (after); switching on before them is refused, in the team's own order."""
+        import json as _j
+        p = self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
+        text = p.read_text()
+        m = _j.loads(text.split("```json\n", 1)[1].split("\n```", 1)[0])
+        put = lambda order: p.write_text(text.split("## manifest", 1)[0] + "## manifest\n\n```json\n"
+                                         + _j.dumps(dict(m, order=order)) + "\n```\n")
+        writer = {"repo": "tst-api", "wave": 1, "enables": ["send v2 frames"], "after": [{"repo": "tst-web", "wave": 1}]}
+        put([{"repo": "tst-common", "wave": 1}, {"repo": "tst-web", "wave": 1}, writer])
+        self.assertNotIn("early-enable", self.codes(plan_lint.lint(p)))
+        put([{"repo": "tst-common", "wave": 1}, writer, {"repo": "tst-web", "wave": 1}])
+        self.assertIn("early-enable", self.codes(plan_lint.lint(p)))
+        put([{"repo": "tst-common", "wave": 1}, {"repo": "tst-web", "wave": 1},
+             dict(writer, after=[{"repo": "tst-gone", "wave": 3}])])
+        self.assertIn("bad-manifest", self.codes(plan_lint.lint(p)))
+
     def test_the_plan_gate_needs_a_passing_review(self):
         self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
         (self.meta / "docs" / "plan" / f"{ID}-review.md").unlink()

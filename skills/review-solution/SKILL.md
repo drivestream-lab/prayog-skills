@@ -46,11 +46,11 @@ Read scope; `borrowed-answer`).
 |---|---|
 | D1 coverage | every PRD requirement lands in at least one impacted repo |
 | D2 providers | each contract has exactly one provider, and it is impacted |
-| D3 order | the order has no cycle; a provider comes before its consumers where the rollout is `release` |
+| D3 order | the order has no cycle and keeps every consumer working: what builds on another repo's code comes after it; whoever must accept a change comes before whoever starts sending it |
 | D4 evidence | each in and maybe cites a **use site** (the call, subscription, read or import) that reads as quoted — a version pin or a catalog entry is not one |
 | D5 outs | every out is challenged: its searches covered every link type (calls, topics with their wildcards, shared types, data, settings), and the catalog does not declare it a consumer of an interface this item changes |
 | D6 trace | every PRD contract appears by its CTR id; a contract the PRD does not name carries its question |
-| D7 compatibility | each `extension` really adds only optional things (nothing a consumer relies on is removed or tightened); each `new-version` says why; each rollout fits (`flag` is switched on only once every provider it needs is live; `release` for libraries) |
+| D7 compatibility | each `extension` really adds only optional things (nothing a consumer relies on is removed or tightened); each `new-version` says why; each rollout fits: nothing reaches users before what it depends on is live, in whichever direction the dependency runs |
 | D8 risks | each decision and contract is read for what could fail a requirement: a **risk** (it threatens a requirement), a **sensitivity point** (a small change here ripples into a requirement), or a **non-risk** (sound). Every risk names the requirement it threatens; an unmitigated risk to a requirement FAILs |
 
 **Score the rival too**: the rival design (`docs/solution/{id}-rival.md`) on

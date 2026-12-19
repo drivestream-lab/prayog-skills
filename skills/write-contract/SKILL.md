@@ -51,24 +51,27 @@ read, or no previous version to compare with. Declare every file read in
    of values names them, and says whether it is **extensible** — consumers
    must accept a value they do not know. A closed set grows only with a new
    version.
-4. **Compatible by default** (rules of the Zalando API guidelines): add only
-   optional fields, operations or messages; never remove, rename, change the type of, or
-   make required what exists; events keep the channel and consumers ignore
-   fields they do not know. Anything else is a new version — and the solution
+4. **Compatible by default:** add only optional fields, operations or
+   messages (or required ones consumers only read); never remove, rename,
+   change the type of, or make required what exists; a message keeps its
+   address and consumers ignore fields they do not know. Anything else is a new version — and the solution
    must already say so.
 5. **Errors a consumer can act on.** Each error: when it happens, its code and
-   body, and what the consumer does (show it, retry, refresh).
+   body, and what the consumer does about it.
 6. **Examples that run.** One per operation or message and per error; each is a
    request → response (or a message) a consumer can replay.
 7. **The spec carries the promise.** An api or event contract carries its
-   OpenAPI or AsyncAPI file (`spec`), with every example of step 6 in it, the
-   same status and body: it is the machine-readable promise consumers build
-   against (`missing-spec`, `bad-spec`). How a consumer verifies against it —
+   machine-readable spec (`spec`), in the format the team uses, with every
+   example of step 6 in it unchanged: it is the promise consumers build
+   against (`missing-spec`). How a consumer verifies against it —
    a mock served from the spec, the provider's build, any tool — is that
    team's verification strategy; the contract names none.
 8. **Compatibility is computed.** The check compares with the previous version
-   of the same `api` (oasdiff when installed, else the fields) and refuses a
-   `breaking` that disagrees. If it disagrees with the solution, that is a
+   of the same `api`'s fields — the same answer on every machine — and refuses
+   a `breaking` that disagrees. Mark an api field `in: response` when
+   consumers only read it: a required field added there does not break them.
+   The team's own compatibility tool is evidence beside it, in
+   `## compatibility`. If it disagrees with the solution, that is a
    question, not an edit.
 9. **Questions.** A choice the solution does not settle (an error shape, where
    identity comes from, a field's meaning) is a question (kind
@@ -112,7 +115,7 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 | sources | a missing solution; a status git does not show; a non-signed source with no callout |
 | place | a contract not at `contracts/{id}-{contract}/v{version}/` |
 | fields | a field without a type and an example (`untyped-field`) |
-| spec | an api or event contract with no spec, or one not in the repo (`missing-spec`); a spec that does not read as OpenAPI or AsyncAPI (`bad-spec`) |
+| spec | an api or event contract with no spec, or a spec not in the repo (`missing-spec`) |
 | compatibility | `breaking` disagreeing with what the previous version shows (`mislabelled-breaking`) |
 | sections | a schema section missing |
 | consumers (gate) | a consumer team without its fit question answered fits, in person (`unsigned-consumer`) |

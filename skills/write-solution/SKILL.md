@@ -58,12 +58,12 @@ Read scope; `borrowed-answer`).
    extension, in a decision. A breaking change is a one-way door: its owner
    decides it (kind `breaking-change`, `ask: always`), and the contract names
    the question (`asked.breaking-change`).
-5. **Rollout per contract.** `stub` when consumers can build on the published
-   stub; `flag` when the change ships dark and is switched on once every
-   provider it needs is live; `release` when consumers must wait for the
-   provider's release (a library). The rollout is its owner's decision (kind
-   `rollout`, `ask: always`): recommend one, ask, and name the question
-   (`asked.rollout`; `unasked-owner-decision`).
+5. **Rollout per contract.** How the change reaches its consumers and users,
+   in the team's own words: what consumers build against before it is live,
+   what is switched on when and for whom, and which side goes first (a reader
+   that must accept before a writer sends). The rollout is its owner's
+   decision (kind `rollout`, `ask: always`): recommend one, ask, and name the
+   question (`asked.rollout`; `unasked-owner-decision`).
 6. **Decisions.** For each choice the inputs do not settle (event or call, one
    contract or two, where identity comes from), write a decision: the question,
    its drivers (the requirements and facts that matter), two or more options
@@ -71,8 +71,10 @@ Read scope; `borrowed-answer`).
    make from the inputs is a question (kind `solution-design`,
    `prayog-skills/references/question-message.md`), asked in the Ask step and recorded in
    `docs/solution/{id}-questions.md`.
-7. **Order.** Every impacted repo once; a provider before its consumers where
-   the rollout is `release`; say what can start on a stub.
+7. **Order.** Every impacted repo once, in the order that keeps every consumer
+   working: what builds on another repo's code comes after it, and whoever
+   must accept a change comes before whoever starts sending it. Say what can
+   start at once, against the signed contract.
 8. **Environment and spikes.** What no repo owns yet (a queue, a secret), and
    anything to learn first, each spike with its kill criterion.
 9. **Claim** each contract version in `docs/contracts/ledger.yaml`:

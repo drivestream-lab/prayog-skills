@@ -50,8 +50,8 @@ the contract outlives its item.
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the solution is mandatory; the PRD optional |
 | `api`, `version`, `consumers`, `breaking` | as the signed solution's envelope for this CTR; a difference is a question, not an edit |
-| `fields[]` | every field a consumer uses: `name` (`<operation or message>.<field>`), `type`, `required`, `example`, and a `constraint` where a value is limited; a set of values names them in `values` and says whether it is `extensible` (consumers must accept values they do not know) |
+| `fields[]` | every field a consumer uses: `name` (`<operation or message>.<field>`), `type`, `required`, `example`, `in` (api: `request` or `response`), and a `constraint` where a value is limited; a set of values names them in `values` and says whether it is `extensible` (consumers must accept values they do not know) |
 | `errors[]`, `examples[]` | every error a consumer handles; examples that cover each operation and each error |
-| `spec` | api: the OpenAPI file; event: the AsyncAPI file — with every example in it, the machine-readable promise consumers build against (`missing-spec`, `bad-spec`); a schema contract names its JSON Schema; a library has none |
+| `spec` | api and event: the machine-readable spec, in the format the team uses (OpenAPI, AsyncAPI, protobuf, a frame layout…), with every example in it unchanged (`missing-spec`); whether it agrees with the fields is the review's I2. A schema contract may name one; a library has none |
 | `folded` | (optional) the decision packet's ids (`Q2`) whose owner's changed answer this contract has folded (`prayog-skills/references/decision-packet.md` § The author) |
-| `breaking` | computed against the previous version of the same `api`, never chosen: a field gone, a type changed, an optional field made required, a required field added to a request, or a value added to a closed set |
+| `breaking` | computed from the fields of the previous version of the same `api`, never chosen: a field gone, a type changed, an optional field made required, a value added to a closed set, or a required field added to what consumers send (an api field not marked `in: response`; any schema field) |

@@ -27,7 +27,8 @@ Findings:
   unasked-owner-decision   a contract's rollout, or a breaking contract's new version, names no answered question
                       of its owner kind (rollout, breaking-change; ask: always) in docs/solution/{id}-questions.md
   bad-contract        a contract's compatibility or rollout is missing, or breaking disagrees with it
-                      (compatibility: extension | new-version; rollout: stub | flag | release)
+                      (compatibility: extension | new-version; rollout: how it reaches consumers and users, in
+                      the team's words)
   bad-decision        a decision lacks drivers, two options, a chosen option among them, or consequences
   missing-section     a schema section is absent (skills/write-solution/references/solution-schema.md)
   missing-claim       a contract is not claimed by this item in docs/contracts/ledger.yaml
@@ -48,10 +49,9 @@ from pathlib import Path
 from prayog import manifest as pm
 
 SKILL = "write-solution"
-TYPES = ("api", "event", "schema", "library")
+TYPES = tuple(pm.vocab("contract_type"))
 CTR = pm.id_regex("CTR")
 COMPAT = ("extension", "new-version")
-ROLLOUT = ("stub", "flag", "release")
 SECTIONS = ("summary", "context", "contracts", "decisions", "order", "callouts", "manifest")
 MAX_LINES = 120
 
@@ -205,9 +205,9 @@ def lint(path: Path) -> list[str]:
             if why:
                 errs.append(f"unasked-owner-decision: {c['id']}'s {kind} is its owner's decision (decision_kinds, "
                             f"ask: always); it {why}")
-        if c.get("compatibility") not in COMPAT or c.get("rollout") not in ROLLOUT:
-            errs.append(f"bad-contract: {c['id']} names compatibility ({' | '.join(COMPAT)}) and rollout "
-                        f"({' | '.join(ROLLOUT)})")
+        if c.get("compatibility") not in COMPAT or not str(c.get("rollout") or "").strip():
+            errs.append(f"bad-contract: {c['id']} names compatibility ({' | '.join(COMPAT)}) and its rollout: how "
+                        f"the change reaches consumers and users, in the team's words")
         elif (c["compatibility"] == "new-version") != bool(c["breaking"]):
             errs.append(f"bad-contract: {c['id']} is breaking={str(c['breaking']).lower()} but compatibility is "
                         f"{c['compatibility']} — a breaking change is a new version, an extension never breaks")

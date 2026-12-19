@@ -5,12 +5,15 @@ Usage: prayog lint plan docs/plan/{id}.md
 Lives in the meta repo; reads each covered repo's work-manifest from its clone beside
 meta (docs/spec/{id}/manifest.yaml: waves with `provides` / `needs` as CTR-n@vN) and
 the signed solution (each contract's type). An api or event need is built against the
-published stub, so it only needs the contract signed; a library need needs the
-provider's wave released first, so it orders the waves.
+signed contract, so it orders nothing for building; a library need is built on the
+provider's code, so the providing wave comes first. Nothing is switched on for users
+before every wave it depends on is live — the providers it needs, and the waves the
+order says must come first (`after`: a reader that must accept before a writer sends).
 
 Manifest (```json under ## manifest):
   {item, covers: [repo, ...], waiting: [repo, ...],
-   order: [{repo, wave, enables?: ["<what the wave switches on for users>"]}, ...],   # earliest first
+   order: [{repo, wave, enables?: ["<what the wave switches on for users>"],
+            after?: [{repo, wave}]}, ...],   # earliest first; after: waves that must be live before it switches on
    handoff: {stage: plan-build, outcome: pass | needs-input, next}}
 
 Findings:
@@ -21,10 +24,10 @@ Findings:
   external-repo     the plan covers or orders an external repo (a reference only)
   unplanned-wave    a wave of a covered repo is not in the order
   unmet-need        a wave needs a contract no wave (covered or waiting) provides
-  release-order     a wave needs a library contract before the providing wave in the order
+  release-order     a wave needs a library contract before the wave that builds it in the order
   cycle             library needs make the waves wait on each other
-  early-enable      a wave switches something on for users before a wave it needs (api / event) is live
-                    — building on a stub is fine, switching on before the provider is live is not
+  early-enable      a wave switches something on for users before a wave it depends on is live: a provider
+                    of an api or event it needs, or a wave its `after` names
   missing-section   a schema section is absent (skills/plan-build/references/plan-schema.md)
   bad-handoff       handoff does not match the outcome and the workflow
 Exit 0 when clean, 1 otherwise. Stdlib only.
@@ -104,15 +107,26 @@ def lint(path: Path) -> list[str]:
                 deps[k].add(prov)
                 if k in pos and prov in pos and pos[prov] > pos[k]:
                     errs.append(f"release-order: {k[0]} wave {k[1]} needs library {ref} before {prov[0]} wave "
-                                f"{prov[1]} releases it — move the provider earlier")
+                                f"{prov[1]} builds it — move the provider earlier")
     enables = {(str(o.get("repo")).split("/")[-1], o.get("wave")): o.get("enables")
                for o in m.get("order") or [] if isinstance(o, dict) and o.get("enables")}
+    after = {(str(o.get("repo")).split("/")[-1], o.get("wave")): [
+        (str(a.get("repo")).split("/")[-1], a.get("wave")) for a in o.get("after") or [] if isinstance(a, dict)]
+        for o in m.get("order") or [] if isinstance(o, dict)}
+    for k, firsts in after.items():
+        for f in firsts:
+            if f not in pos:
+                errs.append(f"bad-manifest: {k[0]} wave {k[1]} is after {f[0]} wave {f[1]}, which is not in the order")
     for k, what in enables.items():
         for ref in map(str, (planned.get(k) or {}).get("needs") or []):
             prov = providers.get(ref)
             if prov and types.get(ref) in ("api", "event") and k in pos and prov in pos and pos[prov] > pos[k]:
                 errs.append(f"early-enable: {k[0]} wave {k[1]} switches on {', '.join(map(str, what))} but needs "
                             f"{ref}, which {prov[0]} wave {prov[1]} makes live later — order the provider first")
+        for f in after.get(k) or []:
+            if k in pos and f in pos and pos[f] > pos[k]:
+                errs.append(f"early-enable: {k[0]} wave {k[1]} switches on {', '.join(map(str, what))} but must "
+                            f"come after {f[0]} wave {f[1]}, which is later in the order — order it first")
     secs = pm.sections(text)
     for s in SECTIONS:
         if s not in secs:

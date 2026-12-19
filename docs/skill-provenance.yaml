@@ -80,13 +80,13 @@ skills:
       - id: specmatic
         version: web
         url: https://docs.specmatic.io/contract_driven_development/backward_compatibility
-        note: the contract is executable; examples run against the stub; compatibility checked by running
+        note: the spec is the machine-readable promise; how consumers verify against it is the team's
       - id: oasdiff
         version: web
         url: https://github.com/tufin/oasdiff/blob/v1.10.16/BREAKING-CHANGES.md
-        note: breaking computed when installed
+        note: the breaking rules the fields comparison follows (any team tool is evidence beside it)
   review-contract:
-    job: Judge one contract version by running it and reading its consumers' code
+    job: Judge one contract version by reading its consumers' code against it
     craft:
       - id: pact
         version: web

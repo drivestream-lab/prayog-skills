@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -217,17 +218,18 @@ class Lane(unittest.TestCase):
             "catalog": {"tst-api": "000000000000"}}))
         self.assertIn("catalog-drift", gate())
 
-    def test_an_api_contract_carries_its_spec_and_names_no_verification(self):
-        """#219: an api or event contract carries its OpenAPI or AsyncAPI file, the promise consumers build against;
-        how anyone verifies against it is the team's strategy, so the check runs nothing. A library has no spec."""
+    def test_an_api_contract_carries_its_spec_in_any_format(self):
+        """#219: an api or event contract carries its machine-readable spec, in the format the team uses (OpenAPI,
+        protobuf, a frame layout); the check reads no format and runs nothing. A library has no spec."""
         p = self.api / f"contracts/{ID}-CTR-01/v2/contract.md"
         lint = lambda: self.codes(contract_lint.lint(p))
         self.assertEqual(lint(), [])
-        spec = p.parent / "openapi.json"
-        spec.write_text("{not json")
-        self.assertIn("bad-spec", lint())
-        spec.write_text(json.dumps({"asyncapi": "3.0.0"}))
-        self.assertIn("bad-spec", lint())                                     # an api contract's spec is OpenAPI
+        proto = p.parent / "frame.proto"
+        proto.write_text('syntax = "proto3";\nmessage Bought { string id = 1; }\n')
+        p.write_text(p.read_text().replace("v2/openapi.json", "v2/frame.proto"))
+        self.assertEqual(lint(), [])                                          # protobuf is a spec like any other
+        p.write_text(p.read_text().replace("v2/frame.proto", "v2/gone.proto"))
+        self.assertIn("missing-spec", lint())                                 # the named spec is in the repo
         p = self.write(2, [field("bought.id"), field("bought.by"), field("bought.at")], False, spec=False)
         self.assertIn("missing-spec", lint())
         p.write_text(p.read_text().replace('"type": "api"', '"type": "library"'))
@@ -263,6 +265,26 @@ class Lane(unittest.TestCase):
         self.write(1, [field("order.note")], False)
         p = self.write(2, [field("order.note", required=True)], False)
         self.assertTrue(any("made required" in e for e in contract_lint.lint(p)))
+
+    def test_a_required_field_breaks_only_what_consumers_send(self):
+        """A required field added to a response consumers only read breaks no one; added to a request (or with no
+        direction stated) it breaks every consumer that does not send it."""
+        self.write(1, [field("order.id")], False)
+        p = self.write(2, [field("order.id"), field("order.total", required=True, **{"in": "response"})], False)
+        self.assertFalse(any(e.startswith("mislabelled-breaking") for e in contract_lint.lint(p)))
+        for where in ({"in": "request"}, {}):
+            p = self.write(2, [field("order.id"), field("order.total", required=True, **where)], False)
+            self.assertTrue(any("added as required" in e for e in contract_lint.lint(p)), where)
+        p = self.write(2, [field("order.id"), field("order.total", **{"in": "reply"})], False)
+        self.assertIn("bad-manifest", self.codes(contract_lint.lint(p)))
+
+    def test_breaking_is_the_same_on_every_machine(self):
+        """Breaking is computed from the fields alone: no installed tool changes the verdict."""
+        import shutil
+        self.write(1, [field("order.id")], False)
+        p = self.write(2, [field("order.id"), field("order.note")], False)
+        with mock.patch.object(shutil, "which", return_value="/usr/bin/oasdiff"):
+            self.assertFalse(any(e.startswith("mislabelled-breaking") for e in contract_lint.lint(p)))
 
     def test_fields_are_typed_with_examples(self):
         p = self.write(2, ["bought.id"], False)

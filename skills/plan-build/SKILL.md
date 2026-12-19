@@ -2,8 +2,8 @@
 name: plan-build
 description: >-
   Reconcile every impacted repo's own waves into one cross-repo build order:
-  what starts at once on published stubs, what waits for a library release,
-  what may switch a feature on only once its providers are live, the critical
+  what starts at once against signed contracts, what waits for a library to
+  be built, what may switch something on only once what it depends on is live, the critical
   path, and which repos are still specifying. Incremental: it plans what is
   specified and is re-written as more specs land. Writes docs/plan/{id}.md in
   the meta repo. One skill for a person and an agent.
@@ -17,8 +17,8 @@ disable-model-invocation: true
 ## Job
 
 Each repo planned its own waves in its spec. Only across all of them can
-anyone see that one repo needs a library another releases later, or switches
-on a feature before its provider is live. **Reconcile** the waves into one
+anyone see that one repo needs a library another builds later, or switches
+something on before what it depends on is live. **Reconcile** the waves into one
 order — never re-plan a repo's tasks.
 
 ## Inputs
@@ -47,15 +47,18 @@ spec is not signed yet is **waiting**, not a callout.
    commits it. An unsigned contract gate keeps its provider waiting
    (`unpublished-contract`).
 4. **Read every covered wave**: what it builds (`provides`), what it needs
-   (`needs`), and whether it switches anything on for users (a flag, a toggle).
+   (`needs`), and whether it switches anything on for users, however the team
+   does that.
 5. **Order by what truly waits.**
-   - A **library** need waits for the providing wave's release: the provider
+   - A **library** need is built on the provider's code: the providing wave
      comes first.
-   - An **api or event** need is built against the published stub: it orders
-     nothing for building.
-   - A wave that **switches something on** for users needs every provider it
-     depends on to be **live**: it comes after them (`enables`). Building on a
-     stub is fine; switching on before the provider is live is not.
+   - An **api or event** need is built against the signed contract: it orders
+     nothing for building. How the wave's tests stand in for a provider not
+     yet live is the repo's own verification strategy.
+   - A wave that **switches something on** for users (`enables`) comes after
+     every wave it depends on is **live**: the providers it needs, and any wave
+     the solution's rollout says must go first — a reader that must accept
+     before a writer sends (`after`).
 6. **The critical path.** Name the chain of waves the item's finish waits on.
    Move what can start earlier earlier; never make a repo wait on a dependency
    it does not have.
@@ -92,8 +95,8 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 | sources | a missing solution or no signed work manifest; a status git does not show; a non-signed source with no callout |
 | coverage | a covered repo with no spec; a wave not in the order |
 | needs | a need no covered or waiting wave provides |
-| library order | a wave before the release of a library it needs; a cycle |
-| switch-on | a wave that switches something on before a provider it needs is live (`early-enable`) |
+| library order | a wave before the wave that builds a library it needs; a cycle |
+| switch-on | a wave that switches something on before a wave it depends on is live: a provider it needs, or a wave its `after` names (`early-enable`) |
 | sections | a schema section missing |
 | published (gate) | a covered provider's contract with no `published` record on this item's ledger claim (`unpublished-contract`) |
 
@@ -119,5 +122,5 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 
 1. Write only `docs/plan/` and the `published` records of this item's claims in `docs/contracts/ledger.yaml`. Never change a repo's waves here.
 2. Every wave of a covered repo is in the order; every impacted repo is covered or waiting.
-3. Nothing is switched on for users before every provider it needs is live.
+3. Nothing is switched on for users before every wave it depends on is live.
 4. A cycle or an unmet need is asked, never settled here.
