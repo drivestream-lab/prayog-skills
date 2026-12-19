@@ -62,7 +62,6 @@ Written as **JSON** (JSON is valid YAML), so stdlib tools read it:
   "apiVersion": "prayog/v1",
   "kind": "WorkManifest",
   "initiative": "<id>",
-  "area": "core",
   "stamp": {"contract-version": "3", "skill": "write-spec", "lane": "spec", "role": "tech-lead"},
   "work": [
     {"wave": 1, "tasks": [
@@ -81,7 +80,7 @@ Written as **JSON** (JSON is valid YAML), so stdlib tools read it:
 
 | Field | Rule |
 |---|---|
-| identity | `apiVersion: prayog/v1`, `kind: WorkManifest`, `initiative` is this id; `area` names the fold destination `tests/acceptance/{area}/`; `stamp` carries the contract stamp fields |
+| identity | `apiVersion: prayog/v1`, `kind: WorkManifest`, `initiative` is this id; `stamp` carries the contract stamp fields |
 | task `id` | `TSK-W{wave}-{nn}`, unique; the ticket key is `{initiative}/{id}` |
 | `implements` | in-scope REQ ids |
 | `files` | `action` is a contract `file_action`; `modify`, `delete` and `inspect` paths exist in this repo or an earlier task creates them (an earlier wave, or listed before it in the same wave); `create` paths do not exist yet (`bad-file-action`) |

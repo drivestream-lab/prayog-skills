@@ -392,7 +392,7 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
         label="v3 architecture",
     )
     prove_reference("write-spec/references/spec-schema.md",
-                    ["{initiative}/{id}", "area", "depends_on", "exit", "proof", "context", "files",
+                    ["{initiative}/{id}", "depends_on", "exit", "proof", "context", "files",
                      "apiVersion", "WorkManifest", "JSON", "traces", "resolves", "adr-required"], errors)
     prove_reference("write-spec/references/adr.md",
                     ["MADR 4.0", "Context and Problem Statement", "Decision Drivers", "Considered Options",
@@ -423,7 +423,7 @@ def prove_ground_prd(text: str, errors: list[str]) -> None:
          "references/grounding.md", "misrouted", "unasked-product", "uncovered-id", "phantom-symbol",
          "unsearched", "prd-findings", "changes_prd", "prd-not-from-meta", "ungrounded-prd", "borrowed-answer",
          "docs/grounding/{id}/prd.md", "prd_source", "merged PRD pull request", "via: pr", "via: clone",
-         "## End of run", "next-step.md", "forge-reads.md", "tests/acceptance/", "programme_repos"],
+         "## End of run", "next-step.md", "forge-reads.md", "where the team keeps its tests", "programme_repos"],
         errors,
         label="v3 architecture",
     )
@@ -556,7 +556,7 @@ def prove_build_task(text: str, errors: list[str]) -> None:
     """The build lane's core skill."""
     require_all("build-task", text, [
         "## Sequence", "### Read scope", "prayog check build-task", "prayog lint task plan", "prayog receipt spec",
-        "docs/spec/{id}/tasks/{task}.md", "tests/acceptance/{id}/", "assignee", "`hold`", "single-task shortcut",
+        "docs/spec/{id}/tasks/{task}.md", "wherever the repo keeps its tests", "assignee", "`hold`", "single-task shortcut",
         "grown-shortcut", "feature/{id}", "task/verified", "autonomy.verify", "verifiers", "verify_independent",
         "evaluator removes it", "/sync-board", "who (human or agent) and when", "never refuses because of who",
         "Fix-and-resume", "stop record", "NEXT", "team's handle", "| act | code |", "| actor-type |",

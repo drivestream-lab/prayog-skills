@@ -107,13 +107,6 @@ EXPECTED_ARTIFACTS = {
         "walk-time",
         "integrate",
     ),
-    "tests": ("service", "tests/acceptance/{id}/", "walk-time", "integrate"),
-    "domain-tests": (
-        "service",
-        "tests/acceptance/{area}/",
-        "keep-on-integration",
-        None,
-    ),
     "learning-log": (
         "any",
         "docs/records/{id}/learnings.yaml",
@@ -123,7 +116,6 @@ EXPECTED_ARTIFACTS = {
     "task-record": ("service", "docs/spec/{id}/tasks/{task}.md", "walk-time", "integrate"),
     "closeout": ("service", "docs/spec/{id}/closeout/W{wave}.md", "walk-time", "integrate"),
     "intake": ("any", "github-issue", "evidence-off-tree", None),
-    "quarantine": ("service", "tests/quarantine.yaml", "keep-on-integration", None),
     "incident": ("service", "docs/incident/{id}.md", "keep-on-integration", None),
 }
 WALK_TIME_ON_DEVELOP_FORBIDDEN = (
@@ -335,21 +327,14 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
         fail("close.skill must be sign-gate (no purge command)", errors)
     if close.get("purge-command") is not False:
         fail("close.purge-command must be false", errors)
-    if close.get("fold-from") != "tests":
-        fail("close.fold-from must be tests", errors)
-    if close.get("fold-into") != "domain-tests":
-        fail("close.fold-into must be domain-tests", errors)
-    if close.get("area-field") != "area":
-        fail("close.area-field must be area", errors)
-    if close.get("area-default") != "core":
-        fail("close.area-default must be core", errors)
+    if any(k in close for k in ("fold-from", "fold-into", "area-field", "area-default")) or any(
+            str((a or {}).get("path", "")).startswith("tests/") for a in artifacts.values()):
+        fail("prayog keeps no tests of its own: where a team's tests live is the team's (#14 — no fold, no area)",
+             errors)
     if "drop" in close or "drop_points" in close:
         fail("close carries no drop list: a gate drops every artifact whose drop-at is its id", errors)
     if set(close.get("step_drops") or {}) != {"promote", "harvest"}:
         fail("close.step_drops names the non-gate drop points promote and harvest", errors)
-    tests_entry = artifacts.get("tests") or {}
-    if tests_entry.get("fold-into") != "domain-tests":
-        fail("tests.fold-into must be domain-tests", errors)
 
 
     spec_path = (artifacts.get("spec") or {}).get("path", "")
@@ -630,7 +615,6 @@ def prove_guide(errors: list[str]) -> None:
         "github",
         "Cursor",
         "walk-time",
-        "tests/acceptance/{area}",
         "initiative closure",
     ):
         if needle not in text:
@@ -1155,7 +1139,7 @@ def main() -> int:
     print("PASS  README is greenfield v3; no overview doc")
     print("PASS  records field lists and schema fixtures")
     print("PASS  artifact lifecycle walk-time vs keep-on-integration vs evidence-off-tree")
-    print("PASS  close is sign-gate, no purge command, fold tests into domain-tests")
+    print("PASS  close is sign-gate, no purge command, no tests of prayog's own")
     print("PASS  lanes, decision ownership, manifest vocabularies, handoff and the lock agree")
     print("PASS  workflow.yaml is flow only; step rules in the contract; graph v2 grammar valid")
     return 0

@@ -104,8 +104,6 @@ def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_sec
     errs: list[str] = []
     if wm.get("apiVersion") != "prayog/v1" or wm.get("kind") != "WorkManifest" or wm.get("initiative") != own:
         errs.append(f"bad-work-manifest: identity must be prayog/v1 WorkManifest for {own}")
-    if pm.blank(wm.get("area")):
-        errs.append("bad-work-manifest: area names the fold destination tests/acceptance/{area}/")
     tasks: dict[str, dict] = {}
     wave_of: dict[str, int] = {}
     for w in wm.get("work") or []:

@@ -40,7 +40,7 @@ Findings:
   bad-programme      programme_repos missing, or not naming this repo (it is read
                      from meta's .prayog/programme.json)
   harness-gap        no harness {command, runs_acceptance}, or a harness that
-                     cannot run tests/acceptance/ without an engineering item
+                     cannot run the item's acceptance tests without an engineering item
                      carrying the gap to /write-spec
   out-without-why    an out id with no why
   uncontextual-question
@@ -218,9 +218,9 @@ def lint(path: Path) -> list[str]:
     eng = {i.get("id") for i in m.get("items") or [] if isinstance(i, dict) and i.get("route") == "engineering"}
     if any_in and (h is None or pm.blank(h.get("command")) or not isinstance(h.get("runs_acceptance"), bool)):
         errs.append("harness-gap: harness needs the repo's test command and runs_acceptance true/false "
-                    "(does it collect tests/acceptance/?)")
+                    "(does it run the item's acceptance tests, where the team keeps them?)")
     elif any_in and h["runs_acceptance"] is False and h.get("item") not in eng:
-        errs.append(f"harness-gap: {h['command']!r} cannot run tests/acceptance/; name the engineering item "
+        errs.append(f"harness-gap: {h['command']!r} cannot run the item's acceptance tests; name the engineering item "
                     f"(harness.item) that carries the fix to /write-spec")
 
     # verdict and outcome ------------------------------------------------------

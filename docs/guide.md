@@ -136,10 +136,9 @@ on meta.
 | Grounding (per service) | `docs/grounding/{id}/` | no | `/sign-gate` **spec** |
 | Live PRD | `docs/prd/{id}.md` | until close | `/sign-gate` **closure** on meta |
 | Spec + manifest, task records, closeouts | `docs/spec/{id}/` | no | `/sign-gate` **integrate** |
-| `{id}` tests | `tests/acceptance/{id}/` | fold then drop | `/sign-gate` **integrate** → `tests/acceptance/{area}/` |
 | LEARN | `docs/records/{id}/learnings.yaml` | no | harvest |
 | Spike | `docs/spike/{id}.md` | until close | closure |
-| Domain tests, quarantine, incidents | as contracted | **yes** | — |
+| The team's tests, incidents | where the team keeps them | **yes** | — |
 | GitHub PR / Approve / verify bundle | not a repo file | evidence-off-tree | — |
 
 Do not add `pr-body.md`. Forge composes the PR body from the live artifact.

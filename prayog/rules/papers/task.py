@@ -19,18 +19,15 @@ Findings:
   bad-stamp           act, actor, actor-type, model, kind, role
   bad-task            the task id is malformed or differs from the file name
   unknown-task        the task is not in the work-manifest
-  out-of-scope-file   a file outside the task's declared files (tests/ is in
-                      scope; a task-scope deviation may add files)
+  out-of-scope-file   a file outside the task's declared files (its case tests
+                      are in scope; a task-scope deviation may add files)
   bad-case            a case the task does not cover
   untested-case       a case the task covers has no test in the record
-  missing-case-test   the test file is not in the repo, or not under tests/
+  missing-case-test   the test file is not there (wherever the team keeps its
+                      tests: this repo, or a repo beside it as ../<repo>/…)
   unnamed-case-test   the test file does not name its case id
-  unexplained-pass-first  a case test that did not fail before the code
-                      (failed-first: false) without a why
-  unknown-case-test   the test file defines no test of the name the record gives
-                      (`file::name`: a def/class, or a quoted Vitest/Jest title)
-  proof-misses-case   the task's exit.proof command does not run a case test
-                      (its paths, pytest -k, or Vitest/Jest -t leave it out)
+  unexplained-pass-first  a case test not seen failing without the behaviour
+                      (failed-first: false) and no why: how it is known it can fail
   unrecorded-file     a test file, or a file a recorded commit changed, is not
                       in the record's files
   bad-commit          a commit is not a commit sha
@@ -73,7 +70,6 @@ from __future__ import annotations
 
 import json
 import re
-import shlex
 import subprocess
 from pathlib import Path
 
@@ -236,76 +232,6 @@ def to_feature(repo: Path, iid: str) -> list[str]:
 
 # --- case tests and the proof ----------------------------------------------------
 
-def defines_test(text: str, name: str) -> bool:
-    """`name` (one `::` segment of a case test, a parametrize id `[...]` dropped) is defined in the test
-    file: a `def`/`class` (pytest, unittest) or a quoted test title (Vitest/Jest `it("…")`, `test("…")`,
-    `describe("…")`)."""
-    name = re.sub(r"\[.*\]$", "", name).strip()
-    if not name:
-        return False
-    if re.search(rf"^\s*(?:async\s+)?(?:def|class)\s+{re.escape(name)}\b", text, re.M):
-        return True
-    return any(f"{q}{name}{q}" in text for q in ("\"", "'", "`"))
-
-
-def _k_selects(expr: str, words: list[str]) -> bool | None:
-    """pytest -k: a case-insensitive substring match of each name against the test's keywords (file stem,
-    classes, function, parametrize ids), combined with and/or/not and parentheses. None: not an expression
-    this reads."""
-    hay = [w.lower() for w in words]
-    out = []
-    for tok in re.findall(r"\(|\)|[^\s()]+", expr):
-        if tok in ("(", ")", "and", "or", "not"):
-            out.append(tok)
-        elif re.fullmatch(r"[\w.\[\]-]+", tok):
-            out.append(str(any(tok.lower() in h for h in hay)))
-        else:
-            return None
-    try:
-        return bool(eval(" ".join(out), {"__builtins__": {}}, {}))  # only True/False/and/or/not/()
-    except SyntaxError:
-        return None
-
-
-def proof_misses(command: str, test: str, repo: Path) -> str | None:
-    """Why the task's exit.proof command does not run the case test `file::name`, or None (it does, or the
-    command is not one this reads). Reads path arguments (the test file must be one of them or under
-    one), pytest `-k` and Vitest/Jest `-t`/`--testNamePattern`."""
-    try:
-        argv = shlex.split(command)
-    except ValueError:
-        return None
-    tfile, _, name = test.partition("::")
-    segs = [s for s in name.split("::") if s]
-    paths, k, t = [], None, None
-    it = iter(range(len(argv)))
-    for i in it:
-        a = argv[i]
-        if a == "-k" and i + 1 < len(argv):
-            k = argv[i + 1]; next(it, None)
-        elif a.startswith("-k") and len(a) > 2:
-            k = a[2:]
-        elif a in ("-t", "--testNamePattern") and i + 1 < len(argv):
-            t = argv[i + 1]; next(it, None)
-        elif a.startswith("--testNamePattern="):
-            t = a.split("=", 1)[1]
-        elif not a.startswith("-") and "/" in a and (repo / a.split("::")[0]).exists():
-            paths.append(a.split("::")[0].rstrip("/"))
-    if paths and not any(tfile == p or tfile.startswith(p + "/") for p in paths):
-        return f"its paths ({', '.join(paths)}) do not include {tfile}"
-    if k is not None and segs:
-        words = [*Path(tfile).parts, *segs, *re.findall(r"\[(.*)\]", segs[-1])]  # pytest: every parent node
-        if _k_selects(k, words) is False:
-            return f"-k {k!r} does not select {segs[-1]}"
-    if t is not None and segs:
-        try:
-            if not re.search(t, " ".join(segs)):
-                return f"-t {t!r} does not match {' '.join(segs)!r}"
-        except re.error:
-            return None
-    return None
-
-
 # --- the record ---------------------------------------------------------------
 
 def _stamp(fm: dict[str, str]) -> list[str]:
@@ -383,8 +309,9 @@ def lint(path: Path) -> list[str]:
     if not files:
         errs.append("bad-manifest: files lists every file the task touched")
     declared = {str((f or {}).get("path")) for f in spec.get("files") or [] if isinstance(f, dict)}
+    case_tests = {str(c.get("test") or "").split("::", 1)[0] for c in m.get("cases") or [] if isinstance(c, dict)}
     for f in files if spec.get("files") is not None else []:
-        if f not in declared | extra and not f.startswith("tests/"):
+        if f not in declared | extra | case_tests:
             errs.append(f"out-of-scope-file: {f} is not in {task}'s files ({', '.join(sorted(declared))}); "
                         f"ask a task-scope question, or re-open the spec for a bigger change")
 
@@ -398,36 +325,29 @@ def lint(path: Path) -> list[str]:
         if "failed-first" in c and not isinstance(c["failed-first"], bool):
             errs.append(f"bad-manifest: {c['case']} failed-first is true or false")
         elif c.get("failed-first") is False and pm.blank(c.get("why")):
-            errs.append(f"unexplained-pass-first: {c['case']}'s test passed before the code (failed-first: false) "
-                        f"with no why; say why it could not fail first (e.g. an earlier task's behaviour already "
-                        f"meets it), or make the test fail first")
+            errs.append(f"unexplained-pass-first: {c['case']}'s test was not seen failing without the behaviour "
+                        f"(failed-first: false) and says no why; say how it is known it can fail (it runs on a rig "
+                        f"later, an earlier task's behaviour already meets it, …) — a test that cannot fail proves "
+                        f"nothing")
         if c["case"] not in need:
             errs.append(f"bad-case: {c['case']} does not cover {task} (test cases: {', '.join(need) or 'none'})")
     for case in need:
         test = got.get(case, "")
         if not test:
-            errs.append(f"untested-case: {case} covers {task} and has no test in the record; write it first, "
-                        f"see it fail, then build")
+            errs.append(f"untested-case: {case} covers {task} and has no test in the record; name the test "
+                        f"that shows it, in the record")
             continue
         tfile = test.split("::", 1)[0]
         tp = repo / tfile
-        if not tfile.startswith("tests/") or not tp.is_file():
-            errs.append(f"missing-case-test: {case} names {tfile}, which is not a file under tests/")
+        if not tp.is_file():
+            errs.append(f"missing-case-test: {case} names {tfile}, which is not there — name the test where the "
+                        f"team keeps it (this repo, or ../<repo>/… beside it)")
             continue
         body = tp.read_text(encoding="utf-8", errors="replace")
         words = body.lower()
         if case.lower() not in words and case.lower().replace("-", "_") not in words:
             errs.append(f"unnamed-case-test: {tfile} does not name {case}; name the test with its case id")
-        gone = [s for s in test.split("::")[1:] if s and not defines_test(body, s)]
-        if gone:
-            errs.append(f"unknown-case-test: {case} names {test}, but {tfile} defines no test {gone[0]!r}; name "
-                        f"the test as the file defines it")
-        cmd = str(((spec.get("exit") or {}).get("proof") or {}).get("command") or "")
-        why = proof_misses(cmd, test, repo) if cmd else None
-        if why:
-            errs.append(f"proof-misses-case: the task's proof `{cmd}` does not run {case}'s test ({why}); name the "
-                        f"test or its file so the proof selects it, then run the proof again")
-        if tfile not in files:
+        if tfile not in files and not tfile.startswith("../"):
             errs.append(f"unrecorded-file: {tfile} (the test for {case}) is not in files")
 
     commits = m.get("commits") if isinstance(m.get("commits"), list) else []

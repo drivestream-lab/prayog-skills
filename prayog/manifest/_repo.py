@@ -135,7 +135,7 @@ def _template_regex(tpl: str, iid: str) -> re.Pattern:
         out += re.escape(tpl[pos:m.start()])
         name = m.group(1)
         out += (re.escape(iid) if name == "id" else r"\d+" if name in ("n", "nnnn", "wave")
-                else r"[a-z0-9][a-z0-9-]*" if name in ("slug", "area")
+                else r"[a-z0-9][a-z0-9-]*" if name == "slug"
                 else r"[^\0]+?" if name in pm._layout_keys() else r"[A-Za-z0-9][A-Za-z0-9._-]*")
         pos = m.end()
     return re.compile(out + re.escape(tpl[pos:].rstrip("/")))

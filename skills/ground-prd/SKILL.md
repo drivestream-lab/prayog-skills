@@ -153,7 +153,8 @@ Follow these steps in order. They are not advice.
    symbol you did not open.
 5. **Assess the repo:** G5 (gaps, impact, harness, risks) against what the
    in ids need. For the harness, find the repo's test command and say whether
-   it collects `tests/acceptance/`; if not, raise an engineering item.
+   it can run the item's acceptance tests where the team keeps its tests; if
+   not, raise an engineering item.
 6. **Route every open item** with G6: `product`, `domain`, `engineering` or
    `auto-fix`. Only `product` and `domain` become questions; the list's
    length is `{total}` in `Q{n} of {total}`. The signed PRD has no open

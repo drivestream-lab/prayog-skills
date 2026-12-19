@@ -259,34 +259,22 @@ class TaskLintTest(Base):
         self.edit_manifest(lambda m: m["cases"][1].update({"failed-first": "no"}))
         self.assertIn("bad-manifest", codes(task_lint.lint(self.record())))
 
-    def test_named_case_test_function_must_exist(self) -> None:
-        self.edit_manifest(lambda m: m["cases"][0].update(
-            test=f"tests/acceptance/{ID}/test_suggest.py::test_nope"))
-        found = task_lint.lint(self.record())
-        self.assertIn("unknown-case-test", codes(found))
-        self.assertTrue(any("'test_nope'" in f for f in found), found)
-
-    def test_vitest_titles_and_parametrize_ids_count_as_defined(self) -> None:
-        js = 'describe("ordering page", () => {\n  it("TCS-01 shows the menu", () => {});\n});\n'
-        self.assertTrue(task_lint.defines_test(js, "TCS-01 shows the menu"))
-        self.assertTrue(task_lint.defines_test(js, "ordering page"))
-        self.assertTrue(task_lint.defines_test("def test_tcs_01(x):\n", "test_tcs_01[a-b]"))
-        self.assertFalse(task_lint.defines_test(js, "TCS-02 hides it"))
-
-    def test_proof_filter_must_select_each_case_test(self) -> None:
-        test = f"tests/acceptance/{ID}/test_suggest.py::test_tcs_01_prefix_returns_matches"
-        self.assertIsNone(task_lint.proof_misses("pytest -k suggest", test, self.repo))  # the file name matches
-        self.assertIsNone(task_lint.proof_misses("pytest -k 'tcs_01 or tcs_02'", test, self.repo))
-        self.assertIn("does not select", task_lint.proof_misses("pytest -k order", test, self.repo))
-        self.assertIn("does not select", task_lint.proof_misses("pytest -k 'suggest and not prefix'", test, self.repo))
-        self.assertIsNone(task_lint.proof_misses(f"pytest tests/acceptance/{ID}/", test, self.repo))
-        (self.repo / "tests" / "unit").mkdir()
-        self.assertIn("do not include", task_lint.proof_misses("pytest tests/unit", test, self.repo))
-        self.assertIn("does not match", task_lint.proof_misses("npx vitest run -t 'pantry'", test, self.repo))
-        self.edit_work_manifest(lambda d: d["work"][0]["tasks"][0]["exit"]["proof"].update(command="pytest -k order"))
-        found = task_lint.lint(self.record())
-        self.assertIn("proof-misses-case", codes(found))
-        self.assertTrue(any("name the test or its file so the proof selects it" in f for f in found), found)
+    def test_a_case_test_lives_where_the_team_keeps_it(self) -> None:
+        """#14, #15: the record names each case's test wherever the team keeps it, in any language; the file must
+        be there and name its case id. prayog parses no test names and no runner's flags."""
+        c = self.repo / "test" / "unit" / "test_suggest_tcs.c"
+        c.parent.mkdir(parents=True)
+        c.write_text("/* TCS-01 */\nvoid test_tcs_01_prefix_returns_matches(void) { TEST_ASSERT(1); }\n")
+        rel = "test/unit/test_suggest_tcs.c"
+        self.edit_manifest(lambda m: (m["cases"][0].update(test=f"{rel}::test_tcs_01_prefix_returns_matches"),
+                                      m["files"].append(rel)))
+        self.edit_work_manifest(lambda d: d["work"][0]["tasks"][0]["exit"]["proof"].update(command="ceedling test:all"))
+        self.assertEqual(task_lint.lint(self.record()), [])
+        self.edit_manifest(lambda m: m["cases"][0].update(test="test/unit/test_gone.c::test_tcs_01"))
+        self.assertIn("missing-case-test", codes(task_lint.lint(self.record())))
+        c.write_text("void test_prefix_returns_matches(void) {}\n")
+        self.edit_manifest(lambda m: m["cases"][0].update(test=f"{rel}::test_prefix_returns_matches"))
+        self.assertIn("unnamed-case-test", codes(task_lint.lint(self.record())))
 
 
 class PlanTest(Base):

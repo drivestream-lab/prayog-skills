@@ -11,7 +11,7 @@ feature/{id} takes only task and closeout pull requests. It is the one strict
 gate: the decider is kind_flows.<kind>.integrate_decider (release-decider by
 default), signing by a person or an agent as autonomy allows. prayog check also
 checks the signed closeouts and derives the drops (spec, work-manifest, test
-cases, task records, closeouts; tests fold into tests/acceptance/{area}/).
+cases, task records, closeouts; the tests stay with the code, where the team keeps them).
 
 Refuses:
   feature-head                the checked-out head is feature/{id}, which never merges into

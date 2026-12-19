@@ -19,14 +19,15 @@ disable-model-invocation: true
 
 The assignee of one task builds it. A task is one entry in the work-manifest
 (`docs/spec/{id}/manifest.yaml`): its files, the context a builder loads,
-the test cases that cover it (`docs/spec/{id}/test-cases.md`) and its proof. You turn each case into a test first, see it
-fail, build until it passes, and record what you built. prayog does not
-police how you work; it records what was built, by whom, and checks the
-record against the spec.
+the test cases that cover it (`docs/spec/{id}/test-cases.md`) and its proof. Each case gets a test that
+can fail without the behaviour; you build until the tests pass and record what
+you built. prayog does not police how you work — which test framework, where
+the tests live, in what order you write them; it records what was built, by
+whom, and checks the record against the spec.
 
 Output (contract paths):
 
-- **tests** → `tests/acceptance/{id}/` (one test per case, named with the case id)
+- **tests** → wherever the repo keeps its tests (one test per case, named with the case id); they stay with the code
 - **code-change** → `pull-request` (the task pull request, `{kind}/{id}-{task}`)
 - **task-record** → `docs/spec/{id}/tasks/{task}.md`
   ([references/task-record.md](references/task-record.md); dropped at the
@@ -94,15 +95,17 @@ Follow these steps in order. They are not advice.
      `/build-task`. Once `feature/{id}` exists the item is on the feature flow,
      so the re-run passes.
 6. **Branch.** Create the task branch from its base and work only there.
-7. **Tests first.** For each case that covers the task, write its test under
-   `tests/acceptance/{id}/`, named with the case id, asserting the case's
-   `then` at its boundary. Run it and see it fail. A test that passes before
-   any code (an earlier task already meets the case) is recorded honestly:
-   `"failed-first": false` and a `why` in its `cases[]` entry. Never change a case to fit
+7. **A test for each case.** For each case that covers the task, write its
+   test where the repo keeps its tests, named with the case id, asserting the
+   case's `then` at its boundary. Show it can fail without the behaviour —
+   seeing it fail before the code is one way. A test you could not see fail
+   (an earlier task already meets the case; it runs on a rig or a schedule
+   you do not have) is recorded honestly: `"failed-first": false` and a `why`
+   saying how it is known it can fail, in its `cases[]` entry. Never change a case to fit
    the code: a case that looks wrong is an `acceptance-change` question to its
    owner (contract `decision_kinds`).
 8. **Build** until the tests pass, touching only the task's declared files
-   (tests are always in scope). Load only the task's `context`.
+   (the case tests are always in scope). Load only the task's `context`.
    - A file outside the declared files is a `task-scope` question (you may
      propose it; record the answer as a deviation with its `files`).
    - A change the spec does not allow is a `spec-change` escalation, a
@@ -111,7 +114,9 @@ Follow these steps in order. They are not advice.
    - Questions follow `prayog-skills/references/question-message.md` § Asking.
      Record each answer in the record's `deviations` (`q`,
      `kind`, `decision`, and `answered_by` for an owner's decision).
-9. **Proof.** Run the task's `exit.proof` command and every test of the task.
+9. **Proof.** Run the task's `exit.proof` (its `command`; a proof that runs
+   elsewhere or later names `where`, and its result is in by the gate it
+   names) and every test of the task you can run.
 10. **Commit** the code and tests (`/commit-workspace`).
 11. **Write** the task record ([references/task-record.md](references/task-record.md)):
     cases → tests, files touched, the commits from step 10, deviations, the

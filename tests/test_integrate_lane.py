@@ -205,7 +205,7 @@ class GateTest(unittest.TestCase):
     def test_integrate_passes_and_drops_the_papers(self) -> None:
         r = check.check("integrate", ID, self.fx.repo)
         self.assertEqual(r["verdict"], "PASS", r["findings"])
-        self.assertEqual(r["drop"], [f"docs/spec/{ID}/", f"tests/acceptance/{ID}/"])
+        self.assertEqual(r["drop"], [f"docs/spec/{ID}/"])   # #14: the tests stay with the code; no fold
 
     def test_integrate_refuses_an_incomplete_wave(self) -> None:
         self.fx.path(ID, "closeout/W2.md").unlink()
@@ -293,38 +293,6 @@ class GateTest(unittest.TestCase):
         r = check.check("integrate", ID, self.fx.repo, record=True)
         self.assertEqual(r["verdict"], "FAIL")
         self.assertEqual(r["record"]["phase"], "not started")
-
-    def test_fold_acceptance_cli_reads_the_json_area(self) -> None:
-        """prayog fold ID folds into the work-manifest's area (a JSON manifest), not core."""
-        from prayog.commands import fold_acceptance
-        repo = self.fx.repo
-        (repo / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
-        git(repo, "init", "-q"); git(repo, "add", "-A")
-        git(repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "papers")
-        # ignored and untracked files are never folded
-        acc = repo / "tests" / "acceptance" / ID
-        (acc / "__pycache__").mkdir()
-        (acc / "__pycache__" / "test_suggest.pyc").write_bytes(b"ignored")
-        (acc / "scratch.txt").write_text("untracked", encoding="utf-8")
-        self.assertEqual(fold_acceptance.area_from_manifest(repo / "docs" / "spec" / ID / "manifest.yaml"), "search")
-        out = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "fold", ID, "--repo", str(repo)],
-                             capture_output=True, text=True)
-        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn("folded 1 tracked file(s) into tests/acceptance/search/", out.stdout)
-        self.assertIn(f"1 untracked file(s) left behind: tests/acceptance/{ID}/scratch.txt", out.stdout)
-        self.assertIn("commit the drop on the integrate branch", out.stdout)
-        self.assertTrue((repo / "tests" / "acceptance" / "search" / "test_suggest.py").is_file())
-        self.assertFalse((repo / "tests" / "acceptance" / "search" / "__pycache__").exists())
-        self.assertFalse((repo / "tests" / "acceptance" / "search" / "scratch.txt").exists())
-        self.assertEqual(sorted(p.name for p in acc.rglob("*")), ["scratch.txt"])  # the ignored cache went with it
-        (acc / "scratch.txt").unlink(); acc.rmdir()
-        self.assertFalse((repo / "tests" / "acceptance" / ID).exists())
-        self.assertFalse((repo / "docs" / "spec" / ID).exists())
-        # the manifest is gone now: no area, and no silent core
-        out = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "fold", ID, "--repo", str(repo)],
-                             capture_output=True, text=True)
-        self.assertEqual(out.returncode, 1)
-        self.assertIn("pass --area", out.stdout)
 
     def test_last_wave_next_cuts_the_integrate_branch(self) -> None:
         line = closeout_lint.after_pass(self.fx.path(ID, "closeout/W2.md"))[0]

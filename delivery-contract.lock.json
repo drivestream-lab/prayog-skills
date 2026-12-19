@@ -2011,30 +2011,11 @@
       "lifecycle": "walk-time",
       "drop-at": "integrate"
     },
-    "tests": {
-      "role": "service",
-      "path": "tests/acceptance/{id}/",
-      "lifecycle": "walk-time",
-      "drop-at": "integrate",
-      "fold-into": "domain-tests"
-    },
-    "domain-tests": {
-      "role": "service",
-      "path": "tests/acceptance/{area}/",
-      "lifecycle": "keep-on-integration",
-      "drop-at": null
-    },
     "learning-log": {
       "role": "any",
       "path": "docs/records/{id}/learnings.yaml",
       "lifecycle": "walk-time",
       "drop-at": "harvest"
-    },
-    "quarantine": {
-      "role": "service",
-      "path": "tests/quarantine.yaml",
-      "lifecycle": "keep-on-integration",
-      "drop-at": null
     },
     "task-record": {
       "role": "service",
@@ -4625,36 +4606,27 @@
         "docs/grounding",
         "docs/spec",
         "docs/migration",
-        "docs/incident",
-        "tests/acceptance"
+        "docs/incident"
       ],
-      "files": [
-        "tests/quarantine.yaml"
-      ]
+      "files": []
     },
     "frontend": {
       "folders": [
         "docs/grounding",
         "docs/spec",
         "docs/migration",
-        "docs/incident",
-        "tests/acceptance"
+        "docs/incident"
       ],
-      "files": [
-        "tests/quarantine.yaml"
-      ]
+      "files": []
     },
     "infra": {
       "folders": [
         "docs/grounding",
         "docs/spec",
         "docs/migration",
-        "docs/incident",
-        "tests/acceptance"
+        "docs/incident"
       ],
-      "files": [
-        "tests/quarantine.yaml"
-      ]
+      "files": []
     }
   },
   "decision_kinds_lanes": {

@@ -283,8 +283,8 @@ repo_layout:
     folders: [docs/outline, docs/prd, docs/readiness, docs/spike]
     files: []
   service: &app_layout
-    folders: [docs/grounding, docs/spec, docs/migration, docs/incident, tests/acceptance]
-    files: [tests/quarantine.yaml]
+    folders: [docs/grounding, docs/spec, docs/migration, docs/incident]
+    files: []
   frontend: *app_layout
   infra: *app_layout
 
@@ -1178,25 +1178,11 @@ artifacts:
     path: docs/migration/{id}.md
     lifecycle: walk-time
     drop-at: integrate
-  tests:
-    role: service
-    path: tests/acceptance/{id}/
-    lifecycle: walk-time
-    drop-at: integrate
-    fold-into: domain-tests
-  domain-tests:
-    role: service
-    path: tests/acceptance/{area}/
-    lifecycle: keep-on-integration
   learning-log:
     role: any
     path: docs/records/{id}/learnings.yaml
     lifecycle: walk-time
     drop-at: harvest
-  quarantine:
-    role: service
-    path: tests/quarantine.yaml
-    lifecycle: keep-on-integration
   # what one build task built: cases → tests, files touched, commits,
   # deviations as question ids (records.task-record); on the task branch
   task-record:
@@ -1355,10 +1341,6 @@ artifacts:
 close:
   skill: sign-gate
   purge-command: false
-  fold-from: tests
-  fold-into: domain-tests
-  area-field: area
-  area-default: core
   # drop-at is the only purge. Same PR as that sign, touched repo only.
   # A drop-at that is a gate id is carried out by that gate's pull request
   # (outcome pass); the step drop points below are carried out by one
