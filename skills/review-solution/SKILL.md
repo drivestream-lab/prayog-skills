@@ -32,6 +32,7 @@ Run **in another context than the author's**, as
 | the PRD (`docs/prd/{id}.md`) | yes |
 | the impact map (`docs/impact/{id}.md`) | yes |
 | the solution (`docs/solution/{id}.md`) | yes |
+| the rival design (`docs/solution/{id}-rival.md`) | yes |
 | the code of the impacted and out repos (`prayog-skills/references/code-access.md`), the catalog | context |
 
 Record each in `sources`, anything not as it should be in `callouts`
@@ -52,6 +53,11 @@ Read scope; `borrowed-answer`).
 | D7 compatibility | each `extension` really adds only optional things (nothing a consumer relies on is removed or tightened); each `new-version` says why; each rollout fits (`flag` is switched on only once every provider it needs is live; `release` for libraries) |
 | D8 risks | each decision and contract is read for what could fail a requirement: a **risk** (it threatens a requirement), a **sensitivity point** (a small change here ripples into a requirement), or a **non-risk** (sound). Every risk names the requirement it threatens; an unmitigated risk to a requirement FAILs |
 
+**Score the rival too**: the rival design (`docs/solution/{id}-rival.md`) on
+the same rows (`rival.rows`). Then ask the owner which design goes on (kind
+`solution-choice`, recommending from the rows) and record `rival {q, chosen,
+kept}`: `kept` is what the other design contributes.
+
 Quote the files for each verdict, verbatim; a row that rests on code cites it
 (`evidence`, `prayog-skills/references/code-access.md`). For every out row,
 search for what the author did not: `agree` records your own `searched` (the
@@ -62,7 +68,7 @@ check runs them again), `disagree` cites the code that links the repo.
 | Facts | `recommend.action` |
 |---|---|
 | an out is disagreed | `impact` |
-| a row FAILs, or the owner changed an answer in the decision packet that the solution has not folded | `findings` |
+| a row FAILs, or the owner changed an answer in the decision packet that the solution has not folded, or the owner chose the rival (`/write-solution` adopts it) | `findings` |
 | at the loop's cap, the owner chose upstream: the cause is in the signed PRD, which this lane rejects — stop with "PRD rejected: re-triage" (`prayog-skills/references/stop.md`) | `failed` |
 | at the loop's cap, the owner chose stop | `failed` |
 | otherwise | `pass` |
@@ -99,6 +105,7 @@ is its first comment.
 | outs | an out of the impact map not challenged; an agreement without searches, or one a search contradicts; a disagreement without code (`out-contradicted`) |
 | evidence | a quote that is not in a source paper, a citation that does not read back (`unquoted-verdict`, `unverified-evidence`) |
 | risks | a risk without the requirement it threatens and where it comes from |
+| rival | no rival or no rival rows (`missing-rival`); pass without the owner's answered choice and what the other design contributes (`unchosen-rival`) |
 | outcome | `recommend.action` other than what the rows require |
 
 ## Stamp

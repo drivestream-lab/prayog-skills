@@ -56,6 +56,7 @@ fields belong in the contracts and the repos' specs.
 
 | Key | Rule |
 |---|---|
+| `author`, `differs` | the rival only (`docs/solution/{id}-rival.md`): the fresh-context record (`prayog-skills/references/judge-context.md`) and how this design differs from the solution; a rival claims nothing and asks no owner question |
 | `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the PRD and the impact map are mandatory, the ledger optional |

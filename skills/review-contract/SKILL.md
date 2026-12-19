@@ -49,7 +49,9 @@ Read scope; `borrowed-answer`).
 | I5 boundary | nothing internal to the provider (tables, classes, internal names) is part of the promise; the programme's API style ruleset passes, when it has one |
 
 Quote the files for each verdict. For every consumer write `{repo, verdict:
-fits | misfits | unread, evidence, note}`; `unread` needs a callout.
+fits | misfits | unread, evidence, note}`; `unread` is the consumer team's fit
+question (kind `contract-fit`, `asked-to` the consumer repo) in this
+contract's log, open until its team answers (`unasked-consumer`).
 
 ## Outcome (derived, never chosen)
 
@@ -95,7 +97,7 @@ paths; the review is its first comment.
 | sources | a missing contract or solution; a status git does not show; a non-signed source with no callout |
 | context | no `judge` record, or a sub-agent brief carrying more than the fixed one (`leaked-brief`) |
 | rows | a row I1–I5 without a verdict and a quote |
-| consumers | a consumer without a verdict, or a fit / misfit without evidence (`unchecked-consumer`) |
+| consumers | a consumer without a verdict, or a fit / misfit without evidence (`unchecked-consumer`); an unread one without its fit question (`unasked-consumer`) |
 | stub | the replay command missing or failing when the check runs it (`unrun-stub`, `failed-stub-run`) |
 | evidence | a consumer's citation, a row's quote or code citation that does not read back (`unverified-evidence`, `unquoted-verdict`) |
 | outcome | `recommend.action` other than what the rows require |

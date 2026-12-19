@@ -1080,6 +1080,11 @@
       "owner": "tech-lead",
       "ask": "always"
     },
+    "solution-choice": {
+      "lane": "solution",
+      "owner": "tech-lead",
+      "ask": "always"
+    },
     "solution-escalation": {
       "lane": "solution",
       "owner": "tech-lead",
@@ -1091,6 +1096,11 @@
       "lane": "contract",
       "owner": "tech-lead",
       "ask": "on-fail"
+    },
+    "contract-fit": {
+      "lane": "contract",
+      "owner": "tech-lead",
+      "ask": "always"
     },
     "contract-escalation": {
       "lane": "contract",
@@ -1879,6 +1889,7 @@
       },
       "produces": [
         "solution",
+        "solution-rival",
         "solution-questions"
       ]
     },
@@ -2143,6 +2154,12 @@
     "solution-review": {
       "role": "meta",
       "path": "docs/solution/{id}-review.md",
+      "lifecycle": "walk-time",
+      "drop-at": "solution"
+    },
+    "solution-rival": {
+      "role": "meta",
+      "path": "docs/solution/{id}-rival.md",
       "lifecycle": "walk-time",
       "drop-at": "solution"
     },
@@ -3069,6 +3086,7 @@
       "validator": "papers.solution",
       "produces": [
         "solution",
+        "solution-rival",
         "solution-questions"
       ],
       "consumes": [
@@ -3122,6 +3140,10 @@
         },
         {
           "artifact": "solution",
+          "mandatory": true
+        },
+        {
+          "artifact": "solution-rival",
           "mandatory": true
         }
       ],
@@ -4675,8 +4697,10 @@
     "solution-design": "solution",
     "breaking-change": "solution",
     "rollout": "solution",
+    "solution-choice": "solution",
     "solution-escalation": "solution",
     "contract-scope": "contract",
+    "contract-fit": "contract",
     "contract-escalation": "contract",
     "plan-order": "plan",
     "plan-escalation": "plan",

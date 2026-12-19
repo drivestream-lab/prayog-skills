@@ -46,6 +46,7 @@ evidence anyone can re-read. One row per service repo in the catalog.
 
 | Key | Rule |
 |---|---|
+| `beyond_scope` | each in or maybe repo the PRD's `scope.repos` does not name: `{repo, q, choice: cut, later or bring-in, cost: {repos, waves}}`; `q` is the PM's answered `scope-change` question (`beyond-scope`) |
 | `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the PRD is mandatory |
 | `code_access` | the sources used to read code (contract `code_access.sources`); at least one |
@@ -55,5 +56,5 @@ evidence anyone can re-read. One row per service repo in the catalog.
 | `evidence[]` | in and maybe: a **use site** — the line that calls, subscribes, reads or imports — never a version pin or a manifest entry. `at` is `<repo>@<full sha>` on the repo's integration branch; `quote` is text on that line |
 | `searched[]` | out: what was searched for, re-run by the check — include the changed names, the topics with their wildcards, and the shared type names |
 | `q` | maybe: the question id in `docs/impact/{id}-questions.md` |
-| `handoff` | `outcome`: `needs-input` while a maybe's question is open, else `pass`; where it leads is the contract's (`steps.map-impact.outcomes`), never written here |
+| `handoff` | `outcome`: `needs-input` while a maybe's or a beyond-scope question is open; `failed` when the PM cut a repo beyond scope or moved it to later ("PRD rejected: re-triage"); else `pass`; where it leads is the contract's (`steps.map-impact.outcomes`), never written here |
 | `access` | `catalog-only` when the repo could not be read: no evidence or searches, a callout naming the repo, and never `out` |

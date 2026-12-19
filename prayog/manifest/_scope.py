@@ -72,7 +72,10 @@ NEVER_READ = ["prayog-skills/*", ".claude/*", ".cursor/*", ".agents/*", ".harnes
 
 
 def other_item_paper(rel: str, own: str) -> bool:
-    """`rel` is an item-scoped paper (a contract artifact path with {id}) of another item than `own`."""
+    """`rel` is an item-scoped paper (a contract artifact path with {id}) of another item than `own`. A path one
+    template reads as this item's (docs/solution/{own}-rival.md) is never another's, though a shorter template
+    reads it as item `{own}-rival`'s."""
+    ids = set()
     for spec in pm.contract()["artifacts"].values():
         tpl = str(spec.get("path") or "")
         if "{id}" not in tpl:
@@ -87,9 +90,9 @@ def other_item_paper(rel: str, own: str) -> bool:
             else:
                 rx += "[^/]+"
         m = re.match(rx + ("" if tpl.endswith("/") else "(/|$)"), rel)
-        if m and m.group("id") != own:
-            return True
-    return False
+        if m:
+            ids.add(m.group("id"))
+    return bool(ids) and own not in ids
 
 
 def read_scope(reads, patterns: list[str], own: str, skill: str | None = None, repo_wide: bool = False,

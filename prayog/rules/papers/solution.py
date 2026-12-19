@@ -32,6 +32,11 @@ Findings:
   missing-section     a schema section is absent (skills/write-solution/references/solution-schema.md)
   missing-claim       a contract is not claimed by this item in docs/contracts/ledger.yaml
   oversized-solution  the body is over the size limit (internal design belongs to repo specs)
+  missing-rival       the solution hands over (pass) with no rival design beside it (docs/solution/{id}-rival.md)
+  same-as-solution    the rival names no difference (differs), or its contracts, decisions and order are the
+                      solution's
+  leaked-brief        (the rival) no author {mode: new-chat | sub-agent}, or a brief carrying more than the fixed one
+  borrowed-answer     (the rival) it read the solution: a rival is written from the PRD and the impact map only
   bad-handoff         handoff does not match the outcome and the workflow
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
@@ -107,6 +112,30 @@ def owner_asked(c: dict, kind: str, asked: dict[str, dict]) -> str | None:
     return None
 
 
+def design(m: dict) -> tuple:
+    """What makes a design: its contracts (interface, provider, type, compatibility, rollout), its decisions'
+    choices and its order."""
+    return (sorted((str(c.get("api")), str(c.get("provider")), str(c.get("type")), str(c.get("compatibility")),
+                    str(c.get("rollout"))) for c in m.get("contracts") or [] if isinstance(c, dict)),
+            sorted(str(d.get("chosen")) for d in m.get("decisions") or [] if isinstance(d, dict)),
+            [str(r).split("/")[-1] for r in m.get("order") or []])
+
+
+def rival_problems(m: dict, meta: Path, item: str) -> list[str]:
+    """The rival design (#246 D13): written in a fresh context (`author`, the fixed brief) from the PRD and the
+    impact map only, and another design than the solution."""
+    errs = pm.judge_context(m, SKILL, f"{item} --rival", key="author")
+    if f"docs/solution/{item}.md" in [str(r) for r in m.get("read") or []]:
+        errs.append(f"borrowed-answer: the rival read docs/solution/{item}.md — a rival is written from the PRD "
+                    f"and the impact map only")
+    sol = meta / "docs" / "solution" / f"{item}.md"
+    sm = pm.manifest(sol.read_text(encoding="utf-8"))[0] or {} if sol.is_file() else {}
+    if pm.blank(m.get("differs")) or (sm and design(sm) == design(m)):
+        errs.append("same-as-solution: a rival is another design — fewer repos or contracts, an event for a call, "
+                    "another split — and says how it differs (differs)")
+    return errs
+
+
 def lint(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     errs = pm.check_stamp(pm.frontmatter(text), SKILL)
@@ -115,6 +144,7 @@ def lint(path: Path) -> list[str]:
         return errs + [f"bad-manifest: {why}"]
     item = str(m.get("item") or path.stem)
     meta = path.resolve().parents[2]
+    rival = path.stem == f"{item}-rival"
     impacted = impact_in(meta, item)
     if impacted is None:
         errs.append(f"missing-impact: no docs/impact/{item}.md — run /map-impact first")
@@ -145,7 +175,7 @@ def lint(path: Path) -> list[str]:
         for r in [c["provider"], *c["consumers"]]:
             if impacted and str(r).split("/")[-1] not in impacted:
                 errs.append(f"not-impacted: {c['id']} names {r}, which the impact map does not have in")
-        if (c["id"], str(c["version"]), item) not in claims:
+        if not rival and (c["id"], str(c["version"]), item) not in claims:
             errs.append(f"missing-claim: {c['id']} v{c['version']} is not claimed by {item} in "
                         f"docs/contracts/ledger.yaml — add the claim in this pull request")
         provider = str(c["provider"]).split("/")[-1]
@@ -158,7 +188,7 @@ def lint(path: Path) -> list[str]:
         if c["version"] != want:
             errs.append(f"stale-version: {c['id']} claims {c['api']} v{c['version']}; the latest another item holds "
                         f"is v{want - 1}, so this version is v{want}")
-        for kind in ("rollout", *(("breaking-change",) if c["breaking"] else ())):
+        for kind in () if rival else ("rollout", *(("breaking-change",) if c["breaking"] else ())):
             why = owner_asked(c, kind, asked)
             if why:
                 errs.append(f"unasked-owner-decision: {c['id']}'s {kind} is its owner's decision (decision_kinds, "
@@ -192,5 +222,11 @@ def lint(path: Path) -> list[str]:
                     f"classes and payload fields in the repo specs")
     errs += pm.code_access_problems(m)
     errs += pm.design_reads(m, item, SKILL)
-    errs += pm.check_handoff(m, SKILL, (m.get("handoff") or {}).get("outcome"))
+    if rival:
+        return errs + rival_problems(m, meta, item)
+    outcome = (m.get("handoff") or {}).get("outcome")
+    if outcome == "pass" and not (meta / "docs" / "solution" / f"{item}-rival.md").is_file():
+        errs.append(f"missing-rival: hand over only with the rival design beside the solution — launch "
+                    f"/write-solution {item} --rival in a fresh context (references/judge-context.md)")
+    errs += pm.check_handoff(m, SKILL, outcome)
     return errs

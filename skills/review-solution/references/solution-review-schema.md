@@ -20,11 +20,14 @@
   "sources": [
     {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
     {"artifact": "impact", "repo": "<meta-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
-    {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"}
+    {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
+    {"artifact": "solution-rival", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001-rival.md", "commit": "<sha>", "status": "unsigned"}
   ],
   "callouts": [],
   "read": ["docs/prd/INIT-XXX-001.md", "../<repo>/<path>"],
   "judge": {"mode": "new-chat"},
+  "rival": {"rows": [{"id": "D1", "verdict": "PASS", "quote": "…"}], "q": "Q4", "chosen": "solution",
+            "kept": [{"what": "the rival's flag lets the web ship dark", "from": "rival"}]},
   "code_access": ["workspace"],
   "rows": [{"id": "D1", "verdict": "PASS", "quote": "…"}, {"id": "D2", "verdict": "PASS", "quote": "…"},
            {"id": "D3", "verdict": "PASS", "quote": "…"}, {"id": "D4", "verdict": "PASS", "quote": "…"},
@@ -47,8 +50,9 @@
 
 | Key | Rule |
 |---|---|
+| `rival` | `{rows, q, chosen, kept}`: the rival design scored on D1–D8 (`rows`, quotes read back); `q` the owner's answered `solution-choice` question; `chosen` `solution` or `rival` (the rival → `findings`); `kept` what the other design contributes (`missing-rival`, `unchosen-rival`) |
 | `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
-| `judge` | `{mode: new-chat | sub-agent, brief, at?}` (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
+| `judge` | `{mode, brief, at?}`: mode `new-chat` or `sub-agent` (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `rows[]` | D1–D8 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote` that occurs verbatim in a source paper, or `evidence` (a code citation read back) when the row rests on code (`unquoted-verdict`); an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
 | `outs[]` | every out of the impact map: `agree` with `searched` (the judge's own searches, run again by the check: `out-contradicted`) or `disagree` with `evidence` (the code that links it, read back) |

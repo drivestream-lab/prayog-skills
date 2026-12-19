@@ -7,6 +7,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — consumer sign-off, scope beyond the PRD, a rival design (#246 D4, D9, D13)
+
+- D4: each consumer team signs off a contract version through its fit question (decision kind `contract-fit`,
+  `asked-to` the consumer repo, fits / misfits), brought back by the provider's owner in person; the contract gate
+  refuses until every consumer answered fits (`unsigned-consumer`). An unread consumer is that open question
+  (`unasked-consumer`), never a callout.
+- D9: an in or maybe repo outside the signed PRD's `scope.repos` is the PM's `scope-change` question with its cost
+  (`beyond_scope`; `beyond-scope`). Bring in: a callout the solution gate's decider sees. Cut or later changes the
+  signed PRD: map-impact stops with "PRD rejected: re-triage" (outcome `failed`).
+- D13: a rival design, written in a fresh context from the PRD and the impact map only (`/write-solution {id}
+  --rival`, artifact `solution-rival`, dropped at the solution gate; `author`, `differs`; `same-as-solution`,
+  `leaked-brief`, `borrowed-answer`). write-solution hands over only with it (`missing-rival`); review-solution
+  scores it on D1–D8 and the owner chooses (decision kind `solution-choice`, `rival {q, chosen, kept}`;
+  `unchosen-rival`); the rival chosen sends the work back (`findings`). references/judge-context.md covers the
+  rival's author.
+- Fixed: a read of this item's own `docs/solution/{id}-rival.md` (or `-review`, `-questions`) was refused as
+  another item's paper (`borrowed-answer`): the shorter `{id}.md` template read it as item `{id}-rival`'s.
+
 ### Changed — the solution's one-way doors, interface and carried facts (#246 D5, D10, D11)
 
 - D5: a contract's rollout, and a breaking contract's new version, are owner decisions: decision kinds `rollout`

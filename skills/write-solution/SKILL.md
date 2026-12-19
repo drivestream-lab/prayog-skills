@@ -79,16 +79,31 @@ Read scope; `borrowed-answer`).
    `{item, contract, api, version, breaking}` under `claims:`. Another item
    holding the same `api` version is a conflict (`ledger-conflict`): take the
    next version, or raise it as a question.
-10. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
-11. **On each answer**, record it: pipe the question's body with a meta block (the answer,
+10. **The rival.** Before handing over, another design must stand beside
+   this one: launch `/write-solution {id} --rival` in another context, as
+   `prayog-skills/references/judge-context.md` defines (§ Rival below). Hand
+   over only once `docs/solution/{id}-rival.md` exists (`missing-rival`).
+11. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+12. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
    `python3 prayog-skills/bin/prayog ask record docs/solution/{id}-questions.md` — it checks the body and runs
    `prayog lint questions` — and fix every finding.
    If the person pauses, record each open question with `prayog ask record docs/solution/{id}-questions.md --open` (empty `answer`)
    and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
-12. **Write** `docs/solution/{id}.md` to `references/solution-schema.md`, then run
+13. **Write** `docs/solution/{id}.md` to `references/solution-schema.md`, then run
    `prayog check write-solution {id}` (the id may be left out). Fix what it
    reports; never argue with it.
+
+## Rival (`--rival`)
+
+Write **another design** that meets the same PRD — fewer repos or contracts,
+an event for a call, another split — from the PRD and the impact map only:
+never read the solution (`borrowed-answer`). It follows
+`references/solution-schema.md` at `docs/solution/{id}-rival.md`, adds
+`author` (the fresh-context record) and `differs` (how it differs), and claims
+nothing in the ledger and asks no owner question: only the chosen design does
+(`same-as-solution`, `leaked-brief`). Check it with
+`python3 prayog-skills/bin/prayog lint solution docs/solution/{id}-rival.md`.
 
 ## Outcome
 
@@ -112,6 +127,7 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 | repos | a provider or consumer not in the impact; an impacted repo not in the order |
 | ledger | a contract version not claimed by this item |
 | size | internal design in the solution (`oversized-solution`) |
+| rival | handing over with no rival beside it (`missing-rival`); a rival that is the same design, was written in the author's context, or read the solution (`same-as-solution`, `leaked-brief`, `borrowed-answer`) |
 | sections | a schema section missing |
 
 ## Stamp
@@ -136,7 +152,7 @@ Write these fields in the frontmatter of both files. `contract-version` is 3.
 
 ## NON-NEGOTIABLE
 
-1. Write only `docs/solution/` and this item's claims in `docs/contracts/ledger.yaml`.
+1. Write only `docs/solution/` and this item's claims in `docs/contracts/ledger.yaml` (the rival: only `docs/solution/{id}-rival.md`).
 2. Every contract traces to a PRD CTR, or carries the question that will make it one.
 3. Every provider and consumer is in the impact map; every impacted repo is in the order.
 4. A breaking change is a new version, with the decision that says why.

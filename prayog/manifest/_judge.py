@@ -214,12 +214,13 @@ def brief_ok(brief: str, skill: str, args: str, at: str | None = None) -> bool:
     return " ".join(str(brief or "").split()) == want
 
 
-def judge_context(m: dict, skill: str, args: str) -> list[str]:
-    """A judge runs in another context than the author's (#246 D14): `judge {mode: new-chat | sub-agent, brief,
-    at?}`, and a sub-agent's brief is exactly JUDGE_BRIEF (`leaked-brief`)."""
-    judge = m.get("judge") if isinstance(m.get("judge"), dict) else {}
+def judge_context(m: dict, skill: str, args: str, key: str = "judge") -> list[str]:
+    """A judge (or the rival design's author, key `author`) runs in another context than the author's (#246 D13,
+    D14): `{mode: new-chat | sub-agent, brief, at?}`, and a sub-agent's brief is exactly JUDGE_BRIEF
+    (`leaked-brief`)."""
+    judge = m.get(key) if isinstance(m.get(key), dict) else {}
     if judge.get("mode") not in pm.vocab("judge_mode"):
-        return [f"leaked-brief: judge.mode must be one of {pm.vocab('judge_mode')} — a judge runs in a new chat or "
+        return [f"leaked-brief: {key}.mode must be one of {pm.vocab('judge_mode')} — it runs in a new chat or "
                 f"a sub-agent, never in the author's context"]
     if judge["mode"] == "sub-agent" and not brief_ok(judge.get("brief"), skill, args, judge.get("at")):
         return [f"leaked-brief: a sub-agent's brief is exactly "

@@ -8,6 +8,7 @@ challenges every `out` row of the impact map; the next step is derived from them
 Manifest (```json under ## manifest):
   {item, round, rows: [{id: D1..D8, verdict: PASS | FAIL | ACCEPTED, quote, question?, reason?}],
    outs: [{repo, verdict: agree | disagree, note, searched: [...] (agree), evidence: [...] (disagree)}],
+   rival: {rows: [{id: D1..D8, verdict, quote}], q: Q<n>, chosen: solution | rival, kept: [{what, from}]},
    recommend: {action: pass | findings | impact | failed}, history, carried, escalation?,
    handoff: {stage: review-solution, outcome: pass | findings | impact | failed, next}}
 
@@ -35,6 +36,10 @@ Findings:
                     (references/escalation.md; the questions counted in docs/solution/{id}-questions.md): at the
                     cap the owner's choice decides — accept → pass, upstream (the PRD rejected) → failed, stop → failed
   decision-packet   the decision packet (docs/solution/{id}-decisions.md) fails questions_lint
+  missing-rival     no rival design beside the solution (docs/solution/{id}-rival.md), or no `rival` record
+  unchosen-rival    pass without the owner's choice between the solution and its rival (an answered question of
+                    kind solution-choice), or without what the other design contributes (`kept`); the rival chosen
+                    → findings (write-solution adopts it)
   owner-decisions-unpacked   pass while an owner decision answered for the owner (acting, policy) is not in
                     the decision packet: every one waits there for its owner (decision_packet)
   bad-handoff       handoff does not match the outcome and the workflow
@@ -80,6 +85,10 @@ def lint(path: Path) -> list[str]:
         want = "findings"
     else:
         want = "pass"
+    rerrs, chosen = rival_choice(m, meta, item, path)
+    errs += rerrs
+    if chosen == "rival" and want == "pass":
+        want = "findings"
     failing = [r for r, v in verdicts.items() if v == "FAIL"]
     lerrs, want = pm.judge_loop(m, SKILL, want, meta / "docs" / "solution" / f"{item}-questions.md", failing,
                                 "failed", sol)
@@ -93,6 +102,29 @@ def lint(path: Path) -> list[str]:
     errs += pm.judge_context(m, SKILL, item)
     errs += pm.judge_close(m, ROWS, SKILL, want)
     return errs
+
+
+def rival_choice(m: dict, meta: Path, item: str, path: Path) -> tuple[list[str], str | None]:
+    """The rival, judged beside the solution (#246 D13): scored on the same rows, the owner's choice between the
+    two (an answered solution-choice question) and what the other design contributes (`kept`)."""
+    rival = m.get("rival") if isinstance(m.get("rival"), dict) else None
+    if not (meta / "docs" / "solution" / f"{item}-rival.md").is_file() or rival is None:
+        return [f"missing-rival: score the rival design (docs/solution/{item}-rival.md) on {ROWS[0]}–{ROWS[-1]} "
+                f"beside the solution (rival: {{rows, q, chosen, kept}})"], None
+    errs = pm.judge_rows({**m, "rows": rival.get("rows") or []}, ROWS, path, "solution", SKILL)[1]
+    errs = [e.replace(": ", ": the rival's ", 1) for e in errs]
+    log = meta / "docs" / "solution" / f"{item}-questions.md"
+    q = {b["id"]: b["fields"] for b in pm.question_blocks(log.read_text(encoding="utf-8"))}.get(str(rival.get("q"))) \
+        if log.is_file() else None
+    chosen = rival.get("chosen") if q and q.get("kind") == "solution-choice" and not pm.blank(q.get("answer")) \
+        and rival.get("chosen") in ("solution", "rival") else None
+    if (m.get("recommend") or {}).get("action") == "pass":
+        if chosen is None:
+            errs.append(f"unchosen-rival: the owner chooses between the solution and its rival — an answered "
+                        f"question of kind solution-choice (rival.q) and rival.chosen (solution | rival)")
+        elif not isinstance(rival.get("kept"), list):
+            errs.append("unchosen-rival: record what the other design contributes (rival.kept: [{what, from}], or [])")
+    return errs, chosen
 
 
 def out_challenges(judged: dict[str, dict], root: Path) -> list[str]:

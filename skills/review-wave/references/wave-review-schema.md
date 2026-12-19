@@ -34,7 +34,7 @@
 
 | Key | Rule |
 |---|---|
-| `judge` | `{mode: new-chat | sub-agent, brief, at?}` (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
+| `judge` | `{mode, brief, at?}`: mode `new-chat` or `sub-agent` (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
 | `rows[]` | W1–W5 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote`; an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
 | `claims[]` | every requirement the closeout claims: `evidenced` with the test that proves it, or `unevidenced` with what is missing |
 | `recommend.action` | derived: any FAIL (an `ACCEPTED` row is not one) or an unevidenced claim → `findings`, else `pass` |

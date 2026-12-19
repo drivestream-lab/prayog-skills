@@ -8,7 +8,7 @@ from prayog import manifest as pm
 __all__ = [
     'no_entity', 'shape_na', 'check_ledger', 'names_dependency', 'policy_problems',
     'is_blocking', 'escalation_problems', 'check_escalation', 'cites_context', 'uncontextual_questions',
-    'answered_questions', 'open_blocking', 'gate_question_logs', 'judge_loop', 'unowned_questions',
+    'answered_questions', 'open_blocking', 'gate_question_logs', 'judge_loop', 'unowned_questions', 'consumer_fits',
 ]
 
 
@@ -240,4 +240,21 @@ def unowned_questions(log: Path, lane: str) -> list[str]:
             errs.append(f"unowned-question: {log.name} {q['id']} is raised by {raiser or 'nobody'!r}; the raiser is "
                         f"one of the {lane} lane's personas ({', '.join(sorted(personas))})")
     return errs
+
+
+def consumer_fits(log: Path) -> dict[str, dict]:
+    """Each consumer's fit question in a contract's log (kind contract-fit, meta `asked-to`: the consumer repo):
+    repo → {id, answered, by, fits}. `fits` when the chosen option's text says fits (#246 D4)."""
+    out: dict[str, dict] = {}
+    if not log.is_file():
+        return out
+    for q in pm.question_blocks(log.read_text(encoding="utf-8")):
+        f = q["fields"]
+        if str(f.get("kind")) != "contract-fit" or pm.blank(f.get("asked-to")):
+            continue
+        letter = pm.chosen_option(f.get("answer", ""))
+        text = str((q.get("options") or {}).get(letter) or "").strip().lower()
+        out[str(f["asked-to"]).split("/")[-1]] = {"id": q["id"], "answered": not pm.blank(f.get("answer")),
+                                                  "by": str(f.get("answered-by") or ""), "fits": text.startswith("fits")}
+    return out
 

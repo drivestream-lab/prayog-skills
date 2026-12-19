@@ -74,14 +74,22 @@ its stop, what is never evidence, and the `code_access` record.
      per turn, recorded in `docs/impact/{id}-questions.md`.
    - **out** — nothing it owns is touched: record what you searched for. The
      check runs every search again and refuses an out it can contradict.
-7. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
-8. **On each answer**, record it: pipe the question's body with a meta block (the answer,
+7. **Beyond scope.** An in or maybe repo the PRD's `scope.repos` does not
+   name is the PM's call, never this lane's: ask it (kind `scope-change`; the
+   PM answers in person and you bring the answer) with its cost in repos and
+   waves, and the options bring in, cut and later phase — recommend cut unless
+   a requirement cannot be met without the repo. Record `beyond_scope`. Bring
+   in: call the overrun out (`callouts`, source `prd`) so the solution gate's
+   decider sees it. Cut or later changes the signed PRD's scope: stop with
+   "PRD rejected: re-triage" (`prayog-skills/references/stop.md`).
+8. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+9. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
    `python3 prayog-skills/bin/prayog ask record docs/impact/{id}-questions.md` — it checks the body and runs
    `prayog lint questions` — and fix every finding.
    If the person pauses, record each open question with `prayog ask record docs/impact/{id}-questions.md --open` (empty `answer`)
    and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
-9. **Write** `docs/impact/{id}.md` to `references/impact-schema.md`, then run
+10. **Write** `docs/impact/{id}.md` to `references/impact-schema.md`, then run
    `prayog check map-impact {id}` (the id may be left out). Fix what it reports;
    never argue with it.
 
@@ -89,7 +97,8 @@ its stop, what is never evidence, and the `code_access` record.
 
 | Facts | `handoff.outcome` |
 |---|---|
-| a maybe's question is unanswered | `needs-input` |
+| a maybe's or a beyond-scope question is unanswered | `needs-input` |
+| the PM chose cut or later for a repo beyond scope: "PRD rejected: re-triage" | `failed` |
 | otherwise | `pass` |
 
 The output is `references/impact-schema.md`. End the run as `prayog-skills/references/next-step.md` § End defines.
@@ -106,6 +115,7 @@ The output is `references/impact-schema.md`. End the run as `prayog-skills/refer
 | links | an in or maybe row with no link type (`missing-link`) |
 | outs | an out with no searches, or one a search contradicts |
 | maybes | a maybe with no question in the log |
+| scope | an in or maybe repo beyond the PRD's `scope.repos` without the PM's answered choice and its cost; a bring-in not called out; a cut or later that does not stop (`beyond-scope`) |
 | carried | an assumption the PRD carried to impact that the map and its questions never name (`carried-unsettled`) |
 | access | a `catalog-only` row that is out, or not called out |
 

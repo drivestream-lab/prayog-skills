@@ -76,14 +76,21 @@ read, or no previous version to compare with. Declare every file read in
    than one persona, so each names its kind — a contract-lane decision kind, whose owner
    (`decision_kinds`) answers it — and its raiser, one of the lane's personas
    (`lanes.contract.personas`; `unowned-question`).
-10. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
-11. **On each answer**, record it: pipe the question's body with a meta block (the answer,
+10. **Each consumer team signs off.** For every consumer, its team's owner
+   answers one fit question (kind `contract-fit`, meta `asked-to: <consumer
+   repo>`; options **fits** and **misfits**, with what is missing): does this
+   version serve the team's real use? You bring the answer back from that
+   team, in person (`answered-by: owner`); a consumer whose code you could not
+   read is exactly this open question. The contract gate refuses until every
+   consumer has answered fits (`unsigned-consumer`).
+11. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+12. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
    `python3 prayog-skills/bin/prayog ask record docs/contracts/{id}/{contract}-questions.md` — it checks the body and runs
    `prayog lint questions` — and fix every finding.
    If the person pauses, record each open question with `prayog ask record docs/contracts/{id}/{contract}-questions.md --open` (empty `answer`)
    and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
-12. **Write** `contracts/{id}-{contract}/v{version}/contract.md` to
+13. **Write** `contracts/{id}-{contract}/v{version}/contract.md` to
    `references/contract-schema.md`, then run `prayog check write-contract {id}
    --contract <CTR-nn> --version <n>` (the ids may be left out on the
    contract's branch). Fix what it reports; never argue with it.
@@ -107,6 +114,7 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 | stub | no stub in the repo; no replay command (`unrun-stub`); the command, run by the check, failing (`failed-stub-run`) |
 | compatibility | `breaking` disagreeing with what the previous version shows (`mislabelled-breaking`) |
 | sections | a schema section missing |
+| consumers (gate) | a consumer team without its fit question answered fits, in person (`unsigned-consumer`) |
 
 ## Stamp
 

@@ -13,7 +13,26 @@ from prayog.rules.papers import contract_review as contract_review_lint
 ID = "INIT-TST-001"
 from test_solution_lane import ENTRY, PACKET  # noqa: E402
 from support import git  # noqa: E402
-QLOG = "## Q1 which store?\n\n- raiser: tech-lead\n- kind: contract-scope\n- blocks: true\n- answer: {answer}\n"
+FIT = """
+## Q7 — Does CTR-01 v2 serve tst-web · round 1, 1 of 1
+
+- question: Does CTR-01 v2 serve tst-web's real use?
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | fits | builds on it | none |
+| **B** | misfits | names what is missing | a new round |
+
+- raiser: tech-lead
+- kind: contract-fit
+- asked-to: tst-web
+- blocks: true
+- answer: {fit}
+- answered-by: {by}
+"""
+QLOG = "## Q1 which store?\n\n- raiser: tech-lead\n- kind: contract-scope\n- blocks: true\n- answer: {answer}\n" + \
+    FIT.replace("{fit}", "A — fits").replace("{by}", "owner")
 
 
 SECTIONS = ("summary", "operations", "fields", "errors", "examples", "compatibility", "stub", "callouts")
@@ -55,6 +74,7 @@ class Lane(unittest.TestCase):
         self.write(2, [field("bought.id"), field("bought.by"), field("bought.at")], False)
         rev = self.api / "docs" / "contracts" / ID
         rev.mkdir(parents=True)
+        (rev / "CTR-01-questions.md").write_text(FIT.format(fit="A — fits", by="owner"))
         rows = [{"id": f"I{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 6)]
         (rev / "CTR-01-review.md").write_text(doc("review-contract", "judge", "contract", {
             "item": ID, "contract": "CTR-01", "version": 2, "code_access": ["workspace"], "read": [],
@@ -123,6 +143,26 @@ class Lane(unittest.TestCase):
         log.write_text(QLOG.format(answer="A").replace("raiser: tech-lead", "raiser: quality-engineer"))
         self.assertNotIn("unowned-question", self.codes(contract_lint.lint(p)))
 
+    def test_each_consumer_team_signs_off_its_fit(self):
+        """#246 D4: the gate refuses until every consumer team answered fits, in person; unread is asked."""
+        log = self.api / "docs" / "contracts" / ID / "CTR-01-questions.md"
+        gate = lambda: self.codes(contract_gate.gate(ID, "initiative", self.api, "contract"))
+        log.write_text("")
+        self.assertIn("unsigned-consumer", gate())
+        for fit, by in (("", ""), ("A — fits", "acting"), ("B — misfits: no refund field", "owner")):
+            log.write_text(FIT.format(fit=fit, by=by))
+            self.assertIn("unsigned-consumer", gate(), (fit, by))
+        log.write_text(FIT.format(fit="A — fits", by="owner"))
+        self.assertNotIn("unsigned-consumer", gate())
+        review = self.api / "docs" / "contracts" / ID / "CTR-01-review.md"
+        head, body = review.read_text().split("```json\n", 1)
+        m = json.loads(body.split("\n```", 1)[0])
+        m["consumers"] = [{"repo": "tst-web", "verdict": "unread", "evidence": None, "note": "no access"}]
+        review.write_text(head + "```json\n" + json.dumps(m) + "\n```\n")
+        self.assertNotIn("unasked-consumer", self.codes(contract_review_lint.lint(review)))
+        log.write_text("")
+        self.assertIn("unasked-consumer", self.codes(contract_review_lint.lint(review)))
+
     def test_a_consumers_fit_is_read_back(self):
         review = self.api / "docs" / "contracts" / ID / "CTR-01-review.md"
         review.write_text(review.read_text().replace('"line": 1,', '"line": 2,', 1))
@@ -143,7 +183,8 @@ class Lane(unittest.TestCase):
     def test_a_contracts_owner_decisions_wait_in_its_own_packet(self):
         d = self.api / "docs" / "contracts" / ID
         entry = ENTRY.replace("solution-design", "contract-scope")
-        (d / "CTR-01-questions.md").write_text(entry.format(answer="A — the existing store", by="acting"))
+        (d / "CTR-01-questions.md").write_text(entry.format(answer="A — the existing store", by="acting")
+                                               + FIT.format(fit="A — fits", by="owner"))
         (d / "CTR-02-decisions.md").write_text("unrelated contract")  # another contract's packet never counts
         review = d / "CTR-01-review.md"
         self.assertIn("owner-decisions-unpacked", self.codes(contract_review_lint.lint(review)))

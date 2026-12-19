@@ -42,10 +42,10 @@
 | Key | Rule |
 |---|---|
 | `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
-| `judge` | `{mode: new-chat | sub-agent, brief, at?}` (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
+| `judge` | `{mode, brief, at?}`: mode `new-chat` or `sub-agent` (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `rows[]` | I1–I5 each with `verdict` (`PASS` / `FAIL` / `ACCEPTED`) and a `quote`; an `ACCEPTED` row names `question` (its owner's, answered in person) and `reason`, and is copied into the signed paper's `callouts` |
-| `consumers[]` | every consumer the contract names: `fits` / `misfits` with the line of its code or spec that shows it (`evidence`, read back with git: `prayog-skills/references/code-access.md`), or `unread` (with a callout) when its code could not be read |
+| `consumers[]` | every consumer the contract names: `fits` / `misfits` with the line of its code or spec that shows it (`evidence`, read back with git: `prayog-skills/references/code-access.md`), or `unread` when its code could not be read — then its team's fit question (kind `contract-fit`, `asked-to` the repo) is in the contract's log (`unasked-consumer`) |
 | I3 | rests on running the examples: the check runs the contract's `stub_run.command` itself; the review reports no count |
 | `recommend.action` | derived: any FAIL (an `ACCEPTED` row is not one) → `findings`, else `pass` |
 | `handoff.forge` | on `pass`: the pull request's title, body, paths and first comment; its branches are the contract's (`prayog check` prints them) |

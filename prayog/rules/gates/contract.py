@@ -15,6 +15,7 @@ Refuses:
   unanswered-blocking-question   a blocking question is open in the contract's questions log
   owner-decisions-unresolved     the contract's decision packet (docs/contracts/{id}/{contract}-decisions.md) is
                         not resolved, or an owner decision answered for the owner has no owner's answer in it
+  unsigned-consumer     a consumer team has not answered its fit question (contract-fit) fits, in person
   solution-unchecked    no meta clone beside the repo to read the solution and ledger from
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
 """
@@ -75,4 +76,13 @@ def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = No
         for log in pm.gate_question_logs("contract", item, cid):
             refuse += pm.open_blocking(repo / log, repo)
         refuse += pm.owner_unresolved(item, repo, "contract", cid)
+        fits = pm.consumer_fits(repo / "docs" / "contracts" / item / f"{cid}-questions.md")
+        for c in sorted(str(r).split("/")[-1] for r in m.get("consumers") or []):
+            f = fits.get(c)
+            if not f or not f["answered"] or f["by"] != "owner" or not f["fits"]:
+                why = ("has no fit question (kind contract-fit, asked-to: " + c + ")" if not f else
+                       f"{f['id']} is not answered by its team in person" if not f["answered"] or f["by"] != "owner"
+                       else f"answered {f['id']}: misfits")
+                refuse.append(f"unsigned-consumer: {cid} v{v}: {c} {why} — the consumer team signs off that this "
+                              f"version serves its real use")
     return refuse

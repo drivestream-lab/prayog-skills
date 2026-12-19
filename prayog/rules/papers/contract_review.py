@@ -15,6 +15,7 @@ Manifest: {item, contract, version, round, rows: [{id: I1..I5, verdict: PASS | F
            forge?}}
 
 Findings:
+  unasked-consumer    an unread consumer without its fit question (contract-fit) in the contract's log
   unowned-question    (as write-contract) a question in the contract's log that does not name its owner
   borrowed-answer     a declared read outside the read scope (another item's papers, the harness, transcripts)
   leaked-brief        no judge {mode: new-chat | sub-agent}, or a sub-agent brief carrying more than the fixed one
@@ -64,6 +65,9 @@ def lint(path: Path) -> list[str]:
             errs.append(f"unchecked-consumer: {repo} is {c['verdict']} with no evidence from its code or spec")
         elif c["verdict"] != "unread":
             errs += pm.citation_problems(path.resolve().parents[4], [c["evidence"]], repo)
+        elif repo not in pm.consumer_fits(path.parent / f"{m.get('contract')}-questions.md"):
+            errs.append(f"unasked-consumer: {repo} could not be read; its fit is an open question to its team "
+                        f"(kind contract-fit, asked-to: {repo}) that the provider's owner brings back")
     repo, item, cid = path.resolve().parents[3], str(m.get("item")), str(m.get("contract"))
     errs += stub_run(repo, cm)
     errs += pm.unowned_questions(repo / "docs" / "contracts" / item / f"{cid}-questions.md", "contract")

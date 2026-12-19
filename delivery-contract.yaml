@@ -414,8 +414,14 @@ decision_kinds:
   # contract reaches users (rollout), are always its owner's decision
   breaking-change:     { lane: solution, owner: tech-lead, ask: always }
   rollout:             { lane: solution, owner: tech-lead, ask: always }
+  # which design goes on: the solution or its rival, after the judge scored both
+  solution-choice:     { lane: solution, owner: tech-lead, ask: always }
   solution-escalation: { lane: solution, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   contract-scope:      { lane: contract, owner: tech-lead, ask: on-fail }
+  # a consumer team's sign-off on a contract version: does it serve that team's real use (fits / misfits)?
+  # Asked of the consumer team's owner (meta `asked-to`: the consumer repo); the provider's owner brings the
+  # answer back, in person (answered-by: owner). The contract gate refuses until every consumer has answered fits.
+  contract-fit:        { lane: contract, owner: tech-lead, ask: always }
   contract-escalation: { lane: contract, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   plan-order:          { lane: plan, owner: tech-lead, ask: always, mention: release-decider }
   plan-escalation:     { lane: plan, owner: tech-lead, ask: always, escalation: true, mention: release-decider }
@@ -781,7 +787,7 @@ gates:
 #   none                     the kind builds no code
 # `done_at`: the step at which the item ticket is done.
   # rc.9 lanes. The contract gate is one per contract, in its provider repo, signed by its
-  # decider like every gate; consumers take part through the contract review.
+  # decider like every gate; each consumer team signs off through its fit question (contract-fit).
   solution:
     class: design
     decider: design-decider
@@ -1281,6 +1287,13 @@ artifacts:
   solution-review:
     role: meta
     path: docs/solution/{id}-review.md
+    lifecycle: walk-time
+    drop-at: solution
+  # the rival design: another way to meet the PRD, written in a fresh context from the PRD and the impact map
+  # only (/write-solution --rival), judged beside the solution; its owner chooses (solution-choice)
+  solution-rival:
+    role: meta
+    path: docs/solution/{id}-rival.md
     lifecycle: walk-time
     drop-at: solution
   # the solution lane's decision packet (decision_packet), written by review-solution
@@ -2208,7 +2221,7 @@ steps:
     forge:
       commit_workspace: required
     consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: ledger, mandatory: false}]   # upstream inputs (references/sources.md)
-    produces: [solution, solution-questions]
+    produces: [solution, solution-rival, solution-questions]
     outcomes:
       pass: review-solution
       needs-input: write-solution
@@ -2220,7 +2233,7 @@ steps:
     lane: solution
     profile: meta-pm
     dispatch: manual
-    consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: solution, mandatory: true}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: solution, mandatory: true}, {artifact: solution-rival, mandatory: true}]   # upstream inputs (references/sources.md)
     produces: [solution-review, solution-decisions]
     forge:
       commit_workspace: optional

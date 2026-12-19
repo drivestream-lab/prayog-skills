@@ -46,6 +46,19 @@ ROLLOUT = """## Q9 — How does CTR-01 reach its consumers · round 1, 1 of 1
 - round: 1
 - applies-to: 1
 """
+CHOICE = """
+## Q10 — The solution or its rival · round 1, 1 of 1
+
+- question: Which design goes on, the solution or the flagged rival?
+- raiser: tech-lead
+- blocks: true
+- kind: solution-choice
+- answer: A — the solution
+- answered-by: owner
+- round: 1
+- applies-to: 1
+"""
+ROLLOUT += CHOICE
 PACKET = """# Decisions — INIT-TST-001
 
 - status: {status}
@@ -137,12 +150,21 @@ class Lane(unittest.TestCase):
         log = d / f"{ID}-questions.md"
         if not log.is_file():
             log.write_text(ROLLOUT)
+        rival = [dict(c, rollout="flag") for c in self.contracts]
+        (d / f"{ID}-rival.md").write_text(doc("write-solution", "author", {
+            "item": ID, "author": {"mode": "new-chat"}, "differs": "ships dark behind a flag", "code_access": ["workspace"],
+            "read": [f"docs/prd/{ID}.md", f"docs/impact/{ID}.md"], "contracts": rival, "decisions": [],
+            "order": ["tst-api", "tst-web"], "spikes": []}, body))
 
     def write_review(self, outs=None, action="pass", fail=(), loop=None):
         rows = [{"id": f"D{i}", "verdict": "FAIL" if f"D{i}" in fail else "PASS", "quote": "x"} for i in range(1, 9)]
         (self.meta / "docs" / "solution" / f"{ID}-review.md").write_text(doc("review-solution", "judge", {
             "item": ID, "round": 1, "code_access": ["workspace"], "read": [], **(loop or {}), "rows": rows,
-            "sources": [{"artifact": "solution", "path": f"docs/solution/{ID}.md"}], "judge": {"mode": "new-chat"},
+            "sources": [{"artifact": "solution", "path": f"docs/solution/{ID}.md"},
+                        {"artifact": "solution-rival", "path": f"docs/solution/{ID}-rival.md"}],
+            "judge": {"mode": "new-chat"},
+            "rival": {"rows": [{"id": f"D{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 9)], "q": "Q10",
+                      "chosen": "solution", "kept": []},
             "outs": outs if outs is not None else [{"repo": "tst-billing", "verdict": "agree", "note": "invoices",
                                                     "searched": ["item.bought", "tst-items-api"]}],
             "recommend": {"action": action, "reasons": [{"id": "1", "text": "x", "rows": ["D1"]}]},
@@ -181,7 +203,7 @@ class Lane(unittest.TestCase):
 
     def test_an_owner_decision_answered_for_the_owner_waits_in_the_packet(self):
         d = self.meta / "docs" / "solution"
-        (d / f"{ID}-questions.md").write_text(ENTRY.format(answer="A — the existing store", by="acting"))
+        (d / f"{ID}-questions.md").write_text(ENTRY.format(answer="A — the existing store", by="acting") + CHOICE)
         review = d / f"{ID}-review.md"
         self.assertIn("owner-decisions-unpacked", self.codes(solution_review_lint.lint(review)))
         gate = solution_gate.gate(ID, "initiative", self.meta, "solution")
@@ -335,6 +357,8 @@ class Lane(unittest.TestCase):
             {"mode": "sub-agent", "brief": brief + " The author chose an event for SLD-01."})))
         self.assertIn("leaked-brief", lint())
         for read, ok in (("../tst-api/src/items.py", True), ("docs/prd/" + ID + ".md", True),
+                         (f"docs/solution/{ID}-rival.md", True), (f"docs/solution/{ID}-questions.md", True),
+                         ("docs/solution/INIT-TST-009-rival.md", False),
                          ("../tst-api/docs/spec/INIT-TST-009/spec.md", False), ("docs/solution/INIT-TST-009.md", False),
                          (".claude/projects/x.jsonl", False), ("../tst-api/prayog-skills/tests/x.py", False)):
             rev.write_text(text.replace('"read": []', '"read": ' + json.dumps([read])))
@@ -370,6 +394,61 @@ class Lane(unittest.TestCase):
         self.assertIn("carried-unsettled", self.codes(impact_lint.lint(impact)))
         impact.write_text(impact.read_text().replace("# map-impact", "# map-impact\n\nASM-03 holds: tst-api emits it."))
         self.assertNotIn("carried-unsettled", self.codes(impact_lint.lint(impact)))
+
+    def test_a_repo_beyond_the_prds_scope_is_the_pms_call(self):
+        """#246 D9: bring in (called out for the gate) or cut / later (the PRD is rejected: re-triage)."""
+        from prayog.rules.papers import impact as impact_lint
+        prd = self.meta / "docs" / "prd" / f"{ID}.md"
+        prd.parent.mkdir(parents=True, exist_ok=True)
+        prd.write_text("# PRD\n\n## manifest\n\n```json\n" + json.dumps({"scope": {"repos": ["tst-api"]}}) + "\n```\n")
+        impact = self.meta / "docs" / "impact" / f"{ID}.md"
+        lint = lambda: self.codes(impact_lint.lint(impact))
+        self.assertIn("beyond-scope", lint())
+        (self.meta / "docs" / "impact" / f"{ID}-questions.md").write_text(
+            "## Q1 — tst-web is beyond scope · round 1, 1 of 1\n\n- question: Bring tst-web in?\n- raiser: tech-lead\n"
+            "- kind: scope-change\n- blocks: true\n- answer: A — bring in\n- answered-by: owner\n")
+
+        def write(choice, outcome="pass", called=False):
+            text = impact.read_text()
+            head, body = text.split("```json\n", 1)
+            m = json.loads(body.split("\n```", 1)[0])
+            m["beyond_scope"] = [{"repo": "tst-web", "q": "Q1", "choice": choice, "cost": {"repos": 1, "waves": 1}}]
+            m["callouts"] = [{"source": "prd", "what": "tst-web is brought in beyond the budget",
+                              "effect": "one more repo"}] if called else []
+            m["handoff"] = {"stage": "map-impact", "outcome": outcome}
+            impact.write_text(head + "```json\n" + json.dumps(m) + "\n```\n")
+        write("bring-in")
+        self.assertIn("beyond-scope", lint())          # not called out
+        write("bring-in", called=True)
+        self.assertNotIn("beyond-scope", lint())
+        write("cut")
+        self.assertIn("beyond-scope", lint())          # a cut changes the signed PRD: the lane stops
+        write("cut", outcome="failed")
+        self.assertNotIn("beyond-scope", lint())
+
+    def test_a_rival_design_is_written_fresh_judged_and_chosen(self):
+        """#246 D13: a fresh-context rival that differs, scored beside the solution; the owner chooses."""
+        d = self.meta / "docs" / "solution"
+        rival, review = d / f"{ID}-rival.md", d / f"{ID}-review.md"
+        sol_lint = lambda p: self.codes(solution_lint.lint(p))
+        self.assertEqual(sol_lint(rival), [])
+        text = rival.read_text()
+        rival.write_text(text.replace('"rollout": "flag"', '"rollout": "stub"'))
+        self.assertIn("same-as-solution", sol_lint(rival))
+        rival.write_text(text.replace('"author": {"mode": "new-chat"}', '"author": {"mode": "same-chat"}'))
+        self.assertIn("leaked-brief", sol_lint(rival))
+        rival.write_text(text.replace(f'"docs/impact/{ID}.md"]', f'"docs/impact/{ID}.md", "docs/solution/{ID}.md"]'))
+        self.assertIn("borrowed-answer", sol_lint(rival))
+        rival.unlink()
+        self.assertIn("missing-rival", sol_lint(self.sol()))
+        self.assertIn("missing-rival", self.codes(solution_review_lint.lint(review)))
+        rival.write_text(text)
+        log = d / f"{ID}-questions.md"
+        log.write_text(ROLLOUT.replace(CHOICE, ""))
+        self.assertIn("unchosen-rival", self.codes(solution_review_lint.lint(review)))
+        log.write_text(ROLLOUT.replace("A — the solution", "B — the rival"))
+        review.write_text(review.read_text().replace('"chosen": "solution"', '"chosen": "rival"'))
+        self.assertIn("wrong-next-step", self.codes(solution_review_lint.lint(review)))  # the rival → findings
 
     def test_the_judges_evidence_is_read_back(self):
         """#246 D12: quotes, out challenges and citations are read back, never taken on the judge's word."""
