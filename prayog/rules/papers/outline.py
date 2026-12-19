@@ -230,8 +230,8 @@ def lint(path: Path) -> list[str]:
         must_ask("C4", "exposure", f"exposure {e.get('what')!r}")
         answered(e.get("q"), "C4", f"exposure {e.get('what')!r}")
     for f in data_flows:
-        if not isinstance(f, dict) or f.get("to") not in pm.vocab("data_to") or empty(f.get("data")):
-            errs.append(f"bad-manifest: data flow {f!r} needs data and to in {pm.vocab('data_to')}")
+        if not isinstance(f, dict) or empty(f.get("to")) or empty(f.get("data")):
+            errs.append(f"bad-manifest: data flow {f!r} needs data and to (where it goes, in the team's words)")
             continue
         must_ask("C4", "data-flow", f"data flow {f.get('data')!r} to {f.get('to')}")
         answered(f.get("q"), "C4", f"data flow {f.get('data')!r}")

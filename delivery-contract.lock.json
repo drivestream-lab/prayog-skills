@@ -1310,37 +1310,11 @@
         "read-as",
         "replaced"
       ],
-      "data_to": [
-        "client-storage",
-        "server-store",
-        "log",
-        "url",
-        "message",
-        "third-party",
-        "other-repo"
-      ],
-      "data_basis": [
-        "consent",
-        "contract",
-        "legitimate-interest",
-        "not-personal"
-      ],
       "exposure_audience": [
         "same",
         "internal",
         "external",
         "public"
-      ],
-      "input_handling": [
-        "escaped",
-        "validated",
-        "rejected",
-        "not-rendered"
-      ],
-      "req_evidence": [
-        "unit",
-        "live",
-        "inspection"
       ],
       "negative_paths": [
         "error",
@@ -1480,11 +1454,6 @@
         "modify",
         "delete",
         "inspect"
-      ],
-      "proof_kind": [
-        "unit",
-        "live",
-        "inspection"
       ],
       "case_path": [
         "happy",

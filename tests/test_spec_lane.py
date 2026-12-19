@@ -89,6 +89,29 @@ def apply(root: Path, edit: dict) -> None:
 
 
 class SpecLaneTest(unittest.TestCase):
+    def test_a_proof_runs_where_the_team_runs_it(self) -> None:
+        """A task's proof is a command, or — for evidence that runs on a rig, a schedule, a store review — where it
+        runs; its kind is the team's words. A proof with neither is refused (no-proof), as is an acceptance test
+        that names no proof."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            shutil.copytree(SPEC, root, dirs_exist_ok=True)
+            spec = root / "fx-api" / "docs" / "spec" / ID / "spec.md"
+            man = root / "fx-api" / "docs" / "spec" / ID / "manifest.yaml"
+            proof = lambda **p: apply(root, {"file": f"fx-api/docs/spec/{ID}/manifest.yaml", "op": "json-set",
+                                             "path": ["work", 0, "tasks", 0, "exit", "proof"], "value": p})
+            codes = lambda: [e.split(":")[0] for e in spec_lint.lint(spec)]
+            proof(kind="HIL run on the bench", where="the nightly rig run, in before the integrate gate",
+                  expected="every frame decoded")
+            self.assertNotIn("no-proof", codes())
+            proof(kind="HIL run on the bench", expected="every frame decoded")
+            self.assertIn("no-proof", codes())
+            text = spec.read_text()
+            spec.write_text(text.replace('"proof": "unit"', '"proof": "a statistical evaluation on the holdout set"', 1))
+            self.assertNotIn("bad-manifest", codes())
+            spec.write_text(text.replace('"proof": "unit"', '"proof": ""', 1))
+            self.assertIn("bad-manifest", codes())
+
     def test_next_block_follows_the_workflow(self) -> None:
         from prayog import manifest as pm
         review = pm.next_step("review-spec", "pass", ID, others=["fx-web"], notes=["S8 should-fix"])

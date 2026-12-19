@@ -14,7 +14,7 @@ from **this** PRD, this grounding and this repo.
 | `interfaces` | One entry per contract this repo provides or consumes (grounding `contracts`): operation, request and response shape, errors, versioning; existing interfaces it changes |
 | `data` | Entities, fields, ownership and lifetime this initiative adds or changes; migrations; what is kept and for how long (from the PRD's data flows) |
 | `decisions` | Every engineering decision (`SDC-nn`) with its kind, disposition and rationale; ADR links for `adr-required`; risk, default and trigger for `deferred-with-default` |
-| `acceptance-tests` | `ACT-nn`: one or more per in-scope REQ — given / when / then, and the proof kind (`unit`, `live`, `inspection`) |
+| `acceptance-tests` | `ACT-nn`: one or more per in-scope REQ — given / when / then, and its proof: how it is shown to hold, in the team's words |
 | `waves` | The waves and their tasks in prose: why this order, what each wave proves |
 | `manifest` | One fenced `json` block (below) |
 
@@ -47,7 +47,7 @@ from **this** PRD, this grounding and this repo.
 |---|---|
 | `round` | 1 on the first draft; bumped by each revision after review findings (`references/escalation.md`) |
 | `grounding` | the grounding report: verdict `in`, outcome `pass` (`ungrounded-prd`) |
-| `behaviour[]`, `acceptance[]` | ids defined in their sections; every in-scope REQ has at least one of each (`untraced-req`); `proof` is a contract `proof_kind` |
+| `behaviour[]`, `acceptance[]` | ids defined in their sections; every in-scope REQ has at least one of each (`untraced-req`); `proof` names how each is shown to hold |
 | `interfaces[]` | one per grounding contract with role `provider` or `consumer` (`missing-interface`) |
 | `decisions[]` | every decision states `decision` — the decision itself, never just a pointer to an ADR (`bad-decision`). `kind` is a spec-lane `decision_kinds` key (a PM kind here is `misrouted`); `disposition` an `adr_disposition`. Every grounding `engineering` item is in some decision's `resolves` (`unresolved-item`). `adr-required` names its ADR file (which passes `prayog lint adr`) and the answered question `q` the tech lead decided (`unasked-owner-decision`); a decision a fact triggers (a `CTR-*` in `refs`, kind `data-model`, or `interface` while the PRD declares untrusted input or personal data) names its answered `q` whatever its disposition (`unasked-disposition`); `deferred-with-default` names `risk`, `default`, `trigger`; `tdd-only` names `rationale` |
 | `traces[]` | one per in-scope REQ: its behaviour, the tasks that implement it, its acceptance tests — all defined (`untraced-req`) |
@@ -87,7 +87,7 @@ Written as **JSON** (JSON is valid YAML), so stdlib tools read it:
 | `files` | `action` is a contract `file_action`; `modify`, `delete` and `inspect` paths exist in this repo or an earlier task creates them (an earlier wave, or listed before it in the same wave); `create` paths do not exist yet (`bad-file-action`) |
 | `context` | what the builder loads, and only that: `spec-sections` exist in `spec.md`, `prd-sections` in the PRD, `code-paths` and `adrs` in this repo, or created by this task or an earlier one (`thin-context`) |
 | `depends_on` | task ids in this or an earlier wave; no cycles (`bad-dependency`) |
-| `exit` | at least one observable criterion; `proof.kind` a `proof_kind`, with `command` and `expected` (`no-proof`). A proof that runs tests names them by path (the task's test file or folder) rather than a name filter: at build time `prayog lint task` refuses a proof whose paths, `-k` or `-t` leave out a case test (`proof-misses-case`) |
+| `exit` | at least one observable criterion; `proof`: its `kind` and `expected` in the team's words, and a `command` to run it or, for evidence that runs elsewhere or later (a rig, a schedule, a store review), `where` it runs and by which gate its result is in (`no-proof`) |
 
 No ticket state on the manifest; state lives on tickets. After the spec gate
 the work-manifest is protected: changing it reopens the spec.

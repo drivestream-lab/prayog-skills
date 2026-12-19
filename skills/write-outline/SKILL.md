@@ -169,7 +169,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
     {"what": "<what someone sees or receives>", "who": "<who did not enter it>", "q": "Q4"}
   ],
   "data_flows": [
-    {"data": "<what>", "to": "server-store", "who_can_see": "<who>", "q": "Q4"}
+    {"data": "<what>", "to": "<where it goes>", "who_can_see": "<who>", "q": "Q4"}
   ],
   "problem": {"frequency": "<how often>", "cost": "<what each costs, to whom>", "source": "<where the numbers come from>",
               "evidence": "observed", "workaround": "<what people do today>", "settled_by": "brief"},
@@ -228,7 +228,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q` |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `q` |
 | `exposures[]` | anything the shape lets someone see or send that they did not enter; each names its `q`. `[]` when none |
-| `data_flows[]` | data the shape keeps or sends beyond the request; `to` is `client-storage` / `server-store` / `log` / `url` / `message` / `third-party` / `other-repo`; each names its `q` (C4). `[]` when none |
+| `data_flows[]` | data the shape keeps or sends beyond the request; `to` is where it goes, in the team's words; each names its `q` (C4). `[]` when none |
 | `thresholds[].for` | `success` (C7) / `kill` (C6); each names its `q` |
 | `challenge.C*.verdict` | `settled` / `asked` / `parked`; `asked` names its `q` |
 | `questions[].checks` | the C-checks this question settles |

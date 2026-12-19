@@ -482,13 +482,9 @@ manifest:
     # where data goes beyond the request: kept on the user's client, kept in a
     # store we run, written to a log, put in a URL, sent as a message to a
     # person, sent to a third party, or handed to another repo of ours
-    data_to: [client-storage, server-store, log, url, message, third-party, other-repo]
-    data_basis: [consent, contract, legitimate-interest, not-personal]
     # who an exposure shows or sends to, against who entered it: the same person,
     # people inside the organisation, a named outside party, or anyone
     exposure_audience: [same, internal, external, public]
-    input_handling: [escaped, validated, rejected, not-rendered]
-    req_evidence: [unit, live, inspection]
     negative_paths: [error, empty, unavailable, waiting, repeat, unauthorized, partial]
     nfr_areas: [security, reliability, performance, observability, privacy, migration, rollback, operations]
     nfr_area_value: [specified, n/a]
@@ -536,7 +532,6 @@ manifest:
     # the architectural concern an ADR records; one ADR per concern per initiative
     adr_concern: [security-model, process-topology, data-authority, integration-pattern, cross-cutting-convention]
     file_action: [create, modify, delete, inspect]
-    proof_kind: [unit, live, inspection]
     case_path: [happy, negative]
     review_action: [pass, findings, stop]
     judge_mode: [new-chat, sub-agent]

@@ -433,7 +433,7 @@ counts, handover, comparison, recommendation with numbered reasons),
       {"what": "the exposure as the candidate names it", "holds": true, "prose_id": "PDC-03", "quote": "…"}
     ],
     "data_checks": [
-      {"data": "<as the candidate names it>", "to": "server-store", "holds": true, "prose_id": "PDC-04", "quote": "…"}
+      {"data": "<as the candidate names it>", "to": "<where it goes>", "holds": true, "prose_id": "PDC-04", "quote": "…"}
     ],
     "input_checks": [
       {"input": "<as the candidate names it>", "holds": true, "prose_id": "REQ-02", "quote": "…"}

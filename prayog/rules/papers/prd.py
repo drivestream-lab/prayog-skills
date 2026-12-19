@@ -175,6 +175,11 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             return False
         return True
 
+    def check_stated(value, what: str, means: str) -> None:
+        """A domain answer in the team's own words: stated, never picked from a list prayog owns."""
+        if pm.blank(value) or not isinstance(value, str):
+            bad(f"{what} is empty: {means}, in the team's own words")
+
     _, own = pm.initiative_of(path)
     if not pm.item_id_ok(own):
         errs.append(f"bad-item-id: {own!r} does not match the contract's item_id pattern")
@@ -232,7 +237,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     for r in reqs:
         if isinstance(r, dict):
             ref(r.get("cap"), f"{r.get('id')}.cap")
-            check_vocab(r.get("evidence"), "req_evidence", f"{r.get('id')}.evidence")
+            check_stated(r.get("evidence"), f"{r.get('id')}.evidence", "how it will be shown to hold")
             for j in r.get("journeys") or []:
                 ref(j, f"{r.get('id')}.journeys")
 
@@ -582,8 +587,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         what = f.get("data")
         if pm.blank(what) or pm.blank(f.get("who_can_see")) or pm.blank(f.get("retention")):
             bad(f"data_flows {what!r} needs data, who_can_see, retention")
-        check_vocab(f.get("to"), "data_to", f"data_flows {what!r} to")
-        check_vocab(f.get("basis"), "data_basis", f"data_flows {what!r} basis")
+        check_stated(f.get("to"), f"data_flows {what!r} to", "where the data goes")
+        check_stated(f.get("basis"), f"data_flows {what!r} basis", "the basis for holding it, or not-personal")
         owned_item(f, "data_flows", f"data flow {what!r} to {f.get('to')}", "data-flow-undecided")
     for u in get(m, "untrusted_input", list):
         if not isinstance(u, dict):
@@ -591,7 +596,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             continue
         if pm.blank(u.get("input")) or pm.blank(u.get("used_where")):
             bad(f"untrusted_input {u.get('input')!r} needs input and used_where")
-        check_vocab(u.get("handling"), "input_handling", f"untrusted_input {u.get('input')!r} handling")
+        check_stated(u.get("handling"), f"untrusted_input {u.get('input')!r} handling", "how it is made safe")
         if not waits(u, f"untrusted_input {u.get('input')!r}", None) and u.get("decision") not in declared["decisions"]:
             errs.append(f"input-undecided: {u.get('input')!r} has no decision")
     for a in get(m, "adjacent", list):
@@ -603,7 +608,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             errs.append(f"exposure-undecided: {e!r} has no decision")
             continue
         check_vocab(e.get("audience"), "exposure_audience", f"exposures {e.get('what')!r} audience")
-        check_vocab(e.get("basis"), "data_basis", f"exposures {e.get('what')!r} basis")
+        check_stated(e.get("basis"), f"exposures {e.get('what')!r} basis", "the basis for showing it, or not-personal")
         owned_item(e, "exposures", f"exposure {e.get('what')!r}", "exposure-undecided")
 
     ch = get(m, "challenge", dict)

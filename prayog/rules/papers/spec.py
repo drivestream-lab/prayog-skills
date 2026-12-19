@@ -176,9 +176,10 @@ def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_sec
                 errs.append(f"bad-dependency: {tid} (wave {wave_of[tid]}) depends on later {d}")
         ex = t.get("exit") or {}
         proof = ex.get("proof") or {}
-        if not [c for c in ex.get("criteria") or [] if not pm.blank(c)] or proof.get("kind") not in pm.vocab(
-                "proof_kind") or pm.blank(proof.get("command")) or pm.blank(proof.get("expected")):
-            errs.append(f"no-proof: {tid} needs exit criteria and proof {{kind, command, expected}}")
+        if not [c for c in ex.get("criteria") or [] if not pm.blank(c)] or pm.blank(proof.get("kind")) \
+                or pm.blank(proof.get("expected")) or (pm.blank(proof.get("command")) and pm.blank(proof.get("where"))):
+            errs.append(f"no-proof: {tid} needs exit criteria and proof {{kind, expected, and command or where}}: "
+                        f"what shows it holds and where it runs, in the team's own words")
     # cycles
     state: dict[str, int] = {}
 
@@ -248,8 +249,9 @@ def lint(path: Path) -> list[str]:
     errs += pm.bad_ids("SDC", [d.get("id") for d in m.get("decisions") or [] if isinstance(d, dict)])
     acceptance = {a.get("id"): a for a in m.get("acceptance") or [] if isinstance(a, dict)}
     for aid, a in acceptance.items():
-        if a.get("proof") not in pm.vocab("proof_kind"):
-            errs.append(f"bad-manifest: acceptance {aid} proof {a.get('proof')!r} not in {pm.vocab('proof_kind')}")
+        if pm.blank(a.get("proof")) or not isinstance(a.get("proof"), str):
+            errs.append(f"bad-manifest: acceptance {aid} names its proof: how it is shown to hold, in the team's "
+                        f"own words")
     for bid in behaviour:
         if bid not in secs.get("behaviour", ""):
             errs.append(f"untraced-req: behaviour {bid} is not in the behaviour section")
