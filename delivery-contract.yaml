@@ -11,7 +11,7 @@ workflow: workflow.yaml
 # refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
 # interface (the rendered manifest), under the same rule; a programme cannot
 # mix repos whose pins differ in it.
-lock_schema: 5
+lock_schema: 6
 manifest_schema: 1
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
@@ -1749,6 +1749,7 @@ steps:
     lane: ops
     profile: meta-pm
     dispatch: manual
+    produces: [intake-local]
     forge:
       commit_workspace: required
       sync_board: required
@@ -1904,7 +1905,7 @@ steps:
     dispatch: orchestrated
     forge:
       commit_workspace: required
-    produces: [spec, work-manifest, spec-questions, adr]
+    produces: [spec, work-manifest, spec-questions, adr, migration-plan]   # migration-plan: data-migration's
     outcomes:
       pass: write-tests
       failed: stop

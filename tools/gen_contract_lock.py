@@ -31,22 +31,8 @@ def build() -> dict:
         if node.get("type") == "skill":
             skills.setdefault(name, {"lane": node.get("lane"), "outcomes": {}})
             skills[name]["outcomes"] = dict(node.get("outcomes") or {})
-
-    def steps(graph):
-        for b in graph or []:
-            yield b
-            for key in ("graph", "body", "steps", "branches"):
-                inner = b.get(key)
-                if isinstance(inner, list):
-                    yield from steps(inner)
-                elif isinstance(inner, dict):
-                    for v in inner.values():
-                        yield from steps(v if isinstance(v, list) else [v])
-    for kind in (workflow.get("kinds") or {}).values():
-        for b in steps((kind or {}).get("graph")):
-            if isinstance(b, dict) and b.get("skill") in skills and b.get("produces"):
-                have = skills[b["skill"]].setdefault("produces", [])
-                have += [x for x in b["produces"] if x not in have]
+            if node.get("produces"):   # declared once, on the contract step (never in workflow.yaml)
+                skills[name]["produces"] = list(node["produces"])
     return {
         "contract": f"{contract['id']}/v{contract['version']}",
         "lock_schema": contract["lock_schema"],

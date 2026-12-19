@@ -28,12 +28,10 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
-        produces: [intake-local]
         next: write-outline
       - block: step
         skill: write-outline
         role: product-manager
-        produces: [outline]
         next: outline
       - block: gate
         id: outline
@@ -41,13 +39,11 @@ kinds:
       - block: step
         skill: write-prd
         role: product-manager
-        produces: [prd-candidate, prd]
         next: run-readiness
       - block: review
         skill: run-readiness
         role: product-manager
         answers: product-manager
-        produces: [readiness-report, question-log, decision-packet]
         next: prd
       - block: gate
         id: prd
@@ -64,7 +60,6 @@ kinds:
               - block: step
                 skill: design-ux
                 role: product-manager
-                produces: [ux]
                 next: review-ux
               - block: review
                 skill: review-ux
@@ -78,17 +73,14 @@ kinds:
               - block: review
                 skill: map-impact
                 role: tech-lead
-                produces: [impact, impact-questions]
                 next: write-solution
               - block: step
                 skill: write-solution
                 role: tech-lead
-                produces: [solution, solution-questions]
                 next: review-solution
               - block: review
                 skill: review-solution
                 role: tech-lead
-                produces: [solution-review, solution-decisions]
                 next: solution
               - block: gate
                 id: solution
@@ -104,12 +96,10 @@ kinds:
           - block: step
             skill: write-contract
             role: tech-lead
-            produces: [contract, contract-questions]
             next: review-contract
           - block: review
             skill: review-contract
             role: tech-lead
-            produces: [contract-review, contract-decisions]
             next: contract
           - block: gate
             id: contract
@@ -125,17 +115,14 @@ kinds:
           - block: review
             skill: ground-prd
             role: tech-lead
-            produces: [grounding-report, grounding-questions, grounding-prd]
             next: write-spec
           - block: step
             skill: write-spec
             role: tech-lead
-            produces: [spec, work-manifest, spec-questions, adr]
             next: write-tests
           - block: step
             skill: write-tests
             role: quality-engineer
-            produces: [test-cases]
             next: review-spec
           - block: review
             skill: review-spec
@@ -148,14 +135,12 @@ kinds:
       - block: step
         skill: plan-build
         role: tech-lead
-        produces: [plan, plan-questions]
         covers: per-repo
         when: programme.services_gt_1
         next: review-plan
       - block: review
         skill: review-plan
         role: tech-lead
-        produces: [plan-review]
         when: programme.services_gt_1
         next: plan
       - block: gate
@@ -181,24 +166,20 @@ kinds:
                   - block: step
                     skill: build-task
                     role: software-engineer
-                    produces: [code-change, tests, task-record]
                     next: review-change
                   - block: review
                     skill: review-change
                     role: code-reviewer
-                    produces: [change-review]
                     next: task
                   - block: gate
                     id: task
               - block: step
                 skill: close-wave
                 role: tech-lead
-                produces: [closeout]
                 next: review-wave
               - block: review
                 skill: review-wave
                 role: tech-lead
-                produces: [wave-review]
                 next: wave
               - block: gate
                 id: wave
@@ -218,22 +199,18 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
-        produces: [intake-local]
         next: ground-prd
       - block: review
         skill: ground-prd
         role: tech-lead
-        produces: [grounding-report, grounding-questions, grounding-intake]
         next: write-spec
       - block: step
         skill: write-spec
         role: tech-lead
-        produces: [spec, work-manifest, spec-questions, adr]
         next: write-tests
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [test-cases]
         next: review-spec
       - block: review
         skill: review-spec
@@ -256,24 +233,20 @@ kinds:
               - block: step
                 skill: build-task
                 role: software-engineer
-                produces: [code-change, tests, task-record]
                 next: review-change
               - block: review
                 skill: review-change
                 role: code-reviewer
-                produces: [change-review]
                 next: task
               - block: gate
                 id: task
           - block: step
             skill: close-wave
             role: tech-lead
-            produces: [closeout]
             next: review-wave
           - block: review
             skill: review-wave
             role: tech-lead
-            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -288,22 +261,18 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
-        produces: [intake-local]
         next: ground-prd
       - block: review
         skill: ground-prd
         role: tech-lead
-        produces: [grounding-report, grounding-questions, grounding-intake]
         next: write-spec
       - block: step
         skill: write-spec
         role: tech-lead
-        produces: [spec, work-manifest, spec-questions, adr]
         next: write-tests
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [test-cases]
         next: review-spec
       - block: review
         skill: review-spec
@@ -326,24 +295,20 @@ kinds:
               - block: step
                 skill: build-task
                 role: software-engineer
-                produces: [code-change, tests, task-record]
                 next: review-change
               - block: review
                 skill: review-change
                 role: code-reviewer
-                produces: [change-review]
                 next: task
               - block: gate
                 id: task
           - block: step
             skill: close-wave
             role: tech-lead
-            produces: [closeout]
             next: review-wave
           - block: review
             skill: review-wave
             role: tech-lead
-            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -358,7 +323,6 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
-        produces: [intake-local]
         next: wave-loop
       - block: loop
         id: wave-loop
@@ -373,24 +337,20 @@ kinds:
               - block: step
                 skill: build-task
                 role: software-engineer
-                produces: [code-change, tests, task-record]
                 next: review-change
               - block: review
                 skill: review-change
                 role: code-reviewer
-                produces: [change-review]
                 next: task
               - block: gate
                 id: task
           - block: step
             skill: close-wave
             role: tech-lead
-            produces: [closeout]
             next: review-wave
           - block: review
             skill: review-wave
             role: tech-lead
-            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -414,7 +374,6 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
-        produces: [intake-local]
         next: spike-record
       - block: gate
         id: spike-record
@@ -427,12 +386,10 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
-        produces: [intake-local]
         next: write-tests
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [test-cases]
         next: wave-loop
       - block: loop
         id: wave-loop
@@ -447,24 +404,20 @@ kinds:
               - block: step
                 skill: build-task
                 role: software-engineer
-                produces: [code-change, tests, task-record]
                 next: review-change
               - block: review
                 skill: review-change
                 role: code-reviewer
-                produces: [change-review]
                 next: task
               - block: gate
                 id: task
           - block: step
             skill: close-wave
             role: tech-lead
-            produces: [closeout]
             next: review-wave
           - block: review
             skill: review-wave
             role: tech-lead
-            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -479,7 +432,6 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
-        produces: [intake-local]
         next: rollout
       - block: gate
         id: rollout
@@ -492,22 +444,18 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
-        produces: [intake-local]
         next: ground-prd
       - block: review
         skill: ground-prd
         role: tech-lead
-        produces: [grounding-report, grounding-questions, grounding-intake]
         next: write-spec
       - block: step
         skill: write-spec
         role: tech-lead
-        produces: [spec, work-manifest, migration-plan]
         next: write-tests
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [test-cases]
         next: review-spec
       - block: review
         skill: review-spec
@@ -530,24 +478,20 @@ kinds:
               - block: step
                 skill: build-task
                 role: software-engineer
-                produces: [code-change, tests, task-record]
                 next: review-change
               - block: review
                 skill: review-change
                 role: code-reviewer
-                produces: [change-review]
                 next: task
               - block: gate
                 id: task
           - block: step
             skill: close-wave
             role: tech-lead
-            produces: [closeout]
             next: review-wave
           - block: review
             skill: review-wave
             role: tech-lead
-            produces: [wave-review]
             next: wave
           - block: gate
             id: wave
@@ -562,22 +506,18 @@ kinds:
       - block: review
         skill: triage-item
         role: product-manager
-        produces: [intake-local]
         next: ground-prd
       - block: review
         skill: ground-prd
         role: tech-lead
-        produces: [grounding-report, grounding-questions, grounding-intake]
         next: write-spec
       - block: step
         skill: write-spec
         role: tech-lead
-        produces: [spec, work-manifest, spec-questions, adr]
         next: write-tests
       - block: step
         skill: write-tests
         role: quality-engineer
-        produces: [test-cases]
         next: review-spec
       - block: review
         skill: review-spec
@@ -600,24 +540,20 @@ kinds:
               - block: step
                 skill: build-task
                 role: software-engineer
-                produces: [code-change, tests, task-record]
                 next: review-change
               - block: review
                 skill: review-change
                 role: code-reviewer
-                produces: [change-review]
                 next: task
               - block: gate
                 id: task
           - block: step
             skill: close-wave
             role: tech-lead
-            produces: [closeout]
             next: review-wave
           - block: review
             skill: review-wave
             role: tech-lead
-            produces: [wave-review]
             next: wave
           - block: gate
             id: wave

@@ -1,6 +1,6 @@
 {
   "contract": "sdd-delivery/v3",
-  "lock_schema": 5,
+  "lock_schema": 6,
   "manifest_schema": 1,
   "bindings": {
     "github": {
@@ -1751,7 +1751,10 @@
         "pass": "spec-pr-action",
         "findings": "write-spec",
         "failed": "stop"
-      }
+      },
+      "produces": [
+        "spec-review"
+      ]
     },
     "review-ux": {
       "lane": "ux",
@@ -1759,7 +1762,10 @@
         "pass": "ux-pr-action",
         "findings": "design-ux",
         "failed": "stop"
-      }
+      },
+      "produces": [
+        "ux-review"
+      ]
     },
     "review-wave": {
       "lane": "integrate",
@@ -1796,7 +1802,10 @@
       "outcomes": {
         "pass": "check-stale",
         "failed": "stop"
-      }
+      },
+      "produces": [
+        "decision"
+      ]
     },
     "sync-board": {
       "lane": "forge",
@@ -2338,6 +2347,9 @@
         "pass": "stop",
         "failed": "stop"
       },
+      "produces": [
+        "intake-local"
+      ],
       "forge": {
         "commit_workspace": "required",
         "sync_board": "required"
@@ -2579,7 +2591,8 @@
         "spec",
         "work-manifest",
         "spec-questions",
-        "adr"
+        "adr",
+        "migration-plan"
       ],
       "consumes": [
         {
@@ -4687,18 +4700,12 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "produces": [
-          "intake-local"
-        ],
         "next": "write-outline"
       },
       {
         "block": "step",
         "skill": "write-outline",
         "role": "product-manager",
-        "produces": [
-          "outline"
-        ],
         "next": "outline"
       },
       {
@@ -4710,10 +4717,6 @@
         "block": "step",
         "skill": "write-prd",
         "role": "product-manager",
-        "produces": [
-          "prd-candidate",
-          "prd"
-        ],
         "next": "run-readiness"
       },
       {
@@ -4721,11 +4724,6 @@
         "skill": "run-readiness",
         "role": "product-manager",
         "answers": "product-manager",
-        "produces": [
-          "readiness-report",
-          "question-log",
-          "decision-packet"
-        ],
         "next": "prd"
       },
       {
@@ -4747,9 +4745,6 @@
                 "block": "step",
                 "skill": "design-ux",
                 "role": "product-manager",
-                "produces": [
-                  "ux"
-                ],
                 "next": "review-ux"
               },
               {
@@ -4772,30 +4767,18 @@
                 "block": "review",
                 "skill": "map-impact",
                 "role": "tech-lead",
-                "produces": [
-                  "impact",
-                  "impact-questions"
-                ],
                 "next": "write-solution"
               },
               {
                 "block": "step",
                 "skill": "write-solution",
                 "role": "tech-lead",
-                "produces": [
-                  "solution",
-                  "solution-questions"
-                ],
                 "next": "review-solution"
               },
               {
                 "block": "review",
                 "skill": "review-solution",
                 "role": "tech-lead",
-                "produces": [
-                  "solution-review",
-                  "solution-decisions"
-                ],
                 "next": "solution"
               },
               {
@@ -4819,20 +4802,12 @@
             "block": "step",
             "skill": "write-contract",
             "role": "tech-lead",
-            "produces": [
-              "contract",
-              "contract-questions"
-            ],
             "next": "review-contract"
           },
           {
             "block": "review",
             "skill": "review-contract",
             "role": "tech-lead",
-            "produces": [
-              "contract-review",
-              "contract-decisions"
-            ],
             "next": "contract"
           },
           {
@@ -4860,32 +4835,18 @@
             "block": "review",
             "skill": "ground-prd",
             "role": "tech-lead",
-            "produces": [
-              "grounding-report",
-              "grounding-questions",
-              "grounding-prd"
-            ],
             "next": "write-spec"
           },
           {
             "block": "step",
             "skill": "write-spec",
             "role": "tech-lead",
-            "produces": [
-              "spec",
-              "work-manifest",
-              "spec-questions",
-              "adr"
-            ],
             "next": "write-tests"
           },
           {
             "block": "step",
             "skill": "write-tests",
             "role": "quality-engineer",
-            "produces": [
-              "test-cases"
-            ],
             "next": "review-spec"
           },
           {
@@ -4905,10 +4866,6 @@
         "block": "step",
         "skill": "plan-build",
         "role": "tech-lead",
-        "produces": [
-          "plan",
-          "plan-questions"
-        ],
         "covers": "per-repo",
         "when": "programme.services_gt_1",
         "next": "review-plan"
@@ -4917,9 +4874,6 @@
         "block": "review",
         "skill": "review-plan",
         "role": "tech-lead",
-        "produces": [
-          "plan-review"
-        ],
         "when": "programme.services_gt_1",
         "next": "plan"
       },
@@ -4952,20 +4906,12 @@
                     "block": "step",
                     "skill": "build-task",
                     "role": "software-engineer",
-                    "produces": [
-                      "code-change",
-                      "tests",
-                      "task-record"
-                    ],
                     "next": "review-change"
                   },
                   {
                     "block": "review",
                     "skill": "review-change",
                     "role": "code-reviewer",
-                    "produces": [
-                      "change-review"
-                    ],
                     "next": "task"
                   },
                   {
@@ -4978,18 +4924,12 @@
                 "block": "step",
                 "skill": "close-wave",
                 "role": "tech-lead",
-                "produces": [
-                  "closeout"
-                ],
                 "next": "review-wave"
               },
               {
                 "block": "review",
                 "skill": "review-wave",
                 "role": "tech-lead",
-                "produces": [
-                  "wave-review"
-                ],
                 "next": "wave"
               },
               {
@@ -5025,41 +4965,24 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "produces": [
-          "intake-local"
-        ],
         "next": "ground-prd"
       },
       {
         "block": "review",
         "skill": "ground-prd",
         "role": "tech-lead",
-        "produces": [
-          "grounding-report",
-          "grounding-questions",
-          "grounding-intake"
-        ],
         "next": "write-spec"
       },
       {
         "block": "step",
         "skill": "write-spec",
         "role": "tech-lead",
-        "produces": [
-          "spec",
-          "work-manifest",
-          "spec-questions",
-          "adr"
-        ],
         "next": "write-tests"
       },
       {
         "block": "step",
         "skill": "write-tests",
         "role": "quality-engineer",
-        "produces": [
-          "test-cases"
-        ],
         "next": "review-spec"
       },
       {
@@ -5090,20 +5013,12 @@
                 "block": "step",
                 "skill": "build-task",
                 "role": "software-engineer",
-                "produces": [
-                  "code-change",
-                  "tests",
-                  "task-record"
-                ],
                 "next": "review-change"
               },
               {
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
-                "produces": [
-                  "change-review"
-                ],
                 "next": "task"
               },
               {
@@ -5116,18 +5031,12 @@
             "block": "step",
             "skill": "close-wave",
             "role": "tech-lead",
-            "produces": [
-              "closeout"
-            ],
             "next": "review-wave"
           },
           {
             "block": "review",
             "skill": "review-wave",
             "role": "tech-lead",
-            "produces": [
-              "wave-review"
-            ],
             "next": "wave"
           },
           {
@@ -5152,41 +5061,24 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "produces": [
-          "intake-local"
-        ],
         "next": "ground-prd"
       },
       {
         "block": "review",
         "skill": "ground-prd",
         "role": "tech-lead",
-        "produces": [
-          "grounding-report",
-          "grounding-questions",
-          "grounding-intake"
-        ],
         "next": "write-spec"
       },
       {
         "block": "step",
         "skill": "write-spec",
         "role": "tech-lead",
-        "produces": [
-          "spec",
-          "work-manifest",
-          "spec-questions",
-          "adr"
-        ],
         "next": "write-tests"
       },
       {
         "block": "step",
         "skill": "write-tests",
         "role": "quality-engineer",
-        "produces": [
-          "test-cases"
-        ],
         "next": "review-spec"
       },
       {
@@ -5217,20 +5109,12 @@
                 "block": "step",
                 "skill": "build-task",
                 "role": "software-engineer",
-                "produces": [
-                  "code-change",
-                  "tests",
-                  "task-record"
-                ],
                 "next": "review-change"
               },
               {
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
-                "produces": [
-                  "change-review"
-                ],
                 "next": "task"
               },
               {
@@ -5243,18 +5127,12 @@
             "block": "step",
             "skill": "close-wave",
             "role": "tech-lead",
-            "produces": [
-              "closeout"
-            ],
             "next": "review-wave"
           },
           {
             "block": "review",
             "skill": "review-wave",
             "role": "tech-lead",
-            "produces": [
-              "wave-review"
-            ],
             "next": "wave"
           },
           {
@@ -5279,9 +5157,6 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "produces": [
-          "intake-local"
-        ],
         "next": "wave-loop"
       },
       {
@@ -5300,20 +5175,12 @@
                 "block": "step",
                 "skill": "build-task",
                 "role": "software-engineer",
-                "produces": [
-                  "code-change",
-                  "tests",
-                  "task-record"
-                ],
                 "next": "review-change"
               },
               {
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
-                "produces": [
-                  "change-review"
-                ],
                 "next": "task"
               },
               {
@@ -5326,18 +5193,12 @@
             "block": "step",
             "skill": "close-wave",
             "role": "tech-lead",
-            "produces": [
-              "closeout"
-            ],
             "next": "review-wave"
           },
           {
             "block": "review",
             "skill": "review-wave",
             "role": "tech-lead",
-            "produces": [
-              "wave-review"
-            ],
             "next": "wave"
           },
           {
@@ -5374,9 +5235,6 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "produces": [
-          "intake-local"
-        ],
         "next": "spike-record"
       },
       {
@@ -5395,18 +5253,12 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "produces": [
-          "intake-local"
-        ],
         "next": "write-tests"
       },
       {
         "block": "step",
         "skill": "write-tests",
         "role": "quality-engineer",
-        "produces": [
-          "test-cases"
-        ],
         "next": "wave-loop"
       },
       {
@@ -5425,20 +5277,12 @@
                 "block": "step",
                 "skill": "build-task",
                 "role": "software-engineer",
-                "produces": [
-                  "code-change",
-                  "tests",
-                  "task-record"
-                ],
                 "next": "review-change"
               },
               {
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
-                "produces": [
-                  "change-review"
-                ],
                 "next": "task"
               },
               {
@@ -5451,18 +5295,12 @@
             "block": "step",
             "skill": "close-wave",
             "role": "tech-lead",
-            "produces": [
-              "closeout"
-            ],
             "next": "review-wave"
           },
           {
             "block": "review",
             "skill": "review-wave",
             "role": "tech-lead",
-            "produces": [
-              "wave-review"
-            ],
             "next": "wave"
           },
           {
@@ -5487,9 +5325,6 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "produces": [
-          "intake-local"
-        ],
         "next": "rollout"
       },
       {
@@ -5508,40 +5343,24 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "produces": [
-          "intake-local"
-        ],
         "next": "ground-prd"
       },
       {
         "block": "review",
         "skill": "ground-prd",
         "role": "tech-lead",
-        "produces": [
-          "grounding-report",
-          "grounding-questions",
-          "grounding-intake"
-        ],
         "next": "write-spec"
       },
       {
         "block": "step",
         "skill": "write-spec",
         "role": "tech-lead",
-        "produces": [
-          "spec",
-          "work-manifest",
-          "migration-plan"
-        ],
         "next": "write-tests"
       },
       {
         "block": "step",
         "skill": "write-tests",
         "role": "quality-engineer",
-        "produces": [
-          "test-cases"
-        ],
         "next": "review-spec"
       },
       {
@@ -5572,20 +5391,12 @@
                 "block": "step",
                 "skill": "build-task",
                 "role": "software-engineer",
-                "produces": [
-                  "code-change",
-                  "tests",
-                  "task-record"
-                ],
                 "next": "review-change"
               },
               {
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
-                "produces": [
-                  "change-review"
-                ],
                 "next": "task"
               },
               {
@@ -5598,18 +5409,12 @@
             "block": "step",
             "skill": "close-wave",
             "role": "tech-lead",
-            "produces": [
-              "closeout"
-            ],
             "next": "review-wave"
           },
           {
             "block": "review",
             "skill": "review-wave",
             "role": "tech-lead",
-            "produces": [
-              "wave-review"
-            ],
             "next": "wave"
           },
           {
@@ -5634,41 +5439,24 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "produces": [
-          "intake-local"
-        ],
         "next": "ground-prd"
       },
       {
         "block": "review",
         "skill": "ground-prd",
         "role": "tech-lead",
-        "produces": [
-          "grounding-report",
-          "grounding-questions",
-          "grounding-intake"
-        ],
         "next": "write-spec"
       },
       {
         "block": "step",
         "skill": "write-spec",
         "role": "tech-lead",
-        "produces": [
-          "spec",
-          "work-manifest",
-          "spec-questions",
-          "adr"
-        ],
         "next": "write-tests"
       },
       {
         "block": "step",
         "skill": "write-tests",
         "role": "quality-engineer",
-        "produces": [
-          "test-cases"
-        ],
         "next": "review-spec"
       },
       {
@@ -5699,20 +5487,12 @@
                 "block": "step",
                 "skill": "build-task",
                 "role": "software-engineer",
-                "produces": [
-                  "code-change",
-                  "tests",
-                  "task-record"
-                ],
                 "next": "review-change"
               },
               {
                 "block": "review",
                 "skill": "review-change",
                 "role": "code-reviewer",
-                "produces": [
-                  "change-review"
-                ],
                 "next": "task"
               },
               {
@@ -5725,18 +5505,12 @@
             "block": "step",
             "skill": "close-wave",
             "role": "tech-lead",
-            "produces": [
-              "closeout"
-            ],
             "next": "review-wave"
           },
           {
             "block": "review",
             "skill": "review-wave",
             "role": "tech-lead",
-            "produces": [
-              "wave-review"
-            ],
             "next": "wave"
           },
           {

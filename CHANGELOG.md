@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — `produces` declared once (#247 U11)
+
+- A step's artifacts are declared only on the contract step (`steps.<s>.produces`); workflow.yaml's kind graphs
+  carry none (prove_contract refuses one). The lock's `skills.<s>.produces` and `pm.produces_on_path` derive from
+  the steps; kind graphs lose `produces` (lock_schema 6).
+- Reconciled the drift: triage-item produces `intake-local`, write-spec also `migration-plan` (data-migration's);
+  review-spec (`spec-review`), review-ux (`ux-review`) and sign-gate (`decision`) now appear in the lock's skills.
+
 ### Removed — revise-live: a later lane rejects a signed PRD (#248 D/E)
 
 - A signed PRD is never rewritten. `/write-prd` has no revise-live mode, reads no service repo, and a PRD

@@ -109,8 +109,10 @@ def kind_path(kind: str) -> list[str]:
 
 
 def produces_on_path(kind: str, art: str) -> bool:
-    """A step on the kind's graph produces the artifact (e.g. a chore's path writes no work-manifest)."""
-    return any(art in (b.get("produces") or []) for b in _flat(contract()["kind_graphs"].get(kind)))
+    """A step on the kind's graph produces the artifact (e.g. a chore's path writes no work-manifest): the
+    contract's `steps.<s>.produces`, the one place it is declared."""
+    nodes = contract()["nodes"]
+    return any(art in ((nodes.get(n) or {}).get("produces") or []) for n in kind_path(kind))
 
 
 def walk_steps(kind: str, gate: str) -> list[str]:

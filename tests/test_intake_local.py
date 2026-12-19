@@ -87,6 +87,11 @@ class LocalIntakeTest(unittest.TestCase):
         fr = frontier.Frontier(self.repo, ID).run()
         self.assertEqual(fr.get("kind"), "initiative", fr)
         text = frontier.render(fr)
+        # /triage-item produces the local intake (steps.triage-item.produces): uncommitted, it is committed first
+        self.assertIn("- Commit first: /triage-item changed docs/intake/", text)
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-qm", "triage")
+        text = frontier.render(frontier.Frontier(self.repo, ID).run())
         self.assertIn(f"- Run /write-outline {ID}", text)
         self.assertIn("- Done in the ops lane: /triage-item.", text)  # the lane before, closed in one line
 

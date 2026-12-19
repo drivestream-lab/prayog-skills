@@ -617,6 +617,10 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         for e in _graph.validate((_spec or {}).get("graph"), contract.get("blocks") or [],
                                  contract.get("conditions") or {}, contract.get("sources") or {}):
             fail(f"kind {_kind}: {e}", errors)
+        for b in _graph.flat((_spec or {}).get("graph")):   # #247 U11: declared once, on the contract step
+            if isinstance(b, dict) and "produces" in b:
+                fail(f"kind {_kind}: {b.get('skill') or b.get('id')} declares produces in workflow.yaml; "
+                     f"it is the contract's steps.<step>.produces", errors)
     """Lanes reuse roles; ownership stays inside lanes; workflow and lock agree."""
     for _step, _n in (contract.get("steps") or {}).items():  # references/sources.md
         for _c in (_n or {}).get("consumes") or []:

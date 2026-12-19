@@ -29,6 +29,13 @@ def errors_for(mutate) -> list[str]:
 
 
 class ContractStructureTest(unittest.TestCase):
+    def test_produces_is_declared_on_the_contract_step_only(self) -> None:
+        wf = copy.deepcopy(WORKFLOW)
+        wf["kinds"]["chore"]["graph"][0]["produces"] = ["intake-local"]
+        errs: list[str] = []
+        prove_contract.prove_lanes(copy.deepcopy(CONTRACT), wf, errs)
+        self.assertTrue(any("declares produces in workflow.yaml" in e for e in errs), errs)
+
     def test_the_contract_passes(self) -> None:
         self.assertEqual(errors_for(lambda c: None), [])
 
