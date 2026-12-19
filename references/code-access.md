@@ -47,6 +47,7 @@ produced it.
 
 ## What text cannot settle
 
-A link that text search cannot settle — a route built at run time, a wildcard
-topic, a generated client — is never guessed `out`: it stays `maybe`, asked of
+A link that text search cannot settle — one made at run time (a name built from
+a variable, a handler registered from a table, a callback wired at start-up) or
+by generated code — is never guessed `out`: it stays `maybe`, asked of
 its owner, and the question says "a code-graph tool would settle this".

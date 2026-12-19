@@ -3,7 +3,7 @@ name: open-pr
 description: >-
   Open or update a ready pull request from a v3 handoff.forge baton
   (prd, spec, task, closeout or integrate). Title + body-from the live artifact + includable.
-  Do not commit a pr-body.md. Orchestrators use ForgeClient instead.
+  Do not commit a pr-body.md.
 disable-model-invocation: true
 ---
 
@@ -27,7 +27,8 @@ gate**. Looking at papers happens on the branch before you run this skill.
 3. `action` must be `open_pr`. Open or update a **ready PR**
    (reviewable). Pin `draft: false`. Do not open a draft. This hop is the
    ask; there is no second GitHub conversion step.
-4. Apply only projection labels from policy. **Never** apply `*-lgtm`.
+4. Apply only projection labels from policy. An approval is a review on the
+   forge, never a label.
 5. **Who authorizes** is the lane's driver (`autonomy.authorize` in the
    repo's `.github/prayog/policy.json`, else the contract): `human` — a
    person confirms before the pull request is opened or updated (chat yes /
@@ -95,7 +96,7 @@ gate**. Looking at papers happens on the branch before you run this skill.
    [references/output-template.md](references/output-template.md) —
    `artifact.path` is `null` (this skill has no workspace artifact); do not
    invent a note file to hold the result.
-6. Never merge. Never apply `*-lgtm`. Stop. Next is `/sign-gate` on that
+6. Never merge, never approve. Stop. Next is `/sign-gate` on that
    reviewable PR.
 
 ## Workflow handoff

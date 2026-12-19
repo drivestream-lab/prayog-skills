@@ -16,9 +16,11 @@ class TextTest(unittest.TestCase):
         from prayog.commands import receipt
         self.assertIn("run this check on its pre-drop commit", inspect.getsource(receipt))
 
-    def test_build_task_says_learn_the_harness_from_tests(self) -> None:
+    def test_build_task_learns_the_harness_from_grounding_not_a_layout(self) -> None:
+        """#27: no web-stack harness words, no fixed tests/ folder."""
         text = (ROOT / "skills" / "build-task" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("Learn the test harness (the app factory, clients, fixtures) from `tests/`", text)
+        self.assertIn("Learn the test harness from the grounding report's `harness`", text)
+        self.assertNotIn("app factory", text)
 
     def test_an_outcome_the_workflow_does_not_declare_is_refused(self) -> None:
         sys.path.insert(0, str(ROOT / "tools"))

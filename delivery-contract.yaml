@@ -527,7 +527,7 @@ manifest:
     # business source of truth, which the PM brings from its owner), an
     # engineering decision in the spec, or a mechanical fix noted and made
     route: [product, domain, engineering, auto-fix]
-    adr_disposition: [adr-required, tdd-only, deferred-with-default]
+    adr_disposition: [adr-required, spec-only, deferred-with-default]
     adr_status: [proposed, accepted, rejected, deprecated, superseded]
     # the architectural concern an ADR records; one ADR per concern per initiative
     adr_concern: [security-model, process-topology, data-authority, integration-pattern, cross-cutting-convention]

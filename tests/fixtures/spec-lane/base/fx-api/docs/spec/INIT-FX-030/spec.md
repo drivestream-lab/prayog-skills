@@ -22,7 +22,7 @@ CTR-01 (provider): submit a name; errors use the typed body of SDC-02.
 No new store; refusals are counted in memory.
 
 ## decisions
-SDC-01 (interface, tdd-only): one error body for CTR-01. SDC-02 (adr, adr-required): typed error body, ADR-0001.
+SDC-01 (interface, spec-only): one error body for CTR-01. SDC-02 (adr, adr-required): typed error body, ADR-0001.
 
 ## acceptance-tests
 ACT-01 (REQ-01), ACT-02 (REQ-02), ACT-03 (REQ-03): given / when / then in each test.
@@ -83,7 +83,7 @@ Wave 1: TSK-W1-01 then TSK-W1-02.
     {
       "id": "SDC-01",
       "kind": "interface",
-      "disposition": "tdd-only",
+      "disposition": "spec-only",
       "refs": [
         "CTR-01"
       ],

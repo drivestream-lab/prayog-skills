@@ -110,7 +110,7 @@ pass.
     },
     "S10": {
       "verdict": "PASS",
-      "quote": "SDC-01 (interface, tdd-only): one error body for CTR-01.",
+      "quote": "SDC-01 (interface, spec-only): one error body for CTR-01.",
       "source": "docs/spec/INIT-FX-030/spec.md",
       "severity": "none"
     }

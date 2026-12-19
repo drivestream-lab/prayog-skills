@@ -50,6 +50,10 @@ and checked for structure and traceability. Domain fit is the judge's and the ow
   `on-exhausted` (contract and workflow.yaml). The migration plan is wired: `artifacts.migration-plan.kinds:
   [data-migration]`, `/write-spec` writes `docs/migration/{id}.md` with stated `steps`, `undo` and `check`
   (`missing-migration-plan`).
+- Wording: the spec disposition `tdd-only` is `spec-only` (the spec holds the decision, whatever the method).
+  Removed web- and tool-bound text: "app factory", Spectral, MADR on solution decisions (ADRs keep MADR 4.0, the
+  file format prayog checks), "Use on Friday", `*-lgtm` labels and ForgeClient (neither exists), a flag or a
+  route as the only example. `/write-tests` speaks of this repo's boundary, not a service's.
 - PM lane: a fold may define an id it `closes` (N2); an answered `replaces` question lets a refuted kill
   assumption go forward revised (N3); `from_outline` may list merged assumptions (N4); readiness counts rounds
   per candidate and a rival has its own cap, `loop.rival-max-rounds: 3` (N1).

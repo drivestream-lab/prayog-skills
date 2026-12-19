@@ -1431,7 +1431,7 @@
       ],
       "adr_disposition": [
         "adr-required",
-        "tdd-only",
+        "spec-only",
         "deferred-with-default"
       ],
       "adr_status": [

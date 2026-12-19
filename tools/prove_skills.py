@@ -387,7 +387,7 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
          "MADR 4.0", "tech-lead", "ungrounded-prd", "prd-not-from-meta", "untraced-req",
          "missing-interface", "unresolved-item", "unasked-owner-decision", "misrouted", "no-proof",
          "thin-context", "borrowed-answer", "Must-ask triggers", "unasked-disposition", "ADR test",
-         "overlapping-adr", "tdd-only` by default"],
+         "overlapping-adr", "spec-only` by default"],
         errors,
         label="v3 architecture",
     )
@@ -397,7 +397,7 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
     prove_reference("write-spec/references/adr.md",
                     ["MADR 4.0", "Context and Problem Statement", "Decision Drivers", "Considered Options",
                      "Decision Outcome", "Consequences", "Confirmation", "Pros and Cons of the Options",
-                     "More Information", "never edited", "supersedes", "adr-required", "tdd-only",
+                     "More Information", "never edited", "supersedes", "adr-required", "spec-only",
                      "deferred-with-default", "behaviour", "The ADR test", "strawman", "adr_concern",
                      "supersedes", "never shrinks to a pointer"], errors)
 

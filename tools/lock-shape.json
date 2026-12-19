@@ -1939,7 +1939,7 @@
 "manifest.vocab.adr_disposition",
 "manifest.vocab.adr_disposition[]=adr-required",
 "manifest.vocab.adr_disposition[]=deferred-with-default",
-"manifest.vocab.adr_disposition[]=tdd-only",
+"manifest.vocab.adr_disposition[]=spec-only",
 "manifest.vocab.adr_status",
 "manifest.vocab.adr_status[]=accepted",
 "manifest.vocab.adr_status[]=deprecated",

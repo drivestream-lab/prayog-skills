@@ -2,7 +2,7 @@
 name: review-learnings
 description: >-
   Cluster docs/records/{id}/learnings.yaml by skill and skill-version.
-  Use on Friday or before a skill PR.
+  Use before a skill PR, or when the team reviews its learnings.
   Does not grade; humans already graded via human-artifact.
 disable-model-invocation: true
 ---

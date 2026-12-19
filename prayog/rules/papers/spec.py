@@ -348,8 +348,8 @@ def lint(path: Path) -> list[str]:
                 mine[adr] = pm.frontmatter((repo / adr).read_text(encoding="utf-8"))
         elif disp == "deferred-with-default" and any(pm.blank(d.get(k)) for k in ("risk", "default", "trigger")):
             errs.append(f"bad-decision: {did} is deferred-with-default and needs risk, default and trigger")
-        elif disp == "tdd-only" and pm.blank(d.get("rationale")):
-            errs.append(f"bad-decision: {did} is tdd-only and needs a rationale")
+        elif disp == "spec-only" and pm.blank(d.get("rationale")):
+            errs.append(f"bad-decision: {did} is spec-only and needs a rationale")
         if (kind["ask"] == "always" or disp == "adr-required") and d.get("q") not in answered:
             errs.append(f"unasked-owner-decision: {did} ({d['kind']}) is owned by {kind['owner']}; "
                         f"name the answered question in docs/spec/{own}/questions.md")

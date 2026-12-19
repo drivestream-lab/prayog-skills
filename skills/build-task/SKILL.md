@@ -192,7 +192,7 @@ on `feature/{id}`, and the conventions they set are yours to follow), `tests/`, 
 `AGENTS.md` and `README.md`. A kind with no spec (a chore) also reads the
 files its record lists, the source roots, the repo's root files (build
 manifests such as `package.json`, tool config) and `.github/workflows/`.
-Learn the test harness (the app factory, clients, fixtures) from `tests/`
+Learn the test harness from the grounding report's `harness` and the tests the repo already has
 only: a source module outside the task's files and `code-paths` is out of
 scope even to build a test client; when a case needs one, ask a task-scope
 question so the spec's `context.code-paths` names it. Never another task's

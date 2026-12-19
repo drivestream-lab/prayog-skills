@@ -30,7 +30,7 @@ from **this** PRD, this grounding and this repo.
   "acceptance": [{"id": "ACT-01", "req": "REQ-01", "proof": "unit"}],
   "interfaces": [{"ctr": "CTR-01", "role": "provider", "operation": "<operation>"}],
   "decisions": [
-    {"id": "SDC-01", "kind": "interface", "disposition": "tdd-only", "refs": ["CTR-01"],
+    {"id": "SDC-01", "kind": "interface", "disposition": "spec-only", "refs": ["CTR-01"],
      "resolves": ["GRI-02"], "decision": "<the decision itself>", "rationale": "<why>", "q": "Q1"},
     {"id": "SDC-02", "kind": "adr", "disposition": "adr-required", "refs": ["REQ-01"],
      "decision": "<the decision itself>", "adr": "<adr_dir>/adr-0001-<slug>.md", "q": "Q2"},
@@ -49,7 +49,7 @@ from **this** PRD, this grounding and this repo.
 | `grounding` | the grounding report: verdict `in`, outcome `pass` (`ungrounded-prd`) |
 | `behaviour[]`, `acceptance[]` | ids defined in their sections; every in-scope REQ has at least one of each (`untraced-req`); `proof` names how each is shown to hold |
 | `interfaces[]` | one per grounding contract with role `provider` or `consumer` (`missing-interface`) |
-| `decisions[]` | every decision states `decision` — the decision itself, never just a pointer to an ADR (`bad-decision`). `kind` is a spec-lane `decision_kinds` key (a PM kind here is `misrouted`); `disposition` an `adr_disposition`. Every grounding `engineering` item is in some decision's `resolves` (`unresolved-item`). `adr-required` names its ADR file (which passes `prayog lint adr`) and the answered question `q` the tech lead decided (`unasked-owner-decision`); a decision a fact triggers (a `CTR-*` in `refs`, kind `data-model`, or `interface` while the PRD declares untrusted input or personal data) names its answered `q` whatever its disposition (`unasked-disposition`); `deferred-with-default` names `risk`, `default`, `trigger`; `tdd-only` names `rationale` |
+| `decisions[]` | every decision states `decision` — the decision itself, never just a pointer to an ADR (`bad-decision`). `kind` is a spec-lane `decision_kinds` key (a PM kind here is `misrouted`); `disposition` an `adr_disposition`. Every grounding `engineering` item is in some decision's `resolves` (`unresolved-item`). `adr-required` names its ADR file (which passes `prayog lint adr`) and the answered question `q` the tech lead decided (`unasked-owner-decision`); a decision a fact triggers (a `CTR-*` in `refs`, kind `data-model`, or `interface` while the PRD declares untrusted input or personal data) names its answered `q` whatever its disposition (`unasked-disposition`); `deferred-with-default` names `risk`, `default`, `trigger`; `spec-only` names `rationale` |
 | `traces[]` | one per in-scope REQ: its behaviour, the tasks that implement it, its acceptance tests — all defined (`untraced-req`) |
 | `handoff` | `pass` → `write-tests` |
 

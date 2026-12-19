@@ -84,7 +84,8 @@ a question that is not an answered question of that kind.
 ## Accepting one failing row (`ACCEPTED`)
 
 A judge may find a row that fails and that its owner knowingly accepts (for example a
-switch-on order the plan gets wrong on paper, while a flag keeps it off in production).
+switch-on order the plan gets wrong on paper, while a switch the team owns — a flag, a configuration value, a
+build option — keeps it off where it runs).
 That is recorded as **accepted**, never as a pass and never as an override:
 
 1. The judge puts the row to its owner as one question in the lane's question log

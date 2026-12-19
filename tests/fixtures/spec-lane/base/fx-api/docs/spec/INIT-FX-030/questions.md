@@ -26,18 +26,18 @@
 - question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?
 - scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.
 - example: Both services already share the body shape decided in spec decision SDC-02.
-- recommendation: B — tdd-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.
+- recommendation: B — spec-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.
 - rests-on: the item's papers this question cites [observed: the papers named in the scenario]
 - options:
 
 | option | text | pros | cons |
 |---|---|---|---|
 | **A** | adr-required | a second record | duplicates ADR-0001 |
-| **B** | tdd-only | no duplicate record | none beyond the spec entry |
+| **B** | spec-only | no duplicate record | none beyond the spec entry |
 
 - raiser: tech-lead
 - blocks: true
 - kind: scope
-- answer: B — tdd-only
+- answer: B — spec-only
 - round: 1
 - applies-to: 1

@@ -81,7 +81,7 @@ Follow these steps in order. They are not advice.
    - is `adr` or `adr-required`.
    That list is this run's questions; its length is `{total}` in
    `Q{id} — {title} · round {r}, {i} of {k}`. Each recommends the design option **and** its
-   disposition — `tdd-only` by default, `adr-required` only when
+   disposition — `spec-only` by default, `adr-required` only when
    the ADR test in [references/adr.md](references/adr.md) passes (two viable options
    under the PRD and contracts, a run-time difference, needed by later
    initiatives, one concern not already recorded); say which parts it

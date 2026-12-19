@@ -27,7 +27,7 @@
   "read": ["docs/prd/INIT-XXX-001.md", "../<repo>/<path>"],
   "judge": {"mode": "new-chat"},
   "rival": {"rows": [{"id": "D1", "verdict": "PASS", "quote": "…"}], "q": "Q4", "chosen": "solution",
-            "kept": [{"what": "the rival's flag lets the web ship dark", "from": "rival"}]},
+            "kept": [{"what": "the rival's switch lets the consumer ship dark", "from": "rival"}]},
   "code_access": ["workspace"],
   "rows": [{"id": "D1", "verdict": "PASS", "quote": "…"}, {"id": "D2", "verdict": "PASS", "quote": "…"},
            {"id": "D3", "verdict": "PASS", "quote": "…"}, {"id": "D4", "verdict": "PASS", "quote": "…"},

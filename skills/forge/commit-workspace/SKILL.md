@@ -3,8 +3,7 @@ name: commit-workspace
 description: >-
   Publish includable workspace changes to the remote head for this run (human
   walker Forge tooling). Use after a content skill when pin forge.commit_workspace
-  is optional or required. Orchestrators use ForgeClient instead — do not
-  auto-invoke this skill.
+  is optional or required. Do not auto-invoke this skill.
 disable-model-invocation: true
 ---
 
@@ -25,7 +24,7 @@ Commits the workspace papers a step produced
 4. If policy is `required` and there is nothing includable to publish, fail
    closed.
 5. If policy is `optional` and the tree is clean, report success with no-op.
-6. Never apply approval labels (`*-lgtm`).
+6. Never approve: an approval is a review on the forge, never a label.
 7. Use available Forge tooling in this environment (git remote APIs, `gh`, …)
    as examples — tool-neutral. Do not assume a specific CLI exists.
 8. Envelope contract is **`sdd-delivery/v3`**. Do not emit `sdd-delivery/v2`.

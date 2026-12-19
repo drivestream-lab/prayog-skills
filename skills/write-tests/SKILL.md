@@ -3,7 +3,7 @@ name: write-tests
 description: >-
   Write this initiative's acceptance test cases from the spec and
   work-manifest, owned outside the coder: given / when / then at the
-  service's boundary for every acceptance item and task proof. Writes
+  repo's boundary for every acceptance item and task proof. Writes
   docs/spec/{id}/test-cases.md; /build-task turns each case into a test
   first. Use after write-spec, before review-spec. One skill for a person and
   an agent.
@@ -18,7 +18,7 @@ disable-model-invocation: true
 
 Decide **what is tested** before anything is built,
 so the builder cannot grade its own work. The output is **test cases, not
-test code**: each case states, at the service's **boundary**, what is given,
+test code**: each case states, at this repo's **boundary**, what is given,
 what happens, and what must be observed there — whatever kind of interface
 the spec defines (a call and its result, a message, a scheduled run, a file),
 and the state another caller can see. Cases never name
@@ -118,7 +118,7 @@ Write these fields on `test-cases.md`. `contract-version` is 3.
 | skill | write-tests |
 | skill-version | 3.0.0-rc.9.2 |
 | kind | initiative (or the recorded kind) |
-| repo | `owner/name` of this service repo |
+| repo | `owner/name` of this repo |
 | role | quality-engineer |
 | lane | spec (from `delivery-contract.yaml` lanes) |
 | act | author |
@@ -139,6 +139,6 @@ Write these fields on `test-cases.md`. `contract-version` is 3.
 
 ## How to run
 
-**Person.** Open this `SKILL.md` in the service repo. Follow § Sequence.
+**Person.** Open this `SKILL.md` in the repo. Follow § Sequence.
 
 **Agent.** Same steps, same paths, same stamp.
