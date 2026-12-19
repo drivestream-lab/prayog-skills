@@ -36,7 +36,7 @@ fields belong in the contracts and the repos' specs.
   "code_access": ["workspace"],
   "contracts": [
     {"id": "CTR-02", "api": "<provider-repo>-api", "type": "api", "provider": "<provider-repo>", "consumers": ["<consumer-repo>"],
-     "version": 2, "breaking": false, "compatibility": "extension", "rollout": "flag"},
+     "version": 2, "breaking": false, "compatibility": "extension", "rollout": "flag", "asked": {"rollout": "Q3"}},
     {"id": "CTR-03", "api": "<provider-repo>-events", "type": "event", "provider": "<provider-repo>",
      "consumers": ["<consumer-repo-b>"], "version": 1, "breaking": false, "compatibility": "extension", "rollout": "stub"}
   ],
@@ -62,6 +62,7 @@ fields belong in the contracts and the repos' specs.
 | `contracts[].id` | a CTR the signed PRD defines; a contract the PRD does not name carries `q` (a `scope` question to the PRD) until the PRD adds it |
 | `contracts[].api` | the interface it changes: the provider's `providesApis` name in the catalog. The version line belongs to the interface: `version` is the next after the latest of that `api` |
 | `contracts[].compatibility` | `extension` (add only optional fields, operations or messages; nothing a consumer relies on changes) or `new-version` (anything else); `breaking` is true exactly for `new-version` |
+| `contracts[].asked` | the owner's questions behind the one-way doors, by decision kind: `rollout` always, `breaking-change` when `breaking` (`unasked-owner-decision`) |
 | `contracts[].rollout` | `stub` (consumers build on the published stub), `flag` (shipped dark, switched on when every provider it needs is live), `release` (consumers wait for the provider's release — libraries) |
 | `decisions[]` | MADR: `id` (SLD-nn), `question`, `drivers`, `options` (two or more, with pros and cons), `chosen`, `consequences`; a choice the inputs do not settle carries `q` (kind `solution-design`) |
 | `order` | every impacted repo once; a provider before its consumers where rollout is `release` |

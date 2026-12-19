@@ -7,6 +7,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — the solution's one-way doors, interface and carried facts (#246 D5, D10, D11)
+
+- D5: a contract's rollout, and a breaking contract's new version, are owner decisions: decision kinds `rollout`
+  and `breaking-change` (`ask: always`); the contract names the answered question (`asked.<kind>`;
+  `unasked-owner-decision`).
+- D10: write-solution's `api` must be among its provider's `providesApis` in the catalog (a new interface starts
+  at v1; `unknown-api`), and its version the next after the latest of that api another item holds — the ledger
+  and the provider's contracts (`stale-version`).
+- D11: `impact` joins `carry_stage` and `confirm_stage`: the PRD may carry a code fact to /map-impact, the first
+  step that reads the code, which settles it or asks it (`carried-unsettled`). run-readiness points code facts
+  there first.
+
 ### Changed — the design judges: fresh context, shared asking, read scope, owned questions (#246 D14–D17)
 
 - D14: references/judge-context.md defines the fresh-context rule and the fixed sub-agent brief once (review-spec's

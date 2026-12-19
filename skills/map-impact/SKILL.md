@@ -45,7 +45,10 @@ its stop, what is never evidence, and the `code_access` record.
    follows it.
 2. **What changes.** From the PRD's requirements and contracts, list the
    changed elements: operations, messages and topics, stored shapes, shared
-   types, settings.
+   types, settings. Settle every assumption the PRD carried here (`status:
+   carried`, `confirm_by.stage: impact`): check it against the code and say
+   the close in the map, or ask it (kind `assumption`) in the impact
+   questions log (`carried-unsettled`).
 3. **The graph first.** From the catalog (`providesApis`, `consumesApis`,
    `dependsOn`) and the code, draw the links from each changed element to the
    repos it reaches. Each link has a type (contract `code_access.link_types`):
@@ -103,6 +106,7 @@ The output is `references/impact-schema.md`. End the run as `prayog-skills/refer
 | links | an in or maybe row with no link type (`missing-link`) |
 | outs | an out with no searches, or one a search contradicts |
 | maybes | a maybe with no question in the log |
+| carried | an assumption the PRD carried to impact that the map and its questions never name (`carried-unsettled`) |
 | access | a `catalog-only` row that is out, or not called out |
 
 ## Stamp

@@ -1070,6 +1070,16 @@
       "owner": "tech-lead",
       "ask": "on-fail"
     },
+    "breaking-change": {
+      "lane": "solution",
+      "owner": "tech-lead",
+      "ask": "always"
+    },
+    "rollout": {
+      "lane": "solution",
+      "owner": "tech-lead",
+      "ask": "always"
+    },
     "solution-escalation": {
       "lane": "solution",
       "owner": "tech-lead",
@@ -1353,12 +1363,14 @@
         "promote",
         "prd-gate",
         "spike",
+        "impact",
         "grounding",
         "spec",
         "release"
       ],
       "carry_stage": [
         "spike",
+        "impact",
         "grounding",
         "spec"
       ],
@@ -4661,6 +4673,8 @@
     "prd-escalation": "pm",
     "impact": "solution",
     "solution-design": "solution",
+    "breaking-change": "solution",
+    "rollout": "solution",
     "solution-escalation": "solution",
     "contract-scope": "contract",
     "contract-escalation": "contract",

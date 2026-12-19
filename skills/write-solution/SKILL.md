@@ -47,18 +47,23 @@ Read scope; `borrowed-answer`).
    (a shared type, a library change) is a question to the PRD (kind `scope`):
    record it with `q` until the PRD carries it. Never mint a CTR here.
 3. **Name the interface.** For each contract, the `api` it changes is the
-   provider's `providesApis` name in the catalog; consumers are the impacted
-   repos that use it. The version line belongs to the interface: take the next
-   version after the latest of that `api` (the ledger and the provider's
-   `contracts/`).
+   provider's `providesApis` name in the catalog (a new interface starts at
+   version 1; `unknown-api`); consumers are the impacted repos that use it. The
+   version line belongs to the interface: take the next version after the
+   latest of that `api` another item holds (the ledger and the provider's
+   `contracts/`; `stale-version`).
 4. **Compatible by default.** Prefer an **extension**: add optional fields,
    operations or messages; never remove or tighten what a consumer relies on.
    Anything else is a **new version** and `breaking` — say why it cannot be an
-   extension, in a decision.
+   extension, in a decision. A breaking change is a one-way door: its owner
+   decides it (kind `breaking-change`, `ask: always`), and the contract names
+   the question (`asked.breaking-change`).
 5. **Rollout per contract.** `stub` when consumers can build on the published
    stub; `flag` when the change ships dark and is switched on once every
    provider it needs is live; `release` when consumers must wait for the
-   provider's release (a library).
+   provider's release (a library). The rollout is its owner's decision (kind
+   `rollout`, `ask: always`): recommend one, ask, and name the question
+   (`asked.rollout`; `unasked-owner-decision`).
 6. **Decisions.** For each choice the inputs do not settle (event or call, one
    contract or two, where identity comes from), write a decision: the question,
    its drivers (the requirements and facts that matter), two or more options
@@ -101,6 +106,8 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 | sources | a missing PRD or impact map; a status git does not show; a non-signed source with no callout |
 | trace | a CTR the PRD does not define, with no question (`untraced-contract`) |
 | contracts | a malformed envelope; no `api`; compatibility or rollout missing, or `breaking` disagreeing with compatibility |
+| interface | an `api` the catalog does not list for its provider (`unknown-api`); a version that is not the next after the latest (`stale-version`) |
+| owner decisions | a rollout, or a breaking change, without its owner's answered question (`unasked-owner-decision`) |
 | decisions | a decision without drivers, two options, a chosen option or consequences |
 | repos | a provider or consumer not in the impact; an impacted repo not in the order |
 | ledger | a contract version not claimed by this item |

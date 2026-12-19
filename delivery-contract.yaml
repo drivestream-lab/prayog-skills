@@ -410,6 +410,10 @@ decision_kinds:
   # the judge finds it wrong; the cross-repo order is the tech leads' call.
   impact:              { lane: solution, owner: tech-lead, ask: always }
   solution-design:     { lane: solution, owner: tech-lead, ask: on-fail }
+  # one-way doors of the solution: a contract that breaks its consumers (a new version), and how each
+  # contract reaches users (rollout), are always its owner's decision
+  breaking-change:     { lane: solution, owner: tech-lead, ask: always }
+  rollout:             { lane: solution, owner: tech-lead, ask: always }
   solution-escalation: { lane: solution, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   contract-scope:      { lane: contract, owner: tech-lead, ask: on-fail }
   contract-escalation: { lane: contract, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
@@ -488,8 +492,9 @@ manifest:
     # when an assumption is confirmed: before or at the prd gate, or by a downstream lane that can check it
     # (carry_stage) — an assumption carried there is closed by that lane, never left open; release: only real
     # use settles it (a market or behaviour bet), the one stage an accepted-risk assumption names
-    confirm_stage: [promote, prd-gate, spike, grounding, spec, release]
-    carry_stage: [spike, grounding, spec]
+    confirm_stage: [promote, prd-gate, spike, impact, grounding, spec, release]
+    # impact: the solution lane's /map-impact, the first step that reads the programme's code
+    carry_stage: [spike, impact, grounding, spec]
     # confirmed: the evidence holds · overridden: the owner decided without evidence either way ·
     # refuted: the evidence shows it is false (a kill assumption refuted sends the PRD to reshape) ·
     # accepted-risk: false or unproven, and the owner goes on knowingly (a callout of the PRD; a market

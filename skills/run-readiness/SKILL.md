@@ -19,8 +19,8 @@ disable-model-invocation: true
 
 **Bring the PRD to clarity.** Readiness turns unknowns into knowns through questions and answers, round on
 round: by its end every assumption is concrete — confirmed or refuted by someone who checked it, decided by its
-owner (overridden, accepted-risk), or carried to the lane that can check it (a code fact to `/ground-prd`, which
-maps the PRD onto the real codebase). A round that stops asking while an unknown remains has not done its job
+owner (overridden, accepted-risk), or carried to the lane that can check it (a code fact to the first step that
+reads the code: `/map-impact` where the item's path has a solution lane, else `/ground-prd`). A round that stops asking while an unknown remains has not done its job
 (`unasked-unknown`).
 
 **Judge** PRD candidates
@@ -90,7 +90,7 @@ Follow these steps in order. They are not advice.
    has its check planned. **Which close fits depends on when its truth can be known:**
    - **knowable now** (a fact the code, catalogue, a contract or the PM's data settles) — asked of whoever can
      check it (`asked-to:`, confirmed and refuted first), whatever its evidence label; never carried;
-   - **feasibility a later lane checks** (grounding, spike, spec) — `carried` is an option: it names the lane
+   - **feasibility a later lane checks** (impact, grounding, spike, spec) — `carried` is an option: it names the lane
      (`confirm_by.stage` in `carry_stage`), who — a delivery role of that lane, never an outside party
      (`carried-to-outside-party`) — and `if_false` (what changes when it is false); that lane must
      settle it (`carried-unsettled`). Recommend settling it now when it kills the shape and work before the

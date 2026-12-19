@@ -36,6 +36,7 @@ Findings:
   archived-repo         an in or maybe row names an archived repo
   external-repo         an in or maybe row names an external repo (a reference only)
   missing-link          an in / maybe row names no link type (contract code_access.link_types)
+  carried-unsettled     an assumption the PRD carried to impact (confirm_by.stage impact) the map never names
   bad-access            a catalog-only row is out, or no callout names it
   bad-handoff           handoff does not match the outcome and the workflow
 Exit 0 when clean, 1 otherwise. Stdlib only.
@@ -108,6 +109,13 @@ def lint(path: Path) -> list[str]:
         if r["verdict"] == "maybe" and (not r.get("q") or r["q"] not in asked):
             errs.append(f"unasked-maybe: {name} is a maybe; name its question (q) and write it to the "
                         f"impact questions log for its owner")
+    prd = meta / "docs" / "prd" / f"{m.get('item') or path.stem}.md"
+    prd_m = pm.manifest(prd.read_text(encoding="utf-8"))[0] or {} if prd.is_file() else {}
+    qlog = path.parent / f"{path.stem}-questions.md"
+    said = text + (qlog.read_text(encoding="utf-8") if qlog.is_file() else "")
+    errs += [f"carried-unsettled: {aid} was carried to impact by the PM lane (the first step that reads the code); "
+             f"settle it here — check it against the code and record the close, or ask it (kind: assumption) in "
+             f"{qlog.name}" for aid in pm.carried_unsettled(prd_m, "impact", said)]
     outcome = (m.get("handoff") or {}).get("outcome")
     errs += pm.check_handoff(m, SKILL, outcome)
     return errs

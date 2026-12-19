@@ -21,6 +21,11 @@ Findings:
   unordered-repo      a repo in the impact is missing from the order
   two-providers       one contract id appears twice (one provider per contract version)
   untraced-contract   a contract id the signed PRD does not define, with no question to the PRD
+  unknown-api         a contract's api is not among its provider's providesApis in the catalog (a new interface: v1)
+  stale-version       a contract's version is not the next after the latest version of its api another item holds
+                      (the ledger's claims and the provider's contracts)
+  unasked-owner-decision   a contract's rollout, or a breaking contract's new version, names no answered question
+                      of its owner kind (rollout, breaking-change; ask: always) in docs/solution/{id}-questions.md
   bad-contract        a contract's compatibility or rollout is missing, or breaking disagrees with it
                       (compatibility: extension | new-version; rollout: stub | flag | release)
   bad-decision        a decision lacks drivers, two options, a chosen option among them, or consequences
@@ -66,6 +71,42 @@ def ledger_claims(meta: Path) -> list[dict]:
     return [c for c in data.get("claims") or [] if isinstance(c, dict)]
 
 
+def catalog_services(meta: Path) -> dict[str, dict] | None:
+    """The service catalog's services (.prayog/service-catalog-*.yaml), or None when the meta repo has none."""
+    files = sorted((meta / ".prayog").glob("service-catalog-*.yaml"))
+    if not files:
+        return None
+    from prayog import yamlread as miniyaml  # never {} for an unreadable catalog: that would skip the checks (fail open)
+    return (miniyaml.load_file(files[0]) or {}).get("services") or {}
+
+
+def latest_version(meta: Path, item: str, api: str, provider: str) -> int:
+    """The latest version of an interface another item holds: its ledger claims, and the provider's contracts
+    beside the meta repo (contracts/<item>-<CTR>/v<n>/contract.md naming the api). 0 when it has none."""
+    kind = pm.item_kind(meta, item)[0]
+    mine = {item, *(pm.superseded_ids(item, kind, pm.id_policy(meta)) if kind else [])}
+    seen = [int(c.get("version") or 0) for c in ledger_claims(meta)
+            if str(c.get("api")) == api and str(c.get("item")) not in mine and str(c.get("version")).isdigit()]
+    for p in (meta.parent / provider.split("/")[-1] / "contracts").glob("*/v*/contract.md"):
+        cm = pm.manifest(p.read_text(encoding="utf-8"))[0] or {}
+        if str(cm.get("api")) == api and str(cm.get("item")) not in mine and isinstance(cm.get("version"), int):
+            seen.append(cm["version"])
+    return max(seen, default=0)
+
+
+def owner_asked(c: dict, kind: str, asked: dict[str, dict]) -> str | None:
+    """None when the contract names (asked.<kind>) an answered question of that owner kind; else why not."""
+    q = str((c.get("asked") or {}).get(kind) or "") if isinstance(c.get("asked"), dict) else ""
+    f = asked.get(q)
+    if not f:
+        return f"names no question (asked.{kind}: Q<n>) in docs/solution/{{id}}-questions.md"
+    if str(f.get("kind")) != kind:
+        return f"names {q}, a question of kind {f.get('kind')!r}, not {kind}"
+    if pm.blank(f.get("answer")):
+        return f"names {q}, which is not answered yet"
+    return None
+
+
 def lint(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     errs = pm.check_stamp(pm.frontmatter(text), SKILL)
@@ -82,6 +123,9 @@ def lint(path: Path) -> list[str]:
     prd_ctrs = ({str(c.get("id")) for c in pm.prd_contracts(pm.manifest(prd.read_text(encoding="utf-8"))[0] or {})}
                 if prd.is_file() else None)
     seen: set[str] = set()
+    services = catalog_services(meta)
+    qlog = meta / "docs" / "solution" / f"{item}-questions.md"
+    asked = {q["id"]: q["fields"] for q in pm.question_blocks(qlog.read_text(encoding="utf-8"))} if qlog.is_file() else {}
     claims = {(str(c.get("contract")), str(c.get("version")), str(c.get("item"))) for c in ledger_claims(meta)}
     for c in m.get("contracts") or []:
         if not isinstance(c, dict) or not CTR.match(str(c.get("id"))) or c.get("type") not in TYPES \
@@ -104,6 +148,21 @@ def lint(path: Path) -> list[str]:
         if (c["id"], str(c["version"]), item) not in claims:
             errs.append(f"missing-claim: {c['id']} v{c['version']} is not claimed by {item} in "
                         f"docs/contracts/ledger.yaml — add the claim in this pull request")
+        provider = str(c["provider"]).split("/")[-1]
+        provides = [str(a) for a in ((services or {}).get(provider) or {}).get("providesApis") or []]
+        if services is not None and c["api"] not in provides and c["version"] != 1:
+            errs.append(f"unknown-api: {c['id']} changes {c['api']!r}, which the catalog does not list among "
+                        f"{provider}'s providesApis {provides} — name the interface as the catalog does (a new "
+                        f"interface starts at version 1)")
+        want = latest_version(meta, item, str(c["api"]), provider) + 1
+        if c["version"] != want:
+            errs.append(f"stale-version: {c['id']} claims {c['api']} v{c['version']}; the latest another item holds "
+                        f"is v{want - 1}, so this version is v{want}")
+        for kind in ("rollout", *(("breaking-change",) if c["breaking"] else ())):
+            why = owner_asked(c, kind, asked)
+            if why:
+                errs.append(f"unasked-owner-decision: {c['id']}'s {kind} is its owner's decision (decision_kinds, "
+                            f"ask: always); it {why}")
         if c.get("compatibility") not in COMPAT or c.get("rollout") not in ROLLOUT:
             errs.append(f"bad-contract: {c['id']} names compatibility ({' | '.join(COMPAT)}) and rollout "
                         f"({' | '.join(ROLLOUT)})")

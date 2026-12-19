@@ -35,6 +35,17 @@ ENTRY = """## Q1 — Which store · round 1, 1 of 1
 - round: 1
 - applies-to: 1
 """
+ROLLOUT = """## Q9 — How does CTR-01 reach its consumers · round 1, 1 of 1
+
+- question: How does CTR-01 reach tst-web?
+- raiser: tech-lead
+- blocks: true
+- kind: rollout
+- answer: A — on the published stub
+- answered-by: owner
+- round: 1
+- applies-to: 1
+"""
 PACKET = """# Decisions — INIT-TST-001
 
 - status: {status}
@@ -91,9 +102,12 @@ class Lane(unittest.TestCase):
             {"repo": "tst-billing", "verdict": "out", "why": "invoices", "searched": ["item.bought"]}]
         self.write_impact()
         self.decisions = []
-        self.contracts = [{"id": "CTR-01", "api": "tst-items-api", "compatibility": "extension", "rollout": "stub", "type": "api", "provider": "tst-api", "consumers": ["tst-web"],
+        self.contracts = [{"id": "CTR-01", "api": "tst-items-api", "compatibility": "extension", "rollout": "stub",
+                           "asked": {"rollout": "Q9"}, "type": "api", "provider": "tst-api", "consumers": ["tst-web"],
                            "version": 2, "breaking": False}]
-        self.claims = [{"contract": "CTR-01", "api": "tst-items-api", "version": 2, "item": ID, "breaking": False}]
+        self.claims = [{"contract": "CTR-04", "api": "tst-items-api", "version": 1, "item": "INIT-TST-000",
+                        "breaking": False},
+                       {"contract": "CTR-01", "api": "tst-items-api", "version": 2, "item": ID, "breaking": False}]
         self.write_solution()
         self.write_review()
 
@@ -120,6 +134,9 @@ class Lane(unittest.TestCase):
         led = self.meta / "docs" / "contracts"
         led.mkdir(parents=True, exist_ok=True)
         (led / "ledger.yaml").write_text("claims:\n" + "".join(f"  - {json.dumps(c)}\n" for c in self.claims))
+        log = d / f"{ID}-questions.md"
+        if not log.is_file():
+            log.write_text(ROLLOUT)
 
     def write_review(self, outs=None, action="pass", fail=(), loop=None):
         rows = [{"id": f"D{i}", "verdict": "FAIL" if f"D{i}" in fail else "PASS", "quote": "x"} for i in range(1, 9)]
@@ -322,6 +339,37 @@ class Lane(unittest.TestCase):
                          (".claude/projects/x.jsonl", False), ("../tst-api/prayog-skills/tests/x.py", False)):
             rev.write_text(text.replace('"read": []', '"read": ' + json.dumps([read])))
             self.assertEqual("borrowed-answer" in lint(), not ok, read)
+
+    def test_one_way_doors_are_the_owners_and_the_interface_is_the_catalogs(self):
+        """#246 D5, D10: rollout and a breaking change are asked of their owner; api and version are checked."""
+        lint = lambda: self.codes(solution_lint.lint(self.sol()))
+        self.assertEqual(lint(), [])
+        (self.meta / "docs" / "solution" / f"{ID}-questions.md").write_text(ROLLOUT.replace("kind: rollout",
+                                                                                         "kind: solution-design"))
+        self.assertIn("unasked-owner-decision", lint())
+        (self.meta / "docs" / "solution" / f"{ID}-questions.md").write_text(ROLLOUT)
+        self.contracts[0].update(breaking=True, compatibility="new-version")
+        self.write_solution()
+        self.assertIn("unasked-owner-decision", lint())
+        self.contracts[0].update(breaking=False, compatibility="extension", api="tst-orders-api")
+        self.write_solution()
+        self.assertIn("unknown-api", lint())
+        self.contracts[0].update(api="tst-items-api", version=3)
+        self.claims[1].update(version=3)
+        self.write_solution()
+        self.assertIn("stale-version", lint())
+
+    def test_a_fact_carried_to_impact_is_settled_there(self):
+        """#246 D11: the PRD may carry a code fact to the first step that reads the code."""
+        from prayog.rules.papers import impact as impact_lint
+        prd = self.meta / "docs" / "prd" / f"{ID}.md"
+        prd.parent.mkdir(parents=True, exist_ok=True)
+        prd.write_text("# PRD\n\n## manifest\n\n```json\n" + json.dumps({"assumptions": [
+            {"id": "ASM-03", "status": "carried", "confirm_by": {"stage": "impact", "who": "tech-lead"}}]}) + "\n```\n")
+        impact = self.meta / "docs" / "impact" / f"{ID}.md"
+        self.assertIn("carried-unsettled", self.codes(impact_lint.lint(impact)))
+        impact.write_text(impact.read_text().replace("# map-impact", "# map-impact\n\nASM-03 holds: tst-api emits it."))
+        self.assertNotIn("carried-unsettled", self.codes(impact_lint.lint(impact)))
 
     def test_the_judges_evidence_is_read_back(self):
         """#246 D12: quotes, out challenges and citations are read back, never taken on the judge's word."""
