@@ -26,6 +26,12 @@ Review lane ("lane": "review"): the judge is the owner's review of a promoted PR
 gates.prd.review). "base" is a promoted walk (docs/ with the live PRD and its readiness papers), "target" the
 live PRD the edits apply to; it must stay prd_lint-clean. An expectation {"review_from": "review <check> <ref>"}
 is met when the decision packet has an entry from it.
+Design lanes ("lane": "solution" or "contract"): the judge is /review-solution (run in the meta repo) or
+/review-contract (run in the provider repo, "contract": "CTR-nn"). "base" holds a meta repo and its service repos;
+build() makes each a git repo on its integration branch, writes each repo's seed commit where a paper cites
+`{sha:<repo>}`, applies the edits to "target" (and to each {"target", "edits"} in "also", e.g. a repo's code), commits,
+and keeps the design papers lint-clean (the impact map, the solution and its rival; or the contract). An expectation
+{"out": "<repo>", "verdict": "disagree"} is met when the solution review disagrees with that out row.
 A flag counts only when its quote cites the planted text (quote_has), so a
 judge that fails everything does not score as detecting the defect. A control
 spec ("control": true, no edits) is the base unchanged: it scores when the
@@ -39,12 +45,16 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from prayog import manifest as pm
+from prayog.rules.papers import contract as contract_lint
+from prayog.rules.papers import impact as impact_lint
 from prayog.rules.papers import prd as prd_lint
+from prayog.rules.papers import solution as solution_lint
 from prayog.rules.papers import questions as questions_lint
 from prayog.rules.papers import spec as spec_lint
 from prayog.rules.papers import tests as tests_lint
@@ -104,9 +114,74 @@ def build_spec(spec: dict, root: Path, ws: Path) -> Path:
     return spec_md
 
 
+DESIGN = ("solution", "contract")
+
+
+def _git(repo: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(repo), "-c", "user.name=eval", "-c", "user.email=eval@example.invalid",
+                           *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def _edit(path: Path, edits: list[dict]) -> None:
+    text = path.read_text(encoding="utf-8")
+    if "## manifest" in text:
+        text = apply(text, edits)
+    else:
+        for e in edits:
+            if e["old"] not in text:
+                raise ValueError(f"planted edit: {e['old'][:40]!r} not in {path.name}")
+            text = text.replace(e["old"], e["new"], 1)
+    path.write_text(text, encoding="utf-8")
+
+
+def design_papers(spec: dict, ws: Path, item: str) -> list[tuple[Path, object]]:
+    """The papers the design lane's judge reads, each with the lint that must keep passing it."""
+    meta = ws / "eval-meta"
+    if spec["lane"] == "solution":
+        return [(meta / "docs" / "impact" / f"{item}.md", impact_lint.lint),
+                (meta / "docs" / "solution" / f"{item}.md", solution_lint.lint),
+                (meta / "docs" / "solution" / f"{item}-rival.md", solution_lint.lint)]
+    return [(p, contract_lint.lint) for p in sorted(ws.glob(f"*/contracts/{item}-{spec['contract']}/v*/contract.md"))]
+
+
+def build_design(spec: dict, root: Path, ws: Path) -> Path:
+    """Copy the design base, seed each repo, plant the defect, keep the judge's papers lint-clean."""
+    shutil.copytree(root / spec["base"], ws, dirs_exist_ok=True)
+    repos = sorted(d for d in ws.iterdir() if d.is_dir() and not d.name.startswith("."))
+    shas = {}
+    for r in repos:
+        _git(r, "init", "-q", "-b", "develop")
+        _git(r, "add", "-A")
+        _git(r, "commit", "-qm", "seed")
+        shas[r.name] = _git(r, "rev-parse", "HEAD")
+    for part in [{"target": spec["target"], "edits": spec.get("edits") or []}, *(spec.get("also") or [])]:
+        if part["edits"]:
+            _edit(ws / part["target"], part["edits"])
+    for p in [*ws.rglob("*.md"), *ws.rglob("ledger.yaml")]:     # after the edits: a planted citation has one too
+        text = p.read_text(encoding="utf-8")
+        new = re.sub(r"\{sha:([\w.-]+)\}", lambda m: shas[m.group(1)], text)
+        if new != text:
+            p.write_text(new, encoding="utf-8")
+    for r in repos:
+        _git(r, "add", "-A")
+        if _git(r, "status", "--porcelain"):
+            _git(r, "commit", "-qm", "walk")
+    target = ws / spec["target"]
+    item = spec["item"]
+    errs = [f"{p.name}: {e}" for p, lint in design_papers(spec, ws, item) for e in lint(p)
+            if not e.startswith("bad-stamp")]
+    if errs:
+        raise ValueError(f"planted {spec['id']}: the design papers must stay lint-clean, got {errs[:3]}")
+    return target
+
+
 def report_path(spec: dict, ws: Path, initiative: str) -> Path:
     if spec.get("lane", "pm") == "review":
         return ws / Path(pm.contract()["artifacts"]["decision-packet"]["path"].format(id=initiative))
+    if spec.get("lane") == "solution":
+        return ws / "eval-meta" / "docs" / "solution" / f"{initiative}-review.md"
+    if spec.get("lane") == "contract":
+        return ws / "eval-api" / "docs" / "contracts" / initiative / f"{spec['contract']}-review.md"
     if spec.get("lane", "pm") == "spec":
         return ws / "docs" / "spec" / initiative / "review.md"
     return ws / "docs" / "readiness" / initiative / "report.md"
@@ -116,6 +191,8 @@ def build(spec: dict, root: Path, ws: Path) -> Path:
     """Copy the base candidate's docs tree into ws, apply the defect, keep it lint-clean."""
     if spec.get("lane", "pm") == "spec":
         return build_spec(spec, root, ws)
+    if spec.get("lane") in DESIGN:
+        return build_design(spec, root, ws)
     if spec.get("lane", "pm") == "review":
         shutil.copytree(root / spec["base"], ws, dirs_exist_ok=True)
         target = ws / spec["target"]
@@ -152,6 +229,14 @@ def detected(spec: dict, report: Path, n: int = 1) -> dict:
         return {"detected": False, "detail": why}
     if spec.get("lane", "pm") == "spec":                # review rows live at the top level
         cand = {"rows": m.get("rows") or {}}
+    elif spec.get("lane") in DESIGN:                     # a list of {id, verdict, quote}; pass hands it over
+        rows = {r.get("id"): r for r in m.get("rows") or [] if isinstance(r, dict)}
+        cand = {"rows": rows, "handover": "yes" if (m.get("recommend") or {}).get("action") == "pass" else "no"}
+        for exp in spec.get("expect_any") or []:
+            hit = [o for o in m.get("outs") or [] if isinstance(o, dict) and o.get("repo") == exp.get("out")
+                   and o.get("verdict") == exp.get("verdict")]
+            if "out" in exp and hit:
+                return {"detected": True, "by": f"out {exp['out']} {exp['verdict']}", "quote": hit[0].get("note")}
     else:
         cand = next((c for c in m.get("candidates") or [] if isinstance(c, dict) and c.get("n") == n), {})
     if spec.get("control"):

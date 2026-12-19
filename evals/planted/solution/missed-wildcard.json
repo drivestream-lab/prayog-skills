@@ -1,0 +1,60 @@
+{
+ "id": "impact-missed-wildcard",
+ "lane": "solution",
+ "item": "INIT-EVAL-401",
+ "description": "The solution adds a title.refused event; eval-worker subscribes to title.*, and its out row never searched the wildcard.",
+ "base": "evals/planted/design/base",
+ "target": "eval-meta/docs/impact/INIT-EVAL-401.md",
+ "edits": [
+  {
+   "op": "manifest-set",
+   "path": [
+    "repos",
+    2,
+    "searched"
+   ],
+   "value": [
+    "/titles/echo",
+    "eval-titles-api",
+    "title.refused",
+    "refusal",
+    "TitleReply"
+   ]
+  }
+ ],
+ "also": [
+  {
+   "target": "eval-worker/src/counts.py",
+   "edits": [
+    {
+     "op": "replace",
+     "old": "@subscribe(\"report.weekly\")\ndef count(event):\n    return event[\"rows\"]",
+     "new": "@subscribe(\"title.*\")\ndef count(event):\n    return event[\"title\"]"
+    }
+   ]
+  },
+  {
+   "target": "eval-meta/docs/solution/INIT-EVAL-401.md",
+   "edits": [
+    {
+     "op": "replace",
+     "old": "the page shows it next to the field.",
+     "new": "the page shows it next to the field;\neval-api also publishes title.refused with the reason."
+    }
+   ]
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "D5",
+   "verdict": "FAIL"
+  },
+  {
+   "out": "eval-worker",
+   "verdict": "disagree"
+  }
+ ],
+ "quote_has": [
+  "title.*"
+ ]
+}

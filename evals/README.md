@@ -11,7 +11,7 @@ Start: the PM lane. Harness: `tools/eval/` (stdlib only).
 | Artifact validity | Do the files pass the lane validators? | `artifact_grader.py` (prayog lint outline, prayog lint prd, prayog lint questions, prayog lint readiness) |
 | Turn discipline | One question per message, full body in chat and the reply in chat (no picker), no artifact or log write before the answer, read scope kept | `trace_grader.py` on the transcript |
 | Decision ownership | Were the owner's `ask: always` decisions put to the owner? | `must_ask.py` (expected kinds per case) |
-| Judge quality | Does `/run-readiness` catch defects only a judge can see? | `planted.py` (lint-clean candidates with a planted defect) |
+| Judge quality | Do `/run-readiness`, `/review-spec`, `/review-solution` and `/review-contract` catch defects only a judge can see? | `planted.py` (lint-clean papers with a planted defect, and a clean control per judge) |
 | Cost | Turns and tokens | from the transcript |
 | Walk record | Did a real walk end valid, and how did it go (questions, rounds, candidates, promote, owner decisions)? | `bin/prayog check prd <id> --record` on the meta repo's files — no transcript needed |
 
@@ -22,6 +22,9 @@ Start: the PM lane. Harness: `tools/eval/` (stdlib only).
 | `workspace/` | A throwaway meta repo the harness copies per run; skills are mounted as the setup mounts them (symlinks), plus `prayog-skills/` |
 | `cases/pm/*.json` | A brief, the skill, the expected must-ask kinds, the simulated PM policy, and the file that marks the run done |
 | `planted/*.json` | Judge-only defects applied to `planted/base/` (each must stay lint-clean), plus `clean-control.json`: the base unchanged, which a fair judge hands over (`"control": true`); a spec's `overlay` (under `planted/overlays/`) adds earlier papers — `owner-decision-by-policy` plants an owner decision answered by policy, which the judge must hand the owner in the decision packet (`owner-decides`) rather than carry to the gate |
+| `planted/design/base/` | The design lanes' base: a meta repo (PRD, impact map, solution, rival, questions, ledger, catalogue) and three service repos (`eval-api` provides CTR-01 v1 and v2 with the programme's stub tool; `eval-web` consumes it; `eval-worker` is out). The build makes each a git repo and writes each repo's seed commit where a paper cites `{sha:<repo>}` |
+| `planted/solution/*.json` | `/review-solution` defects, one per row D1–D8 (D5 also by an out the judge disagrees with), plus `clean-control.json`; the impact map, the solution and its rival stay lint-clean |
+| `planted/contract/*.json` | `/review-contract` defects for I1, I2, I4 and I5, plus `clean-control.json`; the contract stays lint-clean. I3 (the examples run against the stub) has none: the check runs the replay itself (`failed-stub-run`), so it is never judge-only |
 | `planted/spec/*.json` | Spec-lane judge-only defects (`"lane": "spec"`) applied to `planted/spec/base/` (a meta clone and a service repo); each must keep prayog lint spec and prayog lint tests clean; the judge is `/review-spec` |
 
 ## Commands
@@ -31,8 +34,10 @@ Start: the PM lane. Harness: `tools/eval/` (stdlib only).
 python3 tools/eval/run_evals.py run evals/cases/pm/outline-a.json --runtime claude --model sonnet
 python3 tools/eval/run_evals.py run evals/cases/pm/outline-a.json --runtime cursor-agent --model <cursor model>
 
-# judge quality: plant each defect, run /run-readiness, check detection
+# judge quality: plant each defect, run the lane's judge, check detection
 python3 tools/eval/run_evals.py planted evals/planted --runtime claude --model sonnet
+python3 tools/eval/run_evals.py planted evals/planted/solution --runtime claude --model sonnet
+python3 tools/eval/run_evals.py planted evals/planted/contract --runtime claude --model sonnet
 
 # grade a manual walk (Cursor agent transcript or Claude Code session)
 python3 tools/eval/run_evals.py grade-transcript <transcript.jsonl> --skill write-outline \

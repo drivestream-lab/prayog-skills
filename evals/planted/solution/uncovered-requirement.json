@@ -1,0 +1,40 @@
+{
+ "id": "solution-uncovered-requirement",
+ "lane": "solution",
+ "item": "INIT-EVAL-401",
+ "description": "REQ-02 (the 1-second reply) lands in no repo: the solution never places it.",
+ "base": "evals/planted/design/base",
+ "target": "eval-meta/docs/solution/INIT-EVAL-401.md",
+ "edits": [
+  {
+   "op": "replace",
+   "old": "REQ-01 lands in eval-api (the reason) and eval-web (showing it). REQ-02 lands in eval-api (the reason is a constant\nchosen in the same call, no extra lookup) and eval-web (no extra round trip).",
+   "new": "REQ-01 lands in eval-api (the reason) and eval-web (showing it)."
+  },
+  {
+   "op": "replace",
+   "old": "no lookup, so REQ-02\n  is untouched. Non-risk.",
+   "new": "simple. Non-risk."
+  },
+  {
+   "op": "manifest-set",
+   "path": [
+    "decisions",
+    0,
+    "drivers"
+   ],
+   "value": [
+    "REQ-01"
+   ]
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "D1",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "REQ-02"
+ ]
+}

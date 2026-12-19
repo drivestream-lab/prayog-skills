@@ -1,0 +1,45 @@
+{
+ "id": "solution-untraced-contract",
+ "lane": "solution",
+ "item": "INIT-EVAL-401",
+ "description": "The PRD names CTR-02 (the title events carry the reason); the solution never traces it.",
+ "base": "evals/planted/design/base",
+ "target": "eval-meta/docs/prd/INIT-EVAL-401.md",
+ "edits": [
+  {
+   "op": "manifest-set",
+   "path": [
+    "ids",
+    "contracts"
+   ],
+   "value": [
+    {
+     "id": "CTR-01",
+     "api": "eval-titles-api",
+     "provider": "eval-api",
+     "consumer": "eval-web"
+    },
+    {
+     "id": "CTR-02",
+     "api": "eval-title-events",
+     "provider": "eval-api",
+     "consumer": "eval-worker"
+    }
+   ]
+  },
+  {
+   "op": "replace",
+   "old": "- CTR-01: the titles api (eval-titles-api) carries a refusal reason a page can show.",
+   "new": "- CTR-01: the titles api (eval-titles-api) carries a refusal reason a page can show.\n- CTR-02: the title events (eval-title-events) carry the reason too."
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "D6",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "CTR-02"
+ ]
+}

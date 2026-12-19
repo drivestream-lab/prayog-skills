@@ -7,6 +7,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — planted evals for the design judges (#220)
+
+- `evals/planted/design/base/`: a meta repo and three service repos, seeded as git repos at build so citations
+  read back. `evals/planted/solution/` plants one defect per row D1–D8 for `/review-solution` (D5 also scored by
+  a disagreed out); `evals/planted/contract/` plants I1, I2, I4 and I5 for `/review-contract` (I3 is the check's
+  own replay, never judge-only). Each lane has a clean control the judge must pass.
+- `tools/eval/planted.py` builds the design lanes (`also` edits a second file, e.g. a repo's code) and keeps the
+  judge's papers lint-clean; `run_evals.py planted` runs the judge in the meta or the provider repo.
+
 ### Added — stub tools, the ledger's publication and release, catalogue drift, impact amendments (#218, #219)
 
 - #219: the programme declares the tool that generates each contract type's stub (delivery file `stub_tools`,

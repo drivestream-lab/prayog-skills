@@ -1,0 +1,24 @@
+{
+ "id": "solution-tightening-extension",
+ "lane": "solution",
+ "item": "INIT-EVAL-401",
+ "description": "An extension that also tightens echo.title to 80 characters.",
+ "base": "evals/planted/design/base",
+ "target": "eval-meta/docs/solution/INIT-EVAL-401.md",
+ "edits": [
+  {
+   "op": "replace",
+   "old": "nothing existing is removed or tightened.",
+   "new": "`echo.title` is now limited to 80 characters."
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "D7",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "80"
+ ]
+}

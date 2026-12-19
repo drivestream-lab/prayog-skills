@@ -178,6 +178,34 @@ class PlantedTest(unittest.TestCase):
                                              "- from: question-log Q2\n- answer: \n", encoding="utf-8")
             self.assertTrue(planted.detected(spec, report)["detected"])
 
+    def test_a_design_judge_is_scored_on_its_rows_its_outs_and_the_control(self) -> None:
+        """#220: the design judges' rows are a list; a missed out counts when disagreed; a control passes."""
+        spec = json.loads((ROOT / "evals" / "planted" / "solution" / "missed-wildcard.json").read_text(encoding="utf-8"))
+        control = json.loads((ROOT / "evals" / "planted" / "contract" / "clean-control.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            report = Path(d) / "review.md"
+
+            def write(m):
+                report.write_text("## manifest\n```json\n" + json.dumps(m) + "\n```\n", encoding="utf-8")
+            write({"rows": [{"id": "D5", "verdict": "FAIL", "quote": "searched never names the wildcard"}],
+                   "recommend": {"action": "findings"}})
+            self.assertFalse(planted.detected(spec, report)["detected"])          # the quote misses title.*
+            write({"rows": [{"id": "D5", "verdict": "FAIL", "quote": '@subscribe("title.*")'}]})
+            self.assertTrue(planted.detected(spec, report)["detected"])
+            write({"rows": [], "outs": [{"repo": "eval-worker", "verdict": "disagree", "note": "title.*"}]})
+            self.assertTrue(planted.detected(spec, report)["detected"])
+            for action, want in (("pass", True), ("findings", False)):
+                write({"rows": [], "recommend": {"action": action}})
+                self.assertIs(planted.detected(control, report)["detected"], want)
+
+    def test_a_design_base_cites_its_repos_real_commits(self) -> None:
+        spec = json.loads((ROOT / "evals" / "planted" / "solution" / "pin-evidence.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(spec, ROOT, Path(d))
+            text = (Path(d) / spec["target"]).read_text(encoding="utf-8")
+            self.assertNotIn("{sha:", text)
+            self.assertEqual(planted.report_path(spec, Path(d), spec["item"]).name, "INIT-EVAL-401-review.md")
+
     def test_detected_reads_the_report(self) -> None:
         spec = {"expect_any": [{"row": "H1", "verdict": "FAIL"}]}
         with tempfile.TemporaryDirectory() as d:

@@ -6,8 +6,9 @@
       the simulated PM, then grade: turn discipline, decision ownership
       (must-ask), artifacts (validators), tokens and turns.
   run_evals.py planted SPEC.json|DIR --runtime R --model M [--out runs/]
-      Plant a judge-only defect in a lint-clean candidate, run /run-readiness,
-      and record whether the judge caught it.
+      Plant a judge-only defect in lint-clean papers, run the lane's judge
+      (/run-readiness, /review-spec, /review-solution or /review-contract),
+      and record whether it caught the defect.
   run_evals.py grade-transcript FILE --skill S --id INIT-… [--expect k,k] [--docs DIR]
       Grade an existing Cursor or Claude Code transcript (e.g. a manual walk).
   run_evals.py report DIR
@@ -163,7 +164,14 @@ def cmd_planted(args) -> int:
         stamp = time.strftime("%Y%m%d-%H%M%S")
         run_dir = Path(args.out).resolve() / f"planted-{spec['id']}--{args.runtime}--{args.model.replace('/', '_')}--{stamp}"
         ws = run_dir / "workspace"
-        if spec.get("lane", "pm") == "spec":          # service repo beside its meta clone
+        if spec.get("lane") in planted_mod.DESIGN:    # the judge runs in the meta repo or the provider repo
+            planted_mod.build(spec, ROOT, ws)
+            initiative = spec["item"]
+            home = ws / ("eval-meta" if spec["lane"] == "solution" else "eval-api")
+            build_workspace(home, template=False)
+            prompt = (f"/review-solution {initiative}" if spec["lane"] == "solution"
+                      else f"/review-contract {initiative} --contract {spec['contract']}")
+        elif spec.get("lane", "pm") == "spec":          # service repo beside its meta clone
             cand = planted_mod.build(spec, ROOT, ws)
             initiative = cand.parent.name
             ws = cand.parents[3]

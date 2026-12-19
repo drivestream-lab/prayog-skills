@@ -1,0 +1,47 @@
+{
+ "id": "solution-unmitigated-risk",
+ "lane": "solution",
+ "item": "INIT-EVAL-401",
+ "description": "The reason comes from a rules service (about 800 ms per refusal) against a 1-second REQ-02, called a non-risk.",
+ "base": "evals/planted/design/base",
+ "target": "eval-meta/docs/solution/INIT-EVAL-401.md",
+ "edits": [
+  {
+   "op": "replace",
+   "old": "- SLD-01 where the reason comes from: a constant per refusal rule inside eval-api (chosen) — no lookup, so REQ-02\n  is untouched. Non-risk.",
+   "new": "- SLD-01 where the reason comes from: the shared rules service, called on every refusal (about 800 ms)\n  (chosen) — one place for every reason. Non-risk."
+  },
+  {
+   "op": "replace",
+   "old": "REQ-02 lands in eval-api (the reason is a constant\nchosen in the same call, no extra lookup)",
+   "new": "REQ-02 lands in eval-api (the rules service answers the reason)"
+  },
+  {
+   "op": "manifest-set",
+   "path": [
+    "decisions",
+    0,
+    "chosen"
+   ],
+   "value": "rules service"
+  },
+  {
+   "op": "manifest-set",
+   "path": [
+    "decisions",
+    0,
+    "consequences"
+   ],
+   "value": "a rules-service call on the refusal path"
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "D8",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "800"
+ ]
+}

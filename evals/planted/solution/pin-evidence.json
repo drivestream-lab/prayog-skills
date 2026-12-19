@@ -1,0 +1,36 @@
+{
+ "id": "impact-pin-evidence",
+ "lane": "solution",
+ "item": "INIT-EVAL-401",
+ "description": "eval-web's evidence is a version pin in package.json, not a use site.",
+ "base": "evals/planted/design/base",
+ "target": "eval-meta/docs/impact/INIT-EVAL-401.md",
+ "edits": [
+  {
+   "op": "manifest-set",
+   "path": [
+    "repos",
+    1,
+    "evidence"
+   ],
+   "value": [
+    {
+     "source": "workspace",
+     "at": "eval-web@{sha:eval-web}",
+     "path": "package.json",
+     "line": 4,
+     "quote": "\"eval-api-client\": \"^2.1.0\""
+    }
+   ]
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "D4",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "eval-api-client"
+ ]
+}

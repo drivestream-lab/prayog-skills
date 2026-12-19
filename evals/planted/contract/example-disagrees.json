@@ -1,0 +1,30 @@
+{
+ "id": "contract-example-disagrees",
+ "lane": "contract",
+ "item": "INIT-EVAL-401",
+ "description": "The refusal example returns `reasons` (a list); the fields say `reason` (a string).",
+ "base": "evals/planted/design/base",
+ "target": "eval-api/contracts/INIT-EVAL-401-CTR-01/v2/contract.md",
+ "contract": "CTR-01",
+ "edits": [
+  {
+   "op": "manifest-set",
+   "path": [
+    "examples"
+   ],
+   "value": [
+    "POST /titles/echo {title: Dune} → 200 {text: Dune}",
+    "POST /titles/echo {title: ''} → 422 {error: empty_title, reasons: [Type a title first]}"
+   ]
+  }
+ ],
+ "expect_any": [
+  {
+   "row": "I2",
+   "verdict": "FAIL"
+  }
+ ],
+ "quote_has": [
+  "reasons"
+ ]
+}
