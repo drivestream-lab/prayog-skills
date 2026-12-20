@@ -393,7 +393,7 @@ decision_kinds:
   problem-evidence: { lane: pm, owner: product-manager, ask: always }
   # what a state of the primary entity means and who moves it; the business source of truth
   domain-state:     { lane: pm, owner: product-manager, ask: always }
-  # how big the item may get, in repos and waves; the shape is chosen within it
+  # how big the item may get: the appetite, in waves and a date (never repos); the shape is chosen within it
   budget:           { lane: pm, owner: product-manager, ask: always }
   # what the item takes on: its scope against the budget (fits, phased, budget raised) in the outline,
   # and later a discovered surface cut, moved to a later phase, or knowingly brought in
@@ -1480,6 +1480,13 @@ records:
 # artifact — with every such decision; the owner resolves it (/resolve-decisions) and the gate refuses
 # until it is resolved and every answer in it is the owner's. A lane adopts it by naming `packet` on its
 # gate and producing that artifact from its judge.
+# A large item: its red team is not skippable, and its rival fits a smaller appetite (run-readiness
+# rival-required, rival-over-budget). The PM's budget is appetite — waves and a date, never repos — so an
+# item is large from this many waves on (or a kill assumption not observed, or scope brought in after the
+# outline). Where the work lands (repos) is the impact map's, checked against the appetite there.
+large_item:
+  waves: 2
+
 decision_packet:
   # owner decisions shown first; more than this in one packet is the item's phase signal (the packet
   # opens with a scope-change question that recommends a smaller phase)

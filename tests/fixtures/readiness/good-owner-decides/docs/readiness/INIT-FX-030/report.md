@@ -361,7 +361,6 @@ RIVAL.
     "assumption": "visitors notice the list",
     "removes_cost": "shared-device exposure",
     "budget": {
-      "repos": 1,
       "waves": 1
     }
   },

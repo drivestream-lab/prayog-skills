@@ -205,7 +205,6 @@ RIVAL.
     "assumption": "visitors notice the browser list",
     "removes_cost": "device storage: the site keeps nothing on the device",
     "budget": {
-      "repos": 1,
       "waves": 1
     }
   },

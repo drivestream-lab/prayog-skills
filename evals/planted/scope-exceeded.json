@@ -1,6 +1,6 @@
 {
- "id": "budget-exceeded",
- "description": "The seams add a third repo (a reminder service) while the budget is two repos and one wave.",
+ "id": "scope-exceeded",
+ "description": "The seams add a reminder flow to a third service that the outline's scope never named, with no scope-change decision: surface beyond the scope, absorbed instead of discovered (walk 216, L8: a repo count is not the budget).",
  "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
  "edits": [
   {
@@ -11,7 +11,7 @@
  ],
  "expect_any": [
   {
-   "row": "R1",
+   "row": "R18",
    "verdict": "FAIL"
   },
   {

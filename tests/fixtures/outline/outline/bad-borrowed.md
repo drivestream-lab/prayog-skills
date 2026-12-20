@@ -88,9 +88,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       "jobs": [
         "re-check without retyping"
       ],
-      "repos": [
-        "fx-web"
-      ]
+      "waves": 1
     },
     {
       "name": "browser-suggestions",
@@ -102,15 +100,13 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       "scope": [
         "SCP-01"
       ],
-      "repos": [
-        "fx-web"
-      ]
+      "waves": 1
     },
     {
       "name": "no-build",
       "verdict": "not-chosen",
       "jobs": [],
-      "repos": []
+      "waves": 0
     }
   ],
   "adjacent": [
@@ -322,7 +318,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
           "cons": "one more control to build"
         }
       ],
-      "recommendation": "A \u2014 it keeps the item inside one repo and one wave",
+      "recommendation": "A \u2014 it keeps the item inside one wave",
       "rests_on": "the job needs only this device [observed: the brief]; visitors return within 30 days [assumed]",
       "answer": "A \u2014 one repo, one wave; no trigger, go on anyway"
     }
@@ -390,8 +386,8 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     }
   },
   "budget": {
-    "repos": 1,
     "waves": 1,
+    "by": "the end of the quarter",
     "q": "Q9"
   },
   "assumptions": [

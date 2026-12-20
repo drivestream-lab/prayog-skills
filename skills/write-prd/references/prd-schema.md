@@ -24,7 +24,7 @@ Every section is required. A section that does not apply says **N/A** and
 | `negative-paths` | Table: REQ, condition, required behaviour, **why it matters**, for error, empty, unavailable, waiting, repeat, unauthorized, partial. **Waiting** has its own visible state and a bound after which it becomes failure. | Waiting folded into failure |
 | `contracts` | Table: `CTR-{nn}`, provider, consumer, logical operation, field meaning, invariants, errors — or "no new boundary" with why. A CTR defined only in a paragraph is not counted (`manifest-drift`). | Cross-repo or new data destination with no CTR |
 | `nfr` | Security, reliability, performance, observability, privacy, migration/compatibility, rollback, operations: each specified or N/A with why. Every **untrusted input** (anything a user, another system or a file supplies) that is rendered, stored or forwarded states its **handling**. Every **data flow** — data kept or sent anywhere beyond the request (client storage, a server store, a log, a URL, a message to a person, a third party, another repo) — states who can see it, how long it is kept, and its **basis**. | A vague bound ("fast"); an input or a flow with no handling or basis |
-| `constraints` | Hard limits, starting with the **budget**: repos and waves the PM allowed (from the outline). | A shape that needs more repos or waves than the budget, with no decision raising it |
+| `constraints` | Hard limits, starting with the **budget**: the appetite the PM allowed — waves and by when (from the outline). | A shape that needs more waves than the appetite, with no decision raising it |
 | `non-goals` | Two lists: **Won't** — what this item does not do, with why (the outline's out-of-scope items); **Later** — what waits for a later phase, with why (the outline's later items, word for word). Then each adjacent live-PRD line with its effect. **Discovered** surface (found while drafting, beyond the scope) is named here with its cost and the `OPQ` or decision that settles it: cut, later, or brought in. | A reversed line not named; a later item written as a won't, or dropped; discovered surface drafted into the CAPs |
 | `assumptions` | `ASM-{nn}`: assumption, evidence, dependent REQs, default if false, confirm-by (who, stage), status. | Red-team's assumption missing |
 | `decisions` | `PDC-{nn}`: decision, options, chosen, **why** (a reason, never only "the brief says"), source (stage + question title). Every answered question, the red-team verdict, and the promote choice. Below the D-rows, the **challenge** table (every outline check row in `ids.md`). | Promote without a reason; override that ignores the recommendation |
@@ -55,12 +55,12 @@ Decisions and the id graph only — never REQ text.
   },
   "problem": {"frequency": "<how often>", "cost": "<what each costs, to whom>", "source": "<where from>",
               "evidence": "observed", "workaround": "<what people do today>"},
-  "budget": {"repos": 2, "waves": 1, "decision": "PDC-07"},
-  "scope": {"phase": 1, "repos": ["<service-a>", "<service-b>"],
+  "budget": {"waves": 1, "by": "<the date or event it ships by>", "decision": "PDC-07"},
+  "scope": {"phase": 1,
             "in": [{"id": "SCP-01", "what": "<outline scope item>"}],
             "wont": [{"what": "<item>", "why": "<why not>"}],
             "later": [{"what": "<outline later item, word for word>", "why": "<why it waits>"}],
-            "discovered": [{"what": "<surface found while drafting>", "cost": {"repos": 1, "waves": 0},
+            "discovered": [{"what": "<surface found while drafting>", "cost": {"waves": 1},
                             "open_question": "OPQ-02"}]},
   "lifecycle": {"entity": "<primary entity>", "stages": {
     "create": {"scope": "in", "decision": "PDC-08"}, "change": {"scope": "out", "why": "…", "decision": "PDC-08"},
@@ -103,8 +103,8 @@ Decisions and the id graph only — never REQ text.
 | `success.lands_in` | a defined CTR id, or `pm-notes` |
 | `success.guardrail` | `{counted, threshold, window}` from the outline's guardrail threshold (`missing-guardrail`) |
 | `problem` | the outline's `problem`, carried: `frequency`, `cost`, `source`, `evidence`, `workaround` (`problem-lost`). Evidence other than `observed` is also an `ASM` |
-| `budget` | `repos` and `waves` (each ≥ 1) and the `decision` (kind `budget`) that set them, or, carried from an outline whose one-repo catalogue settled it, `settled_by: catalogue` at 1 repo and 1 wave (`missing-budget`) |
-| `scope` | One phase per PRD: `phase`, `repos` (every repo the phase touches; every contract's provider and consumer is one), `in[]` (the outline's `SCP` ids), `wont[]` and `later[]` (each `what`, `why`) (`missing-scope`). A candidate carries every outline `SCP` id and every outline later item word for word (`scope-lost`). `discovered[]`: surface beyond the scope, each `what` and `cost` (`repos`, `waves`), and either `choice` (`cut` / `later` / `bring-in`, contract `scope_choice`) with a `scope-change` decision or, on a candidate, the `open_question` readiness asks (`undecided-scope`). More repos than the budget plus what the PM brought in fails (`repos-beyond-budget-without-bring-in`) |
+| `budget` | the appetite carried from the outline: `waves` (≥ 1) and `by` (the date or event), and the `decision` (kind `budget`) that set them; never repos — where the work lands is the impact map's, checked against this appetite there (`missing-budget`) |
+| `scope` | One phase per PRD: `phase`, `in[]` (the outline's `SCP` ids), `wont[]` and `later[]` (each `what`, `why`) (`missing-scope`). A candidate carries every outline `SCP` id and every outline later item word for word (`scope-lost`). `discovered[]`: surface beyond the scope, each `what` and `cost` (`waves`), and either `choice` (`cut` / `later` / `bring-in`, contract `scope_choice`) with a `scope-change` decision or, on a candidate, the `open_question` readiness asks (`undecided-scope`) |
 | `ids.caps[].scope` | the `SCP` ids the CAP serves, each in `scope.in` (`in-scope-only`) |
 | `ids.states[]` | `id`, `name`, `meaning`, `mover`, and either `settled_by: brief` or a `decision` of kind `domain-state`. A state the outline did not settle: on a candidate, name the `open_question` readiness asks (no decision); the live PRD names the decision (`undecided-state`) |
 | `ids.open_questions[]` | `id`, `owner`, `blocking`, `required_by`, `default`; a question about wording alone is never `blocking` (its default is folded, no owner question is spent on copy); an `OPQ` an owner's item waits on also names that item's decision `kind` (`exposure`, `data-flow`, `adjacent-change`; any contract kind for an untrusted input) — the kind readiness asks it as (`bad-pending`) |

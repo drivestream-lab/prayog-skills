@@ -69,10 +69,9 @@ Findings:
                              or a decision its owner did not make
   conflicting-decisions      two live (not replaced) `shape` decisions
   missing-challenge          a challenge verdict (outline check rows, ids.md) is absent
-  missing-budget             no budget (repos, waves) with a decision of kind budget (or, carried
-                             from a one-repo catalogue, settled_by: catalogue at 1 repo, 1 wave)
-  missing-scope              no scope: the phase, the repos it touches, in-scope items (SCP ids),
-                             won't items and later items, each with a why
+  missing-budget             no budget: the appetite (waves, by) with a decision of kind budget
+  missing-scope              no scope: the phase, in-scope items (SCP ids), won't items and later
+                             items, each with a why
   scope-lost                 a candidate drops an outline scope item (SCP id) or later item
   answer-unfolded            a candidate the readiness report sends to revise has no decision for an
                              answered question that applies to it (the revise folds every answer)
@@ -80,9 +79,6 @@ Findings:
   scope-stance-undecided     a candidate's won't or later item that is not the outline's and names no
                              scope-change decision (a stance the author invented)
   in-scope-only              a CAP cites no in-scope item (ids.caps[].scope: [SCP-nn])
-  repos-beyond-budget-without-bring-in
-                             the phase touches more repos than the budget plus the surface the
-                             PM brought in, or a contract names a repo outside scope.repos
   scope-grew                 a candidate's in-scope item the outline does not have, with no
                              scope-change decision bringing it in
   undecided-scope            a discovered surface with no choice (cut / later / bring-in), or
@@ -420,37 +416,31 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     elif problem.get("evidence") not in pm.vocab("assumption_evidence"):
         bad(f"problem.evidence not in {pm.vocab('assumption_evidence')}")
     budget = m.get("budget")
-    if not isinstance(budget, dict) or not all(isinstance(budget.get(k), int) and budget[k] >= 1
-                                               for k in ("repos", "waves")) \
-            or (budget.get("settled_by") != "catalogue" and decided(budget.get("decision"), "budget") is None):
-        errs.append("missing-budget: budget names repos and waves (each at least 1) and the PM's budget decision")
-    elif budget.get("settled_by") == "catalogue" and (budget["repos"], budget["waves"]) != (1, 1):
-        errs.append("missing-budget: a budget the catalogue settles (one service repo, as the outline carried it) "
-                    "is 1 repo and 1 wave; any other budget is the PM's decision")
+    if not isinstance(budget, dict) or not isinstance(budget.get("waves"), int) or isinstance(budget["waves"], bool) \
+            or budget["waves"] < 1 or pm.blank(budget.get("by")) or "repos" in budget \
+            or decided(budget.get("decision"), "budget") is None:
+        errs.append("missing-budget: budget is the appetite the outline carried — waves (at least 1) and by (the "
+                    "date or event) — with the PM's budget decision; never repos (where the work lands is the "
+                    "impact map's)")
     pscope = m.get("scope") if isinstance(m.get("scope"), dict) else None
     scp_in: set = set()
-    if pscope is None or not isinstance(pscope.get("phase"), int) or not pscope.get("repos") \
+    if pscope is None or not isinstance(pscope.get("phase"), int) or "repos" in pscope \
             or not isinstance(pscope.get("in"), list) or not pscope["in"] or not pscope.get("wont") \
             or not isinstance(pscope.get("later"), list):
-        errs.append("missing-scope: scope names the phase, the repos it touches, the in-scope items (SCP ids from "
-                    "the outline), what it won't do and what waits for a later phase")
+        errs.append("missing-scope: scope names the phase, the in-scope items (SCP ids from the outline), what it "
+                    "won't do and what waits for a later phase — never repos (the impact map finds them)")
     else:
         scp_in = {i.get("id") for i in pscope["in"] if isinstance(i, dict)}
         for it in [*pscope["wont"], *pscope["later"]]:
             if not isinstance(it, dict) or pm.blank(it.get("what")) or pm.blank(it.get("why")):
                 bad(f"scope won't / later item {it!r} needs what and why")
-        repos = {r for r in pscope["repos"] if isinstance(r, str)}
-        for c in lists["contracts"]:
-            for end in ("provider", "consumer"):
-                r = c.get(end) if isinstance(c, dict) else None
-                if isinstance(r, str) and r not in repos:
-                    errs.append(f"repos-beyond-budget-without-bring-in: {c.get('id')} {end} {r!r} is not in "
-                                f"scope.repos; name the repo and decide it (scope.discovered, bring-in)")
-        brought = 0
         for dsc in pscope.get("discovered") or []:
             if not isinstance(dsc, dict) or pm.blank(dsc.get("what")):
                 bad(f"scope.discovered {dsc!r} needs what")
                 continue
+            cost = dsc.get("cost") if isinstance(dsc.get("cost"), dict) else {}
+            if not isinstance(cost.get("waves"), int) or isinstance(cost["waves"], bool) or "repos" in cost:
+                bad(f"scope.discovered {dsc['what']!r} names its cost in waves (cost: {{waves}}), never repos")
             if dsc.get("choice") not in pm.vocab("scope_choice") and not pending(dsc):
                 errs.append(f"undecided-scope: discovered {dsc['what']!r} has no choice in "
                             f"{pm.vocab('scope_choice')}")
@@ -462,18 +452,6 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                 elif is_live and not pm.owner_decided(d):
                     errs.append(f"unasked-owner-decision: discovered {dsc['what']!r} ({dsc.get('decision')}) is the "
                                 f"PM's scope; readiness asks it before promote")
-                elif dsc["choice"] == "bring-in":
-                    cost = dsc.get("cost") if isinstance(dsc.get("cost"), dict) else {}
-                    if not all(isinstance(cost.get(k), int) for k in ("repos", "waves")):
-                        bad(f"scope.discovered {dsc['what']!r} brought in names its cost (repos, waves)")
-                    else:
-                        brought += cost["repos"]
-        if isinstance(budget, dict) and isinstance(budget.get("repos"), int) \
-                and len(repos) > budget["repos"] + brought:
-            errs.append(f"repos-beyond-budget-without-bring-in: the phase touches {len(repos)} repos "
-                        f"({', '.join(sorted(repos))}) against a budget of {budget['repos']}"
-                        + (f" plus {brought} brought in" if brought else "")
-                        + "; cut, move to a later phase, or put the bring-in to the PM")
         for cap in lists["caps"]:
             cited = cap.get("scope") if isinstance(cap, dict) else None
             if not isinstance(cited, list) or not cited or any(c not in scp_in for c in cited):

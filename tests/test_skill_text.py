@@ -47,6 +47,19 @@ class TextTest(unittest.TestCase):
         start = (ROOT / "references" / "next-step.md").read_text(encoding="utf-8")
         self.assertIn("prayog session --model", start)
 
+    def test_a_thin_brief_starts_with_a_discovery_round_one_question_at_a_time(self) -> None:
+        """walk 216 (L16 S1): a thin brief asks the need-level checks first — no fixed all-in-one-message step."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        errors: list[str] = []
+        prove_skills.prove_thin_brief_discovery("Ask one question per turn.", errors)
+        self.assertTrue(any("discovery round" in e for e in errors), errors)
+        errors = []
+        text = (ROOT / "skills" / "write-outline" / "SKILL.md").read_text(encoding="utf-8")
+        prove_skills.prove_thin_brief_discovery(text, errors)
+        self.assertEqual(errors, [])
+        self.assertNotRegex(text.lower(), r"all (the )?questions in one message")
+
     def test_commit_workspace_reads_the_contract_and_rechecks_before_it_commits(self) -> None:
         """walk 216 (C1, C5, C7, C8): stale pin location, an unexplained envelope, a handoff it must not print."""
         skill = ROOT / "skills" / "forge" / "commit-workspace"

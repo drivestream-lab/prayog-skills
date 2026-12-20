@@ -160,6 +160,7 @@ def prove_write_outline(text: str, errors: list[str]) -> None:
         fail(f"write-outline: must run {span} from references/challenge.md", errors)
     if "one question per turn" not in text.lower():
         fail("write-outline: must ask one question per turn", errors)
+    prove_thin_brief_discovery(text, errors)
     if "parked-without-owner" not in text:
         fail("write-outline: must refuse parked-without-owner", errors)
     for code in ("unasked-owner-decision", "asked-without-answer", "outline-before-answers",
@@ -328,6 +329,13 @@ START = re.compile(r"next-step\.md`?\s*§\s*Start\b")
 # next-step.md § Start's own commands: a skill cites the section, never restates them (walk 216: no skill said to
 # pass --model or to claim, so every run found the start steps by accident)
 START_COPY = ("prayog session --model", "prayog claim <step>", "Claim the step")
+
+
+def prove_thin_brief_discovery(text: str, errors: list[str]) -> None:
+    """Walk 216, L16: a thin brief starts with a discovery round on the need-level checks (C2, C4, C7, C11) before
+    any shape is listed — still one question per message, never a fixed all-at-once step."""
+    if "thin brief starts with discovery" not in text or not all(c in text for c in ("(C2)", "(C4)", "(C7)", "(C11)")):
+        fail("write-outline: a thin brief starts with a discovery round on C2, C4, C7 and C11", errors)
 
 
 def prove_start_cites_next_step(name: str, text: str, errors: list[str]) -> None:

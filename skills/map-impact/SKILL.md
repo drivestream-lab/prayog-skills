@@ -78,14 +78,17 @@ its stop, what is never evidence, and the `code_access` record.
      per turn, recorded in `docs/impact/{id}-questions.md`.
    - **out** — nothing it owns is touched: record what you searched for. The
      check runs every search again and refuses an out it can contradict.
-7. **Beyond scope.** An in or maybe repo the PRD's `scope.repos` does not
-   name is the PM's call, never this lane's: ask it (kind `scope-change`; the
-   PM answers in person and you bring the answer) with its cost in repos and
-   waves, and the options bring in, cut and later phase — recommend cut unless
-   a requirement cannot be met without the repo. Record `beyond_scope`. Bring
-   in: call the overrun out (`callouts`, source `prd`) so the solution gate's
-   decider sees it. Cut or later changes the signed PRD's scope: stop with
-   "PRD rejected: re-triage" (`prayog-skills/references/stop.md`).
+7. **Fit the appetite.** The PM's budget is appetite — the PRD's
+   `budget.waves` and `by` — never repos; this map is the first step that
+   reads the code, so it names the waves the in and maybe repos need
+   (`waves`). More than the appetite is the PM's call, never this lane's: ask
+   it (kind `scope-change`; the PM answers in person and you bring the
+   answer) with its cost in waves, and the options bring in, cut and later
+   phase — recommend cut unless a requirement cannot be met without it.
+   Record `over_appetite`. Bring in: call the overrun out (`callouts`, source
+   `prd`, naming the appetite) so the solution gate's decider sees it. Cut
+   or later changes the signed PRD's scope: stop with "PRD rejected:
+   re-triage" (`prayog-skills/references/stop.md`) (`over-appetite`).
 8. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
 9. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
@@ -104,8 +107,8 @@ entry that changed since the map recorded it (`catalog-drift`, which the
 solution, contract and plan gates refuse). In a new meta pull request on the
 solution lane's branch, fix the rows (with their evidence or searches),
 record the catalogue again (`catalog`), and add `amendments: [{n, repos,
-why}]` — what changed and why it was missed. A repo beyond the PRD's scope is
-still the PM's (step 7). The amended map is the solution gate's paper again:
+why}]` — what changed and why it was missed. A change that no longer fits
+the appetite is still the PM's (step 7). The amended map is the solution gate's paper again:
 it is re-signed. What it re-opens follows from the papers: a contract the
 solution does not cover yet (solution), a consumer whose contract changes
 (contract), and a repo the plan neither covers nor waits for (plan).
@@ -114,8 +117,8 @@ solution does not cover yet (solution), a consumer whose contract changes
 
 | Facts | `handoff.outcome` |
 |---|---|
-| a maybe's or a beyond-scope question is unanswered | `needs-input` |
-| the PM chose cut or later for a repo beyond scope: "PRD rejected: re-triage" | `failed` |
+| a maybe's or an over-appetite question is unanswered | `needs-input` |
+| the PM chose cut or later for a change over the appetite: "PRD rejected: re-triage" | `failed` |
 | otherwise | `pass` |
 
 The output is `references/impact-schema.md`. End the run as `prayog-skills/references/next-step.md` § End defines.
@@ -132,7 +135,7 @@ The output is `references/impact-schema.md`. End the run as `prayog-skills/refer
 | links | an in or maybe row with no link type (`missing-link`) |
 | outs | an out with no searches, or one a search contradicts |
 | maybes | a maybe with no question in the log |
-| scope | an in or maybe repo beyond the PRD's `scope.repos` without the PM's answered choice and its cost; a bring-in not called out; a cut or later that does not stop (`beyond-scope`) |
+| appetite | no `waves` named against the PRD's appetite; more waves than the appetite without the PM's answered choice and its cost; a bring-in not called out; a cut or later that does not stop (`over-appetite`) |
 | carried | an assumption the PRD carried to impact that the map and its questions never name (`carried-unsettled`) |
 | access | a `catalog-only` row that is out, or not called out |
 | catalogue | no `catalog` record, or a repo's catalogue entry changed since the map recorded it (`catalog-drift`) |

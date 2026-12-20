@@ -1907,6 +1907,8 @@
 "lanes.ux.skills[]=design-ux",
 "lanes.ux.skills[]=review-ux",
 "lanes.ux.status",
+"large_item",
+"large_item.waves",
 "lock_schema",
 "manifest",
 "manifest.source_stages",

@@ -342,11 +342,11 @@ A rival that drops the core capability is a strawman (`strawman-rival`).
 Once a red team has run, keep `red_team` in every later report of this
 initiative (`red-team-lost`).
 PM skip: ask the red-team skip question (§ Promote question); a chat-only skip
-is a failed run. **A large item has no skip** — 3 or more repos, more than one
-wave, a kill assumption not observed, or scope brought in after the outline
-(`rival-required`): its rival is drafted **within a smaller budget**, declared
-as `red_team.budget` `{repos, waves}` below the candidate's (one repo and one
-wave is the floor) (`rival-over-budget`).
+is a failed run. **A large item has no skip** — an appetite of the contract's
+`large_item.waves` or more, a kill assumption not observed, or scope brought
+in after the outline (`rival-required`): its rival is drafted **within a
+smaller appetite**, declared as `red_team.budget` `{waves}` below the
+candidate's (one wave is the floor) (`rival-over-budget`).
 
 ## Scope
 
@@ -356,10 +356,10 @@ absorbing the problem space:
 
 1. **Discovered surface.** The scope is the outline's; readiness never
    re-opens it. A finding that needs surface beyond it (a
-   repo, a role, a flow, a CAP) is **discovered surface**, never a fix to
+   role, a flow, a CAP) is **discovered surface**, never a fix to
    fold: put it to the PM as one `scope-change` question — **cut** (not this
    item), **later** (a later phase, named in the PRD's Later list) or
-   **bring-in** (this phase, at its stated cost in repos and waves; the budget
+   **bring-in** (this phase, at its stated cost in waves; the appetite
    is raised knowingly). Recommend cut or later unless the job fails without
    it; the PM may still bring it in, and their answer is the decision (R18,
    `scope-grew`, `undecided-scope`).
@@ -442,7 +442,7 @@ counts, handover, comparison, recommendation with numbered reasons),
     ]}
   ],
   "red_team": {"verdict": "RIVAL", "rival_shape": "…", "same_job": true, "assumption": "…",
-               "removes_cost": "<the candidate cost the rival removes>", "budget": {"repos": 1, "waves": 1}},
+               "removes_cost": "<the candidate cost the rival removes>", "budget": {"waves": 1}},
   "recommend": {"action": "draft-rival", "n": 2, "reasons": [{"id": "1", "text": "candidate 1 is handover yes alone (R/V/H all PASS)", "candidate": 1}]},
   "promote_decision": null,
   "red_team_skip": null,
@@ -465,7 +465,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 | `handoff` | `{stage: run-readiness, outcome}`: the outcome follows `recommend.action` (contract `handoff.readiness_outcome`: `answer-questions` / `owner-decides` → `needs-input`, `revise` → `findings`, `draft-rival` / `promote` → `pass`); never `next` (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
 | H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
 | `red_team.removes_cost` | the candidate cost the rival removes (`weak-rival`); `red_team` is kept once run (`red-team-lost`) |
-| `red_team.budget` | `{repos, waves}` the rival fits in; required below the candidate's when the item is large (`rival-over-budget`); a large item cannot skip the rival (`rival-required`) |
+| `red_team.budget` | `{waves}` the rival fits in (the appetite, never repos); required below the candidate's when the item is large (`rival-over-budget`); a large item cannot skip the rival (`rival-required`) |
 | `regressions` | `[{row, changed}]`: each row that passed last round on this candidate and fails now, with the ids or `Q<n>` that changed since (`unexplained-regression`) |
 | `round`, `history` | the round ledger (`references/escalation.md`): every earlier round kept, in order (`lost-history`), each naming the `candidate` it judged — rounds count per candidate, so the rival has its own cap (`references/escalation.md`) |
 | `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every failing row of the promoted candidate with its risk (`uncovered-risk`); `extend` once (`second-extension`); missing at the cap is `unescalated-exhaustion` |

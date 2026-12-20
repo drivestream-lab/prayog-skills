@@ -361,7 +361,6 @@ RIVAL.
     "assumption": "y",
     "removes_cost": "z",
     "budget": {
-      "repos": 1,
       "waves": 1
     }
   },

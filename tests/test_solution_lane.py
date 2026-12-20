@@ -448,36 +448,46 @@ class Lane(unittest.TestCase):
         impact.write_text(impact.read_text().replace("# map-impact", "# map-impact\n\nASM-03 holds: tst-api emits it."))
         self.assertNotIn("carried-unsettled", self.codes(impact_lint.lint(impact)))
 
-    def test_a_repo_beyond_the_prds_scope_is_the_pms_call(self):
-        """#246 D9: bring in (called out for the gate) or cut / later (the PRD is rejected: re-triage)."""
+    def test_a_change_over_the_appetite_is_the_pms_call(self):
+        """#246 D9, walk 216 (L8): the PM's budget is appetite (waves, by); the map names the waves the change needs,
+        and an overrun is the PM's — bring in (called out for the gate) or cut / later (the PRD is rejected)."""
         from prayog.rules.papers import impact as impact_lint
         prd = self.meta / "docs" / "prd" / f"{ID}.md"
         prd.parent.mkdir(parents=True, exist_ok=True)
-        prd.write_text("# PRD\n\n## manifest\n\n```json\n" + json.dumps({"scope": {"repos": ["tst-api"]}}) + "\n```\n")
+        prd.write_text("# PRD\n\n## manifest\n\n```json\n" + json.dumps({"budget": {"waves": 1, "by": "Q3"}})
+                       + "\n```\n")
         impact = self.meta / "docs" / "impact" / f"{ID}.md"
         lint = lambda: self.codes(impact_lint.lint(impact))
-        self.assertIn("beyond-scope", lint())
+        self.assertIn("over-appetite", lint())          # no waves named against the appetite
         (self.meta / "docs" / "impact" / f"{ID}-questions.md").write_text(
-            "## Q1 — tst-web is beyond scope · round 1, 1 of 1\n\n- question: Bring tst-web in?\n- raiser: tech-lead\n"
-            "- kind: scope-change\n- blocks: true\n- answer: A — bring in\n- answered-by: owner\n")
+            "## Q1 — Two waves against one · round 1, 1 of 1\n\n- question: Bring the second wave in?\n"
+            "- raiser: tech-lead\n- kind: scope-change\n- blocks: true\n- answer: A — bring in\n"
+            "- answered-by: owner\n")
 
-        def write(choice, outcome="pass", called=False):
+        def write(waves, choice=None, outcome="pass", called=False):
             text = impact.read_text()
             head, body = text.split("```json\n", 1)
             m = json.loads(body.split("\n```", 1)[0])
-            m["beyond_scope"] = [{"repo": "tst-web", "q": "Q1", "choice": choice, "cost": {"repos": 1, "waves": 1}}]
-            m["callouts"] = [{"source": "prd", "what": "tst-web is brought in beyond the budget",
-                              "effect": "one more repo"}] if called else []
+            m["waves"] = waves
+            m.pop("over_appetite", None)
+            if choice:
+                m["over_appetite"] = {"q": "Q1", "choice": choice, "cost": {"waves": 1}}
+            m["callouts"] = [{"source": "prd", "what": "a second wave beyond the appetite",
+                              "effect": "ships a wave later"}] if called else []
             m["handoff"] = {"stage": "map-impact", "outcome": outcome}
             impact.write_text(head + "```json\n" + json.dumps(m) + "\n```\n")
-        write("bring-in")
-        self.assertIn("beyond-scope", lint())          # not called out
-        write("bring-in", called=True)
-        self.assertNotIn("beyond-scope", lint())
-        write("cut")
-        self.assertIn("beyond-scope", lint())          # a cut changes the signed PRD: the lane stops
-        write("cut", outcome="failed")
-        self.assertNotIn("beyond-scope", lint())
+        write(1)
+        self.assertNotIn("over-appetite", lint())       # fits
+        write(2)
+        self.assertIn("over-appetite", lint())          # the PM is not asked
+        write(2, "bring-in")
+        self.assertIn("over-appetite", lint())          # not called out
+        write(2, "bring-in", called=True)
+        self.assertNotIn("over-appetite", lint())
+        write(2, "cut")
+        self.assertIn("over-appetite", lint())          # a cut changes the signed PRD: the lane stops
+        write(2, "cut", outcome="failed")
+        self.assertNotIn("over-appetite", lint())
 
     def test_a_rival_design_is_written_fresh_judged_and_chosen(self):
         """#246 D13: a fresh-context rival that differs, scored beside the solution; the owner chooses."""

@@ -39,10 +39,16 @@ Follow these steps in order. They are not advice.
 2. **Challenge.** Run C1–C12. List every check whose must-ask trigger fires,
    and quote the brief for every check it settles. Order the questions by the
    rounds in `references/challenge.md` (problem truth, the candidate shapes
-   priced in repos, budget and scope; then the shape choice; then states,
+   priced in waves, budget and scope; then the shape choice; then states,
    lifecycle and outcome), so the budget is set before the shape is chosen
    and the shape is chosen inside it. Group checks that one
    question can settle (e.g. C6 + C7 thresholds), within a round.
+   **A thin brief starts with discovery.** When the brief cannot settle the
+   need-level checks — why now (C2), who is affected and what they would see
+   (C4), what success is counted as (C7), the problem's evidence (C11) — ask
+   those first, as a short discovery round, before any shape is listed: the
+   shapes and their price rest on the answers. Still one question per message;
+   a rich brief that settles them skips the round.
 3. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first. Never call a write tool in the same turn as a question
    (`outline-before-answers`).
 4. **On each answer:** recap it in one sentence.
@@ -134,7 +140,7 @@ manifest.
 | `why-now` | Date/trigger and what happens if nothing ships (C2) |
 | `kill-assumption` | `Fails if ___` with a threshold and the wrong behaviour of the shape; evidence status of the brief's main claim (C6) |
 | `states` | Each state of the primary entity: what it means, who moves it, quoted from the brief or with the question that settled it (C8); then the lifecycle stages, each in / out / n/a with a reason (C9) |
-| `budget` | Repos and waves the PM allows (C10) |
+| `budget` | The appetite the PM allows: waves and by when (C10) — never repos |
 | `scope` | The intent; in scope (`SCP-{nn}`, one line each); out of scope, each with why; later, each with why; the fit (fits / phased / budget-raised) and the question that settled it (C12) |
 | `assumptions` | Every fact a recommendation rested on that is `assumed` or unchecked, and the problem's evidence when it is not observed — carried into the PRD as assumptions |
 | `adjacent` | Live PRD lines this initiative touches, quoted, with what happens to each (C5). "None" when no line is touched |
@@ -162,9 +168,9 @@ vocabularies: `delivery-contract.yaml`. Shape:
     {"name": "<job-a>", "actor": "<actor who benefits>"}
   ],
   "shapes": [
-    {"name": "<shape-a>", "jobs": ["<job-a>"], "repos": ["<repo-a>", "<repo-b>"], "verdict": "not-chosen"},
-    {"name": "<shape-b>", "jobs": ["<job-a>"], "repos": ["<repo-a>"], "verdict": "chosen", "q": "Q2", "scope": ["SCP-01"]},
-    {"name": "no-build", "jobs": [], "repos": [], "verdict": "not-chosen"}
+    {"name": "<shape-a>", "jobs": ["<job-a>"], "waves": 2, "verdict": "not-chosen"},
+    {"name": "<shape-b>", "jobs": ["<job-a>"], "waves": 1, "verdict": "chosen", "q": "Q2", "scope": ["SCP-01"]},
+    {"name": "no-build", "jobs": [], "waves": 0, "verdict": "not-chosen"}
   ],
   "adjacent": [
     {"prd": "<other-id>", "line": "quoted line", "effect": "reversed-in-part", "q": "Q3"}
@@ -178,7 +184,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
   "problem": {"frequency": "<how often>", "cost": "<what each costs, to whom>", "source": "<where the numbers come from>",
               "evidence": "observed", "workaround": "<what people do today>", "settled_by": "brief"},
   "why_now": {"trigger": "<event or date, or empty when there is none>", "settled_by": "Q1"},
-  "budget": {"repos": 2, "waves": 1, "q": "Q1"},
+  "budget": {"waves": 1, "by": "<the date or event it ships by>", "q": "Q1"},
   "scope": {"intent": "<one line>", "fit": "phased", "q": "Q1",
             "in": [{"id": "SCP-01", "what": "<item>", "settled_by": "brief"}],
             "out": [{"what": "<item>", "why": "<why not this item>", "settled_by": "Q1"}],
@@ -228,7 +234,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `read` | every file you read: `brief`, `docs/prd/*.md`, `docs/prd/<other-id>/{n}.md` (conflicts only), `.prayog/service-catalog*.yaml`, `.prayog/programme.json` |
 | `jobs[]` | every job the brief asks for, each with the **actor** it serves. Two or more is a **bundle**: C1 is `asked` (the PM decides split or keep together) and at least one shape covers a strict subset of the jobs (`bundle-undecided`, `bundle-unsplit`) |
 | `shapes[].jobs` | the job names the shape does; `[]` for no-build |
-| `shapes[].repos` | the programme's service repos (`.prayog/programme.json`) the shape touches, listed in round 1 to price the budget (`unpriced-shape`; `[]` only for no-build). The chosen shape fits the budget unless the fit is `budget-raised` (`shape-over-budget`). A repo the setup has not created yet may be named (build waits on the setup); the chosen shape never names an archived repo (`archived-repo`) or an external one (`external-repo`). |
+| `shapes[].waves` | the shippable increments the shape takes, listed in round 1 to price the budget (`unpriced-shape`; `0` only for no-build). The chosen shape fits the budget unless the fit is `budget-raised` (`shape-over-budget`). Never repos: where the work lands is the impact map's (`/map-impact`), checked there against this appetite. |
 | `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q` |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `q` |
 | `exposures[]` | anything the shape lets someone see or send that they did not enter; each names its `q`. `[]` when none |
@@ -239,7 +245,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `questions[]` fields | `question`, `scenario`, `example` (the **Example to paste**), `options[]` (≥2, each `id`/`text`/`pros`/`cons`), `recommendation` (letter **and** why), `rests_on` (`<fact> [<status>]; …`, `question-message.md`), `answer`, `carried_from` (a reshape: `readiness Q<n>`, the readiness question it carries), `answered_by` — `owner`, or `acting` when the reply says it answers for the PM (`question-message.md` § Who answers; readiness then puts it to the PM in the decision packet); never `policy` (`unrecorded-policy`) |
 | `problem` | C11: `frequency`, `cost`, `source`, `evidence` (`assumption_evidence`), `workaround`, `settled_by` (`brief`, a question id, or `parked`). Not `brief` → C11 asked. Evidence not `observed` → an `assumptions` entry with `of: problem` |
 | `why_now` | C2: `trigger` (empty when there is none) and `settled_by`. No trigger → C2 asked; never `brief` (`unasked-owner-decision`) |
-| `budget` | C10: `repos` and `waves` (each ≥ 1) and the `q` that set them (`missing-budget`); with one service repo in `.prayog/programme.json`, `repos: 1, waves: 1, settled_by: catalogue` and no question |
+| `budget` | C10: the appetite — `waves` (≥ 1) and `by` (the date or event it ships by) — and the `q` that set them (`missing-budget`); always the PM's answer |
 | `scope` | C12: `intent`; `in[]` (`id` `SCP-{nn}`, `what`, `settled_by`); `out[]` and `later[]` (`what`, `why`, `settled_by`); `fit` (`scope_fit`) and its `q` — asked, unless the brief names every item and the job fits (`settled_by: brief`, `fit: fits`, no `q`). `out` names at least one item; `phased` defers at least one `later` item (`missing-scope`). `budget-raised` is decided in a question that also lists C10 (`budget-grown-unasked`) |
 | `shapes[].scope`, `states[].scope`, `lifecycle.stages.*.scp` | the `SCP` ids the chosen shape, each state and each stage `in` serve (`out-of-scope-item`) |
 | `states[]` | C8: `name`, `meaning`, `mover`, `settled_by`. Not `brief` → C8 asked, or `parked` with C8 parked |

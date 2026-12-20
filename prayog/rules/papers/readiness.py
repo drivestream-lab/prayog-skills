@@ -53,17 +53,16 @@ Findings:
                         failed, and promote_decision.rival {n, why} does not record
                         the refusal in the PM's words (a refused rival is closed,
                         never rewritten into the earlier shape)
-  rival-required        a large item (3+ repos, more than one wave, a kill assumption
-                        not observed, or scope brought in after the outline) whose red
-                        team was skipped: the PM may not skip the rival
+  rival-required        a large item (an appetite of large_item.waves or more, a kill
+                        assumption not observed, or scope brought in after the outline)
+                        whose red team was skipped: the PM may not skip the rival
   over-question-cap     a readiness round asks more questions than the loop's
                         max-questions (escalation, promote and red-team-skip not
                         counted): at the cap it asks the escalation question
   na-scored-fail        a row the candidate's shape makes N/A is scored PASS or FAIL
                         (no durable entity: R17; user_facing false: R16)
-  rival-over-budget     a large item's RIVAL names no budget smaller than the
-                        candidate's (red_team.budget {repos, waves}; one repo and
-                        one wave is the floor)
+  rival-over-budget     a large item's RIVAL names no appetite smaller than the
+                        candidate's (red_team.budget {waves}; one wave is the floor)
   unnumbered-reasons    recommend has no reasons, or a reason without id and text
   unanchored-reason     a reason that cites no candidate n or row id
   unjudged-adjacent / unjudged-exposure / unjudged-data / unjudged-input / unjudged-state
@@ -147,7 +146,7 @@ LINT_ROW = {                                     # prd_lint finding → the row 
     "outline-assumption-lost": "R8", "undecided-state": "R17", "undecided-stage": "R17",
     "missing-scope": "R18", "scope-lost": "R18", "scope-grew": "R18", "scope-stance-undecided": "R18",
     "answer-unfolded": "V5", "carried-words-changed": "R8", "in-scope-only": "R18",
-    "repos-beyond-budget-without-bring-in": "R18", "undecided-scope": "R18", "bad-pending": "V5",
+    "undecided-scope": "R18", "bad-pending": "V5",
 }
 NOT_A_ROUND_QUESTION = ("promote", "red-team-skip")  # and every escalation kind: the way out, not the work
 READ_SCOPE = ["docs/outline/{own}.md", "docs/prd/{own}/*.md", "docs/prd/*.md", "docs/prd/*/*.md",
@@ -478,8 +477,8 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     lsc = (lm or {}).get("scope") if isinstance((lm or {}).get("scope"), dict) else {}
     lbud = (lm or {}).get("budget") if isinstance((lm or {}).get("budget"), dict) else {}
     large = [why for why, yes in (
-        (f"{len(lsc.get('repos') or [])} repos", len(lsc.get("repos") or []) >= 3),
-        (f"{lbud.get('waves')} waves", isinstance(lbud.get("waves"), int) and lbud["waves"] > 1),
+        (f"{lbud.get('waves')} waves", isinstance(lbud.get("waves"), int)
+         and lbud["waves"] >= pm.contract()["large_item"]["waves"]),
         ("a kill assumption not observed", any(isinstance(a, dict) and a.get("kills_shape") is True
                                                and a.get("evidence") != "observed"
                                                for a in (lm or {}).get("assumptions") or [])),
@@ -492,12 +491,11 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
                     f"skippable — draft a rival within a smaller budget")
     if large and rt and rt.get("verdict") == "RIVAL":
         rb = rt.get("budget") if isinstance(rt.get("budget"), dict) else {}
-        cr, cw = len(lsc.get("repos") or []), lbud.get("waves")
-        if not (isinstance(rb.get("repos"), int) and isinstance(rb.get("waves"), int) and isinstance(cw, int)
-                and rb["repos"] <= cr and rb["waves"] <= cw
-                and (rb["repos"] < cr or rb["waves"] < cw or (cr, cw) == (1, 1))):  # 1 repo / 1 wave is the floor
+        cw = lbud.get("waves")
+        if not (isinstance(rb.get("waves"), int) and isinstance(cw, int) and "repos" not in rb
+                and (rb["waves"] < cw or rb["waves"] == cw == 1)):  # one wave is the floor
             errs.append(f"rival-over-budget: candidate {latest} is large ({', '.join(large)}); the rival names a "
-                        f"smaller budget (red_team.budget {{repos, waves}} below {cr} repos / {cw} waves)")
+                        f"smaller appetite (red_team.budget {{waves}} below {cw} waves; one wave is the floor)")
     if len(scored if post_promote else on_disk) >= 2 and rt is None:
         errs.append("red-team-lost: a rival candidate exists but red_team is null; keep the red team once run")
 

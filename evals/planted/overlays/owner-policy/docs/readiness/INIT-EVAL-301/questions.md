@@ -5,8 +5,8 @@
 - question: Candidate 1 is handover yes and alone. Do you skip drafting a rival shape before promote?
 - scenario: Readiness red-teams a lone ready candidate unless the PM decides it is not worth a second shape.
 - example: Skip the rival: the hold-and-confirm shape is the smallest that does the job.
-- recommendation: A — the item is one repo and one wave, and the rival would only drop the hold.
-- rests-on: the candidate's budget is two repos and one wave [observed: candidate 1 budget]
+- recommendation: A — the item is one wave, and the rival would only drop the hold.
+- rests-on: the candidate's appetite is one wave [observed: candidate 1 budget]
 - options:
 
 | option | text | pros | cons |

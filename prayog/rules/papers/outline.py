@@ -25,9 +25,7 @@ Findings:
                            domain-state a state whose meaning or mover the brief does
                                         not settle (C8), unless C8 is parked
                            scope        a lifecycle stage marked in or out (C9)
-                           budget       the PM sets repos and waves (C10), unless the
-                                        programme has one service repo (settled_by:
-                                        catalogue; the budget is then 1 repo, 1 wave)
+                           budget       the PM sets the appetite: waves and a date (C10)
                            scope-change the PM decides how the scope meets the budget
                                         (C12), unless the brief names every in, out and
                                         later item and the job fits (settled_by: brief);
@@ -35,12 +33,12 @@ Findings:
                          or the item names no answered question
   state-without-entity   lifecycle.entity is null (no durable entity, with a why) but states
                          or lifecycle stages are named
-  missing-budget         no budget (repos and waves, each at least 1)
-  unpriced-shape         a candidate shape names no repos (the programme repos it touches;
-                         [] only for a no-build shape): the budget is priced from the shapes
-  archived-repo          the chosen shape names an archived repo (one not set up yet is allowed)
-  external-repo          the chosen shape names an external repo (a reference only)
-  shape-over-budget      the chosen shape touches more repos than the budget and the fit is
+  missing-budget         no budget: the appetite in waves (at least 1) and by when (`by`);
+                         or a budget priced in repos
+  unpriced-shape         a candidate shape names no waves (the shippable increments it takes;
+                         0 only for a no-build shape), or names repos: the budget is priced
+                         from the shapes, and where they land is the impact map's
+  shape-over-budget      the chosen shape takes more waves than the budget and the fit is
                          not budget-raised
   missing-scope          no scope: an intent, in-scope items (SCP ids), at least one
                          out-of-scope item with its why, and a fit in the contract's
@@ -86,7 +84,6 @@ ALIASES = {"job": "problem", "actors": "users", "non-goals": "out-of-scope"}
 CHECKS = pm.check_rows("C")
 THRESHOLD_CHECK = {"success": "C7", "kill": "C6", "guardrail": "C7"}
 BRIEF = "brief"  # settled_by: the brief says it (quoted in the prose), so nobody had to be asked
-CATALOGUE = "catalogue"  # budget.settled_by: the programme has one service repo, so the budget is 1 and 1
 READ_SCOPE = ["brief", "brief:*", "docs/prd/*.md", "docs/prd/*/*.md",
               ".prayog/service-catalog*.yaml", ".prayog/programme.json",
               "docs/readiness/{own}/questions.md"]   # a reshape carries this item's readiness answers
@@ -196,13 +193,11 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-manifest: shape {s!r} needs verdict in {pm.vocab('shape_verdict')}")
         elif not isinstance(s.get("jobs"), list) or any(j not in job_names for j in s["jobs"]):
             errs.append(f"bad-manifest: shape {s.get('name')!r} jobs must be names from `jobs`")
-        elif not isinstance(s.get("repos"), list) or any(not isinstance(r, str) or empty(r) for r in s["repos"]) \
-                or (s["jobs"] and not s["repos"]):
-            errs.append(f"unpriced-shape: shape {s.get('name')!r} names no repos (the programme repos it "
-                        f"touches; [] only for no-build) — the budget (C10) is set from what each shape costs")
-    for s in shapes:  # the chosen shape is where the work lands; a rejected one may weigh any repo
-        if isinstance(s, dict) and s.get("verdict") == "chosen" and isinstance(s.get("repos"), list):
-            errs += pm.target_problems(path.resolve().parents[2], s["repos"], f"the chosen shape {s.get('name')!r}")
+        elif "repos" in s or not isinstance(s.get("waves"), int) or isinstance(s.get("waves"), bool) \
+                or s["waves"] < 0 or (s["jobs"] and s["waves"] < 1):
+            errs.append(f"unpriced-shape: shape {s.get('name')!r} names no waves (the shippable increments it "
+                        f"takes; 0 only for no-build; never repos — where it lands is the impact map's) — the budget (C10) is "
+                        f"set from what each shape costs")
     if len(job_names) >= 2:
         if verdict.get("C1") != "asked":
             errs.append(f"bundle-undecided: {len(job_names)} jobs ({', '.join(job_names)}) and C1 is "
@@ -306,23 +301,16 @@ def lint(path: Path) -> list[str]:
                 answered(row.get("q"), "C9", f"lifecycle stage {st}")
     budget = m.get("budget")
     fit = (m.get("scope") or {}).get("fit") if isinstance(m.get("scope"), dict) else None
-    for s in shapes if isinstance(budget, dict) and isinstance(budget.get("repos"), int) else ():
-        if isinstance(s, dict) and s.get("verdict") == "chosen" and isinstance(s.get("repos"), list) \
-                and len(set(s["repos"])) > budget["repos"] and fit != "budget-raised":
-            errs.append(f"shape-over-budget: the chosen shape {s.get('name')!r} touches {len(set(s['repos']))} repos "
-                        f"against a budget of {budget['repos']}; choose within the budget, or the PM raises it "
+    for s in shapes if isinstance(budget, dict) and isinstance(budget.get("waves"), int) else ():
+        if isinstance(s, dict) and s.get("verdict") == "chosen" and isinstance(s.get("waves"), int) \
+                and s["waves"] > budget["waves"] and fit != "budget-raised":
+            errs.append(f"shape-over-budget: the chosen shape {s.get('name')!r} takes {s['waves']} waves against a "
+                        f"budget of {budget['waves']}; choose within the budget, or the PM raises it "
                         f"(fit: budget-raised, asked with C10)")
-    if not isinstance(budget, dict) or not all(isinstance(budget.get(k), int) and budget[k] >= 1
-                                               for k in ("repos", "waves")):
-        errs.append("missing-budget: budget names repos and waves (each at least 1), the PM's answer (C10)")
-    elif budget.get("settled_by") == CATALOGUE:
-        # one service repo in the programme: one repo and one wave is the only budget, so nobody is asked
-        svcs = pm.service_repos(path.resolve().parents[2])
-        if len(svcs) != 1 or (budget["repos"], budget["waves"]) != (1, 1):
-            errs.append(f"unasked-owner-decision: budget is settled by the catalogue only when the programme "
-                        f"has one service repo (.prayog/programme.json) and the budget is 1 repo and 1 wave (repos: "
-                        f"{sorted(svcs) or 'none'}; budget {budget['repos']} repos, {budget['waves']} waves); "
-                        f"otherwise the PM sets it (C10)")
+    if not isinstance(budget, dict) or not isinstance(budget.get("waves"), int) or isinstance(budget["waves"], bool) \
+            or budget["waves"] < 1 or empty(budget.get("by")) or "repos" in budget:
+        errs.append("missing-budget: budget is the appetite — waves (at least 1, the shippable increments the PM "
+                    "allows) and by (the date or event it must ship by), the PM's answer (C10); never repos")
     else:
         must_ask("C10", "budget", "the budget is the PM's")
         answered(budget.get("q"), "C10", "budget")

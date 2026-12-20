@@ -204,7 +204,6 @@ RIVAL.
     "same_job": true,
     "assumption": "visitors notice the browser list",
     "budget": {
-      "repos": 1,
       "waves": 1
     }
   },

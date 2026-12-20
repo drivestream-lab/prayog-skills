@@ -16,7 +16,8 @@ Manifest (```json under ## manifest):
             searched: ["<text searched for>", ...],                         # out
             q: "Q<n>",                                                      # maybe
             access: catalog-only}],                                         # an unreadable repo
-   beyond_scope: [{repo, q, choice: cut | later | bring-in, cost: {repos, waves}}],     # beyond scope.repos
+   waves: n,                              # the waves the mapped change needs, against the PRD's appetite
+   over_appetite: {q, choice: cut | later | bring-in, cost: {waves}},   # more waves than the appetite
    catalog: {<repo>: "<fingerprint>"},   # each row's catalogue entry when the map was written ("none": no entry)
    amendments: [{n, repos: [...], why}],  # changes after the solution gate signed the map
    handoff: {stage: map-impact, outcome: pass | needs-input | failed, next}}
@@ -39,8 +40,9 @@ Findings:
   archived-repo         an in or maybe row names an archived repo
   external-repo         an in or maybe row names an external repo (a reference only)
   missing-link          an in / maybe row names no link type (contract code_access.link_types)
-  beyond-scope          an in / maybe repo outside the PRD's scope.repos without the PM's scope-change choice and
-                        cost; a bring-in not called out; a cut or later that does not stop the lane (failed)
+  over-appetite         no waves named against the PRD's appetite; more waves than the appetite without the PM's
+                        scope-change choice and cost; a bring-in not called out; a cut or later that does not
+                        stop the lane (failed)
   unasked-owner-decision   that choice not answered by the PM in person (kind scope-change) in the questions log
   carried-unsettled     an assumption the PRD carried to impact (confirm_by.stage impact) the map never names
   catalog-drift         no catalog record, or a repo's catalogue entry changed since the map recorded it
@@ -59,40 +61,43 @@ SKILL = "map-impact"
 VERDICTS = ("in", "maybe", "out")
 
 
-def beyond_scope(m: dict, rows: list, prd_m: dict, qlog: Path) -> list[str]:
-    """A repo the change reaches beyond the signed PRD's scope (#246 D9) is the PM's: a scope-change question with
-    its cost — bring in (the overrun is a callout the solution gate's decider sees) or cut / later (that changes
-    the signed PRD: the lane stops, "PRD rejected: re-triage")."""
-    scope = {str(r).split("/")[-1] for r in ((prd_m.get("scope") or {}).get("repos") or [])
-             if isinstance(prd_m.get("scope"), dict)}
-    if not scope:
+def appetite_fit(m: dict, prd_m: dict, qlog: Path) -> list[str]:
+    """The mapped change against the PM's appetite (walk 216, L8): the PRD's budget is waves and a date, never
+    repos; this map, the first step that reads the code, names the waves the change needs (`waves`). More than the
+    appetite is the PM's call — a scope-change question with its cost: bring in (the overrun is a callout the
+    solution gate's decider sees) or cut / later (that changes the signed PRD: the lane stops, "PRD rejected:
+    re-triage")."""
+    budget = prd_m.get("budget") if isinstance(prd_m.get("budget"), dict) else {}
+    appetite = budget.get("waves")
+    if not isinstance(appetite, int):
         return []
-    errs = []
-    reached = sorted({str(r.get("repo")).split("/")[-1] for r in rows
-                      if isinstance(r, dict) and r.get("verdict") in ("in", "maybe")} - scope)
-    decided = {str(b.get("repo")).split("/")[-1]: b for b in m.get("beyond_scope") or [] if isinstance(b, dict)}
-    asked = {q["id"]: q["fields"] for q in pm.question_blocks(qlog.read_text(encoding="utf-8"))} if qlog.is_file() else {}
-    called = " ".join(str(c.get("what", "")) for c in m.get("callouts") or [] if isinstance(c, dict))
+    need = m.get("waves")
+    if not isinstance(need, int) or isinstance(need, bool) or need < 1:
+        return [f"over-appetite: name the waves the mapped change needs (waves: n, at least 1) — the PRD's appetite "
+                f"is {appetite} wave(s) by {budget.get('by')!r}, and the fit is checked here"]
+    if need <= appetite:
+        return []
+    o = m.get("over_appetite") if isinstance(m.get("over_appetite"), dict) else {}
     choices = pm.vocab("scope_choice")
-    for r in reached:
-        b = decided.get(r)
-        if not b or b.get("choice") not in choices:
-            errs.append(f"beyond-scope: {r} is in or maybe but not in the PRD's scope.repos — ask the PM (kind "
-                        f"scope-change) with its cost: {' / '.join(choices)} (beyond_scope: [{{repo, q, choice, cost}}])")
-            continue
-        q = asked.get(str(b.get("q")))
-        if not q or q.get("kind") != "scope-change" or pm.blank(q.get("answer")) or q.get("answered-by") != "owner":
-            errs.append(f"unasked-owner-decision: {r} beyond scope rests on {b.get('q')!r}; it is the PM's scope, a "
-                        f"scope-change question answered by the PM in person in {qlog.name}")
-        cost = b.get("cost") if isinstance(b.get("cost"), dict) else {}
-        if not all(isinstance(cost.get(k), int) for k in ("repos", "waves")):
-            errs.append(f"beyond-scope: {r} names its cost (cost: {{repos, waves}}) — the PM decides knowing it")
-        if b["choice"] == "bring-in" and r not in called:
-            errs.append(f"beyond-scope: {r} is brought in beyond the PRD's budget; call it out (callouts: source prd) "
-                        f"so the solution gate's decider sees the overrun")
-        if b["choice"] in ("cut", "later") and (m.get("handoff") or {}).get("outcome") != "failed":
-            errs.append(f"beyond-scope: the PM chose {b['choice']} for {r}, which changes the signed PRD's scope — "
-                        f"stop with \"PRD rejected: re-triage\" (handoff outcome failed)")
+    if o.get("choice") not in choices:
+        return [f"over-appetite: the change needs {need} waves against an appetite of {appetite} — ask the PM (kind "
+                f"scope-change) with its cost: {' / '.join(choices)} (over_appetite: {{q, choice, cost: {{waves}}}})"]
+    errs = []
+    asked = {q["id"]: q["fields"] for q in pm.question_blocks(qlog.read_text(encoding="utf-8"))} if qlog.is_file() else {}
+    q = asked.get(str(o.get("q")))
+    if not q or q.get("kind") != "scope-change" or pm.blank(q.get("answer")) or q.get("answered-by") != "owner":
+        errs.append(f"unasked-owner-decision: the overrun rests on {o.get('q')!r}; it is the PM's scope, a "
+                    f"scope-change question answered by the PM in person in {qlog.name}")
+    cost = o.get("cost") if isinstance(o.get("cost"), dict) else {}
+    if not isinstance(cost.get("waves"), int) or "repos" in cost:
+        errs.append("over-appetite: name the overrun's cost in waves (cost: {waves}) — the PM decides knowing it")
+    called = " ".join(str(c.get("what", "")) for c in m.get("callouts") or [] if isinstance(c, dict))
+    if o["choice"] == "bring-in" and "appetite" not in called:
+        errs.append("over-appetite: the overrun is brought in beyond the PRD's appetite; call it out (callouts: "
+                    "source prd, naming the appetite) so the solution gate's decider sees it")
+    if o["choice"] in ("cut", "later") and (m.get("handoff") or {}).get("outcome") != "failed":
+        errs.append(f"over-appetite: the PM chose {o['choice']}, which changes the signed PRD's scope — stop with "
+                    f"\"PRD rejected: re-triage\" (handoff outcome failed)")
     return errs
 
 
@@ -178,7 +183,7 @@ def lint(path: Path) -> list[str]:
     errs += [f"carried-unsettled: {aid} was carried to impact by the PM lane (the first step that reads the code); "
              f"settle it here — check it against the code and record the close, or ask it (kind: assumption) in "
              f"{qlog.name}" for aid in pm.carried_unsettled(prd_m, "impact", said)]
-    errs += beyond_scope(m, rows, prd_m, qlog)
+    errs += appetite_fit(m, prd_m, qlog)
     errs += pm.catalog_drift(meta, str(m.get("item") or path.stem))
     errs += amendment_problems(m, rows)
     outcome = (m.get("handoff") or {}).get("outcome")

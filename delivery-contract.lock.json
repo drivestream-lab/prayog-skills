@@ -1240,6 +1240,9 @@
     ],
     "send_backs": 2
   },
+  "large_item": {
+    "waves": 2
+  },
   "gate_lanes": {
     "prd": "pm",
     "spec": "spec",
