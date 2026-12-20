@@ -19,6 +19,10 @@ differently); in prayog-skills it lands with a test that fails before it — a
 validator fixture, or a planted defect when only the judge can see it — and
 bumps skill-version.
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 1. `docs/records/{id}/learnings.yaml` files still on the branch (walk-time),

@@ -30,6 +30,10 @@ workflow job that reports exactly that name, and proves the wiring with
 The workflow is the **programme's** file, written in the programme's repo on
 a task branch. Nothing is written in the skills repo or the setup's.
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 1. The repo name (without the owner) and its working tree.

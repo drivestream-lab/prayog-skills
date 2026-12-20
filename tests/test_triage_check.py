@@ -1,0 +1,176 @@
+"""prayog check triage-item reads the triage record where it lives (walk 216, L14: T9, O28)."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
+
+from prayog import manifest as pm  # noqa: E402
+from prayog.rules.papers import triage  # noqa: E402
+from support import fake_gh, git  # noqa: E402
+
+ID = "INIT-XXX-001"
+MARKER = f"<!-- prayog-board: {ID} -->"
+STAMP = {"contract-version": "3", "skill": "triage-item", "skill-version": "3.0.0-rc.9.2", "kind": "initiative",
+         "repo": "acme/acme-meta", "role": "product-manager", "lane": "ops", "act": "triage", "actor": "pm-a",
+         "actor-type": "human", "contributors": "none", "model": "n/a"}
+
+
+def record(**over) -> dict:
+    return {"repo": "acme/acme-meta", "number": 11, "body": f"the ask\n\n{MARKER}\n",
+            "labels": ["kind/initiative"], "stamp": dict(STAMP), "stamps": 1} | over
+
+
+def comment(stamp: dict) -> str:
+    return "**Triage:** initiative.\n\n| Field | Value |\n|---|---|\n" + "".join(f"| {k} | {v} |\n"
+                                                                            for k, v in stamp.items())
+
+
+class TriageRecord(unittest.TestCase):
+    def test_a_clean_record_passes(self) -> None:
+        self.assertEqual(triage.check_record(record(), ID, ROOT), [])
+
+    def test_the_stamp_repo_is_owner_slash_name(self) -> None:
+        errs = triage.check_record(record(stamp=STAMP | {"repo": "acme-meta"}), ID, ROOT)
+        self.assertTrue(any(e.startswith("wrong-repo") and "owner/name" in e for e in errs), errs)
+
+    def test_no_stamp_comment_is_refused(self) -> None:
+        errs = triage.check_record(record(stamp={}, stamps=0), ID, ROOT)
+        self.assertTrue(any(e.startswith("missing-stamp") for e in errs), errs)
+
+    def test_the_kind_label_matches_the_stamp(self) -> None:
+        for labels in ([], ["kind/bug"], ["kind/initiative", "kind/bug"]):
+            with self.subTest(labels=labels):
+                errs = triage.check_record(record(labels=labels), ID, ROOT)
+                self.assertTrue(any(e.startswith("unlabelled-intake") for e in errs), errs)
+
+    def test_an_attribute_outside_the_contract_is_refused(self) -> None:
+        errs = triage.check_record(record(labels=["kind/initiative", "attr/speed"]), ID, ROOT)
+        self.assertTrue(any(e.startswith("bad-label") for e in errs), errs)
+        self.assertEqual(triage.check_record(record(labels=["kind/initiative", "attr/security"]), ID, ROOT), [])
+
+    def test_a_stamp_of_another_skill_or_lane_is_refused(self) -> None:
+        errs = triage.check_record(record(stamp=STAMP | {"lane": "pm"}), ID, ROOT)
+        self.assertTrue(any(e.startswith("bad-stamp-lane") for e in errs), errs)
+
+    def test_the_table_parser_reads_a_stamp_comment(self) -> None:
+        self.assertEqual(pm.stamp_table(comment(STAMP)), STAMP)
+
+
+QUESTION = """## Q1 — Which kind is this ask · round 1, 1 of 1
+
+Which kind, attributes and id does this ask take?
+
+**When:** the ask spans several services and needs a decision on what fair means before anything is built.
+
+| | Choice | Pros | Cons |
+|---|---|---|---|
+| **A** | initiative INIT-XXX-001, no attributes | the outline and PRD path settle the open questions | slower to start |
+| **B** | enhancement ENH-XXX-001, no attributes | starts at the spec | nobody decides what fair means |
+
+**Example to paste:** An initiative: the ask needs a product decision before a spec.
+
+**Recommendation:** A
+**Why:** the open product question needs the outline and PRD path before any spec is written
+**Rests on:** the ask spans several services [observed: the intake issue body]
+**Decision:** triage — the product manager's
+
+Reply **A**, **B**, or your own words. I'll wait.
+
+<!-- meta
+raiser: product-manager
+blocks: true
+round: 1
+applies-to: 1
+answer: A — initiative INIT-XXX-001, no attributes
+answered-by: owner
+-->
+"""
+
+
+def record_question(repo: Path, env: dict) -> subprocess.CompletedProcess:
+    """The triage question recorded as the skill records it (prayog ask record into triage-questions)."""
+    (repo / ".github" / "prayog").mkdir(parents=True, exist_ok=True)
+    (repo / ".github" / "prayog" / "policy.json").write_text(json.dumps(
+        {"item_ids": {"initiative": "INIT-{prog}-{nnn}"}, "programme_code": "XXX"}), encoding="utf-8")
+    log = repo / "docs" / "intake" / ID / "questions.md"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    person = {k: v for k, v in os.environ.items() if k not in ("AI_AGENT", "CLAUDECODE", "CURSOR_AGENT")}
+    return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ask", "record", str(log)], cwd=repo,
+                          input=QUESTION, capture_output=True, text=True, env={**person, **env})
+
+
+class TriageCheck(unittest.TestCase):
+    def run_check(self, d: Path, env: dict | None = None) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "check", "triage-item", ID,
+                               "--repo", str(d)], capture_output=True, text=True,
+                              env={**os.environ, **(env or {})})
+
+    def test_a_repo_with_no_remote_and_no_local_intake_is_missing_its_triage(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            git(Path(d), "init", "-q")
+            r = self.run_check(Path(d))
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("missing-triage", r.stdout)
+
+    def test_the_forge_record_is_read_and_a_plain_repo_name_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d) / "acme-meta"
+            repo.mkdir()
+            git(repo, "init", "-q")
+            git(repo, "config", "user.name", "pm-a")
+            git(repo, "remote", "add", "origin", "https://github.com/acme/acme-meta.git")
+            for stamp, code, want in ((STAMP | {"repo": "acme-meta"}, 1, "wrong-repo"),
+                                      (STAMP, 1, "missing-log"), (STAMP, 0, "PASS")):
+                if want == "PASS":
+                    rec = record_question(repo, fake_gh(Path(d), "sys.exit(1)"))
+                    self.assertEqual(rec.returncode, 0, rec.stdout + rec.stderr)
+                issue = {"number": 11, "body": f"the ask {MARKER}", "labels": [{"name": "kind/initiative"}],
+                         "repository": {"nameWithOwner": "acme/acme-meta"}}
+                script = (f"if args[:2] == ['search', 'issues']:\n    print(json.dumps([{json.dumps(issue)}]))\n"
+                          f"elif args[:2] == ['issue', 'view']:\n"
+                          f"    print(json.dumps({{'comments': [{{'body': {comment(stamp)!r}}}]}}))\n"
+                          f"else:\n    sys.exit(1)\n")
+                with self.subTest(want=want):
+                    r = self.run_check(repo, fake_gh(Path(d), script))
+                    self.assertEqual(r.returncode, code, r.stdout)
+                    self.assertIn(want, r.stdout)
+
+    def test_the_frontier_takes_the_kind_from_the_forge_triage_record(self) -> None:
+        """T12: before any paper is stamped, the frontier found no kind although the intake issue had the stamp."""
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d) / "acme-meta"
+            repo.mkdir()
+            git(repo, "init", "-q")
+            git(repo, "remote", "add", "origin", "https://github.com/acme/acme-meta.git")
+            issue = {"number": 11, "body": f"the ask {MARKER}", "labels": [{"name": "kind/initiative"}],
+                     "repository": {"nameWithOwner": "acme/acme-meta"}}
+            script = (f"if args[:2] == ['search', 'issues']:\n    print(json.dumps([{json.dumps(issue)}]))\n"
+                      f"elif args[:2] == ['issue', 'view']:\n"
+                      f"    print(json.dumps({{'comments': [{{'body': {comment(STAMP)!r}}}]}}))\n"
+                      f"else:\n    sys.exit(1)\n")
+            r = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "frontier", ID, "--repo", str(repo),
+                                "--json"], capture_output=True, text=True,
+                               env={**os.environ, **fake_gh(Path(d), script)})
+            self.assertEqual(json.loads(r.stdout).get("kind"), "initiative", r.stdout + r.stderr)
+
+    def test_a_session_that_reads_no_forge_says_not_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            git(repo, "init", "-q")
+            git(repo, "remote", "add", "origin", "https://github.com/acme/acme-meta.git")
+            r = self.run_check(repo, {"PRAYOG_GOVERNOR": "test", "PRAYOG_FORGE": ""})
+            self.assertEqual(r.returncode, pm.UNCHECKED_EXIT, r.stdout)
+            self.assertIn("NOT CHECKED HERE", r.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

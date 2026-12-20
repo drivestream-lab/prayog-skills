@@ -131,12 +131,20 @@ class Frontier:
 
     # -------------------------------------------------------------- facts
     def _kind(self) -> str | None:
-        for r in [self.p.repo, self.p.meta, *self.p.services]:
-            if r:
-                k, _ = pm.item_kind(r, self.iid)
-                if k:
-                    return k
-        return pm.kind_from_branch(_git(self.p.repo, "branch", "--show-current"), self.iid, self.p.repo)
+        """The item's kind: its stamped papers, else the branch, else the one kind whose id format matches,
+        else the triage record on the forge (the intake issue's stamp: before any paper is written)."""
+        repos = [r for r in [self.p.repo, self.p.meta, *self.p.services] if r]
+        for r in repos:
+            k, _ = pm.item_kind(r, self.iid)
+            if k:
+                return k
+        k = pm.kind_from_branch(_git(self.p.repo, "branch", "--show-current"), self.iid, self.p.repo) \
+            or next((x for x in (pm.kind_from_id(r, self.iid) for r in repos) if x), None)
+        if k:
+            return k
+        rec, _ = pm.triage_record(self.p.repo, self.iid)
+        k = str(((rec or {}).get("stamp") or {}).get("kind") or "")
+        return k if k in self.c["kind_graphs"] else None
 
     def node_repo_role(self, node: str) -> str:
         if node in self.c["gates"]:

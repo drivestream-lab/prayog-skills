@@ -36,6 +36,10 @@ Outputs (contract paths):
 - **migration-plan** → `docs/migration/{id}.md`, for the kinds the contract
   names on the artifact (`artifacts.migration-plan.kinds`)
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 | Upstream (contract `steps.write-spec.consumes`) | Mandatory |

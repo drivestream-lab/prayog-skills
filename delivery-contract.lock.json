@@ -1223,6 +1223,11 @@
       "ask": "always",
       "escalation": true,
       "mention": "intent-decider"
+    },
+    "triage": {
+      "lane": "ops",
+      "owner": "product-manager",
+      "ask": "always"
     }
   },
   "gate_rounds": 2,
@@ -1831,7 +1836,8 @@
         "failed": "stop"
       },
       "produces": [
-        "intake-local"
+        "intake-local",
+        "triage-questions"
       ]
     },
     "write-contract": {
@@ -1975,6 +1981,12 @@
     "intake-local": {
       "role": "any",
       "path": "docs/intake/{id}.md",
+      "lifecycle": "keep-on-integration",
+      "drop-at": null
+    },
+    "triage-questions": {
+      "role": "any",
+      "path": "docs/intake/{id}/questions.md",
       "lifecycle": "keep-on-integration",
       "drop-at": null
     },
@@ -2345,8 +2357,10 @@
         "pass": "stop",
         "failed": "stop"
       },
+      "validator": "papers.triage",
       "produces": [
-        "intake-local"
+        "intake-local",
+        "triage-questions"
       ],
       "forge": {
         "commit_workspace": "required",
@@ -4640,7 +4654,8 @@
     "security-handling": "build",
     "spec-change": "build",
     "blocked": "build",
-    "reclassify": "pm"
+    "reclassify": "pm",
+    "triage": "ops"
   },
   "forge_actions": [
     "commit_workspace",

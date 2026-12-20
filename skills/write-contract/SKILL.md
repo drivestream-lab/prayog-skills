@@ -23,6 +23,10 @@ they call or receive, every field typed with an example, the errors, runnable
 examples, and the spec that carries them. Write what consumers need — not how this repo builds it, nor
 how anyone verifies against it.
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 | Upstream (contract `steps.write-contract.consumes`) | Mandatory | Read from |

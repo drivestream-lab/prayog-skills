@@ -26,7 +26,7 @@ applies the same plan with its own client; it never re-derives the rules.
 ## NON-NEGOTIABLE
 
 1. **Plan before you touch GitHub.** Run `python3 prayog-skills/bin/prayog board-plan`
-   (§ Process 2). It decides every ticket — key, type, repo, title, body,
+   (§ Process 3). It decides every ticket — key, type, repo, title, body,
    labels, parent, link, attributes, state, held — from the contract's
    `board` block. Do not add, rename or re-shape a ticket the plan does not
    list.
@@ -44,9 +44,11 @@ applies the same plan with its own client; it never re-derives the rules.
    never rewrite its body; set its title only when the plan gives one. Not
    found → print `/triage-item {id}` (it writes the marker) and stop
    (`no-intake`).
-4. **Board binding from meta** (read-only): `.prayog/programme.json` →
-   `board` (number, url), as the setup wrote it. Missing → say the board is not
-   bound: the setup binds it; stop (`unbound-board`).
+4. **Board binding, first** (read-only): `python3 prayog-skills/bin/prayog board-bind` — the board's
+   number and url from meta's `.prayog/programme.json` as the setup wrote them, else the one open
+   Project of the programme's org titled with the board's name. `unbound-board` (no board, or no or
+   several Projects with that name) → stop as `prayog-skills/references/stop.md`
+   § Setup and binding stops defines: the setup binds it.
 5. **Hosting gate.** Every target repo has Issues enabled
    (`gh api repos/{owner}/{repo} --jq .has_issues`). If not, print the exact fix
    and stop — never claim synced (`issues-disabled`).
@@ -87,7 +89,9 @@ applies the same plan with its own client; it never re-derives the rules.
 
 0. **A local programme** (the repo has no forge remote; the intake is `docs/intake/{id}.md`): there is no
    board. Report a justified no-op — "no board: local programme" — and end the run; never a failure.
-1. **Facts.** From GitHub, write the facts file `prayog board-plan` documents:
+1. **Preflight, before anything else.** Board binding (rule 4), hosting gate (rule 5), hold (rule 7):
+   each is a hard stop, so nothing is read or planned until they pass.
+2. **Facts.** From GitHub, write the facts file `prayog board-plan` documents:
    - `reached`: item-level steps (`triage-item` done; `{gate}/approved` on a
      merged meta pull request: `prd`, `release`, `closure`).
    - `repos.{owner/name}`: gates signed in that repo (`spec`, `integrate`).
@@ -100,12 +104,11 @@ applies the same plan with its own client; it never re-derives the rules.
      (`gh api repos/{owner}/{repo}/issues/{n}/events`).
    - `hold` (the item issue carries `hold`), `stopped` (the owner chose
      stop), `stops` (stop records on the item, with their `status`).
-2. **Plan.** `python3 prayog-skills/bin/prayog board-plan --id {id} --kind {kind}
+3. **Plan.** `python3 prayog-skills/bin/prayog board-plan --id {id} --kind {kind}
    --intake {owner}/{intake repo} --facts facts.json [--prd <meta>/docs/prd/{id}.md]
    [--manifest <repo>/docs/spec/{id}/manifest.yaml --repo owner/name …]
    [--manifest <repo>/docs/spec/{id}/tasks --repo owner/name …  (no work-manifest on the kind path)]
    [--flow <governance override>]` — fix every finding first.
-3. **Preflight.** Board binding (rule 4), hosting gate (rule 5), hold (rule 7).
 4. **Find — one key map per repo.** For each repo in the plan's `repos` (the
    intake repo included), read its issues once through GraphQL and map every
    **whole** key marker (`board.marker`) found in a body to its issue (a bare `KEY`
@@ -162,7 +165,7 @@ Write these fields on the sync record (a comment on the item issue).
 |---|---|
 | contract-version | 3 |
 | skill | sync-board |
-| skill-version | 3.0.0-rc.9.1 |
+| skill-version | 3.0.0-rc.9.2 |
 | kind | the work item's kind |
 | repo | meta `owner/name` |
 | role | the decider who signed the step, or platform-engineer |

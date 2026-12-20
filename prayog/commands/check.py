@@ -38,7 +38,7 @@ artifacts and their stamps, and the drop paths derived from `drop-at` — each
 confined to its artifact's declared folder. No gate name is written here.
 
 JSON (schema_version 1):
-  {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL|HELD|N/A,
+  {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL|HELD|N/A|UNCHECKED,
    findings: [{code, message}], outcome, handoff: {path, artifact} | null,
    next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines],
    frontier: the item's frontier (bin/prayog frontier) after a PASS, or null,
@@ -191,6 +191,12 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
     harness = pm.harness_problem(repo)
     if harness:  # the rules this check runs are not the pinned ones: nothing it says can be trusted
         return res | empty | {"verdict": "FAIL", "findings": [_finding(harness)]}
+    if not n.get("handoff_from"):  # a step with no handoff file checks its record where it lives (triage: the forge)
+        errs, unread = mod.check_item(repo, iid)
+        if unread:
+            return res | empty | {"verdict": "UNCHECKED", "findings": [], "unchecked": [unread]}
+        return res | empty | {"verdict": "FAIL" if errs else "PASS", "findings": [_finding(e) for e in errs],
+                              "outcome": "failed" if errs else "pass"}
     path, arts, problem = handoff_path(node, iid, repo, at)
     if problem:
         return res | empty | {"verdict": "FAIL", "findings": [_finding(problem)]}
@@ -265,12 +271,13 @@ def _passed_since(node: str, iid: str, repo: Path, at: dict | None) -> str | Non
 
 
 def walk_checks(gate: str, iid: str, kind: str, repo: Path, at: dict | None = None) -> list[dict]:
-    """The walk a gate checks: every step on the kind path since the previous gate that names a validator,
-    each checked in the gate's walk: {step, check: the validator, path: its artifact or None, pass, findings}."""
+    """The walk a gate checks: every step on the kind path since the previous gate that names a validator and
+    hands off a paper, each checked in the gate's walk: {step, check: the validator, path: its artifact or None,
+    pass, findings}. A step whose record lives on the forge (triage) is its own check, never re-read by a gate."""
     nodes = pm.contract()["nodes"]
     out = []
     for step in pm.walk_steps(kind, gate):
-        if (nodes.get(step) or {}).get("validator"):
+        if (nodes.get(step) or {}).get("validator") and (nodes.get(step) or {}).get("handoff_from"):
             r = check_step(step, iid, repo, gate, at)
             out.append({"step": step, "check": nodes[step]["validator"], "path": handoff_path(step, iid, repo, at)[0],
                         "pass": r["verdict"] in ("PASS", "N/A"), "findings": [f["message"] for f in r["findings"]]})
@@ -589,9 +596,11 @@ def main(argv: list[str]) -> int:
         r["next"] = [ln for ln in r["next"] if not ln.startswith("Next:")]
     r["frontier"] = box
     r.setdefault("forge_refs", None)
-    r["unchecked"] = [unread] if unread else []
+    r["unchecked"] = ([unread] if unread else []) + (r.get("unchecked") or [])
     print(json.dumps(r, indent=2, ensure_ascii=False) if as_json else
           render_text(r) + (("\n\n" + _frontier_text(box, live)) if box else ""))
+    if r["verdict"] == "UNCHECKED":
+        return pm.UNCHECKED_EXIT
     return 0 if r["verdict"] in ("PASS", "N/A") else 1
 
 

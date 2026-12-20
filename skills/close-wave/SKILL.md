@@ -30,6 +30,10 @@ Output (contract path, walk-time, dropped by the integrate gate):
 - **closeout** → `docs/spec/{id}/closeout/W{wave}.md` (`records.closeout`:
   `repo`, `wave`, `reqs`, `tasks`, `risks`)
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 | Upstream (contract `steps.close-wave.consumes`) | Mandatory |

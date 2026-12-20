@@ -16,6 +16,10 @@ disable-model-invocation: true
 Report stale sign-off. Decision name: **stale-signoff**. Compare the attested head (the drop commit, which merges) and upstream-heads to files plus
 git history.
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 1. Gate id and attested decision (from `sign-gate` on the pull-request).

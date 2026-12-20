@@ -30,6 +30,10 @@ Output (evidence off-tree):
 - **findings** → a comment review on the task pull request (event `COMMENT`),
   with the review block below. Nothing is written on the branch.
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Roles are hats
 
 Anyone may review — a person or an agent. This skill never refuses because of who is acting. It

@@ -21,6 +21,10 @@ CTR changes, between which repos, at what version, how compatibly, how it rolls
 out, and in what order. Stay at the level of repos and contracts — no tables,
 classes or payload fields (they belong in the contracts and the repos' specs).
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 | Upstream (contract `steps.write-solution.consumes`) | Mandatory | Read from |

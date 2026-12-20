@@ -28,6 +28,10 @@ Output (contract path, walk-time, dropped at the spec gate):
 - **spec-review** → `docs/spec/{id}/review.md`, also posted on the spec pull
   request (evidence off-tree)
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 | Upstream (contract `steps.review-spec.consumes`) | Mandatory |

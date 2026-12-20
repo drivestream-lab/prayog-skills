@@ -450,6 +450,9 @@ decision_kinds:
   spec-change:      { lane: build, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   blocked:          { lane: build, owner: tech-lead, ask: always, escalation: true, mention: design-decider, dependency: blocks }
   reclassify:       { lane: pm, owner: product-manager, ask: always, escalation: true, mention: intent-decider }
+  # the item's kind, attributes and id, confirmed by whoever triages it (the stamp's role: the PM on an
+  # initiative, the tech lead on a daily kind in a service repo)
+  triage:           { lane: ops, owner: product-manager, ask: always }
 
 # Shared manifest vocabularies (references/manifest-core.md). Validators read
 # them from delivery-contract.lock.json; prompts quote them.
@@ -1121,6 +1124,12 @@ artifacts:
     role: any
     path: docs/intake/{id}.md
     lifecycle: keep-on-integration
+  # triage's question log (the kind, attributes and id confirmed), forge or local: the record of why the item
+  # is the kind it is, kept with the intake
+  triage-questions:
+    role: any
+    path: docs/intake/{id}/questions.md
+    lifecycle: keep-on-integration
   finding:
     role: meta
     path: docs/spike/{id}.md
@@ -1721,7 +1730,10 @@ steps:
     lane: ops
     profile: meta-pm
     dispatch: manual
-    produces: [intake-local]
+    # no handoff file: the validator reads the triage record where it lives — the intake issue on the forge
+    # (labels, board marker, stamp comment), or the local intake with no forge remote
+    validator: papers.triage
+    produces: [intake-local, triage-questions]
     forge:
       commit_workspace: required
       sync_board: required

@@ -23,6 +23,10 @@ Run **in another context than the author's**, as
 `prayog-skills/references/judge-context.md` defines (its invocation
 `/review-contract {id} --contract <CTR-nn>`), and record `judge` in the manifest (`leaked-brief`).
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 | Upstream (contract `steps.review-contract.consumes`) | Mandatory |

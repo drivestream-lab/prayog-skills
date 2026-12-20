@@ -8,7 +8,8 @@ from pathlib import Path
 from prayog import manifest as pm
 
 __all__ = [
-    'retry', 'open_pr', 'item_hold', 'HELD_EXIT', 'UNCHECKED_EXIT', 'unchecked_line', 'held_line',
+    'retry', 'open_pr', 'item_hold', 'triage_record', 'stamp_table', 'HELD_EXIT', 'UNCHECKED_EXIT',
+    'unchecked_line', 'held_line',
 ]
 
 
@@ -53,22 +54,23 @@ def open_pr(repo: Path) -> tuple[int | None, str]:
 _REMOTE = re.compile(r"^(?:[\w+.-]+://)?(?:[^@/]+@)?([^/:]+)(?::\d+)?[:/]([\w.-]+)/[\w.-]+?(?:\.git)?/?$")
 
 
-def item_hold(repo: Path, iid: str) -> tuple[str | None, str]:
-    """(where the item is held: 'owner/name#N carries hold' when the item ticket (the issue whose body has the
-    whole board marker, in any repo of the programme's owner) carries the contract's hold label, else None;
-    why the hold could not be read, or ''). The owner is the programme's org (programme.json), else the origin's;
-    the host is the origin's, whatever it is (github.com or an Enterprise host). A repo with no remote origin has
-    no tickets: not held, nothing unread. The skills check the hold label themselves at start and before each
-    forge action."""
-    from prayog.facts import forge
+def _origin(repo: Path) -> tuple[str, str] | None:
+    """(host, owner to search: the programme's org, else the origin's), or None for a repo with no remote origin."""
     m = _REMOTE.match((pm._git(repo, "config", "--get", "remote.origin.url") or "").strip())
     if not m:
-        return None, ""
-    host = m.group(1)
-    owner = str(pm.programme(pm.programme_meta(repo.resolve())).get("org") or "") or m.group(2)
-    marker = pm.contract()["board"]["marker"].format(key=iid)
-    label = pm.contract()["hold"]["label"]
-    what = f"whether {iid} is held ({label})"
+        return None
+    return m.group(1), str(pm.programme(pm.programme_meta(repo.resolve())).get("org") or "") or m.group(2)
+
+
+def _item_tickets(repo: Path, iid: str, what: str) -> tuple[list[dict] | None, str]:
+    """(the issues whose body carries the item's whole board marker, in any repo of the programme's owner; why
+    they could not be read, or ''). [] for a repo with no remote origin: it has no tickets. The host is the
+    origin's, whatever it is (github.com or an Enterprise host)."""
+    from prayog.facts import forge
+    o = _origin(repo)
+    if not o:
+        return [], ""
+    host, owner = o
     if forge.unread():
         return None, f"{what}: {forge.unread()}"
     # the search finds the item's and its wave/task tickets' markers; only the whole item marker counts
@@ -81,10 +83,58 @@ def item_hold(repo: Path, iid: str) -> tuple[str | None, str]:
         hits = None
     if not isinstance(hits, list):
         return None, f"{what}: gh could not search the tickets (gh auth, the network)"
-    for issue in hits:
-        if marker in (issue.get("body") or "") and label in {x.get("name") for x in issue.get("labels") or []}:
+    marker = pm.contract()["board"]["marker"].format(key=iid)
+    return [i for i in hits if marker in (i.get("body") or "")], ""
+
+
+def item_hold(repo: Path, iid: str) -> tuple[str | None, str]:
+    """(where the item is held: 'owner/name#N carries hold' when the item ticket (the issue whose body has the
+    whole board marker, in any repo of the programme's owner) carries the contract's hold label, else None;
+    why the hold could not be read, or ''). The owner is the programme's org (programme.json), else the origin's.
+    A repo with no remote origin has no tickets: not held, nothing unread. The skills check the hold label
+    themselves at start and before each forge action."""
+    label = pm.contract()["hold"]["label"]
+    hits, unread = _item_tickets(repo, iid, f"whether {iid} is held ({label})")
+    for issue in hits or []:
+        if label in {x.get("name") for x in issue.get("labels") or []}:
             repo_name = (issue.get("repository") or {}).get("nameWithOwner", "?")
             return f"{repo_name}#{issue.get('number')} carries {label}", ""
+    return None, unread
+
+
+_ROW = re.compile(r"^\|\s*([a-z][a-z-]*)\s*\|\s*(.*?)\s*\|\s*$", re.M)
+
+
+def stamp_table(text: str) -> dict[str, str]:
+    """A stamp written as a `| Field | Value |` table (the triage stamp comment on an issue) → {field: value}."""
+    return {k: v.strip("`") for k, v in _ROW.findall(text or "") if k != "field"}
+
+
+def triage_record(repo: Path, iid: str) -> tuple[dict | None, str]:
+    """(the item's triage record on the forge — {repo: owner/name, number, labels, body, stamp: the latest triage
+    stamp comment as {field: value} or {}, stamps: how many triage stamp comments} — or None when no issue
+    carries the item's marker; why it could not be read, or ''). A repo with no remote origin has none: its
+    triage record is the local intake (contract intake-local)."""
+    from prayog.facts import forge
+    what = f"{iid}'s triage record (the intake issue, its labels and stamp comment)"
+    hits, unread = _item_tickets(repo, iid, what)
+    if hits is None:
+        return None, unread
+    for issue in hits:  # the intake issue is the one the triage stamp sits on
+        name = (issue.get("repository") or {}).get("nameWithOwner", "")
+        r = forge.gh("issue", "view", str(issue.get("number")), "-R", name, "--json", "comments", cwd=repo,
+                     timeout=30)
+        try:
+            comments = json.loads(r.stdout).get("comments") if r is not None and r.returncode == 0 else None
+        except ValueError:
+            comments = None
+        if comments is None:
+            return None, f"{what}: gh could not read {name}#{issue.get('number')}'s comments"
+        stamps = [st for st in (stamp_table(c.get("body") or "") for c in comments) if st.get("skill") == "triage-item"]
+        if stamps or len(hits) == 1:
+            return {"repo": name, "number": issue.get("number"), "body": issue.get("body") or "",
+                    "labels": sorted(x.get("name") for x in issue.get("labels") or []),
+                    "stamp": stamps[-1] if stamps else {}, "stamps": len(stamps)}, ""
     return None, ""
 
 

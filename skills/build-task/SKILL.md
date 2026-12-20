@@ -33,6 +33,10 @@ Output (contract paths):
   ([references/task-record.md](references/task-record.md); dropped at the
   integrate gate)
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Roles are hats
 
 Whoever holds the task builds it: a person or an agent identity, whatever

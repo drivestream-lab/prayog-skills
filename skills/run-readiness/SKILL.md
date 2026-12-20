@@ -47,6 +47,10 @@ Three outputs, nothing else:
 Do not write `docs/prd/{id}/{n}.md` or `docs/prd/{id}.md`. Do not pick the
 winner.
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 | Upstream (contract `steps.run-readiness.consumes`) | Mandatory |

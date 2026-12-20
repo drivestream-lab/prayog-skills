@@ -29,6 +29,7 @@ COMMANDS = {
     "send-back": "commands.send_back",
     "receipt": "commands.receipt",
     "board-plan": "commands.board_plan",
+    "board-bind": "commands.board_bind",
     "required-checks": "commands.required_checks",
     "policy": "ci.github",
 }
