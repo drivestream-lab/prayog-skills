@@ -21,6 +21,10 @@ anyone see that one repo needs a library another builds later, or switches
 something on before what it depends on is live. **Reconcile** the waves into one
 order — never re-plan a repo's tasks.
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 | Upstream (contract `steps.plan-build.consumes`) | Mandatory | Read from |

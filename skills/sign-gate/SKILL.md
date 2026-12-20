@@ -19,6 +19,10 @@ Attested approval at a merge gate. Nobody writes digests by hand. Schema
 name: **attestation**. Used at several gates; stamp.role is that gate's
 decider (contract `gates.<gate>.decider`).
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 1. Gate id: `prd` | `spec` | `wave` | `integrate` | `release` | `rollout` |

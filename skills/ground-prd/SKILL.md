@@ -29,6 +29,10 @@ fixes are noted. Engineering decisions are never put to the PM
 This is not `/run-readiness` (PM quality on meta): do not score the PRD, do
 not redraft it, do not write the spec.
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## What it grounds on
 
 **With a solution (rc.9, many repos).** When the item has a signed solution at

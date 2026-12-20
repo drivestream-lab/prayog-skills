@@ -40,6 +40,10 @@ required-by, and the decision `kind` it settles) and point the item at it
 Never settle it yourself, never put it to the PM here, and never leave it for
 a later lane to find (`bad-pending`).
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Sequence
 
 Pick the mode, then follow its steps in order. They are not advice.

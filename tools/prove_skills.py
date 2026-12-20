@@ -324,6 +324,22 @@ def prove_end_cites_next_step(name: str, text: str, errors: list[str]) -> None:
             fail(f"{name}: restates next-step.md § End ({phrase!r}); cite it", errors)
 
 
+START = re.compile(r"next-step\.md`?\s*§\s*Start\b")
+# next-step.md § Start's own commands: a skill cites the section, never restates them (walk 216: no skill said to
+# pass --model or to claim, so every run found the start steps by accident)
+START_COPY = ("prayog session --model", "prayog claim <step>", "Claim the step")
+
+
+def prove_start_cites_next_step(name: str, text: str, errors: list[str]) -> None:
+    """Every skill on the workflow's side starts its run as next-step.md § Start defines, and never restates it."""
+    flat = " ".join(text.split())
+    if not START.search(flat):
+        fail(f"{name}: does not start its run by citing `next-step.md` § Start", errors)
+    for phrase in START_COPY:
+        if phrase.lower() in flat.lower():
+            fail(f"{name}: restates next-step.md § Start ({phrase!r}); cite it", errors)
+
+
 # a loop's caps are the contract's (steps.<judge>.loop) and the way out is escalation.md's: a skill that restates
 # a cap goes stale when the contract changes it
 CAP_COPY = re.compile(r"max-rounds|at most \d+ questions|plus one (granted )?extension", re.I)
@@ -447,7 +463,8 @@ def prove_sync_board(errors: list[str]) -> None:
     for needle in ("prayog board-plan", "one-way", "prayog-board:", "duplicate-ticket", "unbound-board",
                    "issues-disabled", "Explicit authorization", "issue URL", "closed", "orchestrator",
                    "## Workflow handoff", "disable-model-invocation: true", "adopt: intake", "no-intake",
-                   "sub_issues", "held", "Find again", "one key map per repo", "schema_version: 2"):
+                   "sub_issues", "held", "Find again", "one key map per repo", "schema_version: 2",
+                   "prayog board-bind", "Preflight, before anything else", "§ Setup and binding stops"):
         if needle not in text:
             fail(f"sync-board: must carry {needle!r}", errors)
 
@@ -903,6 +920,7 @@ def main() -> int:
         prove_one_question_path(skill_name, skill_text, errors)
         if not (ROOT / "skills" / "forge" / skill_name).is_dir():
             prove_end_cites_next_step(skill_name, skill_text, errors)
+            prove_start_cites_next_step(skill_name, skill_text, errors)
     for ref in sorted((ROOT / "references").glob("*.md")):
         prove_one_question_path(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
         prove_escalations_not_listed(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)

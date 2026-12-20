@@ -26,6 +26,10 @@ answer is obvious. Product choices belong to the PM: you recommend, the PM
 decides (`unasked-owner-decision`; ownership is the contract's
 `decision_kinds`, see `prayog-skills/references/manifest-core.md`).
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Sequence (every model, every runtime)
 
 Follow these steps in order. They are not advice.

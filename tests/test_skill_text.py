@@ -30,6 +30,35 @@ class TextTest(unittest.TestCase):
                if "handoff" in line and re.search(r"outcome, next\}|`next` (is|from) the workflow", line)]
         self.assertEqual(bad, [])
 
+    def test_a_skill_starts_by_citing_next_step_start_and_never_restates_it(self) -> None:
+        """walk 216 (L15): no skill said to pass --model or to claim; the start steps are next-step.md's."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        errors: list[str] = []
+        prove_skills.prove_start_cites_next_step("x", "## Job\n\nWrite it.\n", errors)
+        self.assertTrue(any("does not start its run" in e for e in errors), errors)
+        errors = []
+        prove_skills.prove_start_cites_next_step(
+            "x", "Follow `prayog-skills/references/next-step.md` § Start. Then run prayog session --model x.", errors)
+        self.assertTrue(any("restates next-step.md § Start" in e for e in errors), errors)
+        errors = []
+        prove_skills.prove_start_cites_next_step("x", "Follow `prayog-skills/references/next-step.md` § Start.", errors)
+        self.assertEqual(errors, [])
+        start = (ROOT / "references" / "next-step.md").read_text(encoding="utf-8")
+        self.assertIn("prayog session --model", start)
+
+    def test_commit_workspace_reads_the_contract_and_rechecks_before_it_commits(self) -> None:
+        """walk 216 (C1, C5, C7, C8): stale pin location, an unexplained envelope, a handoff it must not print."""
+        skill = ROOT / "skills" / "forge" / "commit-workspace"
+        text = " ".join((skill / "SKILL.md").read_text(encoding="utf-8").split())
+        template = (skill / "references" / "output-template.md").read_text(encoding="utf-8")
+        self.assertIn("steps.<step>.forge.commit_workspace", text)
+        self.assertIn("prayog check <step> {id}", text)
+        self.assertIn("`steps.<step>.produces`", text)
+        self.assertIn("{id}: {the paper and its state} ({step})", text)
+        for stale in ("workflow.yaml", "sdd-delivery/v", "emit `handoff:`"):
+            self.assertNotIn(stale, text + template)
+
     def test_an_outcome_the_workflow_does_not_declare_is_refused(self) -> None:
         sys.path.insert(0, str(ROOT / "tools"))
         import prove_skills

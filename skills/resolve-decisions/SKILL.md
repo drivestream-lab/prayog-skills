@@ -37,6 +37,10 @@ changed ones are folded by the lane's author, a changed root
 One skill for every lane that adopts a packet: the lane's gate names its
 `packet` artifact; the steps below read whatever that artifact holds.
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Review the promoted paper (gap closure)
 
 When the lane's gate names a `review` (contract `gates.<gate>.review`, its

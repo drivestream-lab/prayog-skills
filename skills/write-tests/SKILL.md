@@ -31,6 +31,10 @@ Output (contract path, walk-time, dropped at the integrate gate):
 
 - **test-cases** → `docs/spec/{id}/test-cases.md`
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 | Upstream (contract `steps.write-tests.consumes`) | Mandatory |

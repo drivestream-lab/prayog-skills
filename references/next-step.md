@@ -7,14 +7,19 @@ work the same step at once.
 
 ## Start
 
-0. **Know the session:** `prayog session`. **Attended** — a person steers in
+Every skill's run starts here (its § Start of run cites this section), in this order:
+
+0. **Know the session:** `prayog session --model <the model you run as>` — an
+   agent passes `--model` (its stamps name the model; without it the session
+   prints `MISSING`); a person leaves it out. **Attended** — a person steers in
    chat. **Governed** — a governor launched the run and nobody steers it: ask
    nothing in chat (`question-message.md` § Asking), and read the forge only
    where `forge: gh`. If it prints `MISSING`, stop and name what is missing.
 1. **The item comes from where you are.** Leave the id out when the branch or
    the repo names it (`prayog check <step>` and `prayog claim <step>` infer it; several
    items → they list the choices and you ask the person which one). Never guess.
-2. **Claim the step:** `prayog claim <step>` (a contract step: `--contract CTR-nn`).
+2. **Claim the step:** `prayog claim <step>` — `<step>` is the skill's name (a contract step:
+   `--contract CTR-nn`); it takes no other flag (an agent's model is the session's, step 0).
    If it says `REFUSED taken by …`, stop and tell the person who holds it. If it
    says `REFUSED on develop`, switch to the branch it names (the lane's papers
    go to their own pull request) and claim again. The claim is the session's identity,

@@ -20,6 +20,10 @@ with evidence anyone can re-read. A repo missed here is found mid-build; a repo
 included for nothing does work for nothing. Do not design anything: name the
 repos and the links that carry the change.
 
+## Start of run
+
+Follow `prayog-skills/references/next-step.md` § Start.
+
 ## Inputs
 
 | Upstream (contract `steps.map-impact.consumes`) | Mandatory | Read from |
