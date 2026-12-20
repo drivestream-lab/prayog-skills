@@ -140,7 +140,7 @@ path in the brief>"}`: the check rebuilds the brief from `at` and compares the t
 | `round`, `history`, `carried` | the round ledger (`escalation.md`): same round as the spec and test cases (`round-mismatch`); every earlier round kept (`lost-history`); every finding of last round carried (`dropped-finding`) |
 | `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every open critical row with its risk (`uncovered-risk`); `extend` once (`second-extension`); the action follows the choice: accept → `pass`, extend → `findings`, upstream (the cause is in the signed PRD) → `stop` with "PRD rejected: re-triage", stop → `stop` |
 | `judge` | `mode` is a contract `judge_mode`; a `sub-agent` carries exactly the fixed brief (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
-| `handoff` | `outcome` from the contract `handoff.review_outcome`; `next` from the workflow |
+| `handoff` | `{stage, outcome}`: `outcome` from the contract `handoff.review_outcome`; never `next` (`bad-handoff`) |
 
 ### LEARN clerk (walk-time)
 

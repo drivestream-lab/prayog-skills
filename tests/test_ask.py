@@ -215,6 +215,55 @@ class RoundNumbering(unittest.TestCase):
         self.assertTrue(any("never below i or shrinking" in e for e in errs), errs)
 
 
+    def test_a_refused_record_leaves_the_log_unchanged(self) -> None:
+        """walk 216 (L5): record wrote, then failed, and the runner hand-edited the log five times."""
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            self.assertEqual(run("record", str(log), text=BODY + META.format(answer="A")).returncode, 0)
+            before = log.read_text(encoding="utf-8")
+            second = BODY.replace("## Q1 — How the save skips sign-in · round 1, 1 of 2",
+                                  "## Q2 — Second · round 1, 2 of 2")
+            r = run("record", str(log), text=second + META.format(answer="A").replace("applies-to: 1", "applies-to: x"))
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("not recorded", r.stdout)
+            self.assertEqual(log.read_text(encoding="utf-8"), before)
+
+    def test_a_when_over_several_lines_is_kept_whole(self) -> None:
+        """walk 216 (L5): a When with bullets was cut to its first line while record printed PASS."""
+        body = BODY.replace("**When:** contract CTR-01 is a public save; the middleware signs every path.",
+                            "**When:** contract CTR-01 is a public save:\n- the middleware signs every path\n"
+                            "- the wording rule: say save, never upload")
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            self.assertEqual(run("record", str(log), text=body + META.format(answer="A")).returncode, 0)
+            self.assertIn("the wording rule: say save, never upload", log.read_text(encoding="utf-8"))
+
+    def test_check_runs_the_body_checks_before_asking_and_writes_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            self.assertEqual(run("check", str(log), text=BODY).returncode, 0)
+            bad = run("check", str(log), text=BODY.replace("contract CTR-01", "CTR-01"))
+            self.assertEqual(bad.returncode, 1)
+            self.assertIn("unnamed-id", bad.stdout)
+            self.assertFalse(log.exists())
+
+    def test_amend_replaces_a_recorded_question_in_place(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            self.assertEqual(run("record", str(log), text=BODY + META.format(answer="A")).returncode, 0)
+            fixed = BODY.replace("one app keeps a single deploy", "one app keeps one deploy to run")
+            r = run("amend", str(log), "Q1", text=fixed + META.format(answer="A"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            text = log.read_text(encoding="utf-8")
+            self.assertIn("one deploy to run", text)
+            self.assertEqual(text.count("## Q1 "), 1)
+            self.assertNotIn("## Q2", text)
+            self.assertIn("has no Q9", run("amend", str(log), "Q9", text=fixed + META.format(answer="A")).stdout)
+
     def test_the_documented_chat_body_records(self) -> None:
         """#185: the one example of a question (question-message.md § Body), filled, is what prayog ask records — the
         same chat body on every runtime (the trace tests run it as Cursor and as Claude Code)."""

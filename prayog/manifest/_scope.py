@@ -61,7 +61,7 @@ def harness_problem(repo: Path) -> str:
     return ""
 
 
-SKILL_READS = ["prayog-skills/skills/{skill}/*", "prayog-skills/references/*",
+SKILL_READS = ["prayog-skills/skills/{skill}/*", "prayog-skills/skills/*/{skill}/*", "prayog-skills/references/*",
                "prayog-skills/delivery-contract.yaml", "prayog-skills/delivery-contract.lock.json",
                "prayog-skills/workflow.yaml"]
 
@@ -69,6 +69,17 @@ SKILL_READS = ["prayog-skills/skills/{skill}/*", "prayog-skills/references/*",
 # never read in a programme repo, whatever the scope: the harness beyond a skill's own package and the shared
 # references (SKILL_READS), and the agent runtimes (skill links, chat and agent transcripts)
 NEVER_READ = ["prayog-skills/*", ".claude/*", ".cursor/*", ".agents/*", ".harness/skills/*"]
+
+
+# the runtimes' skill links (.claude/skills/<name> → prayog-skills/skills/…/<name>): the same file as the harness copy
+SKILL_LINK = re.compile(r"^(?:\.claude|\.cursor|\.agents|\.harness)/skills/([^/]+)/(.+)$")
+
+
+def canonical_read(r: str, skill: str | None) -> str:
+    """A read through a runtime's link to the skill's own package is the harness path it links to: the scope
+    judges the file, not the path the runtime opened it by (walk 216, R76)."""
+    m = SKILL_LINK.match(r) if skill else None
+    return f"prayog-skills/skills/{skill}/{m.group(2)}" if m and m.group(1) == skill else r
 
 
 def other_item_paper(rel: str, own: str) -> bool:
@@ -118,6 +129,7 @@ def read_scope(reads, patterns: list[str], own: str, skill: str | None = None, r
         parts = r.split("/", 2)
         return len(parts) == 3 and parts[0] == ".." and parts[1] not in ("", ".", "..") and in_repo(parts[2])
     for r in reads if isinstance(reads, list) else []:
+        r = canonical_read(r, skill) if isinstance(r, str) else r
         if not isinstance(r, str) or not (any(fnmatch.fnmatch(r, p) for p in pats) or (repo_wide and in_repo(r))
                                           or (siblings and beside(r))):
             errs.append(f"borrowed-answer: read {r!r} is outside the read scope")

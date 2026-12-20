@@ -35,9 +35,10 @@ Findings:
   asked-to-mismatch     an assumption question's asked-to is not the assumption's
                         confirm_by.who (who checks a fact is named once)
   bad-replaces          replaces: ASM-nn on an answer that is not scope-change or
-                        shape, or naming an assumption that is not a refuted kill
-                        assumption (a refuted kill assumption whose replacement is
-                        answered this round revises; without one, it reshapes)
+                        shape, or naming an assumption that is not refuted (a
+                        refuted kill assumption whose replacement is answered this
+                        round revises; without one, it reshapes; any other refuted
+                        assumption keeps the link to what replaced it)
   bad-carried-from      a decision's carried_from is not 'readiness Q<n>' naming an
                         answered question (a reshape records each readiness answer
                         once, under its outline number)
@@ -480,12 +481,16 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     refuted = {a.get("id") for a in (pm.artifact_doc(lf).get("assumptions") or [] if lf.is_file() else [])
                if isinstance(a, dict) and a.get("status") == "refuted" and a.get("kills_shape") is True}
     kills = {a.get("id") for a in (lm or {}).get("assumptions") or [] if isinstance(a, dict) and a.get("kills_shape") is True}
+    # any refuted assumption a root answer may replace (the link is kept); only a kill one reshapes
+    any_refuted = {a.get("id") for a in (pm.artifact_doc(lf).get("assumptions") or [] if lf.is_file() else [])
+                   if isinstance(a, dict) and a.get("status") == "refuted"}
     for q in qblocks:                       # an answer that refutes a kill assumption reshapes now
         f = q["fields"]
         if f.get("kind") == "assumption" and f.get("answer"):
             body = " ".join(str(v) for v in f.values())
             if pm.chosen_close(q) == "refuted":
                 refuted |= {k for k in kills if re.search(rf"\b{re.escape(str(k))}\b", body)}
+                any_refuted |= set(re.findall(r"\bASM-\d+\b", body))
     # who checks a fact is the assumption's confirm_by.who; the question's asked-to is the log's copy, never another
     asm_who = {a.get("id"): str((a.get("confirm_by") or {}).get("who") or "")
                for a in (lm or {}).get("assumptions") or [] if isinstance(a, dict)}
@@ -506,9 +511,9 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
             continue
         if f.get("kind") not in roots - {"budget"}:
             errs.append(f"bad-replaces: {q['id']} is a {f.get('kind')!r} answer; only a scope-change or shape answer "
-                        f"replaces a refuted kill assumption (a budget change goes back to the outline)")
-        elif r not in refuted:
-            errs.append(f"bad-replaces: {q['id']} replaces {r}, which is not a refuted kill assumption")
+                        f"replaces a refuted assumption (a budget change goes back to the outline)")
+        elif r not in refuted | any_refuted:
+            errs.append(f"bad-replaces: {q['id']} replaces {r}, which is not a refuted assumption")
         elif f.get("answer") and latest in pm.applies_to(q, latest):
             replaced.add(r)
     refuted -= replaced

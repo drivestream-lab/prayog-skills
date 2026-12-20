@@ -88,7 +88,18 @@ class RefutedReplaced(unittest.TestCase):
         errs, wrong = self.next_step()
         self.assertEqual(wrong, [], errs)
 
-    def test_replaces_must_name_a_refuted_kill_assumption(self):
+    def test_a_refuted_assumption_that_kills_nothing_keeps_its_replacement_link(self):
+        """walk 216 (R49): the root answer's link to a refuted, non-kill assumption was refused and dropped by hand."""
+        cand = self.report.parents[2] / "prd" / ID / "1.md"
+        cand.write_text(cand.read_text().replace('  "assumptions": [\n', '  "assumptions": [\n    {"id": "ASM-07", '
+                        '"evidence": "observed", "kills_shape": false, "confirm_by": {"who": "Platform engineer", '
+                        '"stage": "prd-gate"}, "status": "refuted"},\n', 1))
+        self.answer(replaces="ASM-07")
+        self.recommend("reshape", None)
+        errs, _ = self.next_step()
+        self.assertFalse([e for e in errs if e.startswith("bad-replaces")], errs)
+
+    def test_replaces_must_name_a_refuted_assumption(self):
         self.answer(replaces="ASM-07")
         self.recommend("reshape", None)
         errs, _ = self.next_step()

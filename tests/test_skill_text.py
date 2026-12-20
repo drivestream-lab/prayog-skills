@@ -22,6 +22,14 @@ class TextTest(unittest.TestCase):
         self.assertIn("Learn the test harness from the grounding report's `harness`", text)
         self.assertNotIn("app factory", text)
 
+    def test_no_text_tells_a_skill_to_write_handoff_next(self) -> None:
+        """walk 216 (L6): five skills said `{stage, outcome, next}` while the check refuses `next`."""
+        import re
+        bad = [f"{p.relative_to(ROOT)}:{i}" for p in [*ROOT.glob("skills/**/*.md"), *ROOT.glob("references/*.md")]
+               for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+               if "handoff" in line and re.search(r"outcome, next\}|`next` (is|from) the workflow", line)]
+        self.assertEqual(bad, [])
+
     def test_an_outcome_the_workflow_does_not_declare_is_refused(self) -> None:
         sys.path.insert(0, str(ROOT / "tools"))
         import prove_skills

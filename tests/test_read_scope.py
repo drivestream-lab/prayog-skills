@@ -27,6 +27,17 @@ class ReadScopeTest(unittest.TestCase):
             with self.subTest(read=r):
                 self.assertTrue(pm.read_scope([r], LANE, "INIT-X-001", "run-readiness"))
 
+    def test_the_skill_read_through_a_runtime_link_is_the_same_file(self) -> None:
+        """walk 216 (R76): .claude/skills/<skill>/… was refused while prayog-skills/skills/<skill>/… passed."""
+        for r in (".claude/skills/run-readiness/SKILL.md", ".cursor/skills/run-readiness/references/checks.md",
+                  "prayog-skills/skills/forge/open-pr/SKILL.md"):
+            with self.subTest(read=r):
+                skill = "open-pr" if "open-pr" in r else "run-readiness"
+                self.assertEqual(pm.read_scope([r], LANE, "INIT-X-001", skill), [])
+        for r in (".claude/skills/write-prd/SKILL.md", ".claude/settings.json", ".claude/skills/run-readiness"):
+            with self.subTest(read=r):
+                self.assertTrue(pm.read_scope([r], LANE, "INIT-X-001", "run-readiness"))
+
     def test_without_a_skill_only_the_lane_scope(self) -> None:
         self.assertTrue(pm.read_scope(["prayog-skills/references/question-message.md"], LANE, "INIT-X-001"))
 

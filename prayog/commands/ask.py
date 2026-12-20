@@ -8,10 +8,18 @@ When, the options table with pros and cons, the example, the recommendation
 and its why, ids named), appends it to the log in the persisted shape and
 runs questions_lint on the log.
 
+  prayog ask check [LOG] < body.md         (before asking: the body alone, as the
+                                         person will read it — the same checks
+                                         record runs; nothing is written)
   prayog ask record LOG < answered.md
   prayog ask record LOG --open < asked.md   (a pause: the question was asked and
                                          not yet answered; the meta block has
                                          no answer)
+  prayog ask amend LOG Q<n> < answered.md  (correct a recorded question: its block
+                                         is replaced in place, number kept)
+
+Recording is all or nothing: the new log is checked whole (prayog lint questions)
+before it is written; on any finding nothing is written and the log is unchanged.
 
 A pause records each open question with an empty answer (--open). The next
 run asks it again in chat, one question per turn, and records the answer the
@@ -177,9 +185,21 @@ def option_rows(after: str) -> list[dict]:
             for r in ROW.finditer(after)]
 
 
+LABEL_END = re.compile(r"^(\*\*[A-Z][^*]*:\*\*|\|)")
+
+
 def label(text: str, name: str) -> str:
+    """A `**Name:**` field and every line under it up to the next label, table or blank line before one — a
+    When with bullets keeps its bullets (flattened to one line in the log)."""
     m = re.search(rf"^\*\*{name}:\*\*[ \t]*(.*)$", text, re.M)
-    return m.group(1).strip() if m else ""
+    if not m:
+        return ""
+    lines = [m.group(1).strip()]
+    for line in text[m.end():].splitlines()[1:]:
+        if LABEL_END.match(line.lstrip()):
+            break
+        lines.append(line.strip())
+    return " ".join(x for x in lines if x).strip()
 
 
 def parse(text: str) -> tuple[dict, list[str]]:
@@ -261,6 +281,13 @@ def open_block(log: Path, q: dict) -> re.Match | None:
     return None
 
 
+def recorded_block(log: Path, qid: str) -> re.Match | None:
+    """The log's block for `Q<n>`, answered or not (an amend replaces it in place)."""
+    if not log.is_file():
+        return None
+    return re.search(rf"^##\s+{qid}\b.*?(?=^##\s+Q\d+\b|\Z)", log.read_text(encoding="utf-8"), re.M | re.S)
+
+
 def now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -278,19 +305,42 @@ def packet_head(text: str, rnd: str) -> str:
     return re.sub(r"^- status:.*$", f"- status: {status}", text, count=1, flags=re.M)
 
 
+def precheck(args: list[str]) -> int:
+    """`ask check [LOG]`: the body alone, before it is asked — the same body checks record runs."""
+    log = Path(args[1]) if len(args) > 1 else None
+    q, errs = parse(sys.stdin.read())
+    if not errs:
+        errs = check(q, q.get("n", next_id(log)) if log is None else next_id(log), BODY)
+    print("FAIL  fix the body before you ask it:" if errs else "PASS  the body is complete; ask it as checked")
+    for e in errs:
+        print(f"      {e}")
+    return 1 if errs else 0
+
+
 def main(argv: list[str]) -> int:
     args = [a for a in argv[1:] if a != "--open"]
     is_open = "--open" in argv[1:]
-    if len(args) < 2 or args[0] != "record" or any(a in ("-h", "--help") for a in args):
+    if args[:1] == ["check"] and not any(a in ("-h", "--help") for a in args):
+        return precheck(args)
+    amend = args[2] if args[:1] == ["amend"] and len(args) > 2 else None
+    if len(args) < 2 or args[0] not in ("record", "amend") or (args[0] == "amend" and not amend) \
+            or any(a in ("-h", "--help") for a in args):
         print(__doc__)
         return 2
     log = Path(args[1])
     q, errs = parse(sys.stdin.read())
+    if amend and not errs:
+        if not re.fullmatch(r"Q\d+", amend):
+            errs = [f"bad-field: amend names a question as Q<n>, not {amend!r}"]
+        else:
+            q["n"] = int(amend[1:])
     if log.is_file():
         q.setdefault("lane", pm.frontmatter(log.read_text(encoding="utf-8")).get("lane") or "")
     if not log.resolve().parent.parent.name == "readiness" and pm.blank(str(q.get("applies-to", ""))):
         q["applies-to"] = "1"  # one document, no candidates (questions_lint)
-    resume = None if errs or is_open else open_block(log, q)
+    resume = None if errs or is_open else (recorded_block(log, amend) if amend else open_block(log, q))
+    if amend and not errs and not resume:
+        errs = [f"bad-field: {log} has no {amend} to amend"]
     n = int(resume.group(0)[4:].split()[0]) if resume else next_id(log)
     if resume:  # the open entry's own fields (a packet's from and provisional) stay with its answer
         kept = pm.question_blocks(resume.group(0))[0]["fields"]
@@ -348,10 +398,22 @@ def main(argv: list[str]) -> int:
     else:
         sep = "" if text.endswith("\n\n") else ("\n" if text.endswith("\n") else "\n\n")
         text = text + sep + persisted(q, n)
+    before = log.read_text(encoding="utf-8") if log.is_file() else None
+    had = set(questions_lint.lint(log)) if before is not None else set()
     log.write_text(packet_head(text, str(q.get("round", ""))) if packet else text, encoding="utf-8")
     lerrs = questions_lint.lint(log)
-    what = "answered open" if resume else "recorded open" if is_open else "recorded"
-    print(("FAIL  " if lerrs else "PASS  ") + f"{what} Q{n} in {log}")
+    mine = [e for e in lerrs if e not in had and re.search(rf"\bQ{n}\b", e)]
+    if mine:  # all or nothing: a finding on this question leaves the log as it was
+        if before is None:
+            log.unlink()
+        else:
+            log.write_text(before, encoding="utf-8")
+        print(f"FAIL  Q{n} not recorded — {log} is unchanged; fix the body or the meta block and run again:")
+        for e in mine:
+            print(f"      {e}")
+        return 1
+    what = "amended" if amend else "answered open" if resume else "recorded open" if is_open else "recorded"
+    print(("FAIL  " if lerrs else "PASS  ") + f"{what} Q{n} in {log}" + ("; the log still has findings:" if lerrs else ""))
     for e in lerrs:
         print(f"      {e}")
     return 1 if lerrs else 0

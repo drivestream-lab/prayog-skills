@@ -249,7 +249,8 @@ Each row in `questions.md`:
 | applies-to | the candidate `n` (or comma-separated `n`s) the answer must be folded into. A question about candidate 1 does not bind a rival unless it lists it |
 
 **What `prayog ask` writes** — the log, for reading it back; never type it, and
-never copy it into chat. What you ask is the chat body of
+never copy it into chat, and never pipe it in (the input is the body and its meta block,
+`question-message.md` § Asking 5). What you ask is the chat body of
 `question-message.md` § Body, the only example of a question:
 
 ```markdown
@@ -466,7 +467,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 | `data_checks` / `input_checks` | one entry per candidate `data_flows` entry (matched on `data`+`to`) / `untrusted_input` entry (matched on `input`) (`unjudged-data`, `unjudged-input`) |
 | `state_checks` | one entry per candidate `ids.states` entry (matched on `id`): is the state used in the declared meaning everywhere? (`unjudged-state`) |
 | `pending_decisions` | every candidate decision of an `ask: always` kind (contract `decision_kinds`) that its owner has not made names the readiness question that puts it to the owner (`unasked-owner-decision`); while any is pending, that candidate's handover is **no** |
-| `handoff` | `{stage: run-readiness, outcome, next}`: the outcome follows `recommend.action` (contract `handoff.readiness_outcome`: `answer-questions` / `owner-decides` → `needs-input`, `revise` → `findings`, `draft-rival` / `promote` → `pass`); `next` is the workflow target (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
+| `handoff` | `{stage: run-readiness, outcome}`: the outcome follows `recommend.action` (contract `handoff.readiness_outcome`: `answer-questions` / `owner-decides` → `needs-input`, `revise` → `findings`, `draft-rival` / `promote` → `pass`); never `next` (`bad-handoff`). Shared fields: `prayog-skills/references/manifest-core.md` |
 | H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
 | `red_team.removes_cost` | the candidate cost the rival removes (`weak-rival`); `red_team` is kept once run (`red-team-lost`) |
 | `red_team.budget` | `{repos, waves}` the rival fits in; required below the candidate's when the item is large (`rival-over-budget`); a large item cannot skip the rival (`rival-required`) |

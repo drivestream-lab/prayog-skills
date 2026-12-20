@@ -27,6 +27,8 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+from prayog.manifest import item_id_ok
+
 
 def _git(repo: Path, *a: str) -> tuple[int, str]:
     r = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
@@ -105,11 +107,19 @@ def main(argv: list[str]) -> int:
     repo = Path(argv[argv.index("--repo") + 1]).resolve() if "--repo" in argv else Path(".").resolve()
     if "--repo" in argv:
         args = [a for a in args if a != argv[argv.index("--repo") + 1]]
-    if not args:
+    known = {"--contract", "--repo", "--release", "--who"}
+    unknown = [a for a in argv if a.startswith("-") and a not in known]
+    if not args or unknown or len(args) > 2:
+        if unknown or len(args) > 2:
+            print(f"claim: refused {' '.join(unknown + args[2:])} — claim takes a step, an optional item id, "
+                  f"and {', '.join(sorted(known))}; the claimer is the session's identity, never typed")
         print(__doc__)
         return 2
     step = args[0]
     iid = args[1] if len(args) > 1 else None
+    if iid and not item_id_ok(iid):
+        print(f"claim: {iid!r} is not an item id (INIT-XXX-nnn and the like, references/ids.md) — nothing claimed")
+        return 2
     if not iid:
         from prayog.commands import frontier
         iid, choices = frontier.infer_item(repo)

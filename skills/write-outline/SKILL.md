@@ -220,7 +220,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | Key | Values |
 |---|---|
 | `status` | `complete` / `questions-open` (pause only) |
-| `handoff` | `{stage: write-outline, outcome, next}`: `pass` → `outline` when complete; `needs-input` → `stop` on a pause (`bad-handoff`) |
+| `handoff` | `{stage: write-outline, outcome}`: `pass` when complete; `needs-input` on a pause; never `next` (`bad-handoff`) |
 | `read` | every file you read: `brief`, `docs/prd/*.md`, `docs/prd/<other-id>/{n}.md` (conflicts only), `.prayog/service-catalog*.yaml`, `.prayog/programme.json` |
 | `jobs[]` | every job the brief asks for, each with the **actor** it serves. Two or more is a **bundle**: C1 is `asked` (the PM decides split or keep together) and at least one shape covers a strict subset of the jobs (`bundle-undecided`, `bundle-unsplit`) |
 | `shapes[].jobs` | the job names the shape does; `[]` for no-build |

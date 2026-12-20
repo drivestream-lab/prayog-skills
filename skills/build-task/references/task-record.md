@@ -30,7 +30,7 @@ Frontmatter: the stamp (`SKILL.md` § Stamp). Sections, in order:
 | `commits[]` | the task's commits (shas); in a checkout, every file they change is in `files` (`unknown-commit`, `unrecorded-file`) |
 | `deviations[]` | `{q, kind, decision, answered_by?, files?}`: `q` the question id, `kind` a build-lane (or product) decision kind; an `ask: always` kind names the owner who answered (`answered_by`, `unasked-owner-decision`); an escalation kind is never a deviation (`escalation-not-deviation`) |
 | `read[]` | every file read, within the read scope (`borrowed-answer`) |
-| `handoff` | `{stage: build-task, outcome, next}`; `pass` → `task-pr-action` with `forge {title, head_ref, base_ref, body-from, includable}`; `shortcut` → `close-wave` (no forge: `/close-wave` opens the pull request) |
+| `handoff` | `{stage: build-task, outcome}`; `pass` with `forge {title, head_ref, base_ref, body-from, includable}`; `shortcut` with no forge (the pull request is opened at the wave's close); never `next` (`bad-handoff`) |
 
 The forge `title` ends with `: {id}`; `head_ref` and `base_ref` are the
 record's `branch` and `base`; `body-from` is this record; `includable` is the

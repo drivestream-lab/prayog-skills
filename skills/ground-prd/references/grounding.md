@@ -64,4 +64,4 @@ example from **this** PRD and this repo; this file states rules only.
 | `programme_repos` | the programme's repos from meta's `.prayog/programme.json`, this repo included (`bad-programme`); a contract party not in it is an outside system |
 | `harness` | `command` (the repo's test command) and `runs_acceptance` (can it run the item's acceptance tests, where the team keeps its tests?); when `false`, `item` names the engineering item carrying the fix (`harness-gap`) |
 | `verdict` | contract `ground_verdict`, as derived (`wrong-verdict`) |
-| `handoff` | `outcome` from the contract `handoff.ground_outcome`; `next` from the workflow (`bad-handoff`) |
+| `handoff` | `{stage, outcome}`: `outcome` from the contract `handoff.ground_outcome`; never `next` (`bad-handoff`) |
