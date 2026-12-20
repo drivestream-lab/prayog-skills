@@ -34,6 +34,13 @@ Findings:
   red-team-lost         a rival candidate exists but the report has no red_team
   asked-to-mismatch     an assumption question's asked-to is not the assumption's
                         confirm_by.who (who checks a fact is named once)
+  bad-field             supersedes is not 'outline Q<n>'
+  (reshape)             an answered question with supersedes: outline Q<n> (it changes what
+                        the outline decided) that the outline does not carry yet
+                        (questions[].carried_from) — the next step is reshape
+  unexplained-regression a row that passed last round on the same candidate fails now and
+                        regressions names nothing that changed since (re-judge what changed;
+                        text nobody touched keeps its verdict)
   bad-replaces          replaces: ASM-nn on an answer that is not scope-change or
                         shape, or naming an assumption that is not refuted (a
                         refuted kill assumption whose replacement is answered this
@@ -65,6 +72,9 @@ Findings:
   thin-check            an item check or H1 quote without a defined prose id
   unasked-open-question a blocking open question the PM owns that no question in
                         questions.md asks (rows passed on its default instead)
+  stranded-question     a blocking open question another role owns, required by the prd
+                        gate, that no question asks (the PM brings it, brought-by, or it
+                        is required by that role's lane)
   unasked-owner-decision
                         a candidate decision its owner must make (ask: always)
                         that the owner has not made and no pending_decisions
@@ -98,7 +108,10 @@ Findings:
   owner-decisions-unpacked
                         an owner decision answered for the owner (acting or policy)
                         that is not in the decision packet when readiness hands the
-                        item to its owner (owner-decides, or an open escalation)
+                        item to its owner (owner-decides, or an open escalation); an
+                        answer the owner brings from an outside party (brought-by,
+                        or an assumption closed open) that is not in it, whatever
+                        the outcome
 
 The next step also reads the packet: an owner answer that changed a provisional
 one is folded first (revise; reshape when it is a root, decision_packet.roots);
@@ -132,7 +145,8 @@ LINT_ROW = {                                     # prd_lint finding → the row 
     "cites-superseded-prd": "V2", "missing-challenge": "R1",
     "problem-lost": "R1", "missing-budget": "R1", "missing-guardrail": "R15",
     "outline-assumption-lost": "R8", "undecided-state": "R17", "undecided-stage": "R17",
-    "missing-scope": "R18", "scope-lost": "R18", "scope-grew": "R18", "in-scope-only": "R18",
+    "missing-scope": "R18", "scope-lost": "R18", "scope-grew": "R18", "scope-stance-undecided": "R18",
+    "answer-unfolded": "V5", "carried-words-changed": "R8", "in-scope-only": "R18",
     "repos-beyond-budget-without-bring-in": "R18", "undecided-scope": "R18", "bad-pending": "V5",
 }
 NOT_A_ROUND_QUESTION = ("promote", "red-team-skip")  # and every escalation kind: the way out, not the work
@@ -313,12 +327,22 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
             if not (isinstance(o, dict) and o.get("blocking") is True):
                 continue
             owner = (pm.decision_kind(str(o.get("kind") or "")) or {}).get("owner") or o.get("owner")
-            if owner in ("product-manager", "PM") and not re.search(rf"\b{re.escape(str(o.get('id')))}\b", qtext):
+            asked = re.search(rf"\b{re.escape(str(o.get('id')))}\b", qtext)
+            if owner in ("product-manager", "PM") and not asked:
                 unasked_opq.append((n, o.get("id"), o.get("kind")))
+            elif owner not in ("product-manager", "PM") and not asked \
+                    and str(o.get("required_by") or "") in ("", "promote", "prd-gate", "prd"):
+                # another role's question holding the PM's gate: nobody in this lane may ask it (walk 216, L10)
+                errs.append(f"stranded-question: candidate {n} {o.get('id')} is {owner}'s and blocks the prd gate "
+                            f"(required_by {o.get('required_by')!r}), but this lane never asks it — the PM brings "
+                            f"its answer (ask it with brought-by: {owner}), or it is required_by the lane {owner} "
+                            f"works in")
 
+        raised = {f"readiness {q['id']}" for q in qblocks if q["fields"].get("answer")}  # an answer's own ASM waits
         for a in cm.get("assumptions") or []:     # every open assumption is asked in the rounds (clarity)
             if isinstance(a, dict) and a.get("status") == "open" \
                     and (a.get("confirm_by") or {}).get("stage") != "spike" \
+                    and str(a.get("raised_by") or "") not in raised \
                     and not re.search(rf"\b{re.escape(str(a.get('id')))}\b", qtext):
                 unasked_asm.setdefault(a.get("id"), n)
         for a in cm.get("assumptions") or []:     # a bet the shape rests on is settled first, never at promote
@@ -428,6 +452,8 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
     pcycle = pm.packet_cycle(pm.packet_header(ptext))
     owed = [] if post_promote else pm.owner_answers_owed(pm.docs_root(path), own, pm.lane_of(SKILL))
     unpacked = [a["ref"] for a in owed if a["ref"] not in {b["fields"].get("from") for b in pblocks}]
+    # an answer the owner brings from an outside party waits in the packet from the round it was given (walk 216, L2)
+    brought_unpacked = [a["ref"] for a in owed if a.get("waits") and a["ref"] in unpacked]
     waiting = [b["id"] for b in pm.packet_current(pblocks, pcycle)
                if pm.blank(b["fields"].get("answer")) and pm.blank(b["fields"].get("send-back"))]
     changed = [b for b in pblocks if pm.packet_changed(b)]
@@ -488,7 +514,11 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
         f = q["fields"]
         if f.get("kind") == "assumption" and f.get("answer"):
             body = " ".join(str(v) for v in f.values())
-            if pm.chosen_close(q) == "refuted":
+            ic = pm.item_closes(q)
+            if ic:  # a grouped question: each assumption's own close
+                refuted |= {k for k in kills if ic.get(k) == "refuted"}
+                any_refuted |= {k for k, v in ic.items() if v == "refuted"}
+            elif pm.chosen_close(q) == "refuted":
                 refuted |= {k for k in kills if re.search(rf"\b{re.escape(str(k))}\b", body)}
                 any_refuted |= set(re.findall(r"\bASM-\d+\b", body))
     # who checks a fact is the assumption's confirm_by.who; the question's asked-to is the log's copy, never another
@@ -517,7 +547,22 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
         elif f.get("answer") and latest in pm.applies_to(q, latest):
             replaced.add(r)
     refuted -= replaced
-    if refuted:  # the shape rests on an assumption the evidence refutes: nothing to score, reshape it
+    # an answer that changes what the outline decided goes back to the outline (walk 216, L4): reshape until the
+    # outline carries it (a questions[] entry with carried_from: readiness Q<n>), so rule 8 reads the amended outline
+    outline = pm.docs_root(path) / "docs" / "outline" / f"{own}.md"
+    om = pm.manifest(outline.read_text(encoding="utf-8"))[0] if outline.is_file() else None
+    in_outline = {str(q.get("carried_from")) for q in (om or {}).get("questions") or [] if isinstance(q, dict)}
+    supersede = []
+    for q in qblocks:
+        sup = str(q["fields"].get("supersedes") or "").strip()
+        if not sup or pm.blank(q["fields"].get("answer")):
+            continue
+        if not re.fullmatch(r"outline Q\d+", sup):
+            errs.append(f"bad-field: {q['id']} supersedes {sup!r} — write it as 'outline Q<n>', the outline "
+                        f"question whose decision this answer changes")
+        elif f"readiness {q['id']}" not in in_outline:
+            supersede.append(f"{q['id']} ({sup})")
+    if refuted or supersede:  # the shape rests on what the evidence or the PM changed: reshape it
         need = ("reshape", None)
     elif blocking_open:
         need = ("answer-questions", latest)
@@ -558,6 +603,19 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
                                         open_critical=failing.get(target, []) if isinstance(target, int) else [],
                                         node=SKILL)
     errs += eerrs
+    # a round re-judges what changed: a row that passed last round on this candidate and fails now names what
+    # changed since (an id the revise touched, or an answer) — text nobody touched keeps its verdict (walk 216, L3)
+    prev = hist[-1] if hist and judged(hist[-1]) == latest else None
+    if prev is not None:
+        newly = sorted(set(failing.get(latest, [])) - {str(f) for f in prev.get("failed") or []})
+        why = {r.get("row"): r for r in m.get("regressions") or [] if isinstance(r, dict)}
+        for rid in newly:
+            changed = (why.get(rid) or {}).get("changed")
+            if not isinstance(changed, list) or not changed:
+                errs.append(f"unexplained-regression: {rid} passed in round {prev.get('round')} on candidate "
+                            f"{latest} and fails now — name what changed since (regressions: [{{row: {rid}, "
+                            f"changed: [the ids the revise touched, or the Q<n> answered]}}]); a row whose text "
+                            f"nobody touched keeps its verdict")
     per_round: dict[int, int] = {}
     for q in qblocks:
         kind = q["fields"].get("kind", "")
@@ -613,6 +671,10 @@ def lint(path: Path, post_promote: bool = False, gate: str | None = None) -> lis
         errs.append(f"wrong-next-step: promote n={rn} is not a handover-yes candidate {handover_yes}")
     escalating = any(q["fields"].get("kind") in pm.escalation_kinds(pm.lane_of(SKILL)) and not q["fields"].get("answer")
                      for q in qblocks)
+    if brought_unpacked and not (action == "owner-decides" or escalating):
+        errs.append(f"owner-decisions-unpacked: {', '.join(brought_unpacked)} the owner brings from an outside party "
+                    f"(brought-by, or an assumption closed open) and not in the decision packet; it waits there from "
+                    f"the round it was answered in, whatever the outcome")
     if unpacked and (action == "owner-decides" or escalating):
         errs.append(f"owner-decisions-unpacked: {', '.join(unpacked)} answered for the owner (acting or policy) "
                     f"and not in the decision packet; every one waits there for its owner")

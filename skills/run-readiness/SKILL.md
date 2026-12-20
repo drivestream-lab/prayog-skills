@@ -77,14 +77,23 @@ Follow these steps in order. They are not advice.
    against the prose: does it hold? (`adjacent_checks`, `exposure_checks`,
    `data_checks`, `input_checks`, `state_checks`, each with the prose id and
    a quote).
+   **From the second round on the same candidate, re-judge what changed**:
+   the ids the revise touched and what the answers since then decide. A row
+   whose text nobody touched keeps last round's verdict; a row that passed and
+   now fails names what changed in `regressions` (`unexplained-regression`).
    Any item that does not hold makes H1 a critical FAIL. Count material
    FAILs and Critical. Handover **yes** = zero material FAILs, zero
    Critical, and a clean lint.
 4. **Ask** (`prayog-skills/references/question-message.md` § Asking), one question per turn, Q1 first; every FAIL or pending decision
-   that needs the PM becomes a question. **Every blocking `OPQ-*` the PM owns is asked this round**, its
+   that needs the PM becomes a question. Never ask what an answer already settled — a settled `OPQ-*` is
+   closed by the revise, and an assumption an answer raised (`raised_by`) or the PM brings (`brought-by`)
+   waits for that answer, never asked again. **Every blocking `OPQ-*` the PM owns is asked this round**, its
    default recommended — a row never passes on a blocking open question's default, and it is not left for
    promote (`unasked-open-question`); whoever answers decides where it lands (the owner settles it, an
-   `acting` answer goes to the decision packet). **Every open kill assumption (`kills_shape: true`) is asked
+   `acting` answer goes to the decision packet). A blocking `OPQ-*` another role owns that the prd gate
+   needs is put to the PM to bring (`brought-by:` that role, § Who answers in `question-message.md`), or the
+   candidate moves it to that role's lane (`required_by`) — never left unasked (`stranded-question`).
+   **Every open kill assumption (`kills_shape: true`) is asked
    this round too** (`kind: assumption`, its closes as options; `unasked-kill-assumption`) — the shape rests on
    it, so refuted now is a reshape now, not after every round; one a spike confirms (`confirm_by.stage: spike`)
    has its check planned. **Which close fits depends on when its truth can be known:**
@@ -103,6 +112,9 @@ Follow these steps in order. They are not advice.
    - **a market or behaviour bet** only real use settles — `accepted-risk`, `confirm_by.stage: release` and
      `shown_false_by` the measure and threshold that will show it false (`checkable-accepted`); never
      "confirmed".
+   **An answer that changes what the outline decided** (its states, a window, a measure, a scope line) names
+   the outline question in its meta (`supersedes: outline Q<n>`): the outline is amended through reshape,
+   so every later check reads what was decided last, never a silent departure.
    A confirmed, carried or accepted kill assumption is a fold (`closes: [ASM-nn]`); a refuted one reshapes —
    unless the PM decides its replacement inside the same job this round: ask it as a `scope-change` or
    `shape` question with `replaces: ASM-nn` in its meta, and the candidate is revised, not reshaped. Never a
@@ -112,9 +124,12 @@ Follow these steps in order. They are not advice.
    decision rests on (a scope cut, a chosen shape), then the rest — the low-stakes, cheap-to-reverse ones
    together in one question. **Confirmed and refuted need a check:** the record's `checked-by:` names who
    checked it and the source (a repo path, a contract, data); an answer that decides without checking is
-   `overridden` (`unchecked-close`) — `accepted-risk` only for a bet real use settles. This lane cannot read the service code: a fact only the
-   code settles is **carried to grounding** (`confirm_by.stage: grounding`, `who` the owner of `decision_kinds.impact`, `if_false`),
-   where `/ground-prd` checks it against the repo. **A rival is not asked
+   `overridden` (`unchecked-close`) — `accepted-risk` only for a bet real use settles. This lane does not read the
+   service code itself, so a code fact **a decision of this lane rests on** is asked of whoever can read it
+   (`asked-to:` the ASM's `confirm_by.who`, confirmed and refuted first) before that decision is put
+   (`unchecked-rests-on`, `prayog-skills/references/question-message.md` § What the recommendation rests on).
+   Only a code fact no decision of this lane rests on is **carried to grounding** (`confirm_by.stage:
+   grounding`, `who` the owner of `decision_kinds.impact`, `if_false`), where `/ground-prd` checks it. **A rival is not asked
    again what an earlier candidate's answers settled** — the job is the same:
    its carried answers are scored, and only what its `reopens` names and what
    its shape newly raises is asked (`re-asked`). Only a fact no answered
@@ -162,15 +177,15 @@ this skill. Declare every file read in manifest `read`.
 
 | Facts (checked in this order) | `recommend.action` | `n` |
 |---|---|---|
-| a kill assumption is refuted (its status, or an answered `assumption` question closing it refuted) and no answered `scope-change` or `shape` question applying to the latest candidate `replaces` it | `reshape` — `/write-outline` | — |
+| a kill assumption is refuted (its status, or an answered `assumption` question closing it refuted) and no answered `scope-change` or `shape` question applying to the latest candidate `replaces` it — or an answer changes what the outline decided (`supersedes: outline Q<n>` in its meta) and the outline does not carry it yet (`carried_from`) | `reshape` — `/write-outline` | — |
 | a `blocks: true` question has an empty `answer` | `answer-questions` — the next run asks it in chat (§ Sequence 4–5) | latest |
 | an answered **root** question (`decision_packet.roots`: `scope-change`, `budget`, `shape`) whose `applies-to` includes the latest candidate is not yet a decision (`source_stage: readiness`, `q`) in it — it reshapes the candidate | `revise` — `/write-prd` revise | latest |
 | the latest candidate is the red team's **rival**, judged and handover **no**, and an earlier candidate is handover yes | `promote` — ask the **promote question** with "revise the rival" as an option; the PM's choice of the earlier candidate closes the rival as refused (`promote_decision.rival`, `rival-refusal-unrecorded`); "revise" → `revise` latest. Never rewrite the rival into the earlier shape | an earlier handover-yes `n` |
 | the latest candidate is handover **no** | `revise` (at `n-max` too; never invent `n-max + 1`) | latest |
 | the owner changed an answer in the decision packet (another option, their own words, or a send-back) that the latest candidate has not folded as an `owner` decision | `revise` — `/write-prd` revise folds it; `reshape` when it is a root (`decision_packet.roots`: scope, budget, shape) | latest / — |
-| two or more candidates scored, or the PM decided to skip the red team, and an owner decision was answered for the owner (`acting` or `policy`, in the outline or `questions.md`) that has no owner's answer in the packet yet | `owner-decides` — after the promote question, write the **decision packet** (§ Decision packet) | — |
+| two or more candidates scored, or the PM decided to skip the red team, and an owner decision was answered for the owner (`acting` or `policy`, in the outline or `questions.md`) or is brought by the owner from an outside party, and has no owner's answer in the packet yet | `owner-decides` — after the promote question, write the **decision packet** (§ Decision packet) | — |
 | two or more candidates scored, or the PM decided to skip the red team | `promote` — ask the **promote question** (§ Promote question) | a handover-yes `n` |
-| one handover-yes candidate, `n < n-max` | `draft-rival` — after the red team, ask the **red-team skip question**; on "skip", the facts become `promote` | latest + 1 |
+| one handover-yes candidate, `n < n-max` | `draft-rival` — after the red team, ask the **red-team skip question** (never for a large item: § Red team, `rival-required`); on "skip", the facts become `promote` | latest + 1 |
 | **at the cap** (contract `steps.run-readiness.loop`) — the facts above say `revise` or `draft-rival` | the **escalation question**, as `prayog-skills/references/escalation.md` § The cap and the way out defines: accept → `promote` (the candidate's failing rows recorded as accepted risks), extend once → the action above, upstream → `reshape` (`/write-outline`), stop → `stop` | as chosen |
 
 After this skill stops, the owner's turn is: answer the open blocking
@@ -280,7 +295,11 @@ never copy it into chat, and never pipe it in (the input is the body and its met
 - applies-to: 1
 ```
 
-Priority: seam conflict → missing observable REQ → negative path. Every
+**Roots first, all in round one.** Each root answer (`scope-change`, `shape`)
+re-shapes the candidate and costs a round, so round 1 asks every root the
+candidate raises — each surface it takes a stance on that the outline did not
+settle — before any other question. Then: seam conflict → missing observable
+REQ → negative path. Every
 question is asked as `question-message.md` § Asking defines, and each
 answer is recorded with `prayog ask` (§ Sequence 4–5). Start that interview in this turn.
 **One question per turn overrides any interview skill** that asks a whole
@@ -362,49 +381,21 @@ absorbing the problem space:
 
 ## Decision packet
 
-Agents may run this loop for the owner: whoever is acting answers the owner's
-questions (`answered-by: acting`), or an answer policy the owner recorded
-does (`policy`). Those answers stand **provisionally** — the work goes on, and
-the owner decides them all in one place before the gate. When the facts reach
-promote (after the promote question) or the loop reaches its cap (with the
-escalation question open), write the packet `docs/readiness/{id}/decisions.md`
-(contract `decision_packet`, `prayog ask`'s packet shape):
+The packet `docs/readiness/{id}/decisions.md` is defined once in
+`prayog-skills/references/decision-packet.md`: what goes in (answers given for
+the owner, and answers the owner brings from an outside party), each entry,
+the order, the cap and the next run. What is this lane's own:
 
-1. **What goes in.** Every question of the item answered `acting` or `policy`
-   — in the outline's `questions` and in `questions.md` — whose kind the owner
-   decides (`ask: always`, and the `on-fail` defaults), one entry each.
-   Escalations are never in it: the owner answers them in person already.
-   Nothing answered for the owner → no packet; promote as usual.
-2. **Each entry** is the original question re-asked of the owner, recorded
-   with `prayog ask record docs/readiness/{id}/decisions.md --open`; its meta block
-   adds `from:` (`outline Q3`, `question-log Q7`) and `provisional:` (the answer
-   given for the owner), `round:` the packet's cycle, and `kind:` the decision
-   kind it settles (`bad-packet-entry`). An `ask: always` kind holds the
-   packet (`blocks: true`); only `on-fail` defaults may be `blocks: false`,
-   which the owner may accept together (`batched-owner-decision`).
-3. **Order.** Roots first — `scope-change`, `budget`, `shape`
-   (`decision_packet.roots`, `roots-not-first`) — then by **impact ×
-   uncertainty**: how much of the candidate the decision moves, times how
-   little is known (the provisional answer rests on `none`, then `assumed`,
-   then `observed` evidence). The first
-   `decision_packet.cap` owner decisions are what the owner sees first. More
-   owner decisions than the cap means the item is too big for one decision:
-   the packet opens with a `scope-change` question recommending a smaller
-   phase (`packet-over-cap`).
-4. **Then recommend `owner-decides`** and stop. The owner resolves it
-   (`prayog check resolve-decisions {id}` validates it); `prayog ask` keeps its header
-   (`status`, `cycle`, `checked-at`).
-5. **On the next run** read the packet first. An owner's answer equal to the
-   provisional one confirms it — nothing to fold. Another option, their own
-   words, or a send-back is **changed**: `/write-prd` revise folds it as a
-   decision with `source_stage: owner` and `q` the packet's id (replacing the
-   provisional decision, `replaced_by`) — or `reshape` when it is a root, and
-   every answer that rested on it is asked again. A changed promote answer is
-   the owner's promote: `promote_decision.owner_q` names it and `chosen_n` and
-   `why` are theirs. New answers given for the owner after a fold go into the
-   next cycle (`round` + 1). Past `decision_packet.send_backs` the owner's way
-   out is the escalation question, never another send-back
-   (`send-back-limit`).
+1. **When.** An answer the owner brings from an outside party is entered in the
+   round it is given, whatever the outcome. The rest is entered when the facts
+   reach promote (after the promote question) or the loop reaches its cap (with
+   the escalation question open), and the run recommends `owner-decides`.
+2. **A changed answer** is folded by `/write-prd` revise as a decision with
+   `source_stage: owner` and `q` the packet's id (replacing the provisional
+   decision, `replaced_by`) — or `reshape` when it is a root, and every answer
+   that rested on it is asked again. A changed promote answer is the owner's
+   promote: `promote_decision.owner_q` names it and `chosen_n` and `why` are
+   theirs.
 
 ## Report
 
@@ -471,6 +462,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 | H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
 | `red_team.removes_cost` | the candidate cost the rival removes (`weak-rival`); `red_team` is kept once run (`red-team-lost`) |
 | `red_team.budget` | `{repos, waves}` the rival fits in; required below the candidate's when the item is large (`rival-over-budget`); a large item cannot skip the rival (`rival-required`) |
+| `regressions` | `[{row, changed}]`: each row that passed last round on this candidate and fails now, with the ids or `Q<n>` that changed since (`unexplained-regression`) |
 | `round`, `history` | the round ledger (`references/escalation.md`): every earlier round kept, in order (`lost-history`), each naming the `candidate` it judged — rounds count per candidate, so the rival has its own cap (`references/escalation.md`) |
 | `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every failing row of the promoted candidate with its risk (`uncovered-risk`); `extend` once (`second-extension`); missing at the cap is `unescalated-exhaustion` |
 | `promote_decision` | when `recommend.action` is `promote`: `{q, chosen_n, why, answers}` — `q` is the answered promote question in `questions.md`, `chosen_n` a handover-yes candidate, `why` the PM's words; when the owner answered promote in the packet, `owner_q` names that entry and `chosen_n` and `why` are theirs; when `chosen_n` differs from `recommend.n`, `answers` holds one `{reason_id, response}` per reason (`promote-unasked`, `override-unanswered`) |
@@ -485,7 +477,7 @@ counts, handover, comparison, recommendation with numbered reasons),
 | contract-version | 3 |
 | skill | run-readiness |
 | skill-version | 3.0.0-rc.9.2 |
-| kind | the item's kind, as triage recorded it (contract `kind_graphs`). Never `feature`. |
+| kind | the item's kind, as triage recorded it (`workflow.yaml` `kinds`). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |
 | lane | pm (from `delivery-contract.yaml` lanes) |

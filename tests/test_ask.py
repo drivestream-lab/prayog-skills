@@ -264,6 +264,42 @@ class RoundNumbering(unittest.TestCase):
             self.assertNotIn("## Q2", text)
             self.assertIn("has no Q9", run("amend", str(log), "Q9", text=fixed + META.format(answer="A")).stdout)
 
+    def test_a_decision_never_rests_on_an_unchecked_fact(self) -> None:
+        """walk 216 (L1): five decisions rested on code facts nobody checked; three were false."""
+        line = "one deploy is cheaper to run [assumed]"
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            r = run("check", str(log), text=BODY.replace(line, "events carry a timestamp [none]"))
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("unchecked-rests-on", r.stdout)
+            asm = BODY.replace(line, "events carry a timestamp [none]").replace("**Decision:** scope",
+                                                                                 "**Decision:** assumption")
+            self.assertNotIn("unchecked-rests-on", run("check", str(log), text=asm).stdout)
+
+    def test_a_grouped_assumption_question_closes_each_item(self) -> None:
+        """walk 216 (L9): "1 confirmed + 3 open" was logged as all confirmed; three open items nearly vanished."""
+        grouped = BODY.replace("**Decision:** scope", "**Decision:** assumption").replace(
+            "How should the service accept a save with no account?",
+            "Are assumption ASM-01 and assumption ASM-02 true?")
+        meta = META.format(answer="A").replace(
+            "answer: A", "evidence: ASM-01=observed, ASM-02=declared\ncloses: A=confirmed, B=overridden\n"
+            "checked-by: tech-lead, src/app/form.py\nanswer: A")
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            r = run("record", str(log), text=grouped + meta)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("grouped-close: Q1", r.stdout)
+            self.assertFalse(log.exists())
+            r = run("record", str(log), text=grouped + meta.replace("answer: A",
+                                                                     "item-closes: ASM-01=confirmed, ASM-02=open\nanswer: A"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            sys.path.insert(0, str(ROOT))
+            from prayog import manifest as pm
+            block = pm.question_blocks(log.read_text(encoding="utf-8"))[0]
+            self.assertEqual(pm.item_closes(block), {"ASM-01": "confirmed", "ASM-02": "open"})
+
     def test_the_documented_chat_body_records(self) -> None:
         """#185: the one example of a question (question-message.md § Body), filled, is what prayog ask records — the
         same chat body on every runtime (the trace tests run it as Cursor and as Claude Code)."""

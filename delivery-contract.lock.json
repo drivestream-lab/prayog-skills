@@ -1582,6 +1582,22 @@
     "applies-to",
     "kind"
   ],
+  "question_meta": [
+    "model",
+    "lane",
+    "closes",
+    "item-closes",
+    "asked-to",
+    "checked-by",
+    "evidence",
+    "declared-by",
+    "replaces",
+    "supersedes",
+    "brought-by",
+    "from",
+    "provisional",
+    "send-back"
+  ],
   "skills": {
     "build-task": {
       "lane": "build",

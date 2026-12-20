@@ -182,10 +182,19 @@ were false, would change which option you recommend — each with its status
 | `assumed` | Believed, not seen; only the real world can test it | `{fact} [assumed]` |
 | `none` | A checkable fact nobody has checked yet | `{fact} [none]` |
 
-Build the facts from **this** item's papers, never from the prompt. When a fact
-is `assumed` or `none`, say so in **When:** before the person chooses, and
+Build the facts from **this** item's papers, never from the prompt. **A
+decision never rests on a `none` fact** (`unchecked-rests-on`): before you put
+the decision, ask the fact itself of whoever can check it (the code, a log, a
+dashboard) as an `assumption` question with confirmed and refuted first; the
+decision then rests on `[observed: Q<n>]`. Carrying a checkable fact to a later
+lane is only for a fact no decision of this lane rests on. When a fact
+is `assumed`, say so in **When:** before the person chooses, and
 carry it into the paper you write as an assumption or a parked item (each
-skill says where) — it never disappears with the answer. When the papers
+skill says where) — it never disappears with the answer. When the person
+corrects a fact a question rested on, record the correction as its own
+`assumption` question closed refuted (`checked-by:` the person and their
+source) before the next question, so the record shows what changed and why.
+When the papers
 contradict each other on a fact, it is not `observed`: name both sources and
 offer the option that settles it (a check, a spike, or the owner's answer).
 `prayog ask` refuses a body without the line, or a fact without a status
@@ -202,10 +211,14 @@ it changes, and the person chooses.
 An assumption question (`kind: assumption`) offers the assumption's closes,
 each with its impact; the meta block names them (`closes: A=confirmed,
 B=refuted, C=accepted-risk`), and `prayog ask` writes and checks them
-(`not-a-close`). "Keep it open" is never the owner's answer: a live PRD carries no
-open assumption (`assumption-open-at-gate`); `open` is only the close of an `acting` answer that waits in the
-decision packet: the owner saying they will bring the answer (`answered-by: owner`), or an acting answer,
-until the owner brings it at `/resolve-decisions`. The meta also names the ASM's
+(`not-a-close`). A question that closes several assumptions together records
+each one's own close with the answer (`item-closes: ASM-11=confirmed,
+ASM-01=open`, and `evidence:` one per assumption the same way;
+`grouped-close`): an item left `open` waits in the decision packet like any
+other. "Keep it open" is never the owner's answer: a live PRD carries no
+open assumption (`assumption-open-at-gate`); `open` is only the close of an answer that waits in the
+decision packet: the owner saying they will bring the answer (`answered-by: owner`, `brought-by`, § Who answers),
+or an acting answer, until the owner brings it at `/resolve-decisions`. The meta also names the ASM's
 `evidence`; an answer that closes it **confirmed or refuted** names who checked it and the source in
 `checked-by:` (`unchecked-close`) — deciding without a check is overridden; a **checkable fact** (`evidence: none`) is asked of whoever can
 check it (`asked-to:` the ASM's `confirm_by.who`), with both confirmed and
@@ -249,6 +262,14 @@ answers a `blocks: true` question or an `ask: always` decision
 that says it answers for the owner — a line `Answered by: acting` (an agent
 or a colleague standing in) or `Answered by: policy` — is recorded as that.
 Never record `owner` for an answer the reply says someone else gave.
+
+**An answer the owner brings.** When the owner replies that the answer is an
+outside party's (legal, operations, a vendor, a council) and they will bring
+it, record their working answer with `answered-by: owner` and
+`brought-by: <party>, by <when>` in the meta. The question is answered for the
+round, and it waits in the decision packet (`references/decision-packet.md`)
+until the owner records the party's answer at `/resolve-decisions`. It is never
+asked again in a later round (§ Asking 7).
 
 **Escalations are answered by their owner in person, never by a policy or by
 whoever is acting.** An escalation is every kind marked `escalation: true` in

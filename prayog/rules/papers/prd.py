@@ -74,6 +74,11 @@ Findings:
   missing-scope              no scope: the phase, the repos it touches, in-scope items (SCP ids),
                              won't items and later items, each with a why
   scope-lost                 a candidate drops an outline scope item (SCP id) or later item
+  answer-unfolded            a candidate the readiness report sends to revise has no decision for an
+                             answered question that applies to it (the revise folds every answer)
+  carried-words-changed      an ASM carrying one outline fact (from_outline) says something else
+  scope-stance-undecided     a candidate's won't or later item that is not the outline's and names no
+                             scope-change decision (a stance the author invented)
   in-scope-only              a CAP cites no in-scope item (ids.caps[].scope: [SCP-nn])
   repos-beyond-budget-without-bring-in
                              the phase touches more repos than the budget plus the surface the
@@ -311,6 +316,13 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             bad(f"{aid} is {status} without status_note")
         if not isinstance(a.get("kills_shape"), bool):
             bad(f"{aid}.kills_shape must be true or false")
+        if a.get("raised_by") is not None and not re.fullmatch(r"readiness Q\d+", str(a.get("raised_by"))):
+            bad(f"{aid}.raised_by is 'readiness Q<n>', the answer that created it")
+        if isinstance(a.get("from_outline"), str) and not pm.blank(a.get("assumption")) \
+                and a["assumption"].strip() != a["from_outline"].strip():  # a changed fact is a new ASM, decided
+            errs.append(f"carried-words-changed: {aid} carries the outline's {a['from_outline']!r} but says "
+                        f"{a['assumption']!r} — carry it word for word; what is now known is its status and "
+                        f"status_note, never new words")
         if status == "refuted" and a.get("kills_shape") is True and aid not in replaced_kills(path, m):
             errs.append(f"refuted-kill-assumption: {aid} kills the shape and the evidence refutes it — reshape "
                         f"(/write-outline), or the owner answers a scope-change or shape question that replaces "
@@ -517,6 +529,14 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                     errs.append(f"scope-grew: {it.get('id')} ({it.get('what')!r}) is not in the outline's scope and "
                                 f"names no scope-change decision; discovered surface is put to the PM (cut, later, "
                                 f"bring-in), never absorbed")
+            stances = {str(i.get("what")) for k in ("out", "later") for i in osc.get(k) or [] if isinstance(i, dict)}
+            for k in ("wont", "later"):  # a stance the author adds ("no X in this item") is the PM's, never invented
+                for it in (pscope or {}).get(k) or []:
+                    if isinstance(it, dict) and str(it.get("what")) not in stances \
+                            and decided(it.get("decision"), "scope-change") is None and not pending(it):
+                        errs.append(f"scope-stance-undecided: scope.{k} {it.get('what')!r} is not the outline's and "
+                                    f"names no scope-change decision — a stance the candidate takes on what this item "
+                                    f"will not do is the PM's (a candidate may leave it to readiness as its open_question), never the author's")
             carried_asm = {str(x) for a in assumptions if isinstance(a, dict)       # one ASM may carry several
                            for x in (a["from_outline"] if isinstance(a.get("from_outline"), list)
                                      else [a.get("from_outline")])}            # facts that state one thing
@@ -526,6 +546,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                     errs.append(f"outline-assumption-lost: the outline's assumption {fact!r} is not an ASM "
                                 f"(from_outline)")
     errs += answers_carried(path, m)
+    if not is_live:
+        errs += revise_unfolded(path, m)
 
     areas = get(m, "nfr", dict).get("areas")
     areas = areas if isinstance(areas, dict) else {}
@@ -705,6 +727,37 @@ def replaced_kills(path: Path, m: dict) -> set[str]:
         if f.get("kind") in roots and f.get("answer") and str(f.get("replaces") or "").strip() \
                 and (not isinstance(cand, int) or cand in pm.applies_to(q, cand)):
             out.add(str(f["replaces"]).strip())
+    return out
+
+
+def revise_unfolded(path: Path, m: dict) -> list[str]:
+    """A revise folds every answer readiness sent it back with (walk 216, L7): when the readiness report asks this
+    candidate to be revised, each answered question that applies to it (not a promote, red-team skip or escalation:
+    those are executed) is a decision here (source_stage readiness, q), or carried_from it."""
+    n = m.get("candidate") if isinstance(m.get("candidate"), int) else None
+    iid = path.parent.name
+    rdir = pm.docs_root(path) / "docs" / "readiness" / iid
+    report, log = rdir / "report.md", rdir / "questions.md"
+    if n is None or not report.is_file() or not log.is_file():
+        return []
+    rm = pm.manifest(report.read_text(encoding="utf-8"))[0] or {}
+    rec = rm.get("recommend") if isinstance(rm.get("recommend"), dict) else {}
+    if rec.get("action") != "revise" or rec.get("n") != n:
+        return []
+    have = {d.get("q") for d in m.get("decisions") or [] if isinstance(d, dict) and d.get("source_stage") == "readiness"}
+    have |= {str(d.get("carried_from")).split()[-1] for d in m.get("decisions") or []
+             if isinstance(d, dict) and re.fullmatch(r"readiness Q\d+", str(d.get("carried_from") or ""))}
+    out = []
+    for q in pm.question_blocks(log.read_text(encoding="utf-8")):
+        f = q["fields"]
+        kind = str(f.get("kind") or "")
+        if pm.blank(f.get("answer")) or kind in ("promote", "red-team-skip") \
+                or (pm.decision_kind(kind) or {}).get("escalation") or n not in pm.applies_to(q, n):
+            continue
+        if q["id"] not in have:
+            out.append(f"answer-unfolded: readiness {q['id']} ({kind}) is answered for candidate {n} and the revise "
+                       f"has no decision for it (source_stage: readiness, q: {q['id']}) — a revise folds every answer "
+                       f"it was sent back with")
     return out
 
 

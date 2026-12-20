@@ -63,7 +63,7 @@ never disappears with the answer (`unrecorded-assumption`).
 | C1 / C3 | `jobs` has two or more entries (a **bundle**): the shapes must include each job on its own (a split), and the PM decides split or keep together before anything else | asked — the PM decides the bundle |
 | C3 | `shapes` has two or more entries (no-build counts) | asked — the PM picks the shape |
 | C5 | Any `adjacent` entry whose `effect` is not `stands` (live PRD or in-flight candidate) | asked — the PM accepts each change |
-| C4 | Any entry in `exposures` (someone sees or receives something they did not enter) or in `data_flows` (data kept or sent beyond the request, to any `data_flows.to` destination in the contract) | asked — the PM accepts or rejects it |
+| C4 | Any entry in `exposures` (someone sees or receives something they did not enter) or in `data_flows` (data kept or sent beyond the request, wherever it goes: `data_flows.to`, in the team's words) | asked — the PM accepts or rejects it |
 | C6 / C7 | Any entry in `thresholds` (`kill` / `success` / `guardrail`) | asked — the PM gives the number or answers "use your number" |
 | C2 | `why_now.trigger` is empty | asked (`problem-evidence`) — the PM goes on without a trigger, or names one |
 | C8 | Any `states` entry not `settled_by: brief` | asked (`domain-state`), or C8 parked with the state's owner |

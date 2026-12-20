@@ -44,8 +44,8 @@ a later lane to find (`bad-pending`).
 
 Pick the mode, then follow its steps in order. They are not advice.
 
-**Only an item whose kind runs this lane** (an initiative; contract
-`kind_graphs`). Any other kind refuses `wrong-kind`: triage routes it, and a
+**Only an item whose kind runs this lane** (an initiative; the kind's
+graph in `workflow.yaml` `kinds`). Any other kind refuses `wrong-kind`: triage routes it, and a
 change to what users see goes through `/ground-prd`, never a PRD here.
 
 ### Draft — `n=1`, or `n+1` when readiness named a rival shape (`n < n-max`)
@@ -127,8 +127,11 @@ change to what users see goes through `/ground-prd`, never a PRD here.
    and the readiness report. Refuse `unanswered-blocking-question` if any
    `blocks: true` row has an empty `answer`.
 2. **Fold each answer** into the latest `n` only (allowed at `n-max`): the prose,
-   a decision row (`source_stage: readiness`, `q`), and every manifest field
-   it changes. **Closing an assumption** writes the close the answer chose: confirmed or refuted sets
+   a decision row (`source_stage: readiness`, `q`) for **every** answered
+   question that applies to `n` (`answer-unfolded`), and every manifest field
+   it changes. Add no stance of your own: a won't or later item the outline
+   lacks is the PM's (`scope-stance-undecided`), and a carried outline fact
+   keeps its words — what is now known goes in its status (`carried-words-changed`). **Closing an assumption** writes the close the answer chose: confirmed or refuted sets
    `evidence: observed` and a `status_note` naming who checked it and the source (`unevidenced-close`);
    overridden and accepted-risk keep the evidence as it was. **Closing an `OPQ-*`:** remove its row and replace **every**
    citation of it with the REQ or D that answers it (`dangling-id`). **An
@@ -263,7 +266,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
 | contract-version | 3 |
 | skill | write-prd |
 | skill-version | 3.0.0-rc.9.2 |
-| kind | the item's kind, as triage recorded it (contract `kind_graphs`). Never `feature`. |
+| kind | the item's kind, as triage recorded it (`workflow.yaml` `kinds`). Never `feature`. |
 | repo | `owner/name` of the meta repo |
 | role | product-manager |
 | lane | pm (from `delivery-contract.yaml` lanes) |

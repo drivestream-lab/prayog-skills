@@ -105,6 +105,20 @@ class RefutedReplaced(unittest.TestCase):
         errs, _ = self.next_step()
         self.assertTrue(any(e.startswith("bad-replaces: Q3 replaces ASM-07") for e in errs), errs)
 
+    def test_an_answer_that_changes_an_outline_decision_reshapes(self):
+        """walk 216 (L4): an answer voided the outline's states; the outline kept them and the PRD silently departed."""
+        self.answer()
+        self.log.write_text(self.log.read_text().replace("- applies-to: 1\n", "- applies-to: 1\n- supersedes: outline Q6\n", 1))
+        self.recommend("revise", 1)
+        _, wrong = self.next_step()
+        self.assertTrue(any("the facts require reshape" in e for e in wrong), wrong)
+        outline = self.report.parents[2] / "outline" / f"{ID}.md"
+        outline.parent.mkdir(parents=True, exist_ok=True)
+        outline.write_text('# Outline\n\n## manifest\n\n```json\n{"questions": [{"id": "Q9", "carried_from": '
+                           '"readiness Q1"}]}\n```\n')
+        errs, wrong = self.next_step()
+        self.assertEqual(wrong, [], errs)
+
     def test_a_budget_answer_never_replaces(self):
         self.answer(kind="budget")
         self.recommend("reshape", None)

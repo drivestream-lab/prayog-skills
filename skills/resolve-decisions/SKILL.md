@@ -162,7 +162,7 @@ stamp once); this skill's answers carry `answered-by: owner`. For reference:
 | contract-version | 3 |
 | skill | resolve-decisions |
 | skill-version | 3.0.0-rc.9.2 |
-| kind | the item's kind, as triage recorded it (contract `kind_graphs`) |
+| kind | the item's kind, as triage recorded it (`workflow.yaml` `kinds`) |
 | repo | `owner/name` of the repo the packet is in |
 | role | the owner of the packet's decision kinds (`decision_kinds`) |
 | lane | the lane of the gate whose packet it is |

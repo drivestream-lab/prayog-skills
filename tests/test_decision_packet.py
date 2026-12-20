@@ -90,6 +90,45 @@ class PacketRecordTest(unittest.TestCase):
             self.assertEqual(pm.packet_header(log.read_text(encoding="utf-8"))["status"], "sent-back")
 
 
+class BroughtAnswerTest(unittest.TestCase):
+    """walk 216 (L2): the owner's own "I'll bring it" answers never reached the packet — only acting and policy did,
+    and only at owner-decides."""
+
+    def lint(self, brought: bool) -> list[str]:
+        from prayog.rules.papers import readiness as readiness_lint
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d) / "repo"
+            shutil.copytree(FX / "bad-owner-decisions-unpacked", repo)
+            log = repo / RD / "questions.md"
+            text = log.read_text(encoding="utf-8").replace("- answered-by: acting\n",
+                                                           "- answered-by: owner\n", 1)
+            if brought:
+                text = text.replace("- answered-by: owner\n", "- answered-by: owner\n- brought-by: operations, "
+                                    "before the prd gate\n", 1)
+            log.write_text(text, encoding="utf-8")
+            (repo / RD / "decisions.md").unlink()
+            report = repo / RD / "report.md"
+            report.write_text(report.read_text(encoding="utf-8").replace('"action": "owner-decides"',
+                                                                         '"action": "revise"'), encoding="utf-8")
+            return [e for e in readiness_lint.lint(report) if e.startswith("owner-decisions-unpacked")]
+
+    def test_a_brought_answer_waits_in_the_packet_whatever_the_outcome(self) -> None:
+        errs = self.lint(brought=True)
+        self.assertTrue(any("question-log Q1" in e and "outside party" in e for e in errs), errs)
+
+    def test_an_owner_answer_given_in_person_owes_nothing(self) -> None:
+        self.assertEqual(self.lint(brought=False), [])
+
+    def test_ask_record_refuses_a_meta_key_nothing_reads(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "q" / "questions.md"
+            log.parent.mkdir()
+            r = ask(log, "answer: B\nanswered-by: owner\nclosed-as: confirmed\n")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("unknown-meta: closed-as", r.stdout)
+            self.assertFalse(log.exists())
+
+
 class PacketGateTest(unittest.TestCase):
     """The prd gate refuses an unresolved packet, and an owner decision answered for the owner with no owner's
     answer in the packet; nothing answered for the owner and no packet owes nothing."""

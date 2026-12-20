@@ -256,7 +256,7 @@ Write these fields on the outline (`delivery-contract.yaml` stamp.fields).
 | contract-version | 3 |
 | skill | write-outline |
 | skill-version | 3.0.0-rc.9.2 |
-| kind | the item's kind, as triage recorded it (contract `kind_graphs`) |
+| kind | the item's kind, as triage recorded it (`workflow.yaml` `kinds`) |
 | repo | the meta repo that holds the outline |
 | role | product-manager |
 | lane | pm (from `delivery-contract.yaml` lanes) |

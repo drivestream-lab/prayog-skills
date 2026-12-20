@@ -40,6 +40,9 @@ Findings:
                        (confirmed, refuted, accepted-risk, overridden)
   checkable-accepted   an `assumption` question asked to someone who can check it
                        (meta asked-to) that offers an accepted-risk close
+  grouped-close        an answered `assumption` question citing several ASMs without
+                       meta `item-closes:` giving each its own close (ASM-11=confirmed,
+                       ASM-01=open); `evidence:` may be one per ASM the same way
   no-confirm-option    an `assumption` question on a checkable fact (meta evidence:
                        none) without both a confirmed and a refuted option
   unrouted-check       the same question names no `asked-to` (who checks the fact:
@@ -174,10 +177,12 @@ def lint(path: Path) -> list[str]:
                             f"before the gate: no option closes it accepted-risk (a bet only real use settles). The "
                             f"PM brings the answer — confirmed / refuted, declared on the party's behalf — or it "
                             f"waits (`open`, answered acting) in the decision packet for /resolve-decisions")
-            ev = fields.get("evidence")
-            if ev not in pm.vocab("assumption_evidence"):
+            evs = pm.per_item(fields.get("evidence")) or {"": fields.get("evidence")}
+            ev = "none" if "none" in evs.values() else next(iter(evs.values()))
+            if any(v not in pm.vocab("assumption_evidence") for v in evs.values()):
                 errs.append(f"bad-field: {qid} is an assumption question; meta `evidence:` is the ASM's evidence "
-                            f"({', '.join(pm.vocab('assumption_evidence'))})")
+                            f"({', '.join(pm.vocab('assumption_evidence'))}), or one per assumption "
+                            f"(`ASM-11=observed, ASM-01=none`)")
             elif ev == "none":  # a checkable fact: whoever can check it answers, and it can come back either way
                 if not {"confirmed", "refuted"} <= set(offered.values()):
                     errs.append(f"no-confirm-option: {qid} closes a checkable fact (evidence none) without both a "
@@ -196,7 +201,17 @@ def lint(path: Path) -> list[str]:
             elif chose in ("confirmed", "refuted") and pm.blank(fields.get("checked-by")):
                 errs.append(f"unchecked-close: {qid} closes its assumption {chose}, but meta `checked-by:` does not "
                             f"name who checked it and the source (a repo path, a contract, data); a decision with "
-                            f"no check is overridden, and a code fact is carried to grounding")
+                            f"no check is overridden, and a code fact is asked of whoever can read the code")
+            cited = sorted(set(re.findall(r"\bASM-\d+\b", fields.get("question") or "")))
+            if len(cited) > 1 and not pm.blank(fields.get("answer")):  # a grouped question: one close per item
+                ic = pm.item_closes(q)
+                missing = [a for a in cited if a not in ic]
+                wrong = [f"{a}={v}" for a, v in ic.items() if v not in closes | {"open"}]
+                if missing or wrong:
+                    errs.append(f"grouped-close: {qid} closes {', '.join(cited)} together; meta `item-closes:` "
+                                f"records each one's close (`{cited[0]}=confirmed, {cited[1]}=open`)"
+                                f"{'; missing ' + ', '.join(missing) if missing else ''}"
+                                f"{'; not a close ' + ', '.join(wrong) if wrong else ''}")
             for o in opts:
                 c = (parts.get(o) or {}).get("closes")
                 if c not in closes:

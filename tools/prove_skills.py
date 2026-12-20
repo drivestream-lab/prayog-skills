@@ -611,9 +611,13 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         if banned in text:
             fail(f"run-readiness: no compose by path or unvetted upstream ({banned}); support skills come from lanes.pm.support", errors)
     for code in ("strategy-red-team", "lanes.pm.support", "strongest form", "never invent a weakness",
-                 "impact ×\n   uncertainty"):
+                 "references/decision-packet.md"):
         if code not in text:
             fail(f"run-readiness: must carry {code!r}", errors)
+    packet = (ROOT / "references" / "decision-packet.md").read_text(encoding="utf-8")
+    for code in ("roots-not-first", "packet-over-cap", "brought-by", "owner-decisions-unpacked"):
+        if code not in packet:
+            fail(f"decision-packet.md: must carry {code!r} (the packet is defined once, there)", errors)
     if "borrowed-answer" not in text:
         fail("run-readiness: must limit its read scope (borrowed-answer)", errors)
     for code in ("question-message.md", "prayog lint questions",

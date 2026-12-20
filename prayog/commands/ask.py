@@ -46,8 +46,14 @@ The meta block, after the body:
   closes: A=confirmed, B=refuted, C=accepted-risk
                               (an `assumption` question: what each option
                                closes the assumption as; written on each option)
-  changes_prd: false          (any further skill field is persisted as is)
+  brought-by: <party>, by <when>   (the owner brings this answer from an outside
+                               party: the answer is the working one until then,
+                               and the question waits in the decision packet)
   -->
+
+Any other meta key is refused (unknown-meta): the keys are the contract's
+records.question.fields and records.question.meta, so nothing is written that
+no check reads.
 
 A decision packet (a gate's `packet` artifact, contract decision_packet) is the
 same log for its owner. The judge records each entry --open with `from:` (the
@@ -145,7 +151,14 @@ def check(q: dict, n: int, need=BODY) -> list[str]:
     if len(str(q.get("why", "")).split()) < 4:
         errs.append("bare-recommendation: the why says why this option and not the others")
     if q.get("rests-on"):
-        errs += pm.rests_on(q["rests-on"])[1]
+        facts, ferrs = pm.rests_on(q["rests-on"])
+        errs += ferrs
+        unchecked = [f["fact"] for f in facts if f["status"] == "none"]
+        if unchecked and str(q.get("kind", "")) != "assumption":
+            errs.append(f"unchecked-rests-on: the decision rests on {'; '.join(unchecked)} [none] — a fact someone "
+                        f"can check is checked before anyone decides on it: ask it first as its own assumption "
+                        f"question of whoever can check it (confirmed / refuted), then rest this on "
+                        f"[observed: Q<n>]")
     if isinstance(q.get("total"), int) and q["total"] < q.get("n", n):
         errs.append(f"bad-numbering: Q{q.get('n', n)} of {q['total']} — the total is below the id")
     if q.get("n", n) != n:
@@ -202,6 +215,13 @@ def label(text: str, name: str) -> str:
     return " ".join(x for x in lines if x).strip()
 
 
+def unknown_meta(meta: dict) -> list[str]:
+    """Meta keys outside the contract's question record (fields and meta): nothing downstream reads them."""
+    known = set(pm.contract()["question_fields"]) | set(pm.contract()["question_meta"])
+    bad = sorted(k for k in meta if k not in known)
+    return [f"unknown-meta: {', '.join(bad)} — a question's meta keys are {', '.join(sorted(known))}"] if bad else []
+
+
 def parse(text: str) -> tuple[dict, list[str]]:
     """The chat body (and an optional meta block) → the question dict."""
     meta = {}
@@ -232,7 +252,7 @@ def parse(text: str) -> tuple[dict, list[str]]:
          "kind": (label(after, "Decision").split() or [""])[0].strip("`*"),
          "options": option_rows(after)}
     q.update(meta)
-    return q, []
+    return q, unknown_meta(meta)
 
 
 def option_closes(q: dict) -> dict[str, str]:

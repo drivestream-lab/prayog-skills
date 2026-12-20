@@ -11,7 +11,7 @@ __all__ = [
     'packet_cycle', 'packet_current', 'packet_status', 'chosen_option', 'packet_changed', 'lane_answers',
     'owner_answers_owed', 'lane_packet', 'owner_unresolved', 'packet_owed', 'packet_unfolded', 'packet_problems', 'acceptance_problems', 'judge_rows', 'reason_problems',
     'judge_close', 'carried_unsettled', 'chosen_close', 'source_files', 'JUDGE_BRIEF', 'brief_ok',
-    'judge_context',
+    'judge_context', 'item_closes', 'per_item',
 ]
 
 
@@ -103,21 +103,24 @@ def lane_answers(repo: Path, iid: str, lane: str, contract: str = "") -> list[di
                 if "question" in art:
                     out += [{"ref": f"{art} {b['id']}", "kind": b["fields"].get("kind", ""),
                              "answered_by": b["fields"].get("answered-by") or "owner",
-                             "waits": b["fields"].get("kind") == "assumption" and chosen_close(b) == "open"}
+                             "waits": (b["fields"].get("kind") == "assumption"
+                                       and (chosen_close(b) == "open" or "open" in item_closes(b).values()))
+                                      or not pm.blank(b["fields"].get("brought-by"))}
                             for b in pm.question_blocks(text) if not pm.blank(b["fields"].get("answer"))]
                     continue
                 for q in pm.artifact_doc(repo / rel).get("questions") or []:
                     if isinstance(q, dict) and isinstance(q.get("id"), str) and not pm.blank(q.get("answer")):
                         out.append({"ref": f"{art} {q['id']}", "kind": "",
-                                    "answered_by": q.get("answered_by") or "owner"})
+                                    "answered_by": q.get("answered_by") or "owner",
+                                    "waits": not pm.blank(q.get("brought_by"))})
     seen: set[str] = set()
     return [a for a in out if not (a["ref"] in seen or seen.add(a["ref"]))]
 
 
 def owner_answers_owed(repo: Path, iid: str, lane: str, contract: str = "") -> list[dict]:
-    """The lane's owner decisions someone other than the owner answered (acting, policy), and the assumptions the
-    owner left `open` to bring the answer later: each waits in the packet for its owner. A question with no kind is
-    a challenge check's (an outline's): the owner's."""
+    """The lane's owner decisions someone other than the owner answered (acting, policy), and the answers the owner
+    brings later from an outside party (an assumption closed `open`, or any question with `brought-by`): each waits
+    in the packet for its owner. A question with no kind is a challenge check's (an outline's): the owner's."""
     out = []
     for a in lane_answers(repo, iid, lane, contract):
         dk = pm.decision_kind(a["kind"]) or {}
@@ -303,6 +306,19 @@ def chosen_close(block: dict) -> str:
         return cell
     got = dict(x.strip().split("=", 1) for x in (block["fields"].get("closes") or "").split(",") if "=" in x)
     return got.get(letter, "")
+
+
+def item_closes(block: dict) -> dict[str, str]:
+    """A grouped assumption question's answer, one close per assumption: meta `item-closes: ASM-11=confirmed,
+    ASM-01=open` (walk 216, L9). Empty when the question closes one assumption through its chosen option."""
+    raw = str(block["fields"].get("item-closes") or "")
+    return {k.strip(): v.strip() for k, _, v in (p.partition("=") for p in raw.split(",")) if k.strip() and v.strip()}
+
+
+def per_item(raw: str) -> dict[str, str]:
+    """`ASM-11=observed, ASM-01=none` → {ASM-11: observed, ASM-01: none}; a plain value → {}."""
+    return {k.strip(): v.strip() for k, eq, v in (p.partition("=") for p in str(raw or "").split(","))
+            if eq and k.strip()}
 
 
 def lane_packet(gate: str, iid: str, repo: Path, contract: str = "") -> Path | None:

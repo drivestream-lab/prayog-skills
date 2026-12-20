@@ -51,6 +51,7 @@ def build() -> dict:
         "stamp_agent_fields": contract["stamp"].get("agent_fields") or [],
         "stamp_contributor_field": contract["stamp"]["contributor_field"],
         "question_fields": contract["records"]["question"]["fields"],
+        "question_meta": contract["records"]["question"]["meta"],
         "skills": dict(sorted(skills.items())),
         "artifacts": {k: dict(v) | {"drop-at": v.get("drop-at")} for k, v in contract["artifacts"].items()},
         "profiles": {p.stem: (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("layout") or {}
