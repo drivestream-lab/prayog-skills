@@ -189,7 +189,8 @@ as their own input in the new item's outline.
 
 ### Read scope
 
-Read only: the outline (or brief), live `docs/prd/*.md`, this initiative's
+Read only: the outline and the brief (`prayog-skills/references/sources.md` § The
+brief), live `docs/prd/*.md`, this initiative's
 own candidates and readiness papers, and `.prayog/service-catalog*.yaml`.
 Another initiative's candidate may be read only to name a conflict in
 `non-goals`. Never other initiatives' outlines or readiness papers,

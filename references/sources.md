@@ -55,3 +55,11 @@ The contract declares each step's upstream: `steps.<step>.consumes` —
   gate accepts them.
 - Refuses (`unsigned-upstream`) when a mandatory upstream is still not signed
   at signing time: work may start early; it may not be signed early.
+
+## The brief
+
+The brief is the item's intake (its issue, or `docs/intake/{id}.md`) **and any file the person points at as part
+of it** — the business context a PM brings, notes, a spreadsheet export. The person provides it; the skills never
+name what it holds. Declare each such file in the manifest `read` as `brief:<name>` (the intake itself as
+`brief`), and cite it by its name and section (`NOTES.md § Customers`). A step that reads the brief reads all of
+it: a file the person pointed at once is part of the brief for every later step of the item.

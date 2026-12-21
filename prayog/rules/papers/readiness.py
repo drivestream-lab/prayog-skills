@@ -149,7 +149,7 @@ LINT_ROW = {                                     # prd_lint finding → the row 
     "undecided-scope": "R18", "bad-pending": "V5",
 }
 NOT_A_ROUND_QUESTION = ("promote", "red-team-skip")  # and every escalation kind: the way out, not the work
-READ_SCOPE = ["docs/outline/{own}.md", "docs/prd/{own}/*.md", "docs/prd/*.md", "docs/prd/*/*.md",
+READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/{own}/*.md", "docs/prd/*.md", "docs/prd/*/*.md",
               "docs/readiness/{own}/*", ".prayog/service-catalog*.yaml",
               ".prayog/programme.json"]
 ITEM_CHECKS = (  # (candidate manifest list, report check list, match keys, finding)

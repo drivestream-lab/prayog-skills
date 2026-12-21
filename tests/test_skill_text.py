@@ -30,6 +30,22 @@ class TextTest(unittest.TestCase):
                if "handoff" in line and re.search(r"outcome, next\}|`next` (is|from) the workflow", line)]
         self.assertEqual(bad, [])
 
+    def test_triage_turns_an_ask_given_as_text_into_the_intake(self) -> None:
+        """manual rc.9.1 walk: a pasted brief with a forge remote had no step; the agent filed an issue by itself."""
+        text = (ROOT / "skills" / "triage-item" / "SKILL.md").read_text(encoding="utf-8")
+        sec = text.split("### An ask given as text", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("file the intake issue", sec)
+        self.assertIn("the number of the issue this run files", sec)
+        self.assertIn("§ Local programme", sec)
+
+    def test_every_pm_step_reads_the_brief_as_sources_defines_it(self) -> None:
+        """rewalk 216-ctx (G12): a file the person points at is part of the brief at every PM step."""
+        self.assertIn("## The brief", (ROOT / "references" / "sources.md").read_text(encoding="utf-8"))
+        for skill in ("write-outline", "write-prd", "run-readiness"):
+            text = (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+            with self.subTest(skill=skill):
+                self.assertRegex(text, r"`prayog-skills/references/sources\.md` § The\s+brief")
+
     def test_a_skill_starts_by_citing_next_step_start_and_never_restates_it(self) -> None:
         """walk 216 (L15): no skill said to pass --model or to claim; the start steps are next-step.md's."""
         sys.path.insert(0, str(ROOT / "tools"))

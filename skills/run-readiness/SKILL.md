@@ -167,7 +167,8 @@ Follow these steps in order. They are not advice.
 
 ### Read scope
 
-Read only: this initiative's candidates and readiness papers, live
+Read only: this initiative's candidates and readiness papers, the brief
+(`prayog-skills/references/sources.md` § The brief), live
 `docs/prd/*.md`, `.prayog/service-catalog*.yaml`, and — for V2 only — other
 in-flight candidates' manifests (`supersedes`, `adjacent`). Never other
 initiatives' readiness papers or outlines, chat and agent

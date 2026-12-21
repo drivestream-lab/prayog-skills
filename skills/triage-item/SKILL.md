@@ -27,6 +27,8 @@ Follow `prayog-skills/references/next-step.md` § Start.
 ## Inputs
 
 1. Enough of the ask to choose a kind. Do not invent a kind to skip a gate.
+   The ask is an intake issue, or text (notes, a pasted brief) with no issue
+   yet — see § An ask given as text.
 2. Work item id (`{id}`), minted from the kind's **id format** (§ Item id)
    once the kind is chosen. An id already on the intake issue (its
    `prayog-board:` marker) is kept; check it against the format.
@@ -77,6 +79,22 @@ the kind upper-cased.
    `python3 prayog-skills/bin/prayog ids check {id} --kind {kind} --repo {repo} --issue {n}`. A refusal
    names the format and an example (an id of another repo or issue is refused too); pick an id inside it. The gates (`prayog check`)
    refuse an id outside its kind's format the same way.
+
+### An ask given as text
+
+When the person gives the ask as text and no intake issue exists, the text
+becomes the intake — never triage an ask that lives only in chat:
+
+- **The repo has a forge remote:** the triage question also names the repo
+  the intake issue goes on (the one that owns the kind, § Job). After the
+  answer, file the intake issue there before the marker and the stamp: the
+  title and sections of that repo's intake form for the kind, the person's
+  text in them as given, and the `kind/*` and `attr/*` labels. A daily kind's
+  `{issue}` is the number of the issue just filed (the recommended id names
+  it so: "the number of the issue this run files"); propose and check the
+  id against that number. Then go on as for any intake issue.
+- **No forge remote:** the local intake (§ Local programme), with the text as
+  its body.
 
 ### Re-triage: a rejected PRD
 

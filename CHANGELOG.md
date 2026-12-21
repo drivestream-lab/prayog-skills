@@ -7,6 +7,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — the brief the person provides, and an ask given as text
+
+- `references/sources.md` § The brief: the brief is the intake and any file the person points at as part of it,
+  declared `brief:<name>` and cited by name and section. `/write-outline`, `/write-prd` and `/run-readiness` cite
+  it; readiness's read scope now admits it (it refused the file the outline and the candidate had declared), and
+  V5 allows citing it. Test: every PM step reads `brief:<name>`; a bare outside path stays `borrowed-answer`.
+- `/triage-item` § An ask given as text: with a forge remote the text is filed as the intake issue on the repo
+  that owns the kind (its intake form, labels; a daily kind's id takes the new issue's number) before the marker
+  and stamp; without one it is the local intake. Triage never runs on an ask that lives only in chat.
+
 ### Added — planted evals for the design judges (#220)
 
 - `evals/planted/design/base/`: a meta repo and three service repos, seeded as git repos at build so citations

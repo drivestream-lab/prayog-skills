@@ -71,7 +71,7 @@ recorded once (`bad-carried-from` when it names no answered readiness question).
 
 ### Read scope
 
-Read only: the brief, live PRDs `docs/prd/*.md`, and
+Read only: the brief (`prayog-skills/references/sources.md` § The brief), live PRDs `docs/prd/*.md`, and
 `.prayog/service-catalog*.yaml`, `.prayog/programme.json`, plus this skill's references; on a reshape, also this item's
 `docs/readiness/{id}/questions.md`. Never the
 skills repo's `tests/`; run `prayog lint outline`, do not read its source to
