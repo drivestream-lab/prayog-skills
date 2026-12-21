@@ -3,6 +3,11 @@
 
 Usage: prayog lint prd [--gate prd] docs/prd/{id}.md [docs/prd/{id}/{n}.md ...]
 
+Candidate 1 and the live PRD are /write-prd's; candidate 2 is /write-prd-red's (prd-candidate n-max 2):
+its manifest carries the red team's record, `red_team` {verdict, attacks [{claim, attack}], why}. A
+`no-rival` verdict is the record alone: candidate 2 is then its stamp and manifest (candidate, red_team,
+handoff, read, sources), no PRD sections, and is closed — readiness never judges it.
+
 Every rule is a lookup over the PRD's `## manifest` json block, its stamp, id
 tokens and headings in the prose, and the contract (delivery-contract.lock.json).
 Whether the prose is true to the manifest is judged by /run-readiness (H1).
@@ -13,7 +18,10 @@ Whether the prose is true to the manifest is judged by /run-readiness (H1).
 Findings:
   missing-section            a schema section heading is absent
   bad-manifest               missing / invalid manifest, key, type or contract vocabulary
-  bad-stamp-lane             the stamp does not name write-prd and its lane
+  bad-stamp-lane             the stamp does not name the candidate's author (write-prd; candidate 2:
+                             write-prd-red) and its lane
+  red-team-unattacked        candidate 2 names no attack on candidate 1's load-bearing claims (red_team
+                             attacks [{claim, attack}]): the red team attacks before it drafts or declines
   state-without-entity       lifecycle.entity is null (no durable entity, with a why) but states or
                              lifecycle stages are named
   message-without-user       user_facing is false (no human-facing actor) but messages are named
@@ -36,7 +44,7 @@ Findings:
   outline-answer-lost        an outline question not carried into decisions
   unasked-owner-decision     a decision of a kind its owner must make (contract
                              decision_kinds, ask: always) that the owner did not
-                             make; in a candidate, a rival's `red-team` decision is
+                             make; in candidate 2, a `write-prd-red` decision is
                              pending until readiness asks
   assumption-without-confirm evidence none with no confirm_by
   assumption-open-at-gate    any assumption still open on the live PRD or at the gate (--gate prd)
@@ -99,7 +107,6 @@ Findings:
   bad-supersedes             supersedes is not an item id (a path or other text)
   unsuperseded-revision      a revision's PRD (INIT-XXX-010-001) does not supersede the item before it (#248)
   summary-too-long           summary over 10 non-blank lines
-  promote-unasked            readiness recorded no promote_decision (the PM's answer)
   uncarried-answer           (candidate n > 1) an answer settled for an earlier candidate is not
                              carried: an assumption closed there is open here, or a readiness
                              decision is missing — carry it, or name it in `reopens`
@@ -109,9 +116,8 @@ Findings:
                              items — exposures, data flows, adjacent, inputs — only kept or dropped)
   fold-unapplied             (live) a fold readiness recorded is not in the PRD: no decision for its
                              question, a target not defined, or an open question it closes still open
-  promote-mismatch           the promote block is not a copy of readiness's
-                             promote_decision and recommend.n
-  promote-without-readiness  live PRD while readiness does not recommend promote
+  promote-mismatch           the promote block has no why (the PM's answer to the promote question), or
+                             names another question or candidate than the evaluation's promote_decision
   borrowed-answer            a declared read outside the read scope
   cites-superseded-prd       touches a PRD another initiative supersedes
                              (FAIL if that initiative is live, WARN if a candidate)
@@ -125,6 +131,7 @@ from pathlib import Path
 from prayog import manifest as pm
 
 SKILL = "write-prd"
+RED = "write-prd-red"                   # the author of candidate 2
 SECTIONS = ["summary", "intent", "job", "why-now", "success-measure", "actors", "capabilities",
             "requirements", "journeys", "negative-paths", "contracts", "nfr", "constraints",
             "non-goals", "assumptions", "decisions", "seams", "open-questions", "states", "messages",
@@ -151,14 +158,17 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     text = path.read_text(encoding="utf-8")
     fm = pm.frontmatter(text)
     secs = pm.sections(pm.body(text))
-    errs: list[str] = []
-    for name in SECTIONS:
-        if name not in secs:
-            errs.append(f"missing-section: {name}")
-    errs += pm.check_stamp(fm, SKILL) + pm.off_path(fm, SKILL)
+    author = RED if str(fm.get("candidate") or "").strip('"') == "2" else SKILL
+    errs: list[str] = pm.check_stamp(fm, author) + pm.off_path(fm, author)
+    missing = [f"missing-section: {name}" for name in SECTIONS if name not in secs]
     m, why = pm.manifest(text)
     if m is None:
-        return errs + [f"bad-manifest: {why}"]
+        return missing + errs + [f"bad-manifest: {why}"]
+    if author == RED:
+        errs += red_team(m)
+        if no_rival_manifest(m):
+            return list(dict.fromkeys(errs + no_rival(m, fm, pm.initiative_of(path)[1])))
+    errs = missing + errs
 
     def bad(msg: str) -> None:
         errs.append(f"bad-manifest: {msg}")
@@ -191,7 +201,9 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     fm_cand = fm.get("candidate")
     if (fm_cand is None) != is_live or (fm_cand is not None and str(cand) != fm_cand):
         bad(f"candidate {cand!r} differs from frontmatter candidate {fm_cand!r}")
-    errs += pm.check_handoff(m, SKILL, "promoted" if is_live else "pass")
+    live_out = (m.get("handoff") or {}).get("outcome")   # the live PRD: promoted, then folded (the pull request's)
+    errs += pm.check_handoff(m, author, (live_out if live_out in ("promoted", "folded") else "promoted")
+                             if is_live else "pass")
 
     ids = get(m, "ids", dict)
     top = ("assumptions", "decisions")                 # every other product id lives under ids (registry)
@@ -277,7 +289,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         if kind is None:
             bad(f"{d['id']}.kind {d.get('kind')!r} is not a contract decision kind")
         elif kind["ask"] == "always" and not pm.owner_decided(d) \
-                and not (not is_live and src == "red-team"):
+                and not (not is_live and src == RED):
             errs.append(f"unasked-owner-decision: {d['id']} ({d['kind']}) is owned by {kind['owner']} "
                         f"but came from {src} without the owner's answer")
     for d in dec.values():
@@ -289,7 +301,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             errs.append(f"bad-replacement: {d['id']} replaced_by {rb!r} is not a decision")
         elif target.get("kind") != d.get("kind"):
             errs.append(f"bad-replacement: {d['id']} ({d.get('kind')}) replaced by {rb} ({target.get('kind')})")
-        elif not pm.owner_decided(target) and not (not is_live and target.get("source_stage") == "red-team"):
+        elif not pm.owner_decided(target) and not (not is_live and target.get("source_stage") == RED):
             errs.append(f"bad-replacement: {rb} replaces {d['id']} but is not the owner's decision")
     live_shapes = [d["id"] for d in dec.values() if d.get("kind") == "shape" and not d.get("replaced_by")]
     if len(live_shapes) > 1:
@@ -649,43 +661,78 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     elif promote is not None:
         bad("a candidate has no promote block")
 
-    errs += pm.read_scope(get(m, "read", list), READ_SCOPE, own, SKILL)
+    errs += pm.read_scope(get(m, "read", list), READ_SCOPE, own, author)
     return list(dict.fromkeys(errs))
 
 
+def red_team(m: dict) -> list[str]:
+    """Candidate 2 records the red team: its verdict (red_team_verdict), the attacks on candidate 1's
+    load-bearing claims, and why the verdict follows from them."""
+    rt = m.get("red_team")
+    if not isinstance(rt, dict):
+        return ["bad-manifest: candidate 2 needs red_team {verdict, attacks: [{claim, attack}], why} — the red "
+                "team's record"]
+    errs = []
+    if rt.get("verdict") not in pm.vocab("red_team_verdict"):
+        errs.append(f"bad-manifest: red_team.verdict {rt.get('verdict')!r} not in {pm.vocab('red_team_verdict')}")
+    attacks = rt.get("attacks")
+    if not isinstance(attacks, list) or not attacks:
+        errs.append("red-team-unattacked: candidate 2 names no attack on candidate 1's load-bearing claims — the "
+                    "red team attacks before it drafts a rival or declines one")
+    elif not all(isinstance(a, dict) and not pm.blank(a.get("claim")) and not pm.blank(a.get("attack"))
+                 for a in attacks):
+        errs.append("bad-manifest: red_team.attacks[] is {claim: the load-bearing claim, attack: the attack on its "
+                    "steelman}")
+    if pm.blank(rt.get("why")):
+        errs.append("bad-manifest: red_team.why is empty — why the verdict follows from the attacks")
+    return errs
+
+
+def no_rival_manifest(m: dict) -> bool:
+    return isinstance(m.get("red_team"), dict) and m["red_team"].get("verdict") == "no-rival"
+
+
+def no_rival(m: dict, fm: dict, own: str) -> list[str]:
+    """The no-rival form: candidate 2 is the red team's record alone, handed to /evaluate-prd."""
+    errs = []
+    if m.get("candidate") != 2 or str(fm.get("candidate") or "").strip('"') != "2":
+        errs.append(f"bad-manifest: candidate {m.get('candidate')!r} — the red team's record is candidate 2")
+    extra = sorted(set(m) - {"candidate", "red_team", "handoff", "read", "sources"})
+    if extra:
+        errs.append(f"bad-manifest: a no-rival candidate 2 is the record alone (candidate, red_team, handoff, "
+                    f"read, sources); it has {', '.join(extra)}")
+    read = m.get("read")
+    if not isinstance(read, list):
+        errs.append("bad-manifest: read must be a list")
+    errs += pm.check_handoff(m, RED, "no-rival")
+    return errs + (pm.read_scope(read, READ_SCOPE, own, RED) if isinstance(read, list) else [])
+
+
+def no_rival_file(path: Path) -> bool:
+    """A candidate file that is the no-rival record: closed, never judged."""
+    return no_rival_manifest(pm.manifest(path.read_text(encoding="utf-8"))[0] or {})
+
+
 def check_promote(path: Path, own: str, promote) -> list[str]:
-    """The live PRD's promote block copies readiness's recorded promote decision."""
+    """The live PRD's promote block is the evaluation's promote_decision (the PM's answer); the judge's folds
+    are applied."""
     if not isinstance(promote, dict):
         return ["bad-manifest: live PRD needs a promote block"]
     errs = []
     if pm.blank(promote.get("why")):
         errs.append("promote-mismatch: promote.why is empty; it is the PM's answer to the promote question")
+    evaluation = path.resolve().parent.parent / "readiness" / own / "evaluation.md"
+    if evaluation.is_file():          # the evaluation drops at the prd gate; check while it exists
+        pd = (pm.manifest(evaluation.read_text(encoding="utf-8"))[0] or {}).get("promote_decision") or {}
+        for key in ("q", "chosen_n"):
+            if promote.get(key) != pd.get(key):
+                errs.append(f"promote-mismatch: promote.{key} {promote.get(key)!r}; the evaluation's "
+                            f"promote_decision says {pd.get(key)!r}")
     report = path.resolve().parent.parent / "readiness" / own / "report.md"
     if not report.is_file():          # readiness drops at the prd gate; check while it exists
         return errs
     rm, _ = pm.manifest(report.read_text(encoding="utf-8"))
-    rm = rm or {}
-    r = rm.get("recommend") if isinstance(rm.get("recommend"), dict) else {}
-    pdec = rm.get("promote_decision") if isinstance(rm.get("promote_decision"), dict) else None
-    if r.get("action") != "promote":
-        errs.append(f"promote-without-readiness: readiness recommends {r.get('action')!r}, not promote")
-    if pdec is None:
-        errs.append("promote-unasked: readiness recorded no promote_decision; ask the promote question first")
-        return errs
-    lm = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
-    reviewed = {str(x.get("from")) for x in ((lm.get("review") or {}).get("entries") or []) if isinstance(x, dict)}
-    for key, want in (("q", pdec.get("q")), ("chosen_n", pdec.get("chosen_n")), ("why", pdec.get("why")),
-                      ("readiness_recommended", r.get("n"))):
-        if key == "why" and f"review reason-not-given {pdec.get('q')}" in reviewed and not pm.blank(promote.get(key)):
-            continue  # the owner's review replaced a reason that was only a letter (gates.prd.review)
-        if promote.get(key) != want:
-            errs.append(f"promote-mismatch: promote.{key} {promote.get(key)!r} is not readiness's {want!r}")
-    if (promote.get("answers") or []) != (pdec.get("answers") or []):
-        errs.append("promote-mismatch: promote.answers differ from the PM's recorded answers")
-    if promote.get("rival") != pdec.get("rival"):  # the refused rival stays on the live PRD, with the PM's reason
-        errs.append(f"promote-mismatch: promote.rival {promote.get('rival')!r} is not readiness's {pdec.get('rival')!r}")
-    errs += folds_applied(path, rm)
-    return errs
+    return errs + folds_applied(path, rm or {})
 
 
 def replaced_kills(path: Path, m: dict) -> set[str]:
@@ -710,7 +757,7 @@ def replaced_kills(path: Path, m: dict) -> set[str]:
 
 def revise_unfolded(path: Path, m: dict) -> list[str]:
     """A revise folds every answer readiness sent it back with (walk 216, L7): when the readiness report asks this
-    candidate to be revised, each answered question that applies to it (not a promote, red-team skip or escalation:
+    candidate to be revised, each answered question that applies to it (not a promote or escalation:
     those are executed) is a decision here (source_stage readiness, q), or carried_from it."""
     n = m.get("candidate") if isinstance(m.get("candidate"), int) else None
     iid = path.parent.name
@@ -722,20 +769,26 @@ def revise_unfolded(path: Path, m: dict) -> list[str]:
     rec = rm.get("recommend") if isinstance(rm.get("recommend"), dict) else {}
     if rec.get("action") != "revise" or rec.get("n") != n:
         return []
+    return [f"answer-unfolded: readiness {q} ({kind}) is answered for candidate {n} and the revise has no decision "
+            f"for it (source_stage: readiness, q: {q}) — a revise folds every answer it was sent back with"
+            for q, kind in unfolded_answers(m, n, pm.question_blocks(log.read_text(encoding="utf-8")))]
+
+
+def unfolded_answers(m: dict, n: int, blocks: list[dict]) -> list[tuple[str, str]]:
+    """(Q id, kind) of each answered readiness question that applies to candidate n (not a promote or escalation:
+    those are executed) with no decision for it in the candidate (source_stage readiness, q; or carried_from)."""
     have = {d.get("q") for d in m.get("decisions") or [] if isinstance(d, dict) and d.get("source_stage") == "readiness"}
     have |= {str(d.get("carried_from")).split()[-1] for d in m.get("decisions") or []
              if isinstance(d, dict) and re.fullmatch(r"readiness Q\d+", str(d.get("carried_from") or ""))}
     out = []
-    for q in pm.question_blocks(log.read_text(encoding="utf-8")):
+    for q in blocks:
         f = q["fields"]
         kind = str(f.get("kind") or "")
-        if pm.blank(f.get("answer")) or kind in ("promote", "red-team-skip") \
+        if pm.blank(f.get("answer")) or kind == "promote" \
                 or (pm.decision_kind(kind) or {}).get("escalation") or n not in pm.applies_to(q, n):
             continue
         if q["id"] not in have:
-            out.append(f"answer-unfolded: readiness {q['id']} ({kind}) is answered for candidate {n} and the revise "
-                       f"has no decision for it (source_stage: readiness, q: {q['id']}) — a revise folds every answer "
-                       f"it was sent back with")
+            out.append((q["id"], kind))
     return out
 
 
@@ -853,7 +906,9 @@ def cross_prd(path: Path) -> tuple[list[str], list[str]]:
 
 
 def after_pass(path: Path) -> list[str]:
-    return pm.ending(path, SKILL, pm.initiative_of(path)[1])
+    fm = pm.frontmatter(path.read_text(encoding="utf-8"))
+    return pm.ending(path, RED if str(fm.get("candidate") or "").strip('"') == "2" else SKILL,
+                     pm.initiative_of(path)[1])
 
 
 def main(argv: list[str]) -> int:

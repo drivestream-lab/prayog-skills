@@ -136,7 +136,9 @@ def _lane(text: str, path: Path) -> str:
     return pm.frontmatter(text).get("lane") or pm.producer_lane(path) or "pm"
 
 
-def lint(path: Path) -> list[str]:
+def lint(path: Path, review: bool = True) -> list[str]:
+    """review=False: a lane judge reading the packet it collects into (the gate's review entries are
+    /resolve-decisions', checked by it and by the gate)."""
     text = path.read_text(encoding="utf-8")
     blocks = pm.question_blocks(text)
     lane = _lane(text, path)
@@ -145,9 +147,9 @@ def lint(path: Path) -> list[str]:
     errs: list[str] = numbering(text, blocks)
     fm = pm.frontmatter(text)
     art = pm.artifact_at(path)
-    skill = next((k for k, v in pm.contract()["skills"].items() if art and art in (v.get("produces") or [])), None)
-    if skill and fm.get("skill"):  # the stamp prayog ask writes on a new log
-        errs += pm.check_stamp(fm, skill)
+    writers = [k for k, v in pm.contract()["skills"].items() if art and art in (v.get("produces") or [])]
+    if writers and fm.get("skill"):  # the stamp prayog ask writes on a new log: a skill that writes this paper
+        errs += pm.check_stamp(fm, fm["skill"] if fm["skill"] in writers else writers[0])
     for q in blocks:
         qid, fields, opts = q["id"], q["fields"], q["options"]
         missing = [f for f in pm.contract()["question_fields"] if f not in fields and f not in ("kind", "answered-by")]
@@ -246,7 +248,7 @@ def lint(path: Path) -> list[str]:
     if art in pm.packet_artifacts().values():
         errs += pm.packet_problems(path, text, blocks)
         for g in pm.contract()["gates"].values():  # the gate's review (gap closure) is answered in this packet
-            if isinstance(g, dict) and g.get("packet") == art and g.get("review"):
+            if review and isinstance(g, dict) and g.get("packet") == art and g.get("review"):
                 errs += pm.rule(g["review"]).review_problems(path, text, blocks)
     return errs
 

@@ -18,9 +18,6 @@ See questions.md.
 ## eval
 Tables per candidate.
 
-## red-team
-RIVAL.
-
 ## manifest
 ```json
 {
@@ -30,7 +27,7 @@ RIVAL.
       "repo": "fx-meta",
       "path": "docs/prd/INIT-FX-030/1.md",
       "commit": "HEAD",
-      "status": "signed"
+      "status": "unsigned"
     }
   ],
   "id": "INIT-FX-030",
@@ -154,7 +151,7 @@ RIVAL.
         },
         "R17": {
           "verdict": "FAIL",
-          "quote": "lifecycle: entity null \u2014 the shape keeps nothing durable"
+          "quote": "lifecycle: entity null — the shape keeps nothing durable"
         },
         "R18": {
           "verdict": "PASS",
@@ -190,7 +187,6 @@ RIVAL.
       ]
     }
   ],
-  "red_team": null,
   "recommend": {
     "action": "answer-questions",
     "n": 1,
@@ -205,6 +201,7 @@ RIVAL.
   "handoff": {
     "stage": "run-readiness",
     "outcome": "needs-input"
-  }
+  },
+  "stage": "candidate-1"
 }
 ```

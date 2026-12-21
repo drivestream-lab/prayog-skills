@@ -358,11 +358,11 @@ class Frontier:
                                  **({"changed_by": changer} if changer else {})})
 
     def lane_plan(self) -> dict[str, list[str]]:
-        """What is left in each lane, in walk order through its gate: the lane's steps, and the steps reached
-        only through outcomes — the author's forward run once its judge passes (/write-prd promote), the
-        owner's review of the gate's paper (gates.<gate>.review), the gate's pull request (forge open_pr) —
+        """What is left in each lane, in walk order through its gate: the lane's steps — a skill's later run in
+        a stage of its own named with it (/write-prd promote) — and the gate's pull request (forge open_pr),
         from the first one not done. A lane whose gate is signed has nothing left."""
         plan: dict[str, list[tuple]] = {}
+        first_stage: dict[str, str] = {}
         last = None
         for b in graph.flat(self.graph):
             t = b.get("block")
@@ -372,28 +372,21 @@ class Frontier:
                 if g.get("blocking") is False or not lane:
                     continue
                 plan.setdefault(lane, [])
-                plan[lane] += [("step", "resolve-decisions")] if g.get("review") else []
-                plan[lane] += [("step", "open-pr")] if self.pr_node(b["id"]) else []
-                plan[lane].append(("gate", b["id"]))
+                plan[lane] += [("step", "open-pr", None, "/open-pr")] if self.pr_node(b["id"]) else []
+                plan[lane].append(("gate", b["id"], None, f"/sign-gate {b['id']}"))
             elif t in ("step", "review"):
-                name = graph.node_name(b)
+                name, stage = b.get("skill"), b.get("stage")
                 lane = (self.c["nodes"].get(name) or {}).get("lane")
                 if not lane:
                     continue
                 last = lane
-                plan.setdefault(lane, []).append(("step", name))
-                nxt, forward = self.forward_papers(name)
-                if forward:
-                    o = forward[0][0]
-                    plan[lane].append(("forward", f"{nxt} {o[:-1] if o.endswith('ed') else o}",
-                                       [a for _, a in forward]))
-        repos = [r for r in {self.p.repo, self.p.meta, *self.p.services} if r]
+                first_stage.setdefault(name, stage)
+                label = f"/{name} {stage}" if t == "step" and stage != first_stage[name] else f"/{name}"
+                plan.setdefault(lane, []).append(("step", name, stage, label))
 
         def done(item: tuple) -> bool:
-            if item[0] == "forward":
-                return any(pm.artifact_files(a, self.iid, r) for a in item[2] for r in repos)
             mine = [e for e in self.entries if (e.get("gate") if item[0] == "gate" else e.get("step") or
-                                                e.get("name")) == item[1]]
+                                                e.get("name")) == item[1] and e.get("stage") == item[2]]
             return bool(mine) and all(e["state"] in ("done", "uncommitted") for e in mine)
         out = {}
         for lane, items in plan.items():
@@ -401,8 +394,7 @@ class Frontier:
             if gates and all(done(g) for g in gates):
                 continue
             first = next((i for i, x in enumerate(items) if not done(x)), len(items))
-            out[lane] = list(dict.fromkeys(f"/sign-gate {x[1]}" if x[0] == "gate" else f"/{x[1]}"
-                                           for x in items[first:]))
+            out[lane] = list(dict.fromkeys(x[3] for x in items[first:]))
         return out
 
     def loops(self) -> list[dict]:
@@ -429,12 +421,12 @@ class Frontier:
                 text = (repo / files[0]).read_text(encoding="utf-8")
                 status = pm.packet_status(pm.question_blocks(text), pm.packet_cycle(pm.packet_header(text)))
             outcome = (doc.get("handoff") or {}).get("outcome")
-            _, forward = self.forward_papers(node)  # a loop whose author hands the paper on runs until it does
+            _, forward = self.forward_papers(node, e.get("stage"))  # a loop whose author hands the paper on runs until it does
             live = not self.after_done(node, repo, {}) and (
                 not any(pm.artifact_files(a, self.iid, repo) for _, a in forward) if forward else outcome != "pass")
             out.append({"node": node, "round": doc.get("round") or 1, "cap": pm.loop_cap(node),
                         "outcome": outcome, "packet": status, "live": live,
-                        "author": pm.outcome_target(node, "findings")})
+                        "author": pm.outcome_target(node, "findings", e.get("stage"))})
         return out
 
     def repos_for(self, node: str, ctx: dict) -> list[Path]:
@@ -457,7 +449,7 @@ class Frontier:
             if s == "open":
                 for rest in blocks[i + 1:]:
                     if rest.get("block") != "stop":
-                        name = graph.node_name(rest) or rest.get("id")
+                        name = graph.skill_of(graph.node_name(rest)) or rest.get("id")
                         lane = (self.c.get("gate_lanes") or {}).get(name) if rest.get("block") == "gate" \
                             else (self.c["nodes"].get(name) or {}).get("lane")
                         self.entries.append({"state": "waiting", "type": rest.get("block"), "name": name,
@@ -477,8 +469,8 @@ class Frontier:
     def block(self, b: dict, ctx: dict) -> str:
         t = b.get("block")
         if b.get("when") and t != "fork" and not self.cond(b["when"]):
-            self.skip(b.get("lane") or (self.c["nodes"].get(graph.node_name(b) or "") or {}).get("lane") or "",
-                      graph.node_name(b) or b.get("id"), b["when"])
+            self.skip(b.get("lane") or (self.c["nodes"].get(graph.skill_of(graph.node_name(b)) or "") or {})
+                      .get("lane") or "", graph.skill_of(graph.node_name(b)) or b.get("id"), b["when"])
             return "done"
         if t in ("step", "review"):
             return self.step(b, ctx)
@@ -667,7 +659,7 @@ class Frontier:
         return False, (f"re-run: covers {have}, ready now {ready}" if m else f"covers the ready ones: {ready}")
 
     def dropped_by_its_successor(self, node: str, repo: Path) -> bool:
-        """The node's papers were dropped at a later step (the outline at /write-prd promote), and that step's paper
+        """The node's papers were dropped at a later step (a step drop point, close.step_drops), and that step's paper
         which outlives them is here: the node is done, though no gate has passed yet."""
         nodes, arts = self.c["nodes"], self.c["artifacts"]
         for a in (nodes.get(node) or {}).get("produces") or []:
@@ -684,7 +676,7 @@ class Frontier:
     def after_done(self, node: str, repo: Path, at: dict) -> bool:
         """A gate downstream of the node (on its path) is done: the node is done, even if its papers were dropped."""
         for g in self.c["gates"]:
-            if node in graph.ancestors(self.graph, g) and self.signed_on(g, repo, at):
+            if graph.ran_before(self.graph, node, g) and self.signed_on(g, repo, at):
                 return True
         return False
 
@@ -705,7 +697,7 @@ class Frontier:
         for repo in self.repos_for(node, ctx):
             at = {k: v for k, v in (ctx.get("at") or {}).items() if k in ("task", "wave", "contract", "version")}
             if (self.after_done(node, repo, at) or self.dropped_by_its_successor(node, repo)
-                    or self.handed_on(node, repo, at)):
+                    or self.handed_on(node, repo, at, b.get("stage"))):
                 st, why = "done", ""
             else:
                 st, why = self.step_state(node, repo, at, (ctx.get("at") or {}).get("contract"))
@@ -716,7 +708,12 @@ class Frontier:
             e = {"state": "taken" if claim else st, "type": "step", "step": node, "lane": lane, "repo": repo.name,
                  "instance": self._inst({**ctx, "repo": repo}), "command": f"/{node}",
                  "driver": pm.lane_driver(lane, repo),
-                 **({"judge": True} if (self.c["lanes"].get(lane) or {}).get("judge") == node else {})}
+                 **({"stage": b["stage"]} if b.get("stage") else {}),
+                 **({"judge": True} if (self.c["lanes"].get(lane) or {}).get("judge") == node else {}),
+                 # the step that resolves a gate's decision packet is its owner's, in person
+                 **({"owner": ((self.c["lanes"].get(lane) or {}).get("personas") or [None])[0]}
+                    if (self.c["nodes"].get(node) or {}).get("handoff_from") in pm.packet_artifacts().values()
+                    else {})}
             if why:
                 e["reason"] = why
             if claim:
@@ -761,7 +758,7 @@ class Frontier:
             return self.pass_hands_back(node, repo, at, e)
         if not h:
             return None
-        h["next"] = pm.outcome_target(node, str(h.get("outcome")))  # derived from the contract
+        h["next"] = pm.outcome_target(node, str(h.get("outcome")), e.get("stage"))  # derived from the contract
         doc = pm.artifact_doc(path)
         rnd = doc.get("round") or 1
         cap = pm.loop_cap(node) if (self.c["nodes"].get(node) or {}).get("loop") else None
@@ -787,51 +784,36 @@ class Frontier:
                                      "reason": f"{node} in {e.get('repo')} sent it back ({h.get('outcome')})"})
         return {"state": "waiting", "reason": f"after /{h.get('next')} revises (round {rnd} {h.get('outcome')})"}
 
-    def forward_papers(self, node: str) -> tuple[str | None, list[tuple[str, str]]]:
+    def forward_papers(self, node: str, stage: str | None = None) -> tuple[str | None, list[tuple[str, str]]]:
         """For a review whose pass goes back to its author: (author, [(outcome, artifact)]) the author hands on
-        going forward (/write-prd promoted → prd); (None, []) when the pass goes on to a gate."""
+        going forward (/write-prd fold → prd); (None, []) when the pass goes on to another step or a gate."""
         nodes = self.c["nodes"]
-        nxt = pm.outcome_target(node, "pass")
+        nxt = pm.outcome_target(node, "pass", stage)
         if nxt not in nodes or nxt in self.c["gates"] or not isinstance(nodes[nxt].get("handoff_from"), dict):
             return None, []
         hf = nodes[nxt]["handoff_from"]
         return nxt, [(o, hf.get(o)) for o, tgt in (nodes[nxt].get("outcomes") or {}).items()
                      if tgt not in (node, nxt, "stop") and hf.get(o) in self.c["artifacts"]]
 
-    def handed_on(self, node: str, repo: Path, at: dict) -> bool:
-        """A review that passed and whose author has since handed its paper on (the live PRD after promote): done,
+    def handed_on(self, node: str, repo: Path, at: dict, stage: str | None = None) -> bool:
+        """A review that passed and whose author has since handed its paper on (the folded live PRD): done,
         though the papers it read are gone."""
         from prayog.commands import check
         path = check.handoff_path(node, self.iid, repo, at)[0] if (self.c["nodes"].get(node) or {}).get("handoff_from") else None
         if not path or (pm.artifact_doc(path).get("handoff") or {}).get("outcome") != "pass":
             return False
-        _, forward = self.forward_papers(node)
+        _, forward = self.forward_papers(node, stage)
         return any(pm.artifact_files(art, self.iid, repo) for _, art in forward)
 
     def pass_hands_back(self, node: str, repo: Path, at: dict, e: dict) -> dict | None:
-        """A review whose pass goes back to its author (readiness → /write-prd promote): the author runs once more,
+        """A review whose pass goes back to its author (readiness on the promoted PRD → /write-prd fold): the author
+        runs once more,
         in its forward outcome, until the paper that outcome hands on exists — the gate never runs before it."""
-        nxt, forward = self.forward_papers(node)
+        nxt, forward = self.forward_papers(node, e.get("stage"))
         if not forward or any(pm.artifact_files(art, self.iid, repo) for _, art in forward):
             return None
         author = next((x for x in reversed(self.entries) if x.get("step") == nxt and x.get("repo") == e.get("repo")
                        and x.get("instance") == e.get("instance")), None)
-        from prayog.commands import check
-        path = check.handoff_path(node, self.iid, repo, at)[0]
-        doc = pm.artifact_doc(path) if path else {}
-        rec = doc.get("recommend") if isinstance(doc.get("recommend"), dict) else {}
-        if rec.get("action") == "draft-rival":  # a lone ready candidate: the red team's rival is drafted first
-            n = rec.get("n")
-            if any(f.endswith(f"/{n}.md") for f in pm.artifact_files("prd-candidate", self.iid, repo)):
-                return {"state": "runnable", "command": f"/{node}", "reason": f"round {(doc.get('round') or 0) + 1}: "
-                        f"judge candidate {n} (the rival) beside candidate {n - 1}"}
-            rival = _clip(str((doc.get("red_team") or {}).get("rival_shape") or ""))
-            if author:
-                author.update(state="runnable", command=f"/{nxt}",
-                              reason=f"draft-rival: /{node} passed candidate {n - 1} — /{nxt} drafts candidate {n}, "
-                                     f"the red team's rival" + (f" ({rival})" if rival else ""))
-                author.pop("by", None)
-            return {"state": "waiting", "reason": f"passed — after /{nxt} drafts candidate {n}"}
         o, art = forward[0]
         mode = o[:-1] if o.endswith("ed") else o
         why = f"{mode}: /{node} passed — /{nxt} {mode} writes the {art}"
@@ -1068,7 +1050,7 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
         return f"{cmd.split()[0]} {fr['item']}" + "".join(f" {w}" for w in cmd.split()[1:])
 
     live = [lp for lp in fr.get("loops") or [] if lp.get("live", lp.get("outcome") != "pass")]
-    for lp in live:  # live until its author hands the paper on (promote); a pass that drafts a rival is still it
+    for lp in live:  # live until its author hands the paper on (the fold)
         pair = f"/{lp['author']} ↔ /{lp['node']}" if lp.get("author") else f"/{lp['node']}"
         lines.append(f"- Loop: {pair}, round {lp['round']} of {lp['cap']} → {lp['outcome'] or 'open'}"
                      + (f"; decision packet {lp['packet']}" if lp.get("packet") else "") + ".")

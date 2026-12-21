@@ -165,79 +165,6 @@ class AdvisoryGate(unittest.TestCase):
             self.assertIn("on the work branch initiative/INIT-FX-010", box)
 
 
-class ReadinessPassPromotes(unittest.TestCase):
-    """Readiness passing hands the candidate back to /write-prd promote: the prd gate waits for the live PRD."""
-
-    def test_promote_runs_before_the_prd_gate(self):
-        fx = Path(__file__).resolve().parent / "fixtures" / "readiness" / "good-promote"
-        with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "fx-meta", {".prayog/programme.json": "{}\n"})  # the report read fx-meta
-            git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
-            for f in fx.rglob("*.md"):
-                (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
-                (meta / f.relative_to(fx)).write_text(f.read_text())
-            git(meta, "add", "-A")
-            git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "candidates and readiness")
-            f = frontier.Frontier(meta, "INIT-FX-030", "initiative")
-            real = f.step_state  # the outline and the readiness check are done here; only the handoff matters
-            f.step_state = lambda node, *a: ("done", "") if node in ("write-outline", "run-readiness") else real(node, *a)
-            fr = f.run()
-            by = {(e.get("step") or e.get("gate")): e for e in fr["entries"]}
-            self.assertEqual((by["write-prd"]["state"], by["write-prd"].get("command")), ("runnable", "/write-prd promote"))
-            self.assertNotEqual(by.get("prd", {}).get("state"), "runnable", by.get("prd"))
-
-
-class ReadinessPassDraftsRival(unittest.TestCase):
-    """Readiness passing a lone candidate recommends the red team's rival: /write-prd drafts candidate 2, never
-    promote; once candidate 2 exists, readiness judges it."""
-
-    def run_frontier(self, d, with_rival: bool):
-        fx = Path(__file__).resolve().parent / "fixtures" / "readiness" / "good-fold"
-        meta = repo(Path(d), "fx-meta", {".prayog/programme.json": "{}\n"})
-        git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
-        for f in fx.rglob("*.md"):
-            (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
-            (meta / f.relative_to(fx)).write_text(f.read_text())
-        if with_rival:
-            c = meta / "docs" / "prd" / "INIT-FX-030"
-            (c / "2.md").write_text((c / "1.md").read_text())
-        git(meta, "add", "-A")
-        git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "candidate and readiness")
-        f = frontier.Frontier(meta, "INIT-FX-030", "initiative")
-        real = f.step_state
-        f.step_state = lambda node, *a: ("done", "") if node in ("write-outline", "run-readiness") else real(node, *a)
-        fr = self.fr = f.run()
-        return {(e.get("step") or e.get("gate")): e for e in fr["entries"]}
-
-    def test_a_pass_that_drafts_the_rival_is_still_the_loop(self):
-        with tempfile.TemporaryDirectory() as d:
-            self.run_frontier(d, with_rival=False)
-            box = frontier.render(self.fr)
-            self.assertIn("- Loop: /write-prd ↔ /run-readiness, round", box)
-            self.assertIn("round so far", box.split("- Done in the pm lane: ")[1])  # the rounds, kept while it runs
-            self.assertIn("/write-prd promote", box.split("- Pending in the pm lane: ")[1])
-            self.assertNotIn("a new chat", box.split("- Run /write-prd")[1].splitlines()[0])  # the author is no judge
-
-    def test_a_judge_runs_in_a_new_chat(self):
-        with tempfile.TemporaryDirectory() as d:
-            self.run_frontier(d, with_rival=True)
-            box = frontier.render(self.fr)
-            self.assertIn("- Run /run-readiness INIT-FX-030 in fx-meta (a new chat or a sub-agent given only the "
-                          "files)", box)
-
-    def test_a_lone_ready_candidate_drafts_the_rival_not_promote(self):
-        with tempfile.TemporaryDirectory() as d:
-            by = self.run_frontier(d, with_rival=False)
-            self.assertEqual((by["write-prd"]["state"], by["write-prd"].get("command")), ("runnable", "/write-prd"))
-            self.assertIn("drafts candidate 2", by["write-prd"]["reason"])
-
-    def test_once_the_rival_exists_readiness_judges_it(self):
-        with tempfile.TemporaryDirectory() as d:
-            by = self.run_frontier(d, with_rival=True)
-            self.assertEqual(by["run-readiness"]["state"], "runnable", by["run-readiness"])
-            self.assertIn("judge candidate 2", by["run-readiness"]["reason"])
-
-
 class AfterPromote(unittest.TestCase):
     """Promote drops the outline and the candidates before any gate: the steps that wrote them stay done, and
     readiness that passed and was handed on is done though the papers it read are gone."""
@@ -281,8 +208,8 @@ class AfterPromote(unittest.TestCase):
 
 
 class LanePlan(unittest.TestCase):
-    """Pending comes from the contract: the lane's steps through its gate, with the steps reached only through
-    outcomes — promote, the gate's review, the gate's pull request (every gate an open_pr action leads to)."""
+    """Pending comes from the contract: the lane's steps through its gate — a skill's later run named with its stage
+    (promote, fold) — and the gate's pull request (every gate an open_pr action leads to)."""
 
     def plan(self):
         from types import SimpleNamespace
@@ -292,10 +219,11 @@ class LanePlan(unittest.TestCase):
         f.p = SimpleNamespace(repo=None, meta=None, services=[])
         return f, f.lane_plan()
 
-    def test_the_pm_lane_runs_through_promote_review_and_pull_request(self):
+    def test_the_pm_lane_runs_both_candidates_through_promote_review_fold_and_pull_request(self):
         _, plan = self.plan()
-        self.assertEqual(plan["pm"], ["/write-outline", "/write-prd", "/run-readiness", "/write-prd promote",
-                                      "/resolve-decisions", "/open-pr", "/sign-gate prd"])
+        self.assertEqual(plan["pm"], ["/write-outline", "/write-prd", "/run-readiness", "/write-prd-red",
+                                      "/evaluate-prd", "/write-prd promote", "/resolve-decisions", "/write-prd fold",
+                                      "/open-pr", "/sign-gate prd"])
 
     def test_every_lane_gate_with_a_pull_request_opens_it_before_the_sign(self):
         f, plan = self.plan()

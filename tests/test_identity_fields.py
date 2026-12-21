@@ -14,7 +14,7 @@ from prayog import manifest as pm
 from prayog.rules.papers import questions as questions_lint
 from prayog.rules.papers import readiness as readiness_lint
 
-FX = ROOT / "tests" / "fixtures" / "readiness" / "good-promote"
+FX = ROOT / "tests" / "fixtures" / "readiness" / "good-candidate-2"
 ID = "INIT-FX-030"
 
 

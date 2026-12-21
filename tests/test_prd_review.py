@@ -102,13 +102,6 @@ class Sweep(Base):
         self.rival(self.FLOW)
         self.assertNotIn("moot-assumption ASM-01", self.checks())
 
-    def test_a_rival_whose_bet_is_not_an_assumption(self):
-        manifest_edit(self.prd, lambda m: m["promote"].__setitem__("chosen_n", 2))
-        manifest_edit(self.ws / "docs" / "readiness" / ID / "report.md", lambda m: m.__setitem__("red_team", {
-            "verdict": "RIVAL", "rival_shape": "x", "same_job": True, "removes_cost": "y",
-            "assumption": "visitors accept a slower lookup"}))
-        self.assertIn("rival-bet-missing red-team", self.checks())
-
 
 class Gate(Base):
     def refusals(self):
@@ -156,9 +149,9 @@ class NextSteps(Base):
         """The commit line names the step that changed the papers, not the step that owns the PRD; once the
         PRD records the review, /resolve-decisions is done in the lane."""
         meta = self.test_after_promote_the_next_step_is_the_owners_review()
-        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\n---\n# Decisions\n\n"
+        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\nlane: pm\n---\n# Decisions\n\n"
                                "- status: resolved\n- cycle: 1\n- checked-at: 2026-12-15T00:00:00Z\n"
-                               + ENTRY.replace("ROLE", "legal"))
+                               + GAP_ENTRY)
         self.record()
         shutil.copytree(self.ws / "docs", meta / "docs", dirs_exist_ok=True)
         box = frontier.render(frontier.Frontier(meta, ID, "initiative").run())
@@ -172,9 +165,9 @@ class NextSteps(Base):
         """No step's check owns the packet: whatever paper of the item is uncommitted is a commit first, named
         by the step that wrote it."""
         meta = self.test_after_promote_the_next_step_is_the_owners_review()
-        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\n---\n# Decisions\n\n"
+        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\nlane: pm\n---\n# Decisions\n\n"
                                "- status: resolved\n- cycle: 1\n- checked-at: 2026-12-15T00:00:00Z\n"
-                               + ENTRY.replace("ROLE", "legal"))
+                               + GAP_ENTRY)
         self.record()
         shutil.copytree(self.ws / "docs", meta / "docs", dirs_exist_ok=True)
         from test_frontier import git as fgit
@@ -186,7 +179,7 @@ class NextSteps(Base):
 
 
 ENTRY = """
-## Q1 — The reason for the choice · review 1, 1 of 1
+## Q1 — The reason for the choice · round 1, 1 of 1
 
 - question: Why did you promote candidate 1?
 - scenario: The PRD records the option letter as the reason.
@@ -210,6 +203,8 @@ ENTRY = """
 - round: 1
 - applies-to: 1
 """
+# the review base's one gap (the sweep finds guardrail-fit success), asked and answered by its owner
+GAP_ENTRY = ENTRY.replace("ROLE", "legal").replace("from: review reason-not-given Q2", "from: review guardrail-fit success")
 
 
 CHAT_ENTRY = """## Q1 — The reason for the choice · round 1, 1 of 1
@@ -289,7 +284,7 @@ class SharedPacket(Base):
     """The review lives in the readiness packet; readiness never routes its entries as its own owner decisions."""
 
     def test_a_review_entry_of_kind_promote_is_not_the_promote_answer(self):
-        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\n---\n# Decisions\n\n"
+        self.packet.write_text("---\ncontract-version: 3\nskill: resolve-decisions\nlane: pm\n---\n# Decisions\n\n"
                                "- status: resolved\n- cycle: 1\n- checked-at: 2026-12-15T00:00:00Z\n"
                                + ENTRY.replace("ROLE", "legal"))
         self.record()
@@ -330,3 +325,4 @@ class PlantedReview(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -237,8 +237,8 @@ def cmd_report(args) -> int:
         out += ["", "## Walk records (prayog check prd --record)", "",
                 "| Item | Phase | Pass | Readiness questions / rounds | Candidates | Promote | Owner decisions |",
                 "|---|---|---|---|---|---|---|"]
-        for w in (w for w in walks if "promote" in (w.get("record") or {})):
-            r, p = w["record"], w["record"]["promote"]
+        for w in (w for w in walks if "candidates_scored" in (w.get("record") or {})):
+            r, p = w["record"], w["record"].get("promote")    # /evaluate-prd's, once the walk reached it
             out.append(f"| {w['id']} | {r['phase']} | {'✅' if w['verdict'] == 'PASS' else '❌'} | "
                        f"{r['readiness_questions']} / {r['readiness_rounds']} | {r['candidates_scored']} | "
                        f"{'—' if p is None else 'n=%s%s' % (p['chosen_n'], ' override' if p['override'] else '')} | "

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from prayog.rules.papers import readiness as readiness_lint
 
-FX = ROOT / "tests" / "fixtures" / "readiness" / "good-promote"
+FX = ROOT / "tests" / "fixtures" / "readiness" / "good-candidate-2"
 ID = "INIT-FX-030"
 SCOPE = """
 ## Q3 — A history of names · round 2, 2 of 2

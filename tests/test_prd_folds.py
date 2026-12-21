@@ -14,8 +14,8 @@ from prayog.rules.papers import readiness as readiness_lint
 ROOT = Path(__file__).resolve().parents[1]
 WALK = ROOT / "tests" / "fixtures" / "walk" / "post-promote"
 LOST = ROOT / "tests" / "fixtures" / "prd" / "bad" / "outline-assumption-lost"
-LATE = ROOT / "tests" / "fixtures" / "readiness" / "good-rival-after-late-pass"
-READY = ROOT / "tests" / "fixtures" / "readiness" / "good-promote"
+LATE = ROOT / "tests" / "fixtures" / "readiness" / "good-handover-at-cap"
+READY = ROOT / "tests" / "fixtures" / "readiness" / "good-candidate-2"
 REPLACES = """
 ## Q9 — A new shape · round 2, 1 of 1
 
@@ -113,19 +113,18 @@ class Folds(unittest.TestCase):
 
 
     def test_rounds_count_per_candidate(self) -> None:
-        """N1: candidate 1 passing at its cap still drafts the rival (its own count starts); candidate 1 revised at
-        its cap escalates; a round that judged another candidate does not count against it."""
+        """N1: candidate 1 passing at its cap still hands over (candidate 2's own count starts); candidate 1 revised
+        at its cap escalates; a round that judged another candidate does not count against it."""
         shutil.copytree(LATE, self.tmp / "l")
         report = self.tmp / "l" / "docs" / "readiness" / "INIT-FX-030" / "report.md"
         exhausted = lambda: [e for e in readiness_lint.lint(report) if e.startswith("unescalated-exhaustion")]
-        self.assertEqual(exhausted(), [])                          # round 5, candidate 1 passed: the rival starts
+        self.assertEqual(exhausted(), [])                          # round 5, candidate 1 passed: it hands over
         m = manifest(report)
         m["candidates"][0]["handover"] = "no"
         m["candidates"][0]["rows"]["R1"] = {"verdict": "FAIL", "quote": "R1: quoted evidence", "severity": "critical"}
         m["recommend"] = {"action": "revise", "n": 1,
                           "reasons": [{"id": "1", "text": "candidate 1: R1 fails", "candidate": 1, "rows": ["R1"]}]}
         m["handoff"]["outcome"] = "findings"
-        m.pop("red_team", None)
         put(report, m)
         self.assertTrue(exhausted())                               # candidate 1 at round 5 of 5 would revise
         for h in m["history"][2:]:

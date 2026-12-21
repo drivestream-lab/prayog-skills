@@ -1,6 +1,6 @@
 {
   "contract": "sdd-delivery/v3",
-  "lock_schema": 6,
+  "lock_schema": 7,
   "manifest_schema": 1,
   "bindings": {
     "github": {
@@ -863,7 +863,9 @@
       "skills": [
         "write-outline",
         "write-prd",
+        "write-prd-red",
         "run-readiness",
+        "evaluate-prd",
         "resolve-decisions"
       ],
       "judge": "run-readiness",
@@ -1018,11 +1020,6 @@
       "ask": "always"
     },
     "promote": {
-      "lane": "pm",
-      "owner": "product-manager",
-      "ask": "always"
-    },
-    "red-team-skip": {
       "lane": "pm",
       "owner": "product-manager",
       "ask": "always"
@@ -1240,9 +1237,6 @@
     ],
     "send_backs": 2
   },
-  "large_item": {
-    "waves": 2
-  },
   "gate_lanes": {
     "prd": "pm",
     "spec": "spec",
@@ -1258,8 +1252,9 @@
     "source_stages": {
       "outline": "pm",
       "readiness": "pm",
-      "red-team": "pm",
+      "write-prd-red": "pm",
       "write-prd": "pm",
+      "evaluate": "pm",
       "promote": "pm",
       "owner": "pm"
     },
@@ -1390,15 +1385,13 @@
         "critical"
       ],
       "red_team_verdict": [
-        "RIVAL",
-        "SKIP"
+        "rival",
+        "no-rival"
       ],
       "recommend_action": [
         "answer-questions",
         "revise",
-        "draft-rival",
-        "promote",
-        "owner-decides",
+        "handover",
         "reshape",
         "stop"
       ],
@@ -1508,10 +1501,8 @@
     ],
     "readiness_outcome": {
       "answer-questions": "needs-input",
-      "owner-decides": "needs-input",
       "revise": "findings",
-      "draft-rival": "pass",
-      "promote": "pass",
+      "handover": "pass",
       "reshape": "reshape",
       "stop": "failed"
     },
@@ -1544,6 +1535,8 @@
     "triage-item": "triage",
     "write-outline": "author",
     "write-prd": "author",
+    "write-prd-red": "author",
+    "evaluate-prd": "judge",
     "write-spec": "author",
     "write-tests": "author",
     "ground-prd": "judge",
@@ -1660,6 +1653,17 @@
         "ux"
       ]
     },
+    "evaluate-prd": {
+      "lane": "pm",
+      "outcomes": {
+        "pass": "write-prd",
+        "needs-input": "evaluate-prd",
+        "failed": "stop"
+      },
+      "produces": [
+        "evaluation"
+      ]
+    },
     "ground-prd": {
       "lane": "spec",
       "outcomes": {
@@ -1708,7 +1712,10 @@
       "outcomes": {
         "pass": "run-readiness",
         "failed": "stop"
-      }
+      },
+      "produces": [
+        "decision-packet"
+      ]
     },
     "review-change": {
       "lane": "build",
@@ -1802,8 +1809,6 @@
     "run-readiness": {
       "lane": "pm",
       "outcomes": {
-        "pass": "write-prd",
-        "findings": "write-prd",
         "needs-input": "run-readiness",
         "reshape": "write-outline",
         "failed": "stop"
@@ -1870,13 +1875,25 @@
       "lane": "pm",
       "outcomes": {
         "pass": "run-readiness",
-        "promoted": "prd-pr-action",
+        "promoted": "resolve-decisions",
+        "folded": "prd-pr-action",
         "findings": "write-prd",
         "failed": "stop"
       },
       "produces": [
         "prd-candidate",
         "prd"
+      ]
+    },
+    "write-prd-red": {
+      "lane": "pm",
+      "outcomes": {
+        "pass": "run-readiness",
+        "no-rival": "evaluate-prd",
+        "failed": "stop"
+      },
+      "produces": [
+        "prd-candidate"
       ]
     },
     "write-solution": {
@@ -1922,7 +1939,7 @@
       "role": "meta",
       "path": "docs/outline/{id}.md",
       "lifecycle": "walk-time",
-      "drop-at": "promote"
+      "drop-at": "prd"
     },
     "prd": {
       "role": "meta",
@@ -1936,8 +1953,8 @@
       "role": "meta",
       "path": "docs/prd/{id}/{n}.md",
       "lifecycle": "walk-time",
-      "drop-at": "promote",
-      "n-max": 4
+      "drop-at": "prd",
+      "n-max": 2
     },
     "readiness-report": {
       "role": "meta",
@@ -1954,6 +1971,12 @@
     "decision-packet": {
       "role": "meta",
       "path": "docs/readiness/{id}/decisions.md",
+      "lifecycle": "walk-time",
+      "drop-at": "prd"
+    },
+    "evaluation": {
+      "role": "meta",
+      "path": "docs/readiness/{id}/evaluation.md",
       "lifecycle": "walk-time",
       "drop-at": "prd"
     },
@@ -2444,14 +2467,16 @@
       "profile": "meta-pm",
       "outcomes": {
         "pass": "run-readiness",
-        "promoted": "prd-pr-action",
+        "promoted": "resolve-decisions",
+        "folded": "prd-pr-action",
         "findings": "write-prd",
         "failed": "stop"
       },
       "handoff_from": {
         "pass": "prd-candidate",
         "findings": "prd-candidate",
-        "promoted": "prd"
+        "promoted": "prd",
+        "folded": "prd"
       },
       "validator": "papers.prd",
       "produces": [
@@ -2468,20 +2493,59 @@
         "commit_workspace": "required"
       }
     },
+    "write-prd-red": {
+      "type": "skill",
+      "lane": "pm",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "run-readiness",
+        "no-rival": "evaluate-prd",
+        "failed": "stop"
+      },
+      "handoff_from": "prd-candidate",
+      "validator": "papers.prd",
+      "produces": [
+        "prd-candidate"
+      ],
+      "consumes": [
+        {
+          "artifact": "prd-candidate",
+          "mandatory": true
+        },
+        {
+          "artifact": "outline",
+          "mandatory": false
+        }
+      ],
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
     "run-readiness": {
       "type": "skill",
       "lane": "pm",
       "profile": "meta-pm",
       "outcomes": {
-        "pass": "write-prd",
-        "findings": "write-prd",
         "needs-input": "run-readiness",
         "reshape": "write-outline",
         "failed": "stop"
       },
+      "stages": {
+        "candidate-1": {
+          "pass": "write-prd-red",
+          "findings": "write-prd"
+        },
+        "candidate-2": {
+          "pass": "evaluate-prd",
+          "findings": "write-prd-red"
+        },
+        "promoted": {
+          "pass": "write-prd",
+          "findings": "write-prd"
+        }
+      },
       "loop": {
         "max-rounds": 5,
-        "rival-max-rounds": 3,
         "max-questions": 15,
         "on-exhausted": "escalate",
         "kind": "prd-escalation"
@@ -2507,6 +2571,34 @@
         "commit_workspace": "required"
       }
     },
+    "evaluate-prd": {
+      "type": "skill",
+      "lane": "pm",
+      "profile": "meta-pm",
+      "outcomes": {
+        "pass": "write-prd",
+        "needs-input": "evaluate-prd",
+        "failed": "stop"
+      },
+      "handoff_from": "evaluation",
+      "validator": "papers.evaluate",
+      "produces": [
+        "evaluation"
+      ],
+      "consumes": [
+        {
+          "artifact": "prd-candidate",
+          "mandatory": true
+        },
+        {
+          "artifact": "readiness-report",
+          "mandatory": true
+        }
+      ],
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
     "resolve-decisions": {
       "type": "skill",
       "lane": "pm",
@@ -2517,6 +2609,9 @@
       },
       "handoff_from": "decision-packet",
       "validator": "papers.questions",
+      "produces": [
+        "decision-packet"
+      ],
       "forge": {
         "commit_workspace": "required"
       }
@@ -4141,8 +4236,10 @@
   "skill_roles": {
     "build-task": "software-engineer",
     "close-wave": "tech-lead",
+    "evaluate-prd": "product-manager",
     "ground-prd": "tech-lead",
     "plan-build": "tech-lead",
+    "resolve-decisions": "product-manager",
     "review-change": "code-reviewer",
     "review-contract": "tech-lead",
     "review-plan": "tech-lead",
@@ -4153,6 +4250,7 @@
     "write-contract": "tech-lead",
     "write-outline": "product-manager",
     "write-prd": "product-manager",
+    "write-prd-red": "product-manager",
     "write-spec": "tech-lead",
     "write-tests": "quality-engineer"
   },
@@ -4372,6 +4470,17 @@
           "H1"
         ]
       },
+      "E": {
+        "name": "evaluation row",
+        "skill": "evaluate-prd",
+        "rows": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5"
+        ]
+      },
       "G": {
         "name": "grounding check",
         "skill": "ground-prd",
@@ -4489,10 +4598,6 @@
     "ux": {
       "node": "ux",
       "outcome": "pass"
-    },
-    "promote": {
-      "node": "write-prd",
-      "outcome": "promoted"
     },
     "harvest": {
       "node": "review-learnings",
@@ -4622,7 +4727,6 @@
     "adjacent-change": "pm",
     "success": "pm",
     "promote": "pm",
-    "red-team-skip": "pm",
     "assumption": "pm",
     "problem-evidence": "pm",
     "domain-state": "pm",
@@ -4694,19 +4798,71 @@
       {
         "block": "gate",
         "id": "outline",
-        "next": "write-prd"
+        "next": "write-prd@candidate-1"
       },
       {
         "block": "step",
         "skill": "write-prd",
+        "stage": "candidate-1",
         "role": "product-manager",
-        "next": "run-readiness"
+        "next": "run-readiness@candidate-1"
       },
       {
         "block": "review",
         "skill": "run-readiness",
+        "stage": "candidate-1",
         "role": "product-manager",
         "answers": "product-manager",
+        "next": "write-prd-red"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd-red",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-2"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "candidate-2",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "evaluate-prd"
+      },
+      {
+        "block": "review",
+        "skill": "evaluate-prd",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@promote"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "promote",
+        "role": "product-manager",
+        "next": "resolve-decisions"
+      },
+      {
+        "block": "review",
+        "skill": "resolve-decisions",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "run-readiness@promoted"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "promoted",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@fold"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "fold",
+        "role": "product-manager",
         "next": "prd"
       },
       {

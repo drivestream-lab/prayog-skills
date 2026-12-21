@@ -118,12 +118,12 @@ class PolicyAnswers(unittest.TestCase):
     def test_unrecorded_policy(self):
         f = {"answered-by": "policy", "blocks": "true", "kind": "user-visible", "skill-version": "3.0.0-rc.9"}
         self.assertTrue(any(e.startswith("unrecorded-policy") for e in pm.policy_problems(f, "Q1")))
-        f = {"answered-by": "policy", "blocks": "false", "kind": "red-team-skip", "skill-version": "3.0.0-rc.9"}
+        f = {"answered-by": "policy", "blocks": "false", "kind": "shape", "skill-version": "3.0.0-rc.9"}
         self.assertTrue(pm.policy_problems(f, "Q4"))
         self.assertEqual(pm.policy_problems({"answered-by": "owner", "blocks": "true"}, "Q1"), [])
 
     def test_a_policy_answer_is_not_the_owners_decision(self):
-        d = {"source_stage": "readiness", "q": "Q4", "kind": "red-team-skip"}
+        d = {"source_stage": "readiness", "q": "Q4", "kind": "shape"}
         self.assertTrue(pm.owner_decided(d))
         self.assertFalse(pm.owner_decided(d, {"Q4": "policy"}))
         self.assertTrue(pm.owner_decided(d, {"Q4": "owner"}))

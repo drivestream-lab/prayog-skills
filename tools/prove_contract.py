@@ -53,9 +53,9 @@ EXPECTED_STAMP = (
 ALLOWED_LIFECYCLES = ("walk-time", "keep-on-integration", "evidence-off-tree")
 # name -> (role, path, lifecycle, drop-at or None)
 EXPECTED_ARTIFACTS = {
-    "outline": ("meta", "docs/outline/{id}.md", "walk-time", "promote"),
+    "outline": ("meta", "docs/outline/{id}.md", "walk-time", "prd"),
     "prd": ("meta", "docs/prd/{id}.md", "walk-time", "closure"),
-    "prd-candidate": ("meta", "docs/prd/{id}/{n}.md", "walk-time", "promote"),
+    "prd-candidate": ("meta", "docs/prd/{id}/{n}.md", "walk-time", "prd"),
     "readiness-report": (
         "meta",
         "docs/readiness/{id}/report.md",
@@ -74,6 +74,7 @@ EXPECTED_ARTIFACTS = {
         "walk-time",
         "prd",
     ),
+    "evaluation": ("meta", "docs/readiness/{id}/evaluation.md", "walk-time", "prd"),
     "grounding-report": (
         "service",
         "docs/grounding/{id}/report.md",
@@ -192,7 +193,10 @@ KIND_REQUIRED_SKILLS = {
     "initiative": (
         "write-outline",
         "write-prd",
+        "write-prd-red",
         "run-readiness",
+        "evaluate-prd",
+        "resolve-decisions",
         "ground-prd",
         "write-spec",
         "write-tests",
@@ -317,8 +321,9 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
              errors)
     if "drop" in close or "drop_points" in close:
         fail("close carries no drop list: a gate drops every artifact whose drop-at is its id", errors)
-    if set(close.get("step_drops") or {}) != {"promote", "harvest"}:
-        fail("close.step_drops names the non-gate drop points promote and harvest", errors)
+    if set(close.get("step_drops") or {}) != {"harvest"}:
+        fail("close.step_drops names the one non-gate drop point, harvest (the PM lane's papers drop at the prd "
+             "gate)", errors)
 
 
     spec_path = (artifacts.get("spec") or {}).get("path", "")
@@ -628,6 +633,29 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             if isinstance(b, dict) and "produces" in b:
                 fail(f"kind {_kind}: {b.get('skill') or b.get('id')} declares produces in workflow.yaml; "
                      f"it is the contract's steps.<step>.produces", errors)
+    # a skill that runs in several stages (workflow.yaml `stage`): its step's per-stage outcomes
+    # (steps.<step>.stages) name exactly the stages the graphs run it in, each leads to a step, and an
+    # outcome is declared in one place (the skill's outcomes or its stages, never both)
+    ran_in: dict[str, set[str]] = {}
+    for _spec in ((workflow or {}).get("kinds") or {}).values():
+        for b in _graph.flat((_spec or {}).get("graph")):
+            if isinstance(b, dict) and b.get("skill") and b.get("stage"):
+                ran_in.setdefault(b["skill"], set()).add(b["stage"])
+    for _step, _n in (contract.get("steps") or {}).items():
+        _st = (_n or {}).get("stages")
+        if _st is None:
+            continue
+        if not isinstance(_st, dict) or set(_st) != ran_in.get(_step, set()):
+            fail(f"steps.{_step}.stages names {sorted(_st or {})}; the kind graphs run {_step} in stages "
+                 f"{sorted(ran_in.get(_step, set()))}", errors)
+            continue
+        for _stage, _outs in _st.items():
+            for _o, _t in (_outs or {}).items():
+                if _t not in (contract.get("steps") or {}):
+                    fail(f"steps.{_step}.stages.{_stage}: outcome {_o} leads to {_t!r}, which is not a step", errors)
+                if _o in ((_n or {}).get("outcomes") or {}):
+                    fail(f"steps.{_step}: outcome {_o} is declared in outcomes and in stages.{_stage}; one place",
+                         errors)
     for _step, _n in (contract.get("steps") or {}).items():  # references/sources.md
         for _c in (_n or {}).get("consumes") or []:
             if not isinstance(_c, dict) or _c.get("artifact") not in (contract.get("artifacts") or {}) \
@@ -894,7 +922,8 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         mapping = (contract.get("handoff") or {}).get(key) or {}
         if set(mapping) != set(vocab.get(vocab_key) or []) | extra:
             fail(f"handoff.{key} must map every {vocab_key}{' and ' + ', '.join(sorted(extra)) if extra else ''}", errors)
-        outcomes = (nodes.get(node) or {}).get("outcomes") or {}
+        outcomes = {**((nodes.get(node) or {}).get("outcomes") or {}),
+                    **{o: t for st in ((nodes.get(node) or {}).get("stages") or {}).values() for o, t in (st or {}).items()}}
         for k, outcome in mapping.items():
             if outcome not in outcomes:
                 fail(f"handoff.{key} {k} maps to outcome {outcome!r} missing from {node}", errors)

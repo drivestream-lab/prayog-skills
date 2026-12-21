@@ -37,7 +37,8 @@ def send_back_gate(name: str) -> str | None:
 def send_back_drops(gate: str, iid: str, kind: str, repo: Path, instance: dict | None = None) -> list[str]:
     """A passing gate drops its own send-back record, and any left by a gate before it on the kind's path."""
     from prayog import graph
-    before = set(graph.ancestors(pm.contract()["kind_graphs"].get(kind), gate)) if gate in pm.kind_path(kind) else set()
+    before = {graph.skill_of(n) for n in graph.ancestors(pm.contract()["kind_graphs"].get(kind), gate)} \
+        if gate in pm.kind_path(kind) else set()
     own = send_back_name(gate, instance)
     out = []
     for rel in pm.artifact_files("send-back", iid, repo):
@@ -58,9 +59,12 @@ def send_back_route(kind: str, gate: str, at_stage: str) -> tuple[str | None, st
         return None, None
     order = [graph.node_name(b) for b in graph.flat(pm.contract()["kind_graphs"].get(kind) or [])]
     blocks = {graph.node_name(b): b for b in graph.flat(pm.contract()["kind_graphs"].get(kind) or [])}
-    if producer not in order or gate not in order:
+    if gate not in order:
         return producer, None
-    between = order[order.index(producer) + 1:order.index(gate)]
+    runs = [i for i, n in enumerate(order[:order.index(gate)]) if graph.skill_of(n) == producer]
+    if not runs:  # the producer's last run before the gate (a staged skill runs several times)
+        return producer, None
+    between = order[runs[-1] + 1:order.index(gate)]
     review = next((n for n in reversed(between) if (blocks.get(n) or {}).get("block") == "review"), None)
     return producer, review
 

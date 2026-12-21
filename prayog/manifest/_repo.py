@@ -362,7 +362,8 @@ def gate_drops(gate: str, iid: str, kind: str, repo: Path,
     c = pm.contract()
     arts = c["artifacts"]
     from prayog import graph
-    before = set(graph.ancestors(pm.contract()["kind_graphs"].get(kind), gate)) if gate in pm.kind_path(kind) else set()
+    before = {graph.skill_of(n) for n in graph.ancestors(pm.contract()["kind_graphs"].get(kind), gate)} \
+        if gate in pm.kind_path(kind) else set()
     step_points = {p for p, v in c["drop_points"].items() if p not in pm.gates() and v["node"] in before}
     here = {a for a, v in arts.items() if v.get("drop-at") == gate}
     leftovers = {a for a, v in arts.items() if v.get("drop-at") in step_points}

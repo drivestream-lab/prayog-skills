@@ -328,7 +328,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   ],
   "handoff": {
     "stage": "write-prd",
-    "outcome": "promoted",
+    "outcome": "folded",
     "forge": {
       "title": "prd: INIT-SHOP-012",
       "body-from": "docs/prd/INIT-SHOP-012.md",

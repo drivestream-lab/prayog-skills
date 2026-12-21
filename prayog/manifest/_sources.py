@@ -44,10 +44,15 @@ def signing_gate(art: str) -> str | None:
 
 
 def same_gate(art: str, node: str) -> bool:
-    """An upstream signed by the same gate as this step's own papers (the impact map with the solution): being
-    unsigned while the lane is in flight is how it should be, not a risk."""
-    mine = {signing_gate(a) for a in (pm.contract()["nodes"].get(node) or {}).get("produces") or []} - {None}
-    return signing_gate(art) in mine
+    """An upstream signed by the same gate as this step's own papers (the impact map with the solution), or one no
+    gate signs that the gate drops (a PRD candidate): being unsigned while the lane is in flight is how it
+    should be, not a risk."""
+    arts = pm.contract()["artifacts"]
+
+    def gate_of(a: str) -> str | None:
+        return signing_gate(a) or (arts.get(a) or {}).get("drop-at")
+    mine = {gate_of(a) for a in (pm.contract()["nodes"].get(node) or {}).get("produces") or []} - {None}
+    return gate_of(art) in mine
 
 
 def check_sources(m: dict, node: str, here: Path, iid: str, fm: dict | None = None) -> list[str]:
@@ -142,7 +147,7 @@ def outlived_by(cited: str, citing: str, kind: str) -> bool:
         return True
     from prayog import graph
     g = pm.contract()["kind_graphs"].get(kind)
-    return a in set(graph.ancestors(g, b)) if g else False
+    return graph.ran_before(g, a, b) if g else False
 
 
 def walk_time_citations(text: str, citing: str, iid: str, kind: str) -> list[str]:

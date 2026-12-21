@@ -104,7 +104,23 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
 ## manifest
 ```json
 {
-  "review": {"cycle": 1, "status": "resolved", "entries": [{"q": "Q90", "from": "review guardrail-fit success", "answer": "A \u2014 the recommendation, accepted"}, {"q": "Q91", "from": "review later-lane borrowed-answer", "answer": "A \u2014 the recommendation, accepted"}], "comments": []},
+  "review": {
+    "cycle": 1,
+    "status": "resolved",
+    "entries": [
+      {
+        "q": "Q90",
+        "from": "review guardrail-fit success",
+        "answer": "A — the recommendation, accepted"
+      },
+      {
+        "q": "Q91",
+        "from": "review later-lane borrowed-answer",
+        "answer": "A — the recommendation, accepted"
+      }
+    ],
+    "comments": []
+  },
   "id": "INIT-FX-002",
   "candidate": null,
   "supersedes": null,
@@ -320,7 +336,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   ],
   "handoff": {
     "stage": "write-prd",
-    "outcome": "promoted",
+    "outcome": "folded",
     "forge": {
       "title": "prd: INIT-FX-002",
       "body-from": "docs/prd/INIT-FX-002.md",

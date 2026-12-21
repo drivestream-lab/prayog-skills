@@ -29,15 +29,57 @@ kinds:
         next: outline
       - block: gate
         id: outline
-        next: write-prd
+        next: write-prd@candidate-1
+      # the PM lane: two candidates, each judged alone in its own loop (cap per stage); then one
+      # comparison, the promote, the owner's answers, a judgement of the promoted PRD and the fold. A
+      # skill that runs more than once names its stage (node skill@stage). A major finding on the
+      # promoted PRD sends it back as candidate 1 (run-readiness outcomes at stage promoted).
       - block: step
         skill: write-prd
+        stage: candidate-1
         role: product-manager
-        next: run-readiness
+        next: run-readiness@candidate-1
       - block: review
         skill: run-readiness
+        stage: candidate-1
         role: product-manager
         answers: product-manager
+        next: write-prd-red
+      - block: step
+        skill: write-prd-red
+        role: product-manager
+        next: run-readiness@candidate-2
+      - block: review
+        skill: run-readiness
+        stage: candidate-2
+        role: product-manager
+        answers: product-manager
+        next: evaluate-prd
+      - block: review
+        skill: evaluate-prd
+        role: product-manager
+        answers: product-manager
+        next: write-prd@promote
+      - block: step
+        skill: write-prd
+        stage: promote
+        role: product-manager
+        next: resolve-decisions
+      - block: review
+        skill: resolve-decisions
+        role: product-manager
+        answers: product-manager
+        next: run-readiness@promoted
+      - block: review
+        skill: run-readiness
+        stage: promoted
+        role: product-manager
+        answers: product-manager
+        next: write-prd@fold
+      - block: step
+        skill: write-prd
+        stage: fold
+        role: product-manager
         next: prd
       - block: gate
         id: prd

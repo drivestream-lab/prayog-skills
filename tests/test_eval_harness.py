@@ -171,11 +171,11 @@ class PlantedTest(unittest.TestCase):
             rd = Path(d) / "docs" / "readiness" / "INIT-EVAL-301"
             self.assertTrue((rd / "questions.md").is_file())
             report = rd / "report.md"
-            report.write_text("## manifest\n```json\n" + json.dumps({"recommend": {"action": "owner-decides"}})
+            report.write_text("## manifest\n```json\n" + json.dumps({"recommend": {"action": "handover"}})
                               + "\n```\n", encoding="utf-8")
             self.assertFalse(planted.detected(spec, report)["detected"])  # no packet written
             (rd / "decisions.md").write_text("# Decisions\n\n## Q1 — Hold · round 1, 1 of 1\n\n"
-                                             "- from: question-log Q2\n- answer: \n", encoding="utf-8")
+                                             "- from: question-log Q1\n- answer: \n", encoding="utf-8")
             self.assertTrue(planted.detected(spec, report)["detected"])
 
     def test_a_design_judge_is_scored_on_its_rows_its_outs_and_the_control(self) -> None:
@@ -246,7 +246,7 @@ class WalkRecordTest(unittest.TestCase):
         self.assertEqual(r["verdict"], "PASS", r["findings"])
         self.assertEqual(r["record"]["phase"], "at the prd gate")
         self.assertEqual(r["record"]["promote"]["chosen_n"], 1)
-        self.assertEqual(r["record"]["outline_questions"], 3)  # from the live PRD: the outline is dropped
+        self.assertEqual(r["record"]["outline_questions"], 4)  # the outline stays until the prd gate drops it
         self.assertFalse(r["record"]["promote"]["override"])
 
     def test_report_joins_walk_records(self) -> None:

@@ -7,7 +7,9 @@ profile: meta-pm
 skills:   # every skill this repo mounts; each skill's lane is the contract's
   - write-outline
   - write-prd
+  - write-prd-red
   - run-readiness
+  - evaluate-prd
   - resolve-decisions
   - triage-item
   - sign-gate

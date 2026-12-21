@@ -41,6 +41,13 @@ class ContractStructureTest(unittest.TestCase):
 
     def test_bad_structures_fail(self) -> None:
         cases = {
+            "steps.run-readiness.stages names ['candidate-1', 'candidate-2']; the kind graphs run run-readiness in "
+            "stages ['candidate-1', 'candidate-2', 'promoted']": lambda c: c["steps"]["run-readiness"]["stages"].pop(
+                "promoted"),
+            "steps.run-readiness.stages.promoted: outcome pass leads to 'nowhere', which is not a step":
+                lambda c: c["steps"]["run-readiness"]["stages"]["promoted"].update({"pass": "nowhere"}),
+            "steps.run-readiness: outcome reshape is declared in outcomes and in stages.candidate-1; one place":
+                lambda c: c["steps"]["run-readiness"]["stages"]["candidate-1"].update({"reshape": "write-outline"}),
             "{from: a branch kind, into: a branch role}": lambda c: c["gates"]["prd"].update(
                 merge={"from": "work", "into": "develop"}),
             "does not accept": lambda c: c["gates"]["integrate"]["merge"].update({"from": "task"}),

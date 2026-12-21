@@ -328,14 +328,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   ],
   "handoff": {
     "stage": "write-prd",
-    "outcome": "promoted",
-    "forge": {
-      "title": "prd: INIT-FX-030",
-      "body-from": "docs/prd/INIT-FX-030.md",
-      "includable": [
-        "docs/prd/INIT-FX-030.md"
-      ]
-    }
+    "outcome": "promoted"
   },
   "promote": {
     "q": "Q2",

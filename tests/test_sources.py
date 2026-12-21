@@ -60,6 +60,10 @@ class Sources(unittest.TestCase):
         self.assertTrue(pm.same_gate("impact", "write-solution"))
         self.assertFalse(pm.same_gate("prd", "write-solution"))
 
+    def test_an_upstream_the_same_gate_drops_needs_no_callout(self):
+        self.assertTrue(pm.same_gate("prd-candidate", "evaluate-prd"))   # no gate signs it; the prd gate drops it
+        self.assertFalse(pm.same_gate("prd-candidate", "write-solution"))
+
 
     def test_the_gate_accepts_callouts_and_refuses_an_unsigned_mandatory_upstream(self):
         import json

@@ -42,10 +42,10 @@ class ReadScopeTest(unittest.TestCase):
         self.assertTrue(pm.read_scope(["prayog-skills/references/question-message.md"], LANE, "INIT-X-001"))
 
     def test_every_lane_validator_passes_its_skill(self) -> None:
-        for name in ("outline", "prd", "readiness", "ground", "spec", "tests", "spec_review"):
+        for name in ("outline", "prd", "readiness", "evaluate", "ground", "spec", "tests", "spec_review"):
             src = (ROOT / "prayog" / "rules" / "papers" / f"{name}.py").read_text(encoding="utf-8")
-            with self.subTest(validator=name):
-                self.assertRegex(src, r"pm\.read_scope\([^\n]*, SKILL[,)]", "the validator passes its skill")
+            with self.subTest(validator=name):   # prd: the candidate's author (write-prd, or write-prd-red)
+                self.assertRegex(src, r"pm\.read_scope\([^\n]*, (SKILL|author)[,)]", "the validator passes its skill")
 
     def test_a_file_the_person_gave_as_the_brief_is_read_by_every_pm_step(self) -> None:
         """rewalk 216-ctx (G12): the outline took a business-context file as `brief:<name>`, readiness refused the same file."""

@@ -11,7 +11,7 @@ workflow: workflow.yaml
 # refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
 # interface (the rendered manifest), under the same rule; a programme cannot
 # mix repos whose pins differ in it.
-lock_schema: 6
+lock_schema: 7
 manifest_schema: 1
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
@@ -57,6 +57,7 @@ ids:
     R: { name: readiness row,           skill: run-readiness, rows: [R1, R2, R3, R4, R5, R6, R7, R7a, R7b, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18] }
     V: { name: readiness verification row, skill: run-readiness, rows: [V1, V2, V3, V4, V5, V6] }
     H: { name: readiness honesty row,   skill: run-readiness, rows: [H1] }
+    E: { name: evaluation row,          skill: evaluate-prd, rows: [E1, E2, E3, E4, E5] }
     G: { name: grounding check,         skill: ground-prd, rows: [G1, G2, G3, G4, G5, G6, G7] }
     S: { name: spec review row,         skill: review-spec, rows: [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10] }
     D: { name: design review row,       skill: review-solution, rows: [D1, D2, D3, D4, D5, D6, D7, D8] }
@@ -317,12 +318,14 @@ roles:
 lanes:
   # pm: one persona, so its judge (run-readiness) is a second pass by the same role, not a different
   # reader; the planted evals (evals/planted) are the independent check. It runs for an initiative only
-  # (kind_graphs): other kinds go through /ground-prd.
+  # (kind_graphs): other kinds go through /ground-prd. /write-prd drafts and revises candidate 1,
+  # /write-prd-red candidate 2; /run-readiness judges each alone; only /evaluate-prd compares them.
   pm:
     personas: [product-manager]
-    skills: [write-outline, write-prd, run-readiness, resolve-decisions]
+    skills: [write-outline, write-prd, write-prd-red, run-readiness, evaluate-prd, resolve-decisions]
     judge: run-readiness
-    # curated community skills the lane may use (skills/community/registry.yaml), not owned by the lane
+    # curated community skills the lane may use (skills/community/registry.yaml), not owned by the lane:
+    # /write-prd-red attacks candidate 1 with strategy-red-team
     support: [strategy-red-team]
   spec:
     personas: [tech-lead, quality-engineer]
@@ -374,7 +377,7 @@ lanes:
 
 # Decision ownership. A decision of a kind is made by its owner persona.
 # ask: always — only the owner decides, through a question (`q`) or, for
-#               promote, by naming the candidate; a lane skill may not decide it.
+#               promote, by naming the candidate (/evaluate-prd asks it); a lane skill may not decide it.
 # ask: on-fail — the lane may propose it; the owner is asked when the judge
 #               finds it wrong or spec would guess.
 decision_kinds:
@@ -384,7 +387,6 @@ decision_kinds:
   adjacent-change:  { lane: pm, owner: product-manager, ask: always }
   success:          { lane: pm, owner: product-manager, ask: always }
   promote:          { lane: pm, owner: product-manager, ask: always }
-  red-team-skip:    { lane: pm, owner: product-manager, ask: always }
   # closing a PRD assumption: each option is a close (`closes:` confirmed / refuted / accepted-risk /
   # overridden) with its impact; asked in the PM lane or, from a fact found later, by the lane that found it
   assumption:       { lane: pm, owner: product-manager, ask: always }
@@ -460,8 +462,9 @@ manifest:
   source_stages:
     outline: pm
     readiness: pm
-    red-team: pm
+    write-prd-red: pm   # candidate 2, drafted from the red team's attack
     write-prd: pm
+    evaluate: pm        # the comparison and the promote question (/evaluate-prd)
     promote: pm
     owner: pm      # the owner's answer in the decision packet (decision_packet), its q the packet's
   vocab:
@@ -511,9 +514,11 @@ manifest:
     assumption_status: [open, confirmed, overridden, refuted, accepted-risk, carried]
     row_verdict: [PASS, FAIL, N/A]
     severity: [none, should-fix, critical]
-    red_team_verdict: [RIVAL, SKIP]
-    # owner-decides: owner decisions an agent answered for the owner wait in the decision packet
-    recommend_action: [answer-questions, revise, draft-rival, promote, owner-decides, reshape, stop]
+    # candidate 2's red_team block (/write-prd-red): a rival shape for the same job, or no stronger shape
+    # (candidate 2 is then its manifest alone, with the reasons)
+    red_team_verdict: [rival, no-rival]
+    # handover: the candidate is ready to hand on (handover yes); what runs next is the workflow's
+    recommend_action: [answer-questions, revise, handover, reshape, stop]
     # the decision packet's state (decision_packet): its owner has decisions to make, sent part of it
     # back to the agents, or decided everything in it
     packet_status: [awaiting-owner, sent-back, resolved]
@@ -552,10 +557,8 @@ handoff:
   fields: [stage, outcome, next]
   readiness_outcome:
     answer-questions: needs-input
-    owner-decides: needs-input
     revise: findings
-    draft-rival: pass
-    promote: pass
+    handover: pass
     reshape: reshape
     stop: failed
   # A lane that finds the signed PRD wrong rejects it: it stops ("PRD rejected: re-triage",
@@ -639,9 +642,10 @@ gates:
     labels: true
     profiles: [meta-pm]
     packet: decision-packet   # the owner resolves it before the gate (decision_packet)
-    # the owner's review of the promoted paper (gap closure, /resolve-decisions): the sweep finds what the
-    # chosen shape leaves open and what later lanes will need; the owner answers each in the packet and the
-    # paper records the review (manifest `review`), which outlives the drop; the gate refuses without it
+    # the owner's review of the promoted PRD before its pull request (gap closure, /resolve-decisions after
+    # promote): the sweep finds what the chosen shape leaves open and what later lanes will need; the owner
+    # answers each in the packet and the PRD records the review (manifest `review`), which outlives the drop;
+    # the gate refuses without it
     review: papers.prd_review
     escalation: prd-escalation   # a refusal past gate_rounds is this kind's question to its owner
   spec:
@@ -1057,7 +1061,7 @@ artifacts:
     role: meta
     path: docs/outline/{id}.md
     lifecycle: walk-time
-    drop-at: promote
+    drop-at: prd
   prd:
     role: meta
     path: docs/prd/{id}.md
@@ -1068,13 +1072,15 @@ artifacts:
     # (superseded-drop-at).
     supersedes-field: supersedes
     superseded-drop-at: prd
+  # candidate 1 (/write-prd) and candidate 2 (/write-prd-red: the red team's rival shape, or its manifest
+  # alone when there is no stronger shape); each is revised in place by its own author. They stay until the
+  # signing pull request, the history a new cycle reads when the promoted PRD goes back as candidate 1.
   prd-candidate:
     role: meta
     path: docs/prd/{id}/{n}.md
     lifecycle: walk-time
-    drop-at: promote
-    n-max: 4
-    # n is a rival product shape. Latest n may be revised in place to fold answers.
+    drop-at: prd
+    n-max: 2
   readiness-report:
     role: meta
     path: docs/readiness/{id}/report.md
@@ -1090,6 +1096,13 @@ artifacts:
   decision-packet:
     role: meta
     path: docs/readiness/{id}/decisions.md
+    lifecycle: walk-time
+    drop-at: prd
+  # /evaluate-prd: the candidates compared (E rows), the recommendation and the PM's answer to the promote
+  # question (promote_decision), which /write-prd promote reads
+  evaluation:
+    role: meta
+    path: docs/readiness/{id}/evaluation.md
     lifecycle: walk-time
     drop-at: prd
   grounding-report:
@@ -1333,7 +1346,6 @@ close:
   # (outcome pass); the step drop points below are carried out by one
   # workflow step and outcome.
   step_drops:
-    promote: { node: write-prd, outcome: promoted }
     harvest: { node: review-learnings, outcome: pass }
 
 
@@ -1368,6 +1380,8 @@ stamp:
     triage-item: triage
     write-outline: author
     write-prd: author
+    write-prd-red: author
+    evaluate-prd: judge
     write-spec: author
     write-tests: author
     ground-prd: judge
@@ -1480,13 +1494,6 @@ records:
 # artifact — with every such decision; the owner resolves it (/resolve-decisions) and the gate refuses
 # until it is resolved and every answer in it is the owner's. A lane adopts it by naming `packet` on its
 # gate and producing that artifact from its judge.
-# A large item: its red team is not skippable, and its rival fits a smaller appetite (run-readiness
-# rival-required, rival-over-budget). The PM's budget is appetite — waves and a date, never repos — so an
-# item is large from this many waves on (or a kill assumption not observed, or scope brought in after the
-# outline). Where the work lands (repos) is the impact map's, checked against the appetite there.
-large_item:
-  waves: 2
-
 decision_packet:
   # owner decisions shown first; more than this in one packet is the item's phase signal (the packet
   # opens with a scope-change question that recommends a smaller phase)
@@ -1790,10 +1797,13 @@ steps:
       pass: write-prd
       skipped: write-prd
 
+  # three stages (workflow.yaml): candidate-1 drafts and revises candidate 1 (pass), promote copies the
+  # candidate the PM chose to the live PRD (promoted), fold folds the owner's answers into it (folded) and
+  # hands the forge baton to the pull request
   write-prd:
     type: skill
     validator: papers.prd   # check: bin/prayog check write-prd <id>
-    handoff_from: { pass: prd-candidate, findings: prd-candidate, promoted: prd }   # the artifact whose manifest carries this step's handoff
+    handoff_from: { pass: prd-candidate, findings: prd-candidate, promoted: prd, folded: prd }   # the artifact whose manifest carries this step's handoff
     consumes: [{artifact: outline, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: pm
     profile: meta-pm
@@ -1803,8 +1813,28 @@ steps:
     produces: [prd-candidate, prd]
     outcomes:
       pass: run-readiness
-      promoted: prd-pr-action
+      promoted: resolve-decisions
+      folded: prd-pr-action
       findings: write-prd
+      failed: stop
+
+  # candidate 2: strategy-red-team attacks candidate 1 (lanes.pm.support); the stronger shape for the same
+  # job is drafted as candidate 2 and revised by this skill in its own loop (pass), or there is no stronger
+  # shape and candidate 2 is its manifest alone, with the reasons (no-rival: nothing to judge)
+  write-prd-red:
+    type: skill
+    validator: papers.prd   # check: bin/prayog check write-prd-red <id>
+    handoff_from: prd-candidate
+    consumes: [{artifact: prd-candidate, mandatory: true}, {artifact: outline, mandatory: false}]   # upstream inputs (references/sources.md)
+    lane: pm
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [prd-candidate]
+    outcomes:
+      pass: run-readiness
+      no-rival: evaluate-prd
       failed: stop
 
   run-readiness:
@@ -1818,20 +1848,42 @@ steps:
     forge:
       commit_workspace: required
     produces: [readiness-report, question-log, decision-packet]
-    # max-questions: the most questions one readiness round asks (escalation, promote and red-team-skip
-    # questions not counted); at it, the round stops asking and asks the escalation question.
-    # Rounds count per candidate (history[].candidate, 1 when unnamed): candidate 1 has max-rounds, and the
-    # rival the red team requires has its own rival-max-rounds, so a late pass still leaves room for it
-    loop: { max-rounds: 5, rival-max-rounds: 3, max-questions: 15, on-exhausted: escalate, kind: prd-escalation }
+    # max-questions: the most questions one readiness round asks (escalation questions not counted); at it,
+    # the round stops asking and asks the escalation question. max-rounds counts per stage (workflow.yaml
+    # `stage`; history[].candidate: 1, 2 or promoted): each loop has its own cap.
+    loop: { max-rounds: 5, max-questions: 15, on-exhausted: escalate, kind: prd-escalation }
     outcomes:
-      pass: write-prd
-      findings: write-prd
       needs-input: run-readiness
       reshape: write-outline
       failed: stop
+    # where pass and findings lead at each stage the judge runs in: on to the next step, or back to that
+    # stage's author. On the promoted PRD, handover yes is minor (fold the answers); handover no is major (the
+    # promoted PRD goes back as candidate 1; a changed root reshapes)
+    stages:
+      candidate-1: { pass: write-prd-red, findings: write-prd }
+      candidate-2: { pass: evaluate-prd, findings: write-prd-red }
+      promoted: { pass: write-prd, findings: write-prd }
 
-  # the owner resolves the decision packet the judge wrote (decision_packet); the judge runs again and
-  # routes the answers: promote, fold the changes (revise), or reshape on a changed root
+  # the comparison: every candidate is handover yes or closed and none is stale; the E rows compare them,
+  # the recommendation names the stronger one, and the PM answers the promote question (promote_decision)
+  evaluate-prd:
+    type: skill
+    validator: papers.evaluate   # check: bin/prayog check evaluate-prd <id>
+    handoff_from: evaluation
+    consumes: [{artifact: prd-candidate, mandatory: true}, {artifact: readiness-report, mandatory: true}]   # upstream inputs (references/sources.md)
+    lane: pm
+    profile: meta-pm
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [evaluation]
+    outcomes:
+      pass: write-prd
+      needs-input: evaluate-prd
+      failed: stop
+
+  # after promote, the owner answers or overrides every open question, assumption and packet entry on the
+  # promoted PRD and reviews it (gates.prd.review); the judge then runs on the promoted PRD
   resolve-decisions:
     type: skill
     validator: papers.questions   # check: bin/prayog check resolve-decisions <id>
@@ -1841,6 +1893,7 @@ steps:
     dispatch: manual
     forge:
       commit_workspace: required
+    produces: [decision-packet]   # the owner's answers and the review entries; readiness collects into it too
     outcomes:
       pass: run-readiness
       failed: stop

@@ -206,8 +206,6 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
         fail("write-prd: missing revise latest n from answers", errors)
     if "n+1" not in text and "n-plus-1" not in text.lower():
         fail("write-prd: must refuse n+1 only to fold answers", errors)
-    if "unred-teamed-prd" not in text:
-        fail("write-prd: missing refuse unred-teamed-prd", errors)
     if "promote" not in text.lower():
         fail("write-prd: missing promote mode", errors)
     if "docs/outline/{id}.md" not in text or "delete" not in text.lower():
@@ -479,7 +477,7 @@ def prove_sync_board(errors: list[str]) -> None:
 def prove_sign_gate(text: str, errors: list[str]) -> None:
     if "cites-superseded-prd" not in text:
         fail("sign-gate: prd gate must refuse dropping a PRD another live PRD builds on", errors)
-    for code in ("prayog gate prd", "prayog check prd", "--post-promote", "promote-without-readiness", "unpromoted-prd", "drop:",
+    for code in ("prayog gate prd", "prayog check prd", "promote-without-readiness", "unpromoted-prd", "drop:",
                  "prayog gate spec", "prayog check spec", "review-not-pass", "adr-not-accepted"):
         if code not in text:
             fail(f"sign-gate: prd gate must carry {code}", errors)
@@ -546,8 +544,6 @@ def prove_sign_gate(text: str, errors: list[str]) -> None:
         fail("sign-gate: missing refuse unpromoted-prd", errors)
     if "unanswered-blocking-question" not in text:
         fail("sign-gate: missing refuse unanswered-blocking-question", errors)
-    if "unred-teamed-prd" not in text:
-        fail("sign-gate: missing refuse unred-teamed-prd", errors)
     if "drop-at: spec`" not in text or "docs/spec/{id}/review.md" not in text:
         fail("sign-gate: spec gate must drop the drop-at spec papers prayog gate spec prints", errors)
     if "prayog lint spec" not in text:
@@ -649,18 +645,14 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
                  "## Sequence", "### Read scope", "## Next step", "### Manifest", "prayog check run-readiness",
                  "prompt-architecture.md", "H1", "missing-row", "unquoted-verdict", "bad-severity",
                  "lint-overruled", "handover-mismatch", "wrong-next-step", "unnumbered-reasons",
-                 "answer-questions", "draft-rival", "\"recommend\"", "body-not-shown",
+                 "answer-questions", "\"recommend\"", "body-not-shown",
                  "adjacent_checks", "exposure_checks", "data_checks", "input_checks", "pending_decisions",
-                 "unasked-owner-decision", "log-before-answer", "removes_cost", "weak-rival",
+                 "unasked-owner-decision", "log-before-answer",
                  "**Turn discipline**", "**Fresh context.**", "applies-to", "bad-stamp-lane", "bad-handoff",
-                 "## Promote question", "promote_decision", "red_team_skip", "promote-unasked",
-                 "override-unanswered",
                  "manifest-core.md",
-                 "red-team-lost", "unanchored-reason", "honesty-overruled", "thin-check"):
+                 "unanchored-reason", "honesty-overruled", "thin-check"):
         if code not in text:
             fail(f"run-readiness: must carry {code}", errors)
-    if "strawman-rival" not in text:
-        fail("run-readiness: must refuse strawman-rival", errors)
     prove_reference(
         "run-readiness/references/checks.md",
         [*pm.check_rows("R", "V", "H"), "Material", "Blind first", "Critical",
@@ -721,12 +713,6 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: must refuse codebase-map-from-meta", errors)
     if "/ground-prd" not in text:
         fail("run-readiness: must hand as-built to /ground-prd", errors)
-    if "red-team" not in text.lower() and "red team" not in text.lower():
-        fail("run-readiness: missing red-team rival after handover yes", errors)
-    if "unred-teamed-prd" not in text:
-        fail("run-readiness: missing unred-teamed-prd", errors)
-    if "Alternative path" not in text and "alternative path" not in text.lower():
-        fail("run-readiness: red-team must name an alternative path", errors)
     require_all(
         "run-readiness",
         text,

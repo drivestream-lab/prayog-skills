@@ -104,7 +104,7 @@ class AssumptionStatus(unittest.TestCase):
 class ReadinessRoutesARefutedKillToReshape(unittest.TestCase):
     def test_the_judge_must_say_reshape(self):
         with tempfile.TemporaryDirectory() as d:
-            base = ROOT / "tests" / "fixtures" / "readiness" / "good-promote"
+            base = ROOT / "tests" / "fixtures" / "readiness" / "good-candidate-2"
             shutil.copytree(base, Path(d) / "repo")
             cands = sorted((Path(d) / "repo" / "docs" / "prd" / "INIT-FX-030").glob("*.md"))
             set_manifest(cands[-1], lambda doc: doc["assumptions"][0].update(

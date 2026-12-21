@@ -212,35 +212,6 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class RedTeamSettledByTheOwnerTest(unittest.TestCase):
-    """One candidate passes the prd gate only on the owner's decision: a red-team skip, or accepting at the
-    readiness loop's cap (the escalation the owner answered)."""
-
-    def gate(self, change) -> str:
-        import json
-        import re
-        src = ROOT / "tests" / "fixtures" / "gate" / "bad-unred-teamed"
-        with tempfile.TemporaryDirectory() as d:
-            repo = Path(d) / "repo"
-            shutil.copytree(src, repo)
-            report = repo / "docs" / "readiness" / "INIT-FX-010" / "report.md"
-            text = report.read_text(encoding="utf-8")
-            m = re.search(r"```json\n(.*?)\n```", text, re.S)
-            doc = json.loads(m.group(1))
-            change(doc)
-            report.write_text(text[:m.start(1)] + json.dumps(doc, indent=2) + text[m.end(1):], encoding="utf-8")
-            r = run("gate", "prd", str(repo), "INIT-FX-010")
-            return r.stdout
-
-    def test_one_candidate_without_the_owners_decision_is_refused(self):
-        self.assertIn("unred-teamed-prd", self.gate(lambda doc: None))
-
-    def test_accepting_at_the_cap_settles_it(self):
-        def accept(doc):
-            doc["escalation"] = {"q": "Q8", "choice": "accept", "why": "ship it", "accepted": []}
-        self.assertNotIn("unred-teamed-prd", self.gate(accept))
-
-
 class SpikeIsBeforeThePrdGateTest(unittest.TestCase):
     """An assumption due at a spike is settled before the PRD is signed: open, it fails the prd gate."""
 

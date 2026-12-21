@@ -58,6 +58,7 @@ A PRD a later lane rejected is re-triaged as the next revision of its item's id:
 | R1–R18 | readiness row | `/run-readiness` |
 | V1–V6 | readiness verification row | `/run-readiness` |
 | H1–H1 | readiness honesty row | `/run-readiness` |
+| E1–E5 | evaluation row | `/evaluate-prd` |
 | G1–G7 | grounding check | `/ground-prd` |
 | S1–S10 | spec review row | `/review-spec` |
 | D1–D8 | design review row | `/review-solution` |

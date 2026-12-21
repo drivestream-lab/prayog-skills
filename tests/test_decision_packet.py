@@ -1,6 +1,5 @@
 """The owner's decision packet (contract decision_packet): what an agent answered for the owner waits there; the
-owner resolves it in person; the judge routes the answers; the frontier names the owner's turn; the gate refuses
-until it is resolved."""
+owner resolves it in person; the judge routes the answers; the gate refuses until it is resolved."""
 
 from __future__ import annotations
 
@@ -19,7 +18,7 @@ from prayog import manifest as pm
 FX = ROOT / "tests" / "fixtures" / "readiness"
 ID = "INIT-FX-030"
 RD = Path("docs") / "readiness" / ID
-ENTRY = (FX / "good-owner-decides" / RD / "decisions.md").read_text(encoding="utf-8")
+ENTRY = (FX / "good-owner-packet" / RD / "decisions.md").read_text(encoding="utf-8")
 BODY = """## Q1 — Waiting bound · round 1, 1 of 1
 
 When does waiting become failure?
@@ -54,7 +53,7 @@ def ask(log: Path, meta: str, *flags: str) -> subprocess.CompletedProcess:
 def item_repo(d: str) -> Path:
     """The readiness fixture as the meta repo on the item's branch (the kind the log's stamp names)."""
     base = Path(d) / "base"
-    shutil.copytree(FX / "good-owner-decides", base)
+    shutil.copytree(FX / "good-owner-packet", base)
     for args in (("init", "-q", "-b", "develop"), ("switch", "-q", "-c", f"initiative/{ID}")):
         subprocess.run(["git", "-C", str(base), *args], check=True, capture_output=True)
     (base / RD / "decisions.md").unlink()
@@ -92,7 +91,7 @@ class PacketRecordTest(unittest.TestCase):
 
 class BroughtAnswerTest(unittest.TestCase):
     """walk 216 (L2): the owner's own "I'll bring it" answers never reached the packet — only acting and policy did,
-    and only at owner-decides."""
+    and only when readiness handed the item to its owner."""
 
     def lint(self, brought: bool) -> list[str]:
         from prayog.rules.papers import readiness as readiness_lint
@@ -108,7 +107,7 @@ class BroughtAnswerTest(unittest.TestCase):
             log.write_text(text, encoding="utf-8")
             (repo / RD / "decisions.md").unlink()
             report = repo / RD / "report.md"
-            report.write_text(report.read_text(encoding="utf-8").replace('"action": "owner-decides"',
+            report.write_text(report.read_text(encoding="utf-8").replace('"action": "handover"',
                                                                          '"action": "revise"'), encoding="utf-8")
             return [e for e in readiness_lint.lint(report) if e.startswith("owner-decisions-unpacked")]
 
@@ -140,47 +139,12 @@ class PacketGateTest(unittest.TestCase):
             return pm.owner_unresolved(ID, repo, "prd")
 
     def test_awaiting_and_unpacked_are_refused(self) -> None:
-        self.assertTrue(any("decision packet is awaiting-owner" in r for r in self.refusals("good-owner-decides")))
+        self.assertTrue(any("decision packet is awaiting-owner" in r for r in self.refusals("good-owner-packet")))
         self.assertTrue(any("question-log Q1" in r for r in self.refusals("bad-owner-decisions-unpacked")))
 
     def test_resolved_by_the_owner_or_nothing_owed_passes(self) -> None:
         self.assertEqual(self.refusals("good-owner-resolved"), [])
-        self.assertEqual(self.refusals("good-promote"), [])  # every answer the owner's, no packet
-
-
-class PacketFrontierTest(unittest.TestCase):
-    """While the packet waits for its owner the judge waits, and /resolve-decisions is the owner's runnable step."""
-
-    def test_the_owner_is_up(self) -> None:
-        from prayog.commands import frontier
-
-        def git(r, *a):
-            subprocess.run(["git", "-C", str(r), *a], check=True, capture_output=True)
-        fx = FX / "good-owner-decides"
-        with tempfile.TemporaryDirectory() as d:
-            meta = Path(d) / "fx-meta"
-            meta.mkdir()
-            git(meta, "init", "-q", "-b", "develop")
-            (meta / ".prayog").mkdir()
-            (meta / ".prayog" / "programme.json").write_text("{}\n")
-            git(meta, "add", "-A")
-            git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "seed")
-            git(meta, "switch", "-q", "-c", f"initiative/{ID}")
-            for f in fx.rglob("*.md"):
-                (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
-                (meta / f.relative_to(fx)).write_text(f.read_text())
-            git(meta, "add", "-A")
-            git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "readiness hands the owner the packet")
-            f = frontier.Frontier(meta, ID, "initiative")
-            real = f.step_state
-            f.step_state = lambda node, *a: ("done", "") if node in ("write-outline", "run-readiness") else real(node, *a)
-            by = {(e.get("step") or e.get("gate")): e for e in f.run()["entries"]}
-            self.assertEqual(by["run-readiness"]["state"], "waiting", by["run-readiness"])
-            owner = by["resolve-decisions"]
-            self.assertEqual((owner["state"], owner["command"], owner["owner"]),
-                             ("runnable", "/resolve-decisions", "product-manager"))
-            self.assertIn("Q2 (promote)", owner["reason"])
-            self.assertNotEqual(by.get("prd", {}).get("state"), "runnable")
+        self.assertEqual(self.refusals("good-candidate-2"), [])  # every answer the owner's, no packet
 
 
 if __name__ == "__main__":

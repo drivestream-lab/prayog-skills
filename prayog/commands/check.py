@@ -263,7 +263,7 @@ def _passed_since(node: str, iid: str, repo: Path, at: dict | None) -> str | Non
         f.graph = pm.contract()["kind_graphs"][f.kind]
         from prayog import graph
         for g in pm.gates():
-            if node in graph.ancestors(f.graph, g) and f.signed_on(g, repo, at or {}):
+            if graph.ran_before(f.graph, node, g) and f.signed_on(g, repo, at or {}):
                 return g
     except Exception:
         return None

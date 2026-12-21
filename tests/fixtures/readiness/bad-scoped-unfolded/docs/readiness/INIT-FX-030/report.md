@@ -18,9 +18,6 @@ See questions.md.
 ## eval
 Tables per candidate.
 
-## red-team
-RIVAL.
-
 ## manifest
 ```json
 {
@@ -30,7 +27,7 @@ RIVAL.
       "repo": "fx-meta",
       "path": "docs/prd/INIT-FX-030/1.md",
       "commit": "HEAD",
-      "status": "signed"
+      "status": "unsigned"
     }
   ],
   "id": "INIT-FX-030",
@@ -354,19 +351,9 @@ RIVAL.
       ]
     }
   ],
-  "red_team": {
-    "verdict": "RIVAL",
-    "rival_shape": "site-owned opt-in list",
-    "same_job": true,
-    "assumption": "visitors notice the list",
-    "removes_cost": "shared-device exposure",
-    "budget": {
-      "waves": 1
-    }
-  },
   "recommend": {
-    "action": "promote",
-    "n": 1,
+    "action": "handover",
+    "n": 2,
     "reasons": [
       {
         "id": "1",
@@ -383,6 +370,7 @@ RIVAL.
   "handoff": {
     "stage": "run-readiness",
     "outcome": "pass"
-  }
+  },
+  "stage": "candidate-2"
 }
 ```

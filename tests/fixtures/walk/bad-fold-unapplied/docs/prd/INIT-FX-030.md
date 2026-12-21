@@ -328,7 +328,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   ],
   "handoff": {
     "stage": "write-prd",
-    "outcome": "promoted",
+    "outcome": "folded",
     "forge": {
       "title": "prd: INIT-FX-030",
       "body-from": "docs/prd/INIT-FX-030.md",
@@ -394,6 +394,30 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
         "why": "no service is involved"
       }
     }
-  }
+  },
+  "review": {
+    "cycle": 1,
+    "status": "resolved",
+    "entries": [
+      {
+        "q": "Q1",
+        "from": "review guardrail-fit success",
+        "answer": "A — the recommendation, accepted"
+      },
+      {
+        "q": "Q2",
+        "from": "review later-lane fold-unapplied",
+        "answer": "A — the recommendation, accepted"
+      }
+    ],
+    "comments": []
+  },
+  "callouts": [
+    {
+      "source": "promote",
+      "ref": "Q2 A",
+      "text": "slower to use"
+    }
+  ]
 }
 ```

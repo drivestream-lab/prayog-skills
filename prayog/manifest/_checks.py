@@ -17,16 +17,19 @@ __all__ = [
 
 
 def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = None,
-              notes: list[str] | None = None, questions: str = "") -> list[str]:
+              notes: list[str] | None = None, questions: str = "", at: str | None = None) -> list[str]:
     """The crisp run ending (references/next-step.md), derived from the workflow.
 
     `Next:` is one line — a chain with arrows when the next authoring step is
     behind a pull request and a gate — then `Also:` for other programme repos
     and `Notes:` for should-fix items, each only when there is something to say.
+    `at`: the workflow stage the step ran in (workflow.yaml `stage`), for a step whose outcome leads elsewhere at
+    each stage (steps.<step>.stages).
     """
     c = pm.contract()
     nodes, roles = c["nodes"], c["skill_roles"]
-    target = (nodes.get(stage, {}).get("outcomes") or {}).get(outcome)
+    target = pm.outcome_target(stage, outcome, at) if stage in c["skills"] else \
+        (nodes.get(stage, {}).get("outcomes") or {}).get(outcome)
     chain: list[str] = []
     commit_first = ((nodes.get(stage, {}).get("forge") or {}).get("commit_workspace") == "required"
                     and nodes.get(target or "", {}).get("type") != "external-action" and target != stage)
@@ -198,9 +201,10 @@ def git_contributors(repo: Path, path: Path) -> set[str]:
     return {x for x in out if x}
 
 
-def check_handoff(m: dict, skill: str, outcome: str | None = None) -> list[str]:
+def check_handoff(m: dict, skill: str, outcome: str | None = None, stage: str | None = None) -> list[str]:
     """The handoff is {stage, outcome} (+ forge at a pull-request step). Where the outcome leads is the
-    contract's (steps.<step>.outcomes), derived — a skill need not name it; a `next` it writes must agree."""
+    contract's (steps.<step>.outcomes; at a workflow stage, steps.<step>.stages.<stage>), derived — a skill need
+    not name it; a `next` it writes must agree."""
     h = m.get("handoff")
     if not isinstance(h, dict):
         return ["bad-handoff: manifest has no handoff {stage, outcome}"]
@@ -209,9 +213,10 @@ def check_handoff(m: dict, skill: str, outcome: str | None = None) -> list[str]:
         errs.append(f"bad-handoff: stage {h.get('stage')!r} is not {skill}")
     if outcome is not None and h.get("outcome") != outcome:
         errs.append(f"bad-handoff: outcome {h.get('outcome')!r}; the artifact says {outcome!r}")
-    target = pm.outcome_target(skill, h.get("outcome", ""))
+    target = pm.outcome_target(skill, h.get("outcome", ""), stage)
     if target is None:
-        errs.append(f"bad-handoff: {skill} has no outcome {h.get('outcome')!r} in the workflow")
+        errs.append(f"bad-handoff: {skill} has no outcome {h.get('outcome')!r} in the workflow"
+                    + (f" at stage {stage}" if stage else ""))
     elif "next" in h:
         errs.append(f"bad-handoff: leave next out — where {skill}/{h.get('outcome')} leads ({target}) is the "
                     f"contract's, derived")
@@ -358,11 +363,12 @@ def _artifact_of(path: str, iid: str) -> str | None:
     return None
 
 
-def ending(path: Path, skill: str, iid: str) -> list[str]:
-    """The run ending (references/next-step.md) from the validated manifest's handoff outcome."""
+def ending(path: Path, skill: str, iid: str, stage: str | None = None) -> list[str]:
+    """The run ending (references/next-step.md) from the validated manifest's handoff outcome (at the workflow
+    stage the step ran in, for a staged step)."""
     m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
     outcome = str((m.get("handoff") or {}).get("outcome") or "pass")
-    return next_step(skill, outcome, iid) + handoff_line(skill, outcome, path)
+    return next_step(skill, outcome, iid, at=stage) + handoff_line(skill, outcome, path)
 
 
 def owner_decided(decision: dict | None, answered_by: dict[str, str] | None = None) -> bool:

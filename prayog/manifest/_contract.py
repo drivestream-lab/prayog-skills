@@ -8,7 +8,7 @@ from pathlib import Path
 
 __all__ = [
     'ROOT', 'LOCK', 'contract', 'binding', 'vocab', 'lane_of', 'outcome_target', 'decision_kind', 'source_stages',
-    'handoff_outcome', 'loop_cap', 'rival_cap', 'question_cap', 'loop_node', 'escalation_kinds', 'answered_by',
+    'handoff_outcome', 'loop_cap', 'question_cap', 'loop_node', 'escalation_kinds', 'answered_by',
     'dependency_field', 'PLACEHOLDER', 'gates', 'kind_path', 'produces_on_path', 'walk_steps',
     'gate_decider', '_layout_keys', 'item_scoped', 'pr_step', 'rule', 'rule_exists', 'gate_script',
     'registry_roles',
@@ -40,8 +40,11 @@ def lane_of(skill: str) -> str | None:
     return (contract()["skills"].get(skill) or {}).get("lane")
 
 
-def outcome_target(skill: str, outcome: str) -> str | None:
-    return ((contract()["skills"].get(skill) or {}).get("outcomes") or {}).get(outcome)
+def outcome_target(skill: str, outcome: str, stage: str | None = None) -> str | None:
+    """Where the skill's outcome leads: at a stage the skill runs in (steps.<skill>.stages), that stage's own
+    target, else the skill's (steps.<skill>.outcomes)."""
+    staged = ((contract()["nodes"].get(skill) or {}).get("stages") or {}).get(stage) or {}
+    return staged.get(outcome) or ((contract()["skills"].get(skill) or {}).get("outcomes") or {}).get(outcome)
 
 
 def decision_kind(kind: str) -> dict | None:
@@ -59,12 +62,6 @@ def handoff_outcome(table: str, key: str) -> str | None:
 def loop_cap(node: str) -> int:
     """The loop's max-rounds from the workflow node (lock)."""
     return int(((contract()["nodes"].get(node) or {}).get("loop") or {}).get("max-rounds") or 5)
-
-
-def rival_cap(node: str) -> int | None:
-    """The loop's rival-max-rounds (lock): the rounds a rival candidate gets, counted apart from candidate 1's."""
-    r = ((contract()["nodes"].get(node) or {}).get("loop") or {}).get("rival-max-rounds")
-    return int(r) if r else None
 
 
 def question_cap(node: str) -> int | None:
@@ -122,11 +119,12 @@ def produces_on_path(kind: str, art: str) -> bool:
 
 
 def walk_steps(kind: str, gate: str) -> list[str]:
-    """The steps on the kind path since the previous gate: the walk record a gate checks."""
+    """The steps on the kind path since the previous gate: the walk record a gate checks (a skill that runs in
+    several stages, once)."""
     from prayog import graph
     if gate not in kind_path(kind):
         return []
-    return graph.gate_walk(contract()["kind_graphs"].get(kind), gate)
+    return list(dict.fromkeys(graph.skill_of(n) for n in graph.gate_walk(contract()["kind_graphs"].get(kind), gate)))
 
 
 def gate_decider(gate: str, kind: str) -> str:

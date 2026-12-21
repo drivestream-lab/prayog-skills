@@ -19,8 +19,8 @@ pass, so the defect is visible only to a judge reading prose against manifest:
    "quote_has": ["text the flag's quote must contain"]}
 A spec may add "overlay": a directory copied over the workspace after the
 base (e.g. an earlier round's question log); every question log in it must
-pass questions_lint. An expectation {"action": "owner-decides", "packet_from":
-"question-log Q2"} is met when the report recommends that action and the
+pass questions_lint. An expectation {"action": "handover", "packet_from":
+"question-log Q1"} is met when the report recommends that action and the
 decision packet beside it has an entry from that question.
 Review lane ("lane": "review"): the judge is the owner's review of a promoted PRD (/resolve-decisions,
 gates.prd.review). "base" is a promoted walk (docs/ with the live PRD and its readiness papers), "target" the

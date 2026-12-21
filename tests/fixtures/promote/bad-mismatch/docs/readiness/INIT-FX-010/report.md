@@ -16,7 +16,7 @@ x
 ```json
 {
   "recommend": {
-    "action": "promote",
+    "action": "handover",
     "n": 1,
     "reasons": [
       {
@@ -31,11 +31,6 @@ x
       }
     ]
   },
-  "promote_decision": {
-    "q": "Q2",
-    "chosen_n": 1,
-    "why": "fewer exposures is what matters here",
-    "answers": []
-  }
+  "stage": "promoted"
 }
 ```

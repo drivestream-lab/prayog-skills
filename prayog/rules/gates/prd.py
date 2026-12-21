@@ -12,8 +12,7 @@ Refusals:
   unpromoted-prd                no live docs/prd/{id}.md
   prd-lint                      prd_lint --gate prd fails the live PRD (each finding)
   unanswered-blocking-question  a blocks: true question with an empty answer
-  promote-without-readiness     readiness does not recommend promote
-  unred-teamed-prd              one candidate, and no owner's red-team skip or cap accept
+  promote-without-readiness     readiness's last judgement of the promoted PRD is not handover
   review-unresolved             the owner has not reviewed the promoted PRD (gates.prd.review): no
                                 resolved review in its manifest, or a gap the sweep finds that the
                                 review never asked
@@ -59,15 +58,9 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     else:
         rm = pm.manifest(report.read_text(encoding="utf-8"))[0] or {}
         rec = rm.get("recommend") if isinstance(rm.get("recommend"), dict) else {}
-        if rec.get("action") != "promote":
-            refuse.append(f"promote-without-readiness: readiness recommends {rec.get('action')!r}")
-        rt = rm.get("red_team") if isinstance(rm.get("red_team"), dict) else {}
-        esc = rm.get("escalation") if isinstance(rm.get("escalation"), dict) else {}
-        owner_settled = (rt.get("verdict") == "SKIP" or isinstance(rm.get("red_team_skip"), dict)
-                         or esc.get("choice") == "accept")  # the owner skipped the rival, or accepted at the cap
-        if len(rm.get("candidates") or []) < 2 and not owner_settled:
-            refuse.append("unred-teamed-prd: one candidate scored, and the owner neither skipped the red team "
-                          "(red_team_skip) nor accepted at the loop's cap (escalation accept)")
+        if rec.get("action") != "handover":   # the promoted PRD's last judgement hands it over
+            refuse.append(f"promote-without-readiness: readiness recommends {rec.get('action')!r} on the promoted "
+                          f"PRD, not handover")
     if qfile.is_file():
         for q in pm.question_blocks(qfile.read_text(encoding="utf-8")):
             if q["fields"].get("blocks", "").lower() == "true" and not q["fields"].get("answer"):

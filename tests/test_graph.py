@@ -77,6 +77,25 @@ class Grammar(unittest.TestCase):
                      "join is all or incremental", "needs names a parallel", "covers 'missing'", "unknown block"):
             self.assertIn(frag, e)
 
+    def test_a_repeated_skill_names_its_stage(self):
+        g = [{"block": "step", "skill": "s", "stage": "one"}, {"block": "review", "skill": "j"},
+             {"block": "step", "skill": "s"}]
+        self.assertIn("s: runs 2 times in the kind; every run names its stage (node s@stage)", self.errs(g))
+
+    def test_one_stage_runs_once(self):
+        g = [{"block": "step", "skill": "s", "stage": "one"}, {"block": "step", "skill": "s", "stage": "one"}]
+        self.assertIn("s@one: two runs of one stage; each run is its own stage", self.errs(g))
+
+    def test_a_stage_names_a_skill_run(self):
+        g = [{"block": "gate", "id": "g", "stage": "one"}]
+        self.assertTrue(any("a stage names a run of a skill; a gate block runs none" in e for e in self.errs(g)),
+                        self.errs(g))
+
+    def test_staged_runs_are_their_own_nodes(self):
+        g = [{"block": "step", "skill": "s", "stage": "one"}, {"block": "step", "skill": "s", "stage": "two"}]
+        self.assertEqual(self.errs(g), [])
+        self.assertEqual([graph.node_name(b) for b in g], ["s@one", "s@two"])
+
 
 if __name__ == "__main__":
     unittest.main()

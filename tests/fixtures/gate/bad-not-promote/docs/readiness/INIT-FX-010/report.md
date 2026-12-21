@@ -23,7 +23,6 @@ x
       "n": 2
     }
   ],
-  "red_team": null,
   "recommend": {
     "action": "revise",
     "n": 1,
@@ -38,11 +37,6 @@ x
     "stage": "run-readiness",
     "outcome": "findings"
   },
-  "promote_decision": {
-    "q": "Q2",
-    "chosen_n": 1,
-    "why": "only shape that keeps nothing on load",
-    "answers": []
-  }
+  "stage": "promoted"
 }
 ```
