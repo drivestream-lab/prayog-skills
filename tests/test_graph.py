@@ -97,5 +97,32 @@ class Grammar(unittest.TestCase):
         self.assertEqual([graph.node_name(b) for b in g], ["s@one", "s@two"])
 
 
+
+class StageOutcomes(unittest.TestCase):
+    """A staged skill's outcomes are its stages' own: the outcome a paper hands on names the stage that wrote it."""
+
+    def test_a_handed_on_outcome_names_its_stage_and_its_target(self):
+        self.assertEqual(pm.outcome_stage("write-prd", "promoted"), "promote")
+        self.assertEqual(pm.outcome_stage("write-prd", "folded"), "fold")
+        self.assertEqual(pm.outcome_target("write-prd", "folded"), "prd-pr-action")
+        self.assertIsNone(pm.outcome_target("write-prd", "folded", "candidate-1"))  # not candidate 1's outcome
+        self.assertIsNone(pm.outcome_stage("run-readiness", "pass"))  # every stage passes: the report names it
+
+    def test_rounds_count_in_the_reports_own_stage(self):
+        from prayog.rules.papers import readiness
+        hist = [{"round": 1, "candidate": 1}, {"round": 2, "candidate": 1}, {"round": 3, "candidate": 2}]
+        self.assertEqual(readiness.stage_round({"stage": "candidate-1", "history": hist[:2]}), 3)
+        self.assertEqual(readiness.stage_round({"stage": "candidate-2", "history": hist}), 2)
+        self.assertEqual(readiness.stage_round({"stage": "promoted", "history": hist, "candidates": [{"n": 1}]}), 3)
+
+    def test_the_walk_record_names_a_staged_node_by_its_stage(self):
+        from prayog.commands import check
+        root = Path(__file__).resolve().parent / "fixtures"
+        self.assertEqual(check.reached_nodes("initiative", "INIT-FX-030", root / "readiness" / "good-fold")[-1],
+                         "run-readiness@candidate-1")
+        self.assertEqual(check.reached_nodes("initiative", "INIT-FX-030", root / "walk" / "post-promote")[-1],
+                         "write-prd@fold")
+
+
 if __name__ == "__main__":
     unittest.main()

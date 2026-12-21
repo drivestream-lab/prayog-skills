@@ -37,17 +37,20 @@ Every skill's run starts here (its § Start of run cites this section), in this 
    (`bin/prayog frontier`), as plain lines a person and an agent read alike, told from the
    lane the next step belongs to:
    - `Next for <id> (<kind>) — <lane> lane:` — the header names the lane.
-   - `Loop:` — the author and its judge (`/write-prd ↔ /run-readiness`), round of cap and the
-     decision packet, only while the loop runs (until the author hands the paper on: promote).
+   - `Loop:` — the author and its judge at the judge's stage (`/write-prd ↔ /run-readiness
+     candidate-1`), the round in that stage of cap and the decision packet, only while the stage's
+     loop runs (until the judge passes the stage).
    - `Commit first:` — the step that changed the papers and every uncommitted paper of the item
      (the owner's answers in a packet are `/resolve-decisions`'), whichever step wrote them.
    - `Run` / `Then run` — the exact command, where, who runs it (a judge: a new chat or a sub-agent
      given only the files; a human skill: its owner, in person; a gate: `/sign-gate <gate> <id>`,
-     signed by its decider team) and why. Before a gate, `/open-pr` opens its pull request.
+     signed by its decider team) and why — a revise names the judge's critical rows and reasons
+     with the author's own findings. Before a gate, `/open-pr` opens its pull request.
    - `Blocked:` / `Taken:` / `Elsewhere:` / `Optional:` — what someone must act on; an advisory gate
      only right after its paper is written.
    - `Pending in the <lane> lane:` — the lane's steps left, in order, through its gate.
-   - `Done in the <lane> lane:` — a loop as one pair with its rounds; when a lane has just opened,
+   - `Done in the <lane> lane:` — a loop as one pair with its stage and its rounds in it, kept
+     after the commit; a staged step is done once its stage passed; when a lane has just opened,
      one line closes the lane before it (`Done in the pm lane: prd gate signed.`).
    Nothing beyond the lane, and no count of steps that wait (`prayog frontier --all` lists them).
    Copy the lines as they are, outside any code block; never write your own next step. A gate's

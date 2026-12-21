@@ -11,7 +11,7 @@ workflow: workflow.yaml
 # refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
 # interface (the rendered manifest), under the same rule; a programme cannot
 # mix repos whose pins differ in it.
-lock_schema: 7
+lock_schema: 8
 manifest_schema: 1
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
@@ -1812,11 +1812,11 @@ steps:
       commit_workspace: required
     produces: [prd-candidate, prd]
     outcomes:
-      pass: run-readiness
-      promoted: resolve-decisions
-      folded: prd-pr-action
-      findings: write-prd
       failed: stop
+    stages:   # each stage's own outcomes: the outcome a paper hands on names the stage that wrote it
+      candidate-1: { pass: run-readiness, findings: write-prd }
+      promote: { promoted: resolve-decisions }
+      fold: { folded: prd-pr-action }
 
   # candidate 2: strategy-red-team attacks candidate 1 (lanes.pm.support); the stronger shape for the same
   # job is drafted as candidate 2 and revised by this skill in its own loop (pass), or there is no stronger

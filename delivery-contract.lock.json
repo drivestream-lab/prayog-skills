@@ -1,6 +1,6 @@
 {
   "contract": "sdd-delivery/v3",
-  "lock_schema": 7,
+  "lock_schema": 8,
   "manifest_schema": 1,
   "bindings": {
     "github": {
@@ -1874,10 +1874,6 @@
     "write-prd": {
       "lane": "pm",
       "outcomes": {
-        "pass": "run-readiness",
-        "promoted": "resolve-decisions",
-        "folded": "prd-pr-action",
-        "findings": "write-prd",
         "failed": "stop"
       },
       "produces": [
@@ -2466,11 +2462,19 @@
       "lane": "pm",
       "profile": "meta-pm",
       "outcomes": {
-        "pass": "run-readiness",
-        "promoted": "resolve-decisions",
-        "folded": "prd-pr-action",
-        "findings": "write-prd",
         "failed": "stop"
+      },
+      "stages": {
+        "candidate-1": {
+          "pass": "run-readiness",
+          "findings": "write-prd"
+        },
+        "promote": {
+          "promoted": "resolve-decisions"
+        },
+        "fold": {
+          "folded": "prd-pr-action"
+        }
       },
       "handoff_from": {
         "pass": "prd-candidate",

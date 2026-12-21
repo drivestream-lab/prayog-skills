@@ -159,7 +159,9 @@ class NextSteps(Base):
                       f"docs/readiness/{ID}/decisions.md", box)
         self.assertNotIn("Run /resolve-decisions", box)
         self.assertIn("/resolve-decisions.", box.split("- Done in the pm lane: ")[1])
-        self.assertIn("- Then run /open-pr INIT-FX-030 in fx-meta", box)
+        # the judge reads the reviewed PRD at its own stage before the fold; the gate is not next
+        self.assertIn("- Then run /run-readiness INIT-FX-030 in fx-meta", box)
+        self.assertNotIn("/open-pr INIT-FX-030", box)
 
     def test_a_packet_left_untracked_after_the_prd_is_committed_is_still_a_commit(self):
         """No step's check owns the packet: whatever paper of the item is uncommitted is a commit first, named

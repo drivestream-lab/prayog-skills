@@ -318,9 +318,10 @@ class SaysWhyItDoesNotProceed(unittest.TestCase):
             git(meta, "add", "-A")
             git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "promoted")
             fr = frontier.Frontier(meta, "INIT-FX-030", "initiative").run()
-            write_prd = next(e for e in fr["entries"] if e.get("step") == "write-prd")
-            self.assertNotEqual(write_prd["state"], "done", write_prd)
-            self.assertIn("assumption-open-at-gate", write_prd["reason"])
+            staged = {e.get("stage"): e for e in fr["entries"] if e.get("step") == "write-prd"}
+            self.assertEqual(staged["candidate-1"]["state"], "done")  # its stage passed long ago
+            held = next(e for e in fr["entries"] if e["state"] == "runnable")  # the step after promote reads it
+            self.assertIn("assumption-open-at-gate", held["reason"], held)
             self.assertFalse([e for e in fr["entries"] if e.get("gate") == "prd" and e["state"] == "runnable"])
 
 
@@ -505,6 +506,95 @@ class ReviewLoop(unittest.TestCase):
                                                     {"repo": "r", "instance": "i"})["state"], "runnable")
             finally:
                 check.handoff_path = real
+
+
+class Stages(unittest.TestCase):
+    """State per skill@stage: a staged node is done once a node after it is reached; a node the step before it
+    handed past is skipped; a skill's later stage not yet reached is its next run."""
+
+    def copy(self, d: Path, fixture: str, outcome: str | None = None) -> Path:
+        import re
+        fx = Path(__file__).resolve().parent.parent / fixture
+        meta = repo(d, "fx-meta", {".prayog/programme.json": "{}\n"})
+        for f in fx.rglob("*.md"):
+            (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
+            (meta / f.relative_to(fx)).write_text(f.read_text())
+        if outcome:  # the judge's latest round sends the work back
+            rep = meta / "docs" / "readiness" / "INIT-FX-030" / "report.md"
+            rep.write_text(re.sub(r'("outcome": )"pass"', rf'\1"{outcome}"', rep.read_text(), count=1))
+        git(meta, "add", "-A")
+        git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "papers")
+        return meta
+
+    def states(self, meta: Path) -> dict:
+        f = frontier.Frontier(meta, "INIT-FX-030", "initiative")
+        f._reached = {}
+        return {frontier.graph.node_name(b): f.stage_state(b, meta) for b in f.blocks}
+
+    def test_candidate_one_is_done_once_the_rival_is_judged_however_the_rival_fares(self):
+        from prayog.commands import check
+        with tempfile.TemporaryDirectory() as d:
+            meta = self.copy(Path(d), "tests/fixtures/readiness/good-candidate-2", outcome="findings")
+            self.assertEqual(check.reached_nodes("initiative", "INIT-FX-030", meta)[-1], "run-readiness@candidate-2")
+            st = self.states(meta)
+            for done in ("write-prd@candidate-1", "run-readiness@candidate-1"):  # never re-checked on the latest
+                self.assertEqual(st[done], ("done", ""), done)
+            self.assertIsNone(st["run-readiness@candidate-2"])  # judged on its own paper
+            self.assertEqual(st["write-prd@promote"], ("runnable", ""))
+
+    def test_no_rival_skips_the_rivals_readiness(self):
+        with tempfile.TemporaryDirectory() as d:
+            meta = self.copy(Path(d), "evals/planted/review/base")
+            st = self.states(meta)
+            self.assertEqual(st["run-readiness@candidate-2"][0], "skipped")
+            self.assertIn("no-rival to /evaluate-prd", st["run-readiness@candidate-2"][1])
+            self.assertEqual(st["run-readiness@candidate-1"], ("done", ""))
+
+    def test_the_loop_and_its_round_in_its_stage_survive_while_another_step_is_next(self):
+        with tempfile.TemporaryDirectory() as d:  # no outline: the walk is at /write-outline, the judge waits
+            meta = self.copy(Path(d), "tests/fixtures/readiness/good-candidate-2", outcome="findings")
+            fr = frontier.Frontier(meta, "INIT-FX-030", "initiative").run()
+            lp = next(x for x in fr["loops"] if x["node"] == "run-readiness")
+            self.assertEqual((lp["stage"], lp["round"], lp["author"]), ("candidate-2", 1, "write-prd-red"))
+            self.assertIn(f"- Loop: /write-prd-red ↔ /run-readiness candidate-2, round 1 of {lp['cap']} → findings.",
+                          frontier.render(fr))
+            (Path(d) / "passed").mkdir()  # the rival's round passed: the pair reads as done, with its rounds
+            meta2 = self.copy(Path(d) / "passed", "tests/fixtures/readiness/good-candidate-2")
+            box = frontier.render(frontier.Frontier(meta2, "INIT-FX-030", "initiative").run())
+            self.assertIn("/write-prd-red ↔ /run-readiness candidate-2 (1 round)", box)
+
+
+class JudgeReasons(unittest.TestCase):
+    """A revise names what the judge found — its critical rows first — not only the author's own lint (C41)."""
+
+    def test_a_revised_paper_that_still_fails_its_check_carries_the_judges_critical_rows(self):
+        import os
+        import time
+        f = frontier.Frontier.__new__(frontier.Frontier)
+        f.iid, f.c = ID, frontier.pm.contract()
+        f.entries = [{"step": "write-prd", "repo": "r", "instance": None, "state": "runnable",
+                      "reason": "revise — answer-unfolded: Q15"}]
+        with tempfile.TemporaryDirectory() as d:
+            work, report = Path(d) / "1.md", Path(d) / "report.md"
+            report.write_text('## manifest\n\n```json\n{"round": 1, "stage": "candidate-1", "handoff": {"outcome": '
+                              '"findings"}, "candidates": [{"n": 1, "rows": {"H1": {"verdict": "FAIL", "severity": '
+                              '"critical", "quote": "counted_by names no actor"}, "R2": {"verdict": "PASS"}}}], '
+                              '"recommend": {"reasons": [{"id": "1", "text": "H1 fails on candidate 1"}]}}\n```\n')
+            work.write_text("x")
+            os.utime(report, (time.time() - 60, time.time() - 60))  # the PRD was revised after the round
+            from prayog.commands import check
+            real = check.handoff_path
+            check.handoff_path = lambda n, *a, **k: (report if n == "run-readiness" else work, [], None)
+            try:
+                got = f.review_sent_back("run-readiness", Path(d), {}, {"repo": "r", "instance": None,
+                                                                        "stage": "candidate-1"})
+            finally:
+                check.handoff_path = real
+            self.assertEqual(got["state"], "waiting")  # the judge waits for a paper that passes its own check
+            why = f.entries[0]["reason"]
+            self.assertIn("answer-unfolded: Q15", why)
+            self.assertIn("candidate 1 H1 critical: counted_by names no actor", why)
+            self.assertLess(why.index("H1 critical"), why.index("H1 fails on candidate 1"))
 
 
 class GateSignedWithoutAnAdr(unittest.TestCase):

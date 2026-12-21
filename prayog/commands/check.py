@@ -62,6 +62,7 @@ import re
 import shutil
 from pathlib import Path
 
+from prayog import graph
 from prayog import manifest as pm
 
 SCHEMA_VERSION = 1
@@ -147,6 +148,8 @@ def handoff_path(node: str, iid: str, repo: Path,
         tpl = str(c["artifacts"][art]["path"])
         keys = [m.group(1) for m in pm.PLACEHOLDER.finditer(tpl) if f"--{m.group(1)}" in INSTANCE_FLAGS]
         found = pm.artifact_files(art, iid, repo)
+        if "{n}" in tpl:  # a numbered paper is its own author's (candidate 2 is /write-prd-red's)
+            found = [f for f in found if stamp_skill(repo / f) in (node, None)]
         if not keys:
             if found:
                 return repo / found[-1], arts, None
@@ -270,6 +273,54 @@ def _passed_since(node: str, iid: str, repo: Path, at: dict | None) -> str | Non
     return None
 
 
+def stamp_skill(path: Path) -> str | None:
+    """The skill a paper's stamp names, or None for an unstamped paper."""
+    return pm.frontmatter(path.read_text(encoding="utf-8")).get("skill") or None if path.is_file() else None
+
+
+def paper_stage(node: str, path: Path) -> str | None:
+    """The workflow stage a staged skill's paper was written in: the stage it records (a judge's `stage`), else
+    the one stage whose own outcomes name the outcome it hands on (pm.outcome_stage)."""
+    doc = pm.artifact_doc(path)
+    return doc.get("stage") or pm.outcome_stage(node, (doc.get("handoff") or {}).get("outcome"))
+
+
+def own_papers(node: str, iid: str, repo: Path) -> list[Path]:
+    """The papers this step wrote: its handoff artifacts' files whose stamp names it (or no skill)."""
+    hf = (pm.contract()["nodes"].get(node) or {}).get("handoff_from")
+    arts = set(hf.values()) if isinstance(hf, dict) else {hf} if hf else set()
+    return [repo / f for a in sorted(arts) for f in pm.artifact_files(a, iid, repo)
+            if stamp_skill(repo / f) in (node, None)]
+
+
+def node_blocks(kind: str) -> list[dict]:
+    """The kind graph's step and review blocks, in walk order."""
+    return [b for b in graph.flat(pm.contract()["kind_graphs"].get(kind) or [])
+            if b.get("block") in ("step", "review") and b.get("skill")]
+
+
+def reached_nodes(kind: str, iid: str, repo: Path) -> list[str]:
+    """The nodes (skill@stage) whose papers exist, in walk order: an unstaged step once it wrote its paper; a
+    staged one once its skill's papers reach its stage (a later stage of the same skill reached it too)."""
+    blocks = node_blocks(kind)
+    order: dict[str, list[str]] = {}
+    for b in blocks:
+        if b.get("stage"):
+            order.setdefault(b["skill"], []).append(b["stage"])
+    out = []
+    for b in blocks:
+        papers = own_papers(b["skill"], iid, repo)
+        if not papers:
+            continue
+        if b.get("stage"):
+            got = [order[b["skill"]].index(st) for st in (paper_stage(b["skill"], p) for p in papers)
+                   if st in order[b["skill"]]]
+            if not got or max(got) < order[b["skill"]].index(b["stage"]):
+                continue
+        out.append(graph.node_name(b))
+    return out
+
+
 def walk_checks(gate: str, iid: str, kind: str, repo: Path, at: dict | None = None) -> list[dict]:
     """The walk a gate checks: every step on the kind path since the previous gate that names a validator and
     hands off a paper, each checked in the gate's walk: {step, check: the validator, path: its artifact or None,
@@ -320,8 +371,9 @@ def gate_refusals(gate: str, iid: str, kind: str, repo: Path, at: dict | None = 
     return list(dict.fromkeys(refuse)), drops, risks
 
 
-def walk_record(gate: str, iid: str, repo: Path, steps: list[dict], refuse: list[str]) -> dict:
-    """The walk record (--record): how far the walk to the gate has got (`phase`), the steps' validators in walk
+def walk_record(gate: str, iid: str, kind: str, repo: Path, steps: list[dict], refuse: list[str]) -> dict:
+    """The walk record (--record): how far the walk to the gate has got (`phase`: the last node reached, a staged
+    one by its stage — run-readiness@candidate-2), the steps' validators in walk
     order (`walked`), and what the reached steps'
     validators add (`record(path, item, repo, checks)`: questions and rounds, candidates, the promote decision,
     waves and tasks, the review loop, where the lane stands) — from the files alone, no transcript."""
@@ -333,7 +385,9 @@ def walk_record(gate: str, iid: str, repo: Path, steps: list[dict], refuse: list
     checks = [{k: s[k] for k in ("check", "pass", "findings")} for s in steps] + \
         [{"check": pm.gates()[gate].get("script") or f"{gate} gate", "gate": True,
           "pass": not refuse, "findings": [r for r in refuse if r not in walked]}]
-    out: dict = {"phase": f"at the {gate} gate" if at_gate else (reached[-1]["step"] if reached else "not started"),
+    walk = set(pm.walk_steps(kind, gate))
+    at_node = [n for n in reached_nodes(kind, iid, repo) if graph.skill_of(n) in walk]
+    out: dict = {"phase": f"at the {gate} gate" if at_gate else (at_node[-1] if at_node else "not started"),
                  "walked": [s["check"] for s in steps]}
     if not steps:
         out["walk"] = (f"gate only: no validated step since the previous gate; the {gate} gate checks "
@@ -361,7 +415,7 @@ def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list
             if ok and pm.gate_decider(node, kind) in ("", "none") else [],
             "drop": drop if ok else [],  # nothing is dropped from a gate that fails
             "accepted_risks": risks,
-            "record": walk_record(node, iid, repo, steps, refuse) if record and not bad_kind else None}
+            "record": walk_record(node, iid, kind, repo, steps, refuse) if record and not bad_kind else None}
 
 
 def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: Path,

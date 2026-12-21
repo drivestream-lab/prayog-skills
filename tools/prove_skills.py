@@ -931,8 +931,9 @@ def main() -> int:
     prove_sync_board(errors)
     lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
     for skill_name, skill_text in texts.items():
-        prove_outcomes_declared(skill_name, skill_text, (lock["nodes"].get(skill_name) or {}).get("outcomes") or {},
-                                errors)
+        n = lock["nodes"].get(skill_name) or {}  # a staged skill's outcomes are its stages' own too
+        prove_outcomes_declared(skill_name, skill_text, {**(n.get("outcomes") or {}), **{
+            o: t for st in (n.get("stages") or {}).values() for o, t in (st or {}).items()}}, errors)
     for node, n in lock["nodes"].items():
         if n.get("type") == "skill" and n.get("validator") \
                 and (ROOT / "skills" / node / "SKILL.md").is_file():

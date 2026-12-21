@@ -52,6 +52,24 @@ def _clip(text: str, n: int = 140) -> str:
     return cut.rsplit(" ", 1)[0] + " …"
 
 
+def check_mod():
+    """prayog check (imported late: it reads the frontier's helpers too)."""
+    from prayog.commands import check
+    return check
+
+
+def judge_reasons(doc: dict, n: int = 3) -> str:
+    """What a revise must answer, whatever the author's own check says (walk 216, C41): each critical row the
+    judge failed (candidate n, the row, its quote), then the judge's reasons (recommend.reasons)."""
+    critical = [f"candidate {c.get('n')} {rid} critical: {_clip(str(row.get('quote') or ''), 80)}"
+                for c in doc.get("candidates") or [] if isinstance(c, dict)
+                for rid, row in (c.get("rows") or {}).items()
+                if isinstance(row, dict) and row.get("verdict") == "FAIL" and row.get("severity") == "critical"]
+    reasons = [_clip(str(r["text"]), 110) for r in ((doc.get("recommend") or {}).get("reasons") or [])
+               if isinstance(r, dict) and r.get("text")]
+    return "; ".join(critical + reasons[:max(n - len(critical), 1)])
+
+
 def _why(messages: list[str], cmd: str = "") -> str:
     """A refusal as a reason a person reads: its words first, whole; the rule code, the count of the others and
     the command that prints them all in brackets at the end."""
@@ -191,7 +209,7 @@ class Frontier:
         if not files:
             return []
         text = (repo / files[0]).read_text(encoding="utf-8")
-        blocks = [b for b in pm.question_blocks(text)  # the gate's review is routed at the gate, not here
+        blocks = [b for b in pm.question_blocks(text)  # the promoted paper's review: the resolve-decisions node
                   if not pm.REVIEW_FROM.match(str(b["fields"].get("from", "")))]
         cycle = pm.packet_cycle(pm.packet_header(text))
         if pm.packet_status(blocks, cycle) != "awaiting-owner":
@@ -316,6 +334,7 @@ class Frontier:
                     "error": f"no kind for {self.iid}: stamp its artifacts or pass --kind"}
         g = self.c["kind_graphs"][self.kind]
         self.graph = g
+        self._reached: dict[str, list[str]] = {}
         self.done_gates: set[tuple[str, str, str]] = set()
         state = self.seq(g, {"lane": None, "at": {}, "repo": None}, top=True)
         problems = {r.name: pm.harness_problem(r) for r in {*(p for p in [self.p.repo, self.p.meta] if p),
@@ -362,7 +381,6 @@ class Frontier:
         a stage of its own named with it (/write-prd promote) — and the gate's pull request (forge open_pr),
         from the first one not done. A lane whose gate is signed has nothing left."""
         plan: dict[str, list[tuple]] = {}
-        first_stage: dict[str, str] = {}
         last = None
         for b in graph.flat(self.graph):
             t = b.get("block")
@@ -380,9 +398,7 @@ class Frontier:
                 if not lane:
                     continue
                 last = lane
-                first_stage.setdefault(name, stage)
-                label = f"/{name} {stage}" if t == "step" and stage != first_stage[name] else f"/{name}"
-                plan.setdefault(lane, []).append(("step", name, stage, label))
+                plan.setdefault(lane, []).append(("step", name, stage, self.command(b)))
 
         def done(item: tuple) -> bool:
             mine = [e for e in self.entries if (e.get("gate") if item[0] == "gate" else e.get("step") or
@@ -398,19 +414,23 @@ class Frontier:
         return out
 
     def loops(self) -> list[dict]:
-        """Each review loop this item is in (a node with a workflow loop whose paper exists): its round, the
-        cap, and the decision packet's status — so the next steps says where the loop stands."""
+        """Each review loop this item is in (a node with a workflow loop whose paper exists), the step entry or the
+        wait behind another step alike — so it survives the commit that hands the work back (C43): its stage, its
+        round in that stage (the validator's stage_round; else the paper's round), the cap, and the decision
+        packet's status."""
         from prayog.commands import check
         out, seen = [], set()
         for e in self.entries:
-            node = e.get("step")
-            if not node or not (self.c["nodes"].get(node) or {}).get("loop") or not e.get("repo") \
-                    or (node, e["repo"]) in seen:
+            node = e.get("step") or (e.get("name") if e.get("type") in ("step", "review") else None)
+            n = self.c["nodes"].get(node or "") or {}
+            if not n.get("loop"):
                 continue
-            seen.add((node, e["repo"]))
             repo = next((r for r in {*(x for x in [self.p.repo, self.p.meta] if x), *self.p.services}
-                         if r.name == e["repo"]), None)
-            path = check.handoff_path(node, self.iid, repo, {})[0] if repo else None
+                         if r.name == e.get("repo")), None) or (self.repos_for(node, {"at": {}}) or [None])[0]
+            if not repo or (node, repo.name) in seen:
+                continue
+            seen.add((node, repo.name))
+            path = check.handoff_path(node, self.iid, repo, {})[0]
             if not path or not path.is_file():
                 continue
             doc = pm.artifact_doc(path)
@@ -421,12 +441,13 @@ class Frontier:
                 text = (repo / files[0]).read_text(encoding="utf-8")
                 status = pm.packet_status(pm.question_blocks(text), pm.packet_cycle(pm.packet_header(text)))
             outcome = (doc.get("handoff") or {}).get("outcome")
-            _, forward = self.forward_papers(node, e.get("stage"))  # a loop whose author hands the paper on runs until it does
-            live = not self.after_done(node, repo, {}) and (
-                not any(pm.artifact_files(a, self.iid, repo) for _, a in forward) if forward else outcome != "pass")
-            out.append({"node": node, "round": doc.get("round") or 1, "cap": pm.loop_cap(node),
-                        "outcome": outcome, "packet": status, "live": live,
-                        "author": pm.outcome_target(node, "findings", e.get("stage"))})
+            mod = pm.rule(n["validator"]) if n.get("validator") else None
+            stage = doc.get("stage")
+            out.append({"node": node, "stage": stage,
+                        "round": mod.stage_round(doc) if hasattr(mod, "stage_round") else doc.get("round") or 1,
+                        "cap": pm.loop_cap(node), "outcome": outcome, "packet": status,
+                        "live": not self.after_done(node, repo, {}) and outcome != "pass",
+                        "author": pm.outcome_target(node, "findings", stage)})
         return out
 
     def repos_for(self, node: str, ctx: dict) -> list[Path]:
@@ -696,9 +717,11 @@ class Frontier:
             return "open"
         for repo in self.repos_for(node, ctx):
             at = {k: v for k, v in (ctx.get("at") or {}).items() if k in ("task", "wave", "contract", "version")}
-            if (self.after_done(node, repo, at) or self.dropped_by_its_successor(node, repo)
-                    or self.handed_on(node, repo, at, b.get("stage"))):
+            staged = self.stage_state(b, repo)
+            if self.after_done(node, repo, at) or self.dropped_by_its_successor(node, repo):
                 st, why = "done", ""
+            elif staged:
+                st, why = staged
             else:
                 st, why = self.step_state(node, repo, at, (ctx.get("at") or {}).get("contract"))
             inst = (ctx.get("at") or {}).get("contract")
@@ -706,7 +729,7 @@ class Frontier:
                 if st == "runnable" else ""
             lane = (self.c["nodes"].get(node) or {}).get("lane")
             e = {"state": "taken" if claim else st, "type": "step", "step": node, "lane": lane, "repo": repo.name,
-                 "instance": self._inst({**ctx, "repo": repo}), "command": f"/{node}",
+                 "instance": self._inst({**ctx, "repo": repo}), "command": self.command(b),
                  "driver": pm.lane_driver(lane, repo),
                  **({"stage": b["stage"]} if b.get("stage") else {}),
                  **({"judge": True} if (self.c["lanes"].get(lane) or {}).get("judge") == node else {}),
@@ -742,9 +765,50 @@ class Frontier:
                         self.entries.append(dict(e, state="uncommitted"))
                     e.update(back)
             self.entries.append(e)
-            if e["state"] not in ("done", "uncommitted"):
+            if e["state"] not in ("done", "uncommitted", "skipped"):
                 out = "open"
         return out
+
+    def command(self, b: dict) -> str:
+        """The step's command: a skill's later run in a stage of its own is named with it (/write-prd promote);
+        a judge's run is the judge, whatever it judges."""
+        stages = [x.get("stage") for x in self.blocks if x.get("skill") == b.get("skill")]
+        later = b.get("block") == "step" and b.get("stage") and stages and b.get("stage") != stages[0]
+        return f"/{b.get('skill')} {b['stage']}" if later else f"/{b.get('skill')}"
+
+    @property
+    def blocks(self) -> list[dict]:
+        """The kind graph's step and review blocks, in walk order."""
+        return check_mod().node_blocks(self.kind)
+
+    def reached(self, repo: Path) -> list[str]:
+        if repo.name not in self._reached:
+            self._reached[repo.name] = check_mod().reached_nodes(self.kind, self.iid, repo)
+        return self._reached[repo.name]
+
+    def stage_state(self, b: dict, repo: Path) -> tuple[str, str] | None:
+        """Where a node stands from the walk's papers (prayog check reached_nodes), or None to judge it on its own
+        paper (step_state): a staged node is done once a node after it is reached — its stage passed; a node the
+        step before it handed past is skipped (no-rival → /evaluate-prd); a skill's later stage not reached yet
+        is its next run."""
+        names = [graph.node_name(x) for x in self.blocks]
+        me = graph.node_name(b)
+        if me not in names:
+            return None
+        i, got = names.index(me), self.reached(repo)
+        prev = self.blocks[i - 1] if i else None
+        if prev is not None and names[i - 1] in got and me not in got:
+            path = check_mod().handoff_path(prev["skill"], self.iid, repo, {})[0]
+            out = (pm.artifact_doc(path).get("handoff") or {}).get("outcome") if path else None
+            tgt = pm.outcome_target(prev["skill"], str(out), prev.get("stage")) if out else None
+            if tgt and tgt != b.get("skill") and tgt in {graph.skill_of(n) for n in names[i + 1:]}:
+                return "skipped", f"/{prev['skill']} handed on {out} to /{tgt}"
+        if b.get("stage") and any(n in got for n in names[i + 1:]):
+            return "done", ""
+        first = next(n for n in names if graph.skill_of(n) == b.get("skill"))
+        if b.get("stage") and me != first and me not in got:
+            return "runnable", ""
+        return None
 
     def review_sent_back(self, node: str, repo: Path, at: dict, e: dict) -> dict | None:
         """A review whose outcome is not pass sends the work back (its handoff.next): the authoring step runs
@@ -754,26 +818,28 @@ class Frontier:
             return None  # a review block with no paper of its own (triage) sends nothing back
         path = check.handoff_path(node, self.iid, repo, at)[0]
         h = dict((pm.artifact_doc(path).get("handoff") or {}) if path else {})
-        if h.get("outcome") == "pass":
-            return self.pass_hands_back(node, repo, at, e)
-        if not h:
+        if not h or h.get("outcome") == "pass":
             return None
         h["next"] = pm.outcome_target(node, str(h.get("outcome")), e.get("stage"))  # derived from the contract
         doc = pm.artifact_doc(path)
         rnd = doc.get("round") or 1
         cap = pm.loop_cap(node) if (self.c["nodes"].get(node) or {}).get("loop") else None
-        found = "; ".join(_clip(str(r.get("text")), 110) for r in ((doc.get("recommend") or {}).get("reasons") or [])[:3]
-                          if isinstance(r, dict) and r.get("text"))
+        found = judge_reasons(doc)
         author = next((x for x in reversed(self.entries) if x.get("step") == h.get("next")
                        and x.get("repo") == e.get("repo") and x.get("instance") == e.get("instance")), None)
         work = check.handoff_path(h["next"], self.iid, repo, at)[0] if author else None
         if work and work.is_file() and work.stat().st_mtime > path.stat().st_mtime:
+            if author["state"] == "runnable":  # revised, its own check still fails: the judge's reasons stand (C41)
+                author.update(command=f"/{h['next']}", reason="; ".join(
+                    x for x in (author.get("reason"), f"/{node} round {rnd} found: {found}" if found else "") if x))
+                return {"state": "waiting", "reason": f"after /{h.get('next')} revises (round {rnd} "
+                                                      f"{h.get('outcome')})"}
             nxt = f"round {rnd + 1}" + (f" of {cap}" if cap else "")
             return {"state": "runnable", "reason": f"{nxt}: judge the revised work (round {rnd} found: {found})"
                     if found else f"{nxt}: re-review, revised after round {rnd}"}
         if author:
-            author.update(state="runnable", reason=f"revise: /{node} round {rnd} → {h.get('outcome')}"
-                                                     + (f" — {found}" if found else ""))
+            author.update(state="runnable", command=f"/{h['next']}",
+                          reason=f"revise: /{node} round {rnd} → {h.get('outcome')}" + (f" — {found}" if found else ""))
         elif h.get("next") in (self.c.get("nodes") or {}):  # sent back across lanes (a grounding → the live PRD)
             where = (self.repos_for(h["next"], {"at": {}}) or [None])[0]
             cmd = f"/{h['next']}" + (f" {h['mode']}" if h.get("mode") else "")
@@ -783,44 +849,6 @@ class Frontier:
                                      **({"repo": where.name} if where else {}),
                                      "reason": f"{node} in {e.get('repo')} sent it back ({h.get('outcome')})"})
         return {"state": "waiting", "reason": f"after /{h.get('next')} revises (round {rnd} {h.get('outcome')})"}
-
-    def forward_papers(self, node: str, stage: str | None = None) -> tuple[str | None, list[tuple[str, str]]]:
-        """For a review whose pass goes back to its author: (author, [(outcome, artifact)]) the author hands on
-        going forward (/write-prd fold → prd); (None, []) when the pass goes on to another step or a gate."""
-        nodes = self.c["nodes"]
-        nxt = pm.outcome_target(node, "pass", stage)
-        if nxt not in nodes or nxt in self.c["gates"] or not isinstance(nodes[nxt].get("handoff_from"), dict):
-            return None, []
-        hf = nodes[nxt]["handoff_from"]
-        return nxt, [(o, hf.get(o)) for o, tgt in (nodes[nxt].get("outcomes") or {}).items()
-                     if tgt not in (node, nxt, "stop") and hf.get(o) in self.c["artifacts"]]
-
-    def handed_on(self, node: str, repo: Path, at: dict, stage: str | None = None) -> bool:
-        """A review that passed and whose author has since handed its paper on (the folded live PRD): done,
-        though the papers it read are gone."""
-        from prayog.commands import check
-        path = check.handoff_path(node, self.iid, repo, at)[0] if (self.c["nodes"].get(node) or {}).get("handoff_from") else None
-        if not path or (pm.artifact_doc(path).get("handoff") or {}).get("outcome") != "pass":
-            return False
-        _, forward = self.forward_papers(node, stage)
-        return any(pm.artifact_files(art, self.iid, repo) for _, art in forward)
-
-    def pass_hands_back(self, node: str, repo: Path, at: dict, e: dict) -> dict | None:
-        """A review whose pass goes back to its author (readiness on the promoted PRD → /write-prd fold): the author
-        runs once more,
-        in its forward outcome, until the paper that outcome hands on exists — the gate never runs before it."""
-        nxt, forward = self.forward_papers(node, e.get("stage"))
-        if not forward or any(pm.artifact_files(art, self.iid, repo) for _, art in forward):
-            return None
-        author = next((x for x in reversed(self.entries) if x.get("step") == nxt and x.get("repo") == e.get("repo")
-                       and x.get("instance") == e.get("instance")), None)
-        o, art = forward[0]
-        mode = o[:-1] if o.endswith("ed") else o
-        why = f"{mode}: /{node} passed — /{nxt} {mode} writes the {art}"
-        if author:
-            author.update(state="runnable", command=f"/{nxt} {mode}", reason=why)
-            author.pop("by", None)
-        return {"state": "waiting", "reason": f"passed — after /{nxt} {mode}"}
 
     def gate(self, gid: str, ctx: dict) -> str:
         why_off = None
@@ -851,26 +879,10 @@ class Frontier:
                 self.sent_back(gid, repo, at, e)
                 if e["state"] == "runnable":
                     refusals = self.gate_refusals(gid, repo, at)
-                    review = [r for r in refusals if r.startswith("review-unresolved:")]
-                    if (self.c["gates"].get(gid) or {}).get("review") and not review:
-                        self.entries.append({"state": "done", "type": "step", "step": "resolve-decisions",
-                                             "lane": e["lane"], "repo": repo.name})
-                    if review:  # the owner reviews the promoted paper first (gap closure): a human step
-                        lane = (self.c.get("gate_lanes") or {}).get(gid)
-                        owner = ((self.c["lanes"].get(lane) or {}).get("personas") or [None])[0]
-                        self.entries.append({"state": "runnable", "type": "step", "step": "resolve-decisions",
-                                             "lane": lane, "repo": repo.name, "instance": e["instance"],
-                                             "command": "/resolve-decisions", "owner": owner,
-                                             "reason": review[0].removeprefix("review-unresolved: ").split(" — ", 1)[0]})
-                        e.update(state="waiting", reason="after /resolve-decisions — the owner's review of the "
-                                                         "promoted paper")
-                    elif refusals:  # say why it does not proceed; whoever runs the walk resolves it
+                    if refusals:  # say why it does not proceed; whoever runs the walk resolves it
                         e.update(state="blocked", reason=_why(refusals, f"prayog check {gid} {self.iid} prints them all"))
                     else:  # the facts pass: the gate's pull request opens before anyone signs
                         self.open_pr_step(gid, repo, e, at)
-            if done and (self.c["gates"].get(gid) or {}).get("review"):  # the owner's review was behind it
-                self.entries.append({"state": "done", "type": "step", "step": "resolve-decisions",
-                                     "lane": e["lane"], "repo": repo.name})
             self.entries.append(e)
             if not done and not advisory:
                 out = "open"
@@ -1050,8 +1062,9 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
         return f"{cmd.split()[0]} {fr['item']}" + "".join(f" {w}" for w in cmd.split()[1:])
 
     live = [lp for lp in fr.get("loops") or [] if lp.get("live", lp.get("outcome") != "pass")]
-    for lp in live:  # live until its author hands the paper on (the fold)
-        pair = f"/{lp['author']} ↔ /{lp['node']}" if lp.get("author") else f"/{lp['node']}"
+    for lp in live:  # live until its judge passes the stage
+        pair = (f"/{lp['author']} ↔ /{lp['node']}" if lp.get("author") else f"/{lp['node']}") \
+            + (f" {lp['stage']}" if lp.get("stage") else "")
         lines.append(f"- Loop: {pair}, round {lp['round']} of {lp['cap']} → {lp['outcome'] or 'open'}"
                      + (f"; decision packet {lp['packet']}" if lp.get("packet") else "") + ".")
     work = str(pm.contract()["branches"]["work"]).format(kind=fr["kind"], id=fr["item"])
@@ -1105,7 +1118,8 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
         at = next((i for i, n in enumerate(names) if n in (a, j)), len(names))
         names = [n for n in names if n not in (a, j)]
         rounds = f"{lp['round']} round{'s' if lp['round'] != 1 else ''}"
-        names.insert(min(at, len(names)), f"{a} ↔ {j} ({rounds}{' so far' if lp in live else ''})")
+        stage = f" {lp['stage']}" if lp.get("stage") else ""
+        names.insert(min(at, len(names)), f"{a} ↔ {j}{stage} ({rounds}{' so far' if lp in live else ''})")
     if names:
         lines.append(f"- Done in the {lane} lane: " + ", ".join(names) + "." if lane else "- Done: " + ", ".join(names) + ".")
     before = [x for x in entries if x["state"] == "done" and lane and x.get("lane") not in (lane, None)]

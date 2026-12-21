@@ -149,6 +149,26 @@ ITEM_CHECKS = (  # (candidate manifest list, report check list, match keys, find
 )
 
 
+def judged(h: dict) -> int:
+    """The candidate a history round judged (1 when unnamed)."""
+    return h.get("candidate", 1) if isinstance(h.get("candidate", 1), int) else 1
+
+
+def rounds_on(hist: list[dict], n: int) -> int:
+    """This round's number on candidate n: rounds count per candidate (steps.run-readiness.loop)."""
+    return 1 + sum(1 for h in hist if judged(h) == n)
+
+
+def stage_round(m: dict) -> int:
+    """The report's round in its own stage: candidate-n counts the rounds on n; promoted, on the highest
+    candidate scored."""
+    stage = str(m.get("stage") or "")
+    n = int(stage.split("-")[1]) if re.fullmatch(r"candidate-\d+", stage) else max(
+        (c.get("n") for c in m.get("candidates") or [] if isinstance(c, dict) and isinstance(c.get("n"), int)),
+        default=1)
+    return rounds_on([h for h in m.get("history") or [] if isinstance(h, dict)], n)
+
+
 def listed(m: dict, key: str) -> list:
     """The candidate manifest list at a dotted key ("ids.states")."""
     for part in key.split("."):
@@ -528,8 +548,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     lerrs, rnd, hist = pm.check_ledger(m)
     errs += lerrs
     # rounds count per candidate: each stage's loop has its own cap (steps.run-readiness.loop)
-    judged = lambda h: h.get("candidate", 1) if isinstance(h.get("candidate", 1), int) else 1   # noqa: E731
-    on_latest = 1 + sum(1 for h in hist if judged(h) == latest)
+    on_latest = rounds_on(hist, latest)
     cap = pm.loop_cap(SKILL)
     eerrs, choice = pm.check_escalation(m, rnd=on_latest, hist=hist, cap=cap,
                                         looping=need[0] == "revise", answered=answered,   # a rival starts its own count

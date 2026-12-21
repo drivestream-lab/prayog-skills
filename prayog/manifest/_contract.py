@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 
 __all__ = [
-    'ROOT', 'LOCK', 'contract', 'binding', 'vocab', 'lane_of', 'outcome_target', 'decision_kind', 'source_stages',
+    'ROOT', 'LOCK', 'contract', 'binding', 'vocab', 'lane_of', 'outcome_target', 'outcome_stage', 'decision_kind', 'source_stages',
     'handoff_outcome', 'loop_cap', 'question_cap', 'loop_node', 'escalation_kinds', 'answered_by',
     'dependency_field', 'PLACEHOLDER', 'gates', 'kind_path', 'produces_on_path', 'walk_steps',
     'gate_decider', '_layout_keys', 'item_scoped', 'pr_step', 'rule', 'rule_exists', 'gate_script',
@@ -42,9 +42,19 @@ def lane_of(skill: str) -> str | None:
 
 def outcome_target(skill: str, outcome: str, stage: str | None = None) -> str | None:
     """Where the skill's outcome leads: at a stage the skill runs in (steps.<skill>.stages), that stage's own
-    target, else the skill's (steps.<skill>.outcomes)."""
-    staged = ((contract()["nodes"].get(skill) or {}).get("stages") or {}).get(stage) or {}
+    target, else the skill's (steps.<skill>.outcomes); with no stage named, the one stage that declares the
+    outcome (outcome_stage)."""
+    stages = (contract()["nodes"].get(skill) or {}).get("stages") or {}
+    staged = stages.get(stage if stage is not None else outcome_stage(skill, outcome)) or {}
     return staged.get(outcome) or ((contract()["skills"].get(skill) or {}).get("outcomes") or {}).get(outcome)
+
+
+def outcome_stage(skill: str, outcome: str | None) -> str | None:
+    """The stage whose own outcomes name this one, when exactly one does (a write-prd paper handed on as
+    `promoted` was written at stage promote); None when the outcome is shared or no stage names it."""
+    stages = (contract()["nodes"].get(skill) or {}).get("stages") or {}
+    named = [st for st, outs in stages.items() if outcome in (outs or {})]
+    return named[0] if len(named) == 1 else None
 
 
 def decision_kind(kind: str) -> dict | None:

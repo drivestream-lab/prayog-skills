@@ -833,7 +833,8 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             vals = list(hf.values()) if isinstance(hf, dict) else [hf]
             if not hf or any(v not in arts for v in vals):
                 fail(f"workflow node {name} names handoff_from artifact(s) of the contract", errors)
-            if isinstance(hf, dict) and not set(hf) <= set(n.get("outcomes") or {}):
+            outs = set(n.get("outcomes") or {}) | {o for st in (n.get("stages") or {}).values() for o in st or {}}
+            if isinstance(hf, dict) and not set(hf) <= outs:
                 fail(f"workflow node {name}: handoff_from keys are its outcomes", errors)
     # validators (prayog check): every pm / spec step and the prd / spec gates name one that exists
     for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items():
