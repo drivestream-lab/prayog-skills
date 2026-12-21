@@ -166,7 +166,9 @@ EXPECTED_RECORD_FIELDS = {
 EXPECTED_SKILLS = {
     "write-outline",
     "write-prd",
+    "write-prd-red",
     "run-readiness",
+    "evaluate-prd",
     "resolve-decisions",
     "ground-prd",
     "write-spec",

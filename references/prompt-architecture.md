@@ -60,6 +60,15 @@ A skill prompt makes behaviour concrete, so model habits have no room:
   sub-agent with only the artifacts — never in the conversation that
   authored them. Same-context judging grades the author's memory, not the
   document.
+- **One paper, one stage.** A judge judges one paper at the workflow stage it
+  is in (`workflow.yaml` `stage`), and each stage is its own loop with its own
+  round cap. A judge never compares papers and never writes a rival: a rival
+  is its own author's, attacking in another context
+  ([judge-context.md](judge-context.md)), and a comparison is a step of its
+  own. In the PM lane: `/write-prd` → `/write-prd-red` → `/evaluate-prd` →
+  promote → `/resolve-decisions` → readiness on the promoted PRD → fold → the
+  pull request; a major judgement of the promoted PRD returns it to
+  candidate 1.
 - **Turn discipline** ([question-message.md](question-message.md) § Asking)
   is visible only in the transcript; validators
   cannot check it. Evals score it from the turn trace.

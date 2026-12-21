@@ -6,9 +6,17 @@ skills:
   write-outline:
     job: Write an outline against the outline standard
   write-prd:
-    job: Write the PRD by challenging the brief
+    job: Write PRD candidate 1, promote the chosen candidate, fold the owner's answers, and return the PRD to candidate 1 after a major judgement
+  write-prd-red:
+    job: Attack candidate 1's load-bearing claims in their strongest form and write the rival shape, or the no-rival record
+    craft:
+      - id: strategy-red-team
+        version: phuryn/pm-skills v2.3.0
+        url: https://github.com/phuryn/pm-skills/tree/v2.3.0/pm-execution/skills/strategy-red-team
   run-readiness:
-    job: "Score PRD candidates, grill, red-team rival \u2014 PM quality on meta"
+    job: Judge one PRD paper at its stage, one question per turn — PM quality on meta
+  evaluate-prd:
+    job: Compare the passed PRD candidates on E1-E5 and ask the PM which to promote
   resolve-decisions:
     job: The owner decides, in person, what agents answered for them in a lane's decision packet
   ground-prd:

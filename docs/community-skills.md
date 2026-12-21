@@ -26,7 +26,7 @@ Pins, licenses and review notes are in the registry (§5).
 |-------|------|----------|-----|
 | `test-driven-development` | vendor | [obra/superpowers](https://github.com/obra/superpowers/tree/v7.0.2/skills/test-driven-development) `v7.0.2` | Self-contained red-green-refactor discipline; gate-neutral; fits build-task's test-first loop |
 | `two-axis-review` | wrapper | [mattpocock/skills](https://github.com/mattpocock/skills/tree/v1.3.2/skills/engineering/code-review) `code-review` `v1.3.2` | Standards and Spec reviewed apart. Wrapped: upstream needs its own tracker setup and has no rule against approving; the wrapper makes it findings-only and reads the item's spec and task record |
-| `strategy-red-team` | wrapper | [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/v2.3.0/pm-execution/skills/strategy-red-team) `v2.3.0` | Support for `/run-readiness`'s red-team step (`lanes.pm.support`): steelman, then attack each load-bearing claim; rank by impact × likelihood × cheapness to test. Wrapped: the candidate is the plan, single model, findings only in the reply. |
+| `strategy-red-team` | wrapper | [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/v2.3.0/pm-execution/skills/strategy-red-team) `v2.3.0` | Support for `/write-prd-red`'s attack on candidate 1 (`lanes.pm.support`): steelman, then attack each load-bearing claim; rank by impact × likelihood × cheapness to test. Wrapped: the candidate is the plan, single model, findings only in the reply. |
 
 Considered and not chosen for the PM lane: vshrinath/virtual-product-factory
 `red-team` (no LICENSE file at the pin; declares its own verdict and gate),

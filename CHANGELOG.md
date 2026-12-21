@@ -7,6 +7,48 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — rc.9.2: the PM lane by stage (red team, evaluation, resolve after promote, return)
+
+The PM lane walks `/write-prd` (candidate 1) → `/run-readiness` (candidate-1) → `/write-prd-red` →
+`/run-readiness` (candidate-2) → `/evaluate-prd` → `/write-prd` promote → `/resolve-decisions` →
+`/run-readiness` (promoted) → `/write-prd` fold → the prd pull request. A major judgement of the promoted PRD
+returns it to candidate 1. No backward compatibility: the old flow's text, codes and fields are gone.
+
+- **Graph by stage.** Staged nodes (`skill@stage`, `workflow.yaml` `stage`); each stage's outcomes in
+  `steps.<step>.stages`; the frontier tracks each skill@stage from the walk's papers, counts rounds per stage
+  and names the stage in its Loop and Done lines. `lock_schema` 9.
+- **`/write-prd-red`** (new) attacks candidate 1's load-bearing claims, by id and in their strongest form, with
+  `strategy-red-team`, and writes candidate 2: a rival that differs in shape, or the no-rival record that shows
+  the attacks that failed (`red_team` in candidate 2's manifest; `unanchored-attack`, `same-shape`,
+  `thin-no-rival`, N from `steps.write-prd-red.red-team.no-rival-min-attacks`).
+- **`/evaluate-prd`** (new) compares the passed candidates blind on E1–E5, recommends one and asks the PM the
+  promote question; `docs/readiness/{id}/evaluation.md` records `promote_decision`. It never edits a candidate.
+- **`/run-readiness`** judges one paper at its stage (`candidate-1`, `candidate-2`, `promoted`; `bad-stage`);
+  the decision packet never holds a candidate loop. On the promoted PRD: minor (handover yes) is folded, major
+  (handover no, a changed root or kill assumption) returns it; a new owner decision is asked of the PM in
+  session (`promoted-packet-cycle`); it is judged only once the owner resolved (`judged-before-resolved`).
+- **`/write-prd`** writes candidate 1, promotes from `promote_decision` (`promote-unasked`, outcome `promoted`,
+  no forge), folds every answer into the promoted PRD (outcome `folded`, the forge baton; `answer-unfolded`,
+  `owner-unfolded`, `review-unfolded`, `fold-after-major`) and returns it after a major judgement
+  (`docs/prd/{id}/1.md` with `returned`; `returned-live-left`). The earlier pass's papers stay until the prd
+  pull request and count for nothing (`superseded-candidate`, `superseded-evaluation`). Walk gaps: `kill-drift`,
+  `bad-raised-by`, `refines` (`bad-refines`), `knock_on`; a revise reads the outline and the brief.
+- **`/resolve-decisions`** runs after promote, in one sitting with the review of the promoted PRD, and records
+  the answers without folding (`resolve-before-promote`); `references/decision-packet.md` § When the owner
+  resolves.
+- **Evals**: planted `red` and `evaluate` lanes, a control and a planted defect each.
+
+Removed:
+
+- From readiness: the red-team step, the rival it named, the promote question and the comparison; V6 (rival
+  integrity) — the V rows are V1–V5; `recommend_action` `draft-rival`, `promote` and `owner-decides`.
+- The red-team skip (`red_team_skip`, `red-team: skip`), `unred-teamed-prd`, `large_item`, `rival-max-rounds`
+  and candidates beyond 2 (`n-max: 2`; no `n+1` rival drafted by `/write-prd`).
+- From the promote block: `readiness_recommended` and `answers`; the `red-team` source stage (now
+  `write-prd-red`).
+- The frontier's `forward_papers`, `handed_on`, `pass_hands_back` and the resolve-before-gate case.
+- `/resolve-decisions` applying a review answer's edit to the PRD (the fold applies it).
+
 ### Fixed — the brief the person provides, and an ask given as text
 
 - `references/sources.md` § The brief: the brief is the intake and any file the person points at as part of it,
@@ -66,7 +108,7 @@ and checked for structure and traceability. Domain fit is the judge's and the ow
   route as the only example. `/write-tests` speaks of this repo's boundary, not a service's.
 - PM lane: a fold may define an id it `closes` (N2); an answered `replaces` question lets a refuted kill
   assumption go forward revised (N3); `from_outline` may list merged assumptions (N4); readiness counts rounds
-  per candidate and a rival has its own cap, `loop.rival-max-rounds: 3` (N1).
+  per stage, each with the loop's cap (N1).
 
 ### Added — the ledger's publication and release, catalogue drift, impact amendments (#218, #219)
 

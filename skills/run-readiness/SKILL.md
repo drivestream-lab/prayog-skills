@@ -63,8 +63,8 @@ A stage that is not one of these, names another candidate than the latest, is
 
 ## The promoted PRD
 
-At `promoted` the candidate files are gone; the rows are scored on the live
-PRD, and the report records no folds: the PRD's author folds every answer of
+At `promoted` the candidates stay on disk but are not judged; the rows are
+scored on the live PRD, and the report records no folds: the PRD's author folds every answer of
 this stage, and the owner's, into it.
 
 - **Minor** — handover **yes**: outcome `pass`. An answer the owner changed in
@@ -108,7 +108,7 @@ Follow these steps in order. They are not advice.
 2. **Lint.** Run `python3 prayog-skills/bin/prayog lint prd` on every
    candidate `docs/prd/{id}/{n}.md`. Each finding is evidence for its row
    and makes that candidate's handover **no** (checks rule 9).
-3. **Score blind.** For each candidate alone: R1–R18, V1–V6 and H1 from
+3. **Score blind.** For each candidate alone: R1–R18, V1–V5 and H1 from
    `references/checks.md`, every row `PASS` / `FAIL` / `N/A` with **id +
    quote**. For H1, first judge **each item** the candidate's manifest
    declares — every `adjacent` line, every `exposure`, every `data_flows`
@@ -319,8 +319,8 @@ answer is recorded with `prayog ask` (§ Sequence 4–5). Start that interview i
 **One question per turn overrides any interview skill** that asks a whole
 round at once: the priority above picks the next question.
 
-`blocks: true` holds `/write-prd` revise, draft `n>1`, promote, and
-`/sign-gate` prd until `answer` is filled in `questions.md`. A chat-only
+`blocks: true` holds the next step of the walk (a revise, candidate 2, the
+comparison, promote, the fold) and the prd gate until `answer` is filled in `questions.md`. A chat-only
 answer does not count.
 
 ## Scope

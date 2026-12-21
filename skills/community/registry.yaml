@@ -102,7 +102,7 @@ skills:
         $ARGUMENTS and offers a cross-model mode. The wrapper names the
         candidate as the plan, drops the cross-model mode, and keeps it
         findings-only in the reply (no file, no question, no gate), so
-        run-readiness keeps the gate, the ids and the question format.
+        /write-prd-red keeps the record, the ids and the question format.
         Chosen over vshrinath/virtual-product-factory red-team (no LICENSE
         file at the pin, and it declares its own verdict and gate) and
         mattpocock/skills grilling (asks a whole round of questions at once,

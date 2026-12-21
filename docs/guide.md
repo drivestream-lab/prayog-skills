@@ -42,7 +42,7 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 
 | Lane | Personas | Skills | Judge |
 |---|---|---|---|
-| pm | product-manager | write-outline, write-prd, run-readiness, resolve-decisions | run-readiness |
+| pm | product-manager | write-outline, write-prd, write-prd-red, run-readiness, evaluate-prd, resolve-decisions | run-readiness |
 | spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
 | build | software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead | build-task, review-change | review-change |
 | integrate | tech-lead, software-engineer, quality-engineer | close-wave | — |
@@ -59,14 +59,16 @@ its independent check.
 |---|---|---|---|
 | Triage | product-manager | `/triage-item` | `kind/initiative`, the item id from the kind's format (INIT-SHOP-012) and the board marker `<!-- prayog-board: {id} -->` on the intake issue |
 | Outline | product-manager | `/write-outline` | `docs/outline/{id}.md`: challenge C1–C12 in three rounds — problem truth and size (evidence, today's workaround, why now, the candidate shapes with the repos each touches, listed but not chosen, then the budget priced from them, then scope and phases: in, out, later, and a standalone first phase when the job does not fit the budget), the shape choice within the budget (job and shapes, actors, adjacent PRDs), states and outcome (domain states, lifecycle, kill rule, success and guardrail). Only what the brief leaves open is asked; every assumed fact a recommendation rests on is carried |
-| PRD candidate | product-manager | `/write-prd` | `docs/prd/{id}/{n}.md` (`n`=1..4): carries the outline, adds numbered journeys, domain states (`STA`) and the words of every message (`MSG`). Asks nothing: what nobody settled becomes an `OPQ` readiness asks |
-| Readiness | product-manager | `/run-readiness` | score R1–R18, V1–V5, H1; one-question interview with **scope hammering** — the outline's scope holds (frozen once, in the outline), discovered surface is put to the PM as cut / later / bring-in, and at the contract's cap (`loop.max-questions` per round, `loop.max-rounds`) the escalation recommends cutting to what is ready; after handover yes on one `n`, **red-team** a rival shape (required, within a smaller budget, for a large item). Catalogue seams only — not as-built |
-| Answer questions | product-manager | chat, one question per turn | readiness records each answer with `prayog ask` (options, example, rec + why) |
-| Resolve decisions | product-manager, in person | `/resolve-decisions` | when agents ran the rounds for the PM, every owner decision they (or an answer policy) answered waits in **one decision packet** `docs/readiness/{id}/decisions.md` (readiness writes it: roots first, at most `decision_packet.cap` owner decisions before it recommends a smaller phase). The PM confirms, changes or **sends back** each entry, one per turn; defaults may be accepted together, owner decisions never. Readiness routes the answers: a changed answer is folded (`/write-prd` revise, `source_stage: owner`), a changed root goes back to the outline. The prd gate refuses until the packet is resolved and every answer in it is the PM's |
-| Fold answers | product-manager | `/write-prd` | **revise** latest `n` from those answers |
-| Red-team rival | product-manager | `/write-prd` | `n+1` from the named rival shape (or answer readiness's red-team skip question) |
-| Promote | product-manager | `/run-readiness` asks, `/write-prd` executes | readiness asks the promote question (recommendation, pros/cons, your why); `/write-prd` promote writes live `docs/prd/{id}.md` from that answer |
-| Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` plus the promote drops (harness/pin stay unstaged) |
+| PRD candidate 1 | product-manager | `/write-prd` | `docs/prd/{id}/1.md`: carries the outline, adds numbered journeys, domain states (`STA`) and the words of every message (`MSG`). Asks nothing: what nobody settled becomes an `OPQ` readiness asks |
+| Readiness on candidate 1 | product-manager | `/run-readiness` **in a fresh chat** | judges candidate 1 alone at stage `candidate-1`: R1–R18, V1–V5, H1; a one-question interview with **scope hammering** — the outline's scope holds, discovered surface is put to the PM as cut / later / bring-in, and at the contract's cap (`loop.max-questions` per round, `loop.max-rounds` per stage) the escalation recommends cutting to what is ready. Findings go back to `/write-prd` (revise); handover yes passes it on. Catalogue seams only — not as-built |
+| Answer questions | product-manager | chat, one question per turn | readiness records each answer with `prayog ask` (options, example, rec + why); answers given for the PM wait in the decision packet `docs/readiness/{id}/decisions.md`, which never holds a loop |
+| Red team | product-manager | `/write-prd-red` | attacks each of candidate 1's load-bearing claims (by id, in its strongest form) with `strategy-red-team`, and writes `docs/prd/{id}/2.md`: the strongest rival shape for the same job, judged by readiness at `candidate-2` in its own loop — or the no-rival record that shows the attacks that failed |
+| Evaluate | product-manager | `/evaluate-prd` **in a fresh chat** | compares the passed candidates on E1–E5, recommends one and asks the PM which to promote; `docs/readiness/{id}/evaluation.md` records `promote_decision` |
+| Promote | product-manager | `/write-prd` | copies the chosen candidate to the live `docs/prd/{id}.md` from `promote_decision` (outcome `promoted`); the candidates and readiness papers stay until the prd pull request |
+| Resolve decisions | product-manager, in person | `/resolve-decisions` | after promote, in one sitting: every open question, assumption and packet entry on the promoted PRD is answered or overridden, and the PM reviews the promoted PRD (gap closure). It records the answers and folds none. Defaults may be accepted together, owner decisions never |
+| Readiness on the promoted PRD | product-manager | `/run-readiness` **in a fresh chat** | judges the live PRD at stage `promoted`, once the packet is resolved; a new owner decision is asked of the PM in that session. **Minor** (handover yes): the answers are folded. **Major** (handover no, or a changed root or kill assumption): the PRD returns to candidate 1 (`docs/prd/{id}/1.md`, `returned`) and the walk starts again; the earlier pass's papers stay until the prd pull request and count for nothing |
+| Fold | product-manager | `/write-prd` | folds every answer of the judgement, the packet and the review into the live PRD (outcome `folded`, with the forge baton for the pull request) |
+| Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-pr` | **ready** PR into the integration branch |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
 | Map impact (many repos) | tech-lead | `/map-impact` | `docs/impact/{id}.md` at meta: every catalog repo in / maybe / out, with the code that shows it |
@@ -130,9 +132,9 @@ on meta.
 
 | Paper | Path | Keep? | Gone at |
 |---|---|---|---|
-| Outline | `docs/outline/{id}.md` | no | promote (with the candidates) |
-| PRD candidates | `docs/prd/{id}/{n}.md` | no | promote |
-| Readiness + questions | `docs/readiness/{id}/` | no | `/sign-gate` **prd** |
+| Outline | `docs/outline/{id}.md` | no | `/sign-gate` **prd** |
+| PRD candidates, the red team's record | `docs/prd/{id}/{n}.md` | no | `/sign-gate` **prd** |
+| Readiness, questions, decision packet, evaluation | `docs/readiness/{id}/` | no | `/sign-gate` **prd** |
 | Grounding (per service) | `docs/grounding/{id}/` | no | `/sign-gate` **spec** |
 | Live PRD | `docs/prd/{id}.md` | until close | `/sign-gate` **closure** on meta |
 | Spec + manifest, task records, closeouts | `docs/spec/{id}/` | no | `/sign-gate` **integrate** |
@@ -159,7 +161,7 @@ Same style for every pull request (prd, spec, task, closeout, integrate):
 
 | Gate | Baton from | `body-from` | Label |
 |---|---|---|---|
-| prd | `/write-prd` promote | `docs/prd/{id}.md` | `prd/revised` |
+| prd | `/write-prd` fold | `docs/prd/{id}.md` | `prd/revised` |
 | spec | `/review-spec` | `docs/spec/{id}/spec.md` | `spec/revised` |
 | wave | `/close-wave` | `docs/spec/{id}/spec.md` | `wave/revised` |
 

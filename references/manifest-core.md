@@ -45,7 +45,7 @@ with `ask: always` are made **only by their owner**: through a question the
 owner answered (`q`), or — for `promote` — by the owner naming the candidate.
 A skill in another lane, or the lane's own drafting step, that decides such a
 kind has decided for the owner (`unasked-owner-decision`). A draft may record
-it as pending (e.g. a rival's `source_stage: red-team`) only until the judge
+it as pending (e.g. candidate 2's `source_stage: write-prd-red`) only until the judge
 puts it to the owner. Kinds with `ask: on-fail` may be proposed by the lane
 and are put to the owner when the judge finds them wrong.
 
