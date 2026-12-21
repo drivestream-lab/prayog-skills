@@ -638,6 +638,24 @@ def prove_lint_rows(checks: str, errors: list[str]) -> None:
              errors)
 
 
+def prove_resolve_decisions(text: str, errors: list[str]) -> None:
+    """The PM lane's owner resolves after promote, in one sitting with the review, and never folds."""
+    flat = " ".join(text.split())
+    for code in ("### The PM lane: after promote", "**never folds**", "resolve-before-promote",
+                 "judged-before-resolved", "owner-unfolded", "§ Review the promoted paper"):
+        if code not in flat:
+            fail(f"resolve-decisions: must carry {code!r}", errors)
+    for gone in ("Apply each answered edit to the paper", "A review that edits the promoted paper"):
+        if gone in flat:
+            fail(f"resolve-decisions: must not carry {gone!r} — it records the answers, the fold applies them",
+                 errors)
+    packet = " ".join((ROOT / "references" / "decision-packet.md").read_text(encoding="utf-8").split())
+    for code in ("## When the owner resolves", "resolve-before-promote", "judged-before-resolved",
+                 "owner-unfolded", "after promote"):
+        if code not in packet:
+            fail(f"decision-packet.md: must carry {code!r} (when the owner resolves is defined there)", errors)
+
+
 def prove_run_readiness(text: str, errors: list[str]) -> None:
     # PM-lane depth (v2 prd-quality + validate-requirements ported as checks module)
     if "references/checks.md" not in text:
@@ -931,6 +949,8 @@ def main() -> int:
         prove_write_outline(texts["write-outline"], errors)
     if "write-prd" in texts:
         prove_write_prd(texts["write-prd"], errors)
+    if "resolve-decisions" in texts:
+        prove_resolve_decisions(texts["resolve-decisions"], errors)
     if "review-spec" in texts:
         prove_review_spec(texts["review-spec"], errors)
     prove_loop_references(errors)

@@ -14,7 +14,8 @@ Entries (each one question in the decision packet, `from: review <check> <ref>`)
                      chosen PRD does not hold as its own — moot here, or still true for another reason
   guardrail-fit      (judgement, always when the PRD has a guardrail) does the guardrail measure the harm
                      this shape can cause
-  later-lane         a refusal of the PRD at its gate (prd_lint --gate prd) the lanes after it rely on
+  later-lane         a refusal of the PRD at its gate (prd_lint --gate prd) the lanes after it rely on —
+                     never owner-unfolded: the owner's own answers, which the fold applies
 Comments (the review summary, never asked): each assumption carried to a later lane — that lane checks it.
 
 Review records (`review_problems`, run on the decision packet by questions_lint):
@@ -95,6 +96,9 @@ def moot_reason(a: dict, m: dict, repo: Path, iid: str, promote: dict) -> str:
     return ""
 
 
+FOLDS_OWNER = "owner-unfolded"
+
+
 def sweep(prd: Path) -> dict:
     """{entries: [{check, ref, kind, what}], comments: [str]} for the promoted PRD."""
     repo, iid = repo_of(prd), prd.stem
@@ -130,6 +134,8 @@ def sweep(prd: Path) -> dict:
                         "what": "does the guardrail measure the harm this shape can cause (judgement)"})
     from prayog.rules.papers import prd as prd_lint
     for e in prd_lint.lint(prd, "prd"):
+        if e.startswith(FOLDS_OWNER):   # the owner's own answers, waiting for the fold: never a gap to ask
+            continue
         entries.append({"check": "later-lane", "ref": e.split(":", 1)[0], "kind": "scope", "what": e})
 
     comments = [f"{a.get('id')} is carried to {(a.get('confirm_by') or {}).get('stage')}: "

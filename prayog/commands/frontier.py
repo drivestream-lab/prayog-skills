@@ -321,6 +321,9 @@ class Frontier:
             if br:
                 return "elsewhere", f"in progress on {br} — git switch {br}"
             return "runnable", ""
+        why = self.stale_why(node, path)
+        if why:  # an earlier pass's paper (a return): the step runs again in this pass
+            return "runnable", why
         qs = self.open_questions(node, repo)
         if qs:
             return "blocked", "waiting on " + ", ".join(f"{q['q']} ({q['kind']})" for q in qs)
@@ -332,6 +335,12 @@ class Frontier:
         if pm.uncommitted(path):  # written and passing: the step is finished; the only act left is the commit
             return "uncommitted", "written, check passed — commit the papers (/commit-workspace)"
         return "done", ""
+
+    def stale_why(self, node: str, path: Path | None) -> str:
+        """Why the node's paper is of an earlier pass (its validator's stale hook), '' when it stands."""
+        v = (self.c["nodes"].get(node) or {}).get("validator")
+        rule = pm.rule(v) if v and path else None
+        return rule.stale(path) if hasattr(rule, "stale") else ""
 
     # -------------------------------------------------------------- the walk
     def run(self) -> dict:
@@ -410,13 +419,17 @@ class Frontier:
             mine = [e for e in self.entries if (e.get("gate") if item[0] == "gate" else e.get("step") or
                                                 e.get("name")) == item[1] and e.get("stage") == item[2]]
             return bool(mine) and all(e["state"] in ("done", "uncommitted", "skipped") for e in mine)
+        def label(item: tuple) -> str:  # a step sent back runs as its entry says (a major judgement: /write-prd)
+            mine = [e for e in self.entries if e.get("step") == item[1] and e.get("stage") == item[2]
+                    and e.get("command")] if item[0] == "step" else []
+            return mine[0]["command"] if mine else item[3]
         out = {}
         for lane, items in plan.items():
             gates = [x for x in items if x[0] == "gate"]
             if gates and all(done(g) for g in gates):
                 continue
             first = next((i for i, x in enumerate(items) if not done(x)), len(items))
-            out[lane] = list(dict.fromkeys(x[3] for x in items[first:]))
+            out[lane] = list(dict.fromkeys(label(x) for x in items[first:]))
         return out
 
     def loops(self) -> list[dict]:
@@ -440,6 +453,8 @@ class Frontier:
             if not path or not path.is_file():
                 continue
             doc = pm.artifact_doc(path)
+            if self.stale_why(node, path):  # an earlier pass's judgement: the loop is the stage this pass is in
+                doc = {"stage": e.get("stage"), "history": doc.get("history")}
             art = pm.node_packet(node)
             files = pm.artifact_files(art, self.iid, repo) if art else []
             status = ""

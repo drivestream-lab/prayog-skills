@@ -3,12 +3,13 @@ name: resolve-decisions
 description: >-
   The owner closes what stands between the lane's paper and its gate, in
   person: the decision packet a lane's judge wrote (owner decisions agents
-  answered for the owner), and the review of the promoted paper — every gap
-  the chosen shape leaves open and everything the lanes after the gate will
-  need, put one at a time with a recommendation, pros and cons. The owner
-  accepts, picks another option, answers in their own words (on a role's
-  behalf if they consulted it), or sends an entry back; the skill applies
-  each answer's edit to the paper. Use when the next steps names it.
+  answered for the owner), and in the PM lane, after promote, every open
+  question, assumption and packet entry on the promoted PRD and the review of
+  it — every gap the chosen shape leaves open and everything the lanes after
+  the gate will need, put one at a time with a recommendation, pros and cons.
+  The owner accepts, picks another option, answers in their own words (on a
+  role's behalf if they consulted it), or sends an entry back; the skill
+  records each answer and folds none. Use when the next steps names it.
 disable-model-invocation: true
 ---
 
@@ -29,10 +30,26 @@ other half: **its user is the owner**, a person deciding in person. Every
 answer recorded here is the owner's (`answered-by: owner`); the gate refuses
 until the packet is resolved and every answer in it is the owner's.
 
-This skill decides nothing for the owner and edits no other paper. The judge
-runs again afterwards and routes the answers: confirmed answers stand,
-changed ones are folded by the lane's author, a changed root
+This skill decides nothing for the owner and **never folds**: it records the
+answers, and the lane's judge routes them — confirmed answers stand, changed
+ones are folded by the lane's author, a changed root
 (`decision_packet.roots`) goes back to the outline.
+
+### The PM lane: after promote
+
+When the owner resolves, and what happens to the answers, is
+`prayog-skills/references/decision-packet.md` § When the owner resolves: in the
+PM lane, after promote (`resolve-before-promote`) and before the promoted PRD
+is judged (`judged-before-resolved`). This skill's part, in one sitting:
+
+- **Everything open on the promoted PRD** is answered or overridden: every
+  open entry of the packet — the answers given for the owner and the
+  assumptions waiting on an outside party (closed `open`, `brought-by`) — and
+  every open question still on the promoted PRD, which the review's sweep
+  finds (`later-lane`: `open-question-at-gate`).
+- **The review** of the promoted PRD (§ Review the promoted paper).
+- **No fold.** The answers wait in the packet and the review record; the
+  fold of the promoted PRD applies them (`owner-unfolded`).
 
 One skill for every lane that adopts a packet: the lane's gate names its
 `packet` artifact; the steps below read whatever that artifact holds.
@@ -44,9 +61,10 @@ Follow `prayog-skills/references/next-step.md` § Start.
 ## Review the promoted paper (gap closure)
 
 When the lane's gate names a `review` (contract `gates.<gate>.review`, its
-sweep script), the owner reviews the promoted paper before the gate, every
-time — an empty review is confirmed in one line, never skipped. Its job: the
-lanes after the gate find nothing the owner could have closed now.
+sweep script — the PM lane's prd gate), the owner reviews the promoted paper
+after promote and before it is judged, every time — an empty review is
+confirmed in one line, never skipped. Its job: the lanes after the gate find
+nothing the owner could have closed now.
 
 1. **Sweep.** `python3 prayog-skills/bin/prayog lint <the gate's review> <the
    promoted paper>` lists the entries (`review <check> <ref>`) and the notes.
@@ -75,20 +93,18 @@ lanes after the gate find nothing the owner could have closed now.
    the entry waits here until the owner has it. Ask for the answer, never offer
    "check it later" as an option: an owner without the answer yet leaves the
    entry open and the gate waits.
-4. **Apply each answered edit to the paper**, then run its check
-   (`prayog check <the paper's step> {id}`) and fix only what your own edit left
-   incomplete (an assumption's dependent requirements, its callout). **A root
-   is never edited here**: record the answer and say the item goes back into
-   the cycle.
-5. **Record the review in the paper** (manifest `review`): `{cycle, status:
-   resolved, entries: [{q, from, answer, declared_by}], comments}` — the
-   comments are the sweep's notes and what your final reading of the edited
-   paper noticed that nobody was asked. It outlives the packet the gate
-   drops. Anything the lanes after the gate would refuse is not a comment: ask
-   it as one more entry.
+4. **Record each answer, never its edit.** The chosen option's edit is the
+   fold's to apply once the promoted PRD is judged minor. A root answered
+   differently: record it and say the item goes back into the cycle.
+5. **Record the review in the paper** (manifest `review`, the one field this
+   skill writes there): `{cycle, status: resolved, entries: [{q, from, answer,
+   declared_by}], comments}` — the comments are the sweep's notes and what your
+   reading of the paper noticed that nobody was asked. It outlives the packet
+   the gate drops. Anything the lanes after the gate would refuse is not a
+   comment: ask it as one more entry.
 6. **Validate**: `prayog check resolve-decisions {id}` (`unreviewed-gap`,
-   `bad-review-entry`, `review-unrecorded`) and the gate's check
-   (`review-unresolved`). Commit the packet and the paper. Stop (§ End of run).
+   `bad-review-entry`, `review-unrecorded`, `resolve-before-promote`). Commit
+   the packet and the paper. Stop (§ End of run).
 
 ## Inputs
 
@@ -102,10 +118,11 @@ lanes after the gate find nothing the owner could have closed now.
 Follow these steps in order. They are not advice.
 
 1. **Read** `prayog-skills/references/question-message.md` — every entry is
-   put to the owner in its full body — and the packet. When the gate's check
-   says `review-unresolved`, review the promoted paper (§ Review the promoted
-   paper). Refuse `nothing-to-resolve` when the packet's `status` is not
-   `awaiting-owner` and no review is owed.
+   put to the owner in its full body — and the packet. In the PM lane, refuse
+   `resolve-before-promote` while the promoted PRD does not exist, enter what
+   is still open on it (§ The PM lane: after promote) and review it (§ Review
+   the promoted paper). Refuse `nothing-to-resolve` when the packet's `status`
+   is not `awaiting-owner` and no review is owed.
 2. **Check what moved.** Compare `checked-at` with the newest commit of each
    repo an entry's `rests-on` cites as `observed` (`git log -1 --format=%cI`).
    A repo that moved since: re-check those facts first and say in the entry's
@@ -174,7 +191,7 @@ stamp once); this skill's answers carry `answered-by: owner`. For reference:
 | actor | from `prayog stamp` (the session's identity, never typed): the owner's login |
 | actor-type | from `prayog stamp`: human |
 | on-behalf-of | from `prayog stamp`, an agent's stamp only — not this skill's: the owner answers in person |
-| contributors | everyone else who wrote part of this paper, as logins; none of them signs it. A review that edits the promoted paper adds this skill's actor to that paper's `contributors` |
+| contributors | everyone else who wrote part of this paper, as logins; none of them signs it. Recording the review in the promoted paper adds this skill's actor to that paper's `contributors` |
 | model | n/a — the owner is a person |
 
 ## NON-NEGOTIABLE
@@ -184,10 +201,11 @@ stamp once); this skill's answers carry `answered-by: owner`. For reference:
    record (`question-message.md` § Who answers).
 2. One entry per turn, the full body every time, the provisional answer
    shown. Never decide for the owner, never write an answer before they give it.
-3. Write the packet through `prayog ask`. In a decision packet never edit the
-   lane's papers (a candidate, the outline, a solution, a contract, a question
-   log) — the judge and the author fold the answers. In a review, edit the promoted paper only as the answered
-   options' edits say, and never a root.
+3. Write the packet through `prayog ask`. Never fold: never edit what the
+   lane's papers decide (a candidate, the promoted PRD, the outline, a
+   solution, a contract, a question log) — the judge routes the answers and
+   the author folds them. The review record (manifest `review`) is the one
+   field written in the promoted paper.
 4. An `ask: always` entry is answered on its own; only defaults are accepted
    together.
 5. Same skill for a person and an agent — an agent may read the packet aloud

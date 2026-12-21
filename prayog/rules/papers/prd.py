@@ -128,6 +128,8 @@ Findings:
                              promote_decision behind the promote
   fold-after-major           (live) folded while readiness's judgement of the promoted PRD is major
                              (findings): the PRD returns as candidate 1, it is not folded
+  owner-unfolded             (live) folded without a decision {source_stage: owner, q} for an answer the owner
+                             changed in the decision packet (not a root: a changed root is major)
   returned-live-left         a returned candidate 1 while docs/prd/{id}.md still exists: the return moves it
   superseded-candidate       a candidate 2 that does not carry candidate 1's returned: written for an earlier
                              pass, drafted again
@@ -805,9 +807,13 @@ def superseded(path: Path) -> bool:
     return returned(m) != walk_pass(cand_dir)
 
 
-def stale(path: Path) -> bool:
-    """For the walk (prayog check reached_nodes): a paper of an earlier pass counts for nothing."""
-    return superseded(path)
+RETURNED = "returned: the promoted PRD was judged major — candidate 1 again"
+
+
+def stale(path: Path) -> str:
+    """For the walk (prayog check reached_nodes, the frontier's why): why a paper of an earlier pass counts for
+    nothing — '' when it is this pass's."""
+    return f"{RETURNED}; {path.name} is of the pass before, written again in this one" if superseded(path) else ""
 
 
 def major(report: Path) -> bool:
@@ -843,10 +849,27 @@ def check_promote(path: Path, own: str, promote, outcome: str | None) -> list[st
     if outcome == "folded" and major(report):
         errs.append("fold-after-major: readiness judged the promoted PRD major (findings): it returns as candidate 1 "
                     f"(docs/prd/{own}/1.md, returned), it is not folded")
+    if outcome == "folded":
+        errs += owner_unfolded(path, rdir / "decisions.md")
     if not report.is_file():
         return errs
     rm, _ = pm.manifest(report.read_text(encoding="utf-8"))
     return errs + folds_applied(path, rm or {})
+
+
+def owner_unfolded(path: Path, packet: Path) -> list[str]:
+    """The fold folds every answer the owner changed in the packet (another option, their own words): a decision
+    {source_stage: owner, q: <the packet's id>} in the live PRD. A changed root never reaches the fold (major)."""
+    if not packet.is_file():
+        return []
+    m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
+    have = {str(d.get("q")) for d in m.get("decisions") or [] if isinstance(d, dict) and d.get("source_stage") == "owner"}
+    roots = set(pm.contract()["decision_packet"]["roots"])
+    owed = [b["id"] for b in pm.question_blocks(packet.read_text(encoding="utf-8"))
+            if not pm.REVIEW_FROM.match(str(b["fields"].get("from", ""))) and pm.packet_changed(b)
+            and b["fields"].get("kind") not in roots and b["id"] not in have]
+    return [f"owner-unfolded: the owner changed {q} in the decision packet; the fold records it as a decision "
+            f"{{source_stage: owner, q: {q}}} that applies the answer" for q in owed]
 
 
 def replaced_kills(path: Path, m: dict) -> set[str]:

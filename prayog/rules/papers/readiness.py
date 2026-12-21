@@ -92,6 +92,11 @@ Findings:
                         another option than the answer, no change, a target the
                         candidate does not define (nor declares new), a new id that
                         exists, or an open question it closes that is not open
+  judged-before-resolved
+                        stage promoted while the decision packet is not resolved, an owner
+                        decision answered for the owner has no owner's answer, or the owner has
+                        not reviewed the promoted PRD (/resolve-decisions runs after promote and
+                        before this judgement)
   owner-decisions-unpacked
                         an owner decision answered for the owner (acting or policy)
                         that is not in the decision packet when readiness hands a
@@ -101,7 +106,9 @@ Findings:
                         closed open) that is not in it, whatever the outcome
 
 The next step also reads the packet: an owner answer that changed a provisional
-one is folded first (revise; reshape when it is a root, decision_packet.roots).
+one is folded first (revise; reshape when it is a root, decision_packet.roots) —
+on the promoted PRD a changed answer that is not a root is minor (handover:
+/write-prd fold folds it).
 A handover-yes candidate hands over (`handover`); where it goes next is the
 workflow's (the stage the judge ran in: steps.run-readiness.stages).
 Exit 0 when clean, 1 otherwise. Stdlib only.
@@ -247,6 +254,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     if post_promote and not live.is_file():
         return errs + [f"bad-stage: stage promoted, but the live PRD docs/prd/{own}.md does not exist — a PRD "
                        f"returned as candidate 1 is judged at candidate-1"]
+    if post_promote:
+        errs += unresolved_before_judged(path, own)
     cands = m.get("candidates")
     if not isinstance(cands, list) or not cands:
         return errs + ["bad-manifest: candidates must be a non-empty list"]
@@ -543,7 +552,10 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         need = ("handover", None)                   # what runs next is the workflow's, at this stage
     if need[0] in ("revise", "handover") and to_fold:  # the owner changed an answer: fold it first
         roots = set(pm.contract()["decision_packet"]["roots"])
-        need = ("reshape", None) if any(b["fields"].get("kind") in roots for b in to_fold) else ("revise", latest)
+        if any(b["fields"].get("kind") in roots for b in to_fold):
+            need = ("reshape", None)
+        elif not post_promote:          # on the promoted PRD a changed answer is minor: /write-prd fold folds it
+            need = ("revise", latest)
 
     rec = m.get("recommend") if isinstance(m.get("recommend"), dict) else {}
     action, rn = rec.get("action"), rec.get("n")
@@ -645,11 +657,25 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     return list(dict.fromkeys(errs))
 
 
-def stale(path: Path) -> bool:
-    """For the walk (prayog check reached_nodes): a judgement of the promoted PRD once the PRD returned as
-    candidate 1 (no live PRD) counts for nothing."""
+def unresolved_before_judged(path: Path, own: str) -> list[str]:
+    """The promoted PRD is judged after its owner resolved the packet and reviewed it (/resolve-decisions after
+    promote): the packet's gate refuses nothing on the owner's answers or the review now."""
+    from prayog.rules.gates import prd as prd_gate
+    repo = pm.docs_root(path)
+    gate = next((g for g, a in pm.packet_artifacts().items() if a == pm.node_packet(SKILL)), None)
+    if not gate:
+        return []
+    live = repo / "docs" / "prd" / f"{own}.md"
+    return [f"judged-before-resolved: {e} — the promoted PRD is judged once the owner has resolved"
+            for e in pm.owner_unresolved(own, repo, gate) + prd_gate.review_unresolved(live, own, gate)]
+
+
+def stale(path: Path) -> str:
+    """For the walk (prayog check reached_nodes, the frontier's why): a judgement of the promoted PRD once the PRD
+    returned as candidate 1 (no live PRD) counts for nothing — '' when it stands."""
     m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {} if path.is_file() else {}
-    return m.get("stage") == "promoted" and not (path.resolve().parents[2] / "prd" / f"{path.parent.name}.md").is_file()
+    gone = m.get("stage") == "promoted" and not (path.resolve().parents[2] / "prd" / f"{path.parent.name}.md").is_file()
+    return f"{prd_lint.RETURNED}; candidate 1 is judged at candidate-1" if gone else ""
 
 
 def after_pass(path: Path) -> list[str]:

@@ -39,14 +39,14 @@ When does waiting become failure?
 """
 
 
-def ask(log: Path, meta: str, *flags: str) -> subprocess.CompletedProcess:
+def ask(log: Path, meta: str, *flags: str, body: str = BODY) -> subprocess.CompletedProcess:
     """A person's session (git user.name owner-a, gh unreachable): no agent runtime, no model."""
     env = {k: v for k, v in os.environ.items() if k not in ("AI_AGENT", "CLAUDECODE", "CURSOR_AGENT",
                                                              "GH_TOKEN", "GITHUB_TOKEN")}
     env.update(GH_CONFIG_DIR=str(log.parents[3] / ".no-gh"), GIT_CONFIG_COUNT="1",
                GIT_CONFIG_KEY_0="user.name", GIT_CONFIG_VALUE_0="owner-a")
     return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ask", "record", str(log), *flags],
-                          input=BODY + f"\n<!-- meta\nraiser: product-manager\nblocks: false\nround: 1\n"
+                          input=body + f"\n<!-- meta\nraiser: product-manager\nblocks: false\nround: 1\n"
                                        f"applies-to: 1\n{meta}-->\n", capture_output=True, text=True, env=env)
 
 
@@ -60,10 +60,24 @@ def item_repo(d: str) -> Path:
     return base
 
 
-class PacketRecordTest(unittest.TestCase):
-    """The judge records each entry open; the owner's answer fills it in place and keeps where it came from."""
+def promoted_repo(d: str) -> Path:
+    """After promote (the pm lane's owner resolves then): the walk's post-promote papers, the owner's review of
+    the promoted PRD already in the packet (Q1); the next entry is Q2."""
+    base = Path(d) / "base"
+    shutil.copytree(ROOT / "tests" / "fixtures" / "walk" / "post-promote", base)
+    for args in (("init", "-q", "-b", "develop"), ("switch", "-q", "-c", f"initiative/{ID}")):
+        subprocess.run(["git", "-C", str(base), *args], check=True, capture_output=True)
+    return base
 
-    def test_the_packet_is_written_then_resolved_by_its_owner(self) -> None:
+
+SECOND = BODY.replace("## Q1 — Waiting bound · round 1, 1 of 1", "## Q2 — Waiting bound · round 1, 2 of 2")
+
+
+class PacketRecordTest(unittest.TestCase):
+    """The judge records each entry open; the owner's answer fills it in place and keeps where it came from — in
+    the pm lane after promote, never before."""
+
+    def test_the_owner_answering_before_promote_is_refused(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             log = item_repo(d) / RD / "decisions.md"
             r = ask(log, "from: question-log Q1\nprovisional: B — 10 seconds then failure\n", "--open")
@@ -72,19 +86,30 @@ class PacketRecordTest(unittest.TestCase):
             self.assertEqual((head["status"], head["cycle"]), ("awaiting-owner", "1"))
             self.assertIn("checked-at", head)
             r = ask(log, "answer: A — no bound: the spec sets it\nanswered-by: owner\n")
+            self.assertNotEqual(r.returncode, 0, r.stdout)
+            self.assertIn("resolve-before-promote", r.stdout)
+
+    def test_the_packet_is_written_then_resolved_by_its_owner(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = promoted_repo(d) / RD / "decisions.md"
+            r = ask(log, "from: question-log Q1\nprovisional: B — 10 seconds then failure\n", "--open", body=SECOND)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertEqual(pm.packet_header(log.read_text(encoding="utf-8"))["status"], "awaiting-owner")
+            r = ask(log, "answer: A — no bound: the spec sets it\nanswered-by: owner\n", body=SECOND)
             self.assertEqual(r.returncode, 0, r.stdout)
             text = log.read_text(encoding="utf-8")
-            self.assertEqual(text.count("## Q"), 1)
+            self.assertEqual(text.count("## Q"), 2)
             self.assertIn("- from: question-log Q1", text)  # kept from the open entry
             self.assertIn("- provisional: B — 10 seconds then failure", text)
             self.assertEqual(pm.packet_header(text)["status"], "resolved")
-            self.assertTrue(pm.packet_changed(pm.question_blocks(text)[0]))  # A is not the provisional B
+            self.assertTrue(pm.packet_changed(pm.question_blocks(text)[1]))  # A is not the provisional B
 
     def test_a_send_back_is_the_owners_note_and_no_answer(self) -> None:
         with tempfile.TemporaryDirectory() as d:
-            log = item_repo(d) / RD / "decisions.md"
-            ask(log, "from: question-log Q1\nprovisional: B — 10 seconds then failure\n", "--open")
-            r = ask(log, "send-back: the bound depends on the slowest store; check it first\nanswered-by: owner\n")
+            log = promoted_repo(d) / RD / "decisions.md"
+            ask(log, "from: question-log Q1\nprovisional: B — 10 seconds then failure\n", "--open", body=SECOND)
+            r = ask(log, "send-back: the bound depends on the slowest store; check it first\nanswered-by: owner\n",
+                    body=SECOND)
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertEqual(pm.packet_header(log.read_text(encoding="utf-8"))["status"], "sent-back")
 

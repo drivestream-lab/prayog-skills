@@ -66,6 +66,11 @@ A decision packet (a gate's `packet` artifact, contract decision_packet) also:
                        not open with a scope-change question recommending a smaller phase
   send-back-limit      a send-back past decision_packet.send_backs (the way out is the
                        loop's escalation)
+  resolve-before-promote
+                       a gate whose review is of the promoted paper (gates.<gate>.review: the
+                       pm lane's prd gate): an owner's answer in the packet's current cycle
+                       while the promoted paper does not exist — the owner resolves after promote
+                       (checked by /resolve-decisions, never by the judge collecting the packet)
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
@@ -250,7 +255,23 @@ def lint(path: Path, review: bool = True) -> list[str]:
         for g in pm.contract()["gates"].values():  # the gate's review (gap closure) is answered in this packet
             if review and isinstance(g, dict) and g.get("packet") == art and g.get("review"):
                 errs += pm.rule(g["review"]).review_problems(path, text, blocks)
+                errs += resolved_before_promote(path, text, blocks, g)
     return errs
+
+
+def resolved_before_promote(path: Path, text: str, blocks: list[dict], g: dict) -> list[str]:
+    """A gate with a review of the promoted paper (the pm lane's prd gate): the owner resolves its packet and the
+    review in one sitting after promote, so an owner's answer in the current cycle needs the promoted paper."""
+    iid = path.resolve().parent.name
+    promoted = pm.docs_root(path) / str(pm.contract()["artifacts"][g["signs"][0]]["path"]).replace("{id}", iid)
+    cur = pm.packet_current(blocks, pm.packet_cycle(pm.packet_header(text)))
+    mine = [b["id"] for b in cur if b["fields"].get("answered-by") == "owner"
+            and not (pm.blank(b["fields"].get("answer")) and pm.blank(b["fields"].get("send-back")))]
+    if not mine or promoted.is_file():
+        return []
+    return [f"resolve-before-promote: {', '.join(mine)} answered by the owner while "
+            f"{promoted.relative_to(pm.docs_root(path)).as_posix()} does not exist — the owner resolves the packet "
+            f"after promote, with the review of the promoted paper; until then each entry stays open"]
 
 
 def capped(fields: dict, loop: str | None) -> str | None:

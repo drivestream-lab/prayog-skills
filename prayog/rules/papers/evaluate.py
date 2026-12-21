@@ -119,9 +119,10 @@ def lint(path: Path) -> list[str]:
     return list(dict.fromkeys(errs))
 
 
-def stale(path: Path) -> bool:
-    """For the walk (prayog check reached_nodes): an earlier pass's evaluation counts for nothing."""
-    return prd_lint.superseded(path)
+def stale(path: Path) -> str:
+    """For the walk (prayog check reached_nodes, the frontier's why): an earlier pass's evaluation counts for
+    nothing."""
+    return prd_lint.stale(path)
 
 
 def after_pass(path: Path) -> list[str]:

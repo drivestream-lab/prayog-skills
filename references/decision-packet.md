@@ -10,7 +10,8 @@ on, and the owner decides them all in one place before the gate (contract
 refuses until it is resolved (`owner-decisions-unresolved`).
 
 This file is every lane's; a lane's judge adds only when it writes the packet
-and how its author folds a changed answer.
+and how its author folds a changed answer. When the owner resolves is the
+lane's (§ When the owner resolves).
 
 ## The judge
 
@@ -40,17 +41,36 @@ and how its author folds a changed answer.
    than `decision_packet.cap` opens the packet with a `scope-change` question
    that recommends a smaller phase (`packet-over-cap`).
 5. **The owner resolves it** (`prayog check resolve-decisions {id}` validates
-   it); `prayog ask` keeps its header (`status`, `cycle`, `checked-at`).
+   it, § When the owner resolves); `prayog ask` keeps its header (`status`,
+   `cycle`, `checked-at`).
 6. **On the next run** read the packet first. An owner's answer equal to the
    provisional one confirms it. Another option, their own words or a send-back
    is **changed**: until the author has folded it, the outcome is `findings`
-   (`wrong-next-step`). New answers given for the owner after a fold go into the
+   (`wrong-next-step`) — on a promoted paper only for a root; any other changed
+   answer is the fold's (§ When the owner resolves). New answers given for the owner after a fold go into the
    next cycle (`round` + 1). Past `decision_packet.send_backs` the owner's way
    out is the escalation question, never another send-back (`send-back-limit`).
+
+## When the owner resolves
+
+- **A lane whose gate reviews the promoted paper** (`gates.<gate>.review`: the
+  PM lane's prd gate) resolves **after promote**. The judge collects entries
+  through every candidate loop and the packet never holds a loop; the owner
+  resolves the packet and reviews the promoted paper in one sitting, before the
+  promoted paper is judged. An owner's answer before promote is refused
+  (`resolve-before-promote`); judging the promoted paper before the owner has
+  resolved is refused (`judged-before-resolved`). `/resolve-decisions` records
+  the answers and folds none. The judgement of the promoted paper reads them:
+  a changed answer that is not a root is **minor** — the author's fold folds it
+  (`owner-unfolded`); a changed root is major (§ The judge, 6).
+- **Every other lane** (the solution lane, a contract) resolves when its judge
+  hands the packet to the owner (`awaiting-owner`), before its gate; the
+  judge's next run routes the answers (§ The judge, 6).
 
 ## The author
 
 An owner's changed answer is folded into the paper on the next run: change what
 it decides, then add the packet's id to the manifest's `folded` list
 (`"folded": ["Q2"]`). Fold only what the owner changed; a confirmed answer needs
-nothing.
+nothing. The PM lane's author records the fold as a decision instead
+(`source_stage: owner`, `q` the packet's id), at its fold of the promoted PRD.

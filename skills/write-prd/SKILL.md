@@ -171,10 +171,11 @@ Nothing is asked here: the PM answered the promote question in the comparison
 ### Fold — the owner's answers into the promoted PRD
 
 After readiness judged the promoted PRD handover yes (minor), fold into `docs/prd/{id}.md`, in place,
-every answer of that judgement and every answer the owner gave or changed in the decision packet: the
-prose, a decision each (`source_stage: readiness` or `owner`, `q`), the manifest fields they change, the
-knock-on edits listed (`knock_on`). Ids are never renumbered. Then the manifest `handoff` is **`outcome:
-folded`** with the forge baton (§ Forge baton). A fold after a major judgement is refused
+every answer of that judgement and every answer the owner gave or changed in the decision packet and its
+review (each answered option's edit): the prose, a decision each (`source_stage: readiness` or `owner`,
+`q`), the manifest fields they change, the knock-on edits listed (`knock_on`). An answer the owner changed
+with no such decision is refused (`owner-unfolded`). Ids are never renumbered. Then the manifest `handoff`
+is **`outcome: folded`** with the forge baton (§ Forge baton). A fold after a major judgement is refused
 (`fold-after-major`). Validate and end the run as § Promote 6.
 
 ### Return — after a major judgement of the promoted PRD
@@ -304,7 +305,7 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    `adjacent-undecided`,
    `exposure-undecided`, `missing-challenge`, `missing-supersedes`,
    `bad-supersedes`,
-   `summary-too-long`, `promote-unasked`, `promote-mismatch`, `fold-after-major`,
+   `summary-too-long`, `promote-unasked`, `promote-mismatch`, `fold-after-major`, `owner-unfolded`,
    `returned-live-left`, `kill-drift`, `bad-refines`, `bad-raised-by`,
    `unasked-owner-decision`, `bad-stamp-lane`, `bad-handoff`,
    `borrowed-answer`, `missing-budget`, `missing-guardrail`, `problem-lost`,

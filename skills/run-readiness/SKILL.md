@@ -67,7 +67,8 @@ At `promoted` the candidate files are gone; the rows are scored on the live
 PRD, and the report records no folds: the PRD's author folds every answer of
 this stage, and the owner's, into it.
 
-- **Minor** — handover **yes**: outcome `pass`.
+- **Minor** — handover **yes**: outcome `pass`. An answer the owner changed in
+  the decision packet that is not a root is minor: the PRD's author folds it.
 - **Major** — handover **no**, or an answer that changes the scope, the budget
   or the shape (a root, `decision_packet.roots`) or a kill assumption: outcome
   `findings`; the promoted PRD goes back as candidate 1 and is judged again from
@@ -362,9 +363,11 @@ the order, the cap and the next run. What is this lane's own:
    owner (`acting` or `policy`) is entered when the paper hands over (`handover`)
    or the loop reaches its cap with the escalation question open
    (`owner-decisions-unpacked`).
-2. **It never holds the loop.** The packet collects its entries through every
-   stage; its owner resolves it after promote. A packet awaiting its owner
-   changes no step of this judge.
+2. **It never holds a candidate loop.** The packet collects its entries
+   through the candidate stages; its owner resolves it after promote. A packet
+   awaiting its owner changes no step of this judge on a candidate. The
+   promoted PRD is judged only once the owner has resolved the packet and
+   reviewed it (`judged-before-resolved`).
 3. **A changed answer** is folded by the author's revise as a decision with
    `source_stage: owner` and `q` the packet's id (replacing the provisional
    decision, `replaced_by`) — or `reshape` when it is a root, and every answer
@@ -469,7 +472,7 @@ counts, handover, recommendation with numbered reasons), and `manifest` last.
    `unquoted-verdict`, `bad-severity`, `lint-overruled`, `handover-mismatch`,
    `question-log`, `wrong-next-step`, `unexplained-regression`,
    `over-question-cap`, `unnumbered-reasons`, `unanchored-reason`,
-   `decision-packet`, `owner-decisions-unpacked`,
+   `decision-packet`, `owner-decisions-unpacked`, `judged-before-resolved`,
    `unjudged-adjacent`, `unjudged-exposure`, `unjudged-data`,
    `unjudged-input`, `unjudged-state`, `unasked-owner-decision`, `bad-stamp-lane`,
    `bad-handoff`, `honesty-overruled`,
