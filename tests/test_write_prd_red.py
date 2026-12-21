@@ -71,6 +71,41 @@ class CandidateTwo(unittest.TestCase):
         edit(c2, lambda m: m["handoff"].update(outcome="pass"))
         self.assertIn("bad-handoff: outcome 'pass'; the artifact says 'no-rival'", prd_lint.lint(c2))
 
+    def test_a_rival_that_only_rewords_candidate_1_is_refused(self) -> None:
+        c2 = self.copy(RIVAL)   # C56: the rival dropped candidate 1's exposure; put it back and it is a rewording
+        one = prd_lint.pm.manifest((c2.parent / "1.md").read_text(encoding="utf-8"))[0]
+        edit(c2, lambda m: m.update(exposures=one["exposures"]))
+        self.assertTrue(any(e.startswith("same-shape: candidate 2") for e in prd_lint.lint(c2)))
+
+    def test_a_rival_with_a_shape_decision_of_its_own_differs(self) -> None:
+        c2 = self.copy(RIVAL)
+        one = prd_lint.pm.manifest((c2.parent / "1.md").read_text(encoding="utf-8"))[0]
+        edit(c2, lambda m: m.update(exposures=one["exposures"]))
+        m2 = prd_lint.pm.manifest(c2.read_text(encoding="utf-8"))[0]
+        self.assertNotEqual(prd_lint.shape_of(dict(m2, decisions=m2["decisions"] + [
+            {"id": "PDC-50", "kind": "shape", "source_stage": "write-prd-red"}])), prd_lint.shape_of(one))
+
+    def test_an_attack_that_names_no_claim_of_candidate_1_is_refused(self) -> None:
+        for src in (RIVAL, NO_RIVAL):   # C57: the claim attacked is candidate 1's, by its id
+            with self.subTest(src=src.name):
+                c2 = self.copy(src)
+                edit(c2, lambda m: m["red_team"]["attacks"][0].update(claim="the shape is the cheapest way"))
+                self.assertTrue(any(e.startswith("unanchored-attack: red_team.attacks[0]") for e in prd_lint.lint(c2)))
+                edit(c2, lambda m: m["red_team"]["attacks"][0].update(claim="PDC-99: the shape is the cheapest way"))
+                self.assertTrue(any(e.startswith("unanchored-attack") for e in prd_lint.lint(c2)))   # not defined
+                shutil.rmtree(self.d / "repo")
+
+    def test_a_no_rival_record_shows_the_contracts_number_of_failed_attacks(self) -> None:
+        need = prd_lint.pm.contract()["nodes"]["write-prd-red"]["red-team"]["no-rival-min-attacks"]
+        c2 = self.copy(NO_RIVAL)   # C58: N from the contract, each attack with why the claim held
+        edit(c2, lambda m: m["red_team"].update(attacks=m["red_team"]["attacks"][:need - 1]))
+        self.assertTrue(any(e.startswith(f"thin-no-rival: a no-rival record shows at least {need} attacks")
+                            for e in prd_lint.lint(c2)))
+        shutil.rmtree(self.d / "repo")
+        c2 = self.copy(NO_RIVAL)
+        edit(c2, lambda m: m["red_team"]["attacks"][0].pop("holds"))
+        self.assertTrue(any(e.startswith("thin-no-rival") and "1 without holds" in e for e in prd_lint.lint(c2)))
+
     def test_candidate_2_is_written_by_write_prd_red(self) -> None:
         c2 = self.copy(RIVAL)
         c2.write_text(c2.read_text(encoding="utf-8").replace("skill: write-prd-red", "skill: write-prd", 1),

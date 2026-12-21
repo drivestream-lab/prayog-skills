@@ -453,7 +453,8 @@ class Frontier:
             if not path or not path.is_file():
                 continue
             doc = pm.artifact_doc(path)
-            if self.stale_why(node, path):  # an earlier pass's judgement: the loop is the stage this pass is in
+            fresh = bool(self.stale_why(node, path))
+            if fresh:  # an earlier pass's judgement: the loop is the stage this pass is in, no round of it run yet
                 doc = {"stage": e.get("stage"), "history": doc.get("history")}
             art = pm.node_packet(node)
             files = pm.artifact_files(art, self.iid, repo) if art else []
@@ -468,7 +469,7 @@ class Frontier:
                         "round": mod.stage_round(doc) if hasattr(mod, "stage_round") else doc.get("round") or 1,
                         "cap": pm.loop_cap(node), "outcome": outcome, "packet": status,
                         "live": not self.after_done(node, repo, {}) and outcome != "pass",
-                        "author": pm.outcome_target(node, "findings", stage)})
+                        "author": pm.outcome_target(node, "findings", stage), "fresh": fresh})
         return out
 
     def repos_for(self, node: str, ctx: dict) -> list[Path]:
@@ -1135,8 +1136,9 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
     names = list(dict.fromkeys(_name(d) + (" signed" if d.get("gate") else "") for d in done))
     for lp in fr.get("loops") or []:  # a loop reads as one pair with its rounds, so far while it runs
         a, j = f"/{lp.get('author')}", f"/{lp['node']}"
-        if not lp.get("author") or (lane and (pm.contract()["nodes"].get(lp["node"]) or {}).get("lane") != lane):
-            continue
+        if not lp.get("author") or lp.get("fresh") \
+                or (lane and (pm.contract()["nodes"].get(lp["node"]) or {}).get("lane") != lane):
+            continue   # a loop no round of this pass has run is no pair yet
         at = next((i for i, n in enumerate(names) if n in (a, j)), len(names))
         names = [n for n in names if n not in (a, j)]
         rounds = f"{lp['round']} round{'s' if lp['round'] != 1 else ''}"

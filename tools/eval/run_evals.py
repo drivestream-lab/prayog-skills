@@ -181,7 +181,8 @@ def cmd_planted(args) -> int:
             build_workspace(ws)
             cand = planted_mod.build(spec, ROOT, ws)
             initiative = cand.parent.name
-            prompt = f"/run-readiness {initiative}"
+            prompt = {"red": "/write-prd-red", "evaluate": "/evaluate-prd"}.get(spec.get("lane", "pm"),
+                                                                             "/run-readiness") + f" {initiative}"
         lines, session = [], None
         report = planted_mod.report_path(spec, ws, initiative)
         for _ in range(spec.get("max_turns", 6)):

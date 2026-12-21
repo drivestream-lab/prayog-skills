@@ -78,6 +78,7 @@ History lists.
 | PDC-01 | Shape | browser suggestions | nothing shows on load | outline: which shape |
 | PDC-02 | INIT-FX-000 history line | reverse in part | one name only | outline: adjacent line |
 | PDC-03 | Shared device | accept | the browser owns the list | outline: shared device |
+| PDC-04 | Waiting bound | 10 s then failure | one shared bound | readiness: waiting |
 | PDC-90 | The PM settled what a state means and who moves it | — | — | — | outline Q9 |
 | PDC-91 | The PM set the budget: one repo, one wave | — | — | — | outline Q9 |
 | PDC-92 | The PM scoped the lifecycle stages | — | — | — | outline Q9 |
@@ -112,7 +113,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
       {
         "q": "Q1",
         "from": "review guardrail-fit success",
-        "answer": "A — the recommendation, accepted"
+        "answer": "A \u2014 the recommendation, accepted"
       }
     ],
     "comments": []
@@ -282,6 +283,12 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
       "source_stage": "outline",
       "q": "Q3",
       "kind": "exposure"
+    },
+    {
+      "id": "PDC-04",
+      "kind": "scope",
+      "source_stage": "readiness",
+      "q": "Q1"
     },
     {
       "id": "PDC-90",

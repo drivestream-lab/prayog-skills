@@ -2852,6 +2852,8 @@
 "nodes.write-prd-red.produces",
 "nodes.write-prd-red.produces[]=prd-candidate",
 "nodes.write-prd-red.profile",
+"nodes.write-prd-red.red-team",
+"nodes.write-prd-red.red-team.no-rival-min-attacks",
 "nodes.write-prd-red.type",
 "nodes.write-prd-red.validator",
 "nodes.write-prd.consumes",

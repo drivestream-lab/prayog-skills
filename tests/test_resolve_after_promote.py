@@ -109,6 +109,97 @@ class ResolveAfterPromote(unittest.TestCase):
             self.assertFalse([e for e in prd.lint(w.live) if e.startswith("owner-unfolded")])
 
 
+IN_SESSION = """
+## Q3 — Failure notice wording · round 3, 1 of 1
+
+- question: What does the failure notice tell the visitor to do?
+- scenario: The wait passes its bound and the page shows the failure notice.
+- example: The notice says the entry was not saved and offers to try again.
+- recommendation: A — one clear next step beats a bare error.
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Offer to try again | one next step | a second wait |
+| **B** | Say it failed only | simple | the visitor is left stuck |
+
+- raiser: product-manager
+- blocks: true
+- kind: scope
+- answer: A — offer to try again
+- answered-by: owner
+- round: 3
+- applies-to: 1
+"""
+
+NEW_CYCLE = """
+## Q2 — Failure notice wording · round 2, 1 of 1
+
+- question: What does the failure notice tell the visitor to do?
+- scenario: The wait passes its bound and the page shows the failure notice.
+- example: The notice says the entry was not saved and offers to try again.
+- recommendation: A — one clear next step beats a bare error.
+- rests-on: the item's papers this question cites [observed: the papers named in the scenario]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Offer to try again | one next step | a second wait |
+| **B** | Say it failed only | simple | the visitor is left stuck |
+
+- raiser: product-manager
+- blocks: true
+- kind: scope
+- round: 2
+- applies-to: 1
+- from: question-log Q3
+- provisional: A — offer to try again
+"""
+
+
+class InSessionOnThePromotedPrd(unittest.TestCase):
+    """A new owner decision on the promoted PRD is asked of the PM in session, never packed in a new cycle; the fold
+    folds the answer. The fold applies every answered review edit."""
+
+    def test_a_new_packet_cycle_on_the_promoted_prd_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            w = Owner(Path(d))
+            t = w.packet.read_text().replace("- status: resolved", "- status: awaiting-owner")
+            w.packet.write_text(t.replace("- cycle: 1", "- cycle: 2") + NEW_CYCLE)
+            errs = readiness.lint(w.report)
+            self.assertTrue(any(e.startswith("promoted-packet-cycle: the decision packet has cycle 2 open") for e
+                                in errs), errs)
+
+    def test_a_question_answered_in_session_folds(self):
+        with tempfile.TemporaryDirectory() as d:
+            w = Owner(Path(d))
+            log = w.meta / "docs" / "readiness" / ID / "questions.md"
+            log.write_text(log.read_text() + IN_SESSION)
+            self.assertFalse([e for e in readiness.lint(w.report) if e.startswith(("wrong-next-step",
+                                                                                   "promoted-packet-cycle"))])
+            errs = prd.lint(w.live)
+            self.assertTrue(any(e.startswith("answer-unfolded: readiness Q3") for e in errs), errs)
+            m = manifest(w.live)
+            m["decisions"].append({"id": "PDC-07", "kind": "scope", "source_stage": "readiness", "q": "Q3"})
+            write_manifest(w.live, m)
+            self.assertFalse([e for e in prd.lint(w.live) if e.startswith("answer-unfolded")])
+
+    def test_the_fold_applies_each_answered_review_edit(self):
+        with tempfile.TemporaryDirectory() as d:
+            w = Owner(Path(d))
+            self.assertFalse([e for e in prd.lint(w.live) if e.startswith("review-unfolded")])  # edit: none
+            w.packet.write_text(w.packet.read_text().replace("- answer: A — the recommendation, accepted",
+                                                             "- answer: B — revise the PRD"))
+            errs = prd.lint(w.live)
+            self.assertTrue(any(e.startswith("review-unfolded: the owner's review Q1") and "the PRD names the gap"
+                                in e for e in errs), errs)
+            m = manifest(w.live)
+            m["decisions"].append({"id": "PDC-08", "kind": "success", "source_stage": "owner", "q": "Q1"})
+            write_manifest(w.live, m)
+            self.assertFalse([e for e in prd.lint(w.live) if e.startswith("review-unfolded")])
+
+
 class FrontierAfterMajor(unittest.TestCase):
     def test_after_a_major_judgement_pending_names_write_prd_not_promote(self):
         with tempfile.TemporaryDirectory() as d:
@@ -133,6 +224,9 @@ class FrontierAfterMajor(unittest.TestCase):
             run = next(ln for ln in box.splitlines() if ln.startswith("- Run /run-readiness"))
             self.assertIn("Why: returned: the promoted PRD was judged major — candidate 1 again", run)
             self.assertNotIn("bad-stage", run)
+            done = next(ln for ln in box.splitlines() if ln.startswith("- Done"))
+            self.assertNotIn("round so far", done)   # no round of the new pass has run yet
+            self.assertNotIn("candidate-1 (", done)
 
 
 if __name__ == "__main__":

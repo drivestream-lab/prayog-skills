@@ -7,12 +7,8 @@ candidate readiness judged is handed over (its report row `handover: yes`) and n
 is the red team's no-rival record is closed and not compared (one candidate: nothing to compare, the PM is
 still asked to promote it).
 
-Rows (E, one per row when two candidates are compared; `better` is a candidate n or `even`):
-  E1 job          which candidate does the job (the outline's job and success measure) more fully
-  E2 cost         which fits the budget (waves, by) with more room
-  E3 risk         which rests on fewer or better-evidenced kill assumptions
-  E4 reversal     which is cheaper to undo or change once built
-  E5 readiness    which readiness found readier (fewer accepted rows, fewer open questions)
+Rows: the registry's E ids (ids.checks.E), what each compares defined in skills/evaluate-prd/SKILL.md § Rows;
+one per row when two candidates are compared, `better` a candidate n or `even`.
 
 Manifest (```json under ## manifest):
   {id, read, candidates: [n, ...], rows: [{id: E1..E5, better: n | even, reason}],

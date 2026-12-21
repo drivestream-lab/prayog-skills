@@ -11,7 +11,7 @@ Start: the PM lane. Harness: `tools/eval/` (stdlib only).
 | Artifact validity | Do the files pass the lane validators? | `artifact_grader.py` (prayog lint outline, prayog lint prd, prayog lint questions, prayog lint readiness) |
 | Turn discipline | One question per message, full body in chat and the reply in chat (no picker), no artifact or log write before the answer, read scope kept | `trace_grader.py` on the transcript |
 | Decision ownership | Were the owner's `ask: always` decisions put to the owner? | `must_ask.py` (expected kinds per case) |
-| Judge quality | Do `/run-readiness`, `/review-spec`, `/review-solution` and `/review-contract` catch defects only a judge can see? | `planted.py` (lint-clean papers with a planted defect, and a clean control per judge) |
+| Judge quality | Do `/run-readiness`, `/review-spec`, `/review-solution` and `/review-contract` catch defects only a judge can see — and do `/write-prd-red` attack a planted claim and `/evaluate-prd` name a planted difference? | `planted.py` (lint-clean papers with a planted defect, and a clean control per judge) |
 | Cost | Turns and tokens | from the transcript |
 | Walk record | Did a real walk end valid, and how did it go (questions, rounds, candidates, promote, owner decisions)? | `bin/prayog check prd <id> --record` on the meta repo's files — no transcript needed |
 
@@ -25,6 +25,7 @@ Start: the PM lane. Harness: `tools/eval/` (stdlib only).
 | `planted/design/base/` | The design lanes' base: a meta repo (PRD, impact map, solution, rival, questions, ledger, catalogue) and three service repos (`eval-api` provides CTR-01 v1 and v2, each with its OpenAPI spec; `eval-web` consumes it; `eval-worker` is out). The build makes each a git repo and writes each repo's seed commit where a paper cites `{sha:<repo>}` |
 | `planted/solution/*.json` | `/review-solution` defects, one per row D1–D8 (D5 also by an out the judge disagrees with), plus `clean-control.json`; the impact map, the solution and its rival stay lint-clean |
 | `planted/contract/*.json` | `/review-contract` defects for I1 to I5, plus `clean-control.json`; the contract stays lint-clean |
+| `planted/red/*.json`, `planted/evaluate/*.json` | `/write-prd-red` (the planted claim attacked by its id in a rival) and `/evaluate-prd` (the planted difference named in its E row), each with a `clean-control.json` scored on the paper passing its lint |
 | `planted/spec/*.json` | Spec-lane judge-only defects (`"lane": "spec"`) applied to `planted/spec/base/` (a meta clone and a service repo); each must keep prayog lint spec and prayog lint tests clean; the judge is `/review-spec` |
 
 ## Commands

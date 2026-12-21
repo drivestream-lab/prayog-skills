@@ -1,10 +1,11 @@
 ---
 name: write-prd-red
 description: >-
-  Write PRD candidate 2 at docs/prd/{id}/2.md from a red-team attack on candidate 1: the
-  stronger shape for the same job, or, when there is none, candidate 2 as its manifest
-  alone with the reasons. Revise candidate 2 when its judge sends it back. Use once
-  candidate 1 is handover yes; run-readiness judges candidate 2 alone.
+  Red-team PRD candidate 1 and write candidate 2 at docs/prd/{id}/2.md: steelman each of
+  candidate 1's load-bearing claims, attack that strongest form, and write the strongest
+  rival shape for the same job — or, when no shape is stronger, the no-rival record that
+  shows the attacks that failed. Revise candidate 2 when its judge sends it back. Use when
+  the next steps names it.
 disable-model-invocation: true
 ---
 
@@ -16,12 +17,13 @@ disable-model-invocation: true
 
 Attack candidate 1 and write what the attack finds: the strongest other shape for the **same job**, as
 candidate 2 — or the record that there is no stronger shape. You are candidate 2's only author: you draft
-it and you revise it in its own loop; `/write-prd` never touches it, and you never touch candidate 1.
-`/run-readiness` judges candidate 2 alone; only `/evaluate-prd` compares the two.
+it and you revise it in its own loop. You never touch candidate 1, the live PRD, a readiness paper or the
+evaluation; you never judge a candidate and you never compare two.
 
-The attack is the curated community skill `strategy-red-team` (contract `lanes.pm.support`), run in a fresh
-context on candidate 1. Its findings are claims, not facts: a claim counts only once you have checked it
-against the brief and candidate 1's own text. Never invent a weaker rival to have one.
+The red team's record lives in **candidate 2's own manifest** (`red_team`,
+`skills/write-prd/references/prd-schema.md`): the verdict, every attack and why the verdict follows. A
+rival differs from candidate 1 **in shape**, never only in wording; a no-rival record **shows the attacks
+that failed**.
 
 ## Start of run
 
@@ -29,37 +31,55 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.write-prd-red.consumes`) | Mandatory |
+| Input | Mandatory |
 |---|---|
-| candidate 1 (`docs/prd/{id}/1.md`), handover yes | yes |
-| the outline (`docs/outline/{id}.md`) and the brief (`prayog-skills/references/sources.md` § The brief) | no |
+| candidate 1 (`docs/prd/{id}/1.md`) as readiness passed it (contract `steps.write-prd-red.consumes`) | yes |
+| the outline (`docs/outline/{id}.md`) | yes when it exists |
+| the brief (`prayog-skills/references/sources.md` § The brief) | yes when it exists |
+| the support skill `strategy-red-team` (contract `lanes.pm.support`), run on candidate 1 | yes |
+
+### Read scope
+
+Read only the inputs above, the question log `docs/readiness/{id}/questions.md` (the answers candidate 1
+settled), live `docs/prd/*.md` (to know what a shape would touch) and `.prayog/service-catalog*.yaml`. The manifest's `read` lists every file read (`borrowed-answer`).
 
 ## Sequence
 
 ### Draft
 
-1. Run `strategy-red-team` on `docs/prd/{id}/1.md` in a fresh context (a new chat or a sub-agent given
-   only that file).
-2. Check every claim it makes against the brief and candidate 1; drop a claim the text answers.
-3. When a finding would reopen a decision candidate 1 carries from the PM, ask the PM before you act on
-   it, as `prayog-skills/references/question-message.md` § Asking defines, and record it with
-   `python3 prayog-skills/bin/prayog ask record docs/readiness/{id}/questions.md`.
-4. Write `docs/prd/{id}/2.md` to the PRD schema (`skills/write-prd/references/prd-schema.md`): the
-   stronger shape for the same job, its manifest carrying the `red_team` block — `verdict: rival`,
-   `attacks: [{claim, attack}]` (each load-bearing claim of candidate 1 and the attack on its steelman)
-   and `why` (the cost of candidate 1 this shape removes) — handoff outcome `pass`.
-   When no shape is stronger, write candidate 2 as its stamp and manifest alone (`candidate`, `red_team`
-   with `verdict: no-rival`, the attacks and why each holds, `handoff`, `read`, `sources`), no body — handoff
-   outcome `no-rival`.
-5. **The same job: carry what candidate 1 settled.** Every closed assumption keeps its status and every
-   readiness decision its `q`; reopen only what this shape changes (`reopens`, in the schema;
-   `uncarried-answer`, `bad-reopen`). After a return, candidate 2 carries candidate 1's `returned`
-   (`superseded-candidate`).
+1. **Run the attack in another context.** Run `strategy-red-team` on `docs/prd/{id}/1.md` as
+   `prayog-skills/references/judge-context.md` defines for the rival's author (a new chat or a sub-agent
+   given only the files).
+2. **Name each load-bearing claim by its id.** A claim is what candidate 1 rests on: its shape decision,
+   a kill assumption, a requirement the job needs, an exposure or a data flow it accepts. Every attack
+   names the claim it attacks by candidate 1's id (`PDC-01`, `ASM-02`, `REQ-03`; `unanchored-attack`).
+3. **Steelman, then attack.** State each claim in its **strongest form** — the version candidate 1's
+   author would defend, with the brief's and the outline's facts behind it — then attack that version,
+   never a weaker one. A finding of `strategy-red-team` is a claim, not a fact: check it against the
+   brief, the outline and candidate 1's own text, and drop one the text answers. **Never invent a
+   weakness** candidate 1 does not have.
+4. **Ask before you reopen.** A finding that would reopen a decision candidate 1 carries from the PM is
+   asked of the PM first, as `prayog-skills/references/question-message.md` § Asking defines, and
+   recorded with `python3 prayog-skills/bin/prayog ask record docs/readiness/{id}/questions.md`.
+5. **Write candidate 2** at `docs/prd/{id}/2.md`:
+   - **Rival** — an attack lands and a shape that does the same job without that cost exists: write it
+     to the PRD schema, its manifest carrying `red_team` with `verdict: rival`, the attacks and `why`
+     (the cost of candidate 1 it removes). Its shape differs — an item added, dropped or changed, or a
+     shape decision of its own (`source_stage: write-prd-red`) — never only its words (`same-shape`).
+     Handoff outcome `pass`.
+   - **No rival** — every attack failed: candidate 2 is its stamp and manifest alone (`candidate`,
+     `red_team` with `verdict: no-rival`, `handoff`, `read`, `sources`), no body. It shows at least the
+     contract's number of attacks (`steps.write-prd-red.red-team.no-rival-min-attacks`), each with
+     `holds`: why the claim held (`thin-no-rival`). Handoff outcome `no-rival`.
+6. **The same job: carry what candidate 1 settled.** Every closed assumption keeps its status and every
+   readiness decision its `q`; reopen only what this shape changes (`reopens`; `uncarried-answer`,
+   `bad-reopen`). After a return, candidate 2 carries candidate 1's `returned` (`superseded-candidate`).
 
 ### Revise
 
-When `/run-readiness` sends candidate 2 back, fold its findings and the answers that apply to candidate 2
-into `docs/prd/{id}/2.md`, in place.
+When candidate 2's judge sends it back, fold its findings and the answers that apply to candidate 2 into
+`docs/prd/{id}/2.md`, in place: the prose and the manifest together, never the manifest alone. The
+`red_team` record stays as the attack wrote it.
 
 Validate with `python3 prayog-skills/bin/prayog check write-prd-red {id}`, then end the run as
 `prayog-skills/references/next-step.md` § End defines.
@@ -85,5 +105,11 @@ Validate with `python3 prayog-skills/bin/prayog check write-prd-red {id}`, then 
 ## NON-NEGOTIABLE
 
 1. Write only `docs/prd/{id}/2.md` (and the question log, for a question you asked).
-2. The same job as candidate 1; never a weaker rival to have one.
-3. Every claim checked against the brief before it counts.
+2. The same job as candidate 1. Attack each claim's strongest form; never invent a weakness, never write
+   a weaker rival to have one.
+3. Every attack names candidate 1's claim by its id, and every claim is checked against the brief and the
+   outline before it counts.
+4. A rival differs in shape; a no-rival record shows the attacks that failed.
+5. `prayog check write-prd-red` passes before you stop: `red-team-unattacked`, `unanchored-attack`,
+   `same-shape`, `thin-no-rival`, `uncarried-answer`, `bad-reopen`, `superseded-candidate`,
+   `bad-stamp-lane`, `bad-handoff`, `borrowed-answer`.

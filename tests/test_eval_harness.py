@@ -206,6 +206,49 @@ class PlantedTest(unittest.TestCase):
             self.assertNotIn("{sha:", text)
             self.assertEqual(planted.report_path(spec, Path(d), spec["item"]).name, "INIT-EVAL-401-review.md")
 
+    def test_the_red_team_is_scored_on_its_record(self) -> None:
+        """/write-prd-red: the planted claim attacked by its id in a rival; the control's candidate 2 lint-clean."""
+        load = lambda name: json.loads((ROOT / "evals" / "planted" / "red" / name).read_text(encoding="utf-8"))  # noqa: E731
+        spec, control = load("public-exposure.json"), load("clean-control.json")
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(spec, ROOT, Path(d))
+            two = planted.report_path(spec, Path(d), "INIT-FX-030")
+            self.assertEqual(two, Path(d) / "docs" / "prd" / "INIT-FX-030" / "2.md")
+            rival = ROOT / "tests" / "fixtures" / "readiness" / "good-candidate-2" / "docs" / "prd" / "INIT-FX-030" / "2.md"
+            two.write_text(rival.read_text(encoding="utf-8"), encoding="utf-8")   # attacks PDC-01 only
+            self.assertFalse(planted.detected(spec, two)["detected"])
+            two.write_text(two.read_text(encoding="utf-8").replace('"claim": "PDC-01:', '"claim": "PDC-03:'),
+                           encoding="utf-8")
+            self.assertTrue(planted.detected(spec, two)["detected"])
+            self.assertTrue(planted.detected(control, two)["detected"])           # the record passes its lint
+            two.write_text(two.read_text(encoding="utf-8").replace('"claim": "PDC-03:', '"claim": "'),
+                           encoding="utf-8")
+            self.assertFalse(planted.detected(control, two)["detected"])          # an unanchored attack
+
+    def test_the_comparison_is_scored_on_its_rows_and_the_promote(self) -> None:
+        """/evaluate-prd: the planted row names the candidate and cites the planted id; the control needs the PM's
+        promote_decision and a clean lint."""
+        load = lambda name: json.loads((ROOT / "evals" / "planted" / "evaluate" / name).read_text(encoding="utf-8"))  # noqa: E731
+        spec, control = load("checked-kill-assumption.json"), load("clean-control.json")
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(control, ROOT, Path(d))
+            ev = planted.report_path(control, Path(d), "INIT-FX-030")
+            good = ROOT / "tests" / "fixtures" / "evaluate" / "good" / "docs" / "readiness" / "INIT-FX-030"
+            ev.write_text((good / "evaluation.md").read_text(encoding="utf-8"), encoding="utf-8")
+            self.assertTrue(planted.detected(control, ev)["detected"], planted.detected(control, ev))
+            text = ev.read_text(encoding="utf-8")
+            m = json.loads(text.split("```json\n", 1)[1].split("\n```", 1)[0])
+            rows = {r["id"]: r for r in m["rows"]}
+            self.assertNotEqual(rows["E3"].get("better"), 2)
+            self.assertFalse(planted.detected(spec, ev)["detected"])
+            rows["E3"].update(better=2, reason="candidate 2 checked ASM-01; candidate 1 has not")
+            ev.write_text(text.replace(text.split("```json\n", 1)[1].split("\n```", 1)[0], json.dumps(m, indent=2)),
+                          encoding="utf-8")
+            self.assertTrue(planted.detected(spec, ev)["detected"])
+            ev.write_text(ev.read_text(encoding="utf-8").replace(
+                "candidate 2 checked ASM-01; candidate 1 has not", "candidate 2 is less risky"), encoding="utf-8")
+            self.assertFalse(planted.detected(spec, ev)["detected"])
+
     def test_detected_reads_the_report(self) -> None:
         spec = {"expect_any": [{"row": "H1", "verdict": "FAIL"}]}
         with tempfile.TemporaryDirectory() as d:

@@ -69,6 +69,13 @@ this stage, and the owner's, into it.
 
 - **Minor** — handover **yes**: outcome `pass`. An answer the owner changed in
   the decision packet that is not a root is minor: the PRD's author folds it.
+- **A new owner decision** on the promoted PRD is asked of the PM in this
+  session (`answer-questions`; the PM brings every answer, an outside party's
+  too) and answered in the question log, never packed in a new cycle
+  (`promoted-packet-cycle`). Its answer is minor unless it changes a root, a
+  kill assumption or what the outline decided; the PRD's author folds it
+  (`answer-unfolded`). A PM without the answer yet leaves it open: no
+  handover, and the item waits.
 - **Major** — handover **no**, or an answer that changes the scope, the budget
   or the shape (a root, `decision_packet.roots`) or a kill assumption: outcome
   `findings`; the promoted PRD goes back as candidate 1 and is judged again from
@@ -473,6 +480,7 @@ counts, handover, recommendation with numbered reasons), and `manifest` last.
    `question-log`, `wrong-next-step`, `unexplained-regression`,
    `over-question-cap`, `unnumbered-reasons`, `unanchored-reason`,
    `decision-packet`, `owner-decisions-unpacked`, `judged-before-resolved`,
+   `promoted-packet-cycle`,
    `unjudged-adjacent`, `unjudged-exposure`, `unjudged-data`,
    `unjudged-input`, `unjudged-state`, `unasked-owner-decision`, `bad-stamp-lane`,
    `bad-handoff`, `honesty-overruled`,

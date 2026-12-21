@@ -1832,6 +1832,9 @@ steps:
     forge:
       commit_workspace: required
     produces: [prd-candidate]
+    # the red team's record (candidate 2's manifest red_team): a no-rival verdict shows at least this many
+    # attacks on candidate 1's claims, each with why the claim held
+    red-team: { no-rival-min-attacks: 2 }
     outcomes:
       pass: run-readiness
       no-rival: evaluate-prd

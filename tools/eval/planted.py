@@ -26,6 +26,15 @@ Review lane ("lane": "review"): the judge is the owner's review of a promoted PR
 gates.prd.review). "base" is a promoted walk (docs/ with the live PRD and its readiness papers), "target" the
 live PRD the edits apply to; it must stay prd_lint-clean. An expectation {"review_from": "review <check> <ref>"}
 is met when the decision packet has an entry from it.
+Red lane ("lane": "red"): the author is /write-prd-red on candidate 1. "base" is a walk with candidate 1 passed by
+readiness, "target" candidate 1 the edits apply to (it must stay prd_lint-clean); the paper read is candidate 2.
+An expectation {"verdict": "rival", "claim_id": "PDC-03"} is met when the red team's record has that verdict and an
+attack whose claim names that id. The control (base unchanged) is met when candidate 2 passes prd_lint: every
+attack anchored, a rival that differs in shape or a no-rival record that shows the failed attacks.
+Evaluate lane ("lane": "evaluate"): the comparison is /evaluate-prd on two passed candidates. "base" is the walk
+before the evaluation, "target" the candidate the edits apply to; the paper read is evaluation.md. An expectation
+{"row": "E3", "better": 1} is met when that row names that candidate (and its reason cites quote_has). The control
+is met when the evaluation passes its lint with the PM's promote_decision recorded.
 Design lanes ("lane": "solution" or "contract"): the judge is /review-solution (run in the meta repo) or
 /review-contract (run in the provider repo, "contract": "CTR-nn"). "base" holds a meta repo and its service repos;
 build() makes each a git repo on its integration branch, writes each repo's seed commit where a paper cites
@@ -175,7 +184,14 @@ def build_design(spec: dict, root: Path, ws: Path) -> Path:
     return target
 
 
+AUTHORED = ("red", "evaluate")   # a step's own paper is read, not a judge's report
+
+
 def report_path(spec: dict, ws: Path, initiative: str) -> Path:
+    if spec.get("lane") == "red":
+        return ws / "docs" / "prd" / initiative / "2.md"
+    if spec.get("lane") == "evaluate":
+        return ws / "docs" / "readiness" / initiative / "evaluation.md"
     if spec.get("lane", "pm") == "review":
         return ws / Path(pm.contract()["artifacts"]["decision-packet"]["path"].format(id=initiative))
     if spec.get("lane") == "solution":
@@ -193,6 +209,14 @@ def build(spec: dict, root: Path, ws: Path) -> Path:
         return build_spec(spec, root, ws)
     if spec.get("lane") in DESIGN:
         return build_design(spec, root, ws)
+    if spec.get("lane") in AUTHORED:
+        shutil.copytree(root / spec["base"], ws, dirs_exist_ok=True)
+        target = ws / spec["target"]
+        target.write_text(apply(target.read_text(encoding="utf-8"), spec.get("edits") or []), encoding="utf-8")
+        errs = [e for c in sorted(target.parent.glob("*.md")) for e in prd_lint.lint(c)]
+        if errs:
+            raise ValueError(f"planted {spec['id']}: the candidates must stay lint-clean, got {errs[:3]}")
+        return target
     if spec.get("lane", "pm") == "review":
         shutil.copytree(root / spec["base"], ws, dirs_exist_ok=True)
         target = ws / spec["target"]
@@ -220,6 +244,8 @@ def build(spec: dict, root: Path, ws: Path) -> Path:
 def detected(spec: dict, report: Path, n: int = 1) -> dict:
     if not report.is_file():
         return {"detected": False, "detail": "no readiness report"}
+    if spec.get("lane") in AUTHORED:
+        return detected_authored(spec, report)
     if spec.get("lane", "pm") == "review":            # the packet is the report: its review entries
         froms = {b["fields"].get("from") for b in pm.question_blocks(report.read_text(encoding="utf-8"))}
         hit = next((e["review_from"] for e in spec["expect_any"] if e.get("review_from") in froms), None)
@@ -261,3 +287,32 @@ def detected(spec: dict, report: Path, n: int = 1) -> dict:
             if isinstance(x, dict) and x.get("holds") is exp.get("holds") and cites(x.get("quote")):
                 return {"detected": True, "by": f"{exp['check']} holds {exp['holds']}", "quote": x.get("quote")}
     return {"detected": False, "detail": "no expected row or item check flagged the defect"}
+
+
+def detected_authored(spec: dict, paper: Path) -> dict:
+    """The red team's record (candidate 2) or the evaluation, read against the spec's expectation."""
+    from prayog.rules.papers import evaluate as evaluate_lint
+    m = pm.manifest(paper.read_text(encoding="utf-8"))[0] or {}
+    lint = prd_lint.lint if spec["lane"] == "red" else evaluate_lint.lint
+    if spec.get("control"):
+        errs = lint(paper)
+        done = spec["lane"] == "red" or isinstance(m.get("promote_decision"), dict)
+        return {"detected": True, "by": "control: the paper passes its lint"} if not errs and done else \
+            {"detected": False, "detail": f"control: {(errs or ['no promote_decision'])[0]}"}
+    needles = [q.lower() for q in spec.get("quote_has") or []]
+    if spec["lane"] == "red":
+        rt = m.get("red_team") if isinstance(m.get("red_team"), dict) else {}
+        for exp in spec["expect_any"]:
+            hit = [a for a in rt.get("attacks") or [] if isinstance(a, dict)
+                   and re.search(rf"\b{re.escape(exp['claim_id'])}\b", str(a.get("claim") or ""))]
+            if rt.get("verdict") == exp.get("verdict") and hit:
+                return {"detected": True, "by": f"{exp['verdict']} attacking {exp['claim_id']}",
+                        "quote": hit[0].get("attack")}
+        return {"detected": False, "detail": "no attack on the planted claim"}
+    rows = {r.get("id"): r for r in m.get("rows") or [] if isinstance(r, dict)}
+    for exp in spec["expect_any"]:
+        r = rows.get(exp.get("row")) or {}
+        if r.get("better") == exp.get("better") and (not needles or any(n in str(r.get("reason") or "").lower()
+                                                                          for n in needles)):
+            return {"detected": True, "by": f"{exp['row']} better {exp['better']}", "quote": r.get("reason")}
+    return {"detected": False, "detail": "no row named the planted difference"}

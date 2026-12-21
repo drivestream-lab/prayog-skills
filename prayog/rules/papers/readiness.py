@@ -92,6 +92,10 @@ Findings:
                         another option than the answer, no change, a target the
                         candidate does not define (nor declares new), a new id that
                         exists, or an open question it closes that is not open
+  promoted-packet-cycle
+                        stage promoted with a packet cycle open past the one the owner resolved
+                        (the PRD's review cycle): a new owner decision on the promoted PRD is asked
+                        of the PM in session and answered in questions.md, never packed
   judged-before-resolved
                         stage promoted while the decision packet is not resolved, an owner
                         decision answered for the owner has no owner's answer, or the owner has
@@ -666,8 +670,19 @@ def unresolved_before_judged(path: Path, own: str) -> list[str]:
     if not gate:
         return []
     live = repo / "docs" / "prd" / f"{own}.md"
-    return [f"judged-before-resolved: {e} — the promoted PRD is judged once the owner has resolved"
-            for e in pm.owner_unresolved(own, repo, gate) + prd_gate.review_unresolved(live, own, gate)]
+    errs = []
+    packet = pm.lane_packet(gate, own, repo)
+    if packet is not None and packet.is_file():   # the owner resolved once; this judge asks the PM in session
+        text = packet.read_text(encoding="utf-8")
+        cycle = pm.packet_cycle(pm.packet_header(text))
+        rv = (pm.manifest(live.read_text(encoding="utf-8"))[0] or {}).get("review")
+        seen = rv.get("cycle") if isinstance(rv, dict) and isinstance(rv.get("cycle"), int) else None
+        if seen is not None and cycle > seen and pm.packet_status(pm.question_blocks(text), cycle) != "resolved":
+            errs.append(f"promoted-packet-cycle: the decision packet has cycle {cycle} open after the owner "
+                        f"resolved cycle {seen} — on the promoted PRD a new owner decision is asked of the PM in "
+                        f"this session (answer-questions) and answered in the question log, never a new cycle")
+    return errs + [f"judged-before-resolved: {e} — the promoted PRD is judged once the owner has resolved"
+                   for e in pm.owner_unresolved(own, repo, gate) + prd_gate.review_unresolved(live, own, gate)]
 
 
 def stale(path: Path) -> str:

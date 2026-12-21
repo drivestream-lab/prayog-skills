@@ -15,7 +15,7 @@ Entries (each one question in the decision packet, `from: review <check> <ref>`)
   guardrail-fit      (judgement, always when the PRD has a guardrail) does the guardrail measure the harm
                      this shape can cause
   later-lane         a refusal of the PRD at its gate (prd_lint --gate prd) the lanes after it rely on —
-                     never owner-unfolded: the owner's own answers, which the fold applies
+                     never owner-unfolded, review-unfolded or answer-unfolded: answers the fold applies
 Comments (the review summary, never asked): each assumption carried to a later lane — that lane checks it.
 
 Review records (`review_problems`, run on the decision packet by questions_lint):
@@ -96,7 +96,7 @@ def moot_reason(a: dict, m: dict, repo: Path, iid: str, promote: dict) -> str:
     return ""
 
 
-FOLDS_OWNER = "owner-unfolded"
+FOLDS_OWNER = ("owner-unfolded", "review-unfolded", "answer-unfolded")
 
 
 def sweep(prd: Path) -> dict:

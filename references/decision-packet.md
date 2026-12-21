@@ -62,7 +62,10 @@ lane's (§ When the owner resolves).
   resolved is refused (`judged-before-resolved`). `/resolve-decisions` records
   the answers and folds none. The judgement of the promoted paper reads them:
   a changed answer that is not a root is **minor** — the author's fold folds it
-  (`owner-unfolded`); a changed root is major (§ The judge, 6).
+  (`owner-unfolded`, `review-unfolded`); a changed root is major (§ The judge,
+  6). The judge of the promoted paper never opens a new cycle: a new owner
+  decision there is asked of the owner in that session and answered in the
+  question log (`promoted-packet-cycle`; the fold folds it, `answer-unfolded`).
 - **Every other lane** (the solution lane, a contract) resolves when its judge
   hands the packet to the owner (`awaiting-owner`), before its gate; the
   judge's next run routes the answers (§ The judge, 6).

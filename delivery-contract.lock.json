@@ -2506,6 +2506,9 @@
         "no-rival": "evaluate-prd",
         "failed": "stop"
       },
+      "red-team": {
+        "no-rival-min-attacks": 2
+      },
       "handoff_from": "prd-candidate",
       "validator": "papers.prd",
       "produces": [

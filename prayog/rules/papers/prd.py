@@ -28,6 +28,11 @@ Findings:
                              write-prd-red) and its lane
   red-team-unattacked        candidate 2 names no attack on candidate 1's load-bearing claims (red_team
                              attacks [{claim, attack}]): the red team attacks before it drafts or declines
+  unanchored-attack          an attack whose claim names no id candidate 1 defines
+  thin-no-rival              a no-rival record with fewer attacks than steps.write-prd-red.red-team
+                             .no-rival-min-attacks, or an attack without holds (why the claim held)
+  same-shape                 a rival whose shape (data flows, exposures, adjacent lines, untrusted input, live
+                             shape decisions) is candidate 1's: it differs only in wording
   state-without-entity       lifecycle.entity is null (no durable entity, with a why) but states or
                              lifecycle stages are named
   message-without-user       user_facing is false (no human-facing actor) but messages are named
@@ -88,7 +93,9 @@ Findings:
                              items, each with a why
   scope-lost                 a candidate drops an outline scope item (SCP id) or later item
   answer-unfolded            a candidate the readiness report sends to revise has no decision for an
-                             answered question that applies to it (the revise folds every answer)
+                             answered question that applies to it (the revise folds every answer); the
+                             folded live PRD, the same for the promoted candidate (an answer the PM gave in
+                             the promoted PRD's session too)
   carried-words-changed      an ASM carrying one outline fact (from_outline) says something else
   scope-stance-undecided     a candidate's won't or later item that is not the outline's and names no
                              scope-change decision (a stance the author invented)
@@ -128,6 +135,8 @@ Findings:
                              promote_decision behind the promote
   fold-after-major           (live) folded while readiness's judgement of the promoted PRD is major
                              (findings): the PRD returns as candidate 1, it is not folded
+  review-unfolded            (live) folded without a decision {source_stage: owner, q} for an answered review
+                             entry whose chosen option has an edit (an edit `none…` changes nothing)
   owner-unfolded             (live) folded without a decision {source_stage: owner, q} for an answer the owner
                              changed in the decision packet (not a root: a changed root is major)
   returned-live-left         a returned candidate 1 while docs/prd/{id}.md still exists: the return moves it
@@ -147,6 +156,7 @@ Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -191,7 +201,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     if m is None:
         return missing + errs + [f"bad-manifest: {why}"]
     if author == RED:
-        errs += red_team(m)
+        errs += red_team(m, path)
         if no_rival_manifest(m):
             errs += [f"superseded-candidate: candidate 2 carries returned {returned(m)}; candidate 1 is at "
                      f"{walk_pass(path.parent)} — it was written for an earlier pass and is drafted again"
@@ -734,9 +744,29 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     return list(dict.fromkeys(errs))
 
 
-def red_team(m: dict) -> list[str]:
+SHAPE_ITEMS = ("data_flows", "exposures", "adjacent", "untrusted_input")
+
+
+def defined_ids(m: dict) -> set[str]:
+    """Every product id a PRD manifest defines (ids.*, assumptions, decisions)."""
+    return {str(x.get("id") if isinstance(x, dict) else x) for k in pm.ID_KINDS.values()
+            for x in ((m.get("ids") or {}).get(k) or []) + (m.get(k) if isinstance(m.get(k), list) else [])}
+
+
+def shape_of(m: dict) -> tuple:
+    """What a candidate's shape is, never its wording: the items it changes (data flows, exposures, adjacent
+    lines, untrusted input — each without its decision link) and its live shape decisions."""
+    items = tuple(sorted(json.dumps({k: v for k, v in i.items() if k != "decision"}, sort_keys=True)
+                         for key in SHAPE_ITEMS for i in m.get(key) or [] if isinstance(i, dict)))
+    shapes = tuple(sorted(str(d.get("id")) for d in m.get("decisions") or [] if isinstance(d, dict)
+                          and d.get("kind") == "shape" and d.get("replaced_by") is None))
+    return items, shapes
+
+
+def red_team(m: dict, path: Path) -> list[str]:
     """Candidate 2 records the red team: its verdict (red_team_verdict), the attacks on candidate 1's
-    load-bearing claims, and why the verdict follows from them."""
+    load-bearing claims — each naming the claim by candidate 1's id — and why the verdict follows from them. A
+    rival differs from candidate 1 in shape; a no-rival record shows the attacks that failed."""
     rt = m.get("red_team")
     if not isinstance(rt, dict):
         return ["bad-manifest: candidate 2 needs red_team {verdict, attacks: [{claim, attack}], why} — the red "
@@ -745,15 +775,36 @@ def red_team(m: dict) -> list[str]:
     if rt.get("verdict") not in pm.vocab("red_team_verdict"):
         errs.append(f"bad-manifest: red_team.verdict {rt.get('verdict')!r} not in {pm.vocab('red_team_verdict')}")
     attacks = rt.get("attacks")
+    one = path.parent / "1.md"
+    m1 = (pm.manifest(one.read_text(encoding="utf-8"))[0] or {}) if one.is_file() else None
     if not isinstance(attacks, list) or not attacks:
         errs.append("red-team-unattacked: candidate 2 names no attack on candidate 1's load-bearing claims — the "
                     "red team attacks before it drafts a rival or declines one")
+        attacks = []
     elif not all(isinstance(a, dict) and not pm.blank(a.get("claim")) and not pm.blank(a.get("attack"))
                  for a in attacks):
         errs.append("bad-manifest: red_team.attacks[] is {claim: the load-bearing claim, attack: the attack on its "
                     "steelman}")
+        attacks = [a for a in attacks if isinstance(a, dict)]
+    if m1 is not None:   # each attack names the claim it attacks by candidate 1's id (walk 216, C57)
+        known = defined_ids(m1)
+        for i, a in enumerate(attacks):
+            if not set(re.findall(r"\b[A-Z]{3}-\d+\b", str(a.get("claim") or ""))) & known:
+                errs.append(f"unanchored-attack: red_team.attacks[{i}] claim {str(a.get('claim'))[:60]!r} names no id "
+                            f"candidate 1 defines — the claim attacked is candidate 1's, by its id (PDC-01, REQ-03)")
     if pm.blank(rt.get("why")):
         errs.append("bad-manifest: red_team.why is empty — why the verdict follows from the attacks")
+    if rt.get("verdict") == "no-rival":   # the record shows the attacks that failed (walk 216, C58)
+        need = int(((pm.contract()["nodes"].get(RED) or {}).get("red-team") or {}).get("no-rival-min-attacks") or 1)
+        held = [a for a in attacks if not pm.blank(a.get("holds"))]
+        if len(attacks) < need or len(held) < len(attacks):
+            errs.append(f"thin-no-rival: a no-rival record shows at least {need} attacks "
+                        f"(steps.{RED}.red-team.no-rival-min-attacks), each with why the claim held (holds); it "
+                        f"has {len(attacks)}, {len(attacks) - len(held)} without holds")
+    elif rt.get("verdict") == "rival" and m1 is not None and shape_of(m) == shape_of(m1):
+        errs.append("same-shape: candidate 2 changes no item of candidate 1's shape (data flows, exposures, "
+                    "adjacent lines, untrusted input) and holds no shape decision of its own — a rival differs in "
+                    "shape, not only in wording (walk 216, C56)")
     return errs
 
 
@@ -851,6 +902,12 @@ def check_promote(path: Path, own: str, promote, outcome: str | None) -> list[st
                     f"(docs/prd/{own}/1.md, returned), it is not folded")
     if outcome == "folded":
         errs += owner_unfolded(path, rdir / "decisions.md")
+        log = rdir / "questions.md"   # every answer, the ones the PM gave in the promoted PRD's session too
+        blocks = pm.question_blocks(log.read_text(encoding="utf-8")) if log.is_file() else []
+        m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
+        errs += [f"answer-unfolded: readiness {q} ({kind}) is answered and the folded PRD has no decision for it "
+                 f"(source_stage readiness, q {q}) — the fold folds every answer" for q, kind in
+                 unfolded_answers(m, promote.get("chosen_n"), blocks)]
     if not report.is_file():
         return errs
     rm, _ = pm.manifest(report.read_text(encoding="utf-8"))
@@ -858,18 +915,33 @@ def check_promote(path: Path, own: str, promote, outcome: str | None) -> list[st
 
 
 def owner_unfolded(path: Path, packet: Path) -> list[str]:
-    """The fold folds every answer the owner changed in the packet (another option, their own words): a decision
-    {source_stage: owner, q: <the packet's id>} in the live PRD. A changed root never reaches the fold (major)."""
+    """The fold folds every answer the owner changed in the packet (another option, their own words), and every
+    answered review entry whose option has an edit: a decision {source_stage: owner, q: <the packet's id>} in the
+    live PRD. A changed root never reaches the fold (major); an edit `none…` changes nothing."""
     if not packet.is_file():
         return []
     m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
     have = {str(d.get("q")) for d in m.get("decisions") or [] if isinstance(d, dict) and d.get("source_stage") == "owner"}
     roots = set(pm.contract()["decision_packet"]["roots"])
-    owed = [b["id"] for b in pm.question_blocks(packet.read_text(encoding="utf-8"))
-            if not pm.REVIEW_FROM.match(str(b["fields"].get("from", ""))) and pm.packet_changed(b)
-            and b["fields"].get("kind") not in roots and b["id"] not in have]
-    return [f"owner-unfolded: the owner changed {q} in the decision packet; the fold records it as a decision "
-            f"{{source_stage: owner, q: {q}}} that applies the answer" for q in owed]
+    errs = []
+    for b in pm.question_blocks(packet.read_text(encoding="utf-8")):
+        f = b["fields"]
+        if b["id"] in have or f.get("kind") in roots:
+            continue
+        if pm.REVIEW_FROM.match(str(f.get("from", ""))):
+            if pm.blank(f.get("answer")):
+                continue
+            letter = pm.chosen_option(f.get("answer"))
+            edit = str(((b.get("option_parts") or {}).get(letter) or {}).get("edit") or "").strip() if letter else ""
+            if letter and (not edit or edit.lower().startswith(("none", "back into the cycle"))):
+                continue
+            errs.append(f"review-unfolded: the owner's review {b['id']} ({f.get('from')}) chose "
+                        f"{'option ' + letter if letter else 'their own words'} — edit {edit or f.get('answer')!r}; "
+                        f"the fold applies it and records a decision {{source_stage: owner, q: {b['id']}}}")
+        elif pm.packet_changed(b):
+            errs.append(f"owner-unfolded: the owner changed {b['id']} in the decision packet; the fold records it as "
+                        f"a decision {{source_stage: owner, q: {b['id']}}} that applies the answer")
+    return errs
 
 
 def replaced_kills(path: Path, m: dict) -> set[str]:

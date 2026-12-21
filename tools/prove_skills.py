@@ -656,6 +656,40 @@ def prove_resolve_decisions(text: str, errors: list[str]) -> None:
             fail(f"decision-packet.md: must carry {code!r} (when the owner resolves is defined there)", errors)
 
 
+def prove_write_prd_red(text: str, errors: list[str]) -> None:
+    """Candidate 2's author: attacks each claim's strongest form, by id; a rival differs in shape, a no-rival
+    record shows the failed attacks — and nothing of the judge, the comparison or the promote."""
+    flat = " ".join(text.split())
+    for code in ("strategy-red-team", "lanes.pm.support", "judge-context.md", "question-message.md",
+                 "sources.md` § The brief", "prd-schema.md", "red_team", "strongest form", "Never invent a weakness",
+                 "never invent a weakness", "Steelman", "candidate 2's own manifest", "unanchored-attack", "same-shape",
+                 "thin-no-rival", "no-rival-min-attacks", "holds", "uncarried-answer", "superseded-candidate"):
+        if code not in flat:
+            fail(f"write-prd-red: must carry {code!r}", errors)
+    for word in ("promote", "evaluation.md", "docs/prd/{id}.md", "handover", "recommend", "E1", "R1",
+                 "decision packet"):
+        if word in flat:
+            fail(f"write-prd-red: must not carry {word!r} — the judge's, the comparison's or write-prd's", errors)
+
+
+def prove_evaluate_prd(text: str, errors: list[str]) -> None:
+    """The comparison: E1–E5 blind, the promote question asked and recorded, never a candidate edited — and
+    nothing of the judge's rows, the red team or the promote itself."""
+    flat = " ".join(text.split())
+    for code in ("E1 job", "E2 cost", "E3 risk", "E4 reversal", "E5 readiness", "## Blind", "judge-context.md",
+                 "question-message.md", "promote_decision", "never edit a candidate", "Never promote on your "
+                 "recommendation", "bad-candidates", "unready-candidate", "stale-candidate", "missing-row",
+                 "superseded-evaluation", "promote-unasked", "borrowed-answer"):
+        if code not in flat:
+            fail(f"evaluate-prd: must carry {code!r}", errors)
+    for word in ("red_team", "strategy-red-team", "Steelman", "### Revise", "docs/prd/{id}.md", "handover yes",
+                 "decision packet", "fold"):
+        if word in flat.replace("is not folded into it", ""):
+            fail(f"evaluate-prd: must not carry {word!r} — readiness's, the red team's or write-prd's", errors)
+    if re.search(r"\b[RVH]\d+\b", flat):
+        fail("evaluate-prd: must not carry a readiness row (R/V/H): each candidate was judged alone", errors)
+
+
 def prove_run_readiness(text: str, errors: list[str]) -> None:
     # PM-lane depth (v2 prd-quality + validate-requirements ported as checks module)
     if "references/checks.md" not in text:
@@ -676,10 +710,6 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
     for word in ("red team", "red-team", "rival", "promote question"):  # the candidates' own steps, never the judge's
         if word in text.lower():
             fail(f"run-readiness: must not carry {word!r} — the judge scores one paper at its stage", errors)
-    red = (ROOT / "skills" / "write-prd-red" / "SKILL.md").read_text(encoding="utf-8")
-    for code in ("strategy-red-team", "lanes.pm.support"):
-        if code not in red:
-            fail(f"write-prd-red: must carry {code!r} (the red team's support skill)", errors)
     prove_lint_rows((ROOT / "skills" / "run-readiness" / "references" / "checks.md").read_text(encoding="utf-8"),
                     errors)
     packet = (ROOT / "references" / "decision-packet.md").read_text(encoding="utf-8")
@@ -951,6 +981,10 @@ def main() -> int:
         prove_write_prd(texts["write-prd"], errors)
     if "resolve-decisions" in texts:
         prove_resolve_decisions(texts["resolve-decisions"], errors)
+    if "write-prd-red" in texts:
+        prove_write_prd_red(texts["write-prd-red"], errors)
+    if "evaluate-prd" in texts:
+        prove_evaluate_prd(texts["evaluate-prd"], errors)
     if "review-spec" in texts:
         prove_review_spec(texts["review-spec"], errors)
     prove_loop_references(errors)
