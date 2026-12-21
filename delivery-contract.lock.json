@@ -1,6 +1,6 @@
 {
   "contract": "sdd-delivery/v3",
-  "lock_schema": 8,
+  "lock_schema": 9,
   "manifest_schema": 1,
   "bindings": {
     "github": {
@@ -4463,8 +4463,7 @@
           "V2",
           "V3",
           "V4",
-          "V5",
-          "V6"
+          "V5"
         ]
       },
       "H": {

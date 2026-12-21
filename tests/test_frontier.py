@@ -564,6 +564,57 @@ class Stages(unittest.TestCase):
             self.assertIn("/write-prd-red ↔ /run-readiness candidate-2 (1 round)", box)
 
 
+class PacketAfterPromote(unittest.TestCase):
+    """Rule R5: readiness collects its packet entries through the loops; the owner resolves them at
+    /resolve-decisions after promote, never mid-loop (walk 216, C49)."""
+
+    def walk(self, d: Path, fixture: str, outcome: str | None = None, drop: tuple = ()) -> str:
+        import re
+        fx = Path(__file__).resolve().parent
+        extra = {"docs/readiness/INIT-FX-030/decisions.md":
+                 fx / "fixtures/readiness/good-owner-packet/docs/readiness/INIT-FX-030/decisions.md",
+                 "docs/outline/INIT-FX-030.md": fx / "fixtures/walk/post-promote/docs/outline/INIT-FX-030.md"}
+        meta = repo(d, "fx-meta", {".prayog/programme.json": "{}\n"})
+        git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
+        for f in (fx.parent / fixture).rglob("*.md"):
+            (meta / f.relative_to(fx.parent / fixture)).parent.mkdir(parents=True, exist_ok=True)
+            (meta / f.relative_to(fx.parent / fixture)).write_text(f.read_text())
+        for rel in drop:  # back to an earlier stage: the papers the later steps wrote are not there yet
+            (meta / rel).unlink()
+        if outcome:  # the judge's round sends the work back: the loop runs
+            rep = meta / "docs" / "readiness" / "INIT-FX-030" / "report.md"
+            text = re.sub(r'("outcome": )"pass"', rf'\1"{outcome}"', rep.read_text(), count=1)
+            rep.write_text(text.replace('"action": "handover"', '"action": "revise"', 1))
+        for rel, src in extra.items():
+            if not (meta / rel).is_file():
+                (meta / rel).parent.mkdir(parents=True, exist_ok=True)
+                (meta / rel).write_text(src.read_text())
+        self.assertIn("- status: awaiting-owner", (meta / "docs/readiness/INIT-FX-030/decisions.md").read_text())
+        git(meta, "add", "-A")
+        git(meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "packet")
+        return frontier.render(frontier.Frontier(meta, "INIT-FX-030", "initiative").run())
+
+    def test_an_awaiting_owner_packet_mid_loop_never_sends_the_person_to_resolve(self):
+        before_promote = ("docs/prd/INIT-FX-030.md", "docs/prd/INIT-FX-030/2.md",
+                          "docs/readiness/INIT-FX-030/evaluation.md")
+        for fixture, drop, pair in (("evals/planted/review/base", before_promote, ("/write-prd", "candidate-1")),
+                                    ("tests/fixtures/readiness/good-owner-packet", (), ("/write-prd-red", "candidate-2"))):
+            with self.subTest(fixture), tempfile.TemporaryDirectory() as d:
+                box = self.walk(Path(d), fixture, outcome="findings", drop=drop)
+                author, stage = pair
+                self.assertIn(f"- Loop: {author} ↔ /run-readiness {stage}, round 1", box)
+                run = next(line for line in box.splitlines() if line.startswith("- Run "))
+                self.assertTrue(run.startswith((f"- Run {author} INIT-FX-030", "- Run /run-readiness INIT-FX-030")),
+                                run)  # the loop's own step: its author or its judge
+                self.assertNotIn("Run /resolve-decisions", box)
+                self.assertNotIn("the owner decides", box)
+
+    def test_after_promote_the_packet_is_resolved_at_resolve_decisions(self):
+        with tempfile.TemporaryDirectory() as d:
+            box = self.walk(Path(d), "evals/planted/review/base")
+            self.assertIn("- Run /resolve-decisions INIT-FX-030", box)
+
+
 class JudgeReasons(unittest.TestCase):
     """A revise names what the judge found — its critical rows first — not only the author's own lint (C41)."""
 

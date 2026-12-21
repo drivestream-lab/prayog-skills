@@ -618,6 +618,22 @@ def prove_loop_references(errors: list[str]) -> None:
                 fail(f"references/{name}: missing {n!r}", errors)
 
 
+def prove_lint_rows(checks: str, errors: list[str]) -> None:
+    """checks.md rule 9's table says which row each prd-lint finding fails: the validator's map
+    (papers.readiness LINT_ROW), row for row (walk 216, C38)."""
+    from prayog.rules.papers import readiness
+    table = {row: set(re.findall(r"`([a-z-]+)`", found)) for row, found in
+             re.findall(r"^\s*\| (R\d+[ab]?|V\d|H\d) \| ([^|\n]*`[^|\n]*) \|$", checks, re.M)}
+    want: dict[str, set[str]] = {}
+    for finding, row in readiness.LINT_ROW.items():
+        want.setdefault(row, set()).add(finding)
+    if table != want:
+        fail("run-readiness/references/checks.md: rule 9's table is not the validator's lint-to-row map "
+             f"(missing {sorted({(r, f) for r, fs in want.items() for f in fs} - {(r, f) for r, fs in table.items() for f in fs})}, "
+             f"extra {sorted({(r, f) for r, fs in table.items() for f in fs} - {(r, f) for r, fs in want.items() for f in fs})})",
+             errors)
+
+
 def prove_run_readiness(text: str, errors: list[str]) -> None:
     # PM-lane depth (v2 prd-quality + validate-requirements ported as checks module)
     if "references/checks.md" not in text:
@@ -631,10 +647,19 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
     for banned in ("grilling", ".harness/skills", "virtual-product-factory"):
         if banned in text:
             fail(f"run-readiness: no compose by path or unvetted upstream ({banned}); support skills come from lanes.pm.support", errors)
-    for code in ("strategy-red-team", "lanes.pm.support", "strongest form", "never invent a weakness",
-                 "references/decision-packet.md"):
+    for code in ("references/decision-packet.md", "## Stage", "## The promoted PRD", "bad-stage", "raised_by",
+                 "should-fix included", "**list**"):
         if code not in text:
             fail(f"run-readiness: must carry {code!r}", errors)
+    for word in ("red team", "red-team", "rival", "promote question"):  # the candidates' own steps, never the judge's
+        if word in text.lower():
+            fail(f"run-readiness: must not carry {word!r} — the judge scores one paper at its stage", errors)
+    red = (ROOT / "skills" / "write-prd-red" / "SKILL.md").read_text(encoding="utf-8")
+    for code in ("strategy-red-team", "lanes.pm.support"):
+        if code not in red:
+            fail(f"write-prd-red: must carry {code!r} (the red team's support skill)", errors)
+    prove_lint_rows((ROOT / "skills" / "run-readiness" / "references" / "checks.md").read_text(encoding="utf-8"),
+                    errors)
     packet = (ROOT / "references" / "decision-packet.md").read_text(encoding="utf-8")
     for code in ("roots-not-first", "packet-over-cap", "brought-by", "owner-decisions-unpacked"):
         if code not in packet:
@@ -661,9 +686,10 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
          "Waiting", "acceptance test", "names a decision",
          "**numbered**", "**The brief is not a reason.**",
          "adjacent-undecided", "cites-superseded-prd", "in-flight candidates",
-         "**Manifest honesty.**", "promote.answers", "## Pass 3 — manifest honesty (H1)",
+         "**Manifest honesty.**", "## Pass 3 — manifest honesty (H1)",
          "**services or external systems**", "**duration**",
-         "`success.counted_by`", "`adjacent[].effect`", "**item by item**", "removes at least one cost"],
+         "`success.counted_by`", "`adjacent[].effect`", "**item by item**",
+         "**A regression is a row that passed.**", "should-fix included"],
         errors,
     )
     if "docs/readiness/{id}/questions.md" not in text:
@@ -701,8 +727,6 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
     )
     if "revise" not in text.lower():
         fail("run-readiness: missing recommend revise latest n", errors)
-    if "n+1" not in text:
-        fail("run-readiness: must mention n+1 only for a different shape", errors)
     if "chat-only" not in text.lower() and "empty `answer:`" not in text:
         fail("run-readiness: must refuse chat-only clerking", errors)
     if "user-visible" not in text.lower():

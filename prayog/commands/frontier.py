@@ -203,8 +203,14 @@ class Frontier:
         return out
 
     def packet_waiting(self, node: str, repo: Path) -> list[dict]:
-        """The open entries of the decision packet this node wrote, while it waits for its owner (awaiting-owner)."""
+        """The open entries of the decision packet this node wrote, while it waits for its owner (awaiting-owner).
+        None when the kind graph has a node of its own that resolves the packet (the pm lane's /resolve-decisions
+        after promote): the judge collects its entries through the loops, and the owner resolves them there,
+        never mid-loop (rule R5)."""
         art = pm.node_packet(node)
+        if art and any(art in (hf.values() if isinstance(hf, dict) else [hf]) for hf in
+                       ((self.c["nodes"].get(b["skill"]) or {}).get("handoff_from") for b in self.blocks) if hf):
+            return []
         files = pm.artifact_files(art, self.iid, repo) if art else []
         if not files:
             return []
@@ -403,7 +409,7 @@ class Frontier:
         def done(item: tuple) -> bool:
             mine = [e for e in self.entries if (e.get("gate") if item[0] == "gate" else e.get("step") or
                                                 e.get("name")) == item[1] and e.get("stage") == item[2]]
-            return bool(mine) and all(e["state"] in ("done", "uncommitted") for e in mine)
+            return bool(mine) and all(e["state"] in ("done", "uncommitted", "skipped") for e in mine)
         out = {}
         for lane, items in plan.items():
             gates = [x for x in items if x[0] == "gate"]
@@ -758,7 +764,7 @@ class Frontier:
                                      "reason": f"the owner decides {who} (decision packet awaiting-owner)"})
                 out = "open"
                 continue
-            if finished and b.get("block") == "review" and not self.after_done(node, repo, at):
+            if finished and b.get("block") == "review" and not staged and not self.after_done(node, repo, at):
                 back = self.review_sent_back(node, repo, at, e)
                 if back:
                     if st == "uncommitted":  # the review's own papers still need their commit, whatever comes next
@@ -801,7 +807,8 @@ class Frontier:
             path = check_mod().handoff_path(prev["skill"], self.iid, repo, {})[0]
             out = (pm.artifact_doc(path).get("handoff") or {}).get("outcome") if path else None
             tgt = pm.outcome_target(prev["skill"], str(out), prev.get("stage")) if out else None
-            if tgt and tgt != b.get("skill") and tgt in {graph.skill_of(n) for n in names[i + 1:]}:
+            ahead = {graph.skill_of(n) for n in names[i + 1:]} - {graph.skill_of(n) for n in names[:i]}
+            if tgt and tgt != b.get("skill") and tgt in ahead:  # handed forward past me, not sent back
                 return "skipped", f"/{prev['skill']} handed on {out} to /{tgt}"
         if b.get("stage") and any(n in got for n in names[i + 1:]):
             return "done", ""

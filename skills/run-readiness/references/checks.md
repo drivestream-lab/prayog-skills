@@ -1,13 +1,13 @@
 # Readiness checks
 
-Two passes per candidate. The schema they check is `skills/write-prd/references/prd-schema.md`.
+Three passes on the paper the stage judges (`SKILL.md` § Stage): the candidate, or the promoted PRD. The
+schema they check is `skills/write-prd/references/prd-schema.md`.
 
 ## Rules
 
-1. **Blind first.** Score each candidate alone, with only that file, this
+1. **Blind first.** Score the paper alone, with only that file, this
    rubric, the outline (if still present), and adjacent live PRDs. Do not read
-   one candidate to fill gaps in another. Compare only after every candidate
-   is scored.
+   another candidate to fill its gaps.
 2. **Evidence.** Every row is `PASS` / `FAIL` / `N/A` plus **id + quote** from
    the candidate (or "absent"). **N/A comes from the shape**, and is never a
    FAIL: a shape with no durable entity (`lifecycle.entity: null` with why)
@@ -15,8 +15,8 @@ Two passes per candidate. The schema they check is `skills/write-prd/references/
    R16 N/A (`na-scored-fail`). A system actor's journey is its inputs and
    outputs — what it receives, what it returns or emits, and what happens
    when an input is missing or wrong — scored under R14 and R4, not R16. A verdict without a quote is a failed run.
-3. **Same rubric, every candidate.** No ad-hoc criteria mid-run. Do not prefer
-   the later, longer, or recommended file.
+3. **Same rubric, every stage and every round.** No ad-hoc criteria mid-run. Do not prefer
+   the later or longer file.
 4. **Handover yes = zero material FAILs** in pass 1 **and** zero Critical in
    pass 2. Prose summaries are not a handover signal.
 5. A FAIL whose fix needs a PM decision becomes a `questions.md` row
@@ -38,9 +38,33 @@ Two passes per candidate. The schema they check is `skills/write-prd/references/
    re-score the choice, and open a question only for a fact no answered
    outline question settled (or for discovered surface, R18). A carried
    decision you think is wrong is a `reshape` reason, not a re-ask.
-9. **Lint is evidence.** `prayog lint readiness` runs `prayog lint prd` on every
-   candidate: a finding fails its row and makes handover **no**; a table
-   PASS never overrules it. `WARN cites-superseded-prd` is a V2 finding.
+9. **Lint is evidence.** `prayog lint readiness` runs `prayog lint prd` on the
+   candidate: a finding fails **the row below** and makes handover **no**; a table
+   PASS never overrules it (`lint-overruled`). On a V or H row the FAIL takes the
+   severity that row's table gives; whichever it is, handover is no. `WARN
+   cites-superseded-prd` is a V2 finding.
+
+   | Row | `prayog lint prd` findings that fail it |
+   |---|---|
+   | R1 | `missing-budget`, `missing-challenge`, `problem-lost` |
+   | R2 | `uncovered-cap` |
+   | R4 | `negative-path-gap` |
+   | R5 | `exposure-undecided` |
+   | R7a | `input-undecided` |
+   | R7b | `data-flow-undecided` |
+   | R8 | `assumption-open-at-gate`, `assumption-without-confirm`, `carried-words-changed`, `outline-assumption-lost`, `re-asked`, `unasked-kill-assumption`, `unasked-unknown` |
+   | R9 | `unasked-open-question`, `unasked-owner-decision` |
+   | R15 | `bad-destination`, `missing-guardrail`, `success-is-output` |
+   | R17 | `undecided-stage`, `undecided-state` |
+   | R18 | `in-scope-only`, `missing-scope`, `scope-grew`, `scope-lost`, `scope-stance-undecided`, `undecided-scope` |
+   | V2 | `adjacent-undecided`, `cites-superseded-prd`, `missing-supersedes` |
+   | V5 | `answer-unfolded`, `bad-handoff`, `bad-pending`, `bad-stamp-lane`, `borrowed-answer`, `dangling-id`, `decision-without-question`, `manifest-drift`, `outline-answer-lost`, `unqualified-external-id` |
+
+10. **A regression is a row that passed.** From the second round on the same
+    stage, a row that **passed** last round and fails now names what changed
+    (`regressions`, `unexplained-regression`). A row that failed last round —
+    should-fix included — has not passed: it is listed in that round's
+    `history[].failed`, and failing it again, at any severity, is no regression.
 
 ## Pass 1 — delivery bar (R1–R18)
 
@@ -67,7 +91,7 @@ Two passes per candidate. The schema they check is `skills/write-prd/references/
 | R17 | States and lifecycle | yes | The outline's states and lifecycle stages are carried (rule 8). Every `STA-*` has one meaning and a mover, and every REQ, journey and message uses it in that meaning (one state read two ways FAILS). Every lifecycle stage — create, change, retire, dependency lost — is in (covered by a REQ or journey), out with why, or n/a with why; a dependency the shape relies on that can be lost has its negative path |
 | R18 | Scope fit | yes | The candidate is **one phase** of the outline's scope, carried (rule 8): every CAP serves an in-scope item (`SCP-*`); won't and later are named with why, the outline's later items word for word; the phase fits the appetite. Surface found after the outline is **discovered**, never absorbed: it is named with its cost and decided by the PM — **cut** (not this item), **later** (a later phase) or **bring-in** (this phase, at that cost, the budget knowingly raised). A CAP or REQ beyond the scope with no such decision FAILS, and so does a candidate whose scope grew between rounds without one. |
 
-## Pass 2 — consistency (V1–V6)
+## Pass 2 — consistency (V1–V5)
 
 | ID | Check | Severity when it fails |
 |----|-------|------------------------|
@@ -76,7 +100,6 @@ Two passes per candidate. The schema they check is `skills/write-prd/references/
 | V3 | **Ambiguity** — scan every REQ, negative-path, nfr and success-measure cell for the vague list below, and for "same as / as before" pointing at behaviour not defined here or in a named PRD | **Critical** if spec would guess a user-visible outcome, else Should fix |
 | V4 | **Intra-document** — sections agree (e.g. success-measure needs a destination but `nfr` operations says "no server state"; `form: compact` claimed while data is stored or a second repo is touched) | **Critical** |
 | V5 | **Cross-references** — every cited id (`CAP/REQ/J/CTR/OQ/A/D`) exists in this candidate (a closed `OPQ-*` still cited fails); no citation of another candidate or of a walk-time paper (`readiness`, `outline`, bare `Q{n}`) in the prose — a decision's source (`source_stage` and `q`, the decisions table's Source column, rule 8's carried outline decision) is where it came from, never a citation; no files outside the repo (v2 S3) other than the brief's, cited by name and section (`references/sources.md` § The brief) | Should fix; **Critical** when the dangling text carries a user-visible rule |
-| V6 | **Rival integrity** — a red-team rival does the **same job** by a different shape **and removes at least one cost** of the candidate (`removes_cost`: one of the candidate's own data flows, exposures, stores or waves). A rival that fails the job by construction is a strawman; one that keeps every cost is weak: name it and re-red-team A rival is judged **within the budget**: one needing more repos or waves than the budget says so, and the PM's budget decision is asked before it can win. | **Critical** (red-team re-run) |
 
 ### V3 vague list
 
@@ -96,9 +119,8 @@ waiting state is shown"). Otherwise rewrite or raise a question.
 
 ## Recommendation shape
 
-When recommending which `n` to promote, list the reasons as **numbered**
-points. If the PM names another `n`, `/write-prd` promote answers each
-numbered reason in the manifest `promote.answers` (`override-unanswered`).
+List the reasons for the recommended step as **numbered** points, each citing
+the candidate or the rows it rests on (`recommend.reasons`).
 
 ## Pass 3 — manifest honesty (H1)
 
@@ -108,7 +130,7 @@ numbered reason in the manifest `promote.answers` (`override-unanswered`).
 
 ## Report shape
 
-`eval` holds, per candidate: an R1–R18 table, a V1–V6 table and the H1 row
+`eval` holds, for the paper judged: an R1–R18 table, a V1–V5 table and the H1 row
 (id + quote), material FAIL count, Critical count, handover yes/no. Then the
-comparison table. Then the recommendation with **numbered** reasons. The
-report ends with `## manifest` (see `run-readiness` § Manifest).
+recommendation with **numbered** reasons. The report ends with `## manifest`
+(see `run-readiness` § Manifest).

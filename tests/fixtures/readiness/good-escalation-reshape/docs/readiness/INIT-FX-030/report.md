@@ -135,11 +135,6 @@ Tables per candidate.
           "severity": "none",
           "quote": "V5: quoted evidence"
         },
-        "V6": {
-          "verdict": "PASS",
-          "severity": "none",
-          "quote": "V6: quoted evidence"
-        },
         "H1": {
           "verdict": "PASS",
           "severity": "none",
@@ -200,10 +195,8 @@ Tables per candidate.
     "reasons": [
       {
         "id": "1",
-        "text": "candidate 1 V6: every rival keeps the same cost",
-        "rows": [
-          "V6"
-        ]
+        "text": "candidate 1: every revise keeps the same cost",
+        "candidate": 1
       }
     ]
   },

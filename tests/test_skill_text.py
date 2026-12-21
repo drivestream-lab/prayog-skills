@@ -225,3 +225,37 @@ class CodeAccessIsCited(unittest.TestCase):
         errs = self.errors("write-contract", "Read each consumer's call sites in the repos beside this one.")
         self.assertTrue(any("without citing" in e for e in errs), errs)
 
+
+
+class ReadinessJudgesOnePaper(unittest.TestCase):
+    """The judge scores one paper at its stage: the red team, the second candidate's drafting and the promote
+    question are other steps', never in run-readiness; rule 9's table is the validator's lint-to-row map."""
+
+    def setUp(self) -> None:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        self.ps = prove_skills
+        self.text = (ROOT / "skills" / "run-readiness" / "SKILL.md").read_text(encoding="utf-8")
+
+    def errors(self, text: str) -> list[str]:
+        errs: list[str] = []
+        self.ps.prove_run_readiness(text, errs)
+        return errs
+
+    def test_the_skill_as_shipped_passes(self) -> None:
+        self.assertEqual(self.errors(self.text), [])
+
+    def test_red_team_rival_and_promote_question_are_refused(self) -> None:
+        for word in ("Run the red team.", "Name the rival.", "Ask the promote question.", "the red-team step"):
+            with self.subTest(word):
+                errs = self.errors(self.text + "\n" + word + "\n")
+                self.assertTrue(any("must not carry" in e for e in errs), errs)
+
+    def test_a_lint_row_table_that_drifts_from_the_validator_is_refused(self) -> None:
+        checks = (ROOT / "skills" / "run-readiness" / "references" / "checks.md").read_text(encoding="utf-8")
+        errs: list[str] = []
+        self.ps.prove_lint_rows(checks.replace("| V5 | `answer-unfolded`, ", "| V5 | "), errs)
+        self.assertTrue(any("answer-unfolded" in e for e in errs), errs)
+        errs = []
+        self.ps.prove_lint_rows(checks, errs)
+        self.assertEqual(errs, [])

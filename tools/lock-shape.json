@@ -1,5 +1,5 @@
 {
-"lock_schema": 8,
+"lock_schema": 9,
 "paths": [
 "agents",
 "agents.fields",
@@ -1501,7 +1501,6 @@
 "ids.checks.V.rows[]=V3",
 "ids.checks.V.rows[]=V4",
 "ids.checks.V.rows[]=V5",
-"ids.checks.V.rows[]=V6",
 "ids.checks.V.skill",
 "ids.checks.W",
 "ids.checks.W.name",

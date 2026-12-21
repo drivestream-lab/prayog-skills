@@ -136,11 +136,6 @@ Tables per candidate.
           "severity": "none",
           "quote": "V5: quoted evidence"
         },
-        "V6": {
-          "verdict": "PASS",
-          "severity": "none",
-          "quote": "V6: quoted evidence"
-        },
         "H1": {
           "verdict": "PASS",
           "severity": "none",

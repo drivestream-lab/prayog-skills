@@ -285,12 +285,19 @@ def paper_stage(node: str, path: Path) -> str | None:
     return doc.get("stage") or pm.outcome_stage(node, (doc.get("handoff") or {}).get("outcome"))
 
 
+def first_producer(art: str) -> str | None:
+    """The step that first writes an artifact (steps.<step>.produces, in contract order): an unstamped paper of
+    an artifact several steps write is its (the judge's decision packet, before the owner resolves it)."""
+    return next((n for n, v in pm.contract()["nodes"].items() if art in (v.get("produces") or [])), None)
+
+
 def own_papers(node: str, iid: str, repo: Path) -> list[Path]:
-    """The papers this step wrote: its handoff artifacts' files whose stamp names it (or no skill)."""
+    """The papers this step wrote: its handoff artifacts' files whose stamp names it, or unstamped ones of an
+    artifact it is the first to write."""
     hf = (pm.contract()["nodes"].get(node) or {}).get("handoff_from")
     arts = set(hf.values()) if isinstance(hf, dict) else {hf} if hf else set()
     return [repo / f for a in sorted(arts) for f in pm.artifact_files(a, iid, repo)
-            if stamp_skill(repo / f) in (node, None)]
+            if stamp_skill(repo / f) == node or (stamp_skill(repo / f) is None and first_producer(a) in (node, None))]
 
 
 def node_blocks(kind: str) -> list[dict]:
