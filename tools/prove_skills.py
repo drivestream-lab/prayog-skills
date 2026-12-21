@@ -196,20 +196,23 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
     )
     if "docs/prd/{id}.md" not in text:
         fail("write-prd: missing path docs/prd/{id}.md", errors)
-    if "docs/prd/{id}/{n}.md" not in text:
-        fail("write-prd: missing candidate path docs/prd/{id}/{n}.md", errors)
-    if "artifacts.prd-candidate.n-max" not in text:
-        fail("write-prd: cite the candidate cap from the lock (artifacts.prd-candidate.n-max), never restate it", errors)
-    if "overwrite" not in text.lower() or "earlier" not in text.lower():
-        fail("write-prd: must refuse overwrite of an earlier n", errors)
+    if "docs/prd/{id}/1.md" not in text:
+        fail("write-prd: missing candidate path docs/prd/{id}/1.md (candidate 2 is write-prd-red's)", errors)
     if "revise" not in text.lower():
         fail("write-prd: missing revise latest n from answers", errors)
-    if "n+1" not in text and "n-plus-1" not in text.lower():
-        fail("write-prd: must refuse n+1 only to fold answers", errors)
-    if "promote" not in text.lower():
-        fail("write-prd: missing promote mode", errors)
-    if "docs/outline/{id}.md" not in text or "delete" not in text.lower():
-        fail("write-prd: must delete walk-time outline in the same PR", errors)
+    for mode in ("### Promote", "### Fold", "### Return"):
+        if mode not in text:
+            fail(f"write-prd: missing the {mode[4:]} mode", errors)
+    for code in ("A signed PRD is never rewritten; until the pull request is signed, the owner's answers fold "
+                 "into the promoted PRD", "fold-after-major", "returned-live-left", "superseded-candidate",
+                 "`refines`", "`knock_on`", "`raised_by`", "kill-drift"):
+        if " ".join(code.split()) not in " ".join(text.split()):
+            fail(f"write-prd: must carry {code!r}", errors)
+    for word in ("unred-teamed-prd", "readiness_recommended", "red_team_skip", "red-team skip", "n+1"):
+        if word in text:
+            fail(f"write-prd: must not carry {word!r} (the old flow)", errors)
+    if "docs/outline/{id}.md" not in text or "drop-at: prd" not in text:
+        fail("write-prd: the walk's papers stay until the prd gate drops them (drop-at: prd)", errors)
     if "unanswered-blocking-question" not in text:
         fail("write-prd: missing refuse unanswered-blocking-question", errors)
     if "owner/name" not in text:
@@ -247,7 +250,7 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
                  "assumption-open-at-gate", "success-is-output", "data-flow-undecided", "input-undecided",
                  "adjacent-undecided", "exposure-undecided", "missing-challenge",
                  "missing-supersedes", "summary-too-long", "promote-mismatch",
-                 "cites-superseded-prd", "promote-without-readiness",
+                 "cites-superseded-prd",
                  "promote_decision", "unasked-owner-decision",
                  "bad-stamp-lane", "bad-handoff"):
         if code not in text:
@@ -266,11 +269,12 @@ def prove_write_prd(text: str, errors: list[str]) -> None:
 
 
 def prove_write_prd_baton(text: str, errors: list[str]) -> None:
-    """The promote baton's outcome is the workflow outcome that reaches prd-pr-action."""
+    """The baton's outcome is the workflow outcome that reaches prd-pr-action (write-prd's fold stage)."""
     import re as _re
     m = _re.search(r"### Forge baton.*?```json\n(.*?)```", text, _re.S)
-    if not m or not _re.search(r'"outcome":\s*"promoted"', m.group(1)):
-        fail("write-prd: the forge baton must say outcome: promoted (workflow write-prd/promoted → prd-pr-action)",
+    want = next(o for o, t in pm.contract()["nodes"]["write-prd"]["stages"]["fold"].items() if t == "prd-pr-action")
+    if not m or not _re.search(rf'"outcome":\s*"{want}"', m.group(1)):
+        fail(f"write-prd: the forge baton must say outcome: {want} (workflow write-prd/{want} → prd-pr-action)",
              errors)
 
 

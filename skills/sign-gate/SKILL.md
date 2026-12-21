@@ -132,7 +132,7 @@ Refuse a document missing a required section, **naming the gap**:
   actors, non-goals. In the meta repo run `python3 prayog-skills/bin/prayog check prd {id}` and refuse
   on every finding. It runs the gate's validator from the workflow
   (`prayog gate prd`: the live PRD under `--gate prd`, so `assumption-open-at-gate`;
-  the readiness report, `promote-without-readiness`, `unred-teamed-prd`;
+  the readiness report, `promote-without-readiness`;
   `questions.md`, `unanswered-blocking-question`; the other live PRDs,
   `cites-superseded-prd`; `unpromoted-prd` when the live PRD is missing) and
   the walk record (`prayog lint readiness --post-promote`: rows, red team, the PM's
@@ -297,7 +297,7 @@ Write these fields inside the attestation `stamp`. `skill` is this skill.
    checks the walk to the gate too). The gate refuses
    `unpromoted-prd`, `unanswered-blocking-question`,
    `assumption-open-at-gate` (`prayog lint prd --gate prd`),
-   `promote-without-readiness`, `unred-teamed-prd`, `bad-supersedes`
+   `promote-without-readiness`, `bad-supersedes`
    (`supersedes:` names no PRD under `docs/prd/`), and
    `cites-superseded-prd` (another live PRD still touches the PRD being
    dropped, unless it is a revision of the same item; its PM re-triages it first). Drop every `drop:`

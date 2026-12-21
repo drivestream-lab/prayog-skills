@@ -16,7 +16,7 @@ Rows (E, one per row when two candidates are compared; `better` is a candidate n
 
 Manifest (```json under ## manifest):
   {id, read, candidates: [n, ...], rows: [{id: E1..E5, better: n | even, reason}],
-   recommend: {n, why}, promote_decision: {q, chosen_n, why} | null,
+   recommend: {n, why}, promote_decision: {q, chosen_n, why} | null, returned?: candidate 1's returned,
    handoff: {stage: evaluate-prd, outcome: pass | needs-input}}
 
 Findings:
@@ -27,6 +27,8 @@ Findings:
                      folds it before the candidates are compared
   (once the live PRD exists, the comparison is history: unready and stale are not re-judged)
   missing-row        two candidates and an E row absent (or a row with one candidate)
+  superseded-evaluation  the evaluation does not carry candidate 1's returned: it compared an earlier pass's
+                     candidates (the walk compares again)
   promote-unasked    outcome pass with no answered promote question (kind promote in questions.md) behind
                      promote_decision, or needs-input with no promote question open
 Exit 0 when clean, 1 otherwise. Stdlib only.
@@ -54,7 +56,11 @@ def lint(path: Path) -> list[str]:
     rdir = path.resolve().parent
     cand_dir = rdir.parent.parent / "prd" / own
     on_disk = sorted(int(p.stem) for p in cand_dir.glob("*.md")
-                     if p.stem.isdigit() and not prd_lint.no_rival_file(p)) if cand_dir.is_dir() else []
+                     if p.stem.isdigit() and not prd_lint.no_rival_file(p) and not prd_lint.superseded(p)) \
+        if cand_dir.is_dir() else []
+    if prd_lint.superseded(path):
+        errs.append(f"superseded-evaluation: returned {prd_lint.returned(m)}; candidate 1 is at "
+                    f"{prd_lint.walk_pass(cand_dir)} — this compares an earlier pass's candidates")
     cands = m.get("candidates")
     if cands != on_disk:
         errs.append(f"bad-candidates: candidates {cands!r}; the candidate files to compare are {on_disk}")
@@ -111,6 +117,11 @@ def lint(path: Path) -> list[str]:
     read = m.get("read")
     errs += pm.read_scope(read if isinstance(read, list) else [], READ_SCOPE, own, SKILL)
     return list(dict.fromkeys(errs))
+
+
+def stale(path: Path) -> bool:
+    """For the walk (prayog check reached_nodes): an earlier pass's evaluation counts for nothing."""
+    return prd_lint.superseded(path)
 
 
 def after_pass(path: Path) -> list[str]:

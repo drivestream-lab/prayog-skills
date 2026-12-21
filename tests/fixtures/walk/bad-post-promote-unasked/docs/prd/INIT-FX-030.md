@@ -340,9 +340,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   "promote": {
     "q": "Q2",
     "chosen_n": 1,
-    "readiness_recommended": 1,
-    "why": "candidate 1, because the shared screen must stay clean",
-    "answers": []
+    "why": "candidate 1, because the shared screen must stay clean"
   },
   "problem": {
     "frequency": "about 30 a day",

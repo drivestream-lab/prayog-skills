@@ -43,7 +43,8 @@ Follow `prayog-skills/references/next-step.md` § Start.
 5. Write `docs/readiness/{id}/evaluation.md`: a `## comparison` and a `## recommendation` section, and the
    manifest the validator's docstring names. With the PM's answer, `promote_decision` is `{q, chosen_n, why}`
    in the PM's words and the handoff outcome is `pass`; until the PM answers it is `null` and the outcome
-   is `needs-input`.
+   is `needs-input`. After a return, the evaluation carries candidate 1's `returned`
+   (`skills/write-prd/references/prd-schema.md`; `superseded-evaluation`).
 
 Validate with `python3 prayog-skills/bin/prayog check evaluate-prd {id}`, then end the run as
 `prayog-skills/references/next-step.md` § End defines.

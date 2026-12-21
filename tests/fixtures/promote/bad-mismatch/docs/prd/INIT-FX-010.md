@@ -306,9 +306,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   "promote": {
     "q": "Q2",
     "chosen_n": 2,
-    "readiness_recommended": 1,
-    "why": "fewer exposures is what matters here",
-    "answers": []
+    "why": "fewer exposures is what matters here"
   },
   "data_flows": [],
   "untrusted_input": [

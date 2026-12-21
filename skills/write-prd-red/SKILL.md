@@ -51,6 +51,10 @@ Follow `prayog-skills/references/next-step.md` § Start.
    When no shape is stronger, write candidate 2 as its stamp and manifest alone (`candidate`, `red_team`
    with `verdict: no-rival`, the attacks and why each holds, `handoff`, `read`, `sources`), no body — handoff
    outcome `no-rival`.
+5. **The same job: carry what candidate 1 settled.** Every closed assumption keeps its status and every
+   readiness decision its `q`; reopen only what this shape changes (`reopens`, in the schema;
+   `uncarried-answer`, `bad-reopen`). After a return, candidate 2 carries candidate 1's `returned`
+   (`superseded-candidate`).
 
 ### Revise
 

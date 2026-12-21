@@ -8,6 +8,12 @@ its manifest carries the red team's record, `red_team` {verdict, attacks [{claim
 `no-rival` verdict is the record alone: candidate 2 is then its stamp and manifest (candidate, red_team,
 handoff, read, sources), no PRD sections, and is closed — readiness never judges it.
 
+A major judgement of the promoted PRD (readiness at stage promoted, outcome findings) returns it as candidate 1:
+docs/prd/{id}.md moves back to docs/prd/{id}/1.md with `returned` (how many times the walk went back) and the
+walk restarts at candidate 1. The papers of the earlier pass stay until the signing pull request drops them;
+a candidate 2 or an evaluation that does not carry candidate 1's `returned` is that earlier pass's
+(superseded): the walk writes it again.
+
 Every rule is a lookup over the PRD's `## manifest` json block, its stamp, id
 tokens and headings in the prose, and the contract (delivery-contract.lock.json).
 Whether the prose is true to the manifest is judged by /run-readiness (H1).
@@ -118,6 +124,20 @@ Findings:
                              question, a target not defined, or an open question it closes still open
   promote-mismatch           the promote block has no why (the PM's answer to the promote question), or
                              names another question or candidate than the evaluation's promote_decision
+  promote-unasked            (live, while the walk's papers exist) no evaluation of this pass with the PM's
+                             promote_decision behind the promote
+  fold-after-major           (live) folded while readiness's judgement of the promoted PRD is major
+                             (findings): the PRD returns as candidate 1, it is not folded
+  returned-live-left         a returned candidate 1 while docs/prd/{id}.md still exists: the return moves it
+  superseded-candidate       a candidate 2 that does not carry candidate 1's returned: written for an earlier
+                             pass, drafted again
+  kill-drift                 an assumption whose prose row says the shape or the initiative fails without it
+                             while the manifest's kills_shape is not true
+  bad-refines                a decision's refines names no decision, itself, or one already replaced
+                             (a refining decision narrows a live one, which stays live: two shape
+                             decisions where one refines the other do not conflict)
+  dangling-id                (also) a decision's knock_on names an id the PRD does not define
+  bad-raised-by              an assumption's raised_by names a readiness question that has no answer
   borrowed-answer            a declared read outside the read scope
   cites-superseded-prd       touches a PRD another initiative supersedes
                              (FAIL if that initiative is live, WARN if a candidate)
@@ -141,6 +161,10 @@ READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/*.md",
               "docs/prd/{own}/*.md", "docs/prd/*/*.md", "docs/readiness/{own}/*",
               ".prayog/service-catalog*.yaml", ".prayog/programme.json"]
 ITEM_KIND = {"exposures": "exposure", "data_flows": "data-flow", "adjacent": "adjacent-change"}
+# an assumption's prose that says the shape or the initiative fails without it (kill-drift, walk 216 C27);
+# a negation just before it ("does not kill the shape") is no kill
+KILL_WORDS = re.compile(r"(?<!not )(?<!never )(?<!n't )\b(the shape fails|kills? the (?:shape|initiative)|"
+                        r"the initiative (?:fails|stops)|kill assumption)\b", re.I)
 
 
 def delivery_roles() -> list[str]:
@@ -167,6 +191,9 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     if author == RED:
         errs += red_team(m)
         if no_rival_manifest(m):
+            errs += [f"superseded-candidate: candidate 2 carries returned {returned(m)}; candidate 1 is at "
+                     f"{walk_pass(path.parent)} — it was written for an earlier pass and is drafted again"
+                     ] if superseded(path) else []
             return list(dict.fromkeys(errs + no_rival(m, fm, pm.initiative_of(path)[1])))
     errs = missing + errs
 
@@ -303,7 +330,24 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             errs.append(f"bad-replacement: {d['id']} ({d.get('kind')}) replaced by {rb} ({target.get('kind')})")
         elif not pm.owner_decided(target) and not (not is_live and target.get("source_stage") == RED):
             errs.append(f"bad-replacement: {rb} replaces {d['id']} but is not the owner's decision")
-    live_shapes = [d["id"] for d in dec.values() if d.get("kind") == "shape" and not d.get("replaced_by")]
+    for d in dec.values():  # a refinement narrows a live decision; the earlier one stays live (walk 216, C47)
+        rf = d.get("refines")
+        if rf is None:
+            continue
+        if rf not in dec or rf == d["id"]:
+            errs.append(f"bad-refines: {d['id']} refines {rf!r}, which is not another decision of this PRD")
+        elif dec[rf].get("replaced_by"):
+            errs.append(f"bad-refines: {d['id']} refines {rf}, which {dec[rf]['replaced_by']} replaced — refine the "
+                        f"live decision")
+    for d in dec.values():  # knock-on edits a decision made elsewhere in the PRD are listed (walk 216, C48)
+        ko = d.get("knock_on")
+        if ko is not None and not (isinstance(ko, list) and all(isinstance(x, str) for x in ko)):
+            bad(f"{d['id']}.knock_on is a list of the ids the decision also changed")
+        for x in ko if isinstance(ko, list) else []:
+            ref(x, f"{d['id']}.knock_on")
+    refining = {d["id"] for d in dec.values() if d.get("refines") in dec and not dec[d["refines"]].get("replaced_by")}
+    live_shapes = [d["id"] for d in dec.values() if d.get("kind") == "shape" and not d.get("replaced_by")
+                   and d["id"] not in refining]
     if len(live_shapes) > 1:
         errs.append(f"conflicting-decisions: {', '.join(live_shapes)} are all live shape decisions; "
                     f"mark the overridden ones replaced_by")
@@ -312,6 +356,12 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         if q not in carried:
             errs.append(f"outline-answer-lost: outline {q} has no decision")
 
+    asm_rows = {mm.group(1): mm.group(0) for mm in re.finditer(r"^\|\s*(ASM-\d{2})\s*\|.*$",
+                                                               secs.get("assumptions", ""), re.M)}
+    log = path.resolve().parent.parent.parent / "readiness" / own / "questions.md" if not is_live else \
+        path.resolve().parent.parent / "readiness" / own / "questions.md"
+    answered_q = {q["id"] for q in pm.question_blocks(log.read_text(encoding="utf-8"))
+                  if not pm.blank(q["fields"].get("answer"))} if log.is_file() else None
     for a in assumptions:
         if not isinstance(a, dict):
             continue
@@ -326,6 +376,15 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             bad(f"{aid}.kills_shape must be true or false")
         if a.get("raised_by") is not None and not re.fullmatch(r"readiness Q\d+", str(a.get("raised_by"))):
             bad(f"{aid}.raised_by is 'readiness Q<n>', the answer that created it")
+        elif a.get("raised_by") is not None and answered_q is not None \
+                and str(a["raised_by"]).split()[-1] not in answered_q:
+            errs.append(f"bad-raised-by: {aid} is raised_by {a['raised_by']}, which the readiness log has no answer "
+                        f"for — an assumption a readiness answer creates names that answered question")
+        row = asm_rows.get(aid, "")
+        if a.get("kills_shape") is not True and KILL_WORDS.search(row):
+            errs.append(f"kill-drift: {aid}'s prose says {KILL_WORDS.search(row).group(0)!r} but the manifest's "
+                        f"kills_shape is {a.get('kills_shape')!r} — when the shape fails without it, it is a kill "
+                        f"assumption (kills_shape: true); fix the prose and the manifest together")
         if isinstance(a.get("from_outline"), str) and not pm.blank(a.get("assumption")) \
                 and a["assumption"].strip() != a["from_outline"].strip():  # a changed fact is a new ASM, decided
             errs.append(f"carried-words-changed: {aid} carries the outline's {a['from_outline']!r} but says "
@@ -647,7 +706,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
 
     promote = m.get("promote")
     if is_live:
-        errs += check_promote(path, own, promote)
+        errs += check_promote(path, own, promote, live_out)
         rv = m.get("review")
         if rv is not None and not (isinstance(rv, dict) and isinstance(rv.get("cycle"), int)
                                    and rv.get("status") in pm.vocab("packet_status")
@@ -660,6 +719,14 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                         "declared_by}], comments: [...]} — the owner's review as the packet recorded it")
     elif promote is not None:
         bad("a candidate has no promote block")
+    if m.get("returned") is not None and not returned(m):
+        bad("returned is an int >= 1: how many times the promoted PRD came back as candidate 1")
+    if cand == 1 and returned(m) and (path.parent.parent / f"{own}.md").is_file():
+        errs.append(f"returned-live-left: candidate 1 is the returned PRD, but docs/prd/{own}.md still exists — the "
+                    f"return moves the live PRD back to docs/prd/{own}/1.md")
+    if isinstance(cand, int) and cand > 1 and superseded(path):
+        errs.append(f"superseded-candidate: candidate {cand} carries returned {returned(m)}; candidate 1 is at "
+                    f"{walk_pass(path.parent)} — it was written for an earlier pass and is drafted again")
 
     errs += pm.read_scope(get(m, "read", list), READ_SCOPE, own, author)
     return list(dict.fromkeys(errs))
@@ -697,7 +764,7 @@ def no_rival(m: dict, fm: dict, own: str) -> list[str]:
     errs = []
     if m.get("candidate") != 2 or str(fm.get("candidate") or "").strip('"') != "2":
         errs.append(f"bad-manifest: candidate {m.get('candidate')!r} — the red team's record is candidate 2")
-    extra = sorted(set(m) - {"candidate", "red_team", "handoff", "read", "sources"})
+    extra = sorted(set(m) - {"candidate", "red_team", "handoff", "read", "sources", "returned"})
     if extra:
         errs.append(f"bad-manifest: a no-rival candidate 2 is the record alone (candidate, red_team, handoff, "
                     f"read, sources); it has {', '.join(extra)}")
@@ -713,23 +780,70 @@ def no_rival_file(path: Path) -> bool:
     return no_rival_manifest(pm.manifest(path.read_text(encoding="utf-8"))[0] or {})
 
 
-def check_promote(path: Path, own: str, promote) -> list[str]:
-    """The live PRD's promote block is the evaluation's promote_decision (the PM's answer); the judge's folds
-    are applied."""
+def returned(m: dict) -> int:
+    """How many times the walk returned the promoted PRD as candidate 1 (0 when never)."""
+    r = m.get("returned")
+    return r if isinstance(r, int) and r > 0 else 0
+
+
+def walk_pass(cand_dir: Path) -> int:
+    """The walk's pass: candidate 1's returned count (0 with no candidate 1)."""
+    one = cand_dir / "1.md"
+    return returned(pm.manifest(one.read_text(encoding="utf-8"))[0] or {}) if one.is_file() else 0
+
+
+def superseded(path: Path) -> bool:
+    """A paper of an earlier pass (candidate n > 1, or the evaluation) that does not carry candidate 1's
+    returned: the walk writes it again."""
+    m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {} if path.is_file() else {}
+    if path.name == "evaluation.md":                    # docs/readiness/{id}/evaluation.md
+        cand_dir = path.resolve().parent.parent.parent / "prd" / path.parent.name
+    elif path.stem.isdigit() and int(path.stem) > 1:   # docs/prd/{id}/{n}.md
+        cand_dir = path.resolve().parent
+    else:
+        return False
+    return returned(m) != walk_pass(cand_dir)
+
+
+def stale(path: Path) -> bool:
+    """For the walk (prayog check reached_nodes): a paper of an earlier pass counts for nothing."""
+    return superseded(path)
+
+
+def major(report: Path) -> bool:
+    """Readiness's judgement of the promoted PRD sends it back (stage promoted, outcome findings)."""
+    rm = pm.manifest(report.read_text(encoding="utf-8"))[0] or {} if report.is_file() else {}
+    return rm.get("stage") == "promoted" and (rm.get("handoff") or {}).get("outcome") == "findings"
+
+
+def check_promote(path: Path, own: str, promote, outcome: str | None) -> list[str]:
+    """The live PRD's promote block is this pass's evaluation's promote_decision (the PM's answer); the judge's
+    folds are applied; a major judgement returns the PRD, never folds it."""
     if not isinstance(promote, dict):
         return ["bad-manifest: live PRD needs a promote block"]
     errs = []
     if pm.blank(promote.get("why")):
         errs.append("promote-mismatch: promote.why is empty; it is the PM's answer to the promote question")
-    evaluation = path.resolve().parent.parent / "readiness" / own / "evaluation.md"
-    if evaluation.is_file():          # the evaluation drops at the prd gate; check while it exists
-        pd = (pm.manifest(evaluation.read_text(encoding="utf-8"))[0] or {}).get("promote_decision") or {}
+    rdir = path.resolve().parent.parent / "readiness" / own
+    if not rdir.is_dir():             # the walk's papers drop at the prd gate; check while they exist
+        return errs
+    evaluation = rdir / "evaluation.md"
+    pd = (pm.manifest(evaluation.read_text(encoding="utf-8"))[0] or {}).get("promote_decision") \
+        if evaluation.is_file() and not superseded(evaluation) else None
+    if not isinstance(pd, dict):
+        errs.append(f"promote-unasked: no evaluation of this pass records the PM's promote_decision "
+                    f"(docs/readiness/{own}/evaluation.md) — the candidates are compared and the PM answers before "
+                    f"a promote")
+    else:
         for key in ("q", "chosen_n"):
             if promote.get(key) != pd.get(key):
                 errs.append(f"promote-mismatch: promote.{key} {promote.get(key)!r}; the evaluation's "
                             f"promote_decision says {pd.get(key)!r}")
-    report = path.resolve().parent.parent / "readiness" / own / "report.md"
-    if not report.is_file():          # readiness drops at the prd gate; check while it exists
+    report = rdir / "report.md"
+    if outcome == "folded" and major(report):
+        errs.append("fold-after-major: readiness judged the promoted PRD major (findings): it returns as candidate 1 "
+                    f"(docs/prd/{own}/1.md, returned), it is not folded")
+    if not report.is_file():
         return errs
     rm, _ = pm.manifest(report.read_text(encoding="utf-8"))
     return errs + folds_applied(path, rm or {})

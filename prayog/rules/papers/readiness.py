@@ -245,7 +245,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         errs.append(f"bad-stage: the {gate} gate's walk reads the judgement of the promoted PRD; this report is "
                     f"at {stage}")
     if post_promote and not live.is_file():
-        return errs + [f"bad-stage: stage promoted, but the live PRD docs/prd/{own}.md does not exist"]
+        return errs + [f"bad-stage: stage promoted, but the live PRD docs/prd/{own}.md does not exist — a PRD "
+                       f"returned as candidate 1 is judged at candidate-1"]
     cands = m.get("candidates")
     if not isinstance(cands, list) or not cands:
         return errs + ["bad-manifest: candidates must be a non-empty list"]
@@ -261,8 +262,9 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     pending = {(x.get("n"), x.get("decision")): x.get("q")
                for x in m.get("pending_decisions") or [] if isinstance(x, dict)}
 
-    on_disk = sorted(int(p.stem) for p in cand_dir.glob("*.md")    # a no-rival candidate 2 is closed: never judged
-                     if p.stem.isdigit() and not prd_lint.no_rival_file(p)) if cand_dir.is_dir() else []
+    on_disk = sorted(int(p.stem) for p in cand_dir.glob("*.md")    # a no-rival candidate 2 is closed: never judged;
+                     if p.stem.isdigit() and not prd_lint.no_rival_file(p)   # an earlier pass's is superseded
+                     and not prd_lint.superseded(p)) if cand_dir.is_dir() else []
     if not post_promote and stage != f"candidate-{max(on_disk, default=1)}":
         errs.append(f"bad-stage: stage {stage} — the latest candidate is {max(on_disk, default=1)}: the judge runs "
                     f"at candidate-{max(on_disk, default=1)}")
@@ -641,6 +643,13 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                                           (r.get("rows") and set(map(str, r["rows"])) <= valid))]
     errs += pm.read_scope(m.get("read"), READ_SCOPE, own, SKILL)
     return list(dict.fromkeys(errs))
+
+
+def stale(path: Path) -> bool:
+    """For the walk (prayog check reached_nodes): a judgement of the promoted PRD once the PRD returned as
+    candidate 1 (no live PRD) counts for nothing."""
+    m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {} if path.is_file() else {}
+    return m.get("stage") == "promoted" and not (path.resolve().parents[2] / "prd" / f"{path.parent.name}.md").is_file()
 
 
 def after_pass(path: Path) -> list[str]:

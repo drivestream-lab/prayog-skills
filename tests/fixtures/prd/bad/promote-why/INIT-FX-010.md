@@ -314,9 +314,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   },
   "promote": {
     "chosen_n": 1,
-    "readiness_recommended": 1,
-    "why": "",
-    "answers": []
+    "why": ""
   },
   "data_flows": [],
   "untrusted_input": [

@@ -293,11 +293,14 @@ def first_producer(art: str) -> str | None:
 
 def own_papers(node: str, iid: str, repo: Path) -> list[Path]:
     """The papers this step wrote: its handoff artifacts' files whose stamp names it, or unstamped ones of an
-    artifact it is the first to write."""
-    hf = (pm.contract()["nodes"].get(node) or {}).get("handoff_from")
+    artifact it is the first to write — none its validator calls stale (an earlier pass's, after a return)."""
+    n = pm.contract()["nodes"].get(node) or {}
+    hf = n.get("handoff_from")
     arts = set(hf.values()) if isinstance(hf, dict) else {hf} if hf else set()
+    rule = pm.rule(n["validator"]) if n.get("validator") else None
     return [repo / f for a in sorted(arts) for f in pm.artifact_files(a, iid, repo)
-            if stamp_skill(repo / f) == node or (stamp_skill(repo / f) is None and first_producer(a) in (node, None))]
+            if (stamp_skill(repo / f) == node or (stamp_skill(repo / f) is None and first_producer(a) in (node, None)))
+            and not (hasattr(rule, "stale") and rule.stale(repo / f))]   # an earlier pass's paper counts for nothing
 
 
 def node_blocks(kind: str) -> list[dict]:

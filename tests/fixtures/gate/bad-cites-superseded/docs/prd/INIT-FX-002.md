@@ -321,9 +321,7 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
   },
   "promote": {
     "chosen_n": 1,
-    "readiness_recommended": 1,
-    "why": "only shape that keeps nothing on load",
-    "answers": []
+    "why": "only shape that keeps nothing on load"
   },
   "data_flows": [],
   "untrusted_input": [
