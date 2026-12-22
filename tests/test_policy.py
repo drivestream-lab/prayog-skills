@@ -66,14 +66,19 @@ def test_branches_classify_from_the_contract(ref, want) -> None:
 
 def test_a_closure_branch_is_its_own_route_never_guessed_from_the_files() -> None:
     """{kind}/{id}-closure leads to the closure gate; the work branch to the repo's own gate (spec in a service
-    repo, prd in meta), whatever the pull request changes."""
+    repo, prd in meta), a lane branch to its lane's gate in the solution-design repo only, whatever the pull
+    request changes."""
     c = cfg()
     assert pe.gates_for(c, pe.classify(CLOSURE, c), "integration") == ["closure"]
     assert pe.gates_for(c, pe.classify(WORK, c), "integration") == ["spec"]
     m = cfg("example-meta")
     assert pe.gates_for(m, pe.classify(CLOSURE, m), "integration") == ["closure"]
     assert pe.gates_for(m, pe.classify(WORK, m), "integration") == ["prd"]
-    assert pe.gates_for(m, pe.classify(f"{WORK}-solution", m), "integration") == ["solution"]
+    assert pe.gates_for(m, pe.classify(f"{WORK}-solution", m), "integration") == []
+    d = cfg("example-design")
+    assert pe.gates_for(d, pe.classify(CLOSURE, d), "integration") == ["closure"]
+    assert pe.gates_for(d, pe.classify(f"{WORK}-solution", d), "integration") == ["solution"]
+    assert pe.gates_for(d, pe.classify(f"{WORK}-plan", d), "integration") == ["plan"]
 
 
 @pytest.mark.parametrize("head, base", [

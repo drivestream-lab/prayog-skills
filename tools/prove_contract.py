@@ -659,10 +659,20 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         if k not in BRANCH_KINDS - {"integration", "feature"}:
             fail(f"branches.delete_on_merge: {k!r} is not a branch kind that merges and goes away", errors)
     repo_roles = set(contract.get("repo_roles") or [])
+    app_roles = set(contract.get("app_roles") or [])
+    role_profiles = contract.get("role_profiles") or {}
+    if not app_roles or not app_roles < repo_roles or "service" not in app_roles or app_roles & set(role_profiles):
+        fail("app_roles: the app repo roles, service among them, each a repo role (never meta or solution-design)",
+             errors)
+    if set(role_profiles) != repo_roles - app_roles:
+        fail("role_profiles names the profile of every repo role that is not an app, and only those", errors)
+    for r, prof in role_profiles.items():
+        if not (ROOT / "profiles" / f"{prof}.yaml").is_file():
+            fail(f"role_profiles.{r}: no profiles/{prof}.yaml", errors)
     deciders = set((contract.get("roles") or {}).get("deciders") or [])
     prove_gates(contract, workflow, deciders, repo_roles, roles_, errors)
     art_paths = {r: [a["path"] for a in (contract.get("artifacts") or {}).values()
-                     if a.get("role") in ({"meta", "any"} if r == "meta" else {"service", "any"})]
+                     if a.get("role") in {"any", "service" if r in app_roles else r}]
                  for r in repo_roles}
     layout = contract.get("repo_layout") or {}
     if set(layout) != repo_roles:
@@ -699,9 +709,13 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             fail(f"bindings.github.rulesets.roles.{role}: checks is the one check [{check.get('name')}]", errors)
     if (gh.get("workflow_permissions") or {}).get("can_approve_pull_request_reviews") is not False:
         fail("bindings.github.workflow_permissions: no workflow approves a pull request", errors)
-    if set((gh.get("team_access") or {})) != {"permission"} or gh["team_access"]["permission"] != "push":
-        fail("bindings.github.team_access: the permission an approving team needs (push); the lock derives roles",
-             errors)
+    access = gh.get("team_access") or {}
+    if set(access) != {"permission", "triage"} or access["permission"] != "push":
+        fail("bindings.github.team_access: the permission an approving team needs (push) and the triage teams; the "
+             "lock derives roles", errors)
+    for r, ds in (access.get("triage") or {}).items():
+        if r not in repo_roles or not set(ds or []) <= deciders:
+            fail(f"bindings.github.team_access.triage.{r}: a repo role and its decider roles", errors)
     owned = gh.get("owned") or {}
     if not owned.get("all") or set(owned) - {"all"} - repo_roles:
         fail("bindings.github.owned: globs for all repos, plus per repo role", errors)
@@ -864,7 +878,8 @@ def gate_routes(contract: dict) -> dict[str, dict[str, list[str]]]:
         routes: dict[str, list[str]] = {}
         for gid, g in (contract.get("gates") or {}).items():
             m = g.get("merge")
-            applies = g.get("repo_role") in ("any", role) or (g.get("repo_role") == "service" and role != "meta")
+            applies = g.get("repo_role") in ("any", role) or (g.get("repo_role") == "service"
+                                                              and role in contract["app_roles"])
             if not isinstance(m, dict) or not applies:
                 continue
             for kind, gates in on_path.items():

@@ -75,14 +75,14 @@ def inside(rel) -> bool:
 
 
 def contract_waves(wm: dict, own: str, repo: Path) -> list[str]:
-    """when a signed solution names contracts for this repo (the meta clone beside it), each
+    """when a signed solution names contracts for this repo (the solution-design clone beside it), each
     wave declares what it `provides` and `needs` as `CTR-n@vN`; every contract this repo provides is
     provided by a wave, every one it consumes is needed by one, and nothing else is named."""
     from prayog.rules.gates import contract as contract_gate
-    meta = contract_gate.meta_clone(repo, own)
-    if meta is None:
+    design = contract_gate.design_solution(repo, own)[0]
+    if design is None:
         return []
-    sol = pm.manifest((meta / "docs" / "solution" / f"{own}.md").read_text(encoding="utf-8"))[0] or {}
+    sol = pm.manifest((design / "docs" / "solution" / f"{own}.md").read_text(encoding="utf-8"))[0] or {}
     mine_p, mine_n = set(), set()
     for c in sol.get("contracts") or []:
         if not isinstance(c, dict):
@@ -381,7 +381,8 @@ def lint(path: Path) -> list[str]:
         errs.append("bad-manifest: round must be an int >= 1 (bump it when revising after review findings)")
     errs += pm.check_handoff(m, SKILL, "pass")
     scope = FIXED_READS + pm.DESIGN_READS + pm.consumer_reads(repo, own)
-    errs += pm.read_scope(m.get("read"), scope, own, SKILL, repo_wide=True, meta=pm.meta_name(repo))
+    errs += pm.read_scope(m.get("read"), scope, own, SKILL, repo_wide=True, meta=pm.meta_name(repo),
+                          design=pm.design_name(repo))
     return list(dict.fromkeys(errs))
 
 

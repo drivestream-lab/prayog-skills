@@ -2,8 +2,8 @@
 
 Usage: prayog lint impact docs/impact/{id}.md
 
-The impact map lives in the meta repo; the programme's repos are cloned beside it
-(the layout the setup lays down). Every claim is re-checked here, without the agent
+The impact map lives in the solution-design repo; the meta repo (the PRD, the catalogue,
+programme.json) and the programme's repos are cloned beside it (the layout the setup lays down). Every claim is re-checked here, without the agent
 and without any MCP: what was cited is read back with git, and what was declared
 absent is searched for again.
 
@@ -35,7 +35,7 @@ Findings:
   unsearched-out        an out row records no searches
   out-contradicted      a search an out row records finds the text in that repo
   unasked-maybe         a maybe row names no question, or its question is not in the log
-  unknown-repo          a row names a repo that is not cloned beside the meta repo (and is not catalog-only)
+  unknown-repo          a row names a repo that is not cloned beside the design repo (and is not catalog-only)
   unmapped-repo         a planned or live service repo of the programme has no row
   archived-repo         an in or maybe row names an archived repo
   external-repo         an in or maybe row names an external repo (a reference only)
@@ -130,7 +130,7 @@ def lint(path: Path) -> list[str]:
     rows = m.get("repos")
     if not isinstance(rows, list) or not rows:
         return errs + ["bad-manifest: repos is a non-empty list of rows"]
-    meta = path.resolve().parents[2]
+    meta = pm.programme_meta(path.resolve().parents[2])
     for name in sorted(pm.service_repos(meta) - {str(r.get("repo")).split("/")[-1] for r in rows
                                                   if isinstance(r, dict)}):
         errs.append(f"unmapped-repo: {name} is a service repo of the programme with no row — every repo is in, "
@@ -157,7 +157,7 @@ def lint(path: Path) -> list[str]:
                 errs.append(f"unasked-maybe: {name} is a maybe; name its question (q) in the impact questions log")
             continue
         if not (repo / ".git").exists():
-            errs.append(f"unknown-repo: {r['repo']} is not cloned beside the meta repo ({root})")
+            errs.append(f"unknown-repo: {r['repo']} is not cloned beside the design repo ({root})")
             continue
         if r["verdict"] in ("in", "maybe"):
             evs = r.get("evidence") or []
@@ -176,15 +176,15 @@ def lint(path: Path) -> list[str]:
         if r["verdict"] == "maybe" and (not r.get("q") or r["q"] not in asked):
             errs.append(f"unasked-maybe: {name} is a maybe; name its question (q) and write it to the "
                         f"impact questions log for its owner")
-    prd = meta / "docs" / "prd" / f"{m.get('item') or path.stem}.md"
-    prd_m = pm.manifest(prd.read_text(encoding="utf-8"))[0] or {} if prd.is_file() else {}
+    prd = meta / "docs" / "prd" / f"{m.get('item') or path.stem}.md" if meta is not None else None
+    prd_m = pm.manifest(prd.read_text(encoding="utf-8"))[0] or {} if prd is not None and prd.is_file() else {}
     qlog = path.parent / f"{path.stem}-questions.md"
     said = text + (qlog.read_text(encoding="utf-8") if qlog.is_file() else "")
     errs += [f"carried-unsettled: {aid} was carried to impact by the PM lane (the first step that reads the code); "
              f"settle it here — check it against the code and record the close, or ask it (kind: assumption) in "
              f"{qlog.name}" for aid in pm.carried_unsettled(prd_m, "impact", said)]
     errs += appetite_fit(m, prd_m, qlog)
-    errs += pm.catalog_drift(meta, str(m.get("item") or path.stem))
+    errs += pm.catalog_drift(meta, path.resolve().parents[2], str(m.get("item") or path.stem))
     errs += amendment_problems(m, rows)
     outcome = (m.get("handoff") or {}).get("outcome")
     errs += pm.check_handoff(m, SKILL, outcome)

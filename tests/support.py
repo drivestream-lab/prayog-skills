@@ -90,3 +90,13 @@ def documented_body() -> str:
             raise AssertionError(f"question-message.md § Body has a placeholder no test fills: {left}")
         out.append(line)
     return "\n".join(out) + "\n"
+
+
+def programme(meta: Path, roles: dict[str, str]) -> Path:
+    """Write the meta repo's .prayog/programme.json: each repo with its role (live), the meta repo as meta."""
+    import json
+    (meta / ".prayog").mkdir(parents=True, exist_ok=True)
+    repos = {meta.name: "meta", **roles}
+    path = meta / ".prayog" / "programme.json"
+    path.write_text(json.dumps({"repos": {n: {"role": r, "status": "live"} for n, r in repos.items()}}))
+    return path

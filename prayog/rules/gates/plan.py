@@ -1,8 +1,8 @@
-"""The plan gate for one item, at the meta repo: refusals only (references/gate-script.md).
+"""The plan gate for one item, at the solution-design repo: refusals only (references/gate-script.md).
 
 Usage: prayog gate plan REPO ID [--kind KIND] [--ref SHA]
 
-REPO is the meta repo root (the programme's repos cloned beside it). The plan may be
+REPO is the solution-design repo root (the meta repo and the programme's repos cloned beside it). The plan may be
 signed while some impacted repos are still specifying (incremental): it covers what is
 specified, and is re-run and re-signed as more specs land.
 
@@ -30,7 +30,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     plan = repo / "docs" / "plan" / f"{item}.md"
     if not plan.is_file():
         return [f"missing-artifact: docs/plan/{item}.md"]
-    refuse = [f"plan-lint: {e}" for e in plan_lint.lint(plan)] + pm.catalog_drift(repo, item)
+    refuse = [f"plan-lint: {e}" for e in plan_lint.lint(plan)] + pm.catalog_drift(pm.programme_meta(repo), repo, item)
     for log in pm.gate_question_logs("plan", item):
         refuse += pm.open_blocking(repo / log, repo)
     review = repo / "docs" / "plan" / f"{item}-review.md"

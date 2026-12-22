@@ -53,10 +53,12 @@ def policy_json(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]
     b, kinds = lock["branches"], list(lock["kinds"])
     wave_signoff = p.wave_signoff(repo)
     gates: dict[str, Any] = {}
+    routes: set[tuple[str, str]] = set()
     for gate, spec in (lock.get("gates") or {}).items():
         merge = spec["merge"]
-        if not gate_applies(str(spec.get("repo_role") or "any"), role):
+        if not gate_applies(str(spec.get("repo_role") or "any"), role, lock["app_roles"]):
             continue
+        routes.add((merge["from"], merge["into"]))
         if spec.get("optional_by") == "wave_signoff" and wave_signoff != lock["wave_signoff"]["gate"]:
             continue
         rule = {"from": merge["from"], "into": merge["into"], **({"lane": merge["lane"]} if merge.get("lane") else {}),
@@ -65,8 +67,9 @@ def policy_json(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]
         if isinstance(contains, dict):
             rule["contains"] = {k: contains[k] for k in ("branch", "applies_to", "refuses") if k in contains}
         gates[gate] = rule
-    required = {"task": p.task_gate_labels(repo)}
-    if wave_signoff == "label":
+    taken = accepts(b, routes)
+    required = {"task": p.task_gate_labels(repo)} if "task" in taken["feature"] else {}
+    if wave_signoff == "label" and "closeout" in taken["feature"]:
         required["closeout"] = [lock["wave_signoff"]["label"]]
     return {
         "schema_version": SCHEMA_VERSION,
@@ -104,9 +107,16 @@ def policy_json(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]
             "lanes": list(b.get("lanes") or []),
             "contract_id": next((rf"{x}-\d{{2,}}" for x, a in (lock.get("ids") or {}).get("artifact", {}).items()
                                  if a.get("name") == "contract"), r"(?!)"),
-            "accepts": {r: list(s.get("accepts") or []) for r, s in b["roles"].items()},
+            "accepts": taken,
         },
     }
+
+
+def accepts(branches: dict[str, Any], routes: set[tuple[str, str]]) -> dict[str, list[str]]:
+    """The head branch kinds each branch role takes in this repo: those of the contract's (branches.roles.<role>
+    .accepts) that some gate of the repo role merges from into that role (routes: (from, into)) — a lane branch
+    only where a lane gate is (the solution-design repo), a task branch only where the task gate is (an app repo)."""
+    return {r: [k for k in s.get("accepts") or [] if (k, r) in routes] for r, s in branches["roles"].items()}
 
 
 # ── the rest of the manifest ─────────────────────────────────────────────────
@@ -127,11 +137,12 @@ def manual_steps(team_access: dict[str, str]) -> list[dict[str, Any]]:
                     "access, so an empty team means no one in it can approve"}]
 
 
-def _profile(stack: str, role: str) -> tuple[str, list[str]]:
-    """(the profile a repo mounts, warnings): its stack's, else the generic one (a meta repo: meta-pm)."""
+def _profile(lock: dict[str, Any], stack: str, role: str) -> tuple[str, list[str]]:
+    """(the profile a repo mounts, warnings): its stack's, else its role's (role_profiles: meta, solution-design),
+    else the generic one (an app repo)."""
     if (ROOT / "profiles" / f"{stack}.yaml").is_file():
         return stack, []
-    fallback = "meta-pm" if role == "meta" else GENERIC_PROFILE
+    fallback = lock["role_profiles"].get(role) or GENERIC_PROFILE
     return fallback, [f"stack {stack!r} has no profile in this pin: the repo mounts {fallback} — add "
                       f"profiles/{stack}.yaml to prayog-skills for a stack-specific layout"]
 
@@ -153,12 +164,12 @@ def community_skills(stack: str, wanted: list[str]) -> list[str]:
     return list(wanted)
 
 
-def labels(lock: dict[str, Any], profile: str) -> list[dict[str, str]]:
-    """The contract's labels for the repo's profile (`app`: any profile but meta-pm)."""
+def labels(lock: dict[str, Any], profile: str, role: str) -> list[dict[str, str]]:
+    """The contract's labels for the repo's profile (`app`: the profile of any app role, app_roles)."""
     out = []
     for entry in github.binding(lock)["labels"]:
         scope = [str(x) for x in entry.get("profiles") or []]
-        if not scope or profile in scope or ("app" in scope and profile != "meta-pm"):
+        if not scope or profile in scope or ("app" in scope and role in lock["app_roles"]):
             out.append({"name": entry["name"], "color": str(entry["color"]).lstrip("#"),
                         "description": str(entry.get("description") or "")})
     return out
@@ -191,12 +202,12 @@ def manifest(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]:
     if r["status"] == "external":
         raise DeliveryError(f"--repo {repo}", "is external: the programme references it and sets nothing up",
                             "render a planned, live or archived repo")
-    profile, warnings = _profile(r["stack"], r["role"])
+    profile, warnings = _profile(lock, r["stack"], r["role"])
     policy = policy_json(lock, p, repo)
     files = {github.binding(lock)["policy_json"]["path"]: json.dumps(policy, indent=2) + "\n",
              **github.evaluator_files(lock), **github.workflow_files(lock),
              ".github/CODEOWNERS": github.render_codeowners(lock, p, repo), **github.form_files(lock, p, repo)}
-    if r["role"] == "meta":
+    if r["role"] == "meta":  # the programme's facts live in the meta repo only
         files[PROGRAMME_JSON] = json.dumps(programme_json(p), indent=2) + "\n"
     else:
         files[".harness/profile.yaml"] = (ROOT / "profiles" / f"{profile}.yaml").read_text(encoding="utf-8")
@@ -225,7 +236,7 @@ def manifest(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]:
                                  for c in rule["parameters"]["required_status_checks"]]}
             for (role, branch), rs in zip(p.branch_names().items(), rulesets)],
         "default_branch": p.branch_names()["integration"],
-        "labels": labels(lock, profile),
+        "labels": labels(lock, profile, r["role"]),
         "board": board(lock, p),
         "github": {"rulesets": rulesets, "event_policies": github.event_policies(lock), "team_access": access,
                    "workflow_permissions": github.workflow_permissions(lock)},

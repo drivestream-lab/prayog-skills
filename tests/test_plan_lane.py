@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from prayog.rules.gates import plan as plan_gate
 from prayog.rules.papers import plan as plan_lint
 from prayog.rules.papers import plan_review
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from support import programme  # noqa: E402
 
 ID = "INIT-TST-001"
 
@@ -23,22 +25,23 @@ PLAN_SECTIONS = "".join(f"## {s}\n\nx\n\n" for s in ("summary", "order", "waits"
 
 
 class PlanFixture(unittest.TestCase):
-    """A meta repo with a solution, an impact map and three repos' specs."""
+    """A solution-design repo with a solution, an impact map and three repos' specs; the meta repo beside it."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        self.meta = self.root / "tst-meta"
-        (self.meta / "docs" / "solution").mkdir(parents=True)
-        (self.meta / "docs" / "impact").mkdir(parents=True)
-        (self.meta / "docs" / "plan").mkdir(parents=True)
-        (self.meta / "docs" / "solution" / f"{ID}.md").write_text(doc("write-solution", "author", "solution", {
+        self.design, self.meta = self.root / "tst-design", self.root / "tst-meta"
+        programme(self.meta, {"tst-design": "solution-design"})
+        (self.design / "docs" / "solution").mkdir(parents=True)
+        (self.design / "docs" / "impact").mkdir(parents=True)
+        (self.design / "docs" / "plan").mkdir(parents=True)
+        (self.design / "docs" / "solution" / f"{ID}.md").write_text(doc("write-solution", "author", "solution", {
             "item": ID, "contracts": [
                 {"id": "CTR-01", "type": "api", "provider": "tst-api", "consumers": ["tst-web"], "version": 2,
                  "breaking": False},
                 {"id": "CTR-07", "type": "library", "provider": "tst-common", "consumers": ["tst-api"],
                  "version": 3, "breaking": False}]}))
-        (self.meta / "docs" / "impact" / f"{ID}.md").write_text(doc("map-impact", "author", "solution", {
+        (self.design / "docs" / "impact" / f"{ID}.md").write_text(doc("map-impact", "author", "solution", {
             "item": ID, "repos": [{"repo": r, "verdict": "in", "why": "x"} for r in
                                   ("tst-api", "tst-web", "tst-common")]}))
         self.ledger(published=True)
@@ -50,9 +53,9 @@ class PlanFixture(unittest.TestCase):
         self.tmp.cleanup()
 
     def ledger(self, published):
-        (self.meta / "docs" / "contracts").mkdir(parents=True, exist_ok=True)
+        (self.design / "docs" / "contracts").mkdir(parents=True, exist_ok=True)
         pub = ', published: {repo: %s, commit: abc1234}'
-        (self.meta / "docs" / "contracts" / "ledger.yaml").write_text(
+        (self.design / "docs" / "contracts" / "ledger.yaml").write_text(
             "claims:\n"
             f"  - {{item: {ID}, contract: CTR-01, api: tst-items-api, version: 2, breaking: false"
             + (pub % "tst-api" if published else "") + "}\n"
@@ -65,12 +68,12 @@ class PlanFixture(unittest.TestCase):
         (d / "manifest.yaml").write_text(json.dumps({"work": [dict(w, tasks=[]) for w in work]}))
 
     def plan(self, order, covers=("tst-common", "tst-api", "tst-web"), waiting=()):
-        p = self.meta / "docs" / "plan" / f"{ID}.md"
+        p = self.design / "docs" / "plan" / f"{ID}.md"
         p.write_text(doc("plan-build", "author", "plan", {
             "item": ID, "covers": list(covers), "waiting": list(waiting),
             "order": [{"repo": r, "wave": w} for r, w in order],
             "handoff": {"stage": "plan-build", "outcome": "pass"}}, PLAN_SECTIONS))
-        (self.meta / "docs" / "plan" / f"{ID}-review.md").write_text(doc("review-plan", "judge", "plan", {
+        (self.design / "docs" / "plan" / f"{ID}-review.md").write_text(doc("review-plan", "judge", "plan", {
             "item": ID, "round": 1, "rows": [{"id": f"P{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 7)],
             "sources": [{"artifact": "plan", "path": f"docs/plan/{ID}.md"}], "judge": {"mode": "new-chat"},
             "critical_path": ["tst-common W1"], "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "x", "rows": ["P1"]}]},
@@ -88,25 +91,24 @@ class Plan(PlanFixture):
     def test_a_reconciled_plan_passes(self):
         p = self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
         self.assertEqual(self.codes(plan_lint.lint(p)), [])
-        self.assertEqual(self.codes(plan_gate.gate(ID, "initiative", self.meta, "plan")), [])
+        self.assertEqual(self.codes(plan_gate.gate(ID, "initiative", self.design, "plan")), [])
 
     def test_the_plan_builds_only_on_published_contracts(self):
         """#219: a contract whose provider the plan covers is published (its contract gate signed) first."""
         self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
         self.ledger(published=False)
-        refused = plan_gate.gate(ID, "initiative", self.meta, "plan")
+        refused = plan_gate.gate(ID, "initiative", self.design, "plan")
         self.assertEqual(sorted(e.split(":")[1].split()[0] for e in refused if e.startswith("unpublished")),
                          ["CTR-01", "CTR-07"])
         self.plan([("tst-common", 1)], covers=("tst-common",), waiting=("tst-api", "tst-web"))
-        self.assertEqual([e for e in plan_gate.gate(ID, "initiative", self.meta, "plan")
+        self.assertEqual([e for e in plan_gate.gate(ID, "initiative", self.design, "plan")
                           if e.startswith("unpublished") and "CTR-01" in e], [])   # tst-api still waiting
 
     def test_the_plan_refuses_a_map_the_catalogue_has_moved_past(self):
         """#218: the plan gate reads the impact map's catalogue record too."""
         self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
-        (self.meta / ".prayog").mkdir()
         (self.meta / ".prayog" / "service-catalog-tst.yaml").write_text("services:\n  tst-api: {type: service}\n")
-        self.assertIn("catalog-drift", self.codes(plan_gate.gate(ID, "initiative", self.meta, "plan")))
+        self.assertIn("catalog-drift", self.codes(plan_gate.gate(ID, "initiative", self.design, "plan")))
 
     def test_an_api_need_does_not_order_but_a_library_does(self):
         # web before api is fine (stub); api before common is not (library release)
@@ -120,7 +122,7 @@ class Plan(PlanFixture):
 
     def test_a_library_cycle_is_refused(self):
         self.spec("tst-common", [{"wave": 1, "provides": ["CTR-07@v3"], "needs": ["CTR-01@v2"]}])
-        sol = self.meta / "docs" / "solution" / f"{ID}.md"
+        sol = self.design / "docs" / "solution" / f"{ID}.md"
         sol.write_text(sol.read_text().replace('"type": "api"', '"type": "library"'))
         p = self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
         self.assertIn("cycle", self.codes(plan_lint.lint(p)))
@@ -129,7 +131,7 @@ class Plan(PlanFixture):
         p = self.plan([("tst-common", 1), ("tst-api", 1)], covers=("tst-common", "tst-api"), waiting=("tst-web",))
         self.assertEqual(self.codes(plan_lint.lint(p)), [])
         self.plan([("tst-common", 1), ("tst-api", 1)], covers=("tst-common", "tst-api"))
-        self.assertEqual(self.codes(plan_gate.gate(ID, "initiative", self.meta, "plan")), ["uncovered-repo"])
+        self.assertEqual(self.codes(plan_gate.gate(ID, "initiative", self.design, "plan")), ["uncovered-repo"])
 
 
     def test_a_wave_switched_on_before_its_provider_is_live_is_refused(self):
@@ -164,8 +166,8 @@ class Plan(PlanFixture):
 
     def test_the_plan_gate_needs_a_passing_review(self):
         self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
-        (self.meta / "docs" / "plan" / f"{ID}-review.md").unlink()
-        self.assertIn("review-not-pass", self.codes(plan_gate.gate(ID, "initiative", self.meta, "plan")))
+        (self.design / "docs" / "plan" / f"{ID}-review.md").unlink()
+        self.assertIn("review-not-pass", self.codes(plan_gate.gate(ID, "initiative", self.design, "plan")))
 
 
 ESCALATION = """## Q1 — The order keeps failing P4 · round 5, 1 of 1
@@ -197,7 +199,7 @@ class PlanReviewLoop(PlanFixture):
 
     def review(self, action, loop, fail=()):
         self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
-        r = self.meta / "docs" / "plan" / f"{ID}-review.md"
+        r = self.design / "docs" / "plan" / f"{ID}-review.md"
         rows = [{"id": f"P{i}", "verdict": "FAIL" if f"P{i}" in fail else "PASS", "quote": "x"} for i in range(1, 7)]
         r.write_text(doc("review-plan", "judge", "plan", {
             "item": ID, "rows": rows, "critical_path": ["tst-common W1"], **loop,
@@ -218,7 +220,7 @@ class PlanReviewLoop(PlanFixture):
         loop = {"round": 5, "history": [{"round": r, "action": "findings", "failed": ["P4"]} for r in range(1, 5)],
                 "carried": [{"row": "P4", "status": "still-open"}]}
         self.assertIn("unescalated-exhaustion", self.review("findings", loop, fail=("P4",)))
-        log = self.meta / "docs" / "plan" / f"{ID}-questions.md"
+        log = self.design / "docs" / "plan" / f"{ID}-questions.md"
         log.write_text(ESCALATION.format(by="acting"))
         esc = dict(loop, escalation={"q": "Q1", "choice": "upstream", "why": "the solution makes it a library"})
         self.assertIn("policy-answered-escalation", self.review("failed", esc, fail=("P4",)))

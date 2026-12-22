@@ -2,7 +2,7 @@
 
 Usage: prayog gate contract REPO ID [--kind KIND] [--ref SHA] [--contract CTR-nn]
 
-REPO is the provider repo root (the meta clone beside it). One gate per contract the
+REPO is the provider repo root (the meta and solution-design clones beside it). One gate per contract the
 solution names that this repo provides, signed by the gate's decider (the contract);
 this script refuses what the files show.
 
@@ -17,7 +17,7 @@ Refuses:
                         not resolved, or an owner decision answered for the owner has no owner's answer in it
   catalog-drift         a repo's catalogue entry changed since the impact map recorded it (amend the map)
   unsigned-consumer     a consumer team has not answered its fit question (contract-fit) fits, in person
-  solution-unchecked    no meta clone beside the repo to read the solution and ledger from
+  solution-unchecked    no solution-design clone beside the repo holds the solution (pm.design_repo)
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
 """
 from __future__ import annotations
@@ -30,27 +30,32 @@ from prayog import manifest as pm
 from prayog.rules.papers import solution as solution_lint
 
 
-def meta_clone(repo: Path, item: str) -> Path | None:
-    for d in sorted(repo.parent.iterdir()):
-        if (d / "docs" / "solution" / f"{item}.md").is_file():
-            return d
-    return None
+def design_solution(repo: Path, item: str) -> tuple[Path | None, str]:
+    """(the solution-design repo whose docs/solution/{item}.md exists, "") or (None, why not): the design repo is
+    the one programme.json names (pm.design_repo), never a sibling that happens to hold the file."""
+    try:
+        design = pm.design_repo(repo)
+    except pm.DesignRepoError as e:
+        return None, str(e)
+    if not (design / "docs" / "solution" / f"{item}.md").is_file():
+        return None, (f"no docs/solution/{item}.md in {design.name} — check out its integration branch beside "
+                      f"{repo.name} and re-run")
+    return design, ""
 
 
 def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = None) -> list[str]:
-    meta = meta_clone(repo, item)
-    if meta is None:
-        return [f"solution-unchecked: no meta clone beside {repo.name} with docs/solution/{item}.md — clone it "
-                f"beside this repo on its integration branch and re-run"]
-    sol = pm.manifest((meta / "docs" / "solution" / f"{item}.md").read_text(encoding="utf-8"))[0] or {}
+    design, why = design_solution(repo, item)
+    if design is None:
+        return [f"solution-unchecked: {why}"]
+    sol = pm.manifest((design / "docs" / "solution" / f"{item}.md").read_text(encoding="utf-8"))[0] or {}
     mine = [c for c in sol.get("contracts") or [] if isinstance(c, dict)
             and str(c.get("provider")).split("/")[-1] == repo.name
             and (not instance or c.get("id") == instance.get("contract"))]
     if instance and not mine:
         return [f"not-provided-here: the signed solution has no {instance.get('contract')} provided by {repo.name}"]
     claims = {(str(c.get("contract")), str(c.get("version")), str(c.get("item")))
-              for c in solution_lint.ledger_claims(meta)}
-    refuse: list[str] = list(pm.catalog_drift(meta, item))
+              for c in solution_lint.ledger_claims(design)}
+    refuse: list[str] = list(pm.catalog_drift(pm.programme_meta(design), design, item))
     for env in mine:
         cid, v = env["id"], env["version"]
         path = repo / "contracts" / f"{item}-{cid}" / f"v{v}" / "contract.md"

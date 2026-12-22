@@ -12,9 +12,10 @@ from typing import Any
 from prayog.delivery import Delivery, DeliveryError, default
 
 
-def gate_applies(gate_role: str, repo_role: str) -> bool:
-    """A gate's repo_role (meta / service = any app repo / any) against a repo's role."""
-    return gate_role == "any" or gate_role == repo_role or (gate_role == "service" and repo_role != "meta")
+def gate_applies(gate_role: str, repo_role: str, app_roles: list[str]) -> bool:
+    """A gate's repo_role (meta / solution-design / service = any app role, app_roles / any) against a repo's
+    role."""
+    return gate_role in ("any", repo_role) or (gate_role == "service" and repo_role in app_roles)
 
 
 class Programme:

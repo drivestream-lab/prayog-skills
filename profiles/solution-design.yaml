@@ -1,0 +1,16 @@
+# Design harness profile — the solution-design repo only.
+# the setup mounts its skills at the pinned prayog ref.
+# The tech lead's papers before any service repo changes: impact, solution, plan.
+
+profile: solution-design
+
+skills:   # every skill this repo mounts; each skill's lane is the contract's
+  - map-impact
+  - write-solution
+  - review-solution
+  - plan-build
+  - review-plan
+  - correct-course
+  - commit-workspace
+  - open-pr
+  - sync-board

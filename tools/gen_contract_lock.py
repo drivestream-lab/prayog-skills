@@ -79,6 +79,8 @@ def build() -> dict:
         "ids": contract["ids"],
         "drop_points": drop_points(contract),
         "repo_roles": contract["repo_roles"],
+        "app_roles": contract["app_roles"],
+        "role_profiles": contract["role_profiles"],
         "deciders": contract["roles"]["deciders"],
         "roles": contract["roles"],
         "branches": contract["branches"],
@@ -102,28 +104,33 @@ def github_binding(contract: dict, gh: dict) -> dict:
     """The github binding as the contract states it, with the text of the evaluator's files (setup copies them)
     and, per repo role, the decider roles whose team needs team_access.permission there (team_access_roles)."""
     ev = gh["evaluator"]
-    access = {**gh["team_access"], "roles": team_access_roles(contract, gh["team_access"]["permission"])}
+    access = {"permission": gh["team_access"]["permission"],
+              "roles": team_access_roles(contract, gh["team_access"]["permission"], gh["team_access"]["triage"])}
     return {**gh, "team_access": access,
             "evaluator": {**ev, "sources": {f: (ROOT / f).read_text(encoding="utf-8") for f in ev["files"]}}}
 
 
-def team_access_roles(contract: dict, permission: str) -> dict:
+def team_access_roles(contract: dict, permission: str, triage: dict) -> dict:
     """{repo role: {decider role: permission}}: each decider role whose gate is approved on a repo of that role —
     the gate's decider, and for a gate whose decider comes from kind_flows.integrate_decider, each kind's — for
     every gate whose pull request merges (merge is a route) and whose repo_role holds the repo role (service: every
-    app repo role; any: every role)."""
+    app role, app_roles; any: every role); then each decider role `triage` names for the repo role, at triage."""
     out: dict = {}
     for role in contract["repo_roles"]:
         found: list[str] = []
         for g in contract["gates"].values():
             where = str(g.get("repo_role") or "any")
-            applies = where == "any" or where == role or (where == "service" and role != "meta")
+            applies = where in ("any", role) or (where == "service" and role in contract["app_roles"])
             if not applies or g.get("decider") in (None, "none"):
                 continue
             found.append(g["decider"])
             if g.get("decider_from") == "kind_flows.integrate_decider":
                 found += [f["integrate_decider"] for f in contract["kind_flows"].values() if f.get("integrate_decider")]
         out[role] = {d: permission for d in dict.fromkeys(found)}
+        for d in triage.get(role) or []:
+            if d in out[role]:
+                raise SystemExit(f"bindings.github.team_access.triage.{role}: {d} already approves a gate there")
+            out[role][d] = "triage"
     return out
 
 

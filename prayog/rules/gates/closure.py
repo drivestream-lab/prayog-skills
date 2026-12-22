@@ -2,7 +2,7 @@
 
 Usage: prayog gate closure REPO ID [--kind KIND] [--ref SHA]
 
-In the meta repo, closure releases the item's contract versions: every ledger claim of the item moves from
+In the solution-design repo, closure releases the item's contract versions: every ledger claim of the item moves from
 `claims` to `released` (docs/contracts/ledger.yaml) in the closure pull request, with its published record. A
 repo without the ledger has nothing to release.
 

@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog import manifest as pm
 from prayog.commands import frontier
 from prayog import session
 
@@ -771,9 +772,11 @@ class BuildFollowsThePlan(unittest.TestCase):
             sol = {"contracts": [{"id": "CTR-01", "version": 1, "type": "library"}]}
             plan = {"covers": ["tst-common", "tst-api"], "order": [{"repo": "tst-common", "wave": 1},
                                                                    {"repo": "tst-api", "wave": 1}]}
-            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD,
-                                               f"docs/solution/{ID}.md": f"# s\n\n## manifest\n\n```json\n{_j.dumps(sol)}\n```\n",
-                                               f"docs/plan/{ID}.md": f"# p\n\n## manifest\n\n```json\n{_j.dumps(plan)}\n```\n"})
+            facts = {"repos": {"tst-meta": {"role": "meta"}, "tst-design": {"role": "solution-design"}}}
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": _j.dumps(facts), f"docs/prd/{ID}.md": PRD})
+            design = repo(Path(d), "tst-design", {
+                f"docs/solution/{ID}.md": f"# s\n\n## manifest\n\n```json\n{_j.dumps(sol)}\n```\n",
+                f"docs/plan/{ID}.md": f"# p\n\n## manifest\n\n```json\n{_j.dumps(plan)}\n```\n"})
             spec = lambda w: {f"docs/spec/{ID}/manifest.yaml": _j.dumps({"work": [w]})}
             repo(Path(d), "tst-common", spec({"wave": 1, "provides": ["CTR-01@v1"], "tasks": [{"id": "TSK-W1-01"}]}))
             api = repo(Path(d), "tst-api", spec({"wave": 1, "needs": ["CTR-01@v1"], "tasks": [{"id": "TSK-W1-01"}]}))
@@ -781,8 +784,39 @@ class BuildFollowsThePlan(unittest.TestCase):
             f.run()
             self.assertEqual(len(f.plan_waits(api, 1)), 1)
             self.assertIn("tst-common W1", f.plan_waits(api, 1)[0])
-            (meta / "docs" / "plan" / f"{ID}.md").unlink()
+            self.assertNotIn(design, f.p.services)                   # never a service instance
+            (design / "docs" / "plan" / f"{ID}.md").unlink()
             self.assertEqual(f.plan_waits(api, 1), [])
+
+
+class TheDesignRepoIsNoService(unittest.TestCase):
+    """The solution-design repo is never a service instance and never counts toward the services: a programme of
+    meta, design and one service has one service, so services_gt_1 is false; design nodes run in the design repo."""
+
+    def test_the_design_repo_never_counts_as_a_service(self):
+        import json as _j
+        facts = {"repos": {"tst-meta": {"role": "meta"}, "tst-design": {"role": "solution-design"},
+                           "tst-api": {"role": "service"}, "tst-web": {"role": "frontend"}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp).resolve()
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": _j.dumps(facts), f"docs/prd/{ID}.md": PRD})
+            design = repo(Path(d), "tst-design", {})
+            api = repo(Path(d), "tst-api", {})
+            web = repo(Path(d), "tst-web", {})
+            f = frontier.Frontier(meta, ID, "initiative")
+            self.assertEqual(f.p.services, [api, web])                 # an app role of any kind is a service
+            self.assertEqual(pm.service_repos(meta), {"tst-api", "tst-web"})
+            self.assertEqual(f.p.role(design), "solution-design")
+            for node in ("map-impact", "write-solution", "solution", "plan-build", "plan"):
+                self.assertEqual(f.repos_for(node, {}), [design], node)
+            self.assertEqual(f.repos_for("write-prd", {}), [meta])
+            self.assertEqual(f.repos_for("closure", {}), [meta, design, api, web])
+            (Path(d) / "tst-web" / ".git").rename(Path(d) / "tst-web" / ".git-off")
+            f = frontier.Frontier(meta, ID, "initiative")
+            self.assertEqual(f.p.service_names(), ["tst-api", "tst-web"])
+            facts["repos"].pop("tst-web")
+            (meta / ".prayog" / "programme.json").write_text(_j.dumps(facts))
+            self.assertFalse(frontier.Frontier(meta, ID, "initiative").cond("programme.services_gt_1"))
 
 
 class WaitingOnSetup(unittest.TestCase):

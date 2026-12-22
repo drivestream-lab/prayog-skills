@@ -7,13 +7,14 @@ from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from prayog import manifest as pm  # noqa: E402
 from prayog.rules.gates import contract as contract_gate
 from prayog.rules.papers import contract as contract_lint
 from prayog.rules.papers import contract_review as contract_review_lint
 
 ID = "INIT-TST-001"
 from test_solution_lane import ENTRY, PACKET  # noqa: E402
-from support import git  # noqa: E402
+from support import git, programme  # noqa: E402
 FIT = """
 ## Q7 — Does CTR-01 v2 serve tst-web · round 1, 1 of 1
 
@@ -54,8 +55,9 @@ class Lane(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
-        self.api, self.meta = root / "tst-api", root / "tst-meta"
+        self.api, self.meta, self.design = root / "tst-api", root / "tst-meta", root / "tst-design"
         self.api.mkdir()
+        programme(self.meta, {"tst-design": "solution-design", "tst-api": "service", "tst-web": "service"})
         web = root / "tst-web"
         (web / "src").mkdir(parents=True)
         (web / "src" / "a.ts").write_text("fetch('/bought')\n")
@@ -63,13 +65,13 @@ class Lane(unittest.TestCase):
         git(web, "add", "-A")
         git(web, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "seed")
         self.web_sha = git(web, "rev-parse", "HEAD")
-        (self.meta / "docs" / "solution").mkdir(parents=True)
-        (self.meta / "docs" / "contracts").mkdir(parents=True)
+        (self.design / "docs" / "solution").mkdir(parents=True)
+        (self.design / "docs" / "contracts").mkdir(parents=True)
         self.env = {"id": "CTR-01", "api": "tst-items-api", "type": "api", "provider": "tst-api", "consumers": ["tst-web"], "version": 2,
                     "breaking": False}
-        (self.meta / "docs" / "solution" / f"{ID}.md").write_text(doc("write-solution", "author", "solution", {
+        (self.design / "docs" / "solution" / f"{ID}.md").write_text(doc("write-solution", "author", "solution", {
             "item": ID, "contracts": [self.env], "order": ["tst-api", "tst-web"]}))
-        (self.meta / "docs" / "contracts" / "ledger.yaml").write_text(
+        (self.design / "docs" / "contracts" / "ledger.yaml").write_text(
             "claims:\n  - {contract: CTR-01, api: tst-items-api, version: 2, item: " + ID + ", breaking: false}\n")
         self.write(1, [field("bought.id"), field("bought.by")], False)
         self.write(2, [field("bought.id"), field("bought.by"), field("bought.at")], False)
@@ -207,16 +209,42 @@ class Lane(unittest.TestCase):
         self.assertTrue(any(e.startswith("mislabelled-breaking") and "bought.by" in e for e in errs), errs)
 
     def test_the_contract_gate_refuses_catalogue_drift(self):
-        """#218: a contract gate reads the meta clone's impact map against its catalogue."""
+        """#218: a contract gate reads the design clone's impact map against the meta repo's catalogue."""
         gate = lambda: self.codes(contract_gate.gate(ID, "initiative", self.api, "contract"))
         self.assertNotIn("catalog-drift", gate())
-        (self.meta / ".prayog").mkdir()
         (self.meta / ".prayog" / "service-catalog-tst.yaml").write_text("services:\n  tst-api: {type: service}\n")
-        (self.meta / "docs" / "impact").mkdir(parents=True)
-        (self.meta / "docs" / "impact" / f"{ID}.md").write_text(doc("map-impact", "author", "solution", {
+        (self.design / "docs" / "impact").mkdir(parents=True)
+        (self.design / "docs" / "impact" / f"{ID}.md").write_text(doc("map-impact", "author", "solution", {
             "item": ID, "repos": [{"repo": "tst-api", "verdict": "in", "why": "x"}],
             "catalog": {"tst-api": "000000000000"}}))
         self.assertIn("catalog-drift", gate())
+
+    def test_a_solution_held_in_the_meta_repo_is_not_the_signed_solution(self):
+        """The design papers live in the solution-design repo programme.json names: a solution the meta repo holds,
+        or one beside it under any other name, is never read."""
+        gate = lambda: contract_gate.gate(ID, "initiative", self.api, "contract")
+        sol = self.design / "docs" / "solution" / f"{ID}.md"
+        for elsewhere in (self.meta, self.meta.parent / "tst-design-old"):
+            (elsewhere / "docs" / "solution").mkdir(parents=True, exist_ok=True)
+            (elsewhere / "docs" / "solution" / f"{ID}.md").write_text(sol.read_text())
+        sol.unlink()
+        (refusal,) = gate()
+        self.assertTrue(refusal.startswith(f"solution-unchecked: no docs/solution/{ID}.md in tst-design"), refusal)
+
+    def test_the_locator_names_a_programme_without_its_design_repo(self):
+        programme(self.meta, {"tst-api": "service", "tst-web": "service"})
+        with self.assertRaisesRegex(pm.DesignRepoError, "^no-design-repo: tst-meta/.prayog/programme.json lists no "
+                                                        "solution-design repo"):
+            pm.design_repo(self.api)
+        (refusal,) = contract_gate.gate(ID, "initiative", self.api, "contract")
+        self.assertTrue(refusal.startswith("solution-unchecked: no-design-repo:"), refusal)
+        programme(self.meta, {"tst-design": "solution-design", "tst-design-2": "solution-design"})
+        with self.assertRaisesRegex(pm.DesignRepoError, "lists 2 solution-design repos"):
+            pm.design_repo(self.api)
+        self.assertEqual(pm.design_name(self.api), None)
+        programme(self.meta, {"tst-design": "solution-design"})
+        self.assertEqual(pm.design_repo(self.api), self.design.resolve())
+        self.assertEqual(pm.design_repo(self.design), self.design.resolve())
 
     def test_an_api_contract_carries_its_spec_in_any_format(self):
         """#219: an api or event contract carries its machine-readable spec, in the format the team uses (OpenAPI,
@@ -240,7 +268,7 @@ class Lane(unittest.TestCase):
         self.assertIn("envelope-mismatch", self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")))
 
     def test_the_gate_needs_this_items_claim(self):
-        (self.meta / "docs" / "contracts" / "ledger.yaml").write_text("claims: []\n")
+        (self.design / "docs" / "contracts" / "ledger.yaml").write_text("claims: []\n")
         self.assertIn("unclaimed-version", self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")))
 
 
@@ -313,10 +341,11 @@ class SpecWaves(unittest.TestCase):
         from prayog.rules.papers import spec as spec_lint
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            api, meta = root / "tst-api", root / "tst-meta"
+            api, design = root / "tst-api", root / "tst-design"
             api.mkdir()
-            (meta / "docs" / "solution").mkdir(parents=True)
-            (meta / "docs" / "solution" / f"{ID}.md").write_text(doc("write-solution", "author", "solution", {
+            programme(root / "tst-meta", {"tst-design": "solution-design", "tst-api": "service"})
+            (design / "docs" / "solution").mkdir(parents=True)
+            (design / "docs" / "solution" / f"{ID}.md").write_text(doc("write-solution", "author", "solution", {
                 "item": ID, "contracts": [{"id": "CTR-01", "type": "api", "provider": "tst-api",
                                            "consumers": ["tst-web"], "version": 2, "breaking": False},
                                           {"id": "CTR-05", "type": "event", "provider": "tst-notify",

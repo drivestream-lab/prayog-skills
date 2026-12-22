@@ -54,6 +54,32 @@ def require_all(name: str, text: str, needles: list[str], errors: list[str], *, 
             fail(f"{name}: missing {label} {needle!r}", errors)
 
 
+def profile_skills(name: str) -> list[str]:
+    path = ROOT / "profiles" / f"{name}.yaml"
+    return re.findall(r"(?m)^  - ([a-z][a-z0-9-]{0,39})$", path.read_text(encoding="utf-8")) if path.is_file() else []
+
+
+def prove_role_profiles(lock: dict, errors: list[str]) -> None:
+    """Each repo role that is not an app (role_profiles) mounts exactly the skills whose node runs there (the node's
+    profile), plus the shared ops lane: a design skill is never mounted on meta, a PM skill never on the design
+    repo, an app skill on neither."""
+    roles = lock["role_profiles"]
+    nodes = {n: v for n, v in lock["nodes"].items() if v.get("type") == "skill"}
+    for role, prof in roles.items():
+        if not (ROOT / "profiles" / f"{prof}.yaml").is_file():
+            fail(f"missing profiles/{prof}.yaml (role_profiles.{role})", errors)
+            continue
+        mounted = profile_skills(prof)
+        for n, v in nodes.items():
+            if v.get("profile") == prof and v.get("status") != "provisioned" and n not in mounted:
+                fail(f"profiles/{prof}.yaml missing {n}, a skill that runs on the {role} repo", errors)
+        for n in mounted:
+            v = nodes.get(n)
+            if v and v.get("profile") != prof and v.get("lane") != "ops":
+                fail(f"profiles/{prof}.yaml mounts {n}, which runs on the "
+                     f"{next((r for r, q in roles.items() if q == v.get('profile')), 'app')} repo", errors)
+
+
 def prove_present_and_named(name: str, errors: list[str]) -> str | None:
     path = skill_md(name)
     rel = path.relative_to(ROOT).as_posix()
@@ -1016,22 +1042,8 @@ def main() -> int:
             if not (ROOT / "skills" / name / "SKILL.md").is_file() and \
                     not (ROOT / "skills" / "forge" / name / "SKILL.md").is_file():
                 fail(f"profiles/{prof.name} lists {name}, which is not a skill on this tree", errors)
-    meta_profile = ROOT / "profiles" / "meta-pm.yaml"
+    prove_role_profiles(lock, errors)
     app_profile = ROOT / "profiles" / "python-backend.yaml"
-    if meta_profile.is_file():
-        meta_text = meta_profile.read_text(encoding="utf-8")
-        for name in (
-            "write-outline",
-            "write-prd",
-            "run-readiness",
-            "triage-item",
-        ):
-            if f"- {name}" not in meta_text:
-                fail(f"profiles/meta-pm.yaml missing {name}", errors)
-        if "- ground-prd" in meta_text:
-            fail("profiles/meta-pm.yaml must not install ground-prd", errors)
-    else:
-        fail("missing profiles/meta-pm.yaml", errors)
     if app_profile.is_file():
         app_text = app_profile.read_text(encoding="utf-8")
         for name in (

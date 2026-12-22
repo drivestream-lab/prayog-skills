@@ -2,8 +2,8 @@
 
 Usage: prayog lint plan docs/plan/{id}.md
 
-Lives in the meta repo; reads each covered repo's work-manifest from its clone beside
-meta (docs/spec/{id}/manifest.yaml: waves with `provides` / `needs` as CTR-n@vN) and
+Lives in the solution-design repo; reads each covered repo's work-manifest from its clone beside
+the design repo (docs/spec/{id}/manifest.yaml: waves with `provides` / `needs` as CTR-n@vN) and
 the signed solution (each contract's type). An api or event need is built against the
 signed contract, so it orders nothing for building; a library need is built on the
 provider's code, so the providing wave comes first. Nothing is switched on for users
@@ -19,7 +19,7 @@ Manifest (```json under ## manifest):
 Findings:
   bad-manifest      missing / invalid manifest
   bad-stamp-lane    the stamp does not name plan-build and its lane
-  unknown-spec      a covered repo has no work-manifest beside meta
+  unknown-spec      a covered repo has no work-manifest beside the design repo
   archived-repo     the plan covers or orders an archived repo
   external-repo     the plan covers or orders an external repo (a reference only)
   unplanned-wave    a wave of a covered repo is not in the order
@@ -54,8 +54,8 @@ def waves(root: Path, repo: str, item: str) -> list[dict] | None:
     return [w for w in data.get("work") or [] if isinstance(w, dict) and isinstance(w.get("wave"), int)]
 
 
-def contract_types(meta: Path, item: str) -> dict[str, str]:
-    p = meta / "docs" / "solution" / f"{item}.md"
+def contract_types(design: Path, item: str) -> dict[str, str]:
+    p = design / "docs" / "solution" / f"{item}.md"
     if not p.is_file():
         return {}
     sol = pm.manifest(p.read_text(encoding="utf-8"))[0] or {}
@@ -70,18 +70,18 @@ def lint(path: Path) -> list[str]:
     if m is None:
         return errs + [f"bad-manifest: {why}"]
     item = str(m.get("item") or path.stem)
-    meta = path.resolve().parents[2]
-    root = meta.parent
+    design = path.resolve().parents[2]
+    root = design.parent
     covers = [str(r).split("/")[-1] for r in m.get("covers") or []]
     waiting = [str(r).split("/")[-1] for r in m.get("waiting") or []]
     order = [(str(o.get("repo")).split("/")[-1], o.get("wave")) for o in m.get("order") or [] if isinstance(o, dict)]
-    errs += pm.target_problems(meta, covers + [r for r, _ in order], "the plan")
-    types = contract_types(meta, item)
+    errs += pm.target_problems(pm.programme_meta(design), covers + [r for r, _ in order], "the plan")
+    types = contract_types(design, item)
     planned: dict[tuple[str, int], dict] = {}
     for r in covers:
         ws = waves(root, r, item)
         if ws is None:
-            errs.append(f"unknown-spec: {r} has no docs/spec/{item}/manifest.yaml beside the meta repo")
+            errs.append(f"unknown-spec: {r} has no docs/spec/{item}/manifest.yaml beside the design repo")
             continue
         for w in ws:
             planned[(r, w["wave"])] = w

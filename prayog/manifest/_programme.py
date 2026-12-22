@@ -5,11 +5,17 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-__all__ = ['PROGRAMME_JSON', 'programme', 'programme_meta', 'meta_name', 'service_repos', 'target_problems', 'setup_needed',
-           'catalog_fingerprints', 'catalog_drift']
+__all__ = ['PROGRAMME_JSON', 'DESIGN_ROLE', 'DesignRepoError', 'programme', 'programme_meta', 'meta_name', 'app_roles',
+           'design_repo', 'design_name', 'service_repos', 'target_problems', 'setup_needed', 'catalog_fingerprints',
+           'catalog_drift']
 
 PROGRAMME_JSON = ".prayog/programme.json"
 BUILDABLE = ("planned", "live")  # a repo work can land in (archived and external repos take none)
+DESIGN_ROLE = "solution-design"  # the repo role that holds the design papers (impact, solution, plan, ux)
+
+
+class DesignRepoError(Exception):
+    """The programme's solution-design repo cannot be found; the message leads with its code and names the fix."""
 
 
 def programme(meta: Path | None) -> dict:
@@ -31,6 +37,43 @@ def meta_name(repo: Path) -> str | None:
     called — for the `../{meta}/` reads; None when no sibling holds it."""
     meta = programme_meta(repo.resolve())
     return meta.name if meta is not None else None
+
+
+def app_roles() -> set[str]:
+    """The app repo roles (contract app_roles): where code lives; `service` on a gate or artifact means any of them."""
+    from prayog import manifest as pm
+    return set(pm.contract()["app_roles"])
+
+
+def design_repo(here: Path) -> Path:
+    """The programme's solution-design repo for a checkout: the repo programme.json gives the role solution-design,
+    cloned beside the meta repo (this checkout itself when it is that repo). Raises DesignRepoError when there is
+    no programme.json, when it lists no solution-design repo (or more than one), or when the clone is missing."""
+    here = here.resolve()
+    meta = programme_meta(here)
+    if meta is None:
+        raise DesignRepoError(f"no-programme: no {PROGRAMME_JSON} in {here.name} or beside it — clone the meta repo "
+                              f"beside this one (the setup writes the file)")
+    names = sorted(n for n, r in (programme(meta).get("repos") or {}).items() if r.get("role") == DESIGN_ROLE)
+    if len(names) != 1:
+        raise DesignRepoError(f"no-design-repo: {meta.name}/{PROGRAMME_JSON} lists "
+                              f"{'no' if not names else len(names)} {DESIGN_ROLE} repo{'s' if len(names) > 1 else ''}"
+                              f"{' (' + ', '.join(names) + ')' if names else ''} — a programme has exactly one; "
+                              f"re-apply the programme setup with it")
+    found = here if here.name == names[0] else meta.parent / names[0]
+    if not found.is_dir():
+        raise DesignRepoError(f"design-not-cloned: no {names[0]} beside {meta.name} — clone the {DESIGN_ROLE} repo "
+                              f"there")
+    return found
+
+
+def design_name(here: Path) -> str | None:
+    """The folder name of the solution-design repo beside a checkout, for the `../{design}/` reads; None when it
+    cannot be found (those reads are then out of scope)."""
+    try:
+        return design_repo(here).name
+    except DesignRepoError:
+        return None
 
 
 def target_problems(meta: Path, repos: list[str], where: str) -> list[str]:
@@ -67,9 +110,11 @@ def setup_needed(meta: Path | None, name: str) -> dict | None:
 
 
 def service_repos(meta: Path) -> set[str]:
-    """The programme's service repos work can land in: every planned or live repo but the meta repo."""
+    """The programme's service repos work can land in: every planned or live repo of an app role (app_roles) —
+    never the meta or the solution-design repo."""
     repos = programme(meta).get("repos") or {}
-    return {n for n, r in repos.items() if r.get("role") != "meta" and r.get("status", "live") in BUILDABLE}
+    apps = app_roles()
+    return {n for n, r in repos.items() if r.get("role") in apps and r.get("status", "live") in BUILDABLE}
 
 
 def catalog_fingerprints(meta: Path) -> dict[str, str] | None:
@@ -85,11 +130,12 @@ def catalog_fingerprints(meta: Path) -> dict[str, str] | None:
             for name, entry in services.items()}
 
 
-def catalog_drift(meta: Path, item: str) -> list[str]:
-    """The impact map's `catalog` against the catalogue now (#218): a repo whose entry changed (or appeared, or
-    went) since the map recorded it. The map rests on what the catalogue said; the fix is to amend it."""
-    p = meta / "docs" / "impact" / f"{item}.md"
-    now = catalog_fingerprints(meta)
+def catalog_drift(meta: Path | None, design: Path, item: str) -> list[str]:
+    """The impact map's `catalog` (in the design repo) against the catalogue now (in the meta repo; #218): a repo
+    whose entry changed (or appeared, or went) since the map recorded it. The map rests on what the catalogue said;
+    the fix is to amend it."""
+    p = design / "docs" / "impact" / f"{item}.md"
+    now = catalog_fingerprints(meta) if meta is not None else None
     if not p.is_file() or now is None:
         return []
     from prayog import manifest as pm

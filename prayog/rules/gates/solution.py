@@ -1,8 +1,8 @@
-"""The solution gate for one item, at the meta repo: refusals only (references/gate-script.md).
+"""The solution gate for one item, at the solution-design repo: refusals only (references/gate-script.md).
 
 Usage: prayog gate solution REPO ID [--kind KIND] [--ref SHA]
 
-REPO is the meta repo root (the programme's repos cloned beside it). Prints REFUSE
+REPO is the solution-design repo root (the meta repo and the programme's repos cloned beside it). Prints REFUSE
 lines, the drop: paths the shared gate CLI derives and PASS / FAIL.
 
 Refuses:
@@ -29,9 +29,10 @@ from prayog.rules.papers import solution as solution_lint
 from prayog.rules.papers import solution_review as solution_review_lint
 
 
-def catalog_consumers(meta: Path) -> dict[str, set[str]]:
-    """{contract id (lower): {repo}} from .prayog/service-catalog-*.yaml consumesApis (Backstage names)."""
-    files = sorted((meta / ".prayog").glob("service-catalog-*.yaml"))
+def catalog_consumers(meta: Path | None) -> dict[str, set[str]]:
+    """{contract id (lower): {repo}} from the meta repo's .prayog/service-catalog-*.yaml consumesApis (Backstage
+    names)."""
+    files = sorted((meta / ".prayog").glob("service-catalog-*.yaml")) if meta is not None else []
     if not files:
         return {}
     from prayog import yamlread as miniyaml  # never {} for an unreadable catalog: that would skip unasked-consumer (fail open)
@@ -63,7 +64,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     considered = {str(r.get("repo")).split("/")[-1] for r in im.get("repos") or []
                   if isinstance(r, dict) and r.get("verdict") in ("in", "maybe")}
     sm = pm.manifest(sol.read_text(encoding="utf-8"))[0] or {}
-    consumers = catalog_consumers(repo)
+    consumers = catalog_consumers(pm.programme_meta(repo))
     superseded = set(pm.superseded_ids(item, kind, pm.id_policy(repo)))
     for old in solution_lint.ledger_claims(repo):
         if str(old.get("item")) in superseded:

@@ -56,8 +56,8 @@ SECTIONS = ("summary", "context", "contracts", "decisions", "order", "callouts",
 MAX_LINES = 120
 
 
-def impact_in(meta: Path, item: str) -> set[str] | None:
-    p = meta / "docs" / "impact" / f"{item}.md"
+def impact_in(design: Path, item: str) -> set[str] | None:
+    p = design / "docs" / "impact" / f"{item}.md"
     if not p.is_file():
         return None
     m = pm.manifest(p.read_text(encoding="utf-8"))[0] or {}
@@ -65,11 +65,11 @@ def impact_in(meta: Path, item: str) -> set[str] | None:
             if isinstance(r, dict) and r.get("verdict") in ("in", "maybe")}
 
 
-def ledger_rows(meta: Path, part: str = "claims") -> list[dict]:
+def ledger_rows(design: Path, part: str = "claims") -> list[dict]:
     """docs/contracts/ledger.yaml, one row per line (JSON or flow YAML), read without PyYAML. `claims`: {item,
     contract, api, version, breaking, published?: {repo, commit}} — claimed by the item's solution, published when
     its contract gate is signed; `released`: the same rows, moved there at the item's closure."""
-    p = meta / "docs" / "contracts" / "ledger.yaml"
+    p = design / "docs" / "contracts" / "ledger.yaml"
     if not p.is_file():
         return []
     from prayog import yamlread as miniyaml  # never [] for an unreadable ledger: that reads as "nothing claimed" (missing-claim)
@@ -77,34 +77,34 @@ def ledger_rows(meta: Path, part: str = "claims") -> list[dict]:
     return [c for c in data.get(part) or [] if isinstance(c, dict)]
 
 
-def ledger_claims(meta: Path) -> list[dict]:
-    return ledger_rows(meta, "claims")
+def ledger_claims(design: Path) -> list[dict]:
+    return ledger_rows(design, "claims")
 
 
-def item_owner(meta: Path, item: str) -> str:
+def item_owner(design: Path, item: str) -> str:
     """Who answers for an item's claims: its solution's stamp — the person an agent worked for, else the actor."""
-    p = meta / "docs" / "solution" / f"{item}.md"
+    p = design / "docs" / "solution" / f"{item}.md"
     fm = pm.frontmatter(p.read_text(encoding="utf-8")) if p.is_file() else {}
     return str(fm.get("on-behalf-of") or fm.get("actor") or "").strip() or "its owner (no solution stamp found)"
 
 
-def catalog_services(meta: Path) -> dict[str, dict] | None:
+def catalog_services(meta: Path | None) -> dict[str, dict] | None:
     """The service catalog's services (.prayog/service-catalog-*.yaml), or None when the meta repo has none."""
-    files = sorted((meta / ".prayog").glob("service-catalog-*.yaml"))
+    files = sorted((meta / ".prayog").glob("service-catalog-*.yaml")) if meta is not None else []
     if not files:
         return None
     from prayog import yamlread as miniyaml  # never {} for an unreadable catalog: that would skip the checks (fail open)
     return (miniyaml.load_file(files[0]) or {}).get("services") or {}
 
 
-def latest_version(meta: Path, item: str, api: str, provider: str) -> int:
+def latest_version(design: Path, item: str, api: str, provider: str) -> int:
     """The latest version of an interface another item holds: its ledger claims, and the provider's contracts
-    beside the meta repo (contracts/<item>-<CTR>/v<n>/contract.md naming the api). 0 when it has none."""
-    kind = pm.item_kind(meta, item)[0]
-    mine = {item, *(pm.superseded_ids(item, kind, pm.id_policy(meta)) if kind else [])}
-    seen = [int(c.get("version") or 0) for c in [*ledger_claims(meta), *ledger_rows(meta, "released")]
+    beside the design repo (contracts/<item>-<CTR>/v<n>/contract.md naming the api). 0 when it has none."""
+    kind = pm.item_kind(design, item)[0]
+    mine = {item, *(pm.superseded_ids(item, kind, pm.id_policy(design)) if kind else [])}
+    seen = [int(c.get("version") or 0) for c in [*ledger_claims(design), *ledger_rows(design, "released")]
             if str(c.get("api")) == api and str(c.get("item")) not in mine and str(c.get("version")).isdigit()]
-    for p in (meta.parent / provider.split("/")[-1] / "contracts").glob("*/v*/contract.md"):
+    for p in (design.parent / provider.split("/")[-1] / "contracts").glob("*/v*/contract.md"):
         cm = pm.manifest(p.read_text(encoding="utf-8"))[0] or {}
         if str(cm.get("api")) == api and str(cm.get("item")) not in mine and isinstance(cm.get("version"), int):
             seen.append(cm["version"])
@@ -133,14 +133,14 @@ def design(m: dict) -> tuple:
             [str(r).split("/")[-1] for r in m.get("order") or []])
 
 
-def rival_problems(m: dict, meta: Path, item: str) -> list[str]:
+def rival_problems(m: dict, home: Path, item: str) -> list[str]:
     """The rival design (#246 D13): written in a fresh context (`author`, the fixed brief) from the PRD and the
     impact map only, and another design than the solution."""
     errs = pm.judge_context(m, SKILL, f"{item} --rival", key="author")
     if f"docs/solution/{item}.md" in [str(r) for r in m.get("read") or []]:
         errs.append(f"borrowed-answer: the rival read docs/solution/{item}.md — a rival is written from the PRD "
                     f"and the impact map only")
-    sol = meta / "docs" / "solution" / f"{item}.md"
+    sol = home / "docs" / "solution" / f"{item}.md"
     sm = pm.manifest(sol.read_text(encoding="utf-8"))[0] or {} if sol.is_file() else {}
     if pm.blank(m.get("differs")) or (sm and design(sm) == design(m)):
         errs.append("same-as-solution: a rival is another design — fewer repos or contracts, an event for a call, "
@@ -155,20 +155,21 @@ def lint(path: Path) -> list[str]:
     if m is None:
         return errs + [f"bad-manifest: {why}"]
     item = str(m.get("item") or path.stem)
-    meta = path.resolve().parents[2]
+    home = path.resolve().parents[2]
+    meta = pm.programme_meta(home)
     rival = path.stem == f"{item}-rival"
-    impacted = impact_in(meta, item)
+    impacted = impact_in(home, item)
     if impacted is None:
         errs.append(f"missing-impact: no docs/impact/{item}.md — run /map-impact first")
         impacted = set()
-    prd = meta / "docs" / "prd" / f"{item}.md"
+    prd = meta / "docs" / "prd" / f"{item}.md" if meta is not None else None
     prd_ctrs = ({str(c.get("id")) for c in pm.prd_contracts(pm.manifest(prd.read_text(encoding="utf-8"))[0] or {})}
-                if prd.is_file() else None)
+                if prd is not None and prd.is_file() else None)
     seen: set[str] = set()
     services = catalog_services(meta)
-    qlog = meta / "docs" / "solution" / f"{item}-questions.md"
+    qlog = home / "docs" / "solution" / f"{item}-questions.md"
     asked = {q["id"]: q["fields"] for q in pm.question_blocks(qlog.read_text(encoding="utf-8"))} if qlog.is_file() else {}
-    claims = {(str(c.get("contract")), str(c.get("version")), str(c.get("item"))) for c in ledger_claims(meta)}
+    claims = {(str(c.get("contract")), str(c.get("version")), str(c.get("item"))) for c in ledger_claims(home)}
     for c in m.get("contracts") or []:
         if not isinstance(c, dict) or not CTR.match(str(c.get("id"))) or c.get("type") not in TYPES \
                 or not c.get("provider") or not isinstance(c.get("consumers"), list) \
@@ -196,7 +197,7 @@ def lint(path: Path) -> list[str]:
             errs.append(f"unknown-api: {c['id']} changes {c['api']!r}, which the catalog does not list among "
                         f"{provider}'s providesApis {provides} — name the interface as the catalog does (a new "
                         f"interface starts at version 1)")
-        want = latest_version(meta, item, str(c["api"]), provider) + 1
+        want = latest_version(home, item, str(c["api"]), provider) + 1
         if c["version"] != want:
             errs.append(f"stale-version: {c['id']} claims {c['api']} v{c['version']}; the latest another item holds "
                         f"is v{want - 1}, so this version is v{want}")
@@ -235,9 +236,9 @@ def lint(path: Path) -> list[str]:
     errs += pm.code_access_problems(m)
     errs += pm.design_reads(m, item, SKILL)
     if rival:
-        return errs + rival_problems(m, meta, item)
+        return errs + rival_problems(m, home, item)
     outcome = (m.get("handoff") or {}).get("outcome")
-    if outcome == "pass" and not (meta / "docs" / "solution" / f"{item}-rival.md").is_file():
+    if outcome == "pass" and not (home / "docs" / "solution" / f"{item}-rival.md").is_file():
         errs.append(f"missing-rival: hand over only with the rival design beside the solution — launch "
                     f"/write-solution {item} --rival in a fresh context (references/judge-context.md)")
     errs += pm.check_handoff(m, SKILL, outcome)

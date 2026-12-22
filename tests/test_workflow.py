@@ -51,9 +51,6 @@ class V3WorkflowContractTest(unittest.TestCase):
         cls.workflow = yaml.safe_load((ROOT / "workflow.yaml").read_text())
         # rc.9 flow/rules split: the step rules live in the contract's `steps`
         cls.workflow["nodes"] = yaml.safe_load((ROOT / "delivery-contract.yaml").read_text())["steps"]
-        cls.meta_skills = set(
-            yaml.safe_load((ROOT / "profiles" / "meta-pm.yaml").read_text())["skills"]
-        )
         cls.app_skills = set(
             yaml.safe_load((ROOT / "profiles" / "python-backend.yaml").read_text())["skills"]
         )
@@ -78,7 +75,8 @@ class V3WorkflowContractTest(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 self.assertIn(f"name: {name}", text)
                 profile = nodes[name]["profile"]
-                listed = self.meta_skills if profile == "meta-pm" else self.app_skills
+                own = ROOT / "profiles" / f"{profile}.yaml"   # a role profile (meta-pm, solution-design)
+                listed = set(yaml.safe_load(own.read_text())["skills"]) if own.is_file() else self.app_skills
                 self.assertIn(name, listed)
 
     def test_outcomes_target_existing_nodes(self) -> None:

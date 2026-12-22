@@ -57,6 +57,12 @@ class ContractStructureTest(unittest.TestCase):
             "cumulative declared labels": lambda c: c["task_gates"]["levels"]["reviewed"].update(labels=["wave/accepted"]),
             "levels reviewed, verified": lambda c: c["task_gates"]["levels"].update(open={"labels": []}),
             "is not a gate id": lambda c: c["artifacts"]["spec"].update({"drop-at": "last-wave"}),
+            "app_roles: the app repo roles": lambda c: c["app_roles"].append("solution-design"),
+            "role_profiles names the profile of every repo role": lambda c: c["role_profiles"].pop("solution-design"),
+            "solution-design: docs/prd is no artifact's home": lambda c: c["repo_layout"]["solution-design"][
+                "folders"].append("docs/prd"),
+            "team_access.triage.meta": lambda c: c["bindings"]["github"]["team_access"]["triage"].update(
+                meta=["no-such-decider"]),
             "routes into the pm lane (write-prd)": lambda c: c["steps"]["review-spec"]["outcomes"].update(
                 product="write-prd"),
             "superseded_drop_at: 'grounding' is not a gate id": lambda c: c["item_id"].update(

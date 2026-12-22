@@ -239,7 +239,7 @@ def lint(path: Path) -> list[str]:
     errs += pm.check_handoff(m, SKILL, outcome)
 
     errs += pm.read_scope(m.get("read"), FIXED_READS + pm.DESIGN_READS, own, SKILL, repo_wide=True,
-                          meta=pm.meta_name(repo))
+                          meta=pm.meta_name(repo), design=pm.design_name(repo))
     return list(dict.fromkeys(errs))
 
 

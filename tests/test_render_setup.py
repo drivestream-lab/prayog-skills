@@ -108,8 +108,44 @@ def test_each_approving_team_gets_write_access_by_repo_role() -> None:
     repo's role gets push (the intent decider approves the prd in meta only)."""
     assert render("example-meta")["github"]["team_access"] == {"pe-team": "push", "pm-team": "push"}
     assert render("example-api")["github"]["team_access"] == {"pe-team": "push"}
+    assert render("example-design")["github"]["team_access"] == {"pe-team": "push", "pm-team": "triage"}
     lock = pm.contract()["bindings"]["github"]["team_access"]["roles"]
     assert "intent-decider" in lock["meta"] and "intent-decider" not in lock["service"]
+    # the PM team reads the design repo and the design team reads meta; neither approves there
+    assert lock["solution-design"]["intent-decider"] == "triage" and lock["meta"]["design-decider"] == "triage"
+
+
+def test_the_design_repo_holds_the_design_lanes_only() -> None:
+    """solution-design is no app: no task or wave labels, no spec, task, wave or integrate gate, no issue forms
+    (no item is filed there), its own profile, layout and code owners."""
+    m = render("example-design")
+    policy = json.loads(m["files"][".github/prayog/policy.json"])
+    assert sorted(policy["gates"]) == ["closure", "harness", "plan", "release", "solution", "ux"]
+    assert not {"task/verified", "wave/accepted"} & {lab["name"] for lab in m["labels"]}
+    assert policy["required_labels"] == {} and policy["repo_role"] == "solution-design"
+    assert not [f for f in m["files"] if f.startswith(".github/ISSUE_TEMPLATE/") and f != ".github/ISSUE_TEMPLATE/config.yml"]
+    assert m["skills"]["profile"] == "solution-design" and "map-impact" in m["skills"]["skills"]
+    assert m["folders"] == ["docs/impact", "docs/solution", "docs/plan", "docs/ux"]
+    assert "/docs/plan/ @example-org/pe-team" in m["files"][".github/CODEOWNERS"]
+    meta = render("example-meta")
+    assert "map-impact" not in meta["skills"]["skills"]
+    assert not {"solution", "plan", "ux"} & set(json.loads(meta["files"][".github/prayog/policy.json"])["gates"])
+
+
+def test_a_lane_branch_is_accepted_only_in_the_design_repo() -> None:
+    """The branch kinds a repo takes are those its own gates merge from: a lane branch only in solution-design, a
+    task or closeout branch only in an app repo; the design repo takes lane and closure branches (and the setup's
+    harness work branch)."""
+    from prayog.rules import policy as rules
+    cfg = {r: json.loads(render(r)["files"][".github/prayog/policy.json"]) for r in FACTS["repos"]}
+    lane, task = "initiative/INIT-EX-001-solution", "initiative/INIT-EX-001-TSK-W1-01"
+    assert rules.branch_name_verdict(lane, "develop", cfg["example-design"])[0]
+    for other in ("example-meta", "example-api"):
+        assert not rules.branch_name_verdict(lane, "develop", cfg[other])[0], other
+    assert rules.branch_name_verdict(task, "feature/INIT-EX-001", cfg["example-api"])[0]
+    for other in ("example-meta", "example-design"):
+        assert not rules.branch_name_verdict(task, "feature/INIT-EX-001", cfg[other])[0], other
+    assert cfg["example-design"]["branches"]["accepts"]["integration"] == ["work", "lane", "closure"]
 
 
 def test_no_workflow_approves_a_pull_request() -> None:

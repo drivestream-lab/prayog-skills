@@ -98,24 +98,24 @@ class LedgerClaims(unittest.TestCase):
         lane = sl.Lane("test_a_good_package_passes_the_gate")   # its fixture: a solution package and a ledger
         lane.setUp()
         self.addCleanup(lane.tearDown)
-        self.meta = lane.meta
+        self.design = lane.design
 
     def test_the_revision_releases_the_old_items_claims(self) -> None:
         from prayog.rules.gates import solution as solution_gate
         SOL_ID = sl.ID
         new = SOL_ID + "-001"
-        for p in (self.meta / "docs").rglob(f"{SOL_ID}*"):
+        for p in (self.design / "docs").rglob(f"{SOL_ID}*"):
             p.rename(p.with_name(p.name.replace(SOL_ID, new)))
-        for p in (self.meta / "docs").rglob(f"{new}*.md"):
+        for p in (self.design / "docs").rglob(f"{new}*.md"):
             p.write_text(p.read_text().replace(f'"item": "{SOL_ID}"', f'"item": "{new}"'))
-        led = self.meta / "docs" / "contracts" / "ledger.yaml"
+        led = self.design / "docs" / "contracts" / "ledger.yaml"
         old_claim = {"contract": "CTR-01", "api": "tst-items-api", "version": 2, "item": SOL_ID, "breaking": False}
         led.write_text("claims:\n" + "".join(f"  - {json.dumps(c)}\n" for c in (old_claim, {**old_claim, "item": new})))
-        refuse = solution_gate.gate(new, "initiative", self.meta, "solution")
+        refuse = solution_gate.gate(new, "initiative", self.design, "solution")
         self.assertTrue(any(r.startswith("superseded-claim") and SOL_ID in r for r in refuse), refuse)
         self.assertFalse(any(r.startswith("ledger-conflict") for r in refuse), refuse)
         led.write_text("claims:\n" + f"  - {json.dumps({**old_claim, 'item': new})}\n")
-        refuse = solution_gate.gate(new, "initiative", self.meta, "solution")
+        refuse = solution_gate.gate(new, "initiative", self.design, "solution")
         self.assertFalse(any(r.startswith(("superseded-claim", "ledger-conflict")) for r in refuse), refuse)
 
 

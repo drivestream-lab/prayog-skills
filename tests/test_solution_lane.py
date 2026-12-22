@@ -71,7 +71,7 @@ QLOG = "## Q1 which store?\n\n- raiser: tech-lead\n- blocks: true\n- answer: {an
 
 def stamp(skill, act):
     return (f"---\ncontract-version: 3\nskill: {skill}\nskill-version: 3.0.0-rc.9\nkind: initiative\n"
-            f"repo: o/tst-meta\nrole: tech-lead\nlane: solution\nact: {act}\nactor: nikd10x\n"
+            f"repo: o/tst-design\nrole: tech-lead\nlane: solution\nact: {act}\nactor: nikd10x\n"
             f"actor-type: human\nmodel: n/a\n---\n")
 
 
@@ -85,10 +85,11 @@ class Lane(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
         self.meta = root / "tst-meta"
+        self.design = root / "tst-design"
         for name, files in (("tst-api", {"src/items.py": "bus.emit(\"item.bought\")\n"}),
                             ("tst-web", {"src/b.ts": "fetch('/bought')\n"}),
                             ("tst-billing", {"src/inv.py": "def invoice(): pass\n"}),
-                            ("tst-meta", {"README.md": "m"})):
+                            ("tst-meta", {"README.md": "m"}), ("tst-design", {"README.md": "d"})):
             r = root / name
             r.mkdir()
             git(r, "init", "-q", "-b", "develop")
@@ -103,9 +104,10 @@ class Lane(unittest.TestCase):
         (self.meta / ".prayog" / "service-catalog-tst.yaml").write_text(
             "services:\n  tst-api: {type: service, providesApis: [tst-items-api]}\n"
             "  tst-web: {type: service, consumesApis: [tst-items-api]}\n  tst-billing: {type: service, consumesApis: [tst-items-api]}\n")
+        roles = {"tst-meta": "meta", "tst-design": "solution-design"}
         (self.meta / ".prayog" / "programme.json").write_text(json.dumps({"repos": {
-            n: {"role": "meta" if n == "tst-meta" else "service", "status": "live"}
-            for n in ("tst-meta", "tst-api", "tst-web", "tst-billing")}}))
+            n: {"role": roles.get(n, "service"), "status": "live"}
+            for n in ("tst-meta", "tst-design", "tst-api", "tst-web", "tst-billing")}}))
         self.impact_rows = [
             {"repo": "tst-api", "verdict": "in", "why": "REQ-03", "link": "event", "evidence": [
                 {"source": "workspace", "at": f"tst-api@{api}", "path": "src/items.py", "line": 1,
@@ -128,7 +130,7 @@ class Lane(unittest.TestCase):
         self.tmp.cleanup()
 
     def write_impact(self, **extra):
-        d = self.meta / "docs" / "impact"
+        d = self.design / "docs" / "impact"
         d.mkdir(parents=True, exist_ok=True)
         now = pm.catalog_fingerprints(self.meta) or {}
         (d / f"{ID}.md").write_text(doc("map-impact", "author", {
@@ -137,7 +139,7 @@ class Lane(unittest.TestCase):
             "handoff": {"stage": "map-impact", "outcome": "pass"}, **extra}))
 
     def write_solution(self):
-        d = self.meta / "docs" / "solution"
+        d = self.design / "docs" / "solution"
         d.mkdir(parents=True, exist_ok=True)
         body = "".join(f"## {s}\n\nx\n\n" for s in ("summary", "context", "contracts", "decisions", "order",
                                                      "callouts"))
@@ -146,7 +148,7 @@ class Lane(unittest.TestCase):
             "order": ["tst-api", "tst-web"],
             "spikes": [], "handoff": {"stage": "write-solution", "outcome": "pass"}},
             body))
-        led = self.meta / "docs" / "contracts"
+        led = self.design / "docs" / "contracts"
         led.mkdir(parents=True, exist_ok=True)
         (led / "ledger.yaml").write_text("claims:\n" + "".join(f"  - {json.dumps(c)}\n" for c in self.claims))
         log = d / f"{ID}-questions.md"
@@ -160,7 +162,7 @@ class Lane(unittest.TestCase):
 
     def write_review(self, outs=None, action="pass", fail=(), loop=None):
         rows = [{"id": f"D{i}", "verdict": "FAIL" if f"D{i}" in fail else "PASS", "quote": "x"} for i in range(1, 9)]
-        (self.meta / "docs" / "solution" / f"{ID}-review.md").write_text(doc("review-solution", "judge", {
+        (self.design / "docs" / "solution" / f"{ID}-review.md").write_text(doc("review-solution", "judge", {
             "item": ID, "round": 1, "code_access": ["workspace"], "read": [], **(loop or {}), "rows": rows,
             "sources": [{"artifact": "solution", "path": f"docs/solution/{ID}.md"},
                         {"artifact": "solution-rival", "path": f"docs/solution/{ID}-rival.md"}],
@@ -180,48 +182,64 @@ class Lane(unittest.TestCase):
         return [e.split(":")[0] for e in errs if not e.startswith("bad-stamp")]
 
     def sol(self):
-        return self.meta / "docs" / "solution" / f"{ID}.md"
+        return self.design / "docs" / "solution" / f"{ID}.md"
+
+    def test_the_solution_gate_run_on_the_meta_repo_is_the_wrong_repo(self):
+        """The design papers belong to the solution-design repo: the solution gate run against the meta repo is
+        refused as the wrong repo; in the design repo it is not."""
+        from prayog.commands import check
+        (self.meta / "docs" / "prd").mkdir(parents=True)
+        (self.meta / "docs" / "solution").mkdir()
+        self.assertEqual(pm.repo_role(self.meta), None)          # the folders of two roles: neither
+        (self.meta / "docs" / "solution").rmdir()
+        self.assertEqual(pm.repo_role(self.meta), "meta")
+        self.assertEqual(pm.repo_role(self.design), "solution-design")
+        refused = check.gate_refusals("solution", ID, "initiative", self.meta, steps=[])[0]
+        self.assertTrue(any(r.startswith("wrong-repo: the solution gate runs in a solution-design repo; tst-meta "
+                                         "is a meta repo") for r in refused), refused)
+        refused = check.gate_refusals("solution", ID, "initiative", self.design, steps=[])[0]
+        self.assertFalse(any(r.startswith("wrong-repo") for r in refused), refused)
 
     def test_a_design_paper_names_its_code_access(self):
         """#245: the solution and its review name the source that read the code (references/code-access.md)."""
-        review = self.meta / "docs" / "solution" / f"{ID}-review.md"
+        review = self.design / "docs" / "solution" / f"{ID}-review.md"
         for p, lint in ((self.sol(), solution_lint.lint), (review, solution_review_lint.lint)):
             p.write_text(p.read_text().replace('"code_access": ["workspace"], "read": [], ', ""))
             self.assertIn("no-code-access", self.codes(lint(p)), p.name)
 
     def test_a_good_package_passes_the_gate(self):
         self.assertEqual(self.codes(solution_lint.lint(self.sol())), [])
-        self.assertEqual(self.codes(solution_gate.gate(ID, "initiative", self.meta, "solution")),
+        self.assertEqual(self.codes(solution_gate.gate(ID, "initiative", self.design, "solution")),
                          ["unasked-consumer"])  # billing: the catalog says it consumes tst-items-api
 
     def test_an_open_design_question_holds_the_gate(self):
-        log = self.meta / "docs" / "solution" / f"{ID}-questions.md"
+        log = self.design / "docs" / "solution" / f"{ID}-questions.md"
         log.write_text(QLOG.format(answer=""))
-        errs = solution_gate.gate(ID, "initiative", self.meta, "solution")
+        errs = solution_gate.gate(ID, "initiative", self.design, "solution")
         self.assertIn(f"unanswered-blocking-question: docs/solution/{ID}-questions.md Q1", errs)
         log.write_text(QLOG.format(answer="A"))
-        self.assertNotIn("unanswered-blocking-question", self.codes(solution_gate.gate(ID, "initiative", self.meta,
+        self.assertNotIn("unanswered-blocking-question", self.codes(solution_gate.gate(ID, "initiative", self.design,
                                                                                          "solution")))
 
     def test_an_owner_decision_answered_for_the_owner_waits_in_the_packet(self):
-        d = self.meta / "docs" / "solution"
+        d = self.design / "docs" / "solution"
         (d / f"{ID}-questions.md").write_text(ENTRY.format(answer="A — the existing store", by="acting") + CHOICE)
         review = d / f"{ID}-review.md"
         self.assertIn("owner-decisions-unpacked", self.codes(solution_review_lint.lint(review)))
-        gate = solution_gate.gate(ID, "initiative", self.meta, "solution")
+        gate = solution_gate.gate(ID, "initiative", self.design, "solution")
         self.assertTrue(any("solution-questions Q1 answered for the owner" in r for r in gate), gate)
         packet = d / f"{ID}-decisions.md"
         packet.write_text(PACKET.format(status="awaiting-owner", answer=""))
         self.assertEqual([c for c in self.codes(solution_review_lint.lint(review)) if c != "bad-risk"], [])
-        gate = solution_gate.gate(ID, "initiative", self.meta, "solution")
+        gate = solution_gate.gate(ID, "initiative", self.design, "solution")
         self.assertTrue(any("decision packet is awaiting-owner" in r for r in gate), gate)
         packet.write_text(PACKET.format(status="resolved", answer="A — the existing store").replace(
             "- round: 1\n- applies-to: 1\n- from", "- answered-by: owner\n- round: 1\n- applies-to: 1\n- from"))
-        self.assertNotIn("owner-decisions-unresolved", self.codes(solution_gate.gate(ID, "initiative", self.meta,
+        self.assertNotIn("owner-decisions-unresolved", self.codes(solution_gate.gate(ID, "initiative", self.design,
                                                                                        "solution")))
 
     def test_an_owners_changed_answer_is_folded_before_the_judge_passes(self):
-        d = self.meta / "docs" / "solution"
+        d = self.design / "docs" / "solution"
         (d / f"{ID}-questions.md").write_text(ENTRY.format(answer="A — the existing store", by="acting"))
         (d / f"{ID}-decisions.md").write_text(PACKET.format(status="resolved", answer="B — a new store").replace(
             "- round: 1\n- applies-to: 1\n- from", "- answered-by: owner\n- round: 1\n- applies-to: 1\n- from"))
@@ -232,7 +250,7 @@ class Lane(unittest.TestCase):
         self.assertNotIn("wrong-next-step", self.codes(solution_review_lint.lint(review)))
 
     def review(self):
-        return self.codes(solution_review_lint.lint(self.meta / "docs" / "solution" / f"{ID}-review.md"))
+        return self.codes(solution_review_lint.lint(self.design / "docs" / "solution" / f"{ID}-review.md"))
 
     def test_the_loop_keeps_its_history_and_carries_last_rounds_failures(self):
         self.write_review(action="findings", fail=("D3",), loop={"round": 2})
@@ -251,7 +269,7 @@ class Lane(unittest.TestCase):
         self.write_review(action="findings", fail=("D3",), loop={"round": 5, "history": hist, "carried": carried})
         self.assertIn("unescalated-exhaustion", self.review())
         esc = ENTRY.replace("solution-design", "solution-escalation").replace("blocks: false", "blocks: true")
-        (self.meta / "docs" / "solution" / f"{ID}-questions.md").write_text(
+        (self.design / "docs" / "solution" / f"{ID}-questions.md").write_text(
             esc.format(answer="C — upstream: the PRD splits the order", by="owner"))
         loop = {"round": 5, "history": hist, "carried": carried,
                 "escalation": {"q": "Q1", "choice": "upstream", "why": "REQ-03 asks for two orders at once"}}
@@ -262,14 +280,14 @@ class Lane(unittest.TestCase):
 
     def test_a_round_asks_at_most_the_question_cap(self):
         many = "".join(ENTRY.replace("## Q1", f"## Q{n}").format(answer="A", by="owner") for n in range(1, 12))
-        (self.meta / "docs" / "solution" / f"{ID}-questions.md").write_text(many)
+        (self.design / "docs" / "solution" / f"{ID}-questions.md").write_text(many)
         self.assertIn("over-question-cap", self.review())
 
     def test_a_declared_consumer_must_be_considered(self):
         self.impact_rows[2] = {"repo": "tst-billing", "verdict": "maybe", "why": "consumes tst-items-api", "q": "Q1", "link": "library",
                                "evidence": self.impact_rows[1]["evidence"]}
         self.write_impact()
-        errs = solution_gate.gate(ID, "initiative", self.meta, "solution")
+        errs = solution_gate.gate(ID, "initiative", self.design, "solution")
         self.assertNotIn("unasked-consumer", self.codes(errs))
 
     def test_two_providers_and_a_missing_claim(self):
@@ -337,11 +355,11 @@ class Lane(unittest.TestCase):
     def test_the_ledger_refuses_a_version_another_item_holds(self):
         self.claims.append({"contract": "CTR-04", "api": "tst-items-api", "version": 2, "item": "INIT-TST-002", "breaking": True})
         self.write_solution()
-        other = self.meta / "docs" / "solution" / "INIT-TST-002.md"
+        other = self.design / "docs" / "solution" / "INIT-TST-002.md"
         other.write_text(stamp("write-solution", "author").replace("actor: nikd10x\nactor-type: human\nmodel: n/a",
                                                                    "actor: bot\nactor-type: agent\nmodel: m\n"
                                                                    "on-behalf-of: dana") + "# x\n")
-        refused = [e for e in solution_gate.gate(ID, "initiative", self.meta, "solution") if e.startswith("ledger-conflict")]
+        refused = [e for e in solution_gate.gate(ID, "initiative", self.design, "solution") if e.startswith("ledger-conflict")]
         self.assertEqual(len(refused), 1)
         self.assertIn("(owner dana)", refused[0])      # #219: both owners, so they can agree an order
         self.assertIn("(owner nikd10x)", refused[0])
@@ -349,14 +367,14 @@ class Lane(unittest.TestCase):
     def test_a_changed_catalogue_entry_is_drift_until_the_map_is_amended(self):
         """#218: the map records what the catalogue said; a later change refuses until the map is amended."""
         from prayog.rules.papers import impact as impact_lint
-        impact = self.meta / "docs" / "impact" / f"{ID}.md"
+        impact = self.design / "docs" / "impact" / f"{ID}.md"
         drift = lambda: [e for e in impact_lint.lint(impact) if e.startswith("catalog-drift")]
         self.assertEqual(drift(), [])
         cat = self.meta / ".prayog" / "service-catalog-tst.yaml"
         cat.write_text(cat.read_text().replace("tst-billing: {type: service, consumesApis: [tst-items-api]}",
                                                "tst-billing: {type: service, consumesApis: [tst-items-api, tst-orders-api]}"))
         self.assertTrue(any("tst-billing" in e for e in drift()), drift())
-        self.assertTrue(any("catalog-drift" in e for e in solution_gate.gate(ID, "initiative", self.meta, "solution")))
+        self.assertTrue(any("catalog-drift" in e for e in solution_gate.gate(ID, "initiative", self.design, "solution")))
         self.write_impact(amendments=[{"n": 1, "repos": ["tst-billing"], "why": "its catalogue entry changed"}])
         self.assertEqual(drift(), [])                                   # re-recorded with the amendment
         self.write_impact(amendments=[{"n": 2, "repos": ["tst-nowhere"], "why": ""}])
@@ -369,27 +387,27 @@ class Lane(unittest.TestCase):
     def test_closure_releases_the_items_claims(self):
         """#219: closure moves every claim of the item to released, each with its published record."""
         from prayog.rules.gates import closure as closure_gate
-        led = self.meta / "docs" / "contracts" / "ledger.yaml"
+        led = self.design / "docs" / "contracts" / "ledger.yaml"
         row = '{item: %s, contract: CTR-01, api: tst-items-api, version: 2, breaking: false%s}' % (ID, "%s")
         pub = ", published: {repo: tst-api, commit: abc1234}"
         led.write_text("claims:\n  - " + row % pub + "\n")
-        self.assertIn("unreleased-claim", self.codes(closure_gate.gate(ID, "initiative", self.meta, "closure")))
+        self.assertIn("unreleased-claim", self.codes(closure_gate.gate(ID, "initiative", self.design, "closure")))
         led.write_text("claims: []\nreleased:\n  - " + row % "" + "\n")
-        self.assertIn("unpublished-release", self.codes(closure_gate.gate(ID, "initiative", self.meta, "closure")))
+        self.assertIn("unpublished-release", self.codes(closure_gate.gate(ID, "initiative", self.design, "closure")))
         led.write_text("claims: []\nreleased:\n  - " + row % pub + "\n")
-        self.assertEqual(closure_gate.gate(ID, "initiative", self.meta, "closure"), [])
-        self.assertEqual(solution_lint.latest_version(self.meta, "INIT-TST-009", "tst-items-api", "tst-api"), 2)
+        self.assertEqual(closure_gate.gate(ID, "initiative", self.design, "closure"), [])
+        self.assertEqual(solution_lint.latest_version(self.design, "INIT-TST-009", "tst-items-api", "tst-api"), 2)
 
     def test_every_out_is_challenged(self):
         self.write_review(outs=[])
-        rev = self.meta / "docs" / "solution" / f"{ID}-review.md"
+        rev = self.design / "docs" / "solution" / f"{ID}-review.md"
         self.assertIn("unchallenged-out", self.codes(solution_review_lint.lint(rev)))
 
     def test_a_disagreed_out_sends_it_back_to_impact(self):
         billing = git(self.meta.parent / "tst-billing", "rev-parse", "HEAD")
         cite = [{"at": f"tst-billing@{billing}", "path": "src/inv.py", "line": 1, "quote": "def invoice()"}]
         self.write_review(outs=[{"repo": "tst-billing", "verdict": "disagree", "note": "it invoices", "evidence": cite}])
-        rev = self.meta / "docs" / "solution" / f"{ID}-review.md"
+        rev = self.design / "docs" / "solution" / f"{ID}-review.md"
         self.assertIn("wrong-next-step", self.codes(solution_review_lint.lint(rev)))
         self.write_review(outs=[{"repo": "tst-billing", "verdict": "disagree", "note": "x", "evidence": cite}],
                           action="impact")
@@ -397,7 +415,7 @@ class Lane(unittest.TestCase):
 
     def test_the_judge_runs_in_another_context_and_declares_its_reads(self):
         """#246 D14, D16: a fresh-context judge with the fixed brief; every paper declares a read scope."""
-        rev = self.meta / "docs" / "solution" / f"{ID}-review.md"
+        rev = self.design / "docs" / "solution" / f"{ID}-review.md"
         lint = lambda: self.codes(solution_review_lint.lint(rev))
         text = rev.read_text()
         rev.write_text(text.replace('"judge": {"mode": "new-chat"}', '"judge": {"mode": "same-chat"}'))
@@ -421,10 +439,10 @@ class Lane(unittest.TestCase):
         """#246 D5, D10: rollout and a breaking change are asked of their owner; api and version are checked."""
         lint = lambda: self.codes(solution_lint.lint(self.sol()))
         self.assertEqual(lint(), [])
-        (self.meta / "docs" / "solution" / f"{ID}-questions.md").write_text(ROLLOUT.replace("kind: rollout",
+        (self.design / "docs" / "solution" / f"{ID}-questions.md").write_text(ROLLOUT.replace("kind: rollout",
                                                                                          "kind: solution-design"))
         self.assertIn("unasked-owner-decision", lint())
-        (self.meta / "docs" / "solution" / f"{ID}-questions.md").write_text(ROLLOUT)
+        (self.design / "docs" / "solution" / f"{ID}-questions.md").write_text(ROLLOUT)
         self.contracts[0].update(breaking=True, compatibility="new-version")
         self.write_solution()
         self.assertIn("unasked-owner-decision", lint())
@@ -443,7 +461,7 @@ class Lane(unittest.TestCase):
         prd.parent.mkdir(parents=True, exist_ok=True)
         prd.write_text("# PRD\n\n## manifest\n\n```json\n" + json.dumps({"assumptions": [
             {"id": "ASM-03", "status": "carried", "confirm_by": {"stage": "impact", "who": "tech-lead"}}]}) + "\n```\n")
-        impact = self.meta / "docs" / "impact" / f"{ID}.md"
+        impact = self.design / "docs" / "impact" / f"{ID}.md"
         self.assertIn("carried-unsettled", self.codes(impact_lint.lint(impact)))
         impact.write_text(impact.read_text().replace("# map-impact", "# map-impact\n\nASM-03 holds: tst-api emits it."))
         self.assertNotIn("carried-unsettled", self.codes(impact_lint.lint(impact)))
@@ -456,10 +474,10 @@ class Lane(unittest.TestCase):
         prd.parent.mkdir(parents=True, exist_ok=True)
         prd.write_text("# PRD\n\n## manifest\n\n```json\n" + json.dumps({"budget": {"waves": 1, "by": "Q3"}})
                        + "\n```\n")
-        impact = self.meta / "docs" / "impact" / f"{ID}.md"
+        impact = self.design / "docs" / "impact" / f"{ID}.md"
         lint = lambda: self.codes(impact_lint.lint(impact))
         self.assertIn("over-appetite", lint())          # no waves named against the appetite
-        (self.meta / "docs" / "impact" / f"{ID}-questions.md").write_text(
+        (self.design / "docs" / "impact" / f"{ID}-questions.md").write_text(
             "## Q1 — Two waves against one · round 1, 1 of 1\n\n- question: Bring the second wave in?\n"
             "- raiser: tech-lead\n- kind: scope-change\n- blocks: true\n- answer: A — bring in\n"
             "- answered-by: owner\n")
@@ -491,7 +509,7 @@ class Lane(unittest.TestCase):
 
     def test_a_rival_design_is_written_fresh_judged_and_chosen(self):
         """#246 D13: a fresh-context rival that differs, scored beside the solution; the owner chooses."""
-        d = self.meta / "docs" / "solution"
+        d = self.design / "docs" / "solution"
         rival, review = d / f"{ID}-rival.md", d / f"{ID}-review.md"
         sol_lint = lambda p: self.codes(solution_lint.lint(p))
         self.assertEqual(sol_lint(rival), [])
@@ -515,7 +533,7 @@ class Lane(unittest.TestCase):
 
     def test_the_judges_evidence_is_read_back(self):
         """#246 D12: quotes, out challenges and citations are read back, never taken on the judge's word."""
-        rev = self.meta / "docs" / "solution" / f"{ID}-review.md"
+        rev = self.design / "docs" / "solution" / f"{ID}-review.md"
         lint = lambda: self.codes(solution_review_lint.lint(rev))
         self.write_review(outs=[{"repo": "tst-billing", "verdict": "agree", "note": "x"}])
         self.assertIn("unchallenged-out", lint())
@@ -547,17 +565,20 @@ class ArtifactAt(unittest.TestCase):
 class SpecLaneReads(unittest.TestCase):
     def test_the_spec_lane_may_read_what_it_is_told_to_ground_on(self):
         from prayog import manifest as pm
-        reads = ["../tst-meta/docs/solution/INIT-TST-001.md", "../tst-meta/docs/contracts/ledger.yaml",
+        reads = ["../tst-design/docs/solution/INIT-TST-001.md", "../tst-design/docs/contracts/ledger.yaml",
                  "contracts/INIT-TST-001-CTR-01/v1/contract.md", "../tst-api/contracts/CTR-02/v1/openapi.yaml"]
-        self.assertEqual(pm.read_scope(reads, pm.DESIGN_READS, "INIT-TST-001", meta="tst-meta"), [])
+        self.assertEqual(pm.read_scope(reads, pm.DESIGN_READS, "INIT-TST-001", design="tst-design"), [])
 
-    def test_the_meta_read_is_the_programmes_meta_not_a_name_pattern(self):
-        """#22: `../{meta}/` is the sibling holding programme.json; another `*-meta` folder, or no meta, is out."""
+    def test_the_design_read_is_the_programmes_design_repo_not_a_name_pattern(self):
+        """`../{design}/` is the repo programme.json gives the role solution-design; the meta repo, another
+        `*-design` folder, or no design repo, is out."""
         from prayog import manifest as pm
         read = ["../hub/docs/solution/INIT-TST-001.md"]
-        self.assertEqual(pm.read_scope(read, pm.DESIGN_READS, "INIT-TST-001", meta="hub"), [])
-        self.assertTrue(pm.read_scope(["../other-meta/docs/solution/INIT-TST-001.md"], pm.DESIGN_READS,
-                                      "INIT-TST-001", meta="hub"))
+        self.assertEqual(pm.read_scope(read, pm.DESIGN_READS, "INIT-TST-001", design="hub"), [])
+        for other in ("other-design", "meta"):
+            self.assertTrue(pm.read_scope([f"../{other}/docs/solution/INIT-TST-001.md"], pm.DESIGN_READS,
+                                          "INIT-TST-001", meta="meta", design="hub"))
+        self.assertTrue(pm.read_scope(read, pm.DESIGN_READS, "INIT-TST-001", meta="hub"))
         self.assertTrue(pm.read_scope(read, pm.DESIGN_READS, "INIT-TST-001"))
 
 

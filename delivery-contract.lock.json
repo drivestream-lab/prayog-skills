@@ -24,6 +24,7 @@
           "target": "pr",
           "profiles": [
             "meta-pm",
+            "solution-design",
             "app"
           ]
         },
@@ -156,6 +157,7 @@
           "target": "item",
           "profiles": [
             "meta-pm",
+            "solution-design",
             "app"
           ]
         },
@@ -186,6 +188,20 @@
           {
             "path": "*",
             "decider": "intent-decider"
+          }
+        ],
+        "solution-design": [
+          {
+            "path": "/docs/impact/",
+            "decider": "design-decider"
+          },
+          {
+            "path": "/docs/solution/",
+            "decider": "design-decider"
+          },
+          {
+            "path": "/docs/plan/",
+            "decider": "release-decider"
           }
         ],
         "service": [
@@ -251,7 +267,13 @@
             "intent-decider": "push",
             "release-decider": "push",
             "housekeeping-decider": "push",
-            "design-decider": "push"
+            "design-decider": "triage"
+          },
+          "solution-design": {
+            "release-decider": "push",
+            "housekeeping-decider": "push",
+            "design-decider": "push",
+            "intent-decider": "triage"
           },
           "service": {
             "design-decider": "push",
@@ -1587,13 +1609,13 @@
       "drop-at": null
     },
     "impact": {
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/impact/{id}.md",
       "lifecycle": "walk-time",
       "drop-at": "closure"
     },
     "impact-questions": {
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/impact/{id}-questions.md",
       "lifecycle": "walk-time",
       "drop-at": "solution"
@@ -1605,31 +1627,31 @@
       "drop-at": "own-gate"
     },
     "solution-questions": {
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/solution/{id}-questions.md",
       "lifecycle": "walk-time",
       "drop-at": "solution"
     },
     "solution": {
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/solution/{id}.md",
       "lifecycle": "walk-time",
       "drop-at": "closure"
     },
     "solution-review": {
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/solution/{id}-review.md",
       "lifecycle": "walk-time",
       "drop-at": "solution"
     },
     "solution-rival": {
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/solution/{id}-rival.md",
       "lifecycle": "walk-time",
       "drop-at": "solution"
     },
     "solution-decisions": {
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/solution/{id}-decisions.md",
       "lifecycle": "walk-time",
       "drop-at": "solution"
@@ -1659,38 +1681,38 @@
       "drop-at": "contract"
     },
     "ledger": {
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/contracts/ledger.yaml",
       "lifecycle": "keep-on-integration",
       "drop-at": null
     },
     "plan": {
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/plan/{id}.md",
       "lifecycle": "walk-time",
       "drop-at": "closure"
     },
     "plan-questions": {
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/plan/{id}-questions.md",
       "lifecycle": "walk-time",
       "drop-at": "plan"
     },
     "plan-review": {
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/plan/{id}-review.md",
       "lifecycle": "walk-time",
       "drop-at": "plan"
     },
     "ux": {
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/ux/{id}.md",
       "lifecycle": "walk-time",
       "drop-at": "closure"
     },
     "ux-review": {
       "status": "provisioned",
-      "role": "meta",
+      "role": "solution-design",
       "path": "docs/ux/{id}/review.md",
       "lifecycle": "walk-time",
       "drop-at": "ux"
@@ -1824,6 +1846,7 @@
       "fixtures_dir": "tests/fixtures",
       "debug_tests_dir": "tests/debug"
     },
+    "solution-design": {},
     "terraform-iac": {
       "constitution": "AGENTS.md",
       "rules_glob": ".cursor/rules/*.mdc",
@@ -2517,7 +2540,7 @@
     "map-impact": {
       "type": "skill",
       "lane": "solution",
-      "profile": "meta-pm",
+      "profile": "solution-design",
       "outcomes": {
         "pass": "write-solution",
         "needs-input": "map-impact",
@@ -2543,7 +2566,7 @@
     "write-solution": {
       "type": "skill",
       "lane": "solution",
-      "profile": "meta-pm",
+      "profile": "solution-design",
       "outcomes": {
         "pass": "review-solution",
         "needs-input": "write-solution",
@@ -2577,7 +2600,7 @@
     "review-solution": {
       "type": "skill",
       "lane": "solution",
-      "profile": "meta-pm",
+      "profile": "solution-design",
       "outcomes": {
         "pass": "solution-pr-action",
         "findings": "write-solution",
@@ -2753,7 +2776,7 @@
     "plan-build": {
       "type": "skill",
       "lane": "plan",
-      "profile": "meta-pm",
+      "profile": "solution-design",
       "outcomes": {
         "pass": "review-plan",
         "needs-input": "plan-build",
@@ -2782,7 +2805,7 @@
     "review-plan": {
       "type": "skill",
       "lane": "plan",
-      "profile": "meta-pm",
+      "profile": "solution-design",
       "outcomes": {
         "pass": "plan-pr-action",
         "findings": "plan-build",
@@ -2862,7 +2885,7 @@
     "design-ux": {
       "type": "skill",
       "lane": "ux",
-      "profile": "meta-pm",
+      "profile": "solution-design",
       "outcomes": {
         "pass": "review-ux",
         "failed": "stop"
@@ -2876,7 +2899,7 @@
     "review-ux": {
       "type": "skill",
       "lane": "ux",
-      "profile": "meta-pm",
+      "profile": "solution-design",
       "outcomes": {
         "pass": "ux-pr-action",
         "findings": "design-ux",
@@ -3071,6 +3094,7 @@
       "script": "gates.closure",
       "profiles": [
         "meta-pm",
+        "solution-design",
         "app"
       ]
     },
@@ -3085,13 +3109,14 @@
       "signs": [],
       "profiles": [
         "meta-pm",
+        "solution-design",
         "app"
       ]
     },
     "solution": {
       "class": "design",
       "decider": "design-decider",
-      "repo_role": "meta",
+      "repo_role": "solution-design",
       "merge": {
         "from": "lane",
         "into": "integration",
@@ -3104,7 +3129,7 @@
       "upstream": "prd",
       "script": "gates.solution",
       "profiles": [
-        "meta-pm"
+        "solution-design"
       ],
       "packet": "solution-decisions",
       "escalation": "solution-escalation"
@@ -3132,7 +3157,7 @@
     "plan": {
       "class": "release",
       "decider": "release-decider",
-      "repo_role": "meta",
+      "repo_role": "solution-design",
       "merge": {
         "from": "lane",
         "into": "integration",
@@ -3144,7 +3169,7 @@
       "upstream": "spec",
       "script": "gates.plan",
       "profiles": [
-        "meta-pm"
+        "solution-design"
       ],
       "escalation": "plan-escalation"
     },
@@ -3152,7 +3177,7 @@
       "class": "design",
       "decider": "design-decider",
       "status": "provisioned",
-      "repo_role": "meta",
+      "repo_role": "solution-design",
       "merge": {
         "from": "lane",
         "into": "integration",
@@ -3163,7 +3188,7 @@
       ],
       "upstream": "prd",
       "profiles": [
-        "meta-pm"
+        "solution-design"
       ],
       "escalation": "ux-escalation"
     }
@@ -3801,10 +3826,20 @@
   },
   "repo_roles": [
     "meta",
+    "solution-design",
     "service",
     "frontend",
     "infra"
   ],
+  "app_roles": [
+    "service",
+    "frontend",
+    "infra"
+  ],
+  "role_profiles": {
+    "meta": "meta-pm",
+    "solution-design": "solution-design"
+  },
   "deciders": [
     "intent-decider",
     "design-decider",
@@ -3886,6 +3921,15 @@
         "docs/outline",
         "docs/prd",
         "docs/readiness"
+      ],
+      "files": []
+    },
+    "solution-design": {
+      "folders": [
+        "docs/impact",
+        "docs/solution",
+        "docs/plan",
+        "docs/ux"
       ],
       "files": []
     },

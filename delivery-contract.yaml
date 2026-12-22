@@ -161,9 +161,17 @@ code_access:
 
 repo_roles:
   - meta
+  - solution-design
   - service
   - frontend
   - infra
+# The app repo roles: code lives there. A gate, artifact or ticket whose repo_role
+# is `service` holds on each of them; meta and solution-design are never apps.
+app_roles: [service, frontend, infra]
+# The profile each repo role that is not an app mounts (profiles/<name>.yaml); an
+# app repo mounts its stack's profile. A node, gate or label scoped to `app` holds
+# on the app roles only.
+role_profiles: { meta: meta-pm, solution-design: solution-design }
 
 # Branches (gitflow). The delivery model names branch roles; a programme names
 # the integration and release branches (its governance) and the setup binds
@@ -285,6 +293,10 @@ board:
 repo_layout:
   meta:
     folders: [docs/outline, docs/prd, docs/readiness]
+    files: []
+  # the tech lead's design papers, before any service repo changes
+  solution-design:
+    folders: [docs/impact, docs/solution, docs/plan, docs/ux]
     files: []
   service: &app_layout
     folders: [docs/grounding, docs/spec, docs/migration]
@@ -724,7 +736,7 @@ gates:
     merge: { from: closure, into: integration }
     signs: []
     script: gates.closure
-    profiles: [meta-pm, app]
+    profiles: [meta-pm, solution-design, app]
   # A harness change (the setup's pin move or harness files): one work pull
   # request `harness/{id}` straight into the integration branch, approved by
   # the housekeeping decider's team. The only branch that may change the
@@ -735,7 +747,7 @@ gates:
     repo_role: any
     merge: { from: work, into: integration }
     signs: []
-    profiles: [meta-pm, app]
+    profiles: [meta-pm, solution-design, app]
 
 # Kind flows: how each kind's code reaches the integration branch, and who
 # signs its integrate gate. Governance may override `flow` and
@@ -749,12 +761,12 @@ gates:
   solution:
     class: design
     decider: design-decider
-    repo_role: meta
+    repo_role: solution-design
     merge: { from: lane, into: integration, lane: solution }
     signs: [impact, solution]
     upstream: prd
     script: gates.solution
-    profiles: [meta-pm]
+    profiles: [solution-design]
     packet: solution-decisions   # the owner resolves it before the gate (decision_packet)
     escalation: solution-escalation   # a refusal past gate_rounds is this kind's question to its owner
   contract:
@@ -772,22 +784,22 @@ gates:
   plan:
     class: release
     decider: release-decider
-    repo_role: meta
+    repo_role: solution-design
     merge: { from: lane, into: integration, lane: plan }
     signs: [plan]
     upstream: spec
     script: gates.plan
-    profiles: [meta-pm]
+    profiles: [solution-design]
     escalation: plan-escalation   # a refusal past gate_rounds is this kind's question to its owner
   ux:
     class: design
     decider: design-decider
     status: provisioned
-    repo_role: meta
+    repo_role: solution-design
     merge: { from: lane, into: integration, lane: ux }
     signs: [ux]
     upstream: prd
-    profiles: [meta-pm]
+    profiles: [solution-design]
     escalation: ux-escalation   # a refusal past gate_rounds is this kind's question to its owner
 
 kind_flows:
@@ -1117,12 +1129,12 @@ artifacts:
 
   # rc.9 lanes. {contract} and {version} come from the solution's contract envelopes.
   impact:
-    role: meta
+    role: solution-design
     path: docs/impact/{id}.md
     lifecycle: walk-time
     drop-at: closure
   impact-questions:
-    role: meta
+    role: solution-design
     path: docs/impact/{id}-questions.md
     lifecycle: walk-time
     drop-at: solution
@@ -1136,30 +1148,30 @@ artifacts:
     lifecycle: walk-time
     drop-at: own-gate
   solution-questions:
-    role: meta
+    role: solution-design
     path: docs/solution/{id}-questions.md
     lifecycle: walk-time
     drop-at: solution
   solution:
-    role: meta
+    role: solution-design
     path: docs/solution/{id}.md
     lifecycle: walk-time
     drop-at: closure
   solution-review:
-    role: meta
+    role: solution-design
     path: docs/solution/{id}-review.md
     lifecycle: walk-time
     drop-at: solution
   # the rival design: another way to meet the PRD, written in a fresh context from the PRD and the impact map
   # only (/write-solution --rival), judged beside the solution; its owner chooses (solution-choice)
   solution-rival:
-    role: meta
+    role: solution-design
     path: docs/solution/{id}-rival.md
     lifecycle: walk-time
     drop-at: solution
   # the solution lane's decision packet (decision_packet), written by review-solution
   solution-decisions:
-    role: meta
+    role: solution-design
     path: docs/solution/{id}-decisions.md
     lifecycle: walk-time
     drop-at: solution
@@ -1186,32 +1198,32 @@ artifacts:
   # every contract version an item claims (write-solution, `claims`), marked `published` when its contract gate
   # merges (its decider approves the meta repo's plan lane pull request) and moved to `released` at the item's closure
   ledger:
-    role: meta
+    role: solution-design
     path: docs/contracts/ledger.yaml
     lifecycle: keep-on-integration
   plan:
-    role: meta
+    role: solution-design
     path: docs/plan/{id}.md
     lifecycle: walk-time
     drop-at: closure
   plan-questions:
-    role: meta
+    role: solution-design
     path: docs/plan/{id}-questions.md
     lifecycle: walk-time
     drop-at: plan
   plan-review:
-    role: meta
+    role: solution-design
     path: docs/plan/{id}-review.md
     lifecycle: walk-time
     drop-at: plan
   ux:
-    role: meta
+    role: solution-design
     path: docs/ux/{id}.md
     lifecycle: walk-time
     drop-at: closure
   ux-review:
     status: provisioned
-    role: meta
+    role: solution-design
     path: docs/ux/{id}/review.md
     lifecycle: walk-time
     drop-at: ux
@@ -1333,7 +1345,7 @@ bindings:
     # item ticket). cleared_by: the check that removes it.
     labels:
       - { name: kind/initiative, color: BFD4F2, description: kind initiative, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: kind/harness, color: BFD4F2, description: kind harness, set_by: setup, target: pr, profiles: [meta-pm, app] }
+      - { name: kind/harness, color: BFD4F2, description: kind harness, set_by: setup, target: pr, profiles: [meta-pm, solution-design, app] }
       - { name: kind/enhancement, color: BFD4F2, description: kind enhancement, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: kind/bug, color: BFD4F2, description: kind bug, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: kind/incident-fix, color: BFD4F2, description: kind incident-fix, set_by: triage-item, target: item, profiles: [meta-pm, app] }
@@ -1345,7 +1357,7 @@ bindings:
       - { name: attr/performance, color: D4C5F9, description: attribute performance, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: attr/infrastructure, color: D4C5F9, description: attribute infrastructure, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: attr/docs, color: D4C5F9, description: attribute docs, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: hold, color: D73A4A, description: pauses the item; skills check it at start and before each forge action; on a pull request it blocks the merge, set_by: anyone, target: item, profiles: [meta-pm, app] }
+      - { name: hold, color: D73A4A, description: pauses the item; skills check it at start and before each forge action; on a pull request it blocks the merge, set_by: anyone, target: item, profiles: [meta-pm, solution-design, app] }
       - { name: task/verified, color: 0E8A16, description: verified by the identity that applied it (not an author); removed on any push, set_by: non-author, cleared_by: prayog, target: pr, profiles: [app] }
       - { name: wave/accepted, color: 0E8A16, description: wave accepted (wave_signoff label) by someone who is not an author of the closeout PR, set_by: non-author, target: pr, profiles: [app] }
     # Code owners per repo role: review routing only. The setup renders
@@ -1357,6 +1369,10 @@ bindings:
     code_owners:
       meta:
         - { path: '*', decider: intent-decider }
+      solution-design:
+        - { path: /docs/impact/, decider: design-decider }
+        - { path: /docs/solution/, decider: design-decider }
+        - { path: /docs/plan/, decider: release-decider }
       service: &app_code_owners
         - { path: '*', decider: design-decider }
       frontend: *app_code_owners
@@ -1397,8 +1413,12 @@ bindings:
     # decider role whose gate is approved on a repo of that role (roles:
     # derived by tools/gen_contract_lock.py from gates, repo_role and
     # kind_flows.integrate_decider); the setup resolves each to its team.
+    # `triage` names, per repo role, the decider roles whose team reads and
+    # labels there without approving (it approves nothing on that role):
+    # the PM's team on the design repo, the design team on meta.
     team_access:
       permission: push
+      triage: { meta: [design-decider], solution-design: [intent-decider] }
     # The repo's Actions workflow permissions (GitHub's field names): no
     # workflow approves a pull request, so an approval is always a person's or
     # an App's own.
@@ -1924,7 +1944,7 @@ steps:
     validator: papers.impact   # check: bin/prayog check map-impact <id>
     handoff_from: impact
     lane: solution
-    profile: meta-pm
+    profile: solution-design
     dispatch: manual
     needs: code-access
     forge:
@@ -1940,7 +1960,7 @@ steps:
     validator: papers.solution   # check: bin/prayog check write-solution <id>
     handoff_from: solution
     lane: solution
-    profile: meta-pm
+    profile: solution-design
     dispatch: manual
     forge:
       commit_workspace: required
@@ -1955,7 +1975,7 @@ steps:
     validator: papers.solution_review   # check: bin/prayog check review-solution <id>
     handoff_from: solution-review
     lane: solution
-    profile: meta-pm
+    profile: solution-design
     dispatch: manual
     consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: solution, mandatory: true}, {artifact: solution-rival, mandatory: true}]   # upstream inputs (references/sources.md)
     produces: [solution-review, solution-decisions]
@@ -2048,7 +2068,7 @@ steps:
     validator: papers.plan   # check: bin/prayog check plan-build <id>
     handoff_from: plan
     lane: plan
-    profile: meta-pm
+    profile: solution-design
     dispatch: manual
     forge:
       commit_workspace: required
@@ -2063,7 +2083,7 @@ steps:
     validator: papers.plan_review   # check: bin/prayog check review-plan <id>
     handoff_from: plan-review
     lane: plan
-    profile: meta-pm
+    profile: solution-design
     dispatch: manual
     consumes: [{artifact: plan, mandatory: true}, {artifact: solution, mandatory: true}, {artifact: work-manifest, mandatory: true}]   # upstream inputs (references/sources.md)
     produces: [plan-review]
@@ -2107,7 +2127,7 @@ steps:
     type: skill
     status: provisioned
     lane: ux
-    profile: meta-pm
+    profile: solution-design
     dispatch: manual
     needs: design-access
     produces: [ux]
@@ -2118,7 +2138,7 @@ steps:
     type: skill
     status: provisioned
     lane: ux
-    profile: meta-pm
+    profile: solution-design
     dispatch: manual
     produces: [ux-review]
     outcomes:

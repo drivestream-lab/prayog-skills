@@ -21,6 +21,7 @@ profiles:
   edge-inference-engine: detect
   generic: detect
   meta-pm: docs
+  solution-design: docs
 
 detect:
   python: [pyproject.toml, setup.cfg, requirements.txt]

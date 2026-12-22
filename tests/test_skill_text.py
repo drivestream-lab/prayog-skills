@@ -9,6 +9,26 @@ sys.path.insert(0, str(ROOT))
 
 
 class TextTest(unittest.TestCase):
+    def test_a_role_profile_mounts_the_skills_that_run_on_its_repo_only(self) -> None:
+        """meta-pm mounts the PM lane, solution-design the design lanes (by each node's profile), both the shared ops
+        skills; a design skill on meta, or a design repo missing one, is refused."""
+        import json
+        from unittest import mock
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
+        errors: list[str] = []
+        prove_skills.prove_role_profiles(lock, errors)
+        self.assertEqual(errors, [])
+        real = prove_skills.profile_skills
+        moved = lambda name: ([*real(name), "map-impact"] if name == "meta-pm"  # noqa: E731
+                              else [s for s in real(name) if s != "plan-build"])
+        with mock.patch.object(prove_skills, "profile_skills", moved):
+            prove_skills.prove_role_profiles(lock, errors)
+        self.assertIn("profiles/meta-pm.yaml mounts map-impact, which runs on the solution-design repo", errors)
+        self.assertIn("profiles/solution-design.yaml missing plan-build, a skill that runs on the solution-design "
+                      "repo", errors)
+
     def test_no_skill_carries_the_removed_governance(self) -> None:
         """Signing is the decider approving the pull request: no /sign-gate, attestation, repair, gate label or
         shortcut in a skill or a reference."""

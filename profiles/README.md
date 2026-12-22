@@ -2,16 +2,17 @@
 
 One profile per stack: the repo's layout and the skills it mounts. **Identity equality:** the filename stem,
 the YAML `profile:` field and the repo's `stack` in the setup facts are the **same** name (no aliases); a stack
-with no profile mounts `generic.yaml`.
+with no profile mounts its role's (`role_profiles`: meta-pm, solution-design), an app repo `generic.yaml`.
 
 `skills:` lists every skill the repo mounts — lane skills and forge skills alike. Each skill's lane is the
 contract's (`steps.<skill>.lane`); the setup mounts `skills/<name>/` (or `skills/forge/<name>/`)
-at the pinned ref and refuses a listed skill the pin does not carry. For an app repo it also copies the profile
-to `.harness/profile.yaml`.
+at the pinned ref and refuses a listed skill the pin does not carry. For every repo but meta it also copies the
+profile to `.harness/profile.yaml`.
 
 | Profile | Consumer repos |
 |---------|----------------|
-| [meta-pm.yaml](meta-pm.yaml) | `<slug>-meta`: the pm, solution and plan lanes |
+| [meta-pm.yaml](meta-pm.yaml) | the meta repo: the pm lane, triage |
+| [solution-design.yaml](solution-design.yaml) | the solution-design repo: the solution and plan lanes |
 | [python-backend.yaml](python-backend.yaml) | FastAPI microservices |
 | [nextjs-frontend.yaml](nextjs-frontend.yaml) | Next.js BFF portals |
 | [terraform-iac.yaml](terraform-iac.yaml) | Terraform IaC |

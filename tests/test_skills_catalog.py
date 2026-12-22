@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import prove_community  # noqa: E402
+from prayog import manifest as pm  # noqa: E402
 from prayog.commands import required_checks
 
 LOCK = required_checks.load_lock()
@@ -196,8 +197,10 @@ class SetupRequiredChecksSkillTest(unittest.TestCase):
         for profile in sorted((ROOT / "profiles").glob("*.yaml")):
             data = yaml.safe_load(profile.read_text(encoding="utf-8"))
             with self.subTest(profile=profile.stem):
-                if profile.stem != "meta-pm":
+                if profile.stem not in pm.contract()["role_profiles"].values():  # an app profile
                     self.assertIn("setup-required-checks", data["skills"])
+                else:
+                    self.assertNotIn("setup-required-checks", data["skills"])
 
     def test_recipes_cover_every_profile(self) -> None:
         recipes = yaml.safe_load((ROOT / "skills" / "setup-required-checks" / "recipes.yaml").read_text())

@@ -15,8 +15,8 @@ version back to its producer. A gate whose signed papers were made from an upstr
 that has changed on the integration branch since is stale (references/sources.md). A
 step is done once a gate after it is done (so papers a gate dropped never make a
 correct walk look undone). The item ticket's hold label pauses everything runnable.
-The programme is the folder holding the repo: the meta repo and the service repos side
-by side, the layout the setup lays down; a gate any repo may hold whose branch is the
+The programme is the folder holding the repo: the meta repo, the solution-design repo and
+the service repos side by side, the layout the setup lays down; a gate any repo may hold whose branch is the
 item's (closure) is one per repo.
 
 ID may be left out: it is inferred from the checked-out branch, else from the only
@@ -87,20 +87,33 @@ def _why(messages: list[str], cmd: str = "") -> str:
 
 
 class Programme:
-    """The repos side by side: the meta repo (the one holding .prayog/programme.json, whatever its name) and the
-    service repos."""
+    """The repos side by side: the meta repo (the one holding .prayog/programme.json, whatever its name), the
+    solution-design repo (the one programme.json gives that role) and the service repos (an app role, app_roles;
+    without programme.json, every other checkout)."""
 
     def __init__(self, repo: Path):
         self.repo = repo.resolve()
         root = self.repo.parent
         sibs = [d for d in sorted(root.iterdir()) if (d / ".git").exists() and d.name != "prayog-skills"]
         self.meta = next((d for d in sibs if (d / pm.PROGRAMME_JSON).is_file()), None)
-        self.services = [d for d in sibs if d != self.meta]
         self.facts = pm.programme(self.meta)
+        roles = {n: r.get("role") for n, r in (self.facts.get("repos") or {}).items()}
+        self.design = next((d for d in sibs if roles.get(d.name) == pm.DESIGN_ROLE), None)
+        apps = pm.app_roles()
+        self.services = [d for d in sibs if d not in (self.meta, self.design) and roles.get(d.name, "service") in apps]
         self._trees: dict[tuple[str, str], set[str]] = {}
 
     def role(self, repo: Path) -> str:
-        return "meta" if repo == self.meta else "service"
+        """meta, solution-design or service (any app role)."""
+        return "meta" if repo == self.meta else pm.DESIGN_ROLE if repo == self.design else "service"
+
+    def home(self, role: str) -> Path | None:
+        """The one repo of a role that is not an app (meta, solution-design), when it is cloned here."""
+        return {"meta": self.meta, pm.DESIGN_ROLE: self.design}.get(role)
+
+    def all(self) -> list[Path]:
+        """Every repo of the programme cloned here, this checkout included."""
+        return sorted({r for r in [self.repo, self.meta, self.design, *self.services] if r}, key=str)
 
     def delivery(self) -> dict:
         """The meta repo's delivery file ({} without one; an unreadable file is an error, never an empty file —
@@ -157,7 +170,7 @@ class Frontier:
     def _kind(self) -> str | None:
         """The item's kind: its stamped papers, else the branch, else the one kind whose id format matches,
         else the triage record on the forge (the intake issue's stamp: before any paper is written)."""
-        repos = [r for r in [self.p.repo, self.p.meta, *self.p.services] if r]
+        repos = [self.p.repo, *(r for r in self.p.all() if r != self.p.repo)]
         for r in repos:
             k, _ = pm.item_kind(r, self.iid)
             if k:
@@ -171,10 +184,12 @@ class Frontier:
         return k if k in self.c["kind_graphs"] else None
 
     def node_repo_role(self, node: str) -> str:
+        """The repo role a node runs on: its gate's repo_role, else the role whose profile (role_profiles) the node
+        names; any other profile is an app's (service)."""
         if node in self.c["gates"]:
-            return self.c["gates"][node].get("repo_role") or "meta"
-        prof = (self.c["nodes"].get(node) or {}).get("profile", "app")
-        return "meta" if prof.startswith("meta") else "service"
+            return self.c["gates"][node].get("repo_role") or "any"
+        prof = (self.c["nodes"].get(node) or {}).get("profile")
+        return next((r for r, q in self.c["role_profiles"].items() if q == prof), "service")
 
     def signed_on(self, gate: str, repo: Path, at: dict) -> bool:
         """The gate's signed artifacts are on the branch it merges into."""
@@ -290,15 +305,17 @@ class Frontier:
         if name == "solution.has_contracts":
             return bool(self.instances("solution.contracts"))
         if name == "prd.user_visible":
-            m = self.meta_manifest("prd")
+            m = self.paper_manifest("prd")
             return bool(m and (m.get("user_visible") or m.get("user-visible")))
         raise KeyError(f"unknown condition {name}")
 
-    def meta_manifest(self, art: str) -> dict | None:
-        if not self.p.meta:
+    def paper_manifest(self, art: str) -> dict | None:
+        """The manifest of an item paper that lives in the meta or the solution-design repo (its artifact's role)."""
+        home = self.p.home(str(self.c["artifacts"][art].get("role")))
+        if not home:
             return None
-        for rel in pm.artifact_files(art, self.iid, self.p.meta):
-            m = pm.manifest((self.p.meta / rel).read_text(encoding="utf-8"))[0]
+        for rel in pm.artifact_files(art, self.iid, home):
+            m = pm.manifest((home / rel).read_text(encoding="utf-8"))[0]
             if m is not None:
                 return m
         return None
@@ -306,7 +323,7 @@ class Frontier:
     def instances(self, source: str):
         """[(key, instance)] for a `from:` source, or None while the artifact that lists them is not written."""
         src = (self.c.get("sources") or {})[source]
-        m = self.meta_manifest(src["artifact"])
+        m = self.paper_manifest(src["artifact"])
         if m is None:
             return None
         rows = [r for r in m.get(src["field"]) or [] if isinstance(r, dict)]
@@ -317,12 +334,13 @@ class Frontier:
         return [(str(r[src["key"]]), r) for r in rows if r.get(src["key"])]
 
     def answers(self, art: str) -> dict[str, str]:
-        """{Q: the chosen option's text} from a question log in the meta repo."""
+        """{Q: the chosen option's text} from a question log in the meta or the solution-design repo."""
         out: dict[str, str] = {}
-        if not self.p.meta or art not in self.c["artifacts"]:
+        home = self.p.home(str((self.c["artifacts"].get(art) or {}).get("role")))
+        if not home:
             return out
-        for rel in pm.artifact_files(art, self.iid, self.p.meta):
-            for q in pm.question_blocks((self.p.meta / rel).read_text(encoding="utf-8")):
+        for rel in pm.artifact_files(art, self.iid, home):
+            for q in pm.question_blocks((home / rel).read_text(encoding="utf-8")):
                 a = str(q["fields"].get("answer") or "").strip()
                 letter = a[:1] if a else ""
                 out[q["id"]] = (q["options"].get(letter) or a).split(".")[0].strip().lower() if a else ""
@@ -408,8 +426,7 @@ class Frontier:
         self._reached: dict[str, list[str]] = {}
         self.done_gates: set[tuple[str, str, str]] = set()
         state = self.seq(g, {"lane": None, "at": {}, "repo": None}, top=True)
-        problems = {r.name: pm.harness_problem(r) for r in {*(p for p in [self.p.repo, self.p.meta] if p),
-                                                             *self.p.services}}
+        problems = {r.name: pm.harness_problem(r) for r in self.p.all()}
         for e in self.entries:  # a repo whose harness is not the pin: nothing there may run until it is restored
             if problems.get(e.get("repo") or "") and e["state"] in ("runnable", "taken"):
                 e.update(state="blocked", reason=problems[e["repo"]])
@@ -426,7 +443,7 @@ class Frontier:
         packet the owner answered in, with no step check of its own): named by the step that wrote it — the
         owner's answers are /resolve-decisions' — else the step that produces the paper. A paper whose step is
         still being written is that step's work, not a commit."""
-        for repo in sorted({r for r in [self.p.repo, self.p.meta, *self.p.services] if r}, key=str):
+        for repo in self.p.all():
             if any(e.get("repo") == repo.name and e["state"] == "uncommitted" for e in self.entries):
                 continue
             paths, changer = self.uncommitted_papers(repo)
@@ -497,8 +514,7 @@ class Frontier:
             n = self.c["nodes"].get(node or "") or {}
             if not n.get("loop"):
                 continue
-            repo = next((r for r in {*(x for x in [self.p.repo, self.p.meta] if x), *self.p.services}
-                         if r.name == e.get("repo")), None) or (self.repos_for(node, {"at": {}}) or [None])[0]
+            repo = next((r for r in self.p.all() if r.name == e.get("repo")), None) or (self.repos_for(node, {"at": {}}) or [None])[0]
             if not repo or (node, repo.name) in seen:
                 continue
             seen.add((node, repo.name))
@@ -530,9 +546,10 @@ class Frontier:
             return [ctx["repo"]]
         g = self.c["gates"].get(node) or {}
         if g.get("repo_role") == "any" and "{id}" in str(self.c["branches"].get(g["merge"]["from"], "")):
-            return [r for r in [self.p.meta, *self.p.services] if r] or [self.p.repo]  # one per repo (closure)
-        if self.node_repo_role(node) == "meta":
-            return [self.p.meta] if self.p.meta else [self.p.repo]
+            return [r for r in [self.p.meta, self.p.design, *self.p.services] if r] or [self.p.repo]  # per repo
+        role = self.node_repo_role(node)
+        if role in self.c["role_profiles"]:
+            return [self.p.home(role) or self.p.repo]
         return [self.p.repo] if self.p.role(self.p.repo) == "service" else self.p.services[:1]
 
     def open_label(self, b: dict) -> str:
@@ -648,16 +665,16 @@ class Frontier:
     def plan_waits(self, repo: Path, wave: int) -> list[str]:
         """What a wave waits for under the signed plan: the provider wave of each library it needs, and — for a
         wave that switches something on for users — of each api or event it needs. [] without a plan."""
-        meta = self.p.meta
-        plan = meta / "docs" / "plan" / f"{self.iid}.md" if meta else None
+        design = self.p.design
+        plan = design / "docs" / "plan" / f"{self.iid}.md" if design else None
         if not plan or not plan.is_file():
             return []
         from prayog.rules.papers import plan as plan_lint
         m = pm.manifest(plan.read_text(encoding="utf-8"))[0] or {}
         enables = {(str(o.get("repo")).split("/")[-1], o.get("wave")) for o in m.get("order") or []
                    if isinstance(o, dict) and o.get("enables")}
-        types = plan_lint.contract_types(meta, self.iid)
-        root = meta.parent
+        types = plan_lint.contract_types(design, self.iid)
+        root = design.parent
         providers: dict[str, tuple[str, int]] = {}
         mine: dict = {}
         for r in [str(x).split("/")[-1] for x in m.get("covers") or []]:
@@ -751,7 +768,7 @@ class Frontier:
         gid = next((x["id"] for x in graph.flat((up or {}).get("body")) if x.get("block") == "gate"), None)
         ready = [k for k, _ in (self.instances(up["from"]) or []) if self.p.by_name(k)
                  and self.signed_on(gid, self.p.by_name(k), {})] if up and up.get("from") else []
-        m = self.meta_manifest((b.get("produces") or [""])[0]) or {}
+        m = self.paper_manifest((b.get("produces") or [""])[0]) or {}
         have = [str(x) for x in m.get("covers") or []]
         if m and set(ready) <= set(have):
             return True, ""
@@ -768,7 +785,7 @@ class Frontier:
         node = b.get("skill")
         out = "done"
         if b.get("covers"):
-            repo = self.p.meta or self.p.repo
+            repo = self.p.home(self.node_repo_role(node)) or self.p.repo
             ok, why = self.covered(b)
             if ok:
                 self.entries.append({"state": "done", "type": "step", "step": node, "repo": repo.name})

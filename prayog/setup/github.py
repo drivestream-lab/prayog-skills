@@ -172,10 +172,14 @@ body:
 
 
 def form_files(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, str]:
-    is_meta = p.repos[repo]["role"] == "meta"
+    """The issue forms (one per kind) where work items are filed — the meta repo and the app repos, never the
+    solution-design repo — and the pull request template everywhere."""
+    role = p.repos[repo]["role"]
+    is_meta = role == "meta"
     formats = p.item_ids
+    files_items = is_meta or role in lock["app_roles"]
     out = {f".github/ISSUE_TEMPLATE/{k}.yml": _issue_form(lock, k, str(formats.get(k) or formats.get("*") or ""), is_meta)
-           for k in lock["kinds"]}
+           for k in lock["kinds"] if files_items}
     out[".github/ISSUE_TEMPLATE/config.yml"] = "blank_issues_enabled: false\n"
     out[".github/pull_request_template.md"] = PR_TEMPLATE
     return out

@@ -307,13 +307,12 @@ def resolve_kind(repo: Path, iid: str, override: str | None = None) -> tuple[str
 
 
 def repo_role(repo: Path) -> str | None:
-    """meta, service (any app repo) or None, from the layout folders the repo holds (repo_layout)."""
-    lay = pm.contract()["repo_layout"]
-    meta = set(lay.get("meta", {}).get("folders") or [])
-    app = {f for r, v in lay.items() if r != "meta" for f in v.get("folders") or []} - meta
-    has_meta = any((repo / f).is_dir() for f in meta)
-    has_app = any((repo / f).is_dir() for f in app)
-    return "meta" if has_meta and not has_app else "service" if has_app and not has_meta else None
+    """meta, solution-design, service (any app role, app_roles) or None, from the layout folders the repo holds
+    (repo_layout): the one role whose folders it holds; None when it holds none, or those of two roles."""
+    apps = pm.app_roles()
+    held = {"service" if r in apps else r for r, v in pm.contract()["repo_layout"].items()
+            for f in v.get("folders") or [] if (repo / f).is_dir()}
+    return held.pop() if len(held) == 1 else None
 
 
 def optional_gate_off(gate: str, repo: Path) -> str | None:
