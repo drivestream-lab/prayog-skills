@@ -165,6 +165,21 @@ class TextTest(unittest.TestCase):
         self.assertIn("the number of the issue this run files", sec)
         self.assertIn("§ Local programme", sec)
 
+    def test_triage_takes_an_issue_link_or_intake_text_onto_one_intake(self) -> None:
+        """Every delivery kind starts at /triage-item, from an issue link or from intake text; both reach the
+        same intake. A triage-item without either entry, or without the convergence, is refused."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        text = (ROOT / "skills" / "triage-item" / "SKILL.md").read_text(encoding="utf-8")
+        errors: list[str] = []
+        prove_skills.prove_triage_item(text, errors)
+        self.assertEqual(errors, [])
+        for gone in ("**issue link**", "**intake text**", "converge on the same intake"):
+            with self.subTest(gone=gone):
+                errors = []
+                prove_skills.prove_triage_item(text.replace(gone, "an ask"), errors)
+                self.assertTrue(any("issue link" in e and "intake text" in e for e in errors), errors)
+
     def test_every_pm_step_reads_the_brief_as_sources_defines_it(self) -> None:
         """rewalk 216-ctx (G12): a file the person points at is part of the brief at every PM step."""
         self.assertIn("## The brief", (ROOT / "references" / "sources.md").read_text(encoding="utf-8"))

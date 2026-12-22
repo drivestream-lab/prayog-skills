@@ -6,9 +6,8 @@ Usage: prayog lint closeout docs/spec/{id}/closeout/W{wave}.md [...]
 The closeout traces every requirement the wave implements to the task pull
 requests that delivered it, records who did each act on each task (coded,
 reviewed, verified: the actor and human or agent) and the leftover risk. It
-is read against the work-manifest beside it (docs/spec/{id}/manifest.yaml;
-for a kind whose path writes none, a chore, the wave's tasks are its task
-records), the wave's task records, and the repo's policy file (.github/prayog/policy.json:
+is read against the work-manifest beside it (docs/spec/{id}/manifest.yaml),
+the wave's task records, and the repo's policy file (.github/prayog/policy.json:
 task_gate, wave_signoff; contract defaults when absent).
 
 Findings:
@@ -59,10 +58,9 @@ def policy(repo: Path) -> dict:
             "wave_signoff": data.get("wave_signoff") or c["wave_signoff"]["default"]}
 
 
-def work_waves(repo: Path, iid: str, kind: str | None = None) -> dict[int, list[dict]]:
-    """The item's waves: {wave: [task]} — the work-manifest's, or for a kind whose path writes none (a chore)
-    the task records' (pm.item_waves); empty when neither is there."""
-    return pm.item_waves(repo, iid, kind)
+def work_waves(repo: Path, iid: str) -> dict[int, list[dict]]:
+    """The item's waves: {wave: [task]} — the work-manifest's (pm.item_waves); empty when there is none."""
+    return pm.item_waves(repo, iid)
 
 
 def branch(name: str, **values) -> str:
@@ -121,14 +119,11 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         return errs + [f"bad-manifest: the closeout record lacks {', '.join(missing)} (records.closeout)"]
     wave, kind = m.get("wave"), fm.get("kind", "")
     fname = FILE.match(path.name)
-    waves = work_waves(repo, iid, kind)
+    waves = work_waves(repo, iid)
     if not isinstance(wave, int) or not fname or int(fname.group(1)) != wave:
         errs.append(f"unknown-wave: {path.name} records wave {wave!r}; the file is W{{wave}}.md for an int wave")
     if not waves:
-        return errs + [f"missing-artifact: no work-manifest docs/spec/{iid}/manifest.yaml beside the closeout"
-                       + ("" if pm.produces_on_path(kind, "work-manifest") else
-                          f" and no task record under docs/spec/{iid}/tasks/ (a {kind} path writes no manifest: "
-                          f"the wave's tasks are its task records)")]
+        return errs + [f"missing-artifact: no work-manifest docs/spec/{iid}/manifest.yaml beside the closeout"]
     if wave not in waves:
         return errs + [f"unknown-wave: the item has waves {sorted(waves)}, not {wave!r}"]
     stamped_repo = fm.get("repo", "").split("/")[-1]
@@ -224,7 +219,7 @@ def after_pass(path: Path) -> list[str]:
              "label": f"{pm.contract()['wave_signoff']['label']} on the closeout PR (someone who is not an author of "
                       f"it) → merge",
              "gate": f"{pm.gate_decider('wave', kind)} approves the closeout PR → merge"}[sign]
-    last = wave == max(work_waves(repo, iid, kind), default=wave)
+    last = wave == max(work_waves(repo, iid), default=wave)
     integ = branch("integrate", kind=kind, id=iid)
     then = (f"cut {integ} from the tip of {branch('feature', id=iid)} → /open-pr (integrate PR {integ} → "
             f"{branch('integration')}) → {pm.gate_decider('integrate', kind)} approves it → merge") \

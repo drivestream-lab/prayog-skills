@@ -666,7 +666,7 @@ class Frontier:
             res = [self.seq(b.get("body"), {**ctx, "repo": r}) for r in items]
         elif of == "wave":
             repo = ctx.get("repo") or self.p.repo
-            waves = pm.item_waves(repo, self.iid, self.kind)
+            waves = pm.item_waves(repo, self.iid)
             if not waves:
                 self.entries.append({"state": "waiting", "type": "loop", "name": b.get("id"),
                                      "instance": self._inst(ctx), "reason": "no waves yet (the spec plans them)"})
@@ -691,7 +691,7 @@ class Frontier:
         elif of == "task":
             repo = ctx.get("repo") or self.p.repo
             wave = int((ctx.get("at") or {}).get("wave", 0) or 0)
-            tasks = [t.get("id") for t in pm.item_waves(repo, self.iid, self.kind).get(wave, []) if t.get("id")]
+            tasks = [t.get("id") for t in pm.item_waves(repo, self.iid).get(wave, []) if t.get("id")]
             res = [self.seq(b.get("body"), {**ctx, "at": {**ctx.get("at", {}), "task": t}}) for t in tasks]
         else:
             res = [self.seq(b.get("body"), ctx)]
@@ -705,7 +705,7 @@ class Frontier:
         is merged."""
         if self.signed_on("wave", repo, {"wave": str(wave)}):
             return True
-        tasks = pm.item_waves(repo, self.iid, self.kind).get(wave, [])
+        tasks = pm.item_waves(repo, self.iid).get(wave, [])
         return bool(tasks) and all(self.signed_on("task", repo, {"task": t.get("id")}) for t in tasks if t.get("id"))
 
     def plan_waits(self, repo: Path, wave: int) -> list[str]:

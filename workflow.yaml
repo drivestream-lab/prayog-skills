@@ -8,16 +8,16 @@ entrypoints:
   meta-pm: triage-item
   development: write-spec
 
-# Ten kinds. Initiative is the walking skeleton; daily kinds skip PRD: a kind
-# with no prd gate on its path grounds its spec on the triaged intake issue
-# (/ground-prd snapshots it; contract gates.spec.upstream_else). Gate
+# Ten kinds. Every delivery kind starts at /triage-item and walks one graph, the
+# initiative's (`&delivery`): outline and PRD → solution → contracts → spec → plan →
+# build → release → closure. Rollout and harness keep their own paths. Gate
 # blocks name a gate id only: every rule of a gate is in the contract's
 # `gates`. Every kind that builds code goes build-task → task PR → close-wave
 # → integrate; its task PRs merge into feature/{id} (contract kind_flows).
 kinds:
   initiative:
     first_of_programme: walking-skeleton
-    graph:
+    graph: &delivery   # every delivery kind's graph (one definition; never copied)
       - block: review
         skill: triage-item
         role: product-manager
@@ -267,173 +267,13 @@ kinds:
         next: stop
       - block: stop
         id: stop
-        reason: initiative-complete
+        reason: delivered
   enhancement:
-    graph:
-      - block: review
-        skill: triage-item
-        role: product-manager
-        next: ground-prd
-      - block: review
-        skill: ground-prd
-        role: tech-lead
-        next: write-spec
-      - block: step
-        skill: write-spec
-        role: tech-lead
-        next: write-tests
-      - block: step
-        skill: write-tests
-        role: quality-engineer
-        next: review-spec
-      - block: review
-        skill: review-spec
-        role: tech-lead
-        decision: tech-review
-        next: spec
-      - block: gate
-        id: spec
-        next: wave-loop
-      - block: loop
-        id: wave-loop
-        of: wave
-        next: integrate
-        body:
-          - block: parallel
-            id: task-loop
-            of: task
-            next: close-wave
-            body:
-              - block: step
-                skill: build-task
-                role: software-engineer
-                next: review-change
-              - block: review
-                skill: review-change
-                role: code-reviewer
-                next: task
-              - block: gate
-                id: task
-          - block: step
-            skill: close-wave
-            role: tech-lead
-            next: review-wave
-          - block: review
-            skill: review-wave
-            role: tech-lead
-            next: wave
-          - block: gate
-            id: wave
-      - block: gate
-        id: integrate
-        next: stop
-      - block: stop
-        id: stop
-        reason: enhancement-complete
+    graph: *delivery
   bug:
-    graph:
-      - block: review
-        skill: triage-item
-        role: product-manager
-        next: ground-prd
-      - block: review
-        skill: ground-prd
-        role: tech-lead
-        next: write-spec
-      - block: step
-        skill: write-spec
-        role: tech-lead
-        next: write-tests
-      - block: step
-        skill: write-tests
-        role: quality-engineer
-        next: review-spec
-      - block: review
-        skill: review-spec
-        role: tech-lead
-        decision: tech-review
-        next: spec
-      - block: gate
-        id: spec
-        next: wave-loop
-      - block: loop
-        id: wave-loop
-        of: wave
-        next: integrate
-        body:
-          - block: parallel
-            id: task-loop
-            of: task
-            next: close-wave
-            body:
-              - block: step
-                skill: build-task
-                role: software-engineer
-                next: review-change
-              - block: review
-                skill: review-change
-                role: code-reviewer
-                next: task
-              - block: gate
-                id: task
-          - block: step
-            skill: close-wave
-            role: tech-lead
-            next: review-wave
-          - block: review
-            skill: review-wave
-            role: tech-lead
-            next: wave
-          - block: gate
-            id: wave
-      - block: gate
-        id: integrate
-        next: stop
-      - block: stop
-        id: stop
-        reason: bug-complete
+    graph: *delivery
   chore:
-    graph:
-      - block: review
-        skill: triage-item
-        role: product-manager
-        next: wave-loop
-      - block: loop
-        id: wave-loop
-        of: wave
-        next: integrate
-        body:
-          - block: parallel
-            id: task-loop
-            of: task
-            next: close-wave
-            body:
-              - block: step
-                skill: build-task
-                role: software-engineer
-                next: review-change
-              - block: review
-                skill: review-change
-                role: code-reviewer
-                next: task
-              - block: gate
-                id: task
-          - block: step
-            skill: close-wave
-            role: tech-lead
-            next: review-wave
-          - block: review
-            skill: review-wave
-            role: tech-lead
-            next: wave
-          - block: gate
-            id: wave
-      - block: gate
-        id: integrate
-        next: stop
-      - block: stop
-        id: stop
-        reason: chore-complete
+    graph: *delivery
   # a harness change: the setup opens the work PR; the housekeeping decider signs
   harness:
     graph:
@@ -444,51 +284,7 @@ kinds:
         id: stop
         reason: harness-complete
   incident-fix:
-    graph:
-      - block: review
-        skill: triage-item
-        role: product-manager
-        next: write-tests
-      - block: step
-        skill: write-tests
-        role: quality-engineer
-        next: wave-loop
-      - block: loop
-        id: wave-loop
-        of: wave
-        next: integrate
-        body:
-          - block: parallel
-            id: task-loop
-            of: task
-            next: close-wave
-            body:
-              - block: step
-                skill: build-task
-                role: software-engineer
-                next: review-change
-              - block: review
-                skill: review-change
-                role: code-reviewer
-                next: task
-              - block: gate
-                id: task
-          - block: step
-            skill: close-wave
-            role: tech-lead
-            next: review-wave
-          - block: review
-            skill: review-wave
-            role: tech-lead
-            next: wave
-          - block: gate
-            id: wave
-      - block: gate
-        id: integrate
-        next: stop
-      - block: stop
-        id: stop
-        reason: incident-fix-complete
+    graph: *delivery
   rollout:
     graph:
       - block: review
@@ -502,126 +298,6 @@ kinds:
         id: stop
         reason: rollout-complete
   data-migration:
-    graph:
-      - block: review
-        skill: triage-item
-        role: product-manager
-        next: ground-prd
-      - block: review
-        skill: ground-prd
-        role: tech-lead
-        next: write-spec
-      - block: step
-        skill: write-spec
-        role: tech-lead
-        next: write-tests
-      - block: step
-        skill: write-tests
-        role: quality-engineer
-        next: review-spec
-      - block: review
-        skill: review-spec
-        role: tech-lead
-        decision: tech-review
-        next: spec
-      - block: gate
-        id: spec
-        next: wave-loop
-      - block: loop
-        id: wave-loop
-        of: wave
-        next: integrate
-        body:
-          - block: parallel
-            id: task-loop
-            of: task
-            next: close-wave
-            body:
-              - block: step
-                skill: build-task
-                role: software-engineer
-                next: review-change
-              - block: review
-                skill: review-change
-                role: code-reviewer
-                next: task
-              - block: gate
-                id: task
-          - block: step
-            skill: close-wave
-            role: tech-lead
-            next: review-wave
-          - block: review
-            skill: review-wave
-            role: tech-lead
-            next: wave
-          - block: gate
-            id: wave
-      - block: gate
-        id: integrate
-        next: stop
-      - block: stop
-        id: stop
-        reason: data-migration-complete
+    graph: *delivery
   deprecation:
-    graph:
-      - block: review
-        skill: triage-item
-        role: product-manager
-        next: ground-prd
-      - block: review
-        skill: ground-prd
-        role: tech-lead
-        next: write-spec
-      - block: step
-        skill: write-spec
-        role: tech-lead
-        next: write-tests
-      - block: step
-        skill: write-tests
-        role: quality-engineer
-        next: review-spec
-      - block: review
-        skill: review-spec
-        role: tech-lead
-        decision: tech-review
-        next: spec
-      - block: gate
-        id: spec
-        next: wave-loop
-      - block: loop
-        id: wave-loop
-        of: wave
-        next: integrate
-        body:
-          - block: parallel
-            id: task-loop
-            of: task
-            next: close-wave
-            body:
-              - block: step
-                skill: build-task
-                role: software-engineer
-                next: review-change
-              - block: review
-                skill: review-change
-                role: code-reviewer
-                next: task
-              - block: gate
-                id: task
-          - block: step
-            skill: close-wave
-            role: tech-lead
-            next: review-wave
-          - block: review
-            skill: review-wave
-            role: tech-lead
-            next: wave
-          - block: gate
-            id: wave
-      - block: gate
-        id: integrate
-        next: stop
-      - block: stop
-        id: stop
-        reason: deprecation-complete
+    graph: *delivery

@@ -1225,8 +1225,7 @@
       "produces": [
         "grounding-report",
         "grounding-questions",
-        "grounding-prd",
-        "grounding-intake"
+        "grounding-prd"
       ]
     },
     "map-impact": {
@@ -1542,12 +1541,6 @@
     "grounding-prd": {
       "role": "service",
       "path": "docs/grounding/{id}/prd.md",
-      "lifecycle": "walk-time",
-      "drop-at": "spec"
-    },
-    "grounding-intake": {
-      "role": "service",
-      "path": "docs/grounding/{id}/intake.md",
       "lifecycle": "walk-time",
       "drop-at": "spec"
     },
@@ -2181,8 +2174,7 @@
       "produces": [
         "grounding-report",
         "grounding-questions",
-        "grounding-prd",
-        "grounding-intake"
+        "grounding-prd"
       ],
       "consumes": [
         {
@@ -3125,7 +3117,6 @@
         "adr"
       ],
       "upstream": "prd",
-      "upstream_else": "intake",
       "script": "gates.spec",
       "profiles": [
         "app"
@@ -3351,22 +3342,22 @@
     "enhancement": {
       "flow": "feature",
       "integrate_decider": "release-decider",
-      "done_at": "integrate"
+      "done_at": "closure"
     },
     "bug": {
       "flow": "feature",
       "integrate_decider": "release-decider",
-      "done_at": "integrate"
+      "done_at": "closure"
     },
     "incident-fix": {
       "flow": "feature",
       "integrate_decider": "release-decider",
-      "done_at": "integrate"
+      "done_at": "closure"
     },
     "chore": {
       "flow": "feature",
       "integrate_decider": "release-decider",
-      "done_at": "integrate"
+      "done_at": "closure"
     },
     "rollout": {
       "flow": "none",
@@ -3375,12 +3366,12 @@
     "data-migration": {
       "flow": "feature",
       "integrate_decider": "release-decider",
-      "done_at": "integrate"
+      "done_at": "closure"
     },
     "deprecation": {
       "flow": "feature",
       "integrate_decider": "release-decider",
-      "done_at": "integrate"
+      "done_at": "closure"
     }
   },
   "task_gates": {
@@ -4538,7 +4529,7 @@
       {
         "block": "stop",
         "id": "stop",
-        "reason": "initiative-complete"
+        "reason": "delivered"
       }
     ],
     "enhancement": [
@@ -4546,95 +4537,363 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "next": "ground-prd"
-      },
-      {
-        "block": "review",
-        "skill": "ground-prd",
-        "role": "tech-lead",
-        "next": "write-spec"
+        "next": "write-outline"
       },
       {
         "block": "step",
-        "skill": "write-spec",
-        "role": "tech-lead",
-        "next": "write-tests"
+        "skill": "write-outline",
+        "role": "product-manager",
+        "next": "write-prd@candidate-1"
       },
       {
         "block": "step",
-        "skill": "write-tests",
-        "role": "quality-engineer",
-        "next": "review-spec"
+        "skill": "write-prd",
+        "stage": "candidate-1",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-1"
       },
       {
         "block": "review",
-        "skill": "review-spec",
-        "role": "tech-lead",
-        "decision": "tech-review",
-        "next": "spec"
+        "skill": "run-readiness",
+        "stage": "candidate-1",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd-red"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd-red",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-2"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "candidate-2",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "evaluate-prd"
+      },
+      {
+        "block": "review",
+        "skill": "evaluate-prd",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@promote"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "promote",
+        "role": "product-manager",
+        "next": "resolve-decisions"
+      },
+      {
+        "block": "review",
+        "skill": "resolve-decisions",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "run-readiness@promoted"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "promoted",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@fold"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "fold",
+        "role": "product-manager",
+        "next": "prd"
       },
       {
         "block": "gate",
-        "id": "spec",
-        "next": "wave-loop"
+        "id": "prd",
+        "next": "design"
       },
       {
-        "block": "loop",
-        "id": "wave-loop",
-        "of": "wave",
-        "next": "integrate",
-        "body": [
+        "block": "fork",
+        "id": "design",
+        "join": "all",
+        "next": "contracts",
+        "branches": [
           {
-            "block": "parallel",
-            "id": "task-loop",
-            "of": "task",
-            "next": "close-wave",
+            "lane": "ux",
+            "when": "lanes.ux.enabled",
             "body": [
               {
                 "block": "step",
-                "skill": "build-task",
-                "role": "software-engineer",
-                "next": "review-change"
+                "skill": "design-ux",
+                "role": "product-manager",
+                "next": "review-ux"
               },
               {
                 "block": "review",
-                "skill": "review-change",
-                "role": "code-reviewer",
-                "next": "task"
+                "skill": "review-ux",
+                "role": "product-manager",
+                "next": "ux"
               },
               {
                 "block": "gate",
-                "id": "task"
+                "id": "ux"
               }
             ]
           },
           {
+            "lane": "solution",
+            "body": [
+              {
+                "block": "review",
+                "skill": "map-impact",
+                "role": "tech-lead",
+                "next": "write-solution@candidate-1"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-1"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution-red"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution-red",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-2"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-2",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "evaluate-solution"
+              },
+              {
+                "block": "review",
+                "skill": "evaluate-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@promote"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "promote",
+                "role": "tech-lead",
+                "next": "resolve-solution"
+              },
+              {
+                "block": "review",
+                "skill": "resolve-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "review-solution@promoted"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "promoted",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@fold"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "fold",
+                "role": "tech-lead",
+                "next": "solution"
+              },
+              {
+                "block": "gate",
+                "id": "solution"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "contracts",
+        "lane": "contract",
+        "of": "contract",
+        "from": "solution.contracts",
+        "when": "solution.has_contracts",
+        "next": "per-repo",
+        "body": [
+          {
             "block": "step",
-            "skill": "close-wave",
+            "skill": "write-contract",
             "role": "tech-lead",
-            "next": "review-wave"
+            "next": "review-contract"
           },
           {
             "block": "review",
-            "skill": "review-wave",
+            "skill": "review-contract",
             "role": "tech-lead",
-            "next": "wave"
+            "next": "contract"
           },
           {
             "block": "gate",
-            "id": "wave"
+            "id": "contract"
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "per-repo",
+        "of": "repo",
+        "from": "impact.in",
+        "join": "incremental",
+        "needs": {
+          "each": "contracts",
+          "match": [
+            "provider",
+            "consumers"
+          ]
+        },
+        "next": "plan-build",
+        "body": [
+          {
+            "block": "review",
+            "skill": "ground-prd",
+            "role": "tech-lead",
+            "next": "write-spec"
+          },
+          {
+            "block": "step",
+            "skill": "write-spec",
+            "role": "tech-lead",
+            "next": "write-tests"
+          },
+          {
+            "block": "step",
+            "skill": "write-tests",
+            "role": "quality-engineer",
+            "next": "review-spec"
+          },
+          {
+            "block": "review",
+            "skill": "review-spec",
+            "role": "tech-lead",
+            "decision": "tech-review",
+            "next": "spec"
+          },
+          {
+            "block": "gate",
+            "id": "spec"
+          }
+        ]
+      },
+      {
+        "block": "step",
+        "skill": "plan-build",
+        "role": "tech-lead",
+        "covers": "per-repo",
+        "when": "programme.services_gt_1",
+        "next": "review-plan"
+      },
+      {
+        "block": "review",
+        "skill": "review-plan",
+        "role": "tech-lead",
+        "when": "programme.services_gt_1",
+        "next": "plan"
+      },
+      {
+        "block": "gate",
+        "id": "plan",
+        "when": "programme.services_gt_1",
+        "next": "build"
+      },
+      {
+        "block": "parallel",
+        "id": "build",
+        "of": "repo",
+        "from": "impact.in",
+        "next": "release",
+        "body": [
+          {
+            "block": "loop",
+            "id": "wave-loop",
+            "of": "wave",
+            "next": "integrate",
+            "body": [
+              {
+                "block": "parallel",
+                "id": "task-loop",
+                "of": "task",
+                "next": "close-wave",
+                "body": [
+                  {
+                    "block": "step",
+                    "skill": "build-task",
+                    "role": "software-engineer",
+                    "next": "review-change"
+                  },
+                  {
+                    "block": "review",
+                    "skill": "review-change",
+                    "role": "code-reviewer",
+                    "next": "task"
+                  },
+                  {
+                    "block": "gate",
+                    "id": "task"
+                  }
+                ]
+              },
+              {
+                "block": "step",
+                "skill": "close-wave",
+                "role": "tech-lead",
+                "next": "review-wave"
+              },
+              {
+                "block": "review",
+                "skill": "review-wave",
+                "role": "tech-lead",
+                "next": "wave"
+              },
+              {
+                "block": "gate",
+                "id": "wave"
+              }
+            ]
+          },
+          {
+            "block": "gate",
+            "id": "integrate"
           }
         ]
       },
       {
         "block": "gate",
-        "id": "integrate",
+        "id": "release",
+        "next": "closure"
+      },
+      {
+        "block": "gate",
+        "id": "closure",
         "next": "stop"
       },
       {
         "block": "stop",
         "id": "stop",
-        "reason": "enhancement-complete"
+        "reason": "delivered"
       }
     ],
     "bug": [
@@ -4642,95 +4901,363 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "next": "ground-prd"
-      },
-      {
-        "block": "review",
-        "skill": "ground-prd",
-        "role": "tech-lead",
-        "next": "write-spec"
+        "next": "write-outline"
       },
       {
         "block": "step",
-        "skill": "write-spec",
-        "role": "tech-lead",
-        "next": "write-tests"
+        "skill": "write-outline",
+        "role": "product-manager",
+        "next": "write-prd@candidate-1"
       },
       {
         "block": "step",
-        "skill": "write-tests",
-        "role": "quality-engineer",
-        "next": "review-spec"
+        "skill": "write-prd",
+        "stage": "candidate-1",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-1"
       },
       {
         "block": "review",
-        "skill": "review-spec",
-        "role": "tech-lead",
-        "decision": "tech-review",
-        "next": "spec"
+        "skill": "run-readiness",
+        "stage": "candidate-1",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd-red"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd-red",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-2"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "candidate-2",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "evaluate-prd"
+      },
+      {
+        "block": "review",
+        "skill": "evaluate-prd",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@promote"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "promote",
+        "role": "product-manager",
+        "next": "resolve-decisions"
+      },
+      {
+        "block": "review",
+        "skill": "resolve-decisions",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "run-readiness@promoted"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "promoted",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@fold"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "fold",
+        "role": "product-manager",
+        "next": "prd"
       },
       {
         "block": "gate",
-        "id": "spec",
-        "next": "wave-loop"
+        "id": "prd",
+        "next": "design"
       },
       {
-        "block": "loop",
-        "id": "wave-loop",
-        "of": "wave",
-        "next": "integrate",
-        "body": [
+        "block": "fork",
+        "id": "design",
+        "join": "all",
+        "next": "contracts",
+        "branches": [
           {
-            "block": "parallel",
-            "id": "task-loop",
-            "of": "task",
-            "next": "close-wave",
+            "lane": "ux",
+            "when": "lanes.ux.enabled",
             "body": [
               {
                 "block": "step",
-                "skill": "build-task",
-                "role": "software-engineer",
-                "next": "review-change"
+                "skill": "design-ux",
+                "role": "product-manager",
+                "next": "review-ux"
               },
               {
                 "block": "review",
-                "skill": "review-change",
-                "role": "code-reviewer",
-                "next": "task"
+                "skill": "review-ux",
+                "role": "product-manager",
+                "next": "ux"
               },
               {
                 "block": "gate",
-                "id": "task"
+                "id": "ux"
               }
             ]
           },
           {
+            "lane": "solution",
+            "body": [
+              {
+                "block": "review",
+                "skill": "map-impact",
+                "role": "tech-lead",
+                "next": "write-solution@candidate-1"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-1"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution-red"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution-red",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-2"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-2",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "evaluate-solution"
+              },
+              {
+                "block": "review",
+                "skill": "evaluate-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@promote"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "promote",
+                "role": "tech-lead",
+                "next": "resolve-solution"
+              },
+              {
+                "block": "review",
+                "skill": "resolve-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "review-solution@promoted"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "promoted",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@fold"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "fold",
+                "role": "tech-lead",
+                "next": "solution"
+              },
+              {
+                "block": "gate",
+                "id": "solution"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "contracts",
+        "lane": "contract",
+        "of": "contract",
+        "from": "solution.contracts",
+        "when": "solution.has_contracts",
+        "next": "per-repo",
+        "body": [
+          {
             "block": "step",
-            "skill": "close-wave",
+            "skill": "write-contract",
             "role": "tech-lead",
-            "next": "review-wave"
+            "next": "review-contract"
           },
           {
             "block": "review",
-            "skill": "review-wave",
+            "skill": "review-contract",
             "role": "tech-lead",
-            "next": "wave"
+            "next": "contract"
           },
           {
             "block": "gate",
-            "id": "wave"
+            "id": "contract"
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "per-repo",
+        "of": "repo",
+        "from": "impact.in",
+        "join": "incremental",
+        "needs": {
+          "each": "contracts",
+          "match": [
+            "provider",
+            "consumers"
+          ]
+        },
+        "next": "plan-build",
+        "body": [
+          {
+            "block": "review",
+            "skill": "ground-prd",
+            "role": "tech-lead",
+            "next": "write-spec"
+          },
+          {
+            "block": "step",
+            "skill": "write-spec",
+            "role": "tech-lead",
+            "next": "write-tests"
+          },
+          {
+            "block": "step",
+            "skill": "write-tests",
+            "role": "quality-engineer",
+            "next": "review-spec"
+          },
+          {
+            "block": "review",
+            "skill": "review-spec",
+            "role": "tech-lead",
+            "decision": "tech-review",
+            "next": "spec"
+          },
+          {
+            "block": "gate",
+            "id": "spec"
+          }
+        ]
+      },
+      {
+        "block": "step",
+        "skill": "plan-build",
+        "role": "tech-lead",
+        "covers": "per-repo",
+        "when": "programme.services_gt_1",
+        "next": "review-plan"
+      },
+      {
+        "block": "review",
+        "skill": "review-plan",
+        "role": "tech-lead",
+        "when": "programme.services_gt_1",
+        "next": "plan"
+      },
+      {
+        "block": "gate",
+        "id": "plan",
+        "when": "programme.services_gt_1",
+        "next": "build"
+      },
+      {
+        "block": "parallel",
+        "id": "build",
+        "of": "repo",
+        "from": "impact.in",
+        "next": "release",
+        "body": [
+          {
+            "block": "loop",
+            "id": "wave-loop",
+            "of": "wave",
+            "next": "integrate",
+            "body": [
+              {
+                "block": "parallel",
+                "id": "task-loop",
+                "of": "task",
+                "next": "close-wave",
+                "body": [
+                  {
+                    "block": "step",
+                    "skill": "build-task",
+                    "role": "software-engineer",
+                    "next": "review-change"
+                  },
+                  {
+                    "block": "review",
+                    "skill": "review-change",
+                    "role": "code-reviewer",
+                    "next": "task"
+                  },
+                  {
+                    "block": "gate",
+                    "id": "task"
+                  }
+                ]
+              },
+              {
+                "block": "step",
+                "skill": "close-wave",
+                "role": "tech-lead",
+                "next": "review-wave"
+              },
+              {
+                "block": "review",
+                "skill": "review-wave",
+                "role": "tech-lead",
+                "next": "wave"
+              },
+              {
+                "block": "gate",
+                "id": "wave"
+              }
+            ]
+          },
+          {
+            "block": "gate",
+            "id": "integrate"
           }
         ]
       },
       {
         "block": "gate",
-        "id": "integrate",
+        "id": "release",
+        "next": "closure"
+      },
+      {
+        "block": "gate",
+        "id": "closure",
         "next": "stop"
       },
       {
         "block": "stop",
         "id": "stop",
-        "reason": "bug-complete"
+        "reason": "delivered"
       }
     ],
     "chore": [
@@ -4738,65 +5265,363 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "next": "wave-loop"
+        "next": "write-outline"
       },
       {
-        "block": "loop",
-        "id": "wave-loop",
-        "of": "wave",
-        "next": "integrate",
-        "body": [
+        "block": "step",
+        "skill": "write-outline",
+        "role": "product-manager",
+        "next": "write-prd@candidate-1"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "candidate-1",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-1"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "candidate-1",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd-red"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd-red",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-2"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "candidate-2",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "evaluate-prd"
+      },
+      {
+        "block": "review",
+        "skill": "evaluate-prd",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@promote"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "promote",
+        "role": "product-manager",
+        "next": "resolve-decisions"
+      },
+      {
+        "block": "review",
+        "skill": "resolve-decisions",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "run-readiness@promoted"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "promoted",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@fold"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "fold",
+        "role": "product-manager",
+        "next": "prd"
+      },
+      {
+        "block": "gate",
+        "id": "prd",
+        "next": "design"
+      },
+      {
+        "block": "fork",
+        "id": "design",
+        "join": "all",
+        "next": "contracts",
+        "branches": [
           {
-            "block": "parallel",
-            "id": "task-loop",
-            "of": "task",
-            "next": "close-wave",
+            "lane": "ux",
+            "when": "lanes.ux.enabled",
             "body": [
               {
                 "block": "step",
-                "skill": "build-task",
-                "role": "software-engineer",
-                "next": "review-change"
+                "skill": "design-ux",
+                "role": "product-manager",
+                "next": "review-ux"
               },
               {
                 "block": "review",
-                "skill": "review-change",
-                "role": "code-reviewer",
-                "next": "task"
+                "skill": "review-ux",
+                "role": "product-manager",
+                "next": "ux"
               },
               {
                 "block": "gate",
-                "id": "task"
+                "id": "ux"
               }
             ]
           },
           {
+            "lane": "solution",
+            "body": [
+              {
+                "block": "review",
+                "skill": "map-impact",
+                "role": "tech-lead",
+                "next": "write-solution@candidate-1"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-1"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution-red"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution-red",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-2"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-2",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "evaluate-solution"
+              },
+              {
+                "block": "review",
+                "skill": "evaluate-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@promote"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "promote",
+                "role": "tech-lead",
+                "next": "resolve-solution"
+              },
+              {
+                "block": "review",
+                "skill": "resolve-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "review-solution@promoted"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "promoted",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@fold"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "fold",
+                "role": "tech-lead",
+                "next": "solution"
+              },
+              {
+                "block": "gate",
+                "id": "solution"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "contracts",
+        "lane": "contract",
+        "of": "contract",
+        "from": "solution.contracts",
+        "when": "solution.has_contracts",
+        "next": "per-repo",
+        "body": [
+          {
             "block": "step",
-            "skill": "close-wave",
+            "skill": "write-contract",
             "role": "tech-lead",
-            "next": "review-wave"
+            "next": "review-contract"
           },
           {
             "block": "review",
-            "skill": "review-wave",
+            "skill": "review-contract",
             "role": "tech-lead",
-            "next": "wave"
+            "next": "contract"
           },
           {
             "block": "gate",
-            "id": "wave"
+            "id": "contract"
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "per-repo",
+        "of": "repo",
+        "from": "impact.in",
+        "join": "incremental",
+        "needs": {
+          "each": "contracts",
+          "match": [
+            "provider",
+            "consumers"
+          ]
+        },
+        "next": "plan-build",
+        "body": [
+          {
+            "block": "review",
+            "skill": "ground-prd",
+            "role": "tech-lead",
+            "next": "write-spec"
+          },
+          {
+            "block": "step",
+            "skill": "write-spec",
+            "role": "tech-lead",
+            "next": "write-tests"
+          },
+          {
+            "block": "step",
+            "skill": "write-tests",
+            "role": "quality-engineer",
+            "next": "review-spec"
+          },
+          {
+            "block": "review",
+            "skill": "review-spec",
+            "role": "tech-lead",
+            "decision": "tech-review",
+            "next": "spec"
+          },
+          {
+            "block": "gate",
+            "id": "spec"
+          }
+        ]
+      },
+      {
+        "block": "step",
+        "skill": "plan-build",
+        "role": "tech-lead",
+        "covers": "per-repo",
+        "when": "programme.services_gt_1",
+        "next": "review-plan"
+      },
+      {
+        "block": "review",
+        "skill": "review-plan",
+        "role": "tech-lead",
+        "when": "programme.services_gt_1",
+        "next": "plan"
+      },
+      {
+        "block": "gate",
+        "id": "plan",
+        "when": "programme.services_gt_1",
+        "next": "build"
+      },
+      {
+        "block": "parallel",
+        "id": "build",
+        "of": "repo",
+        "from": "impact.in",
+        "next": "release",
+        "body": [
+          {
+            "block": "loop",
+            "id": "wave-loop",
+            "of": "wave",
+            "next": "integrate",
+            "body": [
+              {
+                "block": "parallel",
+                "id": "task-loop",
+                "of": "task",
+                "next": "close-wave",
+                "body": [
+                  {
+                    "block": "step",
+                    "skill": "build-task",
+                    "role": "software-engineer",
+                    "next": "review-change"
+                  },
+                  {
+                    "block": "review",
+                    "skill": "review-change",
+                    "role": "code-reviewer",
+                    "next": "task"
+                  },
+                  {
+                    "block": "gate",
+                    "id": "task"
+                  }
+                ]
+              },
+              {
+                "block": "step",
+                "skill": "close-wave",
+                "role": "tech-lead",
+                "next": "review-wave"
+              },
+              {
+                "block": "review",
+                "skill": "review-wave",
+                "role": "tech-lead",
+                "next": "wave"
+              },
+              {
+                "block": "gate",
+                "id": "wave"
+              }
+            ]
+          },
+          {
+            "block": "gate",
+            "id": "integrate"
           }
         ]
       },
       {
         "block": "gate",
-        "id": "integrate",
+        "id": "release",
+        "next": "closure"
+      },
+      {
+        "block": "gate",
+        "id": "closure",
         "next": "stop"
       },
       {
         "block": "stop",
         "id": "stop",
-        "reason": "chore-complete"
+        "reason": "delivered"
       }
     ],
     "harness": [
@@ -4816,71 +5641,363 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "next": "write-tests"
+        "next": "write-outline"
       },
       {
         "block": "step",
-        "skill": "write-tests",
-        "role": "quality-engineer",
-        "next": "wave-loop"
+        "skill": "write-outline",
+        "role": "product-manager",
+        "next": "write-prd@candidate-1"
       },
       {
-        "block": "loop",
-        "id": "wave-loop",
-        "of": "wave",
-        "next": "integrate",
-        "body": [
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "candidate-1",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-1"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "candidate-1",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd-red"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd-red",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-2"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "candidate-2",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "evaluate-prd"
+      },
+      {
+        "block": "review",
+        "skill": "evaluate-prd",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@promote"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "promote",
+        "role": "product-manager",
+        "next": "resolve-decisions"
+      },
+      {
+        "block": "review",
+        "skill": "resolve-decisions",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "run-readiness@promoted"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "promoted",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@fold"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "fold",
+        "role": "product-manager",
+        "next": "prd"
+      },
+      {
+        "block": "gate",
+        "id": "prd",
+        "next": "design"
+      },
+      {
+        "block": "fork",
+        "id": "design",
+        "join": "all",
+        "next": "contracts",
+        "branches": [
           {
-            "block": "parallel",
-            "id": "task-loop",
-            "of": "task",
-            "next": "close-wave",
+            "lane": "ux",
+            "when": "lanes.ux.enabled",
             "body": [
               {
                 "block": "step",
-                "skill": "build-task",
-                "role": "software-engineer",
-                "next": "review-change"
+                "skill": "design-ux",
+                "role": "product-manager",
+                "next": "review-ux"
               },
               {
                 "block": "review",
-                "skill": "review-change",
-                "role": "code-reviewer",
-                "next": "task"
+                "skill": "review-ux",
+                "role": "product-manager",
+                "next": "ux"
               },
               {
                 "block": "gate",
-                "id": "task"
+                "id": "ux"
               }
             ]
           },
           {
+            "lane": "solution",
+            "body": [
+              {
+                "block": "review",
+                "skill": "map-impact",
+                "role": "tech-lead",
+                "next": "write-solution@candidate-1"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-1"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution-red"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution-red",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-2"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-2",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "evaluate-solution"
+              },
+              {
+                "block": "review",
+                "skill": "evaluate-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@promote"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "promote",
+                "role": "tech-lead",
+                "next": "resolve-solution"
+              },
+              {
+                "block": "review",
+                "skill": "resolve-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "review-solution@promoted"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "promoted",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@fold"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "fold",
+                "role": "tech-lead",
+                "next": "solution"
+              },
+              {
+                "block": "gate",
+                "id": "solution"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "contracts",
+        "lane": "contract",
+        "of": "contract",
+        "from": "solution.contracts",
+        "when": "solution.has_contracts",
+        "next": "per-repo",
+        "body": [
+          {
             "block": "step",
-            "skill": "close-wave",
+            "skill": "write-contract",
             "role": "tech-lead",
-            "next": "review-wave"
+            "next": "review-contract"
           },
           {
             "block": "review",
-            "skill": "review-wave",
+            "skill": "review-contract",
             "role": "tech-lead",
-            "next": "wave"
+            "next": "contract"
           },
           {
             "block": "gate",
-            "id": "wave"
+            "id": "contract"
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "per-repo",
+        "of": "repo",
+        "from": "impact.in",
+        "join": "incremental",
+        "needs": {
+          "each": "contracts",
+          "match": [
+            "provider",
+            "consumers"
+          ]
+        },
+        "next": "plan-build",
+        "body": [
+          {
+            "block": "review",
+            "skill": "ground-prd",
+            "role": "tech-lead",
+            "next": "write-spec"
+          },
+          {
+            "block": "step",
+            "skill": "write-spec",
+            "role": "tech-lead",
+            "next": "write-tests"
+          },
+          {
+            "block": "step",
+            "skill": "write-tests",
+            "role": "quality-engineer",
+            "next": "review-spec"
+          },
+          {
+            "block": "review",
+            "skill": "review-spec",
+            "role": "tech-lead",
+            "decision": "tech-review",
+            "next": "spec"
+          },
+          {
+            "block": "gate",
+            "id": "spec"
+          }
+        ]
+      },
+      {
+        "block": "step",
+        "skill": "plan-build",
+        "role": "tech-lead",
+        "covers": "per-repo",
+        "when": "programme.services_gt_1",
+        "next": "review-plan"
+      },
+      {
+        "block": "review",
+        "skill": "review-plan",
+        "role": "tech-lead",
+        "when": "programme.services_gt_1",
+        "next": "plan"
+      },
+      {
+        "block": "gate",
+        "id": "plan",
+        "when": "programme.services_gt_1",
+        "next": "build"
+      },
+      {
+        "block": "parallel",
+        "id": "build",
+        "of": "repo",
+        "from": "impact.in",
+        "next": "release",
+        "body": [
+          {
+            "block": "loop",
+            "id": "wave-loop",
+            "of": "wave",
+            "next": "integrate",
+            "body": [
+              {
+                "block": "parallel",
+                "id": "task-loop",
+                "of": "task",
+                "next": "close-wave",
+                "body": [
+                  {
+                    "block": "step",
+                    "skill": "build-task",
+                    "role": "software-engineer",
+                    "next": "review-change"
+                  },
+                  {
+                    "block": "review",
+                    "skill": "review-change",
+                    "role": "code-reviewer",
+                    "next": "task"
+                  },
+                  {
+                    "block": "gate",
+                    "id": "task"
+                  }
+                ]
+              },
+              {
+                "block": "step",
+                "skill": "close-wave",
+                "role": "tech-lead",
+                "next": "review-wave"
+              },
+              {
+                "block": "review",
+                "skill": "review-wave",
+                "role": "tech-lead",
+                "next": "wave"
+              },
+              {
+                "block": "gate",
+                "id": "wave"
+              }
+            ]
+          },
+          {
+            "block": "gate",
+            "id": "integrate"
           }
         ]
       },
       {
         "block": "gate",
-        "id": "integrate",
+        "id": "release",
+        "next": "closure"
+      },
+      {
+        "block": "gate",
+        "id": "closure",
         "next": "stop"
       },
       {
         "block": "stop",
         "id": "stop",
-        "reason": "incident-fix-complete"
+        "reason": "delivered"
       }
     ],
     "rollout": [
@@ -4906,95 +6023,363 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "next": "ground-prd"
-      },
-      {
-        "block": "review",
-        "skill": "ground-prd",
-        "role": "tech-lead",
-        "next": "write-spec"
+        "next": "write-outline"
       },
       {
         "block": "step",
-        "skill": "write-spec",
-        "role": "tech-lead",
-        "next": "write-tests"
+        "skill": "write-outline",
+        "role": "product-manager",
+        "next": "write-prd@candidate-1"
       },
       {
         "block": "step",
-        "skill": "write-tests",
-        "role": "quality-engineer",
-        "next": "review-spec"
+        "skill": "write-prd",
+        "stage": "candidate-1",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-1"
       },
       {
         "block": "review",
-        "skill": "review-spec",
-        "role": "tech-lead",
-        "decision": "tech-review",
-        "next": "spec"
+        "skill": "run-readiness",
+        "stage": "candidate-1",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd-red"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd-red",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-2"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "candidate-2",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "evaluate-prd"
+      },
+      {
+        "block": "review",
+        "skill": "evaluate-prd",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@promote"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "promote",
+        "role": "product-manager",
+        "next": "resolve-decisions"
+      },
+      {
+        "block": "review",
+        "skill": "resolve-decisions",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "run-readiness@promoted"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "promoted",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@fold"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "fold",
+        "role": "product-manager",
+        "next": "prd"
       },
       {
         "block": "gate",
-        "id": "spec",
-        "next": "wave-loop"
+        "id": "prd",
+        "next": "design"
       },
       {
-        "block": "loop",
-        "id": "wave-loop",
-        "of": "wave",
-        "next": "integrate",
-        "body": [
+        "block": "fork",
+        "id": "design",
+        "join": "all",
+        "next": "contracts",
+        "branches": [
           {
-            "block": "parallel",
-            "id": "task-loop",
-            "of": "task",
-            "next": "close-wave",
+            "lane": "ux",
+            "when": "lanes.ux.enabled",
             "body": [
               {
                 "block": "step",
-                "skill": "build-task",
-                "role": "software-engineer",
-                "next": "review-change"
+                "skill": "design-ux",
+                "role": "product-manager",
+                "next": "review-ux"
               },
               {
                 "block": "review",
-                "skill": "review-change",
-                "role": "code-reviewer",
-                "next": "task"
+                "skill": "review-ux",
+                "role": "product-manager",
+                "next": "ux"
               },
               {
                 "block": "gate",
-                "id": "task"
+                "id": "ux"
               }
             ]
           },
           {
+            "lane": "solution",
+            "body": [
+              {
+                "block": "review",
+                "skill": "map-impact",
+                "role": "tech-lead",
+                "next": "write-solution@candidate-1"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-1"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution-red"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution-red",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-2"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-2",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "evaluate-solution"
+              },
+              {
+                "block": "review",
+                "skill": "evaluate-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@promote"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "promote",
+                "role": "tech-lead",
+                "next": "resolve-solution"
+              },
+              {
+                "block": "review",
+                "skill": "resolve-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "review-solution@promoted"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "promoted",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@fold"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "fold",
+                "role": "tech-lead",
+                "next": "solution"
+              },
+              {
+                "block": "gate",
+                "id": "solution"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "contracts",
+        "lane": "contract",
+        "of": "contract",
+        "from": "solution.contracts",
+        "when": "solution.has_contracts",
+        "next": "per-repo",
+        "body": [
+          {
             "block": "step",
-            "skill": "close-wave",
+            "skill": "write-contract",
             "role": "tech-lead",
-            "next": "review-wave"
+            "next": "review-contract"
           },
           {
             "block": "review",
-            "skill": "review-wave",
+            "skill": "review-contract",
             "role": "tech-lead",
-            "next": "wave"
+            "next": "contract"
           },
           {
             "block": "gate",
-            "id": "wave"
+            "id": "contract"
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "per-repo",
+        "of": "repo",
+        "from": "impact.in",
+        "join": "incremental",
+        "needs": {
+          "each": "contracts",
+          "match": [
+            "provider",
+            "consumers"
+          ]
+        },
+        "next": "plan-build",
+        "body": [
+          {
+            "block": "review",
+            "skill": "ground-prd",
+            "role": "tech-lead",
+            "next": "write-spec"
+          },
+          {
+            "block": "step",
+            "skill": "write-spec",
+            "role": "tech-lead",
+            "next": "write-tests"
+          },
+          {
+            "block": "step",
+            "skill": "write-tests",
+            "role": "quality-engineer",
+            "next": "review-spec"
+          },
+          {
+            "block": "review",
+            "skill": "review-spec",
+            "role": "tech-lead",
+            "decision": "tech-review",
+            "next": "spec"
+          },
+          {
+            "block": "gate",
+            "id": "spec"
+          }
+        ]
+      },
+      {
+        "block": "step",
+        "skill": "plan-build",
+        "role": "tech-lead",
+        "covers": "per-repo",
+        "when": "programme.services_gt_1",
+        "next": "review-plan"
+      },
+      {
+        "block": "review",
+        "skill": "review-plan",
+        "role": "tech-lead",
+        "when": "programme.services_gt_1",
+        "next": "plan"
+      },
+      {
+        "block": "gate",
+        "id": "plan",
+        "when": "programme.services_gt_1",
+        "next": "build"
+      },
+      {
+        "block": "parallel",
+        "id": "build",
+        "of": "repo",
+        "from": "impact.in",
+        "next": "release",
+        "body": [
+          {
+            "block": "loop",
+            "id": "wave-loop",
+            "of": "wave",
+            "next": "integrate",
+            "body": [
+              {
+                "block": "parallel",
+                "id": "task-loop",
+                "of": "task",
+                "next": "close-wave",
+                "body": [
+                  {
+                    "block": "step",
+                    "skill": "build-task",
+                    "role": "software-engineer",
+                    "next": "review-change"
+                  },
+                  {
+                    "block": "review",
+                    "skill": "review-change",
+                    "role": "code-reviewer",
+                    "next": "task"
+                  },
+                  {
+                    "block": "gate",
+                    "id": "task"
+                  }
+                ]
+              },
+              {
+                "block": "step",
+                "skill": "close-wave",
+                "role": "tech-lead",
+                "next": "review-wave"
+              },
+              {
+                "block": "review",
+                "skill": "review-wave",
+                "role": "tech-lead",
+                "next": "wave"
+              },
+              {
+                "block": "gate",
+                "id": "wave"
+              }
+            ]
+          },
+          {
+            "block": "gate",
+            "id": "integrate"
           }
         ]
       },
       {
         "block": "gate",
-        "id": "integrate",
+        "id": "release",
+        "next": "closure"
+      },
+      {
+        "block": "gate",
+        "id": "closure",
         "next": "stop"
       },
       {
         "block": "stop",
         "id": "stop",
-        "reason": "data-migration-complete"
+        "reason": "delivered"
       }
     ],
     "deprecation": [
@@ -5002,95 +6387,363 @@
         "block": "review",
         "skill": "triage-item",
         "role": "product-manager",
-        "next": "ground-prd"
-      },
-      {
-        "block": "review",
-        "skill": "ground-prd",
-        "role": "tech-lead",
-        "next": "write-spec"
+        "next": "write-outline"
       },
       {
         "block": "step",
-        "skill": "write-spec",
-        "role": "tech-lead",
-        "next": "write-tests"
+        "skill": "write-outline",
+        "role": "product-manager",
+        "next": "write-prd@candidate-1"
       },
       {
         "block": "step",
-        "skill": "write-tests",
-        "role": "quality-engineer",
-        "next": "review-spec"
+        "skill": "write-prd",
+        "stage": "candidate-1",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-1"
       },
       {
         "block": "review",
-        "skill": "review-spec",
-        "role": "tech-lead",
-        "decision": "tech-review",
-        "next": "spec"
+        "skill": "run-readiness",
+        "stage": "candidate-1",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd-red"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd-red",
+        "role": "product-manager",
+        "next": "run-readiness@candidate-2"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "candidate-2",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "evaluate-prd"
+      },
+      {
+        "block": "review",
+        "skill": "evaluate-prd",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@promote"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "promote",
+        "role": "product-manager",
+        "next": "resolve-decisions"
+      },
+      {
+        "block": "review",
+        "skill": "resolve-decisions",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "run-readiness@promoted"
+      },
+      {
+        "block": "review",
+        "skill": "run-readiness",
+        "stage": "promoted",
+        "role": "product-manager",
+        "answers": "product-manager",
+        "next": "write-prd@fold"
+      },
+      {
+        "block": "step",
+        "skill": "write-prd",
+        "stage": "fold",
+        "role": "product-manager",
+        "next": "prd"
       },
       {
         "block": "gate",
-        "id": "spec",
-        "next": "wave-loop"
+        "id": "prd",
+        "next": "design"
       },
       {
-        "block": "loop",
-        "id": "wave-loop",
-        "of": "wave",
-        "next": "integrate",
-        "body": [
+        "block": "fork",
+        "id": "design",
+        "join": "all",
+        "next": "contracts",
+        "branches": [
           {
-            "block": "parallel",
-            "id": "task-loop",
-            "of": "task",
-            "next": "close-wave",
+            "lane": "ux",
+            "when": "lanes.ux.enabled",
             "body": [
               {
                 "block": "step",
-                "skill": "build-task",
-                "role": "software-engineer",
-                "next": "review-change"
+                "skill": "design-ux",
+                "role": "product-manager",
+                "next": "review-ux"
               },
               {
                 "block": "review",
-                "skill": "review-change",
-                "role": "code-reviewer",
-                "next": "task"
+                "skill": "review-ux",
+                "role": "product-manager",
+                "next": "ux"
               },
               {
                 "block": "gate",
-                "id": "task"
+                "id": "ux"
               }
             ]
           },
           {
+            "lane": "solution",
+            "body": [
+              {
+                "block": "review",
+                "skill": "map-impact",
+                "role": "tech-lead",
+                "next": "write-solution@candidate-1"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-1"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution-red"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution-red",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-2"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-2",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "evaluate-solution"
+              },
+              {
+                "block": "review",
+                "skill": "evaluate-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@promote"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "promote",
+                "role": "tech-lead",
+                "next": "resolve-solution"
+              },
+              {
+                "block": "review",
+                "skill": "resolve-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "review-solution@promoted"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "promoted",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@fold"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "fold",
+                "role": "tech-lead",
+                "next": "solution"
+              },
+              {
+                "block": "gate",
+                "id": "solution"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "contracts",
+        "lane": "contract",
+        "of": "contract",
+        "from": "solution.contracts",
+        "when": "solution.has_contracts",
+        "next": "per-repo",
+        "body": [
+          {
             "block": "step",
-            "skill": "close-wave",
+            "skill": "write-contract",
             "role": "tech-lead",
-            "next": "review-wave"
+            "next": "review-contract"
           },
           {
             "block": "review",
-            "skill": "review-wave",
+            "skill": "review-contract",
             "role": "tech-lead",
-            "next": "wave"
+            "next": "contract"
           },
           {
             "block": "gate",
-            "id": "wave"
+            "id": "contract"
+          }
+        ]
+      },
+      {
+        "block": "parallel",
+        "id": "per-repo",
+        "of": "repo",
+        "from": "impact.in",
+        "join": "incremental",
+        "needs": {
+          "each": "contracts",
+          "match": [
+            "provider",
+            "consumers"
+          ]
+        },
+        "next": "plan-build",
+        "body": [
+          {
+            "block": "review",
+            "skill": "ground-prd",
+            "role": "tech-lead",
+            "next": "write-spec"
+          },
+          {
+            "block": "step",
+            "skill": "write-spec",
+            "role": "tech-lead",
+            "next": "write-tests"
+          },
+          {
+            "block": "step",
+            "skill": "write-tests",
+            "role": "quality-engineer",
+            "next": "review-spec"
+          },
+          {
+            "block": "review",
+            "skill": "review-spec",
+            "role": "tech-lead",
+            "decision": "tech-review",
+            "next": "spec"
+          },
+          {
+            "block": "gate",
+            "id": "spec"
+          }
+        ]
+      },
+      {
+        "block": "step",
+        "skill": "plan-build",
+        "role": "tech-lead",
+        "covers": "per-repo",
+        "when": "programme.services_gt_1",
+        "next": "review-plan"
+      },
+      {
+        "block": "review",
+        "skill": "review-plan",
+        "role": "tech-lead",
+        "when": "programme.services_gt_1",
+        "next": "plan"
+      },
+      {
+        "block": "gate",
+        "id": "plan",
+        "when": "programme.services_gt_1",
+        "next": "build"
+      },
+      {
+        "block": "parallel",
+        "id": "build",
+        "of": "repo",
+        "from": "impact.in",
+        "next": "release",
+        "body": [
+          {
+            "block": "loop",
+            "id": "wave-loop",
+            "of": "wave",
+            "next": "integrate",
+            "body": [
+              {
+                "block": "parallel",
+                "id": "task-loop",
+                "of": "task",
+                "next": "close-wave",
+                "body": [
+                  {
+                    "block": "step",
+                    "skill": "build-task",
+                    "role": "software-engineer",
+                    "next": "review-change"
+                  },
+                  {
+                    "block": "review",
+                    "skill": "review-change",
+                    "role": "code-reviewer",
+                    "next": "task"
+                  },
+                  {
+                    "block": "gate",
+                    "id": "task"
+                  }
+                ]
+              },
+              {
+                "block": "step",
+                "skill": "close-wave",
+                "role": "tech-lead",
+                "next": "review-wave"
+              },
+              {
+                "block": "review",
+                "skill": "review-wave",
+                "role": "tech-lead",
+                "next": "wave"
+              },
+              {
+                "block": "gate",
+                "id": "wave"
+              }
+            ]
+          },
+          {
+            "block": "gate",
+            "id": "integrate"
           }
         ]
       },
       {
         "block": "gate",
-        "id": "integrate",
+        "id": "release",
+        "next": "closure"
+      },
+      {
+        "block": "gate",
+        "id": "closure",
         "next": "stop"
       },
       {
         "block": "stop",
         "id": "stop",
-        "reason": "deprecation-complete"
+        "reason": "delivered"
       }
     ]
   },

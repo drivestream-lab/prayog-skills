@@ -38,9 +38,8 @@ applies the same plan with its own client; it never re-derives the rules.
    what is missing. A re-run creates nothing new (`duplicate-ticket`).
 3. **Adopt, never duplicate, the item.** A ticket with `adopt: intake` is the
    intake issue that triage marked with the item key. It lives in the repo
-   that holds the intake (the repo whose issue carries the marker): meta for
-   an initiative, the service repo a bug, chore or other daily kind was filed
-   on. Look for its marker there, never in meta only. Never create it and
+   that holds the intake (the repo whose issue carries the marker; the triage
+   stamp's `repo` names it). Look for its marker there, never in meta only. Never create it and
    never rewrite its body; set its title only when the plan gives one. Not
    found → print `/triage-item {id}` (it writes the marker) and stop
    (`no-intake`).
@@ -74,14 +73,13 @@ applies the same plan with its own client; it never re-derives the rules.
 
 1. Work item id (`{id}`), its kind, and the step just reached.
 2. The intake repo's `owner/name`: the repo whose issue carries the item's
-   board marker (meta for an initiative, the service repo a daily kind was
-   filed on; the triage stamp's `repo` names it). And the live PRD on meta's
-   integration branch (`docs/prd/{id}.md`), when the kind has one.
+   board marker (the triage stamp's `repo` names it). And the live PRD on meta's
+   integration branch (`docs/prd/{id}.md`), when the kind has one (every
+   delivery kind).
 3. Each repo's work-manifest (`docs/spec/{id}/manifest.yaml`) once its spec
-   gate is signed, with that repo's `owner/name`. A kind whose path writes no
-   work-manifest (a chore) gives the repo's task records directory
-   (`docs/spec/{id}/tasks`) instead; after the integrate drop, read it at the
-   integrate pull request's facts-head (`git worktree add <dir> <facts-head>`).
+   gate is signed, with that repo's `owner/name`; after the integrate drop,
+   read it at the integrate pull request's facts-head (`git worktree add <dir>
+   <facts-head>`).
 4. Meta governance: `project_board`, and a `kind_flows.<kind>.flow` override
    if it sets one.
 

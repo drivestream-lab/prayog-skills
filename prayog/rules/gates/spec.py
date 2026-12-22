@@ -13,11 +13,10 @@ Refuses:
   adr-not-accepted                       an adr-required decision's ADR is not accepted
   unanswered-blocking-question           a blocking grounding or spec question is open
   missing-artifact                       spec, work-manifest, test cases or review is missing
+  ungrounded-prd                         no approved PRD snapshot: every delivery kind grounds its spec on the
+                                         signed PRD (the prd gate is on its path)
   stale-prd                              the PRD snapshot differs from a meta clone beside the repo
   prd-source-unchecked                   no meta clone beside the repo to check the PRD snapshot against
-The PRD checks apply only when the prd gate is on the item's kind path
-(pm.grounding_source, from kind_graphs); a kind without it grounds on the
-triaged intake issue, which ground_lint checks in the walk.
 Prints ACCEPTED RISK lines for findings the tech lead accepted at an exhausted
 review loop: the design decider's signature is the second key.
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
@@ -56,12 +55,11 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
             if status != "accepted":
                 refuse.append(f"adr-not-accepted: {d['adr']} is {status!r}; the tech lead's answer "
                               f"makes it accepted")
-    if pm.grounding_source(kind) not in (None, *pm.gates()):
-        # no prd gate on the kind path: the spec grounds on the triaged intake issue (ground_lint checks the
-        # snapshot), there is no PRD source to check
-        return refuse + open_questions(item, repo, sdir)
     snap, clone = pm.approved_prd(repo, item), pm.meta_clone_prd(repo, item)
-    if snap and clone and snap.read_text(encoding="utf-8") != clone.read_text(encoding="utf-8"):
+    if snap is None:
+        refuse.append(f"ungrounded-prd: no approved PRD snapshot docs/grounding/{item}/prd.md — every delivery kind "
+                      f"grounds its spec on the signed PRD; /ground-prd {item} snapshots it")
+    elif clone and snap.read_text(encoding="utf-8") != clone.read_text(encoding="utf-8"):
         refuse.append("stale-prd: the approved PRD changed after grounding; re-run /ground-prd and the spec lane")
     elif snap and clone is None:
         g = repo / "docs" / "grounding" / item / "report.md"

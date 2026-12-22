@@ -86,7 +86,6 @@ EXPECTED_ARTIFACTS = {
     ),
     "intake-local": ("any", "docs/intake/{id}.md", "keep-on-integration", None),
     "grounding-prd": ("service", "docs/grounding/{id}/prd.md", "walk-time", "spec"),
-    "grounding-intake": ("service", "docs/grounding/{id}/intake.md", "walk-time", "spec"),
     "spec-questions": ("service", "docs/spec/{id}/questions.md", "walk-time", "spec"),
     "spec-review": ("service", "docs/spec/{id}/review.md", "walk-time", "spec"),
     "adr": ("service", "{adr_dir}/adr-{nnnn}-{slug}.md", "keep-on-integration", None),
@@ -116,7 +115,6 @@ WALK_TIME_ON_DEVELOP_FORBIDDEN = (
     "question-log",
     "grounding-report",
     "grounding-questions",
-    "grounding-intake",
     "spec",
     "work-manifest",
     "tests",
@@ -171,23 +169,26 @@ EXPECTED_SKILLS = {
     "review-wave",
 }
 KIND_REQUIRED_SKILLS = {
-    "enhancement": ("ground-prd", "write-spec", "write-tests", "build-task", "close-wave"),
     "initiative": (
+        "triage-item",
         "write-outline",
         "write-prd",
         "write-prd-red",
         "run-readiness",
         "evaluate-prd",
         "resolve-decisions",
+        "map-impact",
+        "write-solution",
         "ground-prd",
         "write-spec",
         "write-tests",
         "build-task",
         "close-wave",
     ),
-    "bug": ("write-tests", "build-task", "close-wave"),
-    "chore": ("build-task", "close-wave"),
 }
+# rollout and harness keep their own paths; every other kind walks the initiative's graph (one definition,
+# workflow.yaml `&delivery`) and is done at closure. Lane jump (a kind naming lanes it skips) is provisioned.
+OWN_PATH_KINDS = ("rollout", "harness")
 # every kind that builds code walks build-task → task PR → close-wave → integrate
 
 
@@ -385,7 +386,7 @@ def prove_judges_fresh(contract: dict, errors: list[str]) -> None:
             fail(f"step {name} is a row judge: its skill cites references/judge-context.md", errors)
 
 
-def prove_workflow(workflow: dict, errors: list[str]) -> None:
+def prove_workflow(workflow: dict, contract: dict, errors: list[str]) -> None:
     if workflow.get("contract") != "sdd-delivery/v3":
         fail(f"workflow contract is {workflow.get('contract')!r}", errors)
     kinds = workflow.get("kinds") or {}
@@ -471,8 +472,8 @@ def prove_workflow(workflow: dict, errors: list[str]) -> None:
                 skill = items.get("skill")
                 if isinstance(skill, str):
                     found_skills.add(skill)
-                walk_skills(items.get("body"))
-                walk_skills(items.get("graph"))
+                for key in ("body", "graph", "branches"):
+                    walk_skills(items.get(key))
             elif isinstance(items, list):
                 for item in items:
                     walk_skills(item)
@@ -481,6 +482,13 @@ def prove_workflow(workflow: dict, errors: list[str]) -> None:
         for needed in KIND_REQUIRED_SKILLS.get(kind, ()):
             if needed not in found_skills:
                 fail(f"kinds.{kind} missing skill {needed}", errors)
+        if kind in OWN_PATH_KINDS:
+            pm_lane = set(((contract.get("lanes") or {}).get("pm") or {}).get("skills") or [])
+            if found_skills & pm_lane:
+                fail(f"kinds.{kind} keeps its own path and never reaches the PM lane "
+                     f"({', '.join(sorted(found_skills & pm_lane))})", errors)
+        elif kind_graph != (kinds.get("initiative") or {}).get("graph"):
+            fail(f"kinds.{kind} walks the initiative's graph (workflow.yaml `graph: *delivery`)", errors)
         gate_ids = set(re.findall(r"'id': '([a-z-]+)'", str(kind_graph)))
         if "build-task" in found_skills and not {"task", "wave", "integrate"} <= gate_ids or \
                 "build-task" in found_skills and "close-wave" not in found_skills:
@@ -934,8 +942,6 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
             fail(f"gates.{gid}: packet {g['packet']!r} is an artifact a node of the lane produces", errors)
         if g.get("upstream") and g["upstream"] not in gates:
             fail(f"gates.{gid}: upstream {g['upstream']!r} is not a gate", errors)
-        if g.get("upstream_else") and (not g.get("upstream") or g["upstream_else"] not in arts):
-            fail(f"gates.{gid}: upstream_else {g['upstream_else']!r} is an artifact, beside an upstream gate", errors)
         s = g.get("script")
         if s and not (ROOT / "prayog" / "rules" / (s.replace(".", "/") + ".py")).is_file():
             fail(f"gates.{gid}: script {s} does not exist", errors)
@@ -955,6 +961,12 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
             fail(f"kind_flows.{kind}: integrate_decider is a decider", errors)
         if f"'{f.get('done_at')}'" not in str((wkinds.get(kind) or {}).get("graph")):
             fail(f"kind_flows.{kind}: done_at {f.get('done_at')!r} is not on the kind's path", errors)
+        if kind not in OWN_PATH_KINDS and f.get("done_at") != "closure":
+            fail(f"kind_flows.{kind}: done_at {f.get('done_at')!r}; a delivery kind is done at closure", errors)
+    # lane jump is a hole left in the design: declared provisioned (off) until a kind may name lanes it skips
+    if (contract.get("lane_jump") or {}).get("status") != "provisioned":
+        fail("lane_jump is declared provisioned (a kind may later name the lanes it skips; nothing reads it)",
+             errors)
     tg = contract.get("task_gates") or {}
     levels = tg.get("levels") or {}
     if list(levels) != ["reviewed", "verified"] or tg.get("default") != "verified" \
@@ -1038,7 +1050,7 @@ def main() -> int:
         fail("delivery-contract.yaml has no `steps:` (the step rules)", errors)
     workflow = {**(workflow or {}), "nodes": contract.get("steps") or {}}
     prove_contract(contract, errors)
-    prove_workflow(workflow, errors)
+    prove_workflow(workflow, contract, errors)
     prove_guide(errors)
     prove_front_doors(errors)
     prove_lanes(contract, workflow, errors)

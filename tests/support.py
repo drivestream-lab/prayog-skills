@@ -100,3 +100,16 @@ def programme(meta: Path, roles: dict[str, str]) -> Path:
     path = meta / ".prayog" / "programme.json"
     path.write_text(json.dumps({"repos": {n: {"role": r, "status": "live"} for n, r in repos.items()}}))
     return path
+
+
+def rekind(root: Path, iid: str, kind: str, base: str = "INIT-FX-030") -> Path:
+    """The spec-lane base package (fx-api grounded on the PRD in the fx-meta clone beside it) under `root`, as item
+    `iid` of `kind`: every delivery kind grounds its spec on the signed PRD the same way. Returns the service repo."""
+    import re
+    for repo in (root / "fx-api", root / "fx-meta"):
+        for p in sorted(repo.rglob(f"*{base}*"), key=lambda p: -len(p.parts)):
+            p.rename(p.with_name(p.name.replace(base, iid)))
+        for p in [*repo.rglob("*.md"), *repo.rglob("*.yaml"), *repo.rglob("*.json")]:
+            text = p.read_text(encoding="utf-8").replace(base, iid)
+            p.write_text(re.sub(r"^kind: initiative$", f"kind: {kind}", text, flags=re.M), encoding="utf-8")
+    return root / "fx-api"

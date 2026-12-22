@@ -145,14 +145,14 @@ class BugTest(unittest.TestCase):
         self.assertEqual(errs, [])
         self.assertEqual(out["flow"], "feature")
         self.assertEqual(by_key(out)["BUG-API-31/shop-api/W1"]["state"], "in-progress")  # its closeout is to come
-        self.assertIsNone(out["tickets"][0]["title"], "no PRD: the intake issue keeps its title")
+        self.assertIsNone(out["tickets"][0]["title"], "no PRD given: the intake issue keeps its title")
         self.assertEqual(out["tickets"][0]["labels"], ["kind/bug"])
 
     def test_only_steps_on_the_kind_path_count(self) -> None:
-        out, errs = bug({"reached": ["triage-item", "release"]})  # release is not on the bug path
+        out, errs = bug({"reached": ["triage-item", "rollout"]})  # the rollout gate is not on the bug path
         self.assertEqual(errs, [])
         self.assertEqual([(t["key"], t["state"]) for t in out["tickets"]], [("BUG-API-31", "planned")])
-        self.assertNotIn("release", board_plan.kind_path(pm.contract(), "bug"))
+        self.assertNotIn("rollout", board_plan.kind_path(pm.contract(), "bug"))
         self.assertIn("task-pr-action", board_plan.kind_path(pm.contract(), "bug"))
 
 

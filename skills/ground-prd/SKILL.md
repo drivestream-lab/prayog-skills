@@ -3,11 +3,9 @@ name: ground-prd
 description: >-
   Map the approved live PRD onto this service repo as it exists today:
   every CAP, REQ and contract in or out with evidence from the code, every
-  open item routed, user-visible questions to the PM. For a kind with no prd
-  gate on its path (bug, enhancement, …) it grounds on the triaged intake
-  issue instead. Writes docs/grounding/{id}/. Use on each service after the
-  prd gate (or after triage), before write-spec. One skill for a person and
-  an agent.
+  open item routed, user-visible questions to the PM. Writes
+  docs/grounding/{id}/. Use on each service after the prd gate, before
+  write-spec. One skill for a person and an agent.
 disable-model-invocation: true
 ---
 
@@ -47,60 +45,10 @@ owner (`/correct-course`). A repo the impact put in that turns out to have
 nothing to do ends with outcome `out` (no change): its spec lane closes, and
 closure skips it.
 
-
-The item's kind path decides, never the kind's name: when the **prd gate**
-is on the path (an initiative), ground on the approved PRD (§ Sequence as
-written). When it is not (a bug, an enhancement, a data migration, …),
-**ground the intake**: the triaged intake issue is the source — its body
-with the board marker, and the triage stamp comment (contract
-`gates.spec.upstream_else: intake`). In intake mode:
-
-- step 2 reads the issue ("An issue's number, title, body and comments" in
-  `prayog-skills/references/forge-reads.md`) instead of a PRD, and writes the snapshot
-  **grounding-intake** → `docs/grounding/{id}/intake.md` (§ Intake
-  snapshot) instead of `prd.md`; the manifest records `intake_source {repo,
-  issue}` instead of `prd_source`. On a local programme (no forge remote) the intake is the local intake
-  file `docs/intake/{id}.md`: read it instead of the issue, and record `intake_source {local:
-  docs/intake/{id}.md}` (the snapshot's `intake` the same);
-- the snapshot mints the requirements: one `REQ-nn` per behaviour the issue
-  states, each quoting the issue body it comes from (`unquoted-req`); a
-  requirement the issue does not state is a question to its owner, never
-  invented;
-- step 4 maps those REQs (there are no CAPs, contracts or open PRD
-  questions); product and domain questions go to the item's owner (the
-  person who triaged it); `changes_prd` is not used;
-- an untriaged issue (no triage stamp of this kind, or no board marker) is
-  `untriaged-intake` / `unmarked-intake`: stop, `/triage-item {id}` first.
-
-### Intake snapshot
-
-```markdown
----
-<the stamp of § Stamp>
----
-
-# Intake — {id}: <the issue title>
-
-## triage
-<the triage stamp comment, verbatim>
-
-## issue
-<the issue body, verbatim, with its <!-- prayog-board: {id} --> marker>
-
-## manifest
-```
-
-with a fenced `json` block: `{"intake": {"repo": "<owner/name>", "issue":
-<n>}, "ids": {"reqs": [{"id": "REQ-01", "text": "<the requirement>",
-"quote": "<the issue's words it comes from>"}]}}`.
-
 Outputs (contract paths, walk-time, dropped at the spec gate):
 
 - **grounding-prd** → `docs/grounding/{id}/prd.md` — a read-only snapshot of
-  the approved PRD; every later spec-lane step reads the PRD from here (or,
-  with no prd gate on the kind path, **grounding-intake** →
-  `docs/grounding/{id}/intake.md`, the triaged intake issue; § What it
-  grounds on)
+  the approved PRD; every later spec-lane step reads the PRD from here
 - **grounding-report** → `docs/grounding/{id}/report.md`
 - **grounding-questions** → `docs/grounding/{id}/questions.md` (only when
   there are product or domain items)
@@ -237,7 +185,7 @@ Write these fields on both files. `contract-version` is 3.
 | contract-version | 3 |
 | skill | ground-prd |
 | skill-version | 3.0.0-rc.9.2 |
-| kind | a contract kind (the triaged kind; it decides PRD or intake grounding) |
+| kind | a contract kind (the triaged kind) |
 | repo | `owner/name` of **this** service repo |
 | role | tech-lead |
 | lane | spec (from `delivery-contract.yaml` lanes) |

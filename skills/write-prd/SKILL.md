@@ -56,9 +56,8 @@ Pick the mode, then follow its steps in order. They are not advice. The mode is 
 run is at (contract `steps.write-prd.stages`: `candidate-1` drafts or revises, `promote`, `fold`), or the
 return after a major judgement of the promoted PRD (§ Return).
 
-**Only an item whose kind runs this lane** (an initiative; the kind's
-graph in `workflow.yaml` `kinds`). Any other kind refuses `wrong-kind`: triage routes it, and a
-change to what users see goes through `/ground-prd`, never a PRD here.
+**Only an item whose kind runs this lane** (every delivery kind; the kind's graph in `workflow.yaml`
+`kinds`). A kind with its own path (rollout, harness) refuses `wrong-kind`.
 
 ### Draft — candidate 1
 

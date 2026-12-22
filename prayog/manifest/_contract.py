@@ -9,7 +9,7 @@ from pathlib import Path
 __all__ = [
     'ROOT', 'LOCK', 'contract', 'binding', 'vocab', 'lane_of', 'outcome_target', 'outcome_stage', 'decision_kind', 'source_stages',
     'handoff_outcome', 'loop_cap', 'question_cap', 'loop_node', 'escalation_kinds', 'answered_by',
-    'dependency_field', 'PLACEHOLDER', 'gates', 'kind_path', 'produces_on_path', 'walk_steps',
+    'dependency_field', 'PLACEHOLDER', 'gates', 'kind_path', 'walk_steps',
     'gate_decider', '_layout_keys', 'item_scoped', 'pr_step', 'rule', 'rule_exists', 'gate_script',
     'registry_roles',
 ]
@@ -119,13 +119,6 @@ def kind_path(kind: str) -> list[str]:
     """The item's path: its kind graph's steps and gates in order, nested blocks included."""
     return [b.get("skill") or b.get("id") for b in _flat(contract()["kind_graphs"].get(kind))
             if b.get("block") in ("step", "review", "gate")]
-
-
-def produces_on_path(kind: str, art: str) -> bool:
-    """A step on the kind's graph produces the artifact (e.g. a chore's path writes no work-manifest): the
-    contract's `steps.<s>.produces`, the one place it is declared."""
-    nodes = contract()["nodes"]
-    return any(art in ((nodes.get(n) or {}).get("produces") or []) for n in kind_path(kind))
 
 
 def walk_steps(kind: str, gate: str) -> list[str]:

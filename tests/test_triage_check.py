@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from prayog import manifest as pm  # noqa: E402
 from prayog.rules.papers import triage  # noqa: E402
-from support import fake_gh, git  # noqa: E402
+from support import codes, fake_gh, git  # noqa: E402
 
 ID = "INIT-XXX-001"
 MARKER = f"<!-- prayog-board: {ID} -->"
@@ -63,6 +63,38 @@ class TriageRecord(unittest.TestCase):
 
     def test_the_table_parser_reads_a_stamp_comment(self) -> None:
         self.assertEqual(pm.stamp_table(comment(STAMP)), STAMP)
+
+
+class SameIntakeTest(unittest.TestCase):
+    """/triage-item takes an issue link or intake text; both converge on the same intake: one issue carrying the
+    kind label, the board marker and the stamp comment. The check reads that record, never how it arrived."""
+
+    def records(self, iid: str) -> dict[str, dict]:
+        marker = pm.contract()["board"]["marker"].format(key=iid)
+        stamp = STAMP | {"kind": "bug", "repo": "acme/shop-api", "role": "product-manager"}
+        return {
+            # an issue link: the reporter's issue, the marker appended to its body as written
+            "link": {"repo": "acme/shop-api", "number": 31, "labels": ["kind/bug"], "stamp": dict(stamp), "stamps": 1,
+                     "body": f"Checkout drops the coupon on retry.\n\n{marker}\n"},
+            # intake text: triage filed the issue from the person's text on the repo the triage question named
+            "text": {"repo": "acme/shop-api", "number": 32, "labels": ["kind/bug"], "stamp": dict(stamp), "stamps": 1,
+                     "body": f"### What happened\nCheckout drops the coupon on retry.\n\n{marker}\n"},
+        }
+
+    def test_triage_from_an_issue_link_and_from_text_produce_the_same_intake(self) -> None:
+        iid = "BUG-API-31"
+        recs = self.records(iid)
+        self.assertEqual(set(recs["link"]), set(recs["text"]))  # one record shape: nothing names the entry
+        for entry, rec in recs.items():
+            with self.subTest(entry=entry):
+                self.assertEqual(triage.check_record(rec, iid, ROOT), [])
+        # and each is refused the same way
+        for change in ({"stamp": {}, "stamps": 0}, {"labels": []}, {"labels": ["kind/bug", "attr/speed"]},
+                       {"stamp": STAMP | {"kind": "bug", "repo": "acme/shop-web"}}):
+            with self.subTest(change=sorted(change)):
+                link, text = (codes(triage.check_record(recs[e] | change, iid, ROOT)) for e in ("link", "text"))
+                self.assertTrue(link)
+                self.assertEqual(link, text)
 
 
 QUESTION = """## Q1 — Which kind is this ask · round 1, 1 of 1

@@ -22,7 +22,6 @@ from pathlib import Path
 
 import yaml
 
-from intake_grounding import ground_on_intake  # noqa: E402
 from support import git  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -82,7 +81,15 @@ def extend(root: Path) -> None:
     c["board"]["tickets"]["toy"] = {"repo_role": "service", "source": "work-manifest", "key": "{id}/{repo}/toy-{toy}",
                                     "title": "{id} toy {toy}: {repo}", "parent": "item"}
     c["board"]["derive"]["toy"] = {"toy-gate": "in-progress", "spec": "done"}
-    spec_steps = [b for b in w["kinds"]["bug"]["graph"] if b.get("skill") in ("write-spec", "write-tests", "review-spec")]
+    spec_steps = []   # the delivery graph's spec steps, wherever they nest (a fork or parallel body)
+
+    def collect(blocks: list) -> None:
+        for b in blocks or []:
+            if b.get("skill") in ("write-spec", "write-tests", "review-spec"):
+                spec_steps.append(dict(b))
+            for key in ("body", "branches"):
+                collect(b.get(key))
+    collect(w["kinds"]["initiative"]["graph"])
     w["kinds"]["toy"] = {"graph": [
         {"block": "step", "skill": "toy-step", "role": "tech-lead", "produces": ["toy-record", "toy-notes"],
          "next": "toy-gate"},
@@ -121,8 +128,11 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         self.work = Path(tempfile.mkdtemp())
         for d in ("fx-api", "fx-meta"):
             shutil.copytree(FX / d, self.work / d)
-        # the item is a toy: no prd gate on its path, so its spec grounds on the triaged intake issue
-        self.repo = ground_on_intake(self.work, ID, "toy")
+        # the item is a toy: its spec grounds on the signed PRD in the meta clone beside it, as every kind's does
+        self.repo = self.work / "fx-api"
+        for p in self.repo.rglob("*.md"):
+            p.write_text(p.read_text(encoding="utf-8").replace("\nkind: initiative\n", "\nkind: toy\n"),
+                         encoding="utf-8")
         toy = self.repo / "docs" / "toy" / ID
         toy.mkdir(parents=True)
         (toy / "record.md").write_text(STAMP.format(status="final"))

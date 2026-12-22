@@ -3,7 +3,7 @@ name: triage-item
 description: >-
   Record kind and attributes for a work item and mark its intake issue with
   the board key; the kind's graph is then the item's path. The first step of
-  every kind with an intake issue (initiative included). Does not write a PRD.
+  every delivery kind, from intake text or an issue link. Does not write a PRD.
 disable-model-invocation: true
 ---
 
@@ -16,9 +16,10 @@ disable-model-invocation: true
 Record **kind** and **attributes**; the kind's graph in `workflow.yaml` is
 then the item's path.
 
-Intake lives on the repo that owns the item: an **initiative** on meta,
-a daily kind on the service it was filed on. The stamp's role is the
-kind's, from the contract — whoever runs this skill.
+The intake is one issue, however the ask arrives: an **issue link** names it
+(its repo holds the item); **intake text** becomes one (§ An ask given as
+text), filed on the repo the triage question names. The stamp's role is the
+step's, from the contract — whoever runs this skill.
 
 ## Start of run
 
@@ -27,8 +28,10 @@ Follow `prayog-skills/references/next-step.md` § Start.
 ## Inputs
 
 1. Enough of the ask to choose a kind. Do not invent a kind to skip a gate.
-   The ask is an intake issue, or text (notes, a pasted brief) with no issue
-   yet — see § An ask given as text.
+   The ask is an **issue link** (an existing intake issue: `owner/name#n` or
+   its URL), or **intake text** (notes, a pasted brief) with no issue yet —
+   § An ask given as text. Both converge on the same intake: one issue with
+   the labels, the board marker and the stamp.
 2. Work item id (`{id}`), minted from the kind's **id format** (§ Item id)
    once the kind is chosen. An id already on the intake issue (its
    `prayog-board:` marker) is kept; check it against the format.
@@ -85,14 +88,15 @@ the kind upper-cased.
 When the person gives the ask as text and no intake issue exists, the text
 becomes the intake — never triage an ask that lives only in chat:
 
-- **The repo has a forge remote:** the triage question also names the repo
-  the intake issue goes on (the one that owns the kind, § Job). After the
-  answer, file the intake issue there before the marker and the stamp: the
-  title and sections of that repo's intake form for the kind, the person's
-  text in them as given, and the `kind/*` and `attr/*` labels. A daily kind's
-  `{issue}` is the number of the issue just filed (the recommended id names
-  it so: "the number of the issue this run files"); propose and check the
-  id against that number. Then go on as for any intake issue.
+- **The repo has a forge remote:** the triage question also names the repo the
+  intake issue goes on (§ Job). After the answer, file the intake issue there
+  before the marker and the stamp: the title and sections of that repo's
+  intake form for the kind, the person's text in them as given, and the
+  `kind/*` and `attr/*` labels. A kind whose id format takes `{issue}` (bug,
+  chore, incident-fix) has `{issue}` = the number of the issue just filed (the
+  recommended id names it so: "the number of the issue this run files");
+  propose and check the id against that number. Then go on as for any intake
+  issue.
 - **No forge remote:** the local intake (§ Local programme), with the text as
   its body.
 
@@ -123,16 +127,11 @@ Attributes (zero or more): `security`, `performance`, `infrastructure`,
 Each kind's path is its graph in `workflow.yaml`; this skill names no step
 after it (the next steps do, `next-step.md` § End).
 
-A kind with no prd gate on its path grounds its spec on this issue: the issue
-body (with the marker) and the stamp comment are what `/ground-prd`
-snapshots, so state the problem, the expected behaviour and how to see it in
-the issue body.
-
 ## Outputs
 
 A recorded triage on the intake issue (the item's GitHub issue in the repo
-that owns the item: meta for an initiative, the service repo a daily kind was
-filed on — the board adopts it there as the item ticket):
+of the issue link, or the repo the text was filed on — the board adopts it
+there as the item ticket):
 
 1. Labels `kind/{kind}` and `attr/{attr}`.
 2. The item key marker (contract `board.marker`: `<!-- prayog-board: {id} -->`) appended to the issue
@@ -159,7 +158,7 @@ never advise provisioning one. Write the **local intake** instead (contract `int
 `**Labels:**` (`kind/{kind}`, `attr/{attr}`), the ask as the body, and the board marker; `## triage` with the
 kind, attributes and id and why. Validate it with `python3 prayog-skills/bin/prayog lint intake
 docs/intake/{id}.md` and fix every finding. The ids in use (`{nnn}`) are read from every programme repo's
-`docs/intake/*.md` markers and local branch names; a daily kind's `{issue}` is the next free number among that
+`docs/intake/*.md` markers and local branch names; an `{issue}` in the id format is the next free number among that
 repo's local intakes. Report "recorded locally"; a local programme has no board.
 
 ## End of run
@@ -179,8 +178,7 @@ issue).
 | skill-version | 3.0.0-rc.9.2 |
 | kind | the recorded kind |
 | repo | the repo that holds the intake issue, as owner/name (`wrong-repo`) |
-| role | product-manager on **initiative** (meta). **tech-lead** on daily
-kinds in a service repo (enhancement, bug, chore, …) |
+| role | product-manager (the step's role in every kind's graph) |
 | lane | ops (from `delivery-contract.yaml` lanes) |
 | act | triage |
 | actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |

@@ -124,8 +124,9 @@ def prove_triage_item(text: str, errors: list[str]) -> None:
     )
     if re.search(r"\bspike\b", text):
         fail("triage-item: names the spike kind, which is gone", errors)
-    if "tech-lead" not in text.lower():
-        fail("triage-item: daily kinds on a service stamp tech-lead", errors)
+    if not all(n in text for n in ("**issue link**", "**intake text**", "converge on the same intake")):
+        fail("triage-item: accepts an **issue link** or **intake text**, and both converge on the same intake",
+             errors)
     if not all(n in text for n in ("prayog ids propose", "prayog ids check", "recommended", "within the format")):
         fail("triage-item: proposes the id from the kind's format (prayog ids propose) as the recommended option, "
              "allows an override within the format and checks it (prayog ids check)", errors)

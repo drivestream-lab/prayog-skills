@@ -26,8 +26,6 @@ naming:
 # Ids minted inside artifacts, questions and rubric rows (references/ids.md is
 # generated from this block). Artifact ids are three uppercase letters, a
 # hyphen and two digits; validators build every id pattern from here.
-# For a kind with no prd gate on its path, /ground-prd mints the REQs in the
-# intake snapshot (grounding-intake), each quoting the intake issue.
 ids:
   artifact:
     CAP: { name: capability,       namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: caps }
@@ -251,8 +249,8 @@ board:
     Contract: { type: text }
   tickets:
     # the item ticket lives in the repo that holds the intake issue (the board
-    # marker `<!-- prayog-board: {id} -->` triage wrote): meta for an
-    # initiative, the service repo a daily kind was filed on (repo_role any)
+    # marker `<!-- prayog-board: {id} -->` triage wrote): the repo of the issue
+    # link it was triaged from, or the one intake text was filed on (repo_role any)
     item:
       repo_role: any
       source: intake
@@ -335,8 +333,8 @@ roles:
 # skill grades the lane's artifacts in a fresh context.
 lanes:
   # pm: one persona, so its judge (run-readiness) is a second pass by the same role, not a different
-  # reader; the planted evals (evals/planted) are the independent check. It runs for an initiative only
-  # (kind_graphs): other kinds go through /ground-prd. /write-prd drafts and revises candidate 1,
+  # reader; the planted evals (evals/planted) are the independent check. Every delivery kind runs it
+  # (kind_graphs; rollout and harness keep their own paths). /write-prd drafts and revises candidate 1,
   # /write-prd-red candidate 2; /run-readiness judges each alone; only /evaluate-prd compares them.
   pm:
     personas: [product-manager]
@@ -475,8 +473,8 @@ decision_kinds:
   spec-change:      { lane: build, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   blocked:          { lane: build, owner: tech-lead, ask: always, escalation: true, mention: design-decider, dependency: blocks }
   reclassify:       { lane: pm, owner: product-manager, ask: always, escalation: true, mention: intent-decider }
-  # the item's kind, attributes and id, confirmed by whoever triages it (the stamp's role: the PM on an
-  # initiative, the tech lead on a daily kind in a service repo)
+  # the item's kind, attributes and id, confirmed by whoever triages it (the stamp's role: the PM, the
+  # first step of every delivery kind)
   triage:           { lane: ops, owner: product-manager, ask: always }
 
 # Shared manifest vocabularies (references/manifest-core.md). Validators read
@@ -626,11 +624,7 @@ attributes:
 #                decider approves (kept after the gate); for spec, `adr`
 #                means the ADRs the spec manifest names
 #   upstream     the gate whose merged pull request comes before this one
-#                when that gate is on the item's kind path
-#   upstream_else  the artifact the gate's walk grounds on when the upstream
-#                gate is not on the kind path (spec: the triaged intake issue
-#                for a kind with no prd gate; derived from kind_graphs, never
-#                from a kind name)
+#                (every delivery kind passes it: spec grounds on the signed PRD)
 #   script       the gate's rule module (gates.<gate>: prayog/rules/gates/; refusals only); prayog check
 #                runs it. The walk it checks is derived from the item's kind
 #                path: the steps since the previous gate
@@ -665,7 +659,6 @@ gates:
     merge: { from: work, into: integration }
     signs: [spec, work-manifest, test-cases, adr]
     upstream: prd
-    upstream_else: intake
     script: gates.spec
     profiles: [app]
     escalation: spec-escalation   # a refusal past gate_rounds is this kind's question to its owner
@@ -815,13 +808,16 @@ gates:
 kind_flows:
   initiative:     { flow: feature, integrate_decider: release-decider, done_at: closure }
   harness:        { flow: none, done_at: harness }
-  enhancement:    { flow: feature, integrate_decider: release-decider, done_at: integrate }
-  bug:            { flow: feature, integrate_decider: release-decider, done_at: integrate }
-  incident-fix:   { flow: feature, integrate_decider: release-decider, done_at: integrate }
-  chore:          { flow: feature, integrate_decider: release-decider, done_at: integrate }
+  enhancement:    { flow: feature, integrate_decider: release-decider, done_at: closure }
+  bug:            { flow: feature, integrate_decider: release-decider, done_at: closure }
+  incident-fix:   { flow: feature, integrate_decider: release-decider, done_at: closure }
+  chore:          { flow: feature, integrate_decider: release-decider, done_at: closure }
   rollout:        { flow: none, done_at: rollout }
-  data-migration: { flow: feature, integrate_decider: release-decider, done_at: integrate }
-  deprecation:    { flow: feature, integrate_decider: release-decider, done_at: integrate }
+  data-migration: { flow: feature, integrate_decider: release-decider, done_at: closure }
+  deprecation:    { flow: feature, integrate_decider: release-decider, done_at: closure }
+
+# Lane jump, provisioned (off; nothing reads it): a kind may later name the lanes it skips.
+lane_jump: { status: provisioned, shape: '{<kind>: [<lane>, …]} — the lanes a kind skips' }
 
 # Task gate levels: the rigour a repo chooses for task PRs (governance
 # `task_gate` per repo). Every level needs the native approval every ruleset
@@ -1035,15 +1031,6 @@ artifacts:
     lifecycle: walk-time
     drop-at: spec
     # read-only snapshot of the approved PRD; its source is in the grounding manifest
-  # read-only snapshot of the triaged intake issue (its body with the board
-  # marker, and the triage record) for a kind with no prd gate on its path:
-  # the spec grounds on it instead of a PRD (gates.spec.upstream_else); its
-  # source is the grounding manifest's intake_source
-  grounding-intake:
-    role: service
-    path: docs/grounding/{id}/intake.md
-    lifecycle: walk-time
-    drop-at: spec
   # a local programme (the repo has no forge remote): the intake issue as a file in the repo that holds the
   # item — its title, labels, body with the board marker, and the triage stamp; never written when there is
   # a remote (the record is then the issue itself)
@@ -1127,7 +1114,7 @@ artifacts:
     lifecycle: walk-time
     drop-at: integrate
   # the intake issue an item ticket adopts (triage writes the item id and key):
-  # in meta for an initiative, in the service repo a daily kind was filed on
+  # in the repo of the issue link it was triaged from, or the one intake text was filed on
   intake:
     role: any
     path: github-issue
@@ -1715,9 +1702,7 @@ steps:
     dispatch: manual
     forge:
       commit_workspace: required
-    # grounding-prd when the prd gate is on the item's kind path, else
-    # grounding-intake (the triaged intake issue; gates.spec.upstream_else)
-    produces: [grounding-report, grounding-questions, grounding-prd, grounding-intake]
+    produces: [grounding-report, grounding-questions, grounding-prd]
     outcomes:
       pass: write-spec
       out: stop

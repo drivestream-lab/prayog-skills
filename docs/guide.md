@@ -139,23 +139,24 @@ meta's integration branch. It walks as the pm lane does:
    evaluation, logs and review drop on it. The impact map and solution stay
    until closure.
 
-## Daily kinds (P2)
+## Kinds
 
-Start with `/triage-item` (kind + attributes + the item id from the kind's
-format, such as BUG-API-31 for a bug filed as shop-api issue 31). Then:
+Every delivery kind — initiative, enhancement, bug, chore, incident-fix,
+data-migration, deprecation — starts at `/triage-item` and then walks one
+path, the initiative's: outline and PRD → solution → spec → build → closure,
+done at closure. `/triage-item` takes intake text (usual for an initiative) or
+an issue link (usual for a bug, an enhancement, a chore, …); both become the
+same intake. The item id comes from the kind's format, such as BUG-API-31 for
+a bug triaged from shop-api issue 31.
 
 | Kind | Path |
 |---|---|
-| enhancement | `/ground-prd` → spec for one repo → tests → tasks → integrate |
-| bug | failing test first → tasks → integrate |
-| chore | tasks + existing tests; no new PRD → integrate |
+| every delivery kind | the table above |
+| rollout | `/triage-item` → the rollout gate |
 | harness | the setup opens `harness/{id}` (a pin move or harness files) into the integration branch; the housekeeping decider signs (no build, no papers) |
-| initiative | table above; first programme initiative is the walking skeleton |
 
-The PM lane (outline, PRD, readiness) is the initiative's path only, not the
-path of daily work. An enhancement that changes what users see is flagged at
-`/triage-item` and goes through `/ground-prd`; `/write-prd` refuses any other
-kind (`wrong-kind`).
+`/write-prd` refuses only a kind with its own path (`wrong-kind`). Lane jump —
+a kind naming lanes it skips — is provisioned, not built (contract `lane_jump`).
 
 Each kind's flow and integrate decider are in the contract's `kind_flows`.
 

@@ -138,6 +138,23 @@ Removed:
 - `judge_context` `key: author`.
 - A closure in a repo with nothing of its role to drop.
 
+### Changed — rc.9.2: one delivery path for every kind
+
+Every delivery kind — initiative, enhancement, bug, chore, incident-fix, data-migration, deprecation — starts at
+`/triage-item` and walks the initiative's graph: outline and PRD → solution → spec → build → closure. The kinds
+share one definition (`workflow.yaml` `graph: &delivery` / `*delivery`) and are done at closure
+(`kind_flows.<kind>.done_at`). Rollout and harness keep their own paths and never reach the PM lane.
+`/triage-item` takes an issue link or intake text; both converge on the same intake. Lane jump — a kind naming
+lanes it skips — is declared provisioned (contract `lane_jump`); nothing reads it. Item ids and the board plan
+are unchanged.
+
+Removed:
+- intake grounding: the `grounding-intake` artifact, `gates.spec.upstream_else`, `/ground-prd`'s intake mode
+  and its findings (`ungrounded-intake`, `unmarked-intake`, `untriaged-intake`, `unquoted-req`); the spec gate
+  refuses an item with no approved PRD snapshot (`ungrounded-prd`) for every kind.
+- the chore path without a work-manifest: task records as waves (board plan, close-wave, the integrate gate,
+  task scope), `pm.produces_on_path`, `pm.grounding_source` and `pm.grounding_snapshot`.
+
 ### Fixed — the brief the person provides, and an ask given as text
 
 - `references/sources.md` § The brief: the brief is the intake and any file the person points at as part of it,

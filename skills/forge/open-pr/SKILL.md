@@ -35,9 +35,7 @@ papers happens on the branch before you run this skill.
    (`gates.<gate>.upstream`), run `git fetch origin`, then
    `python3 prayog-skills/bin/prayog receipt <upstream> {id} --repo <the repo
    it merged into>`; refuse unless it prints `PASS`. Its `upstream:
-   owner/name#N@head` line goes into the description. A kind whose path has
-   no upstream gate (`upstream_else: intake`) names the intake issue instead,
-   as `prayog check` prints it.
+   owner/name#N@head` line goes into the description.
 6. **The drop is a commit of this pull request.** After the check passes,
    delete every `drop:` path `prayog check` printed and commit the deletion
    as the next commit of the branch, by the opener or its agent. The decider

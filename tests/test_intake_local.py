@@ -8,11 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from prayog.commands import check
 from prayog.commands import frontier
 from prayog.rules.papers import intake as intake_lint
 sys.path.insert(0, str(ROOT / "tests"))
-from intake_grounding import _manifest, ground_on_intake  # noqa: E402
 
 ID = "INIT-TST-001"
 INTAKE = f"""---
@@ -94,35 +92,6 @@ class LocalIntakeTest(unittest.TestCase):
         text = frontier.render(frontier.Frontier(self.repo, ID).run())
         self.assertIn(f"- Run /write-outline {ID}", text)
         self.assertIn("- Done in the ops lane: /triage-item.", text)  # the lane before, closed in one line
-
-
-
-class LocalGroundingTest(unittest.TestCase):
-    """A bug on a local programme grounds its spec on the local intake, not on an issue."""
-    def setUp(self) -> None:
-        import shutil
-        self.tmp = tempfile.TemporaryDirectory()
-        root = Path(self.tmp.name)
-        shutil.copytree(ROOT / "tests" / "fixtures" / "spec-lane" / "base", root, dirs_exist_ok=True)
-        self.iid = "BUG-FX-31"
-        self.repo = ground_on_intake(root, self.iid, "bug")
-        self.local = f"docs/intake/{self.iid}.md"
-        g = self.repo / "docs" / "grounding" / self.iid
-        _manifest(g / "report.md", lambda m: m.update(intake_source={"local": self.local}))
-        _manifest(g / "intake.md", lambda m: m.update(intake={"local": self.local}))
-
-    def tearDown(self) -> None:
-        self.tmp.cleanup()
-
-    def test_grounding_on_the_local_intake_passes(self) -> None:
-        (self.repo / self.local).parent.mkdir(parents=True, exist_ok=True)
-        (self.repo / self.local).write_text("# local intake\n")
-        r = check.check("ground-prd", self.iid, self.repo)
-        self.assertNotIn("ungrounded-intake", " ".join(f["message"] for f in r["findings"]), r["findings"])
-
-    def test_grounding_on_a_local_intake_that_is_not_there_fails(self) -> None:
-        r = check.check("ground-prd", self.iid, self.repo)
-        self.assertIn("ungrounded-intake: intake_source local", " ".join(f["message"] for f in r["findings"]), r["findings"])
 
 
 if __name__ == "__main__":

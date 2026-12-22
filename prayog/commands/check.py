@@ -220,7 +220,7 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
             f"missing-artifact: no {' / '.join(arts)} for {iid} in {repo.name}{hint}")]}
     errs = _lint(mod, path, gate) + _wrong_repo(path, repo)
     fm = pm.frontmatter(path.read_text(encoding="utf-8")) if path.suffix == ".md" else {}
-    errs += pm.check_sources(pm.artifact_doc(path), node, repo, iid, fm)  # the upstream it used (sources.md)
+    errs += pm.check_sources(pm.artifact_doc(path), node, repo, iid)  # the upstream it used (sources.md)
     art_name = (pm.contract()["nodes"].get(node) or {}).get("handoff_from")
     kind_ = pm.resolve_kind(repo, iid, None)[0] or ""
     if isinstance(art_name, str) and path.suffix == ".md" and kind_:

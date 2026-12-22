@@ -46,9 +46,7 @@ Findings:
   bad-handoff / bad-forge   handoff does not match the workflow / forge baton
   borrowed-answer     a declared read outside the task's read scope (the scope
                       includes the files earlier tasks create: an earlier wave,
-                      or a transitive depends_on; for a kind with no spec, a
-                      chore, the files its record lists, the source roots, the
-                      repo's root files and .github/workflows/)
+                      or a transitive depends_on)
 
 `plan` prints what a task builds before it starts: the task branch, its base,
 the flow, the cases and files, and the team handle a stop mentions (from the
@@ -95,28 +93,21 @@ def work_tasks(repo: Path, iid: str) -> list[dict]:
             for t in w.get("tasks") or [] if isinstance(t, dict)]
 
 
-def task_count(repo: Path, iid: str, kind: str | None = None, also: str | None = None) -> int:
-    """The item's tasks: the work-manifest's, or (a kind whose path writes none, a chore) its task records
-    and `also`, the task about to start; at least one."""
-    return max(1, sum(len(t) for t in pm.item_waves(repo, iid, kind, also).values()))
+def task_count(repo: Path, iid: str) -> int:
+    """The item's tasks, the work-manifest's; at least one."""
+    return max(1, sum(len(t) for t in pm.item_waves(repo, iid).values()))
 
 
-def task_spec(repo: Path, iid: str, kind: str, task: str) -> dict | None:
-    """The task as the work-manifest declares it. A kind whose path writes no work-manifest (a chore): its
-    task is the one the record names, with no declared files (files: None)."""
-    tasks = work_tasks(repo, iid)
-    if tasks or pm.produces_on_path(kind, "work-manifest"):
-        return next((t for t in tasks if t.get("id") == task), None)
-    w = pm.TASK_ID.match(task)
-    return {"id": task, "wave": int(w.group(1)) if w else None, "files": None}
+def task_spec(repo: Path, iid: str, task: str) -> dict | None:
+    """The task as the work-manifest declares it."""
+    return next((t for t in work_tasks(repo, iid) if t.get("id") == task), None)
 
 
 def task_cases(repo: Path, iid: str, task: str) -> list[str]:
-    """The test cases (write-tests) that cover this task; with no work-manifest, every case."""
+    """The test cases (write-tests) that cover this task."""
     tc = repo / "docs" / "spec" / iid / "test-cases.md"
     m = pm.manifest(tc.read_text(encoding="utf-8"))[0] or {} if tc.is_file() else {}
-    whole = not work_tasks(repo, iid)
-    return [c["id"] for c in m.get("cases") or [] if isinstance(c, dict) and (whole or task in (c.get("covers") or []))]
+    return [c["id"] for c in m.get("cases") or [] if isinstance(c, dict) and task in (c.get("covers") or [])]
 
 
 def earlier_creates(repo: Path, iid: str, task: str) -> list[str]:
@@ -227,7 +218,7 @@ def lint(path: Path) -> list[str]:
     repo, iid, task, kind = repo_of(path), path.parent.parent.name, str(m.get("task", "")), fm.get("kind", "")
     if not pm.id_ok("TSK", task) or task != path.stem:
         return errs + [f"bad-task: task {task!r} is a TSK-W<wave>-<nn> id and the file's name ({path.stem})"]
-    spec = task_spec(repo, iid, kind, task)
+    spec = task_spec(repo, iid, task)
     if spec is None:
         return errs + [f"unknown-task: {task} is not in docs/spec/{iid}/manifest.yaml"]
     if m.get("wave") != spec.get("wave"):
@@ -240,7 +231,7 @@ def lint(path: Path) -> list[str]:
         errs.append("bad-manifest: files lists every file the task touched")
     declared = {str((f or {}).get("path")) for f in spec.get("files") or [] if isinstance(f, dict)}
     case_tests = {str(c.get("test") or "").split("::", 1)[0] for c in m.get("cases") or [] if isinstance(c, dict)}
-    for f in files if spec.get("files") is not None else []:
+    for f in files:
         if f not in declared | extra | case_tests:
             errs.append(f"out-of-scope-file: {f} is not in {task}'s files ({', '.join(sorted(declared))}); "
                         f"ask a task-scope question, or re-open the spec for a bigger change")
@@ -321,8 +312,7 @@ def lint(path: Path) -> list[str]:
     ctx = spec.get("context") or {}
     scope += [str(p) for k in ("code-paths", "adrs") for p in ctx.get(k) or []]
     scope += earlier_creates(repo, iid, task)
-    specless = spec.get("files") is None  # no spec (a chore): it may read the repo, as its work can be anywhere
-    errs += pm.read_scope(m.get("read"), scope, iid, SKILL, repo_wide=specless)
+    errs += pm.read_scope(m.get("read"), scope, iid, SKILL)
     return list(dict.fromkeys(errs))
 
 
@@ -339,7 +329,7 @@ def plan(repo: Path, iid: str, task: str, kind: str | None) -> tuple[list[str], 
     kind, bad = pm.resolve_kind(repo, iid, kind)
     if bad:
         return [], bad
-    spec = task_spec(repo, iid, kind, task)
+    spec = task_spec(repo, iid, task)
     if spec is None:
         return [], [f"unknown-task: {task} is not in docs/spec/{iid}/manifest.yaml "
                     f"({', '.join(t.get('id', '?') for t in work_tasks(repo, iid))})"]
@@ -349,10 +339,9 @@ def plan(repo: Path, iid: str, task: str, kind: str | None) -> tuple[list[str], 
     who = mention(repo)
     lines = [f"branch:  {branch(kind, iid, task)}",
              f"base:    {base(iid)}",
-             f"flow:    {fl} ({kind}, {task_count(repo, iid, kind, task)} task(s))",
+             f"flow:    {fl} ({kind}, {task_count(repo, iid)} task(s))",
              f"cases:   {', '.join(task_cases(repo, iid, task)) or 'none'}",
-             "files:   " + (", ".join(str((f or {}).get("path")) for f in spec.get("files") or []) if
-                              spec.get("files") is not None else "not declared (no spec on the kind path)"),
+             "files:   " + ", ".join(str((f or {}).get("path")) for f in spec.get("files") or []),
              f"depends: {', '.join(spec.get('depends_on') or []) or 'none'}",
              f"record:  docs/spec/{iid}/tasks/{task}.md",
              f"mention: {who}" if who else

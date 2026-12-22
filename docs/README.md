@@ -88,9 +88,9 @@ step to the state it sets. Only steps on the item's kind path count.
 **Add a kind.** List it in `kinds` and give it a `kind_flows` entry (`flow`,
 `integrate_decider`, `done_at`). Give it a graph in `workflow.yaml` `kinds`. A
 kind can pass through any shared gate. Its walk to that gate is its own steps,
-and an `upstream` gate that is not on its path is not required; a gate that
-declares `upstream_else` records that artifact instead (the spec gate of a kind
-without a PRD grounds on the triaged intake issue).
+and an `upstream` gate that is not on its path is not required. A delivery kind
+shares the initiative's graph (`graph: *delivery`); give a kind its own graph only
+when it walks none of the delivery lanes (rollout, harness).
 
 The item's kind is the `kind:` stamp on its artifacts. `--kind` overrides it. After a gate drops the papers, the branch (`{kind}/{id}-integrate`), the papers before the drop, or the merged pull request names it; sources that disagree are refused (`ambiguous-kind`). An item nothing names without `--kind` is refused (`unknown-kind`), never guessed.
 
@@ -101,8 +101,8 @@ The item's kind is the `kind:` stamp on its artifacts. `--kind` overrides it. Af
 --repo owner/name …] [--flow <override>]` prints the board projection as versioned
 JSON (`schema_version: 2`): `id`, `kind`, `flow` (the kind flow), `held`, `repos` (owner/name → keys: one key map per repo per
 run) and `tickets`, parents before children. `--intake` is the repo that holds
-the intake issue (its board marker): meta for an initiative, the service repo
-a daily kind was filed on. Each ticket has `key` (also in a
+the intake issue (its board marker): the repo of the issue link the item was
+triaged from, or the one its intake text was filed on. Each ticket has `key` (also in a
 created body as the contract's `board.marker`, `<!-- prayog-board: KEY -->`), `kind` (a `board.tickets` type:
 `item`, `wave`, `task`), `repo_role`, `repo`, `adopt` (`intake`: the item is the
 intake issue, never created, body untouched), `title` (null: keep the issue's),

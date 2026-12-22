@@ -55,16 +55,9 @@ def same_gate(art: str, node: str) -> bool:
     return gate_of(art) in mine
 
 
-def check_sources(m: dict, node: str, here: Path, iid: str, fm: dict | None = None) -> list[str]:
+def check_sources(m: dict, node: str, here: Path, iid: str) -> list[str]:
     """The step's upstream as its manifest records it, against the contract's `consumes` for the step."""
-    return _source_problems(m, node, here, iid, str((fm or {}).get("kind") or ""))
-
-
-def _source_problems(m: dict, node: str, here: Path, iid: str, kind: str = "") -> list[str]:
     consumes = (pm.contract()["nodes"].get(node) or {}).get("consumes") or []
-    # mandatory only where the kind's path produces it (a chore's path writes no work-manifest)
-    consumes = [dict(c, mandatory=bool(c.get("mandatory")) and (not kind or pm.produces_on_path(kind, c["artifact"])))
-                for c in consumes]
     if not consumes:
         return []
     errs: list[str] = []

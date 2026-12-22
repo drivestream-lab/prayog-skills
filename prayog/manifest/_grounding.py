@@ -6,8 +6,7 @@ from pathlib import Path
 from prayog import manifest as pm
 
 __all__ = [
-    'grounded_beside', 'prd_contracts', 'other_repos', 'layout', 'approved_prd', 'grounding_source',
-    'grounding_snapshot', 'meta_clone_prd', 'prd_ids',
+    'grounded_beside', 'prd_contracts', 'other_repos', 'layout', 'approved_prd', 'meta_clone_prd', 'prd_ids',
 ]
 
 
@@ -66,31 +65,6 @@ def approved_prd(repo: Path, iid: str) -> Path | None:
     """
     p = repo / "docs" / "grounding" / iid / "prd.md"
     return p if p.is_file() else None
-
-
-def grounding_source(kind: str) -> str | None:
-    """What the spec lane grounds on for the kind, derived from its kind path (never from a kind name): a gate
-    on the path that declares `upstream_else` (the spec gate) grounds on its `upstream` gate's signed artifact
-    when that gate is on the path too (`prd`), otherwise on the `upstream_else` artifact (`intake`: the triaged
-    intake issue). None when no gate on the path declares one (the kind writes no spec)."""
-    path = pm.kind_path(kind)
-    for g in path:
-        alt = (pm.gates().get(g) or {}).get("upstream_else")
-        if alt:
-            up = pm.gates()[g].get("upstream")
-            return up if up in path else alt
-    return None
-
-
-def grounding_snapshot(repo: Path, iid: str) -> Path | None:
-    """The snapshot every later spec-lane step reads what it grounds on from: the approved PRD
-    (`docs/grounding/{id}/prd.md`) or, for a kind with no prd gate, the triaged intake issue
-    (`docs/grounding/{id}/intake.md`)."""
-    for art in ("grounding-prd", "grounding-intake"):
-        p = repo / str(pm.contract()["artifacts"][art]["path"]).replace("{id}", iid)
-        if p.is_file():
-            return p
-    return None
 
 
 def meta_clone_prd(repo: Path, iid: str) -> Path | None:

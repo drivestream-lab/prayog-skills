@@ -94,7 +94,7 @@ def off_path(fm: dict, skill: str) -> list[str]:
     if kind not in pm.contract()["kind_graphs"] or skill in pm.kind_path(kind):
         return []
     return [f"wrong-kind: this item's kind is {kind}, whose path ({' → '.join(pm.kind_path(kind))}) has no {skill}; "
-            f"triage routes it (a change to what users see goes through /ground-prd), never a second {skill}"]
+            f"triage routes it, never a second {skill}"]
 
 
 def _own_checkout(repo: Path) -> bool:
@@ -102,24 +102,15 @@ def _own_checkout(repo: Path) -> bool:
     return bool(top) and Path(top).resolve() == repo.resolve()
 
 
-def item_waves(repo: Path, iid: str, kind: str | None = None, also: str | None = None) -> dict[int, list[dict]]:
-    """The item's waves, {wave: [task]}: the work-manifest's; for a kind whose path writes no work-manifest (a
-    chore), the task records' (each record's task and wave; `also` adds a task about to start), so close-wave,
-    the flow and the integrate gate need no hand-written manifest."""
+def item_waves(repo: Path, iid: str) -> dict[int, list[dict]]:
+    """The item's waves, {wave: [task]}: the work-manifest's (every building kind's path writes one)."""
     data = pm.json_doc(repo / "docs" / "spec" / iid / "manifest.yaml")[0] if \
         (repo / "docs" / "spec" / iid / "manifest.yaml").is_file() else None
     out: dict[int, list[dict]] = {}
     for w in (data or {}).get("work") or []:
         if isinstance(w, dict) and isinstance(w.get("wave"), int):
             out[w["wave"]] = [t for t in w.get("tasks") or [] if isinstance(t, dict)]
-    if out or not kind or pm.produces_on_path(kind, "work-manifest"):
-        return out
-    names = [Path(rel).stem for rel in artifact_files("task-record", iid, repo)] + ([also] if also else [])
-    for task in dict.fromkeys(names):
-        m = pm.TASK_ID.match(task or "")
-        if m:
-            out.setdefault(int(m.group(1)), []).append({"id": task, "implements": []})
-    return dict(sorted(out.items()))
+    return out
 
 
 def item_flow(repo: Path, kind: str) -> str:
@@ -290,8 +281,8 @@ def dropped_kind(repo: Path, iid: str) -> tuple[str, str] | None:
 
 def resolve_kind(repo: Path, iid: str, override: str | None = None) -> tuple[str | None, list[str]]:
     """The item's kind, never a guess (a wrong kind picks the wrong path and gates): --kind; else the
-    `kind:` stamp on the item's artifacts in the repo; else (before anything is stamped, e.g. a chore's
-    first task, or once a gate dropped them) what still names it: the checked-out branch
+    `kind:` stamp on the item's artifacts in the repo; else (before anything is stamped, or once a gate dropped
+    them) what still names it: the checked-out branch
     (`{kind}/{id}-…`), the artifacts as they were before the drop, and the one kind whose id format
     (policy.json item_ids) the id matches.
     Sources that disagree are ambiguous-kind. (kind or None, refusals naming the fix)."""
