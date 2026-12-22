@@ -674,6 +674,56 @@ def prove_evaluate_prd(text: str, errors: list[str]) -> None:
         fail("evaluate-prd: must not carry a readiness row (R/V/H): each candidate was judged alone", errors)
 
 
+# the solution lane's own skills (map-impact, shared with the PM's appetite, aside): the walk by stage, as the pm
+# lane's, in its own words — no rival flag, no PM-lane step, paper or id
+SOLUTION_SKILLS = ("write-solution", "write-solution-red", "review-solution", "evaluate-solution", "resolve-solution")
+NOT_SOLUTION = re.compile(r"--rival\b|\b(?:run-readiness|docs/readiness|readiness report|evaluate-prd|write-prd|"
+                          r"resolve-decisions|outline)\b|\bPDC-|\bthe PM\b")
+
+
+def prove_solution_lane(texts: dict[str, str], errors: list[str]) -> None:
+    """The solution lane by stage: each skill carries its rules' codes, and none names the rival flag or a PM-lane
+    step, paper or id (its packages included)."""
+    need = {
+        "write-solution": ("### Draft — candidate 1", "### Revise", "### Promote", "### Fold", "### Return",
+                           "promote-mismatch", "promote-unasked", "fold-after-major", "owner-unfolded",
+                           "review-unfolded", "returned-live-left", "unordered-repo", "decision-packet.md",
+                           "handoff.forge"),
+        "write-solution-red": ("strategy-red-team", "lanes.solution.support", "judge-context.md", "red_team",
+                               "strongest form", "Never invent a weakness", "candidate 2's own manifest",
+                               "unanchored-attack", "same-shape", "thin-no-rival", "no-rival-min-attacks", "holds",
+                               "superseded-candidate", "compared by structure"),
+        "review-solution": ("**One paper, one stage**", "judge-context.md", "judged-before-resolved",
+                            "promoted-packet-cycle", "**never holds a loop**", "bad-stage", "rounds count per stage",
+                            PRD_REJECTED),
+        "evaluate-solution": ("X1 delivers the PRD", "X2 cost", "X3 risk", "X4 reversibility", "X5 readiness",
+                              "## Blind", "judge-context.md", "question-message.md", "promote_decision",
+                              "solution-choice", "never edit a candidate", "Never promote on your recommendation",
+                              "bad-candidates", "unready-candidate", "stale-candidate", "missing-row",
+                              "superseded-evaluation", "promote-unasked", "borrowed-answer"),
+        "resolve-solution": ("after promote", "**never folds**", "resolve-before-promote", "judged-before-resolved",
+                             "owner-unfolded", "solution-gaps", "decision-packet.md", "review-unrecorded"),
+    }
+    for name, codes in need.items():
+        flat = " ".join(texts.get(name, "").split())
+        for code in codes:
+            if code not in flat:
+                fail(f"{name}: must carry {code!r}", errors)
+    judge = " ".join(texts.get("review-solution", "").split())
+    for word, rx in (("handoff.forge", r"handoff\.forge"), ("rival", r"(?<!no-)\brival\b"),
+                     ("solution-choice", r"solution-choice")):
+        if re.search(rx, judge):
+            fail(f"review-solution: must not carry {word!r} — the judge scores one paper; the fold hands the pull "
+                 f"request, the comparison asks the promote question", errors)
+    for name in SOLUTION_SKILLS:
+        for f in sorted((ROOT / "skills" / name).rglob("*.md")):
+            text = f.read_text(encoding="utf-8")
+            m = NOT_SOLUTION.search(text)
+            if m:
+                fail(f"{f.relative_to(ROOT)}: line {text.count(chr(10), 0, m.start()) + 1} names {m.group(0)!r} — the "
+                     f"rival flag is gone, and the PM lane's steps, papers and ids are not the solution lane's", errors)
+
+
 def prove_run_readiness(text: str, errors: list[str]) -> None:
     # PM-lane depth (v2 prd-quality + validate-requirements ported as checks module)
     if "references/checks.md" not in text:
@@ -968,6 +1018,7 @@ def main() -> int:
         prove_write_prd_red(texts["write-prd-red"], errors)
     if "evaluate-prd" in texts:
         prove_evaluate_prd(texts["evaluate-prd"], errors)
+    prove_solution_lane(texts, errors)
     if "review-spec" in texts:
         prove_review_spec(texts["review-spec"], errors)
     prove_loop_references(errors)

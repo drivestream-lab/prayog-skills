@@ -1,4 +1,6 @@
-"""The solution lane: solution and review checks, the solution gate, the interface's version line."""
+"""The solution lane: solution and review checks, the solution gate, the interface's version line. The fixture is
+the lane at its gate: candidate 1, the red team's no-rival record, the evaluation, the promoted (folded) solution
+with the owner's review, and the judgement of the promoted solution."""
 import json
 import sys
 import tempfile
@@ -47,13 +49,13 @@ ROLLOUT = """## Q9 — How does CTR-01 reach its consumers · round 1, 1 of 1
 - applies-to: 1
 """
 CHOICE = """
-## Q10 — The solution or its rival · round 1, 1 of 1
+## Q10 — Which candidate goes on · round 1, 1 of 1
 
-- question: Which design goes on, the solution or the flagged rival?
+- question: Which design goes on, candidate 1 or nothing else (the red team found no rival)?
 - raiser: tech-lead
 - blocks: true
 - kind: solution-choice
-- answer: A — the solution
+- answer: A — candidate 1
 - answered-by: owner
 - round: 1
 - applies-to: 1
@@ -86,7 +88,9 @@ def published(item, version):
 
 
 from support import git  # noqa: E402
-class Lane(unittest.TestCase):
+class LaneFixture(unittest.TestCase):
+    """The lane at its gate in a programme of meta, design, api, web and billing repos (no tests of its own)."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
@@ -143,47 +147,64 @@ class Lane(unittest.TestCase):
             "handoff": {"stage": "map-impact", "outcome": "pass"}, **extra}))
 
     def write_solution(self):
+        """Candidate 1 and the promoted solution (the same design), the red team's no-rival record and the
+        evaluation the promote rests on."""
         d = self.design / "docs" / "solution"
-        d.mkdir(parents=True, exist_ok=True)
+        (d / ID).mkdir(parents=True, exist_ok=True)
         body = "".join(f"## {s}\n\nx\n\n" for s in ("summary", "context", "contracts", "decisions", "order",
                                                      "callouts"))
+        design = {"item": ID, "code_access": ["workspace"], "read": [], "contracts": self.contracts,
+                  "decisions": self.decisions, "order": ["tst-api", "tst-web"], "spikes": []}
+        (d / ID / "1.md").write_text(doc("write-solution", "author", {
+            **design, "candidate": 1, "handoff": {"stage": "write-solution", "outcome": "pass"}}, body))
         (d / f"{ID}.md").write_text(doc("write-solution", "author", {
-            "item": ID, "code_access": ["workspace"], "read": [], "contracts": self.contracts, "decisions": self.decisions,
-            "order": ["tst-api", "tst-web"],
-            "spikes": [], "handoff": {"stage": "write-solution", "outcome": "pass"}},
-            body))
+            **design, "promote": {"q": "Q10", "chosen_n": 1, "why": "the red team found nothing stronger"},
+            "review": {"cycle": 1, "status": "resolved", "entries": [], "comments": []},
+            "handoff": {"stage": "write-solution", "outcome": "folded",
+                        "forge": {"title": f"solution: {ID}", "body-from": f"docs/solution/{ID}.md",
+                                  "comment-from": f"docs/solution/{ID}-review.md",
+                                  "includable": ["docs/impact/", "docs/solution/"]}}}, body))
         log = d / f"{ID}-questions.md"
         if not log.is_file():
             log.write_text(ROLLOUT)
-        rival = [dict(c, rollout="flag") for c in self.contracts]
-        (d / f"{ID}-rival.md").write_text(doc("write-solution", "author", {
-            "item": ID, "author": {"mode": "new-chat"}, "differs": "ships dark behind a flag", "code_access": ["workspace"],
-            "read": [f"docs/prd/{ID}.md", f"docs/impact/{ID}.md"], "contracts": rival, "decisions": [],
-            "order": ["tst-api", "tst-web"], "spikes": []}, body))
+        attacks = [{"claim": "CTR-01 extends tst-items-api", "attack": "a second api would isolate the change",
+                    "holds": "tst-web already calls tst-items-api"},
+                   {"claim": "CTR-01 rolls out on the stub", "attack": "a flag ships it dark",
+                    "holds": "the field is optional: nothing to switch"}]
+        (d / ID / "2.md").write_text(doc("write-solution-red", "author", {
+            "item": ID, "candidate": 2, "read": [],
+            "red_team": {"verdict": "no-rival", "attacks": attacks, "why": "every attack held"},
+            "handoff": {"stage": "write-solution-red", "outcome": "no-rival"}}))
+        (d / ID / "evaluation.md").write_text(doc("evaluate-solution", "judge", {
+            "item": ID, "read": [], "candidates": [1], "rows": [], "recommend": {"n": 1, "why": "the only one"},
+            "promote_decision": {"q": "Q10", "chosen_n": 1, "why": "the red team found nothing stronger"},
+            "handoff": {"stage": "evaluate-solution", "outcome": "pass"}}))
 
-    def write_review(self, outs=None, action="pass", fail=(), loop=None):
+    def write_review(self, outs=None, action="pass", fail=(), loop=None, stage="promoted"):
         rows = [{"id": f"D{i}", "verdict": "FAIL" if f"D{i}" in fail else "PASS", "quote": "x"} for i in range(1, 9)]
+        ledger = {"round": 2, "history": [{"round": 1, "stage": "candidate-1", "outcome": "pass", "failed": []}]} \
+            if stage == "promoted" else {"round": 1}
+        paper = f"docs/solution/{ID}.md" if stage == "promoted" else f"docs/solution/{ID}/1.md"
+        if stage == "candidate-1":     # the walk at candidate 1: no candidate 2 yet
+            (self.design / "docs" / "solution" / ID / "2.md").unlink(missing_ok=True)
         (self.design / "docs" / "solution" / f"{ID}-review.md").write_text(doc("review-solution", "judge", {
-            "item": ID, "round": 1, "code_access": ["workspace"], "read": [], **(loop or {}), "rows": rows,
-            "sources": [{"artifact": "solution", "path": f"docs/solution/{ID}.md"},
-                        {"artifact": "solution-rival", "path": f"docs/solution/{ID}-rival.md"}],
+            "item": ID, "stage": stage, **ledger, "code_access": ["workspace"], "read": [], **(loop or {}),
+            "rows": rows,
+            "sources": [{"artifact": "solution" if stage == "promoted" else "solution-candidate", "path": paper}],
             "judge": {"mode": "new-chat"},
-            "rival": {"rows": [{"id": f"D{i}", "verdict": "PASS", "quote": "x"} for i in range(1, 9)], "q": "Q10",
-                      "chosen": "solution", "kept": []},
             "outs": outs if outs is not None else [{"repo": "tst-billing", "verdict": "agree", "note": "invoices",
                                                     "searched": ["item.bought", "tst-items-api"]}],
             "recommend": {"action": action, "reasons": [{"id": "1", "text": "x", "rows": ["D1"]}]},
-            "handoff": {"stage": "review-solution", "outcome": action,
-                        **({"forge": {"title": f"solution: {ID}", "body-from": f"docs/solution/{ID}.md",
-                                      "comment-from": f"docs/solution/{ID}-review.md",
-                                      "includable": ["docs/impact/", "docs/solution/"]}}
-                           if action == "pass" else {})}}))
+            "handoff": {"stage": "review-solution", "outcome": action}}))
 
     def codes(self, errs):
         return [e.split(":")[0] for e in errs if not e.startswith("bad-stamp")]
 
     def sol(self):
         return self.design / "docs" / "solution" / f"{ID}.md"
+
+
+class Lane(LaneFixture):
 
     def test_the_solution_gate_run_on_the_meta_repo_is_the_wrong_repo(self):
         """The design papers belong to the solution-design repo: the solution gate run against the meta repo is
@@ -223,8 +244,11 @@ class Lane(unittest.TestCase):
                                                                                          "solution")))
 
     def test_an_owner_decision_answered_for_the_owner_waits_in_the_packet(self):
+        """A candidate passes with every answer given for the owner in the packet (awaiting the owner): the packet
+        never holds the loop; the owner resolves it after promote, and the gate refuses until then."""
         d = self.design / "docs" / "solution"
-        (d / f"{ID}-questions.md").write_text(ENTRY.format(answer="A — the existing store", by="acting") + CHOICE)
+        (d / f"{ID}-questions.md").write_text(ENTRY.format(answer="A — the existing store", by="acting") + ROLLOUT)
+        self.write_review(stage="candidate-1")
         review = d / f"{ID}-review.md"
         self.assertIn("owner-decisions-unpacked", self.codes(solution_review_lint.lint(review)))
         gate = solution_gate.gate(ID, "initiative", self.design, "solution")
@@ -234,49 +258,60 @@ class Lane(unittest.TestCase):
         self.assertEqual([c for c in self.codes(solution_review_lint.lint(review)) if c != "bad-risk"], [])
         gate = solution_gate.gate(ID, "initiative", self.design, "solution")
         self.assertTrue(any("decision packet is awaiting-owner" in r for r in gate), gate)
+        self.write_review()    # the promoted solution is judged only once the owner resolved
+        self.assertIn("judged-before-resolved", self.codes(solution_review_lint.lint(review)))
         packet.write_text(PACKET.format(status="resolved", answer="A — the existing store").replace(
             "- round: 1\n- applies-to: 1\n- from", "- answered-by: owner\n- round: 1\n- applies-to: 1\n- from"))
+        self.assertNotIn("judged-before-resolved", self.codes(solution_review_lint.lint(review)))
         self.assertNotIn("owner-decisions-unresolved", self.codes(solution_gate.gate(ID, "initiative", self.design,
                                                                                        "solution")))
 
-    def test_an_owners_changed_answer_is_folded_before_the_judge_passes(self):
+    def test_an_owners_changed_answer_is_folded_by_the_fold(self):
+        """On the promoted solution an owner's changed answer is minor: the judge passes and /write-solution fold
+        folds it (`folded`), refused until it does."""
         d = self.design / "docs" / "solution"
-        (d / f"{ID}-questions.md").write_text(ENTRY.format(answer="A — the existing store", by="acting"))
+        (d / f"{ID}-questions.md").write_text(ENTRY.format(answer="A — the existing store", by="acting") + CHOICE)
         (d / f"{ID}-decisions.md").write_text(PACKET.format(status="resolved", answer="B — a new store").replace(
             "- round: 1\n- applies-to: 1\n- from", "- answered-by: owner\n- round: 1\n- applies-to: 1\n- from"))
         review = d / f"{ID}-review.md"
-        self.assertIn("wrong-next-step", self.codes(solution_review_lint.lint(review)))
-        sol = self.sol().read_text().replace('"spikes": []', '"spikes": [], "folded": ["Q1"]')
-        self.sol().write_text(sol)
-        self.assertNotIn("wrong-next-step", self.codes(solution_review_lint.lint(review)))
+        self.assertNotIn("wrong-next-step", self.codes(solution_review_lint.lint(review)))   # minor: pass
+        self.assertIn("owner-unfolded", self.codes(solution_lint.lint(self.sol())))
+        self.sol().write_text(self.sol().read_text().replace('"spikes": []', '"spikes": [], "folded": ["Q1"]'))
+        self.assertNotIn("owner-unfolded", self.codes(solution_lint.lint(self.sol())))
 
     def review(self):
         return self.codes(solution_review_lint.lint(self.design / "docs" / "solution" / f"{ID}-review.md"))
 
     def test_the_loop_keeps_its_history_and_carries_last_rounds_failures(self):
-        self.write_review(action="findings", fail=("D3",), loop={"round": 2})
+        c1 = {"stage": "candidate-1", "outcome": "findings"}
+        self.write_review(action="findings", fail=("D3",), loop={"round": 2}, stage="candidate-1")
         self.assertIn("lost-history", self.review())
-        self.write_review(action="findings", fail=("D3",), loop={"round": 2, "history": [
-            {"round": 1, "action": "findings", "failed": ["D2"]}]})
+        self.write_review(action="findings", fail=("D3",), stage="candidate-1", loop={"round": 2, "history": [
+            {"round": 1, **c1, "failed": ["D2"]}]})
         self.assertIn("dropped-finding", self.review())
-        self.write_review(action="findings", fail=("D3",), loop={"round": 2, "history": [
-            {"round": 1, "action": "findings", "failed": ["D2"]}], "carried": [
+        self.write_review(action="findings", fail=("D3",), stage="candidate-1", loop={"round": 2, "history": [
+            {"round": 1, **c1, "failed": ["D2"]}], "carried": [
             {"row": "D2", "status": "resolved", "quote": "one provider"}]})
         self.assertEqual(self.review(), [])
+        self.write_review(action="findings", fail=("D3",), stage="candidate-1", loop={"round": 2, "history": [
+            {"round": 1, "action": "findings", "failed": ["D2"]}], "carried": [
+            {"row": "D2", "status": "resolved", "quote": "one provider"}]})
+        self.assertIn("bad-manifest", self.review())    # a staged ledger names each round's stage and outcome
 
     def test_at_the_cap_the_owner_chooses_upstream_and_the_lane_rejects_the_prd(self):
-        hist = [{"round": r, "action": "findings", "failed": ["D3"]} for r in range(1, 5)]
+        hist = [{"round": r, "stage": "candidate-1", "outcome": "findings", "failed": ["D3"]} for r in range(1, 5)]
         carried = [{"row": "D3", "status": "still-open"}]
-        self.write_review(action="findings", fail=("D3",), loop={"round": 5, "history": hist, "carried": carried})
+        self.write_review(action="findings", fail=("D3",), stage="candidate-1",
+                          loop={"round": 5, "history": hist, "carried": carried})
         self.assertIn("unescalated-exhaustion", self.review())
         esc = ENTRY.replace("solution-design", "solution-escalation").replace("blocks: false", "blocks: true")
         (self.design / "docs" / "solution" / f"{ID}-questions.md").write_text(
             esc.format(answer="C — upstream: the PRD splits the order", by="owner"))
         loop = {"round": 5, "history": hist, "carried": carried,
                 "escalation": {"q": "Q1", "choice": "upstream", "why": "REQ-03 asks for two orders at once"}}
-        self.write_review(action="findings", fail=("D3",), loop=loop)
+        self.write_review(action="findings", fail=("D3",), loop=loop, stage="candidate-1")
         self.assertIn("wrong-next-step", self.review())   # the owner chose upstream: the PRD, not another round
-        self.write_review(action="failed", fail=("D3",), loop=loop)   # rejected: "PRD rejected: re-triage"
+        self.write_review(action="failed", fail=("D3",), loop=loop, stage="candidate-1")   # "PRD rejected: re-triage"
         self.assertEqual(self.review(), [])
 
     def test_a_round_asks_at_most_the_question_cap(self):
@@ -451,8 +486,8 @@ class Lane(unittest.TestCase):
             {"mode": "sub-agent", "brief": brief + " The author chose an event for SLD-01."})))
         self.assertIn("leaked-brief", lint())
         for read, ok in (("../tst-api/src/items.py", True), ("docs/prd/" + ID + ".md", True),
-                         (f"docs/solution/{ID}-rival.md", True), (f"docs/solution/{ID}-questions.md", True),
-                         ("docs/solution/INIT-TST-009-rival.md", False),
+                         (f"docs/solution/{ID}/2.md", True), (f"docs/solution/{ID}-questions.md", True),
+                         ("docs/solution/INIT-TST-009/2.md", False),
                          ("../tst-api/docs/spec/INIT-TST-009/spec.md", False), ("docs/solution/INIT-TST-009.md", False),
                          (".claude/projects/x.jsonl", False), ("../tst-api/prayog-skills/tests/x.py", False)):
             rev.write_text(text.replace('"read": []', '"read": ' + json.dumps([read])))
@@ -528,30 +563,6 @@ class Lane(unittest.TestCase):
         self.assertIn("over-appetite", lint())          # a cut changes the signed PRD: the lane stops
         write(2, "cut", outcome="failed")
         self.assertNotIn("over-appetite", lint())
-
-    def test_a_rival_design_is_written_fresh_judged_and_chosen(self):
-        """#246 D13: a fresh-context rival that differs, scored beside the solution; the owner chooses."""
-        d = self.design / "docs" / "solution"
-        rival, review = d / f"{ID}-rival.md", d / f"{ID}-review.md"
-        sol_lint = lambda p: self.codes(solution_lint.lint(p))
-        self.assertEqual(sol_lint(rival), [])
-        text = rival.read_text()
-        rival.write_text(text.replace('"rollout": "flag"', '"rollout": "stub"'))
-        self.assertIn("same-as-solution", sol_lint(rival))
-        rival.write_text(text.replace('"author": {"mode": "new-chat"}', '"author": {"mode": "same-chat"}'))
-        self.assertIn("leaked-brief", sol_lint(rival))
-        rival.write_text(text.replace(f'"docs/impact/{ID}.md"]', f'"docs/impact/{ID}.md", "docs/solution/{ID}.md"]'))
-        self.assertIn("borrowed-answer", sol_lint(rival))
-        rival.unlink()
-        self.assertIn("missing-rival", sol_lint(self.sol()))
-        self.assertIn("missing-rival", self.codes(solution_review_lint.lint(review)))
-        rival.write_text(text)
-        log = d / f"{ID}-questions.md"
-        log.write_text(ROLLOUT.replace(CHOICE, ""))
-        self.assertIn("unchosen-rival", self.codes(solution_review_lint.lint(review)))
-        log.write_text(ROLLOUT.replace("A — the solution", "B — the rival"))
-        review.write_text(review.read_text().replace('"chosen": "solution"', '"chosen": "rival"'))
-        self.assertIn("wrong-next-step", self.codes(solution_review_lint.lint(review)))  # the rival → findings
 
     def test_the_judges_evidence_is_read_back(self):
         """#246 D12: quotes, out challenges and citations are read back, never taken on the judge's word."""

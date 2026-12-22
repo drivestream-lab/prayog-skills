@@ -99,19 +99,61 @@ kinds:
                 next: ux
               - block: gate
                 id: ux
+          # the solution lane by stage, as the pm lane: one impact map (the superset: a rival may touch fewer
+          # repos), two candidates each judged alone, one comparison, the promote, the owner's answers, a
+          # judgement of the promoted solution and the fold. A major judgement of the promoted solution sends it
+          # back as candidate 1 (review-solution outcomes at stage promoted).
           - lane: solution
-            when: programme.services_gt_1
             body:
               - block: review
                 skill: map-impact
                 role: tech-lead
-                next: write-solution
+                next: write-solution@candidate-1
               - block: step
                 skill: write-solution
+                stage: candidate-1
                 role: tech-lead
-                next: review-solution
+                next: review-solution@candidate-1
               - block: review
                 skill: review-solution
+                stage: candidate-1
+                role: tech-lead
+                answers: tech-lead
+                next: write-solution-red
+              - block: step
+                skill: write-solution-red
+                role: tech-lead
+                next: review-solution@candidate-2
+              - block: review
+                skill: review-solution
+                stage: candidate-2
+                role: tech-lead
+                answers: tech-lead
+                next: evaluate-solution
+              - block: review
+                skill: evaluate-solution
+                role: tech-lead
+                answers: tech-lead
+                next: write-solution@promote
+              - block: step
+                skill: write-solution
+                stage: promote
+                role: tech-lead
+                next: resolve-solution
+              - block: review
+                skill: resolve-solution
+                role: tech-lead
+                answers: tech-lead
+                next: review-solution@promoted
+              - block: review
+                skill: review-solution
+                stage: promoted
+                role: tech-lead
+                answers: tech-lead
+                next: write-solution@fold
+              - block: step
+                skill: write-solution
+                stage: fold
                 role: tech-lead
                 next: solution
               - block: gate

@@ -160,7 +160,10 @@ EXPECTED_SKILLS = {
     # rc.9 lanes
     "map-impact",
     "write-solution",
+    "write-solution-red",
     "review-solution",
+    "evaluate-solution",
+    "resolve-solution",
     "write-contract",
     "review-contract",
     "plan-build",

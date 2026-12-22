@@ -275,9 +275,9 @@ class Frontier:
 
     def packet_waiting(self, node: str, repo: Path) -> list[dict]:
         """The open entries of the decision packet this node wrote, while it waits for its owner (awaiting-owner).
-        None when the kind graph has a node of its own that resolves the packet (the pm lane's /resolve-decisions
-        after promote): the judge collects its entries through the loops, and the owner resolves them there,
-        never mid-loop (rule R5)."""
+        None when the kind graph has a node of its own that resolves the packet (the pm lane's /resolve-decisions,
+        the solution lane's /resolve-solution, after promote): the judge collects its entries through the loops, and
+        the owner resolves them there, never mid-loop (rule R5)."""
         art = pm.node_packet(node)
         if art and any(art in (hf.values() if isinstance(hf, dict) else [hf]) for hf in
                        ((self.c["nodes"].get(b["skill"]) or {}).get("handoff_from") for b in self.blocks) if hf):
@@ -286,7 +286,7 @@ class Frontier:
         if not files:
             return []
         text = (repo / files[0]).read_text(encoding="utf-8")
-        blocks = [b for b in pm.question_blocks(text)  # the promoted paper's review: the resolve-decisions node
+        blocks = [b for b in pm.question_blocks(text)  # the promoted paper's review: the packet's resolve node
                   if not pm.REVIEW_FROM.match(str(b["fields"].get("from", "")))]
         cycle = pm.packet_cycle(pm.packet_header(text))
         if pm.packet_status(blocks, cycle) != "awaiting-owner":
@@ -441,7 +441,7 @@ class Frontier:
     def commit_first(self) -> None:
         """Any uncommitted paper of the item is a commit before anything else, whichever step wrote it (a
         packet the owner answered in, with no step check of its own): named by the step that wrote it — the
-        owner's answers are /resolve-decisions' — else the step that produces the paper. A paper whose step is
+        owner's answers are the packet's resolve step's — else the step that produces the paper. A paper whose step is
         still being written is that step's work, not a commit."""
         for repo in self.p.all():
             if any(e.get("repo") == repo.name and e["state"] == "uncommitted" for e in self.entries):
@@ -829,10 +829,11 @@ class Frontier:
             owner = self.packet_waiting(node, repo) if finished and not self.after_done(node, repo, at) else []
             if owner:  # the judge handed its owner decisions to the owner: the owner's turn, then the judge again
                 who = ", ".join(f"{b['id']} ({b['fields'].get('kind')})" for b in owner)
-                e.update(state="waiting", reason=f"after /resolve-decisions — the owner decides {who}")
+                res = pm.packet_resolver(next(g for g, a in pm.packet_artifacts().items() if a == pm.node_packet(node)))
+                e.update(state="waiting", reason=f"after /{res} — the owner decides {who}")
                 self.entries.append(e)
-                self.entries.append({"state": "runnable", "type": "step", "step": "resolve-decisions", "lane": lane,
-                                     "repo": repo.name, "instance": e["instance"], "command": "/resolve-decisions",
+                self.entries.append({"state": "runnable", "type": "step", "step": res, "lane": lane,
+                                     "repo": repo.name, "instance": e["instance"], "command": f"/{res}",
                                      "owner": next(iter({(pm.decision_kind(str(b['fields'].get('kind'))) or {})
                                                          .get("owner") for b in owner} - {None}), None),
                                      "reason": f"the owner decides {who} (decision packet awaiting-owner)"})
@@ -869,7 +870,7 @@ class Frontier:
     def stage_state(self, b: dict, repo: Path) -> tuple[str, str] | None:
         """Where a node stands from the walk's papers (prayog check reached_nodes), or None to judge it on its own
         paper (step_state): a staged node is done once a node after it is reached — its stage passed; a node the
-        step before it handed past is skipped (no-rival → /evaluate-prd); a skill's later stage not reached yet
+        step before it handed past is skipped (no-rival → the evaluation); a skill's later stage not reached yet
         is its next run."""
         names = [graph.node_name(x) for x in self.blocks]
         me = graph.node_name(b)
@@ -1021,14 +1022,15 @@ class Frontier:
         that owns the paper: a decision packet written beside them is the owner's review or decisions."""
         out = _git(repo, "status", "--porcelain", "--untracked-files=all")
         paths = [ln.split(maxsplit=1)[1] for ln in out.splitlines() if pm.names_item(ln, self.iid)]
-        for rel in paths:  # the owner answered in the packet since the last commit: /resolve-decisions wrote it
-            if pm.artifact_at(repo / rel) not in set(pm.packet_artifacts().values()):
+        gates = {a: g for g, a in pm.packet_artifacts().items()}
+        for rel in paths:  # the owner answered in the packet since the last commit: the packet's resolve step wrote it
+            if pm.artifact_at(repo / rel) not in gates:
                 continue
             def answered(text: str) -> set[str]:
                 return {b["id"] + str(b["fields"].get("answer")) for b in pm.question_blocks(text)
                         if not pm.blank(b["fields"].get("answer")) and b["fields"].get("answered-by") == "owner"}
             if answered((repo / rel).read_text(encoding="utf-8")) - answered(_git(repo, "show", f"HEAD:{rel}")):
-                return paths, "resolve-decisions"
+                return paths, pm.packet_resolver(gates[pm.artifact_at(repo / rel)])
         return paths, None
 
     def gate_refusals(self, gid: str, repo: Path, at: dict) -> list[str]:

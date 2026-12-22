@@ -58,6 +58,7 @@ ids:
     V: { name: readiness verification row, skill: run-readiness, rows: [V1, V2, V3, V4, V5] }
     H: { name: readiness honesty row,   skill: run-readiness, rows: [H1] }
     E: { name: evaluation row,          skill: evaluate-prd, rows: [E1, E2, E3, E4, E5] }
+    X: { name: solution evaluation row, skill: evaluate-solution, rows: [X1, X2, X3, X4, X5] }
     G: { name: grounding check,         skill: ground-prd, rows: [G1, G2, G3, G4, G5, G6, G7] }
     S: { name: spec review row,         skill: review-spec, rows: [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10] }
     D: { name: design review row,       skill: review-solution, rows: [D1, D2, D3, D4, D5, D6, D7, D8] }
@@ -373,10 +374,15 @@ lanes:
   # many repos. solution decides which repos and which contracts (meta, PRD + code);
   # contract fixes each promise between teams (the provider repo; provider and consumers sign);
   # plan reconciles every repo's waves (meta). ux is provisioned: declared, off until its skills ship.
+  # solution runs by stage, as pm does: one impact map both candidates share; /write-solution drafts and
+  # revises candidate 1, /write-solution-red candidate 2; /review-solution judges each alone and the promoted
+  # solution; only /evaluate-solution compares them; /resolve-solution is the owner's after promote.
   solution:
     personas: [tech-lead]
-    skills: [map-impact, write-solution, review-solution]
+    skills: [map-impact, write-solution, write-solution-red, review-solution, evaluate-solution, resolve-solution]
     judge: review-solution
+    # /write-solution-red attacks candidate 1 with strategy-red-team
+    support: [strategy-red-team]
   contract:
     personas: [tech-lead, quality-engineer]
     skills: [write-contract, review-contract]
@@ -432,7 +438,7 @@ decision_kinds:
   # contract reaches users (rollout), are always its owner's decision
   breaking-change:     { lane: solution, owner: tech-lead, ask: always }
   rollout:             { lane: solution, owner: tech-lead, ask: always }
-  # which design goes on: the solution or its rival, after the judge scored both
+  # the solution lane's promote question: which candidate goes on (/evaluate-solution asks it)
   solution-choice:     { lane: solution, owner: tech-lead, ask: always }
   solution-escalation: { lane: solution, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   contract-scope:      { lane: contract, owner: tech-lead, ask: on-fail }
@@ -768,6 +774,9 @@ gates:
     script: gates.solution
     profiles: [solution-design]
     packet: solution-decisions   # the owner resolves it before the gate (decision_packet)
+    # the owner's review of the promoted solution (gap closure, /resolve-solution after promote), recorded in
+    # the solution's manifest `review`; the gate refuses without it
+    review: papers.solution_gaps
     escalation: solution-escalation   # a refusal past gate_rounds is this kind's question to its owner
   contract:
     class: design
@@ -1152,24 +1161,35 @@ artifacts:
     path: docs/solution/{id}-questions.md
     lifecycle: walk-time
     drop-at: solution
+  # candidate 1 (/write-solution) and candidate 2 (/write-solution-red: the red team's rival design, or its
+  # manifest alone when no design is stronger); each revised in place by its own author, kept until the
+  # solution gate's pull request
+  solution-candidate:
+    role: solution-design
+    path: docs/solution/{id}/{n}.md
+    lifecycle: walk-time
+    drop-at: solution
+    n-max: 2
+  # the promoted solution (/write-solution promote, fold)
   solution:
     role: solution-design
     path: docs/solution/{id}.md
     lifecycle: walk-time
     drop-at: closure
+  # /evaluate-solution: the candidates compared (X rows) and the tech lead's answer to the promote question
+  # (promote_decision), which /write-solution promote reads
+  solution-evaluation:
+    role: solution-design
+    path: docs/solution/{id}/evaluation.md
+    lifecycle: walk-time
+    drop-at: solution
   solution-review:
     role: solution-design
     path: docs/solution/{id}-review.md
     lifecycle: walk-time
     drop-at: solution
-  # the rival design: another way to meet the PRD, written in a fresh context from the PRD and the impact map
-  # only (/write-solution --rival), judged beside the solution; its owner chooses (solution-choice)
-  solution-rival:
-    role: solution-design
-    path: docs/solution/{id}-rival.md
-    lifecycle: walk-time
-    drop-at: solution
-  # the solution lane's decision packet (decision_packet), written by review-solution
+  # the solution lane's decision packet (decision_packet): collected by review-solution through its loops,
+  # resolved by /resolve-solution after promote
   solution-decisions:
     role: solution-design
     path: docs/solution/{id}-decisions.md
@@ -1275,7 +1295,10 @@ stamp:
     setup-required-checks: configure
     map-impact: author
     write-solution: author
+    write-solution-red: author
     review-solution: judge
+    evaluate-solution: judge
+    resolve-solution: decide
     write-contract: author
     review-contract: judge
     plan-build: author
@@ -1949,20 +1972,47 @@ steps:
       pass: write-solution
       needs-input: map-impact
       failed: stop
+  # three stages (workflow.yaml): candidate-1 drafts and revises candidate 1 (pass), promote copies the
+  # candidate the tech lead chose to the live solution (promoted), fold folds the owner's answers into it
+  # (folded) and hands the forge baton to the pull request
   write-solution:
     type: skill
     validator: papers.solution   # check: bin/prayog check write-solution <id>
-    handoff_from: solution
+    handoff_from: { pass: solution-candidate, needs-input: solution-candidate, promoted: solution, folded: solution }
     lane: solution
     profile: solution-design
     dispatch: manual
     forge:
       commit_workspace: required
     consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}]   # upstream inputs (references/sources.md)
-    produces: [solution, solution-rival, solution-questions]
+    produces: [solution-candidate, solution, solution-questions]
+    outcomes:
+      needs-input: write-solution
+      failed: stop
+    stages:   # each stage's own outcomes: the outcome a paper hands on names the stage that wrote it
+      candidate-1: { pass: review-solution }
+      promote: { promoted: resolve-solution }
+      fold: { folded: solution-pr-action }
+  # candidate 2: strategy-red-team attacks candidate 1's load-bearing design decisions (lanes.solution.support);
+  # a design that differs in shape is drafted as candidate 2 and revised by this skill in its own loop (pass), or
+  # no design is stronger and candidate 2 is its manifest alone, with the attacks that failed (no-rival)
+  write-solution-red:
+    type: skill
+    validator: papers.solution   # check: bin/prayog check write-solution-red <id>
+    handoff_from: solution-candidate
+    lane: solution
+    profile: solution-design
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    consumes: [{artifact: solution-candidate, mandatory: true}, {artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}]   # upstream inputs (references/sources.md)
+    produces: [solution-candidate]
+    # the red team's record (candidate 2's manifest red_team): a no-rival verdict shows at least this many
+    # attacks on candidate 1's decisions, each with why the decision held
+    red-team: { no-rival-min-attacks: 2 }
     outcomes:
       pass: review-solution
-      needs-input: write-solution
+      no-rival: evaluate-solution
       failed: stop
   review-solution:
     type: skill
@@ -1971,18 +2021,55 @@ steps:
     lane: solution
     profile: solution-design
     dispatch: manual
-    consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: solution, mandatory: true}, {artifact: solution-rival, mandatory: true}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: solution-candidate, mandatory: false}, {artifact: solution, mandatory: false}]   # upstream inputs (references/sources.md)
     produces: [solution-review, solution-decisions]
     forge:
       commit_workspace: optional
     # max-questions: the most questions one round of the loop asks (escalations not counted); at it, the
-    # judge asks the escalation question (references/escalation.md § Circuit breaker)
+    # judge asks the escalation question (references/escalation.md § Circuit breaker). max-rounds counts per
+    # stage (the review's `stage`): each loop has its own cap.
     loop: { max-rounds: 5, max-questions: 10, on-exhausted: escalate, kind: solution-escalation }
     outcomes:
-      pass: solution-pr-action
-      findings: write-solution
       impact: map-impact
       failed: stop   # also the PRD rejected (an escalation's upstream: the cause is in the signed PRD)
+    # where pass and findings lead at each stage the judge runs in: on, or back to that stage's author. On the
+    # promoted solution pass is minor (fold the answers); findings is major (it goes back as candidate 1)
+    stages:
+      candidate-1: { pass: write-solution-red, findings: write-solution }
+      candidate-2: { pass: evaluate-solution, findings: write-solution-red }
+      promoted: { pass: write-solution, findings: write-solution }
+  # the comparison: every candidate the judge passed (none stale), the X rows, the recommendation, and the
+  # tech lead's answer to the promote question (promote_decision)
+  evaluate-solution:
+    type: skill
+    validator: papers.evaluate_solution   # check: bin/prayog check evaluate-solution <id>
+    handoff_from: solution-evaluation
+    lane: solution
+    profile: solution-design
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    consumes: [{artifact: solution-candidate, mandatory: true}, {artifact: solution-review, mandatory: true}]   # upstream inputs (references/sources.md)
+    produces: [solution-evaluation]
+    outcomes:
+      pass: write-solution
+      needs-input: evaluate-solution
+      failed: stop
+  # after promote, the owner answers or overrides every open question and packet entry on the promoted solution
+  # and reviews it (gates.solution.review); the judge then runs on the promoted solution
+  resolve-solution:
+    type: skill
+    validator: papers.questions   # check: bin/prayog check resolve-solution <id>
+    handoff_from: solution-decisions
+    lane: solution
+    profile: solution-design
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [solution-decisions]   # the owner's answers and the review entries; the judge collects into it too
+    outcomes:
+      pass: review-solution
+      failed: stop
   solution-pr-action:
     type: external-action
     owner: engineering

@@ -8,7 +8,7 @@ from prayog import manifest as pm
 __all__ = [
     'no_entity', 'shape_na', 'check_ledger', 'names_dependency', 'policy_problems',
     'is_blocking', 'escalation_problems', 'check_escalation', 'cites_context', 'uncontextual_questions',
-    'answered_questions', 'open_blocking', 'gate_question_logs', 'judge_loop', 'unowned_questions', 'consumer_fits',
+    'answered_questions', 'open_blocking', 'gate_question_logs', 'stage_rounds', 'judge_loop', 'unowned_questions', 'consumer_fits',
 ]
 
 
@@ -177,15 +177,31 @@ def gate_question_logs(gate: str, item: str, contract: str = "") -> list[str]:
             if name.endswith("-questions") and a.get("drop-at") == gate]
 
 
+def stage_rounds(hist: list[dict], stage: str) -> list[dict]:
+    """The history rounds of a staged judge in one stage of this pass: a major judgement of the promoted paper
+    (stage promoted, outcome findings) restarts the walk, so only the rounds after the last one count."""
+    last = max((i for i, h in enumerate(hist) if h.get("stage") == "promoted" and h.get("outcome") == "findings"),
+               default=-1)
+    return [h for h in hist[last + 1:] if h.get("stage") == stage]
+
+
 def judge_loop(m: dict, node: str, want: str, log: Path, failing: list[str], upstream: str,
-               paper: Path) -> tuple[list[str], str]:
+               paper: Path, stage: str | None = None) -> tuple[list[str], str]:
     """A lane judge's capped loop (references/escalation.md), shared by the design judges: every earlier round
     kept (lost-history), every row failed last round carried (dropped-finding), at most loop.max-questions asked
     in one round of the lane's log (over-question-cap), and at the cap the owner's escalation question
-    (unescalated-exhaustion). Returns (findings, the outcome the facts require after the owner's choice):
-    accept → pass (the failing rows in the paper's callouts), extend → round again, upstream → `upstream`, stop
-    → failed."""
+    (unescalated-exhaustion). A staged judge (`stage`: the workflow stage it ran in) keeps one ledger and counts
+    its rounds per stage: each stage's loop has its own cap, and a finding is carried within its stage. Returns
+    (findings, the outcome the facts require after the owner's choice): accept → pass (the failing rows in the
+    paper's callouts), extend → round again, upstream → `upstream`, stop → failed."""
     errs, rnd, hist = check_ledger(m)
+    grnd = rnd                     # the log's questions carry the ledger's round
+    if stage is not None:
+        errs += [f"bad-manifest: history round {h.get('round')} names no stage and outcome (a staged judge's "
+                 f"ledger: {{round, stage, outcome, failed}})" for h in hist
+                 if pm.blank(h.get("stage")) or pm.blank(h.get("outcome"))]
+        rnd = 1 + len(stage_rounds(hist, stage))
+        hist = stage_rounds(hist, stage)
     if hist:
         carried = {c.get("row"): c for c in m.get("carried") or [] if isinstance(c, dict)}
         verdicts = {r.get("id"): r.get("verdict") for r in m.get("rows") or [] if isinstance(r, dict)}
@@ -210,7 +226,7 @@ def judge_loop(m: dict, node: str, want: str, log: Path, failing: list[str], ups
             errs.append(f"over-question-cap: round {r} asked {asked} questions in {log.name}; a round asks at most "
                         f"{qcap} (loop.max-questions) — at the cap stop asking and ask the escalation question, "
                         f"recommending accept with the scope cut to what is ready")
-    at_qcap = bool(qcap) and per_round.get(rnd, 0) >= qcap
+    at_qcap = bool(qcap) and per_round.get(grnd, 0) >= qcap
     answered = {b["id"]: b["fields"] for b in blocks if not pm.blank(b["fields"].get("answer"))}
     eerrs, choice = check_escalation(m, rnd=rnd, hist=hist, cap=1 if at_qcap else pm.loop_cap(node),
                                      looping=want != "pass", answered=answered, open_critical=failing, node=node)

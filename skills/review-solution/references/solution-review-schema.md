@@ -16,18 +16,18 @@
 ```json
 {
   "item": "INIT-XXX-001",
-  "round": 1,
+  "stage": "promoted",
+  "round": 3,
+  "history": [{"round": 1, "stage": "candidate-1", "outcome": "findings", "failed": ["D7"]},
+              {"round": 2, "stage": "candidate-1", "outcome": "pass", "failed": []}],
   "sources": [
     {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
-    {"artifact": "impact", "repo": "<meta-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
-    {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
-    {"artifact": "solution-rival", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001-rival.md", "commit": "<sha>", "status": "unsigned"}
+    {"artifact": "impact", "repo": "<design-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
+    {"artifact": "solution", "repo": "<design-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"}
   ],
   "callouts": [],
   "read": ["docs/prd/INIT-XXX-001.md", "../<repo>/<path>"],
   "judge": {"mode": "new-chat"},
-  "rival": {"rows": [{"id": "D1", "verdict": "PASS", "quote": "…"}], "q": "Q4", "chosen": "solution",
-            "kept": [{"what": "the rival's switch lets the consumer ship dark", "from": "rival"}]},
   "code_access": ["workspace"],
   "rows": [{"id": "D1", "verdict": "PASS", "quote": "…"}, {"id": "D2", "verdict": "PASS", "quote": "…"},
            {"id": "D3", "verdict": "PASS", "quote": "…"}, {"id": "D4", "verdict": "PASS", "quote": "…"},
@@ -39,18 +39,15 @@
              "mitigation": "SLD-02 names where identity comes from"}],
   "sensitivity": [{"from": "CTR-01", "touches": "REQ-02", "why": "a new status value reaches every importer"}],
   "recommend": {"action": "pass", "reasons": [{"id": "1", "text": "D1–D8 PASS", "rows": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"]}]},
-  "handoff": {
-    "stage": "review-solution", "outcome": "pass",
-    "forge": {"title": "solution: <id>", "body-from": "docs/solution/<id>.md",
-              "comment-from": "docs/solution/<id>-review.md",
-              "includable": ["docs/impact/", "docs/solution/"]}
-  }
+  "handoff": {"stage": "review-solution", "outcome": "pass"}
 }
 ```
 
 | Key | Rule |
 |---|---|
-| `rival` | `{rows, q, chosen, kept}`: the rival design scored on D1–D8 (`rows`, quotes read back); `q` the owner's answered `solution-choice` question; `chosen` `solution` or `rival` (the rival → `findings`); `kept` what the other design contributes (`missing-rival`, `unchosen-rival`) |
+| `stage` | the workflow stage this judgement ran in (`steps.review-solution.stages`): `candidate-<n>` (the latest candidate on disk) or `promoted` (`bad-stage`) |
+| `round`, `history` | one round history: every earlier round `{round, stage, outcome, failed}`; rounds count per stage, from the last return (`lost-history`, `dropped-finding`) |
+| `sources` | the PRD, the impact map and the paper of the stage: `solution-candidate` (`docs/solution/{id}/{n}.md`) or `solution` |
 | `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
 | `judge` | `{mode, brief, at?}`: mode `new-chat` or `sub-agent` (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
@@ -59,4 +56,4 @@
 | `risks[]` | `from` (a decision `SLD-nn` or contract `CTR-nn`), `threatens` (a `REQ-nn`), `why`, and a `mitigation` when one exists — an unmitigated risk FAILs D8 |
 | `sensitivity[]` | where a small change ripples into a requirement; informs the reviewers of the contracts and specs |
 | `recommend.action` | derived: a disagreed out → `impact`; any FAIL (an `ACCEPTED` row is not one) → `findings`; else `pass` |
-| `handoff.forge` | on `pass`: the pull request's title, body, the paths it carries and its first comment, every placeholder filled; its branches are the contract's (`prayog check` prints them) |
+| `handoff` | `{stage: review-solution, outcome}`; where the outcome leads at the stage is the contract's, never written here |

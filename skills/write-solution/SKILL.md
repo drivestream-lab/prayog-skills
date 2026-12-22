@@ -4,9 +4,11 @@ description: >-
   Say how a signed PRD's contracts span the impacted repos: for each contract
   the PRD defines (by its CTR id), the interface it changes, provider and
   consumers, version, compatibility and rollout; the order across repos; and
-  the decisions behind them, each with its options. Writes
-  docs/solution/{id}.md in the meta repo. One skill for a person and an
-  agent.
+  the decisions behind them, each with its options. Writes candidate 1 at
+  docs/solution/{id}/1.md in the solution-design repo and revises it; promotes
+  the candidate the owner chose to docs/solution/{id}.md, folds the owner's
+  answers into it, or returns it as candidate 1 after a major judgement. One
+  skill for a person and an agent.
 disable-model-invocation: true
 ---
 
@@ -21,6 +23,12 @@ CTR changes, between which repos, at what version, how compatibly, how it rolls
 out, and in what order. Stay at the level of repos and contracts — no tables,
 classes or payload fields (they belong in the contracts and the repos' specs).
 
+This skill writes candidate 1 (`docs/solution/{id}/1.md`) and the promoted
+solution (`docs/solution/{id}.md`); candidate 2 is `/write-solution-red`'s and
+is never touched here. Answers fold into candidate 1; never open another
+candidate to hold them. A candidate is **self-contained**: never cite the other
+one; copy the text.
+
 ## Start of run
 
 Follow `prayog-skills/references/next-step.md` § Start.
@@ -30,8 +38,9 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | Upstream (contract `steps.write-solution.consumes`) | Mandatory | Read from |
 |---|---|---|
 | the PRD (`docs/prd/{id}.md`): its requirements and its `## contracts` rows | yes | the meta repo's integration branch |
-| the impact map (`docs/impact/{id}.md`): the in repos and answered maybes | yes | the meta repo (its lane branch while unsigned) |
-| the decision packet (`docs/solution/{id}-decisions.md`), when the owner has resolved one: fold each changed answer (`prayog-skills/references/decision-packet.md` § The author) | when present | the meta repo |
+| the impact map (`docs/impact/{id}.md`): the in repos and answered maybes | yes | this repo (its lane branch while unsigned) |
+| the candidates, the evaluation (`docs/solution/{id}/evaluation.md`) and its `promote_decision` | promote | this repo |
+| the decision packet (`docs/solution/{id}-decisions.md`), once the owner resolved it: fold each changed answer (`prayog-skills/references/decision-packet.md` § The author) | fold | this repo |
 | the service catalog (`providesApis`, `consumesApis`) | context | the meta repo |
 | the code of the impacted repos, where a decision rests on it | context | `prayog-skills/references/code-access.md` |
 
@@ -41,6 +50,12 @@ Declare every file read in `read` (`prayog-skills/references/code-access.md` §
 Read scope; `borrowed-answer`).
 
 ## Sequence
+
+Pick the mode, then follow its steps in order. The mode is the workflow stage this run is at (contract
+`steps.write-solution.stages`: `candidate-1` drafts or revises, `promote`, `fold`), or the return after a major
+judgement of the promoted solution (§ Return).
+
+### Draft — candidate 1
 
 1. **Read** `prayog-skills/references/question-message.md` — every question this run asks
    follows it.
@@ -83,40 +98,96 @@ Read scope; `borrowed-answer`).
    start at once, against the signed contract.
 8. **Environment and spikes.** What no repo owns yet (a queue, a secret), and
    anything to learn first, each spike with its kill criterion.
-9. **The rival.** Before handing over, another design must stand beside
-   this one: launch `/write-solution {id} --rival` in another context, as
-   `prayog-skills/references/judge-context.md` defines (§ Rival below). Hand
-   over only once `docs/solution/{id}-rival.md` exists (`missing-rival`).
-10. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
-11. **On each answer**, record it: pipe the question's body with a meta block (the answer,
+9. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+10. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
    `python3 prayog-skills/bin/prayog ask record docs/solution/{id}-questions.md` — it checks the body and runs
    `prayog lint questions` — and fix every finding.
    If the person pauses, record each open question with `prayog ask record docs/solution/{id}-questions.md --open` (empty `answer`)
    and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
-12. **Write** `docs/solution/{id}.md` to `references/solution-schema.md`, then run
+11. **Write** `docs/solution/{id}/1.md` to `references/solution-schema.md` (`candidate: 1`), then run
    `prayog check write-solution {id}` (the id may be left out). Fix what it
-   reports; never argue with it.
+   reports; never argue with it. The impact map is the superset both
+   candidates share: every repo it has in is in candidate 1's order
+   (`unordered-repo`).
 
-## Rival (`--rival`)
+### Revise — candidate 1, after its judge sends it back
 
-Write **another design** that meets the same PRD — fewer repos or contracts,
-an event for a call, another split — from the PRD and the impact map only:
-never read the solution (`borrowed-answer`). It follows
-`references/solution-schema.md` at `docs/solution/{id}-rival.md`, adds
-`author` (the fresh-context record) and `differs` (how it differs), and asks
-no owner question: only the chosen design does
-(`same-as-solution`, `leaked-brief`). Check it with
-`python3 prayog-skills/bin/prayog lint solution docs/solution/{id}-rival.md`.
+Fold the judge's findings and every answered question that applies to candidate 1 (`applies-to`) into
+`docs/solution/{id}/1.md`, in place: the prose and the manifest together, never the manifest alone. Name each
+answer folded in `folded` (`Q<n>`), unless a contract or decision already names it (`q`, `asked`); an answer
+left out is refused when the candidates are compared (`stale-candidate`). Validate as Draft 11.
+
+### Promote — the candidate the owner chose
+
+Nothing is asked here: the owner answered the promote question in the comparison (`promote_decision` in
+`docs/solution/{id}/evaluation.md`).
+
+1. **Read** the evaluation. Refuse `promote-unasked` when the evaluation of this pass records no
+   `promote_decision`: the comparison and the owner's answer come first.
+2. Copy candidate `promote_decision.chosen_n` to `docs/solution/{id}.md`, with every answered question that
+   applies to it folded. Drop `candidate`; keep every id.
+3. **Write the promote block** from the recorded decision, unchanged: `q`, `chosen_n` and `why` (the owner's
+   words) from `promote_decision` (`promote-mismatch`). The promoted solution orders every impacted repo
+   (`unordered-repo`): a candidate that touches fewer repos than the map is promoted with the map amended
+   (an amendment of the map) before the gate.
+4. Write the manifest `handoff` with **`outcome: promoted`** and no forge baton (`bad-forge`). The candidates
+   and the evaluation stay (`drop-at: solution`).
+5. **Validate** with `python3 prayog-skills/bin/prayog check write-solution {id}` and end the run.
+
+### Fold — the owner's answers into the promoted solution
+
+After the judge passed the promoted solution (minor), fold into `docs/solution/{id}.md`, in place, every
+answer the owner gave or changed in the decision packet and its review (each answered option's edit), as
+`prayog-skills/references/decision-packet.md` § The author defines: the prose and the manifest together, each
+packet id in `folded` (`owner-unfolded`, `review-unfolded`). Then the manifest `handoff` is **`outcome:
+folded`** with the forge baton (§ Forge baton). A fold after a major judgement is refused (`fold-after-major`).
+Validate as Promote 5.
+
+### Return — after a major judgement of the promoted solution
+
+When the judge found the promoted solution wrong (stage `promoted`, outcome `findings`), it goes back as
+candidate 1:
+
+1. Move `docs/solution/{id}.md` to `docs/solution/{id}/1.md`, replacing the earlier candidate 1:
+   `candidate: 1`, no `promote` or `review` block, `returned` one more than before (1 on the first return),
+   and `handoff` `{stage: write-solution, outcome: pass}`. Keep every id. The promoted solution no longer
+   exists (`returned-live-left`).
+2. Revise it as § Revise, folding the judgement's findings.
+3. The earlier pass's candidate 2 and evaluation stay in the tree until the gate's pull request drops them;
+   they count for nothing in this pass — they are written again, carrying candidate 1's `returned`
+   (`superseded-candidate`, `superseded-evaluation`).
+4. Validate as Promote 5.
+
+
 
 ## Outcome
 
-| Facts | `handoff.outcome` |
-|---|---|
-| a question is unanswered | `needs-input` |
-| otherwise | `pass` |
+| Mode | Facts | `handoff.outcome` |
+|---|---|---|
+| draft, revise, return | a question is unanswered | `needs-input` |
+| draft, revise, return | otherwise | `pass` |
+| promote | the promoted solution is written | `promoted` |
+| fold | the owner's answers are folded | `folded`, with the forge baton |
 
 End the run as `prayog-skills/references/next-step.md` § End defines.
+
+### Forge baton (fold)
+
+Do not commit, push, or open a pull request. The folded solution's manifest `handoff` carries the baton in
+`handoff.forge` — never in chat — every placeholder filled; the workflow pin owns the action, draft and labels,
+so leave them out (`bad-forge`). The promoted solution carries none:
+
+```json
+"handoff": {
+  "stage": "write-solution", "outcome": "folded",
+  "forge": {"title": "solution: <id>", "body-from": "docs/solution/<id>.md",
+            "comment-from": "docs/solution/<id>-review.md",
+            "includable": ["docs/impact/", "docs/solution/"]}
+}
+```
+
+Its branches are the contract's (`prayog check` prints them); the review is the pull request's first comment.
 
 ## Checks
 
@@ -128,14 +199,16 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 | interface | an `api` the catalog does not list for its provider (`unknown-api`); a version that is not the next after the latest (`stale-version`) |
 | owner decisions | a rollout, or a breaking change, without its owner's answered question (`unasked-owner-decision`) |
 | decisions | a decision without drivers, two options, a chosen option or consequences |
-| repos | a provider or consumer not in the impact; an impacted repo not in the order |
+| repos | a provider, consumer or data owner not in the impact; an impacted repo not in candidate 1's or the promoted solution's order (`unordered-repo`) |
 | size | internal design in the solution (`oversized-solution`) |
-| rival | handing over with no rival beside it (`missing-rival`); a rival that is the same design, was written in the author's context, or read the solution (`same-as-solution`, `leaked-brief`, `borrowed-answer`) |
+| promote | a promote that is not the evaluation's `promote_decision` (`promote-mismatch`, `promote-unasked`) |
+| fold | a changed owner's answer or an answered review entry not in `folded` (`owner-unfolded`, `review-unfolded`); a fold after a major judgement (`fold-after-major`) |
+| return | a returned candidate 1 while the promoted solution still exists (`returned-live-left`) |
 | sections | a schema section missing |
 
 ## Stamp
 
-Write these fields in the frontmatter of both files. `contract-version` is 3.
+Write these fields in the frontmatter of every file this skill writes. `contract-version` is 3.
 
 | Field | Value |
 |---|---|
@@ -143,7 +216,7 @@ Write these fields in the frontmatter of both files. `contract-version` is 3.
 | skill | write-solution |
 | skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
-| repo | `owner/name` of the meta repo |
+| repo | `owner/name` of the solution-design repo |
 | role | the lane's role from the contract (`lanes.solution.personas`) |
 | lane | solution (from `delivery-contract.yaml` lanes) |
 | act | author |
@@ -155,8 +228,10 @@ Write these fields in the frontmatter of both files. `contract-version` is 3.
 
 ## NON-NEGOTIABLE
 
-1. Write only `docs/solution/` (the rival: only `docs/solution/{id}-rival.md`).
+1. Write only candidate 1, the promoted solution and the question log in `docs/solution/`; never candidate 2
+   or the evaluation.
 2. Every contract traces to a PRD CTR, or carries the question that will make it one.
 3. Every provider and consumer is in the impact map; every impacted repo is in the order.
 4. A breaking change is a new version, with the decision that says why.
 5. No internal design.
+6. Promote only on the owner's recorded answer; fold only after a minor judgement.

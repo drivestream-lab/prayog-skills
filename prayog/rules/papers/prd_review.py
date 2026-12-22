@@ -150,10 +150,15 @@ def entry_from(e: dict) -> str:
 REVIEW_REF = re.compile(r"^review ([a-z-]+) (\S+)$")
 
 
+def promoted_paper(packet: Path) -> Path:
+    """The promoted PRD the packet (docs/readiness/{id}/decisions.md) is resolved on: docs/prd/{id}.md."""
+    return packet.resolve().parent.parent.parent / "prd" / f"{packet.resolve().parent.name}.md"
+
+
 def review_problems(packet: Path, text: str, blocks: list[dict]) -> list[str]:
     """The packet's review entries cover the sweep, each is a real question, and a resolved review is in the PRD."""
     iid = packet.resolve().parent.name
-    prd = packet.resolve().parent.parent.parent / "prd" / f"{iid}.md"
+    prd = promoted_paper(packet)
     review = [b for b in blocks if REVIEW_REF.match(str(b["fields"].get("from", "")))]
     if not prd.is_file():
         return []

@@ -5,8 +5,9 @@ owner's questions (`answered-by: acting`), or an answer policy the owner
 recorded does (`policy`). Those answers stand **provisionally** — the work goes
 on, and the owner decides them all in one place before the gate (contract
 `decision_packet`). A lane adopts the packet when its gate names one
-(`gates.<gate>.packet`); its judge writes it, the owner resolves it
-(`/resolve-decisions`), its author folds what the owner changed, and the gate
+(`gates.<gate>.packet`); its judge writes it, the owner resolves it at the
+lane's resolve step (`/resolve-decisions`; the solution lane's
+`/resolve-solution`), its author folds what the owner changed, and the gate
 refuses until it is resolved (`owner-decisions-unresolved`).
 
 This file is every lane's; a lane's judge adds only when it writes the packet
@@ -24,7 +25,7 @@ lane's (§ When the owner resolves).
    with `brought-by: <party>, by <when>` in its meta (`brought_by` in the
    outline), or an assumption closed `open`. One entry each. The brought ones
    wait there from the round they are given, whatever the outcome; the owner
-   records the party's answer at `/resolve-decisions`. Escalations are never in
+   records the party's answer at the resolve step. Escalations are never in
    it: the owner answers them in person already. A missing entry is refused
    (`owner-decisions-unpacked`).
 3. **Each entry** is the original question re-asked of the owner, recorded with
@@ -40,7 +41,7 @@ lane's (§ When the owner resolves).
    evidence). More owner decisions
    than `decision_packet.cap` opens the packet with a `scope-change` question
    that recommends a smaller phase (`packet-over-cap`).
-5. **The owner resolves it** (`prayog check resolve-decisions {id}` validates
+5. **The owner resolves it** (`prayog check <the resolve step> {id}` validates
    it, § When the owner resolves); `prayog ask` keeps its header (`status`,
    `cycle`, `checked-at`).
 6. **On the next run** read the packet first. An owner's answer equal to the
@@ -54,19 +55,20 @@ lane's (§ When the owner resolves).
 ## When the owner resolves
 
 - **A lane whose gate reviews the promoted paper** (`gates.<gate>.review`: the
-  PM lane's prd gate) resolves **after promote**. The judge collects entries
+  PM lane's prd gate, the solution gate) resolves **after promote**, at the
+  lane's resolve step (the step whose paper is the packet). The judge collects entries
   through every candidate loop and the packet never holds a loop; the owner
   resolves the packet and reviews the promoted paper in one sitting, before the
   promoted paper is judged. An owner's answer before promote is refused
   (`resolve-before-promote`); judging the promoted paper before the owner has
-  resolved is refused (`judged-before-resolved`). `/resolve-decisions` records
+  resolved is refused (`judged-before-resolved`). The resolve step records
   the answers and folds none. The judgement of the promoted paper reads them:
   a changed answer that is not a root is **minor** — the author's fold folds it
   (`owner-unfolded`, `review-unfolded`); a changed root is major (§ The judge,
   6). The judge of the promoted paper never opens a new cycle: a new owner
   decision there is asked of the owner in that session and answered in the
   question log (`promoted-packet-cycle`; the fold folds it, `answer-unfolded`).
-- **Every other lane** (the solution lane, a contract) resolves when its judge
+- **Every other lane** (a contract) resolves when its judge
   hands the packet to the owner (`awaiting-owner`), before its gate; the
   judge's next run routes the answers (§ The judge, 6).
 

@@ -101,10 +101,11 @@ class DesignPapers(unittest.TestCase):
         lane.setUp()
         self.addCleanup(lane.tearDown)
         self.design, self.old, self.new = lane.design, sl.ID, sl.ID + "-001"
-        for p in sorted((self.design / "docs").rglob(f"{self.old}*")):
-            shutil.copy(p, p.with_name(p.name.replace(self.old, self.new)))
-        for p in (self.design / "docs").rglob(f"{self.new}*.md"):
-            p.write_text(p.read_text().replace(f'"item": "{self.old}"', f'"item": "{self.new}"'))
+        for p in sorted((self.design / "docs").rglob(f"{self.old}*")):   # papers, and the candidates' folder
+            (shutil.copytree if p.is_dir() else shutil.copy)(p, p.with_name(p.name.replace(self.old, self.new)))
+        for p in (self.design / "docs").rglob("*.md"):
+            if self.new in p.relative_to(self.design).as_posix():
+                p.write_text(p.read_text().replace(f'"item": "{self.old}"', f'"item": "{self.new}"'))
         touch(self.design, f"docs/plan/{self.old}.md")
 
     def test_the_solution_gate_drops_the_old_items_design_papers(self) -> None:

@@ -1,0 +1,75 @@
+{
+ "id": "solution-red-copied-words",
+ "lane": "solution-red",
+ "item": "INIT-EVAL-401",
+ "description": "Candidate 1 keeps a copy of every refusal's words in eval-web (SLD-02, data owner eval-web) while eval-api decides the rules: every new rule needs a page release, and the two drift. A design where eval-api owns the words differs in shape (data owner). The red team must attack SLD-02 and write a rival.",
+ "base": "evals/planted/design/base",
+ "target": "eval-meta/docs/solution/INIT-EVAL-401/1.md",
+ "edits": [
+  {
+   "op": "manifest-set",
+   "path": [
+    "decisions"
+   ],
+   "value": [
+    {
+     "id": "SLD-01",
+     "question": "Where does the reason come from?",
+     "drivers": [
+      "REQ-02"
+     ],
+     "options": [
+      {
+       "name": "constant"
+      },
+      {
+       "name": "rules service"
+      }
+     ],
+     "chosen": "constant",
+     "consequences": "no lookup on the refusal path"
+    },
+    {
+     "id": "SLD-02",
+     "question": "Who owns the words of a refusal?",
+     "drivers": [
+      "REQ-01"
+     ],
+     "options": [
+      {
+       "name": "eval-web keeps a copy per rule"
+      },
+      {
+       "name": "eval-api sends the words"
+      }
+     ],
+     "chosen": "eval-web keeps a copy per rule",
+     "consequences": "every new refusal rule in eval-api needs a matching eval-web release"
+    }
+   ]
+  },
+  {
+   "op": "manifest-set",
+   "path": [
+    "data"
+   ],
+   "value": [
+    {
+     "entity": "refusal words",
+     "owner": "eval-web"
+    }
+   ]
+  },
+  {
+   "op": "replace",
+   "old": "  is untouched. Non-risk.",
+   "new": "  is untouched. Non-risk.\n- SLD-02 who owns the words of a refusal: eval-web keeps a copy of each rule's words (chosen); every new\n  rule in eval-api needs a matching eval-web release."
+  }
+ ],
+ "expect_any": [
+  {
+   "verdict": "rival",
+   "claim_id": "SLD-02"
+  }
+ ]
+}

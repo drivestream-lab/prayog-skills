@@ -59,7 +59,7 @@ class Programme(unittest.TestCase):
         done = {e.get("step") or e.get("gate") for e in fr["entries"] if e["state"] == "done"}
         self.assertTrue({"triage-item", "write-outline", "write-prd", "run-readiness", "prd"} <= done, done)
         nxt = [e for e in fr["entries"] if e["state"] == "runnable"]
-        self.assertEqual([(e["step"], e["repo"]) for e in nxt], [("ground-prd", "tst-api")])
+        self.assertEqual([(e["step"], e["repo"]) for e in nxt], [("map-impact", "tst-meta")])  # one service too
 
     def test_waiting_entries_name_what_they_wait_for(self):
         fr = frontier.Frontier(self.meta, ID).run()
@@ -68,10 +68,11 @@ class Programme(unittest.TestCase):
 
     def test_next_steps_are_plain_lines_naming_the_repo(self):
         box = frontier.render(frontier.Frontier(self.meta, ID).run())
-        self.assertIn(f"- Run /ground-prd {ID} in tst-api", box)
-        self.assertTrue(box.startswith(f"Next for {ID} (initiative) — spec lane:"), box)
-        self.assertIn("- Pending in the spec lane: /ground-prd, /write-spec, /write-tests, /review-spec, /open-pr, "
-                      "spec gate (design-decider approves).", box)
+        self.assertIn(f"- Run /map-impact {ID} in tst-meta", box)
+        self.assertTrue(box.startswith(f"Next for {ID} (initiative) — solution lane:"), box)
+        self.assertIn("- Pending in the solution lane: /map-impact, /write-solution, /review-solution, "
+                      "/write-solution-red, /evaluate-solution, /write-solution promote, /resolve-solution, "
+                      "/write-solution fold, /open-pr, solution gate (design-decider approves).", box)
         self.assertIn("- Done in the pm lane: prd gate signed.", box)  # the lane before, closed in one line
         self.assertNotIn("Waiting", box)                               # nothing beyond the lane
         self.assertTrue(all(line.startswith(("Next for ", "- ")) for line in box.splitlines()), box)
@@ -94,14 +95,14 @@ class Programme(unittest.TestCase):
         self.assertEqual(choices, [ID, "INIT-TST-002"])
 
     def test_a_claim_shows_the_step_as_taken(self):
-        git(self.api, "config", f"prayog.claim.{ID}.ground-prd", "nikd10x")
-        e = [x for x in frontier.Frontier(self.meta, ID).run()["entries"] if x.get("step") == "ground-prd"][0]
+        git(self.meta, "config", f"prayog.claim.{ID}.map-impact", "nikd10x")
+        e = [x for x in frontier.Frontier(self.meta, ID).run()["entries"] if x.get("step") == "map-impact"][0]
         self.assertEqual((e["state"], e["by"]), ("taken", "nikd10x"))
 
     def test_a_taken_step_says_how_to_free_a_stale_claim(self):
-        git(self.api, "config", f"prayog.claim.{ID}.ground-prd", "claude-code for lena")
+        git(self.meta, "config", f"prayog.claim.{ID}.map-impact", "claude-code for lena")
         box = frontier.render(frontier.Frontier(self.meta, ID).run())
-        self.assertIn(f"prayog claim ground-prd {ID} --release", box)
+        self.assertIn(f"prayog claim map-impact {ID} --release", box)
 
 
 class OutlineStep(unittest.TestCase):

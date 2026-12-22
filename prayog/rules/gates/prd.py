@@ -67,7 +67,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                 refuse.append(f"unanswered-blocking-question: {q['id']}")
 
     refuse += pm.owner_unresolved(item, repo, gate)
-    refuse += review_unresolved(live, item, gate)
+    refuse += pm.review_unresolved(live, item, gate)
 
     sup = pm.scalar((lm or {}).get("supersedes"))
     if sup and not superseded_path_ok(docs, sup):
@@ -84,26 +84,6 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                               f"its PM re-triages it as its next revision, touching {item} instead "
                               f"(references/ids.md § Revisions), before this gate drops {sup}")
     return refuse
-
-
-def review_unresolved(live: Path, item: str, gate: str) -> list[str]:
-    """The owner reviewed the promoted paper (gap closure): its manifest records a resolved review, and every gap
-    the sweep finds now was asked in it. The record lives in the paper, so it holds after the packet drops."""
-    script = (pm.gates().get(gate) or {}).get("review")
-    if not script:
-        return []
-    sweep = pm.rule(script)
-    rv = (pm.manifest(live.read_text(encoding="utf-8"))[0] or {}).get("review")
-    rv = rv if isinstance(rv, dict) else {}
-    found = sweep.sweep(live)["entries"]
-    if rv.get("status") != "resolved":
-        what = "; ".join(f"{e['check']} {e['ref']}" for e in found) or "nothing found — confirm it in one line"
-        return [f"review-unresolved: the owner has not reviewed the promoted PRD ({len(found)} "
-                f"entr{'y' if len(found) == 1 else 'ies'}: {what}) — /resolve-decisions {item}, a human skill: the "
-                f"owner, in person"]
-    asked = {str(x.get("from")) for x in rv.get("entries") or [] if isinstance(x, dict)}
-    return [f"review-unresolved: {sweep.entry_from(e)} — {e['what']} — is not in the owner's review; run "
-            f"/resolve-decisions {item} again" for e in found if sweep.entry_from(e) not in asked]
 
 
 def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:

@@ -29,6 +29,41 @@ class TextTest(unittest.TestCase):
         self.assertIn("profiles/solution-design.yaml missing plan-build, a skill that runs on the solution-design "
                       "repo", errors)
 
+    def test_the_solution_lane_skills_carry_their_stages_and_nothing_of_the_pm_lane(self) -> None:
+        """The solution lane by stage: each skill carries its rules; the judge never scores a rival or asks the
+        promote question; no solution skill names the rival flag or a PM-lane step, paper or id."""
+        import tempfile
+        from unittest import mock
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        texts = {n: (ROOT / "skills" / n / "SKILL.md").read_text(encoding="utf-8") for n in prove_skills.SOLUTION_SKILLS}
+        errors: list[str] = []
+        prove_skills.prove_solution_lane(texts, errors)
+        self.assertEqual(errors, [])
+        for name, old, new, code in (
+                ("write-solution-red", "unanchored-attack", "unanchored", "'unanchored-attack'"),
+                ("evaluate-solution", "X4 reversibility", "X4 reversal", "'X4 reversibility'"),
+                ("review-solution", "judged-before-resolved", "judged", "'judged-before-resolved'"),
+                ("review-solution", "## Rows", "Score the rival on the rows.\n\n## Rows", "'rival'"),
+                ("review-solution", "## Rows", "Ask solution-choice.\n\n## Rows", "'solution-choice'")):
+            with self.subTest(name=name, code=code):
+                errors = []
+                prove_skills.prove_solution_lane({**texts, name: texts[name].replace(old, new)}, errors)
+                self.assertTrue(any(code in e for e in errors), errors)
+        with tempfile.TemporaryDirectory() as d:
+            for n in prove_skills.SOLUTION_SKILLS:
+                (Path(d) / "skills" / n).mkdir(parents=True)
+            for rel, text in (("write-solution/SKILL.md", "launch /write-solution {id} --rival"),
+                              ("evaluate-solution/SKILL.md", "as docs/readiness/{id}/evaluation.md"),
+                              ("review-solution/references/x.md", "the PM decides")):
+                (Path(d) / "skills" / rel).parent.mkdir(parents=True, exist_ok=True)
+                (Path(d) / "skills" / rel).write_text(text)
+            errors = []
+            with mock.patch.object(prove_skills, "ROOT", Path(d)):
+                prove_skills.prove_solution_lane(texts, errors)
+            for rel in ("write-solution/SKILL.md", "evaluate-solution/SKILL.md", "review-solution/references/x.md"):
+                self.assertTrue(any(f"skills/{rel}: line 1 names" in e for e in errors), (rel, errors))
+
     def test_no_skill_carries_the_removed_governance(self) -> None:
         """Signing is the decider approving the pull request: no /sign-gate, attestation, repair, gate label or
         shortcut in a skill or a reference."""

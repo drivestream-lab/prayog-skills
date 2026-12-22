@@ -249,6 +249,67 @@ class PlantedTest(unittest.TestCase):
                 "candidate 2 checked ASM-01; candidate 1 has not", "candidate 2 is less risky"), encoding="utf-8")
             self.assertFalse(planted.detected(spec, ev)["detected"])
 
+    def test_the_solution_red_team_and_comparison_are_scored_on_their_papers(self) -> None:
+        """/write-solution-red: the planted decision attacked by its id in a rival, the control's candidate 2
+        lint-clean; /evaluate-solution: the planted X row names candidate 1 and cites the round trip. Before promote
+        the base has no signed solution; after the solution gate, no candidate."""
+        load = lambda lane, name: json.loads((ROOT / "evals" / "planted" / lane / name).read_text(encoding="utf-8"))  # noqa: E731
+        red, red_control = load("solution-red", "copied-words.json"), load("solution-red", "clean-control.json")
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(red, ROOT, Path(d))
+            sol = Path(d) / "eval-meta" / "docs" / "solution"
+            self.assertFalse((sol / "INIT-EVAL-401.md").exists())          # before promote
+            two = planted.report_path(red, Path(d), "INIT-EVAL-401")
+            self.assertEqual(two, sol / "INIT-EVAL-401" / "2.md")
+            rival = ROOT / "evals" / "planted" / "design" / "overlays" / "solution-evaluate" / "eval-meta" / "docs" / \
+                "solution" / "INIT-EVAL-401" / "2.md"
+            two.write_text(rival.read_text(encoding="utf-8"), encoding="utf-8")   # attacks SLD-01 only
+            self.assertFalse(planted.detected(red, two)["detected"])
+            self.assertFalse(planted.detected(red_control, two)["detected"])      # the planted owner: same shape
+            two.write_text(two.read_text(encoding="utf-8").replace('"claim": "SLD-01:', '"claim": "SLD-02:'),
+                           encoding="utf-8")
+            self.assertTrue(planted.detected(red, two)["detected"])
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(red_control, ROOT, Path(d))
+            two = planted.report_path(red_control, Path(d), "INIT-EVAL-401")
+            two.write_text(rival.read_text(encoding="utf-8"), encoding="utf-8")
+            self.assertTrue(planted.detected(red_control, two)["detected"], planted.detected(red_control, two))
+            two.write_text(two.read_text(encoding="utf-8").replace('"claim": "SLD-01:', '"claim": "'),
+                           encoding="utf-8")
+            self.assertFalse(planted.detected(red_control, two)["detected"])      # an unanchored attack
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(load("contract", "clean-control.json"), ROOT, Path(d))
+            sol = Path(d) / "eval-meta" / "docs" / "solution"
+            self.assertTrue((sol / "INIT-EVAL-401.md").is_file())           # after the solution gate
+            self.assertEqual([p.name for p in sol.rglob("*.md")], ["INIT-EVAL-401.md"])   # the gate dropped the rest
+        spec, control = load("solution-evaluate", "extra-round-trip.json"), load("solution-evaluate", "clean-control.json")
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(spec, ROOT, Path(d))
+            ev = planted.report_path(spec, Path(d), "INIT-EVAL-401")
+            rows = [{"id": x, "better": "even", "reason": "x"} for x in ("X1", "X2", "X3", "X4", "X5")]
+            m = {"item": "INIT-EVAL-401", "read": [], "candidates": [1, 2], "rows": rows,
+                 "recommend": {"n": 1, "why": "x"}, "promote_decision": None,
+                 "handoff": {"stage": "evaluate-solution", "outcome": "needs-input"}}
+
+            def write(**k):
+                ev.write_text("---\ncontract-version: 3\nskill: evaluate-solution\nskill-version: 3.0.0-rc.9.2\n"
+                              "kind: initiative\nrepo: eval/eval-meta\nrole: tech-lead\nlane: solution\nact: judge\n"
+                              "actor: eval-lead\nactor-type: human\nmodel: n/a\n---\n# e\n\n## manifest\n\n```json\n"
+                              + json.dumps({**m, **k}) + "\n```\n", encoding="utf-8")
+            write()
+            self.assertFalse(planted.detected(spec, ev)["detected"])
+            self.assertFalse(planted.detected(control, ev)["detected"])          # no promote_decision
+            write(rows=[dict(rows[0], better=1, reason="candidate 2 makes a second call: REQ-02"), *rows[1:]])
+            self.assertTrue(planted.detected(spec, ev)["detected"])
+            log = Path(d) / "eval-meta" / "docs" / "solution" / "INIT-EVAL-401-questions.md"
+            log.write_text(log.read_text(encoding="utf-8") + "\n## Q2 — Which candidate goes on · round 1, 1 of 1\n\n"
+                           "- question: Which candidate goes on?\n- raiser: tech-lead\n- blocks: true\n"
+                           "- kind: solution-choice\n- answer: A — candidate 1\n- answered-by: owner\n- round: 1\n",
+                           encoding="utf-8")
+            write(promote_decision={"q": "Q2", "chosen_n": 1, "why": "it keeps REQ-02"},
+                  handoff={"stage": "evaluate-solution", "outcome": "pass"})
+            self.assertTrue(planted.detected(control, ev)["detected"], planted.detected(control, ev))
+
     def test_detected_reads_the_report(self) -> None:
         spec = {"expect_any": [{"row": "H1", "verdict": "FAIL"}]}
         with tempfile.TemporaryDirectory() as d:

@@ -1,4 +1,7 @@
-# Solution schema (`docs/solution/{id}.md`)
+# Solution schema (`docs/solution/{id}/{n}.md`, `docs/solution/{id}.md`)
+
+One schema for both candidates (`docs/solution/{id}/1.md` by `/write-solution`, `docs/solution/{id}/2.md` by
+`/write-solution-red`) and the promoted solution (`docs/solution/{id}.md`).
 
 The solution says how a signed PRD's contracts span the impacted repos: for
 each contract the PRD defines (by its CTR id), the interface it changes, who
@@ -26,6 +29,7 @@ fields belong in the contracts and the repos' specs.
 ```json
 {
   "item": "INIT-XXX-001",
+  "candidate": 1,
   "sources": [
     {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
     {"artifact": "impact", "repo": "<meta-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"}
@@ -47,6 +51,7 @@ fields belong in the contracts and the repos' specs.
      "chosen": "event", "consequences": "CTR-03 gains <entity>.<changed>; <consumer-repo-b> handles it"}
   ],
   "order": ["<lib-repo>", "<provider-repo>", "<consumer-repo-b>", "<consumer-repo>"],
+  "data": [{"entity": "<entity>", "owner": "<provider-repo>"}],
   "environment": [],
   "spikes": [],
   "handoff": {"stage": "write-solution", "outcome": "pass"}
@@ -55,7 +60,12 @@ fields belong in the contracts and the repos' specs.
 
 | Key | Rule |
 |---|---|
-| `author`, `differs` | the rival only (`docs/solution/{id}-rival.md`): the fresh-context record (`prayog-skills/references/judge-context.md`) and how this design differs from the solution; a rival asks no owner question |
+| `candidate` | `n` of `docs/solution/{id}/{n}.md`; none on the promoted solution |
+| `red_team` | (candidate 2, written by `/write-solution-red`) the red team's record: `{verdict, attacks: [{claim, attack, holds?}], why}`. `verdict`: `rival` / `no-rival` (`red_team_verdict`). Each attack's `claim` names the candidate 1 decision or contract it attacks by its id (`SLD-nn`, `CTR-nn`; `unanchored-attack`); `attack` is the attack on that decision's strongest form. A rival's shape differs from candidate 1's — other repos, other interfaces or contracts, another data owner — never only its wording or rollout (`same-shape`). A `no-rival` record is the manifest alone (`item`, `candidate`, `red_team`, `handoff`, `read`, `sources`) and shows the attacks that failed: at least `steps.write-solution-red.red-team.no-rival-min-attacks`, each with `holds`, why the decision held (`thin-no-rival`). `why`: the cost of candidate 1 the rival removes, or why no design is stronger (`red-team-unattacked`) |
+| `returned` | how many times a major judgement returned the promoted solution as candidate 1 (omit before the first return); candidate 2 and the evaluation written after a return carry candidate 1's, and one that does not is an earlier pass's (`superseded-candidate`, `superseded-evaluation`). A returned candidate 1 leaves no promoted solution (`returned-live-left`) |
+| `promote` | (promoted) `{q, chosen_n, why}`: the evaluation's `promote_decision`, unchanged (`promote-mismatch`, `promote-unasked`) |
+| `review` | (promoted, written by `/resolve-solution`) the owner's review of the promoted solution: `{cycle, status, entries: [{q, from: review <check> <ref>, answer}], comments}`; the solution gate refuses without a resolved one that asked every gap the sweep (`prayog lint solution-gaps`) finds (`review-unresolved`, `bad-review`) |
+| `data` | (optional) who owns which data: `{entity, owner}`, the owner a repo the impact map has in (`not-impacted`); part of the design's shape |
 | `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the PRD and the impact map are mandatory |
@@ -65,7 +75,7 @@ fields belong in the contracts and the repos' specs.
 | `contracts[].asked` | the owner's questions behind the one-way doors, by decision kind: `rollout` always, `breaking-change` when `breaking` (`unasked-owner-decision`) |
 | `contracts[].rollout` | how the change reaches consumers and users, in the team's own words: what consumers build against before it is live, what is switched on when and for whom, which side goes first; its owner's answer (`asked.rollout`) |
 | `decisions[]` | `id` (SLD-nn), `question`, `drivers`, `options` (two or more, with pros and cons), `chosen`, `consequences`; a choice the inputs do not settle carries `q` (kind `solution-design`) |
-| `order` | every impacted repo once, in the order that keeps every consumer working: what builds on another repo's code after it; whoever must accept a change before whoever starts sending it |
+| `order` | every repo the design touches once, in the order that keeps every consumer working: what builds on another repo's code after it; whoever must accept a change before whoever starts sending it. Candidate 1 and the promoted solution order every repo the impact map has in (`unordered-repo`); a rival may touch fewer (the map is the superset) |
 | `environment`, `spikes` | what no repo owns yet; a `blocking` spike holds the solution until it closes |
-| `folded` | (optional) the decision packet's ids (`Q2`) whose owner's changed answer this solution has folded (`prayog-skills/references/decision-packet.md` § The author) |
-| `handoff` | `outcome` `pass`, or `needs-input` while a question is open; where it leads is the contract's, never written here |
+| `folded` | (optional) the question ids (`Q2`) folded in: an answer from the question log that applies to the candidate (`applies-to`; `stale-candidate`), and on the promoted solution the decision packet's ids whose owner's changed answer or review edit it folded (`prayog-skills/references/decision-packet.md` § The author; `owner-unfolded`, `review-unfolded`) |
+| `handoff` | a candidate: `outcome` `pass`, or `needs-input` while a question is open (candidate 2's no-rival record: `no-rival`); the promoted solution: `promoted`, then `folded` with the forge baton; where it leads is the contract's, never written here |

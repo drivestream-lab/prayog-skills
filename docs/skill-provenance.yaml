@@ -45,7 +45,7 @@ skills:
         url: https://www.qodo.ai/blog/the-anatomy-of-a-breaking-change/
         note: classify each link (call, event, data, library, pipeline); a declared dependency is not a use
   write-solution:
-    job: "How the PRD's contracts span the repos \u2014 interface, compatibility, rollout, decisions, order"
+    job: "How the PRD's contracts span the repos \u2014 interface, compatibility, rollout, decisions, order: candidate 1, the promote, the fold and the return"
     craft:
       - id: madr
         version: '4.0'
@@ -63,8 +63,18 @@ skills:
         version: web
         url: https://launchdarkly-labs.github.io/ps-flag-book/cookbook/coordination/index.html
         note: decouple deploy from release; switch on with flags once providers are live
+  write-solution-red:
+    job: Attack candidate 1's load-bearing design decisions in their strongest form and write the rival design, or the no-rival record
+    craft:
+      - id: strategy-red-team
+        version: phuryn/pm-skills v2.3.0
+        url: https://github.com/phuryn/pm-skills/tree/v2.3.0/pm-execution/skills/strategy-red-team
+  evaluate-solution:
+    job: Compare the passed solution candidates on X1-X5 and ask the owner which to promote
+  resolve-solution:
+    job: The owner closes, in person, everything open on the promoted solution and reviews it
   review-solution:
-    job: Judge the impact map and solution on eight rows, risks against requirements
+    job: Judge one solution paper at its stage on eight rows, risks against requirements
     craft:
       - id: atam
         version: SEI

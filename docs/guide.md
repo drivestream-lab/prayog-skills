@@ -75,8 +75,14 @@ its independent check.
 | Ask PRD | product-manager | `/open-pr` | **ready** PR into the integration branch |
 | Sign PRD | intent-decider | approves the prd pull request | the outline, PRD candidates and readiness papers are dropped on it |
 | Map impact (many repos) | tech-lead | `/map-impact` | `docs/impact/{id}.md` at meta: every catalog repo in / maybe / out, with the code that shows it |
-| Solution | tech-lead | `/write-solution` | `docs/solution/{id}.md` at meta: the PRD's contracts across the repos, decisions, order |
-| Review solution | tech-lead, not the author | `/review-solution` **in a fresh chat** | `docs/solution/{id}-review.md` (D1–D8) |
+| Solution candidate 1 | tech-lead | `/write-solution` | `docs/solution/{id}/1.md`: the PRD's contracts across the repos, decisions, order; every repo the impact map has in is ordered |
+| Review solution | tech-lead, not the author | `/review-solution` **in a fresh chat** | `docs/solution/{id}-review.md` (D1–D8): one paper at its stage (`candidate-1`, `candidate-2`, `promoted`), each stage its own loop; never a comparison |
+| Red team the solution | tech-lead | `/write-solution-red` | attacks candidate 1's load-bearing decisions (`SLD`/`CTR` ids, in their strongest form) with `strategy-red-team`, and writes `docs/solution/{id}/2.md`: a rival that differs in shape (other repos, interfaces or contracts, data owners) judged at `candidate-2`, or the no-rival record that shows the attacks that failed |
+| Evaluate solution | tech-lead | `/evaluate-solution` **in a fresh chat** | compares the passed candidates on X1–X5, recommends one and asks which goes on (`solution-choice`); `docs/solution/{id}/evaluation.md` records `promote_decision` |
+| Promote solution | tech-lead | `/write-solution` | copies the chosen candidate to `docs/solution/{id}.md` (outcome `promoted`) |
+| Resolve solution | tech-lead or design-decider, in person | `/resolve-solution` | after promote, in one sitting: every open question and packet entry on the promoted solution is answered or overridden, and the owner reviews it (gap closure); folds none |
+| Review the promoted solution | tech-lead, not the author | `/review-solution` **in a fresh chat** | stage `promoted`: **minor** → the fold; **major** → back to candidate 1 (`returned`) |
+| Fold solution | tech-lead | `/write-solution` | folds the owner's answers and review edits (`folded`); outcome `folded`, with the forge baton |
 | Sign solution | design-decider | approves the solution pull request | `{kind}/{id}-solution` |
 | Contract | tech-lead of the provider | `/write-contract` | `contracts/{id}-{contract}/v{n}/` in the provider repo: typed fields, examples, and the OpenAPI or AsyncAPI spec that carries them |
 | Review contract | tech-lead, not the author | `/review-contract` **in a fresh chat** | `docs/contracts/{id}/{contract}-review.md` (I1–I5) |

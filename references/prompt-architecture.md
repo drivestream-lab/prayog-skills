@@ -68,7 +68,9 @@ A skill prompt makes behaviour concrete, so model habits have no room:
   own. In the PM lane: `/write-prd` → `/write-prd-red` → `/evaluate-prd` →
   promote → `/resolve-decisions` → readiness on the promoted PRD → fold → the
   pull request; a major judgement of the promoted PRD returns it to
-  candidate 1.
+  candidate 1. The solution lane is the same walk: `/write-solution` →
+  `/write-solution-red` → `/evaluate-solution` → promote → `/resolve-solution`
+  → `/review-solution` on the promoted solution → fold → the pull request.
 - **Turn discipline** ([question-message.md](question-message.md) § Asking)
   is visible only in the transcript; validators
   cannot check it. Evals score it from the turn trace.

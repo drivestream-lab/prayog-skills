@@ -35,12 +35,17 @@ Evaluate lane ("lane": "evaluate"): the comparison is /evaluate-prd on two passe
 before the evaluation, "target" the candidate the edits apply to; the paper read is evaluation.md. An expectation
 {"row": "E3", "better": 1} is met when that row names that candidate (and its reason cites quote_has). The control
 is met when the evaluation passes its lint with the PM's promote_decision recorded.
-Design lanes ("lane": "solution" or "contract"): the judge is /review-solution (run in the meta repo) or
-/review-contract (run in the provider repo, "contract": "CTR-nn"). "base" holds a meta repo and its service repos;
-build() makes each a git repo on its integration branch, writes each repo's seed commit where a paper cites
-`{sha:<repo>}`, applies the edits to "target" (and to each {"target", "edits"} in "also", e.g. a repo's code), commits,
-and keeps the design papers lint-clean (the impact map, the solution and its rival; or the contract). An expectation
-{"out": "<repo>", "verdict": "disagree"} is met when the solution review disagrees with that out row.
+Design lanes ("lane": "solution", "solution-red", "solution-evaluate" or "contract"): the step is /review-solution
+on candidate 1, /write-solution-red, /evaluate-solution (each run in the meta repo) or /review-contract (run in the
+provider repo, "contract": "CTR-nn"). "base" holds a meta repo and its service repos at the signed solution, with
+candidate 1 beside it; build() keeps the papers of the lane's stage (STAGE: before promote the solution is
+candidate 1 only; after the solution gate its walk-time papers are dropped), copies the lane's overlay
+(OVERLAYS: candidate 2 and its judgement for the comparison), makes each repo a git repo on its integration branch,
+writes each repo's seed commit where a paper cites `{sha:<repo>}`, applies the edits to "target" (and to each
+{"target", "edits"} in "also", e.g. a repo's code), commits, and keeps the design papers lint-clean (the impact map
+and the candidates, with their judgement; or the contract). An expectation {"out": "<repo>", "verdict": "disagree"}
+is met when the solution review disagrees with that out row; the solution-red and solution-evaluate lanes are read
+as the red and evaluate lanes are (candidate 2, the evaluation).
 A flag counts only when its quote cites the planted text (quote_has), so a
 judge that fails everything does not score as detecting the defect. A control
 spec ("control": true, no edits) is the base unchanged: it scores when the
@@ -61,9 +66,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from prayog import manifest as pm
 from prayog.rules.papers import contract as contract_lint
+from prayog.rules.papers import evaluate as evaluate_lint
+from prayog.rules.papers import evaluate_solution as evaluate_solution_lint
 from prayog.rules.papers import impact as impact_lint
 from prayog.rules.papers import prd as prd_lint
 from prayog.rules.papers import solution as solution_lint
+from prayog.rules.papers import solution_review as solution_review_lint
 from prayog.rules.papers import questions as questions_lint
 from prayog.rules.papers import spec as spec_lint
 from prayog.rules.papers import tests as tests_lint
@@ -123,7 +131,12 @@ def build_spec(spec: dict, root: Path, ws: Path) -> Path:
     return spec_md
 
 
-DESIGN = ("solution", "contract")
+DESIGN = ("solution", "solution-red", "solution-evaluate", "contract")
+# the design base's papers a lane's stage does not have yet: before promote, the signed solution; after the solution
+# gate, the papers it drops (the candidates, the evaluation, the logs and the review)
+STAGE = {"solution": "before-promote", "solution-red": "before-promote", "solution-evaluate": "before-promote",
+         "contract": "after-solution-gate"}
+OVERLAYS = {"solution-evaluate": "evals/planted/design/overlays/solution-evaluate"}
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -143,19 +156,35 @@ def _edit(path: Path, edits: list[dict]) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def stage_papers(ws: Path, item: str, lane: str) -> list[Path]:
+    """The design base's papers the lane's stage does not have (STAGE)."""
+    sol = ws / "eval-meta" / "docs" / "solution"
+    if STAGE[lane] == "before-promote":
+        return [sol / f"{item}.md"]
+    gone = [a["path"].replace("{id}", item).replace("{n}", "*") for a in pm.contract()["artifacts"].values()
+            if a.get("drop-at") == "solution" and "{id}" in a["path"]]
+    return [p for g in gone for p in (ws / "eval-meta").glob(g)]
+
+
 def design_papers(spec: dict, ws: Path, item: str) -> list[tuple[Path, object]]:
-    """The papers the design lane's judge reads, each with the lint that must keep passing it."""
-    meta = ws / "eval-meta"
-    if spec["lane"] == "solution":
-        return [(meta / "docs" / "impact" / f"{item}.md", impact_lint.lint),
-                (meta / "docs" / "solution" / f"{item}.md", solution_lint.lint),
-                (meta / "docs" / "solution" / f"{item}-rival.md", solution_lint.lint)]
-    return [(p, contract_lint.lint) for p in sorted(ws.glob(f"*/contracts/{item}-{spec['contract']}/v*/contract.md"))]
+    """The papers the design lane's step reads, each with the lint that must keep passing it."""
+    sol = ws / "eval-meta" / "docs" / "solution"
+    if spec["lane"] == "contract":
+        return [(p, contract_lint.lint)
+                for p in sorted(ws.glob(f"*/contracts/{item}-{spec['contract']}/v*/contract.md"))]
+    review = sol / f"{item}-review.md"
+    return [(ws / "eval-meta" / "docs" / "impact" / f"{item}.md", impact_lint.lint),
+            *((p, solution_lint.lint) for p in sorted((sol / item).glob("*.md")) if p.stem.isdigit()),
+            *([(review, solution_review_lint.lint)] if review.is_file() else [])]
 
 
 def build_design(spec: dict, root: Path, ws: Path) -> Path:
     """Copy the design base, seed each repo, plant the defect, keep the judge's papers lint-clean."""
     shutil.copytree(root / spec["base"], ws, dirs_exist_ok=True)
+    for p in stage_papers(ws, spec["item"], spec["lane"]):
+        p.unlink()
+    if spec["lane"] in OVERLAYS:
+        shutil.copytree(root / OVERLAYS[spec["lane"]], ws, dirs_exist_ok=True)
     repos = sorted(d for d in ws.iterdir() if d.is_dir() and not d.name.startswith("."))
     shas = {}
     for r in repos:
@@ -184,7 +213,7 @@ def build_design(spec: dict, root: Path, ws: Path) -> Path:
     return target
 
 
-AUTHORED = ("red", "evaluate")   # a step's own paper is read, not a judge's report
+AUTHORED = ("red", "evaluate", "solution-red", "solution-evaluate")   # a step's own paper, not a judge's report
 
 
 def report_path(spec: dict, ws: Path, initiative: str) -> Path:
@@ -196,6 +225,10 @@ def report_path(spec: dict, ws: Path, initiative: str) -> Path:
         return ws / Path(pm.contract()["artifacts"]["decision-packet"]["path"].format(id=initiative))
     if spec.get("lane") == "solution":
         return ws / "eval-meta" / "docs" / "solution" / f"{initiative}-review.md"
+    if spec.get("lane") == "solution-red":
+        return ws / "eval-meta" / "docs" / "solution" / initiative / "2.md"
+    if spec.get("lane") == "solution-evaluate":
+        return ws / "eval-meta" / "docs" / "solution" / initiative / "evaluation.md"
     if spec.get("lane") == "contract":
         return ws / "eval-api" / "docs" / "contracts" / initiative / f"{spec['contract']}-review.md"
     if spec.get("lane", "pm") == "spec":
@@ -291,16 +324,17 @@ def detected(spec: dict, report: Path, n: int = 1) -> dict:
 
 def detected_authored(spec: dict, paper: Path) -> dict:
     """The red team's record (candidate 2) or the evaluation, read against the spec's expectation."""
-    from prayog.rules.papers import evaluate as evaluate_lint
     m = pm.manifest(paper.read_text(encoding="utf-8"))[0] or {}
-    lint = prd_lint.lint if spec["lane"] == "red" else evaluate_lint.lint
+    red = spec["lane"] in ("red", "solution-red")
+    lint = {"red": prd_lint.lint, "evaluate": evaluate_lint.lint, "solution-red": solution_lint.lint,
+            "solution-evaluate": evaluate_solution_lint.lint}[spec["lane"]]
     if spec.get("control"):
         errs = lint(paper)
-        done = spec["lane"] == "red" or isinstance(m.get("promote_decision"), dict)
+        done = red or isinstance(m.get("promote_decision"), dict)
         return {"detected": True, "by": "control: the paper passes its lint"} if not errs and done else \
             {"detected": False, "detail": f"control: {(errs or ['no promote_decision'])[0]}"}
     needles = [q.lower() for q in spec.get("quote_has") or []]
-    if spec["lane"] == "red":
+    if red:
         rt = m.get("red_team") if isinstance(m.get("red_team"), dict) else {}
         for exp in spec["expect_any"]:
             hit = [a for a in rt.get("attacks") or [] if isinstance(a, dict)

@@ -23,9 +23,9 @@ Agents can run a lane's rounds for its owner: they answer the owner's
 questions **provisionally** (`answered-by: acting`, or under an answer
 policy), and the lane's judge collects every such answer into one **decision
 packet** (contract `decision_packet`; the gate's `packet` artifact — the PM
-lane's is `docs/readiness/{id}/decisions.md`, the solution lane's
-`docs/solution/{id}-decisions.md`, a contract's
-`docs/contracts/{id}/{contract}-decisions.md`). This skill is that packet's
+lane's is `docs/readiness/{id}/decisions.md`, a contract's
+`docs/contracts/{id}/{contract}-decisions.md`; the solution lane resolves its
+own at `/resolve-solution`). This skill is that packet's
 other half: **its user is the owner**, a person deciding in person. Every
 answer recorded here is the owner's (`answered-by: owner`); the gate refuses
 until the packet is resolved and every answer in it is the owner's.
@@ -110,7 +110,7 @@ nothing the owner could have closed now.
 
 | Input | Mandatory |
 |---|---|
-| the packet (the gate's `packet` artifact: `docs/readiness/{id}/decisions.md` in the PM lane, `docs/solution/{id}-decisions.md` in the solution lane, `docs/contracts/{id}/{contract}-decisions.md` for a contract) | yes |
+| the packet (the gate's `packet` artifact: `docs/readiness/{id}/decisions.md` in the PM lane, `docs/contracts/{id}/{contract}-decisions.md` for a contract) | yes |
 | the papers each entry's `from` names (the outline, a question log) and the files its `rests-on` cites | read as needed |
 
 ## Sequence
@@ -203,7 +203,7 @@ stamp once); this skill's answers carry `answered-by: owner`. For reference:
    shown. Never decide for the owner, never write an answer before they give it.
 3. Write the packet through `prayog ask`. Never fold: never edit what the
    lane's papers decide (a candidate, the promoted PRD, the outline, a
-   solution, a contract, a question log) — the judge routes the answers and
+   contract, a question log) — the judge routes the answers and
    the author folds them. The review record (manifest `review`) is the one
    field written in the promoted paper.
 4. An `ask: always` entry is answered on its own; only defaults are accepted

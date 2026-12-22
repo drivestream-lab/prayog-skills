@@ -32,7 +32,10 @@ V3_SKILLS = {
     # rc.9 lanes; ux's skills are provisioned (declared, shipped in rc.11)
     "map-impact",
     "write-solution",
+    "write-solution-red",
     "review-solution",
+    "evaluate-solution",
+    "resolve-solution",
     "write-contract",
     "review-contract",
     "plan-build",

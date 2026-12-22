@@ -494,9 +494,15 @@
       "skills": [
         "map-impact",
         "write-solution",
-        "review-solution"
+        "write-solution-red",
+        "review-solution",
+        "evaluate-solution",
+        "resolve-solution"
       ],
-      "judge": "review-solution"
+      "judge": "review-solution",
+      "support": [
+        "strategy-red-team"
+      ]
     },
     "contract": {
       "personas": [
@@ -1088,7 +1094,10 @@
     "setup-required-checks": "configure",
     "map-impact": "author",
     "write-solution": "author",
+    "write-solution-red": "author",
     "review-solution": "judge",
+    "evaluate-solution": "judge",
+    "resolve-solution": "decide",
     "write-contract": "author",
     "review-contract": "judge",
     "plan-build": "author",
@@ -1190,6 +1199,17 @@
         "evaluation"
       ]
     },
+    "evaluate-solution": {
+      "lane": "solution",
+      "outcomes": {
+        "pass": "write-solution",
+        "needs-input": "evaluate-solution",
+        "failed": "stop"
+      },
+      "produces": [
+        "solution-evaluation"
+      ]
+    },
     "ground-prd": {
       "lane": "spec",
       "outcomes": {
@@ -1243,6 +1263,16 @@
         "decision-packet"
       ]
     },
+    "resolve-solution": {
+      "lane": "solution",
+      "outcomes": {
+        "pass": "review-solution",
+        "failed": "stop"
+      },
+      "produces": [
+        "solution-decisions"
+      ]
+    },
     "review-change": {
       "lane": "build",
       "outcomes": {
@@ -1281,8 +1311,6 @@
     "review-solution": {
       "lane": "solution",
       "outcomes": {
-        "pass": "solution-pr-action",
-        "findings": "write-solution",
         "impact": "map-impact",
         "failed": "stop"
       },
@@ -1404,14 +1432,24 @@
     "write-solution": {
       "lane": "solution",
       "outcomes": {
-        "pass": "review-solution",
         "needs-input": "write-solution",
         "failed": "stop"
       },
       "produces": [
+        "solution-candidate",
         "solution",
-        "solution-rival",
         "solution-questions"
+      ]
+    },
+    "write-solution-red": {
+      "lane": "solution",
+      "outcomes": {
+        "pass": "review-solution",
+        "no-rival": "evaluate-solution",
+        "failed": "stop"
+      },
+      "produces": [
+        "solution-candidate"
       ]
     },
     "write-spec": {
@@ -1632,21 +1670,28 @@
       "lifecycle": "walk-time",
       "drop-at": "solution"
     },
+    "solution-candidate": {
+      "role": "solution-design",
+      "path": "docs/solution/{id}/{n}.md",
+      "lifecycle": "walk-time",
+      "drop-at": "solution",
+      "n-max": 2
+    },
     "solution": {
       "role": "solution-design",
       "path": "docs/solution/{id}.md",
       "lifecycle": "walk-time",
       "drop-at": "closure"
     },
-    "solution-review": {
+    "solution-evaluation": {
       "role": "solution-design",
-      "path": "docs/solution/{id}-review.md",
+      "path": "docs/solution/{id}/evaluation.md",
       "lifecycle": "walk-time",
       "drop-at": "solution"
     },
-    "solution-rival": {
+    "solution-review": {
       "role": "solution-design",
-      "path": "docs/solution/{id}-rival.md",
+      "path": "docs/solution/{id}-review.md",
       "lifecycle": "walk-time",
       "drop-at": "solution"
     },
@@ -2561,18 +2606,68 @@
       "lane": "solution",
       "profile": "solution-design",
       "outcomes": {
-        "pass": "review-solution",
         "needs-input": "write-solution",
         "failed": "stop"
       },
-      "handoff_from": "solution",
+      "stages": {
+        "candidate-1": {
+          "pass": "review-solution"
+        },
+        "promote": {
+          "promoted": "resolve-solution"
+        },
+        "fold": {
+          "folded": "solution-pr-action"
+        }
+      },
+      "handoff_from": {
+        "pass": "solution-candidate",
+        "needs-input": "solution-candidate",
+        "promoted": "solution",
+        "folded": "solution"
+      },
       "validator": "papers.solution",
       "produces": [
+        "solution-candidate",
         "solution",
-        "solution-rival",
         "solution-questions"
       ],
       "consumes": [
+        {
+          "artifact": "prd",
+          "mandatory": true
+        },
+        {
+          "artifact": "impact",
+          "mandatory": true
+        }
+      ],
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "write-solution-red": {
+      "type": "skill",
+      "lane": "solution",
+      "profile": "solution-design",
+      "outcomes": {
+        "pass": "review-solution",
+        "no-rival": "evaluate-solution",
+        "failed": "stop"
+      },
+      "red-team": {
+        "no-rival-min-attacks": 2
+      },
+      "handoff_from": "solution-candidate",
+      "validator": "papers.solution",
+      "produces": [
+        "solution-candidate"
+      ],
+      "consumes": [
+        {
+          "artifact": "solution-candidate",
+          "mandatory": true
+        },
         {
           "artifact": "prd",
           "mandatory": true
@@ -2591,10 +2686,22 @@
       "lane": "solution",
       "profile": "solution-design",
       "outcomes": {
-        "pass": "solution-pr-action",
-        "findings": "write-solution",
         "impact": "map-impact",
         "failed": "stop"
+      },
+      "stages": {
+        "candidate-1": {
+          "pass": "write-solution-red",
+          "findings": "write-solution"
+        },
+        "candidate-2": {
+          "pass": "evaluate-solution",
+          "findings": "write-solution-red"
+        },
+        "promoted": {
+          "pass": "write-solution",
+          "findings": "write-solution"
+        }
       },
       "loop": {
         "max-rounds": 5,
@@ -2618,16 +2725,61 @@
           "mandatory": true
         },
         {
-          "artifact": "solution",
-          "mandatory": true
+          "artifact": "solution-candidate",
+          "mandatory": false
         },
         {
-          "artifact": "solution-rival",
-          "mandatory": true
+          "artifact": "solution",
+          "mandatory": false
         }
       ],
       "forge": {
         "commit_workspace": "optional"
+      }
+    },
+    "evaluate-solution": {
+      "type": "skill",
+      "lane": "solution",
+      "profile": "solution-design",
+      "outcomes": {
+        "pass": "write-solution",
+        "needs-input": "evaluate-solution",
+        "failed": "stop"
+      },
+      "handoff_from": "solution-evaluation",
+      "validator": "papers.evaluate_solution",
+      "produces": [
+        "solution-evaluation"
+      ],
+      "consumes": [
+        {
+          "artifact": "solution-candidate",
+          "mandatory": true
+        },
+        {
+          "artifact": "solution-review",
+          "mandatory": true
+        }
+      ],
+      "forge": {
+        "commit_workspace": "required"
+      }
+    },
+    "resolve-solution": {
+      "type": "skill",
+      "lane": "solution",
+      "profile": "solution-design",
+      "outcomes": {
+        "pass": "review-solution",
+        "failed": "stop"
+      },
+      "handoff_from": "solution-decisions",
+      "validator": "papers.questions",
+      "produces": [
+        "solution-decisions"
+      ],
+      "forge": {
+        "commit_workspace": "required"
       }
     },
     "solution-pr-action": {
@@ -3120,6 +3272,7 @@
         "solution-design"
       ],
       "packet": "solution-decisions",
+      "review": "papers.solution_gaps",
       "escalation": "solution-escalation"
     },
     "contract": {
@@ -3694,6 +3847,17 @@
           "E5"
         ]
       },
+      "X": {
+        "name": "solution evaluation row",
+        "skill": "evaluate-solution",
+        "rows": [
+          "X1",
+          "X2",
+          "X3",
+          "X4",
+          "X5"
+        ]
+      },
       "G": {
         "name": "grounding check",
         "skill": "ground-prd",
@@ -4121,23 +4285,75 @@
           },
           {
             "lane": "solution",
-            "when": "programme.services_gt_1",
             "body": [
               {
                 "block": "review",
                 "skill": "map-impact",
                 "role": "tech-lead",
-                "next": "write-solution"
+                "next": "write-solution@candidate-1"
               },
               {
                 "block": "step",
                 "skill": "write-solution",
+                "stage": "candidate-1",
                 "role": "tech-lead",
-                "next": "review-solution"
+                "next": "review-solution@candidate-1"
               },
               {
                 "block": "review",
                 "skill": "review-solution",
+                "stage": "candidate-1",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution-red"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution-red",
+                "role": "tech-lead",
+                "next": "review-solution@candidate-2"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "candidate-2",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "evaluate-solution"
+              },
+              {
+                "block": "review",
+                "skill": "evaluate-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@promote"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "promote",
+                "role": "tech-lead",
+                "next": "resolve-solution"
+              },
+              {
+                "block": "review",
+                "skill": "resolve-solution",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "review-solution@promoted"
+              },
+              {
+                "block": "review",
+                "skill": "review-solution",
+                "stage": "promoted",
+                "role": "tech-lead",
+                "answers": "tech-lead",
+                "next": "write-solution@fold"
+              },
+              {
+                "block": "step",
+                "skill": "write-solution",
+                "stage": "fold",
                 "role": "tech-lead",
                 "next": "solution"
               },

@@ -9,7 +9,7 @@ from prayog import manifest as pm
 __all__ = [
     'PACKET_REF', 'PACKET_HEAD', 'REVIEW_FROM', 'packet_artifacts', 'node_packet', 'packet_header',
     'packet_cycle', 'packet_current', 'packet_status', 'chosen_option', 'packet_changed', 'lane_answers',
-    'owner_answers_owed', 'lane_packet', 'owner_unresolved', 'packet_owed', 'packet_unfolded', 'packet_problems', 'acceptance_problems', 'judge_rows', 'reason_problems',
+    'owner_answers_owed', 'lane_packet', 'packet_resolver', 'owner_unresolved', 'review_unresolved', 'unresolved_before_judged', 'packet_owed', 'packet_unfolded', 'packet_problems', 'acceptance_problems', 'judge_rows', 'reason_problems',
     'judge_close', 'carried_unsettled', 'chosen_close', 'source_files', 'JUDGE_BRIEF', 'brief_ok',
     'judge_context', 'item_closes', 'per_item',
 ]
@@ -217,13 +217,12 @@ def brief_ok(brief: str, skill: str, args: str, at: str | None = None) -> bool:
     return " ".join(str(brief or "").split()) == want
 
 
-def judge_context(m: dict, skill: str, args: str, key: str = "judge") -> list[str]:
-    """A judge (or the rival design's author, key `author`) runs in another context than the author's (#246 D13,
-    D14): `{mode: new-chat | sub-agent, brief, at?}`, and a sub-agent's brief is exactly JUDGE_BRIEF
-    (`leaked-brief`)."""
-    judge = m.get(key) if isinstance(m.get(key), dict) else {}
+def judge_context(m: dict, skill: str, args: str) -> list[str]:
+    """A judge runs in another context than the author's (#246 D13, D14): `judge {mode: new-chat | sub-agent,
+    brief, at?}`, and a sub-agent's brief is exactly JUDGE_BRIEF (`leaked-brief`)."""
+    judge = m.get("judge") if isinstance(m.get("judge"), dict) else {}
     if judge.get("mode") not in pm.vocab("judge_mode"):
-        return [f"leaked-brief: {key}.mode must be one of {pm.vocab('judge_mode')} — it runs in a new chat or "
+        return [f"leaked-brief: judge.mode must be one of {pm.vocab('judge_mode')} — it runs in a new chat or "
                 f"a sub-agent, never in the author's context"]
     if judge["mode"] == "sub-agent" and not brief_ok(judge.get("brief"), skill, args, judge.get("at")):
         return [f"leaked-brief: a sub-agent's brief is exactly "
@@ -280,14 +279,16 @@ def reason_problems(m: dict, rows: tuple[str, ...]) -> list[str]:
             if not (isinstance(r, dict) and r.get("text") and r.get("rows") and set(map(str, r["rows"])) <= set(rows))]
 
 
-def judge_close(m: dict, rows: tuple[str, ...], stage: str, want: str, by: str = "the rows") -> list[str]:
+def judge_close(m: dict, rows: tuple[str, ...], skill: str, want: str, by: str = "the rows",
+                stage: str | None = None) -> list[str]:
     """The end every row judge shares: reasons anchored to rows, recommend.action is what the rows (and the
-    judge's own extra facts: `by`) require, and the handoff carries the outcome."""
+    judge's own extra facts: `by`) require, and the handoff carries the outcome (at the workflow stage the judge
+    ran in, for a staged judge)."""
     errs = reason_problems(m, rows)
     got = (m.get("recommend") or {}).get("action")
     if got != want:
         errs.append(f"wrong-next-step: recommend.action is {got!r}; {by} require {want!r}")
-    return errs + pm.check_handoff(m, stage, (m.get("handoff") or {}).get("outcome"))
+    return errs + pm.check_handoff(m, skill, (m.get("handoff") or {}).get("outcome"), stage=stage)
 
 
 def carried_unsettled(prd_m: dict, stage: str, text: str) -> list[str]:
@@ -342,6 +343,55 @@ def packet_owed(gate: str, iid: str, repo: Path, contract: str = "") -> list[str
             if a["ref"] not in have]
 
 
+def packet_resolver(gate: str) -> str:
+    """The step the owner resolves the gate's packet in: the lane's own (its handoff_from is the packet — the pm
+    lane's /resolve-decisions, the solution lane's /resolve-solution), else /resolve-decisions."""
+    art = packet_artifacts().get(gate)
+    return next((n for n, v in pm.contract()["nodes"].items() if art and v.get("handoff_from") == art),
+                "resolve-decisions")
+
+
+def review_unresolved(live: Path, item: str, gate: str) -> list[str]:
+    """The owner reviewed the promoted paper (gap closure, gates.<gate>.review): its manifest records a resolved
+    review, and every gap the sweep finds now was asked in it. The record lives in the paper, so it holds after
+    the packet drops."""
+    script = (pm.gates().get(gate) or {}).get("review")
+    if not script or not live.is_file():
+        return []
+    sweep = pm.rule(script)
+    rv = (pm.manifest(live.read_text(encoding="utf-8"))[0] or {}).get("review")
+    rv = rv if isinstance(rv, dict) else {}
+    found = sweep.sweep(live)["entries"]
+    who = packet_resolver(gate)
+    if rv.get("status") != "resolved":
+        what = "; ".join(f"{e['check']} {e['ref']}" for e in found) or "nothing found — confirm it in one line"
+        return [f"review-unresolved: the owner has not reviewed the promoted paper {live.name} ({len(found)} "
+                f"entr{'y' if len(found) == 1 else 'ies'}: {what}) — /{who} {item}, a human skill: the owner, in "
+                f"person"]
+    asked = {str(x.get("from")) for x in rv.get("entries") or [] if isinstance(x, dict)}
+    return [f"review-unresolved: {sweep.entry_from(e)} — {e['what']} — is not in the owner's review; run "
+            f"/{who} {item} again" for e in found if sweep.entry_from(e) not in asked]
+
+
+def unresolved_before_judged(gate: str, own: str, repo: Path, live: Path, paper: str) -> list[str]:
+    """The promoted paper (`live`, the `paper` it is: "PRD", "solution") is judged after its owner resolved the
+    packet and reviewed it (the packet's resolve step, after promote): the gate refuses nothing on the owner's
+    answers or the review now, and no packet cycle opened after the one the owner resolved."""
+    errs = []
+    packet = lane_packet(gate, own, repo)
+    if packet is not None and packet.is_file():   # the owner resolved once; this judge asks the owner in session
+        text = packet.read_text(encoding="utf-8")
+        cycle = pm.packet_cycle(pm.packet_header(text))
+        rv = (pm.manifest(live.read_text(encoding="utf-8"))[0] or {}).get("review") if live.is_file() else None
+        seen = rv.get("cycle") if isinstance(rv, dict) and isinstance(rv.get("cycle"), int) else None
+        if seen is not None and cycle > seen and pm.packet_status(pm.question_blocks(text), cycle) != "resolved":
+            errs.append(f"promoted-packet-cycle: the decision packet has cycle {cycle} open after the owner "
+                        f"resolved cycle {seen} — on the promoted {paper} a new owner decision is asked of the owner "
+                        f"in this session and answered in the question log, never a new cycle")
+    return errs + [f"judged-before-resolved: {e} — the promoted {paper} is judged once the owner has resolved"
+                   for e in owner_unresolved(own, repo, gate) + review_unresolved(live, own, gate)]
+
+
 def owner_unresolved(item: str, repo: Path, gate: str, contract: str = "") -> list[str]:
     """The gate's decision packet (decision_packet) is resolved, and every owner decision someone answered for
     the owner has the owner's own answer in it. No packet and nothing answered for the owner: nothing owed."""
@@ -354,7 +404,7 @@ def owner_unresolved(item: str, repo: Path, gate: str, contract: str = "") -> li
     status = packet_header(text).get("status")
     if packet.is_file() and status != "resolved":
         out.append(f"owner-decisions-unresolved: the decision packet is {status or 'without a status'} — the owner "
-                   f"resolves it (/resolve-decisions, {packet.relative_to(repo).as_posix()})")
+                   f"resolves it (/{packet_resolver(gate)}, {packet.relative_to(repo).as_posix()})")
     mine = {b["fields"].get("from") for b in blocks
             if b["fields"].get("answered-by") == "owner" and not pm.blank(b["fields"].get("answer"))}
     owed = [a["ref"] for a in owner_answers_owed(repo, item, pm.contract()["gate_lanes"][gate], contract)

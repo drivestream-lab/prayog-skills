@@ -7,7 +7,10 @@ profile: solution-design
 skills:   # every skill this repo mounts; each skill's lane is the contract's
   - map-impact
   - write-solution
+  - write-solution-red
   - review-solution
+  - evaluate-solution
+  - resolve-solution
   - plan-build
   - review-plan
   - correct-course

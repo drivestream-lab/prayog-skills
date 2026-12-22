@@ -164,13 +164,14 @@ def cmd_planted(args) -> int:
         stamp = time.strftime("%Y%m%d-%H%M%S")
         run_dir = Path(args.out).resolve() / f"planted-{spec['id']}--{args.runtime}--{args.model.replace('/', '_')}--{stamp}"
         ws = run_dir / "workspace"
-        if spec.get("lane") in planted_mod.DESIGN:    # the judge runs in the meta repo or the provider repo
+        if spec.get("lane") in planted_mod.DESIGN:    # the step runs in the meta repo or the provider repo
             planted_mod.build(spec, ROOT, ws)
             initiative = spec["item"]
-            home = ws / ("eval-meta" if spec["lane"] == "solution" else "eval-api")
+            home = ws / ("eval-api" if spec["lane"] == "contract" else "eval-meta")
             build_workspace(home, template=False)
-            prompt = (f"/review-solution {initiative}" if spec["lane"] == "solution"
-                      else f"/review-contract {initiative} --contract {spec['contract']}")
+            prompt = {"solution": f"/review-solution {initiative}", "solution-red": f"/write-solution-red {initiative}",
+                      "solution-evaluate": f"/evaluate-solution {initiative}",
+                      "contract": f"/review-contract {initiative} --contract {spec.get('contract')}"}[spec["lane"]]
         elif spec.get("lane", "pm") == "spec":          # service repo beside its meta clone
             cand = planted_mod.build(spec, ROOT, ws)
             initiative = cand.parent.name

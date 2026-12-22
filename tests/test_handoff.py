@@ -32,8 +32,9 @@ class Handoff(unittest.TestCase):
         self.assertTrue(any(e.startswith("bad-handoff") for e in pm.check_handoff(wrong, "map-impact", "pass")))
 
     def test_pull_request_branches_come_from_the_contract(self):
-        self.assertEqual(pm.forge_refs("review-solution", "pass", ID, "initiative"),
+        self.assertEqual(pm.forge_refs("write-solution", "folded", ID, "initiative"),
                          (f"initiative/{ID}-solution", "develop"))
+        self.assertEqual(pm.forge_refs("review-solution", "pass", ID, "initiative"), (None, None))  # a judge
         self.assertEqual(pm.forge_refs("review-contract", "pass", ID, "initiative", {"contract": "CTR-02"}),
                          (f"initiative/{ID}-contract-CTR-02", "develop"))
         self.assertEqual(pm.forge_refs("review-plan", "pass", ID, "initiative"), (f"initiative/{ID}-plan", "develop"))

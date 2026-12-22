@@ -34,7 +34,7 @@
    ]
   },
   {
-   "target": "eval-meta/docs/solution/INIT-EVAL-401.md",
+   "target": "eval-meta/docs/solution/INIT-EVAL-401/1.md",
    "edits": [
     {
      "op": "replace",

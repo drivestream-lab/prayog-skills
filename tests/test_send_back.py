@@ -86,19 +86,24 @@ class SendBack(unittest.TestCase):
             self.assertEqual(pm.send_back_route("initiative", gate, "pr")[0], producer, gate)
 
     def test_a_refusal_goes_to_the_producer_then_the_review_then_the_gate(self):
-        rc, out = self.refuse()
+        rc, out = self.refuse(gate="spec")
         self.assertEqual(rc, 0, out)
-        self.assertTrue((self.repo / f"docs/send-back/{ID}/solution.md").is_file())
-        prod, rev, gate = self.frontier_view()
+        self.assertTrue((self.repo / f"docs/send-back/{ID}/spec.md").is_file())
+        prod, rev, gate = self.frontier_view("spec")
         self.assertEqual((prod["state"], gate["state"]), ("runnable", "waiting"))
         self.assertIn("refused at the gate", prod["reason"])
         self.assertIn("D3", prod["reason"])
         self.work.write_text("v2")  # the producer revised: the review runs again
-        prod, rev, gate = self.frontier_view()
+        prod, rev, gate = self.frontier_view("spec")
         self.assertEqual((prod["state"], rev["state"], gate["state"]), ("done", "runnable", "waiting"))
         self.review.write_text("r2")  # re-reviewed: back at the gate
-        prod, rev, gate = self.frontier_view()
+        prod, rev, gate = self.frontier_view("spec")
         self.assertEqual((rev["state"], gate["state"]), ("done", "runnable"))
+
+    def test_a_solution_refusal_returns_to_the_fold_as_the_prd_gate_does(self):
+        """The fold is the solution gate's last step, as the PRD's: no review sits between it and the gate."""
+        self.assertEqual(pm.send_back_route("initiative", "solution", "gate"), ("write-solution", None))
+        self.assertEqual(pm.send_back_route("initiative", "prd", "gate"), ("write-prd", None))
 
     def test_no_second_send_back_before_the_producer_revises(self):
         self.assertEqual(self.refuse()[0], 0)

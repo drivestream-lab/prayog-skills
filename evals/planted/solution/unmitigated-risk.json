@@ -4,7 +4,7 @@
  "item": "INIT-EVAL-401",
  "description": "The reason comes from a rules service (about 800 ms per refusal) against a 1-second REQ-02, called a non-risk.",
  "base": "evals/planted/design/base",
- "target": "eval-meta/docs/solution/INIT-EVAL-401.md",
+ "target": "eval-meta/docs/solution/INIT-EVAL-401/1.md",
  "edits": [
   {
    "op": "replace",

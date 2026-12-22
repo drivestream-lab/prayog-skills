@@ -94,7 +94,29 @@ None.
   "spikes": [],
   "handoff": {
     "stage": "write-solution",
-    "outcome": "pass"
+    "outcome": "folded",
+    "forge": {
+      "title": "solution: INIT-EVAL-401",
+      "body-from": "docs/solution/INIT-EVAL-401.md",
+      "comment-from": "docs/solution/INIT-EVAL-401-review.md",
+      "includable": [
+        "docs/impact/",
+        "docs/solution/"
+      ]
+    }
+  },
+  "promote": {
+    "q": "Q2",
+    "chosen_n": 1,
+    "why": "the red team found no design that keeps REQ-02 with less"
+  },
+  "review": {
+    "cycle": 1,
+    "status": "resolved",
+    "entries": [],
+    "comments": [
+      "nothing found: the owner confirmed in one line"
+    ]
   }
 }
 ```

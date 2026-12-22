@@ -68,9 +68,10 @@ A decision packet (a gate's `packet` artifact, contract decision_packet) also:
                        loop's escalation)
   resolve-before-promote
                        a gate whose review is of the promoted paper (gates.<gate>.review: the
-                       pm lane's prd gate): an owner's answer in the packet's current cycle
-                       while the promoted paper does not exist — the owner resolves after promote
-                       (checked by /resolve-decisions, never by the judge collecting the packet)
+                       pm lane's prd gate, the solution gate): an owner's answer in the packet's
+                       current cycle while the promoted paper does not exist — the owner resolves
+                       after promote (checked by the lane's resolve step, never by the judge
+                       collecting the packet)
 Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
@@ -148,7 +149,9 @@ def lint(path: Path, review: bool = True) -> list[str]:
     blocks = pm.question_blocks(text)
     lane = _lane(text, path)
     loop = pm.loop_node(lane)
-    readiness = path.resolve().parent.parent.name == "readiness"
+    arts = pm.contract()["artifacts"]   # a lane that writes candidates ({n}) asks per candidate (applies-to)
+    candidates = any(arts.get(a, {}).get("n-max") for v in pm.contract()["nodes"].values() if v.get("lane") == lane
+                     for a in v.get("produces") or [])
     errs: list[str] = numbering(text, blocks)
     fm = pm.frontmatter(text)
     art = pm.artifact_at(path)
@@ -227,7 +230,7 @@ def lint(path: Path, review: bool = True) -> list[str]:
                                 f"`closes: A=confirmed, …`")
         if "applies-to" in fields and not re.fullmatch(r"\d+(\s*,\s*\d+)*", fields["applies-to"]):
             errs.append(f"bad-field: {qid} applies-to must be candidate numbers (e.g. 1 or 1, 2)"
-                        if readiness else f"bad-field: {qid} applies-to is 1 here (one document, no candidates)")
+                        if candidates else f"bad-field: {qid} applies-to is 1 here (one document, no candidates)")
         said = " ".join([fields.get("question", ""), fields.get("scenario", ""), " ".join(opts.values()),
                          fields.get("example", ""), fields.get("recommendation", "")])
         named = pm.unnamed_ids(said)
@@ -260,10 +263,10 @@ def lint(path: Path, review: bool = True) -> list[str]:
 
 
 def resolved_before_promote(path: Path, text: str, blocks: list[dict], g: dict) -> list[str]:
-    """A gate with a review of the promoted paper (the pm lane's prd gate): the owner resolves its packet and the
-    review in one sitting after promote, so an owner's answer in the current cycle needs the promoted paper."""
-    iid = path.resolve().parent.name
-    promoted = pm.docs_root(path) / str(pm.contract()["artifacts"][g["signs"][0]]["path"]).replace("{id}", iid)
+    """A gate with a review of the promoted paper (the pm lane's prd gate, the solution gate): the owner resolves
+    its packet and the review in one sitting after promote, so an owner's answer in the current cycle needs the
+    promoted paper (the review module's promoted_paper)."""
+    promoted = pm.rule(g["review"]).promoted_paper(path)
     cur = pm.packet_current(blocks, pm.packet_cycle(pm.packet_header(text)))
     mine = [b["id"] for b in cur if b["fields"].get("answered-by") == "owner"
             and not (pm.blank(b["fields"].get("answer")) and pm.blank(b["fields"].get("send-back")))]

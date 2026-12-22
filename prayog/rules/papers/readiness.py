@@ -663,26 +663,10 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
 
 def unresolved_before_judged(path: Path, own: str) -> list[str]:
     """The promoted PRD is judged after its owner resolved the packet and reviewed it (/resolve-decisions after
-    promote): the packet's gate refuses nothing on the owner's answers or the review now."""
-    from prayog.rules.gates import prd as prd_gate
-    repo = pm.docs_root(path)
+    promote; pm.unresolved_before_judged)."""
     gate = next((g for g, a in pm.packet_artifacts().items() if a == pm.node_packet(SKILL)), None)
-    if not gate:
-        return []
-    live = repo / "docs" / "prd" / f"{own}.md"
-    errs = []
-    packet = pm.lane_packet(gate, own, repo)
-    if packet is not None and packet.is_file():   # the owner resolved once; this judge asks the PM in session
-        text = packet.read_text(encoding="utf-8")
-        cycle = pm.packet_cycle(pm.packet_header(text))
-        rv = (pm.manifest(live.read_text(encoding="utf-8"))[0] or {}).get("review")
-        seen = rv.get("cycle") if isinstance(rv, dict) and isinstance(rv.get("cycle"), int) else None
-        if seen is not None and cycle > seen and pm.packet_status(pm.question_blocks(text), cycle) != "resolved":
-            errs.append(f"promoted-packet-cycle: the decision packet has cycle {cycle} open after the owner "
-                        f"resolved cycle {seen} — on the promoted PRD a new owner decision is asked of the PM in "
-                        f"this session (answer-questions) and answered in the question log, never a new cycle")
-    return errs + [f"judged-before-resolved: {e} — the promoted PRD is judged once the owner has resolved"
-                   for e in pm.owner_unresolved(own, repo, gate) + prd_gate.review_unresolved(live, own, gate)]
+    repo = pm.docs_root(path)
+    return pm.unresolved_before_judged(gate, own, repo, repo / "docs" / "prd" / f"{own}.md", "PRD") if gate else []
 
 
 def stale(path: Path) -> str:

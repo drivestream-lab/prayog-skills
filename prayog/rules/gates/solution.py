@@ -6,9 +6,10 @@ REPO is the solution-design repo root (the meta repo and the programme's repos c
 lines, the drop: paths the shared gate CLI derives and PASS / FAIL.
 
 Refuses:
-  missing-artifact      impact, solution or review is missing
+  missing-artifact      impact, the promoted solution or review is missing (unpromoted: candidates only)
   impact-lint / solution-lint / review-lint   a validator fails the package
-  review-not-pass       the review recommends findings or a new impact
+  review-not-pass       the last judgement is not of the promoted solution (stage promoted), or recommends
+                        findings or a new impact
   unanswered-blocking-question   a blocking question is open in a log this gate drops (impact, solution)
   unasked-consumer      a repo the catalog declares as a consumer of a contract the solution changes
                         is neither in nor a maybe in the impact map (rule: changed-contract consumers)
@@ -18,6 +19,8 @@ Refuses:
   open-spike            a blocking spike is still open
   owner-decisions-unresolved   the decision packet (docs/solution/{id}-decisions.md) is not resolved, or an
                         owner decision answered for the owner has no owner's answer in it
+  review-unresolved     the owner has not reviewed the promoted solution (gates.solution.review: its manifest
+                        review), or a gap the sweep finds now is not in it
 Exit 0 on PASS, 1 on FAIL. Stdlib (+ PyYAML for the catalog when present).
 """
 from __future__ import annotations
@@ -55,12 +58,15 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     refuse = [f"impact-lint: {e}" for e in impact_lint.lint(impact)]
     refuse += [f"solution-lint: {e}" for e in solution_lint.lint(sol)]
     refuse += [f"review-lint: {e}" for e in solution_review_lint.lint(review)]
-    action = ((pm.manifest(review.read_text(encoding="utf-8"))[0] or {}).get("recommend") or {}).get("action")
-    if action != "pass":
-        refuse.append(f"review-not-pass: the review recommends {action!r}")
+    rm = pm.manifest(review.read_text(encoding="utf-8"))[0] or {}
+    action = (rm.get("recommend") or {}).get("action")
+    if rm.get("stage") != "promoted" or action != "pass":
+        refuse.append(f"review-not-pass: the last judgement is at {rm.get('stage')!r} and recommends {action!r}; "
+                      f"the gate reads the judgement of the promoted solution, passed")
     for log in pm.gate_question_logs("solution", item):
         refuse += pm.open_blocking(repo / log, repo)
     refuse += pm.owner_unresolved(item, repo, gate)
+    refuse += pm.review_unresolved(sol, item, gate)
     im = pm.manifest(impact.read_text(encoding="utf-8"))[0] or {}
     considered = {str(r.get("repo")).split("/")[-1] for r in im.get("repos") or []
                   if isinstance(r, dict) and r.get("verdict") in ("in", "maybe")}
