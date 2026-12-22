@@ -210,6 +210,27 @@ Same style for every pull request (prd, spec, task, closeout, integrate):
 | spec | `/review-spec` | `docs/spec/{id}/spec.md` |
 | wave | `/close-wave` | `docs/spec/{id}/spec.md` |
 
+## The board
+
+The board is a one-way picture of how each item is handled and planned. Only `/sync-board` writes or closes a
+ticket; no paper, gate or check reads the board; no pull request carries a closing keyword (they name their
+tickets with plain `item:`, `repo:`, `wave:` and `task:` lines).
+
+| Ticket | Lives in | One per | From | Done when |
+|---|---|---|---|---|
+| item | the intake repo (its issue, adopted) | work item | triage | the closure pull request merges (after meta and solution-design closed) |
+| repo | that repo | repo the impact map puts `in` | the solution gate | that repo's integrate pull request merges |
+| contract | the provider's repo, under its repo ticket | contract in the solution | the solution gate | its contract pull request merges |
+| wave | its repo, under its repo ticket | wave of the work-manifest | the spec gate | its closeout merges |
+| task | its repo, under its wave | task | the spec gate | its task pull request merges, verified |
+
+Fields: **Lane** — the lane of the latest step the ticket reached (pm, solution, contract, spec, plan, build,
+integrate …), so the board shows where each item is; **Contract** — `CTR@vN` on a contract ticket; **Order** —
+the wave's place in the signed plan. The plan's `after` also becomes native blocked-by dependencies; where the
+forge refuses one (across repos), Order alone carries the order. The item's gate, closeout, integrate, release and
+closure pull requests are Project items too, with their Lane and their merge state as Status. A closed ticket's
+reason is `completed` when done, `not planned` when stopped. A task branch is cut linked to its task ticket.
+
 ## Sign
 
 The decider approves the gate's pull request on its current head. A

@@ -155,6 +155,25 @@ Removed:
 - the chore path without a work-manifest: task records as waves (board plan, close-wave, the integrate gate,
   task scope), `pm.produces_on_path`, `pm.grounding_source` and `pm.grounding_snapshot`.
 
+### Added — rc.9.2: board traceability
+
+The board is a one-way picture: only `/sync-board` writes or closes a ticket, no paper, gate or check reads it,
+and no pull request carries a closing keyword. Its tree is item → repo → contract / wave → task (guide § The
+board).
+
+- Contract `board`: a `repo` ticket per impact-map repo (`{id}/{repo}`, done when that repo's integrate merges),
+  a `contract` ticket per solution contract (`{id}/contract/{CTR}`, in its provider's repo, linked to its contract
+  pull request), waves under their repo ticket ordered by the signed plan; fields `Lane`, `Contract`, `Order`;
+  `close_reasons` (done → completed, stopped → not planned).
+- `prayog board-plan` schema 3: `--programme`, `--impact`, `--solution`, `--plan`; every ticket's `fields`,
+  `blocked_by` and `close_reason`; the fork lanes (solution) count on the board.
+- `prayog board-links`: `prs` (the item's gate, closeout, integrate, release and closure pull requests as Project
+  items, with Lane and Status) and `deps` (the plan's blocked-by as native dependencies; `ORDER-ONLY` when the
+  forge refuses one, never a failure).
+- `/open-pr` writes `item:`, `repo:`, `wave:`, `task:` lines and never `Closes`/`Fixes`/`Resolves`; `/build-task`
+  cuts the task branch linked to its ticket (`gh issue develop`, from forge-reads.md).
+- Setup: the board's `Order` field is a number; every programme repo has its issues on.
+
 ### Fixed — the brief the person provides, and an ask given as text
 
 - `references/sources.md` § The brief: the brief is the intake and any file the person points at as part of it,
