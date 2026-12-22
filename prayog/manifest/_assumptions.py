@@ -7,7 +7,7 @@ from pathlib import Path
 from prayog import manifest as pm
 
 __all__ = ['register_problems', 'handed_to', 'unclosed', 'open_entries', 'lane_after', 'item_registers',
-           'item_contracts', 'spike_problems', 'open_at_gate', 'open_spikes']
+           'item_contracts', 'unregistered', 'spike_problems', 'open_at_gate', 'open_spikes']
 
 CLOSED = ("confirmed", "refuted", "overridden", "accepted-risk")
 
@@ -78,6 +78,16 @@ def unclosed(lane: str, handed: list[tuple[str, dict]], own) -> list[str]:
                        f"paper's assumptions register (confirmed / refuted with who checked it and the source, or "
                        f"overridden by its owner), or hand it on to a later lane (references/assumptions.md)")
     return out
+
+
+def unregistered(lane: str, handed: list[tuple[str, dict]], own) -> list[str]:
+    """`assumption-unregistered`: an assumption handed to this lane that its register does not hold. A lane whose
+    gate is its last clearing point (the spec lane: /resolve-spec) registers each here and closes it there; its
+    gate refuses one still open (`assumption-open-at-gate`)."""
+    mine = {a.get("id") for a in own or [] if isinstance(a, dict)}
+    return [f"assumption-unregistered: {a.get('id')} was handed to {lane} by {name} — enter it in this paper's "
+            f"assumptions register (references/assumptions.md); naming it elsewhere is not registering it"
+            for name, a in handed if a.get("id") not in mine]
 
 
 def item_registers(item: str, *, meta: Path | None = None, design: Path | None = None,

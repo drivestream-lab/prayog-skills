@@ -130,12 +130,13 @@ def review_problems(packet: Path, text: str, blocks: list[dict], paper: Path | N
     return errs
 
 
-def main(argv: list[str]) -> int:
+def run(argv: list[str], find, doc: str) -> int:
+    """A gate review's sweep CLI: one paper, its entries (or --json), exit 1 when it finds any."""
     args = [a for a in argv[1:] if not a.startswith("--")]
     if len(args) != 1:
-        print(__doc__)
+        print(doc)
         return 2
-    out = sweep(Path(args[0]))
+    out = find(Path(args[0]))
     if "--json" in argv:
         print(json.dumps(out, indent=2))
     else:
@@ -144,3 +145,7 @@ def main(argv: list[str]) -> int:
         if not out["entries"]:
             print("nothing found — the owner confirms the review in one line")
     return 1 if out["entries"] else 0
+
+
+def main(argv: list[str]) -> int:
+    return run(argv, sweep, __doc__)

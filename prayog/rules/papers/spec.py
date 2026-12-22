@@ -10,8 +10,9 @@ PRD the spec grounds on and the ADR files. Rules: skills/write-spec/references/.
 Findings:
   bad-manifest           missing / invalid manifest, key, type or vocabulary
   missing-section        a required spec section is missing
-  assumption-unclosed    an assumption handed to spec (by the PRD, impact map or solution) the work-manifest's
-                         register (`assumptions`) does not close or hand on (references/assumptions.md)
+  assumption-unregistered  an assumption handed to spec (by the PRD, impact map or solution) the work-manifest's
+                         register (`assumptions`) does not hold (references/assumptions.md); the spec gate refuses
+                         one still open
   bad-stamp-lane         the stamp does not name write-spec and its lane
   prd-not-from-meta      a docs/prd/{id}.md exists inside this service repo
   ungrounded-prd         no grounding report, or it fails ground_lint, or its
@@ -254,7 +255,7 @@ def lint(path: Path) -> list[str]:
     upstream = [("the PRD", prd_m)] + pm.item_registers(own, design=design)
     register = (pm.json_doc(path.parent / "manifest.yaml")[0] or {}).get("assumptions")
     errs += pm.register_problems(register, "spec", "the work-manifest")
-    errs += pm.unclosed("spec", pm.handed_to("spec", upstream), register)
+    errs += pm.unregistered("spec", pm.handed_to("spec", upstream), register)
     in_reqs = {r["id"] for r in gm.get("reqs") or [] if r.get("verdict") == "in"}
     contracts = {c["id"] for c in gm.get("contracts") or [] if c.get("role") in ("provider", "consumer")}
     eng_items = {i["id"] for i in gm.get("items") or [] if i.get("route") == "engineering"}

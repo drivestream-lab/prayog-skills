@@ -23,6 +23,7 @@ from prayog.rules.papers import adr as adr_lint
 from prayog.rules.papers import ground as ground_lint
 from prayog.rules.papers import spec_review as review_lint
 from prayog.rules.gates import spec as spec_gate
+from prayog.rules.papers import spec_gaps
 from prayog.rules.papers import spec as spec_lint
 from prayog.rules.papers import tests as tests_lint
 
@@ -36,6 +37,7 @@ RUN = {
     "review_lint": lambda p: review_lint.lint(p),
     "adr_lint": lambda p: adr_lint.lint(p),
     "spec_gate": lambda p: spec_gate.gate(ID, "initiative", p, "spec"),
+    "spec_gaps": lambda p: [f"{e['check']}: {e['what']}" for e in spec_gaps.sweep(p)["entries"]],
     "walk_spec": lambda p: [f["message"] for f in check.check("spec", ID, p)["findings"]],
 }
 import subprocess  # noqa: E402
@@ -127,8 +129,10 @@ class SpecLaneTest(unittest.TestCase):
     def test_next_block_follows_the_workflow(self) -> None:
         from prayog import manifest as pm
         review = pm.next_step("review-spec", "pass", ID, others=["fx-web"], notes=["S8 should-fix"])
-        self.assertEqual(review[0], f"Next: /commit-workspace → /open-pr → design-decider approves the spec pull request "
-                                    f"→ /sync-board → /build-task {ID} (software-engineer)")
+        self.assertEqual(review[0], f"Next: /resolve-spec {ID} — tech-lead, this repo")
+        self.assertEqual(pm.next_step("resolve-spec", "pass", ID)[0],
+                         f"Next: /commit-workspace → /open-pr → design-decider approves the spec pull request "
+                         f"→ /sync-board → /build-task {ID} (software-engineer)")
         self.assertEqual(review[1], f"Also: /ground-prd {ID} — in fx-web")
         self.assertEqual(review[2], "Notes: S8 should-fix")
         self.assertEqual(pm.next_step("review-spec", "failed", ID), [f"Next: nothing for {ID} in this repo"])

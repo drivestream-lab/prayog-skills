@@ -18,7 +18,6 @@ Exit 0 when the sweep finds nothing, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
@@ -67,16 +66,4 @@ def review_problems(packet: Path, text: str, blocks: list[dict]) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    args = [a for a in argv[1:] if not a.startswith("--")]
-    if len(args) != 1:
-        print(__doc__)
-        return 2
-    out = sweep(Path(args[0]))
-    if "--json" in argv:
-        print(json.dumps(out, indent=2))
-    else:
-        for e in out["entries"]:
-            print(f"ENTRY  {entry_from(e)} ({e['kind']}): {e['what']}")
-        if not out["entries"]:
-            print("nothing found — the owner confirms the review in one line")
-    return 1 if out["entries"] else 0
+    return solution_gaps.run(argv, sweep, __doc__)

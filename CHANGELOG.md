@@ -155,6 +155,19 @@ Removed:
 - the chore path without a work-manifest: task records as waves (board plan, close-wave, the integrate gate,
   task scope), `pm.produces_on_path`, `pm.grounding_source` and `pm.grounding_snapshot`.
 
+### Added — rc.9.2: zero open assumptions by build (A3: /resolve-spec)
+
+- `/resolve-spec`, the spec lane's last clearing point, after `/review-spec` and before the spec gate: the
+  owner closes every open assumption, spike, unanswered question and `[assumed]` fact still open across the
+  item, in the lane's decision packet (`spec-decisions`, `docs/spec/{id}/decisions.md`, kind
+  `spec-assumption`), and reviews the spec (`gates.spec.review: papers.spec_gaps` — `open-assumption`,
+  `open-spike`, `open-question`, `assumed-rests-on`; recorded in the spec's manifest `review`). The spec gate
+  refuses `owner-decisions-unresolved` and `review-unresolved`.
+- The work-manifest registers what is handed to spec (`assumption-unregistered`, replacing
+  `assumption-unclosed` there); the gate refuses one still open.
+- The forge baton on `/review-spec`'s review serves the spec pull request across `/resolve-spec`
+  (a resolve step whose packet keeps no manifest).
+
 ### Changed — rc.9.2: zero open assumptions by build (A3: every gate refuses what is open)
 
 - The solution, contract, spec and plan gates refuse `assumption-open-at-gate`: an entry of a register of

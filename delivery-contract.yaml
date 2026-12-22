@@ -384,7 +384,7 @@ lanes:
     support: [strategy-red-team]
   spec:
     personas: [tech-lead, quality-engineer]
-    skills: [ground-prd, write-spec, write-tests, review-spec]
+    skills: [ground-prd, write-spec, write-tests, review-spec, resolve-spec]
     judge: review-spec
   # build: one task at a time on its task branch, into the feature branch
   build:
@@ -489,6 +489,9 @@ decision_kinds:
   plan-escalation:     { lane: plan, owner: tech-lead, ask: always, escalation: true, mention: release-decider }
   wave-escalation:     { lane: integrate, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
   spec-escalation:  { lane: spec, owner: tech-lead, ask: always, escalation: true, mention: design-decider }
+  # closing what the spec lane still holds open before its gate (/resolve-spec): an assumption, a spike, a
+  # question nobody answered, an [assumed] fact — always the owner's
+  spec-assumption:  { lane: spec, owner: tech-lead, ask: always }
   ux-escalation:    { lane: ux, owner: product-manager, ask: always, escalation: true, mention: design-decider }
   user-visible:     { lane: pm, owner: product-manager, ask: on-fail }
   scope:            { lane: pm, owner: product-manager, ask: on-fail }
@@ -704,6 +707,11 @@ gates:
     upstream: prd
     script: gates.spec
     profiles: [app]
+    packet: spec-decisions   # the owner resolves it before the gate (decision_packet)
+    # the owner's review of the spec before its gate (gap closure, /resolve-spec): every assumption, spike,
+    # unanswered question and [assumed] fact still open across the item, answered in the packet and recorded in
+    # the spec's manifest `review`; the gate refuses without it
+    review: papers.spec_gaps
     escalation: spec-escalation   # a refusal past gate_rounds is this kind's question to its owner
   # The task gate: one task pull request into the feature branch. Its rule
   # is the repo's task gate level (task_gates); no decider signs it.
@@ -1101,6 +1109,12 @@ artifacts:
     path: docs/spec/{id}/review.md
     lifecycle: walk-time
     drop-at: spec
+  # the spec lane's decision packet (decision_packet): what /resolve-spec puts to the owner before the gate
+  spec-decisions:
+    role: service
+    path: docs/spec/{id}/decisions.md
+    lifecycle: walk-time
+    drop-at: spec
   adr:
     role: service
     path: "{adr_dir}/adr-{nnnn}-{slug}.md"
@@ -1323,6 +1337,7 @@ stamp:
     run-readiness: judge
     resolve-decisions: decide
     review-spec: judge
+    resolve-spec: decide
     build-task: code
     review-change: review
     close-wave: close
@@ -1803,8 +1818,24 @@ steps:
       commit_workspace: optional
     loop: { max-rounds: 5, on-exhausted: escalate, kind: spec-escalation }
     outcomes:
-      pass: spec-pr-action
+      pass: resolve-spec
       findings: write-spec
+      failed: stop
+
+  # the spec lane's last clearing point: the owner closes every assumption, spike, unanswered question and
+  # [assumed] fact still open across the item, and reviews the spec (gates.spec.review)
+  resolve-spec:
+    type: skill
+    validator: papers.questions   # check: bin/prayog check resolve-spec <id>
+    handoff_from: spec-decisions
+    lane: spec
+    profile: app
+    dispatch: manual
+    forge:
+      commit_workspace: required
+    produces: [spec-decisions]   # the owner's answers and the review entries
+    outcomes:
+      pass: spec-pr-action
       failed: stop
 
   spec-pr-action:

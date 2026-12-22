@@ -18,6 +18,10 @@ Refuses:
                                          map, solution, contracts, this repo's work-manifest) is open, or was
                                          handed to a lane up to spec and no register closes it
   open-spike                             a spike of the solution is not closed while an entry it closes is open
+  owner-decisions-unresolved             the spec's decision packet (docs/spec/{id}/decisions.md) is not resolved,
+                                         or an owner decision answered for the owner has no owner's answer in it
+  review-unresolved                      the owner has not reviewed the spec (gates.spec.review: its manifest
+                                         review), or a gap the sweep finds now is not in it
   missing-artifact                       spec, work-manifest, test cases or review is missing
   ungrounded-prd                         no approved PRD snapshot: every delivery kind grounds its spec on the
                                          signed PRD (the prd gate is on its path)
@@ -75,6 +79,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                       f"with docs/prd/{item}.md — clone it to ../{name} on its integration branch and re-run")
     for log in pm.gate_question_logs("spec", item):
         refuse += pm.open_blocking(repo / log, repo) + pm.unanswered(repo / log, repo)
+    refuse += pm.owner_unresolved(item, repo, gate) + pm.review_unresolved(spec, item, gate)
     return refuse + nothing_open("spec", item, repo, [repo])
 
 

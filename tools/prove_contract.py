@@ -151,6 +151,7 @@ EXPECTED_SKILLS = {
     "write-spec",
     "write-tests",
     "review-spec",
+    "resolve-spec",
     "build-task",
     "review-change",
     "close-wave",

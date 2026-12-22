@@ -145,6 +145,7 @@ Wave 1: TSK-W1-01 then TSK-W1-02.
       ]
     }
   ],
+  "review": {"cycle": 1, "status": "resolved", "entries": [], "comments": []},
   "handoff": {
     "stage": "write-spec",
     "outcome": "pass"

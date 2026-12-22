@@ -208,10 +208,11 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
 
 ## NON-NEGOTIABLE
 
-1. Refuse `ungrounded-prd` and `prd-not-from-meta`. **Close every assumption handed to spec**
+1. Refuse `ungrounded-prd` and `prd-not-from-meta`. **Register every assumption handed to spec**
    (`status: carried`, `confirm_by.stage: spec`, by the PRD, impact map or solution) in the work-manifest's
-   register (`assumptions`, `prayog-skills/references/assumptions.md`), or ask it (`kind: assumption`) in
-   `questions.md`; naming it is not closing it (`assumption-unclosed`).
+   register (`assumptions`, `prayog-skills/references/assumptions.md`), closed when the code or a decision here
+   settles it, else open; naming it elsewhere is not registering it (`assumption-unregistered`). Nothing open
+   crosses the spec gate (`assumption-open-at-gate`).
 2. Every in-scope REQ is traced to behaviour, a task and an acceptance test
    (`untraced-req`); every provided or consumed contract has an interface
    (`missing-interface`); every grounding engineering item is resolved by a

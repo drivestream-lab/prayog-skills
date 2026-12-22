@@ -439,7 +439,7 @@ CODE_READERS = ("map-impact", "write-solution", "review-solution", "write-contra
 
 # every judge and resolve skill turns the paper's unknowns into knowns as one reference defines (A1)
 ASSUMPTION_JUDGES = ("run-readiness", "review-solution", "review-spec", "review-contract", "review-plan",
-                     "map-impact", "ground-prd", "resolve-solution", "resolve-decisions")
+                     "map-impact", "ground-prd", "resolve-solution", "resolve-decisions", "resolve-spec")
 
 
 def prove_cites_assumptions(name: str, text: str, errors: list[str]) -> None:

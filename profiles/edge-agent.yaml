@@ -30,6 +30,7 @@ skills:   # every skill this repo mounts; each skill's lane is the contract's
   - write-tests
   - triage-item
   - review-spec
+  - resolve-spec
   - build-task
   - review-change
   - close-wave

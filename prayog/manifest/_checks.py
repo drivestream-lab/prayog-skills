@@ -219,8 +219,19 @@ def check_handoff(m: dict, skill: str, outcome: str | None = None, stage: str | 
         errs.append(f"bad-handoff: leave next out — where {skill}/{h.get('outcome')} leads ({target}) is the "
                     f"contract's, derived")
     if target:
-        errs += check_forge(h, target)
+        errs += check_forge(h, baton_target(target))
     return errs
+
+
+def baton_target(target: str) -> str:
+    """The step a handoff's forge baton serves: the target itself, or — past an owner's resolve step whose pass
+    opens a pull request (resolve-spec: its packet keeps no manifest) — that pull-request step."""
+    node = pm.contract()["nodes"].get(target) or {}
+    after = (node.get("outcomes") or {}).get("pass")
+    if node.get("handoff_from") in pm.packet_artifacts().values() and \
+            (pm.contract()["nodes"].get(after) or {}).get("type") == "external-action":
+        return after
+    return target
 
 
 PIN_OWNED = ("action", "draft", "labels")

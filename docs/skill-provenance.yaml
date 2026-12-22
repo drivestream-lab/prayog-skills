@@ -73,6 +73,8 @@ skills:
     job: Compare the passed solution candidates on X1-X5 and ask the owner which to promote
   resolve-solution:
     job: The owner closes, in person, everything open on the promoted solution and reviews it
+  resolve-spec:
+    job: The owner closes, in person, every assumption, spike and question still open before the spec gate and reviews the spec
   review-solution:
     job: Judge one solution paper at its stage on eight rows, risks against requirements
     craft:

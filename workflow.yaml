@@ -202,6 +202,10 @@ kinds:
             skill: review-spec
             role: tech-lead
             decision: tech-review
+            next: resolve-spec
+          - block: step
+            skill: resolve-spec
+            role: tech-lead
             next: spec
           - block: gate
             id: spec

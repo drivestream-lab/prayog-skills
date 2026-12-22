@@ -436,7 +436,8 @@
         "ground-prd",
         "write-spec",
         "write-tests",
-        "review-spec"
+        "review-spec",
+        "resolve-spec"
       ],
       "judge": "review-spec"
     },
@@ -688,6 +689,11 @@
       "ask": "always",
       "escalation": true,
       "mention": "design-decider"
+    },
+    "spec-assumption": {
+      "lane": "spec",
+      "owner": "tech-lead",
+      "ask": "always"
     },
     "ux-escalation": {
       "lane": "ux",
@@ -1106,6 +1112,7 @@
     "run-readiness": "judge",
     "resolve-decisions": "decide",
     "review-spec": "judge",
+    "resolve-spec": "decide",
     "build-task": "code",
     "review-change": "review",
     "close-wave": "close",
@@ -1291,6 +1298,16 @@
         "solution-decisions"
       ]
     },
+    "resolve-spec": {
+      "lane": "spec",
+      "outcomes": {
+        "pass": "spec-pr-action",
+        "failed": "stop"
+      },
+      "produces": [
+        "spec-decisions"
+      ]
+    },
     "review-change": {
       "lane": "build",
       "outcomes": {
@@ -1340,7 +1357,7 @@
     "review-spec": {
       "lane": "spec",
       "outcomes": {
-        "pass": "spec-pr-action",
+        "pass": "resolve-spec",
         "findings": "write-spec",
         "failed": "stop"
       },
@@ -1580,6 +1597,12 @@
     "spec-review": {
       "role": "service",
       "path": "docs/spec/{id}/review.md",
+      "lifecycle": "walk-time",
+      "drop-at": "spec"
+    },
+    "spec-decisions": {
+      "role": "service",
+      "path": "docs/spec/{id}/decisions.md",
       "lifecycle": "walk-time",
       "drop-at": "spec"
     },
@@ -2272,7 +2295,7 @@
       "lane": "spec",
       "profile": "app",
       "outcomes": {
-        "pass": "spec-pr-action",
+        "pass": "resolve-spec",
         "findings": "write-spec",
         "failed": "stop"
       },
@@ -2298,6 +2321,23 @@
       ],
       "forge": {
         "commit_workspace": "optional"
+      }
+    },
+    "resolve-spec": {
+      "type": "skill",
+      "lane": "spec",
+      "profile": "app",
+      "outcomes": {
+        "pass": "spec-pr-action",
+        "failed": "stop"
+      },
+      "handoff_from": "spec-decisions",
+      "validator": "papers.questions",
+      "produces": [
+        "spec-decisions"
+      ],
+      "forge": {
+        "commit_workspace": "required"
       }
     },
     "spec-pr-action": {
@@ -3136,6 +3176,8 @@
       "profiles": [
         "app"
       ],
+      "packet": "spec-decisions",
+      "review": "papers.spec_gaps",
       "escalation": "spec-escalation"
     },
     "task": {
@@ -3617,6 +3659,7 @@
     "ground-prd": "tech-lead",
     "plan-build": "tech-lead",
     "resolve-decisions": "product-manager",
+    "resolve-spec": "tech-lead",
     "review-change": "code-reviewer",
     "review-contract": "tech-lead",
     "review-plan": "tech-lead",
@@ -4149,6 +4192,7 @@
     "plan-escalation": "plan",
     "wave-escalation": "integrate",
     "spec-escalation": "spec",
+    "spec-assumption": "spec",
     "ux-escalation": "ux",
     "user-visible": "pm",
     "scope": "pm",
@@ -4442,6 +4486,12 @@
             "skill": "review-spec",
             "role": "tech-lead",
             "decision": "tech-review",
+            "next": "resolve-spec"
+          },
+          {
+            "block": "step",
+            "skill": "resolve-spec",
+            "role": "tech-lead",
             "next": "spec"
           },
           {
@@ -4806,6 +4856,12 @@
             "skill": "review-spec",
             "role": "tech-lead",
             "decision": "tech-review",
+            "next": "resolve-spec"
+          },
+          {
+            "block": "step",
+            "skill": "resolve-spec",
+            "role": "tech-lead",
             "next": "spec"
           },
           {
@@ -5170,6 +5226,12 @@
             "skill": "review-spec",
             "role": "tech-lead",
             "decision": "tech-review",
+            "next": "resolve-spec"
+          },
+          {
+            "block": "step",
+            "skill": "resolve-spec",
+            "role": "tech-lead",
             "next": "spec"
           },
           {
@@ -5534,6 +5596,12 @@
             "skill": "review-spec",
             "role": "tech-lead",
             "decision": "tech-review",
+            "next": "resolve-spec"
+          },
+          {
+            "block": "step",
+            "skill": "resolve-spec",
+            "role": "tech-lead",
             "next": "spec"
           },
           {
@@ -5910,6 +5978,12 @@
             "skill": "review-spec",
             "role": "tech-lead",
             "decision": "tech-review",
+            "next": "resolve-spec"
+          },
+          {
+            "block": "step",
+            "skill": "resolve-spec",
+            "role": "tech-lead",
             "next": "spec"
           },
           {
@@ -6292,6 +6366,12 @@
             "skill": "review-spec",
             "role": "tech-lead",
             "decision": "tech-review",
+            "next": "resolve-spec"
+          },
+          {
+            "block": "step",
+            "skill": "resolve-spec",
+            "role": "tech-lead",
             "next": "spec"
           },
           {
@@ -6656,6 +6736,12 @@
             "skill": "review-spec",
             "role": "tech-lead",
             "decision": "tech-review",
+            "next": "resolve-spec"
+          },
+          {
+            "block": "step",
+            "skill": "resolve-spec",
+            "role": "tech-lead",
             "next": "spec"
           },
           {

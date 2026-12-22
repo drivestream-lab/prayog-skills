@@ -49,7 +49,7 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 | solution | tech-lead | map-impact, write-solution, write-solution-red, review-solution, evaluate-solution, resolve-solution | review-solution |
 | contract | tech-lead | write-contract, review-contract | review-contract |
 | plan | tech-lead | plan-build, review-plan | review-plan |
-| spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
+| spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec, resolve-spec | review-spec |
 | build | software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead | build-task, review-change | review-change |
 | integrate | tech-lead, software-engineer, quality-engineer | close-wave | — |
 | ops | any core role | triage-item, commit-workspace, open-pr, sync-board | — |
@@ -95,6 +95,7 @@ its independent check.
 | Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` (PRD from meta's integration branch) |
 | Tests | quality-engineer | `/write-tests` | `docs/spec/{id}/test-cases.md` (cases, no code) |
 | Review spec | tech-lead, not the spec's author | `/review-spec` **in a fresh chat** | `docs/spec/{id}/review.md`, posted on the spec pull-request |
+| Resolve spec | tech-lead, in person | `/resolve-spec` | the lane's last clearing point: every open assumption, spike, unanswered question and `[assumed]` fact across the item is closed (or handed to the plan), and the owner reviews the spec; `docs/spec/{id}/decisions.md` |
 | Sign spec | design-decider | approves the spec pull request | |
 | Plan (many repos) | tech-lead | `/plan-build` | `docs/plan/{id}.md` in the solution-design repo: one order across the repos' waves |
 | Review plan | tech-lead, not the author | `/review-plan` **in a fresh chat** | `docs/plan/{id}-review.md` (P1–P6) |

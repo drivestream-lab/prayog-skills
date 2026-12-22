@@ -71,6 +71,8 @@ A skill prompt makes behaviour concrete, so model habits have no room:
   candidate 1. The solution lane is the same walk: `/write-solution` →
   `/write-solution-red` → `/evaluate-solution` → promote → `/resolve-solution`
   → `/review-solution` on the promoted solution → fold → the pull request.
+  The spec lane ends at `/review-spec` → `/resolve-spec` (the owner closes
+  everything still open, [assumptions.md](assumptions.md)) → the pull request.
 - **Turn discipline** ([question-message.md](question-message.md) § Asking)
   is visible only in the transcript; validators
   cannot check it. Evals score it from the turn trace.
