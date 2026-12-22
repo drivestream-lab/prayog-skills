@@ -77,7 +77,7 @@ def test_the_meta_repo_carries_programme_json_and_the_lanes_facts() -> None:
     assert prog["branches"]["integration"] == "develop" and ".harness/profile.yaml" not in m["files"]
     api = render("example-api")
     assert ".prayog/programme.json" not in api["files"] and api["skills"]["extra"] == ["test-driven-development"]
-    assert json.loads(api["files"][".github/prayog/policy.json"])["gates"]["integrate"]["decider_team"] == "pe-team"
+    assert json.loads(api["files"][".github/prayog/policy.json"])["deciders"]["release-decider"] == "pe-team"
 
 
 def test_the_setup_change_request_is_a_branch_the_integration_branch_accepts() -> None:
@@ -93,17 +93,69 @@ def test_the_setup_change_request_is_a_branch_the_integration_branch_accepts() -
         assert not any(str(v).startswith("setup/") for v in policy["branches"].values())
 
 
-def test_the_manual_steps_name_the_token_secret_and_only_the_decider_teams() -> None:
-    """The setup cannot set an org secret or add people: the manifest names both, so the setup can say so and check
-    them. The teams are the ones policy.json reads; a team that decides nothing (backend-devs) is not one."""
+def test_the_manual_step_names_only_the_teams_that_approve() -> None:
+    """The setup cannot add people: the manifest names the teams whose members approve on the repo (team_access),
+    so the setup can say so. A team that decides nothing (backend-devs) is not one; there is no secret."""
     for repo in FACTS["repos"]:
         m = render(repo)
-        secret, members = m["manual_steps"]
-        assert secret["kind"] == "secret" and secret["name"] == pm.contract()["bindings"]["github"]["decider_source"]["token_secret"]
-        policy = json.loads(m["files"][".github/prayog/policy.json"])
-        assert members["kind"] == "team-members"
-        assert set(members["teams"]) == {g["decider_team"] for g in [*policy["gates"].values(), *policy["guarded_paths"]]}
+        (members,) = m["manual_steps"]
+        assert members["kind"] == "team-members" and members["teams"] == sorted(m["github"]["team_access"])
         assert "backend-devs" not in members["teams"]
+
+
+def test_each_approving_team_gets_write_access_by_repo_role() -> None:
+    """GitHub counts an approval only from someone with write access: each decider team whose gate merges on the
+    repo's role gets push (the intent decider approves the prd in meta only)."""
+    assert render("example-meta")["github"]["team_access"] == {"pe-team": "push", "pm-team": "push"}
+    assert render("example-api")["github"]["team_access"] == {"pe-team": "push"}
+    lock = pm.contract()["bindings"]["github"]["team_access"]["roles"]
+    assert "intent-decider" in lock["meta"] and "intent-decider" not in lock["service"]
+
+
+def test_no_workflow_approves_a_pull_request() -> None:
+    for repo in FACTS["repos"]:
+        assert render(repo)["github"]["workflow_permissions"] == {"can_approve_pull_request_reviews": False}
+
+
+def test_every_ruleset_needs_one_approval_of_the_last_push_and_the_prayog_check() -> None:
+    for repo in FACTS["repos"]:
+        for rs in render(repo)["github"]["rulesets"]:
+            rules = {r["type"]: r.get("parameters") for r in rs["rules"]}
+            assert rs["bypass"] == []
+            assert {k: rules["pull_request"][k] for k in ("required_approving_review_count", "require_last_push_approval",
+                                                          "dismiss_stale_reviews_on_push", "require_code_owner_review",
+                                                          "allowed_merge_methods")} == \
+                {"required_approving_review_count": 1, "require_last_push_approval": True,
+                 "dismiss_stale_reviews_on_push": True, "require_code_owner_review": False,
+                 "allowed_merge_methods": ["merge"]}
+            assert {"context": "prayog", "app": "github-actions"} in \
+                rules["required_status_checks"]["required_status_checks"]
+
+
+def test_one_workflow_on_the_automatic_token() -> None:
+    m = render("example-api")
+    flows = [p for p in m["files"] if p.startswith(".github/workflows/")]
+    assert flows == [".github/workflows/prayog.yml"]
+    text = m["files"][flows[0]]
+    assert "pull_request_target" in text and "secrets." not in text and "environment:" not in text
+
+
+def test_a_rendered_file_no_owned_glob_covers_is_refused(monkeypatch) -> None:
+    from prayog.setup import github
+    real = github.owned
+    monkeypatch.setattr(github, "owned", lambda lock, role: [g for g in real(lock, role) if "prayog*" not in g])
+    refused("renders .github/workflows/prayog.yml, which no owned glob covers")
+
+
+def test_wave_signoff_label_makes_the_closeout_require_wave_accepted() -> None:
+    with tempfile.TemporaryDirectory() as d:
+        meta = Path(d)
+        shutil.copytree(EXAMPLES / ".prayog", meta / ".prayog")
+        f = meta / ".prayog" / "delivery-example-org.yaml"
+        f.write_text(f.read_text().replace("task_gate: verified", "task_gate: verified, wave_signoff: label"))
+        m = render("example-api", meta=meta)
+    policy = json.loads(m["files"][".github/prayog/policy.json"])
+    assert policy["required_labels"] == {"task": ["task/verified"], "closeout": ["wave/accepted"]}
 
 
 def test_an_unknown_stack_mounts_the_generic_profile_with_a_warning() -> None:

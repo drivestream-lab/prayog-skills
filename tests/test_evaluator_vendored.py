@@ -28,18 +28,18 @@ class VendoredEvaluatorTest(unittest.TestCase):
             for f, text in ev["sources"].items():
                 (repo / ev["dir"] / f).parent.mkdir(parents=True, exist_ok=True)
                 (repo / ev["dir"] / f).write_text(text, encoding="utf-8")
-            assign, python, *args = ev["run"].split()  # PYTHONPATH=<dir> python3 -m prayog.ci.github {mode}
+            assign, python, *args = ev["run"].split()  # PYTHONPATH=<dir> python3 -m prayog.ci.github
             self.assertEqual((assign.split("=")[0], python), ("PYTHONPATH", "python3"))
             env = {"PATH": os.environ["PATH"], "PYTHONPATH": assign.split("=", 1)[1]}  # no prayog-skills on the path
 
-            def run(mode: str) -> subprocess.CompletedProcess:
-                return subprocess.run([sys.executable, *[a.format(mode=mode) for a in args]], cwd=repo, env=env,
-                                      capture_output=True, text=True)
-            out = run("nonsense")
+            def run(*extra: str) -> subprocess.CompletedProcess:
+                return subprocess.run([sys.executable, *args, *extra], cwd=repo, env=env, capture_output=True,
+                                      text=True)
+            out = run("policy-gate")  # no modes: the one check
             self.assertEqual(out.returncode, 2, out.stderr)
             self.assertIn("usage:", out.stderr)
-            # a real mode with no event: it fails closed on the missing environment, never on an import
-            out = run("branch-name")
+            # no event: it fails closed on the missing environment, never on an import
+            out = run()
             self.assertEqual(out.returncode, 1, out.stderr)
             self.assertIn("KeyError: 'GITHUB_TOKEN'", out.stderr)
             self.assertNotIn("ModuleNotFoundError", out.stderr)

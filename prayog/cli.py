@@ -25,7 +25,6 @@ COMMANDS = {
     "stamp": "commands.stamp",
     "ask": "commands.ask",
     "claim": "commands.claim",
-    "attest": "commands.attest",
     "send-back": "commands.send_back",
     "receipt": "commands.receipt",
     "board-plan": "commands.board_plan",

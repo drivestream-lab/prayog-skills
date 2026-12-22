@@ -67,10 +67,10 @@ def test_an_invalid_delivery_value_is_refused() -> None:
     refused("is invalid", repos={"example-api": {"task_gate": "paired"}})
     refused("not a kind", kind_flows={"epic": {"flow": "feature"}})
     refused("not a branch role", repos={"example-api": {"required_checks": {"staging": ["pytest"]}}})
-    refused("agents never hold bypass", bypass=[{"type": "integration", "actor": "example-agent"}])
+    refused("must be \\{authorize", autonomy={"verify": "agent"})
+    refused("not a lane", autonomy={"authorize": {"review": "agent"}})
     refused("not a code", programme_code="ex")
     refused("no team for", deciders={"intent-decider": "pm-team"})
-    refused("not a team slug", verifiers="QA Team")
     refused("must be \\{skills", stacks={"python-backend": ["tdd"]})
     refused("is not a Delivery file", kind="Governance")
 

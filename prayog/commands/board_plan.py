@@ -58,7 +58,7 @@ actions its steps lead to) count. A ticket takes the state of the latest
 reached step in `board.derive.<type>`, counting its repo's steps, its own and
 its descendants'. A root ticket counts the item steps and every repo's steps,
 and is done at `kind_flows.<kind>.done_at` (a per-repo step once every repo
-reached it). On a shortcut flow a ticket whose children are all done is done.
+reached it).
 Overlays: `stopped` stops every ticket not done; an open stop record shows
 every open ticket as `stops.board_state`; `hold` marks every ticket `held`
 (sync-board writes nothing for a held item).
@@ -200,7 +200,6 @@ class _Planner:
                  manifests: dict[str, dict], path: set[str]) -> None:
         self.c, self.iid, self.kind, self.intake, self.facts = c, iid, kind, intake, facts
         self.title, self.manifests, self.path = title, manifests, path
-        self.shortcut = False
         b = c["board"]
         self.types, self.derive, self.closed = b["tickets"], b["derive"], set(b["closed"])
         self.done_at = (c["kind_flows"].get(kind) or {}).get("done_at")
@@ -257,8 +256,6 @@ class _Planner:
         for k in kids:
             reached |= k["reached"]
         state = DONE if root and self.done_at in reached else _derive(self.derive.get(t) or {}, reached)
-        if not root and self.shortcut and kids and all(k["state"] == DONE for k in kids):
-            state = DONE
         attrs = {a: (dict(mine[a], label=lab) if mine.get(a) else None) for a, lab in self.attr_labels(t).items()}
         link = {"type": spec["link"], **mine["link"]} if spec.get("link") and mine.get("link") else None
         progress = None
@@ -310,9 +307,6 @@ class _Planner:
 
     def keys(self) -> set[str]:
         return {k for _t, k in self.walk()}
-
-    def leaves(self) -> int:
-        return sum(1 for t, _k in self.walk() if not self.children_of(t) and self.types[t].get("source") == MANIFEST)
 
 
 def _facts_problems(c: dict, facts: dict, keys: set[str], attrs: set[str]) -> list[str]:
@@ -378,9 +372,6 @@ def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
     kf = c["kind_flows"].get(kind) or {}
     flow = flow or kf.get("flow")
     p = _Planner(c, iid, kind, intake, facts, title, docs, kind_path(c, kind))
-    # `shortcut-if-single-task`: the item has one ticket of the leaf type (a task) across every repo
-    p.shortcut = flow == "shortcut" or (flow == "shortcut-if-single-task" and p.leaves() == 1)
-    shortcut = p.shortcut
     attrs = {a for v in board["tickets"].values() for a in v.get("attributes") or []}
     errs = _facts_problems(c, facts, p.keys(), attrs)
     if errs:
@@ -401,7 +392,7 @@ def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
     for t in tickets:
         repos.setdefault(t["repo"], []).append(t["key"])
     return {"schema_version": SCHEMA_VERSION, "id": iid, "kind": kind,
-            "flow": "shortcut" if shortcut else flow, "held": p.held, "repos": repos, "tickets": tickets}, []
+            "flow": flow, "held": p.held, "repos": repos, "tickets": tickets}, []
 
 
 def main(argv: list[str]) -> int:

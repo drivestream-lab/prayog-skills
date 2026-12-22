@@ -11,7 +11,7 @@ Usage: prayog check <step-or-gate> [<id>] [--repo DIR] [--ref SHA] [--kind KIND]
   --repo DIR      the repo the step works in (default: .); a gate runs in the
                   repo its `repo_role` names
   --ref SHA       check the repo as it was at that commit (a gate re-run after
-                  its drop: the attestation's facts-head)
+                  its drop: the commit before it)
   --kind KIND     the item's kind (default: the `kind:` stamp on its
                   artifacts; an unstamped item without --kind is refused
                   as unknown-kind)
@@ -429,10 +429,11 @@ def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list
 
 
 def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: Path,
-               dropped_at: tuple[str, str, Path] | None = None) -> str:
-    """sign-gate § Drop, then sign — and the board where the gate carries it. A gate no decider signs
-    (decider none) names what its policy check needs instead: the repo's level (`level_from`).
-    dropped_at = (head, facts-head, the live clone) when the drop is already committed at head: sign there."""
+               dropped_at: str | None = None) -> str:
+    """The gate's pull request after a pass: commit the drop, then its decider approves the head — and the board
+    where the gate carries it. A gate no decider signs (decider none) names what its pull request needs instead:
+    the approval and the repo's level's labels (`level_from`). dropped_at = the head when the drop is already
+    committed there: approve that head."""
     g = pm.gates()[node]
     if pm.gate_decider(node, kind) in ("", "none"):
         table = g.get("level_from")
@@ -442,26 +443,21 @@ def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: P
             doc = json.loads(pol.read_text(encoding="utf-8")) if pol.is_file() else {}
         except json.JSONDecodeError:
             doc = {}
-        level = str((doc if isinstance(doc, dict) else {}).get(key) or pm.contract()["governance"][key]["default"]) \
-            if key else ""
-        needs = ((pm.contract().get(table) or {}).get("levels") or {}).get(level, {}).get("needs") if table else None
-        what = (f"level {level}: " + (", ".join(needs) if needs else "the required checks only")
-                if needs is not None else "its required checks")
-        steps = [f"no one signs the {node} gate; {g.get('enforced_by', 'its policy check')} merges the pull request "
-                 f"once it has {what} ({table}.levels.{level}.needs)" if needs is not None else
-                 f"no one signs the {node} gate; {g.get('enforced_by', 'its policy check')} merges it on {what}"]
+        level = str((doc if isinstance(doc, dict) else {}).get(key) or pm.contract()["governance"][key]["default"])
+        labels = pm.contract()[table]["levels"][level]["labels"]
+        steps = [f"no one signs the {node} gate; its pull request merges on an approval of its head by someone who "
+                 f"is not its author or last pusher" + (f" and {', '.join(labels)} added by someone who is not an "
+                                                         f"author" if labels else "")
+                 + f" ({table}.levels.{level}), with the prayog check passing"]
     elif dropped_at:
-        head, facts, live = dropped_at
-        steps = [f"sign on HEAD {head[:12]} ({pm.gate_decider(node, kind)}, not an author of the change): "
-                 f"prayog attest {node} {iid} --pr <number> --facts-ref {facts} --signer <login> "
-                 f"--actor-type human|agent{_attest_flags(node, iid, kind, live, facts)}"]
+        steps = [f"approve HEAD {dropped_at[:12]} on the forge ({pm.gate_decider(node, kind)}, not an author or the "
+                 f"last pusher of the pull request)"]
     else:
-        steps = ["commit the drop (the pull request's opener or its agent, never the signer: a commit author "
-                 "cannot sign)", f"prayog check {node} {iid} --ref <this head>",
-                 f"sign on the new head ({pm.gate_decider(node, kind)}): prayog attest {node} {iid} --pr <number> "
-                 f"--facts-ref <this head> --signer <login> --actor-type human|agent"
-                 f"{_attest_flags(node, iid, kind, repo, None)}"]
-    gone = [_branch_of(b, iid, kind) for b in g.get("deletes_after_merge") or [] if _has_branch(b, iid, kind, repo)]
+        steps = ["commit the drop (the pull request's opener or its agent, never the approver: an author cannot "
+                 "approve)", f"prayog check {node} {iid} --ref <this head>",
+                 f"approve the new head on the forge ({pm.gate_decider(node, kind)}, not an author or the last "
+                 f"pusher)"]
+    gone = [_branch_of(b, iid, kind) for b in g.get("deletes_after_merge") or []]
     if gone:
         steps.append("after the merge: delete " + ", ".join(f"{b} (git push origin --delete {b})" for b in gone))
     if (n.get("forge") or {}).get("sync_board"):
@@ -471,55 +467,9 @@ def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: P
     return "Next: " + " → ".join(steps)
 
 
-def _attest_flags(node: str, iid: str, kind: str, repo: Path, facts: str | None) -> str:
-    """The prayog attest flags the sign still needs: --kind when prayog attest cannot tell the kind after the drop
-    on its own (pm.resolve_kind with the facts-head), and --upstream when the gate's upstream gate is on
-    the kind path (the merged upstream pull request and its attested head: prayog receipt prints it)."""
-    out = ""
-    if facts is not None:
-        hint = {f"facts-head {facts[:7]}": pm.kind_at(repo, facts, iid)}
-        if pm.resolve_kind(repo, iid, None, hint)[0] != kind:
-            out += f" --kind {kind}"
-    else:
-        out += f" --kind {kind}" if pm.kind_from_branch(_branch(repo), iid, repo) != kind else ""
-    up, alt = pm.gates()[node].get("upstream"), pm.gates()[node].get("upstream_else")
-    if up and up in pm.kind_path(kind):
-        out += (f" --upstream <owner/name>#<PR>@<head> (the merged {up} pull request and its attested head: "
-                f"prayog receipt {up} {iid} --repo <its repo> prints it)")
-    elif up and alt:
-        src = _intake_source(repo, iid, facts)
-        out += (f" --upstream {src} (the triaged intake issue the spec grounded on: the {kind} path has no {up} gate)"
-                if src else f" --upstream <owner/name>#<issue> (the triaged intake issue the spec grounded on: the "
-                            f"grounding's intake_source; the {kind} path has no {up} gate)")
-    return out
-
-
-def _intake_source(repo: Path, iid: str, facts: str | None) -> str | None:
-    """owner/name#issue from the grounding report's intake_source (at facts-head when given), or None."""
-    import subprocess
-    rel = f"docs/grounding/{iid}/report.md"
-    if facts:
-        r = subprocess.run(["git", "-C", str(repo), "show", f"{facts}:{rel}"], capture_output=True, text=True)
-        text = r.stdout if r.returncode == 0 else ""
-    else:
-        text = (repo / rel).read_text(encoding="utf-8") if (repo / rel).is_file() else ""
-    src = (pm.manifest(text)[0] or {}).get("intake_source") if text else None
-    ok = isinstance(src, dict) and re.fullmatch(r"[\w.-]+/[\w.-]+", str(src.get("repo", ""))) \
-        and isinstance(src.get("issue"), int)
-    return f"{src['repo']}#{src['issue']}" if ok else None
-
-
 def _branch_of(name: str, iid: str, kind: str) -> str:
     return pm.PLACEHOLDER.sub(lambda m: {"id": iid, "kind": kind}.get(m.group(1), m.group(0)),
                               pm.contract()["branches"][name])
-
-
-def _has_branch(name: str, iid: str, kind: str, repo: Path) -> bool:
-    """The item's flow has this branch: the feature branch exists on the feature flow only."""
-    if name != "feature":
-        return True
-    from prayog.rules.papers import closeout as cl
-    return cl.flow(kind, cl.work_waves(repo, iid, kind), repo, iid) == "feature"
 
 
 def _cell(v) -> str:
@@ -588,7 +538,7 @@ def check(node: str, iid: str, repo: Path, kind: str | None = None, at: dict | N
 
 def _dropped_at_head(repo: Path, ref: str | None, r: dict) -> str | None:
     """HEAD's sha when a gate checked at --ref passed and HEAD is a later commit on which every drop
-    path is already gone (sign-gate § Drop, then sign: the drop is committed; sign on HEAD)."""
+    path is already gone (the drop is committed: its decider approves HEAD)."""
     import subprocess
 
     def git(*a: str) -> subprocess.CompletedProcess:
@@ -643,8 +593,7 @@ def main(argv: list[str]) -> int:
         if head:
             n = pm.contract()["nodes"][node]
             r["next"] = [_gate_next(node, n, (n.get("outcomes") or {}).get("pass"), iid,
-                                    pm.resolve_kind(repo, iid, kind or opts.get("--kind"))[0], repo,
-                                    (head, opts["--ref"], live))]
+                                    pm.resolve_kind(repo, iid, kind or opts.get("--kind"))[0], repo, head)]
     except KeyError:
         names = sorted({k for k, v in pm.contract()["nodes"].items() if v.get("validator")} | set(pm.gates()))
         print(f"no validator for {node!r} — one of: {', '.join(names)}")

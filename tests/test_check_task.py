@@ -76,11 +76,12 @@ class TaskGateNextTest(Base):
         line = r["next"][0]
         self.assertNotIn("commit the drop", line)
         self.assertNotIn("(none", line)
-        self.assertIn("no one signs the task gate; policy-review merges the pull request", line)
-        self.assertIn("level reviewed: verified, approval (task_gates.levels.reviewed.needs)", line)
-        self.policy(task_gate="open")
+        self.assertIn("no one signs the task gate; its pull request merges on an approval of its head by someone "
+                      "who is not its author or last pusher and task/verified added by someone who is not an author "
+                      "(task_gates.levels.verified)", line)
+        self.policy(task_gate="reviewed")
         line = check.check_gate("task", ID, self.repo, "initiative", [])["next"][0]
-        self.assertIn("level open: the required checks only", line)
+        self.assertIn("who is not its author or last pusher (task_gates.levels.reviewed)", line)
 
     def test_a_signed_gate_leaves_its_signing_to_sign_gate(self) -> None:
         r = check.check("spec", "INIT-FX-030", ROOT / "tests" / "fixtures" / "spec-lane" / "base" / "fx-api")

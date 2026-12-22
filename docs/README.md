@@ -98,8 +98,7 @@ The item's kind is the `kind:` stamp on its artifacts. `--kind` overrides it. Af
 `python3 prayog-skills/bin/prayog board-plan --id <id> --kind <kind> --intake <owner/name>
 --facts <facts.json> [--prd <meta>/docs/prd/<id>.md] [--manifest <repo>/docs/spec/<id>/manifest.yaml
 --repo owner/name …] [--flow <override>]` prints the board projection as versioned
-JSON (`schema_version: 2`): `id`, `kind`, `flow` (`shortcut` when the kind flow
-resolves to one), `held`, `repos` (owner/name → keys: one key map per repo per
+JSON (`schema_version: 2`): `id`, `kind`, `flow` (the kind flow), `held`, `repos` (owner/name → keys: one key map per repo per
 run) and `tickets`, parents before children. `--intake` is the repo that holds
 the intake issue (its board marker): meta for an initiative, the service repo
 a daily kind was filed on. Each ticket has `key` (also in a

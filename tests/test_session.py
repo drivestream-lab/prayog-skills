@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from prayog import manifest as pm  # noqa: E402
 from prayog import session  # noqa: E402
 from prayog.commands import stamp  # noqa: E402
-from prayog.facts import forge, teams  # noqa: E402
+from prayog.facts import forge  # noqa: E402
 from prayog.facts import pr as pr_facts  # noqa: E402
 
 GOVERNED = {"PRAYOG_GOVERNOR": "gov", "PRAYOG_ON_BEHALF_OF": "lena", "PRAYOG_MODEL": "m-1"}
@@ -96,9 +96,6 @@ class NoForgeTest(unittest.TestCase):
         with mock.patch.dict(os.environ, self.env, clear=True):
             self.assertIsNone(forge.gh("api", "user", cwd=self.repo))
             self.assertIsNone(pr_facts.view(self.repo, 1))
-            with self.assertRaises(teams.TeamsUnreadable) as e:
-                teams.members("org", "team", self.repo)
-            self.assertIn("this session reads no forge (governed by gov", str(e.exception))
             self.assertEqual(pm.open_pr(self.repo)[0], None)
             self.assertIn("this session reads no forge", pm.open_pr(self.repo)[1])
         self.assert_no_gh()
@@ -115,7 +112,7 @@ class NoForgeTest(unittest.TestCase):
         self.assert_no_gh()
 
     def test_a_receipt_with_no_forge_is_unchecked_never_a_pass(self) -> None:
-        out = self.run_prayog("receipt", "spec", SHOP, "--kind", "initiative")
+        out = self.run_prayog("receipt", "spec", SHOP)
         self.assertEqual(out.returncode, pm.UNCHECKED_EXIT, out.stdout + out.stderr)
         self.assertIn("NOT CHECKED HERE  the spec receipt", out.stdout)
         self.assertIn("UNCHECKED  spec receipt", out.stdout)

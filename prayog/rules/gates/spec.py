@@ -22,8 +22,8 @@ Prints ACCEPTED RISK lines for findings the tech lead accepted at an exhausted
 review loop: the design decider's signature is the second key.
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
 
---ref SHA reads the facts at that commit (the attestation's facts-head, before the
-drop), for a re-run after the drop was committed.
+--ref SHA reads the facts at that commit (the one before the drop), for a re-run
+after the drop was committed.
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                               f"makes it accepted")
     if pm.grounding_source(kind) not in (None, *pm.gates()):
         # no prd gate on the kind path: the spec grounds on the triaged intake issue (ground_lint checks the
-        # snapshot; the attestation's upstream-heads names the issue), there is no PRD source to check
+        # snapshot), there is no PRD source to check
         return refuse + open_questions(item, repo, sdir)
     snap, clone = pm.approved_prd(repo, item), pm.meta_clone_prd(repo, item)
     if snap and clone and snap.read_text(encoding="utf-8") != clone.read_text(encoding="utf-8"):

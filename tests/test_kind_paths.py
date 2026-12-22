@@ -1,5 +1,5 @@
-"""Kinds that skip lanes: a bug or enhancement grounded on its intake issue, a chore with no work-manifest,
-a shortcut, and a held item."""
+"""Kinds that skip lanes: a bug or enhancement grounded on its intake issue, a chore with no work-manifest, and a held
+item."""
 from __future__ import annotations
 
 import json
@@ -27,25 +27,30 @@ CHR = "CHR-API-7"
 STAMP = ("---\ncontract-version: 3\nskill: {skill}\nskill-version: 3.0.0-rc.8\nkind: chore\nrepo: acme/shop-api\n"
          "role: {role}\nlane: {lane}\nact: {act}\nactor: dev-c\nactor-type: human\nmodel: n/a\n---\n")
 def chore_record(task: str, sha: str, files: list[str]) -> str:
-    br = f"chore/{CHR}-{task}"
-    m = {"task": task, "wave": 1, "flow": "shortcut", "branch": br, "base": "develop", "cases": [], "files": files,
+    br, base = f"chore/{CHR}-{task}", f"feature/{CHR}"
+    rel = f"docs/spec/{CHR}/tasks/{task}.md"
+    m = {"task": task, "wave": 1, "flow": "feature", "branch": br, "base": base, "cases": [], "files": files,
          "commits": [sha], "deviations": [],
-         "handoff": {"stage": "build-task", "outcome": "shortcut"}}
+         "handoff": {"stage": "build-task", "outcome": "pass",
+                     "forge": {"title": f"{task}: {CHR}", "body-from": rel, "includable": [rel, *files],
+                               "head_ref": br, "base_ref": base}}}
     return (STAMP.format(skill="build-task", role="software-engineer", lane="build", act="code")
             + f"\n# Task record — {CHR} {task}\n\n## built\nThe run section in the README.\n\n## cases\nNone "
               f"(a chore: the repo's own tests).\n\n## deviations\nNone.\n\n## manifest\n```json\n"
             + json.dumps(m, indent=2) + "\n```\n")
 def chore_closeout() -> str:
     m = {"repo": "shop-api", "wave": 1, "reqs": [],
-         "tasks": [{"task": "TSK-W1-01", "pull-request": None, "merged": False,
-                    "coded": {"actor": "dev-c", "actor-type": "human"}}],
+         "tasks": [{"task": "TSK-W1-01", "pull-request": 41, "merged": True,
+                    "coded": {"actor": "dev-c", "actor-type": "human"},
+                    "reviewed": {"actor": "rev-d", "actor-type": "human"},
+                    "verified": {"actor": "qa-b", "actor-type": "human"}}],
          "risks": ["none: documentation only"], "learnings": [],
-         "handoff": {"stage": "close-wave", "outcome": "shortcut",
-                     "forge": {"title": f"chore: {CHR}", "body-from": f"docs/spec/{CHR}/closeout/W1.md",
-                               "head_ref": f"chore/{CHR}-TSK-W1-01", "base_ref": "develop",
+         "handoff": {"stage": "close-wave", "outcome": "pass",
+                     "forge": {"title": f"chore: {CHR} W1", "body-from": f"docs/spec/{CHR}/closeout/W1.md",
+                               "head_ref": f"chore/{CHR}-W1", "base_ref": f"feature/{CHR}",
                                "includable": [f"docs/spec/{CHR}/closeout/W1.md"]}}}
     return (STAMP.format(skill="close-wave", role="tech-lead", lane="integrate", act="close")
-            + f"\n# Closeout — {CHR} wave 1 (shortcut)\n\n## requirements-met\nNo requirement (a chore): TSK-W1-01."
+            + f"\n# Closeout — {CHR} wave 1\n\n## requirements-met\nNo requirement (a chore): TSK-W1-01."
               f"\n\n## leftover-risk\n- none: documentation only\n\n## manifest\n```json\n"
             + json.dumps(m, indent=2) + "\n```\n")
 import os
@@ -68,7 +73,9 @@ class ChoreTest(unittest.TestCase):
         git(self.repo, "switch", "-q", "-c", "develop")
         (self.repo / "README.md").write_text("# shop-api\n", encoding="utf-8")
         git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "base"); git(self.repo, "push", "-q", "-u", "origin", "develop")
-        # TSK-W1-01 takes the single-task shortcut: code, record and the shortcut closeout on its branch
+        # the feature flow: feature/{id} from develop; TSK-W1-01 from it, its record and (here, on the same
+        # branch) the wave's closeout
+        git(self.repo, "switch", "-q", "-c", f"feature/{CHR}"); git(self.repo, "push", "-q", "-u", "origin", f"feature/{CHR}")
         self.t1 = f"chore/{CHR}-TSK-W1-01"
         git(self.repo, "switch", "-q", "-c", self.t1)
         (self.repo / "README.md").write_text("# shop-api\n\n## Run\n`make run`\n", encoding="utf-8")
@@ -88,40 +95,9 @@ class ChoreTest(unittest.TestCase):
         b = check.check("build-task", CHR, self.repo)
         self.assertEqual(b["verdict"], "PASS", b["findings"])
 
-    def test_a_grown_shortcut_resumes_by_following_its_stop(self) -> None:
-        from prayog.rules.papers import task as task_lint
-        _, refuse = task_lint.plan(self.repo, CHR, "TSK-W1-02", None)
-        self.assertEqual(codes(refuse), {"grown-shortcut"}, refuse)
-        stop = refuse[0]
-        for cmd in (f"git switch -c feature/{CHR} origin/develop && git push -u origin feature/{CHR}",
-                    f"prayog lint task to-feature . {CHR}", f"gh pr edit <TSK-W1-01 pull request> --base feature/{CHR}",
-                    f"git switch -c chore/{CHR}-TSK-W1-02 origin/feature/{CHR}", f"/build-task {CHR} TSK-W1-02"):
-            self.assertIn(cmd, stop)
-        # follow it: (1) cut feature/{id}; (2) rewrite the first record on its branch, commit, push
-        git(self.repo, "switch", "-q", "-c", f"feature/{CHR}", "origin/develop")
-        git(self.repo, "push", "-q", "-u", "origin", f"feature/{CHR}")
-        git(self.repo, "switch", "-q", self.t1)
-        out = subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "lint", "task", "to-feature", ".", CHR],
-                             cwd=self.repo, capture_output=True, text=True)
-        self.assertEqual(out.returncode, 0, out.stdout)
-        self.assertFalse((self.repo / "docs" / "spec" / CHR / "closeout" / "W1.md").exists())
-        git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "move to the feature flow"); git(self.repo, "push", "-q")
-        # (3) the retarget is a forge act; the record now targets feature/{id}, and build-task passes on it
-        r = check.check("build-task", CHR, self.repo)
-        self.assertEqual(r["verdict"], "PASS", r["findings"])
-        m = pm.manifest((self.repo / "docs" / "spec" / CHR / "tasks" / "TSK-W1-01.md").read_text(encoding="utf-8"))[0]
-        self.assertEqual((m["flow"], m["base"], m["handoff"]["outcome"], m["handoff"]["forge"]["base_ref"]),
-                         ("feature", f"feature/{CHR}", "pass", f"feature/{CHR}"))
-        self.assertNotIn("next", m["handoff"])  # where pass leads is the contract's, derived
-        # (4) TSK-W1-02 from feature/{id}: the plan is the feature flow, no refusal
-        git(self.repo, "switch", "-q", "-c", f"chore/{CHR}-TSK-W1-02", f"origin/feature/{CHR}")
-        lines, refuse = task_lint.plan(self.repo, CHR, "TSK-W1-02", None)
-        self.assertEqual(refuse, [])
-        self.assertIn(f"base:    feature/{CHR}", lines)
-
 
 class ChoreIntegrateTest(unittest.TestCase):
-    """A chore on its shortcut branch, through the integrate gate."""
+    """A chore through the integrate gate."""
 
     setUp = ChoreTest.setUp
 
@@ -195,9 +171,6 @@ class IntakeGroundingTest(unittest.TestCase):
                 self.assertIn(f"docs/grounding/{iid}/", r["drop"])
                 self.assertIn("papers.ground", [c["check"] for c in check.walk_checks("spec", iid, kind, repo)])
                 self.assertEqual(spec_gate.gate(iid, kind, repo, "spec"), [])
-                # the sign names the triaged intake issue as the attestation's upstream
-                flags = check._attest_flags("spec", iid, kind, repo, None)
-                self.assertIn("--upstream drivestream-lab/fx-api#31", flags)
 
     def test_an_initiative_still_checks_its_prd_source(self) -> None:
         tmp = Path(tempfile.mkdtemp())

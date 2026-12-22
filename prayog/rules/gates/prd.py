@@ -23,8 +23,8 @@ Refusals:
   bad-supersedes                supersedes is not an item id, or its PRD path leaves docs/prd/
                                 (nothing is dropped for it)
 
---ref SHA reads the facts at that commit (the attestation's facts-head, before the
-drop), for a re-run after the drop was committed.
+--ref SHA reads the facts at that commit (the one before the drop), for a re-run
+after the drop was committed.
 """
 from __future__ import annotations
 

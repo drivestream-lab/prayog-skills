@@ -76,14 +76,6 @@ def _shown(v: Any) -> str:
 # ── one checker per contract shape ───────────────────────────────────────────
 
 
-def _team(lock, key, spec, value, where, **_):
-    if value in (None, "none"):
-        return "none"
-    if not isinstance(value, str) or not _SLUG.match(value):
-        raise DeliveryError(where, f"{value!r} is not a team slug", "name a team (lowercase, digits, hyphens), or none")
-    return value
-
-
 def _required_checks(lock, key, spec, value, where, **_):
     roles = list((lock.get("branches") or {}).get("roles") or {})
     if not isinstance(value, dict):
@@ -156,79 +148,21 @@ def _agents(lock, key, spec, value, where, **_):
     return out
 
 
-def gate_keyed(lock: dict[str, Any], act: str) -> bool:
-    """True when the contract's autonomy default keys an act by gate first (sign: {gate: {kind: …}})."""
-    entry = ((lock.get("autonomy") or {}).get("default") or {}).get(act)
-    return isinstance(entry, dict) and any(isinstance(v, dict) for v in entry.values())
-
-
 def _autonomy(lock, key, spec, value, where, **_):
-    contract = lock.get("autonomy") or {}
-    acts, values = list(contract.get("acts") or []), list(contract.get("values") or [])
-    kinds = ["*", *(lock.get("kinds") or [])]
-    gates = ["*", *[g for g, d in (lock.get("gates") or {}).items() if d.get("decider") not in (None, "none")]]
+    """{authorize: {lane or '*': human | agent}}: who drives each lane."""
+    values = list((lock.get("autonomy") or {}).get("values") or [])
     lanes = ["*", *(lock.get("lanes") or {})]
-    if not isinstance(value, dict):
-        raise DeliveryError(where, f"must map an act ({', '.join(acts)}) to who may do it",
-                            f"e.g. {where}: {{verify: {{'*': agent}}}}")
-
-    def keyed(m: Any, w: str, names: list[str], what: str) -> dict[str, str]:
-        if not isinstance(m, dict) or not m:
-            raise DeliveryError(w, f"must map a {what} (or '*') to {' | '.join(values)}", f"e.g. {w}: {{'*': {values[0]}}}")
-        for k, v in m.items():
-            if k not in names:
-                raise DeliveryError(f"{w}.{k}", f"not a {what}", f"use '*' or one of: {', '.join(names[1:])}")
-            if v not in values:
-                raise DeliveryError(f"{w}.{k}", f"{v!r} is invalid", f"use one of: {', '.join(values)}")
-        return dict(m)
-
-    out: dict[str, Any] = {}
-    for act, rule in value.items():
-        w = f"{where}.{act}"
-        if act == "authorize":  # who drives a lane: keyed by lane, not kind
-            out[act] = keyed(rule, w, lanes, "lane")
-        elif act not in acts:
-            raise DeliveryError(w, "not an act of the contract", f"use one of: {', '.join(acts)}")
-        elif gate_keyed(lock, act):
-            if not isinstance(rule, dict) or not rule:
-                raise DeliveryError(w, f"must map a gate (or '*') to {{kind: {' | '.join(values)}}}",
-                                    f"e.g. {w}: {{spec: {{'*': agent}}}}")
-            for gate in rule:
-                if gate not in gates:
-                    raise DeliveryError(f"{w}.{gate}", "not a gate a decider signs",
-                                        f"use '*' or one of: {', '.join(gates[1:])}")
-            out[act] = {g: keyed(m, f"{w}.{g}", kinds, "kind") for g, m in rule.items()}
-        else:
-            out[act] = keyed(rule, w, kinds, "kind")
-    return out
-
-
-def _bypass(lock, key, spec, value, where, agents=(), **_):
-    shape = str(spec.get("shape") or "")
-    fields, types, modes = _fields(shape), _options(shape, "type"), _options(shape, "mode")
-    if not isinstance(value, list):
-        raise DeliveryError(where, "must be a list of actors", f"e.g. {where}: [{{type: org-admin}}] (types: {', '.join(types)})")
-    forbidden = "bypass" in ((lock.get("agents") or {}).get("forbidden_rights") or [])
-    logins = {a["login"] for a in agents}
-    out: list[dict[str, str]] = []
-    for i, entry in enumerate(value):
-        w = f"{where}[{i}]"
-        if not isinstance(entry, dict) or entry.get("type") not in types or set(entry) - set(fields):
-            raise DeliveryError(w, f"must be {{{', '.join(fields)}}}",
-                                f"type: {' | '.join(types)}; mode: {' | '.join(modes)} (a person goes in a team)")
-        kind, actor = entry["type"], str(entry.get("actor") or "").strip()
-        mode = str(entry.get("mode") or modes[0])
-        if mode not in modes:
-            raise DeliveryError(f"{w}.mode", f"{mode!r} is invalid", f"use one of: {', '.join(modes)}")
-        if kind == "org-admin" and actor:
-            raise DeliveryError(w, "org-admin takes no actor", "drop actor:")
-        if kind != "org-admin" and not actor:
-            raise DeliveryError(w, f"type {kind} needs an actor", "name the team, app or repository role")
-        if forbidden and kind == "integration" and ({actor, f"{actor}[bot]"} & logins):
-            raise DeliveryError(w, f"{actor} is an agent identity, and agents never hold bypass",
-                                f"remove {w}; agents merge through the policy checks like everyone else")
-        out.append({"type": kind, "actor": actor, "mode": mode})
-    return out
+    if not isinstance(value, dict) or set(value) != {"authorize"} or not isinstance(value["authorize"], dict) \
+            or not value["authorize"]:
+        raise DeliveryError(where, "must be {authorize: {lane or '*': who drives it}}",
+                            f"e.g. {where}: {{authorize: {{'*': {values[0] if values else 'human'}}}}}")
+    for lane, who in value["authorize"].items():
+        w = f"{where}.authorize.{lane}"
+        if lane not in lanes:
+            raise DeliveryError(w, "not a lane", f"use '*' or one of: {', '.join(lanes[1:])}")
+        if who not in values:
+            raise DeliveryError(w, f"{who!r} is invalid", f"use one of: {', '.join(values)}")
+    return {"authorize": dict(value["authorize"])}
 
 
 def _code(lock, key, spec, value, where, **_):
@@ -272,9 +206,9 @@ def _item_ids(lock, key, spec, value, where, **_):
     return {str(k): str(v) for k, v in value.items()}
 
 
-_BY_SHAPE: dict[str, Callable[..., Any]] = {"team": _team, "branch-role: [check-name]": _required_checks, "code": _code}
+_BY_SHAPE: dict[str, Callable[..., Any]] = {"branch-role: [check-name]": _required_checks, "code": _code}
 _BY_KEY: dict[str, Callable[..., Any]] = {"kind_flows": _kind_flows, "agents": _agents, "autonomy": _autonomy,
-                                          "bypass": _bypass, "item_ids": _item_ids}
+                                          "item_ids": _item_ids}
 
 
 def check_key(lock: dict[str, Any], key: str, value: Any, where: str, **extra: Any) -> Any:
@@ -317,9 +251,9 @@ class Delivery:
                                      + (" — it is set per repo: move it under repos.<name>" if k in repo_keys else ""))
         self.deciders = self._deciders(raw.get("deciders"), f"{where}.deciders")
         self.settings: dict[str, Any] = {}
-        for k in programme:  # agents first: bypass checks against them
+        for k in programme:
             if k in raw:
-                self.settings[k] = check_key(lock, k, raw[k], f"{where}.{k}", agents=self.settings.get("agents") or [])
+                self.settings[k] = check_key(lock, k, raw[k], f"{where}.{k}")
         self.repos: dict[str, dict[str, Any]] = {}
         repos = raw.get("repos") or {}
         if not isinstance(repos, dict):

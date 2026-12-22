@@ -12,9 +12,6 @@ class TextTest(unittest.TestCase):
     def test_sign_gate_says_when_to_run_the_spec_receipt(self) -> None:
         text = (ROOT / "skills" / "sign-gate" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("**before the drop commit**", text)
-        import inspect
-        from prayog.commands import receipt
-        self.assertIn("run this check on its pre-drop commit", inspect.getsource(receipt))
 
     def test_build_task_learns_the_harness_from_grounding_not_a_layout(self) -> None:
         """#27: no web-stack harness words, no fixed tests/ folder."""

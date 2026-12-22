@@ -40,7 +40,6 @@ CASES = [
     ("closeout_lint passes a complete wave", "prayog lint closeout", ["tests/fixtures/close-side/feature/shop-api/docs/spec/INIT-SHOP-012/closeout/W1.md"], "pass"),
     ("prayog check integrate passes when every wave has its closeout", "prayog check", ["integrate", "INIT-SHOP-012", "--repo", "tests/fixtures/close-side/feature/shop-api"], "pass"),
     ("prayog check wave refuses a repo whose wave_signoff is none", "prayog check", ["wave", "INIT-SHOP-012", "--repo", "tests/fixtures/close-side/feature/shop-api"], "fail"),
-    ("closeout_lint passes a shortcut closeout on the task branch", "prayog lint closeout", ["tests/fixtures/close-side/shortcut/shop-api/docs/spec/BUG-API-31/closeout/W1.md"], "pass"),
     ("product-free guard fails a stack name in a skill prompt", "prove_product_free.py", ["tests/fixtures/tech-term"], "fail"),
     ("product-free guard fails a hardcoded walk example", "prove_product_free.py", ["tests/fixtures/walk-flavour"], "fail"),
     ("product-free guard fails a prompt with product terms", "prove_product_free.py", ["tests/fixtures/product-free"], "fail"),

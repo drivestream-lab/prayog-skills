@@ -64,7 +64,7 @@ def load_lock() -> dict:
 
 
 def reserved_checks(lock: dict) -> set[str]:
-    names = set(lock["bindings"]["github"].get("policy_checks") or {})
+    names = {lock["bindings"]["github"]["check"]["name"]}
     for role in ((lock["bindings"]["github"].get("rulesets") or {}).get("roles") or {}).values():
         names |= set(role.get("checks") or [])
     return names
@@ -185,7 +185,7 @@ def check(programme: dict, repo: str, jobs: list[dict], lock: dict) -> dict:
     named = programme.get("branches") or {}
     checks: dict[str, list[str]] = {}
 
-    generated = {Path(str(w.get("file") or "")).name for w in (lock["bindings"]["github"].get("workflows") or {}).values()}
+    generated = {Path(str(lock["bindings"]["github"]["workflow"]["file"])).name}
     jobs = [j for j in jobs if j["file"] not in generated]
     for job in jobs:
         if job["name"] in reserved:
@@ -270,10 +270,9 @@ def check(programme: dict, repo: str, jobs: list[dict], lock: dict) -> dict:
             checks.setdefault(role, []).append(name)
 
     verdict = "FAIL" if findings else "PASS"
-    workflows_by = next((str(g.get("decider")) for g in (lock.get("task_gates") or {}).get("guarded_paths") or []
-                         if ".github/workflows/x.yml".startswith(str(g.get("path")))), None)
+    harness = any(".github/workflows/x.yml".startswith(str(h)) for h in lock.get("harness_paths") or [])
     return {"verdict": verdict, "repo": repo, "findings": findings, "warnings": warnings, "checks": checks,
-            "posted_by_apps": elsewhere, "workflows_guarded_by": workflows_by}
+            "posted_by_apps": elsewhere, "workflows_harness": harness}
 
 
 def render(result: dict) -> str:
@@ -288,9 +287,10 @@ def render(result: dict) -> str:
     for name, app in sorted((result.get("posted_by_apps") or {}).items()):
         lines.append(f"  NOT CHECKED HERE  {name}: posted by {app}; its wiring lives in that app")
     if result["verdict"] == "PASS":
-        by = result.get("workflows_guarded_by")
-        lines.append("next: commit the workflow on a task branch and open the task pull request"
-                     + (f"; a workflow change waits for approval by the {by} (task_gates.guarded_paths)" if by else ""))
+        lines.append("next: commit the workflow on a harness branch (harness/<id>) and open its pull request: "
+                     ".github/ changes only through a harness pull request (harness_paths)"
+                     if result.get("workflows_harness") else
+                     "next: commit the workflow on a task branch and open the task pull request")
     else:
         lines.append("next: apply each fix, then run prayog required-checks again")
     return "\n".join(lines)

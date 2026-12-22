@@ -18,9 +18,7 @@ def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
 from prayog.commands import check
 FX = ROOT / "tests" / "fixtures"
 sys.path.insert(0, str(ROOT / "tests"))
-from prayog.commands import receipt
-from support import fake_gh_run, git  # noqa: E402
-from test_receipts import review  # noqa: E402
+from support import git  # noqa: E402
 ID = "INIT-SHOP-012"
 
 
@@ -41,11 +39,7 @@ class GateAtRefTest(unittest.TestCase):
 
 class DropsContractTest(unittest.TestCase):
     def test_policy_gate_refuses_while_a_drop_path_is_at_the_head(self) -> None:
-        passes = pm.binding()["policy_checks"]["policy-gate"]["passes"]
-        self.assertIn("no path the gate drops (policy.json gates.<gate>.drops", passes)
-        self.assertIn("undropped-papers", passes)
-        self.assertIn("policy-gate refuses while any `drop:` path",
-                      (ROOT / "skills" / "sign-gate" / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("papers", pm.binding()["check"]["rules"])
 
 
 class CheckTest(unittest.TestCase):
@@ -78,8 +72,8 @@ class CheckTest(unittest.TestCase):
             subprocess.run([*g, "commit", "-qm", "drop"], check=True)
             out = run().stdout
             self.assertNotIn("commit the drop", out)
-            self.assertIn("sign on HEAD", out)
-            self.assertIn(f"--facts-ref {facts}", out)
+            head = subprocess.run([*g, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+            self.assertIn(f"approve HEAD {head[:12]} on the forge", out)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -176,36 +170,7 @@ class KindAfterTheDropTest(unittest.TestCase):
         self.assertIn(f"prayog check integrate {ID} --ref {self.head[:12]}^", out.stdout)
         out = run("--ref", self.facts)
         self.assertEqual(out.returncode, 0, out.stdout)
-        sign = next(ln for ln in out.stdout.splitlines() if ln.startswith("Next: sign on HEAD"))
-        self.assertIn(f"--facts-ref {self.facts}", sign)
-        self.assertNotIn("--kind", sign)  # prayog attest finds it on its own
-        self.assertIn("--upstream <owner/name>#<PR>@<head> (the merged spec pull request", sign)
-        self.assertIn(f"prayog receipt spec {ID}", sign)
-        self.assertEqual(check._attest_flags("integrate", ID, "bug", self.repo, self.facts).split()[:2],
-                         ["--kind", "bug"])  # a kind prayog attest would not find names --kind
-
-    def test_attest_after_the_drop_needs_no_kind(self) -> None:
-        pr = {"headRefOid": self.head, "isDraft": False, "author": {"login": "agent-bot"}, "commits": []}
-        out = fake_gh_run(self.tmp, pr, 0, "integrate", ID, "--pr", "28", "--facts-ref", self.facts,
-                          "--signer", "release-lead", "--actor-type", "human", "--repo", str(self.repo))
-        self.assertNotIn("unknown-kind", out.stdout)
-        self.assertIn("add --upstream", out.stdout)  # the one flag it still needs, named
-        out = fake_gh_run(self.tmp, pr, 0, "integrate", ID, "--pr", "28", "--facts-ref", self.facts,
-                          "--signer", "release-lead", "--actor-type", "human", "--repo", str(self.repo),
-                          "--upstream", f"acme/shop-api#7@{self.facts}")
-        self.assertEqual(out.returncode, 0, out.stdout)
-        self.assertIn("  kind: initiative", out.stdout)
-
-    def test_receipt_reads_the_kind_from_the_merged_pull_request(self) -> None:
-        pr = {"number": 28, "headRefName": f"initiative/{ID}-integrate", "reviews": [], "comments": []}
-        self.assertEqual(set(receipt.pr_kinds("integrate", ID, pr).values()), {"initiative"})
-        att = "```yaml\nattestation:\n  item: " + ID + "\n  kind: bug\n  gate: integrate\n```\n"  # records.attestation.format
-        pr["reviews"] = [review("decider", att, "2026-12-08T10:00:00Z", "a" * 40)]
-        empty = self.tmp / "empty"
-        empty.mkdir()
-        kind, bad = pm.resolve_kind(empty, ID, None, receipt.pr_kinds("integrate", ID, pr))
-        self.assertIsNone(kind)
-        self.assertIn("ambiguous-kind", bad[0])
+        self.assertIn(f"Next: approve HEAD {self.head[:12]} on the forge", out.stdout)
 
 
 if __name__ == "__main__":

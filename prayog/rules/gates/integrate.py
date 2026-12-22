@@ -4,12 +4,11 @@
 Usage: prayog gate integrate REPO ID [--kind KIND] [--ref SHA]
 
 The integrate gate brings the integrate branch `{kind}/{id}-integrate` to the
-integration branch (or, on a shortcut, the single task pull request). The
-integrate branch is cut from the tip of feature/{id}; its opener (or its agent)
+integration branch. The integrate branch is cut from the tip of feature/{id}; its opener (or its agent)
 commits the drop and any merge of the integration branch on it, because
 feature/{id} takes only task and closeout pull requests. It is the one strict
 gate: the decider is kind_flows.<kind>.integrate_decider (release-decider by
-default), signing by a person or an agent as autonomy allows. prayog check also
+default), who approves its head on the forge. prayog check also
 checks the signed closeouts and derives the drops (spec, work-manifest, test
 cases, task records, closeouts; the tests stay with the code, where the team keeps them).
 
@@ -19,15 +18,15 @@ Refuses:
   integrate-behind            the head does not contain the integration branch (drift guard:
                               merge it into the integrate branch and re-run)
   feature-not-contained       the head does not contain the tip of feature/{id}
-                              (gates.integrate.contains; feature flow only)
+                              (gates.integrate.contains)
   unknown-integration-branch  the integration branch is not in the clone (fetch it)
   missing-artifact            no work-manifest (a kind whose path writes none, e.g. a chore,
                               takes its waves from its task records: none of those)
   missing-closeout            a wave of the work-manifest has no closeout
   closeout-lint               a closeout fails closeout_lint (untraced REQ, unmerged or
                               unverified task, open escalation, …)
-  undropped-papers            the upstream gate's papers are still on the tree (its
-                              receipt); the repair is /sign-gate <upstream> ID --repair
+  undropped-papers            the upstream gate's papers are still on the tree: they
+                              leave through a pull request
 The branch checks run on a clone (REPO is its top level); a copy at --ref has no
 history and is checked at the head before the drop. A feature branch that is
 gone (deleted after the integrate merge) has nothing left to contain.
@@ -55,7 +54,7 @@ def _ref(repo: Path, name: str) -> str | None:
 
 def drift(repo: Path, item: str, kind: str) -> list[str]:
     """The head is the integrate branch (never feature/{id}), contains the integration branch (up to
-    date), and on the feature flow contains the tip of feature/{id} (gates.integrate.contains)."""
+    date), and contains the tip of feature/{id} (gates.integrate.contains)."""
     top = _git(repo, "rev-parse", "--show-toplevel").stdout.strip()
     if not top or Path(top).resolve() != repo.resolve():
         return []
@@ -78,7 +77,7 @@ def drift(repo: Path, item: str, kind: str) -> list[str]:
                       f"(the integrate branch {integ}: its opener or agent commits the merge), push, and re-run (the "
                       f"integration branch requires an up-to-date head)")
     rule = pm.gates()["integrate"].get("contains") or {}
-    fref = _ref(repo, feature) if rule and cl.flow(kind, cl.work_waves(repo, item, kind), repo, item) == "feature" else None
+    fref = _ref(repo, feature) if rule else None
     if fref and _git(repo, "merge-base", "--is-ancestor", fref, "HEAD").returncode != 0:
         sha = _git(repo, "rev-parse", "--short=12", fref).stdout.strip()
         refuse.append(pm.PLACEHOLDER.sub(lambda m: {"head": head, "id": item, "sha": sha}.get(m.group(1), m.group(0)),

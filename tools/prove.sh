@@ -21,7 +21,6 @@ for guard in tools/prove_*.py; do
   fi
 done
 
-# pytest, never unittest: tests/conftest.py keeps every team read offline (a pytest hook)
 "$PYTHON" -m pytest -q tests || fail=1
 
 exit "$fail"

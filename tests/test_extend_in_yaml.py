@@ -13,7 +13,6 @@ toy gate rule: no tool changes. A real extension writes those two files the same
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -24,7 +23,7 @@ from pathlib import Path
 import yaml
 
 from intake_grounding import ground_on_intake  # noqa: E402
-from support import GH_TEAMS_SH, git  # noqa: E402
+from support import git  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FX = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
@@ -169,50 +168,20 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         self.assertEqual(w["record"]["phase"], "at the spec gate")
         self.assertEqual(self.check("prd")["findings"][0]["code"], "gate-not-on-path")
 
-    def test_attest_and_receipt(self) -> None:
-        facts = git(self.repo, "rev-parse", "HEAD")
+    def test_receipt_of_the_toy_gate(self) -> None:
+        """The toy gate's receipt is its merged pull request, found by the head branch its route names."""
         git(self.repo, "rm", "-q", f"docs/toy/{ID}/notes.md"); git(self.repo, "commit", "-qm", "drop")
         head = git(self.repo, "rev-parse", "HEAD")
-        bin_dir = self.work / "bin"
-        bin_dir.mkdir()
-        (bin_dir / "pr.json").write_text(json.dumps({"data": {"repository": {"pullRequest": {
-            "headRefOid": head, "isDraft": False, "author": {"login": "builder"}, "commits": {"nodes": []}}}}}))
-        (bin_dir / "gh").write_text(f"#!/bin/sh\n{GH_TEAMS_SH}cat '{bin_dir / 'pr.json'}'\n")
-        (bin_dir / "gh").chmod(0o755)
-        env = os.environ | {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PRAYOG_GH_RETRY_DELAYS": "0,0"}
-        out = self.run_script("attest", "toy-gate", ID, "--pr", "5", "--facts-ref", facts, "--signer", "lead",
-                              "--actor-type", "agent", "--model", "toy-model", "--on-behalf-of", "toy-owner",
-                              "--repo", str(self.repo), env=env)
-        self.assertEqual(out.returncode, 0, out.stdout)
-        for line in ("gate: toy-gate", "kind: toy", f"- docs/toy/{ID}/record.md", "role: design-decider",
-                     "upstream-heads: []", "actor-type: agent", "on-behalf-of: toy-owner", "model: toy-model"):
-            self.assertIn(line, out.stdout)
-        (self.work / "pr.json").write_text(json.dumps({
-            "number": 5, "headRefOid": head, "state": "MERGED", "author": {"login": "builder"}, "commits": [],
-            "reviews": [], "comments": [{"author": {"login": "lead"}, "body": out.stdout,
-                                         "createdAt": "2026-12-01T10:00:00Z"}]}))
-        r = self.run_script("receipt", "toy-gate", ID, "--repo", str(self.repo), "--pr-json",
-                            str(self.work / "pr.json"))
+        merged = self.work / "merged.json"
+        merged.write_text(json.dumps([{"number": 5, "headRefName": f"toy/{ID}", "baseRefName": "develop",
+                                       "headRefOid": head, "mergedAt": "2026-12-01T10:00:00Z"}]))
+        r = self.run_script("receipt", "toy-gate", ID, "--repo", str(self.repo), "--merged-json", str(merged))
         self.assertEqual(r.returncode, 0, r.stdout)
-        # spec on the toy path: prd is not on it, so the upstream is the triaged intake issue (upstream_else);
-        # it signs once its own drop is committed (papers not dropped otherwise)
-        sign = ("attest", "spec", ID, "--pr", "5", "--facts-ref", facts, "--signer", "tl",
-                "--actor-type", "human", "--repo", str(self.repo))
-        sp = self.run_script(*sign, env=env)
-        self.assertEqual(sp.returncode, 1, sp.stdout)
-        self.assertIn("FAIL  papers not dropped: ", sp.stdout)
-        for d in self.check("spec")["drop"]:
-            git(self.repo, "rm", "-rq", d)
-        git(self.repo, "commit", "-qm", "spec drop")
-        (bin_dir / "pr.json").write_text(json.dumps({"data": {"repository": {"pullRequest": {
-            "headRefOid": git(self.repo, "rev-parse", "HEAD"), "isDraft": False, "author": {"login": "builder"},
-            "commits": {"nodes": []}}}}}))
-        sp = self.run_script(*sign, env=env)
-        self.assertEqual(sp.returncode, 1, sp.stdout)
-        self.assertIn("--upstream owner/name#ISSUE", sp.stdout)
-        sp = self.run_script(*sign, "--upstream", "drivestream-lab/fx-api#31", env=env)
-        self.assertEqual(sp.returncode, 0, sp.stdout)
-        self.assertIn("    - repo: drivestream-lab/fx-api\n      issue: 31", sp.stdout)
+        self.assertIn(f"#5@{head}", r.stdout)
+        merged.write_text("[]")
+        r = self.run_script("receipt", "toy-gate", ID, "--repo", str(self.repo), "--merged-json", str(merged))
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("missing-receipt", r.stdout)
 
     def test_toy_ticket_type_through_board_plan(self) -> None:
         (self.work / "facts.json").write_text(json.dumps({

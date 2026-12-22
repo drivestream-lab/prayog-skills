@@ -1,11 +1,12 @@
-"""The GitHub binding's files and payloads for one repo (contract bindings.github): the policy workflows, the
-evaluator to copy, CODEOWNERS, issue forms, the pull request template, branch rulesets and Actions event
-policies. Actor and App ids are left symbolic (a team slug, an App slug): the setup resolves them on GitHub.
+"""The GitHub binding's files and payloads for one repo (contract bindings.github): the `prayog` check's workflow,
+the evaluator to copy, CODEOWNERS, issue forms, the pull request template, branch rulesets, Actions event
+policies, team access and workflow permissions. App ids are left symbolic (an App slug): the setup resolves them
+on GitHub.
 """
 from __future__ import annotations
 
 import re
-from typing import Any, Callable
+from typing import Any
 
 from prayog.delivery import DeliveryError
 from prayog.setup.programme import Programme
@@ -44,22 +45,16 @@ def binding(lock: dict[str, Any]) -> dict[str, Any]:
 
 
 def evaluator_files(lock: dict[str, Any]) -> dict[str, str]:
-    """repo path → text of every file the policy checks run from (bindings.github.evaluator)."""
+    """repo path → text of every file the `prayog` check runs from (bindings.github.evaluator)."""
     ev = binding(lock)["evaluator"]
     return {f"{ev['dir']}/{f}": ev["sources"][f] for f in ev["files"]}
 
 
-def _entry(lock: dict[str, Any]) -> str:
-    """The file whose presence says a checkout carries the policy checks (the adapter the workflows run)."""
-    ev = binding(lock)["evaluator"]
-    return f"{ev['dir']}/{ev['files'][-1]}"
+def _run(lock: dict[str, Any]) -> str:
+    return str(binding(lock)["evaluator"]["run"])
 
 
-def _run(lock: dict[str, Any], mode: str) -> str:
-    return binding(lock)["evaluator"]["run"].format(mode=mode)
-
-
-# ── workflows ────────────────────────────────────────────────────────────────
+# ── the workflow ─────────────────────────────────────────────────────────────
 
 
 def _yaml_list(items: list[str]) -> str:
@@ -67,161 +62,45 @@ def _yaml_list(items: list[str]) -> str:
 
 
 def _permissions(perms: dict[str, str]) -> str:
-    if not perms:
-        return "permissions: {}\n"
     return "permissions:\n" + "".join(f"  {k}: {v}\n" for k, v in perms.items())
 
 
-def _secret(lock: dict[str, Any]) -> str:
-    return str(binding(lock)["decider_source"]["token_secret"])
-
-
-def branch_filter(branch: str) -> str:
-    """A workflow `branches:` filter for a role's branch: `feature/{id}` → `feature/**`."""
-    return branch.split("{", 1)[0] + "**" if "{" in branch else branch
-
-
-def _checkout(ref: str, when: str = "") -> str:
-    return (f"      - uses: {CHECKOUT}\n"
-            + (f"        if: ${{{{ {when} }}}}\n" if when else "")
-            + f"        with:\n"
-            f"          ref: ${{{{ {ref} }}}}\n"
-            f"          sparse-checkout: .github/prayog\n"
-            f"          persist-credentials: false\n")
-
-
-def render_policy(lock: dict[str, Any], p: Programme) -> str:
-    spec = binding(lock)["workflows"]["policy"]
-    trig = spec["triggers"]
-    wr = trig["workflow_run"]
-    return f"""{HEADER}# Posts {', '.join(spec['posts'])} as commit statuses on the pull request head and removes
-# {', '.join(spec.get('removes_on_synchronize') or [])} when a push lands, in one job (a label removed with
-# GITHUB_TOKEN triggers no other workflow). Never checks out pull-request code: the evaluator runs from the
-# commit this workflow was loaded from (the default branch) and reads .github/prayog/policy.json from that same
-# checkout, so a branch cut before a harness bump never pairs a new evaluator with an old policy.json. Reviews
-# reach it through policy-trigger (workflow_run); pull_request_review would run pull-request code.
-name: policy
+def render_workflow(lock: dict[str, Any]) -> str:
+    """The one workflow: the `prayog` check on pull_request_target, on the automatic GITHUB_TOKEN."""
+    spec, check = binding(lock)["workflow"], binding(lock)["check"]
+    return f"""{HEADER}# Posts the `{check['name']}` commit status on the pull request head and removes
+# {', '.join(check.get('removes_on_push') or [])} when a push lands, in one job (a label removed with GITHUB_TOKEN
+# triggers no other workflow). Never checks out pull-request code: the evaluator runs from the commit this
+# workflow was loaded from and reads .github/prayog/policy.json from that same checkout. Approvals are the
+# rulesets', so no review event runs it.
+name: {check['name']}
 on:
   pull_request_target:
-    types: {_yaml_list(trig['pull_request_target'])}
-  issue_comment:
-    types: {_yaml_list(trig['issue_comment'])}
-  workflow_run:
-    workflows: {_yaml_list(wr['workflows'])}
-    types: {_yaml_list(wr['types'])}
+    types: {_yaml_list(spec['triggers']['pull_request_target'])}
 
 {_permissions(spec['permissions'])}
 concurrency:
-  group: policy-${{{{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.head_branch }}}}
+  group: {check['name']}-${{{{ github.event.pull_request.number }}}}
   cancel-in-progress: false
 
 jobs:
-  evaluate:
-    if: github.event_name != 'issue_comment' || github.event.issue.pull_request
+  evaluate:  # not named {check['name']}: the job's own check run must never stand in for the status
     runs-on: ubuntu-latest
     steps:
-{_checkout('github.sha')}      - name: evaluate
+      - uses: {CHECKOUT}
+        with:
+          ref: ${{{{ github.sha }}}}
+          sparse-checkout: .github/prayog
+          persist-credentials: false
+      - name: evaluate
         env:
           GITHUB_TOKEN: ${{{{ github.token }}}}
-          POLICY_TOKEN: ${{{{ secrets.{_secret(lock)} }}}}
-        run: {_run(lock, "evaluate")}
+        run: {_run(lock)}
 """
 
 
-def render_policy_trigger(lock: dict[str, Any], p: Programme) -> str:
-    spec = binding(lock)["workflows"]["policy-trigger"]
-    return f"""{HEADER}# Signals "a review changed" with no permissions; policy.yml re-evaluates on workflow_run from the
-# default branch.
-name: policy-trigger
-on:
-  pull_request_review:
-    types: {_yaml_list(spec['triggers']['pull_request_review'])}
-{_permissions(spec['permissions'])}jobs:
-  signal:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "review ${{{{ github.event.action }}}} on PR ${{{{ github.event.pull_request.number }}}}"
-"""
-
-
-def render_policy_audit(lock: dict[str, Any], p: Programme) -> str:
-    spec = binding(lock)["workflows"]["policy-audit"]
-    names = p.branch_names()
-    branches = [f"'{branch_filter(names[r])}'" for r in spec["triggers"]["push"]]
-    return f"""{HEADER}# Every push to an integration or feature branch must come from a merged pull request whose policy
-# statuses passed on its head, posted by policy.yml on a trusted event (provenance). With the optional
-# {_secret(lock)} secret it also reads the rule suites for a bypass. A finding posts policy-audit=failure
-# and opens an issue with a NEXT line; policy-gate refuses pull requests from that branch until it is closed.
-name: policy-audit
-on:
-  push:
-    branches: {_yaml_list(branches)}
-{_permissions(spec['permissions'])}
-jobs:
-  audit:
-    if: ${{{{ !github.event.created }}}}
-    runs-on: ubuntu-latest
-    steps:
-{_checkout('github.sha')}      - name: audit
-        env:
-          GITHUB_TOKEN: ${{{{ github.token }}}}
-          POLICY_TOKEN: ${{{{ secrets.{_secret(lock)} }}}}
-        run: {_run(lock, "audit")}
-"""
-
-
-def _check_roles(lock: dict[str, Any], check: str) -> list[str]:
-    return [r for r, s in binding(lock)["rulesets"]["roles"].items() if check in (s.get("checks") or [])]
-
-
-def _render_branch_check(lock: dict[str, Any], p: Programme, check: str, mode: str) -> str:
-    names = p.branch_names()
-    branches = [f"'{branch_filter(names[r])}'" for r in _check_roles(lock, check)]
-    from prayog.rules.policy import BOOTSTRAP
-    # a base without the policy files (the release branch before its first release) is judged with the default
-    # branch's: never a pass as the bootstrap pull request while the integration branch has them
-    default_if = f"hashFiles('{_entry(lock)}') == ''"
-    return f"""{HEADER}# {binding(lock)['policy_checks'][check]['passes']}
-# The evaluator and its policy.json run from the base commit, never from the pull request. A base without them
-# (the release branch before its first release) is judged with the default branch's (the integration branch).
-# Only when the default branch has none either (the pull request that adds the policy files) does the check
-# pass with a notice. The verdict is an annotation on this check and names the pull request: a check belongs
-# to the head commit, shared by PRs with that head.
-name: {check}
-on:
-  pull_request:
-    branches: {_yaml_list(branches)}
-permissions:
-  contents: read
-jobs:
-  {check}:
-    runs-on: ubuntu-latest
-    steps:
-{_checkout('github.event.pull_request.base.sha')}{_checkout('github.event.repository.default_branch', default_if)}      - name: {mode}
-        env:
-          GITHUB_TOKEN: ${{{{ github.token }}}}
-        run: |
-          if [ ! -f {_entry(lock)} ]; then
-            echo "::notice title={check}::{BOOTSTRAP}"
-            exit 0
-          fi
-          {_run(lock, mode)}
-"""
-
-
-WORKFLOWS: dict[str, Callable[[dict[str, Any], Programme], str]] = {
-    "policy": render_policy,
-    "policy-trigger": render_policy_trigger,
-    "policy-audit": render_policy_audit,
-}
-BRANCH_CHECKS = {"policy-branch-name": "branch-name", "policy-merge-source": "merge-source"}
-
-
-def workflow_files(lock: dict[str, Any], p: Programme) -> dict[str, str]:
-    out = {binding(lock)["workflows"][key]["file"]: render(lock, p) for key, render in WORKFLOWS.items()}
-    for check, mode in BRANCH_CHECKS.items():
-        out[f".github/workflows/{check}.yml"] = _render_branch_check(lock, p, check, mode)
-    return out
+def workflow_files(lock: dict[str, Any]) -> dict[str, str]:
+    return {binding(lock)["workflow"]["file"]: render_workflow(lock)}
 
 
 # ── CODEOWNERS (review routing only: no check reads it) ──────────────────────
@@ -229,7 +108,7 @@ def workflow_files(lock: dict[str, Any], p: Programme) -> dict[str, str]:
 CODEOWNERS_HEADER = (
     "# CODEOWNERS — generated by the setup from the pinned delivery contract (bindings.github.code_owners), each\n"
     "# decider bound to its team (the delivery file), then the repo's own lines (setup facts). The last matching\n"
-    "# line wins. It routes review requests only: gates are signed by their decider, guarded paths by theirs.\n"
+    "# line wins. It routes review requests only: a gate is signed by an approval on its pull request's head.\n"
 )
 PROGRAMME_HEADER = "# the repo's own lines (setup facts code_owners_extra; the contract's line wins on the same path)"
 
@@ -311,46 +190,45 @@ def role_ref(branch: str) -> str:
 
 
 def rulesets(lock: dict[str, Any], p: Programme, repo: str) -> list[dict[str, Any]]:
-    """One ruleset per branch role: the contract's common rules and checks, the repo's own required checks, every
-    check pinned to the App that posts it (`app`: a slug the setup resolves), and the declared bypass actors
-    (`bypass`: {type, actor, mode}, resolved by the setup)."""
+    """One ruleset per branch role: the contract's common rules (one approval on the head by someone other than its
+    author and last pusher, stale approvals dismissed, merge commits only, no bypass) and checks, the repo's own
+    required checks, every check pinned to the App that posts it (`app`: a slug the setup resolves)."""
     rs = binding(lock)["rulesets"]
     common = rs["common"]
-    generated = set(binding(lock).get("policy_checks") or {})
     own, apps = p.required_checks(repo), p.repos[repo]["check_apps"]
+    ours = binding(lock)["check"]["name"]
     out = []
     for role, branch in p.branch_names().items():
         spec = rs["roles"][role]
         pull_request = {
-            "required_approving_review_count": int(common.get("required_approvals") or 0),
-            "dismiss_stale_reviews_on_push": bool(common.get("dismiss_stale_reviews")),
-            "require_code_owner_review": bool(common.get("require_code_owner_reviews")),
-            "require_last_push_approval": False,
+            "required_approving_review_count": int(common["required_approvals"]),
+            "dismiss_stale_reviews_on_push": bool(common["dismiss_stale_reviews"]),
+            "require_code_owner_review": bool(common["require_code_owner_reviews"]),
+            "require_last_push_approval": bool(common["require_last_push_approval"]),
             "required_review_thread_resolution": False,
-            "allowed_merge_methods": list(common.get("merge_methods") or ["merge"]),
+            "allowed_merge_methods": list(common["merge_methods"]),
         }
         rules: list[dict[str, Any]] = [{"type": "non_fast_forward"}, {"type": "pull_request", "parameters": pull_request}]
         if spec.get("block_deletion", common.get("block_deletion")):
             rules.insert(0, {"type": "deletion"})
         checks = list(dict.fromkeys(str(c) for c in [*(spec.get("checks") or []), *(own.get(role) or [])] if str(c)))
-        if checks:
-            rules.append({"type": "required_status_checks", "parameters": {
-                "strict_required_status_checks_policy": bool(spec.get("require_up_to_date")),
-                "do_not_enforce_on_create": True,
-                "required_status_checks": [{"context": c, "app": GITHUB_ACTIONS if c in generated else apps.get(c, GITHUB_ACTIONS)}
-                                           for c in checks]}})
+        rules.append({"type": "required_status_checks", "parameters": {
+            "strict_required_status_checks_policy": bool(spec.get("require_up_to_date")),
+            "do_not_enforce_on_create": True,
+            "required_status_checks": [{"context": c, "app": GITHUB_ACTIONS if c == ours else apps.get(c, GITHUB_ACTIONS)}
+                                       for c in checks]}})
         out.append({"name": f"{RULESET_NAME}-{role}", "target": "branch",
                     "enforcement": common.get("enforcement") or "active",
-                    "bypass": [dict(b) for b in p.bypass],
+                    "bypass": list(common["bypass"]),
                     "conditions": {"ref_name": {"include": [role_ref(branch)], "exclude": []}},
                     "rules": rules})
     return out
 
 
 def event_policies(lock: dict[str, Any]) -> list[dict[str, Any]]:
-    """The first lets policy.yml run on exactly its triggers; the second keeps pull_request_target blocked for every
-    other workflow (once a repo policy exists, GitHub's public-repo default no longer applies)."""
-    spec = binding(lock)["workflows"]["policy"]
+    """The first lets the check's workflow run on exactly its trigger; the second keeps pull_request_target blocked
+    for every other workflow (once a repo policy exists, GitHub's public-repo default no longer applies)."""
+    spec = binding(lock)["workflow"]
     path = spec["file"]
     return [
         {"name": EVENT_POLICY_ALLOW, "enforcement": "active",
@@ -361,3 +239,24 @@ def event_policies(lock: dict[str, Any]) -> list[dict[str, Any]]:
          "rules": [{"type": "restrict_action_events",
                     "parameters": {"allowed_events": [e for e in ACTIONS_EVENTS if e != "pull_request_target"]}}]},
     ]
+
+
+def team_access(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, str]:
+    """team slug → the permission it needs at least on the repo: each decider role the lock lists for the repo's
+    role (bindings.github.team_access.roles), resolved to its team; a team bound to two roles keeps the higher."""
+    order = ("pull", "triage", "push", "maintain", "admin")
+    out: dict[str, str] = {}
+    for decider, perm in binding(lock)["team_access"]["roles"][p.repos[repo]["role"]].items():
+        team = p.team_of(decider)
+        out[team] = max(out.get(team, perm), perm, key=order.index)
+    return dict(sorted(out.items()))
+
+
+def workflow_permissions(lock: dict[str, Any]) -> dict[str, Any]:
+    return dict(binding(lock)["workflow_permissions"])
+
+
+def owned(lock: dict[str, Any], role: str) -> list[str]:
+    """The globs of the files the setup owns in a repo of this role (bindings.github.owned)."""
+    globs = binding(lock)["owned"]
+    return sorted({*globs["all"], *(globs.get(role) or [])})

@@ -1,8 +1,7 @@
 """The integrate lane: the wave closeout, the wave and integrate gates, and
 escalation questions.
 
-Fixtures: tests/fixtures/close-side/feature (INIT-SHOP-012, two waves, feature flow) and
-tests/fixtures/close-side/shortcut (BUG-API-31, one task, shortcut flow). Each case copies a fixture,
+Fixture: tests/fixtures/close-side/feature (INIT-SHOP-012, two waves, feature flow). Each case copies it,
 edits it, and reads the refusals.
 """
 from __future__ import annotations
@@ -25,10 +24,7 @@ from prayog.rules.papers import closeout as closeout_lint
 from prayog.rules.gates import integrate as integrate_gate
 from prayog import manifest as pm
 from prayog.rules.papers import questions as questions_lint
-from prayog.commands import receipt
-from prayog.rules import policy
-from prayog.rules.gates import wave as wave_gate
-from support import fake_gh_run, git  # noqa: E402
+from support import git  # noqa: E402
 
 FX = ROOT / "tests" / "fixtures"
 ID, BUG = "INIT-SHOP-012", "BUG-API-31"
@@ -104,8 +100,7 @@ class CloseoutLintTest(unittest.TestCase):
         self.assertEqual(closeout_lint.lint(self.fx.path(ID, "closeout/W2.md")), [])
         r = check.check("close-wave", ID, self.fx.repo)
         self.assertEqual(r["verdict"], "PASS", r["findings"])
-        for setting, needle in (("none", "merge on the required checks"), ("label", "wave/accepted on the wave ticket "
-                                f"{ID}/shop-api/W1"), ("gate", f"/sign-gate wave {ID} (design-decider)")):
+        for setting, needle in (("none", "merge on the required checks"), ("label", "wave/accepted on the closeout PR"), ("gate", f"/sign-gate wave {ID} (design-decider)")):
             self.fx.policy(wave_signoff=setting)
             self.assertIn(needle, closeout_lint.after_pass(self.w1)[0])
         self.assertIn("/build-task", closeout_lint.after_pass(self.w1)[0])
@@ -124,7 +119,7 @@ class CloseoutLintTest(unittest.TestCase):
     def test_unverified_task_where_the_level_needs_verification(self) -> None:
         edit_manifest(self.w1, lambda m: m["tasks"][1].pop("verified"))
         self.assertIn("unverified-task", codes(closeout_lint.lint(self.w1)))
-        self.fx.policy(task_gate="open")
+        self.fx.policy(task_gate="reviewed")
         self.assertNotIn("unverified-task", codes(closeout_lint.lint(self.w1)))
 
     def test_unmerged_task(self) -> None:
@@ -165,22 +160,6 @@ class CloseoutLintTest(unittest.TestCase):
                         encoding="utf-8")
         self.assertEqual(closeout_lint.lint(self.w1), [])
 
-    def test_shortcut_closeout_on_the_task_branch(self) -> None:
-        fx = Fixture("shortcut")
-        try:
-            w1 = fx.path(BUG, "closeout/W1.md")
-            self.assertEqual(closeout_lint.lint(w1), [])
-            line = closeout_lint.after_pass(w1)[0]
-            self.assertIn("task PR bug/BUG-API-31-TSK-W1-01 → develop", line)
-            self.assertLess(line.index("/commit-workspace"), line.index("/open-pr"))
-            edit_manifest(w1, lambda m: m["handoff"]["forge"].update(base_ref="feature/BUG-API-31"))
-            self.assertIn("bad-forge", codes(closeout_lint.lint(w1)))
-        finally:
-            fx.close()
-        # a feature-flow item never takes the shortcut
-        edit_manifest(self.w1, lambda m: m["handoff"].update(outcome="shortcut", next="task-pr-action"))
-        self.assertIn("wrong-flow", codes(closeout_lint.lint(self.w1)))
-
 
 class GateTest(unittest.TestCase):
     def setUp(self) -> None:
@@ -200,7 +179,7 @@ class GateTest(unittest.TestCase):
     def test_default_wave_signoff_is_none(self) -> None:
         (self.fx.repo / ".github" / "prayog" / "policy.json").unlink()
         self.assertEqual(closeout_lint.policy(self.fx.repo)["wave_signoff"], "none")
-        self.assertEqual(closeout_lint.policy(self.fx.repo)["task_gate"], "reviewed")
+        self.assertEqual(closeout_lint.policy(self.fx.repo)["task_gate"], "verified")
 
     def test_integrate_passes_and_drops_the_papers(self) -> None:
         r = check.check("integrate", ID, self.fx.repo)
@@ -217,12 +196,12 @@ class GateTest(unittest.TestCase):
         refuse = integrate_gate.gate(ID, "initiative", self.fx.repo, "integrate")
         self.assertTrue(any(e.startswith("closeout-lint: W1.md: unverified-task") for e in refuse), refuse)
 
-    def test_upstream_papers_left_name_the_repair(self) -> None:
+    def test_upstream_papers_left_are_refused(self) -> None:
         q = self.fx.repo / "docs" / "spec" / ID / "review.md"
         q.write_text("# leftover\n", encoding="utf-8")
         refuse = integrate_gate.gate(ID, "initiative", self.fx.repo, "integrate")
-        self.assertIn(f"undropped-papers: docs/spec/{ID}/review.md should have left with the spec gate — repair: "
-                      f"/sign-gate spec {ID} --repair", refuse)
+        self.assertIn(f"undropped-papers: docs/spec/{ID}/review.md should have left with the spec gate — drop it "
+                      f"through a pull request", refuse)
 
     def test_integrate_branch_drift_guard_and_feature_containment(self) -> None:
         """the integrate branch {kind}/{id}-integrate carries the gate. It must contain the
@@ -303,48 +282,6 @@ class GateTest(unittest.TestCase):
         nxt = check._gate_next("integrate", pm.contract()["nodes"]["integrate"], "release", ID, "initiative",
                                self.fx.repo)
         self.assertIn(f"after the merge: delete feature/{ID} (git push origin --delete feature/{ID})", nxt)
-
-    def test_shortcut_integrate_on_the_task_pull_request(self) -> None:
-        fx = Fixture("shortcut")
-        try:
-            r = check.check("integrate", BUG, fx.repo)
-            self.assertEqual(r["verdict"], "PASS", r["findings"])
-            self.assertEqual(r["drop"], [f"docs/spec/{BUG}/"])
-            self.assertIn("shortcut-closeout", codes(wave_gate.gate(BUG, "bug", fx.repo, "wave")))
-        finally:
-            fx.close()
-
-    def test_mistaken_human_merge_then_the_repair_path(self) -> None:
-        """A person merged feature → develop without the integrate sign (admin bypass): the receipt is
-        missing and names the repair; the repair pull request is signed with prayog attest and the receipt holds."""
-        repo = self.fx.repo
-        git(repo, "init", "-q", "-b", "develop")
-        git(repo, "config", "user.email", "t@t"); git(repo, "config", "user.name", "t")
-        git(repo, "remote", "add", "origin", "https://github.com/acme/shop-api.git")
-        git(repo, "add", "-A"); git(repo, "commit", "-qm", "feature merged by a person, unsigned")
-        merged = git(repo, "rev-parse", "HEAD")
-        kind = "initiative"
-        refuse = receipt.check("integrate", ID, kind, repo, None, {"number": 40, "headRefOid": merged})
-        self.assertEqual(codes(refuse), {"missing-receipt"})
-        self.assertIn(f"/sign-gate integrate {ID} --repair", refuse[0])
-        # the repair: a pull request from the feature role that drops the papers, then a full sign
-        facts = merged
-        for d in check.check("integrate", ID, repo)["drop"]:
-            git(repo, "rm", "-rq", d)
-        git(repo, "commit", "-qm", f"repair: integrate receipt for {ID}")
-        head = git(repo, "rev-parse", "HEAD")
-        pr = {"headRefOid": head, "isDraft": False, "author": {"login": "lead-a"}, "commits": []}
-        out = fake_gh_run(self.fx.tmp, pr, 0, "integrate", ID, "--pr", "41", "--facts-ref", facts, "--signer",
-                          "release-lead", "--actor-type", "human", "--repo", str(repo), "--kind", kind,
-                          "--upstream", f"acme/shop-api#12@{facts}")
-        self.assertEqual(out.returncode, 0, out.stdout)
-        att = policy.parse_attestation(out.stdout)
-        self.assertIn(f"docs/spec/{ID}/closeout/W1.md", att["digests"])  # signed at facts-head, then dropped
-        self.assertEqual(att["stamp"]["role"], "release-decider")
-        self.assertEqual(receipt.check("integrate", ID, kind, repo, att, {"number": 41, "headRefOid": head}), [])
-        # the same attestation on a head it does not sign is a bypass
-        self.assertEqual(codes(receipt.check("integrate", ID, kind, repo, att, {"number": 41, "headRefOid": "f" * 40})),
-                         {"bypassed-receipt"})
 
 
 class EscalationTest(unittest.TestCase):

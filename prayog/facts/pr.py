@@ -2,10 +2,8 @@
 (policy.Facts).
 
 The file shape (--pr-json FILE) is what `view` returns: number, title, state, mergedAt, isDraft, headRefOid,
-headRefName, baseRefName, author {login}, commits [{oid, parents (a count), authors [{login}] (the git author
-first, then Co-Authored-By trailers, as GitHub lists them), committer {login, name, email}, github_signed}],
-reviews [{author, body, state, submittedAt, editor, commit {oid}}] and comments [{author, body, createdAt,
-editor}].
+headRefName, baseRefName, author {login} and commits [{oid, parents (a count), authors [{login}] (the git author
+first, then Co-Authored-By trailers, as GitHub lists them), committer {login, name, email}, github_signed}].
 """
 from __future__ import annotations
 
@@ -27,11 +25,10 @@ _COMMIT = ("oid parents{totalCount} authors(first:20){nodes{user{login}}} commit
            "signature{isValid wasSignedByGitHub}")
 VIEW_Q = ("query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){"
           "number title state mergedAt isDraft headRefOid headRefName baseRefName author{login} "
-          f"commits(first:100){{nodes{{commit{{{_COMMIT}}}}}}} "
-          "reviews(last:100){nodes{author{login} body state submittedAt editor{login} commit{oid}}} "
-          "comments(last:100){nodes{author{login} body createdAt editor{login}}}}}}")
+          f"commits(first:100){{nodes{{commit{{{_COMMIT}}}}}}}}}}}}}")
 LIST_Q = ("query($o:String!,$r:String!){repository(owner:$o,name:$r){pullRequests(states:MERGED,first:100,"
-          "orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title headRefName mergedAt}}}}")
+          "orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title headRefName baseRefName headRefOid "
+          "mergeCommit{oid} mergedAt}}}}")
 
 
 def _gh(repo: Path, *args: str) -> Any:
@@ -83,11 +80,6 @@ def view(repo: Path, number: int | str) -> dict | None:
         "headRefName": d.get("headRefName") or "", "baseRefName": d.get("baseRefName") or "",
         "author": login(d.get("author")),
         "commits": [commit_of(c.get("commit") or {}) for c in nodes("commits")],
-        "reviews": [{"author": login(r.get("author")), "body": r.get("body") or "", "state": r.get("state"),
-                     "submittedAt": r.get("submittedAt") or "", "editor": login(r.get("editor")),
-                     "commit": {"oid": (r.get("commit") or {}).get("oid")}} for r in nodes("reviews")],
-        "comments": [{"author": login(c.get("author")), "body": c.get("body") or "", "createdAt": c.get("createdAt") or "",
-                      "editor": login(c.get("editor"))} for c in nodes("comments")],
     }
 
 
@@ -103,16 +95,6 @@ def read_file(path: str | Path) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def notes(pr: dict) -> list[dict]:
-    """Attestation sources in time order: Approve review bodies and pull-request comments together, as
-    policy.Facts notes ({author, body, editor, url})."""
-    out = [(r.get("submittedAt") or "", r) for r in pr.get("reviews") or [] if r.get("state") == "APPROVED"]
-    out += [(c.get("createdAt") or "", c) for c in pr.get("comments") or []]
-    return [{"author": (p.get("author") or {}).get("login") or "", "body": p.get("body") or "",
-             "editor": (p.get("editor") or {}).get("login") or None, "url": None}
-            for _, p in sorted(out, key=lambda x: x[0])]
-
-
 def to_facts(pr: dict) -> policy.Facts:
     """The pull request as the rules read it."""
     def commit(c: dict) -> dict:
@@ -123,46 +105,19 @@ def to_facts(pr: dict) -> policy.Facts:
     return policy.Facts(
         number=int(pr.get("number") or 0), head_sha=str(pr.get("headRefOid") or ""),
         head_ref=str(pr.get("headRefName") or ""), base_ref=str(pr.get("baseRefName") or ""),
-        opener=(pr.get("author") or {}).get("login") or "", title=str(pr.get("title") or ""),
-        draft=bool(pr.get("isDraft")),
-        commits=[commit(c) for c in pr.get("commits") or []],
-        reviews=[{"user": (r.get("author") or {}).get("login") or "", "state": r.get("state"),
-                  "commit_id": (r.get("commit") or {}).get("oid")} for r in pr.get("reviews") or []],
-        notes=notes(pr))
-
-
-def read_contents(f: policy.Facts, repo: Path, algo: str) -> list[str]:
-    """Read what the digest rule needs from the local clone (policy.wanted_contents): each attestation's
-    facts-head that is the head or an ancestor of it goes into f.ancestors, and the signed files at the head and
-    at those facts-heads into f.contents. Returns the facts-heads not in this clone (not checked here)."""
-    missing = []
-    for note in f.notes:
-        got = policy.parse_attestation(note.get("body") or "")
-        facts_head = str((got or {}).get("facts-head") or "")
-        if not got or not git_repo.SHA.fullmatch(facts_head):
-            continue
-        if not git_repo.has_commit(repo, facts_head) or not git_repo.has_commit(repo, f.head_sha):
-            missing.append(facts_head)
-        elif git_repo.is_ancestor(repo, facts_head, f.head_sha):
-            f.ancestors.add(facts_head)
-    for ref, paths in policy.wanted_contents(f).items():
-        f.contents[ref] = git_repo.file_digests(repo, ref, sorted(paths), algo)
-    return missing
-
+        opener=(pr.get("author") or {}).get("login") or "",
+        commits=[commit(c) for c in pr.get("commits") or []])
 
 
 def from_view(view: dict) -> policy.Facts:
     """A task pull request read with `gh pr view --json` (task gate FIELDS) plus `labelEvents` (the issue
-    timeline's labeled / unlabeled / head_ref_force_pushed events as {event, label, actor, created_at}) as the
-    rules read it, with the times a local check compares (a commit's committedDate, a label event's time).
-    Each commit may carry the forge's `parents` (a count), `committer` and `github_signed` (graphql_commits)."""
+    timeline's labeled / unlabeled events as {event, label, actor, created_at}) as the rules read it. Each commit
+    may carry the forge's `parents` (a count), `committer` and `github_signed` (graphql_commits)."""
     f = to_facts({**view, "commits": [{**c, "parents": c.get("parents") or 0} for c in view.get("commits") or []]})
-    for c, raw in zip(f.commits, view.get("commits") or []):
-        c["at"] = raw.get("committedDate") or ""
     f.labels = [lb.get("name") for lb in view.get("labels") or [] if isinstance(lb, dict)]
     f.files = [{"filename": str(x.get("path")), "status": ""} for x in view.get("files") or [] if isinstance(x, dict)]
-    f.label_events = [{"event": e.get("event"), "label": e.get("label"), "actor": e.get("actor"),
-                       "at": e.get("created_at") or ""} for e in view.get("labelEvents") or []]
+    f.label_events = [{"event": e.get("event"), "label": e.get("label"), "actor": e.get("actor")}
+                      for e in view.get("labelEvents") or []]
     return f
 
 

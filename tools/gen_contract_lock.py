@@ -37,7 +37,7 @@ def build() -> dict:
         "contract": f"{contract['id']}/v{contract['version']}",
         "lock_schema": contract["lock_schema"],
         "manifest_schema": contract["manifest_schema"],
-        "bindings": {"github": github_binding(contract["bindings"]["github"])},
+        "bindings": {"github": github_binding(contract, contract["bindings"]["github"])},
         "generated_from": ["delivery-contract.yaml", contract.get("workflow", "workflow.yaml")],
         "lanes": contract["lanes"],
         "decision_kinds": contract["decision_kinds"],
@@ -64,18 +64,16 @@ def build() -> dict:
         "gates": contract["gates"],
         "kind_flows": contract["kind_flows"],
         "task_gates": contract["task_gates"],
+        "harness_paths": contract["harness_paths"],
         "independence": contract["independence"],
         "wave_signoff": contract["wave_signoff"],
         "agents": contract["agents"],
         "autonomy": contract["autonomy"],
-        "receipts": contract["receipts"],
         "stops": contract["stops"],
         "hold": contract["hold"],
         "teams": contract["teams"],
         "governance": contract["governance"],
         "records": {k: v["fields"] for k, v in contract["records"].items() if "fields" in v},
-        "attestation_digest": {k: v for k, v in contract["records"]["attestation"]["digest"].items()
-                               if k != "example"},
         "skill_roles": skill_roles(workflow),
         "item_id": contract["item_id"],
         "ids": contract["ids"],
@@ -100,10 +98,33 @@ def build() -> dict:
     }
 
 
-def github_binding(gh: dict) -> dict:
-    """The github binding as the contract states it, with the text of the evaluator's files (setup copies them)."""
+def github_binding(contract: dict, gh: dict) -> dict:
+    """The github binding as the contract states it, with the text of the evaluator's files (setup copies them)
+    and, per repo role, the decider roles whose team needs team_access.permission there (team_access_roles)."""
     ev = gh["evaluator"]
-    return {**gh, "evaluator": {**ev, "sources": {f: (ROOT / f).read_text(encoding="utf-8") for f in ev["files"]}}}
+    access = {**gh["team_access"], "roles": team_access_roles(contract, gh["team_access"]["permission"])}
+    return {**gh, "team_access": access,
+            "evaluator": {**ev, "sources": {f: (ROOT / f).read_text(encoding="utf-8") for f in ev["files"]}}}
+
+
+def team_access_roles(contract: dict, permission: str) -> dict:
+    """{repo role: {decider role: permission}}: each decider role whose gate is approved on a repo of that role —
+    the gate's decider, and for a gate whose decider comes from kind_flows.integrate_decider, each kind's — for
+    every gate whose pull request merges (merge is a route) and whose repo_role holds the repo role (service: every
+    app repo role; any: every role)."""
+    out: dict = {}
+    for role in contract["repo_roles"]:
+        found: list[str] = []
+        for g in contract["gates"].values():
+            where = str(g.get("repo_role") or "any")
+            applies = where == "any" or where == role or (where == "service" and role != "meta")
+            if not applies or not isinstance(g.get("merge"), dict) or g.get("decider") in (None, "none"):
+                continue
+            found.append(g["decider"])
+            if g.get("decider_from") == "kind_flows.integrate_decider":
+                found += [f["integrate_decider"] for f in contract["kind_flows"].values() if f.get("integrate_decider")]
+        out[role] = {d: permission for d in dict.fromkeys(found)}
+    return out
 
 
 def gate_rules(contract: dict, name: str, node: dict) -> dict:
@@ -122,7 +143,7 @@ def gate_rules(contract: dict, name: str, node: dict) -> dict:
 
 def gate_lanes(contract: dict) -> dict:
     """Each gate's lane: the lane of the step that produces the papers its pull request carries (the pull
-    request step's revise outcome). policy-gate reads it to tell who drives the lane (autonomy.authorize)."""
+    request step's revise outcome). The frontier reads it to tell which lane a gate closes."""
     steps = contract.get("steps") or {}
     nxt = lambda n: ((steps.get(n) or {}).get("outcomes") or {}).get("pass")  # noqa: E731
     out = {}

@@ -1,52 +1,46 @@
-"""The policy checks' rules: prayog-skills owns the delivery rules and their enforcement.
+"""The `prayog` check's rules: the one policy check a governed repo requires (contract bindings.github.check).
 
-The setup copies this file and its forge adapter (prayog/ci/github.py) verbatim,
-from the repo's pinned prayog-skills, under `.github/prayog/` with the package
-layout kept (contract `bindings.github.evaluator`; the lock carries their text); the
-generated workflows run the adapter from the commit their own definition was loaded
-from (pull_request_target, issue_comment and workflow_run: the default branch,
-which the setup makes the integration branch; the branch checks: the pull
-request's base commit, or the default branch's when the base has no policy
-files yet, e.g. the release branch before its first release). It never checks out or runs pull-request code, and
-reads its configuration, `.github/prayog/policy.json`, from that same checkout,
-so the evaluator and its configuration never come from
-different harness versions. policy.json carries `schema_version`; on any other
-version, or any error, the evaluator still posts a failure that names the fix
-(re-apply the setup and land its pull request), never crashes silently.
+The setup copies this file and its forge adapter (prayog/ci/github.py) verbatim, from the repo's pinned
+prayog-skills, under `.github/prayog/` with the package layout kept (contract `bindings.github.evaluator`; the lock
+carries their text). The generated workflow runs the adapter on pull_request_target from the commit its own
+definition was loaded from, and the adapter reads its configuration, `.github/prayog/policy.json`, from that same
+checkout: it never checks out or runs pull-request code, and code and configuration never come from different
+harness versions. policy.json carries `schema_version`; on any other version, or any error, the check still
+posts a failure that names the fix (re-apply the setup and land its pull request).
 
-A pull request leads to one gate, derived from its head branch (kind and item) and the repo's routes. A work
-branch (`{kind}/{id}`) can lead to more than one gate on the same item (prd or closure on meta; spec or
-closure on a service repo; a repair PR of either reuses the branch, sign-gate § Repair). The gate is then the
-one whose signed files the pull request adds or changes, else the one its title names (`<gate>: {id}`,
-`repair: <gate> {id}`) or its attestation on the head names, else the one whose papers it drops. When none of
-these settles it, policy-gate fails and names the fix; it never falls back to a gate that signs nothing.
+One verdict, `prayog`, from five rules (each a list of what is wrong, each naming its fix):
+  routing  the head is a branch kind the base role accepts, its item id matches its kind's format, a task or
+           closeout branch merges into its own item's feature branch, and the head meets its containment rule
+           (an integrate head contains the tip of feature/{id}: read through the compare API)
+  labels   each label the head's branch kind requires (policy.json required_labels) is on the pull request and
+           was last applied by someone who is not an author of it (authors); a bot counts as a person
+  papers   no path the pull request's gate drops (policy.json gates.<gate>.drops) exists at the head
+  harness  a harness path (.github/, .prayog/) changes only from a harness work branch (`harness/{id}`); a
+           standing branch as the head (integration into release) carries changes checked where they came in
+  hold     the pull request carries no hold label
+Approvals are not the check's: every ruleset requires one on the head (native review settings).
 
-A gate that signs artifacts (its contract `signs` is not empty: prd, spec, wave, integrate) passes only
-with a valid attestation: its digests are checked against the files at the pull request's head, read
-through the API (git trees and blobs), never by checking the code out. A plain decider approval signs
-only a gate that signs nothing (harness, closure, release).
+The gate a pull request leads to is told from its branch alone: the route (from, into, lane) its branch kind
+and base role name, on its kind's path (policy.json kind_gates). No title, comment or changed file decides it.
 
-This module holds the rules: every verdict is a pure function of policy.json
-and the facts (unit-tested offline in tests/test_policy.py), and it names
-no forge API. prayog/ci/github.py, beside it, is the GitHub adapter: it gathers
-the facts, reads the teams, posts the results, and is what the workflows run.
-Another code host gets its own adapter over the same rules. Standard library
+Every verdict is a pure function of policy.json and the facts (unit-tested offline in tests/test_policy.py) and
+names no forge API; prayog/ci/github.py, beside it, gathers the facts and posts the verdict. Standard library
 only: the runner needs nothing installed.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import re
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 POLICY_JSON = ".github/prayog/policy.json"
 # The policy.json shape this evaluator reads. The setup renders it into policy.json;
 # bump it with any change to the shape the evaluator relies on.
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
+CHECK = "prayog"
 HARNESS_FIX = "re-apply the programme setup on this repo and land its pull request"
 NA = "n/a"
 BOOTSTRAP = "policy files not yet on the base branch: bootstrap PR"
@@ -72,11 +66,11 @@ def _pattern_regex(pattern: str, cfg: dict[str, Any]) -> re.Pattern[str]:
 
 
 def classify(ref: str, cfg: dict[str, Any]) -> dict[str, str] | None:
-    """What a branch is: {type: <a branch role or kind>, kind?, id?, task?, wave?}.
+    """What a branch is: {type: <a branch role or kind>, kind?, id?, task?, wave?, lane?}.
 
     The standing roles (integration, release) match by name; every other branch kind by its pattern, in
     policy.json branches.match_order (the most specific pattern first: `{kind}/{id}` would swallow a task,
-    closeout or integrate branch)."""
+    closeout, integrate or closure branch)."""
     b = cfg["branches"]
     for role in b["accepts"]:
         if "{" not in b[role] and ref == b[role]:
@@ -99,11 +93,6 @@ def base_role(ref: str, cfg: dict[str, Any]) -> str | None:
     return got["type"] if got["type"] in cfg["branches"]["accepts"] else None
 
 
-def is_shortcut(kind: str, cfg: dict[str, Any]) -> bool:
-    flow = (cfg.get("kind_flows") or {}).get(kind) or {}
-    return str(flow.get("flow") or "").startswith("shortcut")
-
-
 def fill(pattern: str, head: dict[str, str]) -> str:
     """A branch pattern with the head's fields filled in (`feature/{id}` → `feature/INIT-SHOP-012`)."""
     for key, value in head.items():
@@ -117,8 +106,7 @@ def containment(cfg: dict[str, Any], head: dict[str, str], role: str) -> list[di
     out = []
     for gate, rule in (cfg.get("gates") or {}).items():
         contains = rule.get("contains") or {}
-        r = (cfg.get("routes") or {}).get(gate) or {}
-        if not contains or contains.get("applies_to") != head.get("type") or r.get("into") != role:
+        if not contains or contains.get("applies_to") != head.get("type") or rule.get("into") != role:
             continue
         out.append({"gate": gate, "branch": fill(cfg["branches"][contains["branch"]], head),
                     "refuses": str(contains.get("refuses") or "")})
@@ -126,27 +114,19 @@ def containment(cfg: dict[str, Any], head: dict[str, str], role: str) -> list[di
 
 
 def accepted_heads(cfg: dict[str, Any], role: str) -> str:
-    """The head branches a base role accepts, as both branch checks name them: its accepts, then its
-    accepts_shortcut with the shortcut kinds (`{kind}/{id}, {kind}/{id}-integrate; {kind}/{id}-{task} for a
-    shortcut kind: incident-fix`)."""
+    """The head branches a base role accepts, as the refusals name them (`{kind}/{id}, {kind}/{id}-integrate`)."""
     b = cfg["branches"]
-    out = ", ".join(b.get(a, a) for a in b["accepts"].get(role, []))
-    shortcut = b["accepts_shortcut"].get(role, [])
-    kinds = [k for k in cfg.get("kinds") or [] if is_shortcut(k, cfg)]
-    if shortcut and kinds:
-        out += f"; {', '.join(b.get(a, a) for a in shortcut)} for a shortcut kind: {', '.join(kinds)}"
-    return out
+    return ", ".join(b.get(a, a) for a in b["accepts"].get(role, []))
 
 
 def branch_name_verdict(head: str, base: str, cfg: dict[str, Any]) -> tuple[bool, str]:
-    """policy-branch-name: the head is well formed as a branch kind the base role accepts, and the item id it
-    carries matches its kind's id format (policy.json item_ids; the kind comes from the branch prefix)."""
+    """The head is well formed as a branch kind the base role accepts, and the item id it carries matches its
+    kind's id format (policy.json item_ids; the kind comes from the branch prefix)."""
     role = base_role(base, cfg)
     if role is None:
         return True, f"{NA}: {base} is not a governed branch"
-    accepts = [*cfg["branches"]["accepts"].get(role, []), *cfg["branches"]["accepts_shortcut"].get(role, [])]
     got = classify(head, cfg)
-    if not got or got["type"] not in accepts:
+    if not got or got["type"] not in cfg["branches"]["accepts"].get(role, []):
         return False, (f"{head} is not a branch {base} accepts ({accepted_heads(cfg, role)}) — "
                        f"rename the branch (git branch -m <new>) and open the pull request again")
     if got.get("kind") and got.get("id") and not item_id_matches(cfg, got["kind"], got["id"]):
@@ -236,28 +216,6 @@ def example_item_id(cfg: dict[str, Any], kind: str, symbolic: bool = False) -> s
     return render_item_id(fmt, kind, prog=str(cfg.get("programme_code") or "<programme code>"), repo=repo)
 
 
-def item_id_fields(cfg: dict[str, Any], kind: str, item: str) -> dict[str, str]:
-    """The repo code and intake issue number an item id carries ({repo: code, issue: n}) when its kind's format
-    names them (BUG-{repo}-{issue}: BUG-API-32 → {repo: API, issue: 32}); {} when it names neither or the id
-    does not match its format."""
-    fmt = item_id_format(cfg, kind)
-    if not fmt:
-        return {}
-    parts = _PLACEHOLDER_RE.split(fmt)
-    seen: set[str] = set()
-    rx = ""
-    for i, p in enumerate(parts):
-        if i % 2 == 0:
-            rx += re.escape(p)
-        elif p in ("repo", "issue") and p not in seen:
-            seen.add(p)
-            rx += f"(?P<{p}>{_placeholder_regex(p, kind, cfg)})"
-        else:
-            rx += f"(?:{_placeholder_regex(p, kind, cfg)})"
-    m = re.fullmatch(rx + _revision_regex(cfg), item)
-    return {k: v for k, v in m.groupdict().items() if v} if m else {}
-
-
 def item_id_matches(cfg: dict[str, Any], kind: str, item: str) -> bool:
     """The item id matches its kind's format; True when policy.json carries no formats (the outer rule only)."""
     fmt = item_id_format(cfg, kind)
@@ -266,21 +224,17 @@ def item_id_matches(cfg: dict[str, Any], kind: str, item: str) -> bool:
 
 def merge_source_verdict(head: str, base: str, cfg: dict[str, Any],
                          tips: dict[str, tuple[str, bool]] | None = None) -> tuple[bool, str]:
-    """policy-merge-source: the head's branch kind is in the base's accepts (or accepts_shortcut for a
-    shortcut kind flow); a task or closeout branch merges into its own item's feature branch; and the head
-    meets every containment rule for it (an integrate branch contains the tip of feature/{id}).
+    """The head's branch kind is in the base's accepts; a task or closeout branch merges into its own item's
+    feature branch; and the head meets every containment rule for it (an integrate branch contains the tip of
+    feature/{id}).
 
     tips: branch → (its tip sha, whether the head contains it), read through the compare API; a branch
-    missing from it does not exist, and a rule on a branch that is gone passes (nothing left to contain: the
-    repair of an integrate after feature/{id} was deleted)."""
+    missing from it does not exist, and a rule on a branch that is gone passes (nothing left to contain)."""
     role = base_role(base, cfg)
     if role is None:
         return True, f"{NA}: {base} is not a governed branch"
     got = classify(head, cfg)
-    accepts = cfg["branches"]["accepts"].get(role, [])
-    shortcut = cfg["branches"]["accepts_shortcut"].get(role, [])
-    kind = (got or {}).get("type", "")
-    if not got or (kind not in accepts and not (kind in shortcut and is_shortcut(got.get("kind", ""), cfg))):
+    if not got or got["type"] not in cfg["branches"]["accepts"].get(role, []):
         return False, (f"{head} cannot merge into {base} — open the pull request from a branch {base} accepts: "
                        f"{accepted_heads(cfg, role)}")
     if "{" in cfg["branches"][role]:
@@ -291,7 +245,7 @@ def merge_source_verdict(head: str, base: str, cfg: dict[str, Any],
     held = []
     for rule in containment(cfg, got, role):
         tip = (tips or {}).get(rule["branch"])
-        if tip is None:  # gone (deleted after the integrate merge, then a repair): nothing to contain
+        if tip is None:  # gone (deleted after the integrate merge): nothing to contain
             held.append(f"{rule['branch']} is gone: nothing to contain")
         elif not tip[1]:
             text = rule["refuses"] or f"{head} does not contain the tip of {rule['branch']} ({{sha}}) — merge it"
@@ -307,29 +261,19 @@ def merge_source_verdict(head: str, base: str, cfg: dict[str, Any],
 
 @dataclass
 class Facts:
-    """Everything a verdict reads, gathered from GitHub for one pull request."""
+    """Everything the verdict reads, gathered from the forge for one pull request."""
     number: int
     head_sha: str
     head_ref: str
     base_ref: str
     opener: str
-    title: str = ""
-    draft: bool = False
     labels: list[str] = field(default_factory=list)
-    commits: list[dict[str, Any]] = field(default_factory=list)   # {sha, author, committer, parents}
-    reviews: list[dict[str, Any]] = field(default_factory=list)   # {user, state, commit_id} in order
+    commits: list[dict[str, Any]] = field(default_factory=list)   # {sha, author, committer, committer_email,
+    #                                                               github_signed, parents}
     files: list[dict[str, str]] = field(default_factory=list)     # {filename, status}
     label_events: list[dict[str, str]] = field(default_factory=list)  # {event, label, actor} in order
-    notes: list[dict[str, Any]] = field(default_factory=list)     # attestation sources: {author, body, editor, url}
-    open_findings: list[str] = field(default_factory=list)        # policy-audit issue titles on the head branch
-    wave_accepted: bool = False                                   # wave/accepted on the wave ticket
-    contents: dict[str, dict[str, str]] = field(default_factory=dict)  # commit → {path: content digest}, for the
-    #                                                               files under an attestation's artifact-paths
-    ancestors: set[str] = field(default_factory=set)  # facts-heads that are the head or an ancestor of it
     tips: dict[str, tuple[str, bool]] | None = None   # containment: branch → (tip, contained); None: not read
-    held: dict[str, str] | None = None                # the item ticket's hold: {where, by}; None: not held / not read
-    present: set[str] | None = None                   # the gates' drop paths (gates.<gate>.drops) that exist at the
-    #                                                   head; None: not read
+    present: set[str] | None = None                   # the gate's drop paths that exist at the head; None: not read
 
 
 def authors(cfg: dict[str, Any], f: Facts) -> set[str]:
@@ -375,398 +319,138 @@ def commit_facts(c: dict[str, Any]) -> dict[str, Any]:
             "parents": c.get("parents") or []}
 
 
-def latest_reviews(f: Facts) -> dict[str, dict[str, Any]]:
-    latest: dict[str, dict[str, Any]] = {}
-    for r in f.reviews:
-        if r.get("state") not in ("COMMENTED", "PENDING"):
-            latest[r["user"]] = r
-    return latest
-
-
-def fresh_approvers(f: Facts) -> list[str]:
-    return [u for u, r in latest_reviews(f).items() if r["state"] == "APPROVED" and r.get("commit_id") == f.head_sha]
-
-
-def blockers(f: Facts) -> list[str]:
-    return [u for u, r in latest_reviews(f).items() if r["state"] == "CHANGES_REQUESTED"]
-
-
-def autonomy(cfg: dict[str, Any], act: str, kind: str, gate: str | None = None) -> str:
-    """human | agent: who may do the act (policy.json autonomy). sign is keyed by gate, then kind
-    (autonomy.sign.<gate>.<kind>); the other acts by kind. '*' is the fallback at each level, human when unset."""
-    rule = (cfg.get("autonomy") or {}).get(act) or {}
-    if any(isinstance(v, dict) for v in rule.values()):
-        rule = rule.get(gate or "*") or rule.get("*") or {}
-    return str(rule.get(kind, rule.get("*", "human")))
-
-
-def allowed(cfg: dict[str, Any], act: str, kind: str, login: str, gate: str | None = None) -> bool:
-    """An agent identity acts only where autonomy lets an agent do the act; people always may; a bot policy.json
-    does not list under agents never does (whatever team it sits in, it is no person and no declared agent)."""
-    if login not in (cfg.get("agents") or []):
-        return not is_bot(login)
-    return autonomy(cfg, act, kind, gate) == "agent"
-
-
-def agent_refused(gates: list[str], login: str) -> str:
-    return f"{'/'.join(gates)}: needs a human signer; {login} is an agent"
-
-
-def is_bot(login: str) -> bool:
-    return login.endswith("[bot]")
-
-
-def lane_driver(cfg: dict[str, Any], lane: str) -> str:
-    """Who drives a lane (policy.json autonomy.authorize): human | agent; the lane's key wins over '*'."""
-    rule = (cfg.get("autonomy") or {}).get("authorize") or {}
-    return str(rule.get(lane, rule.get("*", "human")))
-
-
-def driven_by_a_person(cfg: dict[str, Any], f: Facts, gates: list[str]) -> str:
-    """'' unless an agent opened this pull request in a lane a person drives (autonomy.authorize): then why."""
-    if actor_type(cfg, f.opener) != "agent":
-        return ""
-    lanes = sorted({(cfg.get("gate_lanes") or {}).get(g) for g in gates} - {None})
-    human = [lane for lane in lanes if lane_driver(cfg, lane) == "human"]
-    if not human:
-        return ""
-    return (f"{f.opener} is an agent and opened this pull request in the {' and '.join(human)} lane, which a person "
-            f"drives (autonomy.authorize.{human[0]}: human) — a person opens it, or governance lets an agent drive "
-            f"the lane (autonomy.authorize)")
-
-
-def actor_type(cfg: dict[str, Any], login: str) -> str:
-    """agent when policy.json lists the login under agents or it is a bot; any other identity counts as human."""
-    return "agent" if login in (cfg.get("agents") or []) or is_bot(login) else "human"
-
-
-def named(cfg: dict[str, Any], logins: list[str], how: str = "") -> str:
-    """Each login with whether it is a person or an agent identity: `alice (human)`, `bot[bot] (agent, attestation)`."""
-    out = []
-    for login in logins:
-        kind = actor_type(cfg, login)
-        unlisted = is_bot(login) and login not in (cfg.get("agents") or [])
-        tags = [kind] + (["unlisted bot"] if unlisted else []) + ([how] if how else [])
-        out.append(f"{login} ({', '.join(tags)})")
-    return ", ".join(out)
-
-
 def unattributed(cfg: dict[str, Any], f: Facts) -> list[str]:
-    """Commits whose git author has no GitHub login (fail closed), GitHub's own merges apart: independence cannot
-    tell who wrote them — the signer or verifier included — so the policy checks refuse instead of skipping them."""
+    """Commits whose git author has no GitHub login (fail closed), GitHub's own merges apart: who wrote them
+    cannot be told, so a label's setter cannot be shown not to be an author."""
     return [short(str(c.get("sha") or "")) for c in f.commits if not github_merge(cfg, c) and not c.get("author")]
 
 
-# who wrote a commit with no GitHub author cannot be told, so independence fails closed until it is re-made
 UNATTRIBUTED_FIX = ("no GitHub author — set git user.email to an address linked to the committing account, "
                     "re-make the commits and push")
-
-
-def unattributed_verdict(cfg: dict[str, Any], f: Facts, ctx: str) -> "Verdict | None":
-    lost = unattributed(cfg, f) if cfg.get("independent", True) else []
-    if not lost:
-        return None
-    why = f"unattributed commits {', '.join(lost)}: {UNATTRIBUTED_FIX}"
-    return Verdict(ctx, False, why, [why])
-
-
-def independent(cfg: dict[str, Any], f: Facts, login: str) -> bool:
-    return not cfg.get("independent", True) or login not in authors(cfg, f)
 
 
 def short(sha: str) -> str:
     return sha[:7]
 
 
-# ── paths (CODEOWNERS-style globbing) ─────────────────────────────────────────
+# ── the gate a pull request leads to ─────────────────────────────────────────
 
 
-def _glob_regex(pattern: str) -> re.Pattern[str]:
-    """A CODEOWNERS / gitignore-style pattern as a regex over a repo-relative path."""
-    anchored = pattern.startswith("/") or "/" in pattern.rstrip("/")
-    pat = pattern.strip("/")
-    directory = pattern.endswith("/")
-    out, i = "", 0
-    while i < len(pat):
-        c = pat[i]
-        if pat.startswith("**/", i):
-            out += "(?:.*/)?"
-            i += 3
-            continue
-        if pat.startswith("/**", i) and i + 3 == len(pat):
-            out += "/.*"
-            i += 3
-            continue
-        if pat.startswith("**", i):
-            out += ".*"
-            i += 2
-            continue
-        out += {"*": "[^/]*", "?": "[^/]"}.get(c, re.escape(c))
-        i += 1
-    prefix = "^" if anchored else "^(?:.*/)?"
-    suffix = "/.*$" if directory else "(?:/.*)?$"
-    return re.compile(prefix + out + suffix)
-
-
-def path_matches(path: str, pattern: str) -> bool:
-    if pattern == "*":
-        return True
-    return bool(_glob_regex(pattern).match(path))
-
-
-# ── attestations ─────────────────────────────────────────────────────────────
-
-_FENCE = re.compile(r"```ya?ml[ \t]*\n(.*?)```", re.S)
-
-
-def _scalar(value: str) -> Any:
-    value = value.strip()
-    if value in ("[]", "{}"):
-        return [] if value == "[]" else {}
-    return value[1:-1] if len(value) > 1 and value[0] == value[-1] and value[0] in "'\"" else value
-
-
-def parse_attestation(body: str) -> dict[str, Any] | None:
-    """A fenced yaml `attestation:` block (records.attestation): its fields, with `artifact-paths` and
-    `upstream-heads` as lists and `digests` and `stamp` as maps (the shape prayog attest prints)."""
-    for block in _FENCE.findall(body or ""):
-        lines = [ln.rstrip() for ln in block.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
-        if not lines or lines[0] != "attestation:":
-            continue
-        fields: dict[str, Any] = {}
-        top, key = None, ""
-        for ln in lines[1:]:
-            lead = len(ln) - len(ln.lstrip(" "))
-            if lead == 0:
-                break
-            top = lead if top is None else top
-            text = ln.strip()
-            if lead == top:
-                key, _, value = text.partition(":")
-                key = key.strip()
-                fields[key] = _scalar(value) if value.strip() else None
-                continue
-            if lead < top or not key:
-                continue
-            if text.startswith("- "):
-                if not isinstance(fields.get(key), list):
-                    fields[key] = []
-                k, sep, v = text[2:].partition(": ")
-                fields[key].append({k.strip(): _scalar(v)} if sep else _scalar(text[2:]))
-                continue
-            k, sep, v = text.partition(": ")
-            k, v = (k, v) if sep else (text.rstrip(":"), "")
-            cur = fields.get(key)
-            if isinstance(cur, list) and cur and isinstance(cur[-1], dict):
-                cur[-1][k.strip()] = _scalar(v)
-            else:
-                if not isinstance(cur, dict):
-                    cur = fields[key] = {}
-                cur[k.strip()] = _scalar(v)
-        return fields
-    return None
-
-
-def algorithm(cfg: dict[str, Any] | None = None) -> str:
-    """The digest algorithm (policy.json attestation_digest.algorithm, from the lock's attestation_digest)."""
-    return str(((cfg or {}).get("attestation_digest") or {}).get("algorithm") or "sha256")
-
-
-def content_digest(data: bytes, algo: str = "sha256") -> str:
-    """attestation_digest for a file: the hex digest of its raw bytes."""
-    return hashlib.new(algo, data).hexdigest()
-
-
-def path_digest(files: dict[str, str], path: str, algo: str = "sha256") -> str | None:
-    """attestation_digest for a repo-relative path: a file's content digest, or for a folder the digest of
-    the UTF-8 text of its files' sorted `{path} {file-digest}` lines joined by \\n with a trailing \\n.
-    None when absent. files: path → content digest, for the files at one commit."""
-    if path in files:
-        return files[path]
-    prefix = path.rstrip("/") + "/"
-    lines = sorted(f"{p} {d}" for p, d in files.items() if p.startswith(prefix))
-    if not lines:
-        return None
-    return hashlib.new(algo, ("\n".join(lines) + "\n").encode("utf-8")).hexdigest()
-
-
-def signs(cfg: dict[str, Any], gate: str) -> list[str]:
-    """The path templates of the artifacts a gate signs (policy.json gates.<gate>.signs)."""
-    return list(((cfg.get("gates") or {}).get(gate) or {}).get("signs") or [])
-
-
-def _template_regex(template: str, item: str) -> re.Pattern[str] | None:
-    """An artifact path template as a regex over repo paths; None for one rooted at a layout key ({adr_dir})."""
-    if template.startswith("{"):
-        return None
-    out = re.escape(template).replace(re.escape("{id}"), re.escape(item))
-    out = re.sub(r"\\\{[a-z_]+\\\}", "[^/]+", out)
-    return re.compile("^" + out + ("" if template.endswith("/") else "(?:/.*)?$"))
-
-
-def unsigned_changes(cfg: dict[str, Any], f: Facts, gate: str, item: str, paths: list[str]) -> list[str]:
-    """Files this pull request adds or changes under the gate's signed artifacts that the attestation's
-    artifact-paths do not cover."""
-    pats = [r for r in (_template_regex(t, item) for t in signs(cfg, gate)) if r is not None]
+def gates_for(cfg: dict[str, Any], head: dict[str, str], role: str) -> list[str]:
+    """The gate(s) whose route (from, into, lane) the head branch kind and base role name, on the head kind's
+    path (kind_gates) when the branch carries a kind. The contract keeps it to one (prove_contract)."""
+    kind = head.get("kind", "")
     out = []
-    for x in f.files:
-        name = x["filename"]
-        if x.get("status") == "removed" or not any(r.match(name) for r in pats):
+    for gate, rule in (cfg.get("gates") or {}).items():
+        if rule.get("into") != role or rule.get("from") != head.get("type"):
             continue
-        if not any(name == p or name.startswith(p.rstrip("/") + "/") for p in paths):
-            out.append(name)
+        if rule.get("lane") and rule["lane"] != head.get("lane"):
+            continue
+        if kind and gate not in (cfg.get("kind_gates") or {}).get(kind, []):
+            continue
+        out.append(gate)
     return out
 
 
-def digest_problem(cfg: dict[str, Any], f: Facts, fields: dict[str, Any], gate: str, item: str) -> str:
-    """'' when the attestation's digests hold ('digests'), else why: digest-algorithm is the contract's;
-    artifact-paths are exactly the keys of digests; facts-head is the head or an ancestor of it; each path's
-    digest at facts-head is the recorded one, and where the path still exists at the head it is the same
-    there (a path the gate drops after signing, e.g. integrate's closeouts, may be absent at the head)."""
-    paths = fields.get("artifact-paths")
-    digests = fields.get("digests")
-    algo = algorithm(cfg)
-    given = str(fields.get("digest-algorithm") or "")
-    if not given:
-        return "it lacks digest-algorithm (records.attestation)"
-    if given != algo:
-        return f"digest-algorithm {given} is not {algo}"
-    if not isinstance(paths, list) or not paths or not all(isinstance(p, str) for p in paths):
-        return "it lists no artifact-paths"
-    if not isinstance(digests, dict) or set(digests) != set(paths):
-        return "its artifact-paths are not the paths of its digests"
-    facts_head = str(fields.get("facts-head") or "")
-    if facts_head not in f.ancestors:
-        return f"facts-head {short(facts_head) or '?'} is not {short(f.head_sha)} or an ancestor of it"
-    at_facts, at_head = f.contents.get(facts_head), f.contents.get(f.head_sha)
-    if at_facts is None or at_head is None:
-        return f"the signed files at {short(facts_head)} could not be read"
-    for p in paths:
-        want = str(digests.get(p) or "")
-        signed_at = path_digest(at_facts, p, algo)
-        if signed_at is None:
-            return f"{p} is not in the repo at facts-head {short(facts_head)}"
-        if signed_at != want:
-            return f"digest mismatch: {p} at {short(facts_head)} is not the signed content"
-        now = path_digest(at_head, p, algo)
-        if now is not None and now != want:
-            return f"digest mismatch: {p} changed after signing (at {short(f.head_sha)})"
-    loose = unsigned_changes(cfg, f, gate, item, paths)
-    if loose:
-        return f"{loose[0]} is changed but not in its artifact-paths"
-    return ""
+def drop_paths(cfg: dict[str, Any], gate: str, item: str) -> list[str]:
+    """The paths of the papers a gate drops for an item (policy.json gates.<gate>.drops, from artifacts.drop-at)."""
+    return [p.replace("{id}", item) for p in ((cfg.get("gates") or {}).get(gate) or {}).get("drops", [])
+            if "{" not in p.replace("{id}", "")]
 
 
-def head_item(cfg: dict[str, Any], f: Facts) -> str:
-    return (classify(f.head_ref, cfg) or {}).get("id", "")
+def wanted_drops(cfg: dict[str, Any], head_ref: str, base_ref: str) -> list[str]:
+    """The drop paths the papers rule reads at the head: those of the gate the pull request leads to."""
+    head = classify(head_ref, cfg) or {}
+    role = base_role(base_ref, cfg)
+    if not head.get("id") or role is None:
+        return []
+    return sorted({p for g in gates_for(cfg, head, role) for p in drop_paths(cfg, g, head["id"])})
 
 
-def self_signed(cfg: dict[str, Any], fields: dict[str, Any]) -> bool:
-    """governance gate_self_sign: an author who is the gate's decider may sign, when the programme allows it and the
-    attestation says so (self-signed: true, written by prayog's prayog attest) — never silently."""
-    return bool(cfg.get("gate_self_sign")) and str(fields.get("self-signed", "")).strip().lower() == "true"
+# ── the rules ────────────────────────────────────────────────────────────────
 
 
-def attestation_problem(cfg: dict[str, Any], f: Facts, note: dict[str, Any], fields: dict[str, Any],
-                        gates: list[str], kind: str, item: str, at_head: bool = True, digests: bool = True) -> str:
-    """'' when an attestation passes records.attestation.accept, else why it is ignored: its gate is one of
-    `gates`, its item is the head's, its head is the pull request's head (at_head; a receipt asks without it to
-    tell a bypass from a missing sign), its signer is a decider or attester of the gate whom autonomy.sign lets
-    sign this kind, independent, unedited, and, for a gate that signs artifacts, its digests hold (digests; a
-    receipt read where the signed commit is not in the clone says so instead)."""
-    who = note.get("author") or ""
-    gate = str(fields.get("gate") or "")
-    rule = gate_rule(cfg, gate, kind) if gate in gates else None
-    named_item = str(fields.get("item") or "")
-    return (f"gate {gate or '?'} is not {'/'.join(gates)}" if rule is None
-            else f"item {named_item or '?'} is not {item}" if item and named_item != item
-            else f"head {short(str(fields.get('head') or '')) or '?'} is not {short(f.head_sha)}"
-            if at_head and fields.get("head") != f.head_sha
-            else f"{gate} needs a human signer; {who} is an agent" if not allowed(cfg, "sign", kind, who, gate)
-            else f"{who} is not a {rule['decider_team'] or gate} decider" if who not in rule["deciders"]
-            and who not in rule["attesters"]
-            else f"edited by {note['editor']}" if note.get("editor") and note["editor"] != who
-            else f"{who} is an author" if not independent(cfg, f, who) and not self_signed(cfg, fields)
-            else unattributed_problem(cfg, f) if not self_signed(cfg, fields)
-            else ""
-            ) or (digest_problem(cfg, f, fields, gate, item or named_item) if digests and signs(cfg, gate) else "")
+def routing(cfg: dict[str, Any], f: Facts) -> list[str]:
+    """`wrong-branch: …` (the branch kind, its item id, its item), or the containment rule's own refusal."""
+    ok, why = branch_name_verdict(f.head_ref, f.base_ref, cfg)
+    if ok:
+        ok, why = merge_source_verdict(f.head_ref, f.base_ref, cfg, f.tips)
+    if ok:
+        return []
+    return [why if re.match(r"^[a-z-]+: ", why) else f"wrong-branch: {why}"]
 
 
-def unattributed_problem(cfg: dict[str, Any], f: Facts) -> str:
-    lost = unattributed(cfg, f) if cfg.get("independent", True) else []
-    return f"unattributed commits {', '.join(lost)}" if lost else ""
+def setter(f: Facts, label: str) -> str:
+    """Who last applied the label (its label events), '' when no event names one."""
+    return next((e.get("actor") or "" for e in reversed(f.label_events)
+                 if e.get("event") == "labeled" and e.get("label") == label), "")
 
 
-def accepted_attestations(cfg: dict[str, Any], f: Facts, gates: list[str], kind: str) -> tuple[list[str], list[str]]:
-    """(attesters, why-ignored) for the attestations on the head that pass records.attestation.accept
-    (attestation_problem)."""
-    ok: list[str] = []
-    ignored: list[str] = []
-    item = head_item(cfg, f)
-    for note in f.notes:
-        fields = parse_attestation(note.get("body") or "")
-        if fields is None:
-            continue
-        why = attestation_problem(cfg, f, note, fields, gates, kind, item)
-        who = note.get("author") or ""
-        if why:
-            ignored.append(f"{who or note.get('url') or '?'}: {why}")
-        else:
-            ok.append(who)
-    return ok, ignored
+def labels(cfg: dict[str, Any], f: Facts, head: dict[str, str]) -> list[str]:
+    """Each label the head's branch kind requires is on the pull request, last applied by someone who is not an
+    author of it. An unattributed commit fails closed: the setter could be its author."""
+    wanted = (cfg.get("required_labels") or {}).get(head.get("type", ""), [])
+    if not wanted:
+        return []
+    who = ", ".join(sorted(authors(cfg, f)))
+    lost = unattributed(cfg, f)
+    if lost:
+        return [f"unattributed-commit: {', '.join(lost)}: {UNATTRIBUTED_FIX}"]
+    out = []
+    for label in wanted:
+        by = setter(f, label)
+        if label not in f.labels:
+            out.append(f"missing-label: needs {label}, added by someone who is not an author of this pull request "
+                       f"(authors: {who})")
+        elif not by:
+            out.append(f"unattributed-label: no label event names who added {label} — remove it and add it again")
+        elif by in authors(cfg, f):
+            out.append(f"label-by-author: {label} was added by {by}, an author of this pull request — someone who "
+                       f"is not an author (authors: {who}) adds it again")
+    return out
 
 
-def signer_problem(cfg: dict[str, Any], gate: str, kind: str, login: str, actor: str) -> str:
-    """'' when policy-gate would take this signer's attestation for the gate and kind, else why, naming who may
-    sign: a decider or attester of the gate; an agent only where it is listed under agents and autonomy.sign
-    lets an agent sign; the actor type the signer gives matches the agents list."""
-    rule = gate_rule(cfg, gate, kind)
-    agents = set(cfg.get("agents") or [])
-    people = sorted(d for d in rule["deciders"] if d not in agents)
-    bots = sorted({a for a in [*rule["deciders"], *rule["attesters"]] if a in agents and allowed(cfg, "sign", kind, a, gate)})
-    team = rule["decider_team"] or gate
-    may = (", ".join(people) or f"nobody (the {team} team has no members — add one in the forge)") + \
-        (f"; agents: {', '.join(bots)}" if bots else "")
-    if actor == "agent" and autonomy(cfg, "sign", kind, gate) != "agent":
-        return (f"the {gate} gate needs a human signer for kind {kind} (autonomy.sign.{gate}.{kind}: "
-                f"{autonomy(cfg, 'sign', kind, gate)}) — a person of the {team} team signs: {may}")
-    if actor == "agent" and login not in agents:
-        return (f"{login} is not a governance agent (policy.json agents) — sign as --actor-type human, or list the "
-                f"identity in governance agents and re-apply the setup; who may sign: {may}")
-    if actor == "human" and login in agents:
-        return f"{login} is a governance agent — sign with --actor-type agent --model <id>, or a person signs; " \
-               f"who may sign: {may}"
-    if not allowed(cfg, "sign", kind, login, gate):
-        return f"{login} is a bot policy.json does not list under agents: it never signs — who may sign: {may}"
-    if login not in rule["deciders"] and login not in rule["attesters"]:
-        return f"{login} is not a signer of the {gate} gate (gates.{gate} deciders and attesters) — who may sign: {may}"
-    return ""
+def papers(cfg: dict[str, Any], f: Facts) -> list[str]:
+    """No path the gate drops exists at the head: a gate's papers leave in the pull request that passes it."""
+    there = [p for p in wanted_drops(cfg, f.head_ref, f.base_ref) if f.present is not None and p in f.present]
+    if not there:
+        return []
+    return [f"undropped-papers: {', '.join(there)} — commit the drop on {f.head_ref} (its opener or agent), then "
+            f"approve the new head"]
 
 
-def wanted_contents(f: Facts) -> dict[str, set[str]]:
-    """What the digest rule reads for the attestations in f.notes on the head: ref → the signed paths, at the
-    head and at each facts-head already known to be the head or an ancestor of it (f.ancestors)."""
-    wanted: dict[str, set[str]] = {}
-    for note in f.notes:
-        got = parse_attestation(note.get("body") or "")
-        paths = (got or {}).get("artifact-paths")
-        facts_head = str((got or {}).get("facts-head") or "")
-        if not got or not isinstance(paths, list) or facts_head not in f.ancestors:
-            continue
-        for ref in (f.head_sha, facts_head):
-            wanted.setdefault(ref, set()).update(str(p) for p in paths)
-    return wanted
+def harness(cfg: dict[str, Any], f: Facts, head: dict[str, str]) -> list[str]:
+    """A harness path changes only from a harness work branch. A standing branch as the head (integration into
+    release) carries changes already checked where they came in."""
+    if head.get("type") == "work" and head.get("kind") == cfg.get("harness_kind") \
+            or head.get("type") in cfg["branches"]["accepts"]:
+        return []
+    paths = [str(p) for p in cfg.get("harness_paths") or []]
+    hit = [x["filename"] for x in f.files
+           if any(x["filename"] == p.rstrip("/") or x["filename"].startswith(p.rstrip("/") + "/") for p in paths)]
+    if not hit:
+        return []
+    return [f"harness-path: changes {', '.join(hit[:3])}{' …' if len(hit) > 3 else ''}: {' and '.join(paths)} change "
+            f"only from a {cfg.get('harness_kind')}/<id> branch — move the change to a harness pull request"]
 
 
-# ── verdicts ─────────────────────────────────────────────────────────────────
+def hold(cfg: dict[str, Any], f: Facts) -> list[str]:
+    label = str(cfg.get("hold_label") or "")
+    if not label or label not in f.labels:
+        return []
+    by = setter(f, label) or "someone"
+    return [f"held: {by} added {label} — remove the {label} label to resume"]
+
+
+# ── the verdict ──────────────────────────────────────────────────────────────
 
 
 @dataclass
 class Verdict:
-    context: str
     ok: bool
     why: str
-    needs: list[str] = field(default_factory=list)  # what is still needed, each naming who acts
+    needs: list[str] = field(default_factory=list)  # what is wrong, each naming its fix
+    context: str = CHECK
 
     @property
     def state(self) -> str:
@@ -783,628 +467,34 @@ def description(why: str) -> str:
     return (cut[:space] if space > STATUS_MAX // 2 else cut).rstrip(" ,;:") + "…"
 
 
-def gate_rule(cfg: dict[str, Any], gate: str, kind: str) -> dict[str, Any]:
-    """policy.json gates.<gate>, with the kind's own decider / attesters when they differ."""
-    base = dict((cfg.get("gates") or {}).get(gate) or {})
-    over = (base.pop("kinds", None) or {}).get(kind) or {}
-    rule = {"decider_team": "", "deciders": [], "attesters": [], **base, **over}
-    rule["deciders"], rule["attesters"] = list(rule["deciders"]), list(rule["attesters"])
-    return rule
-
-
-def signed_paths(cfg: dict[str, Any], gate: str, item: str) -> list[str]:
-    return [p.replace("{id}", item) for p in (cfg.get("gates") or {}).get(gate, {}).get("signs", [])
-            if "{" not in p.replace("{id}", "")]
-
-
-def drop_paths(cfg: dict[str, Any], gate: str, item: str) -> list[str]:
-    """The paths of the papers a gate drops for an item (policy.json gates.<gate>.drops, from artifacts.drop-at)."""
-    return [p.replace("{id}", item) for p in ((cfg.get("gates") or {}).get(gate) or {}).get("drops", [])
-            if "{" not in p.replace("{id}", "")]
-
-
-def _under(name: str, paths: list[str]) -> bool:
-    return any(name == p or name.startswith(p.rstrip("/") + "/") for p in paths)
-
-
-_TITLE = re.compile(r"^\s*(?:repair:\s*(?P<repair>[\w-]+)\s+(?P<rid>\S+)|(?P<gate>[\w-]+):\s*(?P<id>\S+))")
-
-
-def declared_gates(cfg: dict[str, Any], f: Facts, found: list[str], item: str) -> list[str]:
-    """The gates among `found` that the pull request names for its item: its title (`<gate>: {id}`, or
-    `repair: <gate> {id}` for a sign-gate repair) and the attestations on its head (their `gate`)."""
-    out: list[str] = []
-    m = _TITLE.match(f.title or "")
-    if m:
-        gate, named_item = (m["repair"], m["rid"]) if m["repair"] else (m["gate"], m["id"])
-        if gate in found and named_item == item:
-            out.append(gate)
-    for note in f.notes:
-        fields = parse_attestation(note.get("body") or "") or {}
-        gate = str(fields.get("gate") or "")
-        if gate in found and str(fields.get("item") or "") == item and fields.get("head") == f.head_sha:
-            out.append(gate)
-    return list(dict.fromkeys(out))
-
-
-def route(cfg: dict[str, Any], f: Facts, role: str, head: dict[str, str]) -> tuple[list[str], str]:
-    """(the gate(s) a pull request into `role` from this head leads to, why none when it cannot be told).
-
-    From policy.json routes, filtered for a work branch by its kind's path. When a work branch could lead to
-    more than one gate: the gate whose signed files it adds or changes; else the one its title or its
-    attestation names (declared_gates); else the one whose papers it drops. Never a fallback to a gate that
-    signs nothing: an undecided pull request gets [] and the fix."""
-    kind = head.get("kind", "")
-    if role == "feature" and head["type"] == "closeout":
-        return ([cfg["wave_gate"]] if cfg.get("wave_signoff") == "gate" else []), ""
-    if head["type"] in cfg["branches"]["accepts_shortcut"].get(role, []):
-        # a shortcut task branch carries the task and the gate its kind's path merges into this role from a
-        # branch other than a work branch (integrate)
-        return [g for g, r in cfg["routes"].items() if r["into"] == role and r["from"] != "work"
-                and g in (cfg.get("kind_gates") or {}).get(kind, [])], ""
-    found = [g for g, r in cfg["routes"].items() if r["into"] == role and r["from"] == head["type"]
-             and (head["type"] != "work" or g in (cfg.get("kind_gates") or {}).get(kind, []))]
-    if head.get("lane"):  # a lane branch leads to its own lane's gate
-        found = [g for g in found if cfg["routes"][g].get("lane") == head["lane"]]
-    if head["type"] != "work" or len(found) < 2:
-        return found, ""
-    item = head.get("id", "")
-    changed = [x["filename"] for x in f.files if x.get("status") != "removed"]
-    signing = [g for g in found if any(_under(c, signed_paths(cfg, g, item)) for c in changed)]
-    if signing:
-        return signing, ""
-    declared = declared_gates(cfg, f, found, item)
-    if len(declared) == 1:
-        return declared, ""
-    either = " or ".join(found)
-    if declared:
-        return [], (f"its title and attestation name different gates ({' and '.join(declared)}) for {item}: "
-                    f"make them name the one gate this pull request signs")
-    removed = [x["filename"] for x in f.files if x.get("status") == "removed"]
-    dropping = [g for g in found if any(_under(r, drop_paths(cfg, g, item)) for r in removed)]
-    if len(dropping) == 1:
-        return dropping, ""
-    return [], (f"cannot tell which gate ({either}) {f.head_ref} leads to: it changes none of their signed files "
-                f"— title the pull request `<gate>: {item}` (a repair: `repair: <gate> {item}`, as "
-                f"/sign-gate <gate> {item} --repair opens it), then comment on it")
-
-
-def candidate_gates(cfg: dict[str, Any], f: Facts, role: str, head: dict[str, str]) -> list[str]:
-    """The gate(s) a pull request into `role` from this head leads to ([] when it cannot be told; see route)."""
-    return route(cfg, f, role, head)[0]
-
-
-def guard_verdict(cfg: dict[str, Any], f: Facts, gates: list[str] | None = None,
-                  kind: str = "") -> tuple[bool, list[str]]:
-    """guarded_paths: a change under a guarded path (.github/) needs a fresh, independent approval by its
-    decider at every level, whatever else passes. An agent's approval counts only where autonomy lets an
-    agent sign the pull request's gate. Returns (ok, the unmet needs, each naming who acts): the caller lists
-    them with its own, so one refusal names everything still missing."""
-    gates = gates or ["*"]
-    approvers = [a for a in fresh_approvers(f) if independent(cfg, f, a)]
-    needs: list[str] = []
-    for guard in cfg.get("guarded_paths") or []:
-        hit = [x["filename"] for x in f.files if path_matches(x["filename"], guard["path"])]
-        if not hit:
-            continue
-        deciders = [a for a in approvers if a in guard["deciders"]]
-        if any(all(allowed(cfg, "sign", kind, a, g) for g in gates) for a in deciders):
-            continue
-        team = guard.get("decider_team") or "the decider team"
-        if deciders:
-            needs.append(f"a human {team} approval on {short(f.head_sha)} (it changes {guard['path']}; "
-                         f"{deciders[0]} is an agent)")
-        else:
-            needs.append(f"a {team} approval on {short(f.head_sha)} (it changes {guard['path']})")
-    return not needs, needs
-
-
-def known_identities(cfg: dict[str, Any]) -> list[str]:
-    """Every identity the evaluator knows (deciders and attesters of each gate, guard deciders, verifiers,
-    agents): the people and agents who may act on a pull request."""
-    out: set[str] = set(cfg.get("verifiers") or []) | set(cfg.get("agents") or [])
-    for rule in (cfg.get("gates") or {}).values():
-        for r in [rule, *(rule.get("kinds") or {}).values()]:
-            out |= set(r.get("deciders") or []) | set(r.get("attesters") or [])
-    for entry in cfg.get("guarded_paths") or []:
-        out |= set(entry.get("deciders") or [])
-    return sorted(out)
-
-
-def may_act(cfg: dict[str, Any], f: Facts, act: str, kind: str, pool: list[str]) -> list[str]:
-    """Who in the pool may still do the act on this pull request: not an author (independence) and allowed
-    the act by autonomy (an agent only where autonomy gives agents the act)."""
-    return sorted(p for p in pool if independent(cfg, f, p) and allowed(cfg, act, kind, p))
-
-
-def one_of(names: list[str]) -> str:
-    """`ana`, `ana or raj`, `ana, raj or rel`, `ana, raj, rel or 2 more`."""
-    if len(names) <= 3:
-        return " or ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
-    return f"{', '.join(names[:3])} or {len(names) - 3} more"
-
-
-# a task has one branch name ({kind}/{id}-{task}), so the redo closes the old PR and deletes its branch first
-REDO = "the agent redoes the change in a new PR (close this one and delete its branch first)"
-
-
-def no_one_left(cfg: dict[str, Any], f: Facts, who: str, team: str) -> str:
-    """The way out when every identity allowed to verify / review / sign is an author of the change."""
-    return (f"no independent {who} left (authors: {', '.join(sorted(authors(cfg, f)))}) — add a {who} to {team}, "
-            f"or {REDO}")
-
-
-@dataclass
-class Finding:
-    """One unmet need of a rule: a code (what a person or a walker matches on), what is missing, who may still
-    act ([] when nobody independent and allowed is left; None when no one person acts), and the detail."""
-    code: str
-    what: str
-    pool: list[str] | None
-    detail: str
-
-
-def _at(s: Any) -> str:
-    return str(s or "")
-
-
-def review_findings(cfg: dict[str, Any], f: Facts, kind: str) -> tuple[list[Finding], list[str]]:
-    """(the unmet needs of the repo's task-gate level on the head, what passed). policy-review renders them for
-    the forge; the task gate (prayog gate task) prints them as `code: detail` lines.
-
-    verified: the verified label on the head, set by someone who is not an author (when independence applies),
-    allowed by autonomy.verify, in the verifiers team when there is one, and (when the facts carry times: a
-    local read; on the forge the label is removed on every push) after the last push. approval: an approval on
-    the head by a non-author whom autonomy.review allows. Changes requested block an approval level. A guarded
-    path needs its deciders' approval at every level."""
-    needs = list(cfg.get("task_gate_needs") or [])
-    label = cfg["verified_label"]
-    known = known_identities(cfg)
-    who = authors(cfg, f)
-    out: list[Finding] = []
-    passed: list[str] = []
-    if "verified" in needs:
-        set_ = [e for e in f.label_events if e.get("event") == "labeled" and e.get("label") == label]
-        by, at = (set_[-1].get("actor") or "", _at(set_[-1].get("at"))) if set_ else ("", "")
-        pool = may_act(cfg, f, "verify", kind, cfg.get("verifiers") or known)
-        pushes = [_at(c.get("at")) for c in f.commits if c.get("at")] + \
-            [_at(e.get("at")) for e in f.label_events if e.get("event") == "head_ref_force_pushed" and e.get("at")]
-        if label not in f.labels:
-            out.append(Finding("unverified", label, pool, f"someone who verified the change (not an author) adds "
-                                                          f"{label} on {short(f.head_sha)} (a push removes it)"))
-        elif not by:
-            out.append(Finding("unattributed-verified", label, pool,
-                               f"no label event names who added {label}; remove it and add it again"))
-        elif at and pushes and at < max(pushes):
-            out.append(Finding("stale-verified", f"{label} again", pool,
-                               f"{by} added {label} before the last push to {short(f.head_sha)}; verify again "
-                               f"and re-add it"))
-        elif not independent(cfg, f, by):
-            out.append(Finding("not-independent", f"{label} again", pool,
-                               f"{label} was set by an author ({by}); a non-author who verified it sets it again "
-                               f"(independence.verifier)"))
-        elif not allowed(cfg, "verify", kind, by):
-            out.append(Finding("verifier-not-allowed", f"{label} by a person", pool,
-                               f"{label} was set by the agent {by}, but verify is human for {kind}; a person sets it"))
-        elif cfg.get("verifiers") and by not in cfg["verifiers"]:
-            out.append(Finding("verifier-not-allowed", f"{label} by the verifier team", pool,
-                               f"{label} was set by {by}, who is not in the verifier team "
-                               f"{cfg.get('verifiers_team') or ''}".rstrip()))
-        else:
-            passed.append(f"verified by {named(cfg, [by])}")
-    fresh = fresh_approvers(f)
-    approvers = [a for a in fresh if independent(cfg, f, a) and allowed(cfg, "review", kind, a)]
-    if "approval" in needs:
-        if approvers:
-            passed.append(f"approved by {named(cfg, approvers)}")
-        else:
-            pool = may_act(cfg, f, "review", kind, known)
-            out += [Finding("not-independent", f"an approval on {short(f.head_sha)}", pool,
-                            f"{a} approved but is an author (the opener or a commit author); another identity "
-                            f"reviews (independence.reviewer)") for a in fresh if not independent(cfg, f, a)]
-            out += [Finding("reviewer-not-allowed", f"an approval on {short(f.head_sha)}", pool,
-                            f"{a} is an agent and autonomy.review for {kind} is human; a person reviews")
-                    for a in fresh if independent(cfg, f, a) and not allowed(cfg, "review", kind, a)]
-            older = [u for u, r in latest_reviews(f).items() if r["state"] == "APPROVED" and u not in fresh]
-            stale = f" (older heads: {', '.join(older)} — the approval is stale after a push)" if older else ""
-            out.append(Finding("needs-approval", f"an approval on {short(f.head_sha)}", pool,
-                               f"an approval on {short(f.head_sha)} by a non-author (authors: "
-                               f"{', '.join(sorted(who))}){stale}"))
-        if blockers(f):
-            text = f"changes requested by {', '.join(blockers(f))} are resolved (they approve or dismiss)"
-            out.append(Finding("changes-requested", text, None, text))
-    out += [Finding("needs-guarded-approval", g, None, g) for g in guard_verdict(cfg, f)[1]]
-    return out, passed
-
-
-def stuck_findings(cfg: dict[str, Any], f: Facts, found: list[Finding]) -> list[Finding]:
-    """A stop for each act (verify, review) the level still needs when nobody independent and allowed is left to
-    give it: it names the team to add someone to, or the redo."""
-    team = str(cfg.get("verifiers_team") or "") or "the verifiers team (governance verifiers:)"
-    roles = dict.fromkeys("verifier" if x.what.startswith(cfg["verified_label"]) else "reviewer"
-                          for x in found if x.pool == [])
-    return [Finding(f"no-eligible-{role}", f"add a {role} to {team} (not an author of this change), or {REDO}", [],
-                    no_one_left(cfg, f, role, team)) for role in roles]
-
-
-def review_verdict(cfg: dict[str, Any], f: Facts) -> Verdict:
-    """policy-review on a task PR (into the feature branch, or a shortcut task PR into the integration branch):
-    the repo's task-gate level's needs on the head (review_findings).
-
-    The description leads with what is missing and who may still act (not an author, allowed by autonomy),
-    then the detail; when nobody independent remains it names the fix instead (add a verifier to the team,
-    or the agent redoes the change in a new PR)."""
-    ctx = "policy-review"
-    lost = unattributed_verdict(cfg, f, ctx)
-    if lost:
-        return lost
-    kind = (classify(f.head_ref, cfg) or {}).get("kind", "")
-    found, passed = review_findings(cfg, f, kind)
-    level = cfg["task_gate"]
-    if not found:
-        return Verdict(ctx, True, f"{level}: " + ("; ".join(passed) or "nothing required"))
-    missing = [x.detail for x in found]
-    stuck = stuck_findings(cfg, f, found)
-    if stuck:
-        return Verdict(ctx, False, f"{level}: {stuck[0].detail}; needs " + "; ".join(missing),
-                       [stuck[0].what, *missing])
-    groups: list[tuple[list[str], list[str] | None]] = []
-    for x in found:
-        if groups and x.pool and groups[-1][1] == x.pool:
-            if x.what not in groups[-1][0]:
-                groups[-1][0].append(x.what)
-        else:
-            groups.append(([x.what], x.pool))
-    lead = "; ".join(" and ".join(acts) + (f" by {one_of(pool)}" if pool else "") for acts, pool in groups)
-    details = [x.detail for x in found if x.detail != x.what]
-    return Verdict(ctx, False, f"{level}: needs {lead}" + (f" — {'; '.join(details)}" if details else ""), missing)
-
-
-def sign_command(cfg: dict[str, Any], gate: str, item: str) -> str:
-    """The command that signs a gate for an item (policy.json gates.<gate>.sign, from the contract's gate node)."""
-    cmd = str(((cfg.get("gates") or {}).get(gate) or {}).get("sign") or "")
-    return cmd.replace("{id}", item or "{id}")
-
-
-def containment_needs(cfg: dict[str, Any], f: Facts) -> list[str]:
-    """The containment rules the head fails now (policy-merge-source ran when the pull request opened; the
-    feature branch may have moved since): each as its fix. Nothing when the tips were not read."""
-    if f.tips is None:
-        return []
-    out = []
-    head = classify(f.head_ref, cfg) or {}
-    for rule in containment(cfg, head, base_role(f.base_ref, cfg) or ""):
-        tip = f.tips.get(rule["branch"])
-        if tip is not None and not tip[1]:
-            out.append(f"{f.head_ref} to contain the tip of {rule['branch']} ({short(tip[0])}): merge {rule['branch']} "
-                       f"into {f.head_ref} and push")
-    return out
-
-
-def gate_verdict(cfg: dict[str, Any], f: Facts, gates: list[str], kind: str) -> Verdict:
-    """policy-gate: the gate is signed on the current head, the guarded paths are met, nothing requested
-    changes, and the head branch has no open policy-audit finding.
-
-    Signed means a valid attestation (accepted_attestations) by a decider or an allowed agent. For a gate
-    that signs nothing (signs: [], e.g. harness) a fresh, independent approval by its decider also signs."""
-    ctx = "policy-gate"
-    lost = unattributed_verdict(cfg, f, ctx)
-    if lost:
-        return lost
-    driven = driven_by_a_person(cfg, f, gates)
-    if driven:
-        return Verdict(ctx, False, driven)
-    rules = {g: gate_rule(cfg, g, kind) for g in gates}
-    plain = [g for g in gates if not signs(cfg, g)]
-    approvers = [a for a in fresh_approvers(f) if independent(cfg, f, a)]
-    signers: list[str] = []
-    unattested: list[str] = []
-    refused: list[str] = []
-    plain_ok = {a for g in plain for a in plain_signers(cfg, f, g, kind)}
-    for a in approvers:
-        own = [g for g, r in rules.items() if a in r["deciders"]]
-        may = [g for g in own if allowed(cfg, "sign", kind, a, g)]
-        if a in plain_ok:
-            signers.append(a)
-        elif may:
-            unattested.append(a)
-        elif own or (a in (cfg.get("agents") or []) and not any(allowed(cfg, "sign", kind, a, g) for g in gates)):
-            refused.append(agent_refused(own or gates, a))  # an agent where autonomy keeps agents from signing
-    attested, ignored = accepted_attestations(cfg, f, gates, kind)
-    teams = sorted({r["decider_team"] for r in rules.values() if r["decider_team"]}) or ["the decider team"]
-    # who may act never lists an author (independence) or an agent autonomy keeps from signing
-    attesters = sorted({a for g, r in rules.items() for a in r["attesters"]
-                        if independent(cfg, f, a) and allowed(cfg, "sign", kind, a, g)})
-    label = "/".join(gates)
-    item = head_item(cfg, f)
-    cmd = " or ".join(dict.fromkeys(c for c in (sign_command(cfg, g, item) for g in gates if g not in plain) if c))
-    missing: list[str] = []
-    pool = sorted({a for g, r in rules.items() for a in [*r["deciders"], *r["attesters"]]
-                   if independent(cfg, f, a) and allowed(cfg, "sign", kind, a, g)})
-    stuck = not signers and not attested and not pool
-    if not signers and not attested:
-        member = f"a member of {' or '.join(teams)}"
-        by = member + (f" or {' / '.join(attesters)}" if attesters else "")
-        who_may = f" (who may act: {one_of(pool)})" if pool else ""
-        if plain:
-            how = f"needs an approval by {member} on {short(f.head_sha)}"
-            if attesters:
-                how += f", or an attestation for {label} by {' / '.join(attesters)}"
-            how += who_may
-        elif ignored:
-            how = f"attestation ignored ({ignored[0]})" + (f"; sign again with {cmd}" if cmd else "")
-        elif unattested:
-            how = "approval without attestation" + (f"; sign with {cmd}" if cmd else "")
-        else:
-            how = (f"needs an attestation by {by} on {short(f.head_sha)}{who_may}"
-                   + (f"; sign with {cmd}" if cmd else ""))
-        missing.append(how)
-    if blockers(f):
-        missing.append(f"needs changes requested by {', '.join(blockers(f))} resolved")
-    if f.open_findings:
-        missing.append(f"needs the policy-audit finding on {audited_branch(cfg, f.head_ref) or f.head_ref} repaired "
-                       f"and its issue closed ({f.open_findings[0]}), then a comment on this pull request")
-    missing += [f"needs {m}" for m in guard_verdict(cfg, f, gates, kind)[1]]
-    missing += [f"needs {m}" for m in containment_needs(cfg, f)]
-    undropped = undropped_papers(cfg, f, gates)
-    if undropped:
-        missing.insert(0, f"papers not dropped: {', '.join(undropped)} — commit the drop (the PR's opener or "
-                          f"agent), then sign")
-    if missing:
-        detail = "; ".join(missing)
-        if ignored and plain:
-            detail += f" (ignored: {ignored[0]})"
-        if stuck:  # every decider who may sign is an author: name the way out first
-            team = " or ".join(teams)
-            # an agent that tried to sign where autonomy keeps it from signing: that reason leads
-            why = refused[0] if refused else next((i.split(": ", 1)[1] for i in ignored if "needs a human signer" in i),
-                                                   "")
-            lead = f"{why} — {no_one_left(cfg, f, 'human signer' if why else 'signer', team)}" if why else (
-                f"{label}: {no_one_left(cfg, f, 'signer', team)}")
-            return Verdict(ctx, False, f"{lead}; {detail}",
-                           [f"add a signer to {team} (not an author of this change), or {REDO}", *missing])
-        if refused and not signers and not attested:
-            return Verdict(ctx, False, f"{refused[0]} — {detail}", missing)
-        return Verdict(ctx, False, f"{label}: {detail}", missing)
-    by = named(cfg, signers, "approval") if signers else named(cfg, attested, "attestation")
-    return Verdict(ctx, True, f"{label}: signed by {by}")
-
-
-def plain_signers(cfg: dict[str, Any], f: Facts, gate: str, kind: str) -> list[str]:
-    """For a gate that signs nothing (signs: [], e.g. harness): the deciders of the gate whom autonomy lets sign
-    this kind, who approved the head and are not its authors — each one's approval is the sign."""
-    deciders = gate_rule(cfg, gate, kind)["deciders"]
-    return [a for a in fresh_approvers(f)
-            if a in deciders and independent(cfg, f, a) and allowed(cfg, "sign", kind, a, gate)]
-
-
-def undropped_papers(cfg: dict[str, Any], f: Facts, gates: list[str]) -> list[str]:
-    """The gates' drop paths (policy.json gates.<gate>.drops, from artifacts.drop-at) that still exist at the head:
-    a gate's papers go in the pull request that passes it, before it is signed."""
-    if f.present is None:
-        return []
-    item = head_item(cfg, f)
-    return [p for p in dict.fromkeys(p for g in gates for p in drop_paths(cfg, g, item)) if p in f.present]
-
-
-def wave_label_verdict(cfg: dict[str, Any], f: Facts, head: dict[str, str]) -> Verdict:
-    label = cfg["wave_label"]
-    ticket = f"{head.get('id')} wave {head.get('wave')}"
-    if f.wave_accepted:
-        return Verdict("policy-gate", True, f"wave {head.get('wave')}: {label} on the wave ticket")
-    need = f"the tech lead adds {label} to the wave ticket ({ticket}), then comments on this pull request"
-    return Verdict("policy-gate", False, f"wave sign-off label: needs {need}", [need])
-
-
-def audited_branch(cfg: dict[str, Any], head_ref: str) -> str:
-    """The audited branch whose findings a pull request from head_ref answers for: the head itself when it is
-    an audited branch; for a head bound by a containment rule (an integrate branch), the branch it contains
-    (feature/{id}); else '' (nothing audited)."""
-    head = classify(head_ref, cfg) or {}
-    audited = cfg.get("audited", [])
-    if head.get("type") in audited:
-        return head_ref
-    for rule in (cfg.get("gates") or {}).values():
-        contains = rule.get("contains") or {}
-        if contains and contains.get("applies_to") == head.get("type") and contains.get("branch") in audited:
-            return fill(cfg["branches"][contains["branch"]], head)
-    return ""
-
-
-def audit_status(cfg: dict[str, Any], f: Facts) -> Verdict:
-    """policy-audit on a PR into integration / release: the audit result of the head branch (of the feature
-    branch an integrate head contains)."""
-    branch = audited_branch(cfg, f.head_ref)
-    if not branch:
-        return Verdict("policy-audit", True, f"{NA}: {f.head_ref} is not an audited branch")
-    if f.open_findings:
-        need = f"repair or revert, close the finding ({f.open_findings[0]}), then comment on this pull request"
-        return Verdict("policy-audit", False, f"open finding on {branch}: {need}", [need])
-    return Verdict("policy-audit", True, f"no open finding on {branch}")
-
-
-def hold_on(cfg: dict[str, Any], f: Facts) -> dict[str, str] | None:
-    """The hold on this pull request ({where, by}): the hold label on the pull request itself (who added it, from
-    its label events), else the item ticket's (Facts.held, read by the GitHub class); None when not held."""
-    label = str(cfg.get("hold_label") or "")
-    if label and label in f.labels:
-        by = next((e["actor"] for e in reversed(f.label_events) if e["event"] == "labeled" and e["label"] == label), "")
-        return {"where": "this pull request", "by": by}
-    return f.held
-
-
-def held_verdict(context: str, hold: dict[str, str], then: Verdict) -> Verdict:
-    """A held pull request fails policy-review and policy-gate whatever else passes: the description names who
-    added hold and the fix; the verdict it would have had otherwise follows (the run summary keeps it)."""
-    where, by = hold["where"], hold.get("by") or "someone"
-    need = f"remove the hold label from {where}" + (
-        "" if where == "this pull request" else ", then comment on this pull request to run the checks again")
-    rest = f"; then {then.why}" if not then.ok else ""
-    return Verdict(context, False, f"held: {by} added hold to {where} — remove the hold label to resume{rest}",
-                   [need, *then.needs])
-
-
-def shortcut_task(cfg: dict[str, Any], role: str, head: dict[str, str], kind: str) -> bool:
-    """A shortcut task pull request: a task branch into a role that accepts it only for a shortcut kind flow
-    (policy.json kind_flows: shortcut, or shortcut-if-single-task, which policy-merge-source lets in with one
-    task). It carries the task gate (policy-review) and its kind's integrate gate (policy-gate)."""
-    return (head.get("type") == "task" and head["type"] in cfg["branches"]["accepts_shortcut"].get(role, [])
-            and is_shortcut(kind, cfg))
-
-
-def pr_kind(f: Facts, cfg: dict[str, Any]) -> str:
-    """The item kind of a pull request whose branch does not carry it (feature/{id}): its kind/<k> label."""
-    return next((lb.split("/", 1)[1] for lb in f.labels if lb.startswith("kind/") and lb.split("/", 1)[1]
-                 in cfg.get("kinds", [])), "")
-
-
-def evaluate(cfg: dict[str, Any], f: Facts) -> list[Verdict]:
-    """Every status policy.yml posts for this pull request (each passes n/a where it does not apply)."""
+def evaluate(cfg: dict[str, Any], f: Facts) -> Verdict:
+    """The `prayog` verdict on a pull request: n/a into a branch that is not governed; else every rule's
+    problems, the hold first."""
     role = base_role(f.base_ref, cfg)
     if role is None:
-        return []
-    posts = cfg["role_checks"].get(role, [])
+        return Verdict(True, f"{NA}: {f.base_ref} is not a governed branch")
     head = classify(f.head_ref, cfg) or {"type": "unknown"}
-    kind = head.get("kind") or pr_kind(f, cfg)
-    out: dict[str, Verdict] = {}
-    if role == "feature" and head["type"] == "task":
-        out["policy-review"] = review_verdict(cfg, f)
-        out["policy-gate"] = Verdict("policy-gate", True, f"{NA}: a task pull request (policy-review applies)")
-    elif shortcut_task(cfg, role, head, kind):
-        out["policy-review"] = review_verdict(cfg, f)
-        gates = route(cfg, f, role, head)[0]
-        out["policy-gate"] = (gate_verdict(cfg, f, gates, kind) if gates else Verdict(
-            "policy-gate", False, f"no gate of {kind} leads from {f.head_ref} into {f.base_ref}: {HARNESS_FIX}",
-            [HARNESS_FIX]))
-    elif role == "feature" and head["type"] == "closeout":
-        setting = cfg.get("wave_signoff", "none")
-        out["policy-review"] = Verdict("policy-review", True, f"{NA}: a closeout pull request")
-        if setting == "label":
-            out["policy-gate"] = wave_label_verdict(cfg, f, head)
-        elif setting == "gate":
-            out["policy-gate"] = gate_verdict(cfg, f, candidate_gates(cfg, f, role, head), kind)
-        else:
-            out["policy-gate"] = Verdict("policy-gate", True, f"{NA}: wave sign-off none (required checks only)")
-    else:
-        gates, undecided = route(cfg, f, role, head) if head["type"] != "unknown" else ([], "")
-        if head["type"] == "task":
-            gates = []  # a task branch into this role only for a shortcut kind flow (above)
-        out["policy-review"] = Verdict("policy-review", True, f"{NA}: not a task pull request into a feature branch")
-        if gates:
-            out["policy-gate"] = gate_verdict(cfg, f, gates, kind)
-        elif undecided:
-            need = undecided.split(" — ", 1)[-1]
-            out["policy-gate"] = Verdict("policy-gate", False, undecided, [need])
-        else:
-            need = f"open it from a branch {f.base_ref} accepts (see policy-merge-source)"
-            out["policy-gate"] = Verdict("policy-gate", False, f"no gate leads from {f.head_ref} into {f.base_ref}: "
-                                                               f"{need}", [need])
-    hold = hold_on(cfg, f)
-    if hold:
-        for c in ("policy-review", "policy-gate"):
-            out[c] = held_verdict(c, hold, out[c])
-    out["policy-audit"] = audit_status(cfg, f)
-    return [out[c] for c in posts if c in out]
-
-
-# ── audit (push) ─────────────────────────────────────────────────────────────
-
-
-def audit_push(cfg: dict[str, Any], branch: str, sha: str, actor: str, pr: dict[str, Any] | None,
-               statuses: dict[str, dict[str, Any]], runs: dict[str, dict[str, Any]]) -> str:
-    """'' when the push is gated, else the finding. statuses: context → newest status on the merged PR head
-    ({state, creator, run_id}); runs: run_id → {path, event}."""
-    if pr is None:
-        return f"push {short(sha)} to {branch} by {actor} without a merged pull request"
-    role = base_role(branch, cfg) or ""
-    by = pr.get("merged_by") or actor
-    prov = cfg["provenance"]
-    for ctx in cfg["role_checks"].get(role, []):
-        if ctx == "policy-audit":
-            continue
-        s = statuses.get(ctx)
-        if not s or s.get("state") != "success":
-            return f"PR #{pr['number']} merged by {by} with {ctx}={(s or {}).get('state', 'missing')} on {short(pr['head'])}"
-        run = runs.get(str(s.get("run_id") or "")) or {}
-        if not (s.get("creator") == prov["creator"] and run.get("path") == prov["workflow"]
-                and run.get("event") in prov["events"]):
-            src = f"from {run.get('path')} on {run.get('event')}" if run else "outside the policy workflow"
-            return (f"PR #{pr['number']} merged by {by}: {ctx}=success was posted by {s.get('creator')} {src} "
-                    f"(untrusted)")
-    return ""
-
-
-def bootstrap_finding(cfg: dict[str, Any], f: Facts) -> str:
-    """The merge that first adds the policy files cannot be gated by them (they are not on the base yet).
-    '' when its gate and guards pass on the merged head now (a decider approved it), else the finding."""
-    failed = [v for v in evaluate(cfg, f) if v.context != "policy-audit" and not v.ok]
-    if not failed:
-        return ""
-    return f"PR #{f.number} added the policy files without a decider approval on {short(f.head_sha)}: {failed[0].why}"
-
-
-def repair_hint(cfg: dict[str, Any], branch: str, f: Facts | None) -> str:
-    """The repair command for a finding, with the gate and item filled in from the merged pull request."""
-    repair = str(cfg.get("repair") or "/sign-gate {gate} {id} --repair")
-    if f is None:
-        return repair
-    head = classify(f.head_ref, cfg) or {}
-    role = base_role(branch, cfg) or ""
-    gates = candidate_gates(cfg, f, role, head) if head and role else []
-    if head.get("id"):
-        repair = repair.replace("{id}", head["id"])
-    if len(gates) == 1:
-        repair = repair.replace("{gate}", gates[0])
-    return repair
-
-
-def repair_pool(cfg: dict[str, Any], branch: str, f: Facts) -> tuple[list[str], list[str]]:
-    """(who may sign the repair of the merged pull request f, the decider teams of its gate): a decider of the
-    gate, or an agent identity autonomy lets sign it, who is not among the change's authors (independence)."""
-    head = classify(f.head_ref, cfg) or {}
-    role = base_role(branch, cfg) or ""
-    gates = candidate_gates(cfg, f, role, head) if head and role else []
-    kind = head.get("kind") or pr_kind(f, cfg)
-    pool: set[str] = set()
-    teams: list[str] = []
-    for g in gates:
-        rule = gate_rule(cfg, g, kind)
-        teams.append(rule["decider_team"] or f"{g} decider")
-        pool |= {a for a in [*rule["deciders"], *rule["attesters"]]
-                 if allowed(cfg, "sign", kind, a, g) and independent(cfg, f, a)}
-    return sorted(pool), list(dict.fromkeys(teams))
-
-
-def audit_next(cfg: dict[str, Any], branch: str, sha: str, f: Facts | None) -> str:
-    """The NEXT line of a policy-audit finding: repair or revert; or, when nobody may sign the repair (every
-    decider of the gate is an author of the change), add a second human to the decider team."""
-    repair = repair_hint(cfg, branch, f)
-    if f is not None:
-        pool, teams = repair_pool(cfg, branch, f)
-        if teams and not pool:
-            team = " or ".join(teams)
-            return (f"NEXT: add a second human to the {team} team. Every decider who may sign this repair is among "
-                    f"PR #{f.number}'s authors ({', '.join(sorted(authors(cfg, f)))}), and the signer must not be an "
-                    f"author (independence). Add the person to the team in GitHub (the checks read it live); then they "
-                    f"repair it with `{repair}` and close this issue.")
-    return (f"NEXT: repair it with `{repair}` (the gate's decider signs the change after the fact), or revert "
-            f"{short(sha)} through a pull request; then close this issue.")
-
-
-def audit_title(branch: str, sha: str) -> str:
-    return f"policy-audit: ungated change on {branch} ({short(sha)})"
-
-
-def audit_prefix(branch: str) -> str:
-    return f"policy-audit: ungated change on {branch} ("
+    routed = routing(cfg, f)
+    found = hold(cfg, f) + routed + harness(cfg, f, head)
+    if not routed:
+        gates = gates_for(cfg, head, role) if head.get("id") else []
+        if len(gates) > 1:
+            found.append(f"ambiguous-route: the routes of {' and '.join(gates)} both take {f.head_ref} into "
+                         f"{f.base_ref} — {HARNESS_FIX}")
+        found += papers(cfg, f) + labels(cfg, f, head)
+    if found:
+        return Verdict(False, "; ".join(found), found)
+    wanted = (cfg.get("required_labels") or {}).get(head.get("type", ""), [])
+    by = "; ".join(f"{lb} by {setter(f, lb)}" for lb in wanted)
+    return Verdict(True, f"{f.head_ref} → {f.base_ref}" + (f"; {by}" if by else ""))
 
 
 # ── configuration ────────────────────────────────────────────────────────────
 
 
 class ConfigError(Exception):
-    """policy.json is unreadable or of a schema this evaluator does not read, or the teams it names cannot be
-    read; the message names the fix, and `fix` is the NEXT line."""
+    """policy.json is unreadable or of a schema this evaluator does not read; the message names the fix, and `fix`
+    is the NEXT line."""
 
     def __init__(self, message: str, fix: str = HARNESS_FIX) -> None:
         super().__init__(message)
@@ -1444,25 +534,3 @@ def failure_text(exc: BaseException) -> str:
     if isinstance(exc, ConfigError):
         return str(exc)
     return f"policy evaluator failed — {HARNESS_FIX} ({type(exc).__name__}: {exc})"
-
-
-# ── teams ───────────────────────────────────────────────────────────────────────
-def fill_teams(cfg: dict[str, Any], members: Callable[[str], list[str]], gates: list[str] | None = None,
-               verifiers: bool = True, guarded: bool = True) -> None:
-    """Set the decider lists (each gate's and its kinds', the guarded paths') and the verifiers from their teams.
-    policy.json names teams only: people are added to the teams by hand in the forge and no file lists them.
-    gates, verifiers and guarded choose what is read (all of it by default): a check that judges one gate's
-    signer reads that gate's teams only."""
-    chosen = {g: r for g, r in (cfg.get("gates") or {}).items() if gates is None or g in gates}
-    for entry in [*(cfg.get("guarded_paths", []) if guarded else []), *chosen.values(),
-                  *[k for g in chosen.values() for k in (g.get("kinds") or {}).values()]]:
-        if entry.get("decider_team"):
-            entry["deciders"] = members(entry["decider_team"])
-    if verifiers and cfg.get("verifiers_team"):
-        cfg["verifiers"] = members(cfg["verifiers_team"])
-
-
-def token_fix(cfg: dict[str, Any]) -> str:
-    secret = cfg.get("token_secret") or "the policy token secret"
-    return (f"set the org secret {secret} to a token that reads the org's teams (read:org), then re-run this "
-            f"check")

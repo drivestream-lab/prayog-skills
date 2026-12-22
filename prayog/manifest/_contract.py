@@ -27,7 +27,7 @@ def contract() -> dict:
 
 
 def binding(c: dict | None = None) -> dict:
-    """The code host's binding of the contract (labels, rulesets, policy checks, policy.json): github, the only
+    """The code host's binding of the contract (labels, rulesets, the `prayog` check, policy.json): github, the only
     host today."""
     return (c or contract())["bindings"]["github"]
 

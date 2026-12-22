@@ -150,8 +150,8 @@ def check_stamp(fm: dict[str, str], skill: str) -> list[str]:
     errs = newer_paper(fm)
     empty = [f for f in pm.contract()["stamp_fields"] if f in fm and not str(fm[f]).strip().strip('"')]
     if empty:
-        errs.append(f"bad-stamp: {', '.join(empty)} empty — the stamp names each (prayog ask and prayog attest "
-                    f"fill them from the session and the repo)")
+        errs.append(f"bad-stamp: {', '.join(empty)} empty — the stamp names each (prayog stamp "
+                    f"fills them from the session and the repo)")
     if fm.get("skill") != skill:
         errs.append(f"bad-stamp-lane: stamp skill {fm.get('skill')!r} is not {skill}")
     want = pm.lane_of(skill)

@@ -13,8 +13,7 @@ entrypoints:
 # (/ground-prd snapshots it; contract gates.spec.upstream_else). Gate
 # blocks name a gate id only: every rule of a gate is in the contract's
 # `gates`. Every kind that builds code goes build-task → task PR → close-wave
-# → integrate; its kind flow (contract kind_flows) decides whether task PRs go
-# to feature/{id} or, on a shortcut, straight to the integration branch.
+# → integrate; its task PRs merge into feature/{id} (contract kind_flows).
 kinds:
   initiative:
     first_of_programme: walking-skeleton

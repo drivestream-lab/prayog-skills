@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import re
 import sys
-from hashlib import sha256
 from pathlib import Path
 
 try:
@@ -17,12 +16,11 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,19}$")
-# gates that carry {gate}/approved|revised|stale labels; every gate the workflow names
-LABELLED_GATES = ("prd", "spec", "wave", "integrate", "release", "rollout", "closure", "solution", "contract", "plan", "ux")
-EXPECTED_GATES = LABELLED_GATES + ("outline", "task", "spike-record")
-BRANCH_KINDS = {"work", "feature", "task", "closeout", "integrate", "integration", "lane", "contract_lane"}
-FLOWS = {"feature", "shortcut", "shortcut-if-single-task", "none"}
-TASK_NEEDS = {"verified", "approval"}
+# every gate the workflow names
+EXPECTED_GATES = ("prd", "spec", "wave", "integrate", "release", "rollout", "closure", "solution", "contract", "plan",
+                  "ux", "outline", "task", "spike-record")
+BRANCH_KINDS = {"work", "feature", "task", "closeout", "integrate", "integration", "lane", "contract_lane", "closure"}
+FLOWS = {"feature", "none"}
 EXPECTED_KINDS = (
     "initiative",
     "harness",
@@ -230,9 +228,6 @@ def load_yaml(path: Path) -> dict:
 
 def expected_labels() -> set[str]:
     labels: set[str] = set()
-    for gate in LABELLED_GATES:
-        for suffix in ("approved", "revised", "stale"):
-            labels.add(f"{gate}/{suffix}")
     for kind in EXPECTED_KINDS:
         labels.add(f"kind/{kind}")
     for attr in EXPECTED_ATTRS:
@@ -348,77 +343,13 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
     for item in labels:
         if not item.get("name") or not item.get("color"):
             fail(f"label missing name or color: {item!r}", errors)
-        if item.get("type") not in ("source", "projection"):
-            fail(f"label {item.get('name')}: type is source or projection", errors)
         if not item.get("set_by"):
             fail(f"label {item.get('name')}: names who sets it (set_by)", errors)
-        if item.get("cleared_by") and item.get("type") != "source":
-            fail(f"label {item.get('name')}: only a source carries a cleared_by rule", errors)
-        if item.get("cleared_by") and item["cleared_by"] not in (github.get("workflows") or {}):
-            fail(f"label {item.get('name')}: cleared_by {item['cleared_by']!r} is no generated workflow", errors)
-    for name in ("hold", "task/verified", "wave/accepted"):
-        if next((x.get("type") for x in labels if x.get("name") == name), None) != "source":
-            fail(f"label {name} is a source", errors)
-
-    attestation = (contract.get("records") or {}).get("attestation") or {}
-    if attestation.get("location") != ["approve-review-body", "pr-comment"]:
-        fail("attestation.location must be approve-review-body and pr-comment", errors)
-    if attestation.get("format") != "fenced-yaml":
-        fail("attestation.format must be fenced-yaml", errors)
-    if attestation.get("accept") != ["attester", "gate", "item", "head", "independent", "unedited", "digests"]:
-        fail("attestation accepts an attestation only when attester, gate, item, head, independent, unedited and digests "
-             "hold", errors)
-    if not {"digest-algorithm", "digests", "artifact-paths", "facts-head"} <= set(attestation.get("fields") or []):
-        fail("attestation.fields carry digest-algorithm, digests, artifact-paths and facts-head (the evaluator "
-             "verifies the digests from the block alone)", errors)
-    if attestation.get("top-level-key") != "attestation":
-        fail("attestation.top-level-key must be attestation", errors)
-    if attestation.get("extra-keys") != "closed":
-        fail("attestation.extra-keys must be closed", errors)
-    if attestation.get("pull-request") != "number":
-        fail("attestation.pull-request must be number", errors)
-    if attestation.get("gate") != "gate-id":
-        fail("attestation.gate must be gate-id", errors)
-    if list(attestation.get("fields") or [])[:3] != ["item", "kind", "gate"]:
-        fail("attestation.fields start item, kind, gate", errors)
-    digest = attestation.get("digest") or {}
-    if digest.get("algorithm") != "sha256":
-        fail("attestation.digest.algorithm must be sha256", errors)
-    if digest.get("paths-relative-to") != "repo-root":
-        fail("attestation.digest.paths-relative-to must be repo-root", errors)
-    if digest.get("text-encoding") != "utf-8":
-        fail("attestation.digest.text-encoding must be utf-8", errors)
-    if digest.get("separator") != "\n":
-        fail("attestation.digest.separator must be a newline", errors)
-    if digest.get("trailing-newline") is not True:
-        fail("attestation.digest.trailing-newline must be true", errors)
-    example = digest.get("example") or {}
-    if str(example.get("directory") or "") != "tests/fixtures/attestation-digest":
-        fail("attestation.digest.example.directory missing", errors)
-    if not str(example.get("digest") or ""):
-        fail("attestation.digest.example.digest missing", errors)
-    folder = ROOT / "tests" / "fixtures" / "attestation-digest"
-    if not folder.is_dir():
-        fail("attestation digest fixture folder missing", errors)
-    else:
-        lines: list[str] = []
-        files = dict(example.get("files") or {})
-        for path in sorted(p for p in folder.rglob("*") if p.is_file()):
-            rel = path.relative_to(ROOT).as_posix()
-            file_digest = sha256(path.read_bytes()).hexdigest()
-            recorded = str(files.get(rel) or "")
-            if recorded != file_digest:
-                fail(f"attestation example file digest for {rel} is stale", errors)
-            lines.append(f"{rel} {file_digest}")
-        payload = "\n".join(lines) + "\n"
-        got = sha256(payload.encode("utf-8")).hexdigest()
-        if str(example.get("digest") or "") != got:
-            fail("attestation.digest.example.digest does not match fixture", errors)
-    upstream = attestation.get("upstream-heads") or {}
-    if list(upstream.get("item") or []) != ["repo", "pull-request", "head"]:
-        fail("attestation.upstream-heads.item must be repo, pull-request, head", errors)
-    if list(upstream.get("intake") or []) != ["repo", "issue"]:
-        fail("attestation.upstream-heads.intake must be repo, issue (gates.<gate>.upstream_else: intake)", errors)
+        if item.get("cleared_by") and item["cleared_by"] != (github.get("check") or {}).get("name"):
+            fail(f"label {item.get('name')}: cleared_by {item['cleared_by']!r} is not the generated check", errors)
+    for name in ("task/verified", "wave/accepted"):
+        if next((x.get("set_by") for x in labels if x.get("name") == name), None) != "non-author":
+            fail(f"label {name} is set by someone who is not an author of the pull request (set_by: non-author)", errors)
 
     records = contract.get("records") or {}
     for name, fields in EXPECTED_RECORD_FIELDS.items():
@@ -761,11 +692,12 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     if roles_ != {"integration", "feature", "release"}:
         fail("branches.roles must be integration, feature and release", errors)
     for role, r in (br.get("roles") or {}).items():
-        for k in (r.get("accepts") or []) + (r.get("accepts_shortcut") or []):
+        for k in r.get("accepts") or []:
             if k not in BRANCH_KINDS:
                 fail(f"branches.roles.{role} accepts {k!r}, not a branch kind", errors)
     for k, need in (("work", ("{kind}", "{id}")), ("feature", ("{id}",)), ("task", ("{kind}", "{id}", "{task}")),
-                    ("closeout", ("{kind}", "{id}", "{wave}")), ("integrate", ("{kind}", "{id}"))):
+                    ("closeout", ("{kind}", "{id}", "{wave}")), ("integrate", ("{kind}", "{id}")),
+                    ("closure", ("{kind}", "{id}"))):
         if not all(n in str(br.get(k)) for n in need):
             fail(f"branches.{k} names {', '.join(need)}", errors)
     for k in br.get("delete_on_merge") or []:
@@ -799,18 +731,30 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     if set(rs) != {"common", "roles"} or set(rs.get("roles") or {}) != roles_:
         fail("bindings.github.rulesets has common plus one entry per branch role", errors)
     common = rs.get("common") or {}
-    if common.get("required_approvals") != 0 or common.get("require_code_owner_reviews") is not False:
-        fail("bindings.github.rulesets.common keeps native approvals off (the policy checks carry review and sign)", errors)
-    checks = gh.get("policy_checks") or {}
+    if common.get("required_approvals") != 1 or common.get("require_last_push_approval") is not True \
+            or common.get("dismiss_stale_reviews") is not True or common.get("require_code_owner_reviews") is not False \
+            or common.get("merge_methods") != ["merge"] or common.get("bypass") != []:
+        fail("bindings.github.rulesets.common: one approval by someone other than the author and last pusher, stale "
+             "approvals dismissed, code owners request reviews only, merge commits only, no bypass", errors)
+    check = gh.get("check") or {}
+    if check.get("name") != "prayog" or check.get("rules") != ["routing", "labels", "papers", "harness", "hold"]:
+        fail("bindings.github.check: the one check prayog, with its rules routing, labels, papers, harness, hold", errors)
     for role, r in (rs.get("roles") or {}).items():
-        if not r.get("checks") or not set(r["checks"]) <= set(checks):
-            fail(f"bindings.github.rulesets.roles.{role}: checks are generated policy checks", errors)
-    for name, pc in checks.items():
-        if not name.startswith("policy-") or not pc.get("reads") or not pc.get("passes"):
-            fail(f"bindings.github.policy_checks.{name}: a policy-* check that names what it reads and when it passes", errors)
-    for g in (checks.get("policy-gate") or {}).get("applies_to") or []:
-        if g not in gates:
-            fail(f"bindings.github.policy_checks.policy-gate applies to {g!r}, not a gate", errors)
+        if r.get("checks") != [check.get("name")]:
+            fail(f"bindings.github.rulesets.roles.{role}: checks is the one check [{check.get('name')}]", errors)
+    if (gh.get("workflow_permissions") or {}).get("can_approve_pull_request_reviews") is not False:
+        fail("bindings.github.workflow_permissions: no workflow approves a pull request", errors)
+    if set((gh.get("team_access") or {})) != {"permission"} or gh["team_access"]["permission"] != "push":
+        fail("bindings.github.team_access: the permission an approving team needs (push); the lock derives roles",
+             errors)
+    owned = gh.get("owned") or {}
+    if not owned.get("all") or set(owned) - {"all"} - repo_roles:
+        fail("bindings.github.owned: globs for all repos, plus per repo role", errors)
+    for role, routes in gate_routes(contract).items():
+        for key, found in routes.items():
+            if len(found) > 1:
+                fail(f"gates {', '.join(found)}: one route {key} on a {role} repo — the check tells a pull "
+                     f"request's gate from its branch alone", errors)
     # escalation: a loop that escalates names an escalation decision kind of its lane
     for name, n in (contract.get("steps") or workflow.get("nodes") or {}).items():
         lp = n.get("loop") or {}
@@ -954,13 +898,34 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         fail(res.stdout.strip() or "delivery-contract.lock.json is stale", errors)
 
 
+def gate_routes(contract: dict) -> dict[str, dict[str, list[str]]]:
+    """Per repo role: a route (from, into, lane, kind) → the gates a pull request on it could be. The check tells
+    the gate from the branch alone, so every route names one gate."""
+    import json
+    from prayog.setup.render import kind_gates
+    on_path = kind_gates(json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8")))
+    out: dict[str, dict[str, list[str]]] = {}
+    for role in contract.get("repo_roles") or []:
+        routes: dict[str, list[str]] = {}
+        for gid, g in (contract.get("gates") or {}).items():
+            m = g.get("merge")
+            applies = g.get("repo_role") in ("any", role) or (g.get("repo_role") == "service" and role != "meta")
+            if not isinstance(m, dict) or not applies:
+                continue
+            for kind, gates in on_path.items():
+                if gid in gates:
+                    key = f"{m['from']}→{m['into']}" + (f" lane {m['lane']}" if m.get("lane") else "") + f" ({kind})"
+                    routes.setdefault(key, []).append(gid)
+        out[role] = routes
+    return out
+
+
 def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, roles_: set,
                 errors: list[str]) -> None:
     """gates, kind_flows, task_gates, wave_signoff, autonomy and governance agree with each other."""
     gates = contract.get("gates") or {}
     nodes = workflow.get("nodes") or {}
     arts = set(contract.get("artifacts") or {})
-    checks = set((((contract.get("bindings") or {}).get("github") or {}).get("policy_checks")) or {})
     labels = {x.get("name") for x in (((contract.get("bindings") or {}).get("github") or {}).get("labels") or [])}
     gate_nodes = {n for n, v in nodes.items() if v.get("type") == "gate"}
     if gate_nodes != set(gates):
@@ -996,21 +961,13 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
             fail(f"gates.{gid}: packet {g['packet']!r} is an artifact a node of the lane produces", errors)
         if g.get("upstream") and g["upstream"] not in gates:
             fail(f"gates.{gid}: upstream {g['upstream']!r} is not a gate", errors)
-        if g.get("upstream_else") and (not g.get("upstream") or g["upstream_else"] not in arts
-                                       or g["upstream_else"] not in ((contract.get("records") or {}).get("attestation")
-                                                                     or {}).get("upstream-heads", {})):
-            fail(f"gates.{gid}: upstream_else {g['upstream_else']!r} is an artifact with an upstream-heads entry, "
-                 f"beside an upstream gate", errors)
+        if g.get("upstream_else") and (not g.get("upstream") or g["upstream_else"] not in arts):
+            fail(f"gates.{gid}: upstream_else {g['upstream_else']!r} is an artifact, beside an upstream gate", errors)
         s = g.get("script")
         if s and not (ROOT / "prayog" / "rules" / (s.replace(".", "/") + ".py")).is_file():
             fail(f"gates.{gid}: script {s} does not exist", errors)
-        if g.get("enforced_by") and g["enforced_by"] not in checks:
-            fail(f"gates.{gid}: enforced_by {g['enforced_by']!r} is not a policy check", errors)
-        if g.get("blocking") and m != "none" and not g.get("enforced_by"):
-            fail(f"gates.{gid}: a blocking gate that merges names its policy check", errors)
-        want = {f"{gid}/{s_}" for s_ in ("approved", "revised", "stale")}
-        if bool(g.get("labels")) != (want <= labels):
-            fail(f"gates.{gid}: labels: true exactly when {gid}/approved|revised|stale exist", errors)
+        if {"enforced_by", "labels"} & set(g):
+            fail(f"gates.{gid}: signing is a native approval of the head; a gate names no check and no labels", errors)
     kf = contract.get("kind_flows") or {}
     if set(kf) != set(contract.get("kinds") or []):
         fail("kind_flows covers every kind", errors)
@@ -1027,16 +984,10 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
             fail(f"kind_flows.{kind}: done_at {f.get('done_at')!r} is not on the kind's path", errors)
     tg = contract.get("task_gates") or {}
     levels = tg.get("levels") or {}
-    if list(levels) != ["open", "verified", "reviewed"] or tg.get("default") != "reviewed":
-        fail("task_gates: levels open, verified, reviewed; default reviewed", errors)
-    prev: set = set()
-    for name, lv in levels.items():
-        needs = set(lv.get("needs") or [])
-        if not needs <= TASK_NEEDS:
-            fail(f"task_gates.{name}: needs {sorted(needs - TASK_NEEDS)} unknown", errors)
-        if not (prev - {"approval"}) <= needs:
-            fail(f"task_gates.{name}: levels are cumulative", errors)
-        prev = needs
+    if list(levels) != ["reviewed", "verified"] or tg.get("default") != "verified" \
+            or any(not set(lv.get("labels") or []) <= labels for lv in levels.values()) \
+            or not set(levels["reviewed"]["labels"]) <= set(levels["verified"]["labels"]):
+        fail("task_gates: levels reviewed, verified (cumulative declared labels); default verified", errors)
     ws = contract.get("wave_signoff") or {}
     if ws.get("options") != ["none", "label", "gate"] or ws.get("default") != "none" \
             or ws.get("label") not in labels or ws.get("gate") not in gates:
@@ -1045,51 +996,30 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
     if set(cp) != set(ws.get("options") or []) or (cp.get("none") or {}).get("needs") != ["required-checks"] \
             or ws.get("label") not in (cp.get("label") or {}).get("needs", []) \
             or ws.get("gate") not in (cp.get("gate") or {}).get("needs", []) \
-            or any((cp.get(o) or {}).get("checked_by") != "policy-gate" for o in ("label", "gate")):
+            or any((cp.get(o) or {}).get("checked_by") != "prayog" for o in ("label", "gate")):
         fail("wave_signoff.closeout_pr: none = required checks; label = wave/accepted, gate = the wave gate, "
-             "both checked by policy-gate (a closeout PR never follows task rules)", errors)
-    pchecks = (((contract.get("bindings") or {}).get("github") or {}).get("policy_checks")) or {}
-    if (pchecks.get("policy-review") or {}).get("applies_to") != "task":
-        fail("policy-review applies to task PRs only (a closeout PR passes it n/a)", errors)
+             "both checked by prayog (a closeout PR never follows task rules)", errors)
     gh = (contract.get("bindings") or {}).get("github") or {}
-    wf = gh.get("workflows") or {}
-    pol = wf.get("policy") or {}
-    trig = set(pol.get("triggers") or {})
-    if trig != {"pull_request_target", "issue_comment", "workflow_run"} or pol.get("checks_out_pr_code") is not False:
-        fail("bindings.github.workflows.policy: triggers pull_request_target, issue_comment, workflow_run (never pull_request "
-             "or pull_request_review) and never checks out PR code", errors)
-    if (wf.get("policy-trigger") or {}).get("permissions") != {} or \
-            "policy-trigger" not in str(((pol.get("triggers") or {}).get("workflow_run") or {}).get("workflows")):
-        fail("bindings.github.workflows.policy-trigger: no permissions; bridged to policy by workflow_run", errors)
-    if "task/verified" not in (pol.get("removes_on_synchronize") or []):
-        fail("bindings.github.workflows.policy removes task/verified itself on synchronize", errors)
-    if set(pol.get("posts") or []) != {"policy-review", "policy-gate", "policy-audit"}:
-        fail("bindings.github.workflows.policy posts policy-review, policy-gate, policy-audit", errors)
-    if (gh.get("provenance") or {}).get("creator") != "github-actions[bot]" or \
-            set((gh.get("provenance") or {}).get("events") or []) != trig:
-        fail("bindings.github.provenance: github-actions[bot] from the evaluator on its trusted events", errors)
-    src = gh.get("decider_source") or {}
-    if src.get("read") != "live" or src.get("on_error") != "fail-closed" or not src.get("token_secret") or \
-            (gh.get("policy_json") or {}).get("read_at") != "the commit the evaluator runs from" or \
-            not {"schema_version", "org", "task_gate", "independent", "gates", "agents", "autonomy", "verifiers_team",
-                 "kind_flows", "token_secret"} <= set((gh.get("policy_json") or {}).get("shape") or {}):
-        fail("bindings.github.decider_source reads the teams live with token_secret and fails closed; policy.json is read at "
-             "the commit the evaluator runs from, with schema_version, org, task_gate, independent, "
-             "gates, agents, autonomy, verifiers_team, kind_flows, token_secret", errors)
-    for role in ("integration", "release"):
-        if "policy-audit" not in ((((gh.get("rulesets") or {}).get("roles") or {}).get(role) or {}).get("checks") or []):
-            fail(f"policy-audit is required on the {role} ruleset", errors)
-    if not any(g.get("path") == ".github/" and g.get("decider") in ((contract.get("roles") or {}).get("deciders") or [])
-               for g in tg.get("guarded_paths") or []):
-        fail("task_gates.guarded_paths: a .github/ change needs a decider approval at every level (guarded path)", errors)
-    if not any(g.get("path") == ".prayog/" and g.get("decider") in ((contract.get("roles") or {}).get("deciders") or [])
-               for g in tg.get("guarded_paths") or []):
-        fail("task_gates.guarded_paths: a change to .prayog/ (the programme's files) needs a decider approval at "
-             "every level, in every repo", errors)
-    if any("roles" in g for g in tg.get("guarded_paths") or []):
-        fail("task_gates.guarded_paths: a guarded path holds in every repo (no roles)", errors)
-    if not {"bypass", "repo_visibility"} <= set(contract.get("governance") or {}):
-        fail("governance declares bypass and repo_visibility", errors)
+    wf = gh.get("workflow") or {}
+    if set(wf.get("triggers") or {}) != {"pull_request_target"} or wf.get("checks_out_pr_code") is not False \
+            or wf.get("permissions") != {"contents": "read", "pull-requests": "write", "statuses": "write"}:
+        fail("bindings.github.workflow: pull_request_target only, never checks out pull request code; reads "
+             "contents, writes pull requests (labels) and statuses", errors)
+    check = gh.get("check") or {}
+    if check.get("posted_by") != "github-actions[bot]" or "task/verified" not in (check.get("removes_on_push") or []):
+        fail("bindings.github.check: posted by github-actions[bot]; removes task/verified on every push", errors)
+    if (gh.get("policy_json") or {}).get("read_at") != "the commit the evaluator runs from" or \
+            not {"schema_version", "org", "task_gate", "required_labels", "removes_on_push", "hold_label",
+                 "harness_paths", "gates", "kind_flows"} <= set((gh.get("policy_json") or {}).get("shape") or {}):
+        fail("bindings.github.policy_json is read at the commit the evaluator runs from, with schema_version, org, "
+             "task_gate, required_labels, removes_on_push, hold_label, harness_paths, gates, kind_flows", errors)
+    if contract.get("harness_paths") != [".github/", ".prayog/"]:
+        fail("harness_paths: .github/ and .prayog/ change only through a harness pull request, in every repo", errors)
+    if (contract.get("independence") or {}).get("label_setter") != "not-an-author":
+        fail("independence.label_setter: a required label counts only when someone not an author applied it", errors)
+    if not {"repo_visibility"} <= set(contract.get("governance") or {}) or \
+            {"bypass", "verifiers", "verify_independent", "gate_self_sign"} & set(contract.get("governance") or {}):
+        fail("governance declares repo_visibility and no bypass, verifiers or self-sign knobs", errors)
     if ((contract.get("governance") or {}).get("autonomy") or {}).get("interview") != "ask":
         fail("governance.autonomy: the setup interview asks it (interview: ask)", errors)
     board = contract.get("board") or {}
@@ -1097,14 +1027,13 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
         if "{repo}" not in str(((board.get("tickets") or {}).get(tt) or {}).get("key")):
             fail(f"board.tickets.{tt}.key is repo-qualified ({{repo}})", errors)
     au = contract.get("autonomy") or {}
-    if set((au.get("default") or {})) != set(au.get("acts") or []) or au.get("values") != ["human", "agent"]:
-        fail("autonomy: a default for every act; values human, agent", errors)
+    if set(au) != {"values", "authorize"} or au.get("values") != ["human", "agent"]:
+        fail("autonomy: values human, agent; authorize says who drives a lane (nothing else)", errors)
     if set((contract.get("agents") or {}).get("types") or []) != {"app", "machine-user"} \
             or (contract.get("agents") or {}).get("unlisted") != "human":
         fail("agents: types app, machine-user; an unlisted identity is human", errors)
     gov = contract.get("governance") or {}
-    for key in ("task_gate", "wave_signoff", "required_checks", "verify_independent", "kind_flows",
-                "agents", "autonomy", "verifiers"):
+    for key in ("task_gate", "wave_signoff", "required_checks", "kind_flows", "agents", "autonomy"):
         g = gov.get(key) or {}
         if g.get("scope") not in ("repo", "programme") or "default" not in g:
             fail(f"governance.{key}: names its scope and default", errors)
@@ -1147,7 +1076,7 @@ def main() -> int:
             print(f"  {item}")
         return 1
     print("PASS  delivery-contract.yaml is sdd-delivery/v3")
-    print("PASS  label registry (source vs projection)")
+    print("PASS  label registry (who sets each label, who clears it)")
     print("PASS  artifact paths and stamp fields")
     print("PASS  initiative workflow uses v3 blocks and named skills; build-task → task → close-wave → integrate")
     print("PASS  gates, kind flows, task gates, wave sign-off, autonomy and governance agree")

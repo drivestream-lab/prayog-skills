@@ -9,7 +9,7 @@ reviewed, verified: the actor and human or agent) and the leftover risk. It
 is read against the work-manifest beside it (docs/spec/{id}/manifest.yaml;
 for a kind whose path writes none, a chore, the wave's tasks are its task
 records), the wave's task records, and the repo's policy file (.github/prayog/policy.json:
-task_gate, independent, wave_signoff; contract defaults when absent).
+task_gate, wave_signoff; contract defaults when absent).
 
 Findings:
   missing-stamp         a stamp field is missing
@@ -25,14 +25,13 @@ Findings:
                         request that is not that task's
   missing-task          a wave task is not in the closeout
   missing-task-record   a wave task has no task record (docs/spec/{id}/tasks/{task}.md)
-  unmerged-task         a task pull request is not merged (feature flow)
-  unverified-task       a merged task has no verifier where the repo's task gate needs one
-  unreviewed-task       a merged task has no reviewer where the task gate needs an approval
+  unmerged-task         a task pull request is not merged
+  unverified-task       a merged task has no verifier where the repo's task gate needs task/verified
+  unreviewed-task       a merged task has no reviewer (every task pull request needs an approval)
   bad-actor             an act's actor is blank or its actor-type is not human / agent
   not-independent       the reviewer or the verifier is the task's coder
   missing-risk          no leftover-risk section, or no risk line (write "none: <why>")
   missing-section       requirements-met or leftover-risk is missing
-  wrong-flow            the outcome does not follow the kind's flow (shortcut or feature)
   open-escalation       an escalation question (spec-change, blocked, reclassify, …) is unanswered
   unanswered-blocking-question  a blocking question in a task record is unanswered
   policy-answered-escalation    an escalation answered by policy or by whoever is acting
@@ -59,7 +58,6 @@ def policy(repo: Path) -> dict:
     data = pm.json_doc(p)[0] if p.is_file() else None
     data = data or {}
     return {"task_gate": data.get("task_gate") or c["task_gates"]["default"],
-            "independent": data.get("independent", c["independence"]["verify_independent_default"]),
             "wave_signoff": data.get("wave_signoff") or c["wave_signoff"]["default"]}
 
 
@@ -67,12 +65,6 @@ def work_waves(repo: Path, iid: str, kind: str | None = None) -> dict[int, list[
     """The item's waves: {wave: [task]} — the work-manifest's, or for a kind whose path writes none (a chore)
     the task records' (pm.item_waves); empty when neither is there."""
     return pm.item_waves(repo, iid, kind)
-
-
-def flow(kind: str, waves: dict[int, list[dict]], repo: Path | None = None, iid: str = "") -> str:
-    """feature or shortcut for this item (pm.item_flow; shortcut-if-single-task: one task in all and no
-    feature/{id})."""
-    return pm.item_flow(repo or Path("/nonexistent"), kind, iid, sum(len(t) for t in waves.values()))
 
 
 def branch(name: str, **values) -> str:
@@ -148,25 +140,16 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
 
     h = m.get("handoff") if isinstance(m.get("handoff"), dict) else {}
     outcome = h.get("outcome")
-    want = flow(kind, waves, repo, iid)
-    shortcut = outcome == "shortcut"
-    if outcome in ("pass", "shortcut") and shortcut != (want == "shortcut"):
-        errs.append(f"wrong-flow: the {kind} item flows {want}; the outcome is {outcome!r} "
-                    f"({'shortcut' if want == 'shortcut' else 'pass'} — kind_flows.{kind})")
     errs += pm.check_handoff(m, SKILL)
     f = h.get("forge") if isinstance(h.get("forge"), dict) else {}
     tasks_here = [t.get("id") for t in waves[wave]]
-    if f and outcome == "pass":
-        exp = {"head_ref": branch("closeout", kind=kind, id=iid, wave=wave), "base_ref": branch("feature", id=iid)}
-    elif f and shortcut and len(tasks_here) == 1:
-        exp = {"head_ref": branch("task", kind=kind, id=iid, task=tasks_here[0]), "base_ref": branch("integration")}
-    else:
-        exp = {}
+    exp = {"head_ref": branch("closeout", kind=kind, id=iid, wave=wave),
+           "base_ref": branch("feature", id=iid)} if f and outcome == "pass" else {}
     errs += [f"bad-forge: forge.{k} is {f.get(k)!r}; the {outcome} closeout uses {v!r} (branches)"
              for k, v in exp.items() if f.get(k) != v]
 
-    needs = set(pm.contract()["task_gates"]["levels"].get(policy(repo)["task_gate"], {}).get("needs") or [])
-    independent = bool(policy(repo)["independent"])
+    verified = pm.binding()["check"]["removes_on_push"]
+    labels = set(pm.contract()["task_gates"]["levels"].get(policy(repo)["task_gate"], {}).get("labels") or [])
     rec = {t.get("task"): t for t in m.get("tasks") or [] if isinstance(t, dict)}
     by_task = {t.get("id"): t for t in waves[wave]}
     for tid in tasks_here:
@@ -179,10 +162,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             errs.append(f"bad-trace: {tid} is not a wave {wave} task in the work-manifest")
             continue
         pr, merged = t.get("pull-request"), t.get("merged") is True
-        if shortcut:
-            if pr is not None and not isinstance(pr, int):
-                errs.append(f"bad-manifest: {tid} pull-request is a number, or null before the shortcut PR opens")
-        elif not isinstance(pr, int):
+        if not isinstance(pr, int):
             errs.append(f"untraced-req: {tid} names no task pull request (pull-request: <number>)")
         elif not merged:
             errs.append(f"unmerged-task: {tid} pull request #{pr} is not merged; merge it (or take it out of the "
@@ -193,17 +173,17 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                 errs.append(f"bad-actor: {tid} {act} needs {{actor: <login>, actor-type: human|agent}}")
         if _actor(t, "coded") is None:
             errs.append(f"bad-actor: {tid} records no coded actor")
-        if merged and "verified" in needs and _actor(t, "verified") is None:
+        if merged and labels & set(verified) and _actor(t, "verified") is None:
             errs.append(f"unverified-task: {tid} merged without a verifier; the repo's task gate "
-                        f"({policy(repo)['task_gate']}) needs task/verified — record who verified it, or verify it now")
-        if merged and "approval" in needs and _actor(t, "reviewed") is None:
-            errs.append(f"unreviewed-task: {tid} merged without a reviewer; the task gate "
-                        f"({policy(repo)['task_gate']}) needs an approval")
+                        f"({policy(repo)['task_gate']}) needs {', '.join(sorted(labels))} — record who verified it, "
+                        f"or verify it now")
+        if merged and _actor(t, "reviewed") is None:
+            errs.append(f"unreviewed-task: {tid} merged without a reviewer; every task pull request needs an "
+                        f"approval")
         coder = (_actor(t, "coded") or {}).get("actor")
-        for act, applies in (("reviewed", pm.contract()["independence"]["reviewer"] == "not-an-author"),
-                             ("verified", independent and pm.contract()["independence"]["verifier"] == "not-an-author")):
+        for act in ("reviewed", "verified"):
             who = (_actor(t, act) or {}).get("actor")
-            if applies and coder and who == coder:
+            if coder and who == coder:
                 errs.append(f"not-independent: {tid} was {act} by its coder {coder}; the {act[:-2]}er is not an author")
     for r in m.get("reqs") or []:
         if not isinstance(r, dict):
@@ -219,7 +199,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     traced = {r.get("req"): r for r in m.get("reqs") or [] if isinstance(r, dict)}
     for req in sorted({q for t in waves[wave] for q in t.get("implements") or []}):
         row = traced.get(req)
-        if not row or not row.get("tasks") or (not shortcut and not row.get("pull-requests")):
+        if not row or not row.get("tasks") or not row.get("pull-requests"):
             errs.append(f"untraced-req: {req} (implemented in wave {wave}) traces to no merged task pull request; "
                         f"add {{req: {req}, tasks: [...], pull-requests: [...]}}")
     risks = m.get("risks")
@@ -253,22 +233,17 @@ def req_not_in(req, task: dict | None) -> bool:
 
 
 def after_pass(path: Path) -> list[str]:
-    """The run ending: the closeout pull request and how the wave closes (wave_signoff), or the
-    shortcut task pull request; then the next wave or the integrate pull request."""
+    """The run ending: the closeout pull request and how the wave closes (wave_signoff); then the next wave or
+    the integrate pull request."""
     repo, iid = item_of(path)
     m = pm.manifest(path.read_text(encoding="utf-8"))[0] or {}
     fm = pm.frontmatter(path.read_text(encoding="utf-8"))
     f = (m.get("handoff") or {}).get("forge") or {}
     wave, kind = m.get("wave"), fm.get("kind", "")
-    if (m.get("handoff") or {}).get("outcome") == "shortcut":
-        line = (f"Next: /commit-workspace → /open-pr (task PR {f.get('head_ref')} → {f.get('base_ref')}; it carries "
-                f"the task and the integrate gates) → /review-change {iid} (code-reviewer) → /sign-gate integrate "
-                f"{iid} ({pm.gate_decider('integrate', kind)})")
-        return [line] + pm.handoff_line(SKILL, "shortcut", path)
     sign = policy(repo)["wave_signoff"]
     close = {"none": "merge on the required checks (wave_signoff none)",
-             "label": f"{pm.contract()['wave_signoff']['label']} on the wave ticket {iid}/{m.get('repo')}/W{wave} "
-                      f"({pm.gate_decider('wave', kind)} team, or an agent autonomy.accept allows) → merge",
+             "label": f"{pm.contract()['wave_signoff']['label']} on the closeout PR (someone who is not an author of "
+                      f"it) → merge",
              "gate": f"/sign-gate wave {iid} ({pm.gate_decider('wave', kind)}) → merge"}[sign]
     last = wave == max(work_waves(repo, iid, kind), default=wave)
     integ = branch("integrate", kind=kind, id=iid)

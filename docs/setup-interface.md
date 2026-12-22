@@ -29,16 +29,19 @@ referenced, never set up), and a format naming `{repo}` while a repo has no `cod
 
 | Key | What the setup does with it |
 |-----|-----------------------------|
-| `files` | writes each path with its text (policy files, evaluator, workflows, CODEOWNERS, issue forms, PR template; `.harness/profile.yaml` in an app repo; `.prayog/programme.json` in the meta repo) |
+| `files` | writes each path with its text (the `prayog` check's policy.json and its two Python files, the one workflow `.github/workflows/prayog.yml`, CODEOWNERS, issue forms, PR template; `.harness/profile.yaml` in an app repo; `.prayog/programme.json` in the meta repo) |
+| `owned` | the globs (matched with `fnmatch`, `*` crossing `/`) of the paths the setup owns: every path in `files` matches one; a tracked file matching one that `files` does not hold is removed |
 | `folders`, `empty_files` | creates them if missing |
 | `skills` | mounts the profile's skills plus `extra` (the delivery file's skills for the repo's stack): the pin as the submodule `prayog-skills/`, and per skill a committed relative symlink `.harness/skills/<name>` into it, linked again from `.agents/skills/<name>` and `.claude/skills/<name>`, so a clone with its submodule has them ([guide.md](guide.md)) |
 | `protected_branches` | each role's branch and its required checks |
 | `default_branch` | sets it |
 | `labels` | creates or updates them |
 | `board` | ensures its states and fields (the union over the repos' pins) |
-| `github.rulesets`, `github.event_policies` | applies them; resolves the symbolic ids: `bypass` actors (team slug, App slug) and each check's `app` slug |
+| `github.rulesets`, `github.event_policies` | applies them; resolves each check's `app` slug. Every ruleset needs one approval of the head by someone other than its author and last pusher (stale approvals dismissed), the `prayog` check from `github-actions`, merge commits only, and has no bypass |
+| `github.team_access` | team slug → the least permission the team needs on the repo (`push` for each team that approves there: GitHub counts an approval only from someone with write access) |
+| `github.workflow_permissions` | the repo's Actions workflow permissions, by GitHub's field names: `can_approve_pull_request_reviews: false` (no workflow approves a pull request) |
 | `change_request` | the pull request content lands through on a repo that exists: `kind` and `branch` (`harness/{id}`); one id per repo, from `prayog ids propose --kind <kind> --meta META --existing-text -` given the programme's branches, pull request heads (any state), merge subjects and board markers |
-| `manual_steps` | names each one not done yet: `secret` (the org secret the policy checks read the teams with) and `team-members` (the decider teams, which need people); each carries its `fix` |
+| `manual_steps` | names each one not done yet: `team-members` (the teams that approve, which need people); it carries its `fix` |
 | `warnings` | shows them |
 
 A stack with no profile in the pin mounts `profiles/generic.yaml` with a warning.

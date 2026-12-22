@@ -226,7 +226,6 @@ class Revisions(unittest.TestCase):
                "programme_code": "SHOP", "repo_codes": {"shop-api": "API"}, "item_id_revision": "-{rrr}"}
         self.assertTrue(policy.item_id_matches(cfg, "initiative", "INIT-SHOP-010-001"))
         self.assertFalse(policy.item_id_matches(cfg, "initiative", "INIT-SHOP-010-01"))
-        self.assertEqual(policy.item_id_fields(cfg, "bug", "BUG-API-31-001"), {"repo": "API", "issue": "31"})
         self.assertFalse(policy.item_id_matches({**cfg, "item_id_revision": ""}, "initiative", "INIT-SHOP-010-001"))
 
     def test_a_revisions_branch_names_the_revision(self) -> None:

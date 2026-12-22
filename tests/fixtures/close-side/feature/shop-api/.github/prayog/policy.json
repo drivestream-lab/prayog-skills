@@ -1,19 +1,7 @@
 {
   "org": "example-org",
-  "task_gate": "reviewed",
-  "independent": true,
+  "task_gate": "verified",
   "wave_signoff": "none",
-  "verified_label": "task/verified",
-  "guarded_paths": [],
-  "gates": {
-    "integrate": {
-      "decider_team": "shop-release",
-      "deciders": [
-        "release-lead"
-      ],
-      "attesters": []
-    }
-  },
   "item_ids": {
     "initiative": "INIT-{prog}-{nnn}",
     "enhancement": "ENH-{prog}-{nnn}",
@@ -33,5 +21,9 @@
     "web-flow",
     "noreply@github.com"
   ],
-  "merge_exempt_requires": "github-signature"
+  "merge_exempt_requires": "github-signature",
+  "deciders": {
+    "design-decider": "shop-api-design",
+    "release-decider": "shop-release"
+  }
 }

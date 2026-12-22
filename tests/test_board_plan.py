@@ -139,21 +139,14 @@ class FeatureItemAcrossTwoReposTest(unittest.TestCase):
             self.assertEqual(out["tickets"][0]["title"], "INIT-SHOP-012: Search suggestions")
 
 
-class ShortcutBugTest(unittest.TestCase):
-    def test_single_task_bug_is_a_shortcut_and_closes(self) -> None:
+class BugTest(unittest.TestCase):
+    def test_a_single_task_bug_follows_the_feature_flow(self) -> None:
         out, errs = bug()
         self.assertEqual(errs, [])
-        self.assertEqual(out["flow"], "shortcut")
-        self.assertEqual([(t["key"], t["state"], t["closed"]) for t in out["tickets"]],
-                         [("BUG-API-31", "done", True), ("BUG-API-31/shop-api/W1", "done", True),
-                          ("BUG-API-31/shop-api/TSK-W1-01", "done", True)])
+        self.assertEqual(out["flow"], "feature")
+        self.assertEqual(by_key(out)["BUG-API-31/shop-api/W1"]["state"], "in-progress")  # its closeout is to come
         self.assertIsNone(out["tickets"][0]["title"], "no PRD: the intake issue keeps its title")
         self.assertEqual(out["tickets"][0]["labels"], ["kind/bug"])
-
-    def test_a_feature_flow_override_waits_for_the_wave(self) -> None:
-        out, _ = bug(flow="feature")
-        self.assertEqual(out["flow"], "feature")
-        self.assertEqual(by_key(out)["BUG-API-31/shop-api/W1"]["state"], "in-progress")
 
     def test_only_steps_on_the_kind_path_count(self) -> None:
         out, errs = bug({"reached": ["triage-item", "release"]})  # release is not on the bug path

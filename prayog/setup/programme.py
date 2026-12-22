@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from prayog.delivery import Delivery, DeliveryError, default, gate_keyed
+from prayog.delivery import Delivery, DeliveryError, default
 
 
 def gate_applies(gate_role: str, repo_role: str) -> bool:
@@ -36,11 +36,6 @@ class Programme:
         d = self.delivery
         for role, team in d.deciders.items():
             self._team(team, f"deciders.{role}")
-        if self.verifiers != "none":
-            self._team(self.verifiers, "verifiers")
-        for i, b in enumerate(d.settings.get("bypass") or []):
-            if b["type"] == "team":
-                self._team(b["actor"], f"bypass[{i}]")
         for name in d.repos:
             if name not in self.repos:
                 raise DeliveryError(f"delivery.repos.{name}", "is not a repo of the programme",
@@ -74,28 +69,12 @@ class Programme:
     def repo_codes(self) -> dict[str, str]:
         return {n: str(r["code"]) for n, r in self.delivery.repos.items() if r.get("code")}
 
-    @property
-    def agents(self) -> list[dict[str, Any]]:
-        return list(self.delivery.settings.get("agents") or default(self.lock, "agents") or [])
-
-    @property
-    def agent_logins(self) -> list[str]:
-        return [a["login"] for a in self.agents]
-
-    @property
-    def verifiers(self) -> str:
-        return str(self.setting("verifiers") or "none")
-
-    @property
-    def bypass(self) -> list[dict[str, str]]:
-        return list(self.delivery.settings.get("bypass") or [])
-
     def task_gate(self, repo: str) -> str:
         return str(self.setting("task_gate", repo))
 
-    def task_gate_needs(self, repo: str) -> list[str]:
-        levels = (self.lock.get("task_gates") or {}).get("levels") or {}
-        return list((levels.get(self.task_gate(repo)) or {}).get("needs") or [])
+    def task_gate_labels(self, repo: str) -> list[str]:
+        """The labels the repo's task gate level requires on a task pull request (task_gates.levels)."""
+        return list(self.lock["task_gates"]["levels"][self.task_gate(repo)]["labels"])
 
     def wave_signoff(self, repo: str) -> str:
         return str(self.setting("wave_signoff", repo))
@@ -113,21 +92,6 @@ class Programme:
     def kind_flow(self, kind: str) -> dict[str, Any]:
         base = dict((self.lock.get("kind_flows") or {}).get(kind) or {})
         return {**base, **(self.delivery.settings.get("kind_flows") or {}).get(kind, {})}
-
-    def autonomy_for(self, act: str, kind: str, gate: str | None = None) -> str:
-        """Who may do an act for a kind (and gate, for a gate-keyed act): the programme's rule over the contract
-        default; within each, the most specific match wins (gate before '*', then kind before '*')."""
-        for source in (self.delivery.settings.get("autonomy") or {}, (self.lock.get("autonomy") or {}).get("default") or {}):
-            rule = source.get(act)
-            if rule is None:
-                continue
-            levels = ([rule[g] for g in (gate, "*") if g is not None and isinstance(rule.get(g), dict)]
-                      if gate_keyed(self.lock, act) else [rule])
-            for level in levels:
-                for k in (kind, "*"):
-                    if k in level:
-                        return str(level[k])
-        return str(((self.lock.get("autonomy") or {}).get("values") or ["human"])[0])
 
     def authorize_for(self, lane: str) -> str:
         """Who drives a lane: the programme's autonomy.authorize, else the contract's; the lane's own key wins

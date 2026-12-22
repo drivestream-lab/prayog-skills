@@ -11,8 +11,8 @@ workflow: workflow.yaml
 # refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
 # interface (the rendered manifest), under the same rule; a programme cannot
 # mix repos whose pins differ in it.
-lock_schema: 9
-manifest_schema: 1
+lock_schema: 10
+manifest_schema: 2
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
 # fields): ^[a-z][a-z0-9-]{0,19}$ — lowercase, at most 20 characters, compared
@@ -177,19 +177,21 @@ repo_roles:
 #            of `feature/{id}` once every wave is closed; unprotected, so its
 #            opener (or its agent) commits the drop and any merge of the
 #            integration branch on it
+#   closure  `{kind}/{id}-closure` — the closure pull request of one item, one
+#            per repo; its own branch kind, so no pull request has to be
+#            told apart from the work branch's
 #   integration — the integration branch itself (a release pull request)
 # There is no wave branch: waves are planning units. Task pull requests go
 # into `feature/{id}`; the feature branch never merges into the integration
 # branch itself: the integrate branch does, through the integrate gate, and
 # only while it contains the tip of `feature/{id}` (gates.integrate.contains).
-# `accepts_shortcut` is accepted only for an item whose kind flow is a
-# shortcut (kind_flows); that pull request carries the task and integrate
-# gates. Task, closeout and integrate branches are deleted when they merge;
-# the feature branch is deleted after the integrate merge
-# (gates.integrate.deletes_after_merge).
+# Task, closeout, integrate, lane and closure branches are deleted when they
+# merge; the feature branch is deleted after the integrate merge
+# (gates.integrate.deletes_after_merge). Every branch kind, a role's accepts and
+# the containment rule are the `prayog` check's routing (bindings.github.check).
 branches:
   roles:
-    integration: { default: develop, accepts: [work, integrate, lane, contract_lane], accepts_shortcut: [task] }
+    integration: { default: develop, accepts: [work, integrate, lane, contract_lane, closure] }
     feature:     { default: 'feature/{id}', accepts: [task, closeout] }
     release:     { default: main, accepts: [integration] }
   work: '{kind}/{id}'
@@ -201,14 +203,15 @@ branches:
   # contract in its provider repo, so lanes and contracts in flight never share a branch
   lane: '{kind}/{id}-{lane}'
   contract_lane: '{kind}/{id}-contract-{contract}'
+  closure: '{kind}/{id}-closure'
   lanes: [solution, plan, ux]   # the {lane} values: lanes whose papers have a branch of their own
-  delete_on_merge: [task, closeout, integrate, lane, contract_lane]
+  delete_on_merge: [task, closeout, integrate, lane, contract_lane, closure]
 
 # Forge actions: the only side effects a workflow step asks of the forge.
 # Each runs from a pin (an external-action step, or a step's `forge:` policy)
 # with a forge skill for a person (`gh`) or an agent's forge client. gh
 # parity: every forge action the flow depends on can be done by a person
-# with gh (labels, comments, reviews, attestation records, commit statuses);
+# with gh (labels, comments, reviews, commit statuses);
 # nothing the flow depends on is App-only.
 forge_actions: [commit_workspace, open_pr, sync_board]
 
@@ -602,25 +605,26 @@ attributes:
 #   merge        {from, into}: the branch kind (see `branches`) and the branch
 #                role the signed pull request merges into; none for a gate
 #                that merges nothing
-#   signs        artifacts the attestation digests (kept after the gate);
-#                for spec, `adr` means the ADRs the spec manifest names
-#   upstream     the gate whose head the attestation records in
-#                `upstream-heads` when that gate is on the item's kind path
-#   upstream_else  the artifact the gate's walk grounds on, and its
-#                attestation records in `upstream-heads`, when the upstream
+#   signs        the artifacts the gate's pull request carries and its
+#                decider approves (kept after the gate); for spec, `adr`
+#                means the ADRs the spec manifest names
+#   upstream     the gate whose merged pull request comes before this one
+#                when that gate is on the item's kind path
+#   upstream_else  the artifact the gate's walk grounds on when the upstream
 #                gate is not on the kind path (spec: the triaged intake issue
 #                for a kind with no prd gate; derived from kind_graphs, never
 #                from a kind name)
-#   script       the gate's rule module (gates.<gate>: prayog/rules/gates/; refusals only); prayog check and
-#                prayog attest run it. The walk it checks is derived from
-#                the item's kind path: the steps since the previous gate
-#   enforced_by  the generated policy check that guards the merge
-#   labels       true: the gate has {gate}/approved|revised|stale labels
-#   profiles     the skill profiles whose repos carry those labels
+#   script       the gate's rule module (gates.<gate>: prayog/rules/gates/; refusals only); prayog check
+#                runs it. The walk it checks is derived from the item's kind
+#                path: the steps since the previous gate
+#   profiles     the skill profiles whose repos run the gate
 #   evidence     required: the gate reads off-tree evidence
-# What a gate drops is every artifact whose `drop-at` is the gate's id; the
-# drop rides in the gate's own pull request, before the sign. Every gate has a
-# receipt (its attestation; see `receipts`).
+# A gate is signed by an approval of its pull request's head by someone other
+# than its author and last pusher (the native ruleset, bindings.github.rulesets);
+# the `prayog` check guards its routing, labels and papers. What a gate drops
+# is every artifact whose `drop-at` is the gate's id; the drop rides in the
+# gate's own pull request, before the approval (the check refuses a head that
+# still holds one).
 gates:
   outline:
     class: intent
@@ -638,8 +642,6 @@ gates:
     merge: { from: work, into: integration }
     signs: [prd]
     script: gates.prd
-    enforced_by: policy-gate
-    labels: true
     profiles: [meta-pm]
     packet: decision-packet   # the owner resolves it before the gate (decision_packet)
     # the owner's review of the promoted PRD before its pull request (gap closure, /resolve-decisions after
@@ -658,13 +660,10 @@ gates:
     upstream: prd
     upstream_else: intake
     script: gates.spec
-    enforced_by: policy-gate
-    labels: true
     profiles: [app]
     escalation: spec-escalation   # a refusal past gate_rounds is this kind's question to its owner
-  # The task gate: one task pull request into the feature branch (or into
-  # the integration branch on a shortcut). Its rule is the repo's task gate
-  # level (task_gates); no decider signs it.
+  # The task gate: one task pull request into the feature branch. Its rule
+  # is the repo's task gate level (task_gates); no decider signs it.
   task:
     class: verification
     decider: none
@@ -675,7 +674,6 @@ gates:
     signs: [task-record]
     upstream: spec
     script: gates.task
-    enforced_by: policy-review
     profiles: [app]
   # The wave gate is optional: it exists for a repo whose wave_signoff is
   # `gate`, and signs the wave's closeout pull request into the feature branch.
@@ -691,11 +689,9 @@ gates:
     signs: [closeout]
     upstream: spec
     script: gates.wave
-    enforced_by: policy-gate
-    labels: true
     profiles: [app]
   # The one strict gate where code reaches the integration branch: the
-  # integrate branch `{kind}/{id}-integrate` (or a shortcut task branch) with
+  # integrate branch `{kind}/{id}-integrate` with
   # the closeouts of all its waves, up to date with the integration branch
   # (drift guard) and containing the tip of the feature branch (`contains`).
   # The drop and any merge of the integration branch are commits on the
@@ -710,16 +706,14 @@ gates:
     contains:
       rule: feature-tip-contained
       branch: feature
-      applies_to: integrate   # the head branch kind it binds (a shortcut task branch has no feature branch)
+      applies_to: integrate   # the head branch kind it binds
       passes: the integrate branch contains the tip of feature/{id} (every commit on feature/{id} is in the head); once feature/{id} is gone (deleted after the integrate merge, then a repair) there is nothing to contain
       refuses: 'feature-not-contained: {head} does not contain the tip of feature/{id} ({sha}) — merge feature/{id} into {head}, push, and re-run'
     deletes_after_merge: [feature]
     signs: [closeout]
     upstream: spec
     script: gates.integrate
-    enforced_by: policy-gate
     up_to_date: required
-    labels: true
     profiles: [app]
   release:
     class: verification
@@ -729,9 +723,7 @@ gates:
     merge: { from: integration, into: release }
     signs: []
     upstream: integrate
-    enforced_by: policy-gate
     evidence: required
-    labels: true
     profiles: [app]
   rollout:
     class: verification
@@ -741,25 +733,21 @@ gates:
     merge: { from: integration, into: release }
     signs: []
     upstream: release
-    enforced_by: policy-gate
     evidence: required
-    labels: true
     profiles: [app]
   closure:
     class: housekeeping
     decider: housekeeping-decider
     blocking: true
     repo_role: any
-    merge: { from: work, into: integration }
+    merge: { from: closure, into: integration }
     signs: []
     script: gates.closure
-    enforced_by: policy-gate
-    labels: true
     profiles: [meta-pm, app]
   # A harness change (the setup's pin move or harness files): one work pull
-  # request `harness/{id}` straight into the integration branch, signed by the
-  # housekeeping decider — an approval by that team or an attestation by an
-  # agent autonomy.sign allows (policy-gate). Nothing is built; no papers.
+  # request `harness/{id}` straight into the integration branch, approved by
+  # the housekeeping decider's team. The only branch that may change the
+  # harness paths (harness_paths). Nothing is built; no papers.
   harness:
     class: housekeeping
     decider: housekeeping-decider
@@ -767,7 +755,6 @@ gates:
     repo_role: any
     merge: { from: work, into: integration }
     signs: []
-    enforced_by: policy-gate
     profiles: [meta-pm, app]
   spike-record:
     class: intent
@@ -781,14 +768,9 @@ gates:
 # Kind flows: how each kind's code reaches the integration branch, and who
 # signs its integrate gate. Governance may override `flow` and
 # `integrate_decider` per kind (never below the integrate gate).
-#   feature                  task PRs → feature/{id}; its integrate branch
-#                            {kind}/{id}-integrate → integration through the
-#                            integrate gate
-#   shortcut                 every task PR targets the integration branch
-#                            and carries the task and integrate gates
-#   shortcut-if-single-task  shortcut while the item has one task, feature
-#                            otherwise (a second task moves it to feature/{id})
-#   none                     the kind builds no code
+#   feature   task PRs → feature/{id}; its integrate branch
+#             {kind}/{id}-integrate → integration through the integrate gate
+#   none      the kind builds no code
 # `done_at`: the step at which the item ticket is done.
   # rc.9 lanes. The contract gate is one per contract, in its provider repo, signed by its
   # decider like every gate; each consumer team signs off through its fit question (contract-fit).
@@ -801,8 +783,6 @@ gates:
     signs: [impact, solution]
     upstream: prd
     script: gates.solution
-    enforced_by: policy-gate
-    labels: true
     profiles: [meta-pm]
     packet: solution-decisions   # the owner resolves it before the gate (decision_packet)
     escalation: solution-escalation   # a refusal past gate_rounds is this kind's question to its owner
@@ -816,8 +796,6 @@ gates:
     signs: [contract]
     upstream: solution
     script: gates.contract
-    enforced_by: policy-gate
-    labels: true
     profiles: [app]
     packet: contract-decisions   # the owner resolves it before the gate (decision_packet)
     escalation: contract-escalation   # a refusal past gate_rounds is this kind's question to its owner
@@ -830,8 +808,6 @@ gates:
     signs: [plan]
     upstream: spec
     script: gates.plan
-    enforced_by: policy-gate
-    labels: true
     profiles: [meta-pm]
     escalation: plan-escalation   # a refusal past gate_rounds is this kind's question to its owner
   ux:
@@ -843,8 +819,6 @@ gates:
     merge: { from: lane, into: integration, lane: ux }
     signs: [ux]
     upstream: prd
-    enforced_by: policy-gate
-    labels: true
     profiles: [meta-pm]
     escalation: ux-escalation   # a refusal past gate_rounds is this kind's question to its owner
 
@@ -852,51 +826,44 @@ kind_flows:
   initiative:     { flow: feature, integrate_decider: release-decider, done_at: closure }
   harness:        { flow: none, done_at: harness }
   enhancement:    { flow: feature, integrate_decider: release-decider, done_at: integrate }
-  bug:            { flow: shortcut-if-single-task, integrate_decider: release-decider, done_at: integrate }
-  incident-fix:   { flow: shortcut, integrate_decider: release-decider, done_at: integrate }
-  chore:          { flow: shortcut-if-single-task, integrate_decider: release-decider, done_at: integrate }
+  bug:            { flow: feature, integrate_decider: release-decider, done_at: integrate }
+  incident-fix:   { flow: feature, integrate_decider: release-decider, done_at: integrate }
+  chore:          { flow: feature, integrate_decider: release-decider, done_at: integrate }
   spike:          { flow: none, done_at: spike-record }
   rollout:        { flow: none, done_at: rollout }
   data-migration: { flow: feature, integrate_decider: release-decider, done_at: integrate }
   deprecation:    { flow: feature, integrate_decider: release-decider, done_at: integrate }
 
 # Task gate levels: the rigour a repo chooses for task PRs (governance
-# `task_gate` per repo). Levels are cumulative: each needs what the one before
-# needs. The strict floor at the integration branch (integrate gate) never
-# moves. Enforced by the generated `policy-review` check, not by native
-# approval counts (a ruleset cannot express "approval OR attestation").
-#   verified             `task/verified` on the PR, applied after the last
-#                        push by an identity autonomy.verify allows
-#   approval             an APPROVED review on the current head by an
-#                        identity that is not an author of the PR (a person,
-#                        or an agent autonomy.review allows), or an Approve
-#                        review carrying an attestation (gate task) from such
-#                        an agent
-# On top of every level: the programme's required checks for the role.
-# Task gate levels apply to task pull requests only; a closeout pull request
-# follows wave_signoff (policy-review passes it n/a).
+# `task_gate` per repo). Every level needs the native approval every ruleset
+# requires (bindings.github.rulesets.common: one approval on the head by
+# someone other than its author and last pusher); a level adds the labels the
+# `prayog` check requires on the task pull request, each applied by someone
+# who is not an author of it (independence) and removed by the check on any
+# push (bindings.github.check.removes_on_push).
+#   reviewed  the approval only
+#   verified  the approval and `task/verified`
+# On top of every level: the programme's required checks for the role. Task
+# gate levels apply to task pull requests only; a closeout pull request
+# follows wave_signoff.
 task_gates:
-  default: reviewed
+  default: verified
   levels:
-    open:       { needs: [] }
-    verified:   { needs: [verified] }
-    reviewed:   { needs: [verified, approval] }
-  # At every level, open included: a pull request that touches a guarded path
-  # (the policy machinery) also needs an independent approval on the current
-  # head by the path's decider, in every repo: .github/ (the policy
-  # machinery) and .prayog/ (the programme's files: its delivery settings in
-  # the meta repo, the repo's own pin elsewhere). A repo's config/ is its own.
-  guarded_paths:
-    - { path: .github/, decider: release-decider }
-    - { path: .prayog/, decider: release-decider }
+    reviewed: { labels: [] }
+    verified: { labels: [task/verified] }
 
-# Independence, per task across all authors of the task PR: the reviewer and
-# the verifier are not any author. Governance `verify_independent` (default
-# true) may switch it off for the verifier; GitHub refuses self-approval.
-# Authors are the opener and every commit's git author and committer, merge
-# commits included: a merge commit can carry a hand conflict resolution or any
-# other change, so whoever makes one is an author (GitHub natively blocks only
-# the opener, so the evaluator checks the rest). The one exception
+# The harness paths: the policy machinery (.github/) and the programme's files
+# (.prayog/: the delivery settings in the meta repo, the repo's own pin
+# elsewhere) change only through a harness pull request (`harness/{id}`, the
+# harness gate), in every repo; the `prayog` check refuses any other pull
+# request that touches one. A repo's config/ is its own.
+harness_paths: [.github/, .prayog/]
+
+# Independence: a required label counts only when someone who is not an
+# author of the pull request applied it — a person or an App alike. Authors
+# are the opener and every commit's git author and committer, merge commits
+# included: a merge commit can carry a hand conflict resolution or any other
+# change, so whoever makes one is an author. The one exception
 # (`merge_exempt_committers`): a merge commit (two or more parents) that
 # GitHub itself committed — its "Merge pull request" and "Update branch"
 # buttons; neither its author nor its committer counts. Each entry matches the
@@ -904,33 +871,29 @@ task_gates:
 # commit's committer as login `web-flow`; GraphQL returns no committer user
 # for it, only the git identity `GitHub <noreply@github.com>`. Anyone can
 # write that identity into a local commit, so the merge must also carry
-# GitHub's signature (`merge_exempt_requires: github-signature`: GraphQL
-# signature.isValid and signature.wasSignedByGitHub both true; REST
-# verification.verified with GitHub's key). An unsigned merge, or one signed
-# by anyone else, counts (fail closed). Detecting a clean merge
-# (its tree equals a clean merge of its parents) so that other clean merges are
-# exempt too is not done: every other merge commit counts. A Co-Authored-By trailer never makes an author: GitHub lists the git
-# author first in a commit's `authors`, then the trailers' co-authors, and only
-# the first counts. prayog/rules/policy.py, prayog attest, prayog receipt and
-# prayog gate task apply the same rule.
+# GitHub's signature (`merge_exempt_requires: github-signature`). An unsigned
+# merge, or one signed by anyone else, counts (fail closed). A Co-Authored-By
+# trailer never makes an author: only the git author and committer count. A
+# commit whose git author has no GitHub login fails closed (who wrote it
+# cannot be told). Approvals are the native ruleset's: GitHub refuses the
+# author's own and, with require_last_push_approval, the last pusher's.
+# prayog/rules/policy.py and prayog gate task apply the same rule.
 independence:
-  per: task
+  per: pull-request
   authors: [opener, commit-authors, commit-committers]
   merge_commits: count
   merge_exempt_committers: [web-flow, noreply@github.com]
   merge_exempt_requires: github-signature
-  reviewer: not-an-author
-  verifier: not-an-author
-  verify_independent_default: true
+  label_setter: not-an-author
 
 # Wave sign-off (governance `wave_signoff` per repo). The wave's closeout PR
 # (`{kind}/{id}-W{wave}` into the feature branch) never follows task rules; it
-# merges, and the wave closes, by this setting:
-#   none   the required checks only (policy-review and policy-gate pass n/a)
-#   label  `wave/accepted` on the wave ticket, applied by a member of the wave
-#          gate's decider team or an agent autonomy.accept allows (policy-gate
-#          reads it)
-#   gate   the wave gate signs the closeout PR (policy-gate)
+# merges, and the wave closes, by this setting (on top of the approval every
+# ruleset requires):
+#   none   the required checks only
+#   label  `wave/accepted` on the closeout PR, applied by someone who is not
+#          an author of it (the `prayog` check reads it)
+#   gate   the wave gate: its papers dropped on the closeout PR's head
 wave_signoff:
   default: none
   options: [none, label, gate]
@@ -938,57 +901,29 @@ wave_signoff:
   gate: wave
   closeout_pr:
     none:  { needs: [required-checks] }
-    label: { needs: [required-checks, wave/accepted], checked_by: policy-gate }
-    gate:  { needs: [required-checks, wave], checked_by: policy-gate }
+    label: { needs: [required-checks, wave/accepted], checked_by: prayog }
+    gate:  { needs: [required-checks, wave], checked_by: prayog }
 
 # Mixed teams. Every act is done by a GitHub identity: a person (gh, an
 # editor) or an agent (an App or a machine user). Governance lists the agent
-# identities; any identity not listed is a person, and `status` warns on an
-# unlisted bot identity. An agent identity never holds admin or ruleset
-# bypass rights.
+# identities (stamps name them); any identity not listed is a person. On the
+# forge a person and an App count alike: an App's approval or label counts
+# like a person's. An agent identity never holds admin or ruleset bypass
+# rights.
 agents:
   types: [app, machine-user]
   fields: [login, type, model]
   unlisted: human
   forbidden_rights: [admin, bypass]
 
-# Autonomy: who may do each act, per gate and kind (governance `autonomy`;
-# keys are a gate id or act, then a kind or '*'). `human`: only a person of
-# the owning team; `agent`: a listed agent identity may do it too.
-#   sign    sign a gate (policy-gate accepts the decider team's approval, or
-#           an attestation by an agent the rule allows)
-#   review  approve a task PR      verify  apply task/verified
-#   accept  apply wave/accepted
+# Autonomy: who drives a lane — runs its steps and authorizes its pull
+# requests without asking first: a person (`human`: an agent works only when
+# asked, and asks before it opens a pull request) or an agent (`agent`).
+# Keyed by lane ('*' for every lane); governance `autonomy.authorize`
+# overrides it per lane. Signing is an approval on the forge, never this.
 autonomy:
   values: [human, agent]
-  acts: [sign, review, verify, accept]
-  default:
-    sign: { '*': { '*': human } }
-    review: { '*': agent }
-    verify: { '*': human }
-    accept: { '*': human }
-  # Who drives a lane — runs its steps and authorizes its pull requests without
-  # asking first: a person (`human`: an agent works only when asked, and asks
-  # before it opens a pull request) or an agent (`agent`). Keyed by lane ('*'
-  # for every lane); governance `autonomy.authorize` overrides it per lane, and
-  # policy-gate refuses a pull request an agent opened in a lane a person drives.
-  # Signing is `sign`, never this: a gate signed by a person stays so.
   authorize: { '*': human }
-
-# Receipts: every step checks the receipt of the gate before it on the item's
-# kind path — the attestation exists, its digests match, its papers were
-# dropped. Missing or stale: stop with a NEXT that rejoins the flow;
-# `/sign-gate <gate> <id> --repair` opens a repair PR that restores the
-# receipt (e.g. a pull request merged by admin bypass). The receipt is the
-# latest attestation on the merged head that passes records.attestation.accept
-# (the same rules as policy-gate; an ignored one never counts). A merged
-# repair pull request (titled `repair_title`) for the same gate and item
-# supersedes the original: the latest one is the receipt.
-receipts:
-  checks: [attestation, digests, dropped]
-  on_missing: stop
-  repair: '/sign-gate {gate} {id} --repair'
-  repair_title: 'repair: {gate} {id}'
 
 # Stops and holds. A stop is a comment on the pull request or ticket with the
 # finding and the NEXT, mentioning the owning team's handle (governance binds
@@ -997,7 +932,8 @@ receipts:
 # default is fix-and-resume: someone fixes it directly (a label, an answer, a
 # file → commit, push) or fixes the agent, and the agent re-reads state and
 # continues. `hold` (a source label on the item) pauses it: skills check it at
-# start and before each forge action.
+# start and before each forge action; on a pull request it blocks the merge
+# (the `prayog` check).
 stops:
   comment: required
   mention: owning-team
@@ -1012,16 +948,12 @@ teams:
 
 # Programme governance keys (the delivery file, docs/delivery-file.md). Each names its
 # scope, its values (or the contract block that holds them) and its default;
-# prayog/delivery.py checks the delivery file against this block; the setup generates rulesets
-# and policy checks from it.
+# prayog/delivery.py checks the delivery file against this block; the setup renders the rulesets
+# and the `prayog` check's configuration from it.
 governance:
-  task_gate:          { scope: repo, values: task_gates.levels, default: reviewed }
+  task_gate:          { scope: repo, values: task_gates.levels, default: verified }
   wave_signoff:       { scope: repo, values: wave_signoff.options, default: none }
   required_checks:    { scope: repo, shape: 'branch-role: [check-name]', default: {} }
-  verify_independent: { scope: programme, values: [true, false], default: true }
-  # a gate's decider may sign papers they authored (a one-person team: the owner who reviewed and edited the paper
-  # also signs its gate) — off by default; when used, the attestation says so (self-signed: true)
-  gate_self_sign:     { scope: programme, values: [true, false], default: false }
   # the ux lane runs for user-visible work (condition lanes.ux.enabled) — off by default
   ux_lane:            { scope: programme, values: [true, false], default: false }
   kind_flows:         { scope: programme, shape: 'kind: {flow, integrate_decider}', default: kind_flows }
@@ -1033,16 +965,9 @@ governance:
   item_ids:           { scope: programme, shape: 'kind-or-*: format', default: item_id.formats }
   programme_code:     { scope: programme, shape: code, pattern: item_id.code_pattern, default: none, required_when: '{prog}' }
   code:               { scope: repo, shape: code, pattern: item_id.code_pattern, default: none, required_when: '{repo}' }
-  # interview: ask — the setup interview asks it explicitly (never a silent
-  # default). The default `verify: human` with `task_gate: reviewed` means every
-  # task PR waits for a person's `task/verified`; an agent-only programme sets
-  # `verify: agent`.
-  autonomy:           { scope: programme, shape: 'act-or-gate: {kind-or-*: human|agent}', default: autonomy.default, interview: ask }
-  verifiers:          { scope: programme, shape: team, default: none }
-  # identities apply-rulesets writes into every ruleset's bypass list and
-  # never drops; each is a recorded decision. An agent
-  # identity may not appear (agents.forbidden_rights).
-  bypass:             { scope: programme, shape: '[{actor, type: team|repository-role|integration|org-admin, mode: always|pull-request}]', default: [] }
+  # who drives each lane (autonomy.authorize); the setup interview asks it
+  # explicitly (never a silent default)
+  autonomy:           { scope: programme, shape: 'authorize: {lane-or-*: human|agent}', default: {}, interview: ask }
   # setup preflight: rulesets (and so every gate) are enforced only on a
   # public repo or a paid-plan org; otherwise the setup refuses the repo,
   # naming the fix (make it public or move the org to a paid plan).
@@ -1411,61 +1336,6 @@ stamp:
 records:
   send-back: [item, gate, rounds]
   send-back-round: [at, round, reason, findings, work, work-digest, review, review-digest, actor, actor-type, time]
-  attestation:
-    # A fenced ```yaml block whose top key is `attestation:`, in an Approve
-    # review body or a pull-request comment (a COMMENTED review body does not
-    # count). It counts only when (accept):
-    #   attester    the author is a decider of the gate (policy.json
-    #               gates.<gate>.deciders) or listed in gates.<gate>.attesters,
-    #               and autonomy.sign[gate][kind] allows it (an agent identity
-    #               only where the value is `agent`)
-    #   gate        its `gate` is the gate this pull request leads to
-    #   item        its `item` is the item the head branch names
-    #   head        its `head` is the pull request's current head
-    #   independent the author is not among the pull request's authors
-    #   unedited    nobody edited it after posting (GraphQL `editor`; a write
-    #               collaborator can edit another's comment)
-    #   digests     a gate that signs artifacts (`signs` not empty): facts-head
-    #               is the head or an ancestor of it; every path in
-    #               artifact-paths has its recorded digest at facts-head
-    #               (`digest-algorithm`, the rule under `digest`), and every
-    #               one still on the tree at head has the same digest there.
-    #               A gate that signs nothing (`signs: []`, e.g. harness) needs
-    #               no attestation: a decider's approval on the head is its sign
-    #               and its receipt.
-    location: [approve-review-body, pr-comment]
-    format: fenced-yaml
-    accept: [attester, gate, item, head, independent, unedited, digests]
-    top-level-key: attestation
-    extra-keys: closed
-    pull-request: number
-    gate: gate-id
-    digest:
-      algorithm: sha256
-      encoding: hex
-      file: content-sha256
-      directory: sorted-path-and-file-digest
-      paths-relative-to: repo-root
-      text-encoding: utf-8
-      line: "{path} {file-digest}"
-      separator: "\n"
-      trailing-newline: true
-      example:
-        directory: tests/fixtures/attestation-digest
-        files:
-          tests/fixtures/attestation-digest/hello.txt: 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03
-          tests/fixtures/attestation-digest/nested/world.txt: e258d248fda94c63753607f7c4494ee0fcbe92f1a76bfdac795c9d84101eb317
-        digest: 53b59f4608081cf3c7ae486be0d76284b8f1a3a1a3f3d56a473cfb438e0753cb
-    # each entry of upstream-heads: an upstream gate's merged pull request
-    # and attested head (item), or, under the gate's `upstream_else: intake`,
-    # the triaged intake issue the walk grounded on (intake)
-    upstream-heads:
-      item: [repo, pull-request, head]
-      intake: [repo, issue]
-    # head: the commit the decider approves (after the drop, the one that merges);
-    # facts-head: the commit the gate's facts were read at (before the drop).
-    # digest-algorithm: the `digest.algorithm` the digests were computed with.
-    fields: [item, kind, gate, repo, pull-request, head, facts-head, digest-algorithm, digests, artifact-paths, upstream-heads, stamp]
   brief:
     fields: [question, options, recommendation, evidence, untrusted-marked]
   question:
@@ -1516,70 +1386,36 @@ bindings:
   # What each code host needs to enforce the contract. Only github today; another
   # host gets its own binding beside it, read by its own adapter.
   github:
-    # The label registry. type source: set by a person or an agent and true as
-    # set; nobody undoes a source except by its declared `cleared_by` rule (an
-    # agent never reverts a person's change to a source). type projection:
-    # computed by `set_by` from sources and artifacts; never set by hand.
-    # set_by names a skill, an act of `autonomy` (verify, accept), the setup,
-    # or anyone. target: the object it sits on (pr, or the item / wave ticket).
+    # The label registry. A label is set by a person or an agent and true as
+    # set; nobody undoes one except by its declared `cleared_by` rule (an agent
+    # never reverts a person's change to a label). set_by names a skill,
+    # the setup, anyone, or a non-author (someone who is not an author of the
+    # pull request: independence). target: the object it sits on (pr, or the
+    # item ticket). cleared_by: the check that removes it.
     labels:
-      - { name: prd/approved, color: 0E8A16, description: prd gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
-      - { name: prd/revised, color: FBCA04, description: prd revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
-      - { name: prd/stale, color: E99695, description: prd approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
-      - { name: spec/approved, color: 0E8A16, description: spec gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
-      - { name: spec/revised, color: FBCA04, description: spec revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
-      - { name: spec/stale, color: E99695, description: spec approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
-      - { name: solution/approved, color: 0E8A16, description: solution gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
-      - { name: solution/revised, color: FBCA04, description: solution revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
-      - { name: solution/stale, color: E99695, description: solution approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
-      - { name: contract/approved, color: 0E8A16, description: contract gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
-      - { name: contract/revised, color: FBCA04, description: contract revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
-      - { name: contract/stale, color: E99695, description: contract approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
-      - { name: plan/approved, color: 0E8A16, description: plan gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
-      - { name: plan/revised, color: FBCA04, description: plan revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
-      - { name: plan/stale, color: E99695, description: plan approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
-      - { name: ux/approved, color: 0E8A16, description: ux gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm] }
-      - { name: ux/revised, color: FBCA04, description: ux revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm] }
-      - { name: ux/stale, color: E99695, description: ux approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm] }
-      - { name: wave/approved, color: 0E8A16, description: wave gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
-      - { name: wave/revised, color: FBCA04, description: wave revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
-      - { name: wave/stale, color: E99695, description: wave approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
-      - { name: integrate/approved, color: 0E8A16, description: integrate gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
-      - { name: integrate/revised, color: FBCA04, description: integrate revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
-      - { name: integrate/stale, color: E99695, description: integrate approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
-      - { name: release/approved, color: 0E8A16, description: release gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
-      - { name: release/revised, color: FBCA04, description: release revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
-      - { name: release/stale, color: E99695, description: release approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
-      - { name: rollout/approved, color: 0E8A16, description: rollout step approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [app] }
-      - { name: rollout/revised, color: FBCA04, description: rollout revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [app] }
-      - { name: rollout/stale, color: E99695, description: rollout approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [app] }
-      - { name: closure/approved, color: 0E8A16, description: closure gate approved on the current head, type: projection, set_by: sign-gate, target: pr, profiles: [meta-pm, app] }
-      - { name: closure/revised, color: FBCA04, description: closure revised; re-approval required, type: projection, set_by: open-pr, target: pr, profiles: [meta-pm, app] }
-      - { name: closure/stale, color: E99695, description: closure approval is stale, type: projection, set_by: check-stale, target: pr, profiles: [meta-pm, app] }
-      - { name: kind/initiative, color: BFD4F2, description: kind initiative, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: kind/harness, color: BFD4F2, description: kind harness, type: source, set_by: setup, target: pr, profiles: [meta-pm, app] }
-      - { name: kind/enhancement, color: BFD4F2, description: kind enhancement, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: kind/bug, color: BFD4F2, description: kind bug, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: kind/incident-fix, color: BFD4F2, description: kind incident-fix, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: kind/chore, color: BFD4F2, description: kind chore, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: kind/spike, color: BFD4F2, description: kind spike, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: kind/rollout, color: BFD4F2, description: kind rollout, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: kind/data-migration, color: BFD4F2, description: kind data-migration, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: kind/deprecation, color: BFD4F2, description: kind deprecation, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: attr/security, color: D4C5F9, description: attribute security, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: attr/performance, color: D4C5F9, description: attribute performance, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: attr/infrastructure, color: D4C5F9, description: attribute infrastructure, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: attr/docs, color: D4C5F9, description: attribute docs, type: source, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: hold, color: D73A4A, description: pauses the item; skills check it at start and before each forge action, type: source, set_by: anyone, target: item, profiles: [meta-pm, app] }
-      - { name: task/verified, color: 0E8A16, description: verified by the identity that applied it; removed on any push, type: source, set_by: verify, cleared_by: policy, target: pr, profiles: [app] }
-      - { name: wave/accepted, color: 0E8A16, description: wave accepted (wave_signoff label), type: source, set_by: accept, target: wave, profiles: [app] }
+      - { name: kind/initiative, color: BFD4F2, description: kind initiative, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/harness, color: BFD4F2, description: kind harness, set_by: setup, target: pr, profiles: [meta-pm, app] }
+      - { name: kind/enhancement, color: BFD4F2, description: kind enhancement, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/bug, color: BFD4F2, description: kind bug, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/incident-fix, color: BFD4F2, description: kind incident-fix, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/chore, color: BFD4F2, description: kind chore, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/spike, color: BFD4F2, description: kind spike, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/rollout, color: BFD4F2, description: kind rollout, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/data-migration, color: BFD4F2, description: kind data-migration, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: kind/deprecation, color: BFD4F2, description: kind deprecation, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: attr/security, color: D4C5F9, description: attribute security, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: attr/performance, color: D4C5F9, description: attribute performance, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: attr/infrastructure, color: D4C5F9, description: attribute infrastructure, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: attr/docs, color: D4C5F9, description: attribute docs, set_by: triage-item, target: item, profiles: [meta-pm, app] }
+      - { name: hold, color: D73A4A, description: pauses the item; skills check it at start and before each forge action; on a pull request it blocks the merge, set_by: anyone, target: item, profiles: [meta-pm, app] }
+      - { name: task/verified, color: 0E8A16, description: verified by the identity that applied it (not an author); removed on any push, set_by: non-author, cleared_by: prayog, target: pr, profiles: [app] }
+      - { name: wave/accepted, color: 0E8A16, description: wave accepted (wave_signoff label) by someone who is not an author of the closeout PR, set_by: non-author, target: pr, profiles: [app] }
     # Code owners per repo role: review routing only. The setup renders
     # .github/CODEOWNERS from these lines, each decider bound to the programme's
     # team, plus the programme's governance `code_owners_extra`; the forge then
     # requests their review. Nothing enforces it (rulesets keep code-owner
-    # reviews off, no task gate level reads it): gates are signed by their
-    # decider (gates.<gate>.decider) and the policy machinery by task_gates
-    # .guarded_paths.
+    # reviews off): a gate is signed by an approval on its head (the rulesets),
+    # and the team that approves holds write access on the repo (team_access).
     code_owners:
       meta:
         - { path: '*', decider: intent-decider }
@@ -1587,16 +1423,19 @@ bindings:
         - { path: '*', decider: design-decider }
       frontend: *app_code_owners
       infra: *app_code_owners
-    # Branch rulesets per branch role. the setup applies them; native approval
-    # counts and code-owner reviews stay off — the generated policy checks
-    # carry review and sign rules (a ruleset cannot express OR). Each role
-    # requires its `checks` plus the programme's governance
+    # Branch rulesets per branch role; the setup applies them. Every ruleset
+    # requires one approval on the head by someone other than its author and
+    # its last pusher (require_last_push_approval), dismisses an approval on
+    # a push, merges by merge commit only and has no bypass actor. An App's
+    # approval counts like a person's. Each role requires its `checks` (the
+    # one `prayog` check) plus the programme's governance
     # `required_checks.<role>` for the repo.
     rulesets:
       common:
         merge_methods: [merge]
         required_pull_request: true
-        required_approvals: 0
+        required_approvals: 1
+        require_last_push_approval: true
         require_code_owner_reviews: false
         dismiss_stale_reviews: true
         block_force_push: true
@@ -1605,135 +1444,112 @@ bindings:
         bypass: []
       roles:
         integration:
-          checks: [policy-branch-name, policy-merge-source, policy-gate, policy-review, policy-audit]
+          checks: [prayog]
           require_up_to_date: true
         feature:
-          checks: [policy-branch-name, policy-merge-source, policy-gate, policy-review]
+          checks: [prayog]
           require_up_to_date: false
           block_deletion: false
         release:
-          checks: [policy-merge-source, policy-gate, policy-audit]
+          checks: [prayog]
           require_up_to_date: true
-    # Generated policy checks. policy-review, policy-gate and policy-audit are
-    # commit statuses (context = the check name) posted by github-actions[bot]
-    # from the generated workflows below; policy-branch-name and
-    # policy-merge-source are jobs of the same evaluator. Each passes `n/a` on
-    # a pull request it does not apply to. Inputs are things a person can
-    # produce with gh — reviews, labels, comments, commit statuses — never an
-    # App-only check run. A status counts only with provenance (`provenance`).
-    policy_checks:
-      policy-branch-name:
-        reads: [head-ref]
-        passes: the head branch matches a branch kind the base role accepts (branches)
-      policy-merge-source:
-        reads: [head-ref, base-ref, kind_flows, compare]
-        passes: the head's branch kind is in the base role's accepts, or accepts_shortcut for a shortcut kind flow; an integrate head also passes the integrate gate's containment rule (gates.integrate.contains, read through the compare API)
-      policy-review:
-        applies_to: task   # task branches only; a closeout branch passes n/a
-        posted_by: policy
-        reads: [reviews, labels, attestations, commits, files, policy-json]
-        passes: the repo's task gate level's needs are met on the current head (task_gates, guarded_paths, independence)
-      policy-gate:
-        # wave: the closeout PR when the repo's wave_signoff is label (wave/accepted
-        # on the wave ticket) or gate (the wave gate's sign); n/a on none
-        applies_to: [prd, spec, wave, integrate, release, rollout, closure, harness]
-        posted_by: policy
-        reads: [reviews, attestations, commits, files, policy-json, audit-findings]
-        passes: for a gate that signs nothing (signs empty), an approval on the current head by a decider of the gate (policy.json gates.<gate>.deciders); for a gate that signs artifacts, an accepted attestation (records.attestation.accept, digests included) posted by a decider in its Approve review on the current head or by an agent autonomy.sign allows; guarded_paths met; the upstream receipt is present; no path the gate drops (policy.json gates.<gate>.drops, resolved for the item) exists at the head (refusal undropped-papers — commit the drop, then sign); and no open policy-audit finding on the head branch (for an integrate head, on the feature branch it contains)
-      policy-audit:
-        applies_to: [integration, feature]   # pushes it audits
-        posted_by: [policy-audit, policy]
-        reads: [pushes, merged-pull-requests, commit-statuses, workflow-runs]
-        passes: every commit pushed to an integration or feature branch arrived through a merged pull request whose policy status passed on its head with provenance; a finding opens an issue with a NEXT line (repair with /sign-gate --repair, or revert). On a pull request into integration or release the evaluator posts the head branch's audit result (for an integrate head, the result of the feature branch it contains; n/a for any other head that is not an audited branch)
-    # The policy checks' code: these files of prayog-skills, copied verbatim (the
+    # The team permission each decider role's team needs at least on a repo:
+    # GitHub counts an approval toward a ruleset's required approvals only from
+    # someone with write access (`push`). The lock lists, per repo role, every
+    # decider role whose gate is approved on a repo of that role (roles:
+    # derived by tools/gen_contract_lock.py from gates, repo_role and
+    # kind_flows.integrate_decider); the setup resolves each to its team.
+    team_access:
+      permission: push
+    # The repo's Actions workflow permissions (GitHub's field names): no
+    # workflow approves a pull request, so an approval is always a person's or
+    # an App's own.
+    workflow_permissions:
+      can_approve_pull_request_reviews: false
+    # The one policy check. `prayog` is a commit status (context = its name)
+    # posted on the pull request head by github-actions[bot] from the generated
+    # workflow, on the automatic GITHUB_TOKEN of this repo only; the ruleset
+    # pins it to the github-actions App. It passes when every rule holds:
+    #   routing   the head is a branch kind the base role accepts, its item id
+    #             matches its kind's format, a task or closeout branch merges
+    #             into its own item's feature branch, and an integrate head
+    #             contains the tip of feature/{id} (gates.integrate.contains)
+    #   labels    each label the pull request requires (task_gates level,
+    #             wave_signoff label) is on it and was applied by someone who
+    #             is not an author (independence); a push removes task/verified
+    #   papers    no path the gate drops (artifacts.drop-at) exists at the head
+    #   harness   .github/ and .prayog/ (harness_paths) change only from a
+    #             harness/{id} branch
+    #   hold      the pull request carries no `hold` label
+    # A base that is not a governed branch passes n/a. Any error posts a
+    # failure that names the fix, never silence.
+    check:
+      name: prayog
+      posted_by: github-actions[bot]
+      rules: [routing, labels, papers, harness, hold]
+      removes_on_push: [task/verified]
+    # The check's code: these files of prayog-skills, copied verbatim (the
     # package layout kept) under `dir` from the repo's pinned commit, and run by the
-    # generated workflows from there. The lock carries each file's text
+    # generated workflow from there. The lock carries each file's text
     # (`sources`), so the setup copies the code of the same commit as the
     # contract it renders, and never carries a copy of its own.
     evaluator:
       dir: .github/prayog
       files: [prayog/__init__.py, prayog/rules/__init__.py, prayog/rules/policy.py, prayog/ci/__init__.py,
               prayog/ci/github.py]
-      run: PYTHONPATH=.github/prayog python3 -m prayog.ci.github {mode}
-    # A policy status counts only if github-actions[bot] posted it from the
-    # generated evaluator workflow on a trusted event (code from the base or
-    # default branch). Anything else — a hand-posted status, a status from a
-    # workflow the pull request controls — is a policy-audit finding.
-    provenance:
-      creator: github-actions[bot]
-      workflow: .github/workflows/policy.yml
-      events: [pull_request_target, issue_comment, workflow_run]
-    # Where the evaluator learns who the deciders are: the teams, read live on
-    # every run. policy.json names each gate's and guarded path's team, never its
-    # people (they are added to the teams by hand). GITHUB_TOKEN cannot read team
-    # membership, so the evaluator reads it with the org secret below (a token
-    # with read:org). A missing token, or one that cannot read a team, fails
-    # every check closed and names the secret.
-    decider_source:
-      read: live
-      token_secret: PRAYOG_POLICY_TOKEN
-      on_error: fail-closed
-    # The evaluator's config, rendered by the setup from governance and read
-    # from the commit the evaluator runs from (never from PR code): the default
-    # branch for policy.yml, the base commit for the branch checks. Code and
-    # config always come from the same commit, so a harness bump cannot skew
-    # them; schema_version names the shape, and an evaluator refuses (with a
-    # status naming the fix) a policy.json whose schema_version it does not know.
+      run: PYTHONPATH=.github/prayog python3 -m prayog.ci.github
+    # The check's config, rendered by the setup from governance and read from
+    # the commit the evaluator runs from (never from pull-request code), so code
+    # and config always come from the same commit. schema_version names the
+    # shape; an evaluator refuses (with a status naming the fix) a policy.json
+    # whose schema_version it does not know.
     policy_json:
       path: .github/prayog/policy.json
       read_at: the commit the evaluator runs from
       shape:
-        schema_version: 2 — the shape of this file (raised when a key changes meaning)
+        schema_version: 3 — the shape of this file (raised when a key changes meaning)
         org: the programme org
+        repo: the repo
+        repo_role: its repo role
         task_gate: a task_gates level
-        independent: governance verify_independent
-        gate_self_sign: governance gate_self_sign — a gate's decider may sign papers they authored, recorded on the attestation
         wave_signoff: a wave_signoff option
-        verified_label: task/verified
-        guarded_paths: '[{path, decider_team: slug}]'
-        gates: '{<gate>: {decider_team: slug, attesters: [login], signs: [artifact path template], drops: [artifact path template], sign: "/sign-gate <gate> {id}"}} — drops: the artifacts whose drop-at is the gate — signs empty: a decider approval is the sign; signs set: an accepted attestation (records.attestation.accept)'
-        attestation_digest: 'the lock attestation_digest (records.attestation.digest without the example): the rule the evaluator verifies digests with'
+        required_labels: '{<head branch kind>: [label]} — the labels a pull request from that branch kind needs (task: the task_gates level''s labels; closeout: wave/accepted under wave_signoff label)'
+        removes_on_push: the labels the check removes when a push lands (check.removes_on_push)
+        hold_label: the hold label
+        harness_paths: harness_paths
+        harness_kind: the kind whose work branch may change them (harness)
+        gates: '{<gate>: {from, into, lane?, drops: [artifact path template], contains?}} — every gate of the repo role with a merge route; drops: the artifacts whose drop-at is the gate'
+        kind_gates: '{<kind>: [gate]} — the gates on each kind''s path'
         merge_commits: the lock independence.merge_commits
         merge_exempt_committers: the lock independence.merge_exempt_committers
         merge_exempt_requires: the lock independence.merge_exempt_requires
-        agents: '[login] — governance agents (any other identity is a person)'
-        autonomy: '{sign|review|verify|accept: {<gate>|<kind>|*: human|agent}, authorize: {<lane>|*: human|agent}} — governance autonomy (sign: {<gate>: {<kind>|*: …}}; authorize: who drives each lane)'
-        gate_lanes: '{<gate>: lane} — the lock gate_lanes: the lane whose papers each gate''s pull request carries (policy-gate reads who drives it)'
-        verifiers_team: 'slug — the verifiers team, or absent'
-        token_secret: 'decider_source.token_secret: the org secret the evaluator reads the teams with'
+        autonomy: '{authorize: {<lane>|*: human|agent}} — governance autonomy: who drives each lane (read by the lanes, not the check)'
+        deciders: '{<decider role>: team slug} — the delivery file''s deciders: the team a stop mentions (read by the lanes, not the check)'
         kind_flows: '{<kind>: {flow, integrate_decider}} — governance overrides of kind_flows'
         item_ids: '{<kind>|*: format} — the effective id formats: item_id.formats merged with governance item_ids'
         item_id_revision: 'item_id.revision — the optional revision every kind''s format may end with (`-{rrr}`)'
         programme_code: governance programme_code, or absent
         repo_codes: '{<repo>: code} — governance repos.<name>.code of every programme repo that sets one'
-    # The generated workflows. The evaluator never checks out pull-request code;
-    # plain pull_request / pull_request_review triggers are never used (they run
-    # workflow code the pull request controls). Reviews reach the evaluator
-    # through the no-permission policy-trigger workflow and a workflow_run
-    # bridge. On synchronize the evaluator removes task/verified in the same
-    # job (a label removed with GITHUB_TOKEN triggers no further workflow).
-    workflows:
-      policy:
-        file: .github/workflows/policy.yml
-        triggers:
-          pull_request_target: [opened, synchronize, reopened, labeled, unlabeled, edited, ready_for_review]
-          issue_comment: [created, edited, deleted]
-          workflow_run: { workflows: [policy-trigger], types: [completed] }
-        permissions: { contents: read, pull-requests: write, issues: write, statuses: write }
-        checks_out_pr_code: false
-        posts: [policy-review, policy-gate, policy-audit]
-        removes_on_synchronize: [task/verified]
-      policy-trigger:
-        file: .github/workflows/policy-trigger.yml
-        triggers:
-          pull_request_review: [submitted, dismissed, edited]
-        permissions: {}
-      policy-audit:
-        file: .github/workflows/policy-audit.yml
-        triggers:
-          push: [integration, feature]
-        permissions: { contents: read, pull-requests: read, issues: write, statuses: write }
-        posts: [policy-audit]
+    # The generated workflow. It runs on pull_request_target only, from the
+    # commit the workflow was loaded from, and never checks out pull-request
+    # code (pull_request would run workflow code the pull request controls).
+    # Approvals are the rulesets', so no review event runs it. On synchronize
+    # it removes check.removes_on_push in the same job (a label removed with
+    # GITHUB_TOKEN triggers no further workflow).
+    workflow:
+      file: .github/workflows/prayog.yml
+      triggers:
+        pull_request_target: [opened, synchronize, reopened, labeled, unlabeled, edited, ready_for_review]
+      permissions: { contents: read, pull-requests: write, statuses: write }
+      checks_out_pr_code: false
+    # The files the setup owns in a repo (fnmatch globs, `*` crossing `/`): every
+    # file it renders matches one, and a tracked file that matches one but is no
+    # longer rendered is removed (a retired workflow, an old evaluator file).
+    # Wide enough to cover every file an earlier pin wrote.
+    owned:
+      all: [.github/CODEOWNERS, .github/ISSUE_TEMPLATE/*, .github/prayog/*, .github/pull_request_template.md,
+            .github/workflows/policy*.yml, .github/workflows/prayog*.yml, .harness/profile.yaml]
+      meta: [.prayog/programme.json]
 
   # Steps: the rules of every step and gate node — type, lane,
   # profile, validator, handoff, forge actions, loop and outcomes. workflow.yaml holds the
@@ -2014,10 +1830,8 @@ steps:
       revise: write-spec
       failed: stop
 
-  # build lane: one task on its task branch `{kind}/{id}-{task}`. On a
-  # shortcut kind flow the task's closeout is written on the task branch
-  # before its pull request opens, and that one pull request carries the task
-  # and integrate gates.
+  # build lane: one task on its task branch `{kind}/{id}-{task}`, merged into
+  # feature/{id}.
   build-task:
     type: skill
     validator: papers.task   # check: bin/prayog check build-task <id>
@@ -2031,7 +1845,6 @@ steps:
     produces: [code-change, tests, task-record]
     outcomes:
       pass: task-pr-action
-      shortcut: close-wave
       needs-input: build-task
       failed: stop
 
@@ -2068,13 +1881,12 @@ steps:
       failed: stop
 
   task:
-    type: gate   # policy-review at the repo's task gate level
+    type: gate   # the repo's task gate level (task_gates)
     forge:
       sync_board: required
     outcomes:
       pass: build-task
       wave-done: close-wave
-      shortcut: integrate
       findings: build-task
       failed: stop
 
@@ -2092,7 +1904,6 @@ steps:
     produces: [closeout]
     outcomes:
       pass: closeout-pr-action
-      shortcut: task-pr-action
       failed: stop
 
   review-wave:

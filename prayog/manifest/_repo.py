@@ -9,7 +9,7 @@ from prayog import manifest as pm
 
 __all__ = [
     'integration_ref', 'find_repo', 'uncommitted', 'tree_at', 'off_path', 'item_waves',
-    'feature_branch_exists', 'item_flow', '_template_regex', 'confined', 'artifact_files', 'artifact_doc',
+    'item_flow', '_template_regex', 'confined', 'artifact_files', 'artifact_doc',
     'signed_paths', 'item_kind', 'kind_from_branch', '_git', 'kind_at', 'dropped_kind', 'resolve_kind',
     'repo_role', 'optional_gate_off', '_instance_match', 'gate_drops', '_git_out', 'lane_driver',
     'docs_root',
@@ -106,27 +106,14 @@ def item_waves(repo: Path, iid: str, kind: str | None = None, also: str | None =
     return dict(sorted(out.items()))
 
 
-def feature_branch_exists(repo: Path, iid: str) -> bool:
-    """feature/{id} is in this checkout (a local branch or origin's): the item moved to the feature flow."""
-    if not _own_checkout(repo):
-        return False
-    br = pm.contract()["branches"]["feature"].replace("{id}", iid)
-    return any(_git(repo, "rev-parse", "--verify", "-q", ref) for ref in (f"refs/heads/{br}", f"refs/remotes/origin/{br}"))
-
-
-def item_flow(repo: Path, kind: str, iid: str, tasks: int) -> str:
-    """feature | shortcut | none for the item now: the kind flow (governance overrides it through policy.json
-    kind_flows). shortcut-if-single-task is the shortcut while the item has one task and no feature/{id}; a
-    second task, or feature/{id} once it is cut (a grown shortcut moved), makes it feature."""
+def item_flow(repo: Path, kind: str) -> str:
+    """feature | none for the item: the kind flow (governance overrides it through policy.json kind_flows)."""
     try:
         pol = json.loads((repo / pm.binding()["policy_json"]["path"]).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         pol = {}
     over = (((pol if isinstance(pol, dict) else {}).get("kind_flows") or {}).get(kind) or {}).get("flow")
-    f = over or (pm.contract()["kind_flows"].get(kind) or {}).get("flow", "none")
-    if f == "shortcut-if-single-task":
-        return "shortcut" if tasks <= 1 and not feature_branch_exists(repo, iid) else "feature"
-    return f
+    return over or (pm.contract()["kind_flows"].get(kind) or {}).get("flow", "none")
 
 
 def _template_regex(tpl: str, iid: str) -> re.Pattern:
@@ -285,13 +272,11 @@ def dropped_kind(repo: Path, iid: str) -> tuple[str, str] | None:
     return (k, sha) if k else None
 
 
-def resolve_kind(repo: Path, iid: str, override: str | None = None,
-                 hints: dict[str, str | None] | None = None) -> tuple[str | None, list[str]]:
+def resolve_kind(repo: Path, iid: str, override: str | None = None) -> tuple[str | None, list[str]]:
     """The item's kind, never a guess (a wrong kind picks the wrong path and gates): --kind; else the
     `kind:` stamp on the item's artifacts in the repo; else (before anything is stamped, e.g. a chore's
     first task, or once a gate dropped them) what still names it: the checked-out branch
-    (`{kind}/{id}-…`), the artifacts as they were before the drop, the caller's hints ({source: kind}: the
-    facts-head, the merged pull request's branch, its attestation), and the one kind whose id format
+    (`{kind}/{id}-…`), the artifacts as they were before the drop, and the one kind whose id format
     (policy.json item_ids) the id matches.
     Sources that disagree are ambiguous-kind. (kind or None, refusals naming the fix)."""
     kinds = ", ".join(pm.contract()["kind_graphs"])
@@ -309,7 +294,6 @@ def resolve_kind(repo: Path, iid: str, override: str | None = None,
     dropped = dropped_kind(repo, iid)
     if dropped:
         found[f"the artifacts before {dropped[1][:7]}"] = dropped[0]
-    found.update({src: v for src, v in (hints or {}).items() if v in pm.contract()["kind_graphs"]})
     by_id = pm.kind_from_id(repo, iid)
     if by_id:
         found[f"the id format {pm.id_format(by_id, pm.id_policy(repo))}"] = by_id

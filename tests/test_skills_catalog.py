@@ -106,15 +106,16 @@ class RequiredChecksTest(unittest.TestCase):
         self.assertIn("needs-result", {w["code"] for w in result["warnings"]})
 
     def test_reserved_job_name(self) -> None:
-        body = GOOD + "  policy-gate:\n    runs-on: ubuntu-latest\n    steps: [{run: exit 0}]\n"
+        body = GOOD + "  prayog:\n    runs-on: ubuntu-latest\n    steps: [{run: exit 0}]\n"
         self.assertEqual(codes(run({"ci.yml": body})), {"reserved-name"})
 
-    def test_generated_policy_workflow_is_exempt(self) -> None:
-        policy = "on: pull_request_target\njobs:\n  policy-gate:\n    runs-on: ubuntu-latest\n    steps: [{run: x}]\n"
-        self.assertEqual(run({"ci.yml": GOOD, "policy.yml": policy})["verdict"], "PASS")
+    def test_the_generated_workflow_passes(self) -> None:
+        golden = json.loads((ROOT / "tests" / "fixtures" / "setup" / "example-api.json").read_text(encoding="utf-8"))
+        self.assertEqual(run({"ci.yml": GOOD, "prayog.yml": golden["files"][".github/workflows/prayog.yml"]})["verdict"],
+                         "PASS")
 
     def test_reserved_required(self) -> None:
-        self.assertEqual(codes(run({"ci.yml": GOOD}, {"integration": ["policy-gate"]})), {"reserved-required"})
+        self.assertEqual(codes(run({"ci.yml": GOOD}, {"integration": ["prayog"]})), {"reserved-required"})
 
     def test_unknown_repo_and_role(self) -> None:
         self.assertEqual(codes(run({"ci.yml": GOOD}, repo="shop-web")), {"unknown-repo"})
@@ -129,18 +130,16 @@ class RequiredChecksTest(unittest.TestCase):
         self.assertEqual(result["verdict"], "PASS", result)
         self.assertEqual(result["posted_by_apps"], {"jenkins/build": "jenkins"})
 
-    def test_the_pass_names_the_workflows_decider_from_the_contract(self) -> None:
-        """#21: who approves a workflow change is the contract's guarded_paths decider, not a fixed role name."""
-        lock = {**LOCK, "task_gates": {**LOCK["task_gates"], "guarded_paths": [{"path": ".github/", "decider": "ops-lead"}]}}
+    def test_the_pass_sends_a_workflow_change_through_a_harness_pull_request(self) -> None:
+        """.github/ is a harness path (harness_paths): the workflow lands from a harness branch, never a task."""
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "ci.yml").write_text(GOOD, encoding="utf-8")
             jobs = required_checks.load_workflows(Path(tmp))
         programme = {"repos": {"shop-api": {"role": "service", "required_checks": REQUIRED}}}
-        text = required_checks.render(required_checks.check(programme, "shop-api", jobs, lock))
-        self.assertIn("waits for approval by the ops-lead", text)
-        self.assertNotIn("release-decider", text)
-        unguarded = {**lock, "task_gates": {**LOCK["task_gates"], "guarded_paths": []}}
-        self.assertNotIn("approval", required_checks.render(required_checks.check(programme, "shop-api", jobs, unguarded)))
+        text = required_checks.render(required_checks.check(programme, "shop-api", jobs, LOCK))
+        self.assertIn("next: commit the workflow on a harness branch", text)
+        other = {**LOCK, "harness_paths": [".prayog/"]}
+        self.assertIn("on a task branch", required_checks.render(required_checks.check(programme, "shop-api", jobs, other)))
 
     def test_duplicate_check(self) -> None:
         other = "on: pull_request\njobs:\n  quick:\n    name: tests\n    runs-on: ubuntu-latest\n    steps: [{run: exit 0}]\n"
