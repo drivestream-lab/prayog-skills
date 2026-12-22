@@ -46,5 +46,6 @@ specified and names what is still waiting.
 | `order[]` | every wave of every covered repo once, earliest first |
 | `order[].enables` | what the wave switches on for users, in the team's words — such a wave comes after every provider it needs is **live**, not only signed |
 | `order[].after` | (optional) waves that must be live before this one switches on, whatever their contracts say: a reader that must accept before this writer sends (`early-enable`) |
+| `assumptions` | (optional; empty when the lane raised none and was handed none) the register: every assumption this paper rests on and every one handed to this lane, in the shape and with the closes `prayog-skills/references/assumptions.md` defines (`bad-register`, `assumption-unclosed`) |
 | `critical_path` | the chain of waves the item's finish waits on |
 | waits | a library need orders the waves (the providing wave first); an api or event need is built against the signed contract and orders nothing — until a wave switches it on |

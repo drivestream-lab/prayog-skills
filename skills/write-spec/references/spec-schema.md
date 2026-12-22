@@ -96,6 +96,7 @@ Written as **JSON** (JSON is valid YAML), so stdlib tools read it:
 | `implements` | in-scope REQ ids |
 | `files` | `action` is a contract `file_action`; `modify`, `delete` and `inspect` paths exist in this repo or an earlier task creates them (an earlier wave, or listed before it in the same wave); `create` paths do not exist yet (`bad-file-action`) |
 | `context` | what the builder loads, and only that: `spec-sections` exist in `spec.md`, `prd-sections` in the PRD, `code-paths` and `adrs` in this repo, or created by this task or an earlier one (`thin-context`) |
+| `assumptions` | (optional; empty when the lane raised none and was handed none) the register: every assumption this paper rests on and every one handed to this lane, in the shape and with the closes `prayog-skills/references/assumptions.md` defines (`bad-register`, `assumption-unclosed`) |
 | `depends_on` | task ids in this or an earlier wave; no cycles (`bad-dependency`) |
 | `exit` | at least one observable criterion; `proof`: its `kind` and `expected` in the team's words, and a `command` to run it or, for evidence that runs elsewhere or later (a rig, a schedule, a store review), `where` it runs and by which gate its result is in (`no-proof`) |
 

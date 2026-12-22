@@ -1,0 +1,118 @@
+"""The assumption register every lane's paper keeps (references/assumptions.md): one entry shape, one close rule,
+and the ledger across the item's signed papers — what each lane was handed and whether it closed it."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from prayog import manifest as pm
+
+__all__ = ['register_problems', 'handed_to', 'unclosed', 'open_entries', 'lane_after', 'item_registers',
+           'spike_problems']
+
+
+def lane_after(lane: str, later: str) -> bool:
+    """`later` comes after `lane` in the contract's carry_lane order (readiness comes before every lane)."""
+    order = ["readiness", *pm.vocab("carry_lane")]
+    return later in order and (lane not in order or order.index(later) > order.index(lane))
+
+
+def register_problems(entries, lane: str, where: str) -> list[str]:
+    """The register's entries, each in the shared shape, closed the way its kind allows (`bad-register`,
+    `carried-not-code`, `carried-backwards`, `unsettled-fact-accepted`, `unchecked-close`)."""
+    if entries is None:
+        return []
+    if not isinstance(entries, list):
+        return [f"bad-register: {where} assumptions is a list of entries (references/assumptions.md)"]
+    errs: list[str] = []
+    for a in entries:
+        if not isinstance(a, dict) or not pm.id_ok("ASM", a.get("id")) or pm.blank(a.get("assumption")):
+            errs.append(f"bad-register: {where} entry {a!r} is {{id: ASM-nn, assumption, kind, evidence, confirm_by: "
+                        f"{{who, stage}}, status, status_note, if_false?, shown_false_by?}}")
+            continue
+        aid, status, kind = a["id"], a.get("status"), a.get("kind")
+        cb = a.get("confirm_by") if isinstance(a.get("confirm_by"), dict) else {}
+        for value, vocab in ((kind, "assumption_kind"), (status, "assumption_status"),
+                             (a.get("evidence"), "assumption_evidence"), (cb.get("stage"), "confirm_stage")):
+            if value not in pm.vocab(vocab):
+                errs.append(f"bad-register: {where} {aid} {vocab} {value!r} is not one of "
+                            f"{', '.join(pm.vocab(vocab))}")
+        if status != "open" and pm.blank(a.get("status_note")):
+            errs.append(f"bad-register: {where} {aid} is {status} without status_note (who closed it, and how)")
+        if status in ("confirmed", "refuted") and a.get("evidence") not in ("observed", "declared"):
+            errs.append(f"unchecked-close: {where} {aid} is {status} but its evidence is {a.get('evidence')!r} — a "
+                        f"checked close names who checked it and the source; a decision without a check is "
+                        f"overridden")
+        if status == "carried":
+            if kind != "code":
+                errs.append(f"carried-not-code: {where} {aid} is a {kind} handed on — only a code fact goes to a "
+                            f"later lane; a fact is checked in this lane, a bet accepted with its signal")
+            if not lane_after(lane, str(cb.get("stage"))) or cb.get("stage") not in pm.vocab("carry_lane") \
+                    or pm.blank(cb.get("who")) or pm.blank(a.get("if_false")):
+                errs.append(f"carried-backwards: {where} {aid} is handed to {cb.get('stage')!r} — hand a code fact "
+                            f"to a later lane of carry_lane than {lane}, with who checks it there and if_false")
+        if status == "accepted-risk" and kind != "bet":
+            errs.append(f"unsettled-fact-accepted: {where} {aid} is a {kind} accepted as a risk — only a bet is")
+    return errs
+
+
+def handed_to(lane: str, papers: list[tuple[str, dict]]) -> list[tuple[str, dict]]:
+    """(paper, entry) for every assumption an upstream paper's register hands to this lane."""
+    return [(name, a) for name, m in papers for a in (m or {}).get("assumptions") or []
+            if isinstance(a, dict) and a.get("status") == "carried"
+            and (a.get("confirm_by") or {}).get("stage") == lane]
+
+
+def unclosed(lane: str, handed: list[tuple[str, dict]], own) -> list[str]:
+    """`assumption-unclosed`: an assumption handed to this lane that its register does not close (or hand on to a
+    later lane). Naming it is not closing it."""
+    mine = {a.get("id"): a for a in own or [] if isinstance(a, dict)}
+    out = []
+    for name, a in handed:
+        got = mine.get(a.get("id"))
+        stage = ((got or {}).get("confirm_by") or {}).get("stage")
+        if got is None or got.get("status") == "open" or \
+                (got.get("status") == "carried" and not lane_after(lane, str(stage))):
+            out.append(f"assumption-unclosed: {a.get('id')} was handed to {lane} by {name} — close it in this "
+                       f"paper's assumptions register (confirmed / refuted with who checked it and the source, or "
+                       f"overridden by its owner), or hand it on to a later lane (references/assumptions.md)")
+    return out
+
+
+def item_registers(item: str, *, meta: Path | None = None, design: Path | None = None,
+                   specs: list[Path] = ()) -> list[tuple[str, dict]]:
+    """(paper, manifest) of the item's signed papers that keep a register: the PRD on meta, the impact map and
+    solution on the design repo, each repo's work-manifest (the spec lane's register)."""
+    out: list[tuple[str, dict]] = []
+    for label, f in (("the PRD", meta / "docs" / "prd" / f"{item}.md" if meta else None),
+                     ("the impact map", design / "docs" / "impact" / f"{item}.md" if design else None),
+                     ("the solution", design / "docs" / "solution" / f"{item}.md" if design else None)):
+        if f is not None and f.is_file():
+            out.append((label, pm.manifest(f.read_text(encoding="utf-8"))[0] or {}))
+    for repo in specs:
+        doc = pm.json_doc(repo / "docs" / "spec" / item / "manifest.yaml")[0]
+        if doc is not None:
+            out.append((f"{repo.name}'s work-manifest", doc))
+    return out
+
+
+def spike_problems(m: dict) -> list[str]:
+    """A spike names the register entries it closes (`closes: [ASM-nn]`), each in this paper's register."""
+    mine = {a.get("id") for a in m.get("assumptions") or [] if isinstance(a, dict)}
+    errs = []
+    for s in m.get("spikes") or []:
+        if not isinstance(s, dict):
+            continue
+        closes = s.get("closes")
+        if not isinstance(closes, list) or not closes:
+            errs.append(f"unlinked-spike: {s.get('id')} names the assumptions it closes (closes: [ASM-nn]) — a spike "
+                        f"learns what an entry of the register needs")
+        else:
+            errs += [f"unlinked-spike: {s.get('id')} closes {c}, which is not in this paper's assumptions register"
+                     for c in closes if c not in mine]
+    return errs
+
+
+def open_entries(papers: list[tuple[str, dict]]) -> list[tuple[str, str]]:
+    """(paper, id) of every assumption still open across the given papers' registers."""
+    return [(name, str(a.get("id"))) for name, m in papers for a in (m or {}).get("assumptions") or []
+            if isinstance(a, dict) and a.get("status") == "open"]

@@ -76,6 +76,9 @@ def lint(path: Path) -> list[str]:
     waiting = [str(r).split("/")[-1] for r in m.get("waiting") or []]
     order = [(str(o.get("repo")).split("/")[-1], o.get("wave")) for o in m.get("order") or [] if isinstance(o, dict)]
     errs += pm.target_problems(pm.programme_meta(design), covers + [r for r, _ in order], "the plan")
+    errs += pm.register_problems(m.get("assumptions"), "plan", "the plan")
+    errs += pm.unclosed("plan", pm.handed_to("plan", pm.item_registers(
+        item, meta=pm.programme_meta(design), design=design, specs=[root / r for r in covers])), m.get("assumptions"))
     types = contract_types(design, item)
     planned: dict[tuple[str, int], dict] = {}
     for r in covers:

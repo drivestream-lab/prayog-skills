@@ -10,7 +10,7 @@ __all__ = [
     'PACKET_REF', 'PACKET_HEAD', 'REVIEW_FROM', 'packet_artifacts', 'node_packet', 'packet_header',
     'packet_cycle', 'packet_current', 'packet_status', 'chosen_option', 'packet_changed', 'lane_answers',
     'owner_answers_owed', 'lane_packet', 'packet_resolver', 'owner_unresolved', 'review_unresolved', 'unresolved_before_judged', 'packet_owed', 'packet_unfolded', 'packet_problems', 'acceptance_problems', 'judge_rows', 'reason_problems',
-    'judge_close', 'carried_unsettled', 'chosen_close', 'source_files', 'JUDGE_BRIEF', 'brief_ok',
+    'judge_close', 'chosen_close', 'source_files', 'JUDGE_BRIEF', 'brief_ok',
     'judge_context', 'item_closes', 'per_item',
 ]
 
@@ -289,14 +289,6 @@ def judge_close(m: dict, rows: tuple[str, ...], skill: str, want: str, by: str =
     if got != want:
         errs.append(f"wrong-next-step: recommend.action is {got!r}; {by} require {want!r}")
     return errs + pm.check_handoff(m, skill, (m.get("handoff") or {}).get("outcome"), stage=stage)
-
-
-def carried_unsettled(prd_m: dict, stage: str, text: str) -> list[str]:
-    """Assumptions the PM lane carried to this lane (status carried, confirm_by.stage) that its papers never name."""
-    return [str(a.get("id")) for a in (prd_m or {}).get("assumptions") or []
-            if isinstance(a, dict) and a.get("status") == "carried"
-            and (a.get("confirm_by") or {}).get("stage") == stage
-            and not re.search(rf"\b{re.escape(str(a.get('id')))}\b", text)]
 
 
 def chosen_close(block: dict) -> str:

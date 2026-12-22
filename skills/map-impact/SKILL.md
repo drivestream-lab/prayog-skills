@@ -53,10 +53,11 @@ its stop, what is never evidence, and the `code_access` record.
    follows it.
 2. **What changes.** From the PRD's requirements and contracts, list the
    changed elements: operations, messages and topics, stored shapes, shared
-   types, settings. Settle every assumption the PRD carried here (`status:
-   carried`, `confirm_by.stage: impact`): check it against the code and say
-   the close in the map, or ask it (kind `assumption`) in the impact
-   questions log (`carried-unsettled`).
+   types, settings. Close every assumption handed here (`status:
+   carried`, `confirm_by.stage: impact`) in the map's register
+   (`prayog-skills/references/assumptions.md`): check it against the code, or
+   ask it (kind `assumption`) in the impact questions log; naming it is not
+   closing it (`assumption-unclosed`).
 3. **The graph first.** From the catalog (`providesApis`, `consumesApis`,
    `dependsOn`) and the code, draw the links from each changed element to the
    repos it reaches. Each link has a type (contract `code_access.link_types`):
@@ -140,7 +141,7 @@ The output is `references/impact-schema.md`. End the run as `prayog-skills/refer
 | outs | an out with no searches, or one a search contradicts |
 | maybes | a maybe with no question in the log |
 | appetite | no `waves` named against the PRD's appetite; more waves than the appetite without the PM's answered choice and its cost; a bring-in not called out; a cut or later that does not stop (`over-appetite`) |
-| carried | an assumption the PRD carried to impact that the map and its questions never name (`carried-unsettled`) |
+| carried | an assumption handed to impact that the map's register does not close (`assumption-unclosed`) |
 | access | a `catalog-only` row that is out, or not called out |
 | catalogue | no `catalog` record, or a repo's catalogue entry changed since the map recorded it (`catalog-drift`) |
 | amendments | an amendment without `n`, `repos` or `why`, or naming a repo with no row (`bad-amendment`) |

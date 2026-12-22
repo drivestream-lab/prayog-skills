@@ -2,6 +2,7 @@
 the lane at its gate: candidate 1, the red team's no-rival record, the evaluation, the promoted (folded) solution
 with the owner's review, and the judgement of the promoted solution."""
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -519,9 +520,21 @@ class Lane(LaneFixture):
         prd.write_text("# PRD\n\n## manifest\n\n```json\n" + json.dumps({"assumptions": [
             {"id": "ASM-03", "status": "carried", "kind": "code", "confirm_by": {"stage": "impact", "who": "tech-lead"}}]}) + "\n```\n")
         impact = self.design / "docs" / "impact" / f"{ID}.md"
-        self.assertIn("carried-unsettled", self.codes(impact_lint.lint(impact)))
+        self.assertIn("assumption-unclosed", self.codes(impact_lint.lint(impact)))
         impact.write_text(impact.read_text().replace("# map-impact", "# map-impact\n\nASM-03 holds: tst-api emits it."))
-        self.assertNotIn("carried-unsettled", self.codes(impact_lint.lint(impact)))
+        self.assertIn("assumption-unclosed", self.codes(impact_lint.lint(impact)), "naming it is not closing it")
+        closed = {"id": "ASM-03", "assumption": "tst-api emits the event", "kind": "code", "evidence": "observed",
+                  "kills_shape": False, "confirm_by": {"stage": "impact", "who": "tech-lead"}, "status": "confirmed",
+                  "status_note": "tech-lead read tst-api src/events.py:12"}
+        text = impact.read_text()
+        block = re.search(r"```json\n(.*?)\n```", text, re.S)
+        m = json.loads(block.group(1))
+        m["assumptions"] = [closed]
+        impact.write_text(text[:block.start(1)] + json.dumps(m, indent=2) + text[block.end(1):])
+        self.assertNotIn("assumption-unclosed", self.codes(impact_lint.lint(impact)))
+        m["assumptions"] = [dict(closed, status="open")]
+        impact.write_text(text[:block.start(1)] + json.dumps(m, indent=2) + text[block.end(1):])
+        self.assertIn("assumption-unclosed", self.codes(impact_lint.lint(impact)))
 
     def test_a_change_over_the_appetite_is_the_pms_call(self):
         """#246 D9, walk 216 (L8): the PM's budget is appetite (waves, by); the map names the waves the change needs,

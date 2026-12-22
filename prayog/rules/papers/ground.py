@@ -38,7 +38,6 @@ Findings:
                      auto-fix item that names a question
   unasked-product    a product / domain item without its question
   question-log       questions.md fails questions_lint
-  carried-unsettled  an assumption the PRD carried to the spec lane that the report and its questions never name
   wrong-verdict      verdict or outcome differs from what the facts require (an answered item that
                      changes_prd rejects the PRD: the outcome is failed, the stop "PRD rejected: re-triage")
   bad-handoff        handoff does not match the outcome and the workflow
@@ -111,11 +110,6 @@ def lint(path: Path) -> list[str]:
     prd_m, why = pm.manifest(prd.read_text(encoding="utf-8"))
     if prd_m is None:
         return errs + [f"ungrounded-prd: the live PRD has no manifest ({why})"]
-    qfile = path.parent / "questions.md"
-    said = text + (qfile.read_text(encoding="utf-8") if qfile.is_file() else "")
-    errs += [f"carried-unsettled: {aid} was carried to the spec lane by the PM lane; settle it here — check it "
-             f"against the code and record the close, or ask it (kind: assumption) in questions.md"
-             for aid in pm.carried_unsettled(prd_m, "spec", said)]
     ids = pm.prd_ids(prd_m)
 
     # coverage and evidence --------------------------------------------------

@@ -155,6 +155,17 @@ Removed:
 - the chore path without a work-manifest: task records as waves (board plan, close-wave, the integrate gate,
   task scope), `pm.produces_on_path`, `pm.grounding_source` and `pm.grounding_snapshot`.
 
+### Changed — rc.9.2: zero open assumptions by build (A2: a register in every lane)
+
+- The impact map, solution, contract, work-manifest (the spec lane's) and plan keep an assumptions register
+  (`assumptions`), in the PRD's ASM shape (`pm.register_problems`: `bad-register`, `carried-not-code`,
+  `carried-backwards`, `unchecked-close`, `unsettled-fact-accepted`).
+- One ledger across the item's signed papers (`pm.item_registers`, `pm.handed_to`, `pm.unclosed`): what an
+  upstream register hands to a lane is closed in that lane's own register, or handed on to a later lane
+  (`assumption-unclosed`). Naming an id is no longer settling it: `pm.carried_unsettled` and `carried-unsettled`
+  are gone (impact, grounding, spec).
+- A solution spike names the register entries it closes (`closes: [ASM-nn]`, `unlinked-spike`).
+
 ### Changed — rc.9.2: zero open assumptions by build (A1: the reference, kinds, lanes)
 
 - `references/assumptions.md`: the register, an assumption's kind (`fact` a role can check now, `code` only the

@@ -3036,9 +3036,9 @@
   "expect": "review-not-pass"
  },
  {
-  "name": "ground carried-unsettled",
-  "run": "ground_lint",
-  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "name": "spec assumption-unclosed",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
   "edits": [
    {
     "op": "manifest-set",
@@ -3117,10 +3117,10 @@
     ]
    }
   ],
-  "expect": "carried-unsettled"
+  "expect": "assumption-unclosed"
  },
  {
-  "name": "spec carried-unsettled",
+  "name": "spec good: the work-manifest's register closes what the PRD handed to spec",
   "run": "spec_lint",
   "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
   "edits": [
@@ -3201,12 +3201,27 @@
     ]
    },
    {
-    "op": "replace",
-    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
-    "old": "## risks\n",
-    "new": "## risks\n\nASM-01: checked against the code — confirmed; the spec records the close.\n"
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-01",
+      "assumption": "browsers offer past entries",
+      "kind": "code",
+      "evidence": "observed",
+      "kills_shape": true,
+      "confirm_by": {
+       "who": "Platform engineer",
+       "stage": "spec"
+      },
+      "status": "confirmed",
+      "status_note": "Platform engineer read src/form.py:40"
+     }
+    ]
    }
-  ],
-  "expect": "carried-unsettled"
+  ]
  }
 ]

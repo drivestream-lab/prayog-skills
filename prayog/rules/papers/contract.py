@@ -127,6 +127,11 @@ def lint(path: Path) -> list[str]:
                     f"contracts/{home}/v{m['version']}/contract.md")
     repo = path.resolve().parents[3]
     errs += spec_problems(repo, m)
+    from prayog.rules.gates import contract as contract_gate
+    design = contract_gate.design_solution(repo, str(m["item"]))[0]
+    errs += pm.register_problems(m.get("assumptions"), "contract", "the contract")
+    errs += pm.unclosed("contract", pm.handed_to("contract", pm.item_registers(str(m["item"]), design=design)),
+                        m.get("assumptions"))
     for f in m.get("fields") or []:
         if not isinstance(f, dict) or not f.get("name") or not f.get("type") or "example" not in f:
             errs.append(f"untyped-field: every field is {{name, type, required, example}} — consumers build "

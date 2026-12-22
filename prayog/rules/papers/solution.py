@@ -404,6 +404,10 @@ def lint(path: Path) -> list[str]:
     prd = meta / "docs" / "prd" / f"{item}.md" if meta is not None else None
     prd_ctrs = ({str(c.get("id")) for c in pm.prd_contracts(pm.manifest(prd.read_text(encoding="utf-8"))[0] or {})}
                 if prd is not None and prd.is_file() else None)
+    errs += pm.register_problems(m.get("assumptions"), "solution", "the solution")
+    errs += pm.unclosed("solution", pm.handed_to("solution", pm.item_registers(item, meta=meta) + [
+        x for x in pm.item_registers(item, design=home) if x[0] == "the impact map"]), m.get("assumptions"))
+    errs += pm.spike_problems(m)
     seen: set[str] = set()
     services = catalog_services(meta)
     qlog = home / "docs" / "solution" / f"{item}-questions.md"

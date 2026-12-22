@@ -61,4 +61,5 @@ evidence anyone can re-read. One row per service repo in the catalog.
 | `searched[]` | out: what was searched for, re-run by the check — include the changed names, the topics with their wildcards, and the shared type names |
 | `q` | maybe: the question id in `docs/impact/{id}-questions.md` |
 | `handoff` | `outcome`: `needs-input` while a maybe's or an over-appetite question is open; `failed` when the PM cut the overrun or moved it to later ("PRD rejected: re-triage"); else `pass`; where it leads is the contract's (`steps.map-impact.outcomes`), never written here |
+| `assumptions` | (optional; empty when the lane raised none and was handed none) the register: every assumption this paper rests on and every one handed to this lane, in the shape and with the closes `prayog-skills/references/assumptions.md` defines (`bad-register`, `assumption-unclosed`) |
 | `access` | `catalog-only` when the repo could not be read: no evidence or searches, a callout naming the repo, and never `out` |

@@ -44,7 +44,9 @@ Findings:
                         scope-change choice and cost; a bring-in not called out; a cut or later that does not
                         stop the lane (failed)
   unasked-owner-decision   that choice not answered by the PM in person (kind scope-change) in the questions log
-  carried-unsettled     an assumption the PRD carried to impact (confirm_by.stage impact) the map never names
+  assumption-unclosed   an assumption handed to impact (the PRD's, confirm_by.stage impact) the map's register
+                        does not close or hand on (references/assumptions.md; bad-register, carried-not-code,
+                        carried-backwards, unchecked-close for the register's own entries)
   catalog-drift         no catalog record, or a repo's catalogue entry changed since the map recorded it
   bad-amendment         an amendment without n (from 1), repos or why, or naming a repo with no row
   bad-access            a catalog-only row is out, or no callout names it
@@ -179,10 +181,8 @@ def lint(path: Path) -> list[str]:
     prd = meta / "docs" / "prd" / f"{m.get('item') or path.stem}.md" if meta is not None else None
     prd_m = pm.manifest(prd.read_text(encoding="utf-8"))[0] or {} if prd is not None and prd.is_file() else {}
     qlog = path.parent / f"{path.stem}-questions.md"
-    said = text + (qlog.read_text(encoding="utf-8") if qlog.is_file() else "")
-    errs += [f"carried-unsettled: {aid} was carried to impact by the PM lane (the first step that reads the code); "
-             f"settle it here — check it against the code and record the close, or ask it (kind: assumption) in "
-             f"{qlog.name}" for aid in pm.carried_unsettled(prd_m, "impact", said)]
+    errs += pm.register_problems(m.get("assumptions"), "impact", "the impact map")
+    errs += pm.unclosed("impact", pm.handed_to("impact", [("the PRD", prd_m)]), m.get("assumptions"))
     errs += appetite_fit(m, prd_m, qlog)
     errs += pm.catalog_drift(meta, path.resolve().parents[2], str(m.get("item") or path.stem))
     errs += amendment_problems(m, rows)

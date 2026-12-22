@@ -143,7 +143,7 @@ Follow these steps in order. They are not advice.
    - **a code fact** (`kind: code`) — `carried` is an option: it names the later lane (`confirm_by.stage` in
      the contract's `carry_lane`), who — a delivery role of that lane, never an outside party
      (`carried-to-outside-party`) — and `if_false` (what changes when it is false); that lane must
-     settle it (`carried-unsettled`). Recommend settling it now when it kills the shape and work before the
+     close it in its own register (`assumption-unclosed`). Recommend settling it now when it kills the shape and work before the
      check would be lost;
    - **an outside party's answer** (legal, security, operations, a vendor) — the PM brings it: declared on the
      party's behalf (`evidence: declared`, `declared_by`). Never offer "a planned check before signing": when
