@@ -749,7 +749,6 @@ gates:
   solution:
     class: design
     decider: design-decider
-    blocking: true
     repo_role: meta
     merge: { from: lane, into: integration, lane: solution }
     signs: [impact, solution]
@@ -762,7 +761,6 @@ gates:
     class: design
     decider: design-decider
     instance: contract
-    blocking: true
     repo_role: service
     merge: { from: contract_lane, into: integration }
     signs: [contract]
@@ -774,7 +772,6 @@ gates:
   plan:
     class: release
     decider: release-decider
-    blocking: true
     repo_role: meta
     merge: { from: lane, into: integration, lane: plan }
     signs: [plan]
@@ -786,7 +783,6 @@ gates:
     class: design
     decider: design-decider
     status: provisioned
-    blocking: true
     repo_role: meta
     merge: { from: lane, into: integration, lane: ux }
     signs: [ux]

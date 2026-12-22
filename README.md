@@ -3,12 +3,14 @@
 **Agent skills and the delivery contract for specification-driven delivery.**
 The setup pins this repo into a programme; the same pin runs in **Cursor**,
 **Claude Code**, PI and OpenCode. People and agents walk one contract,
-`sdd-delivery/v3`, from `/write-outline` to the last `/sign-gate`.
+`sdd-delivery/v3`, from `/write-outline` to the closure pull request. A gate
+is signed by its decider approving its pull request; one required check,
+`prayog`, guards the rest ([docs/policy-checks.md](docs/policy-checks.md)).
 
 | | |
 |---|---|
 | **Tag** | **`v3.0.0-rc.9.1`** (pre-release on `contract-v3`, not `main`); [`VERSION`](VERSION) |
-| **Set up with** | any setup supporting `sdd-delivery/v3`, lock schema 3 and manifest schema 1 ([docs/setup-interface.md](docs/setup-interface.md)) |
+| **Set up with** | any setup supporting `sdd-delivery/v3`, lock schema 10 and manifest schema 2 ([docs/setup-interface.md](docs/setup-interface.md)) |
 | **Contract** | [`delivery-contract.yaml`](delivery-contract.yaml) and [`workflow.yaml`](workflow.yaml): the rules; these pages do not restate them |
 | **License** | [MIT](LICENSE) |
 

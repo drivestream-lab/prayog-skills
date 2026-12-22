@@ -10,7 +10,7 @@ and who reads its output. A session declares its mode and never guesses it.
 | The person | the session's GitHub login (`gh api user`), else git `user.name` | named by the governor (`PRAYOG_ON_BEHALF_OF`) |
 | The forge | the session's `gh` | `none` unless the governor declares it (`PRAYOG_FORGE=gh`) |
 | A question | asked in chat, answered in the next turn | recorded open (`prayog ask record --open`); the run pauses and the governor routes it |
-| A hold, a team, a receipt the session cannot read | — | `NOT CHECKED HERE`; the governor checks it |
+| A hold, an approval, a receipt the session cannot read | — | `NOT CHECKED HERE`; the governor checks it |
 
 `prayog session` prints the mode, the person, the actor and what this session
 can read, with `--json`.
@@ -22,9 +22,9 @@ On every run it launches:
 | Variable | Required | Purpose (one each) |
 |---|---|---|
 | `PRAYOG_GOVERNOR` | yes | declares the run governed (its value names the governor, for `prayog session`) |
-| `PRAYOG_ON_BEHALF_OF` | yes | the person accountable for the run: the stamp's `on-behalf-of`, which independence reads, so that person never signs the agent's work |
+| `PRAYOG_ON_BEHALF_OF` | yes | the person accountable for the run: the stamp's `on-behalf-of`, which independence reads, so that person never approves the agent's work |
 | `PRAYOG_MODEL` | yes | the model the agent runs as: the stamp's `model` |
-| `PRAYOG_FORGE` | no | `gh` when the run holds a forge credential (for example the governor's own `prayog attest`); absent means `none` |
+| `PRAYOG_FORGE` | no | `gh` when the run holds a forge credential (for example to read a gate's receipt); absent means `none` |
 
 A governed run without `PRAYOG_ON_BEHALF_OF` or `PRAYOG_MODEL` stops at the
 first stamp and names the missing variable. Prayog never reads a credential;
@@ -42,9 +42,11 @@ it only asks `gh`, and only when the forge is declared.
 - **Open questions** in the paper's question log (`answer:` empty). The
   governor brings each answer back and re-runs the step; the step fills the
   question in place.
-- **Attestations** in the fenced block `records.attestation.format`, and
-  `policy.json` (autonomy, agents, attesters): the interfaces a governor
-  consumes.
+- **The decider summary** of `prayog check <gate> <id> --json` (`summary`:
+  what the gate signs, callouts, accepted risks, open items), which `/open-pr`
+  writes into the gate's pull request, and `policy.json` (`autonomy`,
+  `deciders`): the interfaces a governor consumes. A governor signs a gate
+  only by approving its pull request, like a person.
 
 ## What prayog never does in a governed run
 

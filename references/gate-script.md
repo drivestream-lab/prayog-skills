@@ -61,8 +61,6 @@ and nothing is dropped from a gate that refuses.
    whatever the other signed artifacts' manifests name under that artifact's name.
 6. **Drops** are derived and never written by a script:
    - every artifact whose `drop-at` is this gate;
-   - leftovers of a step drop point (`drop_points`, for example promote) whose
-     step is before this gate on the kind path;
    - for an artifact with `superseded-drop-at: <this gate>`: the artifact named by
      the live artifact's `supersedes-field`.
 

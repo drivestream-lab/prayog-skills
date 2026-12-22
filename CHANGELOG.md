@@ -7,6 +7,48 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — rc.9.2: minimal governance (one check, native approvals)
+
+Signing a gate is its decider approving the gate's pull request on the current head. GitHub's rulesets
+enforce it (one approval by someone who is not the author or last pusher, stale approvals dismissed, merge
+commits only, no bypass); one required check, `prayog`, judges the rest. No backward compatibility: the old
+model's text, codes, fields and files are gone. `lock_schema` 10, setup `manifest_schema` 2, `policy.json`
+`schema_version` 3 (`org`, `deciders`).
+
+- **One check.** `prayog` is a commit status from `.github/workflows/prayog.yml` (on `pull_request_target`,
+  never running pull-request code), with five rules: routing, labels, papers, harness, hold
+  (`bindings.github.check`; [docs/policy-checks.md](docs/policy-checks.md)). A push removes `task/verified`.
+  `.github/` and `.prayog/` change only from a `harness/{id}` branch. A repo job named `prayog` is refused
+  (`reserved-name`).
+- **The frontier reads the forge.** Approvals, Request-changes reviews and merges come through `gh`: a gate is
+  done when its pull request has merged; its next step is "<decider team> approves PR #N"; a Request-changes
+  review sends the work back and counts as a gate round; a stale revision is derived from the upstream's
+  integration tip; the item hold is read from the ticket; closure fans out per repo.
+- **`/open-pr` readies a gate's pull request**: it refuses unless `prayog check` passes at the commit before
+  the drop and the upstream gate has merged (`prayog receipt`, after a fetch), commits the drop, writes
+  `upstream: owner/name#N@head` and the decider summary (`prayog check --json` `summary`: what the gate signs,
+  callouts, accepted risks, open items) into the description, and requests the decider team's review.
+- **`prayog receipt`** is the gate's merged pull request for the item (an open one is no receipt; an unread
+  list is `UNCHECKED`, exit 4).
+- **The outline** is checked at `/write-outline` and dropped and signed with the prd pull request.
+
+#### Removed
+
+- `/sign-gate`, `/check-stale`, `/review-learnings`; `prayog attest`, attestations and `records.attestation`;
+  `--repair`
+- the `policy-branch-name`, `policy-merge-source`, `policy-review`, `policy-gate` and `policy-audit` checks,
+  their workflows and team reads (`token_secret`)
+- gate labels (`{gate}/approved`, `{gate}/revised`, the pins' `revise_labels`); `hold`, `task/verified` and
+  `wave/accepted` are the labels left
+- the shortcut flows (`shortcut`, `shortcut-if-single-task`); `kind_flows` are `feature` and `none`
+- `autonomy.verify`, `autonomy.sign`, `autonomy.accept`, `verifiers`, `verify_independent`,
+  `task_gates.guarded_paths` and the `open` task level (levels: `reviewed`, `verified`)
+- the `spike` kind, its `finding` paper (`docs/spike/{id}.md`), the `spike-record` gate and `kind/spike`
+- the outline gate; gate `blocking` and the advisory, optional-gate frontier lines
+- LEARN rows: `learnings.yaml`, `records.learning`, the closeout's `learnings`, the `learning-log` artifact,
+  `close.step_drops`
+- the `decision` artifact
+
 ### Changed — rc.9.2: the PM lane by stage (red team, evaluation, resolve after promote, return)
 
 The PM lane walks `/write-prd` (candidate 1) → `/run-readiness` (candidate-1) → `/write-prd-red` →

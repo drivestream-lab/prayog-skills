@@ -29,10 +29,13 @@ and the skills silently do not load: turn on Developer Mode, run
 clone made without it: `git config core.symlinks true` and
 `git checkout -- .harness .claude .agents`.
 
-Gates are enforced by generated checks, not native approval counts: a task PR
-merges at its repo's `task_gates` level (`policy-review`); a gate PR merges on
-a decider-team approval or an attestation `autonomy` allows (`policy-gate`).
-The setup writes both checks, rendered by the pin, into every governed repo.
+A gate is signed by its decider approving its pull request on the current
+head (the native rulesets: one approval by someone who is not an author,
+dismissed on a push). One required check, `prayog`, judges the rest: the
+route, the labels a task needs (`task/verified` at the `verified` level),
+the dropped papers, the harness paths and the hold label
+([policy-checks.md](policy-checks.md)). The setup writes the check, rendered
+by the pin, into every governed repo.
 
 ## Lanes
 
@@ -46,7 +49,7 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 | spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
 | build | software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead | build-task, review-change | review-change |
 | integrate | tech-lead, software-engineer, quality-engineer | close-wave | — |
-| ops | any core role | triage-item, sign-gate, check-stale, commit-workspace, open-pr, sync-board | — |
+| ops | any core role | triage-item, commit-workspace, open-pr, sync-board | — |
 
 Run each judge in a fresh chat or session, never in the one that wrote the
 artifact. The pm lane has one persona, so readiness is a second pass by the
@@ -70,32 +73,32 @@ its independent check.
 | Fold | product-manager | `/write-prd` | folds every answer of the judgement, the packet and the review into the live PRD (outcome `folded`, with the forge baton for the pull request) |
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-pr` | **ready** PR into the integration branch |
-| Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
+| Sign PRD | intent-decider | approves the prd pull request | the outline, PRD candidates and readiness papers are dropped on it |
 | Map impact (many repos) | tech-lead | `/map-impact` | `docs/impact/{id}.md` at meta: every catalog repo in / maybe / out, with the code that shows it |
 | Solution | tech-lead | `/write-solution` | `docs/solution/{id}.md` at meta: the PRD's contracts across the repos, decisions, order; ledger claims |
 | Review solution | tech-lead, not the author | `/review-solution` **in a fresh chat** | `docs/solution/{id}-review.md` (D1–D8) |
-| Sign solution | design-decider | `/sign-gate` | attestation (`{kind}/{id}-solution`) |
+| Sign solution | design-decider | approves the solution pull request | `{kind}/{id}-solution` |
 | Contract | tech-lead of the provider | `/write-contract` | `contracts/{id}-{contract}/v{n}/` in the provider repo: typed fields, examples, and the OpenAPI or AsyncAPI spec that carries them |
 | Review contract | tech-lead, not the author | `/review-contract` **in a fresh chat** | `docs/contracts/{id}/{contract}-review.md` (I1–I5) |
-| Sign contract | design-decider | `/sign-gate` | attestation (`{kind}/{id}-contract-{contract}`) |
+| Sign contract | design-decider | approves the contract pull request | `{kind}/{id}-contract-{contract}` |
 | Ground PRD | tech-lead | `/ground-prd` | `docs/grounding/{id}/` on **this service** (in/out + as-built + questions) |
 | Revise-live | product-manager | `/write-prd` | fold grounding WHAT answers into `docs/prd/{id}.md` when grounding blocks |
 | Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` (PRD from meta's integration branch) |
 | Tests | quality-engineer | `/write-tests` | `docs/spec/{id}/test-cases.md` (cases, no code) |
 | Review spec | tech-lead, not the spec's author | `/review-spec` **in a fresh chat** | `docs/spec/{id}/review.md`, posted on the spec pull-request |
-| Sign spec | design-decider | `/sign-gate` | attestation |
+| Sign spec | design-decider | approves the spec pull request | |
 | Plan (many repos) | tech-lead | `/plan-build` | `docs/plan/{id}.md` at meta: one order across the repos' waves |
 | Review plan | tech-lead, not the author | `/review-plan` **in a fresh chat** | `docs/plan/{id}-review.md` (P1–P6) |
-| Sign plan | release-decider | `/sign-gate` | attestation (`{kind}/{id}-plan`) |
+| Sign plan | release-decider | approves the plan pull request | `{kind}/{id}-plan` |
 | Build task | software-engineer | `/build-task` | task branch `{kind}/{id}-{task}`, tests first, `docs/spec/{id}/tasks/{task}.md`; task PR into `feature/{id}` |
 | Review task | code-reviewer, not an author | `/review-change` | findings as a comment review on the task PR (never an approval), kept as `docs/spec/{id}/reviews/{task}.md` |
 | Verify task | whoever verified, not an author | `task/verified` label | removed on any push |
 | Close wave | tech-lead | `/close-wave` | `docs/spec/{id}/closeout/W{wave}.md` (REQ → task PR) on the closeout PR into `feature/{id}` |
 | Review wave | tech-lead, not the author | `/review-wave` **in a fresh chat** | `docs/spec/{id}/closeout/reviews/W{wave}.md` (W1–W5), posted on the closeout PR |
-| Accept wave | design-decider | per repo `wave_signoff` | `none`: required checks; `label`: `wave/accepted` on the wave ticket; `gate`: `/sign-gate wave` |
-| Sign integrate / release / closure | decider | `/sign-gate` | attestation (integrate branch `{kind}/{id}-integrate`, cut from the tip of `feature/{id}`, → integration at integrate; the drop is committed on it; `feature/{id}` is deleted after the merge) |
+| Accept wave | design-decider | per repo `wave_signoff` | `none`: required checks; `label`: `wave/accepted` on the wave ticket; `gate`: approves the closeout pull request |
+| Sign integrate / release / closure | decider | approves the pull request | (integrate branch `{kind}/{id}-integrate`, cut from the tip of `feature/{id}`, → integration at integrate; the drop is committed on it; `feature/{id}` is deleted after the merge) |
 
-Helpers: `/check-stale`. Forge:
+Forge:
 `/commit-workspace`, `/open-pr`, `/sync-board` (after each step that carries
 it: the adopted intake issue from triage, wave and task
 sub-issues at the spec gate, states and the verified attribute on each task
@@ -125,18 +128,19 @@ Each kind's flow and integrate decider are in the contract's `kind_flows`.
 ## Papers vs evidence
 
 No extra purge command. walk-time papers exist while the item is open.
-No git file for a GitHub PR description. `/sign-gate` on the touched
-repo is the only drop. The live PRD stays until **initiative closure**
+No git file for a GitHub PR description. The drop is committed on the gate's
+pull request in the touched repo (`/open-pr`), and the `prayog` check refuses
+one that left a paper behind. The live PRD stays until **initiative closure**
 on meta.
 
 | Paper | Path | Keep? | Gone at |
 |---|---|---|---|
-| Outline | `docs/outline/{id}.md` | no | `/sign-gate` **prd** |
-| PRD candidates, the red team's record | `docs/prd/{id}/{n}.md` | no | `/sign-gate` **prd** |
-| Readiness, questions, decision packet, evaluation | `docs/readiness/{id}/` | no | `/sign-gate` **prd** |
-| Grounding (per service) | `docs/grounding/{id}/` | no | `/sign-gate` **spec** |
-| Live PRD | `docs/prd/{id}.md` | until close | `/sign-gate` **closure** on meta |
-| Spec + manifest, task records, closeouts | `docs/spec/{id}/` | no | `/sign-gate` **integrate** |
+| Outline | `docs/outline/{id}.md` | no | **prd** gate |
+| PRD candidates, the red team's record | `docs/prd/{id}/{n}.md` | no | **prd** gate |
+| Readiness, questions, decision packet, evaluation | `docs/readiness/{id}/` | no | **prd** gate |
+| Grounding (per service) | `docs/grounding/{id}/` | no | **spec** gate |
+| Live PRD | `docs/prd/{id}.md` | until close | **closure** gate on meta |
+| Spec + manifest, task records, closeouts | `docs/spec/{id}/` | no | **integrate** gate |
 | The team's tests | where the team keeps them | **yes** | — |
 | GitHub PR / Approve / verify bundle | not a repo file | evidence-off-tree | — |
 
@@ -150,24 +154,27 @@ Same style for every pull request (prd, spec, task, closeout, integrate):
    `body-from` the live artifact, `includable`. Task, closeout and
    integrate also fill `head_ref` and `base_ref`.
 2. `/commit-workspace` stages **only** `includable`.
-3. `/open-pr` opens a **ready** PR into its base (`feature/{id}` for task and closeout PRs, else the integration branch; the integrate PR is from `{kind}/{id}-integrate`, cut from the tip of `feature/{id}`); `{gate}/revised` only when it updates an existing PR.
+3. `/open-pr` opens a **ready** PR into its base (`feature/{id}` for task and closeout PRs, else the integration branch; the integrate PR is from `{kind}/{id}-integrate`, cut from the tip of `feature/{id}`). For a gate it refuses unless `prayog check` passes at the
+   commit before the drop and the upstream gate has merged (`prayog receipt`), commits the drop, writes
+   `upstream: owner/name#N@head` and the decider summary into the description, and requests the
+   decider team's review.
    GitHub description is composed from `body-from`. No `pr-body.md` in git.
    A person confirms the prd hop (`authorization: explicit`); the others are
    `automated` (forge nodes: `provider: github`). There is no mark-ready node.
-4. `/sign-gate` on that reviewable PR. A draft (hand-made) is refused.
+4. The decider approves that pull request on its head; it merges once `prayog` passes.
 
-| Gate | Baton from | `body-from` | Label |
-|---|---|---|---|
-| prd | `/write-prd` fold | `docs/prd/{id}.md` | `prd/revised` |
-| spec | `/review-spec` | `docs/spec/{id}/spec.md` | `spec/revised` |
-| wave | `/close-wave` | `docs/spec/{id}/spec.md` | `wave/revised` |
+| Gate | Baton from | `body-from` |
+|---|---|---|
+| prd | `/write-prd` fold | `docs/prd/{id}.md` |
+| spec | `/review-spec` | `docs/spec/{id}/spec.md` |
+| wave | `/close-wave` | `docs/spec/{id}/spec.md` |
 
 ## Sign
 
-`/sign-gate` writes a fenced YAML `attestation` on the Approve review body or a
-PR comment (`item`, `kind`, `gate`, …). `stamp.repo` and
-`attestation.repo` are both `owner/name`.
-Catch-all `* @x blocking` is rejected.
+The decider approves the gate's pull request on its current head. A
+Request-changes review sends the work back to its producer and counts as a
+gate round; a push dismisses an approval. A gate is done when its pull request
+has merged. No skill approves.
 
 ## Stops and holds
 
@@ -212,11 +219,11 @@ one the checked-out branch names (`{kind}/{id}-{task}`), or the only one. When s
 tasks exist and none is named, it refuses `ambiguous-task` and names the fix. Waves run
 one after another, so it reads the latest wave unless `--wave` names one. A gate that no
 one signs (the task gate) ends with what its policy check needs at the repo's level,
-not with a sign. It prints the drop paths and the accepted risks. `--ref` checks the attestation's
-`facts-head` after the drop. `--json` prints the same result as versioned JSON
+not with an approval. It prints the drop paths, the accepted risks and the decider summary. `--ref` checks
+the step at a commit before the drop. `--json` prints the same result as versioned JSON
 (`schema_version: 1`: node, kind, id, validator, verdict, findings
 `[{code, message}]`, outcome, handoff `{path, artifact}`, next, drop,
-accepted_risks, forge_refs, warnings, unchecked). A warning is information, not a
+accepted_risks, summary, forge_refs, warnings, unchecked). A warning is information, not a
 finding (papers not committed yet); an `unchecked` entry is a read this session could
 not make (`NOT CHECKED HERE`), never a pass. After a gate drops the papers, the kind comes
 from the checked-out branch (`{kind}/{id}-integrate`) or the papers as they were
@@ -225,7 +232,5 @@ before the drop, so `--kind` is needed only when those disagree.
 `prayog check <gate> <id> --record` adds the walk record: how far the walk to the gate has
 got and what its papers say (questions, rounds, candidates, the promote decision, the review
 loop, where the lane stands). On `feature/{id}`, where several task records
-exist, name the task with `--task` (else `ambiguous-task`); `--wave` names a wave the same way. `prayog attest <gate> <id> --pr N
---facts-ref SHA --signer LOGIN --actor-type human|agent` prints the
-attestation. `prayog receipt <gate> <id>` checks a gate's receipt (attestation,
-digests, drops). A broken receipt names `/sign-gate <gate> <id> --repair`.
+exist, name the task with `--task` (else `ambiguous-task`); `--wave` names a wave the same way.
+`prayog receipt <gate> <id>` checks a gate's receipt: its merged pull request for the item.

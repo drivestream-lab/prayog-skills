@@ -1,8 +1,8 @@
 # Architecture of the prayog tools
 
 The skills are prompts; the tools are the delivery contract as code: every
-mechanical judgement (is this paper valid, may this gate pass, who may sign,
-what is due next) is made by code from the pinned release, never by an agent
+mechanical judgement (is this paper valid, may this gate pass, what is due
+next) is made by code from the pinned release, never by an agent
 and never by a second copy of the rule elsewhere. This page says how that code
 is laid out and why. The principles are the bar every module is held to.
 
@@ -39,15 +39,14 @@ prayog/                     the product (a package, stdlib only)
   rules/
     papers/<paper>.py       one per paper type: lint(path, …) -> findings (contract `validator: papers.<paper>`)
     gates/<gate>.py         one per gate: refusals only (contract `script: gates.<gate>`)
-    policy.py               who may sign, review, verify; autonomy; agents; independence; attestations
+    policy.py               the `prayog` check's rules: routing, labels, papers, harness, hold
   facts/                    the seams commands read facts through (rules never read the forge or git)
     forge.py                the one place gh runs, only where the session may read the forge
     pr.py                   one pull request from the forge, as the rules' Facts
     repo.py                 the local clone: commits, ancestry, file digests, policy.json
-    teams.py                who is in a team, read through the session's forge
   commands/                 one module per command (below)
   ci/
-    github.py               the policy checks' GitHub adapter (the workflows run it)
+    github.py               the `prayog` check's GitHub adapter (the generated workflow runs it)
 tools/                      this repo only: proofs, prove.sh, lock generation, release, the eval runner
 tests/
 ```
@@ -65,15 +64,14 @@ tests/
 | `stamp` | the identity part of a stamp, from the session | every paper |
 | `ask` | records questions and answers | every lane that asks |
 | `claim` | claims a step while working on it | every step |
-| `attest` | produces a gate attestation (digests at a commit) | the signer |
 | `send-back` | sends a version back to its producer | the gate's decider |
-| `receipt` | checks an upstream gate's receipt | every step after a gate |
+| `receipt` | checks an upstream gate's receipt: its merged pull request for the item | `/open-pr` and every step after a gate |
 | `board-plan` | the board projection for one item | sync-board |
 | `fold` | folds acceptance tests at integrate | integrate |
 | `required-checks` | a repo's CI reports every required check | setup-required-checks |
 | `lint <paper> …` | one paper's rules on a file | a step's own check (`check` runs it) |
 | `gate <gate> REPO ID` | one gate's refusals | a gate's own check (`check` runs it) |
-| `policy <mode>` | the policy checks (`evaluate`, `audit`, `branch-name`, `merge-source`) | the generated workflows |
+| `policy` | the `prayog` check on the event's pull request | the generated workflow |
 
 ## Session modes and the forge seam
 
@@ -85,17 +83,17 @@ may not read the forge, gh never runs and the read is `NOT CHECKED HERE` (or
 `UNCHECKED`, exit 4, when it was the command's whole answer). What a governor
 sets and gets back: [governor.md](governor.md).
 
-## The policy checks
+## The policy check
 
-The CI checks (`policy-review`, `policy-gate`, `policy-audit`, the branch
-checks) run `prayog/ci/github.py`, which gathers facts through the GitHub API and
-calls the rules in `prayog/rules/policy.py`. See [policy-checks.md](policy-checks.md).
+A governed repo requires one check, `prayog`. The generated workflow runs
+`prayog/ci/github.py`, which gathers facts through the GitHub API and calls the
+rules in `prayog/rules/policy.py`. Approvals are the native rulesets': signing a
+gate is its decider approving the pull request. See
+[policy-checks.md](policy-checks.md).
 
-The commands that judge the same things locally — `attest` (may this person
-sign), `receipt` (was the gate signed), `gate task` (is the task verified and
-reviewed) — build the same facts through `prayog/facts/` and call the same
-rules, so a local answer and the CI answer never differ. A team a command cannot
-read is reported as `NOT CHECKED HERE`, never guessed; CI reads it.
+Locally, `frontier` reads approvals, Request-changes reviews and merges through
+`prayog/facts/`, and `receipt` reads a gate's merged pull request; a read the
+session cannot make is `NOT CHECKED HERE` (or `UNCHECKED`), never guessed.
 
 ## Tests
 

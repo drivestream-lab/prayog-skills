@@ -14,7 +14,7 @@ never restate the rules.
 | Write the delivery file or the service catalogue | [delivery-file.md](delivery-file.md) |
 | Build or change the setup tool (what it passes, what it applies) | [setup-interface.md](setup-interface.md) |
 | Re-check an agent's PASS | [guide.md § Checking a step](guide.md#checking-a-step-people-and-walkers) |
-| Know what the policy checks enforce and why one fails | [policy-checks.md](policy-checks.md) |
+| Know what the `prayog` check enforces and why it fails | [policy-checks.md](policy-checks.md) |
 | Run prayog under a governor (no person steering), or know what it sets and gets back | [governor.md](governor.md) |
 | Build or change a skill | [../references/prompt-architecture.md](../references/prompt-architecture.md), [../references/manifest-core.md](../references/manifest-core.md) |
 | Add a step, gate, ticket type or kind | [§ Extending the workflow](#extending-the-workflow-a-step-a-gate-a-ticket-type-a-kind), [../references/gate-script.md](../references/gate-script.md) |
@@ -30,7 +30,7 @@ never restate the rules.
 | `delivery-contract.yaml`, `workflow.yaml`, `delivery-contract.lock.json` | The contract and its generated lock |
 | `skills/{name}/` | One package per skill (`SKILL.md`, `references/`); `skills/forge/` and `skills/community/` |
 | `references/` | Shared modules every skill cites by path (questions, next step, stops, ids, gate scripts) |
-| `bin/prayog`, `prayog/` | The one entry point and the product code: paper and gate rules (`prayog/rules/`), forge and session facts (`prayog/facts/`), commands (`prayog/commands/`), the policy checks' adapter (`prayog/ci/`) — [architecture.md](architecture.md) |
+| `bin/prayog`, `prayog/` | The one entry point and the product code: paper and gate rules (`prayog/rules/`), forge and session facts (`prayog/facts/`), commands (`prayog/commands/`), the `prayog` check's adapter (`prayog/ci/`) — [architecture.md](architecture.md) |
 | `tools/` | This repo only: the proofs (`prove_*.py`, `prove.sh`), the lock generator, `release.py`, the eval runner |
 | `profiles/` | Skill lists and repo layout per stack, read by the setup renderer |
 | `tests/` | Unit tests and fixtures |
@@ -49,7 +49,7 @@ in anything this repo ships; fixtures use neutral names.
 ## Extending the workflow (a step, a gate, a ticket type, a kind)
 
 Each extension is YAML plus, at most, one validator or gate script. No tool
-changes: `prayog check`, `prayog attest`, `prayog receipt` and
+changes: `prayog check`, `prayog frontier`, `prayog receipt` and
 `prayog board-plan` name no step, gate or ticket type. After editing the YAML,
 regenerate the lock with `tools/gen_contract_lock.py`. `tests/test_extend_in_yaml.py`
 walks a toy of each through every tool.
@@ -58,7 +58,7 @@ walks a toy of each through every tool.
 
 1. In `delivery-contract.yaml` `artifacts`, declare what the step writes: `role`,
    `path` (built from `{id}`; `{n}`, `{task}`, `{wave}` for several per item),
-   `lifecycle` and `drop-at` (the gate id that drops it, or a step drop point).
+   `lifecycle` and `drop-at` (the gate id that drops it).
 2. In `delivery-contract.yaml` `steps`, add the step (workflow.yaml holds the flow only): `type: skill`, `lane`, `validator`
    (`papers.<paper>`: a module in `prayog/rules/papers/` with `lint(path) -> [findings]`, and optionally
    `after_pass(path)`, a `gate` keyword for its check inside a gate's walk, and
@@ -69,9 +69,10 @@ walks a toy of each through every tool.
 
 **Add a gate.**
 
-1. In `delivery-contract.yaml` `gates`, declare it once: `decider` (or
-   `decider_from`), `repo_role`, `merge`, `signs`, `upstream`, `script`,
-   `enforced_by`, `labels`, `profiles`.
+1. In `delivery-contract.yaml` `gates`, declare it once: `class`, `decider`
+   (or `decider_from`), `repo_role`, `merge`, `signs`, `upstream`, `script`,
+   `profiles`. It is signed by its decider approving its pull request; the
+   `prayog` check judges its papers and route.
 2. Point artifacts' `drop-at` at the gate id. The drop list is derived from them.
 3. In `delivery-contract.yaml`, add a `steps.<gate>` entry with `type: gate`, `outcomes`
    and `forge`. Put it on a kind graph as `{block: gate, id: <gate>}`.
@@ -89,7 +90,7 @@ step to the state it sets. Only steps on the item's kind path count.
 kind can pass through any shared gate. Its walk to that gate is its own steps,
 and an `upstream` gate that is not on its path is not required; a gate that
 declares `upstream_else` records that artifact instead (the spec gate of a kind
-without a PRD grounds on, and its attestation names, the triaged intake issue).
+without a PRD grounds on the triaged intake issue).
 
 The item's kind is the `kind:` stamp on its artifacts. `--kind` overrides it. After a gate drops the papers, the branch (`{kind}/{id}-integrate`), the papers before the drop, or the merged pull request names it; sources that disagree are refused (`ambiguous-kind`). An item nothing names without `--kind` is refused (`unknown-kind`), never guessed.
 
