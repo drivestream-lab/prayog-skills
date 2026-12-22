@@ -2749,10 +2749,10 @@
     "path": [
      "handoff",
      "forge",
-     "apply_labels"
+     "labels"
     ],
     "value": [
-     "spec/revised"
+     "hold"
     ]
    }
   ],

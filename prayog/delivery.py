@@ -183,7 +183,7 @@ def _item_ids(lock, key, spec, value, where, **_):
     kinds = ["*", *(lock.get("kinds") or [])]
     if not isinstance(value, dict):
         raise DeliveryError(where, "must map a kind (or '*') to an id format",
-                            f"e.g. {where}: {{spike: 'SPK-{{repo}}-{{issue}}'}} (placeholders: {shown})")
+                            f"e.g. {where}: {{bug: 'BUG-{{repo}}-{{issue}}'}} (placeholders: {shown})")
     limit = int(contract.get("max_length") or 64)
     for kind, fmt in value.items():
         w = f"{where}.{kind}"

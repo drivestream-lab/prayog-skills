@@ -51,8 +51,6 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
             break
         if kind == "external-action":
             chain += ["/commit-workspace", "/open-pr"]
-        elif kind == "gate" and node.get("blocking") is False:
-            chain.append(f"(optional: {node.get('decider')} approves the {target} pull request)")
         elif kind == "gate":
             chain.append(f"{node.get('decider')} approves the {target} pull request")
         if (node.get("forge") or {}).get("sync_board"):
@@ -225,7 +223,7 @@ def check_handoff(m: dict, skill: str, outcome: str | None = None, stage: str | 
     return errs
 
 
-PIN_OWNED = ("action", "draft", "apply_labels", "revise_labels", "remove_labels")
+PIN_OWNED = ("action", "draft", "labels")
 
 
 def check_forge(h: dict, target: str) -> list[str]:
@@ -262,7 +260,7 @@ def FORGE_DERIVED_TARGETS() -> set[str]:
     for n, v in c["nodes"].items():
         gate = (v.get("outcomes") or {}).get("pass") if v.get("type") == "external-action" else None
         merge = (c["gates"].get(gate) or {}).get("merge") if gate else None
-        if isinstance(merge, dict) and merge.get("from") in ("lane", "contract_lane"):
+        if merge and merge["from"] in ("lane", "contract_lane"):
             out.add(n)
     return out
 
@@ -285,7 +283,7 @@ def forge_refs(stage: str, outcome: str, iid: str, kind: str, values: dict | Non
     target = pm.outcome_target(stage, outcome)
     gate = ((c["nodes"].get(target) or {}).get("outcomes") or {}).get("pass") if target else None
     merge = (c["gates"].get(gate) or {}).get("merge") if gate else None
-    if not isinstance(merge, dict):
+    if not merge:
         return None, None
     vals = {"kind": kind, "id": iid, **({"lane": merge["lane"]} if merge.get("lane") else {}), **(values or {})}
     head = pm.PLACEHOLDER.sub(lambda m: str(vals.get(m.group(1), "{" + m.group(1) + "}")), str(c["branches"][merge["from"]]))

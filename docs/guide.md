@@ -46,7 +46,7 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 | spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
 | build | software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead | build-task, review-change | review-change |
 | integrate | tech-lead, software-engineer, quality-engineer | close-wave | — |
-| ops | any core role | triage-item, sign-gate, check-stale, review-learnings, commit-workspace, open-pr, sync-board | — |
+| ops | any core role | triage-item, sign-gate, check-stale, commit-workspace, open-pr, sync-board | — |
 
 Run each judge in a fresh chat or session, never in the one that wrote the
 artifact. The pm lane has one persona, so readiness is a second pass by the
@@ -87,7 +87,7 @@ its independent check.
 | Plan (many repos) | tech-lead | `/plan-build` | `docs/plan/{id}.md` at meta: one order across the repos' waves |
 | Review plan | tech-lead, not the author | `/review-plan` **in a fresh chat** | `docs/plan/{id}-review.md` (P1–P6) |
 | Sign plan | release-decider | `/sign-gate` | attestation (`{kind}/{id}-plan`) |
-| Build task | software-engineer | `/build-task` | task branch `{kind}/{id}-{task}`, tests first, `docs/spec/{id}/tasks/{task}.md`; task PR into `feature/{id}` (integration branch on the single-task shortcut) |
+| Build task | software-engineer | `/build-task` | task branch `{kind}/{id}-{task}`, tests first, `docs/spec/{id}/tasks/{task}.md`; task PR into `feature/{id}` |
 | Review task | code-reviewer, not an author | `/review-change` | findings as a comment review on the task PR (never an approval), kept as `docs/spec/{id}/reviews/{task}.md` |
 | Verify task | whoever verified, not an author | `task/verified` label | removed on any push |
 | Close wave | tech-lead | `/close-wave` | `docs/spec/{id}/closeout/W{wave}.md` (REQ → task PR) on the closeout PR into `feature/{id}` |
@@ -95,7 +95,7 @@ its independent check.
 | Accept wave | design-decider | per repo `wave_signoff` | `none`: required checks; `label`: `wave/accepted` on the wave ticket; `gate`: `/sign-gate wave` |
 | Sign integrate / release / closure | decider | `/sign-gate` | attestation (integrate branch `{kind}/{id}-integrate`, cut from the tip of `feature/{id}`, → integration at integrate; the drop is committed on it; `feature/{id}` is deleted after the merge) |
 
-Helpers: `/check-stale`, `/review-learnings`. Forge:
+Helpers: `/check-stale`. Forge:
 `/commit-workspace`, `/open-pr`, `/sync-board` (after each step that carries
 it: the adopted intake issue from triage, wave and task
 sub-issues at the spec gate, states and the verified attribute on each task
@@ -110,9 +110,8 @@ format, such as BUG-API-31 for a bug filed as shop-api issue 31). Then:
 | Kind | Path |
 |---|---|
 | enhancement | `/ground-prd` → spec for one repo → tests → tasks → integrate |
-| bug | failing test first → tasks → integrate; one task takes the shortcut (task PR straight into the integration branch) |
-| chore | tasks + existing tests; no new PRD; one task takes the shortcut |
-| spike | `docs/spike/{id}.md`; **no merge** |
+| bug | failing test first → tasks → integrate |
+| chore | tasks + existing tests; no new PRD → integrate |
 | harness | the setup opens `harness/{id}` (a pin move or harness files) into the integration branch; the housekeeping decider signs (no build, no papers) |
 | initiative | table above; first programme initiative is the walking skeleton |
 
@@ -138,8 +137,6 @@ on meta.
 | Grounding (per service) | `docs/grounding/{id}/` | no | `/sign-gate` **spec** |
 | Live PRD | `docs/prd/{id}.md` | until close | `/sign-gate` **closure** on meta |
 | Spec + manifest, task records, closeouts | `docs/spec/{id}/` | no | `/sign-gate` **integrate** |
-| LEARN | `docs/records/{id}/learnings.yaml` | no | harvest |
-| Spike | `docs/spike/{id}.md` | until close | closure |
 | The team's tests | where the team keeps them | **yes** | — |
 | GitHub PR / Approve / verify bundle | not a repo file | evidence-off-tree | — |
 

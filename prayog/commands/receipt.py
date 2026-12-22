@@ -66,8 +66,7 @@ def main(argv: list[str]) -> int:
             opts[a] = next(it, "")
         else:
             args.append(a)
-    gates = {g for g, s in pm.gates().items() if isinstance(s.get("merge"), dict)}
-    if len(args) != 2 or args[0] not in gates:
+    if len(args) != 2 or args[0] not in pm.gates():
         print(__doc__)
         return 2
     gate, iid = args

@@ -56,10 +56,10 @@ def build() -> dict:
         "artifacts": {k: dict(v) | {"drop-at": v.get("drop-at")} for k, v in contract["artifacts"].items()},
         "profiles": {p.stem: (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("layout") or {}
                      for p in sorted((ROOT / "profiles").glob("*.yaml"))},
-        "nodes": {name: {k: node[k] for k in ("type", "lane", "profile", "decider", "merge", "skill", "outcomes", "stages", "loop", "red-team", "blocking", "handoff_from", "validator", "produces", "status", "needs", "consumes") if k in node}
+        "nodes": {name: {k: node[k] for k in ("type", "lane", "profile", "decider", "merge", "skill", "outcomes", "stages", "loop", "red-team", "handoff_from", "validator", "produces", "status", "needs", "consumes") if k in node}
                   | gate_rules(contract, name, node)
                   | ({"forge": {k: v for k, v in (node.get("forge") or {}).items()
-                                if k in ("action", "apply_labels", "revise_labels", "requires", "commit_workspace", "sync_board")}} if node.get("forge") else {})
+                                if k in ("action", "requires", "commit_workspace", "sync_board")}} if node.get("forge") else {})
                   for name, node in (contract.get("steps") or workflow.get("nodes") or {}).items()},
         "gates": contract["gates"],
         "kind_flows": contract["kind_flows"],
@@ -118,7 +118,7 @@ def team_access_roles(contract: dict, permission: str) -> dict:
         for g in contract["gates"].values():
             where = str(g.get("repo_role") or "any")
             applies = where == "any" or where == role or (where == "service" and role != "meta")
-            if not applies or not isinstance(g.get("merge"), dict) or g.get("decider") in (None, "none"):
+            if not applies or g.get("decider") in (None, "none"):
                 continue
             found.append(g["decider"])
             if g.get("decider_from") == "kind_flows.integrate_decider":
@@ -129,11 +129,11 @@ def team_access_roles(contract: dict, permission: str) -> dict:
 
 def gate_rules(contract: dict, name: str, node: dict) -> dict:
     """A gate node's rules come from the contract's `gates` (workflow.yaml keeps order only):
-    its decider, merge, blocking and validator script; its decider team approves its pull request."""
+    its decider, merge and validator script; its decider team approves its pull request."""
     g = (contract.get("gates") or {}).get(name) if node.get("type") == "gate" else None
     if g is None:
         return {}
-    out = {k: g[k] for k in ("decider", "merge", "blocking") if k in g}
+    out = {k: g[k] for k in ("decider", "merge") if k in g}
     if g.get("decider") not in (None, "none"):
         out["skill"] = contract["close"]["skill"]
     if g.get("script"):
@@ -159,13 +159,13 @@ def gate_lanes(contract: dict) -> dict:
 
 def drop_points(contract: dict) -> dict:
     """Every drop-at value → the workflow step and outcome that carries the drop: a gate id is
-    its own gate's pass; a step drop point is declared in close.step_drops."""
+    its own gate's pass."""
     points = {}
     for a in contract["artifacts"].values():
         at = a.get("drop-at")
         if at in contract["gates"]:
             points[at] = {"node": at, "outcome": "pass"}
-    return dict(sorted(points.items())) | contract["close"]["step_drops"]
+    return dict(sorted(points.items()))
 
 
 def skill_roles(workflow: dict) -> dict[str, str]:

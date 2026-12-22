@@ -25,9 +25,6 @@ kinds:
       - block: step
         skill: write-outline
         role: product-manager
-        next: outline
-      - block: gate
-        id: outline
         next: write-prd@candidate-1
       # the PM lane: two candidates, each judged alone in its own loop (cap per stage); then one
       # comparison, the promote, the owner's answers, a judgement of the promoted PRD and the fold. A
@@ -404,18 +401,6 @@ kinds:
       - block: stop
         id: stop
         reason: harness-complete
-  spike:
-    graph:
-      - block: review
-        skill: triage-item
-        role: product-manager
-        next: spike-record
-      - block: gate
-        id: spike-record
-        next: stop
-      - block: stop
-        id: stop
-        reason: spike-complete
   incident-fix:
     graph:
       - block: review

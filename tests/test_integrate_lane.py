@@ -243,22 +243,11 @@ class GateTest(unittest.TestCase):
         git(repo, "branch", "-qD", feat)
         self.assertEqual(integrate_gate.drift(repo, ID, "initiative"), [])
 
-    def test_closeout_carries_the_reviews_learnings(self) -> None:
-        """LEARN rows from review-change review blocks land in the closeout, never on the task branch."""
-        w1 = self.fx.path(ID, "closeout/W1.md")
-        row = {"id": "LEARN-1", "source-event": "review-findings", "artifact": f"docs/spec/{ID}/tasks/TSK-W1-01.md",
-               "skill": "build-task", "skill-version": "3.0.0-rc.8", "category": "skill",
-               "evidence": "REQ-01 blocking: no test for the empty prefix",
-               "human-artifact": "https://github.com/example-org/shop-api/pull/31#pullrequestreview-1"}
-        edit_manifest(w1, lambda m: m.update(learnings=[row]))
-        self.assertEqual(closeout_lint.lint(w1), [])
-        edit_manifest(w1, lambda m: m.update(learnings=[row | {"skill": "review-change"}]))
-        self.assertIn("bad-learning", codes(closeout_lint.lint(w1)))
-        edit_manifest(w1, lambda m: m.update(learnings=[{"skill": "build-task"}]))
-        self.assertIn("bad-learning", codes(closeout_lint.lint(w1)))
-        edit_manifest(w1, lambda m: m.pop("learnings"))
-        # a closeout without learnings fails, whatever skill-version stamped it
-        self.assertIn("bad-manifest", codes(closeout_lint.lint(w1)))
+    def test_a_closeout_carries_no_learning_rows(self) -> None:
+        """LEARN rows are gone with /review-learnings: the closeout record is the trace, the actors and the risk."""
+        self.assertNotIn("learnings", pm.contract()["records"]["closeout"])
+        self.assertNotIn("learning", pm.contract()["records"])
+        self.assertEqual(closeout_lint.lint(self.fx.path(ID, "closeout/W1.md")), [])
 
     def test_integrate_is_a_gate_only_walk(self) -> None:
         """no validated step lies between the last wave and integrate; the walk is the gate."""

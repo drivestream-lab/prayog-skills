@@ -44,8 +44,8 @@ class RenderTest(unittest.TestCase):
             self.assertTrue(pm.item_id_ok(pm.render_item_id(kind, IDS, "shop-api", 31)), kind)
 
     def test_governance_overrides_merge_over_the_defaults(self) -> None:
-        ids = dict(IDS, item_ids={"spike": "SPK-{repo}-{issue}", "*": "{KIND}-{prog}-{nnnn}"})
-        self.assertEqual(pm.render_item_id("spike", ids, "shop-api", 9), "SPK-API-9")
+        ids = dict(IDS, item_ids={"chore": "CHR-{repo}-{issue}", "*": "{KIND}-{prog}-{nnnn}"})
+        self.assertEqual(pm.render_item_id("chore", ids, "shop-api", 9), "CHR-API-9")
         self.assertEqual(pm.render_item_id("rollout", ids), "ROLLOUT-SHOP-0001")
         self.assertEqual(pm.render_item_id("initiative", ids), "INIT-SHOP-001")  # the default stays
 
@@ -65,7 +65,7 @@ class RenderTest(unittest.TestCase):
 class ValidateTest(unittest.TestCase):
     def test_ids_inside_the_format_pass(self) -> None:
         for iid, kind in (("INIT-SHOP-012", "initiative"), ("INIT-SHOP-1234", "initiative"),
-                          ("BUG-API-31", "bug"), ("BUG-WEB-7", "bug"), ("SPIKE-SHOP-002", "spike")):
+                          ("BUG-API-31", "bug"), ("BUG-WEB-7", "bug"), ("ROLLOUT-SHOP-002", "rollout")):
             self.assertEqual(pm.item_id_problems(iid, kind, IDS), [], iid)
 
     def test_ids_outside_the_format_are_refused_with_format_and_example(self) -> None:

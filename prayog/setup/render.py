@@ -54,8 +54,8 @@ def policy_json(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]
     wave_signoff = p.wave_signoff(repo)
     gates: dict[str, Any] = {}
     for gate, spec in (lock.get("gates") or {}).items():
-        merge = spec.get("merge")
-        if not isinstance(merge, dict) or not gate_applies(str(spec.get("repo_role") or "any"), role):
+        merge = spec["merge"]
+        if not gate_applies(str(spec.get("repo_role") or "any"), role):
             continue
         if spec.get("optional_by") == "wave_signoff" and wave_signoff != lock["wave_signoff"]["gate"]:
             continue

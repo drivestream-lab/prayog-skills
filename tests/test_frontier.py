@@ -103,10 +103,10 @@ class Programme(unittest.TestCase):
         self.assertIn(f"prayog claim ground-prd {ID} --release", box)
 
 
-class AdvisoryGate(unittest.TestCase):
-    """The outline gate is advisory (blocking: false): the decider may sign it, and the walk never waits for it."""
+class OutlineStep(unittest.TestCase):
+    """The outline has no gate of its own: checked at its step, it rides the PRD's pull request."""
 
-    def test_write_prd_runs_while_the_outline_gate_is_unsigned(self):
+    def test_write_prd_runs_once_the_outline_passes(self):
         fx = Path(__file__).resolve().parent / "fixtures" / "outline"
         with tempfile.TemporaryDirectory() as d:
             files = {str(p.relative_to(fx)).replace("outline/", "docs/outline/", 1): p.read_text()
@@ -121,7 +121,7 @@ class AdvisoryGate(unittest.TestCase):
             fr = frontier.Frontier(meta, "INIT-FX-010", "initiative").run()
             by = {(e.get("step") or e.get("gate")): e for e in fr["entries"]}
             self.assertEqual(by["write-outline"]["state"], "done", by["write-outline"])
-            self.assertTrue(by["outline"].get("optional"), by["outline"])
+            self.assertNotIn("outline", by)
             self.assertEqual(by["write-prd"]["state"], "runnable", by.get("write-prd"))
 
     def test_a_written_uncommitted_outline_says_commit_then_names_write_prd(self):
@@ -143,7 +143,7 @@ class AdvisoryGate(unittest.TestCase):
             box = frontier.render(fr)
             self.assertIn("- Commit first: /write-outline", box)
             self.assertIn("- Then run /write-prd INIT-FX-010", box)
-            self.assertIn("- Optional: outline gate", box)
+            self.assertNotIn("outline gate", box)
             self.assertNotIn("Run /write-outline", box)
 
 
@@ -350,7 +350,7 @@ class LanePlan(unittest.TestCase):
             self.assertEqual(plan[lane][-2:], ["/open-pr", f"{gate} gate ({frontier.pm.gate_decider(gate, 'initiative')} "
                                                            "approves)"], plan[lane])
         self.assertEqual(plan["ux"], ["/design-ux", "/review-ux", "/open-pr", "ux gate (design-decider approves)"])
-        self.assertIsNone(f.pr_node("outline"))  # advisory, no pull request of its own
+        self.assertNotIn("outline", plan["pm"])  # no gate of its own: the outline rides the prd pull request
 
 
 class Reasons(unittest.TestCase):
@@ -369,21 +369,6 @@ class Reasons(unittest.TestCase):
     def test_a_short_reason_is_whole(self):
         self.assertEqual(frontier._clip("one wave, one repo"), "one wave, one repo")
         self.assertFalse(frontier._clip("x" * 50 + " " + "y" * 200).endswith("y"))
-
-
-class AdvisoryOnlyRightAfter(unittest.TestCase):
-    """An advisory gate is offered while its paper is the lane's latest, not on every later message."""
-
-    def test_once_the_next_step_has_started_the_advisory_gate_is_not_offered(self):
-        f = frontier.Frontier.__new__(frontier.Frontier)
-        gate = {"state": "runnable", "type": "gate", "gate": "outline", "lane": "pm", "optional": True}
-        fresh = {"state": "runnable", "type": "step", "step": "write-prd", "lane": "pm"}
-        f.entries = [gate, fresh]
-        self.assertFalse(f.advisory_passed(0, gate))   # right after the outline: offered
-        f.entries = [gate, dict(fresh, reason="revise — …")]
-        self.assertTrue(f.advisory_passed(0, gate))    # the candidate is being written
-        f.entries = [gate, dict(fresh, state="done")]
-        self.assertTrue(f.advisory_passed(0, gate))
 
 
 class NextStepsByLane(unittest.TestCase):

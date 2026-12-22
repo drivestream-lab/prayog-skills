@@ -112,21 +112,16 @@ answers) — this skill reads no other lane's papers.
 
 ## Kinds and attributes
 
-For **spike**, also write the finding:
-
-- **finding** → `docs/spike/{id}.md`
-
 Kinds (exactly one):
 
-`initiative`, `enhancement`, `bug`, `incident-fix`, `chore`, `spike`,
+`initiative`, `enhancement`, `bug`, `incident-fix`, `chore`,
 `rollout`, `data-migration`, `deprecation`.
 
 Attributes (zero or more): `security`, `performance`, `infrastructure`,
 `docs`.
 
 Each kind's path is its graph in `workflow.yaml`; this skill names no step
-after it (the next steps do, `next-step.md` § End). A spike writes
-`docs/spike/{id}.md` and has **no merge**.
+after it (the next steps do, `next-step.md` § End).
 
 A kind with no prd gate on its path grounds its spec on this issue: the issue
 body (with the marker) and the stamp comment are what `/ground-prd`
@@ -173,8 +168,8 @@ Follow `prayog-skills/references/next-step.md` § End.
 
 ## Stamp
 
-Write these fields on the triage record (finding for spike, otherwise the
-stamp comment on the intake issue).
+Write these fields on the triage record (the stamp comment on the intake
+issue).
 `skill` is this skill. `contract-version` is 3.
 
 | Field | Value |
@@ -185,7 +180,7 @@ stamp comment on the intake issue).
 | kind | the recorded kind |
 | repo | the repo that holds the intake issue, as owner/name (`wrong-repo`) |
 | role | product-manager on **initiative** (meta). **tech-lead** on daily
-kinds in a service repo (enhancement, bug, chore, spike, …) |
+kinds in a service repo (enhancement, bug, chore, …) |
 | lane | ops (from `delivery-contract.yaml` lanes) |
 | act | triage |
 | actor | from `prayog stamp` (the session's identity, never typed): the person's login, or the agent runtime (e.g. claude-code) when an agent runs the skill |
@@ -200,17 +195,15 @@ kinds in a service repo (enhancement, bug, chore, spike, …) |
    list or none.
 2. The item id matches its kind's id format (§ Item id). Never mint one
    outside it, and never give a second id to an intake issue that has one.
-3. Spike never merges. Do not open a merge gate for a spike.
-4. Do not write a PRD from this skill.
-5. Labels: `kind/*`, `attr/*`, `hold`, and gate labels already on the work.
-6. Same skill for a person and an agent.
-7. Check the item's `hold` label at the start and again before applying labels; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
+3. Do not write a PRD from this skill.
+4. Labels: `kind/*`, `attr/*`, `hold`.
+5. Same skill for a person and an agent.
+6. Check the item's `hold` label at the start and again before applying labels; a held item is paused: say so and end the run (no stop comment; `prayog-skills/references/stop.md`).
 
 ## How to run
 
 **Person.** Open this `SKILL.md`. Answer the triage question (kind,
 attributes, the proposed id or one within the format); the labels, the board
-marker, the stamp and the question log are written; for a spike, also
-`docs/spike/{id}.md`. Then `prayog check triage-item {id}`.
+marker, the stamp and the question log are written. Then `prayog check triage-item {id}`.
 
 **Agent.** Read this `SKILL.md` and do the same steps.

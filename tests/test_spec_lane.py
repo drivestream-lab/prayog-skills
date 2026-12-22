@@ -137,7 +137,7 @@ class SpecLaneTest(unittest.TestCase):
         self.assertEqual(pm.next_step("ground-prd", "pass", ID),
                          [f"Next: /commit-workspace → /write-spec {ID} — tech-lead, this repo"])
         outline = pm.next_step("write-outline", "pass", ID)[0]
-        self.assertIn("(optional: intent-decider approves the outline pull request)", outline)
+        self.assertEqual(outline, f"Next: /commit-workspace → /write-prd {ID} — product-manager, this repo")  # no gate
 
     def test_other_repos_are_programme_repos_only(self) -> None:
         from prayog import manifest as pm

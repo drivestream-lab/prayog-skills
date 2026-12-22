@@ -146,13 +146,6 @@ path in the brief>"}`: the check rebuilds the brief from `at` and compares the t
 | `judge` | `mode` is a contract `judge_mode`; a `sub-agent` carries exactly the fixed brief (`prayog-skills/references/judge-context.md`; `leaked-brief`) |
 | `handoff` | `{stage, outcome}`: `outcome` from the contract `handoff.review_outcome`; never `next` (`bad-handoff`) |
 
-### LEARN clerk (walk-time)
-
-When the spec is **revised** after this review, append one row to
-`docs/records/{id}/learnings.yaml`. `human-artifact` is required (a review
-comment or `spec/revised`). `skill` is `write-spec` (the producer), not this
-reviewer. The producing skill does not grade itself.
-
 ### Forge baton (pass)
 
 The manifest `handoff` carries the baton for `/open-pr`, every

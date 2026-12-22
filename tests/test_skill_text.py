@@ -16,7 +16,8 @@ class TextTest(unittest.TestCase):
         import prove_skills
         for word, text in (("/sign-gate", "Then run /sign-gate prd."), ("attest", "the attestation block"),
                            ("--repair", "prayog x --repair"), ("{gate}/approved", "add spec/approved"),
-                           ("{gate}/approved", "the {gate}/approved label"), ("shortcut", "on the Shortcut flow")):
+                           ("{gate}/approved", "the {gate}/approved label"), ("shortcut", "on the Shortcut flow"),
+                           ("LEARN", "one LEARN row"), ("LEARN", "docs/records/x/learnings.yaml")):
             with self.subTest(word=word, text=text):
                 errors: list[str] = []
                 prove_skills.prove_minimal_governance("x", text, errors)
@@ -163,7 +164,7 @@ class AskingIsCitedNotCopied(unittest.TestCase):
 
     def test_every_skill_is_under_the_guard(self) -> None:
         names = set(self.p.own_skill_texts())
-        self.assertTrue({"correct-course", "setup-required-checks", "review-learnings", "open-pr"} <= names, names)
+        self.assertTrue({"correct-course", "setup-required-checks", "open-pr"} <= names, names)
         self.assertFalse(any(n in names for n in ("strategy-red-team", "two-axis-review")))
 
 

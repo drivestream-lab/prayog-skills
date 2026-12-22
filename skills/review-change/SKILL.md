@@ -96,15 +96,7 @@ Follow these steps in order. They are not advice.
 7. **Post** one comment review on the pull request with the findings and the
    review block (§ Review block). Hold check first. Never submit `APPROVE`,
    never set or remove a label (`task/verified` included), never merge.
-8. **LEARN clerk.** When there are blocking findings, put one LEARN row
-   (`records.learning`) under `learnings:` in the review block: `skill` is
-   the producer that missed (`build-task`), never this skill;
-   `human-artifact` is the review's URL. Never commit it (no
-   `docs/records/{id}/learnings.yaml` on the task branch): a commit makes you
-   an author of the task, and an author cannot review or verify it
-   (independence). `/close-wave` copies the wave's rows into the closeout's
-   `learnings`, where `/review-learnings` harvests them.
-9. End the run (§ End of run).
+8. End the run (§ End of run).
 
 ## Findings
 
@@ -125,10 +117,6 @@ review-change:
   outcome: pass | findings
   findings:
     - { ref: REQ-04, severity: blocking, finding: "<what and the fix>" }
-  learnings:   # [] when no finding is blocking
-    - { id: LEARN-1, source-event: review-findings, artifact: docs/spec/<id>/tasks/<task>.md, skill: build-task,
-        skill-version: <the record's skill-version>, category: skill, evidence: "<the blocking finding>",
-        human-artifact: <this review's URL> }
   stamp:
     contract-version: 3
     skill: review-change

@@ -182,7 +182,7 @@ class Frontier:
         signs = g.get("signs") or []
         if not signs:
             return False
-        into = ((g.get("merge") or {}) if isinstance(g.get("merge"), dict) else {}).get("into", "integration")
+        into = g["merge"]["into"]
         tree = self.p.tree(repo, self.p.ref_for(repo, self.iid, into))
         for art in signs:
             if not pm.item_scoped(art) and "{contract}" not in str(self.c["artifacts"][art]["path"]):
@@ -210,8 +210,6 @@ class Frontier:
     def gate_prs(self, gid: str, repo: Path, at: dict) -> tuple[dict | None, dict | None]:
         """(the gate's latest merged pull request for the item, its open one), by the gate's head branch."""
         from prayog.commands import receipt
-        if not isinstance((self.c["gates"].get(gid) or {}).get("merge"), dict):
-            return None, None
         prs = self.item_prs(repo) or []
         rx = receipt.head_pattern(gid, self.iid, at)
         return (receipt.merged_pr(gid, self.iid, prs, at),
@@ -416,24 +414,12 @@ class Frontier:
             if problems.get(e.get("repo") or "") and e["state"] in ("runnable", "taken"):
                 e.update(state="blocked", reason=problems[e["repo"]])
         self.commit_first()
-        self.entries = [e for i, e in enumerate(self.entries) if not self.advisory_passed(i, e)]
         held, _ = pm.item_hold(self.p.meta or self.p.repo, self.iid)
         for e in self.entries if held else []:  # the ticket's hold label pauses the item: nothing runs
             if e["state"] in ("runnable", "taken"):
                 e.update(state="blocked", reason=f"held — {held}; nothing runs until the label is removed")
         return {"schema_version": SCHEMA, "item": self.iid, "kind": self.kind, "done": state == "done",
                 "held": held, "entries": self.entries, "loops": self.loops(), "pending": self.lane_plan()}
-
-    STARTED = ("done", "uncommitted", "blocked", "elsewhere", "taken", "stale")
-
-    def advisory_passed(self, i: int, e: dict) -> bool:
-        """An advisory gate is offered while its paper is the lane's latest: once the next step of the lane has
-        started (its paper written, in progress or done), the moment to sign it has passed."""
-        if not (e.get("optional") and e.get("type") == "gate"):
-            return False
-        return any(x.get("lane") == e.get("lane") and (x["state"] in self.STARTED or
-                                                       (x["state"] == "runnable" and x.get("reason")))
-                   for x in self.entries[i + 1:] if x.get("step"))
 
     def commit_first(self) -> None:
         """Any uncommitted paper of the item is a commit before anything else, whichever step wrote it (a
@@ -464,7 +450,7 @@ class Frontier:
             if t == "gate":
                 g = self.c["gates"].get(b.get("id")) or {}
                 lane = (self.c.get("gate_lanes") or {}).get(b.get("id")) or last
-                if g.get("blocking") is False or not lane:
+                if not lane:
                     continue
                 plan.setdefault(lane, [])
                 plan[lane] += [("step", "open-pr", None, "/open-pr")] if self.pr_node(b["id"]) else []
@@ -543,8 +529,7 @@ class Frontier:
         if ctx.get("repo"):
             return [ctx["repo"]]
         g = self.c["gates"].get(node) or {}
-        m = g.get("merge") if isinstance(g.get("merge"), dict) else {}
-        if g.get("repo_role") == "any" and "{id}" in str(self.c["branches"].get(m.get("from"), "")):
+        if g.get("repo_role") == "any" and "{id}" in str(self.c["branches"].get(g["merge"]["from"], "")):
             return [r for r in [self.p.meta, *self.p.services] if r] or [self.p.repo]  # one per repo (closure)
         if self.node_repo_role(node) == "meta":
             return [self.p.meta] if self.p.meta else [self.p.repo]
@@ -772,21 +757,6 @@ class Frontier:
             return True, ""
         return False, (f"re-run: covers {have}, ready now {ready}" if m else f"covers the ready ones: {ready}")
 
-    def dropped_by_its_successor(self, node: str, repo: Path) -> bool:
-        """The node's papers were dropped at a later step (a step drop point, close.step_drops), and that step's paper
-        which outlives them is here: the node is done, though no gate has passed yet."""
-        nodes, arts = self.c["nodes"], self.c["artifacts"]
-        for a in (nodes.get(node) or {}).get("produces") or []:
-            if a not in arts or pm.artifact_files(a, self.iid, repo):
-                continue
-            d = pm._drop_node(a)
-            if not d or d in self.c["gates"] or d == node:
-                continue
-            if any(b in arts and pm.outlived_by(a, b, self.kind) and pm.artifact_files(b, self.iid, repo)
-                   for b in (nodes.get(d) or {}).get("produces") or []):
-                return True
-        return False
-
     def after_done(self, node: str, repo: Path, at: dict) -> bool:
         """A gate downstream of the node (on its path) is done: the node is done, even if its papers were dropped."""
         for g in self.c["gates"]:
@@ -811,7 +781,7 @@ class Frontier:
         for repo in self.repos_for(node, ctx):
             at = {k: v for k, v in (ctx.get("at") or {}).items() if k in ("task", "wave", "contract", "version")}
             staged = self.stage_state(b, repo)
-            if self.after_done(node, repo, at) or self.dropped_by_its_successor(node, repo):
+            if self.after_done(node, repo, at):
                 st, why = "done", ""
             elif staged:
                 st, why = staged
@@ -963,15 +933,8 @@ class Frontier:
             e = {"state": "done" if done else "runnable", "type": "gate", "gate": gid, "repo": repo.name,
                  "instance": self._inst({**ctx, "repo": repo}), "who": team, "lane": self.gate_lane(gid),
                  **({"pr": merged["number"]} if merged else {})}
-            advisory = (self.c["gates"].get(gid) or {}).get("blocking") is False
-            signs = (self.c["gates"].get(gid) or {}).get("signs") or []
-            if advisory and not done and signs and not any(pm.artifact_files(a, self.iid, repo) for a in signs
-                                                           if a in self.c["artifacts"]):
-                continue  # its paper is gone (dropped further on): nothing is left to sign
             if done:
                 self.stale_signed(gid, repo, e)
-            elif advisory:  # the decider may sign; the walk never waits for it
-                e.update(optional=True, reason="advisory: the walk goes on without it")
             else:
                 self.sent_back(gid, repo, at, e, open_)
                 if e["state"] == "runnable" and open_:  # its pull request judges the facts (the prayog check)
@@ -987,7 +950,7 @@ class Frontier:
                     else:  # the facts pass: the gate's pull request opens before anyone approves it
                         self.open_pr_step(gid, repo, e, at)
             self.entries.append(e)
-            if not done and not advisory:
+            if not done:
                 out = "open"
         return out
 
@@ -1000,8 +963,7 @@ class Frontier:
 
     def gate_branches(self, gid: str, repo: Path, at: dict) -> tuple[str, str]:
         """The gate's pull request: from its head branch (gates.<gate>.merge.from) into its base (merge.into)."""
-        m = (self.c["gates"].get(gid) or {}).get("merge")
-        m = m if isinstance(m, dict) else {}
+        m = self.c["gates"][gid]["merge"]
         br, vals = self.c["branches"], {"kind": self.kind, "id": self.iid, "lane": m.get("lane", ""), **(at or {})}
 
         def name(key: str) -> str:
@@ -1157,8 +1119,8 @@ def _name(e: dict) -> str:
 def render(fr: dict, full: bool = False, me: str | None = None) -> str:
     """What happens next, as plain lines a person and an agent read the same way (no box, no columns), told
     from the lane the next step belongs to: a review loop while it is live; papers that only need their commit
-    and the step that changed them; the next step, who runs it and why; what is blocked or taken; optional
-    steps; what is still pending in the lane, ending at its gate; what is done in it. Nothing beyond the lane."""
+    and the step that changed them; the next step, who runs it and why; what is blocked or taken; what is
+    still pending in the lane, ending at its gate; what is done in it. Nothing beyond the lane."""
     if fr.get("error"):
         return f"Next for {fr['item']}: {fr['error']}"
     fr = dict(fr, entries=[dict(e, state="runnable", reason="your claim") if e["state"] == "taken" and me and
@@ -1170,7 +1132,7 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
         if fr.get("held") else []
     acting = ("uncommitted", "runnable", "blocked", "taken", "stale", "elsewhere")
     lane = next((e.get("lane") for st in acting for e in entries
-                 if e["state"] == st and e.get("lane") and not e.get("optional")), None)
+                 if e["state"] == st and e.get("lane")), None)
     inlane = [e for e in entries if not lane or e.get("lane") in (lane, None)]
     lines = [f"Next for {fr['item']} ({fr['kind']})" + (f" — {lane} lane:" if lane else ":")] + held
 
@@ -1204,7 +1166,7 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
                      "never on the integration branch.")
     for e in [x for x in entries if x["state"] == "stale"]:
         lines.append(f"- Stale: {_name(e)}{where(e)} — {e.get('reason', '')}.")
-    for e in [x for x in entries if x["state"] == "runnable" and not x.get("optional")]:
+    for e in [x for x in entries if x["state"] == "runnable"]:
         if e.get("gate"):  # the engine says the act: the decider team approves the gate's pull request, or it merges
             act = e.get("act") or f"{e.get('who')} approves the {e['gate']} gate's pull request"
             lines.append(f"- {'Merge' if act.startswith('merge ') else 'Approval'}: {act.removeprefix('merge ')}"
@@ -1223,9 +1185,6 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
     for e in [x for x in entries if x["state"] == "taken"]:
         lines.append(f"- Taken: {_name(e)}{where(e)} by {e.get('by')} — if that session has ended (a stop releases "
                      f"it), free it: prayog claim {e.get('step')} {fr['item']} --release.")
-    for e in [x for x in inlane if x["state"] == "runnable" and x.get("optional")]:
-        lines.append(f"- Optional: {_name(e)}{where(e)}" + (f", signed by {e.get('who')}" if e.get("gate") else "")
-                     + f" — {e.get('reason', 'optional')}.")
     for e in [x for x in inlane if x["state"] == "skipped"]:
         lines.append(f"- Skipped: {_name(e)}{where(e)} — {e.get('reason', '')}.")
     if full:
@@ -1235,7 +1194,7 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
         left = (fr["pending"] or {}).get(lane) or []
     else:
         left = list(dict.fromkeys(_name(x) for x in inlane if x["state"] in ("runnable", "waiting", "blocked",
-                                  "taken", "stale") and not x.get("optional") and (not lane or x.get("lane") == lane)))
+                                  "taken", "stale") and (not lane or x.get("lane") == lane)))
     if left:
         lines.append(f"- Pending in the {lane} lane: " + ", ".join(left) + ".")
     again = {x.get("step") for x in entries if x["state"] in ("runnable", "waiting", "taken", "blocked")}

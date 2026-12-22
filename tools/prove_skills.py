@@ -82,7 +82,6 @@ def prove_triage_item(text: str, errors: list[str]) -> None:
             "bug",
             "incident-fix",
             "chore",
-            "spike",
             "rollout",
             "data-migration",
             "deprecation",
@@ -97,10 +96,8 @@ def prove_triage_item(text: str, errors: list[str]) -> None:
         errors,
         label="attribute",
     )
-    if "docs/spike/{id}.md" not in text:
-        fail("triage-item: missing path docs/spike/{id}.md", errors)
-    if not has_ci(text, "no merge"):
-        fail("triage-item: missing spike no merge", errors)
+    if re.search(r"\bspike\b", text):
+        fail("triage-item: names the spike kind, which is gone", errors)
     if "tech-lead" not in text.lower():
         fail("triage-item: daily kinds on a service stamp tech-lead", errors)
     if not all(n in text for n in ("prayog ids propose", "prayog ids check", "recommended", "within the format")):
@@ -109,10 +106,6 @@ def prove_triage_item(text: str, errors: list[str]) -> None:
 
 
 def prove_review_spec(text: str, errors: list[str]) -> None:
-    if "human-artifact" not in text or "learnings.yaml" not in text:
-        fail("review-spec: LEARN clerk needs learnings.yaml and human-artifact", errors)
-    if "write-spec" not in text:
-        fail("review-spec: LEARN skill must accuse write-spec, not this reviewer", errors)
     if "handoff.forge" not in text or "body-from" not in text:
         fail("review-spec: missing v3 spec-pr forge baton", errors)
     require_all(
@@ -411,7 +404,7 @@ def prove_code_access(name: str, text: str, errors: list[str]) -> None:
 
 
 # the governance the minimal model removed: signing is the decider approving the pull request — no attestation,
-# no sign-gate, no repair, no gate labels, no shortcut flow
+# no sign-gate, no repair, no gate labels, no shortcut flow, no LEARN rows
 FORBIDDEN = {
     "/sign-gate": re.compile(r"/sign-gate\b|`sign-gate`"),
     "attest": re.compile(r"\battest"),
@@ -419,6 +412,7 @@ FORBIDDEN = {
     "{gate}/approved": re.compile(r"\{gate\}/approved|\b(?:prd|spec|wave|integrate|release|rollout|closure|outline|"
                                   r"solution|contract|plan|ux)/approved\b"),
     "shortcut": re.compile(r"\bshortcut", re.I),
+    "LEARN": re.compile(r"\bLEARN\b|learnings\.yaml|review-learnings"),
 }
 
 
@@ -535,7 +529,7 @@ def prove_review_change(text: str, errors: list[str]) -> None:
     """The build lane's review helper: findings only, never one's own change."""
     require_all("review-change", text, [
         "not-independent", "Findings only", "never approves", "COMMENT", "REQ", "TCS", "task record",
-        "two-axis-review", "Load only the task's context", "learnings.yaml", "human-artifact", "task/verified",
+        "two-axis-review", "Load only the task's context", "task/verified",
         "never refuses because of who", "Fix-and-resume", "act: review",
     ], errors, label="review-change")
     if "APPROVE" in text and "Never submit `APPROVE`" not in text:
@@ -1031,7 +1025,6 @@ def main() -> int:
             "write-prd",
             "run-readiness",
             "triage-item",
-            "review-learnings",
         ):
             if f"- {name}" not in meta_text:
                 fail(f"profiles/meta-pm.yaml missing {name}", errors)
@@ -1049,19 +1042,11 @@ def main() -> int:
             "build-task",
             "review-change",
             "close-wave",
-            "review-learnings",
         ):
             if f"- {name}" not in app_text:
                 fail(f"profiles/python-backend.yaml missing {name}", errors)
     else:
         fail("missing profiles/python-backend.yaml", errors)
-    review_l = prove_present_and_named("review-learnings", errors)
-    if review_l:
-        prove_skill_dir("review-learnings", errors)
-        prove_stamp("review-learnings", review_l, errors)
-        prove_claude_frontmatter("review-learnings", review_l, errors)
-        if "human-artifact" not in review_l:
-            fail("review-learnings: must require human-artifact", errors)
 
     if errors:
         print("FAIL  skill packages")

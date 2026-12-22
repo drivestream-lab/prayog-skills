@@ -284,7 +284,7 @@ board:
 # artifact of that role.
 repo_layout:
   meta:
-    folders: [docs/outline, docs/prd, docs/readiness, docs/spike]
+    folders: [docs/outline, docs/prd, docs/readiness]
     files: []
   service: &app_layout
     folders: [docs/grounding, docs/spec, docs/migration]
@@ -350,7 +350,7 @@ lanes:
     judge: review-wave
   ops:
     personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
-    skills: [triage-item, review-learnings, correct-course]
+    skills: [triage-item, correct-course]
   # forge: the mechanics around every lane — commit, open the pull request, sync the board,
   # set up the required checks. No delivery craft: they carry what the lanes produced.
   forge:
@@ -583,7 +583,6 @@ kinds:
   - bug
   - incident-fix
   - chore
-  - spike
   - rollout
   - data-migration
   - deprecation
@@ -599,12 +598,10 @@ attributes:
 #   class        intent | design | verification | housekeeping
 #   decider      the decider role that signs (bound to a team in governance);
 #                `decider_from` names a per-kind override
-#   blocking     false: a recorded, non-blocking checkpoint
 #   repo_role    where the gate's pull request lives (service = every app
 #                repo role, as in `artifacts`)
 #   merge        {from, into}: the branch kind (see `branches`) and the branch
-#                role the signed pull request merges into; none for a gate
-#                that merges nothing
+#                role the signed pull request merges into
 #   signs        the artifacts the gate's pull request carries and its
 #                decider approves (kept after the gate); for spec, `adr`
 #                means the ADRs the spec manifest names
@@ -626,18 +623,9 @@ attributes:
 # gate's own pull request, before the approval (the check refuses a head that
 # still holds one).
 gates:
-  outline:
-    class: intent
-    decider: intent-decider
-    blocking: false
-    repo_role: meta
-    merge: none
-    signs: [outline]
-    profiles: [meta-pm]
   prd:
     class: intent
     decider: intent-decider
-    blocking: true
     repo_role: meta
     merge: { from: work, into: integration }
     signs: [prd]
@@ -653,7 +641,6 @@ gates:
   spec:
     class: design
     decider: design-decider
-    blocking: true
     repo_role: service
     merge: { from: work, into: integration }
     signs: [spec, work-manifest, test-cases, adr]
@@ -668,7 +655,6 @@ gates:
     class: verification
     decider: none
     level_from: task_gates
-    blocking: true
     repo_role: service
     merge: { from: task, into: feature }
     signs: [task-record]
@@ -683,7 +669,6 @@ gates:
     class: verification
     decider: design-decider
     optional_by: wave_signoff
-    blocking: true
     repo_role: service
     merge: { from: closeout, into: feature }
     signs: [closeout]
@@ -700,7 +685,6 @@ gates:
     class: verification
     decider: release-decider
     decider_from: kind_flows.integrate_decider
-    blocking: true
     repo_role: service
     merge: { from: integrate, into: integration }
     contains:
@@ -718,7 +702,6 @@ gates:
   release:
     class: verification
     decider: release-decider
-    blocking: true
     repo_role: any
     merge: { from: integration, into: release }
     signs: []
@@ -728,7 +711,6 @@ gates:
   rollout:
     class: verification
     decider: release-decider
-    blocking: true
     repo_role: service
     merge: { from: integration, into: release }
     signs: []
@@ -738,7 +720,6 @@ gates:
   closure:
     class: housekeeping
     decider: housekeeping-decider
-    blocking: true
     repo_role: any
     merge: { from: closure, into: integration }
     signs: []
@@ -751,19 +732,10 @@ gates:
   harness:
     class: housekeeping
     decider: housekeeping-decider
-    blocking: true
     repo_role: any
     merge: { from: work, into: integration }
     signs: []
     profiles: [meta-pm, app]
-  spike-record:
-    class: intent
-    decider: intent-decider
-    blocking: false
-    repo_role: meta
-    merge: none
-    signs: [finding]
-    profiles: [meta-pm]
 
 # Kind flows: how each kind's code reaches the integration branch, and who
 # signs its integrate gate. Governance may override `flow` and
@@ -829,7 +801,6 @@ kind_flows:
   bug:            { flow: feature, integrate_decider: release-decider, done_at: integrate }
   incident-fix:   { flow: feature, integrate_decider: release-decider, done_at: integrate }
   chore:          { flow: feature, integrate_decider: release-decider, done_at: integrate }
-  spike:          { flow: none, done_at: spike-record }
   rollout:        { flow: none, done_at: rollout }
   data-migration: { flow: feature, integrate_decider: release-decider, done_at: integrate }
   deprecation:    { flow: feature, integrate_decider: release-decider, done_at: integrate }
@@ -1068,11 +1039,6 @@ artifacts:
     role: any
     path: docs/intake/{id}/questions.md
     lifecycle: keep-on-integration
-  finding:
-    role: meta
-    path: docs/spike/{id}.md
-    lifecycle: walk-time
-    drop-at: closure
   spec-questions:
     role: service
     path: docs/spec/{id}/questions.md
@@ -1111,11 +1077,6 @@ artifacts:
     lifecycle: walk-time
     drop-at: integrate
     kinds: [data-migration]
-  learning-log:
-    role: any
-    path: docs/records/{id}/learnings.yaml
-    lifecycle: walk-time
-    drop-at: harvest
   # what one build task built: cases → tests, files touched, commits,
   # deviations as question ids (records.task-record); on the task branch
   task-record:
@@ -1262,12 +1223,8 @@ artifacts:
 close:
   skill: open-pr
   purge-command: false
-  # drop-at is the only purge: /open-pr commits it on the gate's pull request, touched repo only.
-  # A drop-at that is a gate id is carried out by that gate's pull request
-  # (outcome pass); the step drop points below are carried out by one
-  # workflow step and outcome.
-  step_drops:
-    harvest: { node: review-learnings, outcome: pass }
+  # drop-at is the only purge: every drop-at is a gate id, carried out by that
+  # gate's pull request (outcome pass); /open-pr commits it, touched repo only.
 
 
 # Stamps record the act and the actor: `act` (manifest.vocab.act), `actor`
@@ -1309,7 +1266,6 @@ stamp:
     run-readiness: judge
     resolve-decisions: decide
     review-spec: judge
-    review-learnings: judge
     build-task: code
     review-change: review
     close-wave: close
@@ -1337,20 +1293,13 @@ records:
     fields: [question, scenario, example, recommendation, rests-on, options, raiser, blocks, answer, answered-by, round, applies-to, kind]
     # the meta keys a question may carry besides its fields; prayog ask record refuses any other (nothing reads it)
     meta: [model, lane, closes, item-closes, asked-to, checked-by, evidence, declared-by, replaces, supersedes, brought-by, from, provisional, send-back]
-  learning:
-    fields: [id, source-event, artifact, skill, skill-version, category, evidence, human-artifact]
-    path: docs/records/{id}/learnings.yaml
   # a stop: the comment it posted, who it mentioned, and whether it is open
   stop:
     fields: [item, step, finding, next, mention, actor, actor-type, at, status]
   task-record:
     fields: [task, cases, files, commits, deviations]
-  # learnings: the LEARN rows (records.learning) the wave's review-change
-  # reviews posted in their review blocks, copied by close-wave ([] when no
-  # review had a blocking finding). The reviewer never commits them: a commit
-  # would make the reviewer an author of the task (independence).
   closeout:
-    fields: [repo, wave, reqs, tasks, risks, learnings]
+    fields: [repo, wave, reqs, tasks, risks]
 
 # The owner's decision packet. Agents may run a lane's rounds, answering its owner decisions as
 # whoever is acting (answered-by acting) or under an answer policy; those answers stand provisionally.
@@ -1393,7 +1342,6 @@ bindings:
       - { name: kind/bug, color: BFD4F2, description: kind bug, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: kind/incident-fix, color: BFD4F2, description: kind incident-fix, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: kind/chore, color: BFD4F2, description: kind chore, set_by: triage-item, target: item, profiles: [meta-pm, app] }
-      - { name: kind/spike, color: BFD4F2, description: kind spike, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: kind/rollout, color: BFD4F2, description: kind rollout, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: kind/data-migration, color: BFD4F2, description: kind data-migration, set_by: triage-item, target: item, profiles: [meta-pm, app] }
       - { name: kind/deprecation, color: BFD4F2, description: kind deprecation, set_by: triage-item, target: item, profiles: [meta-pm, app] }
@@ -1568,12 +1516,6 @@ steps:
   # Gate nodes name only their outcomes and forge policy; every rule of a
   # gate (decider, merge, signs, script, enforcement) is in the contract's
   # `gates`, and the lock carries the two merged.
-  spike-record:
-    type: gate
-    outcomes:
-      pass: stop
-      skipped: stop
-
   harness:
     type: gate
     outcomes:
@@ -1597,15 +1539,9 @@ steps:
       commit_workspace: required
     produces: [outline]
     outcomes:
-      pass: outline
+      pass: write-prd
       needs-input: stop
       failed: stop
-
-  outline:
-    type: gate
-    outcomes:
-      pass: write-prd
-      skipped: write-prd
 
   # three stages (workflow.yaml): candidate-1 drafts and revises candidate 1 (pass), promote copies the
   # candidate the PM chose to the live PRD (promoted), fold folds the owner's answers into it (folded) and
@@ -1719,7 +1655,6 @@ steps:
     forge:
       action: open_pr
       draft: false
-      revise_labels: [prd/revised]   # only when the PR already exists (an update after review), never on the first open
       requires: [title]
     outcomes:
       pass: prd
@@ -1808,7 +1743,6 @@ steps:
     forge:
       action: open_pr
       draft: false
-      revise_labels: [spec/revised]   # only when the PR already exists (an update after review), never on the first open
       requires: [title]
     outcomes:
       pass: spec
@@ -1924,7 +1858,6 @@ steps:
     forge:
       action: open_pr
       draft: false
-      revise_labels: [wave/revised]   # only when the PR already exists (an update after review), never on the first open
       requires: [title, head_ref, base_ref]
     outcomes:
       pass: wave
@@ -1953,7 +1886,6 @@ steps:
     forge:
       action: open_pr
       draft: false
-      revise_labels: [integrate/revised]   # only when the PR already exists (an update after review), never on the first open
       requires: [title, head_ref, base_ref]
     outcomes:
       pass: integrate
@@ -1981,17 +1913,6 @@ steps:
     type: gate
     forge:
       sync_board: required
-    outcomes:
-      pass: stop
-      failed: stop
-
-  review-learnings:
-    type: skill
-    lane: ops
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: optional
     outcomes:
       pass: stop
       failed: stop
@@ -2059,7 +1980,6 @@ steps:
     forge:
       action: open_pr
       draft: false
-      revise_labels: [solution/revised]
       requires: [title]
     outcomes:
       pass: solution
@@ -2113,7 +2033,6 @@ steps:
     forge:
       action: open_pr
       draft: false
-      revise_labels: [contract/revised]
       requires: [title]
     outcomes:
       pass: contract
@@ -2166,7 +2085,6 @@ steps:
     forge:
       action: open_pr
       draft: false
-      revise_labels: [plan/revised]
       requires: [title]
     outcomes:
       pass: plan
@@ -2220,7 +2138,6 @@ steps:
     forge:
       action: open_pr
       draft: false
-      revise_labels: [ux/revised]
       requires: [title]
     outcomes:
       pass: ux

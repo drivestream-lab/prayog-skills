@@ -72,17 +72,6 @@
           ]
         },
         {
-          "name": "kind/spike",
-          "color": "BFD4F2",
-          "description": "kind spike",
-          "set_by": "triage-item",
-          "target": "item",
-          "profiles": [
-            "meta-pm",
-            "app"
-          ]
-        },
-        {
           "name": "kind/rollout",
           "color": "BFD4F2",
           "description": "kind rollout",
@@ -457,7 +446,6 @@
       ],
       "skills": [
         "triage-item",
-        "review-learnings",
         "correct-course"
       ]
     },
@@ -1071,7 +1059,6 @@
     "run-readiness": "judge",
     "resolve-decisions": "decide",
     "review-spec": "judge",
-    "review-learnings": "judge",
     "build-task": "code",
     "review-change": "review",
     "close-wave": "close",
@@ -1258,13 +1245,6 @@
         "contract-decisions"
       ]
     },
-    "review-learnings": {
-      "lane": "ops",
-      "outcomes": {
-        "pass": "stop",
-        "failed": "stop"
-      }
-    },
     "review-plan": {
       "lane": "plan",
       "outcomes": {
@@ -1370,7 +1350,7 @@
     "write-outline": {
       "lane": "pm",
       "outcomes": {
-        "pass": "outline",
+        "pass": "write-prd",
         "needs-input": "stop",
         "failed": "stop"
       },
@@ -1519,12 +1499,6 @@
       "lifecycle": "keep-on-integration",
       "drop-at": null
     },
-    "finding": {
-      "role": "meta",
-      "path": "docs/spike/{id}.md",
-      "lifecycle": "walk-time",
-      "drop-at": "closure"
-    },
     "spec-questions": {
       "role": "service",
       "path": "docs/spec/{id}/questions.md",
@@ -1569,12 +1543,6 @@
       "kinds": [
         "data-migration"
       ]
-    },
-    "learning-log": {
-      "role": "any",
-      "path": "docs/records/{id}/learnings.yaml",
-      "lifecycle": "walk-time",
-      "drop-at": "harvest"
     },
     "task-record": {
       "role": "service",
@@ -1890,17 +1858,6 @@
         "sync_board": "required"
       }
     },
-    "spike-record": {
-      "type": "gate",
-      "outcomes": {
-        "pass": "stop",
-        "skipped": "stop"
-      },
-      "decider": "intent-decider",
-      "merge": "none",
-      "blocking": false,
-      "skill": "open-pr"
-    },
     "harness": {
       "type": "gate",
       "outcomes": {
@@ -1912,7 +1869,6 @@
         "from": "work",
         "into": "integration"
       },
-      "blocking": true,
       "skill": "open-pr"
     },
     "rollout": {
@@ -1926,7 +1882,6 @@
         "from": "integration",
         "into": "release"
       },
-      "blocking": true,
       "skill": "open-pr"
     },
     "write-outline": {
@@ -1934,7 +1889,7 @@
       "lane": "pm",
       "profile": "meta-pm",
       "outcomes": {
-        "pass": "outline",
+        "pass": "write-prd",
         "needs-input": "stop",
         "failed": "stop"
       },
@@ -1946,17 +1901,6 @@
       "forge": {
         "commit_workspace": "required"
       }
-    },
-    "outline": {
-      "type": "gate",
-      "outcomes": {
-        "pass": "write-prd",
-        "skipped": "write-prd"
-      },
-      "decider": "intent-decider",
-      "merge": "none",
-      "blocking": false,
-      "skill": "open-pr"
     },
     "write-prd": {
       "type": "skill",
@@ -2133,9 +2077,6 @@
       },
       "forge": {
         "action": "open_pr",
-        "revise_labels": [
-          "prd/revised"
-        ],
         "requires": [
           "title"
         ]
@@ -2153,7 +2094,6 @@
         "from": "work",
         "into": "integration"
       },
-      "blocking": true,
       "skill": "open-pr",
       "validator": "gates.prd",
       "forge": {
@@ -2296,9 +2236,6 @@
       },
       "forge": {
         "action": "open_pr",
-        "revise_labels": [
-          "spec/revised"
-        ],
         "requires": [
           "title"
         ]
@@ -2316,7 +2253,6 @@
         "from": "work",
         "into": "integration"
       },
-      "blocking": true,
       "skill": "open-pr",
       "validator": "gates.spec",
       "forge": {
@@ -2407,7 +2343,6 @@
         "from": "task",
         "into": "feature"
       },
-      "blocking": true,
       "validator": "gates.task",
       "forge": {
         "sync_board": "required"
@@ -2483,9 +2418,6 @@
       },
       "forge": {
         "action": "open_pr",
-        "revise_labels": [
-          "wave/revised"
-        ],
         "requires": [
           "title",
           "head_ref",
@@ -2506,7 +2438,6 @@
         "from": "closeout",
         "into": "feature"
       },
-      "blocking": true,
       "skill": "open-pr",
       "validator": "gates.wave",
       "forge": {
@@ -2522,9 +2453,6 @@
       },
       "forge": {
         "action": "open_pr",
-        "revise_labels": [
-          "integrate/revised"
-        ],
         "requires": [
           "title",
           "head_ref",
@@ -2544,7 +2472,6 @@
         "from": "integrate",
         "into": "integration"
       },
-      "blocking": true,
       "skill": "open-pr",
       "validator": "gates.integrate",
       "forge": {
@@ -2562,7 +2489,6 @@
         "from": "integration",
         "into": "release"
       },
-      "blocking": true,
       "skill": "open-pr",
       "forge": {
         "sync_board": "required"
@@ -2579,23 +2505,10 @@
         "from": "closure",
         "into": "integration"
       },
-      "blocking": true,
       "skill": "open-pr",
       "validator": "gates.closure",
       "forge": {
         "sync_board": "required"
-      }
-    },
-    "review-learnings": {
-      "type": "skill",
-      "lane": "ops",
-      "profile": "app",
-      "outcomes": {
-        "pass": "stop",
-        "failed": "stop"
-      },
-      "forge": {
-        "commit_workspace": "optional"
       }
     },
     "stop": {
@@ -2714,9 +2627,6 @@
       },
       "forge": {
         "action": "open_pr",
-        "revise_labels": [
-          "solution/revised"
-        ],
         "requires": [
           "title"
         ]
@@ -2736,7 +2646,6 @@
         "into": "integration",
         "lane": "solution"
       },
-      "blocking": true,
       "skill": "open-pr",
       "validator": "gates.solution",
       "forge": {
@@ -2817,9 +2726,6 @@
       },
       "forge": {
         "action": "open_pr",
-        "revise_labels": [
-          "contract/revised"
-        ],
         "requires": [
           "title"
         ]
@@ -2838,7 +2744,6 @@
         "from": "contract_lane",
         "into": "integration"
       },
-      "blocking": true,
       "skill": "open-pr",
       "validator": "gates.contract",
       "forge": {
@@ -2920,9 +2825,6 @@
       },
       "forge": {
         "action": "open_pr",
-        "revise_labels": [
-          "plan/revised"
-        ],
         "requires": [
           "title"
         ]
@@ -2942,7 +2844,6 @@
         "into": "integration",
         "lane": "plan"
       },
-      "blocking": true,
       "skill": "open-pr",
       "validator": "gates.plan",
       "forge": {
@@ -2996,9 +2897,6 @@
       "status": "provisioned",
       "forge": {
         "action": "open_pr",
-        "revise_labels": [
-          "ux/revised"
-        ],
         "requires": [
           "title"
         ]
@@ -3018,7 +2916,6 @@
         "into": "integration",
         "lane": "ux"
       },
-      "blocking": true,
       "skill": "open-pr",
       "forge": {
         "sync_board": "required"
@@ -3026,23 +2923,9 @@
     }
   },
   "gates": {
-    "outline": {
-      "class": "intent",
-      "decider": "intent-decider",
-      "blocking": false,
-      "repo_role": "meta",
-      "merge": "none",
-      "signs": [
-        "outline"
-      ],
-      "profiles": [
-        "meta-pm"
-      ]
-    },
     "prd": {
       "class": "intent",
       "decider": "intent-decider",
-      "blocking": true,
       "repo_role": "meta",
       "merge": {
         "from": "work",
@@ -3062,7 +2945,6 @@
     "spec": {
       "class": "design",
       "decider": "design-decider",
-      "blocking": true,
       "repo_role": "service",
       "merge": {
         "from": "work",
@@ -3086,7 +2968,6 @@
       "class": "verification",
       "decider": "none",
       "level_from": "task_gates",
-      "blocking": true,
       "repo_role": "service",
       "merge": {
         "from": "task",
@@ -3105,7 +2986,6 @@
       "class": "verification",
       "decider": "design-decider",
       "optional_by": "wave_signoff",
-      "blocking": true,
       "repo_role": "service",
       "merge": {
         "from": "closeout",
@@ -3124,7 +3004,6 @@
       "class": "verification",
       "decider": "release-decider",
       "decider_from": "kind_flows.integrate_decider",
-      "blocking": true,
       "repo_role": "service",
       "merge": {
         "from": "integrate",
@@ -3153,7 +3032,6 @@
     "release": {
       "class": "verification",
       "decider": "release-decider",
-      "blocking": true,
       "repo_role": "any",
       "merge": {
         "from": "integration",
@@ -3169,7 +3047,6 @@
     "rollout": {
       "class": "verification",
       "decider": "release-decider",
-      "blocking": true,
       "repo_role": "service",
       "merge": {
         "from": "integration",
@@ -3185,7 +3062,6 @@
     "closure": {
       "class": "housekeeping",
       "decider": "housekeeping-decider",
-      "blocking": true,
       "repo_role": "any",
       "merge": {
         "from": "closure",
@@ -3201,7 +3077,6 @@
     "harness": {
       "class": "housekeeping",
       "decider": "housekeeping-decider",
-      "blocking": true,
       "repo_role": "any",
       "merge": {
         "from": "work",
@@ -3211,19 +3086,6 @@
       "profiles": [
         "meta-pm",
         "app"
-      ]
-    },
-    "spike-record": {
-      "class": "intent",
-      "decider": "intent-decider",
-      "blocking": false,
-      "repo_role": "meta",
-      "merge": "none",
-      "signs": [
-        "finding"
-      ],
-      "profiles": [
-        "meta-pm"
       ]
     },
     "solution": {
@@ -3339,10 +3201,6 @@
       "flow": "feature",
       "integrate_decider": "release-decider",
       "done_at": "integrate"
-    },
-    "spike": {
-      "flow": "none",
-      "done_at": "spike-record"
     },
     "rollout": {
       "flow": "none",
@@ -3553,16 +3411,6 @@
       "applies-to",
       "kind"
     ],
-    "learning": [
-      "id",
-      "source-event",
-      "artifact",
-      "skill",
-      "skill-version",
-      "category",
-      "evidence",
-      "human-artifact"
-    ],
     "stop": [
       "item",
       "step",
@@ -3586,8 +3434,7 @@
       "wave",
       "reqs",
       "tasks",
-      "risks",
-      "learnings"
+      "risks"
     ]
   },
   "skill_roles": {
@@ -3954,10 +3801,6 @@
     "ux": {
       "node": "ux",
       "outcome": "pass"
-    },
-    "harvest": {
-      "node": "review-learnings",
-      "outcome": "pass"
     }
   },
   "repo_roles": [
@@ -4046,8 +3889,7 @@
       "folders": [
         "docs/outline",
         "docs/prd",
-        "docs/readiness",
-        "docs/spike"
+        "docs/readiness"
       ],
       "files": []
     },
@@ -4132,7 +3974,6 @@
     "bug",
     "incident-fix",
     "chore",
-    "spike",
     "rollout",
     "data-migration",
     "deprecation"
@@ -4149,11 +3990,6 @@
         "block": "step",
         "skill": "write-outline",
         "role": "product-manager",
-        "next": "outline"
-      },
-      {
-        "block": "gate",
-        "id": "outline",
         "next": "write-prd@candidate-1"
       },
       {
@@ -4723,24 +4559,6 @@
         "block": "stop",
         "id": "stop",
         "reason": "harness-complete"
-      }
-    ],
-    "spike": [
-      {
-        "block": "review",
-        "skill": "triage-item",
-        "role": "product-manager",
-        "next": "spike-record"
-      },
-      {
-        "block": "gate",
-        "id": "spike-record",
-        "next": "stop"
-      },
-      {
-        "block": "stop",
-        "id": "stop",
-        "reason": "spike-complete"
       }
     ],
     "incident-fix": [

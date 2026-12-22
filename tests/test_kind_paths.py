@@ -44,7 +44,7 @@ def chore_closeout() -> str:
                     "coded": {"actor": "dev-c", "actor-type": "human"},
                     "reviewed": {"actor": "rev-d", "actor-type": "human"},
                     "verified": {"actor": "qa-b", "actor-type": "human"}}],
-         "risks": ["none: documentation only"], "learnings": [],
+         "risks": ["none: documentation only"],
          "handoff": {"stage": "close-wave", "outcome": "pass",
                      "forge": {"title": f"chore: {CHR} W1", "body-from": f"docs/spec/{CHR}/closeout/W1.md",
                                "head_ref": f"chore/{CHR}-W1", "base_ref": f"feature/{CHR}",

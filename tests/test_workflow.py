@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -28,7 +29,6 @@ V3_SKILLS = {
     "build-task",
     "review-change",
     "close-wave",
-    "review-learnings",
     # rc.9 lanes; ux's skills are provisioned (declared, shipped in rc.11)
     "map-impact",
     "write-solution",
@@ -94,7 +94,6 @@ class V3WorkflowContractTest(unittest.TestCase):
         self.assertEqual(
             gates,
             {
-                "outline",
                 "prd",
                 "spec",
                 "task",
@@ -102,7 +101,6 @@ class V3WorkflowContractTest(unittest.TestCase):
                 "integrate",
                 "release",
                 "closure",
-                "spike-record",
                 "rollout",
                 "harness",
                 "solution",
@@ -116,6 +114,35 @@ class V3WorkflowContractTest(unittest.TestCase):
             with self.subTest(stage=stage):
                 self.assertIn("decider", self.contract["gates"][stage])
                 self.assertEqual(set(nodes[stage]) - {"type", "outcomes", "forge"}, set())
+
+    def test_a_spike_is_an_unknown_kind(self) -> None:
+        """The spike kind, its finding paper and its spike-record gate are gone: an item stamped spike is
+        refused as an unknown kind."""
+        import sys
+        sys.path.insert(0, str(ROOT))
+        from prayog import manifest as pm
+        self.assertNotIn("spike", self.contract["kinds"])
+        self.assertNotIn("spike", self.contract["kind_flows"])
+        self.assertNotIn("finding", self.contract["artifacts"])
+        self.assertNotIn("spike-record", self.contract["gates"])
+        with tempfile.TemporaryDirectory() as d:
+            prd = Path(d) / "docs" / "prd" / "SPK-TST-001.md"
+            prd.parent.mkdir(parents=True)
+            prd.write_text("---\nkind: spike\n---\n# SPK-TST-001\n", encoding="utf-8")
+            kind, refuse = pm.resolve_kind(Path(d), "SPK-TST-001", None)
+            self.assertIsNone(kind)
+            self.assertTrue(any("unknown-kind" in r for r in refuse), refuse)
+            kind, refuse = pm.resolve_kind(Path(d), "SPK-TST-001", "spike")
+            self.assertTrue(any("unknown-kind" in r for r in refuse), refuse)
+
+    def test_the_outline_has_no_gate_of_its_own(self) -> None:
+        """The outline is checked at its step, then dropped and signed with the PRD's pull request."""
+        self.assertNotIn("outline", self.contract["gates"])
+        self.assertNotIn("outline", self.workflow["nodes"])
+        self.assertEqual(self.workflow["nodes"]["write-outline"]["outcomes"]["pass"], "write-prd")
+        self.assertEqual(self.contract["artifacts"]["outline"]["drop-at"], "prd")
+        graph = self.workflow["kinds"]["initiative"]["graph"]
+        self.assertFalse([b for b in graph if b.get("block") == "gate" and b.get("id") == "outline"])
 
     def test_pr_action_opens_ready_onto_gate(self) -> None:
         nodes = self.workflow["nodes"]

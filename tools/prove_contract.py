@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,19}$")
 # every gate the workflow names
 EXPECTED_GATES = ("prd", "spec", "wave", "integrate", "release", "rollout", "closure", "solution", "contract", "plan",
-                  "ux", "outline", "task", "spike-record")
+                  "ux", "task")
 BRANCH_KINDS = {"work", "feature", "task", "closeout", "integrate", "integration", "lane", "contract_lane", "closure"}
 FLOWS = {"feature", "none"}
 EXPECTED_KINDS = (
@@ -28,7 +28,6 @@ EXPECTED_KINDS = (
     "bug",
     "incident-fix",
     "chore",
-    "spike",
     "rollout",
     "data-migration",
     "deprecation",
@@ -85,7 +84,6 @@ EXPECTED_ARTIFACTS = {
         "walk-time",
         "spec",
     ),
-    "finding": ("meta", "docs/spike/{id}.md", "walk-time", "closure"),
     "intake-local": ("any", "docs/intake/{id}.md", "keep-on-integration", None),
     "grounding-prd": ("service", "docs/grounding/{id}/prd.md", "walk-time", "spec"),
     "grounding-intake": ("service", "docs/grounding/{id}/intake.md", "walk-time", "spec"),
@@ -106,12 +104,6 @@ EXPECTED_ARTIFACTS = {
         "walk-time",
         "integrate",
     ),
-    "learning-log": (
-        "any",
-        "docs/records/{id}/learnings.yaml",
-        "walk-time",
-        "harvest",
-    ),
     "task-record": ("service", "docs/spec/{id}/tasks/{task}.md", "walk-time", "integrate"),
     "closeout": ("service", "docs/spec/{id}/closeout/W{wave}.md", "walk-time", "integrate"),
     "intake": ("any", "github-issue", "evidence-off-tree", None),
@@ -128,7 +120,6 @@ WALK_TIME_ON_DEVELOP_FORBIDDEN = (
     "spec",
     "work-manifest",
     "tests",
-    "learning-log",
 )
 EXPECTED_RECORD_FIELDS = {
     "brief": ("question", "options", "recommendation", "evidence", "untrusted-marked"),
@@ -149,17 +140,7 @@ EXPECTED_RECORD_FIELDS = {
     ),
     "stop": ("item", "step", "finding", "next", "mention", "actor", "actor-type", "at", "status"),
     "task-record": ("task", "cases", "files", "commits", "deviations"),
-    "closeout": ("repo", "wave", "reqs", "tasks", "risks", "learnings"),
-    "learning": (
-        "id",
-        "source-event",
-        "artifact",
-        "skill",
-        "skill-version",
-        "category",
-        "evidence",
-        "human-artifact",
-    ),
+    "closeout": ("repo", "wave", "reqs", "tasks", "risks"),
 }
 EXPECTED_SKILLS = {
     "write-outline",
@@ -203,7 +184,6 @@ KIND_REQUIRED_SKILLS = {
     ),
     "bug": ("write-tests", "build-task", "close-wave"),
     "chore": ("build-task", "close-wave"),
-    "spike": ("triage-item",),
 }
 # every kind that builds code walks build-task → task PR → close-wave → integrate
 
@@ -316,9 +296,8 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
              errors)
     if "drop" in close or "drop_points" in close:
         fail("close carries no drop list: a gate drops every artifact whose drop-at is its id", errors)
-    if set(close.get("step_drops") or {}) != {"harvest"}:
-        fail("close.step_drops names the one non-gate drop point, harvest (the PM lane's papers drop at the prd "
-             "gate)", errors)
+    if "step_drops" in close:
+        fail("close carries no step drop points: every drop-at is a gate id", errors)
 
 
     spec_path = (artifacts.get("spec") or {}).get("path", "")
@@ -504,21 +483,6 @@ def prove_workflow(workflow: dict, errors: list[str]) -> None:
                 "build-task" in found_skills and "close-wave" not in found_skills:
             fail(f"kinds.{kind} walks build-task → task → close-wave → wave → integrate", errors)
 
-        if kind == "spike":
-            def walk_merge(items: object) -> None:
-                if isinstance(items, dict):
-                    if items.get("merge"):
-                        fail("kinds.spike must not merge", errors)
-                    walk_merge(items.get("body"))
-                    walk_merge(items.get("graph"))
-                elif isinstance(items, list):
-                    for item in items:
-                        walk_merge(item)
-
-            walk_merge(kind_graph)
-            spike_gate = nodes.get("spike-record") or {}
-            if spike_gate.get("merge"):
-                fail("nodes.spike-record must not merge", errors)
 
 
 def prove_guide(errors: list[str]) -> None:
@@ -539,8 +503,6 @@ def prove_guide(errors: list[str]) -> None:
     ):
         if needle not in text:
             fail(f"guide.md missing {needle}", errors)
-    if "/review-learnings" not in text:
-        fail("guide.md missing /review-learnings", errors)
 
 
 def prove_front_doors(errors: list[str]) -> None:
@@ -643,15 +605,13 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             continue
         if node.get("lane") != lane_of.get(name):
             fail(f"workflow node {name} lane {node.get('lane')!r} != contract lane {lane_of.get(name)!r}", errors)
-    close = contract.get("close") or {}
     gates = contract.get("gates") or {}
-    steps = close.get("step_drops") or {}
     for name, a in (contract.get("artifacts") or {}).items():
         for key in (a.get("drop-at"), a.get("superseded-drop-at")):
             if key == "own-gate" and "{gate}" in str(a.get("path")):
                 continue  # dropped by the gate its path names (the send-back record)
-            if key and key not in gates and key not in steps:
-                fail(f"artifact {name}: drop-at {key!r} is neither a gate id nor a close.step_drops point", errors)
+            if key and key not in gates:
+                fail(f"artifact {name}: drop-at {key!r} is not a gate id", errors)
     # #248: a signed PRD is never revised in place — no node outside the pm lane routes into it (a later lane
     # that finds the PRD wrong stops; the PM re-triages the item as the next revision of its id)
     for name, node in (contract.get("steps") or {}).items():
@@ -673,7 +633,7 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         outs = node.get("outcomes") or {}
         pr = (node.get("forge") or {}).get("action") == "open_pr"
         g = gates.get(name) or {}
-        signs = node.get("type") == "gate" and g.get("signs") and g.get("blocking")  # a blocking gate signing papers
+        signs = node.get("type") == "gate" and g.get("signs")  # a gate signing papers
         back = outs.get("revise") or outs.get("findings")  # the build lane's gates send back as findings
         if (pr or signs) and back not in nodes:
             fail(f"{name}: outcome revise must name the step that produces its papers", errors)
@@ -681,9 +641,6 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             k = g.get("escalation")
             if not (kinds.get(k) or {}).get("escalation"):
                 fail(f"gate {name}: escalation must name an escalation decision kind (gate_rounds)", errors)
-    for key, dp in steps.items():
-        if dp.get("outcome") not in ((nodes.get(dp.get("node")) or {}).get("outcomes") or {}):
-            fail(f"step drop {key!r} → {dp.get('node')}/{dp.get('outcome')} is not a workflow outcome", errors)
     # programme structure: branches, repo layout, reviewers, rulesets
     br = contract.get("branches") or {}
     roles_ = set(br.get("roles") or {})
@@ -935,8 +892,8 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
         if g.get("repo_role") not in repo_roles | {"any"}:
             fail(f"gates.{gid}: repo_role {g.get('repo_role')!r}", errors)
         m = g.get("merge")
-        if m != "none" and (not isinstance(m, dict) or m.get("into") not in roles_ or m.get("from") not in BRANCH_KINDS):
-            fail(f"gates.{gid}.merge is none or {{from: a branch kind, into: a branch role}}", errors)
+        if not isinstance(m, dict) or m.get("into") not in roles_ or m.get("from") not in BRANCH_KINDS:
+            fail(f"gates.{gid}.merge is {{from: a branch kind, into: a branch role}}", errors)
         if isinstance(m, dict) and m.get("from") not in (((contract.get("branches") or {}).get("roles") or {})
                                                          .get(m.get("into")) or {}).get("accepts", []):
             fail(f"gates.{gid}: {m.get('into')} does not accept {m.get('from')} branches", errors)
