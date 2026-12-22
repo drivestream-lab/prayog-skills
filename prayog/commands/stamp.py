@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """The identity part of a stamp, from the session: never typed by hand.
 
-Usage: prayog stamp [--repo DIR] [--model ID] [--json]
+Usage: prayog stamp [--repo DIR] [--model ID] [--intake FILE --kind KIND] [--json]
 
 Prints the stamp lines `actor`, `actor-type`, `on-behalf-of` and `model` to paste
-into the artifact's frontmatter.
+into the artifact's frontmatter. With --intake (the stored intake: the file, or the
+triage comment's text saved to a file) and its --kind, also `intake-digest` (the
+sha256 of its stored text) and `context-check` (the context parts it is missing),
+computed, never typed (contract artifact intake).
 
 - Governed (PRAYOG_GOVERNOR set, docs/governor.md): the actor is the agent, it works
   `on-behalf-of` PRAYOG_ON_BEHALF_OF (the person accountable for the run), and its
@@ -57,5 +60,11 @@ def main(argv: list[str]) -> int:
     if problem:
         print(f"REFUSED  {problem}")
         return 1
+    if "--intake" in argv:
+        from prayog.rules.papers import intake
+        text = Path(argv[argv.index("--intake") + 1]).read_text(encoding="utf-8")
+        kind = argv[argv.index("--kind") + 1] if "--kind" in argv else ""
+        stamp |= {"intake-digest": intake.digest(text),
+                  "context-check": intake.check_line(intake.context_check(text, kind))}
     print(json.dumps(stamp) if "--json" in argv else "\n".join(f"{k}: {v}" for k, v in stamp.items()))
     return 0

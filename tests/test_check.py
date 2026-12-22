@@ -100,8 +100,11 @@ class CheckTest(unittest.TestCase):
             self.assertIn("unknown-kind: INIT-FX-030 has no kind stamp; pass --kind <one of: initiative", text.stdout)
             self.assertIn("Next: prayog check prd INIT-FX-030 --kind <kind>", text.stdout)
             self.assertEqual(json.loads(run("prd", "INIT-FX-030", "--repo", str(repo), "--json").stdout)["drop"], [])
-            self.assertEqual(json.loads(run("prd", "INIT-FX-030", "--repo", str(repo), "--kind", "initiative",
-                                            "--json").stdout)["verdict"], "PASS")
+            # every paper but the intake passes with the kind given; the intake is the triage record, and a record
+            # with no kind is refused (P1: the intake is stamped with the kind, so it names it for every later step)
+            given = json.loads(run("prd", "INIT-FX-030", "--repo", str(repo), "--kind", "initiative", "--json").stdout)
+            self.assertEqual({f["message"].split(":")[0] for f in given["findings"]},
+                             {"unknown-kind", "bad-context-check"}, given["findings"])
 
 
 if __name__ == "__main__":

@@ -78,7 +78,7 @@ ALIASES = {"job": "problem", "actors": "users", "non-goals": "out-of-scope"}
 CHECKS = pm.check_rows("C")
 THRESHOLD_CHECK = {"success": "C7", "kill": "C6", "guardrail": "C7"}
 BRIEF = "brief"  # settled_by: the brief says it (quoted in the prose), so nobody had to be asked
-READ_SCOPE = ["brief", "brief:*", "docs/prd/*.md", "docs/prd/*/*.md",
+READ_SCOPE = ["brief", "docs/prd/*.md", "docs/prd/*/*.md",
               ".prayog/service-catalog*.yaml", ".prayog/programme.json",
               "docs/readiness/{own}/questions.md"]   # a reshape carries this item's readiness answers
 EMPTY = {"", "-", "—", "tbd", "pending", "none", "n/a"}

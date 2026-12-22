@@ -5,7 +5,7 @@ Read-only operations skills perform on the forge. Skills name the
 hardcodes one. In a **governed session without a forge** (`prayog session`
 says `forge: none`) none of these runs: each read is reported as `NOT CHECKED
 HERE <what>` for the governor, and the commands below do the same. A **local programme** (no forge remote) has no issues, pull requests or board: the intake is
-the file `docs/intake/{id}.md` (contract `intake-local`), branches are local (`git branch`), and an operation
+the file `docs/intake/{id}.md` (contract `intake`), branches are local (`git branch`), and an operation
 with no local counterpart is a justified no-op.
 
 | Operation | GitHub (`gh`) |

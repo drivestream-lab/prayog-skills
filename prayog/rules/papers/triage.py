@@ -4,12 +4,14 @@
 Usage: prayog check triage-item <id>   (or prayog lint triage <id> [--repo DIR])
 
 The record is the intake issue on the forge — the issue whose body carries the item's board marker, its labels
-and the triage stamp comment — or, in a programme with no forge remote, the local intake (contract
-intake-local, `prayog lint intake`). There is no handoff file: the check reads the record where it lives.
+and the triage stamp comment with the stored intake — or, in a programme with no forge remote, the intake file
+(contract intake, `prayog lint intake`). There is no handoff file: the check reads the record where it lives.
 
 Findings:
-  missing-triage     no intake issue carries the item's board marker (nor a local intake, with no remote)
+  missing-triage     no intake issue carries the item's board marker (nor an intake file, with no remote)
   missing-stamp      the intake issue has no triage stamp comment (a `| Field | Value |` table, skill triage-item)
+  missing-section / unmarked-intake / intake-changed / bad-context-check
+                     the stored intake in the stamp comment (prayog lint intake's rules on the same text)
   bad-stamp(-lane)   the stamp's fields (prayog check's stamp rules: skill, lane, act, identity)
   unknown-kind       the stamp's kind is not a contract kind
   bad-id             the item id is outside its kind's id format
@@ -61,7 +63,7 @@ def check_record(rec: dict, iid: str, repo: Path) -> list[str]:
     allowed = attributes()
     errs += [f"bad-label: {where} carries {lb}, which is not a contract attribute ({', '.join(sorted(allowed))})"
              for lb in rec["labels"] if lb.startswith("attr/") and lb not in allowed]
-    return errs
+    return errs + intake.record_problems(rec.get("comment") or "", st, iid, f"{where}'s triage comment")
 
 
 def check_log(repo: Path, iid: str) -> list[str]:
@@ -79,10 +81,10 @@ def check_log(repo: Path, iid: str) -> list[str]:
 
 
 def check_item(repo: Path, iid: str) -> tuple[list[str], str]:
-    """(findings, why the record could not be read or ''): the forge record, else the local intake; and the
+    """(findings, why the record could not be read or ''): the forge record, else the intake file; and the
     question log either way."""
     if not intake.has_remote(repo):
-        local = repo / str(pm.contract()["artifacts"]["intake-local"]["path"]).replace("{id}", iid)
+        local = repo / str(pm.contract()["artifacts"]["intake"]["path"]).replace("{id}", iid)
         if not local.is_file():
             return [f"missing-triage: no {local.relative_to(repo).as_posix()} for {iid} (this repo has no forge "
                     f"remote: the intake is the local file)"], ""

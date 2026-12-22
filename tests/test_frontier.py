@@ -44,6 +44,11 @@ def repo(root: Path, name: str, files: dict[str, str]) -> Path:
 PRD = f"---\nkind: initiative\n---\n# {ID}\n"
 
 
+
+def pm_doc(rel: str) -> str:
+    """A tests/fixtures/outline path as it lives in a meta repo: the outline and the intake under docs/."""
+    return "docs/" + rel if rel.startswith(("outline/", "intake/")) else rel
+
 class Programme(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -111,8 +116,7 @@ class OutlineStep(unittest.TestCase):
     def test_write_prd_runs_once_the_outline_passes(self):
         fx = Path(__file__).resolve().parent / "fixtures" / "outline"
         with tempfile.TemporaryDirectory() as d:
-            files = {str(p.relative_to(fx)).replace("outline/", "docs/outline/", 1): p.read_text()
-                     for p in fx.rglob("INIT-FX-010*") if p.is_file()}
+            files = {pm_doc(str(p.relative_to(fx))): p.read_text() for p in fx.rglob("INIT-FX-010*") if p.is_file()}
             meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})
             git(meta, "switch", "-q", "-c", "initiative/INIT-FX-010")  # the outline is on its work branch, unsigned
             for rel, text in files.items():
@@ -131,8 +135,7 @@ class OutlineStep(unittest.TestCase):
         first, then the step after it — never the finished step again."""
         fx = Path(__file__).resolve().parent / "fixtures" / "outline"
         with tempfile.TemporaryDirectory() as d:
-            files = {str(p.relative_to(fx)).replace("outline/", "docs/outline/", 1): p.read_text()
-                     for p in fx.rglob("INIT-FX-010*") if p.is_file()}
+            files = {pm_doc(str(p.relative_to(fx))): p.read_text() for p in fx.rglob("INIT-FX-010*") if p.is_file()}
             meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})
             git(meta, "switch", "-q", "-c", "initiative/INIT-FX-010")
             for rel, text in files.items():  # written, not committed
@@ -155,8 +158,7 @@ class OutlineStep(unittest.TestCase):
         from prayog.commands import check
         fx = Path(__file__).resolve().parent / "fixtures" / "outline"
         with tempfile.TemporaryDirectory() as d:
-            files = {str(p.relative_to(fx)).replace("outline/", "docs/outline/", 1): p.read_text()
-                     for p in fx.rglob("INIT-FX-010*") if p.is_file()}
+            files = {pm_doc(str(p.relative_to(fx))): p.read_text() for p in fx.rglob("INIT-FX-010*") if p.is_file()}
             meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})  # on develop
             for rel, text in files.items():
                 (meta / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -723,7 +725,8 @@ class PacketAfterPromote(unittest.TestCase):
         fx = Path(__file__).resolve().parent
         extra = {"docs/readiness/INIT-FX-030/decisions.md":
                  fx / "fixtures/readiness/good-owner-packet/docs/readiness/INIT-FX-030/decisions.md",
-                 "docs/outline/INIT-FX-030.md": fx / "fixtures/walk/post-promote/docs/outline/INIT-FX-030.md"}
+                 "docs/outline/INIT-FX-030.md": fx / "fixtures/walk/post-promote/docs/outline/INIT-FX-030.md",
+                 "docs/intake/INIT-FX-030.md": fx / "fixtures/walk/post-promote/docs/intake/INIT-FX-030.md"}
         meta = repo(d, "fx-meta", {".prayog/programme.json": "{}\n"})
         git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
         for f in (fx.parent / fixture).rglob("*.md"):

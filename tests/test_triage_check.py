@@ -14,24 +14,30 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from prayog import manifest as pm  # noqa: E402
-from prayog.rules.papers import triage  # noqa: E402
+from prayog.rules.papers import intake, triage  # noqa: E402
 from support import codes, fake_gh, git  # noqa: E402
 
 ID = "INIT-XXX-001"
 MARKER = f"<!-- prayog-board: {ID} -->"
+# the stored intake the triage comment carries below its stamp (contract intake): an initiative with one context part
+STORED = (f"## intake\n\n**Title:** Fair fares\n**Labels:** `kind/initiative`\n\nthe ask\n\n{MARKER}\n\n"
+          "## context\n\n### objective\nFares riders call fair (programme goal).\n\n## context-check\n\n"
+          "| part | status |\n|---|---|\n| objective | given |\n| actors | missing |\n| facts | missing |\n"
+          "| policies | missing |\n| glossary | missing |\n")
 STAMP = {"contract-version": "3", "skill": "triage-item", "skill-version": "3.0.0-rc.9.2", "kind": "initiative",
          "repo": "acme/acme-meta", "role": "product-manager", "lane": "ops", "act": "triage", "actor": "pm-a",
-         "actor-type": "human", "contributors": "none", "model": "n/a"}
+         "actor-type": "human", "contributors": "none", "model": "n/a", "intake-digest": intake.digest(STORED),
+         "context-check": "missing: actors, facts, policies, glossary"}
+
+
+def comment(stamp: dict, stored: str = STORED) -> str:
+    return "**Triage:** initiative.\n\n| Field | Value |\n|---|---|\n" + "".join(
+        f"| {k} | {v} |\n" for k, v in stamp.items()) + "\n" + stored
 
 
 def record(**over) -> dict:
     return {"repo": "acme/acme-meta", "number": 11, "body": f"the ask\n\n{MARKER}\n",
-            "labels": ["kind/initiative"], "stamp": dict(STAMP), "stamps": 1} | over
-
-
-def comment(stamp: dict) -> str:
-    return "**Triage:** initiative.\n\n| Field | Value |\n|---|---|\n" + "".join(f"| {k} | {v} |\n"
-                                                                            for k, v in stamp.items())
+            "labels": ["kind/initiative"], "stamp": dict(STAMP), "comment": comment(STAMP), "stamps": 1} | over
 
 
 class TriageRecord(unittest.TestCase):
@@ -62,7 +68,15 @@ class TriageRecord(unittest.TestCase):
         self.assertTrue(any(e.startswith("bad-stamp-lane") for e in errs), errs)
 
     def test_the_table_parser_reads_a_stamp_comment(self) -> None:
-        self.assertEqual(pm.stamp_table(comment(STAMP)), STAMP)
+        self.assertEqual(pm.stamp_table(comment(STAMP)), STAMP)   # the context-check table below is not the stamp
+
+    def test_the_stored_intake_in_the_comment_is_checked(self) -> None:
+        """P1: the triage comment carries the stored intake; its digest and context check are the stamp's."""
+        edited = comment(STAMP, STORED.replace("the ask", "another ask"))
+        self.assertIn("intake-changed", codes(triage.check_record(record(comment=edited), ID, ROOT)))
+        wrong = STAMP | {"context-check": "complete"}
+        self.assertIn("bad-context-check", codes(triage.check_record(record(stamp=wrong), ID, ROOT)))
+        self.assertIn("missing-section", codes(triage.check_record(record(comment=comment(STAMP, "")), ID, ROOT)))
 
 
 class SameIntakeTest(unittest.TestCase):
@@ -71,13 +85,16 @@ class SameIntakeTest(unittest.TestCase):
 
     def records(self, iid: str) -> dict[str, dict]:
         marker = pm.contract()["board"]["marker"].format(key=iid)
-        stamp = STAMP | {"kind": "bug", "repo": "acme/shop-api", "role": "product-manager"}
+        stored = f"## intake\n\n**Title:** Coupon dropped\n**Labels:** `kind/bug`\n\nCheckout drops the coupon.\n\n{marker}\n"
+        stamp = STAMP | {"kind": "bug", "repo": "acme/shop-api", "role": "product-manager",
+                         "intake-digest": intake.digest(stored), "context-check": "n/a"}
         return {
             # an issue link: the reporter's issue, the marker appended to its body as written
             "link": {"repo": "acme/shop-api", "number": 31, "labels": ["kind/bug"], "stamp": dict(stamp), "stamps": 1,
-                     "body": f"Checkout drops the coupon on retry.\n\n{marker}\n"},
+                     "comment": comment(stamp, stored), "body": f"Checkout drops the coupon on retry.\n\n{marker}\n"},
             # intake text: triage filed the issue from the person's text on the repo the triage question named
             "text": {"repo": "acme/shop-api", "number": 32, "labels": ["kind/bug"], "stamp": dict(stamp), "stamps": 1,
+                     "comment": comment(stamp, stored),
                      "body": f"### What happened\nCheckout drops the coupon on retry.\n\n{marker}\n"},
         }
 

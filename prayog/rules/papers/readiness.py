@@ -157,7 +157,7 @@ LINT_ROW = {                                     # prd_lint finding → the row 
 # an id cited that does not exist, carried words that drifted — a round failing only these is not spent
 CONSISTENCY = ("manifest-drift", "dangling-id", "unqualified-external-id", "carried-words-changed")
 NOT_A_ROUND_QUESTION = ("promote",)  # /evaluate-prd's; and every escalation kind: the way out, not the work
-READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/{own}/*.md", "docs/prd/*.md", "docs/prd/*/*.md",
+READ_SCOPE = ["brief", "docs/outline/{own}.md", "docs/prd/{own}/*.md", "docs/prd/*.md", "docs/prd/*/*.md",
               "docs/readiness/{own}/*", ".prayog/service-catalog*.yaml",
               ".prayog/programme.json",
               "prayog-skills/skills/write-prd/references/prd-schema.md"]   # the schema checks.md scores against

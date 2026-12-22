@@ -32,7 +32,12 @@ Follow `prayog-skills/references/next-step.md` § Start.
    its URL), or **intake text** (notes, a pasted brief) with no issue yet —
    § An ask given as text. Both converge on the same intake: one issue with
    the labels, the board marker and the stamp.
-2. Work item id (`{id}`), minted from the kind's **id format** (§ Item id)
+2. For an **initiative**, the **context** as text (§ The intake): the
+   programme objective, the actors, business facts with their sources,
+   policies and a glossary. The person (or an agent acting for them) gives it
+   as text, never as a file to read; an agent passes only text a person gave
+   it, never its own.
+3. Work item id (`{id}`), minted from the kind's **id format** (§ Item id)
    once the kind is chosen. An id already on the intake issue (its
    `prayog-board:` marker) is kept; check it against the format.
 
@@ -97,8 +102,8 @@ becomes the intake — never triage an ask that lives only in chat:
   recommended id names it so: "the number of the issue this run files");
   propose and check the id against that number. Then go on as for any intake
   issue.
-- **No forge remote:** the local intake (§ Local programme), with the text as
-  its body.
+- **No forge remote:** the intake file (§ Local programme), the text stored
+  as § The intake defines.
 
 ### Re-triage: a rejected PRD
 
@@ -113,6 +118,30 @@ PRD supersedes the old one (`supersedes: {old id}`). The downstream findings
 reach it through the person: they bring them into the intake as their own
 input, naming the role that raised them (`question-message.md` § Who
 answers) — this skill reads no other lane's papers.
+
+## The intake
+
+The intake is the person's text as this skill stores it (contract `intake`;
+what it is to every later step: `prayog-skills/references/sources.md` § The
+brief), in one format:
+
+- `## intake` — `**Title:**`, `**Labels:**` (`kind/{kind}`, `attr/{attr}`),
+  the ask as given, and the board marker.
+- For a kind the contract lists in `artifacts.intake.context_kinds`:
+  `## context`, one `### <part>` per part the person gave (the contract's
+  `context_parts`: objective, actors, facts, policies, glossary), each in
+  their words — a fact with its source; and `## context-check`, a
+  `| part | status |` table, each part `given` or `missing`.
+
+**Check the context.** Name each missing part to the person before you store
+it: they may add it now. A part still missing is stored as `missing` and
+warned (`context-missing`), never refused; the item goes on without it.
+
+The stamp records `intake-digest` (the sha256 of the stored text from
+`## intake` on) and `context-check` (`complete`, `missing: <parts>`, or
+`n/a`), both computed by `python3 prayog-skills/bin/prayog stamp --intake
+<file> --kind {kind}`, never typed. Once stored the intake never changes:
+a new fact arrives as an answer to a question; a re-triage is a new revision.
 
 ## Kinds and attributes
 
@@ -139,7 +168,8 @@ there as the item ticket):
    issue by this marker as the item ticket; without it the board sync stops
    `no-intake`.
 3. The stamp (§ Stamp) as a comment on the issue: one line naming the kind,
-   attributes and why, then the stamp as a `| Field | Value |` table.
+   attributes and why, the stamp as a `| Field | Value |` table, then the
+   stored intake (§ The intake) — the text later steps copy verbatim.
 4. The triage question log, `docs/intake/{id}/questions.md` (§ Item id).
 
 The item ticket shows `planned` from triage on.
@@ -147,19 +177,18 @@ The item ticket shows `planned` from triage on.
 ## Check
 
 `python3 prayog-skills/bin/prayog check triage-item {id}` reads the record where it lives — the intake
-issue's labels, marker and stamp comment (or the local intake), and the question log — and fixes
-nothing: fix every finding it names and run it again.
+issue's labels, marker and stamp comment with the stored intake (or the intake file), and the question
+log — and fixes nothing: fix every finding it names and run it again.
 
 ## Local programme (the repo has no forge remote)
 
 When `git remote` in the repo that holds the item is empty, there is no intake issue to label or comment on —
-never advise provisioning one. Write the **local intake** instead (contract `intake-local`,
-`docs/intake/{id}.md` in that repo): the stamp (§ Stamp) as its frontmatter; `## issue` with `**Title:**`,
-`**Labels:**` (`kind/{kind}`, `attr/{attr}`), the ask as the body, and the board marker; `## triage` with the
-kind, attributes and id and why. Validate it with `python3 prayog-skills/bin/prayog lint intake
+never advise provisioning one. Write the **intake file** instead (contract `intake`, `docs/intake/{id}.md`
+in that repo): the stamp (§ Stamp) as its frontmatter, a `# {id}` title line with the kind, attributes and
+why, then the stored intake (§ The intake). Validate it with `python3 prayog-skills/bin/prayog lint intake
 docs/intake/{id}.md` and fix every finding. The ids in use (`{nnn}`) are read from every programme repo's
 `docs/intake/*.md` markers and local branch names; an `{issue}` in the id format is the next free number among that
-repo's local intakes. Report "recorded locally"; a local programme has no board.
+repo's intake files. Report "recorded locally"; a local programme has no board.
 
 ## End of run
 
@@ -178,6 +207,8 @@ issue).
 | skill-version | 3.0.0-rc.9.2 |
 | kind | the recorded kind |
 | repo | the repo that holds the intake issue, as owner/name (`wrong-repo`) |
+| intake-digest | from `prayog stamp --intake`: the sha256 of the stored intake (`intake-changed`) |
+| context-check | from `prayog stamp --intake`: `complete`, `missing: <parts>`, or `n/a` for a kind that brings no context (`bad-context-check`) |
 | role | product-manager (the step's role in every kind's graph) |
 | lane | ops (from `delivery-contract.yaml` lanes) |
 | act | triage |
@@ -200,8 +231,9 @@ issue).
 
 ## How to run
 
-**Person.** Open this `SKILL.md`. Answer the triage question (kind,
-attributes, the proposed id or one within the format); the labels, the board
-marker, the stamp and the question log are written. Then `prayog check triage-item {id}`.
+**Person.** Open this `SKILL.md`. Give the ask (and, for an initiative,
+the context) as text and answer the triage question (kind, attributes, the
+proposed id or one within the format); the labels, the board marker, the
+stamp with the stored intake and the question log are written. Then `prayog check triage-item {id}`.
 
 **Agent.** Read this `SKILL.md` and do the same steps.

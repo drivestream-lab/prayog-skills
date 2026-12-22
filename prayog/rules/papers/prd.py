@@ -174,7 +174,7 @@ SECTIONS = ["summary", "intent", "job", "why-now", "success-measure", "actors", 
             "non-goals", "assumptions", "decisions", "seams", "open-questions", "states", "messages",
             "manifest"]
 CHECKS = pm.check_rows("C")
-READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/*.md",
+READ_SCOPE = ["brief", "docs/outline/{own}.md", "docs/prd/*.md",
               "docs/prd/{own}/*.md", "docs/prd/*/*.md", "docs/readiness/{own}/*",
               ".prayog/service-catalog*.yaml", ".prayog/programme.json"]
 ITEM_KIND = {"exposures": "exposure", "data_flows": "data-flow", "adjacent": "adjacent-change"}

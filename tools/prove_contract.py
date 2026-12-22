@@ -84,7 +84,7 @@ EXPECTED_ARTIFACTS = {
         "walk-time",
         "spec",
     ),
-    "intake-local": ("any", "docs/intake/{id}.md", "keep-on-integration", None),
+    "intake": ("any", "docs/intake/{id}.md", "keep-on-integration", None),
     "grounding-solution": ("service", "docs/grounding/{id}/solution.md", "walk-time", "spec"),
     "spec-questions": ("service", "docs/spec/{id}/questions.md", "walk-time", "spec"),
     "spec-review": ("service", "docs/spec/{id}/review.md", "walk-time", "spec"),
@@ -105,7 +105,6 @@ EXPECTED_ARTIFACTS = {
     ),
     "task-record": ("service", "docs/spec/{id}/tasks/{task}.md", "walk-time", "integrate"),
     "closeout": ("service", "docs/spec/{id}/closeout/W{wave}.md", "walk-time", "integrate"),
-    "intake": ("any", "github-issue", "evidence-off-tree", None),
 }
 WALK_TIME_ON_DEVELOP_FORBIDDEN = (
     "outline",

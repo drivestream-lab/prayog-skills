@@ -219,6 +219,9 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
         return res | empty | {"verdict": "FAIL", "findings": [_finding(
             f"missing-artifact: no {' / '.join(arts)} for {iid} in {repo.name}{hint}")]}
     errs = _lint(mod, path, gate) + _wrong_repo(path, repo)
+    for art, spec in c["artifacts"].items():  # what this step copies in (the intake): there, unchanged, the record's
+        if spec.get("copied_by") == node:
+            errs += pm.rule(f"papers.{art}").copy_problems(repo, iid)
     fm = pm.frontmatter(path.read_text(encoding="utf-8")) if path.suffix == ".md" else {}
     errs += pm.check_sources(pm.artifact_doc(path), node, repo, iid)  # the upstream it used (sources.md)
     art_name = (pm.contract()["nodes"].get(node) or {}).get("handoff_from")

@@ -47,13 +47,14 @@ class ReadScopeTest(unittest.TestCase):
             with self.subTest(validator=name):   # prd: the candidate's author (write-prd, or write-prd-red)
                 self.assertRegex(src, r"pm\.read_scope\([^\n]*, (SKILL|author)[,)]", "the validator passes its skill")
 
-    def test_a_file_the_person_gave_as_the_brief_is_read_by_every_pm_step(self) -> None:
-        """rewalk 216-ctx (G12): the outline took a business-context file as `brief:<name>`, readiness refused the same file."""
+    def test_the_brief_is_only_the_intake(self) -> None:
+        """P1: the business context comes as text in the intake (docs/intake/{id}.md, read as `brief`); a file the
+        person points at is never part of the brief (rewalk 216-ctx G12 reversed: no file references anywhere)."""
         from prayog.rules.papers import outline, prd, readiness
         for mod, skill in ((outline, "write-outline"), (prd, "write-prd"), (readiness, "run-readiness")):
             with self.subTest(step=skill):
-                self.assertEqual(pm.read_scope(["brief", "brief:CONTEXT.md"], mod.READ_SCOPE, "INIT-X-001", skill), [])
-                for r in ("CONTEXT.md", "../notes/CONTEXT.md", "docs/outline/INIT-X-999.md"):
+                self.assertEqual(pm.read_scope(["brief"], mod.READ_SCOPE, "INIT-X-001", skill), [])
+                for r in ("brief:CONTEXT.md", "CONTEXT.md", "../notes/CONTEXT.md", "docs/outline/INIT-X-999.md"):
                     self.assertTrue(pm.read_scope([r], mod.READ_SCOPE, "INIT-X-001", skill), r)
 
 

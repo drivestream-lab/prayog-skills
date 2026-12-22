@@ -11,7 +11,7 @@ workflow: workflow.yaml
 # refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
 # interface (the rendered manifest), under the same rule; a programme cannot
 # mix repos whose pins differ in it.
-lock_schema: 12
+lock_schema: 13
 manifest_schema: 2
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
@@ -1083,13 +1083,21 @@ artifacts:
     lifecycle: walk-time
     drop-at: spec
     # read-only snapshot of the signed solution; its source is in the grounding manifest
-  # a local programme (the repo has no forge remote): the intake issue as a file in the repo that holds the
-  # item — its title, labels, body with the board marker, and the triage stamp; never written when there is
-  # a remote (the record is then the issue itself)
-  intake-local:
+  # the intake: the PM's text as triage stored it — the triage stamp as frontmatter (with intake-digest, the
+  # sha256 of the stored text from `## intake` on, and context-check), `## intake` (title, labels, the ask,
+  # the board marker) and, for a kind in context_kinds, `## context` (one `### <part>` per context part, the
+  # PM's own text) and `## context-check` (each part given or missing). On a forge it is the verbatim copy of
+  # the triage comment on the intake issue, committed by `copied_by` as the first commit on the item's work
+  # branch; with no forge remote, triage writes it and it is the record. It never changes once committed: new
+  # facts arrive as answers, a re-triage is a new revision. It stays after the prd gate, archived with the
+  # item's record (keep-on-integration). The item ticket adopts the intake issue.
+  intake:
     role: any
     path: docs/intake/{id}.md
     lifecycle: keep-on-integration
+    copied_by: write-outline
+    context_kinds: [initiative]
+    context_parts: [objective, actors, facts, policies, glossary]
   # triage's question log (the kind, attributes and id confirmed), forge or local: the record of why the item
   # is the kind it is, kept with the intake
   triage-questions:
@@ -1171,12 +1179,6 @@ artifacts:
     path: docs/spec/{id}/closeout/questions/W{wave}.md
     lifecycle: walk-time
     drop-at: integrate
-  # the intake issue an item ticket adopts (triage writes the item id and key):
-  # in the repo of the issue link it was triaged from, or the one intake text was filed on
-  intake:
-    role: any
-    path: github-issue
-    lifecycle: evidence-off-tree
   code-change:
     role: service
     path: pull-request
@@ -1588,9 +1590,9 @@ steps:
     profile: meta-pm
     dispatch: manual
     # no handoff file: the validator reads the triage record where it lives — the intake issue on the forge
-    # (labels, board marker, stamp comment), or the local intake with no forge remote
+    # (labels, board marker, stamp comment with the intake), or the intake file with no forge remote
     validator: papers.triage
-    produces: [intake-local, triage-questions]
+    produces: [intake, triage-questions]
     forge:
       commit_workspace: required
       sync_board: required

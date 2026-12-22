@@ -106,15 +106,17 @@ _ROW = re.compile(r"^\|\s*([a-z][a-z-]*)\s*\|\s*(.*?)\s*\|\s*$", re.M)
 
 
 def stamp_table(text: str) -> dict[str, str]:
-    """A stamp written as a `| Field | Value |` table (the triage stamp comment on an issue) → {field: value}."""
-    return {k: v.strip("`") for k, v in _ROW.findall(text or "") if k != "field"}
+    """A stamp written as a `| Field | Value |` table (the triage stamp comment on an issue) → {field: value}; only
+    the table above the comment's first `## ` section (the stored intake below it is the PM's text)."""
+    head = re.split(r"^## ", text or "", maxsplit=1, flags=re.M)[0]
+    return {k: v.strip("`") for k, v in _ROW.findall(head) if k != "field"}
 
 
 def triage_record(repo: Path, iid: str) -> tuple[dict | None, str]:
     """(the item's triage record on the forge — {repo: owner/name, number, labels, body, stamp: the latest triage
-    stamp comment as {field: value} or {}, stamps: how many triage stamp comments} — or None when no issue
-    carries the item's marker; why it could not be read, or ''). A repo with no remote origin has none: its
-    triage record is the local intake (contract intake-local)."""
+    stamp comment as {field: value} or {}, comment: that comment's text (the stored intake), stamps: how many
+    triage stamp comments} — or None when no issue carries the item's marker; why it could not be read, or '').
+    A repo with no remote origin has none: its triage record is the intake file (contract intake)."""
     from prayog.facts import forge
     what = f"{iid}'s triage record (the intake issue, its labels and stamp comment)"
     hits, unread = _item_tickets(repo, iid, what)
@@ -130,11 +132,13 @@ def triage_record(repo: Path, iid: str) -> tuple[dict | None, str]:
             comments = None
         if comments is None:
             return None, f"{what}: gh could not read {name}#{issue.get('number')}'s comments"
-        stamps = [st for st in (stamp_table(c.get("body") or "") for c in comments) if st.get("skill") == "triage-item"]
+        stamps = [(st, c.get("body") or "") for st, c in ((stamp_table(c.get("body") or ""), c) for c in comments)
+                  if st.get("skill") == "triage-item"]
         if stamps or len(hits) == 1:
             return {"repo": name, "number": issue.get("number"), "body": issue.get("body") or "",
                     "labels": sorted(x.get("name") for x in issue.get("labels") or []),
-                    "stamp": stamps[-1] if stamps else {}, "stamps": len(stamps)}, ""
+                    "stamp": stamps[-1][0] if stamps else {}, "comment": stamps[-1][1] if stamps else "",
+                    "stamps": len(stamps)}, ""
     return None, ""
 
 

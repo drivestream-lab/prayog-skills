@@ -179,7 +179,7 @@ were false, would change which option you recommend — each with its status
 
 | Status | Means | Write |
 |---|---|---|
-| `observed` | Seen in a file this run read, or stated by its owner in an answer | `{fact} [observed: {the file, or the question that settled it}]` |
+| `observed` | Seen in a file this run read, stated by its owner in an answer, or stated in the intake's context | `{fact} [observed: {the file, the question that settled it, or intake § Context, <line>}]` |
 | `assumed` | Believed, not seen; only the real world can test it | `{fact} [assumed: ASM-nn]`, its register entry |
 | `none` | A checkable fact nobody has checked yet | `{fact} [none]` |
 

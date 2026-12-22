@@ -34,9 +34,17 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 Follow these steps in order. They are not advice.
 
-1. **Read** only what § Read scope allows, plus
+1. **The intake first.** On a forge, the intake is the triage comment on the
+   item's intake issue ("An issue's number, title, body and comments",
+   `prayog-skills/references/forge-reads.md`): copy its stored text — the
+   stamp table as frontmatter, everything from `## intake` on verbatim — to
+   `docs/intake/{id}.md` (contract `intake`) and commit it alone, as the first
+   commit on the item's work branch. With no forge remote it is already there.
+   Never edit it; `prayog check write-outline` refuses an intake that is not
+   the triage record (`intake-changed`) or has none (`missing-intake`).
+2. **Read** only what § Read scope allows, plus
    `prayog-skills/references/question-message.md`.
-2. **Challenge.** Run C1–C12. List every check whose must-ask trigger fires,
+3. **Challenge.** Run C1–C12. List every check whose must-ask trigger fires,
    and quote the brief for every check it settles. Order the questions by the
    rounds in `references/challenge.md` (problem truth, the candidate shapes,
    the appetite and scope; then the shape choice; then states, lifecycle and
@@ -48,13 +56,13 @@ Follow these steps in order. They are not advice.
    those first, as a short discovery round, before any shape is listed: the
    shapes rest on the answers. Still one question per message;
    a rich brief that settles them skips the round.
-3. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first. Never call a write tool in the same turn as a question
+4. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first. Never call a write tool in the same turn as a question
    (`outline-before-answers`).
-4. **On each answer:** recap it in one sentence.
-5. **Write** `docs/outline/{id}.md` only when every listed question has the
+5. **On each answer:** recap it in one sentence.
+6. **Write** `docs/outline/{id}.md` only when every listed question has the
    PM's answer. Each `asked` row in `challenge` names its question; the
    `questions` section quotes the answer; the `manifest` declares it all.
-6. **Gate.** Run `python3 prayog-skills/bin/prayog check write-outline {id}` and fix every finding. Then stop and end the run (§ End of run).
+7. **Gate.** Run `python3 prayog-skills/bin/prayog check write-outline {id}` and fix every finding. Then stop and end the run (§ End of run).
 
 **Pausing.** If the PM must leave before all answers are in, you may write
 the outline with `status: questions-open` in its frontmatter, the open
@@ -95,7 +103,10 @@ Follow `prayog-skills/references/next-step.md` § End.
    options from what exists (the next free id in `docs/prd/` and
    `docs/outline/`, an id the brief names), with your recommendation. Do not
    invent a programme prefix.
-2. Brief — notes, spoken ask, or a file the user points at.
+2. The brief: the intake, `docs/intake/{id}.md` — the ask and, for an
+   initiative, the context the PM gave at triage (`prayog-skills/references/sources.md`
+   § The brief). Nothing else is the brief: a file someone points at is not
+   read; ask for what it would have said.
 3. Live PRDs in `docs/prd/*.md` — read for C5 (adjacent constraints,
    requirements, and non-goals this initiative may change). Nothing outside
    § Read scope.

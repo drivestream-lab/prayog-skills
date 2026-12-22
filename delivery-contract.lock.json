@@ -1,6 +1,6 @@
 {
   "contract": "sdd-delivery/v3",
-  "lock_schema": 12,
+  "lock_schema": 13,
   "manifest_schema": 2,
   "bindings": {
     "github": {
@@ -1411,7 +1411,7 @@
         "failed": "stop"
       },
       "produces": [
-        "intake-local",
+        "intake",
         "triage-questions"
       ]
     },
@@ -1571,10 +1571,21 @@
       "lifecycle": "walk-time",
       "drop-at": "spec"
     },
-    "intake-local": {
+    "intake": {
       "role": "any",
       "path": "docs/intake/{id}.md",
       "lifecycle": "keep-on-integration",
+      "copied_by": "write-outline",
+      "context_kinds": [
+        "initiative"
+      ],
+      "context_parts": [
+        "objective",
+        "actors",
+        "facts",
+        "policies",
+        "glossary"
+      ],
       "drop-at": null
     },
     "triage-questions": {
@@ -1663,12 +1674,6 @@
       "path": "docs/spec/{id}/closeout/questions/W{wave}.md",
       "lifecycle": "walk-time",
       "drop-at": "integrate"
-    },
-    "intake": {
-      "role": "any",
-      "path": "github-issue",
-      "lifecycle": "evidence-off-tree",
-      "drop-at": null
     },
     "code-change": {
       "role": "service",
@@ -1942,7 +1947,7 @@
       },
       "validator": "papers.triage",
       "produces": [
-        "intake-local",
+        "intake",
         "triage-questions"
       ],
       "forge": {

@@ -62,8 +62,11 @@ The contract declares each step's upstream: `steps.<step>.consumes` —
 
 ## The brief
 
-The brief is the item's intake (its issue, or `docs/intake/{id}.md`) **and any file the person points at as part
-of it** — the business context a PM brings, notes, a spreadsheet export. The person provides it; the skills never
-name what it holds. Declare each such file in the manifest `read` as `brief:<name>` (the intake itself as
-`brief`), and cite it by its name and section (`NOTES.md § Customers`). A step that reads the brief reads all of
-it: a file the person pointed at once is part of the brief for every later step of the item.
+The brief is the item's intake, `docs/intake/{id}.md` (contract `intake`), and nothing else: the person's text
+as triage stored it — the ask and, for a kind that brings it, the context (the programme objective, the actors,
+business facts with their sources, policies, a glossary) under `## context`. Context arrives as text at triage,
+never as a file to read: no file reference is part of the brief. Declare it in the manifest `read` as `brief`;
+cite a context line as `[observed: intake § Context, <line>]` — a fact the person stated, not an assumption. The
+intake never changes once committed: a new fact arrives as an answer to a question, and a re-triage is a new
+revision. The PM lane reads it (the outline, the PRD, readiness); later lanes never do — the context travels
+only through the signed PRD, its policies and sizing facts written as requirements and constraints.
