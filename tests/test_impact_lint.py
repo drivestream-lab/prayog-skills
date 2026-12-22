@@ -31,6 +31,16 @@ QUESTIONS = ("# Questions\n\n## Q1 — Is tst-analytics in? · round 1, 1 of 1\n
              "- kind: impact\n- options:\n  - A: in\n  - B: out\n- answer:\n")
 
 
+def with_estimate(path: Path, change) -> None:
+    """Edit the paper's json manifest in place (an estimate added to it)."""
+    import re as _re
+    text = path.read_text(encoding="utf-8")
+    m = _re.search(r"```json\n(.*?)\n```", text, _re.S)
+    doc = json.loads(m.group(1))
+    change(doc)
+    path.write_text(text[:m.start(1)] + json.dumps(doc) + text[m.end(1):], encoding="utf-8")
+
+
 class ImpactLint(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -67,6 +77,13 @@ class ImpactLint(unittest.TestCase):
                                                       "path": "src/counters.py", "line": 1,
                                                       "quote": '@subscribe("item.*")'}]}])
         self.assertEqual(self.codes(p), [])
+
+    def test_an_estimate_is_best_effort_and_well_formed(self):
+        p = self.write([self.api_in()])
+        with_estimate(p, lambda m: m.update(estimate={"weeks": 6, "calendar": "2027-W05–2027-W10"}))
+        self.assertNotIn("malformed-weeks", self.codes(p))
+        with_estimate(p, lambda m: m.update(estimate={"weeks": 1.5, "calendar": "2027-W10–2027-W05"}))
+        self.assertEqual(self.codes(p).count("malformed-weeks"), 2)
 
     def test_a_made_up_citation_is_refused(self):
         p = self.write([self.api_in(quote='bus.emit("item.renamed"')])

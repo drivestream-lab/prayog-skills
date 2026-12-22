@@ -41,7 +41,8 @@ JSON (schema_version 1):
   {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL|HELD|N/A|UNCHECKED,
    findings: [{code, message}], outcome, handoff: {path, artifact} | null,
    next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines],
-   summary (a gate): {signs: [paths], callouts: [lines], accepted_risks: [lines], open: [lines]} — what the
+   summary (a gate): {signs: [paths], callouts: [lines], accepted_risks: [lines], open: [lines],
+   comparison: [the appetite · each lane's estimate · the actual weeks, one line]} — what the
    decider approves, as /open-pr writes it into the pull request's description; null on a step,
    frontier: the item's frontier (bin/prayog frontier) after a PASS, or null,
    unchecked: [what this session could not read], record: the walk record (--record on a gate) or null}
@@ -432,14 +433,15 @@ def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list
             if ok and pm.gate_decider(node, kind) in ("", "none") else [],
             "drop": drop if ok else [],  # nothing is dropped from a gate that fails
             "accepted_risks": risks,
-            "summary": None if bad_kind else gate_summary(node, iid, repo, at, risks),
+            "summary": None if bad_kind else gate_summary(node, iid, repo, at, risks, kind),
             "record": walk_record(node, iid, kind, repo, steps, refuse) if record and not bad_kind else None}
 
 
-def gate_summary(gate: str, iid: str, repo: Path, at: dict | None, risks: list[str]) -> dict:
+def gate_summary(gate: str, iid: str, repo: Path, at: dict | None, risks: list[str], kind: str) -> dict:
     """What the decider approves at the gate: the papers it signs, their callouts (references/sources.md), the
-    risks accepted at an escalated loop, and the open items — questions in the item's question papers no one has
-    answered (a blocking one refuses the gate, so these are the ones the walk carries on)."""
+    risks accepted at an escalated loop, the open items — questions in the item's question papers no one has
+    answered (a blocking one refuses the gate, so these are the ones the walk carries on) — and the comparison:
+    the appetite beside every lane's estimate and the actual weeks (shown, never checked)."""
     c = pm.contract()
     callouts, _ = pm.gate_source_risks(gate, iid, repo, at)
     open_items = []
@@ -449,7 +451,7 @@ def gate_summary(gate: str, iid: str, repo: Path, at: dict | None, risks: list[s
                 if pm.blank(q["fields"].get("answer")):
                     open_items.append(f"{rel} {q['id']}: {q['fields'].get('question') or '(no question text)'}")
     return {"signs": pm.signed_paths(gate, iid, repo), "callouts": callouts, "accepted_risks": risks,
-            "open": open_items}
+            "open": open_items, "comparison": [pm.comparison_line(iid, kind, repo)]}
 
 
 def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: Path,
@@ -526,6 +528,7 @@ def render_text(r: dict) -> str:
     out += [f"SIGNS  {x}" for x in s.get("signs") or []]
     out += [f"CALLOUT  {x}" for x in s.get("callouts") or []]
     out += [f"OPEN  {x}" for x in s.get("open") or []]
+    out += [f"COMPARISON  {x}" for x in s.get("comparison") or []]
     out += record_text(r.get("record"))
     if r["next"] or r["handoff"]:
         out.append("")

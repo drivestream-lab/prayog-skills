@@ -48,6 +48,7 @@ evidence anyone can re-read. One row per service repo in the catalog.
 | Key | Rule |
 |---|---|
 | `catalog` | each row's catalogue entry fingerprint when the map was written (`"none"`: no entry); the check names the values to record and refuses a later change (`catalog-drift`) |
+| `estimate` | (optional) the whole item's size as the map sees it, best effort, `prayog-skills/references/manifest-core.md` § Shared fields (`malformed-weeks`) |
 | `amendments` | after the solution gate signed the map: `[{n, repos, why}]`, numbered from 1, each repo a row (`bad-amendment`); § Amend in the skill |
 | `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the PRD is mandatory |

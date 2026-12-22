@@ -62,8 +62,11 @@ class CheckTest(unittest.TestCase):
             shutil.copytree(FX / "spec-lane" / "base" / "fx-api", tmp / "fx-api")
             r = check.check("spec", "INIT-FX-030", tmp / "fx-api")
             s = r["summary"]
-            self.assertEqual(set(s), {"signs", "callouts", "accepted_risks", "open"})
+            self.assertEqual(set(s), {"signs", "callouts", "accepted_risks", "open", "comparison"})
             self.assertIn("docs/spec/INIT-FX-030/spec.md", s["signs"])
+            self.assertEqual(len(s["comparison"]), 1)   # appetite · estimates · actual, one line, never a finding
+            self.assertTrue(s["comparison"][0].startswith("appetite "), s["comparison"])
+            self.assertIn("actual NOT CHECKED HERE", s["comparison"][0])   # a copy with no forge remote
             self.assertEqual(s["open"], [])
             q = tmp / "fx-api" / "docs" / "spec" / "INIT-FX-030" / "questions.md"
             q.write_text(q.read_text(encoding="utf-8") + "\n## Q9 — later\n\n- question: Which log level?\n"

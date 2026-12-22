@@ -94,7 +94,8 @@ Findings:
   objective-outside-scope    first_release_must not in scope.in, or may_flex neither in scope.in nor later
   objective-changed          (candidate) the objective is not the outline's word for word, or candidate 2's
                              is not candidate 1's: a rival meets the same objective with another shape
-  malformed-weeks            the appetite's weeks are not whole weeks (at least 1)
+  malformed-weeks            the appetite's weeks are not whole weeks (at least 1), or its calendar is not an
+                             ISO week range
   missing-scope              no scope: the phase, in-scope items (SCP ids), won't items and later
                              items, each with a why
   scope-lost                 a candidate drops an outline scope item (SCP id) or later item
@@ -523,12 +524,15 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     budget = m.get("budget")
     if isinstance(budget, dict) and "repos" in budget:
         errs.append(pm.repos_in_pm_lane("the budget"))
-    elif not isinstance(budget, dict) or "weeks" not in budget or set(budget) - {"weeks", "by", "decision"} \
+    elif not isinstance(budget, dict) or "weeks" not in budget or set(budget) - {"weeks", "calendar", "by", "decision"} \
             or decided(budget.get("decision"), "budget") is None:
         errs.append("missing-budget: budget is the appetite the outline carried — weeks (the total whole weeks the "
-                    "item is worth; by, a date or event, optional) — with the PM's budget decision")
+                    "item is worth; calendar, an ISO week range, and by, a date or event, optional) — with the PM's "
+                    "budget decision")
     elif p := pm.weeks_problem(budget["weeks"], "budget.weeks"):
         errs.append(p)
+    else:
+        errs += pm.estimate_problems({"calendar": budget.get("calendar")}, "budget")
     pscope = m.get("scope") if isinstance(m.get("scope"), dict) else None
     scp_in: set = set()
     if pscope is not None and "repos" in pscope:

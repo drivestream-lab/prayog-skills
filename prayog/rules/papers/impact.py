@@ -18,6 +18,7 @@ Manifest (```json under ## manifest):
             access: catalog-only}],                                         # an unreadable repo
    catalog: {<repo>: "<fingerprint>"},   # each row's catalogue entry when the map was written ("none": no entry)
    amendments: [{n, repos: [...], why}],  # changes after the solution gate signed the map
+   estimate?: {weeks?, calendar?},       # best effort, the whole item: whole weeks, an ISO week range
    handoff: {stage: map-impact, outcome: pass | needs-input, next}}
 
 Findings:
@@ -38,6 +39,8 @@ Findings:
   archived-repo         an in or maybe row names an archived repo
   external-repo         an in or maybe row names an external repo (a reference only)
   missing-link          an in / maybe row names no link type (contract code_access.link_types)
+  malformed-weeks       an estimate {weeks, calendar} (each part optional) present and malformed:
+                        not whole weeks, or not an ISO week range (a missing one reads "not estimated", never refused)
   assumption-unclosed   an assumption handed to impact (the PRD's, confirm_by.stage impact) the map's register
                         does not close or hand on (references/assumptions.md; bad-register, carried-not-code,
                         carried-backwards, unchecked-close for the register's own entries)
@@ -138,6 +141,7 @@ def lint(path: Path) -> list[str]:
     errs += pm.unclosed("impact", pm.handed_to("impact", [("the PRD", prd_m)]), m.get("assumptions"))
     errs += pm.catalog_drift(meta, path.resolve().parents[2], str(m.get("item") or path.stem))
     errs += amendment_problems(m, rows)
+    errs += pm.estimate_problems(m.get("estimate"), "estimate")
     outcome = (m.get("handoff") or {}).get("outcome")
     errs += pm.check_handoff(m, SKILL, outcome)
     return errs

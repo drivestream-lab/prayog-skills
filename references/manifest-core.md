@@ -36,6 +36,7 @@ question log, dropped at the prd gate). Anything else is `bad-forge`.
 | `read` | every file read, within the skill's read scope (`borrowed-answer`); the skill's own package (`prayog-skills/skills/{skill}/…`), `prayog-skills/references/*` and the contract are always in scope — declare them; another skill's package, the skills repo's `tests/` and the validators' source never are |
 | `decisions[]` | `{id, kind, source_stage, q}`. `kind` is a contract `decision_kinds` key; `source_stage` is a contract `manifest.source_stages` key; `q` names the question that settled it |
 | questions | the skill's question log or `questions[]`: each question carries the contract `records.question.fields`, including `applies-to` (the candidate `n`s an answer binds) |
+| `estimate` | (a lane that sizes the work) `{weeks, calendar}`, each part optional and best effort: `weeks` whole weeks, `calendar` an ISO week range written start–end (`2027-W05–2027-W12`). A missing estimate reads "not estimated"; only a malformed one is refused (`malformed-weeks`). The gate summary shows the appetite, every lane's estimate and the actual weeks side by side; nothing compares them, and a mismatch is never refused. The actual weeks are never written: they come from merge dates on the forge |
 | `handoff` | `{stage, outcome}` — `stage` is this skill, `outcome` is what the artifact says. Never `next`: where an outcome leads is the contract's, derived (`bad-handoff`) |
 
 ## Decision ownership

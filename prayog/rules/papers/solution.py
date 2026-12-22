@@ -21,10 +21,12 @@ Manifest (```json under ## manifest):
   {item, candidate? (n; none on the promoted solution), contracts: [{id, api, type, provider, consumers: [...],
    version, breaking, compatibility, rollout, asked?, q?}], decisions: [...], order: [repo, ...],
    data?: [{entity, owner: repo}], environment: [...], spikes: [...], folded?: [Q<n>], returned?, red_team?,
-   promote? (promoted), review? (promoted), read, code_access, sources, callouts,
+   promote? (promoted), review? (promoted), estimate? {weeks?, calendar?}, read, code_access, sources, callouts,
    handoff: {stage, outcome: pass | needs-input (candidate) | promoted | folded (promoted) | no-rival}}
 
 Findings:
+  malformed-weeks     an estimate {weeks, calendar} (each part optional) present and malformed:
+                    not whole weeks, or not an ISO week range (a missing one reads "not estimated", never refused)
   borrowed-answer     a declared read outside the read scope (another item's papers, the harness, transcripts)
   no-code-access      no code-access source named (references/code-access.md; contract code_access.sources)
   bad-manifest        missing / invalid manifest, contract envelope or vocabulary
@@ -396,6 +398,7 @@ def lint(path: Path) -> list[str]:
         errs += red_team(m, path)
         if no_rival_manifest(m):
             return list(dict.fromkeys(errs + no_rival(m, item)))
+    errs += pm.estimate_problems(m.get("estimate"), "estimate")
     meta = pm.programme_meta(home)
     impacted = impact_in(home, item)
     if impacted is None:

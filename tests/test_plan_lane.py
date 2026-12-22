@@ -98,6 +98,17 @@ class Plan(PlanFixture):
         self.assertEqual(self.codes(plan_lint.lint(p)), [])
         self.assertEqual(self.codes(plan_gate.gate(ID, "initiative", self.design, "plan")), [])
 
+    def test_each_wave_and_the_critical_path_carry_a_best_effort_estimate(self):
+        p = self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
+        text = p.read_text()
+        good = text.replace('"wave": 1}', '"wave": 1, "estimate": {"weeks": 2}}', 1).replace(
+            '"handoff":', '"estimate": {"weeks": 6, "calendar": "2027-W05–2027-W10"}, "handoff":', 1)
+        p.write_text(good)
+        self.assertEqual(self.codes(plan_lint.lint(p)), [])
+        p.write_text(good.replace('{"weeks": 2}', '{"weeks": 0}').replace("2027-W05–2027-W10", "W05–W10"))
+        errs = [e for e in plan_lint.lint(p) if e.startswith("malformed-weeks")]
+        self.assertEqual(len(errs), 2, errs)
+
     def test_nothing_open_reaches_build(self):
         """A3: the plan gate refuses an open entry of any signed paper's register, a code fact handed to plan that
         the plan's register does not close, and a plan question nobody answered (a default too)."""

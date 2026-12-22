@@ -13,7 +13,9 @@ order says must come first (`after`: a reader that must accept before a writer s
 Manifest (```json under ## manifest):
   {item, covers: [repo, ...], waiting: [repo, ...],
    order: [{repo, wave, enables?: ["<what the wave switches on for users>"],
-            after?: [{repo, wave}]}, ...],   # earliest first; after: waves that must be live before it switches on
+            after?: [{repo, wave}], estimate?: {weeks?, calendar?}}, ...],   # earliest first; after: waves that
+                                     # must be live before it switches on; estimate: the wave's, best effort
+   estimate?: {weeks?, calendar?},   # the critical path's total, best effort
    handoff: {stage: plan-build, outcome: pass | needs-input, next}}
 
 Findings:
@@ -28,6 +30,8 @@ Findings:
   cycle             library needs make the waves wait on each other
   early-enable      a wave switches something on for users before a wave it depends on is live: a provider
                     of an api or event it needs, or a wave its `after` names
+  malformed-weeks   a wave's estimate or the critical path's total is present and malformed: not whole weeks,
+                    or not an ISO week range (a missing one reads "not estimated", never refused)
   missing-section   a schema section is absent (skills/plan-build/references/plan-schema.md)
   bad-handoff       handoff does not match the outcome and the workflow
 Exit 0 when clean, 1 otherwise. Stdlib only.
@@ -79,6 +83,10 @@ def lint(path: Path) -> list[str]:
     errs += pm.register_problems(m.get("assumptions"), "plan", "the plan")
     errs += pm.unclosed("plan", pm.handed_to("plan", pm.item_registers(
         item, meta=pm.programme_meta(design), design=design, specs=[root / r for r in covers])), m.get("assumptions"))
+    errs += pm.estimate_problems(m.get("estimate"), "estimate (the critical path's total)")
+    for o in m.get("order") or []:
+        if isinstance(o, dict):
+            errs += pm.estimate_problems(o.get("estimate"), f"{o.get('repo')} wave {o.get('wave')} estimate")
     types = contract_types(design, item)
     planned: dict[tuple[str, int], dict] = {}
     for r in covers:

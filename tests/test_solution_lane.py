@@ -234,6 +234,13 @@ class Lane(LaneFixture):
             p.write_text(p.read_text().replace('"code_access": ["workspace"], "read": [], ', ""))
             self.assertIn("no-code-access", self.codes(lint(p)), p.name)
 
+    def test_the_solution_estimate_is_best_effort_and_well_formed(self):
+        text = self.sol().read_text()
+        self.sol().write_text(text.replace('"item":', '"estimate": {"calendar": "2027-W05–2027-W10"}, "item":', 1))
+        self.assertEqual(self.codes(solution_lint.lint(self.sol())), [])
+        self.sol().write_text(text.replace('"item":', '"estimate": {"weeks": "six"}, "item":', 1))
+        self.assertIn("malformed-weeks", self.codes(solution_lint.lint(self.sol())))
+
     def test_a_good_package_passes_the_gate(self):
         self.assertEqual(self.codes(solution_lint.lint(self.sol())), [])
         self.assertEqual(self.codes(solution_gate.gate(ID, "initiative", self.design, "solution")),

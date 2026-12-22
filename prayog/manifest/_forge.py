@@ -1,6 +1,7 @@
 """Forge reads through the session's seam (prayog/facts/forge.py): retries, the open pull request, the hold."""
 from __future__ import annotations
 
+import datetime
 import json
 import re
 from pathlib import Path
@@ -9,7 +10,7 @@ from prayog import manifest as pm
 
 __all__ = [
     'retry', 'open_pr', 'item_hold', 'triage_record', 'stamp_table', 'HELD_EXIT', 'UNCHECKED_EXIT',
-    'unchecked_line', 'held_line',
+    'unchecked_line', 'held_line', 'merged_on',
 ]
 
 
@@ -140,6 +141,31 @@ def triage_record(repo: Path, iid: str) -> tuple[dict | None, str]:
                     "stamp": stamps[-1][0] if stamps else {}, "comment": stamps[-1][1] if stamps else "",
                     "stamps": len(stamps)}, ""
     return None, ""
+
+
+def merged_on(repo: Path, branch: str) -> tuple[datetime.date | None, str]:
+    """(the day the pull request from `branch` merged in this repo, or None when none has; why it could not be
+    read, or ''). A repo with no forge remote has no merges to read: that is unread, never 'not merged'."""
+    from prayog.facts import forge
+    what = f"when {branch} merged in {repo.name}"
+    top = pm._git(repo, "rev-parse", "--show-toplevel")
+    if not top or Path(top.strip()).resolve() != repo.resolve() or not _origin(repo):
+        return None, f"{what}: {repo.name} is not a checkout with a forge remote"
+    if forge.unread():
+        return None, f"{what}: {forge.unread()}"
+    r = forge.gh("pr", "list", "--state", "merged", "--head", branch, "--json", "mergedAt", "--limit", "1",
+                 cwd=repo, timeout=20)
+    try:
+        prs = json.loads(r.stdout) if r is not None and r.returncode == 0 else None
+    except ValueError:
+        prs = None
+    if not isinstance(prs, list):
+        return None, f"{what}: gh could not list the merged pull requests (gh auth, the network)"
+    at = str((prs[0] if prs else {}).get("mergedAt") or "")
+    try:
+        return (datetime.date.fromisoformat(at[:10]) if at else None), ""
+    except ValueError:
+        return None, f"{what}: gh gave a merge date {at!r} that is not a date"
 
 
 HELD_EXIT = 3  # prayog check and prayog lint task plan on a held item: never 0, so no caller reads a hold as PASS

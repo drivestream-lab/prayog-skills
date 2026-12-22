@@ -45,7 +45,8 @@ Findings:
   shape-short-of-objective the chosen shape's scope does not cover first_release_must
   bad-target             a question targets something other than a check row (C1–C12) or an objective
                          line (OBJ-nn) the objective defines
-  malformed-weeks        the appetite's weeks are not whole weeks (at least 1)
+  malformed-weeks        the appetite's weeks are not whole weeks (at least 1), or its calendar is not an
+                         ISO week range
   missing-scope          no scope: an intent, in-scope items (SCP ids) and at least one
                          out-of-scope item with its why (a non-empty later[] is a phased scope)
   out-of-scope-item      a chosen shape, a state or a lifecycle stage in scope cites no
@@ -310,11 +311,13 @@ def lint(path: Path) -> list[str]:
     errs += [pm.repos_in_pm_lane(f"shape {s.get('name')!r}") for s in shapes if isinstance(s, dict) and "repos" in s]
     if isinstance(budget, dict) and "repos" in budget:
         errs.append(pm.repos_in_pm_lane("the budget"))
-    elif not isinstance(budget, dict) or "weeks" not in budget or set(budget) - {"weeks", "by", "q"}:
+    elif not isinstance(budget, dict) or "weeks" not in budget or set(budget) - {"weeks", "calendar", "by", "q"}:
         errs.append("missing-budget: budget is the appetite — weeks (the total whole weeks the item is worth), "
-                    "the PM's answer (C10); by (a date or event) is optional, information only")
-    elif p := pm.weeks_problem(budget["weeks"], "budget.weeks"):
-        errs.append(p)
+                    "the PM's answer (C10); calendar (the ISO week range the PM gives it) and by (a date or event) "
+                    "are optional, information only")
+    elif p := pm.weeks_problem(budget["weeks"], "budget.weeks") or pm.estimate_problems(
+            {"calendar": budget.get("calendar")}, "budget"):
+        errs += [p] if isinstance(p, str) else p
     else:
         must_ask("C10", "budget", "the budget is the PM's")
         answered(budget.get("q"), "C10", "budget")

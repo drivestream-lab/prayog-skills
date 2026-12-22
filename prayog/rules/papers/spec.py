@@ -34,6 +34,8 @@ Findings:
                          superseding it
   adr                    an ADR file fails adr_lint
   bad-work-manifest      work-manifest identity or task shape
+  malformed-weeks        an estimate {weeks, calendar} (each part optional: this repo's work) present and malformed:
+                         not whole weeks, or not an ISO week range (a missing one reads "not estimated", never refused)
   unprovided-contract / undeclared-need / unknown-contract
                          a wave's provides / needs disagree with the signed solution
   bad-file-action        modify/delete/inspect of a path that neither exists nor is
@@ -108,6 +110,7 @@ def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_sec
     errs: list[str] = []
     if wm.get("apiVersion") != "prayog/v1" or wm.get("kind") != "WorkManifest" or wm.get("initiative") != own:
         errs.append(f"bad-work-manifest: identity must be prayog/v1 WorkManifest for {own}")
+    errs += pm.estimate_problems(wm.get("estimate"), "the work-manifest's estimate")
     tasks: dict[str, dict] = {}
     wave_of: dict[str, int] = {}
     for w in wm.get("work") or []:

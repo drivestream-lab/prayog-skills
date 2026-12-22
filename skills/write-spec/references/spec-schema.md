@@ -92,6 +92,7 @@ Written as **JSON** (JSON is valid YAML), so stdlib tools read it:
 | Field | Rule |
 |---|---|
 | identity | `apiVersion: prayog/v1`, `kind: WorkManifest`, `initiative` is this id; `stamp` carries the contract stamp fields |
+| `estimate` | (optional) this repo's work, best effort, `prayog-skills/references/manifest-core.md` § Shared fields (`malformed-weeks`) |
 | task `id` | `TSK-W{wave}-{nn}`, unique; the ticket key is `{initiative}/{id}` |
 | `implements` | in-scope REQ ids |
 | `files` | `action` is a contract `file_action`; `modify`, `delete` and `inspect` paths exist in this repo or an earlier task creates them (an earlier wave, or listed before it in the same wave); `create` paths do not exist yet (`bad-file-action`) |
