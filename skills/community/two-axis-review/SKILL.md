@@ -28,13 +28,13 @@ license is in `upstream/LICENSE`.
    upstream order (issue references, a path the user passed, a spec file).
    If none exists, the Spec axis reports "no spec available".
 3. **Fixed point.** For a task pull request it is the base branch of the
-   pull request (`feature/{id}` or the integration branch); otherwise ask.
+   pull request (`feature/{id}`); otherwise ask.
 4. **No sub-agents available?** Run the two axes one after the other, each
    from a fresh read of the diff and its own sources, and never let the
    first axis's report into the second.
 5. **Findings only.** Post the report as a comment or return it in the
-   reply. Never submit an approving review, never sign a gate
-   (`/sign-gate`), never set or remove a label (`task/verified` included),
+   reply. Never submit an approving review (that is how a gate is signed),
+   never set or remove a label (`task/verified` included),
    never merge. The contract's own review step and gates decide; this
    report is input to them.
 6. **Do not fix in the same run.** Fixing is the author's next task.

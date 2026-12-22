@@ -22,15 +22,15 @@ Frontmatter: the stamp (`SKILL.md` § Stamp). Sections, in order:
 |---|---|
 | `task` | the task id (`TSK-W{wave}-{nn}`), the file's name (`bad-task`) |
 | `wave` | the task's wave in the work-manifest |
-| `flow` | `feature` or `shortcut`, as `prayog lint task plan` printed (`wrong-flow`) |
+| `flow` | `feature`, as `prayog lint task plan` printed (`wrong-flow`) |
 | `branch` | the task branch, `{kind}/{id}-{task}` (`bad-branch`) |
-| `base` | `feature/{id}`, or the integration branch on the shortcut (`bad-base`) |
+| `base` | `feature/{id}` (`bad-base`) |
 | `cases[]` | `{case, test}` for every case that covers the task; `test` names the file where the team keeps it (this repo, or `../<repo>/…` beside it), with `::<name>` if the file holds more than one, and the file names the case id (`untested-case`, `missing-case-test`, `unnamed-case-test`, `bad-case`). A test not seen failing before the code says so: `"failed-first": false` with a `why` — how it is known it can fail (an earlier task's behaviour already meets the case; it runs on a rig or a schedule) (`unexplained-pass-first`); omitted means it was seen failing. `/review-change` checks each such case |
 | `files[]` | every file in this repo the task touched, tests included; each in the task's declared files, a case test, or in an answered `task-scope` deviation's `files` (`out-of-scope-file`, `unrecorded-file`) |
 | `commits[]` | the task's commits (shas); in a checkout, every file they change is in `files` (`unknown-commit`, `unrecorded-file`) |
 | `deviations[]` | `{q, kind, decision, answered_by?, files?}`: `q` the question id, `kind` a build-lane (or product) decision kind; an `ask: always` kind names the owner who answered (`answered_by`, `unasked-owner-decision`); an escalation kind is never a deviation (`escalation-not-deviation`) |
 | `read[]` | every file read, within the read scope (`borrowed-answer`) |
-| `handoff` | `{stage: build-task, outcome}`; `pass` with `forge {title, head_ref, base_ref, body-from, includable}`; `shortcut` with no forge (the pull request is opened at the wave's close); never `next` (`bad-handoff`) |
+| `handoff` | `{stage: build-task, outcome}`; `pass` with `forge {title, head_ref, base_ref, body-from, includable}`; never `next` (`bad-handoff`) |
 
 The forge `title` ends with `: {id}`; `head_ref` and `base_ref` are the
 record's `branch` and `base`; `body-from` is this record; `includable` is the

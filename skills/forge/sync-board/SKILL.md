@@ -92,8 +92,8 @@ applies the same plan with its own client; it never re-derives the rules.
 1. **Preflight, before anything else.** Board binding (rule 4), hosting gate (rule 5), hold (rule 7):
    each is a hard stop, so nothing is read or planned until they pass.
 2. **Facts.** From GitHub, write the facts file `prayog board-plan` documents:
-   - `reached`: item-level steps (`triage-item` done; `{gate}/approved` on a
-     merged meta pull request: `prd`, `release`, `closure`).
+   - `reached`: item-level steps (`triage-item` done; a gate whose meta pull
+     request merged: `prd`, `release`, `closure`).
    - `repos.{owner/name}`: gates signed in that repo (`spec`, `integrate`).
    - `tickets.{key}`: per wave, `wave` once its closeout pull request merged
      under the repo's wave sign-off; per task, `task-pr-action` once its task

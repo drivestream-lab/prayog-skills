@@ -21,14 +21,14 @@ An **enabler**: it helps a team do its own delivery; it is not on a delivery
 lane and signs nothing. The programme's delivery file names the checks a repo
 must pass (`repos.<repo>.required_checks`, `{branch-role: [check-name]}`),
 and the setup writes them into the repo's rulesets next to the contract's own
-`policy-*` checks. Until a workflow in the repo reports each name, every pull
+`prayog` check. Until a workflow in the repo reports each name, every pull
 request into that branch waits. This skill closes that gap: for each required
 name it helps the team choose a tool for the repo's toolchain, writes one
 workflow job that reports exactly that name, and proves the wiring with
 `prayog required-checks`.
 
 The workflow is the **programme's** file, written in the programme's repo on
-a task branch. Nothing is written in the skills repo or the setup's.
+its harness branch (`.github/` is a harness path). Nothing is written in the skills repo or the setup's.
 
 ## Start of run
 
@@ -84,7 +84,9 @@ Follow these steps in order.
      `if: always()` and a first step that fails unless every needed job
      succeeded;
    - a job with `needs` always carries `if: always()` and that failing step;
-   - never name a job after a check the contract owns (`policy-*`);
+   - never name a job after the check the contract owns (`prayog`): a job of
+     that name posts a check run of that name, which the required check must
+     never be confused with (`prayog required-checks` refuses `reserved-name`);
    - add `merge_group` to the triggers of integration checks so the merge
      queue can be turned on later.
    Put the stamp (below) as a comment block at the top of the file.
@@ -95,17 +97,17 @@ Follow these steps in order.
    `python3 prayog-skills/bin/prayog required-checks --meta <meta-repo> --repo <repo>`
    (the branch names come from `programme.json`) and fix every
    refusal. Warnings are reported to the team, not hidden.
-8. **Hand off.** The workflow is a code change like any other: commit it on
-   a task branch and open the task pull request (`/commit-workspace`,
-   `/open-pr`). A `.github/` change is a guarded path
-   (`task_gates.guarded_paths`): it waits for the approval its guard names
-   (`task_gates.guarded_paths`) at every level. Say so, and end with the `next:` line `prayog required-checks`
-   printed.
+8. **Hand off.** `.github/` is a harness path (`harness_paths`): only a
+   harness pull request (`harness/{id}`, the harness gate) may change it, and
+   the `prayog` check refuses any other pull request that touches it. Commit
+   the workflow on the harness branch and open its pull request
+   (`/commit-workspace`, `/open-pr`); the harness gate's decider team approves
+   it. Say so, and end with the `next:` line `prayog required-checks` printed.
 
 ## NON-NEGOTIABLE
 
 1. Never edit rulesets, branch protection, the delivery file, the generated
-   `policy*` workflows or `.github/prayog/`.
+   `prayog` workflow (`.github/workflows/prayog.yml`) or `.github/prayog/`.
 2. Never mark a check as passing without running it: no `if:` skips, no
    `continue-on-error`, no empty jobs, no jobs that exit 0 whatever the
    tool says.

@@ -50,7 +50,7 @@ A skill prompt makes behaviour concrete, so model habits have no room:
 - Each rule is a lookup over manifest fields, with a named finding code.
 - Each rule has a negative fixture in `tests/fixtures/` and a test that
   proves it fails (`tests/test_cli_cases.py`). Checks only gain.
-- Gates (`/sign-gate`, promote, the next skill's input gate) refuse on a
+- Gates (`prayog check <gate>`, promote, the next skill's input gate) refuse on a
   failing validator.
 
 ## Judge rules (Judge)

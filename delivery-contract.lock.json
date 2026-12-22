@@ -457,7 +457,6 @@
       ],
       "skills": [
         "triage-item",
-        "check-stale",
         "review-learnings",
         "correct-course"
       ]
@@ -475,7 +474,6 @@
         "commit-workspace",
         "open-pr",
         "sync-board",
-        "sign-gate",
         "setup-required-checks"
       ]
     },
@@ -1073,12 +1071,10 @@
     "run-readiness": "judge",
     "resolve-decisions": "decide",
     "review-spec": "judge",
-    "check-stale": "judge",
     "review-learnings": "judge",
     "build-task": "code",
     "review-change": "review",
     "close-wave": "close",
-    "sign-gate": "sign",
     "sync-board": "sync",
     "setup-required-checks": "configure",
     "map-impact": "author",
@@ -1142,13 +1138,6 @@
         "tests",
         "task-record"
       ]
-    },
-    "check-stale": {
-      "lane": "ops",
-      "outcomes": {
-        "pass": "stop",
-        "failed": "stop"
-      }
     },
     "close-wave": {
       "lane": "integrate",
@@ -1350,16 +1339,6 @@
     "setup-required-checks": {
       "lane": "forge",
       "outcomes": {}
-    },
-    "sign-gate": {
-      "lane": "forge",
-      "outcomes": {
-        "pass": "check-stale",
-        "failed": "stop"
-      },
-      "produces": [
-        "decision"
-      ]
     },
     "sync-board": {
       "lane": "forge",
@@ -1635,12 +1614,6 @@
     },
     "code-change": {
       "role": "service",
-      "path": "pull-request",
-      "lifecycle": "evidence-off-tree",
-      "drop-at": null
-    },
-    "decision": {
-      "role": "any",
       "path": "pull-request",
       "lifecycle": "evidence-off-tree",
       "drop-at": null
@@ -1926,7 +1899,7 @@
       "decider": "intent-decider",
       "merge": "none",
       "blocking": false,
-      "skill": "sign-gate"
+      "skill": "open-pr"
     },
     "harness": {
       "type": "gate",
@@ -1940,7 +1913,7 @@
         "into": "integration"
       },
       "blocking": true,
-      "skill": "sign-gate"
+      "skill": "open-pr"
     },
     "rollout": {
       "type": "gate",
@@ -1954,7 +1927,7 @@
         "into": "release"
       },
       "blocking": true,
-      "skill": "sign-gate"
+      "skill": "open-pr"
     },
     "write-outline": {
       "type": "skill",
@@ -1983,7 +1956,7 @@
       "decider": "intent-decider",
       "merge": "none",
       "blocking": false,
-      "skill": "sign-gate"
+      "skill": "open-pr"
     },
     "write-prd": {
       "type": "skill",
@@ -2181,7 +2154,7 @@
         "into": "integration"
       },
       "blocking": true,
-      "skill": "sign-gate",
+      "skill": "open-pr",
       "validator": "gates.prd",
       "forge": {
         "sync_board": "required"
@@ -2344,7 +2317,7 @@
         "into": "integration"
       },
       "blocking": true,
-      "skill": "sign-gate",
+      "skill": "open-pr",
       "validator": "gates.spec",
       "forge": {
         "sync_board": "required"
@@ -2534,7 +2507,7 @@
         "into": "feature"
       },
       "blocking": true,
-      "skill": "sign-gate",
+      "skill": "open-pr",
       "validator": "gates.wave",
       "forge": {
         "sync_board": "required"
@@ -2572,7 +2545,7 @@
         "into": "integration"
       },
       "blocking": true,
-      "skill": "sign-gate",
+      "skill": "open-pr",
       "validator": "gates.integrate",
       "forge": {
         "sync_board": "required"
@@ -2590,7 +2563,7 @@
         "into": "release"
       },
       "blocking": true,
-      "skill": "sign-gate",
+      "skill": "open-pr",
       "forge": {
         "sync_board": "required"
       }
@@ -2607,37 +2580,10 @@
         "into": "integration"
       },
       "blocking": true,
-      "skill": "sign-gate",
+      "skill": "open-pr",
       "validator": "gates.closure",
       "forge": {
         "sync_board": "required"
-      }
-    },
-    "sign-gate": {
-      "type": "skill",
-      "lane": "forge",
-      "profile": "app",
-      "outcomes": {
-        "pass": "check-stale",
-        "failed": "stop"
-      },
-      "produces": [
-        "decision"
-      ],
-      "forge": {
-        "commit_workspace": "optional"
-      }
-    },
-    "check-stale": {
-      "type": "skill",
-      "lane": "ops",
-      "profile": "app",
-      "outcomes": {
-        "pass": "stop",
-        "failed": "stop"
-      },
-      "forge": {
-        "commit_workspace": "optional"
       }
     },
     "review-learnings": {
@@ -2791,7 +2737,7 @@
         "lane": "solution"
       },
       "blocking": true,
-      "skill": "sign-gate",
+      "skill": "open-pr",
       "validator": "gates.solution",
       "forge": {
         "sync_board": "required"
@@ -2893,7 +2839,7 @@
         "into": "integration"
       },
       "blocking": true,
-      "skill": "sign-gate",
+      "skill": "open-pr",
       "validator": "gates.contract",
       "forge": {
         "sync_board": "required"
@@ -2997,7 +2943,7 @@
         "lane": "plan"
       },
       "blocking": true,
-      "skill": "sign-gate",
+      "skill": "open-pr",
       "validator": "gates.plan",
       "forge": {
         "sync_board": "required"
@@ -3073,7 +3019,7 @@
         "lane": "ux"
       },
       "blocking": true,
-      "skill": "sign-gate",
+      "skill": "open-pr",
       "forge": {
         "sync_board": "required"
       }

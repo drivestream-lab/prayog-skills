@@ -175,8 +175,6 @@ EXPECTED_SKILLS = {
     "build-task",
     "review-change",
     "close-wave",
-    "sign-gate",
-    "check-stale",
     "triage-item",
     # rc.9 lanes
     "map-impact",
@@ -308,8 +306,8 @@ def prove_contract(contract: dict, errors: list[str]) -> None:
             fail(f"artifact {name} missing allowed lifecycle", errors)
 
     close = contract.get("close") or {}
-    if close.get("skill") != "sign-gate":
-        fail("close.skill must be sign-gate (no purge command)", errors)
+    if close.get("skill") != "open-pr":
+        fail("close.skill must be open-pr: the gate's pull request commits its drop (no purge command)", errors)
     if close.get("purge-command") is not False:
         fail("close.purge-command must be false", errors)
     if any(k in close for k in ("fold-from", "fold-into", "area-field", "area-default")) or any(
@@ -1084,7 +1082,7 @@ def main() -> int:
     print("PASS  README is greenfield v3; no overview doc")
     print("PASS  records field lists and schema fixtures")
     print("PASS  artifact lifecycle walk-time vs keep-on-integration vs evidence-off-tree")
-    print("PASS  close is sign-gate, no purge command, no tests of prayog's own")
+    print("PASS  close is open-pr, no purge command, no tests of prayog's own")
     print("PASS  lanes, decision ownership, manifest vocabularies, handoff and the lock agree")
     print("PASS  workflow.yaml is flow only; step rules in the contract; graph v2 grammar valid")
     return 0

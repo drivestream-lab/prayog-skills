@@ -129,7 +129,7 @@ def team_access_roles(contract: dict, permission: str) -> dict:
 
 def gate_rules(contract: dict, name: str, node: dict) -> dict:
     """A gate node's rules come from the contract's `gates` (workflow.yaml keeps order only):
-    its decider, merge, blocking and validator script; a gate a decider signs runs sign-gate."""
+    its decider, merge, blocking and validator script; its decider team approves its pull request."""
     g = (contract.get("gates") or {}).get(name) if node.get("type") == "gate" else None
     if g is None:
         return {}

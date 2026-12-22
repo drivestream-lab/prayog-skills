@@ -9,9 +9,23 @@ sys.path.insert(0, str(ROOT))
 
 
 class TextTest(unittest.TestCase):
-    def test_sign_gate_says_when_to_run_the_spec_receipt(self) -> None:
-        text = (ROOT / "skills" / "sign-gate" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("**before the drop commit**", text)
+    def test_no_skill_carries_the_removed_governance(self) -> None:
+        """Signing is the decider approving the pull request: no /sign-gate, attestation, repair, gate label or
+        shortcut in a skill or a reference."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        for word, text in (("/sign-gate", "Then run /sign-gate prd."), ("attest", "the attestation block"),
+                           ("--repair", "prayog x --repair"), ("{gate}/approved", "add spec/approved"),
+                           ("{gate}/approved", "the {gate}/approved label"), ("shortcut", "on the Shortcut flow")):
+            with self.subTest(word=word, text=text):
+                errors: list[str] = []
+                prove_skills.prove_minimal_governance("x", text, errors)
+                self.assertTrue(any(repr(word) in e for e in errors), errors)
+        errors = []
+        prove_skills.prove_minimal_governance("x", "the latest head; wave/accepted; task/verified", errors)
+        self.assertEqual(errors, [])
+        self.assertFalse((ROOT / "skills" / "sign-gate").exists())
+        self.assertFalse((ROOT / "skills" / "check-stale").exists())
 
     def test_build_task_learns_the_harness_from_grounding_not_a_layout(self) -> None:
         """#27: no web-stack harness words, no fixed tests/ folder."""

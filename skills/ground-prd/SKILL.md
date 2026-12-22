@@ -265,7 +265,7 @@ Write these fields on both files. `contract-version` is 3.
 6. Do not call `/write-spec` unless the outcome is `pass`.
 7. Read the code as `prayog-skills/references/code-access.md` defines.
 8. Same skill for a person and an agent.
-9. `sign-gate` at the spec gate deletes `docs/grounding/{id}/`
+9. The spec gate's pull request deletes `docs/grounding/{id}/`
    (`drop-at: spec`).
 
 ## How to run

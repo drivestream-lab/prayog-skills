@@ -491,7 +491,7 @@ counts, handover, recommendation with numbered reasons), and `manifest` last.
     (`picker-call`), and the log written only with the answer
     (`log-before-answer`). Each is a failed run.
 7. Do not map as-built code from meta (`codebase-map-from-meta`).
-8. `sign-gate` at `prd` deletes `docs/readiness/{id}/` (`drop-at: prd`).
+8. The prd gate's pull request deletes `docs/readiness/{id}/` (`drop-at: prd`).
 9. Same skill for a person and an agent.
 
 ## How to run

@@ -293,7 +293,7 @@ the record and resumes (fix-and-resume).
 
 | Kind | Owner | Mentions | What it does |
 |---|---|---|---|
-| `spec-change` | tech-lead | design-decider | the signed spec is wrong or incomplete: the spec lane reopens (`/write-spec` revise → review → spec gate) and the spec pull request shows `spec/stale` (`/check-stale`); the build does not patch around it |
+| `spec-change` | tech-lead | design-decider | the signed spec is wrong or incomplete: the spec lane reopens (`/write-spec` revise → review → spec gate; the frontier shows the merged spec gate stale once its upstream changes); the build does not patch around it |
 | `blocked` | tech-lead | design-decider | the task cannot go on until something else lands: `blocks` names the dependency (an item, a task, a pull request or a repo), not true / false (`unnamed-dependency`) |
 | `reclassify` | product-manager | intent-decider | the item is another kind than triage recorded (a "bug" that is a feature): the owner moves it, and the walk continues on the new kind's path |
 

@@ -5,8 +5,7 @@ description: >-
   every requirement the wave implements to its merged task pull requests,
   records who coded, reviewed and verified each task (human or agent) and
   names the leftover risk, then open the closeout pull request into the
-  feature branch. On a single-task shortcut it writes the closeout on the task
-  branch before the task pull request opens. Use after the wave's last
+  feature branch. Use after the wave's last
   task gate (build-task → review-change → task). One skill for a person and an agent.
 disable-model-invocation: true
 ---
@@ -54,12 +53,12 @@ Follow these steps in order. They are not advice.
    forge action.
 2. **Receipt.** Check the upstream gate's receipt:
    `python3 prayog-skills/bin/prayog receipt spec {id}`. A refusal stops the
-   run; its `/sign-gate spec {id} --repair` is the way back (§ Stop).
+   run; the fix it names is the way back (§ Stop).
 3. **The wave.** Read `docs/spec/{id}/manifest.yaml`: the wave's tasks and
    the `REQ-nn` each `implements`. A kind whose path writes no work-manifest
    (a chore) has none: the wave's tasks are its task records
    (`docs/spec/{id}/tasks/`), they implement no `REQ-nn`, and `reqs` is `[]`. Read the repo's
-   `.github/prayog/policy.json` (`task_gate`, `independent`, `wave_signoff`;
+   `.github/prayog/policy.json` (`task_gate`, `wave_signoff`;
    the contract defaults when it is absent).
 4. **Each task** (`TSK-W{wave}-nn`): its task pull request (number, merged
    or not), and the actor of each act, read from the forge:
@@ -87,16 +86,6 @@ Follow these steps in order. They are not advice.
 7. **Validate.** Run `python3 prayog-skills/bin/prayog check close-wave {id}`
    and fix every finding. Then end the run (§ End of run).
 
-### Shortcut (one task, kind flow `shortcut` or `shortcut-if-single-task`)
-
-`/build-task` hands over with outcome `shortcut` before any pull request
-exists. Write the closeout **on the task branch** `{kind}/{id}-{task}`,
-commit it, and only then open the task pull request into the integration
-branch, so a later push cannot clear `task/verified`. The task's
-`pull-request` is `null` and `merged` is `false`; the trace cites the pull
-request as "to be opened", and the integrate gate re-reads it against the
-open pull request. Handoff outcome `shortcut` → `task-pr-action`.
-
 ### The closeout pull request and the wave sign-off
 
 Outcome `pass` → `closeout-pr-action`: the closeout goes on
@@ -106,12 +95,12 @@ it merges, and the wave closes, by the repo's `wave_signoff`:
 | `wave_signoff` | The closeout pull request merges on |
 |---|---|
 | `none` (default) | the required checks only |
-| `label` | `wave/accepted` on the wave ticket `{id}/{repo}/W{wave}`, applied by the wave gate's decider team (contract `gates.wave.decider`) or an agent `autonomy.accept` allows |
-| `gate` | the wave gate: `/sign-gate wave {id}` on the closeout pull request |
+| `label` | `wave/accepted` on the closeout pull request, applied by someone who is not an author of it |
+| `gate` | the wave gate: the decider team (contract `gates.wave.decider`) approves the closeout pull request |
 
 After the last wave, cut the integrate branch `{kind}/{id}-integrate` from
 the tip of `feature/{id}`; its pull request into the integration branch
-carries every closeout to `/sign-gate integrate {id}`. `feature/{id}` never
+carries every closeout to the integrate gate, whose decider team approves it. `feature/{id}` never
 merges into the integration branch itself, and after the integrate merge it
 is deleted. `prayog check close-wave` prints the right chain.
 
@@ -165,18 +154,18 @@ tickets on the forge. Never other items' papers or agent transcripts
 | `tasks[]` | every wave task (`missing-task`), with a task record (`missing-task-record`); merged on the feature flow (`unmerged-task`); `coded`, `reviewed`, `verified` as `{actor, actor-type: human or agent}` (`bad-actor`); reviewed and verified where the repo's task gate level needs them (`unreviewed-task`, `unverified-task`); the reviewer and the verifier are not the coder (`not-independent`) |
 | `risks` | at least one line (`missing-risk`) |
 | `learnings` | the LEARN rows (`records.learning`) from the wave's `review-change` review blocks, `[]` when none had a blocking finding; `skill` is the producer that missed, never `review-change` (`bad-learning`) |
-| `handoff` | `pass` → `closeout-pr-action` (`head_ref` `{kind}/{id}-W{wave}`, `base_ref` `feature/{id}`), or `shortcut` → `task-pr-action` (`head_ref` `{kind}/{id}-{task}`, `base_ref` the integration branch); the outcome follows the kind's flow (`wrong-flow`) |
+| `handoff` | `pass` → `closeout-pr-action` (`head_ref` `{kind}/{id}-W{wave}`, `base_ref` `feature/{id}`) |
 
 ## Stop
 
 Follow `prayog-skills/references/stop.md`. A stop is never silent, and never
-a refusal to work for someone because of their persona (fluid roles: anyone may run this skill; only independence and
-autonomy limit who signs, reviews or verifies). When a finding needs someone
+a refusal to work for someone because of their persona (fluid roles: anyone may run this skill; only independence
+limits who approves, reviews or verifies). When a finding needs someone
 else — an open escalation, a broken receipt, an unverified task:
 
 1. Post a comment on the item's ticket (or the pull request it is about) with
    the finding, mentioning the owning team's handle from governance (the
-   escalation kind's `mention` decider; the verifiers for `task/verified`;
+   escalation kind's `mention` decider; the team `prayog lint task plan` names for `task/verified`;
    the gate's decider for a receipt).
 2. Write the stop record in that comment as a fenced `yaml` block with the
    `records.stop` fields: `item`, `step: close-wave`, `finding`, `next`,
@@ -225,7 +214,7 @@ Write these fields on the closeout. `contract-version` is 3.
    in person, never by a policy or by whoever is acting.
 4. The closeout pull request never follows task rules (no `task/verified`, no
    task review); it follows `wave_signoff`.
-5. Labels: `wave/revised` on an update, `wave/accepted` by the accept act,
+5. Labels: `wave/accepted` by the accept act (`wave_signoff: label`),
    `kind/*`, `attr/*`, `hold`.
 6. Same skill for a person and an agent.
 

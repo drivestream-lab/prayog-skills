@@ -3,25 +3,26 @@
 A gate is declared once, in the contract's `gates:` (decider, repo role, merge,
 `signs`, `upstream`, `script`, …). Its order is the kind graph in
 `workflow.yaml`. A gate script (`gates.<gate>.script: gates.<gate>`, `prayog/rules/gates/<gate>.py`) holds only
-the judgement that is particular to that gate. `prayog check` and `prayog attest`
-do everything else from the lock, and no gate name appears in
-their code.
+the judgement that is particular to that gate. `prayog check` does everything
+else from the lock, and no gate name appears in its code. The gate is signed by
+its decider team approving its pull request's head after the drop; the
+`prayog` check guards the merge.
 
 ## The interface
 
 ```python
 def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     """Refusals only. Each is '<code>: <message that names the fix>'.
-    An empty list means the gate may be signed."""
+    An empty list means the gate's pull request may be approved."""
 
 def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:
-    """Optional. Lines the decider's signature accepts (an exhausted loop's accepted rows)."""
+    """Optional. Lines the decider's approval accepts (an exhausted loop's accepted rows)."""
 ```
 
 | Argument | Value |
 |---|---|
 | `item` | the work item id. `prayog check` has already checked it against `item_id` and its kind's id format |
-| `kind` | the item's kind: the `kind:` stamp on the item's artifacts in this repo (`--kind` overrides it). Once a gate dropped the papers: the checked-out branch (`{kind}/{id}-integrate`), the papers before the drop, the facts-head, or the merged pull request's branch and attestation (`prayog.manifest.resolve_kind`). Sources that disagree are `ambiguous-kind`; none is `unknown-kind`. Never guessed |
+| `kind` | the item's kind: the `kind:` stamp on the item's artifacts in this repo (`--kind` overrides it). Once a gate dropped the papers: the checked-out branch (`{kind}/{id}-integrate`), the papers before the drop, the facts-head, or the merged pull request's branch (`prayog.manifest.resolve_kind`). Sources that disagree are `ambiguous-kind`; none is `unknown-kind`. Never guessed |
 | `repo` | the root of the repo where the gate's pull request lives (`gates.<gate>.repo_role`): the meta repo root for a meta gate, never `docs/` |
 | `gate` | the gate id, so one script can serve several gates |
 
@@ -71,67 +72,38 @@ and nothing is dropped from a gate that refuses.
    artifact's path pattern. Otherwise it refuses `unconfined-drop` and drops
    nothing for it.
 
-## What prayog attest does
+## What the decider approves
 
-`prayog attest <gate> <id> --pr N --facts-ref SHA --signer LOGIN --actor-type human|agent [--model M] [--kind K] [--upstream owner/name#PR@SHA ...]`
-
-- It digests what the gate `signs`, using the same path resolution as prayog check.
-- It requires `--upstream` only when `gates.<gate>.upstream` is on the item's
-  kind path.
-- It fails closed when the pull request cannot be read
-  (`FAIL  cannot read pull request #N's head`).
-- It refuses a draft pull request, and a HEAD that is not the pull request's head.
-- It refuses a signer who is among the change's authors (the pull request
-  author or any commit's author or committer, merge commits included except a
-  merge GitHub committed and signed — its merge or "Update branch" button,
-  committer `web-flow` / `noreply@github.com` in
-  `independence.merge_exempt_committers`, with GitHub's signature,
-  `merge_exempt_requires: github-signature`)
-  when `independence.reviewer` is `not-an-author`.
-- It refuses a gate whose decider is `none` (policy-review guards it, not an attestation).
-- It prints `item`, `kind`, `gate`, `repo`, `pull-request`, `head`,
-  `facts-head`, `artifact-paths`, `digests`, `upstream-heads`, and the `stamp`
-  (`stamp_fields`). The role is the gate's decider, or the kind's decider when
-  the gate has `decider_from`. The actor is `--signer`, with `actor-type`, and
-  `model` (n/a for a person).
+`prayog check <gate> <id> --json` carries `summary`: the papers the gate signs
+(`signs`), their callouts, the accepted risks and the open items. `/open-pr`
+writes it, with the upstream line, into the pull request's description; the
+decider team approves the head after the drop with that in front of them.
 
 ## Receipts
 
-Every step checks its upstream gate's receipt (`receipts.checks`: attestation,
-digests, dropped):
+Every step checks its upstream gate's receipt:
 
 ```
-python3 prayog-skills/bin/prayog receipt <gate> <id> [--repo DIR] [--pr N]
+python3 prayog-skills/bin/prayog receipt <gate> <id> [--repo DIR] [--merged-json FILE]
 ```
 
-It reads the gate's attestations from the merged pull request's Approve
-reviews and comments together, in time order, and takes the latest one that
-passes policy-gate's accept rules (`records.attestation.accept`, read from
-`.github/prayog/policy.json`) on the merged head; an ignored attestation never
-counts. A merged repair pull request (`receipts.repair_title`,
-`repair: <gate> <id>`) supersedes the original. `--pr` reads one pull request;
-`--pr-json FILE` gives it without gh, for a walker that already fetched it
-(the shape `prayog/facts/pr.py` `view` returns).
-In a session that reads no forge and has no `--pr-json`, it prints
-`UNCHECKED` and exits 4: the receipt is not checked here, never passed.
+The receipt is the gate's merged pull request for the item: the latest merged
+one whose head branch is the gate's route (`gates.<gate>.merge.from`). The
+rulesets let it merge only with the approval of its head and the `prayog`
+check. `--merged-json FILE` gives the merged pull requests without gh. When the
+pull requests cannot be read (a session that reads no forge, gh failing) it
+prints `UNCHECKED` and exits 4: the receipt is not checked here, never passed.
 The forge reads are retried briefly (GitHub lags right after a merge). It
 refuses when:
 
-- there is no accepted attestation (`missing-receipt`, for example merged
-  without the gate; each ignored attestation is named with why);
-- the only otherwise-valid attestation's head is not the merged head
-  (`bypassed-receipt`, for example an admin bypass or a push after the sign);
-- a signed path's digest differs from the tree (`stale-receipt`, edited after the gate).
-  A signed path a later gate on the kind path drops by design (`drop-at`, e.g. the
-  spec package at integrate) is not stale while that gate's receipt holds;
-- a paper the gate drops is still there (`undropped-papers`).
+- no merged pull request of the gate names the item (`missing-receipt`: merge
+  it first);
+- a paper the gate drops is still on the tree (`undropped-papers`: drop it
+  through a pull request).
 
 A GraphQL error from GitHub is `graphql-error`, never `missing-receipt`. On PASS it
-prints `upstream: owner/name#PR@head`, the `--upstream` value a downstream
-attestation names.
-
-Each refusal names the repair, from `receipts.repair`:
-`/sign-gate <gate> <id> --repair`.
+prints `upstream: owner/name#N@head`, the line `/open-pr` writes into the next
+gate's pull request.
 
 ## Adding a gate
 

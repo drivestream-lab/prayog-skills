@@ -251,7 +251,7 @@ owns the action, draft and labels, so leave them out (`bad-forge`). The promoted
 
 `/commit-workspace` may stage **only** `includable`. Harness, pin,
 submodule, and `AGENTS.md` stay unstaged. If `pr-body.md` is already in
-the tree, do not add it; `/sign-gate` prd drops the candidates, the outline and the readiness folder
+the tree, do not add it; the prd gate's pull request drops the candidates, the outline and the readiness folder
 (`drop-at: prd`).
 
 ### Required sections
@@ -321,8 +321,8 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    drops at the prd gate.
 7. Mint ids per the schema; never renumber after promote.
 8. Do not score candidates or recommend another round (`/run-readiness`).
-9. Labels: `prd/approved`, `prd/revised`, `prd/stale`, `kind/*`, `attr/*`,
-   `hold`.
+9. Labels: `kind/*`, `attr/*`, `hold` — none for a gate: its decider
+   approves the pull request.
 10. On fold: emit `handoff.forge`
     with `title`, `body-from`, and `includable`; on promote, none. Do not write `pr-body.md`.
     Do not open the PR. Do not `git add` outside `includable`.

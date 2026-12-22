@@ -43,9 +43,12 @@ Every skill's run starts here (its § Start of run cites this section), in this 
    - `Commit first:` — the step that changed the papers and every uncommitted paper of the item
      (the owner's answers in a packet are `/resolve-decisions`'), whichever step wrote them.
    - `Run` / `Then run` — the exact command, where, who runs it (a judge: a new chat or a sub-agent
-     given only the files; a human skill: its owner, in person; a gate: `/sign-gate <gate> <id>`,
-     signed by its decider team) and why — a revise names the judge's critical rows and reasons
-     with the author's own findings. Before a gate, `/open-pr` opens its pull request.
+     given only the files; a human skill: its owner, in person) and why — a revise names the
+     judge's critical rows and reasons with the author's own findings. Before a gate, `/open-pr`
+     opens its pull request.
+   - `Approval:` / `Merge:` — a gate's act on its open pull request, said by the engine:
+     `<decider team> approves PR #N`, or, approved on its head, the merge once the `prayog` check
+     passes. A Request-changes review on the head sends the version back to its producer.
    - `Blocked:` / `Taken:` / `Elsewhere:` / `Optional:` — what someone must act on; an advisory gate
      only right after its paper is written.
    - `Pending in the <lane> lane:` — the lane's steps left, in order, through its gate.
@@ -54,8 +57,8 @@ Every skill's run starts here (its § Start of run cites this section), in this 
      one line closes the lane before it (`Done in the pm lane: prd gate signed.`).
    Nothing beyond the lane, and no count of steps that wait (`prayog frontier --all` lists them).
    Copy the lines as they are, outside any code block; never write your own next step. A gate's
-   check states its facts (PASS, the refusals, the `drop:` paths); signing is `/sign-gate`'s
-   procedure (§ Drop, then sign). Where no programme is around the repo (a bare checkout), the
+   check states its facts (PASS, the refusals, the `drop:` paths); `/open-pr` commits the drop,
+   and the decider team signs by approving the pull request's head. Where no programme is around the repo (a bare checkout), the
    validator's own line stays:
    ```
    Next: <command> — <role>, <where>
@@ -65,7 +68,7 @@ Every skill's run starts here (its § Start of run cites this section), in this 
 5. **No handoff or forge block in chat.** At a pull-request step the forge
    baton lives in the validated manifest's `handoff.forge` (title,
    `body-from`, `includable`, every placeholder filled; the contract pins
-   action, draft and labels) — `/open-pr` reads it from there (`bad-forge`).
+   action and draft) — `/open-pr` reads it from there (`bad-forge`).
 6. Nothing else: no recap of the workflow, no list of dropped files (the gate
    names those when it runs).
 

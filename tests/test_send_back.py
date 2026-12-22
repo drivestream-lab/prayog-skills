@@ -29,7 +29,7 @@ QLOG = f"""# Solution questions
 ## Q1 — the solution gate refused twice · round 3, 1 of 1
 - question: Extend the solution gate once, accept, or stop?
 - kind: solution-escalation
-- raiser: sign-gate
+- raiser: design-decider
 - blocks: true
 - answer: extend
 - answered-by: lena

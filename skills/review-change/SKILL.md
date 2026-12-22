@@ -23,7 +23,7 @@ record, so the builder knows what to fix and why. The GitHub review is the
 record. This skill is a helper for the review act: it never approves, never
 labels and never signs a gate. The approval the task gate counts is the
 reviewer's own GitHub Approve, given or not after reading these findings,
-by an identity `autonomy.review` allows.
+by anyone who is not an author of the pull request.
 
 Output (evidence off-tree):
 
@@ -39,14 +39,8 @@ Follow `prayog-skills/references/next-step.md` § Start.
 Anyone may review — a person or an agent. This skill never refuses because of who is acting. It
 refuses only what the contract refuses: an identity that is an author of the
 task pull request (the opener or any commit author, `independence.reviewer:
-not-an-author`) does not review it (`not-independent`). Then run
-`python3 prayog-skills/bin/prayog gate task . {id} --pr <n>`: when it prints
-`no-eligible-reviewer` or `no-eligible-verifier`, nobody who may review or
-verify remains, so post a stop (§ Stop, `prayog-skills/references/stop.md`)
-whose comment names who may act, as the finding prints it (a person who is
-not an author, added to the team, or an agent identity autonomy allows that
-is not an author) and mentions that team. Otherwise say it in one line, with
-`Next: /review-change {id} {task} — by an identity that is not an author`,
+not-an-author`) does not review it (`not-independent`): say it in one line,
+with `Next: /review-change {id} {task} — by an identity that is not an author`,
 and end the run. GitHub also refuses self-approval.
 
 ## Inputs
@@ -81,8 +75,7 @@ Follow these steps in order. They are not advice.
    entry in `docs/spec/{id}/manifest.yaml` (`implements`, `files`,
    `context`); the spec sections and ADRs that `context` names; the cases in
    `docs/spec/{id}/test-cases.md` that cover the task; the diff against the
-   pull request's base (`feature/{id}`, or the integration branch on the
-   single-task shortcut).
+   pull request's base (`feature/{id}`).
 6. **Review.** For each requirement the task implements and each case that
    covers it, check the diff and the tests:
    - every covered case has a test named with its id that asserts the case's
@@ -102,8 +95,7 @@ Follow these steps in order. They are not advice.
    post to a requirement, a case or a record field.
 7. **Post** one comment review on the pull request with the findings and the
    review block (§ Review block). Hold check first. Never submit `APPROVE`,
-   never set or remove a label (`task/verified` included), never run
-   `/sign-gate`, never merge.
+   never set or remove a label (`task/verified` included), never merge.
 8. **LEARN clerk.** When there are blocking findings, put one LEARN row
    (`records.learning`) under `learnings:` in the review block: `skill` is
    the producer that missed (`build-task`), never this skill;
@@ -164,21 +156,20 @@ with blocking findings sends the task back.
 ## task/verified
 
 Verifying is a separate act from this review. Who may add `task/verified`:
-an identity `autonomy.verify` allows for the kind (a person by default), in
-the governance `verifiers` team when one is named, and never an author of the
-pull request while `verify_independent` is on. The policy evaluator removes
-the label on every push, so a fix after review needs a new verify. The task
+anyone who is not an author of the pull request (`independence`), a person or
+an agent. The `prayog` check removes the label on every push, so a fix after
+review needs a new verify. The task
 ticket shows who verified (human or agent) and when, from the label event
 (`/sync-board`). The repo's task gate level decides whether the label and an
 approval are needed (`task_gates`); `prayog gate task` checks both.
 
 ## Stop
 
-A stop (a missing receipt, nobody left who may review or verify, or a
+A stop (a missing receipt, or a
 finding that is not the builder's to fix, such as a spec that contradicts
 itself) is a comment on the pull request with
 the finding, a `NEXT` line and the owning team's handle (the spec gate's
-decider team, from `.github/prayog/policy.json` `gates.spec.decider_team`), with a
+decider team, from `.github/prayog/policy.json` `deciders`), with a
 stop record in a fenced yaml block (`records.stop`: item, step, finding,
 next, mention, actor, actor-type, at, status `open`). Fix-and-resume is the
 default: once the cause is fixed, anyone re-runs `/review-change {id} {task}`,

@@ -72,7 +72,7 @@ skills:
         skill, and has no rule against approving. The wrapper drops the setup
         step, points the Spec axis at the item's spec and task record, and
         makes the skill findings-only (no approval, no gate, no label), so it
-        cannot stand in for review-change or policy-review. Chosen over
+        cannot stand in for review-change or the decider's approval. Chosen over
         obra/superpowers requesting-code-review (tied to that pack's plan
         files and sub-agent flow) and addyosmani/agent-skills
         code-review-and-quality (tells the reviewer to approve, which would

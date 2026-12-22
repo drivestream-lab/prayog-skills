@@ -12,8 +12,6 @@ skills:   # every skill this repo mounts; each skill's lane is the contract's
   - evaluate-prd
   - resolve-decisions
   - triage-item
-  - sign-gate
-  - check-stale
   - review-learnings
   - map-impact
   - write-solution

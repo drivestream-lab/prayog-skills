@@ -350,12 +350,12 @@ lanes:
     judge: review-wave
   ops:
     personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
-    skills: [triage-item, check-stale, review-learnings, correct-course]
-  # forge: the mechanics around every lane — commit, open the pull request, sync the board, sign a gate,
+    skills: [triage-item, review-learnings, correct-course]
+  # forge: the mechanics around every lane — commit, open the pull request, sync the board,
   # set up the required checks. No delivery craft: they carry what the lanes produced.
   forge:
     personas: [product-manager, tech-lead, software-engineer, code-reviewer, quality-engineer, platform-engineer]
-    skills: [commit-workspace, open-pr, sync-board, sign-gate, setup-required-checks]
+    skills: [commit-workspace, open-pr, sync-board, setup-required-checks]
 
   # many repos. solution decides which repos and which contracts (meta, PRD + code);
   # contract fixes each promise between teams (the provider repo; provider and consumers sign);
@@ -1157,10 +1157,6 @@ artifacts:
     role: service
     path: pull-request
     lifecycle: evidence-off-tree
-  decision:
-    role: any
-    path: pull-request
-    lifecycle: evidence-off-tree
 
   # rc.9 lanes. {contract} and {version} come from the solution's contract envelopes.
   impact:
@@ -1231,7 +1227,7 @@ artifacts:
     lifecycle: walk-time
     drop-at: contract
   # every contract version an item claims (write-solution, `claims`), marked `published` when its contract gate
-  # is signed (sign-gate, in the meta repo's plan lane pull request) and moved to `released` at the item's closure
+  # merges (its decider approves the meta repo's plan lane pull request) and moved to `released` at the item's closure
   ledger:
     role: meta
     path: docs/contracts/ledger.yaml
@@ -1264,9 +1260,9 @@ artifacts:
     drop-at: ux
 
 close:
-  skill: sign-gate
+  skill: open-pr
   purge-command: false
-  # drop-at is the only purge. Same PR as that sign, touched repo only.
+  # drop-at is the only purge: /open-pr commits it on the gate's pull request, touched repo only.
   # A drop-at that is a gate id is carried out by that gate's pull request
   # (outcome pass); the step drop points below are carried out by one
   # workflow step and outcome.
@@ -1313,12 +1309,10 @@ stamp:
     run-readiness: judge
     resolve-decisions: decide
     review-spec: judge
-    check-stale: judge
     review-learnings: judge
     build-task: code
     review-change: review
     close-wave: close
-    sign-gate: sign
     sync-board: sync
     setup-required-checks: configure
     map-impact: author
@@ -1987,29 +1981,6 @@ steps:
     type: gate
     forge:
       sync_board: required
-    outcomes:
-      pass: stop
-      failed: stop
-
-  sign-gate:
-    type: skill
-    lane: forge
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: optional
-    produces: [decision]
-    outcomes:
-      pass: check-stale
-      failed: stop
-
-  check-stale:
-    type: skill
-    lane: ops
-    profile: app
-    dispatch: manual
-    forge:
-      commit_workspace: optional
     outcomes:
       pass: stop
       failed: stop

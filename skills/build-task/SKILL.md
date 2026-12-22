@@ -5,7 +5,7 @@ description: >-
   work-manifest and the test cases that cover it: tests first, then only the
   task's declared files. Writes the task record docs/spec/{id}/tasks/{task}.md
   (cases to tests, files, commits, deviations) and hands the task pull request
-  to /open-pr, or to /close-wave on the single-task shortcut. Use after the
+  to /open-pr. Use after the
   spec gate (or triage for a kind with no spec). One skill for a person and
   an agent.
 disable-model-invocation: true
@@ -42,8 +42,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 Whoever holds the task builds it: a person or an agent identity, whatever
 their title. This skill never refuses because of who is acting. Only the
 contract's rules can stop an act: `independence` (whoever built a task never
-verifies or approves it) and `autonomy` (whether an agent may do an act for
-this kind). A task is **claimed by its assignee** on the task ticket
+verifies or approves it). A task is **claimed by its assignee** on the task ticket
 (`{id}/{repo}/{task}`): assign yourself when it has no assignee; when another
 identity holds it, say so in one line and end the run (the assignee owns the
 task branch).
@@ -75,29 +74,15 @@ Follow these steps in order. They are not advice.
 4. **Receipt.** When the task gate's upstream gate (`gates.task.upstream`,
    the spec gate) is on the item's kind path, run
    `python3 prayog-skills/bin/prayog receipt spec {id}`. A refusal is a stop
-   (§ Stop) whose NEXT is the repair line it printed
-   (`/sign-gate spec {id} --repair`). A kind with no spec on its path (a
-   chore) has no receipt to check.
+   (§ Stop) whose NEXT is the fix the refusal names (merge the spec pull
+   request, or drop the papers through a pull request). A kind with no spec
+   on its path (a chore) has no receipt to check.
 5. **Plan.** Run `python3 prayog-skills/bin/prayog lint task plan . {id} {task}`.
    It prints the task branch, its base, the flow, the cases, the declared
    files and the team handle a stop mentions. Use them verbatim.
-   - **Flow.** The kind flow (`kind_flows`) decides the base. `feature`: the
-     task pull request goes into `feature/{id}`; the first task of the item
-     cuts `feature/{id}` from the integration branch when it does not exist.
-     `shortcut` (a single-task item of a `shortcut-if-single-task` kind, or
-     a `shortcut` kind): the pull request goes straight into the integration
-     branch and carries the task and integrate gates; `/close-wave` writes the
-     closeout on this branch before the pull request opens.
-   - **Grown shortcut.** `grown-shortcut` means the item took the shortcut
-     with one task and now has more. Stop (§ Stop) with the four commands the
-     finding prints, verbatim: (1) cut `feature/{id}` from the integration
-     branch and push it; (2) on the first task's branch run
-     `prayog lint task to-feature . {id}` (it rewrites that record's flow, base,
-     handoff and forge `base_ref` onto `feature/{id}` and removes the
-     shortcut closeout), commit and push; (3) retarget its pull request to
-     `feature/{id}`; (4) cut this task's branch from `feature/{id}` and re-run
-     `/build-task`. Once `feature/{id}` exists the item is on the feature flow,
-     so the re-run passes.
+   - **Flow.** The task pull request goes into `feature/{id}`; the first task
+     of the item cuts `feature/{id}` from the integration branch when it does
+     not exist.
 6. **Branch.** Create the task branch from its base and work only there.
 7. **A test for each case.** For each case that covers the task, write its
    test where the repo keeps its tests, named with the case id, asserting the
@@ -125,7 +110,7 @@ Follow these steps in order. They are not advice.
 11. **Write** the task record ([references/task-record.md](references/task-record.md)):
     cases → tests, files touched, the commits from step 10, deviations, the
     flow, branch and base, and the handoff (`pass` → the forge baton for the
-    task pull request; `shortcut` on the single-task path). Stamp it (§ Stamp).
+    task pull request). Stamp it (§ Stamp).
 12. **Validate.** Run `python3 prayog-skills/bin/prayog check build-task {id}`
     and fix every finding. Commit the record. An `open-escalation` (a
     `spec-change`, `blocked` or `reclassify` question in the record with no
@@ -141,29 +126,23 @@ Follow these steps in order. They are not advice.
 verified the change says so, attributably, on the current head. prayog does
 not check how they verified.
 
-- **Who may verify:** an identity `autonomy.verify` allows for the kind (by
-  default a person; a listed agent when governance says `agent`), in the
-  governance `verifiers` team when one is named, and never an author of the
-  task pull request (the opener or any commit author) while
-  `verify_independent` is on (the default). The builder never verifies the
-  task it built.
-- **Removed on push:** the generated policy evaluator removes it on every
-  push to the pull request (`cleared_by: policy`), for people, agents and
-  plain git alike. A fix after review therefore needs a new verify. Never
-  re-add a label a push removed without verifying again, and never remove a
-  label someone else set.
+- **Who may verify:** anyone who is not an author of the task pull request
+  (the opener or any commit author; `independence`), a person or an agent
+  alike. The builder never verifies the task it built.
+- **Removed on push:** the `prayog` check removes it on every push to the
+  pull request, for people, agents and plain git alike. A fix after review
+  therefore needs a new verify. Never re-add a label a push removed without
+  verifying again, and never remove a label someone else set.
 - **On the task ticket:** `/sync-board` shows the task's `verified`
   attribute from the label event: who (human or agent) and when; a removed
   label shows as unverified.
 - **At the gate:** the repo's task gate level (`task_gates`) decides whether
-  it is needed: `verified` and `reviewed` need it, `open` does not. `prayog gate task` and the `policy-review` check refuse without it.
+  it is needed: `verified` needs it, `reviewed` does not. `prayog gate task` and the `prayog` check refuse without it.
 
 ## Stop
 
-When this skill stops (a missing receipt, a grown shortcut, an escalation, a
-proof or check finding you cannot fix inside the task, or `prayog gate task`'s
-`no-eligible-verifier` / `no-eligible-reviewer`: nobody who is not an author
-of the task may still verify or approve it), it does three things
+When this skill stops (a missing receipt, an escalation, a
+proof or check finding you cannot fix inside the task), it does three things
 (`prayog-skills/references/stop.md`):
 
 1. **A comment** on the task pull request (or the task ticket when there is
@@ -175,11 +154,8 @@ of the task may still verify or approve it), it does three things
    board shows the task `blocked` after `/sync-board`.
 3. **The NEXT** as the last line of your reply.
 
-For `no-eligible-verifier` / `no-eligible-reviewer` the comment names who may
-act, as the finding prints it: a person who is not an author, added to the
-team (the verifiers team, or the decider team), or an agent identity that is
-not an author where autonomy allows it. It mentions that team. Never remove
-someone's commit from the task to get past independence.
+Never remove someone's commit from the task to get past independence: the
+approval and `task/verified` come from someone who is not an author of it.
 
 Fix-and-resume is the default: someone fixes the cause (an answer, a label, a
 file), anyone re-runs `/build-task {id} {task}`, the run re-reads the state,

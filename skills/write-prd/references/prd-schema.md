@@ -139,7 +139,7 @@ Decisions and the id graph only — never REQ text.
 
 A PRD that replaces another sets `supersedes` in frontmatter and manifest and
 says so in `summary`. The superseded PRD leaves `docs/prd/` at this PRD's
-**prd gate** (`/sign-gate`). A PRD that touches a PRD another initiative
+**prd gate** (its pull request drops it). A PRD that touches a PRD another initiative
 supersedes records in `non-goals` what happens if that initiative lands first
 (`cites-superseded-prd`).
 

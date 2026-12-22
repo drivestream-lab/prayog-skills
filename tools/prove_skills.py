@@ -410,6 +410,27 @@ def prove_code_access(name: str, text: str, errors: list[str]) -> None:
         fail(f"{name}: reads the programme's code without citing `references/code-access.md`", errors)
 
 
+# the governance the minimal model removed: signing is the decider approving the pull request — no attestation,
+# no sign-gate, no repair, no gate labels, no shortcut flow
+FORBIDDEN = {
+    "/sign-gate": re.compile(r"/sign-gate\b|`sign-gate`"),
+    "attest": re.compile(r"\battest"),
+    "--repair": re.compile(r"--repair\b"),
+    "{gate}/approved": re.compile(r"\{gate\}/approved|\b(?:prd|spec|wave|integrate|release|rollout|closure|outline|"
+                                  r"solution|contract|plan|ux)/approved\b"),
+    "shortcut": re.compile(r"\bshortcut", re.I),
+}
+
+
+def prove_minimal_governance(name: str, text: str, errors: list[str]) -> None:
+    """No skill or reference carries the removed governance words (FORBIDDEN)."""
+    for word, rx in FORBIDDEN.items():
+        m = rx.search(text)
+        if m:
+            line = text.count("\n", 0, m.start()) + 1
+            fail(f"{name}: line {line} carries {word!r} — signing is the decider approving the pull request", errors)
+
+
 def own_skill_texts() -> dict[str, str]:
     """Every skill this repo writes (vendored community skills keep their upstream text)."""
     return {p.parent.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "skills").rglob("SKILL.md"))
@@ -498,112 +519,13 @@ def prove_sync_board(errors: list[str]) -> None:
         if needle not in text:
             fail(f"sync-board: must carry {needle!r}", errors)
 
-def prove_sign_gate(text: str, errors: list[str]) -> None:
-    if "cites-superseded-prd" not in text:
-        fail("sign-gate: prd gate must refuse dropping a PRD another live PRD builds on", errors)
-    for code in ("prayog gate prd", "prayog check prd", "promote-without-readiness", "unpromoted-prd", "drop:",
-                 "prayog gate spec", "prayog check spec", "review-not-pass", "adr-not-accepted"):
-        if code not in text:
-            fail(f"sign-gate: prd gate must carry {code}", errors)
-    if "superseded-prd" not in text or "supersedes:" not in text:
-        fail("sign-gate: prd gate must drop the superseded PRD", errors)
-    if "assumption-open-at-gate" not in text or "--gate" not in text:
-        fail("sign-gate: prd gate must refuse open gate-due assumptions (prayog lint prd --gate prd)", errors)
-    for field in ("gate", "pull-request", "digests", "stamp", "upstream-heads"):
-        if not has_ci(text, field):
-            fail(f"sign-gate: missing attestation field {field}", errors)
-    if "policy.json" not in text or not has_ci(text, "integration branch"):
-        fail("sign-gate: who may sign comes from policy.json on the integration branch", errors)
-    if "approve-review-body" not in text and "approve review" not in text.lower():
-        fail("sign-gate: missing attestation location approve-review-body", errors)
-    if not has_ci(text, "draft"):
-        fail("sign-gate: missing refuse draft pull request", errors)
-    if "```yaml" not in text or "attestation:" not in text:
-        fail("sign-gate: missing complete yaml attestation example", errors)
-    example = text.split("```yaml", 1)[1].split("```", 1)[0]
-    if "model:" not in example:
-        fail("sign-gate: attestation example missing stamp.model", errors)
-    try:
-        example_doc = yaml.safe_load(example)
-    except yaml.YAMLError as exc:
-        fail(f"sign-gate: attestation example is not YAML ({exc})", errors)
-        example_doc = None
-    att = example_doc.get("attestation") if isinstance(example_doc, dict) else None
-    if not isinstance(att, dict):
-        fail("sign-gate: attestation example missing top-level attestation", errors)
-    else:
-        att_repo = str(att.get("repo") or "")
-        stamp = att.get("stamp") if isinstance(att.get("stamp"), dict) else {}
-        stamp_repo = str(stamp.get("repo") or "")
-        if "/" not in att_repo or att_repo.count("/") != 1:
-            fail(
-                f"sign-gate: attestation.repo must be owner/name, got {att_repo!r}",
-                errors,
-            )
-        if "/" not in stamp_repo or stamp_repo.count("/") != 1:
-            fail(
-                f"sign-gate: stamp.repo must be owner/name, got {stamp_repo!r}",
-                errors,
-            )
-        if "model" not in stamp:
-            fail("sign-gate: stamp missing model", errors)
-    if "prd/approved" not in text:
-        fail("sign-gate: missing v3 gate label prd/approved", errors)
-    if "author-is-decider" not in text:
-        fail("sign-gate: missing refuse author-is-decider (independence)", errors)
-    if not has_ci(text, "must"):
-        fail("sign-gate: distinct decider must be a must", errors)
-    require_all(
-        "sign-gate",
-        text,
-        ["pr-comment", "autonomy.sign.<gate>.<kind>", "--actor-type human", "--actor-type agent", "--model",
-         "prayog check integrate {id}", "prayog check wave {id}", "integrate-behind", "feature-not-contained", "{kind}/{id}-integrate", "integrate_decider", "wave_signoff",
-         "## Repair", "--repair", "records.stop", "adopts the intake", "sub-issues", "bad-supersedes"],
-        errors,
-        label="sign",
-    )
-    if "docs/readiness/{id}/" not in text:
-        fail("sign-gate: prd gate must delete docs/readiness/{id}/", errors)
-    if "unpromoted-prd" not in text:
-        fail("sign-gate: missing refuse unpromoted-prd", errors)
-    if "unanswered-blocking-question" not in text:
-        fail("sign-gate: missing refuse unanswered-blocking-question", errors)
-    if "drop-at: spec`" not in text or "docs/spec/{id}/review.md" not in text:
-        fail("sign-gate: spec gate must drop the drop-at spec papers prayog gate spec prints", errors)
-    if "prayog lint spec" not in text:
-        fail("sign-gate: spec gate must run prayog lint spec (which refuses ungrounded-prd)", errors)
-    if "docs/prd/{id}/" not in text:
-        fail("sign-gate: prd gate must drop leftover candidate folder", errors)
-    if "closure" not in text.lower() or "docs/prd/{id}.md" not in text:
-        fail("sign-gate: closure on meta must drop docs/prd/{id}.md", errors)
-    if "human-artifact" not in text or "learnings.yaml" not in text:
-        fail("sign-gate: LEARN clerk needs learnings.yaml and human-artifact", errors)
-    if "questionnaire" in text.lower() and "no questionnaire" not in text.lower():
-        fail("sign-gate: must not add a learning questionnaire", errors)
-
-
-def prove_check_stale(text: str, errors: list[str]) -> None:
-    if "cites-superseded" not in text:
-        fail("check-stale: must report PRDs citing a superseded PRD", errors)
-    if "superseded pairs" not in text:
-        fail("check-stale: must report superseded pairs", errors)
-    if not (has_ci(text, "stale-signoff") or has_ci(text, "stale signoff")):
-        fail("check-stale: missing stale-signoff", errors)
-    if not (has_ci(text, "git history") or has_ci(text, "upstream")):
-        fail("check-stale: missing git history / upstream", errors)
-    for needle in ("approve-review-body", "pr-comment", "unedited", "autonomy"):
-        if needle not in text:
-            fail(f"check-stale: an attestation is read from an Approve body or a pull-request comment, "
-                 f"unedited, by an attester autonomy allows (missing {needle!r})", errors)
-
-
 def prove_build_task(text: str, errors: list[str]) -> None:
     """The build lane's core skill."""
     require_all("build-task", text, [
         "## Sequence", "### Read scope", "prayog check build-task", "prayog lint task plan", "prayog receipt spec",
-        "docs/spec/{id}/tasks/{task}.md", "wherever the repo keeps its tests", "assignee", "`hold`", "single-task shortcut",
-        "grown-shortcut", "feature/{id}", "task/verified", "autonomy.verify", "verifiers", "verify_independent",
-        "evaluator removes it", "/sync-board", "who (human or agent) and when", "never refuses because of who",
+        "docs/spec/{id}/tasks/{task}.md", "wherever the repo keeps its tests", "assignee", "`hold`",
+        "feature/{id}", "task/verified", "not an author of the task pull request", "removes it on every push",
+        "/sync-board", "who (human or agent) and when", "never refuses because of who",
         "Fix-and-resume", "stop record", "NEXT", "team's handle", "| act | code |", "| actor-type |",
         "| role | software-engineer |", "## End of run",
     ], errors, label="build-task")
@@ -768,7 +690,7 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: missing path docs/readiness/{id}/questions.md", errors)
     if "docs/prd/{id}/{n}.md" not in text:
         fail("run-readiness: missing candidate path docs/prd/{id}/{n}.md", errors)
-    if "prd-gate" not in text and "sign-gate" not in text:
+    if "prd gate" not in text:
         fail("run-readiness: must say readiness drops at the prd gate", errors)
     if "handover" not in text.lower():
         fail("run-readiness: missing handover yes/no", errors)
@@ -830,14 +752,13 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
 
 def prove_close_wave(text: str, errors: list[str]) -> None:
     """close-wave: the closeout record, its trace and actors, the closeout PR by
-    wave_signoff, the shortcut order, and the stop that mentions the owning team."""
+    wave_signoff, and the stop that mentions the owning team."""
     require_all(
         "close-wave",
         text,
         ["requirements-met", "leftover-risk", "docs/spec/{id}/closeout/W{wave}.md", "prayog check close-wave {id}",
-         "closeout-pr-action", "task-pr-action", "{kind}/{id}-W{wave}", "feature/{id}", "wave_signoff",
-         "wave/accepted", "/sign-gate wave {id}", "never follows task rules", "on the task branch",
-         "before the task pull request opens", "coded", "reviewed", "verified", "actor-type", "untraced-req",
+         "closeout-pr-action", "{kind}/{id}-W{wave}", "feature/{id}", "wave_signoff",
+         "wave/accepted", "approves the closeout pull request", "never follows task rules", "coded", "reviewed", "verified", "actor-type", "untraced-req",
          "unverified-task", "open-escalation", "prayog receipt spec {id}", "records.stop", "mentioning",
          "Fix-and-resume", "hold", "| act | close |", "| skill-version | 3.0.0-rc."],
         errors,
@@ -1025,6 +946,9 @@ def main() -> int:
         prove_one_question_path(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
         prove_escalations_not_listed(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
     prove_separation(errors)
+    for f in sorted([*(ROOT / "skills").rglob("*.md"), *(ROOT / "references").glob("*.md")]):
+        if "community" not in f.parts or f.parent.name == "two-axis-review":
+            prove_minimal_governance(str(f.relative_to(ROOT)), f.read_text(encoding="utf-8"), errors)
     prove_prd_rejection(errors)
     if "write-prd" in texts:
         prove_write_prd_baton(texts["write-prd"], errors)
@@ -1046,10 +970,6 @@ def main() -> int:
         body = skill_md.read_text(encoding="utf-8")
         if "disable-model-invocation: true" in body and "Do not invoke it as a tool" not in body:
             fail(f"{skill_md.parent.name}: agents read this skill; it says 'Do not invoke it as a tool'", errors)
-    if "sign-gate" in texts:
-        prove_sign_gate(texts["sign-gate"], errors)
-    if "check-stale" in texts:
-        prove_check_stale(texts["check-stale"], errors)
     if "build-task" in texts:
         prove_build_task(texts["build-task"], errors)
     if "review-change" in texts:
@@ -1110,7 +1030,6 @@ def main() -> int:
             "write-outline",
             "write-prd",
             "run-readiness",
-            "sign-gate",
             "triage-item",
             "review-learnings",
         ):

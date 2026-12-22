@@ -33,10 +33,6 @@ skills:
     job: Guide a review of a task PR against its spec, never one's own
   close-wave:
     job: "Close a wave with a REQ \u2192 task PR trace and leftover risk"
-  sign-gate:
-    job: Attested approval at a merge gate
-  check-stale:
-    job: Report stale sign-off
   map-impact:
     job: Which repos a signed PRD changes, and why, from the code
     craft:
