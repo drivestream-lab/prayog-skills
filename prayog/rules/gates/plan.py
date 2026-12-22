@@ -29,7 +29,6 @@ from pathlib import Path
 
 from prayog.rules.papers import plan as plan_lint
 from prayog import manifest as pm
-from prayog.rules.papers import solution as solution_lint
 from prayog.rules.gates import spec as spec_gate
 
 
@@ -47,14 +46,13 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                       f"{'recommends ' + repr((rm.get('recommend') or {}).get('action')) if rm else 'is missing'}")
     m = pm.manifest(plan.read_text(encoding="utf-8"))[0] or {}
     seen = {str(r).split("/")[-1] for r in [*(m.get("covers") or []), *(m.get("waiting") or [])]}
-    impacted = solution_lint.impact_in(repo, item) or set()
+    impacted = pm.impacted(repo, item)
     for r in sorted(impacted - seen):
         refuse.append(f"uncovered-repo: {r} is impacted but neither covered nor waiting in the plan")
     covered = {str(r).split("/")[-1] for r in m.get("covers") or []}
     refuse += spec_gate.nothing_open("plan", item, repo, [repo.parent / r for r in sorted(covered)],
                                      [("the plan", m)])
-    sol = repo / "docs" / "solution" / f"{item}.md"
-    sm = pm.manifest(sol.read_text(encoding="utf-8"))[0] or {} if sol.is_file() else {}
+    sm = pm.manifest(pm.signed_text(repo, f"docs/solution/{item}.md") or "")[0] or {}
     for c in sm.get("contracts") or []:
         provider = str(c.get("provider")).split("/")[-1] if isinstance(c, dict) else ""
         if provider not in covered:

@@ -53,18 +53,17 @@ Findings:
 
 `plan` prints what a task builds before it starts: the task branch, its base,
 the flow, the cases and files, each contract its wave needs (the file and the
-commit to read it at), the upstream receipt to check, and the team handle a
-stop mentions (from the bound teams in .github/prayog/policy.json). It refuses,
-naming what the task waits for:
-  unsigned-plan          the task gate's upstream is the plan (gates.task.upstream
-                         as the item runs it) and the plan has not merged on the
-                         solution-design repo's integration branch
+commit to read it at), and the team handle a stop mentions (from the bound teams
+in .github/prayog/policy.json). It refuses, naming what the task waits for:
+  unsigned-upstream / stale-upstream
+                         the shared upstream check (prayog upstream build-task):
+                         the signed plan (when the item has one), the repo's
+                         spec and each contract it provides or consumes, on
+                         their repos' integration branches
   wave-waiting           the signed plan orders the task's wave after a provider
                          wave not closed yet (the frontier's plan_waits)
   earlier-wave-open      a task of an earlier wave of this repo has not merged into
                          feature/{id}
-  unpublished-contract   a contract the wave needs is not on its provider's
-                         integration branch
 When the item ticket carries the hold label (read through gh), it prints only
 `HELD  …` and exits 3.
 
@@ -388,16 +387,9 @@ def plan(repo: Path, iid: str, task: str, kind: str | None) -> tuple[list[str], 
         return [], [f"wrong-flow: a {kind} item builds no tasks (kind_flows.{kind}.flow none)"]
     from prayog.commands.frontier import Frontier
     f = Frontier(repo, iid, kind)
-    up = pm.gate_upstream("task", kind, f.cond)
-    refuse = waits(f, repo, iid, spec, up)
+    refuse, _ = pm.upstream_refusals(SKILL, iid, repo, kind, f.cond)   # references/sources.md § Upstream
+    refuse += waits(f, repo, iid, spec)
     needs = needed_contracts(repo, iid, task)
-    for n in needs:
-        if n["commit"] is None:
-            cloned = bool(n["provider"]) and (repo.parent / n["provider"] / ".git").exists()
-            where = ("the signed solution names no provider for it" if not n["provider"] else
-                     f"{n['provider']} is not cloned beside {repo.name}" if not cloned else
-                     f"it is not on {n['provider']}'s integration branch — its contract gate signs it first")
-            refuse.append(f"unpublished-contract: {n['ref']} ({n['path']}), which wave {spec.get('wave')} needs: {where}")
     who = mention(repo)
     lines = [f"branch:  {branch(kind, iid, task)}",
              f"base:    {base(iid)}",
@@ -411,29 +403,19 @@ def plan(repo: Path, iid: str, task: str, kind: str | None) -> tuple[list[str], 
              f"mention: {who}" if who else
              "mention: the design-decider team — no bound team in .github/prayog/policy.json; read the binding "
              "from the programme's governance file"]
-    home = (f.p.home(pm.gates()[up]["repo_role"]) or repo) if up else repo
-    first = [f"prayog receipt {up} {iid} --repo {home}"] if up else []
-    lines += ["", "Next: " + " → ".join(first + ["check hold", f"build {task} on {branch(kind, iid, task)}",
-                                               f"prayog check build-task {iid}"])]
+    lines += ["", "Next: " + " → ".join(["check hold", f"build {task} on {branch(kind, iid, task)}",
+                                        f"prayog check build-task {iid}"])]
     return lines, refuse
 
 
-def waits(f, repo: Path, iid: str, spec: dict, up: str | None) -> list[str]:
-    """What the task waits for before it starts (the frontier's reads): the signed plan when the task gate's upstream
-    is the plan, its wave's place in that plan, and every task of the repo's earlier waves merged."""
+def waits(f, repo: Path, iid: str, spec: dict) -> list[str]:
+    """What the task waits for before it starts besides its upstream (the frontier's reads): its wave's place in the
+    signed plan, and every task of the repo's earlier waves merged."""
     wave = spec.get("wave")
     out = []
-    if up == "plan":
-        design = f.p.design
-        if design is None:
-            out.append(f"unsigned-plan: a task of {iid} starts from the signed plan, and no solution-design repo is "
-                       f"cloned beside {repo.name} to read it from")
-        elif not f.signed_on("plan", design, {}):
-            out.append(f"unsigned-plan: the plan gate for {iid} has not merged on {design.name}'s integration branch "
-                       f"(docs/plan/{iid}.md) — a task starts from the signed plan")
-        got = f.plan_waits(repo, wave) if isinstance(wave, int) else []
-        if got:
-            out.append(f"wave-waiting: the signed plan orders {repo.name} W{wave} after {', '.join(got)} — not closed yet")
+    got = f.plan_waits(repo, wave) if isinstance(wave, int) else []
+    if got:
+        out.append(f"wave-waiting: the signed plan orders {repo.name} W{wave} after {', '.join(got)} — not closed yet")
     open_ = [t for w in sorted(pm.item_waves(repo, iid)) if isinstance(wave, int) and w < wave
              for t in f.open_tasks(repo, w)]
     if open_:

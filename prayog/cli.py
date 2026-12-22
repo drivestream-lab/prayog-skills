@@ -27,6 +27,7 @@ COMMANDS = {
     "claim": "commands.claim",
     "send-back": "commands.send_back",
     "receipt": "commands.receipt",
+    "upstream": "commands.upstream",
     "board-plan": "commands.board_plan",
     "board-bind": "commands.board_bind",
     "board-links": "commands.board_links",
@@ -46,6 +47,17 @@ def _usage() -> int:
 
 
 def main(argv: list[str]) -> int:
+    """Run a command; an integration branch that cannot be read refuses it (pm.IntegrationError, never a guess)."""
+    from prayog import manifest as pm
+    try:
+        return _run(argv)
+    except pm.IntegrationError as e:
+        print(f"REFUSE  {e}")
+        return 1
+
+
+def _run(argv: list[str]) -> int:
+    from prayog import manifest as pm
     if not argv or argv[0] in ("help", "-h", "--help"):
         return _usage()
     cmd, rest = argv[0], argv[1:]
@@ -62,7 +74,6 @@ def main(argv: list[str]) -> int:
         args = [f"prayog {cmd} {rest[0]}", *rest[1:]]
         if hasattr(mod, "main"):  # a rule module with its own flags or output
             return mod.main(args)
-        from prayog import manifest as pm
         if cmd == "lint":
             return pm.run_main(args, mod.lint, mod.__doc__, getattr(mod, "after_pass", None))
         return pm.gate_main(args, mod.__name__, mod.__doc__)

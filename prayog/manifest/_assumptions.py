@@ -2,6 +2,7 @@
 and the ledger across the item's signed papers — what each lane was handed and whether it closed it."""
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -92,22 +93,38 @@ def unregistered(lane: str, handed: list[tuple[str, dict]], own) -> list[str]:
             for name, a in handed if a.get("id") not in mine]
 
 
-def item_registers(item: str, *, meta: Path | None = None, design: Path | None = None,
+def item_registers(item: str, at: str, *, meta: Path | None = None, design: Path | None = None,
                    contracts: list[Path] = (), specs: list[Path] = ()) -> list[tuple[str, dict]]:
     """(paper, manifest) of the item's signed papers that keep a register: the PRD on meta, the impact map and
-    solution on the design repo, each contract file given, each repo's work-manifest (the spec lane's register)."""
+    solution on the design repo, each contract file given, each repo's work-manifest (the spec lane's register).
+    `at` is the reader's gate: a paper that gate signs is the lane's own, read where it is; every other is read as
+    signed, on its repo's integration branch (pm.signed_text)."""
+    def read(repo: Path | None, rel: str, gate: str) -> str | None:
+        if repo is None:
+            return None
+        if gate == at:
+            f = repo / rel
+            return f.read_text(encoding="utf-8") if f.is_file() else None
+        return pm.signed_text(repo, rel)
     out: list[tuple[str, dict]] = []
-    for label, f in (("the PRD", meta / "docs" / "prd" / f"{item}.md" if meta else None),
-                     ("the impact map", design / "docs" / "impact" / f"{item}.md" if design else None),
-                     ("the solution", design / "docs" / "solution" / f"{item}.md" if design else None)):
-        if f is not None and f.is_file():
-            out.append((label, pm.manifest(f.read_text(encoding="utf-8"))[0] or {}))
+    for label, repo, rel, gate in (("the PRD", meta, f"docs/prd/{item}.md", "prd"),
+                                   ("the impact map", design, f"docs/impact/{item}.md", "solution"),
+                                   ("the solution", design, f"docs/solution/{item}.md", "solution")):
+        text = read(repo, rel, gate)
+        if text is not None:
+            out.append((label, pm.manifest(text)[0] or {}))
     for f in contracts:
-        out.append((f"{f.parents[2].name}'s {f.parent.parent.name.removeprefix(item + '-')} {f.parent.name}",
-                    pm.manifest(f.read_text(encoding="utf-8"))[0] or {}))
+        text = read(f.parents[3], f.relative_to(f.parents[3]).as_posix(), "contract")
+        if text is not None:
+            out.append((f"{f.parents[2].name}'s {f.parent.parent.name.removeprefix(item + '-')} {f.parent.name}",
+                        pm.manifest(text)[0] or {}))
     for repo in specs:
-        doc = pm.json_doc(repo / "docs" / "spec" / item / "manifest.yaml")[0]
-        if doc is not None:
+        text = read(repo, f"docs/spec/{item}/manifest.yaml", "spec")
+        try:
+            doc = json.loads(text) if text is not None else None
+        except json.JSONDecodeError:
+            doc = None
+        if isinstance(doc, dict):
             out.append((f"{repo.name}'s work-manifest", doc))
     return out
 
@@ -136,18 +153,18 @@ def open_entries(papers: list[tuple[str, dict]]) -> list[tuple[str, str]]:
 
 
 def item_contracts(design: Path | None, item: str) -> list[Path]:
-    """The contract files the item's solution names that are in their provider's clone beside the design repo
-    (contracts/{item}-{CTR}/v{n}/contract.md)."""
-    sol = design / "docs" / "solution" / f"{item}.md" if design else None
-    if sol is None or not sol.is_file():
+    """The contract files the item's signed solution names that are signed on their provider's integration branch
+    (contracts/{item}-{CTR}/v{n}/contract.md in the provider's clone beside the design repo)."""
+    text = pm.signed_text(design, f"docs/solution/{item}.md")
+    if text is None:
         return []
     out = []
-    for c in (pm.manifest(sol.read_text(encoding="utf-8"))[0] or {}).get("contracts") or []:
+    for c in (pm.manifest(text)[0] or {}).get("contracts") or []:
         if isinstance(c, dict):
-            f = design.parent / str(c.get("provider")).split("/")[-1] / "contracts" / f"{item}-{c.get('id')}" / \
-                f"v{c.get('version')}" / "contract.md"
-            if f.is_file():
-                out.append(f)
+            prov = design.parent / str(c.get("provider")).split("/")[-1]
+            rel = f"contracts/{item}-{c.get('id')}/v{c.get('version')}/contract.md"
+            if prov.is_dir() and pm.signed_text(prov, rel) is not None:
+                out.append(prov / rel)
     return out
 
 

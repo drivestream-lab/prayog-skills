@@ -43,8 +43,8 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 | Input | Mandatory |
 |---|---|
-| the spec and the work-manifest (`docs/spec/{id}/spec.md`, `docs/spec/{id}/manifest.yaml`) | yes |
-| the packet (`docs/spec/{id}/decisions.md`) and the lane's question logs (the gate's `*-questions` with `drop-at: spec`) | yes |
+| the spec and the work-manifest (`docs/spec/{id}/spec.md`, `docs/spec/{id}/manifest.yaml`) | the lane's own, edited here |
+| the packet (`docs/spec/{id}/decisions.md`) and the lane's question logs (the gate's `*-questions` with `drop-at: spec`) | the lane's own, edited here |
 | the papers each entry's `from` names and the files its `rests-on` cites | read as needed |
 
 ## Review the spec (gap closure)

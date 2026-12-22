@@ -146,6 +146,7 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         git(self.repo, "init", "-q"); git(self.repo, "config", "user.email", "t@t"); git(self.repo, "config", "user.name", "t")
         git(self.repo, "remote", "add", "origin", "https://github.com/drivestream-lab/fx-api.git")
         git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "papers")
+        git(self.repo, "update-ref", "refs/remotes/origin/develop", "HEAD")   # as fetched: the papers merged there
 
     def tearDown(self) -> None:
         shutil.rmtree(self.work)

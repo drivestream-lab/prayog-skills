@@ -89,15 +89,15 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.run-readiness.consumes`) | Mandatory |
-|---|---|
-| `prd-candidate` (`docs/prd/{id}/{n}.md`) | yes |
-| `outline` (`docs/outline/{id}.md`) | no |
+| Input (contract `steps.run-readiness.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `prd-candidate` (`docs/prd/{id}/{n}.md`): the candidate of your stage | yes | this lane's branch |
+| `outline` (`docs/outline/{id}.md`) | no | this lane's branch |
+| `prd` (`docs/prd/{id}.md`): the promoted PRD, at the `promoted` stage | no | this lane's branch |
 
-Record each upstream you read in the manifest's `sources`, pinned to the commit
-you read it at, and whatever was not as it should be (not signed yet, changed
-since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
-a missing mandatory upstream stops the run.
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence
 

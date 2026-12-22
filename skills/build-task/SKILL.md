@@ -49,16 +49,16 @@ task branch). The task to pick is one whose ticket the board shows `ready`.
 
 ## Inputs
 
-| Upstream (contract `steps.build-task.consumes`) | Mandatory |
-|---|---|
-| `work-manifest` (`docs/spec/{id}/manifest.yaml`) | yes |
-| `test-cases` (`docs/spec/{id}/test-cases.md`) | yes |
-| `contract` (each contract the task's wave `needs`, as signed on its provider's integration branch: `git show <commit>:<path>` in the provider's clone, at the commit `prayog lint task plan` prints) | yes, for each its wave needs |
+| Input (contract `steps.build-task.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `work-manifest` (`docs/spec/{id}/manifest.yaml`) | yes | this repo's integration branch |
+| `test-cases` (`docs/spec/{id}/test-cases.md`) | yes | this repo's integration branch |
+| `plan` (`docs/plan/{id}.md`): the wave order, when the item has a plan | no | the solution-design repo's integration branch |
+| `contract` (`contracts/{id}-{contract}/v{version}/contract.md`): required for each one the task's wave `needs`, at the commit `prayog lint task plan` prints | no | its provider's integration branch |
 
-Record each upstream you read in the manifest's `sources`, pinned to the commit
-you read it at, and whatever was not as it should be (not signed yet, changed
-since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
-a missing mandatory upstream stops the run.
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence (every model, every runtime)
 
@@ -73,26 +73,20 @@ Follow these steps in order. They are not advice.
    that is this case, never a pass.
 3. **Claim.** Check the task ticket's assignee (§ Roles are hats).
 4. **Plan.** Run `python3 prayog-skills/bin/prayog lint task plan . {id} {task}`.
-   It refuses a task that may not start yet, naming what it waits for: the
-   plan gate not signed (when the task gate's upstream, `gates.task.upstream`
-   as the item runs it, is the plan), the task's wave still waiting in the
-   signed plan, a task of an earlier wave of this repo not merged, or a
-   contract the wave needs not published on its provider's integration
-   branch. A refusal is a stop (§ Stop) whose NEXT is what the task waits
-   for. It prints the task branch, its base, the flow, the cases, the
-   declared files, each contract the wave needs (`needs:` its file, provider
-   and commit), the upstream receipt and the team handle a stop mentions.
-   Use them verbatim.
+   It refuses a task that may not start yet, naming what it waits for: its
+   upstream not signed or changed since on its integration branch (the shared
+   check, `prayog-skills/references/next-step.md` § Start: the plan when the
+   item has one, this repo's spec, each contract it consumes),
+   the task's wave still waiting in the signed plan, or
+   a task of an earlier wave of this repo not merged. A refusal is a stop (§ Stop) whose NEXT is what the
+   task waits for. It prints the task branch, its base, the flow, the cases,
+   the declared files, each contract the wave needs (`needs:` its file,
+   provider and commit) and the team handle a stop mentions. Use them
+   verbatim.
    - **Flow.** The task pull request goes into `feature/{id}`; the first task
      of the item cuts `feature/{id}` from the integration branch when it does
      not exist.
-5. **Receipt.** Run the receipt the plan's `Next` line names
-   (`python3 prayog-skills/bin/prayog receipt <gate> {id} --repo <repo>`: the
-   plan in the solution-design repo, or — with no plan on the item's path —
-   the spec in this repo). A refusal is a stop (§ Stop) whose NEXT is the fix
-   the refusal names (merge the gate's pull request, or drop the papers
-   through a pull request). A kind with no such gate on its path prints no
-   receipt.
+5. **Upstream.** Nothing more to run: the plan (4) ran the upstream check.
 6. **Branch.** Create the task branch from its base, linked to the task
    ticket: "Cut a task branch linked to its task ticket" in
    `prayog-skills/references/forge-reads.md`, after `feature/{id}` exists on
@@ -154,7 +148,7 @@ not check how they verified.
 
 ## Stop
 
-When this skill stops (a missing receipt, an escalation, a
+When this skill stops (an upstream not signed, an escalation, a
 proof or check finding you cannot fix inside the task), it does three things
 (`prayog-skills/references/stop.md`):
 
@@ -230,7 +224,7 @@ Write these fields in the task record's frontmatter. `contract-version` is 3.
    (`untested-case`, `unnamed-case-test`).
 2. Only the task's declared files, plus tests and answered `task-scope`
    deviations (`out-of-scope-file`).
-3. Check the plan's refusals, the upstream receipt and `hold` before
+3. Check the plan's refusals (its upstream among them) and `hold` before
    starting, and `hold` before each forge action.
 4. Never verify, approve or sign your own task. Never set or remove
    `task/verified` on a task you built.

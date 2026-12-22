@@ -8,7 +8,7 @@ from prayog import manifest as pm
 
 __all__ = [
     'SOURCE_STATUSES', 'source_repo', 'source_status', 'signing_gate', 'same_gate', 'check_sources',
-    'gate_source_risks', '_drop_node', 'outlived_by', 'walk_time_citations',
+    'gate_callouts', '_drop_node', 'outlived_by', 'walk_time_citations',
 ]
 
 
@@ -34,7 +34,11 @@ def source_status(here: Path, src: dict) -> tuple[str | None, str | None]:
     at = pm._git_out(repo, "rev-parse", "-q", "--verify", f"{commit}:{path}") if commit else None
     if not at:
         return None, f"{path} is not in {repo.name} at {commit[:12] or '(no commit)'}"
-    on = pm._git_out(repo, "rev-parse", "-q", "--verify", f"{pm.integration_ref(repo)}:{path}")
+    try:
+        ref = pm.integration_ref(repo)
+    except pm.IntegrationError as e:
+        return None, str(e)
+    on = pm._git_out(repo, "rev-parse", "-q", "--verify", f"{ref}:{path}")
     return ("unsigned" if not on else "signed" if on == at else "stale"), None
 
 
@@ -94,33 +98,21 @@ def check_sources(m: dict, node: str, here: Path, iid: str) -> list[str]:
     return errs
 
 
-def gate_source_risks(gate: str, iid: str, repo: Path, instance: dict | None = None) -> tuple[list[str], list[str]]:
-    """(callouts of the papers a gate signs — accepted by signing, refusals: a mandatory upstream still not
-    signed). Recomputed at signing time; papers without sources add nothing."""
-    risks, refuse = [], []
+def gate_callouts(gate: str, iid: str, repo: Path, instance: dict | None = None) -> list[str]:
+    """The callouts of the papers a gate signs: signing the gate accepts them. (An upstream not signed, or changed
+    since it was read, is refused by the shared check, pm.gate_upstream_refusals.)"""
+    risks = []
     c = pm.contract()
-    producers = {a: n for n, v in c["nodes"].items() for a in (v.get("produces") or [])}
     for art in (c["gates"].get(gate) or {}).get("signs") or []:
         for rel in pm.artifact_files(art, iid, repo):
             if instance and "{contract}" in str(c["artifacts"][art]["path"]) and \
                     not pm._instance_match(str(c["artifacts"][art]["path"]), rel, iid, instance):
                 continue
-            doc = pm.artifact_doc(repo / rel)
-            mandatory = {x["artifact"] for x in (c["nodes"].get(producers.get(art, "")) or {}).get("consumes") or []
-                         if x.get("mandatory")}
-            for co in doc.get("callouts") or []:
+            for co in pm.artifact_doc(repo / rel).get("callouts") or []:
                 if isinstance(co, dict) and co.get("what"):
                     risks.append(f"{rel}: {co.get('source')} — {co['what']}"
                                  + (f" ({co['effect']})" if co.get("effect") else ""))
-            for s in doc.get("sources") or []:
-                if not isinstance(s, dict) or s.get("artifact") not in mandatory or s.get("status") == "missing" \
-                        or signing_gate(str(s.get("artifact"))) == gate:  # signed by this very gate
-                    continue
-                got, _ = source_status(repo, s)
-                if got == "unsigned":
-                    refuse.append(f"unsigned-upstream: {rel} was made from {s.get('artifact')} that is not signed "
-                                  f"({s.get('path')} in {s.get('repo')}) — sign it first, then this gate")
-    return risks, refuse
+    return risks
 
 
 def _drop_node(art: str) -> str | None:

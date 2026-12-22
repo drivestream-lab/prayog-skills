@@ -40,7 +40,9 @@ def head_pattern(gate: str, iid: str, at: dict | None = None) -> re.Pattern[str]
     (and the instance, `at`: a task, a wave, a contract)."""
     c = pm.contract()
     merge = c["gates"][gate].get("merge") or {}
-    template = re.escape(str(c["branches"][merge["from"]]))
+    b = c["branches"]
+    template = re.escape(str(b[merge["from"]] if isinstance(b.get(merge["from"]), str)
+                             else b["roles"][merge["from"]]["default"]))   # a branch role (release: integration)
     at = at or {}
     fills = {"kind": "(?:" + "|".join(re.escape(k) for k in c["kinds"]) + ")", "id": re.escape(iid),
              "lane": re.escape(str(merge.get("lane") or "")),

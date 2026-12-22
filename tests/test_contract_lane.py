@@ -249,7 +249,8 @@ class Lane(unittest.TestCase):
             (elsewhere / "docs" / "solution" / f"{ID}.md").write_text(sol.read_text())
         sol.unlink()
         (refusal,) = gate()
-        self.assertTrue(refusal.startswith(f"solution-unchecked: no docs/solution/{ID}.md in tst-design"), refusal)
+        self.assertTrue(refusal.startswith(f"solution-unchecked: no docs/solution/{ID}.md on tst-design's integration "
+                                           f"branch"), refusal)
 
     def test_the_locator_names_a_programme_without_its_design_repo(self):
         programme(self.meta, {"tst-api": "service", "tst-web": "service"})

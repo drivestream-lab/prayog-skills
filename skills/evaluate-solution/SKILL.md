@@ -30,11 +30,16 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Input (contract `steps.evaluate-solution.consumes`) | Mandatory |
-|---|---|
-| the candidates (`docs/solution/{id}/{n}.md`) | yes |
-| the review (`docs/solution/{id}-review.md`): each candidate's own judgement | yes |
-| the PRD (`docs/prd/{id}.md`) and the impact map (`docs/impact/{id}.md`): what the rows compare against | yes |
+| Input (contract `steps.evaluate-solution.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `solution-candidate` (`docs/solution/{id}/{n}.md`): the candidates | yes | this lane's branch |
+| `solution-review` (`docs/solution/{id}-review.md`): each candidate's own judgement | yes | this lane's branch |
+| `prd` (`docs/prd/{id}.md`): what the rows compare against | no | the meta repo's integration branch |
+| `impact` (`docs/impact/{id}.md`): what the rows compare against | no | this lane's branch |
+
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ### Read scope
 

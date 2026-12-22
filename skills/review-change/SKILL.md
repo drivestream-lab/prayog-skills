@@ -45,14 +45,13 @@ and end the run. GitHub also refuses self-approval.
 
 ## Inputs
 
-| Upstream (contract `steps.review-change.consumes`) | Mandatory |
-|---|---|
-| `task-record` (`docs/spec/{id}/tasks/{task}.md`) | yes |
+| Input (contract `steps.review-change.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `task-record` (`docs/spec/{id}/tasks/{task}.md`) | yes | this lane's branch |
 
-Record each upstream you read in the manifest's `sources`, pinned to the commit
-you read it at, and whatever was not as it should be (not signed yet, changed
-since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
-a missing mandatory upstream stops the run.
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence (every model, every runtime)
 
@@ -67,8 +66,8 @@ Follow these steps in order. They are not advice.
    only a merge GitHub committed and signed, by its merge or "Update
    branch" button, does not). If you are one of them,
    refuse `not-independent` (§ Roles are hats).
-4. **Receipt.** When the spec gate is on the item's kind path, run
-   `python3 prayog-skills/bin/prayog receipt spec {id}`. A refusal is a stop
+4. **Upstream.** The task's upstream is checked at the claim
+   (`prayog-skills/references/next-step.md` § Start); its refusal is a stop
    (§ Stop).
 5. **Load only the task's context:** the task record
    `docs/spec/{id}/tasks/{task}.md` on the pull request's head; the task's
@@ -153,7 +152,7 @@ approval are needed (`task_gates`); `prayog gate task` checks both.
 
 ## Stop
 
-A stop (a missing receipt, or a
+A stop (an upstream not signed, or a
 finding that is not the builder's to fix, such as a spec that contradicts
 itself) is a comment on the pull request with
 the finding, a `NEXT` line and the owning team's handle (the spec gate's

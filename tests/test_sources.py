@@ -10,13 +10,14 @@ from prayog import manifest as pm
 
 ID = "INIT-TST-001"
 
-from support import git  # noqa: E402
+from support import git, programme  # noqa: E402
 class Sources(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.meta = Path(self.tmp.name) / "tst-meta"
         self.meta.mkdir()
         git(self.meta, "init", "-q", "-b", "develop")
+        programme(self.meta, {})
         (self.meta / "docs" / "prd").mkdir(parents=True)
         (self.meta / "docs" / "prd" / f"{ID}.md").write_text("prd v1\n")
         git(self.meta, "add", "-A")
@@ -65,25 +66,13 @@ class Sources(unittest.TestCase):
         self.assertFalse(pm.same_gate("prd-candidate", "write-solution"))
 
 
-    def test_the_gate_accepts_callouts_and_refuses_an_unsigned_mandatory_upstream(self):
+    def test_the_gate_prints_the_callouts_of_what_it_signs(self):
         import json
-        git(self.meta, "switch", "-q", "-c", f"initiative/{ID}-solution")
-        (self.meta / "docs" / "solution").mkdir(parents=True)
-        (self.meta / "docs" / "solution" / f"{ID}.md").write_text("solution\n")
-        git(self.meta, "add", "-A")
-        git(self.meta, "commit", "-qm", "solution, not merged")
-        sol = git(self.meta, "rev-parse", "HEAD")
-        git(self.meta, "switch", "-q", "develop")
-        plan = {"sources": [{"artifact": "solution", "repo": "tst-meta", "path": f"docs/solution/{ID}.md",
-                             "commit": sol, "status": "unsigned"}],
-                "callouts": [{"source": "solution", "what": "the solution is not signed yet", "effect": "order may move"}]}
+        plan = {"callouts": [{"source": "solution", "what": "a repo's spec was read in part", "effect": "order may move"}]}
         (self.meta / "docs" / "plan").mkdir(parents=True)
         (self.meta / "docs" / "plan" / f"{ID}.md").write_text(f"# plan\n\n## manifest\n\n```json\n{json.dumps(plan)}\n```\n")
-        risks, refuse = pm.gate_source_risks("plan", ID, self.meta)
-        self.assertTrue(risks and "not signed yet" in risks[0])
-        self.assertTrue(refuse and refuse[0].startswith("unsigned-upstream"))
-        git(self.meta, "merge", "-q", "--no-ff", f"initiative/{ID}-solution", "-m", "solution gate")
-        self.assertEqual(pm.gate_source_risks("plan", ID, self.meta)[1], [])
+        risks = pm.gate_callouts("plan", ID, self.meta)
+        self.assertEqual(risks, [f"docs/plan/{ID}.md: solution — a repo's spec was read in part (order may move)"])
 
 
 class WalkTimeCitations(unittest.TestCase):

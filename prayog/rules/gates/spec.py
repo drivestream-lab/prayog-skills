@@ -104,7 +104,7 @@ def nothing_open(lane: str, item: str, here: Path, specs: list[Path], own: list[
     """The spec and plan gates: no assumption open across the item's signed papers, no spike open."""
     from prayog.rules.gates import contract as contract_gate
     design = here if (here / "docs" / "solution").is_dir() else contract_gate.design_solution(here, item)[0]
-    papers = pm.item_registers(item, meta=pm.programme_meta(here), design=design,
+    papers = pm.item_registers(item, lane, meta=pm.programme_meta(here), design=design,
                                contracts=pm.item_contracts(design, item), specs=specs) + list(own)
     sol = next((m for name, m in papers if name == "the solution"), {})
     return pm.open_at_gate(lane, papers) + pm.open_spikes(lane, sol, papers)

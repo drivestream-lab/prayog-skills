@@ -38,18 +38,18 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.ground-solution.consumes`) | Mandatory |
-|---|---|
-| `solution` (`docs/solution/{id}.md`) | yes |
-| `impact` (`docs/impact/{id}.md`) | yes |
-| `contract` (`contracts/{id}-{contract}/v{version}/contract.md`) | no |
+| Input (contract `steps.ground-solution.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `solution` (`docs/solution/{id}.md`) | yes | the solution-design repo's integration branch |
+| `impact` (`docs/impact/{id}.md`) | yes | the solution-design repo's integration branch |
+| `contract` (`contracts/{id}-{contract}/v{version}/contract.md`): each one this repo provides or consumes in the signed solution | no | its provider's integration branch |
+
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 Every contract this repo provides or consumes in the signed solution is required (`ungrounded-contract`); a
-solution that gives the repo none has no contract to read. Read each upstream as merged on its repo's
-integration branch (programme.json names the branch): the solution and impact map in the solution-design repo,
-each contract in its provider repo, the PRD on meta. Record each in the manifest's `sources`, pinned to the
-commit you read it at, and whatever was not as it should be (not signed yet, changed since, partly read) in
-`callouts` — `prayog-skills/references/sources.md`. Only a missing mandatory upstream stops the run.
+solution that gives the repo none has no contract to read. 
 
 Outputs (contract paths, walk-time, dropped at the spec gate):
 

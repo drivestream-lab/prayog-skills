@@ -44,7 +44,7 @@ no longer in progress, and whoever resumes it claims it again.
 
 | Stop | Team |
 |---|---|
-| a missing receipt, or papers its gate should have dropped (`prayog receipt`) | the team of that gate's decider (the fix: merge the gate's pull request, or drop the papers through a pull request) |
+| an upstream not on its integration branch or changed there since it was read (`unsigned-upstream`, `stale-upstream`), or papers its gate should have dropped (`undropped-papers`) | the team of that gate's decider (the fix: merge the gate's pull request, re-read and revise, or drop the papers through a pull request) |
 | build-task: a check you cannot fix in the task | the design decider's team (`mention:` from `prayog lint task plan`) |
 | an escalation (every contract `decision_kinds` kind with `escalation: true`) | the team its decision kind names (`decision_kinds.<kind>.mention`) |
 | close-wave: an unverified or unreviewed task | the design decider's team (`mention:` from `prayog lint task plan`) |

@@ -29,17 +29,19 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.write-contract.consumes`) | Mandatory | Read from |
+| Input (contract `steps.write-contract.consumes`) | Mandatory | Read from |
 |---|---|---|
-| the solution (`docs/solution/{id}.md`): this CTR's envelope | yes — without it there is no contract to trace | the solution-design clone beside this repo |
-| the PRD's row for this CTR | no | the meta clone |
+| `solution` (`docs/solution/{id}.md`): this CTR's envelope; without it there is no contract to trace | yes | the solution-design repo's integration branch |
+| `prd` (`docs/prd/{id}.md`): its row for this CTR | no | the meta repo's integration branch |
 | the previous version of the same `api` | context | `contracts/*/v{version-1}/` in this repo, whichever item wrote it |
 | how each consumer uses the interface today | context | the consumer repos' call sites and handlers (`prayog-skills/references/code-access.md`) |
-| the decision packet (`docs/contracts/{id}/{contract}-decisions.md`), when the owner has resolved one: fold each changed answer (`prayog-skills/references/decision-packet.md` § The author) | when present | this repo |
+| the decision packet (`docs/contracts/{id}/{contract}-decisions.md`), when the owner has resolved one: fold each changed answer (`prayog-skills/references/decision-packet.md` § The author) | when present | this lane's branch |
 
-Record each in `sources` and what was not as it should be in `callouts`
-(`prayog-skills/references/sources.md`): a consumer whose code could not be
-read, or no previous version to compare with. Declare every file read in
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
+
+Declare every file read in
 `read` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`).
 
 ## Sequence

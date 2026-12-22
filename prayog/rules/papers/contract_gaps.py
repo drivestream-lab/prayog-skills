@@ -34,7 +34,7 @@ def sweep(contract: Path) -> dict:
     item, cid = str(m.get("item")), str(m.get("contract"))
     repo = contract.resolve().parents[3]
     design = contract_gate.design_solution(repo, item)[0]
-    papers = pm.item_registers(item, meta=pm.programme_meta(design) if design else None, design=design,
+    papers = pm.item_registers(item, "contract", meta=pm.programme_meta(design) if design else None, design=design,
                                contracts=[contract])
     entries = [{"check": "open-assumption", "ref": ASM.match(e).group(1), "kind": "contract-scope", "what": e}
                for e in pm.open_at_gate("contract", papers)]

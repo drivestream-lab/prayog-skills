@@ -201,9 +201,8 @@ Same style for every pull request (prd, spec, task, closeout, integrate):
    integrate also fill `head_ref` and `base_ref`.
 2. `/commit-workspace` stages **only** `includable`.
 3. `/open-pr` opens a **ready** PR into its base (`feature/{id}` for task and closeout PRs, else the integration branch; the integrate PR is from `{kind}/{id}-integrate`, cut from the tip of `feature/{id}`). For a gate it refuses unless `prayog check` passes at the
-   commit before the drop and the upstream gate has merged (`prayog receipt`), commits the drop, writes
-   `upstream: owner/name#N@head` and the decider summary into the description, and requests the
-   decider team's review.
+   commit before the drop (its upstream check among the refusals), commits the drop, writes the
+   decider summary into the description, and requests the decider team's review.
    GitHub description is composed from `body-from`. No `pr-body.md` in git.
    A person confirms the prd hop (`authorization: explicit`); the others are
    `automated` (forge nodes: `provider: github`). There is no mark-ready node.
@@ -331,4 +330,8 @@ before the drop, so `--kind` is needed only when those disagree.
 got and what its papers say (questions, rounds, candidates, the promote decision, the review
 loop, where the lane stands). On `feature/{id}`, where several task records
 exist, name the task with `--task` (else `ambiguous-task`); `--wave` names a wave the same way.
-`prayog receipt <gate> <id>` checks a gate's receipt: its merged pull request for the item.
+`prayog upstream <step> <id> [--contract CTR]` checks a step's upstream: every paper it consumes that
+another gate signs, read on its repo's integration branch (programme.json's `branches.integration`, fetched
+first), refused `unsigned-upstream` when not there and `stale-upstream` when it changed since the step read it
+(`references/sources.md` § Upstream). `prayog claim` runs it before a step starts; every gate runs it again.
+`prayog receipt <gate> <id>` reads a gate's merged pull request for the item, by hand.

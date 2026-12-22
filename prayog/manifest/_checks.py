@@ -436,8 +436,9 @@ def gate_main(argv: list[str], module: str, doc: str) -> int:
             import inspect
             per = instance and "instance" in inspect.signature(mod.gate).parameters
             refuse += mod.gate(iid, kind, repo, gate, instance=instance) if per else mod.gate(iid, kind, repo, gate)
-            source_risks, unsigned = pm.gate_source_risks(gate, iid, repo, instance)  # references/sources.md
-            refuse += unsigned
+            source_risks = pm.gate_callouts(gate, iid, repo, instance)  # references/sources.md
+            from prayog.commands.frontier import Frontier
+            refuse += pm.gate_upstream_refusals(gate, iid, repo, kind, Frontier(repo, iid, kind).cond, instance)
             drops, unconfined = pm.gate_drops(gate, iid, kind, repo, instance)
             refuse += unconfined
         for r in refuse:

@@ -135,12 +135,12 @@ class Programme:
         return d if (d / ".git").exists() else None
 
     def integration(self, repo: Path) -> str:
-        """The programme's integration branch (programme.json branches), else the contract's."""
-        named = str((self.facts.get("branches") or {}).get("integration") or "")
-        for ref in ([f"origin/{named}", named] if named else []):
-            if _git(repo, "rev-parse", "--verify", "-q", ref):
-                return ref
-        return pm.integration_ref(repo)
+        """The repo's integration branch as a ref (pm.integration_ref); "" when it cannot be read (nothing is
+        signed there as far as the frontier can see)."""
+        try:
+            return pm.integration_ref(repo)
+        except pm.IntegrationError:
+            return ""
 
     def tree(self, repo: Path, ref: str) -> set[str]:
         key = (str(repo), ref)
@@ -1036,7 +1036,7 @@ class Frontier:
 
         def name(key: str) -> str:
             if key == "integration":
-                return self.p.integration(repo).removeprefix("origin/") or "develop"
+                return pm.integration_name(repo) or str(br["roles"]["integration"]["default"])
             t = br.get(key) if isinstance(br.get(key), str) else ((br.get("roles") or {}).get(key) or {}).get("default")
             try:
                 return str(t or key).format(**vals)

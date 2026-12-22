@@ -120,7 +120,7 @@ class LaneFixture(unittest.TestCase):
             "services:\n  tst-api: {type: service, providesApis: [tst-items-api]}\n"
             "  tst-web: {type: service, consumesApis: [tst-items-api]}\n  tst-billing: {type: service, consumesApis: [tst-items-api]}\n")
         roles = {"tst-meta": "meta", "tst-design": "solution-design"}
-        (self.meta / ".prayog" / "programme.json").write_text(json.dumps({"repos": {
+        (self.meta / ".prayog" / "programme.json").write_text(json.dumps({"branches": {"integration": "develop"}, "repos": {
             n: {"role": roles.get(n, "service"), "status": "live"}
             for n in ("tst-meta", "tst-design", "tst-api", "tst-web", "tst-billing")}}))
         self.impact_rows = [
@@ -358,6 +358,8 @@ class Lane(LaneFixture):
         prd = self.meta / "docs" / "prd" / f"{ID}.md"
         prd.parent.mkdir(parents=True, exist_ok=True)
         prd.write_text(src.read_text(encoding="utf-8"))
+        git(self.meta, "add", "-A")   # the PRD gate merged it on meta's integration branch
+        git(self.meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "prd gate")
         self.contracts[0]["id"] = ids[0]
         self.write_solution()
         self.assertNotIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
@@ -366,6 +368,8 @@ class Lane(LaneFixture):
         prd = self.meta / "docs" / "prd" / f"{ID}.md"
         prd.parent.mkdir(parents=True, exist_ok=True)
         prd.write_text('# p\n\n## manifest\n\n```json\n{"ids": {"contracts": [{"id": "CTR-01"}]}}\n```\n')
+        git(self.meta, "add", "-A")   # the PRD gate merged it on meta's integration branch
+        git(self.meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "prd gate")
         self.assertNotIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
         self.contracts[0]["id"] = "CTR-03"
         self.write_solution()

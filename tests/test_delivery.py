@@ -107,7 +107,7 @@ def test_the_command_refuses_a_catalogue_entry_for_a_repo_programme_json_does_no
         out = io.StringIO()
         with redirect_stdout(out):
             assert command.main(["prayog delivery", tmp]) == 0  # before the setup: no programme.json to check against
-        (Path(tmp) / ".prayog" / "programme.json").write_text(json.dumps({"repos": {"example-meta": {}}}))
+        (Path(tmp) / ".prayog" / "programme.json").write_text(json.dumps({"branches": {"integration": "develop"}, "repos": {"example-meta": {}}}))
         out = io.StringIO()
         with redirect_stdout(out):
             assert command.main(["prayog delivery", tmp]) == 1

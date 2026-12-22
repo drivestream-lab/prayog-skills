@@ -45,7 +45,8 @@ class ImpactLint(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
-        self.meta, _ = repo(root, "tst-meta", {"README.md": "meta"})
+        self.meta, _ = repo(root, "tst-meta", {"README.md": "meta",
+                                               ".prayog/programme.json": '{"branches": {"integration": "develop"}}'})
         _, self.api = repo(root, "tst-api", {"src/items.py": "def bought(i):\n    bus.emit(\"item.bought\", i)\n",
                                              ".claude/skills/x/SKILL.md": "item.bought everywhere\n"})
         _, self.an = repo(root, "tst-analytics", {"src/counters.py": "@subscribe(\"item.*\")\ndef count(e): pass\n"})
@@ -116,8 +117,7 @@ class ImpactLint(unittest.TestCase):
 
 
     def test_every_catalog_repo_has_a_row_and_a_link(self):
-        (self.meta / ".prayog").mkdir()
-        (self.meta / ".prayog" / "programme.json").write_text(json.dumps({"repos": {
+        (self.meta / ".prayog" / "programme.json").write_text(json.dumps({"branches": {"integration": "develop"}, "repos": {
             "tst-meta": {"role": "meta", "status": "live"}, "tst-api": {"role": "service", "status": "live"},
             "tst-billing": {"role": "service", "status": "live"}, "tst-old": {"role": "service", "status": "archived"}}}))
         row = self.api_in()

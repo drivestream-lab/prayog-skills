@@ -30,17 +30,18 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.map-impact.consumes`) | Mandatory | Read from |
+| Input (contract `steps.map-impact.consumes`) | Mandatory | Read from |
 |---|---|---|
-| the PRD (`docs/prd/{id}.md`) | yes — without it there is nothing to trace | the meta repo's integration branch |
+| `prd` (`docs/prd/{id}.md`): without it there is nothing to trace | yes | the meta repo's integration branch |
 | the programme's repos (`.prayog/programme.json`) and the service catalog (`.prayog/service-catalog-*.yaml`) | context | the meta repo |
-| the code of every service repo | yes — one code-access source at least | `prayog-skills/references/code-access.md` |
+| the code of every service repo: one code-access source at least | context | `prayog-skills/references/code-access.md` |
 
-Record each upstream in `sources` and anything not as it should be in
-`callouts` (`prayog-skills/references/sources.md`).
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
+
 Declare every file read in `read` (`prayog-skills/references/code-access.md` §
-Read scope; `borrowed-answer`). A PRD not yet signed, or
-one that changed after you read it, is a callout, not a stop.
+Read scope; `borrowed-answer`). 
 
 ## Code access (check first)
 

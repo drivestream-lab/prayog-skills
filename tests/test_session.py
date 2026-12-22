@@ -84,6 +84,9 @@ class NoForgeTest(unittest.TestCase):
         git(self.repo, "remote", "add", "origin", "https://github.com/example-org/shop-api.git")
         git(self.repo, "add", "-A")
         git(self.repo, "commit", "-qm", "base")
+        git(self.repo, "update-ref", "refs/remotes/origin/develop", "HEAD")   # as fetched: the papers merged there
+        (self.tmp / "shop-meta" / ".prayog").mkdir(parents=True)
+        (self.tmp / "shop-meta" / ".prayog" / "programme.json").write_text('{"branches": {"integration": "develop"}}')
 
     def run_prayog(self, *a: str, env: dict | None = None) -> subprocess.CompletedProcess:
         return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), *a], capture_output=True, text=True,

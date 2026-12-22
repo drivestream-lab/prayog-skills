@@ -114,7 +114,7 @@ nothing the owner could have closed now.
 
 | Input | Mandatory |
 |---|---|
-| the packet (the gate's `packet` artifact: `docs/readiness/{id}/decisions.md` in the PM lane, `docs/contracts/{id}/{contract}-decisions.md` for a contract) | yes |
+| the packet (the gate's `packet` artifact: `docs/readiness/{id}/decisions.md` in the PM lane, `docs/contracts/{id}/{contract}-decisions.md` for a contract) | the lane's own, edited here |
 | the papers each entry's `from` names (the outline, a question log) and the files its `rests-on` cites | read as needed |
 
 ## Sequence

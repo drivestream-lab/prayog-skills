@@ -32,15 +32,16 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.review-wave.consumes`) | Mandatory |
-|---|---|
-| the closeout (`docs/spec/{id}/closeout/W{wave}.md`) | yes |
-| the test cases (`docs/spec/{id}/test-cases.md`) | yes |
-| the work manifest (`docs/spec/{id}/manifest.yaml`) | no |
-| the wave's task records and change reviews, the contracts this repo provides | context |
+| Input (contract `steps.review-wave.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `closeout` (`docs/spec/{id}/closeout/W{wave}.md`) | yes | this lane's branch |
+| `test-cases` (`docs/spec/{id}/test-cases.md`) | yes | this repo's integration branch |
+| `work-manifest` (`docs/spec/{id}/manifest.yaml`) | no | this repo's integration branch |
+| the wave's task records and change reviews, the contracts this repo provides | context | this lane's branch |
 
-Record each in `sources` and what was not as it should be in `callouts`
-(`prayog-skills/references/sources.md`).
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Rows
 

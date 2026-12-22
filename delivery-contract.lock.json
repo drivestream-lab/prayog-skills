@@ -1,6 +1,6 @@
 {
   "contract": "sdd-delivery/v3",
-  "lock_schema": 13,
+  "lock_schema": 14,
   "manifest_schema": 2,
   "bindings": {
     "github": {
@@ -2115,6 +2115,10 @@
         {
           "artifact": "outline",
           "mandatory": false
+        },
+        {
+          "artifact": "prd",
+          "mandatory": false
         }
       ],
       "forge": {
@@ -2143,6 +2147,10 @@
         {
           "artifact": "readiness-report",
           "mandatory": true
+        },
+        {
+          "artifact": "outline",
+          "mandatory": false
         }
       ],
       "forge": {
@@ -2258,6 +2266,10 @@
         {
           "artifact": "solution",
           "mandatory": true
+        },
+        {
+          "artifact": "contract",
+          "mandatory": false
         }
       ],
       "forge": {
@@ -2281,6 +2293,14 @@
         {
           "artifact": "spec",
           "mandatory": true
+        },
+        {
+          "artifact": "work-manifest",
+          "mandatory": false
+        },
+        {
+          "artifact": "grounding-report",
+          "mandatory": false
         }
       ],
       "forge": {
@@ -2314,6 +2334,14 @@
         {
           "artifact": "test-cases",
           "mandatory": true
+        },
+        {
+          "artifact": "work-manifest",
+          "mandatory": false
+        },
+        {
+          "artifact": "grounding-report",
+          "mandatory": false
         }
       ],
       "forge": {
@@ -2393,6 +2421,10 @@
         {
           "artifact": "test-cases",
           "mandatory": true
+        },
+        {
+          "artifact": "plan",
+          "mandatory": false
         },
         {
           "artifact": "contract",
@@ -2810,6 +2842,14 @@
         {
           "artifact": "solution-review",
           "mandatory": true
+        },
+        {
+          "artifact": "prd",
+          "mandatory": false
+        },
+        {
+          "artifact": "impact",
+          "mandatory": false
         }
       ],
       "forge": {
@@ -2988,6 +3028,10 @@
         {
           "artifact": "work-manifest",
           "mandatory": true
+        },
+        {
+          "artifact": "contract",
+          "mandatory": false
         }
       ],
       "forge": {
@@ -3171,7 +3215,6 @@
         "test-cases",
         "adr"
       ],
-      "upstream": "prd",
       "script": "gates.spec",
       "profiles": [
         "app"
@@ -3192,7 +3235,6 @@
       "signs": [
         "task-record"
       ],
-      "upstream": "plan",
       "script": "gates.task",
       "profiles": [
         "app"
@@ -3210,7 +3252,6 @@
       "signs": [
         "closeout"
       ],
-      "upstream": "spec",
       "script": "gates.wave",
       "profiles": [
         "app"
@@ -3238,7 +3279,6 @@
       "signs": [
         "closeout"
       ],
-      "upstream": "spec",
       "script": "gates.integrate",
       "up_to_date": "required",
       "profiles": [
@@ -3254,7 +3294,6 @@
         "into": "release"
       },
       "signs": [],
-      "upstream": "integrate",
       "evidence": "required",
       "profiles": [
         "app"
@@ -3269,7 +3308,6 @@
         "into": "release"
       },
       "signs": [],
-      "upstream": "release",
       "evidence": "required",
       "profiles": [
         "app"
@@ -3318,7 +3356,6 @@
         "impact",
         "solution"
       ],
-      "upstream": "prd",
       "script": "gates.solution",
       "profiles": [
         "solution-design"
@@ -3339,7 +3376,6 @@
       "signs": [
         "contract"
       ],
-      "upstream": "solution",
       "script": "gates.contract",
       "profiles": [
         "app"
@@ -3360,7 +3396,6 @@
       "signs": [
         "plan"
       ],
-      "upstream": "spec",
       "script": "gates.plan",
       "profiles": [
         "solution-design"
@@ -3380,7 +3415,6 @@
       "signs": [
         "ux"
       ],
-      "upstream": "prd",
       "profiles": [
         "solution-design"
       ],

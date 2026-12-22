@@ -42,15 +42,15 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.write-spec.consumes`) | Mandatory |
-|---|---|
-| `grounding-report` (`docs/grounding/{id}/report.md`) | yes |
-| `solution` (`docs/solution/{id}.md`) | yes |
+| Input (contract `steps.write-spec.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `grounding-report` (`docs/grounding/{id}/report.md`) | yes | this lane's branch |
+| `solution` (`docs/solution/{id}.md`) | yes | the solution-design repo's integration branch |
+| `contract` (`contracts/{id}-{contract}/v{version}/contract.md`): each one this repo provides or consumes | no | its provider's integration branch |
 
-Record each upstream you read in the manifest's `sources`, pinned to the commit
-you read it at, and whatever was not as it should be (not signed yet, changed
-since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
-a missing mandatory upstream stops the run.
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence (every model, every runtime)
 

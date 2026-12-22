@@ -48,8 +48,8 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 | Input | Mandatory |
 |---|---|
-| the promoted solution (`docs/solution/{id}.md`) | yes |
-| the packet (`docs/solution/{id}-decisions.md`) and the question log (`docs/solution/{id}-questions.md`) | yes |
+| the promoted solution (`docs/solution/{id}.md`) | the lane's own, edited here |
+| the packet (`docs/solution/{id}-decisions.md`) and the question log (`docs/solution/{id}-questions.md`) | the lane's own, edited here |
 | the papers each entry's `from` names and the files its `rests-on` cites | read as needed |
 
 ## Review the promoted solution (gap closure)

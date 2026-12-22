@@ -25,6 +25,8 @@ class HarnessPinTest(unittest.TestCase):
         (upstream / "rules.py").write_text("RULE = 1\n")
         git(upstream, "add", "-A")
         git(upstream, "commit", "-qm", "harness")
+        (root / "meta" / ".prayog").mkdir(parents=True)   # the programme beside it names develop
+        (root / "meta" / ".prayog" / "programme.json").write_text('{"branches": {"integration": "develop"}}')
         self.repo = root / "svc"
         self.repo.mkdir()
         git(self.repo, "init", "-q", "-b", "develop")

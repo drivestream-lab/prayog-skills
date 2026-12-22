@@ -35,14 +35,13 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.close-wave.consumes`) | Mandatory |
-|---|---|
-| `work-manifest` (`docs/spec/{id}/manifest.yaml`) | yes |
+| Input (contract `steps.close-wave.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `work-manifest` (`docs/spec/{id}/manifest.yaml`) | yes | this repo's integration branch |
 
-Record each upstream you read in the manifest's `sources`, pinned to the commit
-you read it at, and whatever was not as it should be (not signed yet, changed
-since, partly read) in `callouts` — `prayog-skills/references/sources.md`. Only
-a missing mandatory upstream stops the run.
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence (every model, every runtime)
 
@@ -51,9 +50,9 @@ Follow these steps in order. They are not advice.
 1. **Hold.** If the item carries the `hold` label, say it is held and end the
    run (a pause, not a stop: no stop comment). Check it again before each
    forge action.
-2. **Receipt.** Check the upstream gate's receipt:
-   `python3 prayog-skills/bin/prayog receipt spec {id}`. A refusal stops the
-   run; the fix it names is the way back (§ Stop).
+2. **Upstream.** The wave closes from its upstream as signed on the
+   integration branch: the claim checks it (`prayog-skills/references/next-step.md`
+   § Start); its refusal stops the run, and the fix it names is the way back.
 3. **The wave.** Read `docs/spec/{id}/manifest.yaml`: the wave's tasks and
    the `REQ-nn` each `implements`. A kind whose path writes no work-manifest
    (a chore) has none: the wave's tasks are its task records
@@ -154,12 +153,12 @@ tickets on the forge. Never other items' papers or agent transcripts
 Follow `prayog-skills/references/stop.md`. A stop is never silent, and never
 a refusal to work for someone because of their persona (fluid roles: anyone may run this skill; only independence
 limits who approves, reviews or verifies). When a finding needs someone
-else — an open escalation, a broken receipt, an unverified task:
+else — an open escalation, an upstream not signed, an unverified task:
 
 1. Post a comment on the item's ticket (or the pull request it is about) with
    the finding, mentioning the owning team's handle from governance (the
    escalation kind's `mention` decider; the team `prayog lint task plan` names for `task/verified`;
-   the gate's decider for a receipt).
+   the gate's decider for an upstream not signed).
 2. Write the stop record in that comment as a fenced `yaml` block with the
    `records.stop` fields: `item`, `step: close-wave`, `finding`, `next`,
    `mention`, `actor`, `actor-type`, `at`, `status: open`. The board shows the

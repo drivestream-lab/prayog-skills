@@ -31,12 +31,16 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Input | Mandatory |
-|---|---|
-| candidate 1 (`docs/prd/{id}/1.md`) as readiness passed it (contract `steps.write-prd-red.consumes`) | yes |
-| the outline (`docs/outline/{id}.md`) | yes when it exists |
-| the brief (`prayog-skills/references/sources.md` § The brief) | yes when it exists |
-| the support skill `strategy-red-team` (contract `lanes.pm.support`), run on candidate 1 | yes |
+| Input (contract `steps.write-prd-red.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `prd-candidate` (`docs/prd/{id}/1.md`): candidate 1 as readiness passed it | yes | this lane's branch |
+| `outline` (`docs/outline/{id}.md`) | no | this lane's branch |
+| the brief (`prayog-skills/references/sources.md` § The brief) | context | the meta repo |
+| the support skill `strategy-red-team` (contract `lanes.pm.support`), run on candidate 1 | the method | — |
+
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ### Read scope
 

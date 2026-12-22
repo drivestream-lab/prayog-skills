@@ -96,7 +96,7 @@ class CliTest(unittest.TestCase):
             (meta / ".prayog").mkdir()
             (meta / ".prayog" / "delivery-o.yaml").write_text("programme_code: SHOP\nrepos:\n  shop-api: {code: API}\n",
                                                              encoding="utf-8")
-            (meta / ".prayog" / "programme.json").write_text(json.dumps({"repos": {
+            (meta / ".prayog" / "programme.json").write_text(json.dumps({"branches": {"integration": "develop"}, "repos": {
                 "shop-meta": {"role": "meta"}, "shop-api": {"role": "service"}, "shop-web": {"role": "service"}}}))
             r = cli("propose", "--kind", "initiative", "--meta", str(meta), "--existing-text", "-", "--json",
                     stdin="<!-- prayog-board: INIT-SHOP-012 -->\nINIT-SHOP-003/shop-api/W1\n")
@@ -213,7 +213,7 @@ class Revisions(unittest.TestCase):
             meta = Path(d)
             (meta / ".prayog").mkdir()
             (meta / ".prayog" / "delivery-o.yaml").write_text("programme_code: SHOP\n", encoding="utf-8")
-            (meta / ".prayog" / "programme.json").write_text(json.dumps({"repos": {"shop-meta": {"role": "meta"}}}))
+            (meta / ".prayog" / "programme.json").write_text(json.dumps({"branches": {"integration": "develop"}, "repos": {"shop-meta": {"role": "meta"}}}))
             r = cli("propose", "--kind", "initiative", "--meta", str(meta), "--revision-of", "INIT-SHOP-010",
                     "--existing-text", "-", "--json", stdin="initiative/INIT-SHOP-010-001-solution\n")
             self.assertEqual(json.loads(r.stdout)["id"], "INIT-SHOP-010-002", r.stdout)

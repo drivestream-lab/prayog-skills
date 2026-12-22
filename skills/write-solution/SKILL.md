@@ -35,17 +35,19 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.write-solution.consumes`) | Mandatory | Read from |
+| Input (contract `steps.write-solution.consumes`) | Mandatory | Read from |
 |---|---|---|
-| the PRD (`docs/prd/{id}.md`): its requirements and its `## contracts` rows | yes | the meta repo's integration branch |
-| the impact map (`docs/impact/{id}.md`): the in repos and answered maybes | yes | this repo (its lane branch while unsigned) |
-| the candidates, the evaluation (`docs/solution/{id}/evaluation.md`) and its `promote_decision` | promote | this repo |
-| the decision packet (`docs/solution/{id}-decisions.md`), once the owner resolved it: fold each changed answer (`prayog-skills/references/decision-packet.md` § The author) | fold | this repo |
+| `prd` (`docs/prd/{id}.md`): its requirements and its `## contracts` rows | yes | the meta repo's integration branch |
+| `impact` (`docs/impact/{id}.md`): the in repos and answered maybes | yes | this lane's branch |
+| the candidates, the evaluation (`docs/solution/{id}/evaluation.md`) and its `promote_decision` | promote | this lane's branch |
+| the decision packet (`docs/solution/{id}-decisions.md`), once the owner resolved it: fold each changed answer (`prayog-skills/references/decision-packet.md` § The author) | fold | this lane's branch |
 | the service catalog (`providesApis`, `consumesApis`) | context | the meta repo |
 | the code of the impacted repos, where a decision rests on it | context | `prayog-skills/references/code-access.md` |
 
-Record each in `sources` and anything not as it should be in `callouts`
-(`prayog-skills/references/sources.md`).
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
+
 Declare every file read in `read` (`prayog-skills/references/code-access.md` §
 Read scope; `borrowed-answer`).
 

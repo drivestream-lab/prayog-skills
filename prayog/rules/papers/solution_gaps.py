@@ -67,7 +67,7 @@ def sweep(sol: Path) -> dict:
             continue
         entries.append({"check": "later-lane", "ref": e.split(":", 1)[0], "kind": "solution-design", "what": e})
     design = sol.resolve().parents[2]
-    papers = pm.item_registers(iid, meta=pm.programme_meta(design), design=design)
+    papers = pm.item_registers(iid, "solution", meta=pm.programme_meta(design), design=design)
     entries += [{"check": "open-assumption", "ref": e.split()[1], "kind": "solution-design", "what": e}
                 for e in pm.open_at_gate("solution", papers)]
     entries += [{"check": "open-spike", "ref": e.split()[1], "kind": "solution-design", "what": e}

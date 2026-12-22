@@ -135,7 +135,7 @@ class NextSteps(Base):
     def test_after_promote_the_next_step_is_the_owners_review(self):
         from test_frontier import git as fgit, repo
         (self.d / "w").mkdir()
-        meta = repo(self.d / "w", "fx-meta", {".prayog/programme.json": "{}\n"})
+        meta = repo(self.d / "w", "fx-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n'})
         fgit(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
         shutil.copytree(self.ws / "docs", meta / "docs", dirs_exist_ok=True)
         fgit(meta, "add", "-A")

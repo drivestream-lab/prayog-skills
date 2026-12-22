@@ -11,7 +11,7 @@ workflow: workflow.yaml
 # refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
 # interface (the rendered manifest), under the same rule; a programme cannot
 # mix repos whose pins differ in it.
-lock_schema: 13
+lock_schema: 14
 manifest_schema: 2
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
@@ -322,7 +322,7 @@ board:
       # projected from the task pull request's `task/verified` label: who, when
       attributes: [verified]
       # a planned task a builder may claim shows `ready`: the item reached its
-      # gate's upstream (gates.task.upstream as the item runs it), its wave is
+      # gate's upstream (pm.gate_upstream as the item runs it), its wave is
       # blocked by no open ticket (the plan's order, the contracts it needs),
       # every task of the repo's earlier waves is done, and it has no assignee
       ready: { from: planned, to: ready, gate: task }
@@ -686,16 +686,17 @@ attributes:
 #   signs        the artifacts the gate's pull request carries and its
 #                decider approves (kept after the gate); for spec, `adr`
 #                means the ADRs the spec manifest names
-#   upstream     the gate whose merged pull request comes before this one
-#                (every delivery kind passes it: spec grounds on the signed PRD);
-#                one off the item's path, or whose `when` does not hold, hands
-#                over its own upstream (a task waits for the plan; with one
-#                service repo there is no plan, and it waits for the spec)
 #   script       the gate's rule module (gates.<gate>: prayog/rules/gates/; refusals only); prayog check
 #                runs it. The walk it checks is derived from the item's kind
 #                path: the steps since the previous gate
 #   profiles     the skill profiles whose repos run the gate
 #   evidence     required: the gate reads off-tree evidence
+# A gate's upstream is derived, never declared: the gates that sign what its
+# steps consume (`steps.<step>.consumes`; pm.gate_upstream). One off the item's
+# path, or whose `when` does not hold, hands over its own upstream (a task
+# waits for the plan; with one service repo there is no plan, and it waits for
+# the spec). `prayog upstream` reads each upstream paper on its repo's
+# integration branch (references/sources.md § Upstream).
 # A gate is signed by an approval of its pull request's head by someone other
 # than its author and last pusher (the native ruleset, bindings.github.rulesets);
 # the `prayog` check guards its routing, labels and papers. What a gate drops
@@ -724,7 +725,6 @@ gates:
     repo_role: service
     merge: { from: work, into: integration }
     signs: [spec, work-manifest, test-cases, adr]
-    upstream: prd
     script: gates.spec
     profiles: [app]
     packet: spec-decisions   # the owner resolves it before the gate (decision_packet)
@@ -744,7 +744,6 @@ gates:
     repo_role: service
     merge: { from: task, into: feature }
     signs: [task-record]
-    upstream: plan
     script: gates.task
     profiles: [app]
   # The wave gate is optional: it exists for a repo whose wave_signoff is
@@ -758,7 +757,6 @@ gates:
     repo_role: service
     merge: { from: closeout, into: feature }
     signs: [closeout]
-    upstream: spec
     script: gates.wave
     profiles: [app]
   # The one strict gate where code reaches the integration branch: the
@@ -781,7 +779,6 @@ gates:
       refuses: 'feature-not-contained: {head} does not contain the tip of feature/{id} ({sha}) — merge feature/{id} into {head}, push, and re-run'
     deletes_after_merge: [feature]
     signs: [closeout]
-    upstream: spec
     script: gates.integrate
     up_to_date: required
     profiles: [app]
@@ -791,7 +788,6 @@ gates:
     repo_role: any
     merge: { from: integration, into: release }
     signs: []
-    upstream: integrate
     evidence: required
     profiles: [app]
   rollout:
@@ -800,7 +796,6 @@ gates:
     repo_role: service
     merge: { from: integration, into: release }
     signs: []
-    upstream: release
     evidence: required
     profiles: [app]
   closure:
@@ -838,7 +833,6 @@ gates:
     repo_role: solution-design
     merge: { from: lane, into: integration, lane: solution }
     signs: [impact, solution]
-    upstream: prd
     script: gates.solution
     profiles: [solution-design]
     packet: solution-decisions   # the owner resolves it before the gate (decision_packet)
@@ -853,7 +847,6 @@ gates:
     repo_role: service
     merge: { from: contract_lane, into: integration }
     signs: [contract]
-    upstream: solution
     script: gates.contract
     profiles: [app]
     packet: contract-decisions   # the owner resolves it before the gate (decision_packet)
@@ -867,7 +860,6 @@ gates:
     repo_role: solution-design
     merge: { from: lane, into: integration, lane: plan }
     signs: [plan]
-    upstream: spec
     script: gates.plan
     profiles: [solution-design]
     escalation: plan-escalation   # a refusal past gate_rounds is this kind's question to its owner
@@ -878,7 +870,6 @@ gates:
     repo_role: solution-design
     merge: { from: lane, into: integration, lane: ux }
     signs: [ux]
-    upstream: prd
     profiles: [solution-design]
     escalation: ux-escalation   # a refusal past gate_rounds is this kind's question to its owner
 
@@ -1706,7 +1697,7 @@ steps:
     type: skill
     validator: papers.readiness   # check: bin/prayog check run-readiness <id>
     handoff_from: readiness-report   # the artifact whose manifest carries this step's handoff
-    consumes: [{artifact: prd-candidate, mandatory: true}, {artifact: outline, mandatory: false}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: prd-candidate, mandatory: true}, {artifact: outline, mandatory: false}, {artifact: prd, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: pm
     profile: meta-pm
     dispatch: manual
@@ -1735,7 +1726,7 @@ steps:
     type: skill
     validator: papers.evaluate   # check: bin/prayog check evaluate-prd <id>
     handoff_from: evaluation
-    consumes: [{artifact: prd-candidate, mandatory: true}, {artifact: readiness-report, mandatory: true}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: prd-candidate, mandatory: true}, {artifact: readiness-report, mandatory: true}, {artifact: outline, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: pm
     profile: meta-pm
     dispatch: manual
@@ -1809,7 +1800,7 @@ steps:
     type: skill
     validator: papers.spec   # check: bin/prayog check write-spec <id>
     handoff_from: spec   # the artifact whose manifest carries this step's handoff
-    consumes: [{artifact: grounding-report, mandatory: true}, {artifact: solution, mandatory: true}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: grounding-report, mandatory: true}, {artifact: solution, mandatory: true}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md); each contract the repo provides or consumes
     lane: spec
     profile: app
     dispatch: orchestrated
@@ -1824,7 +1815,7 @@ steps:
     type: skill
     validator: papers.tests   # check: bin/prayog check write-tests <id>
     handoff_from: test-cases   # the artifact whose manifest carries this step's handoff
-    consumes: [{artifact: spec, mandatory: true}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: spec, mandatory: true}, {artifact: work-manifest, mandatory: false}, {artifact: grounding-report, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: spec
     profile: app
     dispatch: manual
@@ -1839,7 +1830,7 @@ steps:
     type: skill
     validator: papers.spec_review   # check: bin/prayog check review-spec <id>
     handoff_from: spec-review   # the artifact whose manifest carries this step's handoff
-    consumes: [{artifact: spec, mandatory: true}, {artifact: test-cases, mandatory: true}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: spec, mandatory: true}, {artifact: test-cases, mandatory: true}, {artifact: work-manifest, mandatory: false}, {artifact: grounding-report, mandatory: false}]   # upstream inputs (references/sources.md)
     lane: spec
     profile: app
     dispatch: manual
@@ -1896,7 +1887,7 @@ steps:
     type: skill
     validator: papers.task   # check: bin/prayog check build-task <id>
     handoff_from: task-record   # the artifact whose manifest carries this step's handoff
-    consumes: [{artifact: work-manifest, mandatory: true}, {artifact: test-cases, mandatory: true}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md); each contract the task's wave needs, as signed on its provider's integration branch, is mandatory: papers.task
+    consumes: [{artifact: work-manifest, mandatory: true}, {artifact: test-cases, mandatory: true}, {artifact: plan, mandatory: false}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md); each contract the task's wave needs, as signed on its provider's integration branch, is mandatory: papers.task
     lane: build
     profile: app
     dispatch: orchestrated
@@ -2147,7 +2138,7 @@ steps:
     dispatch: manual
     forge:
       commit_workspace: required
-    consumes: [{artifact: solution-candidate, mandatory: true}, {artifact: solution-review, mandatory: true}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: solution-candidate, mandatory: true}, {artifact: solution-review, mandatory: true}, {artifact: prd, mandatory: false}, {artifact: impact, mandatory: false}]   # upstream inputs (references/sources.md)
     produces: [solution-evaluation]
     outcomes:
       pass: write-solution
@@ -2251,7 +2242,7 @@ steps:
     dispatch: manual
     forge:
       commit_workspace: required
-    consumes: [{artifact: solution, mandatory: true}, {artifact: work-manifest, mandatory: true}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: solution, mandatory: true}, {artifact: work-manifest, mandatory: true}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md); every covered repo's work-manifest, every contract the solution names
     produces: [plan, plan-questions]
     outcomes:
       pass: review-plan

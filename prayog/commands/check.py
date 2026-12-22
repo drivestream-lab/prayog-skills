@@ -237,9 +237,9 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
         for who in sorted(pm.git_contributors(repo, path) - pm.stamp_people(fm_)):
             pm._WARNINGS.append(f"uncredited-contributor: {who} committed to {path.relative_to(repo).as_posix()} but "
                                 f"its stamp does not name them — add `contributors: [{who}]` (they never sign it)")
-    integ = pm.integration_ref(repo).removeprefix("origin/")
+    integ = pm.integration_name(repo)
     kind_ = kind_ or kind or ""
-    if kind_ and _branch(repo) == integ and art_name and \
+    if kind_ and integ and _branch(repo) == integ and art_name and \
             (pm.contract()["artifacts"].get(art_name) or {}).get("lifecycle") == "walk-time":
         work = str(pm.contract()["branches"]["work"]).format(kind=kind_, id=iid)
         pm._WARNINGS.append(f"on-integration: {path.relative_to(repo).as_posix()} is on the integration branch "
@@ -447,7 +447,7 @@ def gate_summary(gate: str, iid: str, repo: Path, at: dict | None, risks: list[s
     brings its context, the context line; the gate that ends the PM lane (intake context_gaps_at) also calls out
     the facts to supply next time."""
     c = pm.contract()
-    callouts, _ = pm.gate_source_risks(gate, iid, repo, at)
+    callouts = pm.gate_callouts(gate, iid, repo, at)
     meta = pm.programme_meta(repo) or repo   # the intake's and the PM lane's papers' repo
     if gate == c["artifacts"]["intake"]["context_gaps_at"] and pm.context_kind(kind):
         callouts += pm.context_gap_callouts(meta, iid)

@@ -52,10 +52,11 @@ none. A type's declaration says everything:
               keys of the waves its `after` names).
   ready       {from, to, gate}: a ticket in state `from` a builder may claim
               takes state `to` when the item reached its gate's upstream
-              (gates.<gate>.upstream as the item runs it: a gate whose `when`
-              does not hold hands over its own upstream — the plan's,
-              programme.services_gt_1, is read from `--programme`; without it
-              the plan is taken to apply), its parent is blocked by no ticket
+              (pm.gate_upstream, derived from consumes, as the item runs it:
+              a gate whose `when` does not hold hands over its own upstream —
+              the plan's, programme.services_gt_1, is read from `--programme`;
+              without it the plan is taken to apply; a gate per instance, a
+              contract's, is reached per contract ticket), its parent is blocked by no ticket
               that is not done, every ticket of its type under its parent's
               earlier siblings is done (the repo's earlier waves), and it has
               no assignee (facts `assignees`).
@@ -465,8 +466,8 @@ class _Planner:
             r = self.types[t["kind"]].get("ready")
             if not r or t["state"] != r["from"] or (self.tickets_f.get(t["key"]) or {}).get("assignees"):
                 continue
-            up = pm.gate_upstream(r["gate"], self.kind, holds)
-            if up and up not in self.reached[t["key"]]:
+            ups = [u for u in pm.gate_upstream(r["gate"], self.kind, holds) if not pm.gates()[u].get("instance")]
+            if any(u not in self.reached[t["key"]] for u in ups):
                 continue
             parent = by.get(t["parent"])
             if parent is not None:

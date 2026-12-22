@@ -15,7 +15,8 @@ session's identity (git user.name), never typed.
   prayog claim write-spec --release  release your claim (or a stale one)
   prayog claim write-spec --who      print who holds it
   prayog claim write-contract --contract CTR-01   a contract step names its contract (its branch is per contract)
-Claiming a lane step on any branch but its lane's is refused (the integration
+A step whose upstream is not signed, or changed since the step read it, is refused (prayog upstream: each
+upstream paper on its repo's integration branch). Claiming a lane step on any branch but its lane's is refused (the integration
 branch, or a branch of the agent's own making), naming the lane's branch to switch to: the papers go to their pull request, never straight
 to develop (solution/plan/ux: {kind}/{id}-{lane}; contract:
 {kind}/{id}-contract-{contract}; pm and spec: {kind}/{id}).
@@ -141,6 +142,13 @@ def main(argv: list[str]) -> int:
         where = f"never straight to {here}" if here in protected(repo) else f"not {here}"
         print(f"REFUSED  on {here}: /{step} papers go on {want} (their pull request), {where} — "
               f"git switch {'' if exists else '-c '}{want}, then claim again")
+        return 1
+    from prayog.commands import upstream
+    refuse, _ = upstream.check(step, iid, repo, contract)   # every handover starts from the integration branch
+    if refuse:
+        print("\n".join(f"REFUSED  {r}" for r in refuse))
+        print(f"REFUSED  /{step} for {iid} starts from its signed upstream (prayog upstream {step} {iid}) — "
+              f"nothing claimed")
         return 1
     ok, msg = claim(repo, iid, step, contract)
     print(msg if ok else f"REFUSED  {msg}")

@@ -22,7 +22,9 @@ Every skill's run starts here (its § Start of run cites this section), in this 
    `--contract CTR-nn`); it takes no other flag (an agent's model is the session's, step 0).
    If it says `REFUSED taken by …`, stop and tell the person who holds it. If it
    says `REFUSED on develop`, switch to the branch it names (the lane's papers
-   go to their own pull request) and claim again. The claim is the session's identity,
+   go to their own pull request) and claim again. If it refuses `unsigned-upstream` or
+   `stale-upstream`, stop: the step starts only from its upstream as signed on its repo's
+   integration branch (`sources.md` § Upstream). The claim is the session's identity,
    held only while this step is in progress.
 
 ## End

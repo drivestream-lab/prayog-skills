@@ -33,14 +33,15 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.review-plan.consumes`) | Mandatory |
-|---|---|
-| the plan (`docs/plan/{id}.md`) | yes |
-| the solution (`docs/solution/{id}.md`): contract types and rollouts | yes |
-| each covered repo's work manifest (`docs/spec/{id}/manifest.yaml`) | yes |
+| Input (contract `steps.review-plan.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `plan` (`docs/plan/{id}.md`) | yes | this lane's branch |
+| `solution` (`docs/solution/{id}.md`): contract types and rollouts | yes | the solution-design repo's integration branch |
+| `work-manifest` (`docs/spec/{id}/manifest.yaml`) of each covered repo | yes | each covered repo's integration branch |
 
-Record each in `sources` and what was not as it should be in `callouts`
-(`prayog-skills/references/sources.md`).
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Rows
 

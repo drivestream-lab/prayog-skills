@@ -125,6 +125,9 @@ class SpecGateStampTest(unittest.TestCase):
             subprocess.run(["git", "init", "-q", str(tmp / "fx-api")], check=True)
             subprocess.run(["git", "-C", str(tmp / "fx-api"), "remote", "add", "origin",
                             "https://github.com/acme/fx-api.git"], check=True)
+            for a in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base"],
+                      ["update-ref", "refs/remotes/origin/develop", "HEAD"]):   # as fetched
+                subprocess.run(["git", "-C", str(tmp / "fx-api"), *a], check=True, capture_output=True)
             r = check.check("spec", "INIT-FX-030", tmp / "fx-api")
             self.assertEqual(r["verdict"], "FAIL")
             self.assertIn("wrong-repo", [f["code"] for f in r["findings"]])

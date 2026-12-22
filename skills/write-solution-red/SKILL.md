@@ -34,16 +34,17 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Input | Mandatory |
-|---|---|
-| candidate 1 (`docs/solution/{id}/1.md`) as its judge passed it (contract `steps.write-solution-red.consumes`) | yes |
-| the PRD (`docs/prd/{id}.md`, the meta repo's integration branch) | yes |
-| the impact map (`docs/impact/{id}.md`, this repo): the superset both candidates share | yes |
-| the support skill `strategy-red-team` (contract `lanes.solution.support`), run on candidate 1 | yes |
-| the code of the impacted repos, where an attack rests on it | context: `prayog-skills/references/code-access.md` |
+| Input (contract `steps.write-solution-red.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `solution-candidate` (`docs/solution/{id}/1.md`): candidate 1 as its judge passed it | yes | this lane's branch |
+| `prd` (`docs/prd/{id}.md`) | yes | the meta repo's integration branch |
+| `impact` (`docs/impact/{id}.md`): the superset both candidates share | yes | this lane's branch |
+| the support skill `strategy-red-team` (contract `lanes.solution.support`), run on candidate 1 | the method | — |
+| the code of the impacted repos, where an attack rests on it | context | `prayog-skills/references/code-access.md` |
 
-Record each in `sources` and anything not as it should be in `callouts`
-(`prayog-skills/references/sources.md`).
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ### Read scope
 

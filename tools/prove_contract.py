@@ -983,8 +983,8 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
         if g.get("packet") is not None and (g["packet"] not in arts or not any(
                 g["packet"] in (n.get("produces") or []) for n in nodes.values())):
             fail(f"gates.{gid}: packet {g['packet']!r} is an artifact a node of the lane produces", errors)
-        if g.get("upstream") and g["upstream"] not in gates:
-            fail(f"gates.{gid}: upstream {g['upstream']!r} is not a gate", errors)
+        if "upstream" in g:
+            fail(f"gates.{gid}: upstream is derived from its steps' consumes (pm.gate_upstream), never declared", errors)
         s = g.get("script")
         if s and not (ROOT / "prayog" / "rules" / (s.replace(".", "/") + ".py")).is_file():
             fail(f"gates.{gid}: script {s} does not exist", errors)

@@ -362,9 +362,7 @@ def prove_thin_brief_discovery(text: str, errors: list[str]) -> None:
 
 OPEN_PR_NEEDLES = {
     "prayog check <gate> {id}": "refuses unless the gate's check passes on the pre-drop commit",
-    "git fetch origin": "fetches before it reads the upstream receipt",
-    "prayog receipt <upstream> {id}": "refuses unless the upstream gate has merged (its receipt)",
-    "upstream:\n   owner/name#N@head": "writes the upstream line into the description",
+    "sources.md` § Upstream": "refuses unless the upstream is signed and current (the gate's upstream check)",
     "commit the deletion": "commits the drop",
     "`summary`": "writes the decider summary from prayog check --json",
     "--reviewer": "requests the decider team",
@@ -591,8 +589,8 @@ def prove_sync_board(errors: list[str]) -> None:
 def prove_build_task(text: str, errors: list[str]) -> None:
     """The build lane's core skill."""
     require_all("build-task", text, [
-        "## Sequence", "### Read scope", "prayog check build-task", "prayog lint task plan", "prayog receipt <gate> {id}",
-        "the task's wave still waiting in the", "a task of an earlier wave", "not published on its provider's integration",
+        "## Sequence", "### Read scope", "prayog check build-task", "prayog lint task plan", "next-step.md` § Start",
+        "the task's wave still waiting in the", "a task of an earlier wave", "upstream not signed or changed since on its integration branch",
         "docs/spec/{id}/tasks/{task}.md", "wherever the repo keeps its tests", "assignee", "`hold`",
         "feature/{id}", "task/verified", "not an author of the task pull request", "removes it on every push",
         "/sync-board", "Cut a task branch linked to its task ticket", "who (human or agent) and when", "never refuses because of who",
@@ -610,6 +608,59 @@ def prove_review_change(text: str, errors: list[str]) -> None:
     ], errors, label="review-change")
     if "APPROVE" in text and "Never submit `APPROVE`" not in text:
         fail("review-change: must never submit an approving review", errors)
+
+
+def inputs_rows(text: str) -> list[list[str]] | None:
+    """The cells of each row of a skill's `## Inputs` table (header and rule left out); None without the section."""
+    m = re.search(r"^## Inputs\n(.*?)(?=^## )", text, re.S | re.M)
+    if not m:
+        return None
+    rows = [ln for ln in m.group(1).splitlines() if ln.startswith("|")][2:]
+    return [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in rows]
+
+
+def prove_inputs(name: str, text: str, errors: list[str]) -> None:
+    """A step's Inputs table is its contract `consumes`, both ways: one row per consumed artifact (`artifact` first,
+    Mandatory yes or no as the contract says), no other row yes or no; each upstream row (another gate signs it,
+    pm.step_upstream) is read from its repo's integration branch, each of the lane's own from the lane's branch, and
+    the section cites references/sources.md § Upstream."""
+    node = pm.contract()["nodes"].get(name)
+    if node is None:
+        return
+    want = {x["artifact"]: bool(x.get("mandatory")) for x in node.get("consumes") or []}
+    rows = inputs_rows(text)
+    if rows is None:
+        if want:
+            fail(f"{name}: inputs-mismatch: no ## Inputs table for steps.{name}.consumes ({', '.join(want)})", errors)
+        return
+    up = {x["artifact"] for x in pm.step_upstream(name)}
+    seen = set()
+    for cells in rows:
+        art = re.match(r"`([a-z][a-z0-9-]*)`", cells[0])
+        said = (cells[1].split() or [""])[0].strip(",;—").lower() if len(cells) > 1 else ""
+        if not art or art.group(1) not in pm.contract()["artifacts"]:
+            if said in ("yes", "no"):
+                fail(f"{name}: inputs-mismatch: the row {cells[0]!r} says {said} but names no consumed artifact "
+                     f"first — a row that is not in steps.{name}.consumes is context", errors)
+            continue
+        a = art.group(1)
+        seen.add(a)
+        if a not in want:
+            fail(f"{name}: inputs-mismatch: the Inputs table names `{a}`, which steps.{name}.consumes does not", errors)
+            continue
+        if said != ("yes" if want[a] else "no"):
+            fail(f"{name}: inputs-mismatch: `{a}` is {'mandatory' if want[a] else 'optional'} in "
+                 f"steps.{name}.consumes; its row says {said or 'nothing'}", errors)
+        where = cells[2] if len(cells) > 2 else ""
+        if (a in up) != ("integration branch" in where):
+            fail(f"{name}: inputs-mismatch: `{a}` is " + ("an upstream: read from its repo's integration branch"
+                 if a in up else "the lane's own input: read from the lane's branch, not an integration branch"),
+                 errors)
+    for a in sorted(set(want) - seen):
+        fail(f"{name}: inputs-mismatch: steps.{name}.consumes has `{a}`, which the Inputs table does not list", errors)
+    if want and "sources.md` § Upstream" not in text:
+        fail(f"{name}: inputs-mismatch: the Inputs section cites `prayog-skills/references/sources.md` § Upstream",
+             errors)
 
 
 def prove_reference(rel: str, needles: list[str], errors: list[str]) -> None:
@@ -909,7 +960,7 @@ def prove_close_wave(text: str, errors: list[str]) -> None:
         ["requirements-met", "leftover-risk", "docs/spec/{id}/closeout/W{wave}.md", "prayog check close-wave {id}",
          "closeout-pr-action", "{kind}/{id}-W{wave}", "feature/{id}", "wave_signoff",
          "wave/accepted", "approves the closeout pull request", "never follows task rules", "coded", "reviewed", "verified", "actor-type", "untraced-req",
-         "unverified-task", "open-escalation", "prayog receipt spec {id}", "records.stop", "mentioning",
+         "unverified-task", "open-escalation", "next-step.md`\n   § Start", "records.stop", "mentioning",
          "Fix-and-resume", "hold", "| act | close |", "| skill-version | 3.0.0-rc."],
         errors,
         label="node shape",
@@ -1092,6 +1143,7 @@ def main() -> int:
         prove_escalations_not_listed(skill_name, skill_text, errors)
         prove_no_closing_keyword(skill_name, skill_text, errors)
         prove_cites_assumptions(skill_name, skill_text, errors)
+        prove_inputs(skill_name, skill_text, errors)
         prove_one_question_path(skill_name, skill_text, errors)
         if not (ROOT / "skills" / "forge" / skill_name).is_dir():
             prove_end_cites_next_step(skill_name, skill_text, errors)

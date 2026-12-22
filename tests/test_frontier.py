@@ -53,7 +53,7 @@ class Programme(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
-        self.meta = repo(root, "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD})
+        self.meta = repo(root, "tst-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n', f"docs/prd/{ID}.md": PRD})
         self.api = repo(root, "tst-api", {"README.md": "api\n"})
 
     def tearDown(self):
@@ -117,7 +117,7 @@ class OutlineStep(unittest.TestCase):
         fx = Path(__file__).resolve().parent / "fixtures" / "outline"
         with tempfile.TemporaryDirectory() as d:
             files = {pm_doc(str(p.relative_to(fx))): p.read_text() for p in fx.rglob("INIT-FX-010*") if p.is_file()}
-            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n'})
             git(meta, "switch", "-q", "-c", "initiative/INIT-FX-010")  # the outline is on its work branch, unsigned
             for rel, text in files.items():
                 (meta / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -136,7 +136,7 @@ class OutlineStep(unittest.TestCase):
         fx = Path(__file__).resolve().parent / "fixtures" / "outline"
         with tempfile.TemporaryDirectory() as d:
             files = {pm_doc(str(p.relative_to(fx))): p.read_text() for p in fx.rglob("INIT-FX-010*") if p.is_file()}
-            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n'})
             git(meta, "switch", "-q", "-c", "initiative/INIT-FX-010")
             for rel, text in files.items():  # written, not committed
                 (meta / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -159,7 +159,7 @@ class OutlineStep(unittest.TestCase):
         fx = Path(__file__).resolve().parent / "fixtures" / "outline"
         with tempfile.TemporaryDirectory() as d:
             files = {pm_doc(str(p.relative_to(fx))): p.read_text() for p in fx.rglob("INIT-FX-010*") if p.is_file()}
-            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})  # on develop
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n'})  # on develop
             for rel, text in files.items():
                 (meta / rel).parent.mkdir(parents=True, exist_ok=True)
                 (meta / rel).write_text(text)
@@ -176,7 +176,7 @@ class AfterPromote(unittest.TestCase):
     def test_the_pm_lane_is_done_up_to_the_prd_gate(self):
         fx = Path(__file__).resolve().parent / "fixtures" / "walk" / "post-promote"
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "fx-meta", {".prayog/programme.json": "{}\n"})
+            meta = repo(Path(d), "fx-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n'})
             git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
             for f in fx.rglob("*.md"):
                 (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
@@ -204,6 +204,7 @@ class AfterPromote(unittest.TestCase):
             # once the pull request is open, the engine says the act: the decider approves it
             from unittest import mock
             git(meta, "remote", "add", "origin", "https://example.invalid/fx-meta.git")
+            git(meta, "update-ref", "refs/remotes/origin/develop", "develop")   # as fetched
             with mock.patch.object(frontier.Frontier, "item_prs", return_value=[_pr(7, "initiative/INIT-FX-030")]):
                 box = frontier.render(frontier.Frontier(meta, "INIT-FX-030", "initiative").run())
             self.assertIn("- Approval: intent-decider approves PR #7 in fx-meta.", box)
@@ -229,7 +230,7 @@ class ForgeGate(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
         fx = Path(__file__).resolve().parent / "fixtures" / "walk" / "post-promote"
-        self.meta = repo(root, "fx-meta", {".prayog/programme.json": "{}\n"})
+        self.meta = repo(root, "fx-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n'})
         git(self.meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
         for f in fx.rglob("*.md"):
             (self.meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
@@ -237,6 +238,7 @@ class ForgeGate(unittest.TestCase):
         git(self.meta, "add", "-A")
         git(self.meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "promoted")
         git(self.meta, "remote", "add", "origin", "https://example.invalid/fx-meta.git")
+        git(self.meta, "update-ref", "refs/remotes/origin/develop", "develop")   # as fetched
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -307,6 +309,7 @@ class ForgeGate(unittest.TestCase):
         v1 = frontier._git(self.meta, "rev-parse", "HEAD")
         (self.meta / "docs/outline/INIT-FX-030.md").write_text("v2\n")
         git(self.meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "v2")
+        git(self.meta, "update-ref", "refs/remotes/origin/develop", "develop")   # as fetched
         prd.parent.mkdir(parents=True, exist_ok=True)
         prd.write_text(text)  # the signed PRD, made from the outline at v1
         with self.mock.patch.object(frontier.pm, "artifact_doc", return_value={"sources": [
@@ -320,7 +323,7 @@ class Closure(unittest.TestCase):
     """The closure gate is one per repo whose role holds a paper it drops: the meta repo its PRD, the solution-design
     repo its design papers; a service keeps nothing to closure. A stopped item closes where its papers are."""
 
-    FACTS = {"repos": {"tst-meta": {"role": "meta"}, "tst-design": {"role": "solution-design"},
+    FACTS = {"branches": {"integration": "develop"}, "repos": {"tst-meta": {"role": "meta"}, "tst-design": {"role": "solution-design"},
                        "tst-api": {"role": "service"}}}
 
     def programme(self, d: Path, design_files: dict[str, str]) -> tuple[Path, Path, Path]:
@@ -455,7 +458,7 @@ class SaysWhyItDoesNotProceed(unittest.TestCase):
         import re
         fx = Path(__file__).resolve().parent / "fixtures" / "walk" / "post-promote"
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "fx-meta", {".prayog/programme.json": "{}\n"})
+            meta = repo(Path(d), "fx-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n'})
             git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
             for f in fx.rglob("*.md"):
                 (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
@@ -536,7 +539,7 @@ class DroppedPapers(unittest.TestCase):
         from prayog.commands import check
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            meta = repo(root, "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD})
+            meta = repo(root, "tst-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n', f"docs/prd/{ID}.md": PRD})
             repo(root, "tst-api", {"README.md": "x"})
             r = check.check("run-readiness", ID, meta)
             self.assertEqual(r["verdict"], "N/A", r)
@@ -548,7 +551,7 @@ class LaneBranch(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
-        self.meta = repo(root, "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD})
+        self.meta = repo(root, "tst-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n', f"docs/prd/{ID}.md": PRD})
         repo(root, "tst-api", {"README.md": "api\n"})
         from prayog.commands import claim
         self.claim = claim
@@ -594,7 +597,7 @@ class LaneBranch(unittest.TestCase):
 class InFlight(unittest.TestCase):
     def test_a_paper_on_its_lane_branch_shows_as_in_progress_there(self):
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD})
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n', f"docs/prd/{ID}.md": PRD})
             repo(Path(d), "tst-api", {"README.md": "x"})
             repo(Path(d), "tst-web", {"README.md": "x"})
             git(meta, "switch", "-q", "-c", f"initiative/{ID}-solution")
@@ -667,7 +670,7 @@ class Stages(unittest.TestCase):
     def copy(self, d: Path, fixture: str, outcome: str | None = None) -> Path:
         import re
         fx = Path(__file__).resolve().parent.parent / fixture
-        meta = repo(d, "fx-meta", {".prayog/programme.json": "{}\n"})
+        meta = repo(d, "fx-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n'})
         for f in fx.rglob("*.md"):
             (meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
             (meta / f.relative_to(fx)).write_text(f.read_text())
@@ -727,7 +730,7 @@ class PacketAfterPromote(unittest.TestCase):
                  fx / "fixtures/readiness/good-owner-packet/docs/readiness/INIT-FX-030/decisions.md",
                  "docs/outline/INIT-FX-030.md": fx / "fixtures/walk/post-promote/docs/outline/INIT-FX-030.md",
                  "docs/intake/INIT-FX-030.md": fx / "fixtures/walk/post-promote/docs/intake/INIT-FX-030.md"}
-        meta = repo(d, "fx-meta", {".prayog/programme.json": "{}\n"})
+        meta = repo(d, "fx-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n'})
         git(meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
         for f in (fx.parent / fixture).rglob("*.md"):
             (meta / f.relative_to(fx.parent / fixture)).parent.mkdir(parents=True, exist_ok=True)
@@ -804,7 +807,7 @@ class JudgeReasons(unittest.TestCase):
 class GateSignedWithoutAnAdr(unittest.TestCase):
     def test_an_optional_repo_level_artifact_does_not_keep_a_gate_open(self):
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD})
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n', f"docs/prd/{ID}.md": PRD})
             api = repo(Path(d), "tst-api", {f"docs/spec/{ID}/spec.md": "x", f"docs/spec/{ID}/manifest.yaml": "x",
                                              f"docs/spec/{ID}/test-cases.md": "x"})
             f = frontier.Frontier(meta, ID)
@@ -821,7 +824,7 @@ class BuildFollowsThePlan(unittest.TestCase):
             sol = {"contracts": [{"id": "CTR-01", "version": 1, "type": "library"}]}
             plan = {"covers": ["tst-common", "tst-api"], "order": [{"repo": "tst-common", "wave": 1},
                                                                    {"repo": "tst-api", "wave": 1}]}
-            facts = {"repos": {"tst-meta": {"role": "meta"}, "tst-design": {"role": "solution-design"}}}
+            facts = {"branches": {"integration": "develop"}, "repos": {"tst-meta": {"role": "meta"}, "tst-design": {"role": "solution-design"}}}
             meta = repo(Path(d), "tst-meta", {".prayog/programme.json": _j.dumps(facts), f"docs/prd/{ID}.md": PRD})
             design = repo(Path(d), "tst-design", {
                 f"docs/solution/{ID}.md": f"# s\n\n## manifest\n\n```json\n{_j.dumps(sol)}\n```\n",
@@ -847,7 +850,7 @@ class TheDesignRepoIsNoService(unittest.TestCase):
 
     def test_the_design_repo_never_counts_as_a_service(self):
         import json as _j
-        facts = {"repos": {"tst-meta": {"role": "meta"}, "tst-design": {"role": "solution-design"},
+        facts = {"branches": {"integration": "develop"}, "repos": {"tst-meta": {"role": "meta"}, "tst-design": {"role": "solution-design"},
                            "tst-api": {"role": "service"}, "tst-web": {"role": "frontend"}}}
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp).resolve()
@@ -877,7 +880,7 @@ class WaitingOnSetup(unittest.TestCase):
 
     def test_build_waits_on_the_setup_then_continues(self):
         import json as _j
-        facts = {"repos": {"tst-meta": {"role": "meta", "status": "live"},
+        facts = {"branches": {"integration": "develop"}, "repos": {"tst-meta": {"role": "meta", "status": "live"},
                            "tst-new": {"role": "service", "stack": "python-backend", "status": "planned"}}}
         with tempfile.TemporaryDirectory() as d:
             meta = repo(Path(d), "tst-meta", {".prayog/programme.json": _j.dumps(facts),
@@ -919,7 +922,7 @@ class Uncommitted(unittest.TestCase):
 class WaitWording(unittest.TestCase):
     def test_a_wait_behind_a_fork_names_the_open_lane_not_the_fork(self):
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n", f"docs/prd/{ID}.md": PRD})
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n', f"docs/prd/{ID}.md": PRD})
             repo(Path(d), "tst-api", {"README.md": "x"})
             repo(Path(d), "tst-web", {"README.md": "x"})
             fr = frontier.Frontier(meta, ID).run()
@@ -931,7 +934,7 @@ class WaitWording(unittest.TestCase):
 class FreshItem(unittest.TestCase):
     def test_a_triaged_item_with_no_papers_yet_offers_the_outline(self):
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": '{"branches": {"integration": "develop"}}\n'})
             fr = frontier.Frontier(meta, ID, "initiative").run()
             runnable = [e.get("step") for e in fr["entries"] if e["state"] == "runnable"]
             self.assertEqual(runnable, ["write-outline"])
@@ -959,7 +962,7 @@ class ProgrammeFacts(unittest.TestCase):
     def test_the_meta_repo_is_the_one_holding_programme_json_whatever_its_name(self):
         """#22: no `*-meta` naming rule — a repo named like a meta without programme.json is a sibling."""
         import json
-        facts = {"repos": {"hub": {"role": "meta", "status": "live"}, "tst-api": {"role": "service", "status": "live"}}}
+        facts = {"branches": {"integration": "develop"}, "repos": {"hub": {"role": "meta", "status": "live"}, "tst-api": {"role": "service", "status": "live"}}}
         with tempfile.TemporaryDirectory() as d:
             meta = repo(Path(d), "hub", {".prayog/programme.json": json.dumps(facts)})
             repo(Path(d), "tst-meta", {})

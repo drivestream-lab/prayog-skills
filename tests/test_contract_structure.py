@@ -54,6 +54,8 @@ class ContractStructureTest(unittest.TestCase):
             "not a branch kind": lambda c: c["branches"]["roles"]["feature"]["accepts"].append("wave"),
             "is not a decider": lambda c: c["gates"]["integrate"].update(decider="tech-lead"),
             "kind_flows covers every kind": lambda c: c["kind_flows"].pop("bug"),
+            "gates.task: upstream is derived from its steps' consumes": lambda c: c["gates"]["task"].update(
+                upstream="plan"),
             "cumulative declared labels": lambda c: c["task_gates"]["levels"]["reviewed"].update(labels=["wave/accepted"]),
             "levels reviewed, verified": lambda c: c["task_gates"]["levels"].update(open={"labels": []}),
             "is not a gate id": lambda c: c["artifacts"]["spec"].update({"drop-at": "last-wave"}),

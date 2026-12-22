@@ -84,7 +84,7 @@ def contract_waves(wm: dict, own: str, repo: Path) -> list[str]:
     design = contract_gate.design_solution(repo, own)[0]
     if design is None:
         return []
-    sol = pm.manifest((design / "docs" / "solution" / f"{own}.md").read_text(encoding="utf-8"))[0] or {}
+    sol = pm.manifest(pm.signed_text(design, f"docs/solution/{own}.md") or "")[0] or {}
     mine_p, mine_n = set(), set()
     for c in sol.get("contracts") or []:
         if not isinstance(c, dict):
@@ -255,7 +255,7 @@ def lint(path: Path) -> list[str]:
     prd_m = pm.manifest(prd)[0] or {}
     from prayog.rules.gates import contract as contract_gate
     design = contract_gate.design_solution(repo, own)[0]
-    upstream = [("the PRD", prd_m)] + pm.item_registers(own, design=design)
+    upstream = [("the PRD", prd_m)] + pm.item_registers(own, "spec", design=design)
     register = (pm.json_doc(path.parent / "manifest.yaml")[0] or {}).get("assumptions")
     errs += pm.register_problems(register, "spec", "the work-manifest")
     grounding_open = [("the grounding report", a) for a in gm.get("assumptions") or []

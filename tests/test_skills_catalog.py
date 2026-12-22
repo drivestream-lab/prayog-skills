@@ -167,7 +167,7 @@ class RequiredChecksTest(unittest.TestCase):
             (wf / "ci.yml").write_text(GOOD, encoding="utf-8")
             meta = Path(tmp) / "shop-meta"
             (meta / ".prayog").mkdir(parents=True)
-            (meta / ".prayog" / "programme.json").write_text(json.dumps({"repos": {
+            (meta / ".prayog" / "programme.json").write_text(json.dumps({"branches": {"integration": "develop"}, "repos": {
                 "shop-meta": {"role": "meta"}, "shop-api": {"role": "service", "required_checks": REQUIRED}}}),
                 encoding="utf-8")
             script = [str(ROOT / "bin" / "prayog"), "required-checks"]

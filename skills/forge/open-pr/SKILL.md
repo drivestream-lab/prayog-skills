@@ -31,11 +31,9 @@ papers happens on the branch before you run this skill.
    `python3 prayog-skills/bin/prayog check <gate> {id}` prints `PASS` on the
    commit before the drop (the pre-drop commit, the facts-head). A refusal is
    the run's stop: name each finding.
-5. **The upstream gate has merged.** When the gate has an upstream
-   (`gates.<gate>.upstream`), run `git fetch origin`, then
-   `python3 prayog-skills/bin/prayog receipt <upstream> {id} --repo <the repo
-   it merged into>`; refuse unless it prints `PASS`. Its `upstream:
-   owner/name#N@head` line goes into the description.
+5. **The upstream is signed.** The gate check (4) runs the shared upstream
+   check (`prayog-skills/references/sources.md` § Upstream): an upstream not on
+   its integration branch, or changed there since it was read, is refused.
 6. **The drop is a commit of this pull request.** After the check passes,
    delete every `drop:` path `prayog check` printed and commit the deletion
    as the next commit of the branch, by the opener or its agent. The decider
@@ -43,7 +41,7 @@ papers happens on the branch before you run this skill.
    approves it.
 7. **The description carries what the decider approves**, from
    `prayog check <gate> {id} --json` at the pre-drop commit (`summary`): the
-   `upstream:` line, the papers the gate signs (`signs`), the callouts, the
+   papers the gate signs (`signs`), the callouts, the
    accepted risks (signing accepts them), the open items, the comparison
    line (`comparison`) and the context line (`context`) — each list written
    out, `none` when empty — then the live artifact (`body-from`).
@@ -108,8 +106,7 @@ papers happens on the branch before you run this skill.
    branches are the contract's, never typed in a manifest — `prayog check <step>`
    prints them (`Forge: <head> → <base>`; `forge_refs` in `--json`).
 3. On the pre-drop commit: `prayog check <gate> {id} --json` (NON-NEGOTIABLE
-   4 and 7) and, after `git fetch origin`, `prayog receipt <upstream> {id}`
-   (NON-NEGOTIABLE 5).
+   4, 5 and 7).
 4. Commit the drop (NON-NEGOTIABLE 6) and push.
 5. Create or update the **ready PR**: the title, the description
    (NON-NEGOTIABLE 12, then 7), the decider team as reviewer (NON-NEGOTIABLE 8).

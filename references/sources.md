@@ -1,13 +1,36 @@
 # Sources and callouts (every step that consumes upstream artifacts)
 
 A skill's job is the most solid artifact it can make from what is upstream. It
-records **what it used** (`sources`) and **what was not as it should be**
-(`callouts`). It refuses only when a **mandatory** upstream is missing: without
-it the artifact has no basis to trace to. Everything else is best effort, said
-out loud, and carried to the gate.
+starts only from a signed upstream (§ Upstream), records **what it used**
+(`sources`) and **what was not as it should be** (`callouts`). Its check refuses
+when a **mandatory** input is missing: without it the artifact has no basis to
+trace to. Everything else is best effort, said out loud, and carried to the
+gate.
 
-The contract declares each step's upstream: `steps.<step>.consumes` —
-`[{artifact, mandatory: true|false}]`.
+The contract declares each step's inputs: `steps.<step>.consumes` —
+`[{artifact, mandatory: true|false}]`. Each skill's Inputs table lists exactly
+these, and says where each is read from.
+
+## Upstream
+
+**An upstream artifact is read from its repo's integration branch, at the
+commit its gate merged — never from a working tree, a lane or work branch,
+`origin/HEAD`, `main` or `HEAD`.** Every handover to a later lane starts there.
+
+- A step's upstream is each artifact it consumes that another gate signs (the
+  gate is derived from the contract, never declared). An input its own gate
+  signs or drops — a candidate, a question log, a report on the lane's own
+  branch — is not a handover: read it from the lane's branch.
+- The integration branch is the one `.prayog/programme.json` names
+  (`branches.integration`): `origin/<name>` when the repo has a remote
+  (fetched first), else `<name>`. Read a file there with
+  `git -C <repo> show <branch>:<path>`.
+- `prayog upstream <step> <id> [--contract CTR]` checks it, and prints one
+  `source:` line per paper read (artifact, repo, path, the branch's commit):
+  the rows to record. `prayog claim` runs it, so a step never starts without
+  its upstream; every gate runs it again. It refuses `unsigned-upstream` (not
+  on the integration branch) and `stale-upstream` (the commit you recorded no
+  longer matches what the branch holds: re-read, revise, record the new commit).
 
 ## In the manifest
 
@@ -25,9 +48,10 @@ The contract declares each step's upstream: `steps.<step>.consumes` —
   the meta repo (`<meta-repo>`);
   the impact map, the solution and the plan are the solution-design repo's
   (`<design-repo>`); a service repo's papers are its own.
-- One `sources` row per upstream artifact the step consumes — several for an
+- One `sources` row per artifact the step consumes — several for an
   artifact read from several repos (a work manifest per repo). `commit` is the
-  commit the file was read at (`git -C <repo> rev-parse HEAD` of the checkout).
+  commit the file was read at: for an upstream, the integration branch's
+  commit `prayog upstream` prints; for the lane's own input, its branch's.
 - An optional upstream is listed when it was used; when it was looked for and
   is not there, list it with `status: missing` and a callout.
 - `status` is one of:
@@ -57,8 +81,9 @@ The contract declares each step's upstream: `steps.<step>.consumes` —
 
 - Prints each callout of the papers it signs as `ACCEPTED RISK`: signing the
   gate accepts them.
-- Refuses (`unsigned-upstream`) when a mandatory upstream is still not signed
-  at signing time: work may start early; it may not be signed early.
+- Runs the upstream check (§ Upstream) for every step it signs the work of:
+  an upstream not on its integration branch (`unsigned-upstream`), or changed
+  there since the step read it (`stale-upstream`), is refused.
 
 ## The brief
 

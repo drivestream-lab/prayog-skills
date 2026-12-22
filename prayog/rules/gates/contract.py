@@ -33,15 +33,16 @@ from prayog import manifest as pm
 
 
 def design_solution(repo: Path, item: str) -> tuple[Path | None, str]:
-    """(the solution-design repo whose docs/solution/{item}.md exists, "") or (None, why not): the design repo is
-    the one programme.json names (pm.design_repo), never a sibling that happens to hold the file."""
+    """(the solution-design repo whose docs/solution/{item}.md is signed on its integration branch, "") or (None, why
+    not): the design repo is the one programme.json names (pm.design_repo), never a sibling that happens to hold the
+    file."""
     try:
         design = pm.design_repo(repo)
     except pm.DesignRepoError as e:
         return None, str(e)
-    if not (design / "docs" / "solution" / f"{item}.md").is_file():
-        return None, (f"no docs/solution/{item}.md in {design.name} — check out its integration branch beside "
-                      f"{repo.name} and re-run")
+    if pm.signed_text(design, f"docs/solution/{item}.md") is None:
+        return None, (f"no docs/solution/{item}.md on {design.name}'s integration branch — its solution gate merges "
+                      f"it there first")
     return design, ""
 
 
@@ -49,7 +50,7 @@ def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = No
     design, why = design_solution(repo, item)
     if design is None:
         return [f"solution-unchecked: {why}"]
-    sol = pm.manifest((design / "docs" / "solution" / f"{item}.md").read_text(encoding="utf-8"))[0] or {}
+    sol = pm.manifest(pm.signed_text(design, f"docs/solution/{item}.md") or "")[0] or {}
     mine = [c for c in sol.get("contracts") or [] if isinstance(c, dict)
             and str(c.get("provider")).split("/")[-1] == repo.name
             and (not instance or c.get("id") == instance.get("contract"))]
@@ -80,8 +81,8 @@ def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = No
         for log in pm.gate_question_logs("contract", item, cid):
             refuse += pm.open_blocking(repo / log, repo)
         refuse += pm.owner_unresolved(item, repo, "contract", cid)
-        refuse += pm.open_at_gate("contract", pm.item_registers(item, meta=pm.programme_meta(design), design=design,
-                                                                contracts=[path]))
+        refuse += pm.open_at_gate("contract", pm.item_registers(item, "contract", meta=pm.programme_meta(design),
+                                                                design=design, contracts=[path]))
         refuse += pm.review_unresolved(path, item, "contract")
         fits = pm.consumer_fits(repo / "docs" / "contracts" / item / f"{cid}-questions.md")
         for c in sorted(str(r).split("/")[-1] for r in m.get("consumers") or []):

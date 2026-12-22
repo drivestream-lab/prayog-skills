@@ -7,6 +7,39 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — rc.9.2: every handover starts from the integration branch (X2)
+
+A lane reads its upstream only from the producing repo's integration branch, as programme.json names it, at the
+commit its gate merged; papers inside one lane (candidates, question logs, reports) stay on the lane's branch.
+
+- **Upstream gates are derived from `consumes`**, never declared: a step's upstream is each consumed artifact
+  that a gate other than its own signs (`pm.step_upstream`); a gate's is its steps' (`pm.gate_upstream`, which
+  keeps X1's hand-over past a gate whose `when` does not hold). `gates.<gate>.upstream` is removed
+  (`lock_schema` 14; prove_contract refuses it). Consumes now cover what each skill reads: `write-spec` and
+  `plan-build` add `contract`, `build-task` adds `plan`, `run-readiness` adds `prd` (the promoted stage),
+  `evaluate-prd` adds `outline`, `evaluate-solution` adds `prd` and `impact`, `write-tests` and `review-spec` add
+  `work-manifest` and `grounding-report` — all optional, required where present.
+- **One shared check, `prayog upstream <step> <id> [--contract CTR] [--repo PATH]`.** It reads each upstream
+  paper, instance by instance (the PRD on meta; impact, solution and plan on solution-design; each contract the
+  repo provides or consumes on its provider; the spec lane's papers of this repo, or of each covered repo), with
+  `git show <integration>:<path>` after a fetch when the repo has a remote. It refuses `unsigned-upstream`,
+  `stale-upstream` (the commit a paper recorded no longer matches the branch), `unfetched-upstream`,
+  `no-integration-branch` and `missing-integration-branch`, and prints the `source:` rows to record. `prayog
+  claim` runs it, so a step never starts without its upstream; every gate runs it for the steps it signs,
+  replacing `gate_source_risks` (its callouts stay: `pm.gate_callouts`). `prayog lint task plan` uses it in place
+  of `unsigned-plan` and `unpublished-contract`. An input of the lane's own gate (the grounding report for
+  `/write-spec`) is never checked as upstream.
+- **`pm.integration_ref` is programme.json's integration branch only**: `origin/<name>` with a remote, else
+  `<name>`; never `origin/HEAD`, the release branch or `HEAD`. A missing one refuses (`pm.IntegrationError`,
+  caught once by the CLI). Every reader of a signed upstream goes through it: the spec lint's contract waves, the
+  assumption ledger (`pm.item_registers(item, <gate>)`: a paper of the reader's own gate is read where it is,
+  every other as signed), the spec and plan gates' open-assumption check, the contract gate and lints, the plan
+  lint and gate, the solution lint's PRD. A directory that is no git checkout is still read as it is.
+- **Skills.** Every step's Inputs table is its `consumes`, both ways, with where each is read from (`prove_skills`
+  `inputs-mismatch`), citing `references/sources.md` § Upstream, the one sentence on where an upstream is read.
+  `/build-task`, `/close-wave`, `/review-change` and `/open-pr` no longer run `prayog receipt`: the claim and the
+  gate check the upstream (`references/next-step.md` § Start). `prayog receipt` stays a read by hand.
+
 ### Changed — rc.9.2: the build lane starts from the signed plan (X1)
 
 A person or an agent builds ticket by ticket: pick a `ready` task ticket, claim it, `/build-task`, the task

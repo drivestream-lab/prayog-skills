@@ -36,14 +36,12 @@ def closeouts(item: str, repo: Path) -> dict[int, Path]:
 
 
 def upstream_receipt(item: str, kind: str, repo: Path, gate: str) -> list[str]:
-    """The upstream gate's receipt fact readable from the tree: its papers are dropped. (Its merged pull request
-    is prayog receipt's, read from the forge.)"""
-    up = pm.gates()[gate].get("upstream")
-    if not up or up not in pm.kind_path(kind):
-        return []
-    drops, _ = pm.gate_drops(up, item, kind, repo)
+    """The upstream gates' receipt fact readable from the tree (pm.gate_upstream): their papers are dropped. (A merged
+    pull request is prayog receipt's, read from the forge.)"""
+    from prayog.commands.frontier import Frontier
     return [f"undropped-papers: {d} should have left with the {up} gate — drop it through a pull request"
-            for d in drops]
+            for up in pm.gate_upstream(gate, kind, Frontier(repo, item, kind).cond)
+            for d in pm.gate_drops(up, item, kind, repo)[0]]
 
 
 def wave_problems(item: str, waves: list[int], found: dict[int, Path], skip: int | None = None) -> list[str]:

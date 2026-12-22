@@ -79,7 +79,9 @@ decider team approves the head after the drop with that in front of them.
 
 ## Receipts
 
-Every step checks its upstream gate's receipt:
+A step's upstream is checked on the integration branch (`sources.md` §
+Upstream: `prayog upstream`, run by `prayog claim` and every gate). The receipt
+is a different read, by hand — a gate's merged pull request:
 
 ```
 python3 prayog-skills/bin/prayog receipt <gate> <id> [--repo DIR] [--merged-json FILE]
@@ -100,8 +102,7 @@ refuses when:
   through a pull request).
 
 A GraphQL error from GitHub is `graphql-error`, never `missing-receipt`. On PASS it
-prints `upstream: owner/name#N@head`, the line `/open-pr` writes into the next
-gate's pull request.
+prints `upstream: owner/name#N@head`: the merged pull request and its head.
 
 ## Adding a gate
 

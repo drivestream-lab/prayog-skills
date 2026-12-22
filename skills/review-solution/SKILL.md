@@ -41,15 +41,18 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.review-solution.consumes`) | Mandatory |
-|---|---|
-| the PRD (`docs/prd/{id}.md`) | yes |
-| the impact map (`docs/impact/{id}.md`) | yes |
-| the paper of your stage: candidate n (`docs/solution/{id}/{n}.md`) or the promoted solution (`docs/solution/{id}.md`) | yes |
-| the code of the impacted and out repos (`prayog-skills/references/code-access.md`), the catalog | context |
+| Input (contract `steps.review-solution.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `prd` (`docs/prd/{id}.md`) | yes | the meta repo's integration branch |
+| `impact` (`docs/impact/{id}.md`) | yes | this lane's branch |
+| `solution-candidate` (`docs/solution/{id}/{n}.md`): candidate n, at a candidate stage | no | this lane's branch |
+| `solution` (`docs/solution/{id}.md`): the promoted solution, at the `promoted` stage | no | this lane's branch |
+| the code of the impacted and out repos (`prayog-skills/references/code-access.md`), the catalog | context | the repos beside this one |
 
-Record each in `sources`, anything not as it should be in `callouts`
-(`prayog-skills/references/sources.md`).
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
+
 Declare every file read in `read` (`prayog-skills/references/code-access.md` §
 Read scope; `borrowed-answer`).
 

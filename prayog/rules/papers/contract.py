@@ -130,7 +130,7 @@ def lint(path: Path) -> list[str]:
     from prayog.rules.gates import contract as contract_gate
     design = contract_gate.design_solution(repo, str(m["item"]))[0]
     errs += pm.register_problems(m.get("assumptions"), "contract", "the contract")
-    errs += pm.unclosed("contract", pm.handed_to("contract", pm.item_registers(str(m["item"]), design=design)),
+    errs += pm.unclosed("contract", pm.handed_to("contract", pm.item_registers(str(m["item"]), "contract", design=design)),
                         m.get("assumptions"))
     for f in m.get("fields") or []:
         if not isinstance(f, dict) or not f.get("name") or not f.get("type") or "example" not in f:

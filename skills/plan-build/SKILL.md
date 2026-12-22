@@ -27,15 +27,16 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.plan-build.consumes`) | Mandatory | Read from |
+| Input (contract `steps.plan-build.consumes`) | Mandatory | Read from |
 |---|---|---|
-| the solution (`docs/solution/{id}.md`): each contract's type and rollout | yes | the solution-design repo |
-| each covered repo's work manifest (`docs/spec/{id}/manifest.yaml`): its waves, `provides`, `needs` | yes — at least one signed | the service repos beside the solution-design repo |
-| the impact map: which repos are impacted | context | the solution-design repo |
+| `solution` (`docs/solution/{id}.md`): each contract's type and rollout | yes | the solution-design repo's integration branch |
+| `work-manifest` (`docs/spec/{id}/manifest.yaml`) of each impacted repo: its waves, `provides`, `needs`; one at least signed, a repo not signed yet is waiting | yes | each covered repo's integration branch |
+| `contract` (`contracts/{id}-{contract}/v{version}/contract.md`): each one the solution names | no | its provider's integration branch |
+| the impact map: which repos are impacted | context | the solution-design repo's integration branch |
 
-Record each in `sources` (one row per repo's work manifest) and what was not as
-it should be in `callouts` (`prayog-skills/references/sources.md`). A repo whose
-spec is not signed yet is **waiting**, not a callout.
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Sequence
 

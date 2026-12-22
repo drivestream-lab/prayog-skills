@@ -475,3 +475,40 @@ class ReadinessJudgesOnePaper(unittest.TestCase):
         errs = []
         self.ps.prove_lint_rows(checks, errs)
         self.assertEqual(errs, [])
+
+
+class InputsTest(unittest.TestCase):
+    """A step's Inputs table is its contract consumes, both ways, and says where each input is read from."""
+
+    def errors(self, name: str, text: str) -> list[str]:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        errors: list[str] = []
+        prove_skills.prove_inputs(name, text, errors)
+        return errors
+
+    def test_every_steps_table_matches_its_consumes(self) -> None:
+        for d in sorted((ROOT / "skills").glob("*/SKILL.md")):
+            self.assertEqual(self.errors(d.parent.name, d.read_text(encoding="utf-8")), [], d.parent.name)
+
+    def test_a_table_that_drifts_from_consumes_is_refused(self) -> None:
+        text = (ROOT / "skills" / "write-spec" / "SKILL.md").read_text(encoding="utf-8")
+        row = next(ln for ln in text.splitlines() if ln.startswith("| `contract`"))
+        dropped = self.errors("write-spec", text.replace(row + "\n", ""))
+        self.assertEqual(dropped, ["write-spec: inputs-mismatch: steps.write-spec.consumes has `contract`, which the "
+                                   "Inputs table does not list"])
+        extra = text.replace(row, row + "\n| `prd` (`docs/prd/{id}.md`) | yes | the meta repo's integration branch |")
+        self.assertIn("write-spec: inputs-mismatch: the Inputs table names `prd`, which steps.write-spec.consumes "
+                      "does not", self.errors("write-spec", extra))
+        said = text.replace(row, row.replace("| no |", "| yes |"))
+        self.assertIn("write-spec: inputs-mismatch: `contract` is optional in steps.write-spec.consumes; its row "
+                      "says yes", self.errors("write-spec", said))
+        wrong = text.replace(row, row.replace("its provider's integration branch", "the provider repo"))
+        self.assertIn("write-spec: inputs-mismatch: `contract` is an upstream: read from its repo's integration branch",
+                      self.errors("write-spec", wrong))
+        own = text.replace("| `grounding-report` (`docs/grounding/{id}/report.md`) | yes | this lane's branch |",
+                           "| `grounding-report` (`docs/grounding/{id}/report.md`) | yes | this repo's integration branch |")
+        self.assertIn("write-spec: inputs-mismatch: `grounding-report` is the lane's own input: read from the lane's "
+                      "branch, not an integration branch", self.errors("write-spec", own))
+        prose = text.replace(row, "| the contracts | yes | its provider's integration branch |")
+        self.assertIn("names no consumed artifact first", " ".join(self.errors("write-spec", prose)))

@@ -48,21 +48,23 @@ SECTIONS = ("summary", "order", "waits", "waiting", "callouts", "manifest")
 
 
 def waves(root: Path, repo: str, item: str) -> list[dict] | None:
-    p = root / repo / "docs" / "spec" / item / "manifest.yaml"
-    if not p.is_file():
+    """A covered repo's waves, from its work-manifest as signed on its integration branch (None when not there)."""
+    text = pm.signed_text(root / repo if (root / repo).is_dir() else None, f"docs/spec/{item}/manifest.yaml")
+    if text is None:
         return None
     try:
-        data = json.loads(p.read_text(encoding="utf-8"))
+        data = json.loads(text)
     except json.JSONDecodeError:
         return None
     return [w for w in data.get("work") or [] if isinstance(w, dict) and isinstance(w.get("wave"), int)]
 
 
 def contract_types(design: Path, item: str) -> dict[str, str]:
-    p = design / "docs" / "solution" / f"{item}.md"
-    if not p.is_file():
+    """Each contract's type, from the solution as signed on the design repo's integration branch."""
+    text = pm.signed_text(design, f"docs/solution/{item}.md")
+    if text is None:
         return {}
-    sol = pm.manifest(p.read_text(encoding="utf-8"))[0] or {}
+    sol = pm.manifest(text)[0] or {}
     return {f"{c.get('id')}@v{c.get('version')}": str(c.get("type")) for c in sol.get("contracts") or []
             if isinstance(c, dict)}
 
@@ -82,7 +84,7 @@ def lint(path: Path) -> list[str]:
     errs += pm.target_problems(pm.programme_meta(design), covers + [r for r, _ in order], "the plan")
     errs += pm.register_problems(m.get("assumptions"), "plan", "the plan")
     errs += pm.unclosed("plan", pm.handed_to("plan", pm.item_registers(
-        item, meta=pm.programme_meta(design), design=design, specs=[root / r for r in covers])), m.get("assumptions"))
+        item, "plan", meta=pm.programme_meta(design), design=design, specs=[root / r for r in covers])), m.get("assumptions"))
     errs += pm.estimate_problems(m.get("estimate"), "estimate (the critical path's total)")
     for o in m.get("order") or []:
         if isinstance(o, dict):

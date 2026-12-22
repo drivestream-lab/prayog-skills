@@ -71,6 +71,9 @@ class PlanFixture(unittest.TestCase):
         d = self.root / repo / "docs" / "spec" / ID
         d.mkdir(parents=True, exist_ok=True)
         (d / "manifest.yaml").write_text(json.dumps({"work": [dict(w, tasks=[]) for w in work]}))
+        if (self.root / repo / ".git").exists():   # the spec gate merged it on the repo's integration branch
+            git(self.root / repo, "add", "-A")
+            git(self.root / repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "spec signed")
 
     def plan(self, order, covers=("tst-common", "tst-api", "tst-web"), waiting=()):
         p = self.design / "docs" / "plan" / f"{ID}.md"

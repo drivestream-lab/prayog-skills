@@ -8,7 +8,7 @@ from pathlib import Path
 from prayog import manifest as pm
 
 __all__ = [
-    'integration_ref', 'integration_files', 'find_repo', 'uncommitted', 'tree_at', 'off_path', 'item_waves',
+    'IntegrationError', 'integration_name', 'integration_ref', 'fetch_integration', 'integration_files', 'find_repo', 'uncommitted', 'tree_at', 'off_path', 'item_waves',
     'item_flow', '_template_regex', 'confined', 'artifact_files', 'artifact_doc',
     'signed_paths', 'item_kind', 'kind_from_branch', '_git', 'kind_at', 'dropped_kind', 'resolve_kind',
     'repo_role', 'optional_gate_off', '_instance_match', 'gate_drops', '_git_out', 'lane_driver',
@@ -16,19 +16,42 @@ __all__ = [
 ]
 
 
+class IntegrationError(Exception):
+    """A repo's integration branch cannot be read; the message leads with its code and names the fix."""
+
+
+def integration_name(repo: Path) -> str | None:
+    """The programme's integration branch name (programme.json `branches.integration`), None without one."""
+    meta = pm.programme_meta(repo.resolve())
+    return str((pm.programme(meta).get("branches") or {}).get("integration") or "") or None
+
+
 def integration_ref(repo: Path) -> str:
-    """The repo's integration branch as a ref: origin/HEAD when set, else the contract's integration and release
-    role defaults (origin/ first). HEAD when none exists."""
-    import subprocess
-    def ok(*a: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True)
-    head = ok("symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD").stdout.strip()
-    roles = pm.contract()["branches"]["roles"]
-    names = [str(roles[r]["default"]) for r in ("integration", "release") if r in roles]
-    for ref in ([head] if head else []) + [x for n in names for x in (f"origin/{n}", n)]:
-        if ok("rev-parse", "--verify", "-q", ref).returncode == 0:
-            return ref
-    return "HEAD"
+    """The repo's integration branch as a ref, the only place a later lane reads a signed upstream from: the branch
+    programme.json names (`branches.integration`), as origin/<name> when the repo has a remote, else <name>. Never
+    origin/HEAD, the release branch or HEAD. Raises IntegrationError when programme.json names none or the branch
+    is not there."""
+    name = integration_name(repo)
+    if not name:
+        raise IntegrationError(f"no-integration-branch: no {pm.PROGRAMME_JSON} in or beside {repo.name} names the "
+                               f"integration branch (branches.integration) — clone the meta repo beside it")
+    remote = _git(repo, "remote", "get-url", "origin") is not None
+    ref = f"origin/{name}" if remote else name
+    if _git(repo, "rev-parse", "--verify", "-q", f"{ref}^{{commit}}") is None:
+        raise IntegrationError(f"missing-integration-branch: {repo.name} has no {ref} (the integration branch "
+                               f"{pm.PROGRAMME_JSON} names) — " + (f"git -C {repo.name} fetch origin {name}" if remote
+                                                                   else f"create {name} in {repo.name}"))
+    return ref
+
+
+def fetch_integration(repo: Path) -> str | None:
+    """Fetch the integration branch from the repo's forge remote (none: nothing to fetch); the problem, or None."""
+    name = integration_name(repo)
+    if not name or _git(repo, "remote", "get-url", "origin") is None:
+        return None
+    if _git(repo, "fetch", "-q", "origin", f"+refs/heads/{name}:refs/remotes/origin/{name}") is None:
+        return f"unfetched-upstream: git -C {repo.name} fetch origin {name} failed — the upstream cannot be read"
+    return None
 
 
 def integration_files(repo: Path, pattern: str) -> dict[str, str]:

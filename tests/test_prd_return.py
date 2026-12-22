@@ -39,7 +39,7 @@ class Walk:
         self.meta.mkdir()
         git(self.meta, "init", "-q", "-b", "develop")
         (self.meta / ".prayog").mkdir()
-        (self.meta / ".prayog" / "programme.json").write_text("{}\n")
+        (self.meta / ".prayog" / "programme.json").write_text('{"branches": {"integration": "develop"}}\n')
         self.commit("seed")
         git(self.meta, "switch", "-q", "-c", f"initiative/{ID}")
         fx = FX / "walk" / "post-promote"

@@ -65,7 +65,8 @@ tests/
 | `ask` | records questions and answers | every lane that asks |
 | `claim` | claims a step while working on it | every step |
 | `send-back` | sends a version back to its producer | the gate's decider |
-| `receipt` | checks an upstream gate's receipt: its merged pull request for the item | `/open-pr` and every step after a gate |
+| `upstream` | checks a step's upstream on each repo's integration branch: unsigned or stale is refused | `prayog claim`, every gate |
+| `receipt` | reads a gate's merged pull request for the item | a person or a governor, by hand |
 | `board-plan` | the board projection for one item | sync-board |
 | `board-links prs\|deps` | the item's pull requests as Project items; the plan's order as blocked-by dependencies | sync-board |
 | `fold` | folds acceptance tests at integrate | integrate |

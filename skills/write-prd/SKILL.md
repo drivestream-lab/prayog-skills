@@ -212,16 +212,14 @@ Follow `prayog-skills/references/next-step.md` § End.
 
 ## Inputs
 
-1. Initiative id (`{id}`).
-2. Outline at `docs/outline/{id}.md` (draft `n=1`).
-3. Candidate 1 and the latest readiness report (revise, return); the candidates, the report and the
-   evaluation with the PM's `promote_decision` (promote); the live PRD, the report and the decision packet
-   (fold).
-4. `docs/readiness/{id}/questions.md` with every `blocks: true` row answered.
+| Input (contract `steps.write-prd.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `outline` (`docs/outline/{id}.md`): the draft's source | no | this lane's branch |
+| the candidates, the readiness report, the evaluation and its `promote_decision` (promote); the live PRD, the report and the decision packet (fold); `docs/readiness/{id}/questions.md` with every `blocks: true` row answered | context | this lane's branch |
 
-Record the upstream you read (the outline, contract `steps.write-prd.consumes`)
-in the manifest's `sources`, pinned to the commit you read it at, and whatever
-was not as it should be in `callouts` — `prayog-skills/references/sources.md`.
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
 
 ## Outputs
 

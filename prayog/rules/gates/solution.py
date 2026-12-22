@@ -89,5 +89,5 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                                   f"{oc.get('id')} (owner {solution_lint.item_owner(repo, o)}) and by {item} "
                                   f"{c.get('id')} (owner {solution_lint.item_owner(repo, item)}) — the two owners "
                                   f"agree an order, or {item} takes the next version")
-    papers = pm.item_registers(item, meta=pm.programme_meta(repo), design=repo)
+    papers = pm.item_registers(item, "solution", meta=pm.programme_meta(repo), design=repo)
     return refuse + pm.open_at_gate("solution", papers) + pm.open_spikes("solution", sm, papers)

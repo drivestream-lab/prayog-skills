@@ -93,12 +93,14 @@ def documented_body() -> str:
 
 
 def programme(meta: Path, roles: dict[str, str]) -> Path:
-    """Write the meta repo's .prayog/programme.json: each repo with its role (live), the meta repo as meta."""
+    """Write the meta repo's .prayog/programme.json: each repo with its role (live), the meta repo as meta, and the
+    branches as the setup names them (develop, main)."""
     import json
     (meta / ".prayog").mkdir(parents=True, exist_ok=True)
     repos = {meta.name: "meta", **roles}
     path = meta / ".prayog" / "programme.json"
-    path.write_text(json.dumps({"repos": {n: {"role": r, "status": "live"} for n, r in repos.items()}}))
+    path.write_text(json.dumps({"repos": {n: {"role": r, "status": "live"} for n, r in repos.items()},
+                                "branches": {"integration": "develop", "feature": "feature/{id}", "release": "main"}}))
     return path
 
 

@@ -32,15 +32,17 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## Inputs
 
-| Upstream (contract `steps.review-contract.consumes`) | Mandatory |
-|---|---|
-| the contract version (`contracts/{id}-{contract}/v{version}/`) | yes |
-| the solution (`docs/solution/{id}.md`): this CTR's envelope | yes |
-| each consumer's code or spec (`prayog-skills/references/code-access.md`) | context |
-| the programme's interface style rules, when it has them | context |
+| Input (contract `steps.review-contract.consumes`) | Mandatory | Read from |
+|---|---|---|
+| `contract` (`contracts/{id}-{contract}/v{version}/`): the contract version | yes | this lane's branch |
+| `solution` (`docs/solution/{id}.md`): this CTR's envelope | yes | the solution-design repo's integration branch |
+| each consumer's code or spec (`prayog-skills/references/code-access.md`) | context | the consumer repos |
+| the programme's interface style rules, when it has them | context | the meta repo |
 
-Record each in `sources` and what was not as it should be in `callouts`
-(`prayog-skills/references/sources.md`).
+Upstream inputs are read from their repo's integration branch, the lane's own from the lane's branch —
+`prayog-skills/references/sources.md` § Upstream; `prayog claim` refuses to start without them. Record each
+in the manifest's `sources` at the commit read, and what was not as it should be in `callouts`.
+
 Declare every file read in `read` (`prayog-skills/references/code-access.md` §
 Read scope; `borrowed-answer`).
 
