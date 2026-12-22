@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.0.0-rc.9.2] — 2026-12-22
+
 ### Changed — rc.9.2: minimal governance (one check, native approvals)
 
 Signing a gate is its decider approving the gate's pull request on the current head. GitHub's rulesets
