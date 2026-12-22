@@ -3223,5 +3223,59 @@
     ]
    }
   ]
+ },
+ {
+  "name": "spec gate refuses an open assumption in the work-manifest's register",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05",
+      "assumption": "fx-api keeps one error body",
+      "kind": "code",
+      "evidence": "assumed",
+      "kills_shape": false,
+      "confirm_by": {
+       "who": "tech-lead",
+       "stage": "spec"
+      },
+      "status": "open"
+     }
+    ]
+   }
+  ],
+  "expect": "assumption-open-at-gate"
+ },
+ {
+  "name": "spec gate refuses a default question nobody answered",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "write",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "text": "# Questions — INIT-FX-030\n\n## Q1 — How contract CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 — How heavy is the contract CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — spec-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | spec-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — spec-only\n- round: 1\n- applies-to: 1\n\n## Q3 — Which log level a refusal takes · round 2, 1 of 1\n\n- question: Which log level does a refused name take?\n- scenario: requirement REQ-02 refuses names; spec decision SDC-01 logs it.\n- example: A refused name logs at info by default.\n- recommendation: A — info, the default, because a refused name is expected traffic, not a fault.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | info | quiet | easy to miss |\n| **B** | warn | seen | noisy |\n\n- raiser: tech-lead\n- blocks: false\n- kind: test-policy\n- answer: \n- round: 2\n- applies-to: 1\n"
+   }
+  ],
+  "expect": "unanswered-question"
+ },
+ {
+  "name": "spec gate good: a default question answered by accepting its default",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "write",
+    "file": "fx-api/docs/spec/INIT-FX-030/questions.md",
+    "text": "# Questions — INIT-FX-030\n\n## Q1 — How contract CTR-01 reports a refusal · round 1, 1 of 2\n\n- question: How should contract CTR-01 report a refused name?\n- scenario: requirement REQ-02 refuses names; CTR-01 has no error shape.\n- example: The consumer receives a refusal and must show its reason.\n- recommendation: A — a typed error body, so refusals carry a reason code.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | Typed error body | explicit reasons | one more shape to parse |\n| **B** | Status code only | nothing new | refusals look alike |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: A — typed error body\n- round: 1\n- applies-to: 1\n\n## Q2 — How heavy is the contract CTR-01 error-body decision · round 1, 2 of 2\n\n- question: Is one error body for contract CTR-01 an ADR, or a local choice recorded in the spec?\n- scenario: spec decision SDC-01 touches CTR-01, which crosses to the consumer service.\n- example: Both services already share the body shape decided in spec decision SDC-02.\n- recommendation: B — spec-only; SDC-02's ADR already fixes the shape, SDC-01 only applies it.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | adr-required | a second record | duplicates ADR-0001 |\n| **B** | spec-only | no duplicate record | none beyond the spec entry |\n\n- raiser: tech-lead\n- blocks: true\n- kind: scope\n- answer: B — spec-only\n- round: 1\n- applies-to: 1\n\n## Q3 — Which log level a refusal takes · round 2, 1 of 1\n\n- question: Which log level does a refused name take?\n- scenario: requirement REQ-02 refuses names; spec decision SDC-01 logs it.\n- example: A refused name logs at info by default.\n- recommendation: A — info, the default, because a refused name is expected traffic, not a fault.\n- rests-on: the item's papers this question cites [observed: the papers named in the scenario]\n- options:\n\n| option | text | pros | cons |\n|---|---|---|---|\n| **A** | info | quiet | easy to miss |\n| **B** | warn | seen | noisy |\n\n- raiser: tech-lead\n- blocks: false\n- kind: test-policy\n- answer: A — info, the default accepted\n- round: 2\n- applies-to: 1\n"
+   }
+  ]
  }
 ]

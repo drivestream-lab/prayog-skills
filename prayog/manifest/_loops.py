@@ -8,7 +8,7 @@ from prayog import manifest as pm
 __all__ = [
     'no_entity', 'shape_na', 'check_ledger', 'names_dependency', 'policy_problems',
     'is_blocking', 'escalation_problems', 'check_escalation', 'cites_context', 'uncontextual_questions',
-    'answered_questions', 'open_blocking', 'gate_question_logs', 'stage_rounds', 'judge_loop', 'unowned_questions', 'consumer_fits',
+    'answered_questions', 'open_blocking', 'unanswered', 'gate_question_logs', 'stage_rounds', 'judge_loop', 'unowned_questions', 'consumer_fits',
 ]
 
 
@@ -167,6 +167,17 @@ def open_blocking(log: Path, repo: Path) -> list[str]:
     return [f"unanswered-blocking-question: {log.relative_to(repo)} {b['id']}"
             for b in pm.question_blocks(log.read_text(encoding="utf-8"))
             if pm.is_blocking(b["fields"]) and not b["fields"].get("answer")]
+
+
+def unanswered(log: Path, repo: Path) -> list[str]:
+    """`unanswered-question` refusals for one question log: each question that does not hold the step with no answer
+    (the blocking ones are `open_blocking`'s). Accepting its default records the answer."""
+    if not log.is_file():
+        return []
+    return [f"unanswered-question: {log.relative_to(repo)} {b['id']} — answer it, or accept its default (the "
+            f"answer records it); nothing open crosses this gate"
+            for b in pm.question_blocks(log.read_text(encoding="utf-8"))
+            if not pm.is_blocking(b["fields"]) and pm.blank(b["fields"].get("answer"))]
 
 
 def gate_question_logs(gate: str, item: str, contract: str = "") -> list[str]:

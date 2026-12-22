@@ -28,8 +28,9 @@ the owner**, a person deciding in person, and every answer recorded here is the 
 In one sitting:
 
 - **Everything open on the promoted solution** is answered or overridden: every open entry of the packet,
-  every open question in `docs/solution/{id}-questions.md` and every open assumption or spike the promoted
-  solution still holds (the review's sweep finds them: `later-lane`).
+  every open question in `docs/solution/{id}-questions.md` and every open assumption, spike and `[assumed]`
+  fact the promoted solution still rests on (the review's sweep finds them: `later-lane`, `open-assumption`,
+  `open-spike`, `assumed-rests-on`).
 - **The review** of the promoted solution (§ Review the promoted solution).
 - **No fold.** The answers wait in the packet and the review record; `/write-solution`'s fold applies them
   (`owner-unfolded`, `review-unfolded`).

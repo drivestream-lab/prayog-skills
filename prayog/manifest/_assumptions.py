@@ -7,7 +7,9 @@ from pathlib import Path
 from prayog import manifest as pm
 
 __all__ = ['register_problems', 'handed_to', 'unclosed', 'open_entries', 'lane_after', 'item_registers',
-           'spike_problems']
+           'item_contracts', 'spike_problems', 'open_at_gate', 'open_spikes']
+
+CLOSED = ("confirmed", "refuted", "overridden", "accepted-risk")
 
 
 def lane_after(lane: str, later: str) -> bool:
@@ -79,15 +81,18 @@ def unclosed(lane: str, handed: list[tuple[str, dict]], own) -> list[str]:
 
 
 def item_registers(item: str, *, meta: Path | None = None, design: Path | None = None,
-                   specs: list[Path] = ()) -> list[tuple[str, dict]]:
+                   contracts: list[Path] = (), specs: list[Path] = ()) -> list[tuple[str, dict]]:
     """(paper, manifest) of the item's signed papers that keep a register: the PRD on meta, the impact map and
-    solution on the design repo, each repo's work-manifest (the spec lane's register)."""
+    solution on the design repo, each contract file given, each repo's work-manifest (the spec lane's register)."""
     out: list[tuple[str, dict]] = []
     for label, f in (("the PRD", meta / "docs" / "prd" / f"{item}.md" if meta else None),
                      ("the impact map", design / "docs" / "impact" / f"{item}.md" if design else None),
                      ("the solution", design / "docs" / "solution" / f"{item}.md" if design else None)):
         if f is not None and f.is_file():
             out.append((label, pm.manifest(f.read_text(encoding="utf-8"))[0] or {}))
+    for f in contracts:
+        out.append((f"{f.parents[2].name}'s {f.parent.parent.name.removeprefix(item + '-')} {f.parent.name}",
+                    pm.manifest(f.read_text(encoding="utf-8"))[0] or {}))
     for repo in specs:
         doc = pm.json_doc(repo / "docs" / "spec" / item / "manifest.yaml")[0]
         if doc is not None:
@@ -116,3 +121,68 @@ def open_entries(papers: list[tuple[str, dict]]) -> list[tuple[str, str]]:
     """(paper, id) of every assumption still open across the given papers' registers."""
     return [(name, str(a.get("id"))) for name, m in papers for a in (m or {}).get("assumptions") or []
             if isinstance(a, dict) and a.get("status") == "open"]
+
+
+def item_contracts(design: Path | None, item: str) -> list[Path]:
+    """The contract files the item's solution names that are in their provider's clone beside the design repo
+    (contracts/{item}-{CTR}/v{n}/contract.md)."""
+    sol = design / "docs" / "solution" / f"{item}.md" if design else None
+    if sol is None or not sol.is_file():
+        return []
+    out = []
+    for c in (pm.manifest(sol.read_text(encoding="utf-8"))[0] or {}).get("contracts") or []:
+        if isinstance(c, dict):
+            f = design.parent / str(c.get("provider")).split("/")[-1] / "contracts" / f"{item}-{c.get('id')}" / \
+                f"v{c.get('version')}" / "contract.md"
+            if f.is_file():
+                out.append(f)
+    return out
+
+
+def settled(papers: list[tuple[str, dict]], lane: str) -> set[str]:
+    """Ids closed in some register, or handed on to a lane after `lane`: nothing left for this gate."""
+    out = set()
+    for _, m in papers:
+        for a in (m or {}).get("assumptions") or []:
+            if not isinstance(a, dict):
+                continue
+            stage = str((a.get("confirm_by") or {}).get("stage"))
+            if a.get("status") in CLOSED or (a.get("status") == "carried" and lane_after(lane, stage)):
+                out.add(str(a.get("id")))
+    return out
+
+
+def open_at_gate(lane: str, papers: list[tuple[str, dict]]) -> list[str]:
+    """`assumption-open-at-gate`: an entry of the given registers (this lane's papers and the ones before it)
+    still open, or handed to this lane or an earlier one and closed nowhere."""
+    done = settled(papers, lane)
+    out = [f"assumption-open-at-gate: {aid} is open in {name} — close it (confirmed / refuted with who checked it "
+           f"and the source, or overridden by its owner) or hand a code fact to a later lane "
+           f"(references/assumptions.md)" for name, aid in open_entries(papers)]
+    seen = set()
+    for name, m in papers:
+        for a in (m or {}).get("assumptions") or []:
+            aid = str((a or {}).get("id")) if isinstance(a, dict) else ""
+            stage = str((a.get("confirm_by") or {}).get("stage")) if aid else ""
+            if aid and a.get("status") == "carried" and not lane_after(lane, stage) and aid not in done \
+                    and aid not in seen:
+                seen.add(aid)
+                out.append(f"assumption-open-at-gate: {aid} was handed to {stage} by {name} and no register closes "
+                           f"it — the {stage} lane closes it in its own register (references/assumptions.md)")
+    return out
+
+
+def open_spikes(lane: str, solution: dict, papers: list[tuple[str, dict]]) -> list[str]:
+    """`open-spike`: a spike of the solution not closed while an entry it closes is neither closed nor handed on to
+    a lane after this one (a spike that names none is open until it closes)."""
+    done = settled(papers, lane)
+    out = []
+    for s in solution.get("spikes") or []:
+        if not isinstance(s, dict) or s.get("status") == "closed":
+            continue
+        left = [str(c) for c in s.get("closes") or [] if str(c) not in done]
+        if left or not s.get("closes"):
+            out.append(f"open-spike: {s.get('id')} ({s.get('question')}) is open"
+                       f"{' and ' + ', '.join(left) + ' it closes is still open' if left else ''} — close the "
+                       f"spike, or close or hand on each entry it closes (references/assumptions.md)")
+    return out

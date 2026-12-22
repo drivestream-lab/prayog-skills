@@ -12,6 +12,12 @@ Refuses:
   review-not-pass                        the review recommends findings or back-to-pm
   adr-not-accepted                       an adr-required decision's ADR is not accepted
   unanswered-blocking-question           a blocking grounding or spec question is open
+  unanswered-question                    a question of a log this gate drops has no answer (accepting its
+                                         default records one): nothing open crosses the spec gate
+  assumption-open-at-gate                an entry of any register of the item's signed papers (PRD, impact
+                                         map, solution, contracts, this repo's work-manifest) is open, or was
+                                         handed to a lane up to spec and no register closes it
+  open-spike                             a spike of the solution is not closed while an entry it closes is open
   missing-artifact                       spec, work-manifest, test cases or review is missing
   ungrounded-prd                         no approved PRD snapshot: every delivery kind grounds its spec on the
                                          signed PRD (the prd gate is on its path)
@@ -67,17 +73,19 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         name = str(src.get("repo") or "?").split("/")[-1]
         refuse.append(f"prd-source-unchecked: the meta clone {name} (grounding prd_source) is not beside this repo "
                       f"with docs/prd/{item}.md — clone it to ../{name} on its integration branch and re-run")
-    return refuse + open_questions(item, repo, sdir)
+    for log in pm.gate_question_logs("spec", item):
+        refuse += pm.open_blocking(repo / log, repo) + pm.unanswered(repo / log, repo)
+    return refuse + nothing_open("spec", item, repo, [repo])
 
 
-def open_questions(item: str, repo: Path, sdir: Path) -> list[str]:
-    out = []
-    for q in (repo / "docs" / "grounding" / item / "questions.md", sdir / "questions.md"):
-        if q.is_file():
-            for b in pm.question_blocks(q.read_text(encoding="utf-8")):
-                if b["fields"].get("blocks", "").lower() == "true" and not b["fields"].get("answer"):
-                    out.append(f"unanswered-blocking-question: {q.relative_to(repo)} {b['id']}")
-    return out
+def nothing_open(lane: str, item: str, here: Path, specs: list[Path], own: list[tuple[str, dict]] = ()) -> list[str]:
+    """The spec and plan gates: no assumption open across the item's signed papers, no spike open."""
+    from prayog.rules.gates import contract as contract_gate
+    design = here if (here / "docs" / "solution").is_dir() else contract_gate.design_solution(here, item)[0]
+    papers = pm.item_registers(item, meta=pm.programme_meta(here), design=design,
+                               contracts=pm.item_contracts(design, item), specs=specs) + list(own)
+    sol = next((m for name, m in papers if name == "the solution"), {})
+    return pm.open_at_gate(lane, papers) + pm.open_spikes(lane, sol, papers)
 
 
 def accepted_risks(item: str, kind: str, repo: Path, gate: str) -> list[str]:

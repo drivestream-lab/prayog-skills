@@ -827,6 +827,9 @@ gates:
     script: gates.contract
     profiles: [app]
     packet: contract-decisions   # the owner resolves it before the gate (decision_packet)
+    # the owner's review of the contract before its gate (gap closure, /resolve-decisions): every assumption and
+    # question still open on it, answered in the packet and recorded in the contract's manifest `review`
+    review: papers.contract_gaps
     escalation: contract-escalation   # a refusal past gate_rounds is this kind's question to its owner
   plan:
     class: release

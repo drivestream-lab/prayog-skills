@@ -98,6 +98,25 @@ class Plan(PlanFixture):
         self.assertEqual(self.codes(plan_lint.lint(p)), [])
         self.assertEqual(self.codes(plan_gate.gate(ID, "initiative", self.design, "plan")), [])
 
+    def test_nothing_open_reaches_build(self):
+        """A3: the plan gate refuses an open entry of any signed paper's register, a code fact handed to plan that
+        the plan's register does not close, and a plan question nobody answered (a default too)."""
+        self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
+        gate = lambda: self.codes(plan_gate.gate(ID, "initiative", self.design, "plan"))
+        asm = {"id": "ASM-02", "assumption": "tst-web ships after tst-api", "kind": "code", "evidence": "assumed",
+               "kills_shape": False, "confirm_by": {"who": "tech-lead", "stage": "plan"}, "status": "open"}
+        (self.root / "tst-web" / "docs" / "spec" / ID / "manifest.yaml").write_text(json.dumps(
+            {"work": [{"wave": 1, "needs": ["CTR-01@v2"], "tasks": []}], "assumptions": [asm]}))
+        self.assertIn("assumption-open-at-gate", gate())
+        (self.root / "tst-web" / "docs" / "spec" / ID / "manifest.yaml").write_text(json.dumps(
+            {"work": [{"wave": 1, "needs": ["CTR-01@v2"], "tasks": []}], "assumptions": [
+                dict(asm, status="carried", status_note="the plan orders it", if_false="tst-web waits a wave")]}))
+        self.assertIn("assumption-open-at-gate", gate(), "handed to plan, closed nowhere")
+        log = self.design / "docs" / "plan" / f"{ID}-questions.md"
+        log.write_text("## Q1 which repo first?\n\n- raiser: tech-lead\n- kind: plan-order\n- blocks: false\n"
+                       "- answer: \n")
+        self.assertIn("unanswered-question", gate())
+
     def test_the_plan_builds_only_on_published_contracts(self):
         """#219: a contract whose provider the plan covers is published first: its file is on the provider's
         integration branch (its contract gate merged it). The same file only in the provider's working tree is

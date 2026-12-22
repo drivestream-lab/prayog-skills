@@ -16,7 +16,9 @@ Refuses:
   contract-conflict     another solution that still stands in docs/solution/ (not this item's, not superseded by
                         this item or another solution there) names the same interface (api) version (names both
                         items and their owners)
-  open-spike            a blocking spike is still open
+  assumption-open-at-gate   an entry of the PRD's, the impact map's or the solution's register is open, or was
+                        handed to a lane up to this one and no register closes it (references/assumptions.md)
+  open-spike            a spike is not closed while an entry it closes is neither closed nor handed on
   owner-decisions-unresolved   the decision packet (docs/solution/{id}-decisions.md) is not resolved, or an
                         owner decision answered for the owner has no owner's answer in it
   review-unresolved     the owner has not reviewed the promoted solution (gates.solution.review: its manifest
@@ -87,7 +89,5 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                                   f"{oc.get('id')} (owner {solution_lint.item_owner(repo, o)}) and by {item} "
                                   f"{c.get('id')} (owner {solution_lint.item_owner(repo, item)}) — the two owners "
                                   f"agree an order, or {item} takes the next version")
-    for s in sm.get("spikes") or []:
-        if isinstance(s, dict) and s.get("blocking") and s.get("status") != "closed":
-            refuse.append(f"open-spike: {s.get('id')} ({s.get('question')}) blocks the solution until it closes")
-    return refuse
+    papers = pm.item_registers(item, meta=pm.programme_meta(repo), design=repo)
+    return refuse + pm.open_at_gate("solution", papers) + pm.open_spikes("solution", sm, papers)

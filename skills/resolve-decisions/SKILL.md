@@ -64,8 +64,9 @@ Follow `prayog-skills/references/next-step.md` § Start.
 ## Review the promoted paper (gap closure)
 
 When the lane's gate names a `review` (contract `gates.<gate>.review`, its
-sweep script — the PM lane's prd gate), the owner reviews the promoted paper
-after promote and before it is judged, every time — an empty review is
+sweep script — the PM lane's prd gate, a contract's gate), the owner reviews
+the paper (the promoted PRD after promote and before it is judged; a contract
+once it is judged) every time — an empty review is
 confirmed in one line, never skipped. Its job: the lanes after the gate find
 nothing the owner could have closed now.
 

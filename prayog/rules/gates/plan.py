@@ -10,6 +10,11 @@ Refuses:
   missing-artifact    no plan
   plan-lint           the validator fails
   unanswered-blocking-question   a blocking plan-order question is open (plan questions log)
+  unanswered-question  a question of the plan's log has no answer (accepting its default records one)
+  assumption-open-at-gate  an entry of any register of the item's signed papers (PRD, impact map, solution,
+                      contracts, each covered repo's work-manifest, the plan) is open, or was handed to a lane up
+                      to plan and no register closes it: nothing open reaches build
+  open-spike          a spike of the solution is not closed while an entry it closes is open
   uncovered-repo      an impacted repo is neither covered nor waiting
   review-not-pass     the plan review is missing or does not recommend pass
   catalog-drift       a repo's catalogue entry changed since the impact map recorded it (amend the map)
@@ -25,6 +30,7 @@ from pathlib import Path
 from prayog.rules.papers import plan as plan_lint
 from prayog import manifest as pm
 from prayog.rules.papers import solution as solution_lint
+from prayog.rules.gates import spec as spec_gate
 
 
 def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
@@ -33,7 +39,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
         return [f"missing-artifact: docs/plan/{item}.md"]
     refuse = [f"plan-lint: {e}" for e in plan_lint.lint(plan)] + pm.catalog_drift(pm.programme_meta(repo), repo, item)
     for log in pm.gate_question_logs("plan", item):
-        refuse += pm.open_blocking(repo / log, repo)
+        refuse += pm.open_blocking(repo / log, repo) + pm.unanswered(repo / log, repo)
     review = repo / "docs" / "plan" / f"{item}-review.md"
     rm = pm.manifest(review.read_text(encoding="utf-8"))[0] or {} if review.is_file() else {}
     if (rm.get("recommend") or {}).get("action") != "pass":
@@ -45,6 +51,8 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     for r in sorted(impacted - seen):
         refuse.append(f"uncovered-repo: {r} is impacted but neither covered nor waiting in the plan")
     covered = {str(r).split("/")[-1] for r in m.get("covers") or []}
+    refuse += spec_gate.nothing_open("plan", item, repo, [repo.parent / r for r in sorted(covered)],
+                                     [("the plan", m)])
     sol = repo / "docs" / "solution" / f"{item}.md"
     sm = pm.manifest(sol.read_text(encoding="utf-8"))[0] or {} if sol.is_file() else {}
     for c in sm.get("contracts") or []:

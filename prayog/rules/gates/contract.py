@@ -16,6 +16,10 @@ Refuses:
                         not resolved, or an owner decision answered for the owner has no owner's answer in it
   catalog-drift         a repo's catalogue entry changed since the impact map recorded it (amend the map)
   unsigned-consumer     a consumer team has not answered its fit question (contract-fit) fits, in person
+  assumption-open-at-gate   an entry of the PRD's, impact map's, solution's or this contract's register is open,
+                        or was handed to a lane up to contract and no register closes it (references/assumptions.md)
+  review-unresolved     the owner has not reviewed the contract (gates.contract.review: its manifest review), or a
+                        gap the sweep finds now is not in it
   solution-unchecked    no solution-design clone beside the repo holds the solution (pm.design_repo)
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
 """
@@ -76,6 +80,9 @@ def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = No
         for log in pm.gate_question_logs("contract", item, cid):
             refuse += pm.open_blocking(repo / log, repo)
         refuse += pm.owner_unresolved(item, repo, "contract", cid)
+        refuse += pm.open_at_gate("contract", pm.item_registers(item, meta=pm.programme_meta(design), design=design,
+                                                                contracts=[path]))
+        refuse += pm.review_unresolved(path, item, "contract")
         fits = pm.consumer_fits(repo / "docs" / "contracts" / item / f"{cid}-questions.md")
         for c in sorted(str(r).split("/")[-1] for r in m.get("consumers") or []):
             f = fits.get(c)

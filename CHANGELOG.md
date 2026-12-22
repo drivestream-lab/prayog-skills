@@ -155,6 +155,20 @@ Removed:
 - the chore path without a work-manifest: task records as waves (board plan, close-wave, the integrate gate,
   task scope), `pm.produces_on_path`, `pm.grounding_source` and `pm.grounding_snapshot`.
 
+### Changed — rc.9.2: zero open assumptions by build (A3: every gate refuses what is open)
+
+- The solution, contract, spec and plan gates refuse `assumption-open-at-gate`: an entry of a register of
+  their lane or an earlier one still open, or handed to a lane up to theirs and closed nowhere
+  (`pm.open_at_gate`). The spec and plan gates read every register of the item's signed papers (PRD, impact
+  map, solution, contracts — `pm.item_contracts` — and the work-manifests) and refuse `unanswered-question`:
+  any question of a log they drop with no answer, a default too (accepting it records the answer).
+- Spikes: every gate from the solution on refuses `open-spike` — a spike not closed while an entry it closes is
+  neither closed nor handed on (`pm.open_spikes`); `blocking` no longer exempts one.
+- Sweeps: `solution-gaps` adds `open-assumption`, `open-spike` and `assumed-rests-on` (an `[assumed]` fact a
+  question rests on that the register does not hold). The contract gate gets a review
+  (`gates.contract.review: papers.contract_gaps`, `open-assumption`, `open-question`), resolved through
+  `/resolve-decisions` and recorded in the contract's manifest `review` (`review-unresolved`).
+
 ### Changed — rc.9.2: zero open assumptions by build (A2: a register in every lane)
 
 - The impact map, solution, contract, work-manifest (the spec lane's) and plan keep an assumptions register

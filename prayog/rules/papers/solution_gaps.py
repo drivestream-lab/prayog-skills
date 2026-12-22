@@ -11,6 +11,11 @@ Entries (each one question in the decision packet, `from: review <check> <ref>`)
   reason-not-given   promote.why is an option letter or the option's own text, not the owner's reason
   later-lane         a refusal of the promoted solution (prayog lint solution) the contract and plan lanes rely
                      on — never owner-unfolded or review-unfolded: answers the fold applies
+  open-assumption    an entry of the PRD's, the impact map's or the solution's register still open, or handed to
+                     this lane and closed nowhere (the gate's assumption-open-at-gate; references/assumptions.md)
+  open-spike         a spike not closed while an entry it closes is neither closed nor handed on (open-spike)
+  assumed-rests-on   a question of the lane's logs whose recommendation rests on an `[assumed]` fact the
+                     solution's register does not hold — register it, or check it now
 Review records (`review_problems`, run on the decision packet by questions_lint):
   unreviewed-gap     a sweep entry with no question in the packet's review (from: review <check> <ref>)
   bad-review-entry   a review question with no recommendation, or an option with no edit
@@ -61,6 +66,21 @@ def sweep(sol: Path) -> dict:
         if e.startswith(FOLDS_OWNER):   # the owner's own answers, waiting for the fold: never a gap to ask
             continue
         entries.append({"check": "later-lane", "ref": e.split(":", 1)[0], "kind": "solution-design", "what": e})
+    design = sol.resolve().parents[2]
+    papers = pm.item_registers(iid, meta=pm.programme_meta(design), design=design)
+    entries += [{"check": "open-assumption", "ref": e.split()[1], "kind": "solution-design", "what": e}
+                for e in pm.open_at_gate("solution", papers)]
+    entries += [{"check": "open-spike", "ref": e.split()[1], "kind": "solution-design", "what": e}
+                for e in pm.open_spikes("solution", m, papers)]
+    held = {str(a.get("assumption") or "").strip().lower() for a in m.get("assumptions") or [] if isinstance(a, dict)}
+    for log in (design / "docs" / "impact" / f"{iid}-questions.md", design / "docs" / "solution" / f"{iid}-questions.md"):
+        for b in pm.question_blocks(log.read_text(encoding="utf-8")) if log.is_file() else []:
+            for r in pm.rests_on(b["fields"].get("rests-on", ""))[0] if b["fields"].get("rests-on") else []:
+                if r["status"] == "assumed" and r["fact"].strip().lower() not in held:
+                    entries.append({"check": "assumed-rests-on", "ref": f"{log.stem}-{b['id']}",
+                                    "kind": "solution-design",
+                                    "what": f"{log.name} {b['id']} rests on {r['fact']!r} [assumed], which the "
+                                            f"solution's register does not hold — register it, or check it now"})
     return {"entries": entries, "comments": []}
 
 
@@ -74,16 +94,17 @@ def promoted_paper(packet: Path) -> Path:
     return p.parent / f"{p.name.removesuffix('-decisions.md')}.md"
 
 
-def review_problems(packet: Path, text: str, blocks: list[dict]) -> list[str]:
+def review_problems(packet: Path, text: str, blocks: list[dict], paper: Path | None = None, find=None) -> list[str]:
     """The packet's review entries cover the sweep, each is a real question, and a resolved review is in the
-    solution."""
-    sol = promoted_paper(packet)
+    paper (the promoted solution; another gate's review passes its own paper and sweep)."""
+    sol = paper or promoted_paper(packet)
+    find = find or sweep
     review = [b for b in blocks if REVIEW_REF.match(str(b["fields"].get("from", "")))]
     if not sol.is_file():
         return []
     errs: list[str] = []
     asked = {b["fields"].get("from") for b in review}
-    for e in sweep(sol)["entries"]:
+    for e in find(sol)["entries"]:
         if entry_from(e) not in asked:
             errs.append(f"unreviewed-gap: {e['check']} {e['ref']} — {e['what']} — has no review question "
                         f"(from: {entry_from(e)}) in the packet")
@@ -94,7 +115,7 @@ def review_problems(packet: Path, text: str, blocks: list[dict]) -> list[str]:
         no_edit = [o for o, p in (b.get("option_parts") or {}).items() if pm.blank(p.get("edit"))]
         if not b.get("option_parts") or no_edit:
             errs.append(f"bad-review-entry: {b['id']} options need an edit column — what each option changes in "
-                        f"the solution{' (' + ', '.join(no_edit) + ' has none)' if no_edit else ''}")
+                        f"the paper{' (' + ', '.join(no_edit) + ' has none)' if no_edit else ''}")
     cycle = pm.packet_cycle(pm.packet_header(text))
     cur = [b for b in review if str(b["fields"].get("round", "")).strip() == str(cycle)]
     if cur and pm.packet_status(blocks, cycle) == "resolved":
@@ -103,7 +124,7 @@ def review_problems(packet: Path, text: str, blocks: list[dict]) -> list[str]:
         have = {str(x.get("from")) for x in rec.get("entries") or [] if isinstance(x, dict)}
         miss = [b["fields"].get("from") for b in cur if b["fields"].get("from") not in have]
         if rec.get("status") != "resolved" or rec.get("cycle") != cycle or miss:
-            errs.append(f"review-unrecorded: the review (cycle {cycle}) is resolved but docs/solution/{sol.name} "
+            errs.append(f"review-unrecorded: the review (cycle {cycle}) is resolved but {sol.name} "
                         f"does not record it — manifest review {{cycle: {cycle}, status: resolved, entries: [{{q, "
                         f"from, answer}}], comments}}" + (f"; missing {', '.join(miss)}" if miss else ""))
     return errs

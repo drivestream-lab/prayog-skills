@@ -91,7 +91,7 @@ class Lane(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def write(self, v, fields, breaking, spec=True, consumers=("tst-web",)):
+    def write(self, v, fields, breaking, spec=True, consumers=("tst-web",), **extra):
         d = self.api / "contracts" / f"{ID}-CTR-01" / f"v{v}"
         d.mkdir(parents=True, exist_ok=True)
         if spec:
@@ -102,8 +102,8 @@ class Lane(unittest.TestCase):
             "code_access": ["workspace"], "read": [],
             "consumers": list(consumers), "fields": fields, "errors": [], "examples": [],
             "spec": f"contracts/{ID}-CTR-01/v{v}/openapi.json" if spec else None,
-            "breaking": breaking,
-            "handoff": {"stage": "write-contract", "outcome": "pass"}},
+            "breaking": breaking, "review": {"cycle": 1, "status": "resolved", "entries": [], "comments": []},
+            "handoff": {"stage": "write-contract", "outcome": "pass"}, **extra},
             "".join(f"## {s}\n\nx\n\n" for s in SECTIONS)))
         return d / "contract.md"
 
@@ -165,6 +165,29 @@ class Lane(unittest.TestCase):
         self.assertIn(f"unanswered-blocking-question: docs/contracts/{ID}/CTR-01-questions.md Q1", errs)
         log.write_text(QLOG.format(answer="A"))
         self.assertEqual(self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")), [])
+
+    def test_nothing_open_crosses_the_contract_gate(self):
+        """A3: an open register entry refuses the gate; the owner's review (contract-gaps) asks it and every
+        unanswered contract question, default or not, and the gate refuses until the review holds them."""
+        from prayog.rules.papers import contract_gaps
+        asm = {"id": "ASM-04", "assumption": "tst-web reads bought.at", "kind": "code", "evidence": "assumed",
+               "kills_shape": False, "confirm_by": {"who": "tech-lead", "stage": "contract"}, "status": "open"}
+        p = self.write(2, [field("bought.id"), field("bought.by"), field("bought.at")], False, assumptions=[asm])
+        gate = lambda: self.codes(contract_gate.gate(ID, "initiative", self.api, "contract"))
+        self.assertIn("assumption-open-at-gate", gate())
+        self.assertIn("review-unresolved", gate(), "the sweep finds it; the review does not hold it")
+        self.assertEqual([contract_gaps.entry_from(e) for e in contract_gaps.sweep(p)["entries"]],
+                         ["review open-assumption ASM-04"])
+        log = self.api / "docs" / "contracts" / ID / "CTR-01-questions.md"
+        log.write_text(QLOG.format(answer="").replace("blocks: true", "blocks: false", 1)
+                       + FIT.format(fit="A — fits", by="owner"))
+        self.assertIn("review open-question Q1", [contract_gaps.entry_from(e) for e in contract_gaps.sweep(p)["entries"]])
+        log.write_text(FIT.format(fit="A — fits", by="owner"))
+        self.write(2, [field("bought.id"), field("bought.by"), field("bought.at")], False, assumptions=[
+            dict(asm, status="confirmed", evidence="observed", status_note="tech-lead read tst-web src/a.ts:1")])
+        self.assertEqual(gate(), [])
+        self.write(2, [field("bought.id"), field("bought.by"), field("bought.at")], False, review=None)
+        self.assertIn("review-unresolved", gate(), "the owner reviews every contract, an empty review in one line")
 
     def test_a_contracts_owner_decisions_wait_in_its_own_packet(self):
         d = self.api / "docs" / "contracts" / ID

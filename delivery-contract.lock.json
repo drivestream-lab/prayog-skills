@@ -3303,6 +3303,7 @@
         "app"
       ],
       "packet": "contract-decisions",
+      "review": "papers.contract_gaps",
       "escalation": "contract-escalation"
     },
     "plan": {

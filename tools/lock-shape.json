@@ -900,6 +900,7 @@
 "gates.contract.profiles",
 "gates.contract.profiles[]=app",
 "gates.contract.repo_role",
+"gates.contract.review",
 "gates.contract.script",
 "gates.contract.signs",
 "gates.contract.signs[]=contract",

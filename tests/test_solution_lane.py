@@ -129,6 +129,7 @@ class LaneFixture(unittest.TestCase):
             {"repo": "tst-billing", "verdict": "out", "why": "invoices", "searched": ["item.bought"]}]
         self.write_impact()
         self.decisions = []
+        self.design_extra = {}
         self.contracts = [{"id": "CTR-01", "api": "tst-items-api", "compatibility": "extension", "rollout": "stub",
                            "asked": {"rollout": "Q9"}, "type": "api", "provider": "tst-api", "consumers": ["tst-web"],
                            "version": 2, "breaking": False}]
@@ -155,7 +156,7 @@ class LaneFixture(unittest.TestCase):
         body = "".join(f"## {s}\n\nx\n\n" for s in ("summary", "context", "contracts", "decisions", "order",
                                                      "callouts"))
         design = {"item": ID, "code_access": ["workspace"], "read": [], "contracts": self.contracts,
-                  "decisions": self.decisions, "order": ["tst-api", "tst-web"], "spikes": []}
+                  "decisions": self.decisions, "order": ["tst-api", "tst-web"], "spikes": [], **self.design_extra}
         (d / ID / "1.md").write_text(doc("write-solution", "author", {
             **design, "candidate": 1, "handoff": {"stage": "write-solution", "outcome": "pass"}}, body))
         (d / f"{ID}.md").write_text(doc("write-solution", "author", {
@@ -511,6 +512,35 @@ class Lane(LaneFixture):
         self.contracts[0].update(api="tst-items-api", version=3)
         self.write_solution()
         self.assertIn("stale-version", lint())
+
+    def test_nothing_open_crosses_the_solution_gate(self):
+        """A3: an open register entry and a spike not closed while its entry is open refuse the gate, blocking or
+        not; a spike whose entry is handed on passes. The owner's review (solution-gaps) asks each, and every
+        `[assumed]` fact a question rests on that the register does not hold."""
+        from prayog.rules.papers import solution_gaps
+        asm = {"id": "ASM-01", "assumption": "tst-web reads the bought list", "kind": "code", "evidence": "assumed",
+               "kills_shape": False, "confirm_by": {"who": "tech-lead", "stage": "solution"}, "status": "open"}
+        spike = {"id": "SPK-1", "question": "does the store keep order?", "blocking": False, "status": "open",
+                 "closes": ["ASM-01"]}
+        self.design_extra = {"assumptions": [asm], "spikes": [spike]}
+        self.write_solution()
+        gate = lambda: self.codes(solution_gate.gate(ID, "initiative", self.design, "solution"))
+        self.assertIn("assumption-open-at-gate", gate())
+        self.assertIn("open-spike", gate(), "a non-blocking spike is open too")
+        self.assertEqual({solution_gaps.entry_from(e) for e in solution_gaps.sweep(self.sol())["entries"]},
+                         {"review open-assumption ASM-01", "review open-spike SPK-1"})
+        self.design_extra = {"assumptions": [dict(asm, status="carried", confirm_by={"who": "tech-lead",
+                                                                                     "stage": "spec"},
+                                                  if_false="tst-web adds the list",
+                                                  status_note="the spec lane reads tst-web")], "spikes": [spike]}
+        self.write_solution()
+        self.assertEqual(gate(), ["unasked-consumer"], "handed to a later lane: the spike's entry is not open here")
+        log = self.design / "docs" / "solution" / f"{ID}-questions.md"
+        log.write_text(ROLLOUT.replace("- raiser: tech-lead\n", "- rests-on: tst-web pages by date [assumed]\n"
+                                                                  "- raiser: tech-lead\n", 1))
+        self.assertIn(f"review assumed-rests-on {ID}-questions-Q9",
+                      {solution_gaps.entry_from(e) for e in solution_gaps.sweep(self.sol())["entries"]})
+        self.assertIn("review-unresolved", gate())
 
     def test_a_fact_carried_to_impact_is_settled_there(self):
         """#246 D11: the PRD may carry a code fact to the first step that reads the code."""
