@@ -54,6 +54,9 @@ is judged (`judged-before-resolved`). This skill's part, in one sitting:
 One skill for every lane that adopts a packet: the lane's gate names its
 `packet` artifact; the steps below read whatever that artifact holds.
 
+**Unknowns to knowns.** Every assumption the paper rests on is in its register, closed here or handed to a
+named later lane, as `prayog-skills/references/assumptions.md` defines.
+
 ## Start of run
 
 Follow `prayog-skills/references/next-step.md` § Start.

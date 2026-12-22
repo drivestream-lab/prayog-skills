@@ -21,6 +21,9 @@ with evidence anyone can re-read. A repo missed here is found mid-build; a repo
 included for nothing does work for nothing. Do not design anything: name the
 repos and the links that carry the change.
 
+**Unknowns to knowns.** Every assumption the paper rests on is in its register, closed here or handed to a
+named later lane, as `prayog-skills/references/assumptions.md` defines.
+
 ## Start of run
 
 Follow `prayog-skills/references/next-step.md` § Start.

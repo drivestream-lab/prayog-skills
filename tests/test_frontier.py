@@ -462,7 +462,7 @@ class SaysWhyItDoesNotProceed(unittest.TestCase):
             text = prd.read_text()
             m = re.search(r"```json\n(.*?)\n```", text, re.S)
             doc = json.loads(m.group(1))
-            doc["assumptions"][0].update(status="open", confirm_by={"who": "orders-team", "stage": "prd-gate"})
+            doc["assumptions"][0].update(status="open", confirm_by={"who": "orders-team", "stage": "readiness"})
             doc["assumptions"][0].pop("status_note", None)
             prd.write_text(text[:m.start(1)] + json.dumps(doc, indent=2) + text[m.end(1):])
             git(meta, "add", "-A")

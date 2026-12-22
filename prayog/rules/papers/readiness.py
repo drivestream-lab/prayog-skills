@@ -79,7 +79,7 @@ Findings:
   unasked-kill-assumption
                         an open kill assumption (kills_shape) no question asks:
                         it is asked in the round, never left for promote (one
-                        a spike confirms has its check planned)
+                        a code fact a later lane checks has its check planned)
   unasked-unknown       a round that stopped below its question cap while an open
                         assumption was never asked
   re-asked              a question for candidate n asks an assumption an answer for
@@ -135,7 +135,7 @@ SECTIONS = ["impact", "grounding", "questions", "eval", "manifest"]
 LINT_ROW = {                                     # prd_lint finding → the row it is evidence for
     "manifest-drift": "V5", "dangling-id": "V5", "unqualified-external-id": "V5",
     "decision-without-question": "V5", "outline-answer-lost": "V5", "borrowed-answer": "V5",
-    "bad-stamp-lane": "V5", "bad-handoff": "V5", "unasked-owner-decision": "R9", "unasked-open-question": "R9", "unasked-kill-assumption": "R8", "unasked-unknown": "R8", "re-asked": "R8",
+    "bad-stamp-lane": "V5", "bad-handoff": "V5", "unasked-owner-decision": "R9", "unasked-open-question": "R9", "unasked-kill-assumption": "R8", "unasked-unknown": "R8", "unchecked-assumption": "R8", "re-asked": "R8",
     "uncovered-cap": "R2", "negative-path-gap": "R4", "exposure-undecided": "R5",
     "bad-destination": "R15", "success-is-output": "R15", "data-flow-undecided": "R7b",
     "input-undecided": "R7a", "assumption-without-confirm": "R8",
@@ -159,6 +159,12 @@ ITEM_CHECKS = (  # (candidate manifest list, report check list, match keys, find
     ("untrusted_input", "input_checks", ("input",), "unjudged-input"),
     ("ids.states", "state_checks", ("id",), "unjudged-state"),
 )
+
+
+def handed_on(a: dict) -> bool:
+    """An open code fact whose check is planned in a later lane (references/assumptions.md): its lane asks it."""
+    cb = a.get("confirm_by") or {}
+    return a.get("kind") == "code" and cb.get("stage") in pm.vocab("carry_lane") and not pm.blank(cb.get("who"))
 
 
 def judged(h: dict) -> int:
@@ -375,13 +381,13 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         raised = {f"readiness {q['id']}" for q in qblocks if q["fields"].get("answer")}  # an answer's own ASM waits
         for a in cm.get("assumptions") or []:     # every open assumption is asked in the rounds (clarity)
             if isinstance(a, dict) and a.get("status") == "open" \
-                    and (a.get("confirm_by") or {}).get("stage") != "spike" \
+                    and not handed_on(a) \
                     and str(a.get("raised_by") or "") not in raised \
                     and not re.search(rf"\b{re.escape(str(a.get('id')))}\b", qtext):
                 unasked_asm.setdefault(a.get("id"), n)
         for a in cm.get("assumptions") or []:     # a bet the shape rests on is settled first, never at promote
             if isinstance(a, dict) and a.get("kills_shape") is True and a.get("status") == "open" \
-                    and (a.get("confirm_by") or {}).get("stage") != "spike" \
+                    and not handed_on(a) \
                     and not re.search(rf"\b{re.escape(str(a.get('id')))}\b", qtext):
                 unasked_kill.append((n, a.get("id")))
 
@@ -422,11 +428,19 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             rid = LINT_ROW.get(f.split(":", 1)[0])
             if rid and isinstance(rows.get(rid), dict) and rows[rid].get("verdict") == "PASS":
                 errs.append(f"lint-overruled: candidate {n} {rid} is PASS but prd_lint says {f}")
-        computed = "yes" if not (material_fail or critical or findings or pending_here) else "no"
+        unchecked = [str(a.get("id")) for a in cm.get("assumptions") or [] if isinstance(a, dict)
+                     and a.get("status") == "open" and pm.blank((a.get("confirm_by") or {}).get("who"))]
+        computed = "yes" if not (material_fail or critical or findings or pending_here or unchecked) else "no"
         declared = c.get("handover")
+        if declared == "yes" and unchecked:
+            errs.append(f"unchecked-assumption: candidate {n} hands over while {', '.join(unchecked)} "
+                        f"{'is' if len(unchecked) == 1 else 'are'} open and nobody checks "
+                        f"{'it' if len(unchecked) == 1 else 'them'} — name who closes each (confirm_by.who) and close "
+                        f"it in readiness, or hand a code fact to a named later lane (references/assumptions.md)")
         if declared not in ("yes", "no"):
             errs.append(f"bad-manifest: candidate {n} handover must be yes or no")
-        elif declared != computed:
+        elif declared != computed and not (declared == "yes" and unchecked and not (material_fail or critical
+                                                                                    or findings or pending_here)):
             if findings and declared == "yes":
                 errs.append(f"lint-overruled: candidate {n} handover yes but prd_lint fails it ({findings[0]})")
             else:

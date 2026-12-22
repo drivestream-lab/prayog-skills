@@ -61,21 +61,33 @@ class PaperCloses(unittest.TestCase):
         block = re.search(r"```json\n(.*?)\n```", text, re.S)
         m = json.loads(block.group(1))
         a = next(x for x in m["assumptions"] if x["id"] == "ASM-01")
-        a.update(status="accepted-risk", status_note="the PM goes on knowingly", **fields)
+        a.update({"status": "accepted-risk", "status_note": "the PM goes on knowingly", "kind": "bet", **fields})
         m["callouts"] = [{"source": "assumption", "ref": "ASM-01", "what": "may be false",
                           "effect": "the work stops at the threshold", "accepted_by": "product-manager"}]
         self.prd.write_text(text[:block.start(1)] + json.dumps(m, indent=2) + text[block.end(1):])
         return [e for e in prd_lint.lint(self.prd) if "ASM-01" in e]
 
     def test_an_accepted_risk_checkable_before_release_is_refused(self):
-        errs = self.accept(confirm_by={"who": "operations lead", "stage": "prd-gate"},
+        errs = self.accept(confirm_by={"who": "operations lead", "stage": "readiness"},
                            shown_false_by="over 50% of waits had no free driver")
-        self.assertTrue(any(e.startswith("checkable-accepted: ASM-01 is accepted-risk with confirm_by.stage 'prd-gate'")
+        self.assertTrue(any(e.startswith("checkable-accepted: ASM-01 is accepted-risk with confirm_by.stage 'readiness'")
                             for e in errs), errs)
 
     def test_an_accepted_risk_names_the_measure_that_will_show_it_false(self):
         errs = self.accept(confirm_by={"who": "product-manager", "stage": "release"})
         self.assertTrue(any("and no shown_false_by" in e for e in errs), errs)
+
+    def test_only_a_bet_is_accepted_as_a_risk(self):
+        errs = self.accept(kind="fact", confirm_by={"who": "product-manager", "stage": "release"},
+                           shown_false_by="dispatchers change over 20% of allocations in the first 2 weeks")
+        self.assertTrue(any(e.startswith("unsettled-fact-accepted: ASM-01 is a fact accepted as a risk") for e in errs),
+                        errs)
+
+    def test_release_waits_only_for_a_bet(self):
+        errs = self.accept(kind="code", confirm_by={"who": "product-manager", "stage": "release"},
+                           shown_false_by="dispatchers change over 20% of allocations in the first 2 weeks")
+        self.assertTrue(any(e.startswith("release-not-bet: ASM-01 waits for release, but it is a code") for e in errs),
+                        errs)
 
     def test_a_bet_only_release_settles_is_accepted(self):
         errs = self.accept(confirm_by={"who": "product-manager", "stage": "release"},

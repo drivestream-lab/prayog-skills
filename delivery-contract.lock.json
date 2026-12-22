@@ -908,20 +908,26 @@
         "assumed",
         "none"
       ],
+      "assumption_kind": [
+        "fact",
+        "code",
+        "bet"
+      ],
       "confirm_stage": [
-        "promote",
-        "prd-gate",
-        "spike",
+        "readiness",
         "impact",
-        "grounding",
+        "solution",
+        "contract",
         "spec",
+        "plan",
         "release"
       ],
-      "carry_stage": [
-        "spike",
+      "carry_lane": [
         "impact",
-        "grounding",
-        "spec"
+        "solution",
+        "contract",
+        "spec",
+        "plan"
       ],
       "assumption_status": [
         "open",

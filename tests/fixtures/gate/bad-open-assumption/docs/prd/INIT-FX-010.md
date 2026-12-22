@@ -113,12 +113,12 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
       {
         "q": "Q1",
         "from": "review guardrail-fit success",
-        "answer": "A \u2014 the recommendation, accepted"
+        "answer": "A — the recommendation, accepted"
       },
       {
         "q": "Q2",
         "from": "review later-lane assumption-open-at-gate",
-        "answer": "A \u2014 the recommendation, accepted"
+        "answer": "A — the recommendation, accepted"
       }
     ],
     "comments": []
@@ -262,9 +262,10 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
       "id": "ASM-01",
       "evidence": "none",
       "kills_shape": true,
+      "kind": "fact",
       "confirm_by": {
         "who": "Platform engineer",
-        "stage": "prd-gate"
+        "stage": "readiness"
       },
       "status": "open"
     }

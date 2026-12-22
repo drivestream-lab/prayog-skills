@@ -24,6 +24,9 @@ Run **in another context than the author's**, as
 `prayog-skills/references/judge-context.md` defines (its invocation
 `/review-plan {id}`), and record `judge` in the manifest (`leaked-brief`).
 
+**Unknowns to knowns.** Every assumption the paper rests on is in its register, closed here or handed to a
+named later lane, as `prayog-skills/references/assumptions.md` defines.
+
 ## Start of run
 
 Follow `prayog-skills/references/next-step.md` § Start.

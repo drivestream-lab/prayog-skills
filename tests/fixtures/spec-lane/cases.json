@@ -3051,9 +3051,10 @@
       "id": "ASM-01",
       "evidence": "none",
       "kills_shape": true,
+      "kind": "code",
       "confirm_by": {
        "who": "Platform engineer",
-       "stage": "grounding"
+       "stage": "spec"
       },
       "status": "carried",
       "status_note": "carried by the PM lane",
@@ -3088,9 +3089,10 @@
       "id": "ASM-01",
       "evidence": "none",
       "kills_shape": true,
+      "kind": "code",
       "confirm_by": {
        "who": "Platform engineer",
-       "stage": "grounding"
+       "stage": "spec"
       },
       "status": "carried",
       "status_note": "carried by the PM lane",
@@ -3133,6 +3135,7 @@
       "id": "ASM-01",
       "evidence": "none",
       "kills_shape": true,
+      "kind": "code",
       "confirm_by": {
        "who": "Platform engineer",
        "stage": "spec"
@@ -3170,6 +3173,7 @@
       "id": "ASM-01",
       "evidence": "none",
       "kills_shape": true,
+      "kind": "code",
       "confirm_by": {
        "who": "Platform engineer",
        "stage": "spec"
@@ -3195,6 +3199,12 @@
       "accepted_by": "product-manager"
      }
     ]
+   },
+   {
+    "op": "replace",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "old": "## risks\n",
+    "new": "## risks\n\nASM-01: checked against the code — confirmed; the spec records the close.\n"
    }
   ],
   "expect": "carried-unsettled"

@@ -180,6 +180,18 @@ class TextTest(unittest.TestCase):
                 prove_skills.prove_triage_item(text.replace(gone, "an ask"), errors)
                 self.assertTrue(any("issue link" in e and "intake text" in e for e in errors), errors)
 
+    def test_every_judge_cites_the_assumptions_reference(self) -> None:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        for name in prove_skills.ASSUMPTION_JUDGES:
+            text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            with self.subTest(name=name):
+                errors: list[str] = []
+                prove_skills.prove_cites_assumptions(name, text, errors)
+                self.assertEqual(errors, [])
+                prove_skills.prove_cites_assumptions(name, text.replace("references/assumptions.md", "x"), errors)
+                self.assertTrue(errors)
+
     def test_a_pull_request_names_its_tickets_and_never_closes_one(self) -> None:
         """/open-pr writes the item, repo, wave and task lines; no skill or reference writes a closing keyword;
         /build-task cuts its branch linked to the task ticket."""

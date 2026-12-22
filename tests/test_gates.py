@@ -211,7 +211,7 @@ class SpikeIsBeforeThePrdGateTest(unittest.TestCase):
             text = prd.read_text(encoding="utf-8")
             m = re.search(r"```json\n(.*?)\n```", text, re.S)
             doc = json.loads(m.group(1))
-            doc["assumptions"][0].update(status="open", confirm_by={"who": "orders-team", "stage": "spike"})
+            doc["assumptions"][0].update(status="open", confirm_by={"who": "orders-team", "stage": "readiness"})
             doc["assumptions"][0].pop("status_note", None)
             prd.write_text(text[:m.start(1)] + json.dumps(doc, indent=2) + text[m.end(1):], encoding="utf-8")
             errs = prd_lint.lint(prd, gate="prd")

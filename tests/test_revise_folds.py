@@ -68,8 +68,8 @@ class RaisedBy(unittest.TestCase):
             shutil.copytree(FX, Path(d) / "ws")
             cand = Path(d) / "ws" / "docs" / "prd" / ID / "1.md"
             asm = {"id": "ASM-05", "assumption": "pickup takes under 15 minutes", "evidence": "declared",
-                   "declared_by": "operations", "kills_shape": False, "status": "open",
-                   "confirm_by": {"who": "operations", "stage": "prd-gate"}}
+                   "declared_by": "operations", "kills_shape": False, "kind": "fact", "status": "open",
+                   "confirm_by": {"who": "operations", "stage": "readiness"}}
             if raised_by:
                 asm["raised_by"] = raised_by
             edit_manifest(cand, lambda m: m["assumptions"].append(asm))

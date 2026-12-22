@@ -245,9 +245,10 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
       "id": "ASM-01",
       "evidence": "observed",
       "kills_shape": true,
+      "kind": "code",
       "confirm_by": {
         "who": "Platform engineer",
-        "stage": "spike"
+        "stage": "readiness"
       },
       "status": "confirmed",
       "status_note": "spike: checked before the prd gate"

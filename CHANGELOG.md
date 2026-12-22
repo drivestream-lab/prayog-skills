@@ -155,6 +155,18 @@ Removed:
 - the chore path without a work-manifest: task records as waves (board plan, close-wave, the integrate gate,
   task scope), `pm.produces_on_path`, `pm.grounding_source` and `pm.grounding_snapshot`.
 
+### Changed — rc.9.2: zero open assumptions by build (A1: the reference, kinds, lanes)
+
+- `references/assumptions.md`: the register, an assumption's kind (`fact` a role can check now, `code` only the
+  code shows, `bet` only real use settles), its statuses and its lifecycle; every judge and resolve skill cites it.
+- Contract: `assumption_kind`; `confirm_stage` is `readiness`, a later lane, or `release`; `carry_lane` [impact,
+  solution, contract, spec, plan] replaces `carry_stage`. `spike`, `promote`, `prd-gate` and `grounding` are no
+  longer targets.
+- PRD: only a code fact is carried (`carried-not-code`); only a bet is accepted as a risk
+  (`unsettled-fact-accepted`) and only a bet waits for release (`release-not-bet`). Readiness refuses handover
+  while an assumption is open and nobody checks it (`unchecked-assumption`, R8); an open code fact handed to a
+  later lane with its checker is not asked again in the rounds (it replaces the spike exemption).
+
 ### Fixed — rc.9.2: ids grow past their width
 
 Every id pattern is built from the contract's format: `{nn}` is at least two digits and grows (`REQ-100`,

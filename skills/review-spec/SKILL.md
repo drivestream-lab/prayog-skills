@@ -28,6 +28,9 @@ Output (contract path, walk-time, dropped at the spec gate):
 - **spec-review** → `docs/spec/{id}/review.md`, also posted on the spec pull
   request (evidence off-tree)
 
+**Unknowns to knowns.** Every assumption the paper rests on is in its register, closed here or handed to a
+named later lane, as `prayog-skills/references/assumptions.md` defines.
+
 ## Start of run
 
 Follow `prayog-skills/references/next-step.md` § Start.

@@ -437,6 +437,16 @@ FORGE_COMMAND = re.compile(r"`gh [a-z]")
 CODE_READERS = ("map-impact", "write-solution", "review-solution", "write-contract", "review-contract", "ground-prd")
 
 
+# every judge and resolve skill turns the paper's unknowns into knowns as one reference defines (A1)
+ASSUMPTION_JUDGES = ("run-readiness", "review-solution", "review-spec", "review-contract", "review-plan",
+                     "map-impact", "ground-prd", "resolve-solution", "resolve-decisions")
+
+
+def prove_cites_assumptions(name: str, text: str, errors: list[str]) -> None:
+    if name in ASSUMPTION_JUDGES and "references/assumptions.md" not in text:
+        fail(f"{name}: judges the paper's assumptions without citing `references/assumptions.md`", errors)
+
+
 def prove_code_access(name: str, text: str, errors: list[str]) -> None:
     """#246 D18 / #245: a skill names forge operations, never a forge command (forge-reads.md holds them); the
     design lanes and grounding read code as code-access.md defines, never with their own copy of it."""
@@ -1083,6 +1093,7 @@ def main() -> int:
             prove_code_access(skill_name, skill_text, errors)
         prove_escalations_not_listed(skill_name, skill_text, errors)
         prove_no_closing_keyword(skill_name, skill_text, errors)
+        prove_cites_assumptions(skill_name, skill_text, errors)
         prove_one_question_path(skill_name, skill_text, errors)
         if not (ROOT / "skills" / "forge" / skill_name).is_dir():
             prove_end_cites_next_step(skill_name, skill_text, errors)

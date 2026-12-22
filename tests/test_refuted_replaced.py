@@ -93,7 +93,7 @@ class RefutedReplaced(unittest.TestCase):
         cand = self.report.parents[2] / "prd" / ID / "1.md"
         cand.write_text(cand.read_text().replace('  "assumptions": [\n', '  "assumptions": [\n    {"id": "ASM-07", '
                         '"evidence": "observed", "kills_shape": false, "confirm_by": {"who": "Platform engineer", '
-                        '"stage": "prd-gate"}, "status": "refuted"},\n', 1))
+                        '"stage": "readiness"}, "kind": "fact", "status": "refuted"},\n', 1))
         self.answer(replaces="ASM-07")
         self.recommend("reshape", None)
         errs, _ = self.next_step()

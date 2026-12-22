@@ -18,9 +18,10 @@ disable-model-invocation: true
 
 **Bring the PRD to clarity.** Readiness turns unknowns into knowns through questions and answers, round on
 round: by its end every assumption is concrete — confirmed or refuted by someone who checked it, decided by its
-owner (overridden, accepted-risk), or carried to the lane that can check it (a code fact to the first step that
-reads the code: `/map-impact` where the item's path has a solution lane, else `/ground-prd`). A round that stops asking while an unknown remains has not done its job
-(`unasked-unknown`).
+owner (overridden; accepted-risk for a bet), or — a code fact only — handed to the later lane that can check it
+(`prayog-skills/references/assumptions.md`). A fact a role can check now closes here; a bet names its signal; the
+paper never hands over while an assumption is open and nobody checks it (`unchecked-assumption`). A round that
+stops asking while an unknown remains has not done its job (`unasked-unknown`).
 
 **Judge** the PRD paper of this stage
 (`prayog-skills/references/prompt-architecture.md`: Judge): scores it
@@ -134,12 +135,13 @@ Follow these steps in order. They are not advice.
    candidate moves it to that role's lane (`required_by`) — never left unasked (`stranded-question`).
    **Every open kill assumption (`kills_shape: true`) is asked
    this round too**, whatever raised it, (`kind: assumption`, its closes as options; `unasked-kill-assumption`) — the shape rests on
-   it, so refuted now is a reshape now, not after every round; one a spike confirms (`confirm_by.stage: spike`)
-   has its check planned. **Which close fits depends on when its truth can be known:**
-   - **knowable now** (a fact the code, catalogue, a contract or the PM's data settles) — asked of whoever can
-     check it (`asked-to:`, confirmed and refuted first), whatever its evidence label; never carried;
-   - **feasibility a later lane checks** (impact, grounding, spike, spec) — `carried` is an option: it names the lane
-     (`confirm_by.stage` in `carry_stage`), who — a delivery role of that lane, never an outside party
+   it, so refuted now is a reshape now, not after every round. **Which close fits is its `kind`**
+   (`references/assumptions.md`):
+   - **a fact a role can check now** (`kind: fact`: the catalogue, a contract or the PM's data settles it) —
+     asked of whoever can check it (`asked-to:`, confirmed and refuted first), whatever its evidence label;
+     closed in readiness, never carried (`carried-not-code`);
+   - **a code fact** (`kind: code`) — `carried` is an option: it names the later lane (`confirm_by.stage` in
+     the contract's `carry_lane`), who — a delivery role of that lane, never an outside party
      (`carried-to-outside-party`) — and `if_false` (what changes when it is false); that lane must
      settle it (`carried-unsettled`). Recommend settling it now when it kills the shape and work before the
      check would be lost;
@@ -149,9 +151,9 @@ Follow these steps in order. They are not advice.
      ("I'll bring it"), so it waits in the decision packet from this round (§ Decision packet) and the PM
      brings the answer when the owner resolves the packet; it never holds the loop. A question `asked-to:`
      someone never offers `accepted-risk` (`checkable-accepted`);
-   - **a market or behaviour bet** only real use settles — `accepted-risk`, `confirm_by.stage: release` and
-     `shown_false_by` the measure and threshold that will show it false (`checkable-accepted`); never
-     "confirmed".
+   - **a market or behaviour bet** (`kind: bet`) only real use settles — `accepted-risk`, `confirm_by.stage:
+     release` and `shown_false_by` the measure and threshold that will show it false (`checkable-accepted`;
+     only a bet is accepted, `unsettled-fact-accepted`); never "confirmed".
    **An answer that changes what the outline decided** (its states, a window, a measure, a scope line) names
    the outline question in its meta (`supersedes: outline Q<n>`): the outline is amended through reshape,
    so every later check reads what was decided last, never a silent departure.
@@ -170,8 +172,9 @@ Follow these steps in order. They are not advice.
    service code itself, so a code fact **a decision of this lane rests on** is asked of whoever can read it
    (`asked-to:` the ASM's `confirm_by.who`, confirmed and refuted first) before that decision is put
    (`unchecked-rests-on`, `prayog-skills/references/question-message.md` § What the recommendation rests on).
-   Only a code fact no decision of this lane rests on is **carried to grounding** (`confirm_by.stage:
-   grounding`, `who` the owner of `decision_kinds.impact`, `if_false`), where `/ground-prd` checks it. **Candidate 2
+   Only a code fact no decision of this lane rests on is **carried** to the first later lane that reads the code
+   (`confirm_by.stage: impact` where the item's path has the solution lane, else `spec`; `who` the owner of
+   `decision_kinds.impact`, `if_false`), where that lane closes it. **Candidate 2
    is not asked again what candidate 1's answers settled** — the job is the same:
    its carried answers are scored, and only what its `reopens` names and what
    its shape newly raises is asked (`re-asked`). Before the paper hands over, every

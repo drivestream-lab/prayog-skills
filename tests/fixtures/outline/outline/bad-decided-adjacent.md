@@ -203,8 +203,8 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
         "C3"
       ],
       "question": "Which shape?",
-      "recommendation": "B \u2014 fits the job with the least exposure",
-      "answer": "B \u2014 browser suggestions",
+      "recommendation": "B — fits the job with the least exposure",
+      "answer": "B — browser suggestions",
       "scenario": "A returning visitor opens the page again.",
       "example": "A visitor who searched yesterday sees their last three searches first.",
       "options": [
@@ -230,8 +230,8 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
         "C5"
       ],
       "question": "Accept shared-device exposure and the read-as?",
-      "recommendation": "A \u2014 fits the job with the least exposure",
-      "answer": "A \u2014 accept both",
+      "recommendation": "A — fits the job with the least exposure",
+      "answer": "A — accept both",
       "scenario": "A returning visitor opens the page again.",
       "example": "A visitor who searched yesterday sees their last three searches first.",
       "options": [
@@ -263,7 +263,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
         "C7"
       ],
       "question": "Thresholds?",
-      "recommendation": "A \u2014 fits the job with the least exposure",
+      "recommendation": "A — fits the job with the least exposure",
       "answer": "use your number",
       "scenario": "A returning visitor opens the page again.",
       "example": "A visitor who searched yesterday sees their last three searches first.",
@@ -316,9 +316,9 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
           "cons": "one more control to build"
         }
       ],
-      "recommendation": "A \u2014 it keeps the item inside one wave",
+      "recommendation": "A — it keeps the item inside one wave",
       "rests_on": "the job needs only this device [observed: the brief]; visitors return within 30 days [assumed]",
-      "answer": "A \u2014 one repo, one wave; no trigger, go on anyway"
+      "answer": "A — one repo, one wave; no trigger, go on anyway"
     }
   ],
   "data_flows": [],

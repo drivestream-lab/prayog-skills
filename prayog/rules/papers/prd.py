@@ -381,6 +381,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         cb = a.get("confirm_by") if isinstance(a.get("confirm_by"), dict) else {}
         stage = cb.get("stage")
         check_vocab(ev, "assumption_evidence", f"{aid}.evidence")
+        check_vocab(a.get("kind"), "assumption_kind", f"{aid}.kind")
         if check_vocab(status, "assumption_status", f"{aid}.status") and status != "open" \
                 and pm.blank(a.get("status_note")):
             bad(f"{aid} is {status} without status_note")
@@ -426,9 +427,19 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                             f"the owner declared on behalf of (the answer's declared-by)")
             else:
                 pm.role_warning(str(a.get("declared_by")), f"{aid}.declared_by")
+        if status == "carried" and a.get("kind") != "code":
+            errs.append(f"carried-not-code: {aid} is a {a.get('kind')} carried past the prd gate — a fact a role "
+                        f"can check now closes in readiness (the PM brings the answer); a bet is accepted-risk with "
+                        f"its signal; only a code fact goes forward (references/assumptions.md)")
+        if stage == "release" and a.get("kind") != "bet":
+            errs.append(f"release-not-bet: {aid} waits for release, but it is a {a.get('kind')} — release settles "
+                        f"only a bet accepted as a risk; a fact closes in readiness, a code fact in a later lane")
+        if status == "accepted-risk" and a.get("kind") != "bet":
+            errs.append(f"unsettled-fact-accepted: {aid} is a {a.get('kind')} accepted as a risk — only a bet is "
+                        f"accepted-risk (references/assumptions.md); a fact is checked, a code fact handed on")
         if status == "carried":
-            miss = ([f"confirm_by.stage {stage!r} is not a lane that checks it ({', '.join(pm.vocab('carry_stage'))})"]
-                    if stage not in pm.vocab("carry_stage") else []) + \
+            miss = ([f"confirm_by.stage {stage!r} is not a lane that checks it ({', '.join(pm.vocab('carry_lane'))})"]
+                    if stage not in pm.vocab("carry_lane") else []) + \
                    (["no confirm_by.who"] if pm.blank(cb.get("who")) else []) + \
                    (["no if_false (what changes when it is false)"] if pm.blank(a.get("if_false")) else []) + \
                    ([f"no callout {{source: assumption, ref: {aid}}}"] if aid not in

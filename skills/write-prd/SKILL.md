@@ -76,10 +76,12 @@ return after a major judgement of the promoted PRD (§ Return).
    `q` (and its `carried_from` when the outline carried a readiness answer), and **every outline assumption as an `ASM`** (`from_outline`, the
    fact word for word) — an unknown a recommendation rested on stays visible
    until someone closes it. Evidence keeps its status: an `assumed` fact is
-   never written as `observed`. **Name who can check it**: a fact about the code or a repo is checked by the
-   owner of `decision_kinds.impact`, at grounding (`confirm_by.stage: grounding`); a fact an outside party
-   holds (legal, operations, a vendor) names that party, before the gate (`prd-gate`) — the PM brings its answer;
-   a bet only real use settles (how users or the desk behave) is the PM's, at `release`. Keep
+   never written as `observed`. **Name its kind and who can check it** (`prayog-skills/references/assumptions.md`):
+   a code fact (`kind: code`) is checked by the owner of `decision_kinds.impact`, in the first later lane that
+   reads the code (`confirm_by.stage: impact`, or `spec` where the path has no solution lane); a fact a role or
+   an outside party holds (`kind: fact`: legal, operations, a vendor) names that party, in `readiness` — the
+   PM brings its answer; a bet only real use settles (`kind: bet`: how users or the desk behave) is the PM's,
+   at `release`. Keep
    `docs/outline/{id}.md`: every later step of the walk may still read
    it. It drops at the prd gate, with the candidates (`drop-at: prd`). Leaving
    outline content with no PRD home is `outline-content-lost`.

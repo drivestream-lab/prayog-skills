@@ -27,6 +27,9 @@ fixes are noted. Engineering decisions are never put to the PM
 This is not `/run-readiness` (PM quality on meta): do not score the PRD, do
 not redraft it, do not write the spec.
 
+**Unknowns to knowns.** Every assumption the paper rests on is in its register, closed here or handed to a
+named later lane, as `prayog-skills/references/assumptions.md` defines.
+
 ## Start of run
 
 Follow `prayog-skills/references/next-step.md` § Start.
@@ -198,8 +201,8 @@ Write these fields on both files. `contract-version` is 3.
 
 ## NON-NEGOTIABLE
 
-0. **Settle every assumption the PRD carried to grounding** (`status: carried`, `confirm_by.stage:
-   grounding`): check it against the code and record the close in the report with its ASM id, or ask it
+0. **Settle every assumption the PRD carried to the spec lane** (`status: carried`, `confirm_by.stage:
+   spec`; `prayog-skills/references/assumptions.md`): check it against the code and record the close in the report with its ASM id, or ask it
    (`kind: assumption`) in `questions.md` (`carried-unsettled`). A refuted one is a product item for the PM.
 1. Write only `docs/grounding/{id}/`. Do not edit the PRD (the snapshot
    is a copy, never a draft), the spec, tests or production code.

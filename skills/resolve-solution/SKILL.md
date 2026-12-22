@@ -36,6 +36,9 @@ In one sitting:
 
 This skill decides nothing for the owner and **never folds**.
 
+**Unknowns to knowns.** Every assumption the paper rests on is in its register, closed here or handed to a
+named later lane, as `prayog-skills/references/assumptions.md` defines.
+
 ## Start of run
 
 Follow `prayog-skills/references/next-step.md` § Start.

@@ -558,18 +558,22 @@ manifest:
     # declared: a role stated it (declared_by: the role, on whose behalf the owner answered) — trusted as
     # evidence; a role the registry lacks is a warning, never a refusal
     assumption_evidence: [observed, declared, assumed, none]
-    # when an assumption is confirmed: before or at the prd gate, or by a downstream lane that can check it
-    # (carry_stage) — an assumption carried there is closed by that lane, never left open; release: only real
-    # use settles it (a market or behaviour bet), the one stage an accepted-risk assumption names
-    confirm_stage: [promote, prd-gate, spike, impact, grounding, spec, release]
-    # impact: the solution lane's /map-impact, the first step that reads the programme's code
-    carry_stage: [spike, impact, grounding, spec]
+    # what an assumption is (references/assumptions.md): a fact a role can check now (closed in the lane that
+    # raised it — readiness for the PRD), a code fact only the programme's code shows (may be handed to a later
+    # lane), or a bet only real use settles (accepted-risk with the signal that will show it false)
+    assumption_kind: [fact, code, bet]
+    # when an assumption is closed: in readiness (before the prd gate), by a later lane it is handed to
+    # (carry_lane), or at release (a bet, the one stage an accepted-risk assumption names)
+    confirm_stage: [readiness, impact, solution, contract, spec, plan, release]
+    # the lanes an open code fact may be handed to, in workflow order; the lane it names closes it there
+    # (or hands it on, at most to plan): nothing is open by build
+    carry_lane: [impact, solution, contract, spec, plan]
     # confirmed: the evidence holds · overridden: the owner decided without evidence either way ·
     # refuted: the evidence shows it is false (a kill assumption refuted sends the PRD to reshape) ·
     # accepted-risk: false or unproven, and the owner goes on knowingly (a callout of the PRD; a market
     # bet only real use settles: confirm_by.stage release, shown_false_by the measure and threshold that
     # will show it false; never a fact someone can check before release — the PM brings that answer) ·
-    # carried: a feasibility fact a downstream lane checks (confirm_by.stage in carry_stage, its owner,
+    # carried: a code fact a later lane checks (kind code, confirm_by.stage in carry_lane, its owner,
     # if_false: what changes when it is false); a callout of the PRD, and that lane must settle it
     assumption_status: [open, confirmed, overridden, refuted, accepted-risk, carried]
     row_verdict: [PASS, FAIL, N/A]

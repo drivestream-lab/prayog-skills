@@ -517,7 +517,7 @@ class Lane(LaneFixture):
         prd = self.meta / "docs" / "prd" / f"{ID}.md"
         prd.parent.mkdir(parents=True, exist_ok=True)
         prd.write_text("# PRD\n\n## manifest\n\n```json\n" + json.dumps({"assumptions": [
-            {"id": "ASM-03", "status": "carried", "confirm_by": {"stage": "impact", "who": "tech-lead"}}]}) + "\n```\n")
+            {"id": "ASM-03", "status": "carried", "kind": "code", "confirm_by": {"stage": "impact", "who": "tech-lead"}}]}) + "\n```\n")
         impact = self.design / "docs" / "impact" / f"{ID}.md"
         self.assertIn("carried-unsettled", self.codes(impact_lint.lint(impact)))
         impact.write_text(impact.read_text().replace("# map-impact", "# map-impact\n\nASM-03 holds: tst-api emits it."))
