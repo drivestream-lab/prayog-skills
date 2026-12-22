@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.0.0-rc.9.2] — 2026-12-22
+
 ### Changed — rc.9.2: every handover starts from the integration branch (X2)
 
 A lane reads its upstream only from the producing repo's integration branch, as programme.json names it, at the

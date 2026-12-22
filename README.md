@@ -9,7 +9,7 @@ is signed by its decider approving its pull request; one required check,
 
 | | |
 |---|---|
-| **Tag** | **`v3.0.0-rc.9.1`** (pre-release on `contract-v3`, not `main`); [`VERSION`](VERSION) |
+| **Tag** | **`v3.0.0-rc.9.2`** (pre-release on `contract-v3`, not `main`); [`VERSION`](VERSION) |
 | **Set up with** | any setup supporting `sdd-delivery/v3`, lock schema 13 and manifest schema 2 ([docs/setup-interface.md](docs/setup-interface.md)) |
 | **Contract** | [`delivery-contract.yaml`](delivery-contract.yaml) and [`workflow.yaml`](workflow.yaml): the rules; these pages do not restate them |
 | **License** | [MIT](LICENSE) |
