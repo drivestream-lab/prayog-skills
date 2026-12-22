@@ -6810,10 +6810,16 @@
     "fields": {
       "Lane": {
         "type": "single_select",
-        "options_from": "lanes"
+        "options_from": "lanes",
+        "fill": "lane"
       },
       "Contract": {
-        "type": "text"
+        "type": "text",
+        "fill": "contract"
+      },
+      "Order": {
+        "type": "number",
+        "fill": "order"
       }
     },
     "tickets": {
@@ -6827,13 +6833,29 @@
           "kind/{kind}"
         ]
       },
+      "repo": {
+        "repo_role": "service",
+        "source": "impact",
+        "key": "{id}/{repo}",
+        "title": "{id}: {repo}",
+        "parent": "item"
+      },
+      "contract": {
+        "repo_role": "service",
+        "source": "solution",
+        "key": "{id}/contract/{contract}",
+        "title": "{id} {contract}: {api}",
+        "parent": "repo",
+        "link": "contract-pr"
+      },
       "wave": {
         "repo_role": "service",
         "source": "work-manifest",
         "key": "{id}/{repo}/W{wave}",
         "title": "{id} wave {wave}: {repo}",
-        "parent": "item",
-        "body": "tasks"
+        "parent": "repo",
+        "body": "tasks",
+        "order": "plan"
       },
       "task": {
         "repo_role": "service",
@@ -6863,9 +6885,20 @@
       "item": {
         "triage-item": "planned",
         "prd": "planned",
+        "solution": "in-progress",
         "spec": "in-progress",
         "integrate": "in-progress",
         "release": "in-progress"
+      },
+      "repo": {
+        "solution": "planned",
+        "spec": "planned",
+        "task-pr-action": "in-progress",
+        "integrate": "done"
+      },
+      "contract": {
+        "solution": "planned",
+        "contract": "done"
       },
       "wave": {
         "spec": "planned",

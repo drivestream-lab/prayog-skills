@@ -9,6 +9,8 @@
 "board.fields.Lane",
 "board.fields.Lane.options",
 "board.fields.Lane.type",
+"board.fields.Order",
+"board.fields.Order.type",
 "board.name",
 "board.states",
 "change_request",

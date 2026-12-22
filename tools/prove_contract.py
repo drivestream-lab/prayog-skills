@@ -189,6 +189,9 @@ KIND_REQUIRED_SKILLS = {
 # rollout and harness keep their own paths; every other kind walks the initiative's graph (one definition,
 # workflow.yaml `&delivery`) and is done at closure. Lane jump (a kind naming lanes it skips) is provisioned.
 OWN_PATH_KINDS = ("rollout", "harness")
+# the board's ticket tree (type: parent) and its fields (field: what the board plan fills)
+BOARD_TREE = {"item": None, "repo": "item", "contract": "repo", "wave": "repo", "task": "wave"}
+BOARD_FIELDS = {"Lane": "lane", "Contract": "contract", "Order": "order"}
 # every kind that builds code walks build-task → task PR → close-wave → integrate
 
 
@@ -784,8 +787,20 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         fail("board.closed must be board states", errors)
     if "{key}" not in str(board.get("marker") or ""):
         fail("board.marker is the ticket key marker and names {key}", errors)
-    if set(board.get("tickets") or {}) != {"item", "wave", "task"}:
-        fail("board.tickets are item, wave and task", errors)
+    tickets = board.get("tickets") or {}
+    if {k: t.get("parent") for k, t in tickets.items()} != BOARD_TREE:
+        fail("board.tickets are the tree item → repo → contract / wave → task", errors)
+    if {k: (t.get("source"), t.get("link")) for k, t in tickets.items() if k in ("repo", "contract")} != \
+            {"repo": ("impact", None), "contract": ("solution", "contract-pr")}:
+        fail("board.tickets: a repo ticket per impact-map repo, a contract ticket per solution contract "
+             "(linked to its contract pull request)", errors)
+    if (tickets.get("wave") or {}).get("order") != "plan":
+        fail("board.tickets.wave.order: the signed plan orders the waves (order: plan)", errors)
+    if {f: v.get("fill") for f, v in (board.get("fields") or {}).items()} != BOARD_FIELDS:
+        fail(f"board.fields fill {BOARD_FIELDS} (the board plan fills each)", errors)
+    derive = board.get("derive") or {}
+    if (derive.get("repo") or {}).get("integrate") != "done" or "closure" in (derive.get("repo") or {}):
+        fail("board.derive.repo: a repo ticket is done when its repo's integrate pull request merges", errors)
     if "blocked" not in states or "blocked" in (board.get("closed") or []):
         fail("board.states carries blocked, an open state", errors)
     for kind, t in (board.get("tickets") or {}).items():

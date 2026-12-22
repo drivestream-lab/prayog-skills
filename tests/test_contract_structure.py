@@ -71,7 +71,14 @@ class ContractStructureTest(unittest.TestCase):
             "set_by: non-author": lambda c: next(x for x in c["bindings"]["github"]["labels"]
                                                  if x["name"] == "task/verified").update(set_by="anyone"),
             "an escalation is asked always": lambda c: c["decision_kinds"]["spec-change"].update(mention="tech-lead"),
-            "board.tickets are item, wave and task": lambda c: c["board"]["tickets"].pop("task"),
+            "board.tickets are the tree item → repo → contract / wave → task":
+                lambda c: c["board"]["tickets"]["wave"].update(parent="item"),
+            "a repo ticket per impact-map repo": lambda c: c["board"]["tickets"]["repo"].update(source="plan"),
+            "linked to its contract pull request": lambda c: c["board"]["tickets"]["contract"].pop("link"),
+            "the signed plan orders the waves": lambda c: c["board"]["tickets"]["wave"].pop("order"),
+            "board.fields fill": lambda c: c["board"]["fields"].pop("Order"),
+            "done when its repo's integrate pull request merges":
+                lambda c: c["board"]["derive"]["repo"].update(closure="done"),
             "names its scope and default": lambda c: c["governance"]["autonomy"].pop("default"),
             "a closeout PR never follows task rules": lambda c: c["wave_signoff"]["closeout_pr"]["none"].update(
                 needs=["required-checks", "approval"]),

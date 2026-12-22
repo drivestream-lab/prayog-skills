@@ -1,0 +1,2 @@
+{"manifest_schema": 2, "org": "org", "repos": {"shop-meta": {"role": "meta"}, "shop-design": {"role": "solution-design"},
+ "shop-api": {"role": "service"}, "shop-web": {"role": "frontend"}, "shop-docs": {"role": "service"}}}

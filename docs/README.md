@@ -97,19 +97,24 @@ The item's kind is the `kind:` stamp on its artifacts. `--kind` overrides it. Af
 ## Board plan (interface for walkers)
 
 `python3 prayog-skills/bin/prayog board-plan --id <id> --kind <kind> --intake <owner/name>
---facts <facts.json> [--prd <meta>/docs/prd/<id>.md] [--manifest <repo>/docs/spec/<id>/manifest.yaml
+--facts <facts.json> [--prd <meta>/docs/prd/<id>.md] [--programme <meta>/.prayog/programme.json]
+[--impact <design>/docs/impact/<id>.md] [--solution <design>/docs/solution/<id>.md]
+[--plan <design>/docs/plan/<id>.md] [--manifest <repo>/docs/spec/<id>/manifest.yaml
 --repo owner/name …] [--flow <override>]` prints the board projection as versioned
-JSON (`schema_version: 2`): `id`, `kind`, `flow` (the kind flow), `held`, `repos` (owner/name → keys: one key map per repo per
+JSON (`schema_version: 3`): `id`, `kind`, `flow` (the kind flow), `held`, `repos` (owner/name → keys: one key map per repo per
 run) and `tickets`, parents before children. `--intake` is the repo that holds
 the intake issue (its board marker): the repo of the issue link the item was
-triaged from, or the one its intake text was filed on. Each ticket has `key` (also in a
+triaged from, or the one its intake text was filed on. `--programme` names the
+org that owns the impacted repos. Each ticket has `key` (also in a
 created body as the contract's `board.marker`, `<!-- prayog-board: KEY -->`), `kind` (a `board.tickets` type:
-`item`, `wave`, `task`), `repo_role`, `repo`, `adopt` (`intake`: the item is the
+`item`, `repo`, `contract`, `wave`, `task`), `repo_role`, `repo`, `adopt` (`intake`: the item is the
 intake issue, never created, body untouched), `title` (null: keep the issue's),
 `body`, `labels`, `parent` (the key it is a sub-issue of), `state` (`planned`,
 `in-progress`, `blocked`, `done`, `stopped`), `closed`, `held`, `link` (a task's
-pull request), `attributes` (a task's `verified`: actor, actor-type, at, label)
-and `progress` (children total, done, per attribute). The facts file is what
+or a contract's pull request), `attributes` (a task's `verified`: actor, actor-type, at, label),
+`progress` (children total, done, per attribute), `fields` (`Lane`, `Contract`,
+`Order`: null when there is nothing to fill) and `blocked_by` (the keys of the
+waves the signed plan's `after` puts first). The facts file is what
 happened on the forge (reached steps per item, repo and ticket key; hold;
 stop records); the script's help documents it. Every ticket type is read from
 the lock, so a new type in `board.tickets` needs no code. `/sync-board` applies

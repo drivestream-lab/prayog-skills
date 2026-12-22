@@ -2,9 +2,10 @@
 """Plan the board projection for one work item (references: delivery-contract.yaml `board`).
 
 Usage: prayog board-plan --id ID --kind KIND --intake owner/name --facts FACTS.json
-                     [--prd META/docs/prd/ID.md]
+                     [--prd META/docs/prd/ID.md] [--programme META/.prayog/programme.json]
+                     [--impact DESIGN/docs/impact/ID.md] [--solution DESIGN/docs/solution/ID.md]
+                     [--plan DESIGN/docs/plan/ID.md]
                      [--manifest SVC/docs/spec/ID/manifest.yaml --repo owner/name ...]
-                     [--manifest SVC/docs/spec/ID/tasks --repo owner/name ...]
                      [--flow FLOW]
 
 The board is a one-way projection of validated artifacts and forge facts.
@@ -15,12 +16,22 @@ none. A type's declaration says everything:
               intake issue (`--intake`: the repo whose issue carries the
               board marker; meta for an item triaged from intake text, the
               repo of the issue it was triaged from).
+              `impact`: one ticket per repo the signed impact map puts `in`
+              (`--impact`), in that repo; its owner is the programme's org
+              (`--programme`).
+              `solution`: one ticket per contract of the signed solution
+              (`--solution`), in its provider's repo — under that repo's
+              ticket when its parent type is read from the impact map.
               `work-manifest`: one ticket per manifest entry, per repo. The
               first such type under a non-manifest parent takes the
-              manifest's top-level list (`work`); its child type takes the
+              manifest's top-level list (`work`) — of the parent's repo only,
+              when the parent is a repo's ticket; its child type takes the
               first list of objects inside each entry (`tasks`), and so on.
               After the integrate drop, read the work-manifest at the
               integrate pull request's facts-head (e.g. a `git worktree` of it).
+              The impact map, solution and plan merged through their gates:
+              each is read for its item and the rows the board needs, never
+              re-linted.
   key, title  formats; placeholders `{id}`, `{kind}`, `{repo}` (repository
               name without the owner), `{title}` (the entry's, or the live
               PRD's for an intake ticket), `{<type>}` for the type and every
@@ -35,13 +46,23 @@ none. A type's declaration says everything:
   link        the forge object the ticket links to (facts `link`).
   attributes  facts the ticket shows, each from the source label
               `{type}/{attribute}` in the label registry (who and when).
+  order       `plan`: the signed plan's `order` (`--plan`) gives each such
+              ticket its `Order` (its place, from 1) and `blocked_by` (the
+              keys of the waves its `after` names).
+
+Fields (`board.fields`, each with its `fill`): `lane` — the lane of the
+latest step on the kind path the ticket reached — the steps its derive row
+counts, its own and its descendants' (a forge action counts as the step it
+leads to);
+`contract` — a solution-sourced ticket's contract (`CTR-nn@vN`); `order` — as
+above. A field with nothing to fill is null.
 
 Each created ticket's body carries the contract's `board.marker` (`<!-- prayog-board: KEY -->`); a re-run
 finds the ticket by that marker and never duplicates it.
 
 FACTS.json is what has happened on the forge (sync-board gathers it):
-  {"reached": [step…],               item-level steps (triage-item, prd, release, closure)
-   "repos": {"owner/name": [step…]}, steps signed in that repo (spec, integrate)
+  {"reached": [step…],               item-level steps (triage-item, prd, solution, plan, release, closure)
+   "repos": {"owner/name": [step…]}, steps signed in that repo (spec, task-pr-action, integrate)
    "tickets": {KEY: {"reached": [step…],                 steps of that ticket
                      "link": {number, url, state},       when its type declares `link`
                      "<attribute>": {actor, actor-type, at}}},
@@ -50,26 +71,32 @@ FACTS.json is what has happened on the forge (sync-board gathers it):
 
 States: only steps on the kind's path (`kind_graphs.<kind>`, plus the forge
 actions its steps lead to) count. A ticket takes the state of the latest
-reached step in `board.derive.<type>`, counting its repo's steps, its own and
-its descendants'. A root ticket counts the item steps and every repo's steps,
-and is done at `kind_flows.<kind>.done_at` (a per-repo step once every repo
-reached it).
+reached step in `board.derive.<type>`, counting the item steps, its repo's
+steps, its own and its descendants'. A root ticket counts the item steps and
+every repo's steps, and is done at `kind_flows.<kind>.done_at` (a per-repo
+step once every repo reached it).
 Overlays: `stopped` stops every ticket not done; an open stop record shows
 every open ticket as `stops.board_state`; `hold` marks every ticket `held`
 (sync-board writes nothing for a held item).
 
-Prints JSON {"schema_version": 2, "id", "kind", "flow", "held", "repos":
+Prints JSON {"schema_version": 3, "id", "kind", "flow", "held", "repos":
 {owner/name: [key…]}, "tickets": [{key, kind, repo_role, repo, adopt, title,
-body, labels, parent, state, closed, held, link, attributes, progress}]} on
+body, labels, parent, state, closed, held, link, attributes, progress, fields,
+blocked_by}]} on
 stdout (parents before children) — a supported, versioned interface
 (docs/README.md § Board plan). Exit 0, or 1 with findings:
   bad-source   the PRD is another item's (only its id and title are read: a merged PRD is
-               never re-linted for the board); a work-manifest fails spec_lint
-               (before the spec gate) or is not this item's signed manifest (after it);
-               an unknown kind
+               never re-linted for the board); the impact map, solution or plan is
+               another item's or has no manifest; a work-manifest fails spec_lint
+               (before the spec gate) or is not this item's signed manifest (after it),
+               or is for a repo the impact map does not put in; the plan's `after`
+               names a wave its order does not hold; no programme org for the
+               impact map's repos; an unknown kind
   bad-facts    a fact names an unknown step or ticket key, an attribute lacks actor/at,
                or a stop record lacks a field
-  no-ticket    a repo reached a step that creates manifest tickets but no work-manifest was given
+  no-ticket    a repo reached a step that creates manifest tickets but no work-manifest was given;
+               the item reached a step that creates impact or solution tickets but that
+               paper was not given
 Stdlib only.
 """
 from __future__ import annotations
@@ -83,9 +110,10 @@ from pathlib import Path
 
 from prayog import manifest as pm
 
-SCHEMA_VERSION = 2  # the output is a supported interface for walkers (docs/README.md § Board plan)
+SCHEMA_VERSION = 3  # the output is a supported interface for walkers (docs/README.md § Board plan)
 DONE, STOPPED = "done", "stopped"  # the board.states the overlays name; plan() checks them against the lock
-INTAKE, MANIFEST = "intake", "work-manifest"  # the ticket sources this script can read
+INTAKE, IMPACT, SOLUTION, MANIFEST = "intake", "impact", "solution", "work-manifest"  # the sources it reads
+FILLS = {"lane", "contract", "order"}  # the board.fields fills this script computes
 
 
 def _title(prd: Path, iid: str) -> str:
@@ -99,20 +127,46 @@ def _title(prd: Path, iid: str) -> str:
     return re.sub(r"\s*\([A-Z]{3}-\d{2}(?:,\s*[A-Z]{3}-\d{2})*\)", "", first)[:80] or iid
 
 
-def kind_path(c: dict, kind: str) -> set[str]:
-    """Skills and gates on the kind's graph, plus the forge actions those steps lead to."""
-    on: set[str] = set()
+def kind_path(c: dict, kind: str) -> list[str]:
+    """Skills and gates on the kind's graph in order, nested blocks included (a parallel's body, a fork's
+    branches), each followed by the forge actions it leads to."""
+    on: list[str] = []
+    nodes = c["nodes"]
 
     def walk(blocks) -> None:
         for b in blocks or []:
-            if isinstance(b, dict):
-                on.add(b.get("skill") or b.get("id"))
-                walk(b.get("body"))
+            if not isinstance(b, dict):
+                continue
+            step = b.get("skill") or b.get("id")
+            if step and b.get("block") in ("step", "review", "gate"):
+                on.append(step)
+                on.extend(t for t in ((nodes.get(step) or {}).get("outcomes") or {}).values()
+                          if (nodes.get(t) or {}).get("type") == "external-action")
+            walk(b.get("body"))
+            walk(b.get("branches"))
     walk(c["kind_graphs"].get(kind))
-    nodes = c["nodes"]
-    on |= {t for n in list(on) for t in ((nodes.get(n) or {}).get("outcomes") or {}).values()
-           if (nodes.get(t) or {}).get("type") == "external-action"}
-    return on - {None}
+    return list(dict.fromkeys(on))
+
+
+def lane_of(c: dict, step: str) -> str | None:
+    """The lane a step runs in: a skill's, a gate's (gate_lanes), a forge action's the step it leads to."""
+    node = c["nodes"].get(step) or {}
+    if node.get("lane"):
+        return node["lane"]
+    if step in c["gate_lanes"]:
+        return c["gate_lanes"][step]
+    nxt = (node.get("outcomes") or {}).get("pass")
+    return lane_of(c, nxt) if node.get("type") == "external-action" and nxt else None
+
+
+def _paper(path: Path, iid: str, what: str) -> tuple[dict | None, str | None]:
+    """A signed design paper's manifest: read for its rows, never re-linted (it merged through its gate)."""
+    m, why = pm.manifest(path.read_text(encoding="utf-8")) if path.is_file() else (None, "no such file")
+    if m is None:
+        return None, f"bad-source: {path} is not a {what} with a manifest ({why})"
+    if m.get("item") != iid:
+        return None, f"bad-source: {path} is the {what} of {m.get('item')!r}, not {iid!r}"
+    return m, None
 
 
 def _derive(order: dict, reached: set[str]) -> str:
@@ -170,13 +224,20 @@ def _manifest(mpath: Path, iid: str) -> tuple[dict | None, str | None]:
 
 class _Planner:
     def __init__(self, c: dict, iid: str, kind: str, intake: str, facts: dict, title: str | None,
-                 manifests: dict[str, dict], path: set[str]) -> None:
+                 manifests: dict[str, dict], path: list[str], papers: dict[str, dict], org: str) -> None:
         self.c, self.iid, self.kind, self.intake, self.facts = c, iid, kind, intake, facts
-        self.title, self.manifests, self.path = title, manifests, path
+        self.title, self.manifests, self.papers, self.org = title, manifests, papers, org
+        self.path, self.rank = set(path), {s: i for i, s in enumerate(path)}
         b = c["board"]
         self.types, self.derive, self.closed = b["tickets"], b["derive"], set(b["closed"])
+        self.fills = {v["fill"]: f for f, v in (b.get("fields") or {}).items() if v.get("fill")}
+        unknown = set(self.fills) - FILLS
+        if unknown:
+            raise SystemExit(f"board_plan: board.fields fill {sorted(unknown)} is not one this script computes")
+        self.item_f = set(facts.get("reached") or []) & self.path
+        self.order: dict[str, tuple[int, list[str]]] = {}   # ticket key → (Order, blocked_by keys)
         self.done_at = (c["kind_flows"].get(kind) or {}).get("done_at")
-        self.repos_f = {r: set(s or []) & path for r, s in (facts.get("repos") or {}).items()}
+        self.repos_f = {r: set(s or []) & self.path for r, s in (facts.get("repos") or {}).items()}
         self.tickets_f = facts.get("tickets") or {}
         self.labels = {lab["name"] for lab in pm.binding(c)["labels"]}
         self.held = bool(facts.get("hold"))
@@ -193,21 +254,59 @@ class _Planner:
         return got
 
     def instances(self, t: str, parent: dict | None) -> list[dict]:
-        """[{repo, entry, values}] for type t under the parent instance."""
+        """[{type, repo, entry, values}] for type t under the parent instance."""
         src = self.types[t].get("source")
         base = {"id": self.iid, "kind": self.kind}
+        under_repo = parent is not None and parent["entry"] is not None   # the parent is one repo's ticket
         if src == INTAKE:
-            return [{"repo": self.intake, "entry": None, "values": base | {"title": self.title}}]
+            return [{"type": t, "repo": self.intake, "entry": None, "values": base | {"title": self.title}}]
+        if src == IMPACT:
+            rows = [r for r in (self.papers.get(IMPACT) or {}).get("repos") or []
+                    if isinstance(r, dict) and r.get("verdict") == "in" and r.get("repo")]
+            return [{"type": t, "repo": f"{self.org}/{r['repo']}", "entry": r,
+                     "values": base | {"repo": r["repo"], t: r["repo"], "title": r["repo"]}} for r in rows]
+        if src == SOLUTION:
+            got = [x for x in (self.papers.get(SOLUTION) or {}).get("contracts") or []
+                   if isinstance(x, dict) and x.get("id") and x.get("provider")]
+            if under_repo:
+                got = [x for x in got if x["provider"] == parent["values"].get("repo")]
+            return [{"type": t, "repo": parent["repo"] if under_repo else f"{self.org}/{x['provider']}", "entry": x,
+                     "values": {k: v for k, v in x.items() if isinstance(v, (str, int))} | base
+                     | {"repo": x["provider"], t: x["id"], "contract": x["id"], "title": x.get("api", "")}}
+                    for x in got]
         if src != MANIFEST:
             raise SystemExit(f"board_plan: board.tickets.{t}.source {src!r} is not one this script reads")
-        if parent is None or parent["entry"] is None:  # first manifest type: each repo's top-level list
+        if parent is None or self.types[parent["type"]].get("source") != MANIFEST:
+            # first manifest type: each repo's top-level list (the parent repo's only, under a repo's ticket)
             pairs = [(repo, e, base | {"repo": repo.split("/")[-1]})
-                     for repo, wm in self.manifests.items() for e in _children(wm)]
+                     for repo, wm in self.manifests.items() if not under_repo or repo == parent["repo"]
+                     for e in _children(wm)]
         else:
             pairs = [(parent["repo"], e, parent["values"]) for e in _children(parent["entry"])]
-        return [{"repo": repo, "entry": e,
+        return [{"type": t, "repo": repo, "entry": e,
                  "values": {k: v for k, v in e.items() if isinstance(v, (str, int))} | vals
                  | {t: _ident(e), "title": e.get("title", "")}} for repo, e, vals in pairs]
+
+    def plan_order(self) -> list[str]:
+        """Order and blocked_by of the tickets the signed plan orders (`order: plan`); a finding for each `after`
+        the order does not hold."""
+        plan = self.papers.get("plan")
+        if not plan:
+            return []
+        errs: list[str] = []
+        base = {"id": self.iid, "kind": self.kind}
+        rows = [w for w in plan.get("order") or [] if isinstance(w, dict)]
+        for t, spec in self.types.items():
+            if spec.get("order") != "plan":
+                continue
+            key = lambda w: _fmt(spec["key"], base | {"repo": w.get("repo"), t: w.get("wave")})  # noqa: E731
+            known = {key(w) for w in rows}
+            for n, w in enumerate(rows, 1):
+                after = [key(a) for a in w.get("after") or [] if isinstance(a, dict)]
+                errs += [f"bad-source: the plan's order has no {a} (an `after` of {key(w)})" for a in after
+                         if a not in known]
+                self.order[key(w)] = (n, after)
+        return errs
 
     def build(self, t: str, inst: dict, parent_key: str | None) -> dict:
         """Plan one ticket and its subtree; returns {key, state, reached, attrs, row}."""
@@ -216,18 +315,21 @@ class _Planner:
         mine = self.tickets_f.get(key) or {}
         root = inst["entry"] is None
         if root:
-            reached = set(self.facts.get("reached") or []) & self.path
+            reached = set(self.item_f)
             for steps in self.repos_f.values():
                 reached |= steps - {self.done_at}
             if self.repos_f and all(self.done_at in s for s in self.repos_f.values()):
                 reached.add(self.done_at)
         else:
-            reached = set(self.repos_f.get(inst["repo"]) or set())
+            reached = self.item_f | set(self.repos_f.get(inst["repo"]) or set())
         reached |= set(mine.get("reached") or []) & self.path
         slot = len(self.out)
         kids = [self.build(ct, ci, key) for ct in self.children_of(t) for ci in self.instances(ct, inst)]
         for k in kids:
             reached |= k["reached"]
+        # the steps the ticket's Lane reads: those its derive row counts, its own and its descendants'
+        lsteps = (reached & set(self.derive.get(t) or {})) | (set(mine.get("reached") or []) & self.path)
+        lsteps |= {s for k in kids for s in k["lsteps"]}
         state = DONE if root and self.done_at in reached else _derive(self.derive.get(t) or {}, reached)
         attrs = {a: (dict(mine[a], label=lab) if mine.get(a) else None) for a, lab in self.attr_labels(t).items()}
         link = {"type": spec["link"], **mine["link"]} if spec.get("link") and mine.get("link") else None
@@ -252,17 +354,26 @@ class _Planner:
                 lines += [k["row"] for k in listed]
             body = "\n".join(lines)
         if state:
+            order, blocked_by = self.order.get(key, (None, []))
+            laned = [s for s in lsteps if lane_of(self.c, s)]
+            vals = inst["values"]
+            fills = {"lane": lane_of(self.c, max(laned, key=self.rank.__getitem__)) if laned else None,
+                     "contract": (f"{vals['contract']}@v{vals['version']}" if vals.get("version") else vals["contract"])
+                     if spec.get("source") == SOLUTION else None,
+                     "order": order}
             self.out.insert(slot, {
                 "key": key, "kind": t, "repo_role": spec.get("repo_role"), "repo": inst["repo"],
                 "adopt": spec.get("adopt"),
-                "title": None if inst["values"].get("title") is None else _fmt(spec["title"], inst["values"]),
-                "body": body, "labels": [_fmt(x, inst["values"]) for x in spec.get("labels") or []],
+                "title": None if vals.get("title") is None else _fmt(spec["title"], vals),
+                "body": body, "labels": [_fmt(x, vals) for x in spec.get("labels") or []],
                 "parent": parent_key, "state": state, "closed": state in self.closed, "held": self.held,
-                "link": link, "attributes": attrs or None, "progress": progress})
+                "link": link, "attributes": attrs or None, "progress": progress,
+                "fields": {field: fills[fill] for fill, field in self.fills.items()}, "blocked_by": blocked_by})
         got = [a for a, v in attrs.items() if v]
         row = (f"- **{inst['values'].get(t)}** {inst['values'].get('title', '')} — {state or 'not started'}"
                + (f", {', '.join(got)}" if got else ""))
-        return {"type": t, "key": key, "state": state, "reached": reached, "attrs": attrs, "row": row}
+        return {"type": t, "key": key, "state": state, "reached": reached, "lsteps": lsteps, "attrs": attrs,
+                "row": row}
 
     def walk(self) -> list[tuple[str, str]]:
         """(type, key) of every ticket the artifacts define, whatever its state."""
@@ -309,7 +420,9 @@ def _facts_problems(c: dict, facts: dict, keys: set[str], attrs: set[str]) -> li
 
 
 def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
-         manifests: list[tuple[Path, str]] = (), flow: str | None = None) -> tuple[dict, list[str]]:
+         manifests: list[tuple[Path, str]] = (), flow: str | None = None, *, programme: Path | None = None,
+         impact: Path | None = None, solution: Path | None = None,
+         build_plan: Path | None = None) -> tuple[dict, list[str]]:
     c = pm.contract()
     board = c["board"]
     closed = set(board["closed"])
@@ -325,6 +438,19 @@ def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
             return {}, [f"bad-source: {prd} is the PRD of {pm.initiative_of(prd)[1]!r}, not {iid!r}"]
         title = _title(prd, iid)
     errs: list[str] = []
+    papers: dict[str, dict] = {}
+    for name, path, what in ((IMPACT, impact, "impact map"), (SOLUTION, solution, "solution"),
+                             ("plan", build_plan, "plan")):
+        if path is not None:
+            m, why = _paper(path, iid, what)
+            errs += [why] if why else []
+            papers[name] = m or {}
+    org = str(pm.programme(programme.parent.parent).get("org") or "") if programme is not None else ""
+    if (impact is not None or solution is not None) and not org:
+        errs.append("bad-source: no programme org for the impacted repos — give --programme "
+                    "<meta>/.prayog/programme.json (its `org`)")
+    impacted = {f"{org}/{r.get('repo')}" for r in (papers.get(IMPACT) or {}).get("repos") or []
+                if isinstance(r, dict) and r.get("verdict") == "in"}
     docs: dict[str, dict] = {}
     for mpath, repo in manifests:
         wm, why = _manifest(mpath, iid)
@@ -338,14 +464,24 @@ def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
         hit = sorted(set(got or []) & manifest_steps)
         if repo not in docs and hit and not errs:
             errs.append(f"no-ticket: {repo} reached {', '.join(hit)} but no work-manifest was given for it")
+    by_source = {v.get("source") for v in board["tickets"].values()}
+    if IMPACT in by_source and impact is not None:
+        errs += [f"bad-source: a work-manifest for {repo}, which the impact map does not put in (its repos: "
+                 f"{', '.join(sorted(impacted)) or 'none'})" for repo in docs if repo not in impacted]
+    path = kind_path(c, kind)
+    for src, given, flag in ((IMPACT, impact, "--impact"), (SOLUTION, solution, "--solution")):
+        hit = sorted({s for t, v in board["tickets"].items() if v.get("source") == src
+                      for s in board["derive"].get(t) or {}} & set(facts.get("reached") or []) & set(path))
+        if src in by_source and given is None and hit and not errs:
+            errs.append(f"no-ticket: the item reached {', '.join(hit)} but no {src} was given ({flag})")
     if errs:
         return {}, errs
 
     kf = c["kind_flows"].get(kind) or {}
     flow = flow or kf.get("flow")
-    p = _Planner(c, iid, kind, intake, facts, title, docs, kind_path(c, kind))
+    p = _Planner(c, iid, kind, intake, facts, title, docs, path, papers, org)
     attrs = {a for v in board["tickets"].values() for a in v.get("attributes") or []}
-    errs = _facts_problems(c, facts, p.keys(), attrs)
+    errs = p.plan_order() + _facts_problems(c, facts, p.keys(), attrs)
     if errs:
         return {}, errs
     for t in p.children_of(None):
@@ -376,6 +512,10 @@ def main(argv: list[str]) -> int:
                          "item triaged from intake text, the repo of the issue it was triaged from")
     ap.add_argument("--facts", required=True, help="forge facts JSON (see above)")
     ap.add_argument("--prd")
+    ap.add_argument("--programme", help="the meta repo's .prayog/programme.json (its org owns the impacted repos)")
+    ap.add_argument("--impact", help="the signed impact map (docs/impact/ID.md in the solution-design repo)")
+    ap.add_argument("--solution", help="the signed solution (docs/solution/ID.md)")
+    ap.add_argument("--plan", help="the signed plan (docs/plan/ID.md): wave order and blocked-by")
     ap.add_argument("--manifest", action="append", default=[])
     ap.add_argument("--repo", action="append", default=[])
     ap.add_argument("--flow", help="governance kind_flows.<kind>.flow override")
@@ -387,8 +527,10 @@ def main(argv: list[str]) -> int:
     if facts is None:
         print(f"FAIL  board plan\n      bad-facts: {a.facts} ({why})")
         return 1
-    out, errs = plan(a.id, a.kind, a.intake, facts, Path(a.prd) if a.prd else None,
-                     list(zip(map(Path, a.manifest), a.repo)), a.flow)
+    opt = lambda v: Path(v) if v else None  # noqa: E731
+    out, errs = plan(a.id, a.kind, a.intake, facts, opt(a.prd), list(zip(map(Path, a.manifest), a.repo)), a.flow,
+                     programme=opt(a.programme), impact=opt(a.impact), solution=opt(a.solution),
+                     build_plan=opt(a.plan))
     for w in pm.warnings():  # stdout stays the plan
         print(f"WARN  {w}", file=sys.stderr)
     if errs:

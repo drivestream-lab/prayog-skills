@@ -229,14 +229,18 @@ forge_actions: [commit_workspace, open_pr, sync_board]
 # editing a projected field by hand changes nothing. `sync_board` runs at
 # every step whose `forge:` names it and is safe to repeat: it creates what is
 # missing and moves each ticket to its derived state.
+# Only /sync-board writes or closes a ticket; no paper, gate or check reads the
+# board, and no pull request names a ticket with a closing keyword.
 # Ticket types: `item` adopts the intake issue (triage writes the item id and
-# the key marker; no second ticket), `wave` and `task` are sub-issues (a task
-# under its wave, a wave under its item; cross-repo sub-issues allowed).
+# the key marker; no second ticket); the rest are sub-issues (cross-repo
+# sub-issues allowed): item → repo (one per impacted repo, from the impact
+# map) → contract (in its provider's repo, from the solution) and wave → task.
 # `source` is the artifact a ticket is read from, `key` its marker, `parent`
-# the ticket type it hangs under. Wave and task keys are repo-qualified
-# (`{repo}` is the repository name, without the owner): wave numbers and task
-# ids are unique per repo within an item, so each repo's spec lane numbers its
-# own waves with no cross-repo coordination.
+# the ticket type it hangs under. Repo, wave and task keys are repo-qualified
+# (`{repo}` is the repository name, without the owner; the owner is the
+# programme's org): wave numbers and task ids are unique per repo within an
+# item, so each repo's spec lane numbers its own waves with no cross-repo
+# coordination.
 board:
   # the key marker every ticket body carries (triage writes it on the intake
   # issue; sync-board writes it on wave and task tickets): a re-run finds a
@@ -244,9 +248,14 @@ board:
   marker: '<!-- prayog-board: {key} -->'
   # fields the board carries beside Status; the setup creates them,
   # /sync-board fills them. options_from: lanes = the contract's lane names.
+  # `fill` says what the board plan puts in it: lane = the lane of the latest
+  # step the ticket reached; contract = the contract a contract ticket is
+  # for; order = the wave's place in the signed plan's order (the fallback
+  # when the forge refuses a cross-repo blocked-by dependency).
   fields:
-    Lane: { type: single_select, options_from: lanes }
-    Contract: { type: text }
+    Lane: { type: single_select, options_from: lanes, fill: lane }
+    Contract: { type: text, fill: contract }
+    Order: { type: number, fill: order }
   tickets:
     # the item ticket lives in the repo that holds the intake issue (the board
     # marker `<!-- prayog-board: {id} -->` triage wrote): the repo of the issue
@@ -258,13 +267,30 @@ board:
       key: '{id}'
       title: '{id}: {title}'
       labels: ['kind/{kind}']
+    # one per repo the signed impact map puts in, in that repo, from the solution gate
+    repo:
+      repo_role: service
+      source: impact
+      key: '{id}/{repo}'
+      title: '{id}: {repo}'
+      parent: item
+    # one per contract of the signed solution, in its provider's repo, under that repo's ticket
+    contract:
+      repo_role: service
+      source: solution
+      key: '{id}/contract/{contract}'
+      title: '{id} {contract}: {api}'
+      parent: repo
+      link: contract-pr
+    # the signed plan orders the waves: blocked-by its `after` waves, and the Order field
     wave:
       repo_role: service
       source: work-manifest
       key: '{id}/{repo}/W{wave}'
       title: '{id} wave {wave}: {repo}'
-      parent: item
+      parent: repo
       body: tasks
+      order: plan
     task:
       repo_role: service
       source: work-manifest
@@ -282,9 +308,14 @@ board:
   blocked_by: stop
   # The state a ticket takes when a workflow step is reached; the latest
   # reached step wins. Only the steps on the item's kind path count. An item
-  # is done at the step its kind flow names (kind_flows.<kind>.done_at).
+  # is done at the step its kind flow names (kind_flows.<kind>.done_at): for a
+  # delivery kind, closure, once meta and solution-design have closed. A repo
+  # ticket is done when its repo's integrate pull request merges (an app repo
+  # holds no closure papers); a contract ticket when its contract gate signs.
   derive:
-    item: { triage-item: planned, prd: planned, spec: in-progress, integrate: in-progress, release: in-progress }
+    item: { triage-item: planned, prd: planned, solution: in-progress, spec: in-progress, integrate: in-progress, release: in-progress }
+    repo: { solution: planned, spec: planned, task-pr-action: in-progress, integrate: done }
+    contract: { solution: planned, contract: done }
     wave: { spec: planned, task-pr-action: in-progress, wave: done }
     task: { spec: planned, task-pr-action: in-progress, task: done }
 

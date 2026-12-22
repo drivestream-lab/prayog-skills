@@ -1,6 +1,7 @@
 {
   "reached": [
-    "prd"
+    "prd",
+    "solution"
   ],
   "repos": {
     "org/shop-api": [
@@ -11,6 +12,16 @@
     ]
   },
   "tickets": {
+    "INIT-SHOP-012/contract/CTR-01": {
+      "reached": [
+        "contract"
+      ],
+      "link": {
+        "number": 7,
+        "url": "https://github.com/org/shop-api/pull/7",
+        "state": "merged"
+      }
+    },
     "INIT-SHOP-012/shop-api/W1": {
       "reached": [
         "wave"
