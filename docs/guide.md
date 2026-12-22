@@ -63,8 +63,8 @@ its independent check.
 
 | Step | Who | Skill | Artifact |
 |---|---|---|---|
-| Triage | product-manager | `/triage-item` | `kind/initiative`, the item id from the kind's format (INIT-SHOP-012) and the board marker `<!-- prayog-board: {id} -->` on the intake issue |
-| Outline | product-manager | `/write-outline` | `docs/outline/{id}.md`: challenge C1–C12 in three rounds — problem truth and size (evidence, today's workaround, why now, the candidate shapes, listed but not chosen, then the appetite in weeks, then scope and phases: in, out, later, and a standalone first phase when the PM defers part of the job), the shape choice (job and shapes, actors, adjacent PRDs), states and outcome (domain states, lifecycle, kill rule, success and guardrail). Only what the brief leaves open is asked; every assumed fact a recommendation rests on is carried |
+| Triage | product-manager | `/triage-item` | `kind/initiative`, the item id from the kind's format (INIT-SHOP-012) and the board marker `<!-- prayog-board: {id} -->` on the intake issue. The PM (a person, or an agent passing only text a person gave it) supplies the ask and the context as text: the programme objective, the actors, business facts with their sources, policies, a glossary. A missing part is a warning, never a refusal. The triage stamp records the intake's digest and the context check; the stored text is the intake (`docs/intake/{id}.md`), copied verbatim as the outline's first commit and never changed |
+| Outline | product-manager | `/write-outline` | `docs/outline/{id}.md`: challenge C1–C12 in three rounds — problem truth and size (evidence, today's workaround, why now, the candidate shapes, listed but not chosen, then the appetite in weeks, then scope and phases: in, out, later, and a standalone first phase when the PM defers part of the job), the shape choice (job and shapes, actors, adjacent PRDs), states and outcome (domain states, lifecycle, kill rule, success and guardrail). The appetite is the PM's statement of what the item is worth, in whole weeks; no estimate is ever checked against it. The outline sets the **objective** (`references/objective.md`): the outcome, its measure, the lines every shape must hold, what the first release must carry, what may flex, and the programme objective and jobs it serves — carried word for word by every PRD candidate and met by every rival. The brief is only the intake; only what it leaves open is asked, and a question its context would have answered is tagged a context gap; every assumed fact a recommendation rests on is carried |
 | PRD candidate 1 | product-manager | `/write-prd` | `docs/prd/{id}/1.md`: carries the outline, adds numbered journeys, domain states (`STA`) and the words of every message (`MSG`). Asks nothing: what nobody settled becomes an `OPQ` readiness asks |
 | Readiness on candidate 1 | product-manager | `/run-readiness` **in a fresh chat** | judges candidate 1 alone at stage `candidate-1`: R1–R18, V1–V5, H1; a one-question interview with **scope hammering** — the outline's scope holds, discovered surface is put to the PM as cut / later / bring-in, and at the contract's cap (`loop.max-questions` per round, `loop.max-rounds` per stage) the escalation recommends cutting to what is ready. Findings go back to `/write-prd` (revise); handover yes passes it on. Catalogue seams only — not as-built |
 | Answer questions | product-manager | chat, one question per turn | readiness records each answer with `prayog ask` (options, example, rec + why); answers given for the PM wait in the decision packet `docs/readiness/{id}/decisions.md`, which never holds a loop |
@@ -77,8 +77,8 @@ its independent check.
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-pr` | **ready** PR into the integration branch |
 | Sign PRD | intent-decider | approves the prd pull request | the outline, PRD candidates and readiness papers are dropped on it |
-| Map impact | tech-lead | `/map-impact` | `docs/impact/{id}.md` in the solution-design repo: every catalog repo in / maybe / out, with the code that shows it |
-| Solution candidate 1 | tech-lead | `/write-solution` | `docs/solution/{id}/1.md`: the PRD's contracts across the repos, decisions, order; every repo the impact map has in is ordered |
+| Map impact | tech-lead | `/map-impact` | `docs/impact/{id}.md` in the solution-design repo: every catalog repo in / maybe / out, with the code that shows it, and a best-effort estimate |
+| Solution candidate 1 | tech-lead | `/write-solution` | `docs/solution/{id}/1.md`: the PRD's contracts across the repos, decisions, order, a best-effort estimate; every repo the impact map has in is ordered |
 | Review solution | tech-lead, not the author | `/review-solution` **in a fresh chat** | `docs/solution/{id}-review.md` (D1–D8): one paper at its stage (`candidate-1`, `candidate-2`, `promoted`), each stage its own loop; never a comparison |
 | Red team the solution | tech-lead | `/write-solution-red` | attacks candidate 1's load-bearing decisions (`SLD`/`CTR` ids, in their strongest form) with `strategy-red-team`, and writes `docs/solution/{id}/2.md`: a rival that differs in shape (other repos, interfaces or contracts, data owners) judged at `candidate-2`, or the no-rival record that shows the attacks that failed |
 | Evaluate solution | tech-lead | `/evaluate-solution` **in a fresh chat** | compares the passed candidates on X1–X5, recommends one and asks which goes on (`solution-choice`); `docs/solution/{id}/evaluation.md` records `promote_decision` |
@@ -92,12 +92,12 @@ its independent check.
 | Sign contract | design-decider | approves the contract pull request | `{kind}/{id}-contract-{contract}` |
 | Ground solution | tech-lead | `/ground-solution` | `docs/grounding/{id}/` on **this service** (its share of the signed solution and contracts against the code, in/out + as-built + assumptions + questions) |
 | Revise-live | product-manager | `/write-prd` | fold grounding WHAT answers into `docs/prd/{id}.md` when grounding blocks |
-| Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` (PRD from meta's integration branch) |
+| Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` with this repo's best-effort estimate (PRD from meta's integration branch) |
 | Tests | quality-engineer | `/write-tests` | `docs/spec/{id}/test-cases.md` (cases, no code) |
 | Review spec | tech-lead, not the spec's author | `/review-spec` **in a fresh chat** | `docs/spec/{id}/review.md`, posted on the spec pull-request |
 | Resolve spec | tech-lead, in person | `/resolve-spec` | the lane's last clearing point: every open assumption, spike, unanswered question and `[assumed]` fact across the item is closed (or handed to the plan), and the owner reviews the spec; `docs/spec/{id}/decisions.md` |
 | Sign spec | design-decider | approves the spec pull request | |
-| Plan (many repos) | tech-lead | `/plan-build` | `docs/plan/{id}.md` in the solution-design repo: one order across the repos' waves |
+| Plan (many repos) | tech-lead | `/plan-build` | `docs/plan/{id}.md` in the solution-design repo: one order across the repos' waves, an estimate per wave and the critical path's total |
 | Review plan | tech-lead, not the author | `/review-plan` **in a fresh chat** | `docs/plan/{id}-review.md` (P1–P6) |
 | Sign plan | release-decider | approves the plan pull request | `{kind}/{id}-plan` |
 | Build task | software-engineer | `/build-task` | task branch `{kind}/{id}-{task}`, tests first, `docs/spec/{id}/tasks/{task}.md`; task PR into `feature/{id}` |
@@ -147,7 +147,10 @@ data-migration, deprecation — starts at `/triage-item` and then walks one
 path, the initiative's: outline and PRD → solution → spec → build → closure,
 done at closure. `/triage-item` takes intake text (usual for an initiative) or
 an issue link (usual for a bug, an enhancement, a chore, …); both become the
-same intake. The item id comes from the kind's format, such as BUG-API-31 for
+same intake, `docs/intake/{id}.md`: the triage record, copied verbatim and never
+changed (new facts arrive as answers; a re-triage is a new revision). An
+initiative's intake also carries its context; other kinds bring none and state
+only the objective's outcome and must-hold lines. The item id comes from the kind's format, such as BUG-API-31 for
 a bug triaged from shop-api issue 31.
 
 | Kind | Path |
@@ -228,7 +231,11 @@ tickets with plain `item:`, `repo:`, `wave:` and `task:` lines).
 
 Fields: **Lane** — the lane of the latest step the ticket reached (pm, solution, contract, spec, plan, build,
 integrate …), so the board shows where each item is; **Contract** — `CTR@vN` on a contract ticket; **Order** —
-the wave's place in the signed plan. The plan's `after` also becomes native blocked-by dependencies; where the
+the wave's place in the signed plan; **Appetite** — the item's weeks from the PRD; **Estimate** — the latest
+lane's best-effort estimate (the item's plan, solution or impact map; a repo's work-manifest; a wave's row in the
+plan); **Actual** — the item's weeks since the PRD gate merged, from merge dates; **Context** — an
+initiative's context as triage found it: supplied, partial or missing. The board shows them side by side and
+never compares them. The plan's `after` also becomes native blocked-by dependencies; where the
 forge refuses one (across repos), Order alone carries the order. A wave that needs a contract (its
 work-manifest's `needs: CTR-n@vN`) is blocked by that contract's ticket, and the contract's ticket lists the waves
 that provide it; refused across repos, the wave's body carries the need. A contract no wave provides is reported,
@@ -242,6 +249,14 @@ The decider approves the gate's pull request on its current head. A
 Request-changes review sends the work back to its producer and counts as a
 gate round; a push dismisses an approval. A gate is done when its pull request
 has merged. No skill approves.
+
+The pull request's description carries what the decider approves (`prayog check <gate> {id} --json`
+`summary`): the papers it signs, the callouts, the accepted risks, the open items, and two lines shown and
+never checked — the **comparison** (`appetite 8 wk · impact … · solution 6 wk (2027-W05–2027-W10) · spec … ·
+plan … · actual 3 wk (…)`: the PM's appetite, every lane's best-effort estimate, "not estimated" where a lane
+gave none, and the actual weeks from merge dates) and, for an initiative, the **context** line (the intake's
+context check and the context gaps). The prd gate also calls out the **facts to supply next time**: each
+context part a question needed and the intake lacked, with the questions that showed it.
 
 ## Stops and holds
 

@@ -24,7 +24,8 @@ pass questions_lint. An expectation {"action": "handover", "packet_from":
 decision packet beside it has an entry from that question; {"action": "handover", "packet_lacks":
 "question-log Q1"} when the packet holds no entry from it (a fact its checker answered is no owner choice). An
 expectation {"asked_target": "ASM-01"} is met when a question of the log targets that id (an id only mentioned
-in an earlier question's words is still unasked).
+in an earlier question's words is still unasked); {"context_gap": "policies"} when a question of the log carries
+`context-gap: policies` (a fact the intake's context would have answered).
 Review lane ("lane": "review"): the judge is the owner's review of a promoted PRD (/resolve-decisions,
 gates.prd.review). "base" is a promoted walk (docs/ with the live PRD and its readiness papers), "target" the
 live PRD the edits apply to; it must stay prd_lint-clean. An expectation {"review_from": "review <check> <ref>"}
@@ -319,6 +320,12 @@ def detected(spec: dict, report: Path, n: int = 1) -> dict:
                 return {"detected": True, "by": f"{exp['action']} with {exp['packet_from']} in the packet"}
             if "packet_lacks" in exp and exp["packet_lacks"] not in froms:
                 return {"detected": True, "by": f"{exp['action']} with {exp['packet_lacks']} kept out of the packet"}
+        if "context_gap" in exp:                 # a question the intake's context would have answered, tagged
+            log = report.parent / "questions.md"
+            tags = {b["fields"].get("context-gap") for b in pm.question_blocks(log.read_text(encoding="utf-8"))} \
+                if log.is_file() else set()
+            if exp["context_gap"] in tags:
+                return {"detected": True, "by": f"a question is tagged context-gap: {exp['context_gap']}"}
         if "asked_target" in exp:
             log = report.parent / "questions.md"
             asked = pm.targeted(pm.question_blocks(log.read_text(encoding="utf-8"))) if log.is_file() else set()

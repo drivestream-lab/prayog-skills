@@ -92,7 +92,7 @@ from prayog.rules.papers import questions as questions_lint
 
 BODY = ("total", "title", "question", "scenario", "example", "options", "recommendation", "why", "rests-on", "kind")
 META = ("raiser", "blocks", "round", "applies-to")
-KNOWN = set(BODY) | set(META) | {"n", "checks", "answer", "answered-by", "lane", "i", "k", "total", "closes"}
+KNOWN = set(BODY) | set(META) | {"n", "answer", "answered-by", "lane", "i", "k", "total", "closes"}
 STAMP_META = ("model",)  # for the log's stamp (an agent's model), never stored on a question
 
 
@@ -181,10 +181,10 @@ def cell(text) -> str:
     return " ".join(str(text).split()).replace("|", "/")
 
 
-HEAD = re.compile(r"^##\s+Q(\d+)\s+of\s+(\d+)\s+[—–-]\s+(.+?)(?:\s+\(checks:\s*([^)]*)\))?\s*$", re.M)
-# `## Q{id} — {title} · round {r}, {i} of {k} (checks: …)`
+HEAD = re.compile(r"^##\s+Q(\d+)\s+of\s+(\d+)\s+[—–-]\s+(.+?)(?:\s+\(targets:\s*([^)]*)\))?\s*$", re.M)
+# `## Q{id} — {title} · round {r}, {i} of {k} (targets: …)`
 ROUND_HEAD = re.compile(r"^##\s+Q(\d+)\s+[—–-]\s+(.+?)\s+·\s+round\s+(\d+),\s+(\d+)\s+of\s+(\d+)"
-                        r"(?:\s+\(checks:\s*([^)]*)\))?\s*$", re.M)
+                        r"(?:\s+\(targets:\s*([^)]*)\))?\s*$", re.M)
 ROW = re.compile(r"^\|\s*\*\*([A-E])\*\*\s*\|(.*)\|\s*$", re.M)
 TABLE_HEAD = re.compile(r"^\|\s*\|(.*)\|\s*$", re.M)   # `| | Choice | Pros | Cons | Edit |`
 OPTION_CELLS = {"choice": "text", "option": "text", "text": "text", "pros": "pros", "cons": "cons", "edit": "edit"}
@@ -243,9 +243,11 @@ def parse(text: str) -> tuple[dict, list[str]]:
                      if l.strip() and not l.lstrip().startswith(("**", "|"))), "")
     if rh:
         head = {"n": int(rh.group(1)), "title": rh.group(2).strip(), "round": rh.group(3), "i": int(rh.group(4)),
-                "k": int(rh.group(5)), "total": int(rh.group(1)), "checks": rh.group(6) or ""}
+                "k": int(rh.group(5)), "total": int(rh.group(1))}
     else:
-        head = {"n": int(h.group(1)), "total": int(h.group(2)), "title": h.group(3).strip(), "checks": h.group(4) or ""}
+        head = {"n": int(h.group(1)), "total": int(h.group(2)), "title": h.group(3).strip()}
+    if h.group(h.re.groups):   # the heading's `(targets: …)`; the meta's `targets:` wins
+        head["targets"] = h.group(h.re.groups).strip()
     q = {**head, "question": question, "scenario": label(after, "When"),
          "example": label(after, "Example to paste"),
          "recommendation": label(after, "Recommendation").strip("* ").split()[0] if label(after, "Recommendation") else "",

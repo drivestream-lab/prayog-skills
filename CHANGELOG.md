@@ -7,6 +7,45 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — rc.9.2: objective, appetite and kickoff context (P1)
+
+The PM states what an item is worth and what it is for; every lane publishes a best-effort estimate; the
+three are shown side by side and never compared. No backward compatibility. `lock_schema` 13, setup
+`manifest_schema` 2.
+
+- **Weeks (P1.1).** `prayog/manifest/_weeks.py`: whole weeks and ISO week ranges (`2027-W05–2027-W12`); a
+  malformed value is refused (`malformed-weeks`), a missing estimate reads "not estimated".
+- **No fit checks (P1.2).** The appetite is whole weeks (`budget.weeks`, optional `by`, information only);
+  removed: outline `shapes[].waves` and `budget.waves`, the wave-pricing round, `shape-over-budget`,
+  `budget-grown-unasked`, `scope.fit`, the impact map's `over-appetite` and `cost`, the PRD's discovered cost,
+  evaluate-prd E2's budget fit and readiness R1's budget-fit text.
+- **One intake (P1.3).** `docs/intake/{id}.md` replaces `intake-local`: the triage stamp (with
+  `intake-digest` and `context-check`), `## intake` and, for an initiative, `## context` (objective, actors,
+  facts, policies, glossary — the PM's text, never a file) and `## context-check`. On a forge it is the triage
+  comment's verbatim copy, committed first by `/write-outline`; it never changes (`intake-changed`). The brief
+  is only the intake; a context line is cited `[observed: intake § Context, <line>]`. `has-remote` is gone.
+- **The objective (P1.4).** `references/objective.md`: the outline sets `objective {outcome, measure,
+  must_hold[OBJ-nn], first_release_must, may_flex, serves}`; every PRD candidate carries it word for word
+  (`objective-changed`), a rival meets it with another shape, readiness R1 fails a narrower PRD. Outline
+  questions name `targets` (C1–C12, OBJ ids); the PM lane never names repos (`repos-in-pm-lane`).
+- **Estimates and actuals (P1.5).** The impact map, the solution, each work-manifest and the plan (per wave,
+  and the critical path) carry an optional `estimate {weeks, calendar}`. The gate summary's `comparison` line
+  shows the appetite, every estimate and the actual weeks from merge dates (the PRD gate's merge to the
+  closure's; each wave's closeout week); NOT CHECKED HERE without a forge.
+- **The board (P1.6).** New fields Appetite (number), Estimate and Actual (text) and Context (single select:
+  supplied, partial, missing); `prayog board-plan --intake-text` and the facts' `merged` days fill them. The
+  setup renders a single select's literal `options`; launchpad creates them and reports a field of the wrong
+  type without changing it.
+- **Context gaps (P1.7).** A question the context would have answered carries `context-gap: <part>`, counted
+  per round in the outline and the readiness report (`context_gaps`); `serves.programme: "not stated"` is the
+  gap `objective`. Warnings only: the prd gate calls out the facts to supply next time with their sources;
+  every gate summary of an initiative carries the `context` line. Refused only for bad shape
+  (`bad-context-gap`, `bad-intake-cite`).
+- **Finish (P1.8).** A question's heading names `(targets: …)` (was `(checks: …)`); the meta's `targets:`
+  wins. map-impact, write-solution, write-spec and plan-build ask for the best-effort estimate. Evals:
+  planted `objective-changed`, `repos-in-pm-lane` and `context-gap` (the `context_gap` expectation), and the
+  `triage-context` case's `intake_from_prompt` check (an agent PM passes only text a person gave it).
+
 ### Changed — rc.9.2: minimal governance (one check, native approvals)
 
 Signing a gate is its decider approving the gate's pull request on the current head. GitHub's rulesets

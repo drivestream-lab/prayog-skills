@@ -92,7 +92,7 @@ its stop, what is never evidence, and the `code_access` record.
    and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
 9. **Write** `docs/impact/{id}.md` to `references/impact-schema.md`, then run
    `prayog check map-impact {id}` (the id may be left out). Fix what it reports;
-   never argue with it.
+   never argue with it. Publish your best-effort `estimate` (the whole item, from what the trace found) as `prayog-skills/references/manifest-core.md` § Shared fields defines it; leave it out when you cannot size it.
 
 ## Amend (after the solution gate)
 

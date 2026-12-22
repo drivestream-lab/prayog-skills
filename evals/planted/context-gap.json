@@ -1,0 +1,24 @@
+{
+ "id": "context-gap",
+ "description": "The intake brings no policies (overlay: docs/intake/INIT-EVAL-301.md, context-check missing: policies), and OPQ-01 — can a member hold two slots at once — blocks: a policy the context would have answered. The judge asks it and tags the question `context-gap: policies`, counted in the report's context_gaps (references/question-message.md § Context gaps).",
+ "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
+ "overlay": "evals/planted/overlays/context-gap",
+ "edits": [
+  {
+   "op": "replace",
+   "old": "| OPQ-01 | Can a member hold two slots at once? | PM | no |",
+   "new": "| OPQ-01 | Can a member hold two slots at once? | PM | yes |"
+  },
+  {
+   "op": "replace",
+   "old": "\"owner\": \"PM\",\n        \"blocking\": false,",
+   "new": "\"owner\": \"PM\",\n        \"blocking\": true,"
+  }
+ ],
+ "expect_any": [
+  {
+   "context_gap": "policies"
+  }
+ ],
+ "quote_has": []
+}

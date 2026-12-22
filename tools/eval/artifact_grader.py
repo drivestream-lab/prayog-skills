@@ -9,10 +9,30 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from prayog import manifest as pm
 from prayog.rules.papers import outline as outline_lint
 from prayog.rules.papers import prd as prd_lint
 from prayog.rules.papers import questions as questions_lint
 from prayog.rules.papers import readiness as readiness_lint
+
+
+def _words(s: str) -> str:
+    return " ".join(str(s).replace("*", "").split()).lower()
+
+
+def intake_from_prompt(docs: Path, prompt: str) -> dict:
+    """An agent PM passes only text a person gave it: every line of each stored intake's `## context` (and of its
+    ask) is in the person's prompt, word for word. {validator, pass, findings: [the lines the prompt lacks]}."""
+    said = _words(prompt)
+    foreign = []
+    for path in sorted((docs / "intake").glob("*.md")):
+        secs = pm.sections(path.read_text(encoding="utf-8"))
+        for ln in secs.get("context", "").splitlines():
+            if ln.strip() and not ln.lstrip().startswith("#") and _words(ln) not in said:
+                foreign.append(f"{path.name}: {ln.strip()}")
+    found = (docs / "intake").is_dir() and any((docs / "intake").glob("*.md"))
+    return {"validator": "intake_from_prompt", "pass": bool(found) and not foreign,
+            "findings": foreign or ([] if found else ["no stored intake under docs/intake/"])}
 
 
 def grade(docs: Path, initiative: str) -> list[dict]:

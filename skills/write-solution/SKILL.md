@@ -105,7 +105,9 @@ judgement of the promoted solution (§ Return).
    `prayog lint questions` — and fix every finding.
    If the person pauses, record each open question with `prayog ask record docs/solution/{id}-questions.md --open` (empty `answer`)
    and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
-11. **Write** `docs/solution/{id}/1.md` to `references/solution-schema.md` (`candidate: 1`), then run
+11. **Write** `docs/solution/{id}/1.md` to `references/solution-schema.md` (`candidate: 1`), with your
+   best-effort `estimate` for the whole item as `prayog-skills/references/manifest-core.md` § Shared fields
+   defines it (left out when you cannot size it), then run
    `prayog check write-solution {id}` (the id may be left out). Fix what it
    reports; never argue with it. The impact map is the superset both
    candidates share: every repo it has in is in candidate 1's order

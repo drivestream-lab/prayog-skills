@@ -136,17 +136,20 @@ def cmd_run(args) -> int:
     build_workspace(ws)
     lines: list[str] = []
     session, prompt = None, case["prompt"]
-    done = ws / case["done_when"]
     for _ in range(case.get("max_turns", 12)):
         session, new, final = runners.turn(args.runtime, args.model, prompt, ws, session)
         lines += new
-        if done.is_file() and "questions-open" not in done.read_text(encoding="utf-8"):
+        done = next(iter(sorted(ws.glob(case["done_when"]))), None)   # a path, or a glob (an id triage mints)
+        if done is not None and "questions-open" not in done.read_text(encoding="utf-8"):
             break
         prompt = simulated_pm.answer(final, case["pm"].get("policy", "recommend"), case["pm"].get("answers"))
     (run_dir / "transcript.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
     events = transcript.load(run_dir / "transcript.jsonl")
     result = grade_run(events, case["skill"], case["initiative"],
                        case.get("expected_must_ask", []), ws / "docs")
+    if case.get("intake_from_prompt"):   # an agent PM passes only text a person gave it
+        result["intake_from_prompt"] = artifact_grader.intake_from_prompt(ws / "docs", case["prompt"])
+        result["pass"] = result["pass"] and result["intake_from_prompt"]["pass"]
     result.update({"kind": "run", "case": case["id"], "runtime": args.runtime, "model": args.model,
                    "cost_usd": cost_usd(run_dir / "transcript.jsonl")})
     usage = result_usage(run_dir / "transcript.jsonl")

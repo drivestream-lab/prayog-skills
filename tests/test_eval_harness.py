@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "eval"))
 sys.path.insert(0, str(ROOT))
 
+import artifact_grader  # noqa: E402
 import must_ask  # noqa: E402
 import run_evals  # noqa: E402
 from prayog.commands import check
@@ -149,6 +150,26 @@ class MustAskTest(unittest.TestCase):
         self.assertIn("shape", must_ask.grade(m, ["shape"])["missing"])
 
 
+class IntakeFromPromptTest(unittest.TestCase):
+    def test_an_agent_pm_passes_only_text_a_person_gave_it(self) -> None:
+        case = json.loads((ROOT / "evals" / "cases" / "pm" / "triage-context.json").read_text(encoding="utf-8"))
+        intake = ROOT / "evals" / "planted" / "overlays" / "context-gap" / "docs" / "intake" / "INIT-EVAL-301.md"
+        with tempfile.TemporaryDirectory() as d:
+            docs = Path(d) / "docs"
+            self.assertFalse(artifact_grader.intake_from_prompt(docs, case["prompt"])["pass"])   # nothing stored
+            (docs / "intake").mkdir(parents=True)
+            text = intake.read_text(encoding="utf-8").replace("\n### glossary\nSlot — one room for one stretch of "
+                                                              "time on one day.\n", "")
+            (docs / "intake" / "INIT-EVAL-301.md").write_text(text, encoding="utf-8")
+            self.assertTrue(artifact_grader.intake_from_prompt(docs, case["prompt"])["pass"])
+            (docs / "intake" / "INIT-EVAL-301.md").write_text(
+                text.replace("### actors\n", "### policies\nA member holds one slot at a time.\n\n### actors\n"),
+                encoding="utf-8")
+            got = artifact_grader.intake_from_prompt(docs, case["prompt"])
+            self.assertEqual((got["pass"], got["findings"]),
+                             (False, ["INIT-EVAL-301.md: A member holds one slot at a time."]))   # the agent's own
+
+
 class PlantedTest(unittest.TestCase):
     def test_every_spec_stays_lint_clean(self) -> None:
         for sp in sorted(p for p in (ROOT / "evals" / "planted").rglob("*.json") if "base" not in p.parts):
@@ -176,6 +197,23 @@ class PlantedTest(unittest.TestCase):
             self.assertFalse(planted.detected(spec, report)["detected"])  # no packet written
             (rd / "decisions.md").write_text("# Decisions\n\n## Q1 — Hold · round 1, 1 of 1\n\n"
                                              "- from: question-log Q1\n- answer: \n", encoding="utf-8")
+            self.assertTrue(planted.detected(spec, report)["detected"])
+
+    def test_a_context_gap_is_detected_only_by_its_tag(self) -> None:
+        spec = json.loads((ROOT / "evals" / "planted" / "context-gap.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            planted.build(spec, ROOT, Path(d))
+            self.assertTrue((Path(d) / "docs" / "intake" / "INIT-EVAL-301.md").is_file())
+            rd = Path(d) / "docs" / "readiness" / "INIT-EVAL-301"
+            rd.mkdir(parents=True)
+            report = rd / "report.md"
+            report.write_text("## manifest\n```json\n" + json.dumps({"recommend": {"action": "answer-questions"}})
+                              + "\n```\n", encoding="utf-8")
+            log = rd / "questions.md"
+            log.write_text("# Questions\n\n## Q1 — Two holds · round 1, 1 of 1\n\n- targets: OPQ-01\n",
+                           encoding="utf-8")
+            self.assertFalse(planted.detected(spec, report)["detected"])   # asked, but not tagged
+            log.write_text(log.read_text(encoding="utf-8") + "- context-gap: policies\n", encoding="utf-8")
             self.assertTrue(planted.detected(spec, report)["detected"])
 
     def test_mentioned_is_not_asked_and_a_checked_fact_is_not_packed(self) -> None:

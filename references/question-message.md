@@ -117,7 +117,7 @@ anything, with no exception; `bin/prayog ask record` checks it when the
 answer comes back and writes the log.
 
 ```markdown
-## Q{id} — {short title} · round {r}, {i} of {k}   (checks: C3)
+## Q{id} — {short title} · round {r}, {i} of {k}   (targets: C3)
 
 {the question, one line}
 
@@ -156,8 +156,9 @@ list is set (raise it, and say so, if a question appears mid-round; it never
 shrinks). Round 2 with three questions after one in round 1 reads
 `Q2 — … · round 2, 1 of 3` … `Q4 — … · round 2, 3 of 3` (`bad-numbering`).
 
-`(checks: …)` names the challenge checks the question settles (outline);
-leave it out where the skill has none. Two options are allowed when only two
+`(targets: …)` names what the question settles, as its meta `targets:` does
+(§ Targets; an outline question's check rows and objective lines); the meta's
+line wins when both are given. Two options are allowed when only two
 are real; never pad with a strawman.
 
 No option edits the harness: `prayog-skills/`, `.harness/` and

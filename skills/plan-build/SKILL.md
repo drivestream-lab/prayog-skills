@@ -74,7 +74,7 @@ spec is not signed yet is **waiting**, not a callout.
    and stop; the next run asks them in chat, one per turn, and its answer fills the open question in place.
 9. **Write** `docs/plan/{id}.md` to `references/plan-schema.md`, then run
    `prayog check plan-build {id}` (the id may be left out). Fix what it reports;
-   never argue with it.
+   never argue with it. Publish your best-effort `estimate` (each wave's in `order[]`, and the critical path's total) as `prayog-skills/references/manifest-core.md` § Shared fields defines it; leave it out when you cannot size it.
 
 When another spec is signed later, the plan is written again to cover it.
 

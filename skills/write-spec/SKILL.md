@@ -122,7 +122,7 @@ Follow these steps in order. They are not advice.
    observable exit criteria and a proof command.
 11. **Write** `spec.md` with its `## manifest`, `manifest.yaml` (JSON form),
    the ADR files and, for a kind that carries one, the migration plan
-   ([references/spec-schema.md](references/spec-schema.md)).
+   ([references/spec-schema.md](references/spec-schema.md)). Publish your best-effort `estimate` (this repo's work, in `manifest.yaml`) as `prayog-skills/references/manifest-core.md` § Shared fields defines it; leave it out when you cannot size it.
    `round` is 1 on the first draft; revising after `/review-spec` findings
    bumps it (`prayog-skills/references/escalation.md`).
 12. **Validate.** Run `python3 prayog-skills/bin/prayog check write-spec {id}` (it checks every ADR too)

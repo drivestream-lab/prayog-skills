@@ -169,6 +169,19 @@ class AskTest(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertIn("| the prefix is public | confirmed |", log.read_text(encoding="utf-8"))
 
+    def test_the_headings_targets_are_the_questions_unless_the_meta_names_them(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "INIT-X-001" / "questions.md"
+            log.parent.mkdir()
+            body = BODY.replace("round 1, 1 of 2", "round 1, 1 of 2   (targets: R18)", 1)
+            self.assertIn("(targets: R18)", body)
+            r = run("record", str(log), text=body + META.replace("targets: R18\n", "").format(answer="A"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("- targets: R18", log.read_text(encoding="utf-8"))
+            log.unlink()
+            r = run("record", str(log), text=BODY + META.replace("targets: R18\n", "").format(answer="A"))
+            self.assertIn("untargeted", r.stdout)   # no heading targets and no meta targets
+
     def test_kind_must_be_one_the_lane_asks(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "q" / "questions.md"
