@@ -26,9 +26,9 @@ _COMMIT = ("oid parents{totalCount} authors(first:20){nodes{user{login}}} commit
 VIEW_Q = ("query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){"
           "number title state mergedAt isDraft headRefOid headRefName baseRefName author{login} "
           f"commits(first:100){{nodes{{commit{{{_COMMIT}}}}}}}}}}}}}")
-LIST_Q = ("query($o:String!,$r:String!){repository(owner:$o,name:$r){pullRequests(states:MERGED,first:100,"
-          "orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title headRefName baseRefName headRefOid "
-          "mergeCommit{oid} mergedAt}}}}")
+LIST_Q = ("query($o:String!,$r:String!){repository(owner:$o,name:$r){pullRequests(states:[OPEN,MERGED],first:100,"
+          "orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title state headRefName baseRefName headRefOid "
+          "mergedAt reviews(last:50){nodes{author{login} state commit{oid}}}}}}}")
 
 
 def _gh(repo: Path, *args: str) -> Any:
@@ -83,12 +83,31 @@ def view(repo: Path, number: int | str) -> dict | None:
     }
 
 
-def merged(repo: Path, iid: str) -> list[dict]:
-    """The merged pull requests that name the item in their title or head branch, latest merge first (listed
-    directly, not through the search index, which lags)."""
-    found = (_graphql(repo, LIST_Q).get("pullRequests") or {}).get("nodes") or []
-    hits = [p for p in found if pm.names_item(p.get("title") or "", iid) or pm.names_item(p.get("headRefName") or "", iid)]
-    return sorted(hits, key=lambda p: p.get("mergedAt") or "", reverse=True)
+def item_prs(repo: Path, iid: str) -> list[dict] | None:
+    """The open and merged pull requests that name the item in their title or head branch (listed directly, not
+    through the search index, which lags): {number, title, state, headRefName, baseRefName, headRefOid, mergedAt,
+    reviews: [{author, state, commit}] in the order they were submitted}; None when they cannot be read."""
+    data = _graphql(repo, LIST_Q)
+    if not data:
+        return None
+    found = (data.get("pullRequests") or {}).get("nodes") or []
+    out = []
+    for p in found:
+        if not (pm.names_item(p.get("title") or "", iid) or pm.names_item(p.get("headRefName") or "", iid)):
+            continue
+        reviews = [{"author": ((r.get("author") or {}).get("login") or ""), "state": r.get("state"),
+                    "commit": ((r.get("commit") or {}).get("oid") or "")} for r in (p.get("reviews") or {}).get("nodes") or []]
+        out.append({k: p.get(k) for k in ("number", "title", "state", "headRefName", "baseRefName", "headRefOid",
+                                          "mergedAt")} | {"reviews": reviews})
+    return out
+
+
+def merged(repo: Path, iid: str) -> list[dict] | None:
+    """The merged pull requests of the item (item_prs), latest merge first; None when they cannot be read."""
+    prs = item_prs(repo, iid)
+    if prs is None:
+        return None
+    return sorted((p for p in prs if p.get("state") == "MERGED"), key=lambda p: p.get("mergedAt") or "", reverse=True)
 
 
 def read_file(path: str | Path) -> dict:

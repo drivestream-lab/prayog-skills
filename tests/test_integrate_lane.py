@@ -100,11 +100,11 @@ class CloseoutLintTest(unittest.TestCase):
         self.assertEqual(closeout_lint.lint(self.fx.path(ID, "closeout/W2.md")), [])
         r = check.check("close-wave", ID, self.fx.repo)
         self.assertEqual(r["verdict"], "PASS", r["findings"])
-        for setting, needle in (("none", "merge on the required checks"), ("label", "wave/accepted on the closeout PR"), ("gate", f"/sign-gate wave {ID} (design-decider)")):
+        for setting, needle in (("none", "merge on the required checks"), ("label", "wave/accepted on the closeout PR"), ("gate", "design-decider approves the closeout PR")):
             self.fx.policy(wave_signoff=setting)
             self.assertIn(needle, closeout_lint.after_pass(self.w1)[0])
         self.assertIn("/build-task", closeout_lint.after_pass(self.w1)[0])
-        self.assertIn("/sign-gate integrate", closeout_lint.after_pass(self.fx.path(ID, "closeout/W2.md"))[0])
+        self.assertIn("release-decider approves it", closeout_lint.after_pass(self.fx.path(ID, "closeout/W2.md"))[0])
 
     def test_untraced_requirement(self) -> None:
         edit_manifest(self.w1, lambda m: m.update(reqs=[r for r in m["reqs"] if r["req"] != "REQ-02"]))

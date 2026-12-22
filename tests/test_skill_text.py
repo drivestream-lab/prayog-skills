@@ -43,6 +43,22 @@ class TextTest(unittest.TestCase):
             with self.subTest(skill=skill):
                 self.assertRegex(text, r"`prayog-skills/references/sources\.md` § The\s+brief")
 
+    def test_open_pr_readies_the_gate_for_its_decider(self) -> None:
+        """/open-pr refuses unless the facts pass before the drop and the upstream gate merged, commits the drop,
+        writes the upstream line and the decider summary, and requests the decider team."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        text = (ROOT / "skills" / "forge" / "open-pr" / "SKILL.md").read_text(encoding="utf-8")
+        errors: list[str] = []
+        prove_skills.prove_open_pr(text, errors)
+        self.assertEqual(errors, [])
+        for needle in prove_skills.OPEN_PR_NEEDLES:
+            with self.subTest(needle=needle):
+                errors = []
+                cut = " ".join(text.split()).replace(" ".join(needle.split()), "")
+                prove_skills.prove_open_pr(cut, errors)
+                self.assertTrue(errors, needle)
+
     def test_a_skill_starts_by_citing_next_step_start_and_never_restates_it(self) -> None:
         """walk 216 (L15): no skill said to pass --model or to claim; the start steps are next-step.md's."""
         sys.path.insert(0, str(ROOT / "tools"))

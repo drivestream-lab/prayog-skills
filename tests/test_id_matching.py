@@ -45,8 +45,10 @@ class Branches(unittest.TestCase):
 
 class PullRequests(unittest.TestCase):
     def test_merged_lists_only_the_items_own_pull_requests(self) -> None:
-        nodes = [{"title": f"solution: {NEW}", "headRefName": f"initiative/{NEW}-solution", "mergedAt": "2"},
-                 {"title": f"prd: {OLD}", "headRefName": f"initiative/{OLD}", "mergedAt": "1"}]
+        nodes = [{"title": f"solution: {NEW}", "headRefName": f"initiative/{NEW}-solution", "mergedAt": "2",
+                  "state": "MERGED"},
+                 {"title": f"prd: {OLD}", "headRefName": f"initiative/{OLD}", "mergedAt": "1", "state": "MERGED"},
+                 {"title": f"prd: {OLD} again", "headRefName": f"initiative/{OLD}", "mergedAt": None, "state": "OPEN"}]
         with mock.patch.object(pr_facts, "_graphql", return_value={"pullRequests": {"nodes": nodes}}):
             self.assertEqual([p["title"] for p in pr_facts.merged(Path("."), OLD)], [f"prd: {OLD}"])
 

@@ -93,7 +93,7 @@ class StaleAdviceTest(unittest.TestCase):
             state, unblock = ground_lint.spec_state(SPEC / "fx-api", FX_ID, [], {"verdict": "in"}, sm, rm)
         self.assertEqual(state, "the spec pull request #6 is open")
         self.assertNotIn("/open-pr", unblock)
-        self.assertIn("/sign-gate spec", unblock)
+        self.assertIn("design-decider approves pull request #6", unblock)
         with mock.patch.object(pm, "open_pr", return_value=(None, "")):
             self.assertIn("/open-pr", ground_lint.spec_state(SPEC / "fx-api", FX_ID, [], {"verdict": "in"}, sm, rm)[1])
 

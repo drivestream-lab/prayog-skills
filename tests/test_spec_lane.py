@@ -127,7 +127,7 @@ class SpecLaneTest(unittest.TestCase):
     def test_next_block_follows_the_workflow(self) -> None:
         from prayog import manifest as pm
         review = pm.next_step("review-spec", "pass", ID, others=["fx-web"], notes=["S8 should-fix"])
-        self.assertEqual(review[0], f"Next: /commit-workspace → /open-pr → /sign-gate spec (design-decider) "
+        self.assertEqual(review[0], f"Next: /commit-workspace → /open-pr → design-decider approves the spec pull request "
                                     f"→ /sync-board → /build-task {ID} (software-engineer)")
         self.assertEqual(review[1], f"Also: /ground-prd {ID} — in fx-web")
         self.assertEqual(review[2], "Notes: S8 should-fix")
@@ -137,7 +137,7 @@ class SpecLaneTest(unittest.TestCase):
         self.assertEqual(pm.next_step("ground-prd", "pass", ID),
                          [f"Next: /commit-workspace → /write-spec {ID} — tech-lead, this repo"])
         outline = pm.next_step("write-outline", "pass", ID)[0]
-        self.assertIn("(optional: /sign-gate outline (intent-decider) on a pull request)", outline)
+        self.assertIn("(optional: intent-decider approves the outline pull request)", outline)
 
     def test_other_repos_are_programme_repos_only(self) -> None:
         from prayog import manifest as pm

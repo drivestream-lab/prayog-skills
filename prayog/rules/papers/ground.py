@@ -399,9 +399,9 @@ def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm:
         return "the gate refuses", gate["findings"][0]
     pr, unread = pm.open_pr(repo)
     if pr:
-        return f"the spec pull request #{pr} is open", f"/sign-gate spec {iid} (design-decider) on pull request #{pr}"
+        return f"the spec pull request #{pr} is open", f"design-decider approves pull request #{pr}"
     return "ready for the spec pull request" + (f" ({pm.unchecked_line(unread)})" if unread else ""), \
-        "/commit-workspace → /open-pr → /sign-gate spec (design-decider)"
+        "/commit-workspace → /open-pr → design-decider approves the spec pull request"
 
 
 def counterparts(repo: Path, iid: str, gm: dict) -> list[str]:

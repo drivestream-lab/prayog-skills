@@ -43,16 +43,35 @@ class DropsContractTest(unittest.TestCase):
 
 
 class CheckTest(unittest.TestCase):
-    def test_a_gate_check_leaves_signing_to_sign_gate(self):
-        """the check states the facts (PASS, the drop); drop-then-sign and the board are /sign-gate's procedure"""
+    def test_a_gate_check_leaves_the_drop_and_the_approval_to_the_pull_request(self):
+        """the check states the facts (PASS, the drop); /open-pr commits the drop and the decider approves"""
         r = check.check("spec", "INIT-FX-030", FX / "spec-lane" / "base" / "fx-api")
         self.assertEqual(r["verdict"], "PASS", r["findings"])
         self.assertEqual(r["next"], [])
         self.assertTrue(r["drop"])
-        skill = (ROOT / "skills" / "sign-gate" / "SKILL.md").read_text(encoding="utf-8")
-        for step in ("**never the signer** — commits", "prayog check <gate> {id} --ref H", "prayog attest <gate> {id} --pr",
-                     "/sync-board {id}"):
+        skill = " ".join((ROOT / "skills" / "forge" / "open-pr" / "SKILL.md").read_text(encoding="utf-8").split())
+        for step in ("prayog check <gate> {id}", "commit the deletion", "an author of the pull request never approves it"):
             self.assertIn(step, skill)
+
+    def test_a_gate_check_summarises_what_the_decider_approves(self):
+        """--json summary: the papers the gate signs, callouts, accepted risks and the open items — what /open-pr
+        writes into the pull request's description; a step has none."""
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            shutil.copytree(FX / "spec-lane" / "base" / "fx-api", tmp / "fx-api")
+            r = check.check("spec", "INIT-FX-030", tmp / "fx-api")
+            s = r["summary"]
+            self.assertEqual(set(s), {"signs", "callouts", "accepted_risks", "open"})
+            self.assertIn("docs/spec/INIT-FX-030/spec.md", s["signs"])
+            self.assertEqual(s["open"], [])
+            q = tmp / "fx-api" / "docs" / "spec" / "INIT-FX-030" / "questions.md"
+            q.write_text(q.read_text(encoding="utf-8") + "\n## Q9 — later\n\n- question: Which log level?\n"
+                         "- blocks: false\n", encoding="utf-8")
+            s = check.check("spec", "INIT-FX-030", tmp / "fx-api")["summary"]
+            self.assertEqual(s["open"], ["docs/spec/INIT-FX-030/questions.md Q9: Which log level?"])
+            self.assertIsNone(check.check("write-spec", "INIT-FX-030", tmp / "fx-api")["summary"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
     def test_after_the_drop_commit_next_is_sign_on_head(self):
         tmp = Path(tempfile.mkdtemp())
@@ -66,8 +85,8 @@ class CheckTest(unittest.TestCase):
             facts = subprocess.run([*g, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
             run = lambda: subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "check", "spec", "INIT-FX-030",
                                           "--repo", str(repo), "--ref", facts], capture_output=True, text=True)
-            self.assertNotIn("commit the drop", run().stdout)  # before the drop: /sign-gate says what comes next
-            for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # prayog attest signs after the drop
+            self.assertNotIn("commit the drop", run().stdout)  # before the drop: /open-pr says what comes next
+            for d in pm.gate_drops("spec", "INIT-FX-030", "initiative", repo)[0]:  # the decider approves after the drop
                 subprocess.run([*g, "rm", "-rqf", d.rstrip("/")], check=True)
             subprocess.run([*g, "commit", "-qm", "drop"], check=True)
             out = run().stdout

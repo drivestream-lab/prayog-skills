@@ -244,11 +244,11 @@ def after_pass(path: Path) -> list[str]:
     close = {"none": "merge on the required checks (wave_signoff none)",
              "label": f"{pm.contract()['wave_signoff']['label']} on the closeout PR (someone who is not an author of "
                       f"it) → merge",
-             "gate": f"/sign-gate wave {iid} ({pm.gate_decider('wave', kind)}) → merge"}[sign]
+             "gate": f"{pm.gate_decider('wave', kind)} approves the closeout PR → merge"}[sign]
     last = wave == max(work_waves(repo, iid, kind), default=wave)
     integ = branch("integrate", kind=kind, id=iid)
     then = (f"cut {integ} from the tip of {branch('feature', id=iid)} → /open-pr (integrate PR {integ} → "
-            f"{branch('integration')}) → /sign-gate integrate {iid} ({pm.gate_decider('integrate', kind)})") \
+            f"{branch('integration')}) → {pm.gate_decider('integrate', kind)} approves it → merge") \
         if last else f"/build-task {iid} (software-engineer, wave {wave + 1})"
     line = (f"Next: /commit-workspace → /open-pr (closeout PR {f.get('head_ref')} → {f.get('base_ref')}) → {close} "
             f"→ /sync-board {iid} → {then}")

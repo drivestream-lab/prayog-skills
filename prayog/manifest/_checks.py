@@ -52,9 +52,9 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
         if kind == "external-action":
             chain += ["/commit-workspace", "/open-pr"]
         elif kind == "gate" and node.get("blocking") is False:
-            chain.append(f"(optional: /sign-gate {target} ({node.get('decider')}) on a pull request)")
+            chain.append(f"(optional: {node.get('decider')} approves the {target} pull request)")
         elif kind == "gate":
-            chain.append(f"/sign-gate {target} ({node.get('decider')})")
+            chain.append(f"{node.get('decider')} approves the {target} pull request")
         if (node.get("forge") or {}).get("sync_board"):
             chain.append("/sync-board")
         elif kind == "stop":

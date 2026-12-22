@@ -83,7 +83,7 @@ class TaskGateNextTest(Base):
         line = check.check_gate("task", ID, self.repo, "initiative", [])["next"][0]
         self.assertIn("who is not its author or last pusher (task_gates.levels.reviewed)", line)
 
-    def test_a_signed_gate_leaves_its_signing_to_sign_gate(self) -> None:
+    def test_a_signed_gate_leaves_its_approval_to_its_pull_request(self) -> None:
         r = check.check("spec", "INIT-FX-030", ROOT / "tests" / "fixtures" / "spec-lane" / "base" / "fx-api")
         self.assertEqual(r["next"], [])  # only a gate no one signs names how it passes
 

@@ -70,7 +70,7 @@ class Programme(unittest.TestCase):
         self.assertIn(f"- Run /ground-prd {ID} in tst-api", box)
         self.assertTrue(box.startswith(f"Next for {ID} (initiative) — spec lane:"), box)
         self.assertIn("- Pending in the spec lane: /ground-prd, /write-spec, /write-tests, /review-spec, /open-pr, "
-                      "/sign-gate spec.", box)
+                      "spec gate (design-decider approves).", box)
         self.assertIn("- Done in the pm lane: prd gate signed.", box)  # the lane before, closed in one line
         self.assertNotIn("Waiting", box)                               # nothing beyond the lane
         self.assertTrue(all(line.startswith(("Next for ", "- ")) for line in box.splitlines()), box)
@@ -195,16 +195,134 @@ class AfterPromote(unittest.TestCase):
             self.assertNotIn("Loop:", box)
             self.assertNotIn("outline gate", box)
             self.assertNotIn("Commit first", box)  # everything is committed
-            self.assertIn("- Pending in the pm lane: /open-pr, /sign-gate prd.", box)
+            self.assertIn("- Pending in the pm lane: /open-pr, prd gate (intent-decider approves).", box)
             self.assertIn("/resolve-decisions.", box)
-            # once the pull request is open, the gate is the step: named by its command
+            # once the pull request is open, the engine says the act: the decider approves it
             from unittest import mock
-            with mock.patch.object(frontier.pm, "open_pr", return_value=(7, "")):
-                git(meta, "remote", "add", "origin", "https://example.invalid/fx-meta.git")
+            git(meta, "remote", "add", "origin", "https://example.invalid/fx-meta.git")
+            with mock.patch.object(frontier.Frontier, "item_prs", return_value=[_pr(7, "initiative/INIT-FX-030")]):
                 box = frontier.render(frontier.Frontier(meta, "INIT-FX-030", "initiative").run())
-            self.assertIn("- Run /sign-gate prd INIT-FX-030 in fx-meta (signed by intent-decider).", box)
-            self.assertIn("- Pending in the pm lane: /sign-gate prd.", box)
+            self.assertIn("- Approval: intent-decider approves PR #7 in fx-meta.", box)
+            self.assertIn("- Pending in the pm lane: prd gate (intent-decider approves).", box)
             self.assertNotIn("Run /open-pr", box)
+
+
+def _pr(number: int, head: str, state: str = "OPEN", reviews: list | None = None, oid: str = "h" * 40) -> dict:
+    """A pull request as prayog/facts/pr.py item_prs reads it."""
+    return {"number": number, "title": head, "state": state, "headRefName": head, "baseRefName": "develop",
+            "headRefOid": oid, "mergedAt": "2026-12-01T00:00:00Z" if state == "MERGED" else None,
+            "reviews": reviews or []}
+
+
+class ForgeGate(unittest.TestCase):
+    """A gate reads its pull request on the forge, never an attestation or a label: done when it merged; the next
+    act on an open one is "<team> approves PR #N", said by the engine; a Request-changes review on the head is a
+    gate round that sends the version back to its producer; the item ticket's hold pauses everything runnable."""
+
+    def setUp(self):
+        from unittest import mock
+        self.mock = mock
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        fx = Path(__file__).resolve().parent / "fixtures" / "walk" / "post-promote"
+        self.meta = repo(root, "fx-meta", {".prayog/programme.json": "{}\n"})
+        git(self.meta, "switch", "-q", "-c", "initiative/INIT-FX-030")
+        for f in fx.rglob("*.md"):
+            (self.meta / f.relative_to(fx)).parent.mkdir(parents=True, exist_ok=True)
+            (self.meta / f.relative_to(fx)).write_text(f.read_text())
+        git(self.meta, "add", "-A")
+        git(self.meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "promoted")
+        git(self.meta, "remote", "add", "origin", "https://example.invalid/fx-meta.git")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_with(self, prs: list[dict], held: str | None = None) -> dict:
+        with self.mock.patch.object(frontier.Frontier, "item_prs", return_value=prs), \
+                self.mock.patch.object(frontier.pm, "item_hold", return_value=(held, "")):
+            return frontier.Frontier(self.meta, "INIT-FX-030", "initiative").run()
+
+    def gate(self, fr: dict, gid: str = "prd") -> dict:
+        return next(e for e in fr["entries"] if e.get("gate") == gid)
+
+    def test_a_merged_pull_request_is_the_gate_done(self):
+        fr = self.run_with([_pr(7, "initiative/INIT-FX-030", "MERGED")])
+        self.assertEqual((self.gate(fr)["state"], self.gate(fr)["pr"]), ("done", 7))
+
+    def test_an_open_pull_request_is_not_done_whatever_its_labels_or_comments(self):
+        pr = _pr(7, "initiative/INIT-FX-030") | {"labels": ["prd/approved"]}
+        e = self.gate(self.run_with([pr]))
+        self.assertEqual((e["state"], e["act"]), ("runnable", "intent-decider approves PR #7"))
+
+    def test_the_team_comes_from_the_repos_policy(self):
+        pol = self.meta / ".github/prayog/policy.json"
+        pol.parent.mkdir(parents=True)
+        pol.write_text('{"org": "acme", "deciders": {"intent-decider": "product-leads"}}\n')
+        e = self.gate(self.run_with([_pr(7, "initiative/INIT-FX-030")]))
+        self.assertEqual(e["act"], "acme/product-leads approves PR #7")
+
+    def test_an_approval_on_the_head_says_merge_and_on_an_older_commit_does_not(self):
+        ok = [{"author": "pm", "state": "APPROVED", "commit": "h" * 40}]
+        self.assertTrue(self.gate(self.run_with([_pr(7, "initiative/INIT-FX-030", reviews=ok)]))["act"]
+                        .startswith("merge PR #7"))
+        old = [{"author": "pm", "state": "APPROVED", "commit": "o" * 40}]
+        self.assertEqual(self.gate(self.run_with([_pr(7, "initiative/INIT-FX-030", reviews=old)]))["act"],
+                         "intent-decider approves PR #7")
+
+    def test_request_changes_on_the_head_is_a_round_that_sends_the_version_back(self):
+        asked = [{"author": "pm", "state": "CHANGES_REQUESTED", "commit": "h" * 40}]
+        fr = self.run_with([_pr(7, "initiative/INIT-FX-030", reviews=asked)])
+        e = self.gate(fr)
+        self.assertEqual(e["state"], "waiting")
+        self.assertIn("changes requested on PR #7, round 1", e["reason"])
+        back = next(x for x in fr["entries"] if x.get("step") == "write-prd" and x["state"] == "runnable")
+        self.assertIn("revise: changes requested on PR #7 by pm (round 1)", back["reason"])
+        # pushed since: the team approves again; at the cap the next request is the owner's question
+        cap = int(frontier.pm.contract()["gate_rounds"])
+        many = [{"author": "pm", "state": "CHANGES_REQUESTED", "commit": f"{i}" * 40} for i in range(cap)]
+        e = self.gate(self.run_with([_pr(7, "initiative/INIT-FX-030", reviews=many)]))
+        self.assertEqual(e["state"], "runnable")
+        self.assertIn(f"last round: {cap} Request-changes reviews", e["reason"])
+
+    def test_the_tickets_hold_pauses_what_would_run(self):
+        fr = self.run_with([_pr(7, "initiative/INIT-FX-030")], held="acme/fx-meta#3 carries hold")
+        self.assertEqual(fr["held"], "acme/fx-meta#3 carries hold")
+        self.assertFalse([e for e in fr["entries"] if e["state"] == "runnable"])
+        self.assertIn("- Held: acme/fx-meta#3 carries hold", frontier.render(fr))
+
+    def test_a_merged_gate_whose_upstream_changed_on_the_integration_branch_is_stale(self):
+        f = frontier.Frontier(self.meta, "INIT-FX-030", "initiative")
+        e = {"state": "done"}
+        prd = self.meta / "docs/prd/INIT-FX-030.md"
+        text = prd.read_text()
+        git(self.meta, "switch", "-q", "develop")
+        (self.meta / "docs/outline").mkdir(parents=True, exist_ok=True)
+        (self.meta / "docs/outline/INIT-FX-030.md").write_text("v1\n")
+        git(self.meta, "add", "-A")
+        git(self.meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "v1")
+        v1 = frontier._git(self.meta, "rev-parse", "HEAD")
+        (self.meta / "docs/outline/INIT-FX-030.md").write_text("v2\n")
+        git(self.meta, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "v2")
+        prd.parent.mkdir(parents=True, exist_ok=True)
+        prd.write_text(text)  # the signed PRD, made from the outline at v1
+        with self.mock.patch.object(frontier.pm, "artifact_doc", return_value={"sources": [
+                {"artifact": "outline", "path": "docs/outline/INIT-FX-030.md", "commit": v1, "status": "signed"}]}):
+            f.stale_signed("prd", self.meta, e)
+        self.assertEqual(e["state"], "stale", e)
+        self.assertIn("changed on the integration branch since", e["reason"])
+
+
+class Closure(unittest.TestCase):
+    """The closure gate is one per repo: the meta repo and every service repo close the item on their own branch."""
+
+    def test_closure_fans_out_over_every_repo(self):
+        with tempfile.TemporaryDirectory() as d:
+            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})
+            api = repo(Path(d), "tst-api", {})
+            web = repo(Path(d), "tst-web", {})
+            f = frontier.Frontier(meta, ID, "initiative")
+            self.assertEqual([r.name for r in f.repos_for("closure", {})], [meta.name, api.name, web.name])
+            self.assertEqual([r.name for r in f.repos_for("release", {})], [api.name])  # the integration branch's
 
 
 class LanePlan(unittest.TestCase):
@@ -223,14 +341,15 @@ class LanePlan(unittest.TestCase):
         _, plan = self.plan()
         self.assertEqual(plan["pm"], ["/write-outline", "/write-prd", "/run-readiness", "/write-prd-red",
                                       "/evaluate-prd", "/write-prd promote", "/resolve-decisions", "/write-prd fold",
-                                      "/open-pr", "/sign-gate prd"])
+                                      "/open-pr", "prd gate (intent-decider approves)"])
 
     def test_every_lane_gate_with_a_pull_request_opens_it_before_the_sign(self):
         f, plan = self.plan()
         for lane, gate in (("ux", "ux"), ("solution", "solution"), ("spec", "spec"), ("plan", "plan")):
             self.assertEqual(f.pr_node(gate), f"{gate}-pr-action")
-            self.assertEqual(plan[lane][-2:], ["/open-pr", f"/sign-gate {gate}"], plan[lane])
-        self.assertEqual(plan["ux"], ["/design-ux", "/review-ux", "/open-pr", "/sign-gate ux"])
+            self.assertEqual(plan[lane][-2:], ["/open-pr", f"{gate} gate ({frontier.pm.gate_decider(gate, 'initiative')} "
+                                                           "approves)"], plan[lane])
+        self.assertEqual(plan["ux"], ["/design-ux", "/review-ux", "/open-pr", "ux gate (design-decider approves)"])
         self.assertIsNone(f.pr_node("outline"))  # advisory, no pull request of its own
 
 

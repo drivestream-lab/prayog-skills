@@ -153,7 +153,7 @@ class YamlOnlyExtensionTest(unittest.TestCase):
         g = self.check("toy-gate")
         self.assertEqual((g["verdict"], g["kind"], g["validator"]), ("PASS", "gate", "gates.toy"), g["findings"])
         self.assertEqual(g["drop"], [f"docs/toy/{ID}/notes.md"])  # the record is signed, kept until spec
-        self.assertEqual(g["next"], [])  # a signed gate's check leaves signing (and what follows) to /sign-gate
+        self.assertEqual(g["next"], [])  # a signed gate's check leaves its approval (and what follows) to its pull request
         (self.repo / "docs" / "toy" / ID / "record.md").write_text(STAMP.format(status="draft"))
         g = self.check("toy-gate")
         self.assertEqual((g["verdict"], g["drop"]), ("FAIL", []))

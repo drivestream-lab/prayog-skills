@@ -48,7 +48,7 @@ def uncommitted(path: Path) -> bool:
 
 
 def tree_at(path: Path, ref: str):
-    """A read-only copy of `path`'s repo at `ref` (references: sign-gate § Drop, then sign), with
+    """A read-only copy of `path`'s repo at `ref` (prayog check --ref: a gate's facts before its drop), with
     its sibling repos linked beside it so `../{meta}/` still resolves. Returns
     (the same path inside the copy, the temporary root to remove)."""
     import shutil

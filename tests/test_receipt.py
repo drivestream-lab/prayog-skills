@@ -62,6 +62,31 @@ class ReceiptTest(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout)
         self.assertTrue(out.stdout.startswith("N/A"), out.stdout)
 
+    def test_an_open_pull_request_is_no_receipt(self) -> None:
+        out = self.run_receipt("spec", [merged(f"initiative/{ID}") | {"state": "OPEN", "mergedAt": None}])
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("REFUSE  missing-receipt", out.stdout)
+
+    def test_an_instance_matches_only_its_own_branch(self) -> None:
+        prs = [merged(f"initiative/{ID}-TSK-W1-02", 4)]
+        self.assertIsNone(receipt.merged_pr("task", ID, prs, {"task": "TSK-W1-01"}))
+        self.assertEqual(receipt.merged_pr("task", ID, prs, {"task": "TSK-W1-02"})["number"], 4)
+
+    def test_a_list_gh_cannot_read_is_unchecked_never_missing(self) -> None:
+        from unittest import mock
+        from prayog.facts import pr as pr_facts
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with mock.patch.object(receipt.forge, "unread", return_value=""), \
+                mock.patch.object(pr_facts, "merged", return_value=None), \
+                mock.patch.object(receipt.pm, "retry", side_effect=lambda f, ok: f()), \
+                contextlib.redirect_stdout(buf):
+            code = receipt.main(["receipt", "spec", ID, "--repo", str(self.repo)])
+        self.assertEqual(code, receipt.pm.UNCHECKED_EXIT, buf.getvalue())
+        self.assertIn("UNCHECKED  spec receipt", buf.getvalue())
+        self.assertNotIn("missing-receipt", buf.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

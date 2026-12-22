@@ -20,7 +20,8 @@ An optional gate the repo does not have (`optional_by`: the wave gate under wave
 receipt: it prints `N/A` with the setting and exits 0.
 
 Exit 0 when the receipt holds (or the gate is n/a), 1 otherwise, 2 on a usage error, 4 (UNCHECKED) when the
-session reads no forge and no --merged-json is given (docs/governor.md). Stdlib only.
+pull requests cannot be read — a session that reads no forge (docs/governor.md), gh failing — and no
+--merged-json is given. Stdlib only.
 """
 from __future__ import annotations
 
@@ -34,22 +35,26 @@ from prayog.facts import pr as pr_facts
 from prayog.facts import repo as git_repo
 
 
-def head_pattern(gate: str, iid: str) -> re.Pattern[str]:
-    """The head branch of the gate's pull request for the item: its route's branch kind with the item filled in."""
+def head_pattern(gate: str, iid: str, at: dict | None = None) -> re.Pattern[str]:
+    """The head branch of the gate's pull request for the item: its route's branch kind with the item filled in
+    (and the instance, `at`: a task, a wave, a contract)."""
     c = pm.contract()
     merge = c["gates"][gate].get("merge") or {}
     template = re.escape(str(c["branches"][merge["from"]]))
+    at = at or {}
     fills = {"kind": "(?:" + "|".join(re.escape(k) for k in c["kinds"]) + ")", "id": re.escape(iid),
-             "lane": re.escape(str(merge.get("lane") or "")), "contract": r"[^/]+", "task": r"[^/]+", "wave": r"\d+"}
+             "lane": re.escape(str(merge.get("lane") or "")),
+             **{k: re.escape(str(at[k])) if at.get(k) else rx
+                for k, rx in (("contract", r"[^/]+"), ("task", r"[^/]+"), ("wave", r"\d+"))}}
     for key, rx in fills.items():
         template = template.replace(re.escape("{" + key + "}"), rx)
     return re.compile(f"^{template}$")
 
 
-def merged_pr(gate: str, iid: str, merged: list[dict]) -> dict | None:
+def merged_pr(gate: str, iid: str, merged: list[dict], at: dict | None = None) -> dict | None:
     """The latest merged pull request of the gate for the item, or None."""
-    rx = head_pattern(gate, iid)
-    hits = [p for p in merged if rx.match(str(p.get("headRefName") or ""))]
+    rx = head_pattern(gate, iid, at)
+    hits = [p for p in merged if rx.match(str(p.get("headRefName") or "")) and p.get("state", "MERGED") == "MERGED"]
     return max(hits, key=lambda p: str(p.get("mergedAt") or ""), default=None)
 
 
@@ -79,10 +84,16 @@ def main(argv: list[str]) -> int:
         return pm.UNCHECKED_EXIT
     else:
         try:
-            merged = pm.retry(lambda: pr_facts.merged(repo, iid), ok=lambda m: merged_pr(gate, iid, m) is not None)
+            merged = pm.retry(lambda: pr_facts.merged(repo, iid),
+                              ok=lambda m: m is not None and merged_pr(gate, iid, m) is not None)
         except pr_facts.GraphQLError as e:
             print(f"REFUSE  graphql-error: GitHub refused the query ({e}) — check gh auth\nFAIL  {gate} receipt for {iid}")
             return 1
+        if merged is None:
+            print(pm.unchecked_line(f"the {gate} receipt for {iid}: gh could not list the pull requests (gh auth, "
+                                    f"the network, a repo with no GitHub remote)"))
+            print(f"UNCHECKED  {gate} receipt for {iid}")
+            return pm.UNCHECKED_EXIT
     pr = merged_pr(gate, iid, merged or [])
     refuse = [] if pr else [f"missing-receipt: no merged {gate} pull request for {iid} — merge it first (its head "
                             f"branch: {pm.contract()['branches'][pm.gates()[gate]['merge']['from']]})"]

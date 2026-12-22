@@ -340,6 +340,26 @@ def prove_thin_brief_discovery(text: str, errors: list[str]) -> None:
         fail("write-outline: a thin brief starts with a discovery round on C2, C4, C7 and C11", errors)
 
 
+OPEN_PR_NEEDLES = {
+    "prayog check <gate> {id}": "refuses unless the gate's check passes on the pre-drop commit",
+    "git fetch origin": "fetches before it reads the upstream receipt",
+    "prayog receipt <upstream> {id}": "refuses unless the upstream gate has merged (its receipt)",
+    "upstream:\n   owner/name#N@head": "writes the upstream line into the description",
+    "commit the deletion": "commits the drop",
+    "`summary`": "writes the decider summary from prayog check --json",
+    "--reviewer": "requests the decider team",
+}
+
+
+def prove_open_pr(text: str, errors: list[str]) -> None:
+    """/open-pr is where a gate's pull request is made ready for its decider: the facts before the drop, the
+    upstream merged, the drop committed, the decider summary written, the team requested."""
+    flat = " ".join(text.split())
+    for needle, why in OPEN_PR_NEEDLES.items():
+        if " ".join(needle.split()) not in flat:
+            fail(f"open-pr: {why} ({needle.split()[0]!r} …)", errors)
+
+
 def prove_start_cites_next_step(name: str, text: str, errors: list[str]) -> None:
     """Every skill on the workflow's side starts its run as next-step.md § Start defines, and never restates it."""
     flat = " ".join(text.split())
@@ -1064,6 +1084,7 @@ def main() -> int:
         fail("open-pr: must open a ready/reviewable PR", errors)
     if "draft: true" in open_pr:
         fail("open-pr: must not instruct draft: true", errors)
+    prove_open_pr(open_pr, errors)
 
     # a test module is named for what it tests, never for a release, ticket or walk that found something
     for f in sorted((ROOT / "tests").glob("*.py")):

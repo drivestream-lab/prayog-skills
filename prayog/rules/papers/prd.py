@@ -19,7 +19,7 @@ tokens and headings in the prose, and the contract (delivery-contract.lock.json)
 Whether the prose is true to the manifest is judged by /run-readiness (H1).
 
 --gate prd   also fail an assumption due by promote or the prd gate that is
-             still open (sign-gate runs this on the live PRD).
+             still open (the prd gate's check runs this on the live PRD).
 
 Findings:
   missing-section            a schema section heading is absent

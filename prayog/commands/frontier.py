@@ -4,15 +4,20 @@
 Usage: prayog frontier [ID] [--repo DIR] [--kind KIND] [--json] [--all] [--step SKILL]
 
 One calculation behind every next steps, the agents' JSON and the refusals: it walks
-the item's kind graph (prayog/graph.py) against the state in files — the item's
-artifacts and their validators, question logs, the integration and feature branch
-tips (a gate has passed when the artifacts it signs are on the branch it merges
-into), skip records and step claims. A step is done once a gate after it is done
-(so papers a gate dropped never make a correct walk look undone). The programme is
-the folder holding the repo: the meta repo and the service repos side by side, the
-layout the setup lays down. The forge is read once per gate, only to tell whether the
-gate's pull request is open (a repo with no remote has none); a receipt check stays
-prayog receipt's.
+the item's kind graph (prayog/graph.py) against the state in files and on the forge — the
+item's artifacts and their validators, question logs, the integration and feature
+branch tips, skip records and step claims, and the item's pull requests read through
+gh once per repo. A gate is done when its pull request has merged (a repo with no
+remote, or a session that reads no forge: when the artifacts it signs are on the
+branch it merges into); while its pull request is open, its next act is the decider
+team approving it, and a Request-changes review on the head is a round that sends the
+version back to its producer. A gate whose signed papers were made from an upstream
+that has changed on the integration branch since is stale (references/sources.md). A
+step is done once a gate after it is done (so papers a gate dropped never make a
+correct walk look undone). The item ticket's hold label pauses everything runnable.
+The programme is the folder holding the repo: the meta repo and the service repos side
+by side, the layout the setup lays down; a gate any repo may hold whose branch is the
+item's (closure) is one per repo.
 
 ID may be left out: it is inferred from the checked-out branch, else from the only
 item with artifacts in the repo; several → the choices are listed (exit 2).
@@ -146,6 +151,7 @@ class Frontier:
         self.iid = iid
         self.kind = kind or self._kind()
         self.entries: list[dict] = []
+        self._prs: dict[str, list[dict] | None] = {}
 
     # -------------------------------------------------------------- facts
     def _kind(self) -> str | None:
@@ -188,6 +194,58 @@ class Frontier:
             if not any(rx.fullmatch(p) or rx.match(p) for p in tree):
                 return False
         return True
+
+    def item_prs(self, repo: Path) -> list[dict] | None:
+        """The item's open and merged pull requests in the repo (prayog/facts/pr.py item_prs), read once; None when
+        the repo has no remote or the forge cannot be read here."""
+        key = str(repo)
+        if key not in self._prs:
+            from prayog.facts import pr as pr_facts
+            try:
+                self._prs[key] = pr_facts.item_prs(repo, self.iid) if _git(repo, "remote") else None
+            except pr_facts.GraphQLError:
+                self._prs[key] = None
+        return self._prs[key]
+
+    def gate_prs(self, gid: str, repo: Path, at: dict) -> tuple[dict | None, dict | None]:
+        """(the gate's latest merged pull request for the item, its open one), by the gate's head branch."""
+        from prayog.commands import receipt
+        if not isinstance((self.c["gates"].get(gid) or {}).get("merge"), dict):
+            return None, None
+        prs = self.item_prs(repo) or []
+        rx = receipt.head_pattern(gid, self.iid, at)
+        return (receipt.merged_pr(gid, self.iid, prs, at),
+                next((p for p in prs if p.get("state") == "OPEN" and rx.match(str(p.get("headRefName") or ""))), None))
+
+    def team(self, gid: str, repo: Path) -> str:
+        """Who approves the gate's pull request: the decider's team as the repo's policy binds it (policy.json
+        deciders, org/team), else the decider role; a gate no decider signs, a reviewer who is not an author."""
+        decider = pm.gate_decider(gid, self.kind) if gid in self.c["gates"] else ""
+        if decider in ("", "none"):
+            return "a reviewer who is not an author"
+        from prayog.rules.papers import task
+        pol = task.policy(repo)
+        team = (pol.get("deciders") or {}).get(decider)
+        return (f"{pol['org']}/{team}" if pol.get("org") else str(team)) if team else decider
+
+    def approval(self, pr: dict, team: str) -> str:
+        """The gate's act on its open pull request: the team approves its head, or, approved on the head, it merges."""
+        head = pr.get("headRefOid")
+        if any(r.get("state") == "APPROVED" and r.get("commit") == head for r in pr.get("reviews") or []):
+            return f"merge PR #{pr['number']} — approved by {team} on its head; it merges once the prayog check passes"
+        return f"{team} approves PR #{pr['number']}"
+
+    def stale_signed(self, gid: str, repo: Path, e: dict) -> None:
+        """A passed gate whose signed papers were made from an upstream that changed on the integration branch
+        since (a source recorded signed that git now shows stale): the papers are of an earlier revision."""
+        for art in (self.c["gates"].get(gid) or {}).get("signs") or []:
+            for rel in pm.artifact_files(art, self.iid, repo) if art in self.c["artifacts"] else []:
+                for s in pm.artifact_doc(repo / rel).get("sources") or []:
+                    if isinstance(s, dict) and s.get("status") == "signed" and pm.source_status(repo, s)[0] == "stale":
+                        e.update(state="stale", reason=f"{rel} was made from {s.get('path')} at "
+                                 f"{str(s.get('commit'))[:12]}, which has changed on the integration branch since — "
+                                 f"revise it and take it through the {gid} gate again")
+                        return
 
     def open_questions(self, node: str, repo: Path) -> list[dict]:
         out = []
@@ -359,8 +417,12 @@ class Frontier:
                 e.update(state="blocked", reason=problems[e["repo"]])
         self.commit_first()
         self.entries = [e for i, e in enumerate(self.entries) if not self.advisory_passed(i, e)]
+        held, _ = pm.item_hold(self.p.meta or self.p.repo, self.iid)
+        for e in self.entries if held else []:  # the ticket's hold label pauses the item: nothing runs
+            if e["state"] in ("runnable", "taken"):
+                e.update(state="blocked", reason=f"held — {held}; nothing runs until the label is removed")
         return {"schema_version": SCHEMA, "item": self.iid, "kind": self.kind, "done": state == "done",
-                "entries": self.entries, "loops": self.loops(), "pending": self.lane_plan()}
+                "held": held, "entries": self.entries, "loops": self.loops(), "pending": self.lane_plan()}
 
     STARTED = ("done", "uncommitted", "blocked", "elsewhere", "taken", "stale")
 
@@ -406,7 +468,7 @@ class Frontier:
                     continue
                 plan.setdefault(lane, [])
                 plan[lane] += [("step", "open-pr", None, "/open-pr")] if self.pr_node(b["id"]) else []
-                plan[lane].append(("gate", b["id"], None, f"/sign-gate {b['id']}"))
+                plan[lane].append(("gate", b["id"], None, self.gate_label(b["id"])))
             elif t in ("step", "review"):
                 name, stage = b.get("skill"), b.get("stage")
                 lane = (self.c["nodes"].get(name) or {}).get("lane")
@@ -431,6 +493,11 @@ class Frontier:
             first = next((i for i, x in enumerate(items) if not done(x)), len(items))
             out[lane] = list(dict.fromkeys(label(x) for x in items[first:]))
         return out
+
+    def gate_label(self, gid: str) -> str:
+        """A gate in the lane's plan: its decider approves its pull request."""
+        decider = pm.gate_decider(gid, self.kind) if gid in self.c["gates"] else ""
+        return f"{gid} gate ({decider if decider not in ('', 'none') else 'a reviewer'} approves)"
 
     def loops(self) -> list[dict]:
         """Each review loop this item is in (a node with a workflow loop whose paper exists), the step entry or the
@@ -475,6 +542,10 @@ class Frontier:
     def repos_for(self, node: str, ctx: dict) -> list[Path]:
         if ctx.get("repo"):
             return [ctx["repo"]]
+        g = self.c["gates"].get(node) or {}
+        m = g.get("merge") if isinstance(g.get("merge"), dict) else {}
+        if g.get("repo_role") == "any" and "{id}" in str(self.c["branches"].get(m.get("from"), "")):
+            return [r for r in [self.p.meta, *self.p.services] if r] or [self.p.repo]  # one per repo (closure)
         if self.node_repo_role(node) == "meta":
             return [self.p.meta] if self.p.meta else [self.p.repo]
         return [self.p.repo] if self.p.role(self.p.repo) == "service" else self.p.services[:1]
@@ -886,25 +957,34 @@ class Frontier:
                 self.entries.append({"state": "skipped", "type": "gate", "gate": gid, "repo": repo.name,
                                      "instance": self._inst({**ctx, "repo": repo}), "reason": why_off})
                 continue
-            done = self.signed_on(gid, repo, at) or self.after_done(gid, repo, at)
-            decider = pm.gate_decider(gid, self.kind) if gid in self.c["gates"] else ""
+            merged, open_ = self.gate_prs(gid, repo, at)
+            done = bool(merged) or self.signed_on(gid, repo, at) or self.after_done(gid, repo, at)
+            team = self.team(gid, repo)
             e = {"state": "done" if done else "runnable", "type": "gate", "gate": gid, "repo": repo.name,
-                 "instance": self._inst({**ctx, "repo": repo}), "command": f"/sign-gate {gid}",
-                 "who": decider or "per task gate level", "lane": self.gate_lane(gid)}
+                 "instance": self._inst({**ctx, "repo": repo}), "who": team, "lane": self.gate_lane(gid),
+                 **({"pr": merged["number"]} if merged else {})}
             advisory = (self.c["gates"].get(gid) or {}).get("blocking") is False
             signs = (self.c["gates"].get(gid) or {}).get("signs") or []
             if advisory and not done and signs and not any(pm.artifact_files(a, self.iid, repo) for a in signs
                                                            if a in self.c["artifacts"]):
                 continue  # its paper is gone (dropped further on): nothing is left to sign
-            if advisory and not done:  # the decider may sign; the walk never waits for it
+            if done:
+                self.stale_signed(gid, repo, e)
+            elif advisory:  # the decider may sign; the walk never waits for it
                 e.update(optional=True, reason="advisory: the walk goes on without it")
-            elif not done:
-                self.sent_back(gid, repo, at, e)
-                if e["state"] == "runnable":
+            else:
+                self.sent_back(gid, repo, at, e, open_)
+                if e["state"] == "runnable" and open_:  # its pull request judges the facts (the prayog check)
+                    if self.pr_node(gid):
+                        self.entries.append({"state": "done", "type": "step", "step": "open-pr", "repo": repo.name,
+                                             "lane": e.get("lane"), "instance": e.get("instance"),
+                                             "pr": open_["number"]})
+                    e.update(pr=open_["number"], act=self.approval(open_, team))
+                elif e["state"] == "runnable":
                     refusals = self.gate_refusals(gid, repo, at)
                     if refusals:  # say why it does not proceed; whoever runs the walk resolves it
                         e.update(state="blocked", reason=_why(refusals, f"prayog check {gid} {self.iid} prints them all"))
-                    else:  # the facts pass: the gate's pull request opens before anyone signs
+                    else:  # the facts pass: the gate's pull request opens before anyone approves it
                         self.open_pr_step(gid, repo, e, at)
             self.entries.append(e)
             if not done and not advisory:
@@ -935,22 +1015,19 @@ class Frontier:
         return name(m.get("from", "work")), name(m.get("into", "integration"))
 
     def open_pr_step(self, gid: str, repo: Path, e: dict, at: dict) -> None:
-        """A gate signs on its pull request: until one is open (a repo with no remote has none), opening it is
-        the lane's next step and the gate waits for it."""
-        node = self.pr_node(gid)
-        if not node:
-            return
-        number, unread = pm.open_pr(repo) if _git(repo, "remote") else (None, "")
-        base = {"lane": e.get("lane"), "repo": repo.name, "instance": e.get("instance"), "type": "step",
-                "step": "open-pr"}
-        if number:
-            self.entries.append({**base, "state": "done", "pr": number})
-            return
+        """No pull request of the gate is open (a repo with no remote has none): opening it is the lane's next step
+        and the gate waits for it; a gate no open_pr action leads to is approved on the pull request its team opens."""
         head, into = self.gate_branches(gid, repo, at)
-        self.entries.append({**base, "state": "runnable", "command": "/open-pr",
+        if not self.pr_node(gid):
+            e["act"] = f"{e['who']} approves the pull request from {head} into {into}"
+            return
+        unread = "" if self.item_prs(repo) is not None or not _git(repo, "remote") else \
+            f"whether a pull request from {head} is open: gh could not list the pull requests"
+        self.entries.append({"lane": e.get("lane"), "repo": repo.name, "instance": e.get("instance"), "type": "step",
+                             "step": "open-pr", "state": "runnable", "command": "/open-pr",
                              "note": f"a ready pull request from {head} into {into}, not a draft"
                                      + (f" ({pm.unchecked_line(unread)})" if unread else "")})
-        e.update(state="waiting", reason="after /open-pr — the gate is signed on its pull request")
+        e.update(state="waiting", reason="after /open-pr — the gate is approved on its pull request")
 
     def gate_lane(self, gid: str) -> str | None:
         """The lane whose papers the gate signs (contract gate_lanes), else the lane of the step before it."""
@@ -988,11 +1065,37 @@ class Frontier:
             return []
         return [r for r in out or [] if r]
 
-    def sent_back(self, gid: str, repo: Path, at: dict, e: dict) -> None:
-        """a hold at the pull request or a refusal at the gate sends the version back — the producer runs
-        again until its papers change, then the review, then the gate; at the cap the owner decides."""
+    def sent_back(self, gid: str, repo: Path, at: dict, e: dict, pr: dict | None = None) -> None:
+        """A hold at the pull request, or a Request-changes review on its head, sends the version back — the
+        producer runs again until its papers change (a push), then the review, then the gate; each Request-changes
+        review is a gate round, and at the cap (gate_rounds) the owner decides."""
         st = pm.send_back_state(self.kind, gid, self.iid, repo, at)
+        asked = [r for r in (pr or {}).get("reviews") or [] if r.get("state") == "CHANGES_REQUESTED"]
+        decisive = [r for r in (pr or {}).get("reviews") or [] if r.get("state") in ("APPROVED", "CHANGES_REQUESTED")]
+        rounds = len(asked) + (st["refusals"] if st else 0)
+        if decisive and decisive[-1]["state"] == "CHANGES_REQUESTED" and decisive[-1].get("commit") == pr.get("headRefOid"):
+            node, _ = pm.send_back_route(self.kind, gid, "gate")
+            if node:
+                why = (f"revise: changes requested on PR #{pr['number']} by {decisive[-1].get('author')} "
+                       f"(round {rounds})")
+                mine = next((x for x in reversed(self.entries) if x.get("step") == node and x.get("repo") == e["repo"]
+                             and x.get("instance") == e["instance"]), None)
+                if mine:
+                    mine.update(state="runnable", reason=why)
+                    mine.pop("by", None)
+                else:
+                    self.entries.append({"state": "runnable", "type": "step", "step": node, "repo": e["repo"],
+                                         "instance": e["instance"], "command": f"/{node}", "reason": why,
+                                         "lane": (self.c["nodes"].get(node) or {}).get("lane")})
+                e.update(state="waiting", reason=f"after /{node} (changes requested on PR #{pr['number']}, "
+                                                 f"round {rounds})")
+                return
         if not st:
+            cap = int(self.c["gate_rounds"])
+            if asked and rounds >= cap:
+                k = (self.c["gates"].get(gid) or {}).get("escalation")
+                e["reason"] = (f"last round: {rounds} Request-changes reviews (gate_rounds) — another is a {k} "
+                               f"question to its owner (references/escalation.md)")
             return
         last, where = st["last"], ("held at the pull request" if st["last"].get("at") == "pr" else "refused at the gate")
         if st["pending"]:
@@ -1015,9 +1118,9 @@ class Frontier:
             e.update(state="blocked", reason=f"stopped by its owner at the cap ({esc.get('question')})")
         elif esc.get("decision") == "accept":
             e["reason"] = f"the owner accepted at the cap ({esc.get('question')}): sign, the findings as callouts"
-        elif st["refusals"] >= st["cap"]:
+        elif rounds >= st["cap"]:
             k = (self.c["gates"].get(gid) or {}).get("escalation")
-            e["reason"] = (f"last round: {st['refusals']} refusals (gate_rounds) — another refusal is a {k} "
+            e["reason"] = (f"last round: {rounds} refusals (gate_rounds) — another refusal is a {k} "
                            f"question to its owner (prayog send-back prints how)")
 
 
@@ -1063,11 +1166,13 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
     entries = fr["entries"]
     if fr["done"]:
         return f"Next for {fr['item']} ({fr['kind']}): nothing — the item is complete."
+    held = [f"- Held: {fr['held']} — the item is paused; nothing runs until the label is removed."] \
+        if fr.get("held") else []
     acting = ("uncommitted", "runnable", "blocked", "taken", "stale", "elsewhere")
     lane = next((e.get("lane") for st in acting for e in entries
                  if e["state"] == st and e.get("lane") and not e.get("optional")), None)
     inlane = [e for e in entries if not lane or e.get("lane") in (lane, None)]
-    lines = [f"Next for {fr['item']} ({fr['kind']})" + (f" — {lane} lane:" if lane else ":")]
+    lines = [f"Next for {fr['item']} ({fr['kind']})" + (f" — {lane} lane:" if lane else ":")] + held
 
     def where(e: dict) -> str:
         inst = e.get("instance") or ""
@@ -1080,8 +1185,6 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
         cmd = e["command"]
         if fr["item"] in cmd:
             return cmd
-        if e.get("gate"):  # /sign-gate <gate> <id>
-            return f"{cmd} {fr['item']}"
         return f"{cmd.split()[0]} {fr['item']}" + "".join(f" {w}" for w in cmd.split()[1:])
 
     live = [lp for lp in fr.get("loops") or [] if lp.get("live", lp.get("outcome") != "pass")]
@@ -1102,7 +1205,12 @@ def render(fr: dict, full: bool = False, me: str | None = None) -> str:
     for e in [x for x in entries if x["state"] == "stale"]:
         lines.append(f"- Stale: {_name(e)}{where(e)} — {e.get('reason', '')}.")
     for e in [x for x in entries if x["state"] == "runnable" and not x.get("optional")]:
-        who = (f"signed by {e.get('who')}" if e.get("gate") else e["note"] if e.get("note")
+        if e.get("gate"):  # the engine says the act: the decider team approves the gate's pull request, or it merges
+            act = e.get("act") or f"{e.get('who')} approves the {e['gate']} gate's pull request"
+            lines.append(f"- {'Merge' if act.startswith('merge ') else 'Approval'}: {act.removeprefix('merge ')}"
+                         f"{where(e)}" + (f". Why: {e['reason']}" if e.get("reason") else "") + ".")
+            continue
+        who = (e["note"] if e.get("note")
                else "a new chat or a sub-agent given only the files" if e.get("judge")
                else "an agent may run it" if e.get("driver") == "agent"
                else f"{e['owner']}, in person — a human skill" if e.get("owner") else "")

@@ -41,11 +41,14 @@ JSON (schema_version 1):
   {schema_version, node, kind: step|gate, id, validator, verdict: PASS|FAIL|HELD|N/A|UNCHECKED,
    findings: [{code, message}], outcome, handoff: {path, artifact} | null,
    next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines],
+   summary (a gate): {signs: [paths], callouts: [lines], accepted_risks: [lines], open: [lines]} — what the
+   decider approves, as /open-pr writes it into the pull request's description; null on a step,
    frontier: the item's frontier (bin/prayog frontier) after a PASS, or null,
    unchecked: [what this session could not read], record: the walk record (--record on a gate) or null}
   On a PASS the text ends with the next steps from the frontier; a step's own
-  skill-to-skill Next line gives way to it; a gate's check states its facts and drops — signing is
-  /sign-gate's procedure (the --ref re-check at the drop's head prints where to sign).
+  skill-to-skill Next line gives way to it; a gate's check states its facts and drops — the gate is signed
+  by its decider team approving the pull request's head after the drop (the --ref re-check at the drop's
+  head names that head).
   warnings: a rule newer than the artifact's stamp (stamp.since) — not a finding
 
 When the item ticket carries the hold label (read through gh; contract
@@ -185,7 +188,8 @@ def check_step(node: str, iid: str, repo: Path, gate: str | None = None, at: dic
     c = pm.contract()
     n = c["nodes"][node]
     res = {"node": node, "kind": "step", "id": iid, "validator": n["validator"]}
-    empty = {"outcome": None, "handoff": None, "next": [], "drop": [], "accepted_risks": [], "forge_refs": None}
+    empty = {"outcome": None, "handoff": None, "next": [], "drop": [], "accepted_risks": [], "forge_refs": None,
+             "summary": None}
     if not pm.rule_exists(n["validator"]):
         return res | empty | {"verdict": "FAIL", "findings": [_finding(
             f"missing-validator: {node} names {n['validator']}, which is not in prayog-skills/prayog/rules/ — "
@@ -419,13 +423,30 @@ def check_gate(node: str, iid: str, repo: Path, kind: str | None, bad_kind: list
     return {"node": node, "kind": "gate", "id": iid, "validator": pm.gates()[node].get("script") or "",
             "verdict": "PASS" if ok else "FAIL", "findings": [_finding(e) for e in refuse],
             "outcome": "pass" if ok else None, "handoff": None,
-            # signing is /sign-gate's procedure (§ Drop, then sign); a plain check names it only where no one
-            # signs (its policy check merges) — the --ref re-check at the drop's head prints "sign on HEAD"
+            # the decider approves the head after the drop; a plain check names the next act only where no one
+            # signs (an approval merges it) — the --ref re-check at the drop's head names the head to approve
             "next": [_gate_next(node, n, nxt, iid, kind, repo)]
             if ok and pm.gate_decider(node, kind) in ("", "none") else [],
             "drop": drop if ok else [],  # nothing is dropped from a gate that fails
             "accepted_risks": risks,
+            "summary": None if bad_kind else gate_summary(node, iid, repo, at, risks),
             "record": walk_record(node, iid, kind, repo, steps, refuse) if record and not bad_kind else None}
+
+
+def gate_summary(gate: str, iid: str, repo: Path, at: dict | None, risks: list[str]) -> dict:
+    """What the decider approves at the gate: the papers it signs, their callouts (references/sources.md), the
+    risks accepted at an escalated loop, and the open items — questions in the item's question papers no one has
+    answered (a blocking one refuses the gate, so these are the ones the walk carries on)."""
+    c = pm.contract()
+    callouts, _ = pm.gate_source_risks(gate, iid, repo, at)
+    open_items = []
+    for art in sorted(a for a in c["artifacts"] if "question" in a and pm.item_scoped(a)):
+        for rel in pm.artifact_files(art, iid, repo):
+            for q in pm.question_blocks((repo / rel).read_text(encoding="utf-8")):
+                if pm.blank(q["fields"].get("answer")):
+                    open_items.append(f"{rel} {q['id']}: {q['fields'].get('question') or '(no question text)'}")
+    return {"signs": pm.signed_paths(gate, iid, repo), "callouts": callouts, "accepted_risks": risks,
+            "open": open_items}
 
 
 def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: Path,
@@ -498,6 +519,10 @@ def render_text(r: dict) -> str:
         out += ["", f"Next: prayog check {r['node']} {r['id']} --kind <kind>"]
     out += [f"drop: {d}" for d in r["drop"]]
     out += [f"ACCEPTED RISK  {a} — signing this gate accepts it" for a in r["accepted_risks"]]
+    s = r.get("summary") or {}
+    out += [f"SIGNS  {x}" for x in s.get("signs") or []]
+    out += [f"CALLOUT  {x}" for x in s.get("callouts") or []]
+    out += [f"OPEN  {x}" for x in s.get("open") or []]
     out += record_text(r.get("record"))
     if r["next"] or r["handoff"]:
         out.append("")
@@ -532,6 +557,8 @@ def check(node: str, iid: str, repo: Path, kind: str | None = None, at: dict | N
     r["findings"] = [f | {"message": _relative(f["message"], repo)} for f in r["findings"]]
     r["drop"] = [_relative(str(d), repo) for d in r["drop"]]
     r["accepted_risks"] = [_relative(x, repo) for x in r["accepted_risks"]]
+    if r.get("summary"):
+        r["summary"] = {k: [_relative(str(x), repo) for x in v] for k, v in r["summary"].items()}
     r["warnings"] = [_relative(w, repo) for w in pm.warnings()]
     return {"schema_version": SCHEMA_VERSION} | r
 

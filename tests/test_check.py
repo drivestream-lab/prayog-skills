@@ -28,7 +28,7 @@ CASES = [  # node, id, repo, verdict
 ]
 KEYS = {"schema_version", "node", "kind", "id", "validator", "verdict", "findings", "outcome", "handoff", "next", "frontier",
         "forge_refs", "unchecked", "record",
-        "drop", "accepted_risks", "warnings"}
+        "drop", "accepted_risks", "warnings", "summary"}
 
 
 def run(*args: str) -> subprocess.CompletedProcess:
