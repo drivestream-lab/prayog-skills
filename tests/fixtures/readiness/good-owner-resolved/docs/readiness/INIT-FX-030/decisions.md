@@ -25,6 +25,7 @@
 - answered-by: owner
 - round: 1
 - applies-to: 1
+- targets: R18
 - from: question-log Q1
 - provisional: B — 10 seconds then failure
 
@@ -50,5 +51,6 @@
 - answered-by: owner
 - round: 1
 - applies-to: 1, 2
+- targets: E1
 - from: question-log Q2
 - provisional: A — candidate 1, because the shared screen must stay clean

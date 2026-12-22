@@ -20,3 +20,4 @@
 - answer: B — 10 seconds then failure
 - round: 1
 - applies-to: 1, 2
+- targets: R18

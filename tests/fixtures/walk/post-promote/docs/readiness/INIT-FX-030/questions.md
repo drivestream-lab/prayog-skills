@@ -20,6 +20,7 @@
 - answer: B — 10 seconds then failure
 - round: 1
 - applies-to: 1
+- targets: R18
 
 ## Q2 — Which candidate do you promote · round 2, 1 of 1
 
@@ -42,3 +43,4 @@
 - answer: A — candidate 1, because the shared screen must stay clean
 - round: 2
 - applies-to: 1, 2
+- targets: E1

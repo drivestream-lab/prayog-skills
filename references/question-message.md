@@ -48,6 +48,7 @@ only decisions, and facts you cannot check from here, go to a person.
    blocks: true
    round: <r>
    applies-to: <candidate numbers, or 1>
+   targets: <the ids it clears (§ Targets)>
    answer: <the person's words, or the chosen option's full text>
    answered-by: owner
    -->
@@ -131,7 +132,7 @@ answer comes back and writes the log.
 
 **Recommendation:** {A|B|C}
 **Why:** {why this option and not the others — two sentences max}
-**Rests on:** {fact} [observed: {where}]; {fact} [assumed]
+**Rests on:** {fact} [observed: {where}]; {fact} [assumed: {register entry}]
 **Decision:** {kind} — {owner}'s
 
 Reply **A**, **B**, **C**, or your own words. I'll wait.
@@ -179,7 +180,7 @@ were false, would change which option you recommend — each with its status
 | Status | Means | Write |
 |---|---|---|
 | `observed` | Seen in a file this run read, or stated by its owner in an answer | `{fact} [observed: {the file, or the question that settled it}]` |
-| `assumed` | Believed, not seen; only the real world can test it | `{fact} [assumed]` |
+| `assumed` | Believed, not seen; only the real world can test it | `{fact} [assumed: ASM-nn]`, its register entry |
 | `none` | A checkable fact nobody has checked yet | `{fact} [none]` |
 
 Build the facts from **this** item's papers, never from the prompt. **A
@@ -188,9 +189,10 @@ the decision, ask the fact itself of whoever can check it (the code, a log, a
 dashboard) as an `assumption` question with confirmed and refuted first; the
 decision then rests on `[observed: Q<n>]`. Carrying a checkable fact to a later
 lane is only for a fact no decision of this lane rests on. When a fact
-is `assumed`, say so in **When:** before the person chooses, and
-carry it into the paper you write as an assumption or a parked item (each
-skill says where) — it never disappears with the answer. When the person
+is `assumed`, say so in **When:** before the person chooses: it is an entry of
+the lane paper's assumptions register (`references/assumptions.md`) before the
+question is asked, and the fact names it (`[assumed: ASM-nn]`,
+`unregistered-assumed`) — it never disappears with the answer. When the person
 corrects a fact a question rested on, record the correction as its own
 `assumption` question closed refuted (`checked-by:` the person and their
 source) before the next question, so the record shows what changed and why.
@@ -237,6 +239,19 @@ false):
 **Recommendation:** {letter} — {why: the worst case for the actor weighed
 against what checking first would delay}.
 
+## Targets
+
+Every question clears a named unknown. Its meta `targets:` names the ids it
+clears, comma separated: an assumption (`ASM-*`, an entry of a lane paper's
+register), an open question (`OPQ-*`), a decision (`PDC-*`, `SLD-*`, `SDC-*`), or
+a rubric row (`R8`, `D3`). Each is defined in the item's papers in this repo
+(`untargeted`, `bad-target`). A question asks only what it targets: an id named
+in its words but not in `targets:` is not asked, and an answer settles only
+its targets — mentioned is not settled. An assumption question that closes
+several assumptions targets each, and records each one's close (`item-closes`).
+A packet entry keeps its question's targets; a review entry is targeted by its
+`from`; an intake question (`triage`) makes the item and has none.
+
 ## Who answers
 
 The question's `kind` names its owner role (`decision_kinds`). An `ask: always`
@@ -257,6 +272,7 @@ answers a `blocks: true` question or an `ask: always` decision
 | `owner` | the kind's owner in person (a person of the owning team) |
 | `acting` | whoever is doing the step for the owner, a person or an agent — a routine question, or an owner's decision answered provisionally (the decision packet puts it to the owner) |
 | `policy` | an answer policy the owner recorded — routine, non-blocking questions only; never a `blocks: true` question or an `ask: always` owner decision (`unrecorded-policy`) |
+| `<role>` | the role a fact was asked of (`asked-to`), answering it: an `assumption` question closed `confirmed` or `refuted` with `checked-by:` — a fact, not a choice, so it never waits in the decision packet (`references/decision-packet.md`); any other answer by a role is refused (`role-answered-choice`) |
 
 **Who the reply comes from.** Record `owner` when the owner replied. A reply
 that says it answers for the owner — a line `Answered by: acting` (an agent
@@ -312,7 +328,8 @@ integrate gate refuse `open-escalation` until it is answered.
 | options | A/B/C, each with text, pros, cons |
 | recommendation | option id **and why** (not the letter alone) |
 | answer | the PM's words, or the chosen option's full text; empty until answered |
-| answered-by | `owner`, `acting` or `policy` (§ Who answers); `owner` for every escalation |
+| answered-by | `owner`, `acting`, `policy`, or the checking role for a fact (§ Who answers); `owner` for every escalation |
+| targets | the ids the question clears (§ Targets) |
 | blocks | `true` / `false`; a `blocked` question names its dependency here instead |
 | applies-to | the candidate `n` (or `n`s) the question is about, where the skill has candidates (readiness) |
 | kind | the decision kind the question settles (`decision_kinds`; one per question), named when it is asked — a kind the asker's lane may ask (`bad-kind`). Who may answer: see § Who answers |

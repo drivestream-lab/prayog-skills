@@ -20,6 +20,7 @@
 - answer: B — 10 s
 - round: 1
 - applies-to: 1
+- targets: R18
 
 ## Q2 — Which candidate do you promote · round 1, 1 of 1
 
@@ -41,3 +42,4 @@
 - answer: A — candidate 1, the shape readiness handed over
 - round: 1
 - applies-to: 1
+- targets: E1

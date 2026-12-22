@@ -61,6 +61,8 @@ Findings:
                         a candidate manifest item with no per-item check
   honesty-overruled     an item check says holds: false but H1 is not a critical FAIL
   thin-check            an item check or H1 quote without a defined prose id
+  (A question asks an id when its meta `targets:` names it; naming it anywhere else in the
+  question asks nothing: mentioned is not settled.)
   unasked-open-question a blocking open question the PM owns that no question in
                         questions.md asks (rows passed on its default instead)
   stranded-question     a blocking open question another role owns, required by the prd
@@ -70,6 +72,10 @@ Findings:
                         a candidate decision its owner must make (ask: always)
                         that the owner has not made and no pending_decisions
                         entry puts to the owner
+  bad-consistency-round the manifest's `consistency` mark differs from the facts: true exactly when every
+                        failing row of the latest candidate is failed by a lint-fixable consistency
+                        finding (CONSISTENCY) and lint finds nothing else; such a round, and every
+                        history round marked `consistency: true`, is not spent against the loop's cap
   lost-history / unescalated-exhaustion / second-extension / uncovered-risk
                         the round ledger is incomplete, or the loop reached its cap
                         (workflow loop.max-rounds) without the PM's escalation, was
@@ -147,6 +153,9 @@ LINT_ROW = {                                     # prd_lint finding → the row 
     "answer-unfolded": "V5", "carried-words-changed": "R8", "in-scope-only": "R18",
     "undecided-scope": "R18", "bad-pending": "V5",
 }
+# what the PRD lint catches that is consistency, not an unknown: the manifest vs its prose (a summary vs its table),
+# an id cited that does not exist, carried words that drifted — a round failing only these is not spent
+CONSISTENCY = ("manifest-drift", "dangling-id", "unqualified-external-id", "carried-words-changed")
 NOT_A_ROUND_QUESTION = ("promote",)  # /evaluate-prd's; and every escalation kind: the way out, not the work
 READ_SCOPE = ["brief", "brief:*", "docs/outline/{own}.md", "docs/prd/{own}/*.md", "docs/prd/*.md", "docs/prd/*/*.md",
               "docs/readiness/{own}/*", ".prayog/service-catalog*.yaml",
@@ -173,8 +182,16 @@ def judged(h: dict) -> int:
 
 
 def rounds_on(hist: list[dict], n: int) -> int:
-    """This round's number on candidate n: rounds count per candidate (steps.run-readiness.loop)."""
-    return 1 + sum(1 for h in hist if judged(h) == n)
+    """This round's number on candidate n against the cap: rounds count per candidate (steps.run-readiness.loop),
+    and a round the ledger marks `consistency: true` (only lint-fixable consistency failed) is not spent."""
+    return 1 + sum(1 for h in hist if judged(h) == n and h.get("consistency") is not True)
+
+
+def consistency_only(failed: list[str], findings: list[str]) -> bool:
+    """Only lint-fixable consistency failed: every failing row is one a CONSISTENCY finding fails, and every lint
+    finding is one of them (references/checks.md rule 11)."""
+    codes = {f.split(":", 1)[0] for f in findings}
+    return bool(failed) and codes <= set(CONSISTENCY) and set(failed) <= {LINT_ROW[c] for c in codes}
 
 
 def stage_round(m: dict) -> int:
@@ -276,6 +293,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         errs += [f"question-log: {e}" for e in questions_lint.lint(qpath)]
     qblocks = pm.question_blocks(qtext)
     qids = {q["id"] for q in qblocks}
+    asked_ids = pm.targeted(qblocks)               # what the rounds asked: the ids their questions target
     blocking_open = [q["id"] for q in qblocks
                      if q["fields"].get("blocks", "").lower() == "true" and not q["fields"].get("answer")]
     pending = {(x.get("n"), x.get("decision")): x.get("q")
@@ -292,6 +310,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     unasked_kill: list[tuple] = []                  # (candidate, ASM id) a kill assumption still open, never asked
     unasked_asm: dict = {}                          # ASM id -> candidate: any open assumption never asked
     failing: dict[int, list[str]] = {}               # material / critical FAIL rows per candidate
+    failed_any: dict[int, list[str]] = {}            # every FAIL row per candidate, and its lint findings
+    linted: dict[int, list[str]] = {}
     for c in cands:
         n = c.get("n") if isinstance(c, dict) else None
         if not isinstance(n, int):
@@ -312,6 +332,8 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             if pm.blank(row.get("quote")):
                 errs.append(f"unquoted-verdict: candidate {n} {rid} has no quote")
             v = row["verdict"]
+            if v == "FAIL":
+                failed_any.setdefault(n, []).append(rid)
             if rid in V_ROWS + H_ROWS:
                 sev = row.get("severity")
                 if sev not in pm.vocab("severity") or (v == "FAIL") == (sev == "none"):
@@ -367,7 +389,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             if not (isinstance(o, dict) and o.get("blocking") is True):
                 continue
             owner = (pm.decision_kind(str(o.get("kind") or "")) or {}).get("owner") or o.get("owner")
-            asked = re.search(rf"\b{re.escape(str(o.get('id')))}\b", qtext)
+            asked = o.get("id") in asked_ids
             if owner in ("product-manager", "PM") and not asked:
                 unasked_opq.append((n, o.get("id"), o.get("kind")))
             elif owner not in ("product-manager", "PM") and not asked \
@@ -383,12 +405,12 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             if isinstance(a, dict) and a.get("status") == "open" \
                     and not handed_on(a) \
                     and str(a.get("raised_by") or "") not in raised \
-                    and not re.search(rf"\b{re.escape(str(a.get('id')))}\b", qtext):
+                    and a.get("id") not in asked_ids:
                 unasked_asm.setdefault(a.get("id"), n)
         for a in cm.get("assumptions") or []:     # a bet the shape rests on is settled first, never at promote
             if isinstance(a, dict) and a.get("kills_shape") is True and a.get("status") == "open" \
                     and not handed_on(a) \
-                    and not re.search(rf"\b{re.escape(str(a.get('id')))}\b", qtext):
+                    and a.get("id") not in asked_ids:
                 unasked_kill.append((n, a.get("id")))
 
         reopened = {r.get("ref") for r in cm.get("reopens") or [] if isinstance(r, dict)}
@@ -396,15 +418,13 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             f = q["fields"]
             if f.get("kind") != "assumption" or n not in pm.applies_to(q, n) or len(pm.applies_to(q, n)) > 1:
                 continue
-            body = " ".join(str(v) for v in f.values())
             settled = {}                          # ASM id -> the earlier question that settled it
             for e in qblocks[:qblocks.index(q)]:  # answered before it was asked
                 ef = e["fields"]
                 if ef.get("kind") != "assumption" or not ef.get("answer") or n in pm.applies_to(e, 1):
                     continue
-                ebody = " ".join(str(v) for v in ef.values())
-                for aid in re.findall(r"\b" + pm.id_fragment("ASM") + r"\b", body):
-                    if aid not in reopened and re.search(rf"\b{aid}\b", ebody):
+                for aid in pm.targeted([q], "ASM"):
+                    if aid not in reopened and aid in pm.targets(ef):
                         settled.setdefault(aid, e["id"])
             if settled:
                 errs.append(f"re-asked: {q['id']} asks " + ", ".join(f"{a} (settled by {w})" for a, w in
@@ -424,6 +444,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                             f"{kind['owner']} and no pending_decisions entry names its question")
 
         findings = prd_lint.lint(cfile) + prd_lint.cross_prd(cfile)[0]
+        linted[n] = findings
         for f in findings:
             rid = LINT_ROW.get(f.split(":", 1)[0])
             if rid and isinstance(rows.get(rid), dict) and rows[rid].get("verdict") == "PASS":
@@ -509,21 +530,20 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     for q in qblocks:                       # an answer that refutes a kill assumption reshapes now
         f = q["fields"]
         if f.get("kind") == "assumption" and f.get("answer"):
-            body = " ".join(str(v) for v in f.values())
             ic = pm.item_closes(q)
             if ic:  # a grouped question: each assumption's own close
                 refuted |= {k for k in kills if ic.get(k) == "refuted"}
                 any_refuted |= {k for k, v in ic.items() if v == "refuted"}
             elif pm.chosen_close(q) == "refuted":
-                refuted |= {k for k in kills if re.search(rf"\b{re.escape(str(k))}\b", body)}
-                any_refuted |= set(re.findall(r"\b" + pm.id_fragment("ASM") + r"\b", body))
+                refuted |= kills & pm.targeted([q], "ASM")
+                any_refuted |= pm.targeted([q], "ASM")
     # who checks a fact is the assumption's confirm_by.who; the question's asked-to is the log's copy, never another
     asm_who = {a.get("id"): str((a.get("confirm_by") or {}).get("who") or "")
                for a in (lm or {}).get("assumptions") or [] if isinstance(a, dict)}
     norm = lambda w: re.sub(r"[\s_-]+", " ", w.strip().lower())   # noqa: E731
     for q in qblocks:
         f = q["fields"]
-        cited = sorted(set(re.findall(r"\b" + pm.id_fragment("ASM") + r"\b", f.get("question") or "")), key=pm.id_key)
+        cited = sorted(pm.targeted([q], "ASM"), key=pm.id_key)
         if f.get("kind") == "assumption" and not pm.blank(f.get("asked-to")) and len(cited) == 1 \
                 and asm_who.get(cited[0]) and norm(f["asked-to"]) != norm(asm_who[cited[0]]):
             errs.append(f"asked-to-mismatch: {q['id']} is asked to {f['asked-to']!r} but {cited[0]}'s confirm_by.who "
@@ -582,6 +602,13 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     errs += lerrs
     # rounds count per candidate: each stage's loop has its own cap (steps.run-readiness.loop)
     on_latest = rounds_on(hist, latest)
+    tidy = not post_promote and consistency_only(failed_any.get(latest, []), linted.get(latest, []))
+    if bool(m.get("consistency")) != tidy:
+        errs.append(f"bad-consistency-round: the manifest says consistency {bool(m.get('consistency'))}, but candidate "
+                    f"{latest}'s failing rows {failed_any.get(latest, []) or 'none'} "
+                    f"{'are' if tidy else 'are not'} only lint-fixable consistency ({', '.join(CONSISTENCY)}) — "
+                    f"mark the round `consistency: true` exactly when they are (the round ledger keeps the mark)")
+    on_latest -= tidy                               # a consistency round is not spent against the cap
     cap = pm.loop_cap(SKILL)
     eerrs, choice = pm.check_escalation(m, rnd=on_latest, hist=hist, cap=cap,
                                         looping=need[0] == "revise", answered=answered,   # a rival starts its own count

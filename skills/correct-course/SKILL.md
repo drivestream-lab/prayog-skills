@@ -38,7 +38,7 @@ you are). No claim: this skill opens a question, it does not do a step.
 ## Sequence
 
 Every question this skill puts to the person is asked as
-`prayog-skills/references/question-message.md` § Asking defines.
+`prayog-skills/references/question-message.md` § Asking and § Targets define.
 
 1. Ask the person (or read from the finding) what changed, in one sentence.
 2. Pick the row above. If two fit, ask which.

@@ -72,7 +72,7 @@ An accepted row does not count as failing.
 The loop is `prayog-skills/references/escalation.md` (contract
 `steps.review-plan.loop`: its round cap, its escalation kind). Its questions
 (an accepted row, the escalation) are asked as
-`prayog-skills/references/question-message.md` § Asking defines and recorded
+`prayog-skills/references/question-message.md` § Asking and § Targets define and recorded
 with `python3 prayog-skills/bin/prayog ask record docs/plan/{id}-questions.md`.
 
 Write `docs/plan/{id}-review.md` to `references/plan-review-schema.md`, run

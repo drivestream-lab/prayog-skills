@@ -94,7 +94,7 @@ its stop, what is never evidence, and the `code_access` record.
    `prd`, naming the appetite) so the solution gate's decider sees it. Cut
    or later changes the signed PRD's scope: stop with "PRD rejected:
    re-triage" (`prayog-skills/references/stop.md`) (`over-appetite`).
-8. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+8. **Ask** (`prayog-skills/references/question-message.md` § Asking, § Targets): one question per turn, Q1 first.
 9. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
    `python3 prayog-skills/bin/prayog ask record docs/impact/{id}-questions.md` — it checks the body and runs

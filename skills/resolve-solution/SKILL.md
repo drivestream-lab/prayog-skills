@@ -65,7 +65,7 @@ after the gate find nothing the owner could have closed now.
 2. **Each entry is a full question** (`prayog-skills/references/question-message.md` § Body): the question,
    the recommendation first **and why**, and the options with pros, cons and an **edit** column — exactly
    what the option changes in the promoted solution.
-3. **Ask one entry per turn** (`prayog-skills/references/question-message.md` § Asking). The owner accepts
+3. **Ask one entry per turn** (`prayog-skills/references/question-message.md` § Asking, § Targets). The owner accepts
    the recommendation, picks another option, modifies it (show the changed edit and confirm it before you
    record), or answers on a role's behalf (`declared-by: <role>`). **This is where the owner brings an outside
    party's answer**: ask for the answer, never offer "check it later" as an option; an owner without it

@@ -11,7 +11,7 @@ __all__ = [
     'packet_cycle', 'packet_current', 'packet_status', 'chosen_option', 'packet_changed', 'lane_answers',
     'owner_answers_owed', 'lane_packet', 'packet_resolver', 'owner_unresolved', 'review_unresolved', 'unresolved_before_judged', 'packet_owed', 'packet_unfolded', 'packet_problems', 'acceptance_problems', 'judge_rows', 'reason_problems',
     'judge_close', 'chosen_close', 'source_files', 'JUDGE_BRIEF', 'brief_ok',
-    'judge_context', 'item_closes', 'per_item',
+    'judge_context', 'item_closes', 'per_item', 'answered_by_problems', 'checker_answered',
 ]
 
 
@@ -117,6 +117,31 @@ def lane_answers(repo: Path, iid: str, lane: str, contract: str = "") -> list[di
     return [a for a in out if not (a["ref"] in seen or seen.add(a["ref"]))]
 
 
+def same_role(a: str, b: str) -> bool:
+    norm = lambda w: re.sub(r"[\s_-]+", " ", str(w or "").strip().lower())   # noqa: E731
+    return bool(norm(a)) and norm(a) == norm(b)
+
+
+def checker_answered(block: dict) -> bool:
+    """A fact answered by the role that checks it: an assumption question closed confirmed or refuted, with who
+    checked it and the source (`checked-by`), recorded as that role's answer (`answered-by: <asked-to>`) — a fact,
+    never an owner decision: it never waits in the packet (references/decision-packet.md)."""
+    f = block["fields"]
+    return f.get("kind") == "assumption" and same_role(f.get("answered-by"), f.get("asked-to")) \
+        and chosen_close(block) in ("confirmed", "refuted") and not pm.blank(f.get("checked-by"))
+
+
+def answered_by_problems(block: dict) -> list[str]:
+    """`answered-by` is owner, acting or policy (references/question-message.md § Who answers), or — for a fact
+    its checker closed — the checking role (`role-answered-choice` otherwise)."""
+    by = str(block["fields"].get("answered-by") or "").strip()
+    if not by or by in pm.answered_by() or checker_answered(block):
+        return []
+    return [f"role-answered-choice: {block['id']} is answered by {by!r} — a role answers only the fact it checks "
+            f"(an assumption question asked to it, closed confirmed or refuted with `checked-by:`); every other "
+            f"answer is the owner's, acting or by policy ({', '.join(pm.answered_by())})"]
+
+
 def owner_answers_owed(repo: Path, iid: str, lane: str, contract: str = "") -> list[dict]:
     """The lane's owner decisions someone other than the owner answered (acting, policy), and the answers the owner
     brings later from an outside party (an assumption closed `open`, or any question with `brought-by`): each waits
@@ -124,7 +149,8 @@ def owner_answers_owed(repo: Path, iid: str, lane: str, contract: str = "") -> l
     out = []
     for a in lane_answers(repo, iid, lane, contract):
         dk = pm.decision_kind(a["kind"]) or {}
-        if (a["answered_by"] == "owner" and not a.get("waits")) or dk.get("escalation"):
+        if (a["answered_by"] == "owner" and not a.get("waits")) or dk.get("escalation") \
+                or a["answered_by"] not in pm.answered_by():   # a fact its checker answered: never owed
             continue
         if not a["kind"] or dk.get("ask") in ("always", "on-fail"):
             out.append(a)
@@ -149,6 +175,10 @@ def packet_problems(path: Path, text: str, blocks: list[dict]) -> list[str]:
     if not cur:
         errs.append(f"bad-packet-header: cycle {cycle} has no entries (each cycle is one round of the packet)")
     roots, seen_other = set(dp["roots"]), None
+    slots = pm.path_slots(path)
+    facts = {a["ref"] for a in lane_answers(pm.docs_root(path), str(slots.get("id") or ""),
+                                            str(pm.producer_lane(path) or ""), slots.get("contract") or "")
+             if a["answered_by"] not in pm.answered_by()} if slots.get("id") else set()
     for b in blocks:
         f, qid = b["fields"], b["id"]
         review = REVIEW_FROM.match(str(f.get("from", "")))   # the owner's review: asked, never answered for them
@@ -158,6 +188,9 @@ def packet_problems(path: Path, text: str, blocks: list[dict]) -> list[str]:
         if (not pm.blank(f.get("answer")) or not pm.blank(f.get("send-back"))) and f.get("answered-by") != "owner":
             errs.append(f"not-owner-answer: {qid} is answered by {f.get('answered-by') or 'nobody named'}; only "
                         f"its owner answers the packet (answered-by: owner)")
+        if str(f.get("from", "")) in facts:
+            errs.append(f"fact-in-packet: {qid} is {f['from']}, a fact its checker answered (answered-by the role "
+                        f"asked, closed with checked-by) — the packet holds the owner's choices, never a checked fact")
         dk = pm.decision_kind(str(f.get("kind", ""))) or {}
         if dk.get("ask") == "always" and str(f.get("blocks", "")).lower() != "true":
             errs.append(f"batched-owner-decision: {qid} is an owner decision ({f.get('kind')}); it holds the "
@@ -169,7 +202,8 @@ def packet_problems(path: Path, text: str, blocks: list[dict]) -> list[str]:
                             f"the roots ({', '.join(dp['roots'])}) are decided first")
         elif seen_other is None:
             seen_other = b["id"]
-    owner_now = [b for b in cur if str(b["fields"].get("blocks", "")).lower() == "true"]
+    owner_now = [b for b in cur if str(b["fields"].get("blocks", "")).lower() == "true"   # choices: a brought
+                 and pm.blank(b["fields"].get("brought-by"))]                              # fact is not one
     if len(owner_now) > dp["cap"] and (not cur or cur[0]["fields"].get("kind") != "scope-change"):
         errs.append(f"packet-over-cap: {len(owner_now)} owner decisions in one packet (cap {dp['cap']}); the "
                     f"packet opens with a scope-change question recommending a smaller phase")

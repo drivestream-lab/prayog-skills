@@ -72,14 +72,14 @@ def sweep(sol: Path) -> dict:
                 for e in pm.open_at_gate("solution", papers)]
     entries += [{"check": "open-spike", "ref": e.split()[1], "kind": "solution-design", "what": e}
                 for e in pm.open_spikes("solution", m, papers)]
-    held = {str(a.get("assumption") or "").strip().lower() for a in m.get("assumptions") or [] if isinstance(a, dict)}
+    held = {str(a.get("id")) for a in m.get("assumptions") or [] if isinstance(a, dict)}
     for log in (design / "docs" / "impact" / f"{iid}-questions.md", design / "docs" / "solution" / f"{iid}-questions.md"):
         for b in pm.question_blocks(log.read_text(encoding="utf-8")) if log.is_file() else []:
             for r in pm.rests_on(b["fields"].get("rests-on", ""))[0] if b["fields"].get("rests-on") else []:
-                if r["status"] == "assumed" and r["fact"].strip().lower() not in held:
+                if r["status"] == "assumed" and r["source"] not in held:
                     entries.append({"check": "assumed-rests-on", "ref": f"{log.stem}-{b['id']}",
                                     "kind": "solution-design",
-                                    "what": f"{log.name} {b['id']} rests on {r['fact']!r} [assumed], which the "
+                                    "what": f"{log.name} {b['id']} rests on {r['fact']!r} [assumed: {r['source']}], which the "
                                             f"solution's register does not hold — register it, or check it now"})
     return {"entries": entries, "comments": []}
 

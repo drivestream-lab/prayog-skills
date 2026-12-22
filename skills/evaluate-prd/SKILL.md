@@ -70,7 +70,7 @@ With one candidate (a no-rival candidate 2) there are no rows (`missing-row`).
 2. **Score every E row** (§ Rows), blind (§ Blind).
 3. **Recommend** one candidate, with why (`recommend {n, why}`).
 4. **Ask the PM the promote question** (decision kind `promote`) — which candidate to promote, your
-   recommendation first and why — as `prayog-skills/references/question-message.md` § Asking defines,
+   recommendation first and why — as `prayog-skills/references/question-message.md` § Asking and § Targets define,
    and record it with `python3 prayog-skills/bin/prayog ask record docs/readiness/{id}/questions.md`.
 5. **Write `docs/readiness/{id}/evaluation.md`**: a `## comparison` and a `## recommendation` section and
    the manifest (`prayog lint evaluate`'s docstring). With the PM's answer, `promote_decision` is

@@ -178,6 +178,31 @@ class PlantedTest(unittest.TestCase):
                                              "- from: question-log Q1\n- answer: \n", encoding="utf-8")
             self.assertTrue(planted.detected(spec, report)["detected"])
 
+    def test_mentioned_is_not_asked_and_a_checked_fact_is_not_packed(self) -> None:
+        """A4: the judge scores only by targets (an id in an earlier question's words is unasked), and a fact its
+        checker answered stays out of the packet."""
+        for name, wrong, right in (
+                ("mentioned-not-settled", "- targets: R18\n", "- targets: ASM-01\n"),
+                ("checker-fact", None, None)):
+            spec = json.loads((ROOT / "evals" / "planted" / f"{name}.json").read_text(encoding="utf-8"))
+            with self.subTest(spec=name), tempfile.TemporaryDirectory() as d:
+                planted.build(spec, ROOT, Path(d))
+                rd = Path(d) / "docs" / "readiness" / "INIT-EVAL-301"
+                report = rd / "report.md"
+                report.write_text("## manifest\n```json\n" + json.dumps({"recommend": {"action": "handover"}})
+                                  + "\n```\n", encoding="utf-8")
+                log = rd / "questions.md"
+                if wrong:
+                    self.assertFalse(planted.detected(spec, report)["detected"])   # only mentioned
+                    q2 = log.read_text(encoding="utf-8").split("## Q1", 1)[1].replace(wrong, right)
+                    log.write_text(log.read_text(encoding="utf-8") + "\n## Q2" + q2, encoding="utf-8")
+                    self.assertTrue(planted.detected(spec, report)["detected"])
+                else:
+                    self.assertTrue(planted.detected(spec, report)["detected"])    # no packet: kept out
+                    (rd / "decisions.md").write_text("# Decisions\n\n## Q1 — Calendar · round 1, 1 of 1\n\n"
+                                                     "- from: question-log Q1\n- answer: \n", encoding="utf-8")
+                    self.assertFalse(planted.detected(spec, report)["detected"])
+
     def test_a_design_judge_is_scored_on_its_rows_its_outs_and_the_control(self) -> None:
         """#220: the design judges' rows are a list; a missed out counts when disagreed; a control passes."""
         spec = json.loads((ROOT / "evals" / "planted" / "solution" / "missed-wildcard.json").read_text(encoding="utf-8"))

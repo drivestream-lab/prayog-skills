@@ -1156,6 +1156,7 @@
   "question_meta": [
     "model",
     "lane",
+    "targets",
     "closes",
     "item-closes",
     "asked-to",

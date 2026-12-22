@@ -33,6 +33,7 @@ ENTRY = """## Q1 — Which store · round 1, 1 of 1
 - raiser: tech-lead
 - blocks: false
 - kind: solution-design
+- targets: D2
 - answer: {answer}
 - answered-by: {by}
 - round: 1
@@ -44,6 +45,7 @@ ROLLOUT = """## Q9 — How does CTR-01 reach its consumers · round 1, 1 of 1
 - raiser: tech-lead
 - blocks: true
 - kind: rollout
+- targets: D4
 - answer: A — on the published stub
 - answered-by: owner
 - round: 1
@@ -56,6 +58,7 @@ CHOICE = """
 - raiser: tech-lead
 - blocks: true
 - kind: solution-choice
+- targets: X1
 - answer: A — candidate 1
 - answered-by: owner
 - round: 1

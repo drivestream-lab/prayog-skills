@@ -132,6 +132,40 @@ class Folds(unittest.TestCase):
         put(report, m)
         self.assertEqual(exhausted(), [])                          # candidate 1 has had 3 rounds, not 5
 
+    def test_a_consistency_round_is_not_spent(self) -> None:
+        """#6: a round in which only lint-fixable consistency failed (a dangling id) is marked in the ledger and
+        does not count against the cap; the mark is checked against the facts."""
+        shutil.copytree(LATE, self.tmp / "l")
+        report = self.tmp / "l" / "docs" / "readiness" / "INIT-FX-030" / "report.md"
+        cand = self.tmp / "l" / "docs" / "prd" / "INIT-FX-030" / "1.md"
+        codes = lambda *c: [e for e in readiness_lint.lint(report) if e.split(":", 1)[0] in c]   # noqa: E731
+        m = manifest(report)
+        m["candidates"][0]["handover"] = "no"
+        m["recommend"] = {"action": "revise", "n": 1,
+                          "reasons": [{"id": "1", "text": "candidate 1: R1 fails", "candidate": 1, "rows": ["R1"]}]}
+        m["handoff"]["outcome"] = "findings"
+        m["candidates"][0]["rows"]["R1"] = {"verdict": "FAIL", "quote": "R1: quoted evidence", "severity": "critical"}
+        put(report, m)
+        self.assertTrue(codes("unescalated-exhaustion"))           # round 5 of 5, an unknown still failing
+        m["history"][1]["consistency"] = True                      # round 2 only fixed a dangling id
+        put(report, m)
+        self.assertEqual(codes("unescalated-exhaustion"), [])      # 4 rounds spent, not 5
+        m["consistency"] = True                                    # but this round fails R1: not consistency
+        put(report, m)
+        self.assertTrue(codes("bad-consistency-round"))
+        del m["history"][1]["consistency"]
+        m["candidates"][0]["rows"]["R1"] = {"verdict": "PASS", "quote": "R1: quoted evidence"}
+        m["candidates"][0]["rows"]["V5"] = {"verdict": "FAIL", "quote": "V5: REQ-99 cited", "severity": "should-fix"}
+        m["recommend"]["reasons"][0].update(text="candidate 1: V5 cites REQ-99", rows=["V5"])
+        put(report, m)
+        cand.write_text(cand.read_text(encoding="utf-8").replace("## ", "See REQ-99.\n\n## ", 1), encoding="utf-8")
+        self.assertTrue(any("dangling-id" in e for e in prd_lint.lint(cand)), prd_lint.lint(cand))
+        self.assertEqual(codes("unescalated-exhaustion", "bad-consistency-round"), [])   # only a dangling id fails
+        m["consistency"] = False
+        put(report, m)
+        self.assertTrue(codes("bad-consistency-round"))            # the mark is what the facts say
+        self.assertEqual(codes("unescalated-exhaustion"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

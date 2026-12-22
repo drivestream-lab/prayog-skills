@@ -25,7 +25,7 @@ How should the service accept a save with no account?
 
 **Recommendation:** A
 **Why:** one app keeps a single deploy and the rest stays signed
-**Rests on:** the middleware signs every path [observed: contract CTR-01]; one deploy is cheaper to run [assumed]
+**Rests on:** the middleware signs every path [observed: contract CTR-01]; one deploy is cheaper to run [assumed: ASM-01]
 **Decision:** scope — the product manager's
 
 Reply **A**, **B**, or your own words. I'll wait.
@@ -36,6 +36,7 @@ raiser: tech-lead
 blocks: true
 round: 1
 applies-to: 1
+targets: R18
 answer: {answer}
 -->
 """
@@ -68,15 +69,15 @@ class AskTest(unittest.TestCase):
 
     def test_a_recommendation_names_what_it_rests_on(self) -> None:
         line = ("**Rests on:** the middleware signs every path [observed: contract CTR-01]; "
-                "one deploy is cheaper to run [assumed]")
+                "one deploy is cheaper to run [assumed: ASM-01]")
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "q" / "questions.md"
             log.parent.mkdir()
             gone = run("record", str(log), text=BODY.replace(line + "\n", "") + META.format(answer="A"))
             self.assertEqual(gone.returncode, 1)
             self.assertIn("missing: rests-on", gone.stdout)
-            for bad, code in ((line.replace(" [assumed]", ""), "bad-rests-on"),
-                              (line.replace("[assumed]", "[guessed]"), "bad-rests-on"),
+            for bad, code in ((line.replace(" [assumed: ASM-01]", ""), "bad-rests-on"),
+                              (line.replace("[assumed: ASM-01]", "[guessed]"), "bad-rests-on"),
                               (line.replace("[observed: contract CTR-01]", "[observed]"), "say where")):
                 r = run("record", str(log), text=BODY.replace(line, bad) + META.format(answer="A"))
                 self.assertEqual(r.returncode, 1, bad)
@@ -85,7 +86,7 @@ class AskTest(unittest.TestCase):
             ok = run("record", str(log), text=BODY + META.format(answer="A"))
             self.assertEqual(ok.returncode, 0, ok.stdout)
             self.assertIn("- rests-on: the middleware signs every path [observed: contract CTR-01]; "
-                          "one deploy is cheaper to run [assumed]", log.read_text(encoding="utf-8"))
+                          "one deploy is cheaper to run [assumed: ASM-01]", log.read_text(encoding="utf-8"))
 
     def test_a_pause_records_open_and_the_next_run_fills_it(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -266,7 +267,7 @@ class RoundNumbering(unittest.TestCase):
 
     def test_a_decision_never_rests_on_an_unchecked_fact(self) -> None:
         """walk 216 (L1): five decisions rested on code facts nobody checked; three were false."""
-        line = "one deploy is cheaper to run [assumed]"
+        line = "one deploy is cheaper to run [assumed: ASM-01]"
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "INIT-X-001" / "questions.md"
             log.parent.mkdir()
@@ -282,7 +283,7 @@ class RoundNumbering(unittest.TestCase):
         grouped = BODY.replace("**Decision:** scope", "**Decision:** assumption").replace(
             "How should the service accept a save with no account?",
             "Are assumption ASM-01 and assumption ASM-02 true?")
-        meta = META.format(answer="A").replace(
+        meta = META.format(answer="A").replace("targets: R18", "targets: ASM-01, ASM-02").replace(
             "answer: A", "evidence: ASM-01=observed, ASM-02=declared\ncloses: A=confirmed, B=overridden\n"
             "checked-by: tech-lead, src/app/form.py\nanswer: A")
         with tempfile.TemporaryDirectory() as d:

@@ -34,6 +34,11 @@ gate), a later lane it is handed to (contract `carry_lane`), or `release` (a bet
 
 ## The lifecycle
 
+A question closes only the entries it targets (`references/question-message.md` § Targets); the paper's status
+of each is the close the answer chose (`close-mismatch`). A fact closed by the role that checked it is that role's
+answer; only the owner's choices wait in the decision packet (`references/decision-packet.md`).
+
+
 raised (in the lane's register; an `[assumed]` fact a recommendation rests on too) → closed in that lane, or
 handed to a named later lane (`impact`, `solution`, `contract`, `spec`, `plan`, in workflow order) → that lane lists
 everything handed to it and closes each in its own register (or hands it on, at most to `plan`) → every gate

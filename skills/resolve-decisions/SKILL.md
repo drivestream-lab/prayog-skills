@@ -138,7 +138,7 @@ Follow these steps in order. They are not advice.
    the item's phase signal: the first entry is the scope question that says
    so.
 4. **Ask** each open entry of the current cycle, in packet order
-   (`prayog-skills/references/question-message.md` § Asking), one per turn.
+   (`prayog-skills/references/question-message.md` § Asking, § Targets), one per turn.
    The body (§ Body) uses the entry's heading and adds two lines:
    **Answered for you:** the entry's `provisional` answer, and who gave it
    (its source, `from`). Besides a letter or their own words, the owner may

@@ -71,7 +71,7 @@ An accepted row does not count as failing.
 
 The loop is `prayog-skills/references/escalation.md` (contract
 `steps.review-wave.loop`: its round cap, its escalation kind). Its questions
-are asked as `prayog-skills/references/question-message.md` § Asking defines
+are asked as `prayog-skills/references/question-message.md` § Asking and § Targets define
 and recorded in the wave's question log,
 `docs/spec/{id}/closeout/questions/W{wave}.md`
 (`python3 prayog-skills/bin/prayog ask record <log>`).

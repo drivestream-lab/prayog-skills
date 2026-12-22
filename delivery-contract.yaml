@@ -1367,7 +1367,7 @@ records:
     # answered-by is written with the answer (manifest.vocab.answered_by)
     fields: [question, scenario, example, recommendation, rests-on, options, raiser, blocks, answer, answered-by, round, applies-to, kind]
     # the meta keys a question may carry besides its fields; prayog ask record refuses any other (nothing reads it)
-    meta: [model, lane, closes, item-closes, asked-to, checked-by, evidence, declared-by, replaces, supersedes, brought-by, from, provisional, send-back]
+    meta: [model, lane, targets, closes, item-closes, asked-to, checked-by, evidence, declared-by, replaces, supersedes, brought-by, from, provisional, send-back]
   # a stop: the comment it posted, who it mentioned, and whether it is open
   stop:
     fields: [item, step, finding, next, mention, actor, actor-type, at, status]

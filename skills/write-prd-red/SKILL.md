@@ -59,7 +59,7 @@ settled), live `docs/prd/*.md` (to know what a shape would touch) and `.prayog/s
    brief, the outline and candidate 1's own text, and drop one the text answers. **Never invent a
    weakness** candidate 1 does not have.
 4. **Ask before you reopen.** A finding that would reopen a decision candidate 1 carries from the PM is
-   asked of the PM first, as `prayog-skills/references/question-message.md` § Asking defines, and
+   asked of the PM first, as `prayog-skills/references/question-message.md` § Asking and § Targets define, and
    recorded with `python3 prayog-skills/bin/prayog ask record docs/readiness/{id}/questions.md`.
 5. **Write candidate 2** at `docs/prd/{id}/2.md`:
    - **Rival** — an attack lands and a shape that does the same job without that cost exists: write it

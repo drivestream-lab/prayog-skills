@@ -155,6 +155,31 @@ Removed:
 - the chore path without a work-manifest: task records as waves (board plan, close-wave, the integrate gate,
   task scope), `pm.produces_on_path`, `pm.grounding_source` and `pm.grounding_snapshot`.
 
+### Changed — rc.9.2: zero open assumptions by build (A4: every question names what it clears)
+
+- **`targets:`** Every question (every lane's logs and packets) names the ids it clears in its meta: an assumption
+  register entry (`ASM-*`), an open question, a decision (`PDC`/`SLD`/`SDC`) or a rubric row. `prayog lint
+  questions` refuses `untargeted` and `bad-target` (not one of those, or not defined in the item's papers). A
+  review entry is targeted by its `from`; an intake question has none. Readiness's `unasked-open-question`,
+  `unasked-kill-assumption`, `unasked-unknown`, `re-asked`, `asked-to-mismatch`, the refuted-kill reshape and
+  `grouped-close` read targets, never an id mentioned in the text: mentioned is not settled.
+- **`[assumed: ASM-nn]`.** A fact a recommendation rests on as assumed names its entry in the lane paper's
+  register (`unregistered-assumed`); the solution and spec sweeps match by that id.
+- **The PRD's status is the answered close** (`close-mismatch`, prayog lint prd): on the live PRD, and on a
+  candidate for each answer it folded; an owner's packet answer replaces the provisional one, a later answer an
+  earlier one.
+- **The packet holds choices.** A fact closed confirmed or refuted by the role that checks it
+  (`answered-by: <the asked-to role>`, `checked-by`) is that role's answer, never owed to the packet
+  (`fact-in-packet`; `role-answered-choice` for any other role's answer). A fact the PM brings (`brought-by`)
+  waits there as a fact, outside `packet-over-cap`.
+- **One order in readiness**: the open questions and assumptions first (roots leading), then the failing rows
+  no assumption or question stands behind.
+- **A consistency round is not spent**: a readiness round whose only failures are lint-fixable consistency
+  (`manifest-drift`, `dangling-id`, `unqualified-external-id`, `carried-words-changed`) is marked
+  `consistency: true` in the ledger and not counted against the cap (`bad-consistency-round`).
+- Fixtures and evals migrated by script; planted `mentioned-not-settled` and `checker-fact` cases
+  (`asked_target`, `packet_lacks`).
+
 ### Added — rc.9.2: zero open assumptions by build (A3: /resolve-spec)
 
 - `/resolve-spec`, the spec lane's last clearing point, after `/review-spec` and before the spec gate: the

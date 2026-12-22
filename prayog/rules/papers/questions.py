@@ -23,8 +23,9 @@ Findings:
   missing-kind         a question names no decision kind
   bad-kind             a kind outside the contract, or one the log's lane does not ask
   bad-field            blocks is not true/false, applies-to is not candidate
-                       numbers, recommendation names no option, or answered-by
-                       is not owner, acting or policy
+                       numbers, or recommendation names no option
+  role-answered-choice answered-by is not owner, acting or policy, and not the role that checked a fact
+                       (an assumption question asked to it, closed confirmed or refuted with checked-by)
   unnamed-dependency   a `blocked` question does not name its dependency in
                        `blocks` (an item, task, pull request or repo it waits on)
   bad-escalation-kind  a question raised on the lane's capped loop (round at the
@@ -34,13 +35,19 @@ Findings:
                        question raised on a capped loop) answered by policy or by
                        whoever is acting; only its owner answers it in person
                        (answered-by: owner)
+  untargeted           a question with no meta `targets:` naming the ids it clears (an ASM, an OPQ, a decision
+                       PDC / SLD / SDC, or a rubric row); a review entry's target is its `from`, and an
+                       intake question (an ops-lane kind: triage) makes the item, so it has none
+  bad-target           a target that is none of those, or an id the item's papers in this repo do not define
+  unregistered-assumed a rests-on fact marked `[assumed]` that does not name its entry in the lane paper's
+                       assumptions register (`[assumed: ASM-nn]`, references/assumptions.md)
   not-a-close          an `assumption` question option that is not a close
   unchecked-close      an assumption answered confirmed or refuted with no `checked-by:`
                        (who checked it, and the source)
                        (confirmed, refuted, accepted-risk, overridden)
   checkable-accepted   an `assumption` question asked to someone who can check it
                        (meta asked-to) that offers an accepted-risk close
-  grouped-close        an answered `assumption` question citing several ASMs without
+  grouped-close        an answered `assumption` question targeting several ASMs without
                        meta `item-closes:` giving each its own close (ASM-11=confirmed,
                        ASM-01=open); `evidence:` may be one per ASM the same way
   no-confirm-option    an `assumption` question on a checkable fact (meta evidence:
@@ -66,6 +73,10 @@ A decision packet (a gate's `packet` artifact, contract decision_packet) also:
                        not open with a scope-change question recommending a smaller phase
   send-back-limit      a send-back past decision_packet.send_backs (the way out is the
                        loop's escalation)
+  fact-in-packet       an entry from a question its checker answered (a fact, answered-by the role
+                       asked): the packet holds the owner's choices (roots, policy, the objective) and
+                       the facts the PM brings from an outside party (brought-by), never a checked fact;
+                       packet-over-cap counts the choices only
   resolve-before-promote
                        a gate whose review is of the promoted paper (gates.<gate>.review: the
                        pm lane's prd gate, the solution gate): an owner's answer in the packet's
@@ -158,8 +169,16 @@ def lint(path: Path, review: bool = True) -> list[str]:
     writers = [k for k, v in pm.contract()["skills"].items() if art and art in (v.get("produces") or [])]
     if writers and fm.get("skill"):  # the stamp prayog ask writes on a new log: a skill that writes this paper
         errs += pm.check_stamp(fm, fm["skill"] if fm["skill"] in writers else writers[0])
+    known, register = pm.lane_ids(path)
+    rows = set(pm.check_rows(*pm.contract()["ids"]["checks"]))
     for q in blocks:
         qid, fields, opts = q["id"], q["fields"], q["options"]
+        errs += target_problems(q, known, rows)
+        errs += [f"unregistered-assumed: {qid} rests on {r['fact']!r} [assumed] — name its entry in the lane "
+                 f"paper's assumptions register (`[assumed: ASM-nn]`, references/assumptions.md); an assumed fact "
+                 f"never disappears with the answer" for r in pm.rests_on(fields.get("rests-on", ""))[0]
+                 if r["status"] == "assumed" and not (pm.id_ok("ASM", r["source"])
+                                                      and (register is None or r["source"] in register))]
         missing = [f for f in pm.contract()["question_fields"] if f not in fields and f not in ("kind", "answered-by")]
         if missing:
             errs.append(f"short-question: {qid} lacks {', '.join(missing)}")
@@ -212,7 +231,7 @@ def lint(path: Path, review: bool = True) -> list[str]:
                 errs.append(f"unchecked-close: {qid} closes its assumption {chose}, but meta `checked-by:` does not "
                             f"name who checked it and the source (a repo path, a contract, data); a decision with "
                             f"no check is overridden, and a code fact is asked of whoever can read the code")
-            cited = sorted(set(re.findall(r"\b" + pm.id_fragment("ASM") + r"\b", fields.get("question") or "")), key=pm.id_key)
+            cited = sorted({t for t in pm.targets(fields) if t.startswith("ASM-")}, key=pm.id_key)
             if len(cited) > 1 and not pm.blank(fields.get("answer")):  # a grouped question: one close per item
                 ic = pm.item_closes(q)
                 missing = [a for a in cited if a not in ic]
@@ -247,8 +266,7 @@ def lint(path: Path, review: bool = True) -> list[str]:
                         f"(an item, task, pull request or repo), not {fields.get(dep) or 'nothing'!r}")
         elif not dep and "blocks" in fields and fields["blocks"].lower() not in ("true", "false"):
             errs.append(f"bad-field: {qid} blocks must be true or false")
-        if fields.get("answered-by") and fields["answered-by"] not in pm.answered_by():
-            errs.append(f"bad-field: {qid} answered-by is one of {', '.join(pm.answered_by())}")
+        errs += pm.answered_by_problems(q)
         errs += pm.escalation_problems(fields, qid, capped_loop=capped(fields, loop))
         errs += pm.policy_problems(fields, qid)
     for b in blocks:  # the owner answered on a role's behalf (a declaration): a role the registry lacks warns
@@ -259,6 +277,31 @@ def lint(path: Path, review: bool = True) -> list[str]:
             if review and isinstance(g, dict) and g.get("packet") == art and g.get("review"):
                 errs += pm.rule(g["review"]).review_problems(path, text, blocks)
                 errs += resolved_before_promote(path, text, blocks, g)
+    return errs
+
+
+def target_problems(q: dict, known: set[str] | None, rows: set[str]) -> list[str]:
+    """Each question names what it clears (`targets:`), and each target is an unknown of the item's papers: an
+    assumption register entry, an open question, a decision, or a rubric row (references/question-message.md
+    § Targets). A review entry (`from: review <check> <ref>`) is targeted by its `from`."""
+    qid, fields = q["id"], q["fields"]
+    if pm.REVIEW_FROM.match(str(fields.get("from", ""))) or \
+            (pm.decision_kind(str(fields.get("kind") or "")) or {}).get("lane") == "ops":
+        return []   # a review entry is targeted by its `from`; an intake question makes the item, no paper yet
+    got = pm.targets(fields)
+    if not got:
+        return [f"untargeted: {qid} names no `targets:` — the ids it clears (an ASM, an OPQ, a decision, a rubric "
+                f"row); a question that clears no named unknown is not asked"]
+    errs = []
+    for t in got:
+        kind = t.split("-", 1)[0] if "-" in t else ""
+        if t in rows:
+            continue
+        if kind not in pm.TARGET_KINDS:
+            errs.append(f"bad-target: {qid} targets {t}, which is not an assumption, open question, decision or "
+                        f"rubric row")
+        elif known is not None and t not in known:
+            errs.append(f"bad-target: {qid} targets {t}, which the item's papers do not define")
     return errs
 
 

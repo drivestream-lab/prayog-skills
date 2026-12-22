@@ -73,7 +73,7 @@ Follow these steps in order. They are not advice.
    reasons, each citing its row.
 7. **At the cap** (contract `steps.review-spec.loop`), when the rows would
    send the spec round again: do not loop; ask the escalation question
-   (`prayog-skills/references/question-message.md` § Asking) as
+   (`prayog-skills/references/question-message.md` § Asking, § Targets) as
    `prayog-skills/references/escalation.md` § The cap and the way out
    defines, and record `escalation` (§ Manifest).
 8. **Write** `docs/spec/{id}/review.md` with its `## manifest` (§ Manifest).

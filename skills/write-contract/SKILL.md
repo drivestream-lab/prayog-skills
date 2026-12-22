@@ -91,7 +91,7 @@ read, or no previous version to compare with. Declare every file read in
    team, in person (`answered-by: owner`); a consumer whose code you could not
    read is exactly this open question. The contract gate refuses until every
    consumer has answered fits (`unsigned-consumer`).
-11. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+11. **Ask** (`prayog-skills/references/question-message.md` § Asking, § Targets): one question per turn, Q1 first.
 12. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
    `python3 prayog-skills/bin/prayog ask record docs/contracts/{id}/{contract}-questions.md` — it checks the body and runs

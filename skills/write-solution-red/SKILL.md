@@ -66,7 +66,7 @@ settled) and the service catalog. Declare every file read in `read` (`prayog-ski
    weaker one. A finding of `strategy-red-team` is a claim, not a fact: check it against the PRD, the impact
    map and the code, and drop one they answer. **Never invent a weakness** candidate 1 does not have.
 4. **Ask before you reopen.** A finding that would reopen an answer candidate 1 carries from its owner is
-   asked of the owner first, as `prayog-skills/references/question-message.md` § Asking defines, and recorded
+   asked of the owner first, as `prayog-skills/references/question-message.md` § Asking and § Targets define, and recorded
    with `python3 prayog-skills/bin/prayog ask record docs/solution/{id}-questions.md` (`applies-to: 2`).
 5. **Write candidate 2** at `docs/solution/{id}/2.md`:
    - **Rival** — an attack lands and a design that meets the same PRD without that cost exists: write it to

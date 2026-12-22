@@ -20,6 +20,7 @@
 - answer: A — typed error body
 - round: 1
 - applies-to: 1
+- targets: R18
 
 ## Q2 — How heavy is the contract CTR-01 error-body decision · round 1, 2 of 2
 
@@ -41,3 +42,4 @@
 - answer: B — spec-only
 - round: 1
 - applies-to: 1
+- targets: SDC-01, SDC-02

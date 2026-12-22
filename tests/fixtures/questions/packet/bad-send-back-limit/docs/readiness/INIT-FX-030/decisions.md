@@ -25,6 +25,7 @@
 - answered-by: owner
 - round: 3
 - applies-to: 1
+- targets: R18
 - from: question-log Q1
 - provisional: B — 10 seconds then failure
 - send-back: try a shorter bound

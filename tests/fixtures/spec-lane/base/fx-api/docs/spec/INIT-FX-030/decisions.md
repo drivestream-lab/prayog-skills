@@ -25,5 +25,6 @@
 - answered-by: owner
 - round: 1
 - applies-to: 1
+- targets: S2
 - from: spec-questions Q1
 - provisional: A — typed error body

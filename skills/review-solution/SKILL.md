@@ -104,7 +104,7 @@ kind; the questions counted are the solution questions log's). One round history
 `history` round names its `stage` and `outcome`, and rounds count per stage —
 each stage's loop has its own cap. Its questions
 (an accepted row, the escalation) are asked as
-`prayog-skills/references/question-message.md` § Asking defines and recorded
+`prayog-skills/references/question-message.md` § Asking and § Targets define and recorded
 with `python3 prayog-skills/bin/prayog ask record docs/solution/{id}-questions.md`.
 
 Write `docs/solution/{id}-review.md` to `references/solution-review-schema.md`,

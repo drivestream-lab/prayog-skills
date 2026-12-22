@@ -20,6 +20,7 @@
 - answer: A — the reason under the field
 - round: 1
 - applies-to: 1
+- targets: R18
 
 ## Q2 — Confirm the retention default for open question OPQ-01 · round 1, 2 of 2
 
@@ -41,3 +42,4 @@
 - answer: A — keep 90 days
 - round: 1
 - applies-to: 1
+- targets: R18

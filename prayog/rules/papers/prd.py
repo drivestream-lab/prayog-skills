@@ -149,6 +149,10 @@ Findings:
                              decisions where one refines the other do not conflict)
   dangling-id                (also) a decision's knock_on names an id the PRD does not define
   bad-raised-by              an assumption's raised_by names a readiness question that has no answer
+  close-mismatch             an assumption an answered readiness question closes (its targets; item-closes
+                             for several; the owner's packet answer over the provisional one; the last answer
+                             wins) whose status here is not that close — on the live PRD, and on a candidate
+                             for each answer it folded (a decision {source_stage: readiness, q})
   borrowed-answer            a declared read outside the read scope
   cites-superseded-prd       touches a PRD another initiative supersedes
                              (FAIL if that initiative is live, WARN if a candidate)
@@ -618,6 +622,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                     errs.append(f"outline-assumption-lost: the outline's assumption {fact!r} is not an ASM "
                                 f"(from_outline)")
     errs += answers_carried(path, m)
+    errs += close_mismatch(path, m, is_live)
     if not is_live:
         errs += revise_unfolded(path, m)
 
@@ -953,6 +958,49 @@ def owner_unfolded(path: Path, packet: Path) -> list[str]:
             errs.append(f"owner-unfolded: the owner changed {b['id']} in the decision packet; the fold records it as "
                         f"a decision {{source_stage: owner, q: {b['id']}}} that applies the answer")
     return errs
+
+
+def answered_closes(blocks: list[dict], packet: list[dict]) -> dict[str, tuple[str, str]]:
+    """ASM id -> (close, Q id) of the readiness answers: each answered assumption question closes the assumptions it
+    targets (item-closes for several), an owner's packet answer to it replaces the provisional one, and a later
+    answer to the same assumption (a reopen) replaces an earlier one."""
+    owner = {str(b["fields"].get("from") or "").split()[-1]: b for b in packet
+             if b["fields"].get("answered-by") == "owner" and not pm.blank(b["fields"].get("answer"))
+             and str(b["fields"].get("from") or "").startswith("question-log ")}
+    out: dict[str, tuple[str, str]] = {}
+    for q in blocks:
+        if q["fields"].get("kind") != "assumption" or pm.blank(q["fields"].get("answer")):
+            continue
+        b = owner.get(q["id"], q)
+        asm = [t for t in pm.targets(q["fields"]) if t.startswith("ASM-")]
+        closes = pm.item_closes(b) or ({asm[0]: pm.chosen_close(b)} if len(asm) == 1 else {})
+        out.update({a: (c, q["id"]) for a, c in closes.items() if c})
+    return out
+
+
+def close_mismatch(path: Path, m: dict, is_live: bool) -> list[str]:
+    """`close-mismatch`: the PRD's status of an assumption a readiness answer closed is that close. The live PRD
+    holds every answer for the candidate it was promoted from; a candidate holds the answers it folded."""
+    docs = next((p for p in path.resolve().parents if p.name == "docs"), None)
+    _, own = pm.initiative_of(path)
+    rdir = docs / "readiness" / own if docs else None
+    if rdir is None or not (rdir / "questions.md").is_file():
+        return []
+    n = m.get("candidate") if isinstance(m.get("candidate"), int) else \
+        (m.get("promote") or {}).get("chosen_n") if isinstance(m.get("promote"), dict) else None
+    blocks = [q for q in pm.question_blocks((rdir / "questions.md").read_text(encoding="utf-8"))
+              if not isinstance(n, int) or n in pm.applies_to(q, n)]
+    if not is_live:
+        folded = {d.get("q") for d in m.get("decisions") or [] if isinstance(d, dict)
+                  and d.get("source_stage") == "readiness"}
+        blocks = [q for q in blocks if q["id"] in folded]
+    packet = rdir / Path(pm.contract()["artifacts"]["decision-packet"]["path"]).name
+    pblocks = pm.question_blocks(packet.read_text(encoding="utf-8")) if packet.is_file() else []
+    status = {a.get("id"): a.get("status") for a in m.get("assumptions") or [] if isinstance(a, dict)}
+    return [f"close-mismatch: {aid} is {status[aid]!r} here, but readiness {q} closed it {close} — the PRD's status "
+            f"is the answer's close (references/assumptions.md)"
+            for aid, (close, q) in sorted(answered_closes(blocks, pblocks).items(), key=lambda x: pm.id_key(x[0]))
+            if aid in status and status[aid] != close]
 
 
 def replaced_kills(path: Path, m: dict) -> set[str]:

@@ -18,19 +18,25 @@ lane's (§ When the owner resolves).
 
 1. **When.** At handover — the rows say `pass` — and something of the lane was
    answered for the owner. Nothing answered for the owner → no packet.
-2. **What goes in.** Every question of the lane's question logs (and the
-   outline's `questions`) answered `acting` or `policy` whose kind the owner
-   decides (`ask: always`, and the `on-fail` defaults), and every answer the
-   owner **brings from an outside party** — whoever answered it: a question
-   with `brought-by: <party>, by <when>` in its meta (`brought_by` in the
-   outline), or an assumption closed `open`. One entry each. The brought ones
-   wait there from the round they are given, whatever the outcome; the owner
-   records the party's answer at the resolve step. Escalations are never in
-   it: the owner answers them in person already. A missing entry is refused
-   (`owner-decisions-unpacked`).
+2. **What goes in: choices.** The packet holds the owner's choices — the
+   roots, policy, changes to the objective: every question of the lane's
+   question logs (and the outline's `questions`) answered `acting` or `policy`
+   whose kind the owner decides (`ask: always`, and the `on-fail` defaults).
+   **A fact is not a choice.** An assumption closed `confirmed` or `refuted`
+   by the role that checks it (`answered-by: <the asked-to role>`, with
+   `checked-by:` and its source) is that role's answer, never an entry
+   (`fact-in-packet`). A fact the owner **brings from an outside party** — a
+   question with `brought-by: <party>, by <when>` in its meta (`brought_by`
+   in the outline), or an assumption closed `open` — waits there as a fact,
+   its entry keeping `brought-by`, until the owner records the party's answer
+   at the resolve step; it waits from the round it is given, whatever the
+   outcome, and does not count against the cap. One entry each. Escalations
+   are never in it: the owner answers them in person already. A missing
+   entry is refused (`owner-decisions-unpacked`).
 3. **Each entry** is the original question re-asked of the owner, recorded with
    `prayog ask record <the packet> --open`; its meta block adds `from:` (the
-   log and the question, `solution-questions Q3`) and `provisional:` (the answer
+   log and the question, `solution-questions Q3`), its question's `targets:`, and
+   `provisional:` (the answer
    given for the owner), `round:` the packet's cycle, and `kind:` the decision
    kind it settles. An `ask: always` kind holds the packet (`blocks: true`);
    only `on-fail` defaults may be `blocks: false`, which the owner may accept
@@ -38,7 +44,7 @@ lane's (§ When the owner resolves).
 4. **Order.** Roots first (`decision_packet.roots`, `roots-not-first`), then by
    how much of the paper the decision moves times how little is known (the
    provisional answer rests on `none`, then `assumed`, then `observed`
-   evidence). More owner decisions
+   evidence). More owner choices (brought facts aside)
    than `decision_packet.cap` opens the packet with a `scope-change` question
    that recommends a smaller phase (`packet-over-cap`).
 5. **The owner resolves it** (`prayog check <the resolve step> {id}` validates

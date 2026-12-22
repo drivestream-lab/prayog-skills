@@ -60,7 +60,7 @@ an empty review is confirmed in one line, never skipped. Its job: nothing open r
    the recommendation first **and why**, and the options with pros, cons and an **edit** column — exactly what
    the option changes in the register or the spec. An open assumption's options are its closes, each with
    what it changes.
-3. **Ask one entry per turn** (`prayog-skills/references/question-message.md` § Asking). The owner accepts the
+3. **Ask one entry per turn** (`prayog-skills/references/question-message.md` § Asking, § Targets). The owner accepts the
    recommendation, picks another option, modifies it (show the changed edit and confirm it before you
    record), or answers on a role's behalf (`declared-by: <role>`). **The owner brings an outside party's
    answer here**: ask for the answer, never offer "check it later" as an option; an owner without it leaves

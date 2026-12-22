@@ -24,8 +24,10 @@ judge's findings bumps it. The judge's report keeps the ledger:
 | Field | Rule |
 |---|---|
 | `round` | the round being judged; the judged artifacts are on the same round (`round-mismatch`) |
-| `history` | one entry per earlier round, in order — `{round, action, failed, candidate?, choice?, extra_rounds?}` (`candidate`: readiness, the candidate that round judged; `failed`: every row that failed in it; rounds count per stage — each workflow stage the judge runs at has its own loop and cap, `steps.<judge>.loop`) — copied forward from the previous report, so nothing is lost when the report is rewritten (`lost-history`) |
+| `history` | one entry per earlier round, in order — `{round, action, failed, candidate?, consistency?, choice?, extra_rounds?}` (`candidate`: readiness, the candidate that round judged; `failed`: every row that failed in it; rounds count per stage — each workflow stage the judge runs at has its own loop and cap, `steps.<judge>.loop`) — copied forward from the previous report, so nothing is lost when the report is rewritten (`lost-history`) |
 | `carried` | (spec, solution and contract lanes) every finding that failed last round: `resolved` with a quote of the fix, or `still-open` (`dropped-finding`) |
+
+| `consistency` | (readiness) `true` when the round's only failures are lint-fixable consistency — a summary that disagrees with its table, a dangling id, carried words that drifted (`references/checks.md` of run-readiness, rule 11); such a round is not spent against the cap, which counts rounds spent on unknowns (`bad-consistency-round` when the mark differs from the facts) |
 
 Versions of the artifacts are git's job; the ledger records the loop, not
 copies.

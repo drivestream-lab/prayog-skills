@@ -71,7 +71,7 @@ With one candidate (a no-rival candidate 2) there are no rows (`missing-row`).
 2. **Score every X row** (§ Rows), blind (§ Blind).
 3. **Recommend** one candidate, with why (`recommend {n, why}`).
 4. **Ask the owner the promote question** (decision kind `solution-choice`) — which candidate goes on, your
-   recommendation first and why — as `prayog-skills/references/question-message.md` § Asking defines, and
+   recommendation first and why — as `prayog-skills/references/question-message.md` § Asking and § Targets define, and
    record it with `python3 prayog-skills/bin/prayog ask record docs/solution/{id}-questions.md`.
 5. **Write `docs/solution/{id}/evaluation.md`**: a `## comparison` and a `## recommendation` section and the
    manifest (`prayog lint evaluate-solution`'s docstring). With the owner's answer, `promote_decision` is

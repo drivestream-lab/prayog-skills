@@ -33,7 +33,7 @@ class Stranded(unittest.TestCase):
             if ask:
                 log = report.with_name("questions.md")
                 log.write_text(log.read_text(encoding="utf-8").replace("- question: ", "- question: OPQ-09 (input "
-                                                                       "safety) — ", 1), encoding="utf-8")
+                                                                       "safety) — ", 1).replace("- targets: ", "- targets: OPQ-09, ", 1), encoding="utf-8")
             return [e for e in readiness_lint.lint(report) if e.startswith("stranded-question")]
 
     def test_another_roles_question_holding_the_prd_gate_is_refused(self) -> None:

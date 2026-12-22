@@ -63,7 +63,7 @@ BODY_FILL = {
     "A|B|C": "A",
     "why this option and not the others — two sentences max":
         "it tells the person what to do next and keeps the wording a product decision",
-    "where": "the draft", "kind": "scope", "owner": "the product manager",
+    "where": "the draft", "register entry": "ASM-01", "kind": "scope", "owner": "the product manager",
 }
 BODY_ROWS = (("the notice names the reason and the next step", "the person knows what to do", "longer text"),
              ("the notice names only the refusal", "short", "the person retries blind"),

@@ -45,7 +45,8 @@ from prayog import manifest as pm
 from prayog.commands import check
 SPEC = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
 FX_ID = "INIT-FX-030"
-ASK_BODY = (ROOT / "tests" / "test_ask.py").read_text(encoding="utf-8").split('BODY = """', 1)[1].split('"""', 1)[0]
+ASK_BODY = (ROOT / "tests" / "test_ask.py").read_text(encoding="utf-8").split('BODY = """', 1)[1].split('"""', 1)[0].replace(
+    "[assumed: ASM-01]", "[observed: contract CTR-01]")   # the grounding register holds no entry for it
 
 
 def _walk(obj, path):
@@ -236,7 +237,7 @@ class GroundingQuestionTest(unittest.TestCase):
         env.update(GH_CONFIG_DIR=str(log.parents[3] / ".no-gh"), GIT_CONFIG_COUNT="1",
                    GIT_CONFIG_KEY_0="user.name", GIT_CONFIG_VALUE_0="lead-a", **({"AI_AGENT": "claude-code"} if agent else {}))
         return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ask", "record", str(log)],
-                              input=ASK_BODY + f"\n<!-- meta\nraiser: tech-lead\nblocks: true\nround: 1\n{meta}"
+                              input=ASK_BODY + f"\n<!-- meta\nraiser: tech-lead\nblocks: true\nround: 1\ntargets: G1\n{meta}"
                                                   f"answer: A\n-->\n", capture_output=True, text=True, env=env)
 
     def test_the_log_is_stamped_like_the_steps_paper(self) -> None:

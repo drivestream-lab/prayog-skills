@@ -61,6 +61,7 @@ QUESTION = """
 - raiser: software-engineer
 - blocks: true
 - kind: spec-change
+- targets: W1
 - answer: {answer}
 - round: 1
 - applies-to: 1
@@ -359,6 +360,7 @@ raiser: software-engineer
 blocks: true
 round: 1
 applies-to: 1
+targets: W1
 answer: A — reopen the spec lane
 answered-by: {by}
 -->

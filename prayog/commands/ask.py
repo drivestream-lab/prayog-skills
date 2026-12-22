@@ -42,7 +42,9 @@ The meta block, after the body:
                                new log (below); not stored on the question
   answer: the person's words or the chosen option's full text
   answered-by: owner          (owner in person | acting: whoever does the step |
-                               policy: an answer policy the owner recorded)
+                               policy: an answer policy the owner recorded |
+                               the asked-to role, for a fact it checked)
+  targets: ASM-01, R8          (the ids the question clears)
   closes: A=confirmed, B=refuted, C=accepted-risk
                               (an `assumption` question: what each option
                                closes the assumption as; written on each option)
@@ -388,8 +390,9 @@ def main(argv: list[str]) -> int:
     if not is_open and pm.blank(str(q.get("answer", ""))) and pm.blank(str(q.get("send-back", ""))):
         errs.append("missing: answer in the meta block (record only an answered question; on a pause, "
                     "record the open question with --open)")
-    if q.get("answered-by") and q["answered-by"] not in pm.answered_by():
-        errs.append(f"bad-field: answered-by is one of {', '.join(pm.answered_by())}")
+    if q.get("answered-by") and q["answered-by"] not in pm.answered_by() and pm.blank(q.get("asked-to")):
+        errs.append(f"role-answered-choice: answered-by is one of {', '.join(pm.answered_by())}, or the role "
+                    f"asked to check a fact (asked-to)")
     if not errs:
         lane = str(q.get("lane") or pm.producer_lane(log) or "pm")
         errs += pm.escalation_problems({k: str(v) for k, v in q.items() if k != "options"}, f"Q{n}",

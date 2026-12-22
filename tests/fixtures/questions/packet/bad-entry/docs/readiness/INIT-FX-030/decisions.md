@@ -24,6 +24,7 @@
 - answer: 
 - round: 1
 - applies-to: 1
+- targets: R18
 - provisional: B — 10 seconds then failure
 
 ## Q2 — Which candidate do you promote · round 1, 2 of 2
@@ -47,5 +48,6 @@
 - answer: 
 - round: 1
 - applies-to: 1, 2
+- targets: E1
 - from: question-log Q2
 - provisional: A — candidate 1, because the shared screen must stay clean

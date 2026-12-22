@@ -12,6 +12,7 @@
 
 - raiser: tech-lead
 - kind: contract-fit
+- targets: I2
 - asked-to: eval-web
 - blocks: true
 - answer: A — fits

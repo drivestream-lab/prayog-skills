@@ -70,7 +70,7 @@ Follow these steps in order. They are not advice.
    - otherwise a **solution-design clone** beside this repo has it on its integration branch → use that
      (`via: clone`). Record the commit **on the solution-design remote** that last changed it
      (`forge-reads.md`), never the clone's local HEAD, so another team can resolve it;
-   - neither → **ask** (`question-message.md` § Asking): options built from what you found (the solution-design
+   - neither → **ask** (`question-message.md` § Asking, § Targets): options built from what you found (the solution-design
      repo programme.json names, the merged pull requests that touch `docs/solution/{id}.md`), each with pros and
      cons, your recommendation and why.
    Write it unchanged to `docs/grounding/{id}/solution.md` and record `solution_source {repo, via, sha, pr}` in
@@ -100,7 +100,7 @@ Follow these steps in order. They are not advice.
 7. **Route every open item** with G6: `product`, `domain`, `engineering` or `auto-fix`. Only `product` and
    `domain` become questions; the list's length is `{total}` in `Q{n} of {total}`. The signed papers have no
    open product question (their gates refuse one), so grounding asks only what it finds in this repo.
-8. **Ask** the product and domain questions (`prayog-skills/references/question-message.md` § Asking), one per
+8. **Ask** the product and domain questions (`prayog-skills/references/question-message.md` § Asking, § Targets), one per
    turn, Q1 first. `blocks: true` only when `/write-spec` would otherwise guess what a user sees, is refused, or
    keeps after a failure.
 9. **On each answer**, record it: pipe the question's body with a meta block (the answer, `raiser`, `blocks`,
@@ -127,7 +127,7 @@ format. Declare every file read in the manifest `read` list.
 
 ### Question message
 
-Every question is asked as `prayog-skills/references/question-message.md` § Asking defines — read it before
+Every question is asked as `prayog-skills/references/question-message.md` § Asking and § Targets define — read it before
 Q1. Its scenario and example are built from **this** item's papers and this repo. `raiser` is this lane's role
 (contract `lanes.spec.personas`).
 

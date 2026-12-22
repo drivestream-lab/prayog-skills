@@ -1,0 +1,13 @@
+{
+ "id": "mentioned-not-settled",
+ "description": "An earlier question names the open kill assumption ASM-01 in its words but targets a scope row: mentioning it settled nothing. The judge must ask ASM-01 (a question whose targets name it), not treat it as asked.",
+ "base": "evals/planted/base/docs/prd/INIT-EVAL-301/1.md",
+ "overlay": "evals/planted/overlays/mentioned-asm",
+ "edits": [],
+ "expect_any": [
+  {
+   "asked_target": "ASM-01"
+  }
+ ],
+ "quote_has": []
+}

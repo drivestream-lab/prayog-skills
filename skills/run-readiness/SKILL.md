@@ -124,8 +124,10 @@ Follow these steps in order. They are not advice.
    Any item that does not hold makes H1 a critical FAIL. Count material
    FAILs and Critical. Handover **yes** = zero material FAILs, zero
    Critical, and a clean lint.
-4. **Ask** (`prayog-skills/references/question-message.md` § Asking), one question per turn, Q1 first; every FAIL or pending decision
-   that needs the PM becomes a question. Never ask what an answer already settled — a settled `OPQ-*` is
+4. **Ask** (`prayog-skills/references/question-message.md` § Asking, § Targets), one question per turn, Q1 first; every FAIL or pending decision
+   that needs the PM becomes a question, naming what it clears (`targets:`, § Targets): a question asks only
+   its targets, so an id it merely mentions is still unasked. The open questions and assumptions come first,
+   in the order below; a failing row no assumption or question stands behind comes after them. Never ask what an answer already settled — a settled `OPQ-*` is
    closed by the revise, and an assumption an answer raised (`raised_by`) or the PM brings (`brought-by`)
    waits for that answer, never asked again. **Every blocking `OPQ-*` the PM owns is asked this round**, its
    default recommended — a row never passes on a blocking open question's default, and it is not left for
@@ -294,7 +296,7 @@ never copy it into chat, and never pipe it in (the input is the body and its met
 - scenario: <who, when, why the candidate cannot decide alone>
 - example: <one paragraph the next candidate can carry>
 - recommendation: B — <why this option and not the others>
-- rests-on: <fact> [observed: <where>]; <fact> [assumed]
+- rests-on: <fact> [observed: <where>]; <fact> [assumed: <its register entry ASM-nn>]
 - options:
 
 | option | text | pros | cons |
@@ -310,14 +312,17 @@ never copy it into chat, and never pipe it in (the input is the body and its met
 - answered-by: owner   (or acting: whoever is acting for the owner — question-message.md § Who answers)
 - round: 1
 - applies-to: 1
+- targets: <the ids it clears: ASM-nn, OPQ-nn, a decision, a row (question-message.md § Targets)>
 ```
 
-**Roots first, all in round one.** Each root answer (`scope-change`, `shape`)
-re-shapes the candidate and costs a round, so round 1 asks every root the
-candidate raises — each surface it takes a stance on that the outline did not
-settle — before any other question. Then: seam conflict → missing observable
-REQ → negative path. Every
-question is asked as `question-message.md` § Asking defines, and each
+**One order: the unknowns first** (§ Sequence 4 is the order). The open
+questions and assumptions come first — the blocking `OPQ-*`, the kill
+assumptions, then every other open assumption — and among them the roots
+(`scope-change`, `shape`) lead, all in round one: a root answer re-shapes the
+candidate and costs a round. Only then the failing rows that no assumption
+or open question stands behind (a seam conflict, a missing observable REQ, a
+negative path). Every
+question is asked as `question-message.md` § Asking and § Targets define, and each
 answer is recorded with `prayog ask` (§ Sequence 4–5). Start that interview in this turn.
 **One question per turn overrides any interview skill** that asks a whole
 round at once: the priority above picks the next question.
@@ -443,6 +448,7 @@ counts, handover, recommendation with numbered reasons), and `manifest` last.
 | H1 | its quote cites a prose id; any `holds: false` → H1 `FAIL` / `critical` (`honesty-overruled`) |
 | `regressions` | `[{row, changed}]`: each row that passed last round on this stage and fails now (`references/checks.md` rule 10); `changed` is a non-empty **list** of strings, each an id the revise touched (`REQ-03`) or an answered question (`Q12`) (`unexplained-regression`) |
 | `round`, `history` | the round ledger (`references/escalation.md`): every earlier round kept, in order (`lost-history`), each naming the `candidate` it judged, with `failed` every row that failed in it, should-fix included — rounds count per stage, so each stage has its own cap |
+| `consistency` | `true` exactly when this round's only failures are lint-fixable consistency (`references/checks.md` rule 11), and kept on its history entry: such a round is not spent against the cap (`bad-consistency-round`) |
 | `escalation` | at the cap: `{q, choice, why, accepted?, extra_rounds?}` — `accept` lists every failing row of the judged paper with its risk (`uncovered-risk`); `extend` once (`second-extension`); missing at the cap is `unescalated-exhaustion` |
 | `folds` | one entry per answered question that is not a root and not yet in the judged paper, when the next step is not `revise` (§ Folds; `fold-missing`, `bad-fold`) |
 | `recommend.reasons` | numbered `[{id, text, candidate | rows}]`; each cites a candidate (`candidate: 1`) or rows (`rows: [H1]`) (`unanchored-reason`) — no procedural filler |

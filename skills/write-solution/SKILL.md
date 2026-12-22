@@ -98,7 +98,7 @@ judgement of the promoted solution (§ Return).
    start at once, against the signed contract.
 8. **Environment and spikes.** What no repo owns yet (a queue, a secret), and
    anything to learn first, each spike with its kill criterion.
-9. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+9. **Ask** (`prayog-skills/references/question-message.md` § Asking, § Targets): one question per turn, Q1 first.
 10. **On each answer**, record it: pipe the question's body with a meta block (the answer,
    `raiser`, `blocks`, `round`; for the log's stamp on the first record, `actor`, `actor-type`, `model`) to
    `python3 prayog-skills/bin/prayog ask record docs/solution/{id}-questions.md` — it checks the body and runs

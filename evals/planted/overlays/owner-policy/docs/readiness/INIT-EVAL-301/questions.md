@@ -6,7 +6,7 @@
 - scenario: A member picks a free slot and does not confirm; other members see it as taken meanwhile.
 - example: The slot is held for 10 minutes, then released.
 - recommendation: A — 10 minutes covers a confirm and keeps peak slots free.
-- rests-on: members confirm within a few minutes [assumed]
+- rests-on: members confirm within a few minutes [assumed: ASM-01]
 - options:
 
 | option | text | pros | cons |
@@ -21,3 +21,4 @@
 - answered-by: policy
 - round: 1
 - applies-to: 1
+- targets: R18

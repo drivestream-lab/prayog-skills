@@ -47,7 +47,7 @@ def ask(log: Path, meta: str, *flags: str, body: str = BODY) -> subprocess.Compl
                GIT_CONFIG_KEY_0="user.name", GIT_CONFIG_VALUE_0="owner-a")
     return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), "ask", "record", str(log), *flags],
                           input=body + f"\n<!-- meta\nraiser: product-manager\nblocks: false\nround: 1\n"
-                                       f"applies-to: 1\n{meta}-->\n", capture_output=True, text=True, env=env)
+                                       f"applies-to: 1\ntargets: R18\n{meta}-->\n", capture_output=True, text=True, env=env)
 
 
 def item_repo(d: str) -> Path:

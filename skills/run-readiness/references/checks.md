@@ -66,6 +66,15 @@ schema they check is `skills/write-prd/references/prd-schema.md`.
     should-fix included — has not passed: it is listed in that round's
     `history[].failed`, and failing it again, at any severity, is no regression.
 
+11. **A consistency round is not spent.** A round whose only failures are
+    lint-fixable consistency — `manifest-drift`, `dangling-id`,
+    `unqualified-external-id`, `carried-words-changed`: a summary that
+    disagrees with its table, an id that does not exist, words that drifted —
+    is marked `consistency: true` in the manifest and in its history entry
+    (`references/escalation.md` § The round ledger), and does not count
+    against the round cap: the cap counts rounds spent on unknowns
+    (`bad-consistency-round`).
+
 ## Pass 1 — delivery bar (R1–R18)
 
 | ID | Bar | Material | PASS when |

@@ -45,6 +45,7 @@ def assumption_q(asked_to: str, closes: str, answer: str, by: str = "owner", ext
 - answered-by: {by}
 {extra}- round: 2
 - applies-to: 1, 2
+- targets: ASM-01
 """
 
 

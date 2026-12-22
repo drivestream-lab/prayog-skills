@@ -2,12 +2,14 @@
 and the ledger across the item's signed papers — what each lane was handed and whether it closed it."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from prayog import manifest as pm
 
 __all__ = ['register_problems', 'handed_to', 'unclosed', 'open_entries', 'lane_after', 'item_registers',
-           'item_contracts', 'unregistered', 'spike_problems', 'open_at_gate', 'open_spikes']
+           'item_contracts', 'unregistered', 'spike_problems', 'open_at_gate', 'open_spikes', 'targets',
+           'TARGET_KINDS', 'log_item', 'path_slots', 'lane_ids', 'targeted']
 
 CLOSED = ("confirmed", "refuted", "overridden", "accepted-risk")
 
@@ -196,3 +198,78 @@ def open_spikes(lane: str, solution: dict, papers: list[tuple[str, dict]]) -> li
                        f"{' and ' + ', '.join(left) + ' it closes is still open' if left else ''} — close the "
                        f"spike, or close or hand on each entry it closes (references/assumptions.md)")
     return out
+
+
+# what a question may clear (references/question-message.md § Targets): an assumption (any lane's register entry),
+# an open question, a decision, or a rubric row
+TARGET_KINDS = ("ASM", "OPQ", "PDC", "SLD", "SDC")
+
+
+def targets(fields: dict) -> list[str]:
+    """A question's meta `targets:` — the ids it clears, comma separated."""
+    return [t for t in re.split(r"[\s,]+", str(fields.get("targets") or "")) if t]
+
+
+def targeted(blocks: list[dict], kind: str | None = None) -> set[str]:
+    """Every id the given question blocks target (of one kind prefix when given)."""
+    return {t for b in blocks for t in targets(b["fields"]) if kind is None or t.startswith(kind + "-")}
+
+
+def path_slots(path: Path) -> dict[str, str]:
+    """The placeholders ({id}, {contract}, …) of the contract artifact path a file matches; {} for none."""
+    art = pm.artifact_at(path)
+    if not art:
+        return {}
+    tpl = str(pm.contract()["artifacts"][art]["path"]).rstrip("/")
+    seen: set[str] = set()
+
+    def slot(x: str) -> str:
+        if x in seen:
+            return f"(?P={x})"
+        seen.add(x)
+        return f"(?P<{x}>[^/]+)"
+    pat = "".join(slot(x) if i % 2 else re.escape(x) for i, x in enumerate(pm.PLACEHOLDER.split(tpl)))
+    parts = path.resolve().parts
+    for i in range(len(parts)):
+        m = re.fullmatch(pat, "/".join(parts[i:]))
+        if m:
+            return m.groupdict()
+    return {}
+
+
+def log_item(path: Path) -> str | None:
+    """The item id a lane's log or packet belongs to: the {id} of the contract artifact path it matches."""
+    return path_slots(path).get("id")
+
+
+def _ids_in(obj, out: set[str], register: set[str], in_register: bool = False) -> None:
+    if isinstance(obj, dict):
+        if isinstance(obj.get("id"), str):
+            out.add(obj["id"])
+            if in_register:
+                register.add(obj["id"])
+        for k, v in obj.items():
+            _ids_in(v, out, register, k == "assumptions")
+    elif isinstance(obj, list):
+        for v in obj:
+            _ids_in(v, out, register, in_register)
+
+
+def lane_ids(path: Path) -> tuple[set[str] | None, set[str] | None]:
+    """(every id the item's papers in this repo define, the ids of their assumptions registers): what a question
+    of the log at `path` may target, and where an `[assumed]` fact it rests on is registered. The lane's logs and
+    packets are not papers: an id they name defines nothing. (None, None) for a log at no contract path."""
+    item, repo = log_item(path), pm.docs_root(path)
+    ids: set[str] = set()
+    register: set[str] = set()
+    if not item:
+        return None, None
+    asks = {str(a["path"]) for n, a in pm.contract()["artifacts"].items() if "question" in n or "decision" in n}
+    for top in ("docs", "contracts"):
+        for f in sorted((repo / top).rglob("*")) if (repo / top).is_dir() else []:
+            rel = f.relative_to(repo).as_posix()
+            if not f.is_file() or item not in rel or f.suffix not in (".md", ".yaml", ".json") \
+                    or (pm.artifact_at(f) and str(pm.contract()["artifacts"][pm.artifact_at(f)]["path"]) in asks):
+                continue
+            _ids_in(pm.artifact_doc(f), ids, register)
+    return ids, register

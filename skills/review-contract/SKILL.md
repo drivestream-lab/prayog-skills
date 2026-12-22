@@ -83,7 +83,7 @@ The loop is `prayog-skills/references/escalation.md` (contract
 `steps.review-contract.loop`: its round and question caps, its escalation
 kind; the questions counted are this contract's questions log's). Its
 questions (an accepted row, the escalation) are asked as
-`prayog-skills/references/question-message.md` § Asking defines and recorded
+`prayog-skills/references/question-message.md` § Asking and § Targets define and recorded
 with `python3 prayog-skills/bin/prayog ask record docs/contracts/{id}/{contract}-questions.md`;
 each names its kind — a contract-lane decision kind, whose owner
 (`decision_kinds`) answers it — and its raiser, one of the lane's personas

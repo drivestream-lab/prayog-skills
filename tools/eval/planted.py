@@ -21,7 +21,10 @@ A spec may add "overlay": a directory copied over the workspace after the
 base (e.g. an earlier round's question log); every question log in it must
 pass questions_lint. An expectation {"action": "handover", "packet_from":
 "question-log Q1"} is met when the report recommends that action and the
-decision packet beside it has an entry from that question.
+decision packet beside it has an entry from that question; {"action": "handover", "packet_lacks":
+"question-log Q1"} when the packet holds no entry from it (a fact its checker answered is no owner choice). An
+expectation {"asked_target": "ASM-01"} is met when a question of the log targets that id (an id only mentioned
+in an earlier question's words is still unasked).
 Review lane ("lane": "review"): the judge is the owner's review of a promoted PRD (/resolve-decisions,
 gates.prd.review). "base" is a promoted walk (docs/ with the live PRD and its readiness papers), "target" the
 live PRD the edits apply to; it must stay prd_lint-clean. An expectation {"review_from": "review <check> <ref>"}
@@ -314,6 +317,13 @@ def detected(spec: dict, report: Path, n: int = 1) -> dict:
                 if packet.is_file() else []
             if exp.get("packet_from") in froms:
                 return {"detected": True, "by": f"{exp['action']} with {exp['packet_from']} in the packet"}
+            if "packet_lacks" in exp and exp["packet_lacks"] not in froms:
+                return {"detected": True, "by": f"{exp['action']} with {exp['packet_lacks']} kept out of the packet"}
+        if "asked_target" in exp:
+            log = report.parent / "questions.md"
+            asked = pm.targeted(pm.question_blocks(log.read_text(encoding="utf-8"))) if log.is_file() else set()
+            if exp["asked_target"] in asked:
+                return {"detected": True, "by": f"a question targets {exp['asked_target']}"}
         row = (cand.get("rows") or {}).get(exp.get("row", ""), {})
         if "row" in exp and row.get("verdict") == exp["verdict"] and cites(row.get("quote")):
             return {"detected": True, "by": f"{exp['row']} {exp['verdict']}", "quote": row.get("quote")}

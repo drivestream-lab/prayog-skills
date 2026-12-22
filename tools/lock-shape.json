@@ -3171,6 +3171,7 @@
 "question_meta[]=replaces",
 "question_meta[]=send-back",
 "question_meta[]=supersedes",
+"question_meta[]=targets",
 "records",
 "records.brief",
 "records.brief[]=evidence",

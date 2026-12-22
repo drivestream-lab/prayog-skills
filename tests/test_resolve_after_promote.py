@@ -30,6 +30,7 @@ CHANGED = """
 - raiser: product-manager
 - blocks: true
 - kind: scope
+- targets: R18
 - answer: A — no bound; the spec decides the end
 - answered-by: owner
 - round: 1
@@ -127,6 +128,7 @@ IN_SESSION = """
 - raiser: product-manager
 - blocks: true
 - kind: scope
+- targets: R18
 - answer: A — offer to try again
 - answered-by: owner
 - round: 3
@@ -151,6 +153,7 @@ NEW_CYCLE = """
 - raiser: product-manager
 - blocks: true
 - kind: scope
+- targets: R18
 - round: 2
 - applies-to: 1
 - from: question-log Q3

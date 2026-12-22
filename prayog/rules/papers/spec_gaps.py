@@ -33,7 +33,7 @@ def sweep(spec: Path) -> dict:
     entries = [{"check": "open-assumption" if e.startswith("assumption") else "open-spike", "ref": e.split()[1],
                 "kind": KIND, "what": e} for e in spec_gate.nothing_open("spec", item, repo, [repo])]
     register = (pm.json_doc(spec.parent / "manifest.yaml")[0] or {}).get("assumptions") or []
-    held = {str(a.get("assumption") or "").strip().lower() for a in register if isinstance(a, dict)}
+    held = {str(a.get("id")) for a in register if isinstance(a, dict)}
     for rel in pm.gate_question_logs("spec", item):
         log = repo / rel
         for b in pm.question_blocks(log.read_text(encoding="utf-8")) if log.is_file() else []:
@@ -43,9 +43,9 @@ def sweep(spec: Path) -> dict:
                                 "what": f"{rel} {b['id']} ({b['fields'].get('question') or 'no question text'}) "
                                         f"has no answer"})
             for r in pm.rests_on(b["fields"].get("rests-on", ""))[0] if b["fields"].get("rests-on") else []:
-                if r["status"] == "assumed" and r["fact"].strip().lower() not in held:
+                if r["status"] == "assumed" and r["source"] not in held:
                     entries.append({"check": "assumed-rests-on", "ref": ref, "kind": KIND,
-                                    "what": f"{rel} {b['id']} rests on {r['fact']!r} [assumed], which the "
+                                    "what": f"{rel} {b['id']} rests on {r['fact']!r} [assumed: {r['source']}], which the "
                                             f"work-manifest's register does not hold — register it, or check it now"})
     return {"entries": entries, "comments": []}
 

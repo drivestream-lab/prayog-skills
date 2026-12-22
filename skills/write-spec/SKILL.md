@@ -86,7 +86,7 @@ Follow these steps in order. They are not advice.
    under the PRD and contracts, a run-time difference, needed by later
    initiatives, one concern not already recorded); say which parts it
    passes. Options that break the PRD or a contract are not options.
-5. **Ask** (`prayog-skills/references/question-message.md` § Asking): one question per turn, Q1 first.
+5. **Ask** (`prayog-skills/references/question-message.md` § Asking, § Targets): one question per turn, Q1 first.
 6. **On each answer**, record it: pipe the question's body with a meta block (the answer, `raiser`,
    `blocks`, `round`; `applies-to: 1`, the default: one document; and, for
    the log's stamp on the first record, `actor`, `actor-type`, `model`) to `python3 prayog-skills/bin/prayog ask
@@ -149,7 +149,7 @@ every file read in the manifest `read` list.
 ### Question message
 
 Every question to the owner is asked as
-`prayog-skills/references/question-message.md` § Asking defines — read it
+`prayog-skills/references/question-message.md` § Asking and § Targets define — read it
 before Q1. Its scenario and example are built from this PRD and this repo,
 and its options show the behaviour difference between them. `raiser` is this
 lane's role (contract `lanes.spec.personas`).
