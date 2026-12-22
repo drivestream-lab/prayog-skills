@@ -200,7 +200,29 @@ class TriageCheck(unittest.TestCase):
             git(repo, "init", "-q")
             git(repo, "remote", "add", "origin", "https://github.com/acme/acme-meta.git")
             r = self.run_check(repo, {"PRAYOG_GOVERNOR": "test", "PRAYOG_FORGE": ""})
-            self.assertEqual(r.returncode, pm.UNCHECKED_EXIT, r.stdout)
+            self.assertEqual(r.returncode, pm.UNCHECKED_EXIT, r.stdout + r.stderr)
+            self.assertIn("NOT CHECKED HERE", r.stdout)
+
+    @unittest.skipIf(os.geteuid() == 0, "root enters any directory")
+    def test_a_directory_beside_the_repo_it_may_not_enter_is_never_the_meta(self) -> None:
+        """CI run 51032409856: the runner's /tmp holds other users' folders (systemd-private-*) beside the test's
+        repo; looking for the meta's programme.json inside one raised PermissionError (Python 3.12's Path.is_file)
+        and the check died with exit 1 and no output."""
+        with tempfile.TemporaryDirectory() as d:
+            locked, repo = Path(d) / "a-locked", Path(d) / "repo"
+            (locked / ".prayog").mkdir(parents=True)
+            (locked / pm.PROGRAMME_JSON).write_text("{}")
+            repo.mkdir()
+            git(repo, "init", "-q")
+            git(repo, "remote", "add", "origin", "https://github.com/acme/acme-meta.git")
+            locked.chmod(0)
+            try:
+                self.assertNotIn(locked, pm.beside(repo))
+                self.assertIsNone(pm.programme_meta(repo))
+                r = self.run_check(repo, {"PRAYOG_GOVERNOR": "test", "PRAYOG_FORGE": ""})
+            finally:
+                locked.chmod(0o700)   # so the temporary directory can be removed
+            self.assertEqual(r.returncode, pm.UNCHECKED_EXIT, r.stdout + r.stderr)
             self.assertIn("NOT CHECKED HERE", r.stdout)
 
 

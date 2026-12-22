@@ -96,8 +96,7 @@ class Programme:
 
     def __init__(self, repo: Path):
         self.repo = repo.resolve()
-        root = self.repo.parent
-        sibs = [d for d in sorted(root.iterdir()) if (d / ".git").exists() and d.name != "prayog-skills"]
+        sibs = [d for d in pm.beside(self.repo) if (d / ".git").exists() and d.name != "prayog-skills"]
         self.meta = next((d for d in sibs if (d / pm.PROGRAMME_JSON).is_file()), None)
         self.facts = pm.programme(self.meta)
         roles = {n: r.get("role") for n, r in (self.facts.get("repos") or {}).items()}

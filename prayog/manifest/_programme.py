@@ -3,9 +3,10 @@ repos with their role, stack and status, branch names and the board. Lanes read 
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
-__all__ = ['PROGRAMME_JSON', 'DESIGN_ROLE', 'DesignRepoError', 'programme', 'programme_meta', 'meta_name', 'app_roles',
+__all__ = ['PROGRAMME_JSON', 'DESIGN_ROLE', 'DesignRepoError', 'programme', 'beside', 'programme_meta', 'meta_name', 'app_roles',
            'design_repo', 'design_name', 'service_repos', 'target_problems', 'setup_needed', 'catalog_fingerprints',
            'catalog_drift']
 
@@ -24,12 +25,21 @@ def programme(meta: Path | None) -> dict:
     return json.loads(f.read_text(encoding="utf-8")) if f is not None and f.is_file() else {}
 
 
+def beside(repo: Path) -> list[Path]:
+    """The directories beside a checkout that this session may read, sorted. A directory it may not enter (a shared
+    temp folder's other users' folders, e.g. a CI runner's systemd-private-*) is never a programme repo: skipped,
+    so a look inside it never fails."""
+    parent = repo.parent
+    if not parent.is_dir():
+        return []
+    return [d for d in sorted(parent.iterdir()) if d.is_dir() and os.access(d, os.R_OK | os.X_OK)]
+
+
 def programme_meta(repo: Path) -> Path | None:
     """The meta repo for a checkout: itself when it holds programme.json, else the sibling that does (beside it)."""
     if (repo / PROGRAMME_JSON).is_file():
         return repo
-    return next((d for d in sorted(repo.parent.iterdir()) if (d / PROGRAMME_JSON).is_file()), None) \
-        if repo.parent.is_dir() else None
+    return next((d for d in beside(repo) if (d / PROGRAMME_JSON).is_file()), None)
 
 
 def meta_name(repo: Path) -> str | None:
