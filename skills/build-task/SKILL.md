@@ -83,7 +83,10 @@ Follow these steps in order. They are not advice.
    - **Flow.** The task pull request goes into `feature/{id}`; the first task
      of the item cuts `feature/{id}` from the integration branch when it does
      not exist.
-6. **Branch.** Create the task branch from its base and work only there.
+6. **Branch.** Create the task branch from its base, linked to the task
+   ticket: "Cut a task branch linked to its task ticket" in
+   `prayog-skills/references/forge-reads.md`, after `feature/{id}` exists on
+   the remote (plain git when the programme has no forge). Work only there.
 7. **A test for each case.** For each case that covers the task, write its
    test where the repo keeps its tests, named with the case id, asserting the
    case's `then` at its boundary. Show it can fail without the behaviour —

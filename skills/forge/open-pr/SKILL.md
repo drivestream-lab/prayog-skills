@@ -57,7 +57,16 @@ papers happens on the branch before you run this skill.
 10. Tool-neutral Forge tooling (`gh`, REST, …) — examples only.
 11. A held item is paused: `prayog check` prints `HELD` (exit 3) — say so and
     end the run (no stop comment; `prayog-skills/references/stop.md`).
-12. **Hold, don't kill.** The person (or agent) authorizing the pull request
+12. **Ticket lines, never a closing keyword.** The description starts with
+    the tickets the pull request belongs to, as plain mentions: `item:
+    owner/repo#N` on every pull request; then `repo: #N` (the repo ticket in
+    this repo) on a spec, contract or integrate pull request, `wave: #N` on a
+    closeout, `task: owner/repo#N` on a task pull request. Find each number
+    by its key ("A ticket's number by its key" in
+    `prayog-skills/references/forge-reads.md`; keys as `prayog board-plan`
+    prints them). Never `Closes`, `Fixes` or `Resolves` a ticket: /sync-board
+    alone closes tickets.
+13. **Hold, don't kill.** The person (or agent) authorizing the pull request
     may decline it for a reason the papers can fix: record the hold —
     `python3 prayog-skills/bin/prayog send-back <gate> {id} --at pr --reason
     "<why>" [--finding "<row: what fails>"]` (plus `--contract`, `--task` or
@@ -81,7 +90,7 @@ papers happens on the branch before you run this skill.
 
 1. Validate `handoff.forge` against pin `requires`. Ask for the
    authorization (`prayog-skills/references/question-message.md`
-   § Asking): open, **hold** (NON-NEGOTIABLE 12) or stop the item.
+   § Asking): open, **hold** (NON-NEGOTIABLE 13) or stop the item.
 2. Ensure the branch exists. For `task-pr-action`, `closeout-pr-action` and
    `integrate-pr-action`, require `head_ref` and `base_ref` from the
    handoff: the task branch `{kind}/{id}-{task}` → `feature/{id}`; the
@@ -102,7 +111,7 @@ papers happens on the branch before you run this skill.
    (NON-NEGOTIABLE 5).
 4. Commit the drop (NON-NEGOTIABLE 6) and push.
 5. Create or update the **ready PR**: the title, the description
-   (NON-NEGOTIABLE 7), the decider team as reviewer (NON-NEGOTIABLE 8).
+   (NON-NEGOTIABLE 12, then 7), the decider team as reviewer (NON-NEGOTIABLE 8).
 6. Report the PR URL in the result table
    ([references/output-template.md](references/output-template.md)) —
    `artifact.path` is `null` (this skill has no workspace artifact); do not

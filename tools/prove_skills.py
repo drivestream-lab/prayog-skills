@@ -368,7 +368,23 @@ OPEN_PR_NEEDLES = {
     "commit the deletion": "commits the drop",
     "`summary`": "writes the decider summary from prayog check --json",
     "--reviewer": "requests the decider team",
+    "`item:\n    owner/repo#N`": "names the item ticket on every pull request (a plain mention)",
+    "`repo: #N`": "names the repo ticket on a spec, contract or integrate pull request",
+    "`wave: #N`": "names the wave ticket on a closeout",
+    "`task: owner/repo#N`": "names the task ticket on a task pull request",
+    "Never `Closes`, `Fixes` or `Resolves` a ticket": "never closes a ticket (only /sync-board does)",
 }
+
+# a pull request that names a ticket with a closing keyword closes it behind /sync-board's back
+CLOSING = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+`?(?:[\w.<>{}-]+/[\w.<>{}-]+)?#[\w<{]",
+                     re.I)
+
+
+def prove_no_closing_keyword(name: str, text: str, errors: list[str]) -> None:
+    """No skill or reference writes a closing keyword: tickets close only through /sync-board."""
+    if m := CLOSING.search(text):
+        fail(f"{name}: writes a closing keyword ({m.group(0)!r}); mention the ticket (`item:`, `repo:`, `wave:`, "
+             f"`task:`), never close it", errors)
 
 
 def prove_open_pr(text: str, errors: list[str]) -> None:
@@ -570,7 +586,7 @@ def prove_build_task(text: str, errors: list[str]) -> None:
         "## Sequence", "### Read scope", "prayog check build-task", "prayog lint task plan", "prayog receipt spec",
         "docs/spec/{id}/tasks/{task}.md", "wherever the repo keeps its tests", "assignee", "`hold`",
         "feature/{id}", "task/verified", "not an author of the task pull request", "removes it on every push",
-        "/sync-board", "who (human or agent) and when", "never refuses because of who",
+        "/sync-board", "Cut a task branch linked to its task ticket", "who (human or agent) and when", "never refuses because of who",
         "Fix-and-resume", "stop record", "NEXT", "team's handle", "| act | code |", "| actor-type |",
         "| role | software-engineer |", "## End of run",
     ], errors, label="build-task")
@@ -1065,6 +1081,7 @@ def main() -> int:
         if not (ROOT / "skills" / "forge" / skill_name).is_dir():
             prove_code_access(skill_name, skill_text, errors)
         prove_escalations_not_listed(skill_name, skill_text, errors)
+        prove_no_closing_keyword(skill_name, skill_text, errors)
         prove_one_question_path(skill_name, skill_text, errors)
         if not (ROOT / "skills" / "forge" / skill_name).is_dir():
             prove_end_cites_next_step(skill_name, skill_text, errors)
@@ -1072,6 +1089,7 @@ def main() -> int:
     for ref in sorted((ROOT / "references").glob("*.md")):
         prove_one_question_path(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
         prove_escalations_not_listed(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
+        prove_no_closing_keyword(f"references/{ref.name}", ref.read_text(encoding="utf-8"), errors)
     prove_separation(errors)
     for f in sorted([*(ROOT / "skills").rglob("*.md"), *(ROOT / "references").glob("*.md")]):
         if "community" not in f.parts or f.parent.name == "two-axis-review":

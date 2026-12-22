@@ -180,6 +180,31 @@ class TextTest(unittest.TestCase):
                 prove_skills.prove_triage_item(text.replace(gone, "an ask"), errors)
                 self.assertTrue(any("issue link" in e and "intake text" in e for e in errors), errors)
 
+    def test_a_pull_request_names_its_tickets_and_never_closes_one(self) -> None:
+        """/open-pr writes the item, repo, wave and task lines; no skill or reference writes a closing keyword;
+        /build-task cuts its branch linked to the task ticket."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        for bad in ("Closes #12", "fixes org/shop-api#3", "Resolves: `owner/repo#N`", "closed {owner}/{repo}#{n}"):
+            with self.subTest(bad=bad):
+                errors: list[str] = []
+                prove_skills.prove_no_closing_keyword("x", f"Write `{bad}` in the description.", errors)
+                self.assertTrue(errors and "closing keyword" in errors[0], errors)
+        errors = []
+        prove_skills.prove_no_closing_keyword("x", "item: owner/repo#N; the closed tickets; fix the #3 finding",
+                                              errors)
+        self.assertEqual(errors, [])
+        text = (ROOT / "skills" / "forge" / "open-pr" / "SKILL.md").read_text(encoding="utf-8")
+        for gone in ("`task: owner/repo#N`", "`wave: #N`", "`repo: #N`", "Never `Closes`"):
+            with self.subTest(gone=gone):
+                errors = []
+                prove_skills.prove_open_pr(text.replace(gone, "x"), errors)
+                self.assertTrue(errors, gone)
+        build = (ROOT / "skills" / "build-task" / "SKILL.md").read_text(encoding="utf-8")
+        errors = []
+        prove_skills.prove_build_task(build.replace("Cut a task branch linked to its task ticket", "x"), errors)
+        self.assertTrue(any("Cut a task branch" in e for e in errors), errors)
+
     def test_sync_board_writes_the_fields_links_and_close_reasons_and_is_the_only_closer(self) -> None:
         """/sync-board fills Lane, Contract and Order, adds the plan's blocked-by (ORDER-ONLY when refused) and the
         item's pull requests, closes with the plan's reason, and is the only closer; drop one and it is refused."""

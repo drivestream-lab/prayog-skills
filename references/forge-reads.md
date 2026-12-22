@@ -21,5 +21,13 @@ with no local counterpart is a justified no-op.
 | The head branch of every pull request, in any state (`item_id.nnn_sources` `pr-heads`) | `gh pr list -R <owner>/<repo> --state all --limit 1000 --json headRefName -q '.[].headRefName'` |
 | A task pull request's facts for the task gate | `python3 prayog-skills/bin/prayog gate task . <id> --pr <n>` reads them (`gh pr view` plus the issue timeline's label events) |
 
+| A ticket's number by its key (`item:`, `repo:`, `wave:`, `task:` lines; a key is `prayog board-plan`'s) | `gh search issues "prayog-board: <key>" --owner <owner> --include-prs=false --json number,body,repository` (the issue whose body has the whole marker `<!-- prayog-board: <key> -->`) |
+
+## The one forge write outside the forge skills
+
+| Operation | GitHub (`gh`) | No forge |
+|---|---|---|
+| Cut a task branch linked to its task ticket (once `feature/<id>` is on the remote) | `gh issue develop <n> -R <owner>/<repo> --base feature/<id> --name <kind>/<id>-<task> --checkout` | `git switch -c <kind>/<id>-<task> feature/<id>` |
+
 With a clone beside the repo, the same reads are local: `git -C <clone> log -1
 --format=%H origin/<branch> -- <path>` after `git -C <clone> fetch`.
