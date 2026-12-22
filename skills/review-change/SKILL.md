@@ -18,7 +18,7 @@ disable-model-invocation: true
 
 A reviewer (a person or an agent identity) reads one task pull request against
 what the task was asked to do, and writes findings. Each finding is tied to
-a requirement (`REQ-nn`), a test case (`TCS-nn`) or a field of the task
+a requirement (`REQ-nn`), a test case (`TCS-nnn`) or a field of the task
 record, so the builder knows what to fix and why. The GitHub review is the
 record. This skill is a helper for the review act: it never approves, never
 labels and never signs a gate. The approval the task gate counts is the
@@ -103,7 +103,7 @@ Follow these steps in order. They are not advice.
 Each finding is one line: the id it is about, `blocking` or `advisory`, what
 is wrong, and the fix. `REQ-04 blocking: the cache call has no timeout;
 BEH-04 says a slow store returns an empty list within 300 ms — add the
-timeout and a test for TCS-07.` A finding with no id is not posted.
+timeout and a test for TCS-007.` A finding with no id is not posted.
 
 ## Review block
 

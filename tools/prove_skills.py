@@ -724,6 +724,36 @@ def prove_solution_lane(texts: dict[str, str], errors: list[str]) -> None:
                      f"rival flag is gone, and the PM lane's steps, papers and ids are not the solution lane's", errors)
 
 
+# the design papers live in the solution-design repo: a design-lane skill, or a skill that reads them, never places
+# the impact map, the solution or the plan in the meta repo (the PRD and programme.json are read from meta)
+DESIGN_READERS = ("write-contract", "review-contract", "ground-prd", "write-spec", "review-spec", "correct-course")
+DESIGN_PAPER = re.compile(r"docs/(?:impact|solution|plan)/|\bimpact map\b|\b(?:the|a signed) (?:solution|plan)\b|"
+                          r'"artifact": "(?:impact|solution|plan)"', re.I)
+AT_META = re.compile(r"\bthe meta (?:repo|clone)\b|\bmeta clone\b|\bat meta\b|<meta-repo>", re.I)
+
+
+def design_home_files() -> list[Path]:
+    """The skill packages of the solution, plan and ux lanes and of the skills that read design papers, and
+    references/sources.md."""
+    lanes = pm.contract()["lanes"]
+    names = sorted({*DESIGN_READERS, *(n for lane in ("solution", "plan", "ux")
+                                       for n in (lanes.get(lane) or {}).get("skills") or [])})
+    return [*(f for n in names for f in sorted((ROOT / "skills" / n).rglob("*.md"))),
+            ROOT / "references" / "sources.md"]
+
+
+def prove_design_home(errors: list[str]) -> None:
+    """No line places a design paper (the impact map, the solution, the plan) in the meta repo: a line that names one
+    names no meta home; a PRD or programme.json read from meta is written on a line of its own."""
+    for f in design_home_files():
+        if not f.is_file():
+            continue
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if DESIGN_PAPER.search(line) and AT_META.search(line):
+                fail(f"{f.relative_to(ROOT)}: line {n} places a design paper in the meta repo — the impact map, "
+                     f"solution and plan live in the solution-design repo (<design-repo>)", errors)
+
+
 def prove_run_readiness(text: str, errors: list[str]) -> None:
     # PM-lane depth (v2 prd-quality + validate-requirements ported as checks module)
     if "references/checks.md" not in text:
@@ -1019,6 +1049,7 @@ def main() -> int:
     if "evaluate-prd" in texts:
         prove_evaluate_prd(texts["evaluate-prd"], errors)
     prove_solution_lane(texts, errors)
+    prove_design_home(errors)
     if "review-spec" in texts:
         prove_review_spec(texts["review-spec"], errors)
     prove_loop_references(errors)

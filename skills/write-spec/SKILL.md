@@ -160,7 +160,7 @@ lane's role (contract `lanes.spec.personas`).
 
 ## Contracts and waves (many repos, rc.9)
 
-When the item has a signed solution (the meta clone's `docs/solution/{id}.md`),
+When the item has a signed solution (the solution-design clone's `docs/solution/{id}.md`),
 each wave in the work-manifest declares the contracts it touches, as
 `CTR-n@vN`:
 
@@ -172,7 +172,7 @@ each wave in the work-manifest declares the contracts it touches, as
   say; a library contract needs its release. How this repo's tests stand in
   for a provider not yet built is the repo's own verification strategy.
 
-`/plan-build` at meta reconciles these across repos into one order.
+`/plan-build` in the solution-design repo reconciles these across repos into one order.
 
 ## End of run
 

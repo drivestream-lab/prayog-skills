@@ -127,6 +127,7 @@ def test_the_design_repo_holds_the_design_lanes_only() -> None:
     assert m["skills"]["profile"] == "solution-design" and "map-impact" in m["skills"]["skills"]
     assert m["folders"] == ["docs/impact", "docs/solution", "docs/plan", "docs/ux"]
     assert "/docs/plan/ @example-org/pe-team" in m["files"][".github/CODEOWNERS"]
+    assert "/docs/ux/ @example-org/pe-team" in m["files"][".github/CODEOWNERS"]       # the design decider's
     meta = render("example-meta")
     assert "map-impact" not in meta["skills"]["skills"]
     assert not {"solution", "plan", "ux"} & set(json.loads(meta["files"][".github/prayog/policy.json"])["gates"])

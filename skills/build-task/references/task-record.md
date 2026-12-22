@@ -49,8 +49,8 @@ any) needs a test, and the files are not checked against a declaration.
   "flow": "feature",
   "branch": "initiative/INIT-XXX-001-TSK-W1-01",
   "base": "feature/INIT-XXX-001",
-  "cases": [{"case": "TCS-01", "test": "<where the repo keeps tests>/test_lookup_tcs_01.<ext>::<test name>"}],
-  "files": ["<source file>", "<where the repo keeps tests>/test_lookup_tcs_01.<ext>"],
+  "cases": [{"case": "TCS-001", "test": "<where the repo keeps tests>/test_lookup_tcs_001.<ext>::<test name>"}],
+  "files": ["<source file>", "<where the repo keeps tests>/test_lookup_tcs_001.<ext>"],
   "commits": ["<sha>"],
   "deviations": [],
   "read": ["docs/spec/INIT-XXX-001/manifest.yaml", "docs/spec/INIT-XXX-001/test-cases.md"],
@@ -59,6 +59,6 @@ any) needs a test, and the files are not checked against a declaration.
                         "head_ref": "initiative/INIT-XXX-001-TSK-W1-01", "base_ref": "feature/INIT-XXX-001",
                         "body-from": "docs/spec/INIT-XXX-001/tasks/TSK-W1-01.md",
                         "includable": ["docs/spec/INIT-XXX-001/tasks/TSK-W1-01.md", "<source file>",
-                                       "<where the repo keeps tests>/test_lookup_tcs_01.<ext>"]}}
+                                       "<where the repo keeps tests>/test_lookup_tcs_001.<ext>"]}}
 }
 ```

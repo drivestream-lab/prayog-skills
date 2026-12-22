@@ -11,7 +11,7 @@
     {"oid": "2222222222222222222222222222222222222222", "committedDate": "2026-12-07T09:30:00Z", "authors": [{"login": "dev-c"}]}
   ],
   "reviews": [
-    {"author": {"login": "rev-d"}, "state": "APPROVED", "commit": {"oid": "2222222222222222222222222222222222222222"}, "body": "REQ-01 and REQ-02 hold; TCS-01, TCS-02 tested."}
+    {"author": {"login": "rev-d"}, "state": "APPROVED", "commit": {"oid": "2222222222222222222222222222222222222222"}, "body": "REQ-01 and REQ-02 hold; TCS-001, TCS-002 tested."}
   ],
   "files": [
     {"path": "docs/spec/INIT-SHOP-012/tasks/TSK-W1-01.md"},

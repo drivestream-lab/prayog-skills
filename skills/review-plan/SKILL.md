@@ -5,7 +5,7 @@ description: >-
   six rows (coverage, library order, switch-on after what it depends on is live, the
   critical path, each wave testable on its own, honest waiting), name the
   critical path, and derive the outcome. Writes docs/plan/{id}-review.md in the
-  meta repo. One skill for a person and an agent.
+  solution-design repo. One skill for a person and an agent.
 disable-model-invocation: true
 ---
 
@@ -96,7 +96,7 @@ is its first comment.
 | skill | review-plan |
 | skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
-| repo | `owner/name` of the meta repo |
+| repo | `owner/name` of the solution-design repo |
 | role | the lane's role from the contract (`lanes.plan.personas`) |
 | lane | plan (from `delivery-contract.yaml` lanes) |
 | act | judge |

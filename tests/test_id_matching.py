@@ -18,6 +18,18 @@ from support import git  # noqa: E402
 OLD, NEW = "INIT-TST-010", "INIT-TST-010-001"
 
 
+class ArtifactIdFormats(unittest.TestCase):
+    def test_a_test_case_id_has_three_digits(self) -> None:
+        """TCS ids are 'TCS-{nnn}' (a spec's test cases pass 99); other spec ids keep two or more digits."""
+        self.assertEqual(pm.bad_ids("TCS", ["TCS-001", "TCS-120", "TCS-1000"]), [])
+        bad = pm.bad_ids("TCS", ["TCS-01", "TCS-1"])
+        self.assertEqual(len(bad), 2)
+        self.assertIn("TCS-{nnn}", bad[0])
+        self.assertEqual(pm.bad_ids("BEH", ["BEH-01", "BEH-100"]), [])
+        self.assertTrue(pm.bad_ids("BEH", ["BEH-1"]))
+        self.assertTrue(pm.CONTEXT_ID.search("as TCS-120 shows"))
+
+
 class NamesItem(unittest.TestCase):
     def test_an_id_is_a_whole_token(self) -> None:
         for text in (f"docs/prd/{OLD}.md", f"docs/solution/{OLD}-review.md", f"contracts/{OLD}-CTR-01/v2/contract.md",

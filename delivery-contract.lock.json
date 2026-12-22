@@ -202,6 +202,10 @@
           {
             "path": "/docs/plan/",
             "decider": "release-decider"
+          },
+          {
+            "path": "/docs/ux/",
+            "decider": "design-decider"
           }
         ],
         "service": [
@@ -3759,7 +3763,8 @@
         "name": "test case",
         "namespace": "spec",
         "minted_by": "write-tests",
-        "lives_in": "test-cases"
+        "lives_in": "test-cases",
+        "format": "TCS-{nnn}"
       },
       "TSK": {
         "name": "build task",

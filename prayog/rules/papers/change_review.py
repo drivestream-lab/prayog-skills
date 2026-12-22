@@ -7,7 +7,7 @@ outcome is a fact in the repo (a review that finds blocking problems sends the t
 
 Manifest (```json under ## manifest):
   {item, task, head: <the pull request's head sha>, outcome: pass | findings,
-   findings: [{ref: REQ-nn | TCS-nn | a record field, severity: blocking | advisory, finding}],
+   findings: [{ref: REQ-nn | TCS-nnn | a record field, severity: blocking | advisory, finding}],
    handoff: {stage: review-change, outcome}}
 
 Findings:

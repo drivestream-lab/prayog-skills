@@ -32,7 +32,7 @@ fields belong in the contracts and the repos' specs.
   "candidate": 1,
   "sources": [
     {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
-    {"artifact": "impact", "repo": "<meta-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"}
+    {"artifact": "impact", "repo": "<design-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"}
   ],
   "callouts": [],
   "read": ["docs/prd/INIT-XXX-001.md", "../<repo>/<path>"],

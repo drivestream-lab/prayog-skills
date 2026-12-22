@@ -37,7 +37,8 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | Input | Mandatory |
 |---|---|
 | candidate 1 (`docs/solution/{id}/1.md`) as its judge passed it (contract `steps.write-solution-red.consumes`) | yes |
-| the PRD (`docs/prd/{id}.md`, the meta repo's integration branch) and the impact map (`docs/impact/{id}.md`): the map is the superset both candidates share | yes |
+| the PRD (`docs/prd/{id}.md`, the meta repo's integration branch) | yes |
+| the impact map (`docs/impact/{id}.md`, this repo): the superset both candidates share | yes |
 | the support skill `strategy-red-team` (contract `lanes.solution.support`), run on candidate 1 | yes |
 | the code of the impacted repos, where an attack rests on it | context: `prayog-skills/references/code-access.md` |
 

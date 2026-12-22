@@ -18,7 +18,7 @@
           ],
           "context": {"spec-sections": ["behaviour", "interfaces"], "code-paths": ["src/api/routes.py"]},
           "depends_on": [],
-          "exit": {"criteria": ["TCS-01 and TCS-02 pass"], "proof": {"kind": "acceptance", "command": "run the acceptance tests", "expected": "all pass"}}
+          "exit": {"criteria": ["TCS-001 and TCS-002 pass"], "proof": {"kind": "acceptance", "command": "run the acceptance tests", "expected": "all pass"}}
         },
         {
           "id": "TSK-W1-02",
@@ -28,7 +28,7 @@
           "files": [{"path": "src/api/cache.py", "action": "create"}],
           "context": {"spec-sections": ["behaviour"], "code-paths": ["src/api/suggest.py"]},
           "depends_on": ["TSK-W1-01"],
-          "exit": {"criteria": ["TCS-03 passes"], "proof": {"kind": "acceptance", "command": "run the acceptance tests", "expected": "all pass"}}
+          "exit": {"criteria": ["TCS-003 passes"], "proof": {"kind": "acceptance", "command": "run the acceptance tests", "expected": "all pass"}}
         }
       ]
     }

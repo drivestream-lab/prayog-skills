@@ -64,6 +64,37 @@ class TextTest(unittest.TestCase):
             for rel in ("write-solution/SKILL.md", "evaluate-solution/SKILL.md", "review-solution/references/x.md"):
                 self.assertTrue(any(f"skills/{rel}: line 1 names" in e for e in errors), (rel, errors))
 
+    def test_no_design_skill_places_a_design_paper_in_the_meta_repo(self) -> None:
+        """The impact map, solution and plan live in the solution-design repo: no design-lane skill (nor a skill that
+        reads them, nor references/sources.md) places one in the meta repo; the PRD and programme.json stay meta's."""
+        import tempfile
+        from unittest import mock
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        errors: list[str] = []
+        prove_skills.prove_design_home(errors)
+        self.assertEqual(errors, [])
+        names = {f.relative_to(ROOT).parts[1] for f in prove_skills.design_home_files()
+                 if f.relative_to(ROOT).parts[0] == "skills"}
+        self.assertTrue({"map-impact", "plan-build", "review-plan", "write-contract", "review-contract",
+                         "ground-prd", "write-spec", "review-spec"} <= names, names)
+        for line, refused in (("| the solution (`docs/solution/{id}.md`) | yes | the meta repo |", True),
+                              ("Writes docs/plan/{id}.md in the meta clone.", True),
+                              ("When the item has a signed solution at meta, ground on it.", True),
+                              ('{"artifact": "impact", "repo": "<meta-repo>", "path": "docs/impact/X.md"}', True),
+                              ("| the impact map | context | the solution-design repo |", False),
+                              ("| the PRD (`docs/prd/{id}.md`) | yes | the meta repo's integration branch |", False),
+                              ("| `.prayog/programme.json` | context | the meta repo |", False)):
+            with self.subTest(line=line), tempfile.TemporaryDirectory() as d:
+                f = Path(d) / "skills" / "map-impact" / "SKILL.md"
+                f.parent.mkdir(parents=True)
+                f.write_text(f"# x\n\n{line}\n")
+                errors = []
+                with mock.patch.object(prove_skills, "ROOT", Path(d)):
+                    prove_skills.prove_design_home(errors)
+                self.assertEqual(any("skills/map-impact/SKILL.md: line 3 places a design paper" in e for e in errors),
+                                 refused, errors)
+
     def test_no_skill_carries_the_removed_governance(self) -> None:
         """Signing is the decider approving the pull request: no /sign-gate, attestation, repair, gate label or
         shortcut in a skill or a reference."""

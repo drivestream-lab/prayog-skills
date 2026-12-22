@@ -35,8 +35,8 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 ## What it grounds on
 
-**With a solution (rc.9, many repos).** When the item has a signed solution at
-meta, this repo is in because the impact map says so: do not re-decide in or
+**With a solution (rc.9, many repos).** When the item has a signed solution in
+the solution-design repo, this repo is in because the impact map says so: do not re-decide in or
 out from scratch. Ground on the PRD **plus** the solution (the contracts this
 repo provides or consumes) **plus** the signed contract versions it consumes —
 in each provider repo beside this one,

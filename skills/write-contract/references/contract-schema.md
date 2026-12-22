@@ -24,7 +24,7 @@ the contract outlives its item.
   "item": "INIT-XXX-001", "contract": "CTR-02", "api": "<provider-repo>-api", "version": 2, "type": "api",
   "provider": "<provider-repo>", "consumers": ["<consumer-repo>"],
   "sources": [
-    {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
+    {"artifact": "solution", "repo": "<design-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
     {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],

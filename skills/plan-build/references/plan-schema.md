@@ -1,4 +1,4 @@
-# Plan schema (`docs/plan/{id}.md`, in the meta repo)
+# Plan schema (`docs/plan/{id}.md`, in the solution-design repo)
 
 One build order across the impacted repos, reconciled from each repo's own
 waves. Re-written as more specs are signed (incremental): it covers what is
@@ -21,7 +21,7 @@ specified and names what is still waiting.
 {
   "item": "INIT-XXX-001",
   "sources": [
-    {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
+    {"artifact": "solution", "repo": "<design-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
     {"artifact": "work-manifest", "repo": "<provider-repo>", "path": "docs/spec/INIT-XXX-001/manifest.yaml", "commit": "<sha>", "status": "signed"},
     {"artifact": "work-manifest", "repo": "<consumer-repo>", "path": "docs/spec/INIT-XXX-001/manifest.yaml", "commit": "<sha>", "status": "signed"}
   ],

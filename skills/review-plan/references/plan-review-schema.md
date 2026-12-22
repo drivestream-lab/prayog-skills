@@ -1,4 +1,4 @@
-# Plan review schema (`docs/plan/{id}-review.md`, in the meta repo)
+# Plan review schema (`docs/plan/{id}-review.md`, in the solution-design repo)
 
 ## Sections
 
@@ -16,8 +16,8 @@
 {
   "item": "INIT-XXX-001", "round": 1,
   "sources": [
-    {"artifact": "plan", "repo": "<meta-repo>", "path": "docs/plan/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
-    {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
+    {"artifact": "plan", "repo": "<design-repo>", "path": "docs/plan/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
+    {"artifact": "solution", "repo": "<design-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
     {"artifact": "work-manifest", "repo": "<consumer-repo>", "path": "docs/spec/INIT-XXX-001/manifest.yaml", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],

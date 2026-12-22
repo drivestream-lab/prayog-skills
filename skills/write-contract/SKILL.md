@@ -31,7 +31,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 | Upstream (contract `steps.write-contract.consumes`) | Mandatory | Read from |
 |---|---|---|
-| the solution (`docs/solution/{id}.md`): this CTR's envelope | yes — without it there is no contract to trace | the meta clone beside this repo |
+| the solution (`docs/solution/{id}.md`): this CTR's envelope | yes — without it there is no contract to trace | the solution-design clone beside this repo |
 | the PRD's row for this CTR | no | the meta clone |
 | the previous version of the same `api` | context | `contracts/*/v{version-1}/` in this repo, whichever item wrote it |
 | how each consumer uses the interface today | context | the consumer repos' call sites and handlers (`prayog-skills/references/code-access.md`) |

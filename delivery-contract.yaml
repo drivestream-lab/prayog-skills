@@ -49,7 +49,8 @@ ids:
     SDC: { name: spec decision,    namespace: spec,    minted_by: write-spec,   lives_in: spec }
     SLD: { name: solution decision, namespace: solution, minted_by: write-solution, lives_in: solution }
     ACT: { name: acceptance test,  namespace: spec,    minted_by: write-spec,   lives_in: spec }
-    TCS: { name: test case,        namespace: spec,    minted_by: write-tests,  lives_in: test-cases }
+    # a spec's test cases pass 99 in a real service: three digits
+    TCS: { name: test case,        namespace: spec,    minted_by: write-tests,  lives_in: test-cases,       format: 'TCS-{nnn}' }
     TSK: { name: build task,       namespace: delivery, minted_by: write-spec,  lives_in: work-manifest, format: 'TSK-W{wave}-{nn}' }
   question: { name: question to a person, format: 'Q{id} — {title} · round {r}, {i} of {k}' }
   checks:
@@ -1390,6 +1391,7 @@ bindings:
         - { path: /docs/impact/, decider: design-decider }
         - { path: /docs/solution/, decider: design-decider }
         - { path: /docs/plan/, decider: release-decider }
+        - { path: /docs/ux/, decider: design-decider }
       service: &app_code_owners
         - { path: '*', decider: design-decider }
       frontend: *app_code_owners

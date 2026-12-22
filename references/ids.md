@@ -43,7 +43,7 @@ A PRD a later lane rejected is re-triaged as the next revision of its item's id:
 | `SDC-{nn}` | spec decision | spec | `/write-spec` | spec |
 | `SLD-{nn}` | solution decision | solution | `/write-solution` | solution |
 | `ACT-{nn}` | acceptance test | spec | `/write-spec` | spec |
-| `TCS-{nn}` | test case | spec | `/write-tests` | test-cases |
+| `TCS-{nnn}` | test case | spec | `/write-tests` | test-cases |
 | `TSK-W{wave}-{nn}` | build task | delivery | `/write-spec` | work-manifest |
 
 ## Questions

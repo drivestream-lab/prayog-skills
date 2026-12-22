@@ -13,10 +13,10 @@ model: fixture
 # Test cases — INIT-FX-030
 
 ## cases
-TCS-01 (CTR-01, happy): a submitted name comes back. TCS-02 (CTR-01, negative): an empty name is refused with reason "empty". TCS-03 (BEH-03, negative): a refusal is counted.
+TCS-001 (CTR-01, happy): a submitted name comes back. TCS-002 (CTR-01, negative): an empty name is refused with reason "empty". TCS-003 (BEH-03, negative): a refusal is counted.
 
 ## coverage
-ACT-01..ACT-03 and TSK-W1-01, TSK-W1-02 are covered by TCS-01..TCS-03.
+ACT-01..ACT-03 and TSK-W1-01, TSK-W1-02 are covered by TCS-001..TCS-003.
 
 ## manifest
 ```json
@@ -29,7 +29,7 @@ ACT-01..ACT-03 and TSK-W1-01, TSK-W1-02 are covered by TCS-01..TCS-03.
   ],
   "cases": [
     {
-      "id": "TCS-01",
+      "id": "TCS-001",
       "covers": [
         "ACT-01",
         "TSK-W1-01"
@@ -41,7 +41,7 @@ ACT-01..ACT-03 and TSK-W1-01, TSK-W1-02 are covered by TCS-01..TCS-03.
       "then": "the reply carries the name \"a\" and no error"
     },
     {
-      "id": "TCS-02",
+      "id": "TCS-002",
       "covers": [
         "ACT-02",
         "TSK-W1-01"
@@ -53,7 +53,7 @@ ACT-01..ACT-03 and TSK-W1-01, TSK-W1-02 are covered by TCS-01..TCS-03.
       "then": "the reply carries the typed error body with reason \"empty\""
     },
     {
-      "id": "TCS-03",
+      "id": "TCS-003",
       "covers": [
         "ACT-03",
         "TSK-W1-02"

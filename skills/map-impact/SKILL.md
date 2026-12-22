@@ -4,7 +4,8 @@ description: >-
   Decide which of a programme's repos a signed PRD changes, and why, from the
   code itself: every programme repo is in, maybe or out; in and maybe cite the
   line that links it to the change, out records what was searched, maybes
-  become questions. Writes docs/impact/{id}.md in the meta repo. One skill for
+  become questions. Writes docs/impact/{id}.md in the solution-design
+  repo. One skill for
   a person and an agent.
 disable-model-invocation: true
 ---
@@ -151,7 +152,7 @@ Write these fields in the frontmatter of both files. `contract-version` is 3.
 | skill | map-impact |
 | skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
-| repo | `owner/name` of the meta repo |
+| repo | `owner/name` of the solution-design repo |
 | role | the lane's role from the contract (`lanes.solution.personas`) |
 | lane | solution (from `delivery-contract.yaml` lanes) |
 | act | author |

@@ -134,15 +134,15 @@ class TaskLintTest(Base):
         self.edit_manifest(lambda m: m.update(cases=m["cases"][:1]))
         found = task_lint.lint(self.record())
         self.assertIn("untested-case", codes(found))
-        self.assertTrue(any("TCS-02" in f for f in found))
+        self.assertTrue(any("TCS-002" in f for f in found))
 
     def test_test_that_does_not_name_its_case(self) -> None:
         t = self.repo / "tests" / "acceptance" / ID / "test_suggest.py"
-        t.write_text(t.read_text(encoding="utf-8").replace("tcs_02", "empty"), encoding="utf-8")
+        t.write_text(t.read_text(encoding="utf-8").replace("tcs_002", "empty"), encoding="utf-8")
         self.assertIn("unnamed-case-test", codes(task_lint.lint(self.record())))
 
     def test_case_the_task_does_not_cover(self) -> None:
-        self.edit_manifest(lambda m: m["cases"].append({"case": "TCS-03", "test": m["cases"][0]["test"]}))
+        self.edit_manifest(lambda m: m["cases"].append({"case": "TCS-003", "test": m["cases"][0]["test"]}))
         self.assertIn("bad-case", codes(task_lint.lint(self.record())))
 
     def test_escalation_is_not_a_deviation(self) -> None:
@@ -152,7 +152,7 @@ class TaskLintTest(Base):
 
     def test_owner_decision_needs_the_owner(self) -> None:
         self.edit_manifest(lambda m: m.update(deviations=[{"q": "Q1", "kind": "acceptance-change",
-                                                           "decision": "TCS-02 asserts an empty list"}]))
+                                                           "decision": "TCS-002 asserts an empty list"}]))
         self.assertIn("unasked-owner-decision", codes(task_lint.lint(self.record())))
 
     def test_stamp_act_and_actor(self) -> None:
@@ -248,13 +248,13 @@ class TaskLintTest(Base):
         be there and name its case id. prayog parses no test names and no runner's flags."""
         c = self.repo / "test" / "unit" / "test_suggest_tcs.c"
         c.parent.mkdir(parents=True)
-        c.write_text("/* TCS-01 */\nvoid test_tcs_01_prefix_returns_matches(void) { TEST_ASSERT(1); }\n")
+        c.write_text("/* TCS-001 */\nvoid test_tcs_001_prefix_returns_matches(void) { TEST_ASSERT(1); }\n")
         rel = "test/unit/test_suggest_tcs.c"
-        self.edit_manifest(lambda m: (m["cases"][0].update(test=f"{rel}::test_tcs_01_prefix_returns_matches"),
+        self.edit_manifest(lambda m: (m["cases"][0].update(test=f"{rel}::test_tcs_001_prefix_returns_matches"),
                                       m["files"].append(rel)))
         self.edit_work_manifest(lambda d: d["work"][0]["tasks"][0]["exit"]["proof"].update(command="ceedling test:all"))
         self.assertEqual(task_lint.lint(self.record()), [])
-        self.edit_manifest(lambda m: m["cases"][0].update(test="test/unit/test_gone.c::test_tcs_01"))
+        self.edit_manifest(lambda m: m["cases"][0].update(test="test/unit/test_gone.c::test_tcs_001"))
         self.assertIn("missing-case-test", codes(task_lint.lint(self.record())))
         c.write_text("void test_prefix_returns_matches(void) {}\n")
         self.edit_manifest(lambda m: m["cases"][0].update(test=f"{rel}::test_prefix_returns_matches"))

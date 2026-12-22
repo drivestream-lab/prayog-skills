@@ -19,8 +19,8 @@ model: n/a
 starting with the prefix (BEH-01); an empty prefix returns nothing (BEH-02).
 
 ## cases
-TCS-01 → tests/acceptance/INIT-SHOP-012/test_suggest.py::test_tcs_01_prefix_returns_matches.
-TCS-02 → tests/acceptance/INIT-SHOP-012/test_suggest.py::test_tcs_02_empty_prefix_returns_nothing.
+TCS-001 → tests/acceptance/INIT-SHOP-012/test_suggest.py::test_tcs_001_prefix_returns_matches.
+TCS-002 → tests/acceptance/INIT-SHOP-012/test_suggest.py::test_tcs_002_empty_prefix_returns_nothing.
 Each test failed before the code and passes now.
 
 ## deviations
@@ -36,8 +36,8 @@ None.
   "branch": "initiative/INIT-SHOP-012-TSK-W1-01",
   "base": "feature/INIT-SHOP-012",
   "cases": [
-    {"case": "TCS-01", "test": "tests/acceptance/INIT-SHOP-012/test_suggest.py::test_tcs_01_prefix_returns_matches"},
-    {"case": "TCS-02", "test": "tests/acceptance/INIT-SHOP-012/test_suggest.py::test_tcs_02_empty_prefix_returns_nothing"}
+    {"case": "TCS-001", "test": "tests/acceptance/INIT-SHOP-012/test_suggest.py::test_tcs_001_prefix_returns_matches"},
+    {"case": "TCS-002", "test": "tests/acceptance/INIT-SHOP-012/test_suggest.py::test_tcs_002_empty_prefix_returns_nothing"}
   ],
   "files": ["src/api/routes.py", "src/api/suggest.py", "tests/acceptance/INIT-SHOP-012/test_suggest.py"],
   "commits": ["1111111111111111111111111111111111111111", "2222222222222222222222222222222222222222"],

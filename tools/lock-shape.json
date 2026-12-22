@@ -1207,6 +1207,7 @@
 "ids.artifact.STA.name",
 "ids.artifact.STA.namespace",
 "ids.artifact.TCS",
+"ids.artifact.TCS.format",
 "ids.artifact.TCS.lives_in",
 "ids.artifact.TCS.minted_by",
 "ids.artifact.TCS.name",

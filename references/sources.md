@@ -14,13 +14,17 @@ The contract declares each step's upstream: `steps.<step>.consumes` —
 ```json
 "sources": [
   {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<full sha>", "status": "signed"},
-  {"artifact": "impact", "repo": "<meta-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<full sha>", "status": "unsigned"}
+  {"artifact": "impact", "repo": "<design-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<full sha>", "status": "unsigned"}
 ],
 "callouts": [
   {"source": "impact", "what": "the impact map is not signed yet", "effect": "the solution may change if the impact does"}
 ]
 ```
 
+- `repo` is the `owner/name` of the repo the artifact lives in: the PRD's is
+  the meta repo (`<meta-repo>`);
+  the impact map, the solution and the plan are the solution-design repo's
+  (`<design-repo>`); a service repo's papers are its own.
 - One `sources` row per upstream artifact the step consumes — several for an
   artifact read from several repos (a work manifest per repo). `commit` is the
   commit the file was read at (`git -C <repo> rev-parse HEAD` of the checkout).

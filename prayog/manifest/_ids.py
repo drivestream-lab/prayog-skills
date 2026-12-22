@@ -23,9 +23,9 @@ def _artifact_ids() -> dict:
 
 def id_regex(prefix: str) -> re.Pattern:
     """An artifact id's pattern from its registered format (ids.artifact.<prefix>.format): {nn} is two or more
-    digits, any other placeholder digits — never a pattern written into a script."""
+    digits, {nnn} three or more, any other placeholder digits — never a pattern written into a script."""
     fmt = str(_artifact_ids()[prefix].get("format") or prefix + "-{nn}")
-    rx = "".join(re.escape(p) if i % 2 == 0 else (r"\d{2,}" if p == "nn" else r"\d+")
+    rx = "".join(re.escape(p) if i % 2 == 0 else ({"nn": r"\d{2,}", "nnn": r"\d{3,}"}.get(p, r"\d+"))
                  for i, p in enumerate(pm.PLACEHOLDER.split(fmt)))
     return re.compile(f"^{rx}$")
 
@@ -44,12 +44,13 @@ def id_ok(prefix: str, value) -> bool:
     """An artifact id has its registry shape (`BEH-01`, `TSK-W1-02`)."""
     if prefix == "TSK":
         return isinstance(value, str) and TASK_ID.fullmatch(value) is not None
-    return isinstance(value, str) and re.fullmatch(re.escape(prefix) + r"-\d{2}", value) is not None
+    return isinstance(value, str) and id_regex(prefix).fullmatch(value) is not None
 
 
 def bad_ids(prefix: str, values) -> list[str]:
     """`bad-id` findings for values that are not `prefix` ids (references/ids.md)."""
-    return [f"bad-id: {v!r} is not a {id_name(prefix + '-00')} id ({prefix}-nn, references/ids.md)"
+    fmt = _artifact_ids()[prefix].get("format") or prefix + "-{nn}"
+    return [f"bad-id: {v!r} is not a {id_name(prefix + '-00')} id ({fmt}, references/ids.md)"
             for v in values if not id_ok(prefix, v)]
 
 
@@ -93,7 +94,7 @@ TASK_ID = re.compile(r"^TSK-W(\d+)-\d{2}$")
 
 
 # any artifact id of the initiative (questions and ADRs must cite one)
-CONTEXT_ID = re.compile(r"\b(?:" + _id_alt() + r")-\d{2}\b|\bTSK-W\d+-\d{2}\b")
+CONTEXT_ID = re.compile(r"\b(?:" + _id_alt() + r")-\d{2,}\b|\bTSK-W\d+-\d{2}\b")
 
 
 def item_id_ok(iid: str) -> bool:

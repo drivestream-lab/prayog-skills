@@ -80,7 +80,7 @@ pass.
     },
     "S5": {
       "verdict": "PASS",
-      "quote": "TCS-02 (CTR-01, negative): an empty name is refused with reason \"empty\".",
+      "quote": "TCS-002 (CTR-01, negative): an empty name is refused with reason \"empty\".",
       "source": "docs/spec/INIT-FX-030/test-cases.md",
       "severity": "none"
     },
@@ -104,7 +104,7 @@ pass.
     },
     "S9": {
       "verdict": "PASS",
-      "quote": "ACT-01..ACT-03 and TSK-W1-01, TSK-W1-02 are covered by TCS-01..TCS-03.",
+      "quote": "ACT-01..ACT-03 and TSK-W1-01, TSK-W1-02 are covered by TCS-001..TCS-003.",
       "source": "docs/spec/INIT-FX-030/test-cases.md",
       "severity": "none"
     },

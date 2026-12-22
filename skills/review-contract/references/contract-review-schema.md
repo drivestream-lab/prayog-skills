@@ -17,7 +17,7 @@
   "item": "INIT-XXX-001", "contract": "CTR-02", "api": "<provider-repo>-api", "version": 2, "round": 1,
   "sources": [
     {"artifact": "contract", "repo": "<provider-repo>", "path": "contracts/INIT-XXX-001-CTR-02/v2/contract.md", "commit": "<sha>", "status": "unsigned"},
-    {"artifact": "solution", "repo": "<meta-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
+    {"artifact": "solution", "repo": "<design-repo>", "path": "docs/solution/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"}
   ],
   "callouts": [],
   "read": ["docs/prd/INIT-XXX-001.md", "../<repo>/<path>"],

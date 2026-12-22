@@ -54,7 +54,7 @@ Follow these steps in order. They are not advice.
    stop (`unspecified`).
 2. **List what must be proved:** every `ACT-nn` in the spec manifest and every
    task in the work-manifest (its exit criteria and proof).
-3. **Write cases** `TCS-nn`: for each, the **boundary** it is observed at (a
+3. **Write cases** `TCS-nnn`: for each, the **boundary** it is observed at (a
    contract the spec's interfaces section defines, or a behaviour `BEH-nn`
    whose effect is observable from outside), then **given / when / then** in
    the spec's terms — inputs, the action, the observable outcome, and the
@@ -95,7 +95,7 @@ manifest is one fenced `json` block:
   "round": 1,
   "read": ["docs/spec/<id>/spec.md", "docs/spec/<id>/manifest.yaml"],
   "cases": [
-    {"id": "TCS-01", "covers": ["ACT-01", "TSK-W1-01"], "boundary": "CTR-01", "path": "happy",
+    {"id": "TCS-001", "covers": ["ACT-01", "TSK-W1-01"], "boundary": "CTR-01", "path": "happy",
      "given": "<state before, in the spec's terms>", "when": "<the action at the boundary>",
      "then": "<what must be observed at the boundary>"}
   ],

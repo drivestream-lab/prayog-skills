@@ -6,7 +6,7 @@ description: >-
   be built, what may switch something on only once what it depends on is live, the critical
   path, and which repos are still specifying. Incremental: it plans what is
   specified and is re-written as more specs land. Writes docs/plan/{id}.md in
-  the meta repo. One skill for a person and an agent.
+  the solution-design repo. One skill for a person and an agent.
 disable-model-invocation: true
 ---
 
@@ -29,9 +29,9 @@ Follow `prayog-skills/references/next-step.md` § Start.
 
 | Upstream (contract `steps.plan-build.consumes`) | Mandatory | Read from |
 |---|---|---|
-| the solution (`docs/solution/{id}.md`): each contract's type and rollout | yes | the meta repo |
-| each covered repo's work manifest (`docs/spec/{id}/manifest.yaml`): its waves, `provides`, `needs` | yes — at least one signed | the repos beside the meta repo |
-| the impact map: which repos are impacted | context | the meta repo |
+| the solution (`docs/solution/{id}.md`): each contract's type and rollout | yes | the solution-design repo |
+| each covered repo's work manifest (`docs/spec/{id}/manifest.yaml`): its waves, `provides`, `needs` | yes — at least one signed | the service repos beside the solution-design repo |
+| the impact map: which repos are impacted | context | the solution-design repo |
 
 Record each in `sources` (one row per repo's work manifest) and what was not as
 it should be in `callouts` (`prayog-skills/references/sources.md`). A repo whose
@@ -107,7 +107,7 @@ End the run as `prayog-skills/references/next-step.md` § End defines.
 | skill | plan-build |
 | skill-version | 3.0.0-rc.9.2 |
 | kind | the item's kind |
-| repo | `owner/name` of the meta repo |
+| repo | `owner/name` of the solution-design repo |
 | role | the lane's role from the contract (`lanes.plan.personas`) |
 | lane | plan (from `delivery-contract.yaml` lanes) |
 | act | author |
