@@ -97,7 +97,7 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-cover: {cid} covers nothing")
     declared = {n.get("id") for n in m.get("not_covered") or [] if isinstance(n, dict) and not pm.blank(n.get("why"))}
     errs += [f"uncovered: {i} has no case and no not_covered entry with why"
-             for i in sorted((ats | tasks) - covered - declared)]
+             for i in sorted((ats | tasks) - covered - declared, key=pm.id_key)]
 
     if m.get("round") != sm.get("round"):
         errs.append(f"round-mismatch: test cases round {m.get('round')}, spec round {sm.get('round')}; "

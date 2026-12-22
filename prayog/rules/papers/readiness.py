@@ -397,7 +397,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                 if ef.get("kind") != "assumption" or not ef.get("answer") or n in pm.applies_to(e, 1):
                     continue
                 ebody = " ".join(str(v) for v in ef.values())
-                for aid in re.findall(r"\bASM-\d+\b", body):
+                for aid in re.findall(r"\b" + pm.id_fragment("ASM") + r"\b", body):
                     if aid not in reopened and re.search(rf"\b{aid}\b", ebody):
                         settled.setdefault(aid, e["id"])
             if settled:
@@ -502,14 +502,14 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                 any_refuted |= {k for k, v in ic.items() if v == "refuted"}
             elif pm.chosen_close(q) == "refuted":
                 refuted |= {k for k in kills if re.search(rf"\b{re.escape(str(k))}\b", body)}
-                any_refuted |= set(re.findall(r"\bASM-\d+\b", body))
+                any_refuted |= set(re.findall(r"\b" + pm.id_fragment("ASM") + r"\b", body))
     # who checks a fact is the assumption's confirm_by.who; the question's asked-to is the log's copy, never another
     asm_who = {a.get("id"): str((a.get("confirm_by") or {}).get("who") or "")
                for a in (lm or {}).get("assumptions") or [] if isinstance(a, dict)}
     norm = lambda w: re.sub(r"[\s_-]+", " ", w.strip().lower())   # noqa: E731
     for q in qblocks:
         f = q["fields"]
-        cited = sorted(set(re.findall(r"\bASM-\d+\b", f.get("question") or "")))
+        cited = sorted(set(re.findall(r"\b" + pm.id_fragment("ASM") + r"\b", f.get("question") or "")), key=pm.id_key)
         if f.get("kind") == "assumption" and not pm.blank(f.get("asked-to")) and len(cited) == 1 \
                 and asm_who.get(cited[0]) and norm(f["asked-to"]) != norm(asm_who[cited[0]]):
             errs.append(f"asked-to-mismatch: {q['id']} is asked to {f['asked-to']!r} but {cited[0]}'s confirm_by.who "
@@ -578,7 +578,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     # changed since (an id the revise touched, or an answer) — text nobody touched keeps its verdict (walk 216, L3)
     prev = hist[-1] if hist and judged(hist[-1]) == latest else None
     if prev is not None:
-        newly = sorted(set(failing.get(latest, [])) - {str(f) for f in prev.get("failed") or []})
+        newly = sorted(set(failing.get(latest, [])) - {str(f) for f in prev.get("failed") or []}, key=pm.id_key)
         why = {r.get("row"): r for r in m.get("regressions") or [] if isinstance(r, dict)}
         for rid in newly:
             changed = (why.get(rid) or {}).get("changed")
@@ -635,7 +635,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             errs.append(f"wrong-next-step: recommend {action} n={rn}; the facts require {need[0]}"
                         f"{'' if need[1] is None else f' n={need[1]}'} (blocking open {blocking_open or 'none'}, "
                         f"reshaping answers {reshaping or 'none'}, handover yes {handover_yes or 'none'}, "
-                        f"candidates {sorted(scored)})")
+                        f"candidates {sorted(scored, key=pm.id_key)})")
         errs += pm.check_handoff(m, SKILL, pm.contract()["handoff"]["readiness_outcome"][action],
                                  stage=stage)
     escalating = any(q["fields"].get("kind") in pm.escalation_kinds(pm.lane_of(SKILL)) and not q["fields"].get("answer")

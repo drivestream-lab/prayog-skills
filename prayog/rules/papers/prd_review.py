@@ -74,7 +74,7 @@ def promote_question(repo: Path, iid: str, q: str | None) -> dict | None:
     return next((b for b in pm.question_blocks(log.read_text(encoding="utf-8")) if b["id"] == q), None)
 
 
-ASM = re.compile(r"\bASM-\d+\b")
+ASM = re.compile(r"\b" + pm.id_fragment("ASM") + r"\b")
 
 
 def moot_reason(a: dict, m: dict, repo: Path, iid: str, promote: dict) -> str:

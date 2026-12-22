@@ -155,6 +155,16 @@ Removed:
 - the chore path without a work-manifest: task records as waves (board plan, close-wave, the integrate gate,
   task scope), `pm.produces_on_path`, `pm.grounding_source` and `pm.grounding_snapshot`.
 
+### Fixed — rc.9.2: ids grow past their width
+
+Every id pattern is built from the contract's format: `{nn}` is at least two digits and grows (`REQ-100`,
+`ASM-100`, `ACT-100`, `BEH-100`, `TSK-W1-100`), `{nnn}` at least three (`TCS-1000`). The hard-coded two-digit
+patterns are gone (`pm.ID`, `pm.DEF_ROW`, `pm.TASK_ID`, `pm.CONTEXT_ID`, the PRD's prose references, the task
+gate's branch, ADR citations and file names, the board's title trim, and every `ASM-`/`REQ-`/`SLD-`/`CTR-` pattern
+in the papers' rules); `pm.id_fragment`, `pm.ANY_ID` and `pm.PRODUCT_ID` build them. Findings list ids by their
+numbers (`pm.id_key`: `REQ-99` before `REQ-100`). prove_contract refuses a hand-written digit count or a registered
+prefix spelled with its digits in any id pattern.
+
 ### Changed — rc.9.2: only the release team approves into main; the design decider signs integrate
 
 - Contract `bindings.github.rulesets.roles.release.required_reviewers`: the release decider's team must approve

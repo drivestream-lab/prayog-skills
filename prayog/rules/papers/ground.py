@@ -126,7 +126,7 @@ def lint(path: Path) -> list[str]:
                                     ("contracts", "contracts", "role", "contract_role")):
         entries = [e for e in m.get(key) or [] if isinstance(e, dict)]
         seen = {e.get("id") for e in entries}
-        errs += [f"uncovered-id: {i} is not in manifest {key}" for i in sorted(ids.get(kind, set()) - seen)]
+        errs += [f"uncovered-id: {i} is not in manifest {key}" for i in sorted(ids.get(kind, set()) - seen, key=pm.id_key)]
         for e in entries:
             label, value = e.get("id"), e.get(field)
             if value not in pm.vocab(vocab):
@@ -182,7 +182,7 @@ def lint(path: Path) -> list[str]:
             if pm.blank(it.get(need)):
                 errs.append(f"bad-manifest: {route} item {label} needs {need}")
     errs += [f"misrouted: question {q} has no product or domain item; engineering questions are not "
-             f"put to the PM" for q in sorted(set(qids) - asked_by)]
+             f"put to the PM" for q in sorted(set(qids) - asked_by, key=pm.id_key)]
 
     prog = m.get("programme_repos")
     me = fm.get("repo", "").split("/")[-1]

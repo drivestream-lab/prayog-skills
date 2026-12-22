@@ -255,7 +255,9 @@ def render_ids() -> str:
            f"(`bin/prayog ids propose --revision-of <id>`). Its PRD supersedes the item before it (`supersedes:`); "
            f"every paper of the items it supersedes drops at its {' and '.join(item['superseded_drop_at'])} gates "
            f"(each in its repo), and their ledger claims are released at its solution gate.", "",
-           "## Artifact ids — three letters, a hyphen, two digits", "",
+           "## Artifact ids — three letters, a hyphen, a number", "",
+           "`{nn}` is at least two digits and grows past them (`REQ-99`, `REQ-100`), `{nnn}` at least three "
+           "(`TCS-999`, `TCS-1000`); ids sort by their numbers. Every pattern is built from the format below.", "",
            "| Id | Name | Namespace | Minted by | Lives in |", "|---|---|---|---|---|"]
     for prefix, a in ids["artifact"].items():
         shape = a.get("format", "{prefix}-{nn}").replace("{prefix}", prefix)

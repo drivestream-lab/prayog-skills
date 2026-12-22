@@ -48,7 +48,7 @@ def lint(path: Path) -> list[str]:
     claimed = {str(r.get("req")) for r in (pm.manifest(closeout.read_text(encoding="utf-8"))[0] or {}).get("reqs")
                or [] if isinstance(r, dict)} if closeout.is_file() else set()
     judged = {str(c.get("req")): c for c in m.get("claims") or [] if isinstance(c, dict)}
-    for req in sorted(claimed):
+    for req in sorted(claimed, key=pm.id_key):
         c = judged.get(req)
         if not c or c.get("verdict") not in ("evidenced", "unevidenced") or \
                 (c["verdict"] == "evidenced" and not str(c.get("evidence") or "").strip()):

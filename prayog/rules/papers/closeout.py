@@ -190,7 +190,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         if stray:
             errs.append(f"bad-trace: {r.get('req')} cites pull request(s) {stray}, not its tasks' {sorted(prs)}")
     traced = {r.get("req"): r for r in m.get("reqs") or [] if isinstance(r, dict)}
-    for req in sorted({q for t in waves[wave] for q in t.get("implements") or []}):
+    for req in sorted({q for t in waves[wave] for q in t.get("implements") or []}, key=pm.id_key):
         row = traced.get(req)
         if not row or not row.get("tasks") or not row.get("pull-requests"):
             errs.append(f"untraced-req: {req} (implemented in wave {wave}) traces to no merged task pull request; "

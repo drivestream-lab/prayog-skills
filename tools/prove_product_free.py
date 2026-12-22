@@ -26,7 +26,7 @@ import re
 import sys
 from pathlib import Path
 
-INIT = re.compile(r"\bINIT-([A-Z][A-Z0-9]*)-\d{3}\b")
+INIT = re.compile(r"\bINIT-([A-Z][A-Z0-9]*)-\d+\b")
 
 
 def prompt_files(root: Path) -> list[Path]:

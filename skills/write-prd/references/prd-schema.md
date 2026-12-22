@@ -152,7 +152,7 @@ cited. An id from **another PRD** is written with that PRD's full item id
 
 ## Ids
 
-Shapes follow `prayog-skills/references/ids.md` (three letters, two digits):
+Shapes follow `prayog-skills/references/ids.md` (three letters, then at least two digits, growing past 99):
 `CAP-{nn}`, `REQ-{nn}`, `JRN-{nn}`, `CTR-{nn}`, `OPQ-{nn}`, `ASM-{nn}`, `PDC-{nn}`, `STA-{nn}`, `MSG-{nn}`.
 Never renumber after promote; retire instead.
 

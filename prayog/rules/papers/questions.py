@@ -201,7 +201,7 @@ def lint(path: Path, review: bool = True) -> list[str]:
                     errs.append(f"unrouted-check: {qid} closes a checkable fact; meta `asked-to:` names who checks "
                                 f"it (the ASM's confirm_by.who), not only the PM")
             chose = pm.chosen_close(q)
-            outside = re.sub(r"docs/prd/\S+|\b(?:PDC|REQ|SCP|CAP|MSG|STA|ASM|OPQ)-\d+\b", "",
+            outside = re.sub(r"docs/prd/\S+|\b" + pm.PRODUCT_ID + r"\b", "",
                              fields.get("checked-by") or "")
             if chose in ("confirmed", "refuted") and "docs/prd/" in (fields.get("checked-by") or "") \
                     and not re.search(r"[\w-]+/[\w./-]+|https?://", outside):
@@ -212,7 +212,7 @@ def lint(path: Path, review: bool = True) -> list[str]:
                 errs.append(f"unchecked-close: {qid} closes its assumption {chose}, but meta `checked-by:` does not "
                             f"name who checked it and the source (a repo path, a contract, data); a decision with "
                             f"no check is overridden, and a code fact is asked of whoever can read the code")
-            cited = sorted(set(re.findall(r"\bASM-\d+\b", fields.get("question") or "")))
+            cited = sorted(set(re.findall(r"\b" + pm.id_fragment("ASM") + r"\b", fields.get("question") or "")), key=pm.id_key)
             if len(cited) > 1 and not pm.blank(fields.get("answer")):  # a grouped question: one close per item
                 ic = pm.item_closes(q)
                 missing = [a for a in cited if a not in ic]
@@ -226,7 +226,7 @@ def lint(path: Path, review: bool = True) -> list[str]:
                 c = (parts.get(o) or {}).get("closes")
                 if c not in closes:
                     errs.append(f"not-a-close: {qid} option {o} closes {c!r} — an assumption question's options are "
-                                f"its closes ({', '.join(sorted(closes))}), each with its impact; meta "
+                                f"its closes ({', '.join(sorted(closes, key=pm.id_key))}), each with its impact; meta "
                                 f"`closes: A=confirmed, …`")
         if "applies-to" in fields and not re.fullmatch(r"\d+(\s*,\s*\d+)*", fields["applies-to"]):
             errs.append(f"bad-field: {qid} applies-to must be candidate numbers (e.g. 1 or 1, 2)"

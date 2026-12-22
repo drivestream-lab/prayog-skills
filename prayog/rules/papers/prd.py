@@ -368,7 +368,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         if q not in carried:
             errs.append(f"outline-answer-lost: outline {q} has no decision")
 
-    asm_rows = {mm.group(1): mm.group(0) for mm in re.finditer(r"^\|\s*(ASM-\d{2})\s*\|.*$",
+    asm_rows = {mm.group(1): mm.group(0) for mm in re.finditer(r"^\|\s*(" + pm.id_fragment("ASM") + r")\s*\|.*$",
                                                                secs.get("assumptions", ""), re.M)}
     log = path.resolve().parent.parent.parent / "readiness" / own / "questions.md" if not is_live else \
         path.resolve().parent.parent / "readiness" / own / "questions.md"
@@ -576,7 +576,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         if outline.is_file():
             om, _ = pm.manifest(outline.read_text(encoding="utf-8"))
             osc = (om or {}).get("scope") if isinstance((om or {}).get("scope"), dict) else {}
-            lost = sorted({i.get("id") for i in osc.get("in") or [] if isinstance(i, dict)} - scp_in)
+            lost = sorted({i.get("id") for i in osc.get("in") or [] if isinstance(i, dict)} - scp_in, key=pm.id_key)
             later = {str(i.get("what")) for i in (pscope or {}).get("later") or [] if isinstance(i, dict)}
             lost += [str(i.get("what")) for i in osc.get("later") or []
                      if isinstance(i, dict) and str(i.get("what")) not in later]
@@ -634,7 +634,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         errs.append("message-without-user: user_facing is false (no human-facing actor) but the PRD names messages; "
                     "a system actor gets inputs and outputs, not messages — set user_facing, or drop them")
     req_rows = {mm.group(1): line for line in (secs.get("requirements") or "").splitlines()
-                for mm in [re.match(r"\|\s*(REQ-\d+)\s*\|", line)] if mm}
+                for mm in [re.match(r"\|\s*(" + pm.id_fragment("REQ") + r")\s*\|", line)] if mm}
     for msg in lists["messages"]:
         if not isinstance(msg, dict) or pm.blank(msg.get("id")):
             bad(f"message {msg!r} needs an id")
@@ -789,7 +789,7 @@ def red_team(m: dict, path: Path) -> list[str]:
     if m1 is not None:   # each attack names the claim it attacks by candidate 1's id (walk 216, C57)
         known = defined_ids(m1)
         for i, a in enumerate(attacks):
-            if not set(re.findall(r"\b[A-Z]{3}-\d+\b", str(a.get("claim") or ""))) & known:
+            if not set(re.findall(r"\b" + pm.ANY_ID + r"\b", str(a.get("claim") or ""))) & known:
                 errs.append(f"unanchored-attack: red_team.attacks[{i}] claim {str(a.get('claim'))[:60]!r} names no id "
                             f"candidate 1 defines — the claim attacked is candidate 1's, by its id (PDC-01, REQ-03)")
     if pm.blank(rt.get("why")):

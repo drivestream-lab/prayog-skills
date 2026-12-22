@@ -100,8 +100,8 @@ def lint(path: Path) -> list[str]:
     decision_ids = {d.get("id") for d in spec_m.get("decisions") or [] if isinstance(d, dict)}
     covers = set((rows.get("S4") or {}).get("covers") or []) if isinstance(rows.get("S4"), dict) else set()
     if decision_ids - covers:
-        errs.append(f"unscored-decision: S4 covers {sorted(covers)}; it must score every decision "
-                    f"{sorted(decision_ids)}")
+        errs.append(f"unscored-decision: S4 covers {sorted(covers, key=pm.id_key)}; it must score every decision "
+                    f"{sorted(decision_ids, key=pm.id_key)}")
     errs += pm.judge_context(m, SKILL, own)
     # ledger: one round across the package, every earlier round kept, every finding carried
     cases_m = pm.manifest(cases.read_text(encoding="utf-8"))[0] or {} if cases.is_file() else {}

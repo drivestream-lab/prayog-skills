@@ -1062,6 +1062,25 @@ def prove_gates(contract: dict, workflow: dict, deciders: set, repo_roles: set, 
         fail("hold.label is a declared label", errors)
 
 
+# an id regex written by hand: a digit count, or a registered prefix followed by a digit pattern
+FIXED_DIGITS = re.compile(r"\\d\{\d")
+ISO_DATE = r"\d{4}-\d{2}-\d{2}"   # a date, not an id
+
+
+def prove_id_patterns(contract: dict, errors: list[str], files: list[Path] | None = None) -> None:
+    """Every id pattern in code is built from the contract's format (ids.artifact.<prefix>.format: `{nn}` at
+    least two digits and growing): no hand-written digit count, no registered prefix spelled with its digits."""
+    prefixes = "|".join((contract.get("ids") or {}).get("artifact") or {})
+    hand = re.compile(r"\b(?:" + prefixes + r")-(?:W\\d|\\d|\[0-9)") if prefixes else None
+    for path in files if files is not None else sorted([*(ROOT / "prayog").rglob("*.py"),
+                                                        *(ROOT / "tools").rglob("*.py")]):
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            code = line.replace(ISO_DATE, "")
+            if FIXED_DIGITS.search(code) or (hand and hand.search(code)):
+                fail(f"{path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}:{n}: an id pattern written "
+                     f"by hand; build it from the contract's format (pm.id_fragment, pm.ANY_ID)", errors)
+
+
 def main() -> int:
     contract_path = ROOT / "delivery-contract.yaml"
     workflow_path = ROOT / "workflow.yaml"
@@ -1088,6 +1107,7 @@ def main() -> int:
     prove_guide(errors)
     prove_front_doors(errors)
     prove_lanes(contract, workflow, errors)
+    prove_id_patterns(contract, errors)
 
     if errors:
         print("FAIL  v3 contract")

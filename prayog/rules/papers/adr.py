@@ -26,7 +26,7 @@ from pathlib import Path
 
 from prayog import manifest as pm
 
-NAME = re.compile(r"^adr-\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+NAME = pm.adr_name_regex()
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SECTIONS = ("context and problem statement", "decision drivers", "considered options",
             "decision outcome", "pros and cons of the options", "more information")
@@ -70,7 +70,7 @@ def lint(path: Path) -> list[str]:
     errs += [f"missing-section: {s}" for s in SECTIONS if s not in secs]
     ctx = secs.get("context and problem statement", "")
     repo = pm.find_repo(path)
-    if not re.search(r"\b(?:REQ|CTR)-\d{2}\b", ctx) or (repo and not any(
+    if not re.search(r"\b(?:" + pm.id_fragment("REQ") + "|" + pm.id_fragment("CTR") + r")\b", ctx) or (repo and not any(
             (repo / m.group(0)).exists() for m in pm.PATHLIKE.finditer(ctx))):
         errs.append("uncontextual-adr: the context must cite the REQ / CTR ids it serves and a path of this repo "
                     "from the grounding")

@@ -197,7 +197,7 @@ def red_team(m: dict, path: Path) -> list[str]:
     if m1 is not None:
         known = defined_ids(m1)
         for i, a in enumerate(attacks):
-            if not set(re.findall(r"\b(?:SLD|CTR)-\d+\b", str(a.get("claim") or ""))) & known:
+            if not set(re.findall(r"\b(?:" + pm.id_fragment("SLD") + "|" + pm.id_fragment("CTR") + r")\b", str(a.get("claim") or ""))) & known:
                 errs.append(f"unanchored-attack: red_team.attacks[{i}] claim {str(a.get('claim'))[:60]!r} names no "
                             f"decision or contract candidate 1 defines — the claim attacked is candidate 1's, by its "
                             f"id (SLD-01, CTR-02)")

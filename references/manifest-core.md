@@ -17,8 +17,8 @@ rules it does not know — raise the repo's pin, never edit the stamp.
 
 ## Ids
 
-Artifact ids are three letters, a hyphen and two digits (`CAP-01`, `GRI-02`,
-`TSK-W1-03`); every prefix, its name and the skill that mints it are in
+Artifact ids are three letters, a hyphen and a number of at least two digits
+that grows past them (`CAP-01`, `REQ-100`, `TSK-W1-03`); every prefix, its name and the skill that mints it are in
 `prayog-skills/references/ids.md`, generated from the contract's `ids`.
 Validators build their id patterns from the same block (`bad-id`).
 

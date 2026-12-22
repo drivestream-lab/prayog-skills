@@ -133,7 +133,7 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     if facts is None:
         return [f"no-task-pr: {why}"]
     head_ref = str(facts.get("headRefName", ""))
-    pat = re.escape(task_lint.branch(kind, item, "TASKID")).replace("TASKID", r"(TSK-W\d+-\d{2})")
+    pat = re.escape(task_lint.branch(kind, item, "TASKID")).replace("TASKID", "(" + pm.id_fragment("TSK") + ")")
     m = re.fullmatch(pat, head_ref)
     if not m:
         return [f"not-a-task-pr: #{facts.get('number')} comes from {head_ref!r}, not a {item} task branch "

@@ -8,7 +8,7 @@ from pathlib import Path
 from prayog import manifest as pm
 
 __all__ = [
-    'id_regex', 'id_name', 'id_ok', 'bad_ids', 'unnamed_ids', 'name_them', 'check_rows', 'ID', 'DEF_ROW',
+    'id_regex', 'id_fragment', 'id_key', 'ANY_ID', 'PRODUCT_ID', 'adr_name_regex', 'id_name', 'id_ok', 'bad_ids', 'unnamed_ids', 'name_them', 'check_rows', 'ID', 'DEF_ROW',
     'ID_KINDS', 'TASK_ID', 'CONTEXT_ID', 'item_id_ok', 'ID_SLOT', 'ID_KEYS', 'ItemIdError', 'id_policy',
     'id_formats', 'id_format', 'item_id_regex', 'suggest_code', 'programme_slug', 'render_item_id',
     'item_id_example', 'item_id_problems', 'initiative_of', 'prd_items', 'external_refs', 'kind_from_id',
@@ -21,13 +21,36 @@ def _artifact_ids() -> dict:
     return pm.contract()["ids"]["artifact"]
 
 
-def id_regex(prefix: str) -> re.Pattern:
-    """An artifact id's pattern from its registered format (ids.artifact.<prefix>.format): {nn} is two or more
-    digits, {nnn} three or more, any other placeholder digits — never a pattern written into a script."""
+def _slot(slot: str, capture: tuple[str, ...] = ()) -> str:
+    """A format slot as a regex: `{n…}` is at least as many digits as n's and grows past them; any other slot
+    (`{wave}`) is digits. A slot in `capture` is a group."""
+    rx = r"\d{%d,}" % len(slot) if re.fullmatch(r"n+", slot) else r"\d+"
+    return f"({rx})" if slot in capture else rx
+
+
+def id_fragment(prefix: str, capture: tuple[str, ...] = ()) -> str:
+    """An artifact id's pattern, unanchored, from its registered format (ids.artifact.<prefix>.format, else
+    `<prefix>-{nn}`) — never a digit count written into a script."""
     fmt = str(_artifact_ids()[prefix].get("format") or prefix + "-{nn}")
-    rx = "".join(re.escape(p) if i % 2 == 0 else ({"nn": r"\d{2,}", "nnn": r"\d{3,}"}.get(p, r"\d+"))
-                 for i, p in enumerate(pm.PLACEHOLDER.split(fmt)))
-    return re.compile(f"^{rx}$")
+    return "".join(re.escape(p) if i % 2 == 0 else _slot(p, capture) for i, p in enumerate(pm.PLACEHOLDER.split(fmt)))
+
+
+def id_regex(prefix: str) -> re.Pattern:
+    """An artifact id's whole-string pattern (id_fragment)."""
+    return re.compile(f"^{id_fragment(prefix)}$")
+
+
+def id_key(token: str) -> tuple:
+    """An id's sort key: its numbers as numbers, so REQ-100 sorts after REQ-99 and TSK-W2-01 before TSK-W10-01."""
+    return tuple((0, int(x)) if x.isdigit() else (1, x) for x in re.split(r"(\d+)", str(token)) if x)
+
+
+def adr_name_regex() -> re.Pattern:
+    """An ADR file name from its registered format (ids.file.adr.format): `{slug}` lower-case words."""
+    fmt = str(pm.contract()["ids"]["file"]["adr"]["format"])
+    return re.compile("^" + "".join(
+        re.escape(p) if i % 2 == 0 else ("[a-z0-9]+(?:-[a-z0-9]+)*" if p == "slug" else _slot(p))
+        for i, p in enumerate(pm.PLACEHOLDER.split(fmt))) + "$")
 
 
 def id_name(token: str) -> str | None:
@@ -37,7 +60,9 @@ def id_name(token: str) -> str | None:
 
 
 def _id_alt(namespace: str | None = None) -> str:
-    return "|".join(k for k, a in _artifact_ids().items() if k != "TSK" and (namespace is None or a["namespace"] == namespace))
+    """Every artifact id pattern of the namespace (all when None), as one alternation."""
+    return "(?:" + "|".join(id_fragment(k) for k, a in _artifact_ids().items()
+                            if namespace is None or a["namespace"] == namespace) + ")"
 
 
 def id_ok(prefix: str, value) -> bool:
@@ -81,20 +106,22 @@ def check_rows(*letters: str) -> list[str]:
 
 
 # PRD ids (product namespace) and the manifest key each lives under
-ID = re.compile(r"\b(" + _id_alt("product") + r")-(\d{2})\b")
+ID = re.compile(r"\b" + _id_alt("product") + r"\b")
 
 
-DEF_ROW = re.compile(r"^\|\s*((?:" + _id_alt("product") + r")-\d{2})\s*\|", re.M)
+DEF_ROW = re.compile(r"^\|\s*(" + _id_alt("product") + r")\s*\|", re.M)
 
 
 ID_KINDS = {k: a["manifest_key"] for k, a in _artifact_ids().items() if a.get("manifest_key")}
 
 
-TASK_ID = re.compile(r"^TSK-W(\d+)-\d{2}$")
+TASK_ID = re.compile("^" + id_fragment("TSK", capture=("wave",)) + "$")
 
 
 # any artifact id of the initiative (questions and ADRs must cite one)
-CONTEXT_ID = re.compile(r"\b(?:" + _id_alt() + r")-\d{2,}\b|\bTSK-W\d+-\d{2}\b")
+ANY_ID = _id_alt()
+PRODUCT_ID = _id_alt("product")
+CONTEXT_ID = re.compile(r"\b" + ANY_ID + r"\b")
 
 
 def item_id_ok(iid: str) -> bool:
@@ -362,7 +389,7 @@ def prd_items(root: Path) -> list[Path]:
 def external_refs(prose: str, known: set[str], own: str) -> tuple[set[int], list[str]]:
     """Positions of another PRD's ids written as `<id> REQ-nn`, and short forms
     (`<last part of an id> REQ-nn`) that leave the PRD ambiguous."""
-    ids = r"(?:" + _id_alt("product") + r")-\d{2}"
+    ids = _id_alt("product")
     starts: set[int] = set()
     short: list[str] = []
     others = sorted(known - {own}, key=len, reverse=True)
@@ -431,13 +458,11 @@ def item_from_branch(branch: str, repo: Path | None = None) -> str | None:
     c = pm.contract()
     kinds = "|".join(re.escape(k) for k in c["kinds"])
     item = item_formats_regex(repo)
-    task_fmt = str(c["ids"]["artifact"]["TSK"]["format"])
-    task = "".join(re.escape(p) if i % 2 == 0 else (r"\d+" if p == "wave" else r"\d{2,}")
-                   for i, p in enumerate(pm.PLACEHOLDER.split(task_fmt)))
-    ctr = next((f"{k}-\\d{{2,}}" for k, a in c["ids"]["artifact"].items() if a.get("name") == "contract"), r"(?!)")
+    task = id_fragment("TSK")
+    ctr = next((id_fragment(k) for k, a in c["ids"]["artifact"].items() if a.get("name") == "contract"), r"(?!)")
     slot = {"kind": f"(?:{kinds})", "id": f"(?P<id>{item})", "task": f"(?:{task})", "wave": r"\d+",
             "lane": "(?:" + ("|".join(re.escape(x) for x in c["branches"].get("lanes") or []) or "(?!)") + ")",
-            "contract": f"(?:{ctr.replace(chr(92)*2, chr(92))})"}
+            "contract": f"(?:{ctr})"}
     pats = [str(v) for v in c["branches"].values() if isinstance(v, str) and "{id}" in v]
     pats += [str(r.get("default")) for r in c["branches"]["roles"].values() if "{id}" in str(r.get("default"))]
     best = None

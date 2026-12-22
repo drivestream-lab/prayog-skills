@@ -93,11 +93,11 @@ def contract_waves(wm: dict, own: str, repo: Path) -> list[str]:
     got_p = {str(x) for w in wm.get("work") or [] if isinstance(w, dict) for x in w.get("provides") or []}
     got_n = {str(x) for w in wm.get("work") or [] if isinstance(w, dict) for x in w.get("needs") or []}
     errs = [f"unprovided-contract: no wave provides {r} (this repo is its provider in the signed solution)"
-            for r in sorted(mine_p - got_p)]
+            for r in sorted(mine_p - got_p, key=pm.id_key)]
     errs += [f"undeclared-need: no wave needs {r} (this repo consumes it in the signed solution)"
-             for r in sorted(mine_n - got_n)]
+             for r in sorted(mine_n - got_n, key=pm.id_key)]
     errs += [f"unknown-contract: a wave names {r}, which the signed solution does not give this repo"
-             for r in sorted((got_p - mine_p) | (got_n - mine_n))]
+             for r in sorted((got_p - mine_p) | (got_n - mine_n), key=pm.id_key)]
     return errs
 
 
@@ -139,7 +139,7 @@ def check_work_manifest(wm: dict, own: str, repo: Path, spec_secs: dict, prd_sec
             errs.append(f"bad-work-manifest: {tid} needs title and kind")
         impl = t.get("implements") or []
         if not impl or not set(impl) <= in_reqs:
-            errs.append(f"bad-work-manifest: {tid} implements {impl}; must be in-scope REQs {sorted(in_reqs)}")
+            errs.append(f"bad-work-manifest: {tid} implements {impl}; must be in-scope REQs {sorted(in_reqs, key=pm.id_key)}")
         for f in t.get("files") or []:
             path, action = (f or {}).get("path"), (f or {}).get("action")
             if action not in pm.vocab("file_action") or not inside(path):
@@ -282,7 +282,7 @@ def lint(path: Path) -> list[str]:
         werrs, tasks = check_work_manifest(wm, own, repo, secs, prd_secs, in_reqs)
         errs += werrs
     traces = {t.get("req"): t for t in m.get("traces") or [] if isinstance(t, dict)}
-    for req in sorted(in_reqs):
+    for req in sorted(in_reqs, key=pm.id_key):
         t = traces.get(req)
         if t is None:
             errs.append(f"untraced-req: {req} is in scope but has no trace")
@@ -298,13 +298,13 @@ def lint(path: Path) -> list[str]:
             if i in tasks and req not in (tasks[i].get("implements") or []):
                 errs.append(f"untraced-req: {req} trace names {i}, which does not implement it")
     errs += [f"untraced-req: trace for {r}, which the grounding does not put in scope"
-             for r in sorted(set(traces) - in_reqs)]
+             for r in sorted(set(traces) - in_reqs, key=pm.id_key)]
 
     # interfaces ----------------------------------------------------------------
     have = {i.get("ctr") for i in m.get("interfaces") or [] if isinstance(i, dict)}
-    for c in sorted(contracts - have):
+    for c in sorted(contracts - have, key=pm.id_key):
         errs.append(f"missing-interface: {c} is provided or consumed here and has no interface")
-    for c in sorted(have):
+    for c in sorted(have, key=pm.id_key):
         if c not in secs.get("interfaces", ""):
             errs.append(f"missing-interface: {c} is not described in the interfaces section")
 
@@ -373,7 +373,7 @@ def lint(path: Path) -> list[str]:
                 errs.append(f"overlapping-adr: {adr} records {ofm.get('concern')!r}, already recorded by accepted "
                             f"{rel}; supersede it (supersedes: {old.name})")
     errs += [f"unresolved-item: grounding item {i} (engineering) is resolved by no decision"
-             for i in sorted(eng_items - resolved)]
+             for i in sorted(eng_items - resolved, key=pm.id_key)]
 
     if not isinstance(m.get("round"), int) or m["round"] < 1:
         errs.append("bad-manifest: round must be an int >= 1 (bump it when revising after review findings)")

@@ -25,7 +25,8 @@ naming:
 
 # Ids minted inside artifacts, questions and rubric rows (references/ids.md is
 # generated from this block). Artifact ids are three uppercase letters, a
-# hyphen and two digits; validators build every id pattern from here.
+# hyphen and a number: `{nn}` at least two digits, `{nnn}` at least three,
+# each growing past its width; validators build every id pattern from here.
 ids:
   artifact:
     CAP: { name: capability,       namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: caps }

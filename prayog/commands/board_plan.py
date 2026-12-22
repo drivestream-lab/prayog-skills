@@ -130,7 +130,7 @@ def _title(prd: Path, iid: str) -> str:
         return head
     summary = pm.sections(text).get("summary", "")
     first = re.split(r"(?<=[.!?])\s", " ".join(summary.split()), maxsplit=1)[0]
-    return re.sub(r"\s*\([A-Z]{3}-\d{2}(?:,\s*[A-Z]{3}-\d{2})*\)", "", first)[:80] or iid
+    return re.sub(r"\s*\(" + pm.ANY_ID + r"(?:,\s*" + pm.ANY_ID + r")*\)", "", first)[:80] or iid
 
 
 def kind_path(c: dict, kind: str) -> list[str]:
