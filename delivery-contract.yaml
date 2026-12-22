@@ -107,8 +107,9 @@ item_id:
   revision: '-{rrr}'
   # A revision supersedes the items before it (its base id and every lower revision): in each repo, every
   # paper of those items drops at the first of these gates the revision passes there (each runs in its
-  # gate's repo_role: the PRD gate in the meta repo, the spec gate in every service repo).
-  superseded_drop_at: [prd, spec]
+  # gate's repo_role: the PRD gate in the meta repo, the solution gate in the solution-design repo, the spec
+  # gate in every service repo).
+  superseded_drop_at: [prd, solution, spec]
   formats:
     initiative:   'INIT-{prog}-{nnn}'
     enhancement:  'ENH-{prog}-{nnn}'
@@ -735,7 +736,6 @@ gates:
     repo_role: any
     merge: { from: closure, into: integration }
     signs: []
-    script: gates.closure
     profiles: [meta-pm, solution-design, app]
   # A harness change (the setup's pin move or harness files): one work pull
   # request `harness/{id}` straight into the integration branch, approved by
@@ -1195,12 +1195,6 @@ artifacts:
     path: docs/contracts/{id}/{contract}-decisions.md
     lifecycle: walk-time
     drop-at: contract
-  # every contract version an item claims (write-solution, `claims`), marked `published` when its contract gate
-  # merges (its decider approves the meta repo's plan lane pull request) and moved to `released` at the item's closure
-  ledger:
-    role: solution-design
-    path: docs/contracts/ledger.yaml
-    lifecycle: keep-on-integration
   plan:
     role: solution-design
     path: docs/plan/{id}.md
@@ -1964,7 +1958,7 @@ steps:
     dispatch: manual
     forge:
       commit_workspace: required
-    consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: ledger, mandatory: false}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: prd, mandatory: true}, {artifact: impact, mandatory: true}]   # upstream inputs (references/sources.md)
     produces: [solution, solution-rival, solution-questions]
     outcomes:
       pass: review-solution

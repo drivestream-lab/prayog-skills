@@ -10,7 +10,7 @@ from prayog.rules.gates import plan as plan_gate
 from prayog.rules.papers import plan as plan_lint
 from prayog.rules.papers import plan_review
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from support import programme  # noqa: E402
+from support import git, programme  # noqa: E402
 
 ID = "INIT-TST-001"
 
@@ -44,23 +44,28 @@ class PlanFixture(unittest.TestCase):
         (self.design / "docs" / "impact" / f"{ID}.md").write_text(doc("map-impact", "author", "solution", {
             "item": ID, "repos": [{"repo": r, "verdict": "in", "why": "x"} for r in
                                   ("tst-api", "tst-web", "tst-common")]}))
-        self.ledger(published=True)
         self.spec("tst-common", [{"wave": 1, "provides": ["CTR-07@v3"]}])
         self.spec("tst-api", [{"wave": 1, "needs": ["CTR-07@v3"], "provides": ["CTR-01@v2"]}])
         self.spec("tst-web", [{"wave": 1, "needs": ["CTR-01@v2"]}])
+        self.publish()
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def ledger(self, published):
-        (self.design / "docs" / "contracts").mkdir(parents=True, exist_ok=True)
-        pub = ', published: {repo: %s, commit: abc1234}'
-        (self.design / "docs" / "contracts" / "ledger.yaml").write_text(
-            "claims:\n"
-            f"  - {{item: {ID}, contract: CTR-01, api: tst-items-api, version: 2, breaking: false"
-            + (pub % "tst-api" if published else "") + "}\n"
-            f"  - {{item: {ID}, contract: CTR-07, api: tst-common-lib, version: 3, breaking: false"
-            + (pub % "tst-common" if published else "") + "}\n")
+    PROVIDED = (("tst-api", "CTR-01", 2), ("tst-common", "CTR-07", 3))
+
+    def publish(self):
+        """Each provider's contract gate merged its contract file on the provider's integration branch."""
+        for repo, cid, v in self.PROVIDED:
+            r = self.root / repo
+            git(r, "init", "-q", "-b", "develop")
+            git(r, "add", "-A")
+            git(r, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "seed")
+            f = r / "contracts" / f"{ID}-{cid}" / f"v{v}" / "contract.md"
+            f.parent.mkdir(parents=True)
+            f.write_text("# contract\n")
+            git(r, "add", "-A")
+            git(r, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", f"contract: {ID} {cid}")
 
     def spec(self, repo, work):
         d = self.root / repo / "docs" / "spec" / ID
@@ -94,9 +99,12 @@ class Plan(PlanFixture):
         self.assertEqual(self.codes(plan_gate.gate(ID, "initiative", self.design, "plan")), [])
 
     def test_the_plan_builds_only_on_published_contracts(self):
-        """#219: a contract whose provider the plan covers is published (its contract gate signed) first."""
+        """#219: a contract whose provider the plan covers is published first: its file is on the provider's
+        integration branch (its contract gate merged it). The same file only in the provider's working tree is
+        not published."""
         self.plan([("tst-common", 1), ("tst-api", 1), ("tst-web", 1)])
-        self.ledger(published=False)
+        for repo, _, _ in self.PROVIDED:
+            git(self.root / repo, "reset", "-q", "--soft", "HEAD~1")    # unmerged; the file stays on disk
         refused = plan_gate.gate(ID, "initiative", self.design, "plan")
         self.assertEqual(sorted(e.split(":")[1].split()[0] for e in refused if e.startswith("unpublished")),
                          ["CTR-01", "CTR-07"])

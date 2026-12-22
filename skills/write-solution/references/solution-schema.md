@@ -28,8 +28,7 @@ fields belong in the contracts and the repos' specs.
   "item": "INIT-XXX-001",
   "sources": [
     {"artifact": "prd", "repo": "<meta-repo>", "path": "docs/prd/INIT-XXX-001.md", "commit": "<sha>", "status": "signed"},
-    {"artifact": "impact", "repo": "<meta-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"},
-    {"artifact": "ledger", "repo": "<meta-repo>", "path": "docs/contracts/ledger.yaml", "commit": "<sha>", "status": "signed"}
+    {"artifact": "impact", "repo": "<meta-repo>", "path": "docs/impact/INIT-XXX-001.md", "commit": "<sha>", "status": "unsigned"}
   ],
   "callouts": [],
   "read": ["docs/prd/INIT-XXX-001.md", "../<repo>/<path>"],
@@ -56,12 +55,12 @@ fields belong in the contracts and the repos' specs.
 
 | Key | Rule |
 |---|---|
-| `author`, `differs` | the rival only (`docs/solution/{id}-rival.md`): the fresh-context record (`prayog-skills/references/judge-context.md`) and how this design differs from the solution; a rival claims nothing and asks no owner question |
+| `author`, `differs` | the rival only (`docs/solution/{id}-rival.md`): the fresh-context record (`prayog-skills/references/judge-context.md`) and how this design differs from the solution; a rival asks no owner question |
 | `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
 | `code_access` | the sources that read the code (`prayog-skills/references/code-access.md` § Record the source; at least one) |
-| `sources`, `callouts` | `prayog-skills/references/sources.md` — the PRD and the impact map are mandatory, the ledger optional |
+| `sources`, `callouts` | `prayog-skills/references/sources.md` — the PRD and the impact map are mandatory |
 | `contracts[].id` | a CTR the signed PRD defines; a contract the PRD does not name carries `q` (a `scope` question to the PRD) until the PRD adds it |
-| `contracts[].api` | the interface it changes: the provider's `providesApis` name in the catalog. The version line belongs to the interface: `version` is the next after the latest of that `api` |
+| `contracts[].api` | the interface it changes: the provider's `providesApis` name in the catalog. The version line belongs to the interface: `version` is the next after the latest of that `api` another item holds: the other solutions that still stand in `docs/solution/` and the contracts on the provider's integration branch (`stale-version`); another standing solution naming the same `api` version is refused at the gate (`contract-conflict`) |
 | `contracts[].compatibility` | `extension` (add only optional fields, operations or messages; nothing a consumer relies on changes) or `new-version` (anything else); `breaking` is true exactly for `new-version` |
 | `contracts[].asked` | the owner's questions behind the one-way doors, by decision kind: `rollout` always, `breaking-change` when `breaking` (`unasked-owner-decision`) |
 | `contracts[].rollout` | how the change reaches consumers and users, in the team's own words: what consumers build against before it is live, what is switched on when and for whom, which side goes first; its owner's answer (`asked.rollout`) |
@@ -70,8 +69,3 @@ fields belong in the contracts and the repos' specs.
 | `environment`, `spikes` | what no repo owns yet; a `blocking` spike holds the solution until it closes |
 | `folded` | (optional) the decision packet's ids (`Q2`) whose owner's changed answer this solution has folded (`prayog-skills/references/decision-packet.md` § The author) |
 | `handoff` | `outcome` `pass`, or `needs-input` while a question is open; where it leads is the contract's, never written here |
-
-Every contract version is also claimed in `docs/contracts/ledger.yaml`:
-`{item, contract, api, version, breaking}` under `claims:`. The plan lane adds
-`published: {repo, commit}` once the contract's gate is signed; the item's
-closure moves the row to `released:`.

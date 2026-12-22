@@ -11,7 +11,6 @@ Refuses:
   contract-lint / review-lint   a validator fails
   review-not-pass       the review recommends findings
   envelope-mismatch     the contract's version, consumers or breaking differ from the signed solution
-  unclaimed-version     the ledger does not hold this item's claim for the version
   unanswered-blocking-question   a blocking question is open in the contract's questions log
   owner-decisions-unresolved     the contract's decision packet (docs/contracts/{id}/{contract}-decisions.md) is
                         not resolved, or an owner decision answered for the owner has no owner's answer in it
@@ -27,7 +26,6 @@ from pathlib import Path
 from prayog.rules.papers import contract as contract_lint
 from prayog.rules.papers import contract_review as contract_review_lint
 from prayog import manifest as pm
-from prayog.rules.papers import solution as solution_lint
 
 
 def design_solution(repo: Path, item: str) -> tuple[Path | None, str]:
@@ -53,8 +51,6 @@ def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = No
             and (not instance or c.get("id") == instance.get("contract"))]
     if instance and not mine:
         return [f"not-provided-here: the signed solution has no {instance.get('contract')} provided by {repo.name}"]
-    claims = {(str(c.get("contract")), str(c.get("version")), str(c.get("item")))
-              for c in solution_lint.ledger_claims(design)}
     refuse: list[str] = list(pm.catalog_drift(pm.programme_meta(design), design, item))
     for env in mine:
         cid, v = env["id"], env["version"]
@@ -77,8 +73,6 @@ def gate(item: str, kind: str, repo: Path, gate: str, instance: dict | None = No
         if sorted(map(str, m.get("consumers") or [])) != sorted(map(str, env.get("consumers") or [])):
             refuse.append(f"envelope-mismatch: {cid} consumers {m.get('consumers')} differ from the solution's "
                           f"{env.get('consumers')}")
-        if (cid, str(v), item) not in claims:
-            refuse.append(f"unclaimed-version: the ledger holds no claim of {item} on {cid} v{v}")
         for log in pm.gate_question_logs("contract", item, cid):
             refuse += pm.open_blocking(repo / log, repo)
         refuse += pm.owner_unresolved(item, repo, "contract", cid)

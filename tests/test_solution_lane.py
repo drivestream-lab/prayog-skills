@@ -1,4 +1,4 @@
-"""The solution lane: solution and review checks, the solution gate, the contract ledger."""
+"""The solution lane: solution and review checks, the solution gate, the interface's version line."""
 import json
 import sys
 import tempfile
@@ -79,6 +79,12 @@ def doc(skill, act, m, body=""):
     return stamp(skill, act) + f"# {skill}\n\n{body}\n## manifest\n\n```json\n" + json.dumps(m) + "\n```\n"
 
 
+def published(item, version):
+    """A contract file as the provider's contract gate merges it (contracts/<item>-<CTR>/v<n>/contract.md)."""
+    return "# c\n\n## manifest\n\n```json\n" + json.dumps({"item": item, "api": "tst-items-api",
+                                                              "version": version}) + "\n```\n"
+
+
 from support import git  # noqa: E402
 class Lane(unittest.TestCase):
     def setUp(self):
@@ -86,7 +92,8 @@ class Lane(unittest.TestCase):
         root = Path(self.tmp.name)
         self.meta = root / "tst-meta"
         self.design = root / "tst-design"
-        for name, files in (("tst-api", {"src/items.py": "bus.emit(\"item.bought\")\n"}),
+        for name, files in (("tst-api", {"src/items.py": "bus.emit(\"item.bought\")\n",
+                                         "contracts/INIT-TST-000-CTR-04/v1/contract.md": published("INIT-TST-000", 1)}),
                             ("tst-web", {"src/b.ts": "fetch('/bought')\n"}),
                             ("tst-billing", {"src/inv.py": "def invoice(): pass\n"}),
                             ("tst-meta", {"README.md": "m"}), ("tst-design", {"README.md": "d"})):
@@ -120,9 +127,6 @@ class Lane(unittest.TestCase):
         self.contracts = [{"id": "CTR-01", "api": "tst-items-api", "compatibility": "extension", "rollout": "stub",
                            "asked": {"rollout": "Q9"}, "type": "api", "provider": "tst-api", "consumers": ["tst-web"],
                            "version": 2, "breaking": False}]
-        self.claims = [{"contract": "CTR-04", "api": "tst-items-api", "version": 1, "item": "INIT-TST-000",
-                        "breaking": False},
-                       {"contract": "CTR-01", "api": "tst-items-api", "version": 2, "item": ID, "breaking": False}]
         self.write_solution()
         self.write_review()
 
@@ -148,9 +152,6 @@ class Lane(unittest.TestCase):
             "order": ["tst-api", "tst-web"],
             "spikes": [], "handoff": {"stage": "write-solution", "outcome": "pass"}},
             body))
-        led = self.design / "docs" / "contracts"
-        led.mkdir(parents=True, exist_ok=True)
-        (led / "ledger.yaml").write_text("claims:\n" + "".join(f"  - {json.dumps(c)}\n" for c in self.claims))
         log = d / f"{ID}-questions.md"
         if not log.is_file():
             log.write_text(ROLLOUT)
@@ -175,7 +176,7 @@ class Lane(unittest.TestCase):
             "handoff": {"stage": "review-solution", "outcome": action,
                         **({"forge": {"title": f"solution: {ID}", "body-from": f"docs/solution/{ID}.md",
                                       "comment-from": f"docs/solution/{ID}-review.md",
-                                      "includable": ["docs/impact/", "docs/solution/", "docs/contracts/ledger.yaml"]}}
+                                      "includable": ["docs/impact/", "docs/solution/"]}}
                            if action == "pass" else {})}}))
 
     def codes(self, errs):
@@ -290,12 +291,10 @@ class Lane(unittest.TestCase):
         errs = solution_gate.gate(ID, "initiative", self.design, "solution")
         self.assertNotIn("unasked-consumer", self.codes(errs))
 
-    def test_two_providers_and_a_missing_claim(self):
+    def test_two_providers(self):
         self.contracts.append(dict(self.contracts[0], provider="tst-web", consumers=["tst-api"], version=3))
         self.write_solution()
-        codes = self.codes(solution_lint.lint(self.sol()))
-        self.assertIn("two-providers", codes)
-        self.assertIn("missing-claim", codes)
+        self.assertIn("two-providers", self.codes(solution_lint.lint(self.sol())))
 
     def test_a_consumer_outside_the_impact_is_refused(self):
         self.contracts[0]["consumers"] = ["tst-billing"]
@@ -313,7 +312,6 @@ class Lane(unittest.TestCase):
         prd.parent.mkdir(parents=True, exist_ok=True)
         prd.write_text(src.read_text(encoding="utf-8"))
         self.contracts[0]["id"] = ids[0]
-        self.claims[0]["contract"] = ids[0]
         self.write_solution()
         self.assertNotIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
 
@@ -323,7 +321,6 @@ class Lane(unittest.TestCase):
         prd.write_text('# p\n\n## manifest\n\n```json\n{"ids": {"contracts": [{"id": "CTR-01"}]}}\n```\n')
         self.assertNotIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
         self.contracts[0]["id"] = "CTR-03"
-        self.claims[0]["contract"] = "CTR-03"
         self.write_solution()
         self.assertIn("untraced-contract", self.codes(solution_lint.lint(self.sol())))
         self.contracts[0]["q"] = "Q1"  # raised to the PRD: the trace gap is on record
@@ -352,17 +349,57 @@ class Lane(unittest.TestCase):
         self.write_solution()
         self.assertIn("bad-contract", self.codes(solution_lint.lint(self.sol())))
 
-    def test_the_ledger_refuses_a_version_another_item_holds(self):
-        self.claims.append({"contract": "CTR-04", "api": "tst-items-api", "version": 2, "item": "INIT-TST-002", "breaking": True})
+    def other_solution(self, item, version, owner="dana"):
+        """Another item's solution in the design repo, naming tst-items-api at `version`."""
+        p = self.design / "docs" / "solution" / f"{item}.md"
+        p.write_text(doc("write-solution", "author", {
+            "item": item, "contracts": [dict(self.contracts[0], id="CTR-07", version=version)]}).replace(
+            "actor: nikd10x\nactor-type: human\nmodel: n/a",
+            f"actor: bot\nactor-type: agent\nmodel: m\non-behalf-of: {owner}"))
+        return p
+
+    def test_two_solutions_naming_one_version_are_refused_naming_both(self):
+        """contract-conflict: another standing solution names the same (api, version); both items and owners."""
+        self.other_solution("INIT-TST-002", 2)
+        refused = [e for e in solution_gate.gate(ID, "initiative", self.design, "solution")
+                   if e.startswith("contract-conflict")]
+        self.assertEqual(len(refused), 1, refused)
+        for who in ("INIT-TST-002 CTR-07 (owner dana)", f"{ID} CTR-01 (owner nikd10x)"):   # #219: they agree an order
+            self.assertIn(who, refused[0])
+        self.assertIn("stale-version", self.codes(solution_lint.lint(self.sol())))     # v2 is held: v3 is next
+        self.other_solution("INIT-TST-002", 3)
+        self.assertFalse([e for e in solution_gate.gate(ID, "initiative", self.design, "solution")
+                          if e.startswith("contract-conflict")])
+
+    def test_a_superseded_solution_is_excluded(self):
+        """A solution another standing solution supersedes (its revision) holds no version and conflicts with
+        nothing; the revision itself does."""
+        self.other_solution("INIT-TST-002", 2)
+        self.other_solution("INIT-TST-002-001", 1)
+        errs = solution_gate.gate(ID, "initiative", self.design, "solution")
+        self.assertFalse([e for e in errs if e.startswith("contract-conflict")], errs)
+        self.assertNotIn("stale-version", self.codes(solution_lint.lint(self.sol())))
+        self.assertEqual(sorted(solution_lint.standing_solutions(self.design, ID, "initiative")), ["INIT-TST-002-001"])
+
+    def test_a_stopped_items_version_is_skipped_not_blocking(self):
+        """An item that stopped after its contract merged left no solution, but its version stays taken on the
+        provider's integration branch: the next item takes the version after it, and nothing blocks. A contract
+        file only in the working tree (never merged) holds nothing."""
+        api = self.design.parent / "tst-api"
+        rel = Path("contracts/INIT-TST-005-CTR-01/v2/contract.md")
+        (api / rel).parent.mkdir(parents=True)
+        (api / rel).write_text(published("INIT-TST-005", 2))
+        self.assertNotIn("stale-version", self.codes(solution_lint.lint(self.sol())))   # not merged: not held
+        git(api, "add", "-A")
+        git(api, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "INIT-TST-005 contract")
+        errs = [e for e in solution_lint.lint(self.sol()) if e.startswith("stale-version")]
+        self.assertEqual(len(errs), 1)
+        self.assertIn("so this version is v3", errs[0])
+        self.assertFalse([e for e in solution_gate.gate(ID, "initiative", self.design, "solution")
+                          if e.startswith("contract-conflict")])
+        self.contracts[0]["version"] = 3
         self.write_solution()
-        other = self.design / "docs" / "solution" / "INIT-TST-002.md"
-        other.write_text(stamp("write-solution", "author").replace("actor: nikd10x\nactor-type: human\nmodel: n/a",
-                                                                   "actor: bot\nactor-type: agent\nmodel: m\n"
-                                                                   "on-behalf-of: dana") + "# x\n")
-        refused = [e for e in solution_gate.gate(ID, "initiative", self.design, "solution") if e.startswith("ledger-conflict")]
-        self.assertEqual(len(refused), 1)
-        self.assertIn("(owner dana)", refused[0])      # #219: both owners, so they can agree an order
-        self.assertIn("(owner nikd10x)", refused[0])
+        self.assertNotIn("stale-version", self.codes(solution_lint.lint(self.sol())))
 
     def test_a_changed_catalogue_entry_is_drift_until_the_map_is_amended(self):
         """#218: the map records what the catalogue said; a later change refuses until the map is amended."""
@@ -383,20 +420,6 @@ class Lane(unittest.TestCase):
         m.pop("catalog")
         impact.write_text(doc("map-impact", "author", m))
         self.assertTrue(any('"catalog": {' in e for e in drift()))     # names the record to write
-
-    def test_closure_releases_the_items_claims(self):
-        """#219: closure moves every claim of the item to released, each with its published record."""
-        from prayog.rules.gates import closure as closure_gate
-        led = self.design / "docs" / "contracts" / "ledger.yaml"
-        row = '{item: %s, contract: CTR-01, api: tst-items-api, version: 2, breaking: false%s}' % (ID, "%s")
-        pub = ", published: {repo: tst-api, commit: abc1234}"
-        led.write_text("claims:\n  - " + row % pub + "\n")
-        self.assertIn("unreleased-claim", self.codes(closure_gate.gate(ID, "initiative", self.design, "closure")))
-        led.write_text("claims: []\nreleased:\n  - " + row % "" + "\n")
-        self.assertIn("unpublished-release", self.codes(closure_gate.gate(ID, "initiative", self.design, "closure")))
-        led.write_text("claims: []\nreleased:\n  - " + row % pub + "\n")
-        self.assertEqual(closure_gate.gate(ID, "initiative", self.design, "closure"), [])
-        self.assertEqual(solution_lint.latest_version(self.design, "INIT-TST-009", "tst-items-api", "tst-api"), 2)
 
     def test_every_out_is_challenged(self):
         self.write_review(outs=[])
@@ -450,7 +473,6 @@ class Lane(unittest.TestCase):
         self.write_solution()
         self.assertIn("unknown-api", lint())
         self.contracts[0].update(api="tst-items-api", version=3)
-        self.claims[1].update(version=3)
         self.write_solution()
         self.assertIn("stale-version", lint())
 
@@ -565,7 +587,7 @@ class ArtifactAt(unittest.TestCase):
 class SpecLaneReads(unittest.TestCase):
     def test_the_spec_lane_may_read_what_it_is_told_to_ground_on(self):
         from prayog import manifest as pm
-        reads = ["../tst-design/docs/solution/INIT-TST-001.md", "../tst-design/docs/contracts/ledger.yaml",
+        reads = ["../tst-design/docs/solution/INIT-TST-001.md", "../tst-design/docs/impact/INIT-TST-001.md",
                  "contracts/INIT-TST-001-CTR-01/v1/contract.md", "../tst-api/contracts/CTR-02/v1/openapi.yaml"]
         self.assertEqual(pm.read_scope(reads, pm.DESIGN_READS, "INIT-TST-001", design="tst-design"), [])
 

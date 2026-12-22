@@ -12,12 +12,13 @@ Refuses:
   unanswered-blocking-question   a blocking question is open in a log this gate drops (impact, solution)
   unasked-consumer      a repo the catalog declares as a consumer of a contract the solution changes
                         is neither in nor a maybe in the impact map (rule: changed-contract consumers)
-  ledger-conflict       another item claims the same interface (api) version in the ledger (names both owners)
-  superseded-claim      the ledger still holds a claim of an item this revision supersedes: release it here
+  contract-conflict     another solution that still stands in docs/solution/ (not this item's, not superseded by
+                        this item or another solution there) names the same interface (api) version (names both
+                        items and their owners)
   open-spike            a blocking spike is still open
   owner-decisions-unresolved   the decision packet (docs/solution/{id}-decisions.md) is not resolved, or an
                         owner decision answered for the owner has no owner's answer in it
-Exit 0 on PASS, 1 on FAIL. Stdlib (+ PyYAML for the catalog and ledger when present).
+Exit 0 on PASS, 1 on FAIL. Stdlib (+ PyYAML for the catalog when present).
 """
 from __future__ import annotations
 
@@ -65,26 +66,21 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
                   if isinstance(r, dict) and r.get("verdict") in ("in", "maybe")}
     sm = pm.manifest(sol.read_text(encoding="utf-8"))[0] or {}
     consumers = catalog_consumers(pm.programme_meta(repo))
-    superseded = set(pm.superseded_ids(item, kind, pm.id_policy(repo)))
-    for old in solution_lint.ledger_claims(repo):
-        if str(old.get("item")) in superseded:
-            refuse.append(f"superseded-claim: {old.get('item')} still claims {old.get('api')} v{old.get('version')} "
-                          f"({old.get('contract')}) in docs/contracts/ledger.yaml; {item} supersedes it — remove "
-                          f"the claim in this pull request")
+    others = solution_lint.standing_solutions(repo, item, kind)
     for c in sm.get("contracts") or []:
         if not isinstance(c, dict):
             continue
         for r in sorted(consumers.get(str(c.get("api") or "").lower(), set()) - considered - {c.get("provider")}):
             refuse.append(f"unasked-consumer: the catalog declares {r} a consumer of {c.get('id')}, which this item "
                           f"changes — make it in, or a maybe question to its owner, in the impact map")
-        for other in solution_lint.ledger_claims(repo):
-            if (str(other.get("api")), str(other.get("version"))) == (str(c.get("api")), str(c.get("version"))) \
-                    and str(other.get("item")) not in {item, *superseded}:
-                refuse.append(f"ledger-conflict: {c.get('api')} v{c.get('version')} ({c.get('id')}) is claimed by "
-                              f"{other.get('item')} {other.get('contract')} (owner "
-                              f"{solution_lint.item_owner(repo, str(other.get('item')))}) and by {item} (owner "
-                              f"{solution_lint.item_owner(repo, item)}) — the two owners agree an order, or "
-                              f"{item} takes the next version")
+        for o, om in others.items():
+            for oc in om.get("contracts") or []:
+                if isinstance(oc, dict) and (str(oc.get("api")), str(oc.get("version"))) == \
+                        (str(c.get("api")), str(c.get("version"))):
+                    refuse.append(f"contract-conflict: {c.get('api')} v{c.get('version')} is named by {o} "
+                                  f"{oc.get('id')} (owner {solution_lint.item_owner(repo, o)}) and by {item} "
+                                  f"{c.get('id')} (owner {solution_lint.item_owner(repo, item)}) — the two owners "
+                                  f"agree an order, or {item} takes the next version")
     for s in sm.get("spikes") or []:
         if isinstance(s, dict) and s.get("blocking") and s.get("status") != "closed":
             refuse.append(f"open-spike: {s.get('id')} ({s.get('question')}) blocks the solution until it closes")

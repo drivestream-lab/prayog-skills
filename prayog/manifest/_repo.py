@@ -8,7 +8,7 @@ from pathlib import Path
 from prayog import manifest as pm
 
 __all__ = [
-    'integration_ref', 'find_repo', 'uncommitted', 'tree_at', 'off_path', 'item_waves',
+    'integration_ref', 'integration_files', 'find_repo', 'uncommitted', 'tree_at', 'off_path', 'item_waves',
     'item_flow', '_template_regex', 'confined', 'artifact_files', 'artifact_doc',
     'signed_paths', 'item_kind', 'kind_from_branch', '_git', 'kind_at', 'dropped_kind', 'resolve_kind',
     'repo_role', 'optional_gate_off', '_instance_match', 'gate_drops', '_git_out', 'lane_driver',
@@ -29,6 +29,22 @@ def integration_ref(repo: Path) -> str:
         if ok("rev-parse", "--verify", "-q", ref).returncode == 0:
             return ref
     return "HEAD"
+
+
+def integration_files(repo: Path, pattern: str) -> dict[str, str]:
+    """{path: text} of the files merged on the repo's integration branch whose path matches `pattern` part by part
+    (fnmatch on each `/`-separated part): what has merged there, never the working tree. {} when the repo is
+    not a git checkout."""
+    from fnmatch import fnmatchcase
+    ref = integration_ref(repo) if (repo / ".git").exists() else None
+    listed = _git_out(repo, "ls-tree", "-r", "--name-only", ref) if ref else None
+    want = pattern.split("/")
+    out = {}
+    for rel in (listed or "").splitlines():
+        parts = rel.split("/")
+        if len(parts) == len(want) and all(fnmatchcase(a, b) for a, b in zip(parts, want)):
+            out[rel] = _git_out(repo, "show", f"{ref}:{rel}") or ""
+    return out
 
 
 def find_repo(path: Path) -> Path | None:

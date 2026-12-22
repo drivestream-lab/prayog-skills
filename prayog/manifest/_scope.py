@@ -140,10 +140,9 @@ def read_scope(reads, patterns: list[str], own: str, skill: str | None = None, r
 
 
 # what the spec lane grounds on beside the PRD — the signed solution and impact map in the solution-design repo,
-# the contract ledger, and the signed contracts (this repo's own and those it consumes, from a provider clone
-# beside it)
-DESIGN_READS = ["../{design}/docs/solution/{own}.md", "../{design}/docs/impact/{own}.md",
-                "../{design}/docs/contracts/ledger.yaml", "contracts/*", "../*/contracts/*"]
+# and the signed contracts (this repo's own and those it consumes, from a provider clone beside it)
+DESIGN_READS = ["../{design}/docs/solution/{own}.md", "../{design}/docs/impact/{own}.md", "contracts/*",
+                "../*/contracts/*"]
 
 
 def consumer_reads(repo: Path, own: str) -> list[str]:

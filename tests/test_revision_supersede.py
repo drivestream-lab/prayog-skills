@@ -1,6 +1,6 @@
-"""A revision restarts its item (#248): its PRD supersedes the item before it, every paper of the items it
-supersedes drops at its PRD gate (meta repo) and its spec gate (each service repo), and their ledger claims are
-released at its solution gate."""
+"""A revision restarts its item (#248): its PRD supersedes the item before it, and every paper of the items it
+supersedes drops at its PRD gate (meta repo), its solution gate (solution-design repo) and its spec gate (each
+service repo); the superseded item's solution holds no contract version against it."""
 from __future__ import annotations
 
 import json
@@ -93,30 +93,38 @@ class AnotherPrdTouchingThePredecessor(unittest.TestCase):
             self.assertFalse(any(r.startswith("cites-superseded-prd") for r in refuse), refuse)
 
 
-class LedgerClaims(unittest.TestCase):
+class DesignPapers(unittest.TestCase):
+    """The solution-design repo: the revision's solution gate drops the superseded item's design papers."""
+
     def setUp(self) -> None:
-        lane = sl.Lane("test_a_good_package_passes_the_gate")   # its fixture: a solution package and a ledger
+        lane = sl.Lane("test_a_good_package_passes_the_gate")   # its fixture: a solution package
         lane.setUp()
         self.addCleanup(lane.tearDown)
-        self.design = lane.design
+        self.design, self.old, self.new = lane.design, sl.ID, sl.ID + "-001"
+        for p in sorted((self.design / "docs").rglob(f"{self.old}*")):
+            shutil.copy(p, p.with_name(p.name.replace(self.old, self.new)))
+        for p in (self.design / "docs").rglob(f"{self.new}*.md"):
+            p.write_text(p.read_text().replace(f'"item": "{self.old}"', f'"item": "{self.new}"'))
+        touch(self.design, f"docs/plan/{self.old}.md")
 
-    def test_the_revision_releases_the_old_items_claims(self) -> None:
+    def test_the_solution_gate_drops_the_old_items_design_papers(self) -> None:
+        drops, refuse = pm.gate_drops("solution", self.new, "initiative", self.design)
+        self.assertEqual(refuse, [])
+        for rel in (f"docs/impact/{self.old}.md", f"docs/solution/{self.old}.md", f"docs/plan/{self.old}.md"):
+            self.assertIn(rel, drops)
+        for rel in (f"docs/impact/{self.new}.md", f"docs/solution/{self.new}.md"):
+            self.assertNotIn(rel, drops)                   # the revision's own papers stay
+        self.assertNotIn(f"docs/solution/{self.old}.md",   # an item without a revision supersedes nothing
+                         pm.gate_drops("solution", self.old, "initiative", self.design)[0])
+
+    def test_the_superseded_solution_holds_no_version_against_its_revision(self) -> None:
         from prayog.rules.gates import solution as solution_gate
-        SOL_ID = sl.ID
-        new = SOL_ID + "-001"
-        for p in (self.design / "docs").rglob(f"{SOL_ID}*"):
-            p.rename(p.with_name(p.name.replace(SOL_ID, new)))
-        for p in (self.design / "docs").rglob(f"{new}*.md"):
-            p.write_text(p.read_text().replace(f'"item": "{SOL_ID}"', f'"item": "{new}"'))
-        led = self.design / "docs" / "contracts" / "ledger.yaml"
-        old_claim = {"contract": "CTR-01", "api": "tst-items-api", "version": 2, "item": SOL_ID, "breaking": False}
-        led.write_text("claims:\n" + "".join(f"  - {json.dumps(c)}\n" for c in (old_claim, {**old_claim, "item": new})))
-        refuse = solution_gate.gate(new, "initiative", self.design, "solution")
-        self.assertTrue(any(r.startswith("superseded-claim") and SOL_ID in r for r in refuse), refuse)
-        self.assertFalse(any(r.startswith("ledger-conflict") for r in refuse), refuse)
-        led.write_text("claims:\n" + f"  - {json.dumps({**old_claim, 'item': new})}\n")
-        refuse = solution_gate.gate(new, "initiative", self.design, "solution")
-        self.assertFalse(any(r.startswith(("superseded-claim", "ledger-conflict")) for r in refuse), refuse)
+        from prayog.rules.papers import solution as solution_lint
+        refuse = solution_gate.gate(self.new, "initiative", self.design, "solution")
+        self.assertFalse([r for r in refuse if r.startswith(("contract-conflict", "solution-lint: stale-version"))],
+                         refuse)
+        self.assertNotIn(self.old, solution_lint.standing_solutions(self.design, self.new, "initiative"))
+        self.assertIn(self.new, solution_lint.standing_solutions(self.design, sl.ID[:-1] + "9", "initiative"))
 
 
 if __name__ == "__main__":

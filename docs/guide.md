@@ -75,7 +75,7 @@ its independent check.
 | Ask PRD | product-manager | `/open-pr` | **ready** PR into the integration branch |
 | Sign PRD | intent-decider | approves the prd pull request | the outline, PRD candidates and readiness papers are dropped on it |
 | Map impact (many repos) | tech-lead | `/map-impact` | `docs/impact/{id}.md` at meta: every catalog repo in / maybe / out, with the code that shows it |
-| Solution | tech-lead | `/write-solution` | `docs/solution/{id}.md` at meta: the PRD's contracts across the repos, decisions, order; ledger claims |
+| Solution | tech-lead | `/write-solution` | `docs/solution/{id}.md` at meta: the PRD's contracts across the repos, decisions, order |
 | Review solution | tech-lead, not the author | `/review-solution` **in a fresh chat** | `docs/solution/{id}-review.md` (D1–D8) |
 | Sign solution | design-decider | approves the solution pull request | `{kind}/{id}-solution` |
 | Contract | tech-lead of the provider | `/write-contract` | `contracts/{id}-{contract}/v{n}/` in the provider repo: typed fields, examples, and the OpenAPI or AsyncAPI spec that carries them |

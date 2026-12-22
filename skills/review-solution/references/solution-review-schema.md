@@ -43,7 +43,7 @@
     "stage": "review-solution", "outcome": "pass",
     "forge": {"title": "solution: <id>", "body-from": "docs/solution/<id>.md",
               "comment-from": "docs/solution/<id>-review.md",
-              "includable": ["docs/impact/", "docs/solution/", "docs/contracts/ledger.yaml"]}
+              "includable": ["docs/impact/", "docs/solution/"]}
   }
 }
 ```

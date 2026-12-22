@@ -1680,12 +1680,6 @@
       "lifecycle": "walk-time",
       "drop-at": "contract"
     },
-    "ledger": {
-      "role": "solution-design",
-      "path": "docs/contracts/ledger.yaml",
-      "lifecycle": "keep-on-integration",
-      "drop-at": null
-    },
     "plan": {
       "role": "solution-design",
       "path": "docs/plan/{id}.md",
@@ -2529,7 +2523,6 @@
         "into": "integration"
       },
       "skill": "open-pr",
-      "validator": "gates.closure",
       "forge": {
         "sync_board": "required"
       }
@@ -2587,10 +2580,6 @@
         {
           "artifact": "impact",
           "mandatory": true
-        },
-        {
-          "artifact": "ledger",
-          "mandatory": false
         }
       ],
       "forge": {
@@ -3091,7 +3080,6 @@
         "into": "integration"
       },
       "signs": [],
-      "script": "gates.closure",
       "profiles": [
         "meta-pm",
         "solution-design",
@@ -3500,6 +3488,7 @@
     "revision": "-{rrr}",
     "superseded_drop_at": [
       "prd",
+      "solution",
       "spec"
     ],
     "formats": {

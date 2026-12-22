@@ -48,6 +48,35 @@ class TextTest(unittest.TestCase):
         self.assertFalse((ROOT / "skills" / "sign-gate").exists())
         self.assertFalse((ROOT / "skills" / "check-stale").exists())
 
+    def test_no_design_skill_names_a_ledger(self) -> None:
+        """The signed solution claims an interface's version and the provider's integration branch publishes it:
+        a design-lane skill (or its references) naming a ledger is refused; the review loops' round ledger, and a
+        skill of another lane, are not."""
+        import json
+        import tempfile
+        from unittest import mock
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
+        errors: list[str] = []
+        prove_skills.prove_no_contract_ledger(lock, errors)
+        self.assertEqual(errors, [])
+        with tempfile.TemporaryDirectory() as d:
+            for rel, text in (("write-solution/references/s.md", "Claim each version in the Ledger."),
+                              ("review-plan/SKILL.md", "the round ledger (escalation.md)"),
+                              ("review-spec/SKILL.md", "4. **Ledger** — one round across the package")):
+                (Path(d) / "skills" / rel).parent.mkdir(parents=True, exist_ok=True)
+                (Path(d) / "skills" / rel).write_text(text)
+            with mock.patch.object(prove_skills, "ROOT", Path(d)):
+                prove_skills.prove_no_contract_ledger(lock, errors)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("skills/write-solution/references/s.md: line 1 names a ledger", errors[0])
+            errors = []
+            with mock.patch.object(prove_skills, "ROOT", Path(d)), \
+                    mock.patch.object(prove_skills, "DESIGN_LANES", ("solution", "design")):
+                prove_skills.prove_no_contract_ledger(lock, errors)
+            self.assertIn("DESIGN_LANES: 'design' is not a lane of the contract", errors)
+
     def test_build_task_learns_the_harness_from_grounding_not_a_layout(self) -> None:
         """#27: no web-stack harness words, no fixed tests/ folder."""
         text = (ROOT / "skills" / "build-task" / "SKILL.md").read_text(encoding="utf-8")

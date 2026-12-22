@@ -22,7 +22,7 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 
 ## Revisions
 
-A PRD a later lane rejected is re-triaged as the next revision of its item's id: every format may end with `-{rrr}` (`INIT-XXX-010` → `INIT-XXX-010-001`, then `-002`). A revision is a new item whose PRD supersedes the one before; it keeps its base id's number (`bin/prayog ids propose --revision-of <id>`). Its PRD supersedes the item before it (`supersedes:`); every paper of the items it supersedes drops at its prd and spec gates (each in its repo), and their ledger claims are released at its solution gate.
+A PRD a later lane rejected is re-triaged as the next revision of its item's id: every format may end with `-{rrr}` (`INIT-XXX-010` → `INIT-XXX-010-001`, then `-002`). A revision is a new item whose PRD supersedes the one before; it keeps its base id's number (`bin/prayog ids propose --revision-of <id>`). Its PRD supersedes the item before it (`supersedes:`); every paper of the items it supersedes drops at its prd and solution and spec gates (each in its repo), and their ledger claims are released at its solution gate.
 
 ## Artifact ids — three letters, a hyphen, two digits
 

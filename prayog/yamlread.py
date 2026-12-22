@@ -1,4 +1,4 @@
-"""Read the programme's YAML (.prayog/*.yaml, docs/contracts/ledger.yaml) with or without PyYAML.
+"""Read the programme's YAML (.prayog/*.yaml) with or without PyYAML.
 
 Skills run on whatever python3 the session has; a missing PyYAML must never make a check read an empty
 file and pass (fail open). `load` uses PyYAML when installed, else this stdlib reader of the subset the

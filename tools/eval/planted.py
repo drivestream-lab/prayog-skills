@@ -166,7 +166,7 @@ def build_design(spec: dict, root: Path, ws: Path) -> Path:
     for part in [{"target": spec["target"], "edits": spec.get("edits") or []}, *(spec.get("also") or [])]:
         if part["edits"]:
             _edit(ws / part["target"], part["edits"])
-    for p in [*ws.rglob("*.md"), *ws.rglob("ledger.yaml")]:     # after the edits: a planted citation has one too
+    for p in ws.rglob("*.md"):     # after the edits: a planted citation has one too
         text = p.read_text(encoding="utf-8")
         new = re.sub(r"\{sha:([\w.-]+)\}", lambda m: shas[m.group(1)], text)
         if new != text:

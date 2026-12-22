@@ -13,8 +13,9 @@ Refuses:
   uncovered-repo      an impacted repo is neither covered nor waiting
   review-not-pass     the plan review is missing or does not recommend pass
   catalog-drift       a repo's catalogue entry changed since the impact map recorded it (amend the map)
-  unpublished-contract  a contract the plan builds on (its provider covered) is not published in the ledger (its
-                      contract gate's sign records it)
+  unpublished-contract  a contract the plan builds on (its provider covered) is not published: its file
+                      (contracts/{id}-{CTR}/v{n}/contract.md) is not on the provider's integration branch, in its
+                      clone beside REPO (the contract gate merges it there)
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
 """
 from __future__ import annotations
@@ -46,14 +47,13 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
     covered = {str(r).split("/")[-1] for r in m.get("covers") or []}
     sol = repo / "docs" / "solution" / f"{item}.md"
     sm = pm.manifest(sol.read_text(encoding="utf-8"))[0] or {} if sol.is_file() else {}
-    claims = {(str(c.get("contract")), str(c.get("version"))): c for c in solution_lint.ledger_claims(repo)
-              if str(c.get("item")) == item}
     for c in sm.get("contracts") or []:
-        if not isinstance(c, dict) or str(c.get("provider")).split("/")[-1] not in covered:
+        provider = str(c.get("provider")).split("/")[-1] if isinstance(c, dict) else ""
+        if provider not in covered:
             continue
-        pub = (claims.get((str(c.get("id")), str(c.get("version")))) or {}).get("published")
-        if not isinstance(pub, dict) or pm.blank(pub.get("commit")):
-            refuse.append(f"unpublished-contract: {c.get('id')} v{c.get('version')} ({c.get('provider')}) has no "
-                          f"published record in docs/contracts/ledger.yaml — its contract gate is signed first, and "
-                          f"the sign records it")
+        rel = f"contracts/{item}-{c.get('id')}/v{c.get('version')}/contract.md"
+        if rel not in pm.integration_files(repo.parent / provider, rel):
+            refuse.append(f"unpublished-contract: {c.get('id')} v{c.get('version')} is not published — {rel} is "
+                          f"not on {provider}'s integration branch (its clone beside {repo.name}); its contract "
+                          f"gate merges it there first")
     return refuse

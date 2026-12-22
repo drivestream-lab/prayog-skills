@@ -66,13 +66,10 @@ class Lane(unittest.TestCase):
         git(web, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "seed")
         self.web_sha = git(web, "rev-parse", "HEAD")
         (self.design / "docs" / "solution").mkdir(parents=True)
-        (self.design / "docs" / "contracts").mkdir(parents=True)
         self.env = {"id": "CTR-01", "api": "tst-items-api", "type": "api", "provider": "tst-api", "consumers": ["tst-web"], "version": 2,
                     "breaking": False}
         (self.design / "docs" / "solution" / f"{ID}.md").write_text(doc("write-solution", "author", "solution", {
             "item": ID, "contracts": [self.env], "order": ["tst-api", "tst-web"]}))
-        (self.design / "docs" / "contracts" / "ledger.yaml").write_text(
-            "claims:\n  - {contract: CTR-01, api: tst-items-api, version: 2, item: " + ID + ", breaking: false}\n")
         self.write(1, [field("bought.id"), field("bought.by")], False)
         self.write(2, [field("bought.id"), field("bought.by"), field("bought.at")], False)
         rev = self.api / "docs" / "contracts" / ID
@@ -267,9 +264,20 @@ class Lane(unittest.TestCase):
         self.write(2, [field("bought.id"), field("bought.by")], False, consumers=("tst-web", "tst-mobile"))
         self.assertIn("envelope-mismatch", self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")))
 
-    def test_the_gate_needs_this_items_claim(self):
-        (self.design / "docs" / "contracts" / "ledger.yaml").write_text("claims: []\n")
-        self.assertIn("unclaimed-version", self.codes(contract_gate.gate(ID, "initiative", self.api, "contract")))
+    def test_a_version_the_solution_does_not_name_is_refused(self):
+        """The signed solution is the only claim on a version: a contract it does not name is not provided here,
+        and a contract file at its version that says another is an envelope mismatch."""
+        gate = lambda **kw: self.codes(contract_gate.gate(ID, "initiative", self.api, "contract", **kw))
+        self.assertIn("not-provided-here", gate(instance={"contract": "CTR-09"}))
+        self.assertNotIn("envelope-mismatch", gate(instance={"contract": "CTR-01"}))
+        self.env["version"] = 3                                  # the solution moved on to v3
+        (self.design / "docs" / "solution" / f"{ID}.md").write_text(doc("write-solution", "author", "solution", {
+            "item": ID, "contracts": [self.env], "order": ["tst-api", "tst-web"]}))
+        self.assertIn("missing-artifact", gate())                 # v2 is not the version it names
+        p = self.write(2, [field("bought.id"), field("bought.by"), field("bought.at")], False)
+        (p.parent.parent / "v3").mkdir()
+        (p.parent.parent / "v3" / "contract.md").write_text(p.read_text())
+        self.assertIn("envelope-mismatch", gate())
 
 
     def test_the_previous_version_of_the_interface_may_come_from_another_item(self):

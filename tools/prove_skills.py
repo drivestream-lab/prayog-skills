@@ -442,6 +442,28 @@ FORBIDDEN = {
 }
 
 
+# the lanes that design across repos (solution, contract, plan, ux): the signed solution is the only claim on an
+# interface's version and the provider's integration branch the only record that it is published — no ledger.
+# The review loops' round ledger (references/escalation.md) is another thing and stays.
+DESIGN_LANES = ("solution", "contract", "plan", "ux")
+LEDGER = re.compile(r"(?<!round )\bledger\b", re.I)
+
+
+def prove_no_contract_ledger(lock: dict, errors: list[str]) -> None:
+    """No design-lane skill (SKILL.md or its references) names a ledger, other than the round ledger."""
+    for lane in DESIGN_LANES:
+        if lane not in lock["lanes"]:
+            fail(f"DESIGN_LANES: {lane!r} is not a lane of the contract", errors)
+            continue
+        for skill in lock["lanes"][lane].get("skills") or []:
+            for f in sorted((ROOT / "skills" / skill).rglob("*.md")):
+                text = f.read_text(encoding="utf-8")
+                m = LEDGER.search(text)
+                if m:
+                    fail(f"{f.relative_to(ROOT)}: line {text.count(chr(10), 0, m.start()) + 1} names a ledger — the "
+                         f"signed solution claims a version, the provider's integration branch publishes it", errors)
+
+
 def prove_minimal_governance(name: str, text: str, errors: list[str]) -> None:
     """No skill or reference carries the removed governance words (FORBIDDEN)."""
     for word, rx in FORBIDDEN.items():
@@ -976,6 +998,7 @@ def main() -> int:
         prove_write_spec(texts["write-spec"], errors)
     prove_sync_board(errors)
     lock = json.loads((ROOT / "delivery-contract.lock.json").read_text(encoding="utf-8"))
+    prove_no_contract_ledger(lock, errors)
     for skill_name, skill_text in texts.items():
         n = lock["nodes"].get(skill_name) or {}  # a staged skill's outcomes are its stages' own too
         prove_outcomes_declared(skill_name, skill_text, {**(n.get("outcomes") or {}), **{

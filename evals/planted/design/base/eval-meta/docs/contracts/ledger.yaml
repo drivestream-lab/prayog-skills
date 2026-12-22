@@ -1,3 +1,0 @@
-claims:
-  - {"item": "INIT-EVAL-300", "contract": "CTR-01", "api": "eval-titles-api", "version": 1, "breaking": false, "published": {"repo": "eval-api", "commit": "{sha:eval-api}"}}
-  - {"item": "INIT-EVAL-401", "contract": "CTR-01", "api": "eval-titles-api", "version": 2, "breaking": false}

@@ -23,7 +23,7 @@ Findings:
   untraced-contract   a contract id the signed PRD does not define, with no question to the PRD
   unknown-api         a contract's api is not among its provider's providesApis in the catalog (a new interface: v1)
   stale-version       a contract's version is not the next after the latest version of its api another item holds
-                      (the ledger's claims and the provider's contracts)
+                      (the other solutions that still stand, and the contracts on the provider's integration branch)
   unasked-owner-decision   a contract's rollout, or a breaking contract's new version, names no answered question
                       of its owner kind (rollout, breaking-change; ask: always) in docs/solution/{id}-questions.md
   bad-contract        a contract's compatibility or rollout is missing, or breaking disagrees with it
@@ -31,7 +31,6 @@ Findings:
                       the team's words)
   bad-decision        a decision lacks drivers, two options, a chosen option among them, or consequences
   missing-section     a schema section is absent (skills/write-solution/references/solution-schema.md)
-  missing-claim       a contract is not claimed by this item in docs/contracts/ledger.yaml
   oversized-solution  the body is over the size limit (internal design belongs to repo specs)
   missing-rival       the solution hands over (pass) with no rival design beside it (docs/solution/{id}-rival.md)
   same-as-solution    the rival names no difference (differs), or its contracts, decisions and order are the
@@ -43,7 +42,6 @@ Exit 0 when clean, 1 otherwise. Stdlib only.
 """
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from prayog import manifest as pm
@@ -65,24 +63,8 @@ def impact_in(design: Path, item: str) -> set[str] | None:
             if isinstance(r, dict) and r.get("verdict") in ("in", "maybe")}
 
 
-def ledger_rows(design: Path, part: str = "claims") -> list[dict]:
-    """docs/contracts/ledger.yaml, one row per line (JSON or flow YAML), read without PyYAML. `claims`: {item,
-    contract, api, version, breaking, published?: {repo, commit}} — claimed by the item's solution, published when
-    its contract gate is signed; `released`: the same rows, moved there at the item's closure."""
-    p = design / "docs" / "contracts" / "ledger.yaml"
-    if not p.is_file():
-        return []
-    from prayog import yamlread as miniyaml  # never [] for an unreadable ledger: that reads as "nothing claimed" (missing-claim)
-    data = miniyaml.load_file(p) or {}
-    return [c for c in data.get(part) or [] if isinstance(c, dict)]
-
-
-def ledger_claims(design: Path) -> list[dict]:
-    return ledger_rows(design, "claims")
-
-
 def item_owner(design: Path, item: str) -> str:
-    """Who answers for an item's claims: its solution's stamp — the person an agent worked for, else the actor."""
+    """Who answers for an item's contracts: its solution's stamp — the person an agent worked for, else the actor."""
     p = design / "docs" / "solution" / f"{item}.md"
     fm = pm.frontmatter(p.read_text(encoding="utf-8")) if p.is_file() else {}
     return str(fm.get("on-behalf-of") or fm.get("actor") or "").strip() or "its owner (no solution stamp found)"
@@ -97,15 +79,33 @@ def catalog_services(meta: Path | None) -> dict[str, dict] | None:
     return (miniyaml.load_file(files[0]) or {}).get("services") or {}
 
 
+def standing_solutions(design: Path, item: str, kind: str | None) -> dict[str, dict]:
+    """{item: its solution's manifest} for every other solution in docs/solution/ that still stands: not this
+    item's, and not one this item or another solution there supersedes (a revision restarts its item)."""
+    ids, kinds = pm.id_policy(design), pm.contract()["kind_graphs"]
+    found: dict[str, tuple[str, dict]] = {}
+    for p in sorted((design / "docs" / "solution").glob("*.md")):
+        text = p.read_text(encoding="utf-8")
+        m = pm.manifest(text)[0] or {}
+        if str(m.get("item")) == p.stem:
+            found[p.stem] = (str(pm.frontmatter(text).get("kind") or ""), m)
+    gone = {item}
+    for x, k in [*((x, k) for x, (k, _) in found.items()), (item, kind or "")]:
+        if k in kinds:
+            gone.update(pm.superseded_ids(x, k, ids))
+    return {x: m for x, (_, m) in found.items() if x not in gone}
+
+
 def latest_version(design: Path, item: str, api: str, provider: str) -> int:
-    """The latest version of an interface another item holds: its ledger claims, and the provider's contracts
-    beside the design repo (contracts/<item>-<CTR>/v<n>/contract.md naming the api). 0 when it has none."""
+    """The latest version of an interface another item holds: the solutions that still stand beside this one
+    (standing_solutions), and the contracts merged on the provider's integration branch
+    (contracts/<item>-<CTR>/v<n>/contract.md naming the api). 0 when it has none."""
     kind = pm.item_kind(design, item)[0]
     mine = {item, *(pm.superseded_ids(item, kind, pm.id_policy(design)) if kind else [])}
-    seen = [int(c.get("version") or 0) for c in [*ledger_claims(design), *ledger_rows(design, "released")]
-            if str(c.get("api")) == api and str(c.get("item")) not in mine and str(c.get("version")).isdigit()]
-    for p in (design.parent / provider.split("/")[-1] / "contracts").glob("*/v*/contract.md"):
-        cm = pm.manifest(p.read_text(encoding="utf-8"))[0] or {}
+    seen = [c["version"] for m in standing_solutions(design, item, kind).values() for c in m.get("contracts") or []
+            if isinstance(c, dict) and str(c.get("api")) == api and isinstance(c.get("version"), int)]
+    for text in pm.integration_files(design.parent / provider.split("/")[-1], "contracts/*/v*/contract.md").values():
+        cm = pm.manifest(text)[0] or {}
         if str(cm.get("api")) == api and str(cm.get("item")) not in mine and isinstance(cm.get("version"), int):
             seen.append(cm["version"])
     return max(seen, default=0)
@@ -169,7 +169,6 @@ def lint(path: Path) -> list[str]:
     services = catalog_services(meta)
     qlog = home / "docs" / "solution" / f"{item}-questions.md"
     asked = {q["id"]: q["fields"] for q in pm.question_blocks(qlog.read_text(encoding="utf-8"))} if qlog.is_file() else {}
-    claims = {(str(c.get("contract")), str(c.get("version")), str(c.get("item"))) for c in ledger_claims(home)}
     for c in m.get("contracts") or []:
         if not isinstance(c, dict) or not CTR.match(str(c.get("id"))) or c.get("type") not in TYPES \
                 or not c.get("provider") or not isinstance(c.get("consumers"), list) \
@@ -188,9 +187,6 @@ def lint(path: Path) -> list[str]:
         for r in [c["provider"], *c["consumers"]]:
             if impacted and str(r).split("/")[-1] not in impacted:
                 errs.append(f"not-impacted: {c['id']} names {r}, which the impact map does not have in")
-        if not rival and (c["id"], str(c["version"]), item) not in claims:
-            errs.append(f"missing-claim: {c['id']} v{c['version']} is not claimed by {item} in "
-                        f"docs/contracts/ledger.yaml — add the claim in this pull request")
         provider = str(c["provider"]).split("/")[-1]
         provides = [str(a) for a in ((services or {}).get(provider) or {}).get("providesApis") or []]
         if services is not None and c["api"] not in provides and c["version"] != 1:
@@ -199,7 +195,7 @@ def lint(path: Path) -> list[str]:
                         f"interface starts at version 1)")
         want = latest_version(home, item, str(c["api"]), provider) + 1
         if c["version"] != want:
-            errs.append(f"stale-version: {c['id']} claims {c['api']} v{c['version']}; the latest another item holds "
+            errs.append(f"stale-version: {c['id']} names {c['api']} v{c['version']}; the latest another item holds "
                         f"is v{want - 1}, so this version is v{want}")
         for kind in () if rival else ("rollout", *(("breaking-change",) if c["breaking"] else ())):
             why = owner_asked(c, kind, asked)
