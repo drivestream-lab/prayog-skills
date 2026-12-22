@@ -81,8 +81,8 @@ every open ticket as `stops.board_state`; `hold` marks every ticket `held`
 
 Prints JSON {"schema_version": 3, "id", "kind", "flow", "held", "repos":
 {owner/name: [key…]}, "tickets": [{key, kind, repo_role, repo, adopt, title,
-body, labels, parent, state, closed, held, link, attributes, progress, fields,
-blocked_by}]} on
+body, labels, parent, state, closed, close_reason, held, link, attributes,
+progress, fields, blocked_by}]} on
 stdout (parents before children) — a supported, versioned interface
 (docs/README.md § Board plan). Exit 0, or 1 with findings:
   bad-source   the PRD is another item's (only its id and title are read: a merged PRD is
@@ -496,6 +496,7 @@ def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
         elif iid_open_stop and t["state"] not in closed:
             t["state"] = c["stops"]["board_state"]
         t["closed"] = t["state"] in closed
+        t["close_reason"] = board["close_reasons"].get(t["state"])
     repos: dict[str, list[str]] = {}
     for t in tickets:
         repos.setdefault(t["repo"], []).append(t["key"])

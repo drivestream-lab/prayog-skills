@@ -785,6 +785,9 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     states = list(board.get("states") or [])
     if not set(board.get("closed") or []) <= set(states):
         fail("board.closed must be board states", errors)
+    if set(board.get("close_reasons") or {}) != set(board.get("closed") or []) or \
+            not set((board.get("close_reasons") or {}).values()) <= {"completed", "not planned"}:
+        fail("board.close_reasons: a GitHub close reason (completed, not planned) for each closed state", errors)
     if "{key}" not in str(board.get("marker") or ""):
         fail("board.marker is the ticket key marker and names {key}", errors)
     tickets = board.get("tickets") or {}

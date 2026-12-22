@@ -6880,6 +6880,10 @@
       "done",
       "stopped"
     ],
+    "close_reasons": {
+      "done": "completed",
+      "stopped": "not planned"
+    },
     "blocked_by": "stop",
     "derive": {
       "item": {

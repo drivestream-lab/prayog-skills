@@ -77,6 +77,7 @@ class ContractStructureTest(unittest.TestCase):
             "linked to its contract pull request": lambda c: c["board"]["tickets"]["contract"].pop("link"),
             "the signed plan orders the waves": lambda c: c["board"]["tickets"]["wave"].pop("order"),
             "board.fields fill": lambda c: c["board"]["fields"].pop("Order"),
+            "a GitHub close reason": lambda c: c["board"]["close_reasons"].update(stopped="wontfix"),
             "done when its repo's integrate pull request merges":
                 lambda c: c["board"]["derive"]["repo"].update(closure="done"),
             "names its scope and default": lambda c: c["governance"]["autonomy"].pop("default"),

@@ -77,7 +77,7 @@ class FeatureItemAcrossTwoReposTest(unittest.TestCase):
                              "INIT-SHOP-012/shop-web/TSK-W1-01"]})
         self.assertEqual({tuple(sorted(t)) for t in self.out["tickets"]}, {tuple(sorted(
             ["key", "kind", "repo_role", "repo", "adopt", "title", "body", "labels", "parent", "state", "closed",
-             "held", "link", "attributes", "progress", "fields", "blocked_by"]))})
+             "close_reason", "held", "link", "attributes", "progress", "fields", "blocked_by"]))})
 
     def test_the_item_adopts_the_intake_issue(self) -> None:
         item = self.t["INIT-SHOP-012"]
@@ -247,6 +247,14 @@ class OverlaysTest(unittest.TestCase):
         self.assertEqual((t["INIT-SHOP-012"]["state"], t["INIT-SHOP-012"]["closed"]), ("stopped", True))
         self.assertEqual(t["INIT-SHOP-012/shop-api/W1"]["state"], "done")
 
+    def test_a_closed_ticket_names_its_close_reason(self) -> None:
+        f = facts("INIT-SHOP-012")
+        f["stopped"] = True
+        t = by_key(shop(f)[0])
+        self.assertEqual({k: t[k]["close_reason"] for k in ("INIT-SHOP-012", "INIT-SHOP-012/shop-api/W1")},
+                         {"INIT-SHOP-012": "not planned", "INIT-SHOP-012/shop-api/W1": "completed"})
+        self.assertIsNone(by_key(shop()[0])["INIT-SHOP-012/shop-api/W2"]["close_reason"])
+
 
 class FindingsTest(unittest.TestCase):
     def test_bad_facts(self) -> None:
@@ -379,7 +387,7 @@ class BoardPlanInterfaceTest(unittest.TestCase):
         self.assertEqual((plan["schema_version"], plan["id"], plan["kind"]), (3, "INIT-SHOP-012", "initiative"))
         self.assertEqual(set(plan), {"schema_version", "id", "kind", "flow", "held", "repos", "tickets"})
         self.assertEqual(set(plan["tickets"][0]), {"key", "kind", "repo_role", "repo", "adopt", "title", "body",
-                                                    "labels", "parent", "state", "closed", "held", "link",
+                                                    "labels", "parent", "state", "closed", "close_reason", "held", "link",
                                                     "attributes", "progress", "fields", "blocked_by"})
         self.assertEqual(by_key(plan), by_key(shop()[0]))
 

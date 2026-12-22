@@ -2,12 +2,13 @@
 name: sync-board
 description: >-
   Project a work item onto the programme board from its validated artifacts
-  and forge facts: the item ticket (the adopted intake issue), wave and task
-  tickets as sub-issues, each task linked to its task pull request with its
-  verified attribute, and every ticket's derived state, at every step that
-  carries `forge.sync_board`. One-way and safe to repeat. The same plan
-  (`prayog board-plan`, schema v2) serves a person (this skill, with `gh`) and a
-  walker that writes tickets itself.
+  and forge facts: the item ticket (the adopted intake issue); repo, contract,
+  wave and task tickets as sub-issues; the Lane, Contract and Order fields;
+  the plan's order as blocked-by dependencies; the item's gate pull requests
+  as Project items; every ticket's derived state and close reason, at every
+  step that carries `forge.sync_board`. One-way and safe to repeat. The same
+  plan (`prayog board-plan`, schema v3) serves a person (this skill, with
+  `gh`) and a walker that writes tickets itself.
 disable-model-invocation: true
 ---
 
@@ -16,10 +17,11 @@ disable-model-invocation: true
 > **Agents:** read this file and follow it. Do not invoke it as a tool — `disable-model-invocation` only stops automatic triggering.
 
 The forge action **`sync_board`**: GitHub issues on the programme Project are
-a **one-way projection** of the validated artifacts (the live PRD, each
-repo's work-manifest) and the forge facts (signed gates, task pull requests,
-source labels, stop records). They are never the source of truth: editing a
-projected field by hand changes nothing, and the next sync restores it. A
+a **one-way projection** of the validated artifacts (the live PRD, the signed
+impact map, solution and plan, each repo's work-manifest) and the forge facts
+(signed gates, task pull requests, source labels, stop records). They are
+never the source of truth: editing a projected field by hand changes nothing,
+and the next sync restores it. No paper, gate or check reads the board. A
 walker that writes tickets itself (an orchestrator)
 applies the same plan with its own client; it never re-derives the rules.
 
@@ -32,9 +34,9 @@ applies the same plan with its own client; it never re-derives the rules.
    list.
 2. **Match by key, never by title.** Every ticket carries the contract's
    board marker (`board.marker` in the lock: `<!-- prayog-board: KEY -->`;
-   `{id}` for the item, `{id}/{repo}/W{n}` for a
-   wave, `{id}/{repo}/{task}` for a task; `{repo}` is the repository name
-   without the owner). Find an existing issue by that marker; create only
+   `{id}` for the item, `{id}/{repo}` for a repo, `{id}/contract/{CTR}` for a
+   contract, `{id}/{repo}/W{n}` for a wave, `{id}/{repo}/{task}` for a task;
+   `{repo}` is the repository name without the owner). Find an existing issue by that marker; create only
    what is missing. A re-run creates nothing new (`duplicate-ticket`).
 3. **Adopt, never duplicate, the item.** A ticket with `adopt: intake` is the
    intake issue that triage marked with the item key. It lives in the repo
@@ -62,25 +64,34 @@ applies the same plan with its own client; it never re-derives the rules.
    everything.
 8. **Proof.** After acting, print every issue URL
    (`https://github.com/{owner}/{repo}/issues/{n}`) and confirm each is on the
-   programme Project, in its derived state's column, under its parent, and
-   that `closed: true` tickets (`done`, `stopped`) are **closed**, the rest
-   **open**. No URL list means not synced.
+   programme Project, in its derived state's column, under its parent, with
+   the plan's `fields`, and that `closed: true` tickets (`done`, `stopped`)
+   are **closed** with their `close_reason`, the rest **open**. No URL list
+   means not synced.
 9. Never apply or remove source labels (`hold`, `task/verified`,
    `wave/accepted`, `kind/*`, `attr/*`) or gate labels; add only the plan's
    labels.
+10. **The only closer.** This skill alone writes and closes tickets. Pull
+    requests name their tickets with plain mentions (`item:`, `repo:`,
+    `wave:`, `task:` lines), never a closing keyword, so GitHub never closes a
+    ticket behind the projection; a ticket closed by hand is reopened.
 
 ## Inputs
 
 1. Work item id (`{id}`), its kind, and the step just reached.
 2. The intake repo's `owner/name`: the repo whose issue carries the item's
-   board marker (the triage stamp's `repo` names it). And the live PRD on meta's
-   integration branch (`docs/prd/{id}.md`), when the kind has one (every
-   delivery kind).
-3. Each repo's work-manifest (`docs/spec/{id}/manifest.yaml`) once its spec
+   board marker (the triage stamp's `repo` names it). And, on meta's
+   integration branch, the live PRD (`docs/prd/{id}.md`) and
+   `.prayog/programme.json` (its `org` owns the impacted repos; each repo's
+   role).
+3. On the solution-design repo's integration branch, once their gates signed:
+   the impact map (`docs/impact/{id}.md`), the solution
+   (`docs/solution/{id}.md`) and the plan (`docs/plan/{id}.md`).
+4. Each repo's work-manifest (`docs/spec/{id}/manifest.yaml`) once its spec
    gate is signed, with that repo's `owner/name`; after the integrate drop,
    read it at the integrate pull request's facts-head (`git worktree add <dir>
    <facts-head>`).
-4. Meta governance: `project_board`, and a `kind_flows.<kind>.flow` override
+5. Meta governance: `project_board`, and a `kind_flows.<kind>.flow` override
    if it sets one.
 
 ## Process
@@ -90,9 +101,12 @@ applies the same plan with its own client; it never re-derives the rules.
 1. **Preflight, before anything else.** Board binding (rule 4), hosting gate (rule 5), hold (rule 7):
    each is a hard stop, so nothing is read or planned until they pass.
 2. **Facts.** From GitHub, write the facts file `prayog board-plan` documents:
-   - `reached`: item-level steps (`triage-item` done; a gate whose meta pull
-     request merged: `prd`, `release`, `closure`).
+   - `reached`: item-level steps (`triage-item` done; a gate whose pull
+     request merged on meta or the solution-design repo: `prd`, `solution`,
+     `plan`, `release`, `closure`).
    - `repos.{owner/name}`: gates signed in that repo (`spec`, `integrate`).
+   - `tickets.{id}/contract/{CTR}`: `contract` once its contract pull request
+     (`{kind}/{id}-contract-{CTR}`) merged in the provider's repo, and `link`.
    - `tickets.{key}`: per wave, `wave` once its closeout pull request merged
      under the repo's wave sign-off; per task, `task-pr-action` once its task
      pull request (`{kind}/{id}-{task}`) is open and `task` once it merged,
@@ -104,9 +118,15 @@ applies the same plan with its own client; it never re-derives the rules.
      stop), `stops` (stop records on the item, with their `status`).
 3. **Plan.** `python3 prayog-skills/bin/prayog board-plan --id {id} --kind {kind}
    --intake {owner}/{intake repo} --facts facts.json [--prd <meta>/docs/prd/{id}.md]
+   --programme <meta>/.prayog/programme.json [--impact <design>/docs/impact/{id}.md]
+   [--solution <design>/docs/solution/{id}.md] [--plan <design>/docs/plan/{id}.md]
    [--manifest <repo>/docs/spec/{id}/manifest.yaml --repo owner/name …]
-   [--manifest <repo>/docs/spec/{id}/tasks --repo owner/name …  (no work-manifest on the kind path)]
-   [--flow <governance override>]` — fix every finding first.
+   [--flow <governance override>] > plan.json` — fix every finding first. Then
+   the item's pull requests: `python3 prayog-skills/bin/prayog board-links prs --id {id}
+   --kind {kind} --item {owner}/{intake repo}#{n} --programme <meta>/.prayog/programme.json
+   --repo owner/name …` (every programme repo) — the gate, closeout, integrate, release
+   and closure pull requests whose body carries `item: owner/repo#N`, each with its
+   Lane and Status.
 4. **Find — one key map per repo.** For each repo in the plan's `repos` (the
    intake repo included), read its issues once through GraphQL and map every
    **whole** key marker (`board.marker`) found in a body to its issue (a bare `KEY`
@@ -115,7 +135,9 @@ applies the same plan with its own client; it never re-derives the rules.
    Never use issue search (`--search`) or the REST issue listing: both lag
    behind writes by seconds, so a re-run right after a create misses the
    ticket and duplicates it.
-5. **Authorize** (rule 6).
+5. **Authorize** (rule 6). Show the dependencies too:
+   `python3 prayog-skills/bin/prayog board-links deps --plan plan.json --issues issues.json`
+   (a dry run; `issues.json` maps each key to `owner/name#N` from the key maps).
 6. **Apply,** parents before children (the plan's order):
    - **Find again** immediately before each create: re-read the newest page
      of that repo (the same query, `first:100`, without `--paginate`) and
@@ -133,8 +155,23 @@ applies the same plan with its own client; it never re-derives the rules.
      so GitHub cross-links them; the `verified` line shows who and when.
    - Add every issue to the Project and set its status column to the
      ticket's state (`planned`, `in-progress`, `blocked`, `done`,
-     `stopped`). Close `closed: true` tickets; reopen any
-     other ticket that was closed by hand.
+     `stopped`), and each of the plan's `fields` that is not null (`Lane`,
+     `Contract`, `Order`): `gh project item-edit --id <item> --project-id
+     <project> --field-id <field> --single-select-option-id <option>` for Lane
+     and Status, `--text` for Contract, `--number` for Order (the ids from
+     `gh project field-list <number> --owner <org> --format json`). Close
+     `closed: true` tickets with the plan's `close_reason`
+     (`gh issue close N -R owner/repo --reason "<close_reason>"`: completed for
+     done, not planned for stopped); reopen any other ticket that was closed
+     by hand.
+   - **Blocked-by:** `prayog board-links deps … --apply` adds each ticket's
+     `blocked_by` as a native dependency. A cross-repo dependency the forge
+     refuses prints `ORDER-ONLY`: the Order field alone carries that order —
+     say so in the run's line, and go on; it never fails the sync.
+   - **Pull requests as Project items:** add each pull request `board-links prs`
+     listed (`gh project item-add <number> --owner <org> --url <url>`) and set
+     its Status and Lane the same way. A task pull request is not added: its
+     task ticket links it.
 7. **Prove** (rule 8): build the key maps once more; exactly one issue per
    key. If a key has two, keep the oldest, close the newer as a duplicate of
    it (`gh issue close N --reason "not planned" --comment "Duplicate of #M"`),
@@ -148,10 +185,10 @@ nothing was written), with the board URL. Then the issue URLs. Never print a han
 ## Workflow handoff
 
 1. Not a graph node: it carries out `forge.sync_board` on the step that
-   names it (`triage-item`, `prd`, `spec`, `task-pr-action`, `task`, `wave`,
-   `integrate`, `release`, `closure`). The programme then continues on that step's
-   outcome.
-2. A walker's forge client applies the same plan (`schema_version: 2`); this
+   names it (`triage-item`, `prd`, `solution`, `contract`, `spec`, `plan`,
+   `task-pr-action`, `task`, `wave`, `integrate`, `release`, `closure`). The
+   programme then continues on that step's outcome.
+2. A walker's forge client applies the same plan (`schema_version: 3`); this
    skill is the person's path.
 
 ## Stamp

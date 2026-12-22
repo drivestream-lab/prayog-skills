@@ -302,6 +302,8 @@ board:
       attributes: [verified]
   states: [planned, in-progress, blocked, done, stopped]
   closed: [done, stopped]
+  # the reason /sync-board closes a ticket with (gh issue close --reason): the only closer of a ticket
+  close_reasons: { done: completed, stopped: not planned }
   # `blocked`: an open stop record on the ticket's item (fix-and-resume);
   # `stopped`: the owner chose stop (escalation_choice stop). An item carrying
   # the `hold` label shows as held; its state does not move while held.

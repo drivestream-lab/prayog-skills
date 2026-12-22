@@ -67,6 +67,7 @@ tests/
 | `send-back` | sends a version back to its producer | the gate's decider |
 | `receipt` | checks an upstream gate's receipt: its merged pull request for the item | `/open-pr` and every step after a gate |
 | `board-plan` | the board projection for one item | sync-board |
+| `board-links prs\|deps` | the item's pull requests as Project items; the plan's order as blocked-by dependencies | sync-board |
 | `fold` | folds acceptance tests at integrate | integrate |
 | `required-checks` | a repo's CI reports every required check | setup-required-checks |
 | `lint <paper> …` | one paper's rules on a file | a step's own check (`check` runs it) |

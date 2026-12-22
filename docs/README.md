@@ -110,7 +110,8 @@ created body as the contract's `board.marker`, `<!-- prayog-board: KEY -->`), `k
 `item`, `repo`, `contract`, `wave`, `task`), `repo_role`, `repo`, `adopt` (`intake`: the item is the
 intake issue, never created, body untouched), `title` (null: keep the issue's),
 `body`, `labels`, `parent` (the key it is a sub-issue of), `state` (`planned`,
-`in-progress`, `blocked`, `done`, `stopped`), `closed`, `held`, `link` (a task's
+`in-progress`, `blocked`, `done`, `stopped`), `closed`, `close_reason` (`completed` for done, `not planned`
+for stopped; null while open), `held`, `link` (a task's
 or a contract's pull request), `attributes` (a task's `verified`: actor, actor-type, at, label),
 `progress` (children total, done, per attribute), `fields` (`Lane`, `Contract`,
 `Order`: null when there is nothing to fill) and `blocked_by` (the keys of the

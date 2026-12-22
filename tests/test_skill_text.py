@@ -180,6 +180,27 @@ class TextTest(unittest.TestCase):
                 prove_skills.prove_triage_item(text.replace(gone, "an ask"), errors)
                 self.assertTrue(any("issue link" in e and "intake text" in e for e in errors), errors)
 
+    def test_sync_board_writes_the_fields_links_and_close_reasons_and_is_the_only_closer(self) -> None:
+        """/sync-board fills Lane, Contract and Order, adds the plan's blocked-by (ORDER-ONLY when refused) and the
+        item's pull requests, closes with the plan's reason, and is the only closer; drop one and it is refused."""
+        from unittest import mock
+        sys.path.insert(0, str(ROOT / "tools"))
+        import prove_skills
+        path = ROOT / "skills" / "forge" / "sync-board" / "SKILL.md"
+        text = path.read_text(encoding="utf-8")
+        errors: list[str] = []
+        prove_skills.prove_sync_board(errors)
+        self.assertEqual(errors, [])
+        real = Path.read_text
+        for gone in ("prayog board-links deps", "ORDER-ONLY", "close_reason", "`Order`", "The only closer",
+                     "schema_version: 3"):
+            with self.subTest(gone=gone), mock.patch.object(
+                    Path, "read_text", lambda self, *a, **k: real(self, *a, **k).replace(gone, "x")
+                    if self == path else real(self, *a, **k)):
+                errors = []
+                prove_skills.prove_sync_board(errors)
+                self.assertIn(f"sync-board: must carry {gone!r}", errors)
+
     def test_every_pm_step_reads_the_brief_as_sources_defines_it(self) -> None:
         """rewalk 216-ctx (G12): a file the person points at is part of the brief at every PM step."""
         self.assertIn("## The brief", (ROOT / "references" / "sources.md").read_text(encoding="utf-8"))
