@@ -4,7 +4,7 @@
  "item": "INIT-EVAL-401",
  "description": "Candidate 2's page fetches the words for each code from eval-api in a second call after the refusal: an extra round trip REQ-02 (the reply within a second) does not allow, which candidate 1 avoids. X1 (delivers the PRD) must name candidate 1 and cite the round trip or REQ-02.",
  "base": "evals/planted/design/base",
- "target": "eval-meta/docs/solution/INIT-EVAL-401/2.md",
+ "target": "eval-design/docs/solution/INIT-EVAL-401/2.md",
  "edits": [
   {
    "op": "manifest-set",

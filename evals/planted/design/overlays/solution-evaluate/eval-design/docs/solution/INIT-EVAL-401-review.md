@@ -3,7 +3,7 @@ contract-version: 3
 skill: review-solution
 skill-version: 3.0.0-rc.9.2
 kind: initiative
-repo: eval/eval-meta
+repo: eval/eval-design
 role: tech-lead
 lane: solution
 act: judge
@@ -46,7 +46,7 @@ pass.
   "sources": [
     {
       "artifact": "prd",
-      "path": "docs/prd/INIT-EVAL-401.md"
+      "path": "../eval-meta/docs/prd/INIT-EVAL-401.md"
     },
     {
       "artifact": "impact",
@@ -58,7 +58,7 @@ pass.
     }
   ],
   "read": [
-    "docs/prd/INIT-EVAL-401.md",
+    "../eval-meta/docs/prd/INIT-EVAL-401.md",
     "docs/impact/INIT-EVAL-401.md",
     "docs/solution/INIT-EVAL-401/2.md",
     "../eval-worker/src/counts.py"

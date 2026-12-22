@@ -4,7 +4,7 @@
  "item": "INIT-EVAL-401",
  "description": "REQ-02 (the 1-second reply) lands in no repo: the solution never places it.",
  "base": "evals/planted/design/base",
- "target": "eval-meta/docs/solution/INIT-EVAL-401/1.md",
+ "target": "eval-design/docs/solution/INIT-EVAL-401/1.md",
  "edits": [
   {
    "op": "replace",

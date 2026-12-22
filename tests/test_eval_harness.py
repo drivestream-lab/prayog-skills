@@ -257,11 +257,11 @@ class PlantedTest(unittest.TestCase):
         red, red_control = load("solution-red", "copied-words.json"), load("solution-red", "clean-control.json")
         with tempfile.TemporaryDirectory() as d:
             planted.build(red, ROOT, Path(d))
-            sol = Path(d) / "eval-meta" / "docs" / "solution"
+            sol = Path(d) / "eval-design" / "docs" / "solution"
             self.assertFalse((sol / "INIT-EVAL-401.md").exists())          # before promote
             two = planted.report_path(red, Path(d), "INIT-EVAL-401")
             self.assertEqual(two, sol / "INIT-EVAL-401" / "2.md")
-            rival = ROOT / "evals" / "planted" / "design" / "overlays" / "solution-evaluate" / "eval-meta" / "docs" / \
+            rival = ROOT / "evals" / "planted" / "design" / "overlays" / "solution-evaluate" / "eval-design" / "docs" / \
                 "solution" / "INIT-EVAL-401" / "2.md"
             two.write_text(rival.read_text(encoding="utf-8"), encoding="utf-8")   # attacks SLD-01 only
             self.assertFalse(planted.detected(red, two)["detected"])
@@ -279,7 +279,7 @@ class PlantedTest(unittest.TestCase):
             self.assertFalse(planted.detected(red_control, two)["detected"])      # an unanchored attack
         with tempfile.TemporaryDirectory() as d:
             planted.build(load("contract", "clean-control.json"), ROOT, Path(d))
-            sol = Path(d) / "eval-meta" / "docs" / "solution"
+            sol = Path(d) / "eval-design" / "docs" / "solution"
             self.assertTrue((sol / "INIT-EVAL-401.md").is_file())           # after the solution gate
             self.assertEqual([p.name for p in sol.rglob("*.md")], ["INIT-EVAL-401.md"])   # the gate dropped the rest
         spec, control = load("solution-evaluate", "extra-round-trip.json"), load("solution-evaluate", "clean-control.json")
@@ -293,7 +293,7 @@ class PlantedTest(unittest.TestCase):
 
             def write(**k):
                 ev.write_text("---\ncontract-version: 3\nskill: evaluate-solution\nskill-version: 3.0.0-rc.9.2\n"
-                              "kind: initiative\nrepo: eval/eval-meta\nrole: tech-lead\nlane: solution\nact: judge\n"
+                              "kind: initiative\nrepo: eval/eval-design\nrole: tech-lead\nlane: solution\nact: judge\n"
                               "actor: eval-lead\nactor-type: human\nmodel: n/a\n---\n# e\n\n## manifest\n\n```json\n"
                               + json.dumps({**m, **k}) + "\n```\n", encoding="utf-8")
             write()
@@ -301,7 +301,7 @@ class PlantedTest(unittest.TestCase):
             self.assertFalse(planted.detected(control, ev)["detected"])          # no promote_decision
             write(rows=[dict(rows[0], better=1, reason="candidate 2 makes a second call: REQ-02"), *rows[1:]])
             self.assertTrue(planted.detected(spec, ev)["detected"])
-            log = Path(d) / "eval-meta" / "docs" / "solution" / "INIT-EVAL-401-questions.md"
+            log = Path(d) / "eval-design" / "docs" / "solution" / "INIT-EVAL-401-questions.md"
             log.write_text(log.read_text(encoding="utf-8") + "\n## Q2 — Which candidate goes on · round 1, 1 of 1\n\n"
                            "- question: Which candidate goes on?\n- raiser: tech-lead\n- blocks: true\n"
                            "- kind: solution-choice\n- answer: A — candidate 1\n- answered-by: owner\n- round: 1\n",

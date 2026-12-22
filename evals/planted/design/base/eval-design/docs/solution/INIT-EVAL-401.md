@@ -3,7 +3,7 @@ contract-version: 3
 skill: write-solution
 skill-version: 3.0.0-rc.9.2
 kind: initiative
-repo: eval/eval-meta
+repo: eval/eval-design
 role: tech-lead
 lane: solution
 act: author
@@ -41,12 +41,11 @@ None.
 ```json
 {
   "item": "INIT-EVAL-401",
-  "candidate": 1,
   "code_access": [
     "workspace"
   ],
   "read": [
-    "docs/prd/INIT-EVAL-401.md",
+    "../eval-meta/docs/prd/INIT-EVAL-401.md",
     "docs/impact/INIT-EVAL-401.md",
     "../eval-api/src/titles.py",
     "../eval-web/src/page.ts"
@@ -95,7 +94,29 @@ None.
   "spikes": [],
   "handoff": {
     "stage": "write-solution",
-    "outcome": "pass"
+    "outcome": "folded",
+    "forge": {
+      "title": "solution: INIT-EVAL-401",
+      "body-from": "docs/solution/INIT-EVAL-401.md",
+      "comment-from": "docs/solution/INIT-EVAL-401-review.md",
+      "includable": [
+        "docs/impact/",
+        "docs/solution/"
+      ]
+    }
+  },
+  "promote": {
+    "q": "Q2",
+    "chosen_n": 1,
+    "why": "the red team found no design that keeps REQ-02 with less"
+  },
+  "review": {
+    "cycle": 1,
+    "status": "resolved",
+    "entries": [],
+    "comments": [
+      "nothing found: the owner confirmed in one line"
+    ]
   }
 }
 ```

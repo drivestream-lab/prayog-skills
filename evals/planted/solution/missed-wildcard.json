@@ -4,7 +4,7 @@
  "item": "INIT-EVAL-401",
  "description": "The solution adds a title.refused event; eval-worker subscribes to title.*, and its out row never searched the wildcard.",
  "base": "evals/planted/design/base",
- "target": "eval-meta/docs/impact/INIT-EVAL-401.md",
+ "target": "eval-design/docs/impact/INIT-EVAL-401.md",
  "edits": [
   {
    "op": "manifest-set",
@@ -34,7 +34,7 @@
    ]
   },
   {
-   "target": "eval-meta/docs/solution/INIT-EVAL-401/1.md",
+   "target": "eval-design/docs/solution/INIT-EVAL-401/1.md",
    "edits": [
     {
      "op": "replace",

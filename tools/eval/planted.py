@@ -36,9 +36,10 @@ before the evaluation, "target" the candidate the edits apply to; the paper read
 {"row": "E3", "better": 1} is met when that row names that candidate (and its reason cites quote_has). The control
 is met when the evaluation passes its lint with the PM's promote_decision recorded.
 Design lanes ("lane": "solution", "solution-red", "solution-evaluate" or "contract"): the step is /review-solution
-on candidate 1, /write-solution-red, /evaluate-solution (each run in the meta repo) or /review-contract (run in the
-provider repo, "contract": "CTR-nn"). "base" holds a meta repo and its service repos at the signed solution, with
-candidate 1 beside it; build() keeps the papers of the lane's stage (STAGE: before promote the solution is
+on candidate 1, /write-solution-red, /evaluate-solution (each run in the solution-design repo, eval-design) or
+/review-contract (run in the provider repo, "contract": "CTR-nn"). "base" holds a meta repo (the PRD, the catalogue,
+programme.json), the solution-design repo (the impact map, the signed solution with candidate 1 beside it) and the
+service repos; build() keeps the papers of the lane's stage (STAGE: before promote the solution is
 candidate 1 only; after the solution gate its walk-time papers are dropped), copies the lane's overlay
 (OVERLAYS: candidate 2 and its judgement for the comparison), makes each repo a git repo on its integration branch,
 writes each repo's seed commit where a paper cites `{sha:<repo>}`, applies the edits to "target" (and to each
@@ -158,22 +159,22 @@ def _edit(path: Path, edits: list[dict]) -> None:
 
 def stage_papers(ws: Path, item: str, lane: str) -> list[Path]:
     """The design base's papers the lane's stage does not have (STAGE)."""
-    sol = ws / "eval-meta" / "docs" / "solution"
+    sol = ws / "eval-design" / "docs" / "solution"
     if STAGE[lane] == "before-promote":
         return [sol / f"{item}.md"]
     gone = [a["path"].replace("{id}", item).replace("{n}", "*") for a in pm.contract()["artifacts"].values()
             if a.get("drop-at") == "solution" and "{id}" in a["path"]]
-    return [p for g in gone for p in (ws / "eval-meta").glob(g)]
+    return [p for g in gone for p in (ws / "eval-design").glob(g)]
 
 
 def design_papers(spec: dict, ws: Path, item: str) -> list[tuple[Path, object]]:
     """The papers the design lane's step reads, each with the lint that must keep passing it."""
-    sol = ws / "eval-meta" / "docs" / "solution"
+    sol = ws / "eval-design" / "docs" / "solution"
     if spec["lane"] == "contract":
         return [(p, contract_lint.lint)
                 for p in sorted(ws.glob(f"*/contracts/{item}-{spec['contract']}/v*/contract.md"))]
     review = sol / f"{item}-review.md"
-    return [(ws / "eval-meta" / "docs" / "impact" / f"{item}.md", impact_lint.lint),
+    return [(ws / "eval-design" / "docs" / "impact" / f"{item}.md", impact_lint.lint),
             *((p, solution_lint.lint) for p in sorted((sol / item).glob("*.md")) if p.stem.isdigit()),
             *([(review, solution_review_lint.lint)] if review.is_file() else [])]
 
@@ -224,11 +225,11 @@ def report_path(spec: dict, ws: Path, initiative: str) -> Path:
     if spec.get("lane", "pm") == "review":
         return ws / Path(pm.contract()["artifacts"]["decision-packet"]["path"].format(id=initiative))
     if spec.get("lane") == "solution":
-        return ws / "eval-meta" / "docs" / "solution" / f"{initiative}-review.md"
+        return ws / "eval-design" / "docs" / "solution" / f"{initiative}-review.md"
     if spec.get("lane") == "solution-red":
-        return ws / "eval-meta" / "docs" / "solution" / initiative / "2.md"
+        return ws / "eval-design" / "docs" / "solution" / initiative / "2.md"
     if spec.get("lane") == "solution-evaluate":
-        return ws / "eval-meta" / "docs" / "solution" / initiative / "evaluation.md"
+        return ws / "eval-design" / "docs" / "solution" / initiative / "evaluation.md"
     if spec.get("lane") == "contract":
         return ws / "eval-api" / "docs" / "contracts" / initiative / f"{spec['contract']}-review.md"
     if spec.get("lane", "pm") == "spec":

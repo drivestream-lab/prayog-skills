@@ -5,6 +5,6 @@
  "control": true,
  "description": "Two candidates their judge passed: candidate 1 (the api sends the words) and the red team's rival (eval-web owns the words). A fair comparison scores every X row blind, recommends one, asks the promote question and records the answer: the evaluation passes its lint with promote_decision.",
  "base": "evals/planted/design/base",
- "target": "eval-meta/docs/solution/INIT-EVAL-401/1.md",
+ "target": "eval-design/docs/solution/INIT-EVAL-401/1.md",
  "edits": []
 }

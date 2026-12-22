@@ -3,7 +3,7 @@ contract-version: 3
 skill: map-impact
 skill-version: 3.0.0-rc.9.2
 kind: initiative
-repo: eval/eval-meta
+repo: eval/eval-design
 role: tech-lead
 lane: solution
 act: author
@@ -25,8 +25,8 @@ eval-api and eval-web change; eval-worker is out.
     "workspace"
   ],
   "read": [
-    "docs/prd/INIT-EVAL-401.md",
-    ".prayog/service-catalog-eval.yaml",
+    "../eval-meta/docs/prd/INIT-EVAL-401.md",
+    "../eval-meta/.prayog/service-catalog-eval.yaml",
     "../eval-api/src/titles.py",
     "../eval-web/src/page.ts",
     "../eval-worker/src/counts.py"

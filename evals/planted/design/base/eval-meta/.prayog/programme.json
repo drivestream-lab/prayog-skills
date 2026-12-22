@@ -1,5 +1,5 @@
 {
-  "manifest_schema": 1,
+  "manifest_schema": 2,
   "org": "eval",
   "code_host": "github",
   "meta_repo": "eval-meta",
@@ -11,6 +11,11 @@
     "eval-meta": {
       "role": "meta",
       "stack": "meta-pm",
+      "status": "live"
+    },
+    "eval-design": {
+      "role": "solution-design",
+      "stack": "solution-design",
       "status": "live"
     },
     "eval-api": {

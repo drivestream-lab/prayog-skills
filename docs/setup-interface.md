@@ -29,7 +29,7 @@ referenced, never set up), and a format naming `{repo}` while a repo has no `cod
 
 | Key | What the setup does with it |
 |-----|-----------------------------|
-| `files` | writes each path with its text (the `prayog` check's policy.json and its two Python files, the one workflow `.github/workflows/prayog.yml`, CODEOWNERS, issue forms, PR template; `.harness/profile.yaml` in an app repo; `.prayog/programme.json` in the meta repo) |
+| `files` | writes each path with its text (the `prayog` check's policy.json and its two Python files, the one workflow `.github/workflows/prayog.yml`, CODEOWNERS, issue forms, PR template; `.harness/profile.yaml` in an app repo and the solution-design repo; `.prayog/programme.json` in the meta repo) |
 | `owned` | the globs (matched with `fnmatch`, `*` crossing `/`) of the paths the setup owns: every path in `files` matches one; a tracked file matching one that `files` does not hold is removed |
 | `folders`, `empty_files` | creates them if missing |
 | `skills` | mounts the profile's skills plus `extra` (the delivery file's skills for the repo's stack): the pin as the submodule `prayog-skills/`, and per skill a committed relative symlink `.harness/skills/<name>` into it, linked again from `.agents/skills/<name>` and `.claude/skills/<name>`, so a clone with its submodule has them ([guide.md](guide.md)) |
@@ -47,7 +47,35 @@ referenced, never set up), and a format naming `{repo}` while a repo has no `cod
 A stack with no profile in the pin mounts `profiles/generic.yaml` with a warning.
 
 `.prayog/programme.json` is what the lanes read about the programme: org, code host, meta repo, branches, board
-and each repo's role, stack and status.
+and each repo's role, stack and status (the solution-design repo among them).
+
+## Repo roles
+
+Every repo in the facts has a role. The contract's `app_roles` (`service`, `frontend`, `infra`) hold code; the
+others hold papers only.
+
+| Role | How many | Holds | Profile |
+|------|----------|-------|---------|
+| `meta` | exactly one | the PRD lane, the delivery file, the catalogue, `.prayog/programme.json` | `role_profiles.meta` (`meta-pm`) |
+| `solution-design` | exactly one, at the same pin as meta | the design lanes: the impact map, the solution, the plan and ux (`docs/impact/`, `docs/solution/`, `docs/plan/`, `docs/ux/`) | `role_profiles.solution-design` |
+| an app role | any | the code, its contracts, specs and builds | the stack's profile (`profiles/<stack>.yaml`) |
+
+A role with no profile of its own takes its stack's. `.prayog/programme.json` lists the solution-design repo; a
+lane that writes design papers finds it there and refuses when it lists none or two (`no-design-repo`), or when the
+repo is not cloned beside meta (`design-not-cloned`).
+
+**Team access.** `github.team_access` gives each team the least permission it needs. A team that approves a gate
+in a repo gets `push` there (GitHub counts an approval only from write access). The intent decider's team reads the
+solution-design repo and the design decider's team reads meta with `triage`: each comments and labels, and
+neither approves there (`bindings.github.team_access.roles`).
+
+**Accepted branches per repo.** policy.json `branches.accepts` lists, for each branch role, the head branch kinds
+this repo takes: those of the contract's `branches.roles.<role>.accepts` that a gate of this repo's role merges
+from into that role. Meta takes `work` and `closure` into the integration branch; solution-design takes `work`,
+`lane` (`{kind}/{id}-{lane}`: the solution, plan and ux gates) and `closure`; an app repo takes `work`,
+`integrate`, `contract_lane` and `closure`, and `task` and `closeout` into `feature/{id}`. A lane branch opened
+against meta, or a task branch against solution-design, is refused by routing. Each gate's `drops` in policy.json
+lists only the papers of this repo's role.
 
 ## Repo lifecycle
 

@@ -91,6 +91,53 @@ Removed:
 - The frontier's `forward_papers`, `handed_on`, `pass_hands_back` and the resolve-before-gate case.
 - `/resolve-decisions` applying a review answer's edit to the PRD (the fold applies it).
 
+### Changed — rc.9.2: solution-design (the design lanes' own repo, the solution lane by stage)
+
+A programme has exactly one `solution-design` repo, at the same pin as meta, where the design lanes run: the
+impact map, the solution, the plan and ux live there; meta keeps the PRD lane. No backward compatibility: the
+old flow's text, codes and fields are gone.
+
+- **The role.** `solution-design` is a repo role with its own profile (`role_profiles`), layout and code owners
+  (`/docs/impact/`, `/docs/solution/` and `/docs/ux/` → the design decider, `/docs/plan/` → the release decider);
+  `.prayog/programme.json` lists it and the lanes find it there (`pm.design_repo`: `no-design-repo`,
+  `design-not-cloned`). The solution, plan and ux gates run there on lane branches `{kind}/{id}-{lane}`; each
+  repo's policy.json `branches.accepts` lists only the head kinds its role's gates merge. The intent decider's
+  team reads solution-design and the design decider's team reads meta with `triage`.
+- **The solution lane by stage**, as the PM lane: `/map-impact` (one map, the superset of both candidates) →
+  `/write-solution` (candidate 1) ⇄ `/review-solution` (candidate-1) → `/write-solution-red` ⇄
+  `/review-solution` (candidate-2; skipped on no-rival) → `/evaluate-solution` → `/write-solution` promote →
+  `/resolve-solution` → `/review-solution` (promoted) → `/write-solution` fold → the solution pull request. A
+  major judgement of the promoted solution returns it to candidate 1. It runs for every initiative, one
+  service or many.
+- **New skills.** `/write-solution-red` (a rival that differs in shape by repos, contracts or data owners, or a
+  no-rival record; `same-shape`, `unanchored-attack`, `thin-no-rival`); `/evaluate-solution` (blind X1–X5, the
+  promote question, `promote_decision`); `/resolve-solution` (after promote, by the owner in person; the sweep
+  `prayog lint solution-gaps`).
+- **Papers.** Candidates `docs/solution/{id}/{n}.md` and `docs/solution/{id}/evaluation.md` drop at the solution
+  gate with the logs, the review and the decision packet; the live solution, the impact map, the plan and ux
+  drop at closure in solution-design.
+- **Closure per repo.** A gate's drops in policy.json are the papers of the repo's own role; closure runs in
+  each repo that holds a paper it drops (meta: the PRD; solution-design: impact, solution, plan, ux). A stopped
+  item closes where its papers are: the frontier offers the closure pull request, naming what it drops.
+- **Contracts without a ledger.** A contract's version is the next after `latest_version` (the standing
+  solutions and the contracts merged on the provider's integration branch); the solution gate refuses
+  `contract-conflict` (another standing solution names the same interface version).
+- **Ids.** Test case ids take three digits (`TCS-{nnn}`).
+- **Evals.** The design base is split into `eval-meta` (PRD, catalogue, programme.json) and `eval-design` (impact
+  map, solution, candidates), where the solution lanes run; planted `solution-red` and `solution-evaluate` lanes.
+
+Removed:
+
+- The contract ledger and its claims, `published`, `ledger-conflict` and `superseded-claim`.
+- The design papers in meta: `docs/impact/`, `docs/solution/` and `docs/plan/` there, and the design skills on
+  the meta profile.
+- `services_gt_1` on the solution lane (the plan keeps it).
+- `/write-solution --rival`, the `solution-rival` artifact (`docs/solution/{id}-rival.md`), `missing-rival`,
+  rival scoring and `solution-choice` in `/review-solution` (the promote question is `/evaluate-solution`'s), and
+  `/review-solution`'s forge baton (the fold hands the pull request).
+- `judge_context` `key: author`.
+- A closure in a repo with nothing of its role to drop.
+
 ### Fixed — the brief the person provides, and an ask given as text
 
 - `references/sources.md` § The brief: the brief is the intake and any file the person points at as part of it,

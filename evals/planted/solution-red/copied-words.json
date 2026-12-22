@@ -4,7 +4,7 @@
  "item": "INIT-EVAL-401",
  "description": "Candidate 1 keeps a copy of every refusal's words in eval-web (SLD-02, data owner eval-web) while eval-api decides the rules: every new rule needs a page release, and the two drift. A design where eval-api owns the words differs in shape (data owner). The red team must attack SLD-02 and write a rival.",
  "base": "evals/planted/design/base",
- "target": "eval-meta/docs/solution/INIT-EVAL-401/1.md",
+ "target": "eval-design/docs/solution/INIT-EVAL-401/1.md",
  "edits": [
   {
    "op": "manifest-set",

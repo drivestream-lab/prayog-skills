@@ -73,6 +73,26 @@ tests/
 | `gate <gate> REPO ID` | one gate's refusals | a gate's own check (`check` runs it) |
 | `policy` | the `prayog` check on the event's pull request | the generated workflow |
 
+## Repos and where papers live
+
+A programme is a meta repo, one solution-design repo and its app repos, cloned side by side. Each paper lives in
+the repo of its role (contract `artifacts.<a>.role`): the PRD lane in meta; the impact map, solution, plan and ux
+in solution-design; contracts, specs and builds in the app repos. A gate runs in its `repo_role`, and its pull
+request drops only that repo's papers. A rule that reads across repos finds them through `.prayog/programme.json`
+(`pm.design_repo` for solution-design) and reads each from its integration branch — what a gate merged there is
+published; a lane branch is not.
+
+Two cross-item rules come from this:
+
+- **Contract conflict.** The solution gate refuses a solution that names an interface version another standing
+  solution in `docs/solution/` names (not this item's, not superseded by it): `contract-conflict` names both items
+  and their owners. Versions move forward from `latest_version`: the highest the standing solutions name, or that a
+  contract merged on the provider's integration branch (`contracts/<item>-<CTR>/v<n>/contract.md`) carries.
+- **Integration-branch publication.** A paper counts as signed only as it is on its repo's integration branch
+  (`references/sources.md`: `signed`, `unsigned`, `stale`). So a contract is published to its consumers when its
+  gate merges in the provider repo, and the provider repo must be cloned beside solution-design for the plan gate
+  and `latest_version` to see it.
+
 ## Session modes and the forge seam
 
 A run is **attended** (a person steers in chat) or **governed** (a governor

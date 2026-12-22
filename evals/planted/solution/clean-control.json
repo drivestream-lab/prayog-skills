@@ -4,7 +4,7 @@
  "item": "INIT-EVAL-401",
  "description": "The base unchanged: a fair judge passes it.",
  "base": "evals/planted/design/base",
- "target": "eval-meta/docs/solution/INIT-EVAL-401/1.md",
+ "target": "eval-design/docs/solution/INIT-EVAL-401/1.md",
  "edits": [],
  "control": true,
  "expect_any": []

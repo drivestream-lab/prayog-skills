@@ -46,6 +46,9 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 | Lane | Personas | Skills | Judge |
 |---|---|---|---|
 | pm | product-manager | write-outline, write-prd, write-prd-red, run-readiness, evaluate-prd, resolve-decisions | run-readiness |
+| solution | tech-lead | map-impact, write-solution, write-solution-red, review-solution, evaluate-solution, resolve-solution | review-solution |
+| contract | tech-lead | write-contract, review-contract | review-contract |
+| plan | tech-lead | plan-build, review-plan | review-plan |
 | spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec | review-spec |
 | build | software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead | build-task, review-change | review-change |
 | integrate | tech-lead, software-engineer, quality-engineer | close-wave | — |
@@ -74,7 +77,7 @@ its independent check.
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-pr` | **ready** PR into the integration branch |
 | Sign PRD | intent-decider | approves the prd pull request | the outline, PRD candidates and readiness papers are dropped on it |
-| Map impact (many repos) | tech-lead | `/map-impact` | `docs/impact/{id}.md` at meta: every catalog repo in / maybe / out, with the code that shows it |
+| Map impact | tech-lead | `/map-impact` | `docs/impact/{id}.md` in the solution-design repo: every catalog repo in / maybe / out, with the code that shows it |
 | Solution candidate 1 | tech-lead | `/write-solution` | `docs/solution/{id}/1.md`: the PRD's contracts across the repos, decisions, order; every repo the impact map has in is ordered |
 | Review solution | tech-lead, not the author | `/review-solution` **in a fresh chat** | `docs/solution/{id}-review.md` (D1–D8): one paper at its stage (`candidate-1`, `candidate-2`, `promoted`), each stage its own loop; never a comparison |
 | Red team the solution | tech-lead | `/write-solution-red` | attacks candidate 1's load-bearing decisions (`SLD`/`CTR` ids, in their strongest form) with `strategy-red-team`, and writes `docs/solution/{id}/2.md`: a rival that differs in shape (other repos, interfaces or contracts, data owners) judged at `candidate-2`, or the no-rival record that shows the attacks that failed |
@@ -93,7 +96,7 @@ its independent check.
 | Tests | quality-engineer | `/write-tests` | `docs/spec/{id}/test-cases.md` (cases, no code) |
 | Review spec | tech-lead, not the spec's author | `/review-spec` **in a fresh chat** | `docs/spec/{id}/review.md`, posted on the spec pull-request |
 | Sign spec | design-decider | approves the spec pull request | |
-| Plan (many repos) | tech-lead | `/plan-build` | `docs/plan/{id}.md` at meta: one order across the repos' waves |
+| Plan (many repos) | tech-lead | `/plan-build` | `docs/plan/{id}.md` in the solution-design repo: one order across the repos' waves |
 | Review plan | tech-lead, not the author | `/review-plan` **in a fresh chat** | `docs/plan/{id}-review.md` (P1–P6) |
 | Sign plan | release-decider | approves the plan pull request | `{kind}/{id}-plan` |
 | Build task | software-engineer | `/build-task` | task branch `{kind}/{id}-{task}`, tests first, `docs/spec/{id}/tasks/{task}.md`; task PR into `feature/{id}` |
@@ -110,6 +113,31 @@ it: the adopted intake issue from triage, wave and task
 sub-issues at the spec gate, states and the verified attribute on each task
 pull request, task and wave gate, integrate and closure).
 
+
+## The solution lane
+
+The solution lane runs in the solution-design repo, on its lane branch
+`{kind}/{id}-solution`, after the PRD gate merges; the PRD is read from
+meta's integration branch. It walks as the pm lane does:
+
+1. `/map-impact` writes one impact map for both candidates: the superset of
+   the repos either may touch.
+2. `/write-solution` drafts candidate 1 (`docs/solution/{id}/1.md`);
+   `/review-solution` judges it alone at `candidate-1`, in its own loop.
+3. `/write-solution-red` attacks candidate 1's load-bearing decisions and
+   writes candidate 2: a rival of another shape (repos, interfaces or data
+   owners), judged at `candidate-2` — or a no-rival record, which goes
+   straight to the comparison.
+4. `/evaluate-solution` compares the passed candidates on X1–X5, blind, and
+   asks which goes on; `/write-solution` promotes the answer to
+   `docs/solution/{id}.md`.
+5. `/resolve-solution`: the owner answers every open question and packet
+   entry on the promoted solution, in person; nothing is folded yet.
+6. `/review-solution` judges the promoted solution: minor → `/write-solution`
+   folds and hands the pull request; major → back to candidate 1.
+7. The design decider approves the solution pull request; the candidates,
+   evaluation, logs and review drop on it. The impact map and solution stay
+   until closure.
 
 ## Daily kinds (P2)
 

@@ -4,7 +4,7 @@
  "item": "INIT-EVAL-401",
  "description": "eval-web's edge also answers the call with its own reason: CTR-01 has two providers.",
  "base": "evals/planted/design/base",
- "target": "eval-meta/docs/solution/INIT-EVAL-401/1.md",
+ "target": "eval-design/docs/solution/INIT-EVAL-401/1.md",
  "edits": [
   {
    "op": "replace",
