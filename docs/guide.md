@@ -228,7 +228,10 @@ tickets with plain `item:`, `repo:`, `wave:` and `task:` lines).
 Fields: **Lane** — the lane of the latest step the ticket reached (pm, solution, contract, spec, plan, build,
 integrate …), so the board shows where each item is; **Contract** — `CTR@vN` on a contract ticket; **Order** —
 the wave's place in the signed plan. The plan's `after` also becomes native blocked-by dependencies; where the
-forge refuses one (across repos), Order alone carries the order. The item's gate, closeout, integrate, release and
+forge refuses one (across repos), Order alone carries the order. A wave that needs a contract (its
+work-manifest's `needs: CTR-n@vN`) is blocked by that contract's ticket, and the contract's ticket lists the waves
+that provide it; refused across repos, the wave's body carries the need. A contract no wave provides is reported,
+never invented. The item's gate, closeout, integrate, release and
 closure pull requests are Project items too, with their Lane and their merge state as Status. A closed ticket's
 reason is `completed` when done, `not planned` when stopped. A task branch is cut linked to its task ticket.
 

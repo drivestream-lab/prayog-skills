@@ -217,7 +217,7 @@ class TextTest(unittest.TestCase):
         prove_skills.prove_sync_board(errors)
         self.assertEqual(errors, [])
         real = Path.read_text
-        for gone in ("prayog board-links deps", "ORDER-ONLY", "close_reason", "`Order`", "The only closer",
+        for gone in ("prayog board-links deps", "ORDER-ONLY", "BODY-ONLY", "`unprovided`", "close_reason", "`Order`", "The only closer",
                      "schema_version: 3"):
             with self.subTest(gone=gone), mock.patch.object(
                     Path, "read_text", lambda self, *a, **k: real(self, *a, **k).replace(gone, "x")

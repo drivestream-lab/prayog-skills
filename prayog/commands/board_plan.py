@@ -50,6 +50,12 @@ none. A type's declaration says everything:
               ticket its `Order` (its place, from 1) and `blocked_by` (the
               keys of the waves its `after` names).
 
+  ref / refs  a type's `ref` is how an entry names its ticket (`{contract}@v{version}`); a type's `refs` maps
+              an entry field to the type it names: `needs` makes that ticket a blocker (`blocked_by`, and a
+              `needs:` body line), any other field lists the entry's ticket on it (`provided by:`). A ref no
+              ticket has, and a referenced ticket nothing in its repo's given work-manifest provides, is a
+              `notes` line (`unknown-ref`, `unprovided`) — never a ticket.
+
 Fields (`board.fields`, each with its `fill`): `lane` — the lane of the
 latest step on the kind path the ticket reached — the steps its derive row
 counts, its own and its descendants' (a forge action counts as the step it
@@ -242,6 +248,9 @@ class _Planner:
         self.labels = {lab["name"] for lab in pm.binding(c)["labels"]}
         self.held = bool(facts.get("hold"))
         self.out: list[dict] = []
+        self.needs: dict[str, list[tuple[str, str]]] = {}      # ticket key → [(ref, key of the ticket it needs)]
+        self.provided: dict[str, list[str]] = {}               # ticket key → keys of the tickets that provide it
+        self.notes: list[str] = []
 
     def children_of(self, t: str | None) -> list[str]:
         return [k for k, v in self.types.items() if v.get("parent") == t]
@@ -308,6 +317,40 @@ class _Planner:
                 self.order[key(w)] = (n, after)
         return errs
 
+    def link_refs(self) -> None:
+        """A ticket type's `refs` (an entry field → the ticket type it names by that type's `ref`): `needs` makes
+        the named ticket a blocker; `provides` lists the entry's ticket on the named one. A ref no ticket has, and
+        a named ticket no given work-manifest provides in its own repo, is a note — never a ticket."""
+        by_ref: dict[str, tuple[str, str]] = {}            # ref → (key, repo) of the ticket that answers it
+        found: list[tuple[str, str, dict]] = []
+
+        def walk(t: str, inst: dict) -> None:
+            key = _fmt(self.types[t]["key"], inst["values"])
+            found.append((t, key, inst))
+            if self.types[t].get("ref"):
+                by_ref[_fmt(self.types[t]["ref"], inst["values"])] = (key, inst["repo"])
+            for ct in self.children_of(t):
+                for ci in self.instances(ct, inst):
+                    walk(ct, ci)
+        for t in self.children_of(None):
+            for inst in self.instances(t, None):
+                walk(t, inst)
+        for t, key, inst in found:
+            for field, target in (self.types[t].get("refs") or {}).items():
+                for ref in (inst["entry"] or {}).get(field) or []:
+                    got = by_ref.get(str(ref))
+                    if got is None:
+                        self.notes.append(f"unknown-ref: {key} {field} {ref}, which no {target} ticket is "
+                                          f"(not invented)")
+                    elif field == "needs":
+                        self.needs.setdefault(key, []).append((str(ref), got[0]))
+                    else:
+                        self.provided.setdefault(got[0], []).append(key)
+        provides = {f for spec in self.types.values() for f, _t in (spec.get("refs") or {}).items() if f != "needs"}
+        for ref, (key, repo) in by_ref.items():
+            if provides and repo in self.manifests and key not in self.provided:
+                self.notes.append(f"unprovided: {ref} — nothing in {repo}'s work-manifest provides it")
+
     def build(self, t: str, inst: dict, parent_key: str | None) -> dict:
         """Plan one ticket and its subtree; returns {key, state, reached, attrs, row}."""
         spec = self.types[t]
@@ -348,6 +391,8 @@ class _Planner:
                 lines.append(f"{link['type']}: {link.get('url')}")
             lines += [f"{a}: {v['actor']} ({v.get('actor-type', 'human')}) at {v['at']} — `{v['label']}`"
                       for a, v in attrs.items() if v]
+            lines += [f"needs: {ref} ({k})" for ref, k in self.needs.get(key, [])]
+            lines += [f"provided by: {k}" for k in self.provided.get(key, [])]
             if spec.get("body") and progress:
                 extra = "".join(f", {progress[a]} {a}" for a in progress if a not in ("total", "done"))
                 lines.append(f"{progress['done']} of {progress['total']} {spec['body']} done{extra}.")
@@ -355,6 +400,7 @@ class _Planner:
             body = "\n".join(lines)
         if state:
             order, blocked_by = self.order.get(key, (None, []))
+            blocked_by = blocked_by + [k for _r, k in self.needs.get(key, []) if k not in blocked_by]
             laned = [s for s in lsteps if lane_of(self.c, s)]
             vals = inst["values"]
             fills = {"lane": lane_of(self.c, max(laned, key=self.rank.__getitem__)) if laned else None,
@@ -484,6 +530,7 @@ def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
     errs = p.plan_order() + _facts_problems(c, facts, p.keys(), attrs)
     if errs:
         return {}, errs
+    p.link_refs()
     for t in p.children_of(None):
         for inst in p.instances(t, None):
             p.build(t, inst, None)
@@ -501,7 +548,7 @@ def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
     for t in tickets:
         repos.setdefault(t["repo"], []).append(t["key"])
     return {"schema_version": SCHEMA_VERSION, "id": iid, "kind": kind,
-            "flow": flow, "held": p.held, "repos": repos, "tickets": tickets}, []
+            "flow": flow, "held": p.held, "repos": repos, "tickets": tickets, "notes": p.notes}, []
 
 
 def main(argv: list[str]) -> int:

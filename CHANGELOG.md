@@ -181,6 +181,10 @@ board).
 - `/open-pr` writes `item:`, `repo:`, `wave:`, `task:` lines and never `Closes`/`Fixes`/`Resolves`; `/build-task`
   cuts the task branch linked to its ticket (`gh issue develop`, from forge-reads.md).
 - Setup: the board's `Order` field is a number; every programme repo has its issues on.
+- Waves and contracts: a wave that `needs` a contract is blocked by its ticket (the wave's body carries
+  `needs:`; `BODY-ONLY` when the forge refuses the cross-repo link); a contract's ticket lists its `provided by:`
+  waves; board-plan's `notes` report a ref no ticket has (`unknown-ref`) and a contract nothing provides
+  (`unprovided`), never invented (contract `board.tickets.contract.ref`, `wave.refs`).
 
 ### Fixed — the brief the person provides, and an ask given as text
 

@@ -115,7 +115,10 @@ for stopped; null while open), `held`, `link` (a task's
 or a contract's pull request), `attributes` (a task's `verified`: actor, actor-type, at, label),
 `progress` (children total, done, per attribute), `fields` (`Lane`, `Contract`,
 `Order`: null when there is nothing to fill) and `blocked_by` (the keys of the
-waves the signed plan's `after` puts first). The facts file is what
+waves the signed plan's `after` puts first, and of the contracts the wave `needs`); then `notes` — a ref no
+ticket has (`unknown-ref`) and a contract no wave of its provider's given work-manifest provides
+(`unprovided`), reported, never invented. A wave's body carries each `needs: CTR-n@vN (key)`; a contract's
+body lists `provided by:` its waves. The facts file is what
 happened on the forge (reached steps per item, repo and ticket key; hold;
 stop records); the script's help documents it. Every ticket type is read from
 the lock, so a new type in `board.tickets` needs no code. `/sync-board` applies

@@ -282,7 +282,11 @@ board:
       title: '{id} {contract}: {api}'
       parent: repo
       link: contract-pr
-    # the signed plan orders the waves: blocked-by its `after` waves, and the Order field
+      # how a work-manifest wave names it (`provides` / `needs`)
+      ref: '{contract}@v{version}'
+    # the signed plan orders the waves: blocked-by its `after` waves, and the Order field;
+    # `refs`: a wave that `needs` a contract is blocked by that contract's ticket, and the
+    # contract's ticket lists the waves that `provide` it (a ref no ticket has is reported, never invented)
     wave:
       repo_role: service
       source: work-manifest
@@ -291,6 +295,7 @@ board:
       parent: repo
       body: tasks
       order: plan
+      refs: { needs: contract, provides: contract }
     task:
       repo_role: service
       source: work-manifest

@@ -574,7 +574,8 @@ def prove_sync_board(errors: list[str]) -> None:
                    "issues-disabled", "Explicit authorization", "issue URL", "closed", "orchestrator",
                    "## Workflow handoff", "disable-model-invocation: true", "adopt: intake", "no-intake",
                    "sub_issues", "held", "Find again", "one key map per repo", "schema_version: 3",
-                   "prayog board-links prs", "prayog board-links deps", "ORDER-ONLY", "close_reason",
+                   "prayog board-links prs", "prayog board-links deps", "ORDER-ONLY", "BODY-ONLY", "`unprovided`",
+                   "close_reason",
                    "`Lane`", "`Contract`", "`Order`", "The only closer", "never a closing keyword",
                    "prayog board-bind", "Preflight, before anything else", "§ Setup and binding stops"):
         if needle not in text:

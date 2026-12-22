@@ -6855,7 +6855,8 @@
         "key": "{id}/contract/{contract}",
         "title": "{id} {contract}: {api}",
         "parent": "repo",
-        "link": "contract-pr"
+        "link": "contract-pr",
+        "ref": "{contract}@v{version}"
       },
       "wave": {
         "repo_role": "service",
@@ -6864,7 +6865,11 @@
         "title": "{id} wave {wave}: {repo}",
         "parent": "repo",
         "body": "tasks",
-        "order": "plan"
+        "order": "plan",
+        "refs": {
+          "needs": "contract",
+          "provides": "contract"
+        }
       },
       "task": {
         "repo_role": "service",

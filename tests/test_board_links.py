@@ -77,9 +77,9 @@ class PullRequestItemsTest(Fixture):
 
 class DependenciesTest(Fixture):
     PLAN = {"schema_version": 3, "tickets": [
-        {"key": f"{ID}/shop-api/W1", "blocked_by": []},
-        {"key": f"{ID}/shop-web/W1", "blocked_by": [f"{ID}/shop-api/W1"]},
-        {"key": f"{ID}/shop-api/W2", "blocked_by": [f"{ID}/shop-api/W1"]}]}
+        {"key": f"{ID}/shop-api/W1", "blocked_by": [], "fields": {"Order": 1}},
+        {"key": f"{ID}/shop-web/W1", "blocked_by": [f"{ID}/shop-api/W1"], "fields": {"Order": 2}},
+        {"key": f"{ID}/shop-api/W2", "blocked_by": [f"{ID}/shop-api/W1"], "fields": {"Order": 3}}]}
     ISSUES = {f"{ID}/shop-api/W1": "org/shop-api#40", f"{ID}/shop-web/W1": "org/shop-web#7",
               f"{ID}/shop-api/W2": "org/shop-api#41"}
     # issue 40's REST id is 9040; shop-api#41 already has it; a cross-repo POST is refused
@@ -112,6 +112,16 @@ class DependenciesTest(Fixture):
         self.assertIn("the Order field carries the order", r.stdout)
         self.assertIn(["api", "repos/org/shop-web/issues/7/dependencies/blocked_by", "-X", "POST",
                        "-F", "issue_id=9040"], self.calls())
+
+    def test_a_refused_contract_dependency_falls_back_to_the_ticket_body(self) -> None:
+        plan, issues = self.files({"tickets": [
+            {"key": f"{ID}/contract/CTR-01", "blocked_by": [], "fields": {"Order": None}},
+            {"key": f"{ID}/shop-web/W1", "blocked_by": [f"{ID}/contract/CTR-01"], "fields": {"Order": 2}}]})
+        Path(issues).write_text(json.dumps(self.ISSUES | {f"{ID}/contract/CTR-01": "org/shop-api#40"}))
+        r = self.run_links(self.GH, "deps", "--plan", plan, "--issues", issues, "--apply")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(r.stdout.startswith(f"BODY-ONLY  {ID}/shop-web/W1 blocked by {ID}/contract/CTR-01"), r.stdout)
+        self.assertIn("the ticket's body carries it", r.stdout)
 
     def test_an_accepted_dependency_is_added(self) -> None:
         plan, issues = self.files()

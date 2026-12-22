@@ -166,8 +166,12 @@ applies the same plan with its own client; it never re-derives the rules.
      by hand.
    - **Blocked-by:** `prayog board-links deps … --apply` adds each ticket's
      `blocked_by` as a native dependency. A cross-repo dependency the forge
-     refuses prints `ORDER-ONLY`: the Order field alone carries that order —
-     say so in the run's line, and go on; it never fails the sync.
+     refuses prints `ORDER-ONLY` (the Order field alone carries that order)
+     or `BODY-ONLY` (a wave blocked by a contract: the wave's body carries
+     its `needs:` line, the contract's body its `provided by:` waves) — say
+     so in the run's line, and go on; it never fails the sync.
+   - **Notes:** say each of the plan's `notes` (`unknown-ref`, `unprovided`)
+     in the run's line: a ref no ticket has is reported, never a ticket.
    - **Pull requests as Project items:** add each pull request `board-links prs`
      listed (`gh project item-add <number> --owner <org> --url <url>`) and set
      its Status and Lane the same way. A task pull request is not added: its

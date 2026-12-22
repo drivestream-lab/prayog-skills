@@ -154,10 +154,36 @@ class FeatureItemAcrossTwoReposTest(unittest.TestCase):
         got = {k: (self.t[k]["fields"]["Order"], self.t[k]["blocked_by"]) for k in (
             "INIT-SHOP-012/shop-api/W1", "INIT-SHOP-012/shop-web/W1", "INIT-SHOP-012/shop-api/W2")}
         self.assertEqual(got, {"INIT-SHOP-012/shop-api/W1": (1, []),
-                               "INIT-SHOP-012/shop-web/W1": (2, ["INIT-SHOP-012/shop-api/W1"]),
+                               "INIT-SHOP-012/shop-web/W1": (2, ["INIT-SHOP-012/shop-api/W1",
+                                                                 "INIT-SHOP-012/contract/CTR-01"]),
                                "INIT-SHOP-012/shop-api/W2": (3, [])})
         out, _ = shop(build_plan=None)
-        self.assertTrue(all(t["fields"]["Order"] is None and t["blocked_by"] == [] for t in out["tickets"]))
+        self.assertTrue(all(t["fields"]["Order"] is None for t in out["tickets"]))
+        self.assertEqual({t["key"]: t["blocked_by"] for t in out["tickets"] if t["blocked_by"]},
+                         {"INIT-SHOP-012/shop-web/W1": ["INIT-SHOP-012/contract/CTR-01"]})
+
+    def test_a_wave_that_needs_a_contract_is_blocked_by_its_ticket_which_lists_its_providers(self) -> None:
+        web, ctr = self.t["INIT-SHOP-012/shop-web/W1"], self.t["INIT-SHOP-012/contract/CTR-01"]
+        self.assertIn("INIT-SHOP-012/contract/CTR-01", web["blocked_by"])
+        self.assertIn("needs: CTR-01@v1 (INIT-SHOP-012/contract/CTR-01)", web["body"])
+        self.assertIn("provided by: INIT-SHOP-012/shop-api/W1", ctr["body"])
+        self.assertEqual(self.out["notes"], [])
+
+    def test_a_contract_no_wave_provides_and_an_unknown_ref_are_noted_never_invented(self) -> None:
+        tmp = Path(tempfile.mkdtemp())
+        api = json.loads((FIX / "board/shop-api/docs/spec/INIT-SHOP-012/manifest.yaml").read_text())
+        web = json.loads((FIX / "board/shop-web/docs/spec/INIT-SHOP-012/manifest.yaml").read_text())
+        api["work"][0].pop("provides")
+        web["work"][0]["needs"] = ["CTR-01@v1", "CTR-09@v1"]
+        (tmp / "api.yaml").write_text(json.dumps(api))
+        (tmp / "web.yaml").write_text(json.dumps(web))
+        out, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", facts("INIT-SHOP-012"), PRD,
+                                    [(tmp / "api.yaml", "org/shop-api"), (tmp / "web.yaml", "org/shop-web")], **PAPERS)
+        self.assertEqual(errs, [])
+        self.assertEqual(out["notes"], [
+            "unknown-ref: INIT-SHOP-012/shop-web/W1 needs CTR-09@v1, which no contract ticket is (not invented)",
+            "unprovided: CTR-01@v1 — nothing in org/shop-api's work-manifest provides it"])
+        self.assertFalse([k for k in by_key(out) if "CTR-09" in k])
 
     def test_a_repo_ticket_is_done_when_its_integrate_merges(self) -> None:
         f = facts("INIT-SHOP-012")
@@ -385,7 +411,7 @@ class BoardPlanInterfaceTest(unittest.TestCase):
                   "--solution", str(PAPERS["solution"]), "--plan", str(PAPERS["build_plan"])).stdout
         plan = json.loads(out)
         self.assertEqual((plan["schema_version"], plan["id"], plan["kind"]), (3, "INIT-SHOP-012", "initiative"))
-        self.assertEqual(set(plan), {"schema_version", "id", "kind", "flow", "held", "repos", "tickets"})
+        self.assertEqual(set(plan), {"schema_version", "id", "kind", "flow", "held", "repos", "tickets", "notes"})
         self.assertEqual(set(plan["tickets"][0]), {"key", "kind", "repo_role", "repo", "adopt", "title", "body",
                                                     "labels", "parent", "state", "closed", "close_reason", "held", "link",
                                                     "attributes", "progress", "fields", "blocked_by"})

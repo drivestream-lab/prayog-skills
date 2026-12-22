@@ -809,6 +809,10 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
             {"repo": ("impact", None), "contract": ("solution", "contract-pr")}:
         fail("board.tickets: a repo ticket per impact-map repo, a contract ticket per solution contract "
              "(linked to its contract pull request)", errors)
+    if (tickets.get("wave") or {}).get("refs") != {"needs": "contract", "provides": "contract"} or \
+            (tickets.get("contract") or {}).get("ref") != "{contract}@v{version}":
+        fail("board.tickets: a wave is blocked by the contracts it needs and listed on the ones it provides "
+             "(wave.refs, contract.ref CTR-n@vN)", errors)
     if (tickets.get("wave") or {}).get("order") != "plan":
         fail("board.tickets.wave.order: the signed plan orders the waves (order: plan)", errors)
     if {f: v.get("fill") for f, v in (board.get("fields") or {}).items()} != BOARD_FIELDS:

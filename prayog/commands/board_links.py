@@ -18,7 +18,8 @@ request's merge state: merged → done, open → in-progress, closed unmerged �
 maps sync-board built) and adds each ticket's `blocked_by` as a native GitHub dependency (REST
 issues/{n}/dependencies/blocked_by), skipping those already there. Without --apply it prints what it would add.
 A dependency the forge refuses (a cross-repo one on a plan or host without it) is not a failure: it prints
-`ORDER-ONLY` — the board's Order field alone carries that order — and the run goes on. Exit 0; 1 on bad input;
+`ORDER-ONLY` when the blocker has an Order (the board's Order field alone carries that order), else `BODY-ONLY`
+(the blocked ticket's body carries it: its `needs:` line), and the run goes on. Exit 0; 1 on bad input;
 4 when this session reads no forge.
 """
 from __future__ import annotations
@@ -87,6 +88,7 @@ def deps(plan: dict, issues: dict[str, str], apply: bool, cwd: Path) -> tuple[li
     """(one line per dependency: ADD, ADDED, HAVE or ORDER-ONLY; why the forge was not read or '')."""
     lines: list[str] = []
     ids: dict[str, int] = {}
+    ordered = {t["key"] for t in plan.get("tickets") or [] if (t.get("fields") or {}).get("Order") is not None}
 
     def ref(key: str) -> tuple[str, str]:
         repo, _, n = issues[key].partition("#")
@@ -128,7 +130,9 @@ def deps(plan: dict, issues: dict[str, str], apply: bool, cwd: Path) -> tuple[li
             else:
                 why = " ".join(((w.stderr if w else "") or "no issue id").split())[:160]
                 lines.append(f"ORDER-ONLY  {t['key']} blocked by {b}: the forge refused the dependency ({why}); "
-                             f"the Order field carries the order")
+                             f"the Order field carries the order" if b in ordered else
+                             f"BODY-ONLY  {t['key']} blocked by {b}: the forge refused the dependency ({why}); "
+                             f"the ticket's body carries it")
     return lines, ""
 
 
