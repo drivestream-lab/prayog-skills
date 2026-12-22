@@ -36,6 +36,15 @@ Findings:
                          or lifecycle stages are named
   missing-budget         no budget: the appetite in whole weeks (weeks, at least 1); `by`
                          (a date or event) is optional, information only
+  repos-in-pm-lane       a shape or the budget names repos: the PM lane is about the experience;
+                         where the work lands is the design lane's
+  missing-objective      no objective, or a part of it missing or malformed (references/objective.md):
+                         every part for a kind in the intake's context_kinds, else outcome and must_hold
+  unserved-job           objective.serves.jobs does not name every job (or names one that is not a job)
+  objective-outside-scope  first_release_must is not in scope.in, or may_flex neither in scope.in nor later
+  shape-short-of-objective the chosen shape's scope does not cover first_release_must
+  bad-target             a question targets something other than a check row (C1–C12) or an objective
+                         line (OBJ-nn) the objective defines
   malformed-weeks        the appetite's weeks are not whole weeks (at least 1)
   missing-scope          no scope: an intent, in-scope items (SCP ids) and at least one
                          out-of-scope item with its why (a non-empty later[] is a phased scope)
@@ -120,6 +129,8 @@ def lint(path: Path) -> list[str]:
     thresholds, parked = need("thresholds", list), need("parked", list)
     challenge, questions = need("challenge", dict), need("questions", list)
 
+    objective = m.get("objective")
+    obj_lines = pm.objective_lines(objective)
     qs: dict[str, dict] = {}
     for q in questions:
         if not isinstance(q, dict) or not isinstance(q.get("id"), str):
@@ -148,6 +159,13 @@ def lint(path: Path) -> list[str]:
         rm = re.match(r"^([A-E])\b\s*[—\-:]?\s*(.*)$", (q.get("recommendation") or "").strip())
         if not rm or len(rm.group(2).split()) < 4:
             errs.append(f"bare-recommendation: {q['id']} recommendation needs an option and a why")
+        targets = q.get("targets")
+        if not isinstance(targets, list) or not targets:
+            errs.append(f"bad-target: {q['id']} names no targets (the check rows and objective lines it settles)")
+        else:
+            errs += [f"bad-target: {q['id']} targets {x!r}, neither a check row ({CHECKS[0]}–{CHECKS[-1]}) nor an "
+                     f"objective line the objective defines (OBJ-nn)" for x in targets
+                     if x not in CHECKS and x not in obj_lines]
         facts, rerrs = pm.rests_on(q.get("rests_on") or "")
         errs += [f"{e} ({q['id']})" for e in rerrs]
         q["_unsure"] = [f["fact"] for f in facts if f["status"] != "observed"]
@@ -155,7 +173,7 @@ def lint(path: Path) -> list[str]:
     def answered(qid, check: str, what: str) -> None:
         if not isinstance(qid, str) or qid not in qs:
             errs.append(f"unasked-owner-decision: {what} has no question (q: {qid!r})")
-        elif check not in (qs[qid].get("checks") or []):
+        elif check not in (qs[qid].get("targets") or []):
             errs.append(f"asked-without-answer: {what} points at {qid}, which does not list {check}")
 
     verdict: dict[str, str] = {}
@@ -289,7 +307,10 @@ def lint(path: Path) -> list[str]:
                 must_ask("C9", "scope", f"lifecycle stage {st} is {scope}")
                 answered(row.get("q"), "C9", f"lifecycle stage {st}")
     budget = m.get("budget")
-    if not isinstance(budget, dict) or "weeks" not in budget or set(budget) - {"weeks", "by", "q"}:
+    errs += [pm.repos_in_pm_lane(f"shape {s.get('name')!r}") for s in shapes if isinstance(s, dict) and "repos" in s]
+    if isinstance(budget, dict) and "repos" in budget:
+        errs.append(pm.repos_in_pm_lane("the budget"))
+    elif not isinstance(budget, dict) or "weeks" not in budget or set(budget) - {"weeks", "by", "q"}:
         errs.append("missing-budget: budget is the appetite — weeks (the total whole weeks the item is worth), "
                     "the PM's answer (C10); by (a date or event) is optional, information only")
     elif p := pm.weeks_problem(budget["weeks"], "budget.weeks"):
@@ -328,6 +349,15 @@ def lint(path: Path) -> list[str]:
     for sh in shapes:
         if isinstance(sh, dict) and sh.get("verdict") == "chosen":
             cites_scope(sh, f"chosen shape {sh.get('name')!r}")
+    errs += pm.objective_problems(objective, pm.full_objective(pm.frontmatter(text).get("kind")), in_ids,
+                                  in_ids | {str(i.get("what")) for i in later if isinstance(i, dict)}, job_names)
+    frm = objective.get("first_release_must") if isinstance(objective, dict) else None
+    for sh in shapes:
+        if isinstance(sh, dict) and sh.get("verdict") == "chosen" and isinstance(frm, list):
+            short = [x for x in frm if x not in (sh.get("scope") if isinstance(sh.get("scope"), list) else [])]
+            if short:
+                errs.append(f"shape-short-of-objective: the chosen shape {sh.get('name')!r} does not cover "
+                            f"first_release_must {short}: the first release cannot ship without them")
     for st in m.get("states") or []:
         if isinstance(st, dict):
             cites_scope(st, f"state {st.get('name')!r}")
@@ -339,6 +369,9 @@ def lint(path: Path) -> list[str]:
     for a in assumptions:
         if not isinstance(a, dict) or empty(a.get("fact")) or a.get("evidence") not in ("assumed", "none"):
             errs.append(f"bad-manifest: assumption {a!r} needs fact and evidence (assumed or none)")
+        elif "id" in a:
+            errs.append(f"bad-manifest: assumption {a['fact']!r} has an id ({a['id']!r}); an outline assumption has "
+                        f"none — the PRD gives each the ASM id that carries it (from_outline)")
     carried = {str(a.get("fact")) for a in assumptions if isinstance(a, dict)}
     carried |= {str(p.get("fact")) for p in parked if isinstance(p, dict)}
     carried_of = {a.get("of") for a in assumptions if isinstance(a, dict)}

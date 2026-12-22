@@ -28,7 +28,7 @@ schema they check is `skills/write-prd/references/prd-schema.md`.
    prose — scored as row **H1** (pass 3) (`references/prompt-architecture.md`:
    Judge).
 8. **Carried, not re-judged.** What the outline's answered questions
-   settled — the problem's evidence and workaround (R1), the budget (R1),
+   settled — the objective, the problem's evidence and workaround (R1), the budget (R1),
    the outline's assumptions (R8), the kill, success and guardrail thresholds
    (R15), the states and lifecycle (R17), the scope: in, out and later
    (R18) — is the PM's, decided once. On those parts the row PASSES when the
@@ -46,7 +46,7 @@ schema they check is `skills/write-prd/references/prd-schema.md`.
 
    | Row | `prayog lint prd` findings that fail it |
    |---|---|
-   | R1 | `missing-budget`, `malformed-weeks`, `missing-challenge`, `problem-lost` |
+   | R1 | `missing-budget`, `malformed-weeks`, `missing-challenge`, `missing-objective`, `objective-changed`, `objective-outside-scope`, `problem-lost`, `repos-in-pm-lane` |
    | R2 | `uncovered-cap` |
    | R4 | `negative-path-gap` |
    | R5 | `exposure-undecided` |
@@ -79,7 +79,7 @@ schema they check is `skills/write-prd/references/prd-schema.md`.
 
 | ID | Bar | Material | PASS when |
 |----|-----|----------|-----------|
-| R1 | Job explicit | yes | Job, why-now, if-we-do-nothing, shapes considered. A why-now that names a decision ("the PM chose") instead of an event or need FAILS The problem's evidence — how often, what it costs and to whom, the source, its status — and what people do today, as the outline carried them (rule 8); evidence written as `observed` that the outline had as `assumed` FAILS. The budget — the appetite in whole weeks (and by when, if the PM gave one) — is in `constraints`, carried from the outline; it is never judged against the size of the shape. |
+| R1 | Job explicit | yes | Job, why-now, if-we-do-nothing, shapes considered. A why-now that names a decision ("the PM chose") instead of an event or need FAILS The problem's evidence — how often, what it costs and to whom, the source, its status — and what people do today, as the outline carried them (rule 8); evidence written as `observed` that the outline had as `assumed` FAILS. The budget — the appetite in whole weeks (and by when, if the PM gave one) — is in `constraints`, carried from the outline; it is never judged against the size of the shape. The objective (`prayog-skills/references/objective.md`), carried word for word: a candidate whose outcome or first phase is narrower than the objective FAILS — an outcome that serves less than the objective's outcome or jobs, or a first phase that leaves out a `first_release_must` item or breaks a `must_hold` line. |
 | R2 | CAP → REQ trace | yes | Every CAP has ≥1 REQ; every REQ cites a CAP |
 | R3 | Observable acceptance | yes | Each REQ: condition + observable result + evidence type; no "fast/intuitive" |
 | R4 | Negative paths | yes | Per happy-path CAP: error / empty / unavailable / waiting / repeat / unauthorized / partial, or N/A with why it matters. **Waiting** has its own visible state and a bound before failure, and the bound is a **duration**; "waiting is the same as no answer", or a bound that is not a duration, FAILS |

@@ -3774,6 +3774,12 @@
         "minted_by": "write-outline",
         "lives_in": "outline"
       },
+      "OBJ": {
+        "name": "objective line",
+        "namespace": "product",
+        "minted_by": "write-outline",
+        "lives_in": "outline"
+      },
       "GRI": {
         "name": "grounding item",
         "namespace": "spec",

@@ -20,3 +20,4 @@ from prayog.manifest._send_back import *  # noqa: F401,F403
 from prayog.manifest._sources import *  # noqa: F401,F403
 from prayog.manifest._assumptions import *  # noqa: F401,F403
 from prayog.manifest._weeks import *  # noqa: F401,F403
+from prayog.manifest._objective import *  # noqa: F401,F403

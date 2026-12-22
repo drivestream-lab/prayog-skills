@@ -43,6 +43,9 @@ ids:
     # an item of the outline's scope: what this item takes on; shapes, states, lifecycle stages and CAPs cite one.
     # A surface the PM brings in later (scope-change) enters the PRD's scope under the next free number.
     SCP: { name: scope item,       namespace: product, minted_by: write-outline, lives_in: outline }
+    # a line of the outline's objective that must hold (objective.must_hold): any shape, a rival's too, keeps it;
+    # an outline question may target it. The PRD carries the objective word for word
+    OBJ: { name: objective line,   namespace: product, minted_by: write-outline, lives_in: outline }
     GRI: { name: grounding item,   namespace: spec,    minted_by: ground-solution, lives_in: grounding-report }
     BEH: { name: behaviour,        namespace: spec,    minted_by: write-spec,   lives_in: spec }
     SDC: { name: spec decision,    namespace: spec,    minted_by: write-spec,   lives_in: spec }

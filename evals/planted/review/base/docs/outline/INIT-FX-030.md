@@ -196,7 +196,7 @@ None: every fact the outline rests on is observed.
   "questions": [
     {
       "id": "Q1",
-      "checks": [
+      "targets": [
         "C3"
       ],
       "question": "Which shape?",
@@ -222,7 +222,7 @@ None: every fact the outline rests on is observed.
     },
     {
       "id": "Q2",
-      "checks": [
+      "targets": [
         "C4",
         "C5"
       ],
@@ -255,7 +255,7 @@ None: every fact the outline rests on is observed.
     },
     {
       "id": "Q3",
-      "checks": [
+      "targets": [
         "C6",
         "C7"
       ],
@@ -282,7 +282,7 @@ None: every fact the outline rests on is observed.
     },
     {
       "id": "Q9",
-      "checks": [
+      "targets": [
         "C2",
         "C7",
         "C8",
@@ -329,6 +329,26 @@ None: every fact the outline rests on is observed.
       "actor": "returning user"
     }
   ],
+  "objective": {
+    "outcome": "the actor does the job without today's workaround",
+    "measure": "15% / 30 days",
+    "must_hold": [
+      {
+        "id": "OBJ-01",
+        "line": "nothing the actor relies on today gets worse"
+      }
+    ],
+    "first_release_must": [
+      "SCP-01"
+    ],
+    "may_flex": [],
+    "serves": {
+      "programme": "not stated",
+      "jobs": [
+        "re-check without retyping"
+      ]
+    }
+  },
   "problem": {
     "frequency": "about 30 a day",
     "cost": "one retype each",

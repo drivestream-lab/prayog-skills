@@ -69,9 +69,11 @@ settled) and the service catalog. Declare every file read in `read` (`prayog-ski
    asked of the owner first, as `prayog-skills/references/question-message.md` § Asking and § Targets define, and recorded
    with `python3 prayog-skills/bin/prayog ask record docs/solution/{id}-questions.md` (`applies-to: 2`).
 5. **Write candidate 2** at `docs/solution/{id}/2.md`:
-   - **Rival** — an attack lands and a design that meets the same PRD without that cost exists: write it to
-     the solution schema, its manifest carrying `candidate: 2` and `red_team` with `verdict: rival`, the
-     attacks and `why` (the cost of candidate 1 it removes). Its shape differs — other repos (it may touch
+   - **Rival** — an attack lands and a design that meets the same PRD and its objective
+     (`prayog-skills/references/objective.md`) exists: write it to the solution schema, its manifest carrying
+     `candidate: 2` and `red_team` with `verdict: rival`, the attacks and `why` (how its shape differs from
+     candidate 1's; the cost of candidate 1 it removes, if any). A design that breaks a `must_hold` line of the
+     PRD's objective is no rival. Its shape differs — other repos (it may touch
      fewer than the impact map; the map is the superset), another interface or contract, another data owner
      (`data`) — never only its words or its rollout (`same-shape`). Handoff outcome `pass`.
    - **No rival** — every attack failed: candidate 2 is its stamp and manifest alone (`item`, `candidate`,

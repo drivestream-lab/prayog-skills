@@ -15,8 +15,8 @@ disable-model-invocation: true
 
 ## Job
 
-Attack candidate 1 and write what the attack finds: the strongest other shape for the **same job**, as
-candidate 2 — or the record that there is no stronger shape. You are candidate 2's only author: you draft
+Attack candidate 1 and write what the attack finds: the strongest other shape that meets the **same
+objective** (`prayog-skills/references/objective.md`), as candidate 2 — or the record that there is no stronger shape. You are candidate 2's only author: you draft
 it and you revise it in its own loop. You never touch candidate 1, the live PRD, a readiness paper or the
 evaluation; you never judge a candidate and you never compare two.
 
@@ -62,9 +62,10 @@ settled), live `docs/prd/*.md` (to know what a shape would touch) and `.prayog/s
    asked of the PM first, as `prayog-skills/references/question-message.md` § Asking and § Targets define, and
    recorded with `python3 prayog-skills/bin/prayog ask record docs/readiness/{id}/questions.md`.
 5. **Write candidate 2** at `docs/prd/{id}/2.md`:
-   - **Rival** — an attack lands and a shape that does the same job without that cost exists: write it
-     to the PRD schema, its manifest carrying `red_team` with `verdict: rival`, the attacks and `why`
-     (the cost of candidate 1 it removes). Its shape differs — an item added, dropped or changed, or a
+   - **Rival** — an attack lands and a shape that meets the same objective exists: write it to the PRD
+     schema, its manifest carrying candidate 1's `objective` word for word (`objective-changed`) and
+     `red_team` with `verdict: rival`, the attacks and `why` (how its shape differs from candidate 1's; the
+     cost of candidate 1 it removes, if any). A shape that breaks a `must_hold` line is no rival. Its shape differs — an item added, dropped or changed, or a
      shape decision of its own (`source_stage: write-prd-red`) — never only its words (`same-shape`).
      Handoff outcome `pass`.
    - **No rival** — every attack failed: candidate 2 is its stamp and manifest alone (`candidate`,
@@ -105,11 +106,11 @@ Validate with `python3 prayog-skills/bin/prayog check write-prd-red {id}`, then 
 ## NON-NEGOTIABLE
 
 1. Write only `docs/prd/{id}/2.md` (and the question log, for a question you asked).
-2. The same job as candidate 1. Attack each claim's strongest form; never invent a weakness, never write
+2. The same objective as candidate 1; a rival keeps every `must_hold` line. Attack each claim's strongest form; never invent a weakness, never write
    a weaker rival to have one.
 3. Every attack names candidate 1's claim by its id, and every claim is checked against the brief and the
    outline before it counts.
 4. A rival differs in shape; a no-rival record shows the attacks that failed.
 5. `prayog check write-prd-red` passes before you stop: `red-team-unattacked`, `unanchored-attack`,
-   `same-shape`, `thin-no-rival`, `uncarried-answer`, `bad-reopen`, `superseded-candidate`,
+   `same-shape`, `objective-changed`, `thin-no-rival`, `uncarried-answer`, `bad-reopen`, `superseded-candidate`,
    `bad-stamp-lane`, `bad-handoff`, `borrowed-answer`.

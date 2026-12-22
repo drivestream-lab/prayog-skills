@@ -89,6 +89,11 @@ Findings:
   conflicting-decisions      two live (not replaced) `shape` decisions
   missing-challenge          a challenge verdict (outline check rows, ids.md) is absent
   missing-budget             no budget: the appetite (weeks; by optional) with a decision of kind budget
+  repos-in-pm-lane           the budget or the scope names repos: where the work lands is the design lane's
+  missing-objective          no objective, or a part of it missing or malformed (references/objective.md)
+  objective-outside-scope    first_release_must not in scope.in, or may_flex neither in scope.in nor later
+  objective-changed          (candidate) the objective is not the outline's word for word, or candidate 2's
+                             is not candidate 1's: a rival meets the same objective with another shape
   malformed-weeks            the appetite's weeks are not whole weeks (at least 1)
   missing-scope              no scope: the phase, in-scope items (SCP ids), won't items and later
                              items, each with a why
@@ -262,6 +267,7 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     declared = {key: idset(items) for key, items in lists.items()}
     defined = set().union(*declared.values())
     defined |= idset((m.get("scope") or {}).get("in") or [] if isinstance(m.get("scope"), dict) else [])  # SCP, carried
+    defined |= pm.objective_lines(m.get("objective"))                                                    # OBJ, carried
     dec = {d["id"]: d for d in decisions if isinstance(d, dict) and isinstance(d.get("id"), str)}
 
     prose = pm.body(text).split("## manifest", 1)[0]
@@ -515,7 +521,9 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     elif problem.get("evidence") not in pm.vocab("assumption_evidence"):
         bad(f"problem.evidence not in {pm.vocab('assumption_evidence')}")
     budget = m.get("budget")
-    if not isinstance(budget, dict) or "weeks" not in budget or set(budget) - {"weeks", "by", "decision"} \
+    if isinstance(budget, dict) and "repos" in budget:
+        errs.append(pm.repos_in_pm_lane("the budget"))
+    elif not isinstance(budget, dict) or "weeks" not in budget or set(budget) - {"weeks", "by", "decision"} \
             or decided(budget.get("decision"), "budget") is None:
         errs.append("missing-budget: budget is the appetite the outline carried — weeks (the total whole weeks the "
                     "item is worth; by, a date or event, optional) — with the PM's budget decision")
@@ -523,11 +531,13 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         errs.append(p)
     pscope = m.get("scope") if isinstance(m.get("scope"), dict) else None
     scp_in: set = set()
-    if pscope is None or not isinstance(pscope.get("phase"), int) or "repos" in pscope \
+    if pscope is not None and "repos" in pscope:
+        errs.append(pm.repos_in_pm_lane("the scope"))
+    elif pscope is None or not isinstance(pscope.get("phase"), int) \
             or not isinstance(pscope.get("in"), list) or not pscope["in"] or not pscope.get("wont") \
             or not isinstance(pscope.get("later"), list):
         errs.append("missing-scope: scope names the phase, the in-scope items (SCP ids from the outline), what it "
-                    "won't do and what waits for a later phase — never repos (the impact map finds them)")
+                    "won't do and what waits for a later phase")
     else:
         scp_in = {i.get("id") for i in pscope["in"] if isinstance(i, dict)}
         for it in [*pscope["wont"], *pscope["later"]]:
@@ -583,11 +593,23 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
                                 f"scope; readiness asks it before promote")
     else:
         bad("lifecycle names the primary entity's stages (contract lifecycle_stage), carried from the outline")
+    objective = m.get("objective")
+    later_whats = {str(i.get("what")) for i in (pscope or {}).get("later") or [] if isinstance(i, dict)}
+    errs += pm.objective_problems(objective, pm.full_objective(fm.get("kind")), scp_in, scp_in | later_whats, None)
     if not is_live:
         repo = pm.docs_root(path)
         outline = repo / "docs" / "outline" / f"{own}.md"
+        one = path.parent / "1.md"
+        m1 = (pm.manifest(one.read_text(encoding="utf-8"))[0] or {}) if cand == 2 and one.is_file() else None
+        if m1 is not None and objective != m1.get("objective"):
+            errs.append("objective-changed: candidate 2's objective is not candidate 1's — a rival meets the same "
+                        "objective with another shape (references/objective.md); the objective is the PM's, changed "
+                        "only through the outline")
         if outline.is_file():
             om, _ = pm.manifest(outline.read_text(encoding="utf-8"))
+            if objective != (om or {}).get("objective"):
+                errs.append("objective-changed: the objective is not the outline's word for word — the PRD carries "
+                            "the PM's objective; it changes only through the outline")
             osc = (om or {}).get("scope") if isinstance((om or {}).get("scope"), dict) else {}
             lost = sorted({i.get("id") for i in osc.get("in") or [] if isinstance(i, dict)} - scp_in, key=pm.id_key)
             later = {str(i.get("what")) for i in (pscope or {}).get("later") or [] if isinstance(i, dict)}

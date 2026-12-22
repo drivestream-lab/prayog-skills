@@ -349,6 +349,26 @@ Lifecycle of the saved entry: create and change in, retire out (kept until the b
     "by": "the end of the quarter",
     "decision": "PDC-91"
   },
+  "objective": {
+    "outcome": "the actor does the job without today's workaround",
+    "measure": "the success threshold the PM set",
+    "must_hold": [
+      {
+        "id": "OBJ-01",
+        "line": "nothing the actor relies on today gets worse"
+      }
+    ],
+    "first_release_must": [
+      "SCP-01"
+    ],
+    "may_flex": [],
+    "serves": {
+      "programme": "not stated",
+      "jobs": [
+        "the job"
+      ]
+    }
+  },
   "scope": {
     "phase": 1,
     "in": [

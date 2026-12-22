@@ -148,6 +148,7 @@ LINT_ROW = {                                     # prd_lint finding → the row 
     "assumption-open-at-gate": "R8", "adjacent-undecided": "V2", "missing-supersedes": "V2",
     "cites-superseded-prd": "V2", "missing-challenge": "R1",
     "problem-lost": "R1", "missing-budget": "R1", "malformed-weeks": "R1", "missing-guardrail": "R15",
+    "missing-objective": "R1", "objective-changed": "R1", "objective-outside-scope": "R1", "repos-in-pm-lane": "R1",
     "outline-assumption-lost": "R8", "undecided-state": "R17", "undecided-stage": "R17",
     "missing-scope": "R18", "scope-lost": "R18", "scope-grew": "R18", "scope-stance-undecided": "R18",
     "answer-unfolded": "V5", "carried-words-changed": "R8", "in-scope-only": "R18",

@@ -130,7 +130,7 @@ One heading set. Removing a section fails **with the section named**
 |---|---|---|
 | `job` | `problem` | the job to be done, who hurts and the problem's evidence |
 | `actors` | `users` | who can actually act |
-| `outcome` | — | what changes for the actor |
+| `outcome` | — | what changes for the actor: the objective in words (`prayog-skills/references/objective.md`) |
 | `non-goals` | `out-of-scope` | load-bearing exclusions |
 | `success-measure` | — | what is counted, and the guardrail |
 
@@ -177,6 +177,10 @@ vocabularies: `delivery-contract.yaml`. Shape:
   "jobs": [
     {"name": "<job-a>", "actor": "<actor who benefits>"}
   ],
+  "objective": {"outcome": "<what changes for the actor>", "measure": "<how it is counted>",
+                "must_hold": [{"id": "OBJ-01", "line": "<what any shape must keep>"}],
+                "first_release_must": ["SCP-01"], "may_flex": [],
+                "serves": {"programme": "<as the intake's context states it, or not stated>", "jobs": ["<job-a>"]}},
   "shapes": [
     {"name": "<shape-a>", "jobs": ["<job-a>"], "verdict": "not-chosen"},
     {"name": "<shape-b>", "jobs": ["<job-a>"], "verdict": "chosen", "q": "Q2", "scope": ["SCP-01"]},
@@ -225,7 +229,7 @@ vocabularies: `delivery-contract.yaml`. Shape:
     "C11": {"verdict": "settled"}, "C12": {"verdict": "asked", "q": "Q1"}
   },
   "questions": [
-    {"id": "Q2", "checks": ["C3"], "question": "…", "scenario": "…", "example": "…",
+    {"id": "Q2", "targets": ["C3"], "question": "…", "scenario": "…", "example": "…",
      "options": [
        {"id": "A", "text": "…", "pros": "…", "cons": "…"},
        {"id": "B", "text": "…", "pros": "…", "cons": "…"}
@@ -244,23 +248,24 @@ vocabularies: `delivery-contract.yaml`. Shape:
 | `read` | every file you read: `brief`, `docs/prd/*.md`, `docs/prd/<other-id>/{n}.md` (conflicts only), `.prayog/service-catalog*.yaml`, `.prayog/programme.json` |
 | `jobs[]` | every job the brief asks for, each with the **actor** it serves. Two or more is a **bundle**: C1 is `asked` (the PM decides split or keep together) and at least one shape covers a strict subset of the jobs (`bundle-undecided`, `bundle-unsplit`) |
 | `shapes[].jobs` | the job names the shape does; `[]` for no-build |
-| `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q` |
+| `shapes[].verdict` | `chosen` / `not-chosen`; the chosen one names its `q`. A shape says what the actor gets, never the repos it touches (`repos-in-pm-lane`) |
 | `adjacent[].effect` | `stands` / `reversed` / `reversed-in-part` / `amended` / `read-as` / `replaced`; anything but `stands` names its `q` |
 | `exposures[]` | anything the shape lets someone see or send that they did not enter; each names its `q`. `[]` when none |
 | `data_flows[]` | data the shape keeps or sends beyond the request; `to` is where it goes, in the team's words; each names its `q` (C4). `[]` when none |
 | `thresholds[].for` | `success` (C7) / `kill` (C6); each names its `q` |
 | `challenge.C*.verdict` | `settled` / `asked` / `parked`; `asked` names its `q` |
-| `questions[].checks` | the C-checks this question settles |
+| `objective` | what the item is for, as `prayog-skills/references/objective.md` defines it: the parts it needs for the item's kind (`missing-objective`), every job served (`unserved-job`), its items in the scope (`objective-outside-scope`), the chosen shape covering `first_release_must` (`shape-short-of-objective`). From the intake's context, or the PM's answers; never yours |
+| `questions[].targets` | what the question settles: check rows (`C1`–`C12`) and objective lines (`OBJ-{nn}`) (`bad-target`) |
 | `questions[]` fields | `question`, `scenario`, `example` (the **Example to paste**), `options[]` (≥2, each `id`/`text`/`pros`/`cons`), `recommendation` (letter **and** why), `rests_on` (`<fact> [<status>]; …`, `question-message.md`), `answer`, `carried_from` (a reshape: `readiness Q<n>`, the readiness question it carries), `answered_by` — `owner`, or `acting` when the reply says it answers for the PM (`question-message.md` § Who answers; readiness then puts it to the PM in the decision packet); never `policy` (`unrecorded-policy`) |
 | `problem` | C11: `frequency`, `cost`, `source`, `evidence` (`assumption_evidence`), `workaround`, `settled_by` (`brief`, a question id, or `parked`). Not `brief` → C11 asked. Evidence not `observed` → an `assumptions` entry with `of: problem` |
 | `why_now` | C2: `trigger` (empty when there is none) and `settled_by`. No trigger → C2 asked; never `brief` (`unasked-owner-decision`) |
-| `budget` | C10: the appetite — `weeks`, the total whole weeks the item is worth (`missing-budget`, `malformed-weeks`); `by`, a date or event, only when the PM gives one (information only) — and the `q` that set it; always the PM's answer. No estimate is ever checked against it |
+| `budget` | C10: the appetite — `weeks`, the total whole weeks the item is worth (`missing-budget`, `malformed-weeks`; never repos, `repos-in-pm-lane`); `by`, a date or event, only when the PM gives one (information only) — and the `q` that set it; always the PM's answer. No estimate is ever checked against it |
 | `scope` | C12: `intent`; `in[]` (`id` `SCP-{nn}`, `what`, `settled_by`); `out[]` and `later[]` (`what`, `why`, `settled_by`); its `q` — asked, unless the brief names every item (`settled_by: brief`, no `q`). `out` names at least one item (`missing-scope`); a non-empty `later` is a phased scope |
 | `shapes[].scope`, `states[].scope`, `lifecycle.stages.*.scp` | the `SCP` ids the chosen shape, each state and each stage `in` serve (`out-of-scope-item`) |
 | `states[]` | C8: `name`, `meaning`, `mover`, `settled_by`. Not `brief` → C8 asked, or `parked` with C8 parked |
 | `lifecycle` | C9: `entity` and every `lifecycle_stage` with `scope` (`stage_scope`); `in` / `out` names its `q`; `n/a` and `out` say `why`. A shape that keeps no durable entity writes `{"entity": null, "why": "…"}`: no stages, `states` is `[]`, C8 and C9 are `settled` (`state-without-entity`) |
 | `thresholds[]` | `for` is `success` / `kill` / `guardrail` (`missing-guardrail`); the kill one names its `behaviour` (`kill-without-behaviour`) |
-| `assumptions[]` | `fact`, `evidence` (`assumed` / `none`), optional `of`. Every `rests_on` fact that is not observed is here or in `parked` (`unrecorded-assumption`) |
+| `assumptions[]` | `fact`, `evidence` (`assumed` / `none`), optional `of`; no id (the PRD gives each its `ASM` id). Every `rests_on` fact that is not observed is here or in `parked` (`unrecorded-assumption`) |
 
 Declare honestly: `stands` for a line you changed, or `[]` exposures for a
 shape that exposes something, is the same failure as answering for the PM.

@@ -200,7 +200,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
   "questions": [
     {
       "id": "Q1",
-      "checks": [
+      "targets": [
         "C1",
         "C3"
       ],
@@ -227,7 +227,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     },
     {
       "id": "Q2",
-      "checks": [
+      "targets": [
         "C4",
         "C5"
       ],
@@ -260,7 +260,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     },
     {
       "id": "Q3",
-      "checks": [
+      "targets": [
         "C6",
         "C7"
       ],
@@ -287,7 +287,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     },
     {
       "id": "Q9",
-      "checks": [
+      "targets": [
         "C2",
         "C7",
         "C8",
@@ -338,6 +338,27 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       "actor": "analyst"
     }
   ],
+  "objective": {
+    "outcome": "the actor does the job without today's workaround",
+    "measure": "15% / 30 days",
+    "must_hold": [
+      {
+        "id": "OBJ-01",
+        "line": "nothing the actor relies on today gets worse"
+      }
+    ],
+    "first_release_must": [
+      "SCP-01"
+    ],
+    "may_flex": [],
+    "serves": {
+      "programme": "not stated",
+      "jobs": [
+        "re-check without retyping",
+        "count usage for another team"
+      ]
+    }
+  },
   "problem": {
     "frequency": "about 30 a day",
     "cost": "one retype each",

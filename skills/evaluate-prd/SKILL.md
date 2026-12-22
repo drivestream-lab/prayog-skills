@@ -53,7 +53,7 @@ candidate (`better: n`) or `even`, with the reason quoted from the candidates an
 
 | Row | Compares |
 |---|---|
-| E1 job | which does the outline's job and success measure more fully |
+| E1 job | which meets the objective (`prayog-skills/references/objective.md`) more fully: its outcome, measure and first release; a candidate that breaks a `must_hold` line is no rival — every row names the other |
 | E2 cost | which needs less to build for the same job (capabilities, states, surfaces) |
 | E3 risk | which rests on fewer or better-evidenced kill assumptions |
 | E4 reversal | which is cheaper to undo or change once built |

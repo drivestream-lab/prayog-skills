@@ -65,7 +65,8 @@ return after a major judgement of the promoted PRD (§ Return).
 2. **Outline gate**: run `python3 prayog-skills/bin/prayog check write-outline {id}`. Any finding → refuse
    `outline-not-ready`; the outline is not ready to draft from.
 3. **Write the prose** at `docs/prd/{id}/1.md`, every section of the schema.
-4. **Carry the outline**: `why-now`, `success-measure` and its
+4. **Carry the outline**: **the objective**, word for word
+   (`prayog-skills/references/objective.md`; `objective-changed`), `why-now`, `success-measure` and its
    guardrail, the kill assumption, the problem's evidence and today's
    workaround, the budget (into `constraints`), **the scope** — this PRD is
    one phase: the outline's in-scope items (`SCP`) and its later items word
@@ -308,7 +309,8 @@ skill. `contract-version` is 3. Candidates also stamp `candidate: {n}`.
    `answer-unfolded`, `review-unfolded`,
    `returned-live-left`, `kill-drift`, `bad-refines`, `bad-raised-by`,
    `unasked-owner-decision`, `bad-stamp-lane`, `bad-handoff`,
-   `borrowed-answer`, `missing-budget`, `missing-guardrail`, `problem-lost`,
+   `borrowed-answer`, `missing-budget`, `repos-in-pm-lane`, `missing-guardrail`, `problem-lost`,
+   `missing-objective`, `objective-outside-scope`, `objective-changed`,
    `undecided-state`, `undecided-stage`, `outline-assumption-lost`,
    `missing-scope`, `scope-lost`, `scope-grew`, `in-scope-only`,
    `undecided-scope`,

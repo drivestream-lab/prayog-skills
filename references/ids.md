@@ -40,6 +40,7 @@ A PRD a later lane rejected is re-triaged as the next revision of its item's id:
 | `STA-{nn}` | domain state | product | `/write-prd` | prd |
 | `MSG-{nn}` | message | product | `/write-prd` | prd |
 | `SCP-{nn}` | scope item | product | `/write-outline` | outline |
+| `OBJ-{nn}` | objective line | product | `/write-outline` | outline |
 | `GRI-{nn}` | grounding item | spec | `/ground-solution` | grounding-report |
 | `BEH-{nn}` | behaviour | spec | `/write-spec` | spec |
 | `SDC-{nn}` | spec decision | spec | `/write-spec` | spec |

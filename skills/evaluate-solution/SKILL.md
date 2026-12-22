@@ -54,7 +54,7 @@ candidate (`better: n`) or `even`, with the reason quoted from the candidates an
 
 | Row | Compares |
 |---|---|
-| X1 delivers the PRD | which lands every requirement of the PRD more fully, with fewer of them resting on a question |
+| X1 delivers the PRD | which lands every requirement of the PRD and its objective (`prayog-skills/references/objective.md`) more fully, with fewer of them resting on a question; a candidate that breaks a `must_hold` line is no rival — every row names the other |
 | X2 cost | which touches fewer repos and contracts, and asks fewer consumers to change |
 | X3 risk | which carries fewer or better-mitigated risks to a requirement (the review's risks) |
 | X4 reversibility | which is cheaper to undo or change once built: fewer breaking versions, fewer one-way doors |

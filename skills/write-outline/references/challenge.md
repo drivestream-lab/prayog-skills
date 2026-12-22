@@ -78,7 +78,7 @@ the prose.
 
 `settled` is allowed only when no trigger fires for that check. `parked` is
 only for a fact the PM cannot answer (see above). One question may cover
-several checks (e.g. C6 + C7 thresholds); list them in its `checks:` line.
+several checks (e.g. C6 + C7 thresholds); list them in its `targets:` line.
 
 ## Asking
 
