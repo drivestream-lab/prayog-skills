@@ -2,6 +2,7 @@
 """Plan the board projection for one work item (references: delivery-contract.yaml `board`).
 
 Usage: prayog board-plan --id ID --kind KIND --intake owner/name --facts FACTS.json
+                     [--intake-text META/docs/intake/ID.md]
                      [--prd META/docs/prd/ID.md] [--programme META/.prayog/programme.json]
                      [--impact DESIGN/docs/impact/ID.md] [--solution DESIGN/docs/solution/ID.md]
                      [--plan DESIGN/docs/plan/ID.md]
@@ -61,7 +62,16 @@ latest step on the kind path the ticket reached — the steps its derive row
 counts, its own and its descendants' (a forge action counts as the step it
 leads to);
 `contract` — a solution-sourced ticket's contract (`CTR-nn@vN`); `order` — as
-above. A field with nothing to fill is null.
+above; `appetite` — the item's: the live PRD's `budget.weeks`; `estimate` — the
+latest lane's best-effort estimate as one line (`plan 7 wk (2027-W05–2027-W11)`):
+the item's from the plan, else the solution, else the impact map (the papers
+given); a repo's from its work-manifest (`spec 3 wk`); a wave's from its row in
+the plan's order; `actual` — the item's weeks from the PRD gate's merge to the
+closure's merge (today while open; facts `merged`); `context` — the item's,
+for a kind in the intake's context_kinds: `supplied` (every context part
+given), `partial` or `missing` (none given), from the stored intake
+(`--intake-text`: meta's docs/intake/ID.md, or the triage comment saved to a
+file). Shown, never compared. A field with nothing to fill is null.
 
 Each created ticket's body carries the contract's `board.marker` (`<!-- prayog-board: KEY -->`); a re-run
 finds the ticket by that marker and never duplicates it.
@@ -72,6 +82,8 @@ FACTS.json is what has happened on the forge (sync-board gathers it):
    "tickets": {KEY: {"reached": [step…],                 steps of that ticket
                      "link": {number, url, state},       when its type declares `link`
                      "<attribute>": {actor, actor-type, at}}},
+   "merged": {"prd": DATE, "closure": DATE},  the days the PRD gate's and the closure's pull
+                                     requests merged (YYYY-MM-DD; either absent until it has)
    "hold": bool, "stopped": bool,    the item carries the hold label; the owner chose stop
    "stops": [stop record…]}          `records.<board.blocked_by>`; open on this item → blocked
 
@@ -99,7 +111,7 @@ stdout (parents before children) — a supported, versioned interface
                names a wave its order does not hold; no programme org for the
                impact map's repos; an unknown kind
   bad-facts    a fact names an unknown step or ticket key, an attribute lacks actor/at,
-               or a stop record lacks a field
+               a stop record lacks a field, or a `merged` day is not a date
   no-ticket    a repo reached a step that creates manifest tickets but no work-manifest was given;
                the item reached a step that creates impact or solution tickets but that
                paper was not given
@@ -108,6 +120,7 @@ Stdlib only.
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import re
 import string
@@ -119,7 +132,8 @@ from prayog import manifest as pm
 SCHEMA_VERSION = 3  # the output is a supported interface for walkers (docs/README.md § Board plan)
 DONE, STOPPED = "done", "stopped"  # the board.states the overlays name; plan() checks them against the lock
 INTAKE, IMPACT, SOLUTION, MANIFEST = "intake", "impact", "solution", "work-manifest"  # the sources it reads
-FILLS = {"lane", "contract", "order"}  # the board.fields fills this script computes
+FILLS = {"lane", "contract", "order", "appetite", "estimate", "actual", "context"}  # the fills this script computes
+CONTEXT = {"supplied", "partial", "missing"}  # the Context options the intake's context check maps to
 
 
 def _title(prd: Path, iid: str) -> str:
@@ -230,9 +244,11 @@ def _manifest(mpath: Path, iid: str) -> tuple[dict | None, str | None]:
 
 class _Planner:
     def __init__(self, c: dict, iid: str, kind: str, intake: str, facts: dict, title: str | None,
-                 manifests: dict[str, dict], path: list[str], papers: dict[str, dict], org: str) -> None:
+                 manifests: dict[str, dict], path: list[str], papers: dict[str, dict], org: str,
+                 item_fields: dict) -> None:
         self.c, self.iid, self.kind, self.intake, self.facts = c, iid, kind, intake, facts
         self.title, self.manifests, self.papers, self.org = title, manifests, papers, org
+        self.item_fields = item_fields   # the root ticket's appetite, estimate, actual and context
         self.path, self.rank = set(path), {s: i for i, s in enumerate(path)}
         b = c["board"]
         self.types, self.derive, self.closed = b["tickets"], b["derive"], set(b["closed"])
@@ -242,6 +258,7 @@ class _Planner:
             raise SystemExit(f"board_plan: board.fields fill {sorted(unknown)} is not one this script computes")
         self.item_f = set(facts.get("reached") or []) & self.path
         self.order: dict[str, tuple[int, list[str]]] = {}   # ticket key → (Order, blocked_by keys)
+        self.wave_estimate: dict[str, str] = {}             # ticket key → its row's estimate in the plan's order
         self.done_at = (c["kind_flows"].get(kind) or {}).get("done_at")
         self.repos_f = {r: set(s or []) & self.path for r, s in (facts.get("repos") or {}).items()}
         self.tickets_f = facts.get("tickets") or {}
@@ -315,6 +332,7 @@ class _Planner:
                 errs += [f"bad-source: the plan's order has no {a} (an `after` of {key(w)})" for a in after
                          if a not in known]
                 self.order[key(w)] = (n, after)
+                self.wave_estimate[key(w)] = f"plan {pm.estimate_text(w.get('estimate'))}"
         return errs
 
     def link_refs(self) -> None:
@@ -403,10 +421,15 @@ class _Planner:
             blocked_by = blocked_by + [k for _r, k in self.needs.get(key, []) if k not in blocked_by]
             laned = [s for s in lsteps if lane_of(self.c, s)]
             vals = inst["values"]
+            wm = self.manifests.get(inst["repo"]) if spec.get("source") == IMPACT else None
             fills = {"lane": lane_of(self.c, max(laned, key=self.rank.__getitem__)) if laned else None,
                      "contract": (f"{vals['contract']}@v{vals['version']}" if vals.get("version") else vals["contract"])
                      if spec.get("source") == SOLUTION else None,
-                     "order": order}
+                     "order": order, "appetite": None, "actual": None, "context": None,
+                     "estimate": f"spec {pm.estimate_text(wm.get('estimate'))}" if wm is not None
+                     else self.wave_estimate.get(key)}
+            if root:
+                fills |= self.item_fields
             self.out.insert(slot, {
                 "key": key, "kind": t, "repo_role": spec.get("repo_role"), "repo": inst["repo"],
                 "adopt": spec.get("adopt"),
@@ -457,6 +480,11 @@ def _facts_problems(c: dict, facts: dict, keys: set[str], attrs: set[str]) -> li
             v = (tf or {}).get(a)
             if v is not None and not (isinstance(v, dict) and v.get("actor") and v.get("at")):
                 errs.append(f"bad-facts: tickets.{key}.{a} needs actor and at")
+    for what, day in (facts.get("merged") or {}).items():
+        try:
+            datetime.date.fromisoformat(str(day))
+        except ValueError:
+            errs.append(f"bad-facts: merged.{what} {day!r} is not a day (YYYY-MM-DD)")
     fields = c["records"][c["board"]["blocked_by"]]
     for i, rec in enumerate(facts.get("stops") or []):
         missing = [f for f in fields if f not in (rec or {})]
@@ -465,10 +493,29 @@ def _facts_problems(c: dict, facts: dict, keys: set[str], attrs: set[str]) -> li
     return errs
 
 
+def _item_fields(kind: str, prd_manifest: dict, papers: dict[str, dict], facts: dict,
+                 intake_text: Path | None) -> dict:
+    """The root ticket's appetite, estimate, actual and context (board_plan § Fields)."""
+    from prayog.rules.papers import intake
+    budget = prd_manifest.get("budget") if isinstance(prd_manifest.get("budget"), dict) else {}
+    weeks = budget.get("weeks")
+    lane = next((n for n in ("plan", SOLUTION, IMPACT) if n in papers), None)
+    merged = facts.get("merged") or {}
+    check = intake.context_check(intake_text.read_text(encoding="utf-8"), kind) if intake_text else None
+    given = sum(v == "given" for v in (check or {}).values())
+    return {"appetite": weeks if weeks is not None and not pm.weeks_problem(weeks, "") else None,
+            "estimate": f"{lane} {pm.estimate_text(papers[lane].get('estimate'))}" if lane else None,
+            "actual": pm.actual_weeks(datetime.date.fromisoformat(merged["prd"]),
+                                      datetime.date.fromisoformat(merged["closure"]) if merged.get("closure")
+                                      else datetime.date.today()) if merged.get("prd") else None,
+            "context": None if check is None else
+            "supplied" if given == len(check) else "missing" if not given else "partial"}
+
+
 def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
          manifests: list[tuple[Path, str]] = (), flow: str | None = None, *, programme: Path | None = None,
          impact: Path | None = None, solution: Path | None = None,
-         build_plan: Path | None = None) -> tuple[dict, list[str]]:
+         build_plan: Path | None = None, intake_text: Path | None = None) -> tuple[dict, list[str]]:
     c = pm.contract()
     board = c["board"]
     closed = set(board["closed"])
@@ -476,13 +523,16 @@ def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
         raise SystemExit(f"board_plan: lock board.closed {sorted(closed)} no longer names {DONE!r} and {STOPPED!r}")
     if kind not in c["kinds"]:
         return {}, [f"bad-source: unknown kind {kind!r} (lock kinds: {', '.join(c['kinds'])})"]
-    title = None
+    title, prd_manifest = None, {}
+    if intake_text is not None and not intake_text.is_file():
+        return {}, [f"bad-source: {intake_text} is not a stored intake (no such file)"]
     if prd is not None:
         # the board reads only the item id and the title: the PRD merged through its gate, so it is not
         # re-linted here (a later skill's rules never fail an already-merged PRD)
         if pm.initiative_of(prd)[1] != iid:
             return {}, [f"bad-source: {prd} is the PRD of {pm.initiative_of(prd)[1]!r}, not {iid!r}"]
         title = _title(prd, iid)
+        prd_manifest = pm.manifest(prd.read_text(encoding="utf-8"))[0] or {}
     errs: list[str] = []
     papers: dict[str, dict] = {}
     for name, path, what in ((IMPACT, impact, "impact map"), (SOLUTION, solution, "solution"),
@@ -525,11 +575,12 @@ def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,
 
     kf = c["kind_flows"].get(kind) or {}
     flow = flow or kf.get("flow")
-    p = _Planner(c, iid, kind, intake, facts, title, docs, path, papers, org)
     attrs = {a for v in board["tickets"].values() for a in v.get("attributes") or []}
+    p = _Planner(c, iid, kind, intake, facts, title, docs, path, papers, org, {})
     errs = p.plan_order() + _facts_problems(c, facts, p.keys(), attrs)
     if errs:
         return {}, errs
+    p.item_fields = _item_fields(kind, prd_manifest, papers, facts, intake_text)
     p.link_refs()
     for t in p.children_of(None):
         for inst in p.instances(t, None):
@@ -559,6 +610,8 @@ def main(argv: list[str]) -> int:
                     help="owner/name of the repo that holds the intake issue (its board marker): meta for an "
                          "item triaged from intake text, the repo of the issue it was triaged from")
     ap.add_argument("--facts", required=True, help="forge facts JSON (see above)")
+    ap.add_argument("--intake-text", help="the stored intake (meta's docs/intake/ID.md, or the triage comment saved "
+                                          "to a file): the item's Context field")
     ap.add_argument("--prd")
     ap.add_argument("--programme", help="the meta repo's .prayog/programme.json (its org owns the impacted repos)")
     ap.add_argument("--impact", help="the signed impact map (docs/impact/ID.md in the solution-design repo)")
@@ -578,7 +631,7 @@ def main(argv: list[str]) -> int:
     opt = lambda v: Path(v) if v else None  # noqa: E731
     out, errs = plan(a.id, a.kind, a.intake, facts, opt(a.prd), list(zip(map(Path, a.manifest), a.repo)), a.flow,
                      programme=opt(a.programme), impact=opt(a.impact), solution=opt(a.solution),
-                     build_plan=opt(a.plan))
+                     build_plan=opt(a.plan), intake_text=opt(a.intake_text))
     for w in pm.warnings():  # stdout stays the plan
         print(f"WARN  {w}", file=sys.stderr)
     if errs:

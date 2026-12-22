@@ -3,7 +3,8 @@ name: sync-board
 description: >-
   Project a work item onto the programme board from its validated artifacts
   and forge facts: the item ticket (the adopted intake issue); repo, contract,
-  wave and task tickets as sub-issues; the Lane, Contract and Order fields;
+  wave and task tickets as sub-issues; the Lane, Contract, Order, Appetite,
+  Estimate, Actual and Context fields;
   the plan's order as blocked-by dependencies; the item's gate pull requests
   as Project items; every ticket's derived state and close reason, at every
   step that carries `forge.sync_board`. One-way and safe to repeat. The same
@@ -114,14 +115,20 @@ applies the same plan with its own client; it never re-derives the rules.
      `actor-type`, `at`) from the latest `labeled` event of `task/verified`
      while the label is still on the pull request
      (`gh api repos/{owner}/{repo}/issues/{n}/events`).
+   - `merged`: the day (`YYYY-MM-DD`) the PRD gate's pull request merged on
+     meta (`prd`) and the closure's (`closure`), each once it has — the
+     Actual field counts from them; never typed.
    - `hold` (the item issue carries `hold`), `stopped` (the owner chose
      stop), `stops` (stop records on the item, with their `status`).
 3. **Plan.** `python3 prayog-skills/bin/prayog board-plan --id {id} --kind {kind}
-   --intake {owner}/{intake repo} --facts facts.json [--prd <meta>/docs/prd/{id}.md]
+   --intake {owner}/{intake repo} --facts facts.json [--intake-text <the stored intake>]
+   [--prd <meta>/docs/prd/{id}.md]
    --programme <meta>/.prayog/programme.json [--impact <design>/docs/impact/{id}.md]
    [--solution <design>/docs/solution/{id}.md] [--plan <design>/docs/plan/{id}.md]
    [--manifest <repo>/docs/spec/{id}/manifest.yaml --repo owner/name …]
-   [--flow <governance override>] > plan.json` — fix every finding first. Then
+   [--flow <governance override>] > plan.json` — fix every finding first. The
+   stored intake is meta's `docs/intake/{id}.md`, or, before the outline commits
+   it, the triage comment saved to a file (the Context field). Then
    the item's pull requests: `python3 prayog-skills/bin/prayog board-links prs --id {id}
    --kind {kind} --item {owner}/{intake repo}#{n} --programme <meta>/.prayog/programme.json
    --repo owner/name …` (every programme repo) — the gate, closeout, integrate, release
@@ -156,9 +163,10 @@ applies the same plan with its own client; it never re-derives the rules.
    - Add every issue to the Project and set its status column to the
      ticket's state (`planned`, `in-progress`, `blocked`, `done`,
      `stopped`), and each of the plan's `fields` that is not null (`Lane`,
-     `Contract`, `Order`): `gh project item-edit --id <item> --project-id
-     <project> --field-id <field> --single-select-option-id <option>` for Lane
-     and Status, `--text` for Contract, `--number` for Order (the ids from
+     `Contract`, `Order`, `Appetite`, `Estimate`, `Actual`, `Context`): `gh project
+     item-edit --id <item> --project-id <project> --field-id <field>
+     --single-select-option-id <option>` for Lane, Context and Status, `--text`
+     for Contract, Estimate and Actual, `--number` for Order and Appetite (the ids from
      `gh project field-list <number> --owner <org> --format json`). Close
      `closed: true` tickets with the plan's `close_reason`
      (`gh issue close N -R owner/repo --reason "<close_reason>"`: completed for

@@ -251,15 +251,27 @@ board:
   # ticket by its whole marker, never by title. {key} is the ticket's key.
   marker: '<!-- prayog-board: {key} -->'
   # fields the board carries beside Status; the setup creates them,
-  # /sync-board fills them. options_from: lanes = the contract's lane names.
+  # /sync-board fills them. A single_select's options: `options`, or
+  # options_from: lanes = the contract's lane names.
   # `fill` says what the board plan puts in it: lane = the lane of the latest
   # step the ticket reached; contract = the contract a contract ticket is
   # for; order = the wave's place in the signed plan's order (the fallback
-  # when the forge refuses a cross-repo blocked-by dependency).
+  # when the forge refuses a cross-repo blocked-by dependency); appetite = the
+  # live PRD's appetite in whole weeks (the item); estimate = the latest
+  # lane's best-effort estimate (the item: plan, else solution, else impact;
+  # a repo: its work-manifest; a wave: its row in the plan's order); actual =
+  # the weeks since the PRD gate merged, to the closure's merge (the item;
+  # merge dates, never typed); context = what the intake's context check
+  # found (an item of a kind in the intake's context_kinds). Shown, never
+  # compared: no field is checked against another.
   fields:
     Lane: { type: single_select, options_from: lanes, fill: lane }
     Contract: { type: text, fill: contract }
     Order: { type: number, fill: order }
+    Appetite: { type: number, fill: appetite }
+    Estimate: { type: text, fill: estimate }
+    Actual: { type: text, fill: actual }
+    Context: { type: single_select, options: [supplied, partial, missing], fill: context }
   tickets:
     # the item ticket lives in the repo that holds the intake issue (the board
     # marker `<!-- prayog-board: {id} -->` triage wrote): the repo of the issue

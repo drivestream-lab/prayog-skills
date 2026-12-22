@@ -77,6 +77,8 @@ class ContractStructureTest(unittest.TestCase):
             "linked to its contract pull request": lambda c: c["board"]["tickets"]["contract"].pop("link"),
             "the signed plan orders the waves": lambda c: c["board"]["tickets"]["wave"].pop("order"),
             "board.fields fill": lambda c: c["board"]["fields"].pop("Order"),
+            "board.fields.Context: a single_select with options": lambda c: c["board"]["fields"]["Context"].update(
+                options=["given", "missing"]),
             "a GitHub close reason": lambda c: c["board"]["close_reasons"].update(stopped="wontfix"),
             "blocked by the contracts it needs": lambda c: c["board"]["tickets"]["wave"].pop("refs"),
             "only the release role names required_reviewers": lambda c: c["bindings"]["github"]["rulesets"]["roles"][

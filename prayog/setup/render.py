@@ -182,7 +182,7 @@ def board(lock: dict[str, Any], p: Programme) -> dict[str, Any]:
     b = lock["board"]
     fields = {}
     for name, f in (b.get("fields") or {}).items():
-        options = list(lock.get(f["options_from"]) or []) if f.get("options_from") else []
+        options = list(f.get("options") or (lock.get(f["options_from"]) or [] if f.get("options_from") else []))
         fields[name] = {"type": f["type"], **({"options": options} if options else {})}
     return {**p.facts["board"], "states": list(b["states"]), "closed": list(b.get("closed") or []), "fields": fields}
 

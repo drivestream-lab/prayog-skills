@@ -31,7 +31,8 @@ PAPERS = {"programme": PROGRAMME, "impact": DESIGN / "impact" / "INIT-SHOP-012.m
           "solution": DESIGN / "solution" / "INIT-SHOP-012.md", "build_plan": DESIGN / "plan" / "INIT-SHOP-012.md"}
 BUG_PAPERS = {"programme": PROGRAMME, "impact": DESIGN / "impact" / "BUG-API-31.md",
               "solution": DESIGN / "solution" / "BUG-API-31.md"}
-FIELDS = {"Lane": None, "Contract": None, "Order": None}
+FIELDS = {"Lane": None, "Contract": None, "Order": None, "Appetite": None, "Estimate": None, "Actual": None,
+          "Context": None}
 STOP = {"item": "INIT-SHOP-012", "step": "task", "finding": "unverified-task: TSK-W2-01",
         "next": "verify TSK-W2-01", "mention": "@shop/qa", "actor": "shop-agent[bot]",
         "actor-type": "agent", "at": "2026-12-07T10:00:00Z", "status": "open"}
@@ -138,7 +139,7 @@ class FeatureItemAcrossTwoReposTest(unittest.TestCase):
         self.assertEqual((c["repo"], c["parent"], c["title"], c["state"]),
                          ("org/shop-api", "INIT-SHOP-012/shop-api", "INIT-SHOP-012 CTR-01: suggest-api", "done"))
         self.assertEqual((c["link"]["type"], c["link"]["number"]), ("contract-pr", 7))
-        self.assertEqual(c["fields"], {"Lane": "contract", "Contract": "CTR-01@v1", "Order": None})
+        self.assertEqual(c["fields"], FIELDS | {"Lane": "contract", "Contract": "CTR-01@v1"})
         self.assertNotIn("Contract", {f for t in self.out["tickets"] if t["kind"] != "contract"
                                       for f, v in t["fields"].items() if v})
 
@@ -184,6 +185,56 @@ class FeatureItemAcrossTwoReposTest(unittest.TestCase):
             "unknown-ref: INIT-SHOP-012/shop-web/W1 needs CTR-09@v1, which no contract ticket is (not invented)",
             "unprovided: CTR-01@v1 — nothing in org/shop-api's work-manifest provides it"])
         self.assertFalse([k for k in by_key(out) if "CTR-09" in k])
+
+    def test_appetite_estimate_actual_and_context_on_the_board(self) -> None:
+        """Appetite from the live PRD, the latest lane's estimate, the actual weeks from merge dates and the
+        intake's context check — shown, never compared."""
+        tmp = Path(tempfile.mkdtemp())
+        papers = dict(PAPERS)
+        for name in ("impact", "solution", "build_plan"):
+            text = PAPERS[name].read_text(encoding="utf-8")
+            m = pm.manifest(text)[0]
+            m["estimate"] = {"weeks": {"impact": 5, "solution": 6, "build_plan": 7}[name]}
+            if name == "build_plan":
+                m["estimate"]["calendar"] = "2027-W05–2027-W11"
+                m["order"][0]["estimate"] = {"weeks": 2}
+            papers[name] = tmp / f"{name}.md"
+            papers[name].write_text(re.sub(r"```json\n.*?\n```", lambda _m: "```json\n" + json.dumps(m) + "\n```",
+                                           text, count=1, flags=re.S), encoding="utf-8")
+        api = json.loads(API.read_text(encoding="utf-8"))
+        api["estimate"] = {"weeks": 3}
+        (tmp / "api.yaml").write_text(json.dumps(api), encoding="utf-8")
+        intake = FIX / "outline" / "intake" / "INIT-FX-010.md"
+        partial = tmp / "intake.md"
+        partial.write_text(re.sub(r"### actors\n.*?(?=\n### )", "", intake.read_text(encoding="utf-8"), flags=re.S),
+                           encoding="utf-8")
+        f = facts("INIT-SHOP-012") | {"merged": {"prd": "2027-01-06", "closure": "2027-02-02"}}
+        manifests = [(tmp / "api.yaml", "org/shop-api"), (WEB, "org/shop-web")]
+        out, errs = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", f, PRD, manifests,
+                                    intake_text=intake, **papers)
+        self.assertEqual(errs, [])
+        t = by_key(out)
+        item = t["INIT-SHOP-012"]["fields"]
+        self.assertEqual((item["Appetite"], item["Estimate"], item["Actual"], item["Context"]),
+                         (4, "plan 7 wk (2027-W05–2027-W11)", "5 wk (2027-W01–2027-W05)", "supplied"))
+        self.assertEqual(t["INIT-SHOP-012/shop-api"]["fields"]["Estimate"], "spec 3 wk")
+        self.assertEqual(t["INIT-SHOP-012/shop-web"]["fields"]["Estimate"], "spec not estimated")
+        self.assertEqual(t["INIT-SHOP-012/shop-api/W1"]["fields"]["Estimate"], "plan 2 wk")
+        self.assertEqual(t["INIT-SHOP-012/shop-web/W1"]["fields"]["Estimate"], "plan not estimated")
+        self.assertEqual(t["INIT-SHOP-012/contract/CTR-01"]["fields"]["Estimate"], None)
+        self.assertTrue(all(x["fields"][k] is None for x in out["tickets"][1:] for k in ("Appetite", "Actual", "Context")))
+        out, _ = board_plan.plan("INIT-SHOP-012", "initiative", "org/shop-meta", f, PRD, manifests,
+                                 intake_text=partial, **(papers | {"build_plan": None}))
+        self.assertEqual((by_key(out)["INIT-SHOP-012"]["fields"]["Estimate"],
+                          by_key(out)["INIT-SHOP-012"]["fields"]["Context"]), ("solution 6 wk", "partial"))
+        out, _ = bug(intake_text=intake)   # a bug brings no context
+        self.assertIsNone(out["tickets"][0]["fields"]["Context"])
+
+    def test_a_merge_day_that_is_not_a_date_and_a_missing_intake_are_refused(self) -> None:
+        _, errs = shop(facts("INIT-SHOP-012") | {"merged": {"prd": "last week"}})
+        self.assertIn("bad-facts: merged.prd 'last week' is not a day (YYYY-MM-DD)", errs)
+        _, errs = shop(intake_text=FX / "nowhere.md")
+        self.assertTrue(errs and errs[0].startswith("bad-source:"), errs)
 
     def test_a_repo_ticket_is_done_when_its_integrate_merges(self) -> None:
         f = facts("INIT-SHOP-012")

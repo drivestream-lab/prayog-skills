@@ -191,7 +191,9 @@ KIND_REQUIRED_SKILLS = {
 OWN_PATH_KINDS = ("rollout", "harness")
 # the board's ticket tree (type: parent) and its fields (field: what the board plan fills)
 BOARD_TREE = {"item": None, "repo": "item", "contract": "repo", "wave": "repo", "task": "wave"}
-BOARD_FIELDS = {"Lane": "lane", "Contract": "contract", "Order": "order"}
+BOARD_FIELDS = {"Lane": "lane", "Contract": "contract", "Order": "order", "Appetite": "appetite",
+                "Estimate": "estimate", "Actual": "actual", "Context": "context"}
+CONTEXT_OPTIONS = ["supplied", "partial", "missing"]  # what the board plan reads from the intake's context check
 # every kind that builds code walks build-task → task PR → close-wave → integrate
 
 
@@ -817,6 +819,8 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
         fail("board.tickets.wave.order: the signed plan orders the waves (order: plan)", errors)
     if {f: v.get("fill") for f, v in (board.get("fields") or {}).items()} != BOARD_FIELDS:
         fail(f"board.fields fill {BOARD_FIELDS} (the board plan fills each)", errors)
+    if ((board.get("fields") or {}).get("Context") or {}).get("options") != CONTEXT_OPTIONS:
+        fail(f"board.fields.Context: a single_select with options {CONTEXT_OPTIONS}", errors)
     derive = board.get("derive") or {}
     if (derive.get("repo") or {}).get("integrate") != "done" or "closure" in (derive.get("repo") or {}):
         fail("board.derive.repo: a repo ticket is done when its repo's integrate pull request merges", errors)

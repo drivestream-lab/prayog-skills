@@ -6923,6 +6923,27 @@
       "Order": {
         "type": "number",
         "fill": "order"
+      },
+      "Appetite": {
+        "type": "number",
+        "fill": "appetite"
+      },
+      "Estimate": {
+        "type": "text",
+        "fill": "estimate"
+      },
+      "Actual": {
+        "type": "text",
+        "fill": "actual"
+      },
+      "Context": {
+        "type": "single_select",
+        "options": [
+          "supplied",
+          "partial",
+          "missing"
+        ],
+        "fill": "context"
       }
     },
     "tickets": {

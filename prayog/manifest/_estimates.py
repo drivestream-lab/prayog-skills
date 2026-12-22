@@ -15,7 +15,7 @@ from pathlib import Path
 
 from prayog import manifest as pm
 
-__all__ = ['comparison_line']
+__all__ = ['comparison_line', 'actual_weeks']
 
 
 def _manifest(path: Path) -> dict:
@@ -44,8 +44,7 @@ def _actual(iid: str, kind: str, meta: Path, specs: list[Path], today: datetime.
     end, unread = pm.merged_on(meta, name(br["closure"]))
     if unread:
         return "actual " + pm.unchecked_line(unread)
-    end = end or today
-    weeks = (end - datetime.timedelta(days=end.weekday()) - (start - datetime.timedelta(days=start.weekday()))).days // 7 + 1
+    span = actual_weeks(start, end or today)
     closed = []
     for repo in specs:
         for wave in sorted(pm.item_waves(repo, iid)):
@@ -54,7 +53,14 @@ def _actual(iid: str, kind: str, meta: Path, specs: list[Path], today: datetime.
                 return "actual " + pm.unchecked_line(unread)
             if on is not None:
                 closed.append(f"{repo.name} W{wave} closed {_week(on)}")
-    return f"actual {weeks} wk ({_week(start)}–{_week(end)}{'; ' + ', '.join(closed) if closed else ''})"
+    return f"actual {span[:-1]}{'; ' + ', '.join(closed) if closed else ''})"
+
+
+def actual_weeks(start: datetime.date, end: datetime.date) -> str:
+    """The calendar weeks from the PRD gate's merge to `end` (the closure's merge, or today), both counted:
+    '5 wk (2027-W02–2027-W06)'."""
+    monday = lambda d: d - datetime.timedelta(days=d.weekday())  # noqa: E731
+    return f"{(monday(end) - monday(start)).days // 7 + 1} wk ({_week(start)}–{_week(end)})"
 
 
 def comparison_line(iid: str, kind: str, repo: Path, today: datetime.date | None = None) -> str:
