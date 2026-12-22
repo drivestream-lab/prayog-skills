@@ -49,6 +49,7 @@ only decisions, and facts you cannot check from here, go to a person.
    round: <r>
    applies-to: <candidate numbers, or 1>
    targets: <the ids it clears (§ Targets)>
+   context-gap: <a context part, only when the intake's context would have answered it (§ Context gaps)>
    answer: <the person's words, or the chosen option's full text>
    answered-by: owner
    -->
@@ -252,6 +253,19 @@ several assumptions targets each, and records each one's close (`item-closes`).
 A packet entry keeps its question's targets; a review entry is targeted by its
 `from`; an intake question (`triage`) makes the item and has none.
 
+## Context gaps
+
+For a kind that brings its context at triage (contract `artifacts.intake.context_kinds`), a question the
+intake's context would have answered, had the PM supplied it, carries `context-gap: <part>` in its meta —
+`<part>` one of the contract's `context_parts` (objective, actors, facts, policies, glossary). The paper
+that asks the round counts its tagged questions per round (`context_gaps: {"<round>": n}`); an objective
+that serves no stated programme objective (`serves.programme: "not stated"`) is the gap `objective`. A gap
+is a warning, never a stop: the gate that ends the PM lane lists the facts to supply next time, with their
+sources, among its callouts, and every gate's summary carries the context line. Only a bad shape is refused
+(`bad-context-gap`): an unknown part, a tag with no round, a tag on a kind that brings no context, counts
+that differ from the tags, or a tag on a question whose rests-on already cites the intake's context; and a
+cited context line the intake does not hold (`bad-intake-cite`).
+
 ## Who answers
 
 The question's `kind` names its owner role (`decision_kinds`). An `ask: always`
@@ -330,6 +344,7 @@ integrate gate refuse `open-escalation` until it is answered.
 | answer | the PM's words, or the chosen option's full text; empty until answered |
 | answered-by | `owner`, `acting`, `policy`, or the checking role for a fact (§ Who answers); `owner` for every escalation |
 | targets | the ids the question clears (§ Targets) |
+| context-gap | the context part that would have answered it, for a kind that brings its context (§ Context gaps) |
 | blocks | `true` / `false`; a `blocked` question names its dependency here instead |
 | applies-to | the candidate `n` (or `n`s) the question is about, where the skill has candidates (readiness) |
 | kind | the decision kind the question settles (`decision_kinds`; one per question), named when it is asked — a kind the asker's lane may ask (`bad-kind`). Who may answer: see § Who answers |

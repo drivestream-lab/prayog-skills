@@ -44,8 +44,9 @@ papers happens on the branch before you run this skill.
 7. **The description carries what the decider approves**, from
    `prayog check <gate> {id} --json` at the pre-drop commit (`summary`): the
    `upstream:` line, the papers the gate signs (`signs`), the callouts, the
-   accepted risks (signing accepts them) and the open items — each list
-   written out, `none` when empty — then the live artifact (`body-from`).
+   accepted risks (signing accepts them), the open items, the comparison
+   line (`comparison`) and the context line (`context`) — each list written
+   out, `none` when empty — then the live artifact (`body-from`).
 8. **Request the decider team** as the pull request's reviewer: the team
    `.github/prayog/policy.json` binds to the gate's decider (`deciders`),
    `--reviewer <org>/<team>` with `gh`. Never approve, never merge.

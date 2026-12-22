@@ -45,6 +45,13 @@ Findings:
   shape-short-of-objective the chosen shape's scope does not cover first_release_must
   bad-target             a question targets something other than a check row (C1–C12) or an objective
                          line (OBJ-nn) the objective defines
+  bad-context-gap        a question's context_gap (a fact the intake's context would have answered) is not a
+                         context part, names no round, is on a kind that brings no context, or is on a
+                         question that rests on the intake's context; or context_gaps ({"<round>": n}) does
+                         not count the tagged questions per round. A gap itself is a warning, never refused;
+                         an objective that serves no stated programme objective is the gap `objective`
+  bad-intake-cite        a question cites `[observed: intake § Context, <line>]` and the intake's ## context
+                         holds no such line
   malformed-weeks        the appetite's weeks are not whole weeks (at least 1), or its calendar is not an
                          ISO week range
   missing-scope          no scope: an intent, in-scope items (SCP ids) and at least one
@@ -132,6 +139,8 @@ def lint(path: Path) -> list[str]:
 
     objective = m.get("objective")
     obj_lines = pm.objective_lines(objective)
+    kind = pm.frontmatter(text).get("kind")
+    intake = path.resolve().parent.parent / "intake" / f"{path.stem}.md"
     qs: dict[str, dict] = {}
     for q in questions:
         if not isinstance(q, dict) or not isinstance(q.get("id"), str):
@@ -169,6 +178,7 @@ def lint(path: Path) -> list[str]:
                      if x not in CHECKS and x not in obj_lines]
         facts, rerrs = pm.rests_on(q.get("rests_on") or "")
         errs += [f"{e} ({q['id']})" for e in rerrs]
+        errs += pm.intake_cite_problems(q["id"], q.get("rests_on") or "", bool(q.get("context_gap")), intake)
         q["_unsure"] = [f["fact"] for f in facts if f["status"] != "observed"]
 
     def answered(qid, check: str, what: str) -> None:
@@ -352,7 +362,14 @@ def lint(path: Path) -> list[str]:
     for sh in shapes:
         if isinstance(sh, dict) and sh.get("verdict") == "chosen":
             cites_scope(sh, f"chosen shape {sh.get('name')!r}")
-    errs += pm.objective_problems(objective, pm.full_objective(pm.frontmatter(text).get("kind")), in_ids,
+    errs += pm.context_gap_problems("the outline", kind, [(q["id"], q["context_gap"], q.get("round"))
+                                                         for q in qs.values() if q.get("context_gap")],
+                                    m.get("context_gaps"))
+    serves = objective.get("serves") if isinstance(objective, dict) else None
+    if pm.full_objective(kind) and isinstance(serves, dict) and serves.get("programme") == pm.NOT_STATED:
+        pm._WARNINGS.append(f"context-gap: objective — the objective serves no stated programme objective "
+                            f"(serves.programme {pm.NOT_STATED!r}): a fact to supply next time")
+    errs += pm.objective_problems(objective, pm.full_objective(kind), in_ids,
                                   in_ids | {str(i.get("what")) for i in later if isinstance(i, dict)}, job_names)
     frm = objective.get("first_release_must") if isinstance(objective, dict) else None
     for sh in shapes:

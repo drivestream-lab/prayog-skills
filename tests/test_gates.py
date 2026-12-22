@@ -62,7 +62,9 @@ class CheckTest(unittest.TestCase):
             shutil.copytree(FX / "spec-lane" / "base" / "fx-api", tmp / "fx-api")
             r = check.check("spec", "INIT-FX-030", tmp / "fx-api")
             s = r["summary"]
-            self.assertEqual(set(s), {"signs", "callouts", "accepted_risks", "open", "comparison"})
+            self.assertEqual(set(s), {"signs", "callouts", "accepted_risks", "open", "comparison", "context"})
+            self.assertEqual(len(s["context"]), 1)   # an initiative: the intake's context check and its gaps
+            self.assertTrue(s["context"][0].startswith("context "), s["context"])
             self.assertIn("docs/spec/INIT-FX-030/spec.md", s["signs"])
             self.assertEqual(len(s["comparison"]), 1)   # appetite · estimates · actual, one line, never a finding
             self.assertTrue(s["comparison"][0].startswith("appetite "), s["comparison"])

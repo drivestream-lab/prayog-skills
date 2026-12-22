@@ -94,6 +94,7 @@
 "artifacts.impact.path",
 "artifacts.impact.role",
 "artifacts.intake",
+"artifacts.intake.context_gaps_at",
 "artifacts.intake.context_kinds",
 "artifacts.intake.context_kinds[]=initiative",
 "artifacts.intake.context_parts",

@@ -496,20 +496,16 @@ def _facts_problems(c: dict, facts: dict, keys: set[str], attrs: set[str]) -> li
 def _item_fields(kind: str, prd_manifest: dict, papers: dict[str, dict], facts: dict,
                  intake_text: Path | None) -> dict:
     """The root ticket's appetite, estimate, actual and context (board_plan § Fields)."""
-    from prayog.rules.papers import intake
     budget = prd_manifest.get("budget") if isinstance(prd_manifest.get("budget"), dict) else {}
     weeks = budget.get("weeks")
     lane = next((n for n in ("plan", SOLUTION, IMPACT) if n in papers), None)
     merged = facts.get("merged") or {}
-    check = intake.context_check(intake_text.read_text(encoding="utf-8"), kind) if intake_text else None
-    given = sum(v == "given" for v in (check or {}).values())
     return {"appetite": weeks if weeks is not None and not pm.weeks_problem(weeks, "") else None,
             "estimate": f"{lane} {pm.estimate_text(papers[lane].get('estimate'))}" if lane else None,
             "actual": pm.actual_weeks(datetime.date.fromisoformat(merged["prd"]),
                                       datetime.date.fromisoformat(merged["closure"]) if merged.get("closure")
                                       else datetime.date.today()) if merged.get("prd") else None,
-            "context": None if check is None else
-            "supplied" if given == len(check) else "missing" if not given else "partial"}
+            "context": pm.context_state(intake_text.read_text(encoding="utf-8"), kind) if intake_text else None}
 
 
 def plan(iid: str, kind: str, intake: str, facts: dict, prd: Path | None = None,

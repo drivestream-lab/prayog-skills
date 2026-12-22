@@ -92,6 +92,13 @@ Findings:
                         an earlier candidate already settled, and candidate n does
                         not reopen it (reopens: what its shape changes) — a rival
                         carries what holds for the same job; only the new is asked
+  bad-context-gap       a question's `context-gap: <part>` (a fact the intake's context would have
+                        answered) is not a context part, names no round, is on a kind that brings
+                        no context, or is on a question that rests on the intake's context; or the
+                        report's context_gaps ({"<round>": n}) does not count the log's tagged
+                        questions up to its round. A gap itself is a warning, never refused
+  bad-intake-cite       a question cites `[observed: intake § Context, <line>]` and the intake's
+                        ## context holds no such line
   fold-missing          an answered question (not a root) that is neither in the
                         candidate nor in the report's folds
   bad-fold              a fold with no answered question, a root answer (it loops),
@@ -699,6 +706,16 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
         errs += [f"unanchored-reason: reason {r.get('id')} names no rows (rows: [R1, …]) or candidate (candidate: n)"
                  for r in reasons if not (isinstance(r.get("candidate"), int) or
                                           (r.get("rows") and set(map(str, r["rows"])) <= valid))]
+    rnd = m.get("round") if isinstance(m.get("round"), int) else None
+    tagged = [q for q in qblocks if q["fields"].get("context-gap")
+              and not (rnd and q["fields"].get("round", "").isdigit() and int(q["fields"]["round"]) > rnd)]
+    errs += pm.context_gap_problems("the readiness report", pm.frontmatter(text).get("kind"),
+                                    [(q["id"], q["fields"]["context-gap"], q["fields"].get("round")) for q in tagged],
+                                    m.get("context_gaps"))
+    intake = pm.docs_root(path) / "docs" / "intake" / f"{own}.md"
+    for q in qblocks:
+        errs += pm.intake_cite_problems(q["id"], q["fields"].get("rests-on", ""), bool(q["fields"].get("context-gap")),
+                                        intake)
     errs += pm.read_scope(m.get("read"), READ_SCOPE, own, SKILL)
     return list(dict.fromkeys(errs))
 

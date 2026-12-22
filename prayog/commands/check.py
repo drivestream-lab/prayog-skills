@@ -42,7 +42,9 @@ JSON (schema_version 1):
    findings: [{code, message}], outcome, handoff: {path, artifact} | null,
    next: [lines], drop: [paths], accepted_risks: [lines], warnings: [lines],
    summary (a gate): {signs: [paths], callouts: [lines], accepted_risks: [lines], open: [lines],
-   comparison: [the appetite · each lane's estimate · the actual weeks, one line]} — what the
+   comparison: [the appetite · each lane's estimate · the actual weeks, one line],
+   context: [the intake's context check and the context gaps, one line; none for a kind that brings no
+   context]} — what the
    decider approves, as /open-pr writes it into the pull request's description; null on a step,
    frontier: the item's frontier (bin/prayog frontier) after a PASS, or null,
    unchecked: [what this session could not read], record: the walk record (--record on a gate) or null}
@@ -441,9 +443,15 @@ def gate_summary(gate: str, iid: str, repo: Path, at: dict | None, risks: list[s
     """What the decider approves at the gate: the papers it signs, their callouts (references/sources.md), the
     risks accepted at an escalated loop, the open items — questions in the item's question papers no one has
     answered (a blocking one refuses the gate, so these are the ones the walk carries on) — and the comparison:
-    the appetite beside every lane's estimate and the actual weeks (shown, never checked)."""
+    the appetite beside every lane's estimate and the actual weeks (shown, never checked) — and, for a kind that
+    brings its context, the context line; the gate that ends the PM lane (intake context_gaps_at) also calls out
+    the facts to supply next time."""
     c = pm.contract()
     callouts, _ = pm.gate_source_risks(gate, iid, repo, at)
+    meta = pm.programme_meta(repo) or repo   # the intake's and the PM lane's papers' repo
+    if gate == c["artifacts"]["intake"]["context_gaps_at"] and pm.context_kind(kind):
+        callouts += pm.context_gap_callouts(meta, iid)
+    context = pm.context_line(meta, iid, kind)
     open_items = []
     for art in sorted(a for a in c["artifacts"] if "question" in a and pm.item_scoped(a)):
         for rel in pm.artifact_files(art, iid, repo):
@@ -451,7 +459,8 @@ def gate_summary(gate: str, iid: str, repo: Path, at: dict | None, risks: list[s
                 if pm.blank(q["fields"].get("answer")):
                     open_items.append(f"{rel} {q['id']}: {q['fields'].get('question') or '(no question text)'}")
     return {"signs": pm.signed_paths(gate, iid, repo), "callouts": callouts, "accepted_risks": risks,
-            "open": open_items, "comparison": [pm.comparison_line(iid, kind, repo)]}
+            "open": open_items, "comparison": [pm.comparison_line(iid, kind, repo)],
+            "context": [context] if context else []}
 
 
 def _gate_next(node: str, n: dict, nxt: str | None, iid: str, kind: str, repo: Path,
@@ -529,6 +538,7 @@ def render_text(r: dict) -> str:
     out += [f"CALLOUT  {x}" for x in s.get("callouts") or []]
     out += [f"OPEN  {x}" for x in s.get("open") or []]
     out += [f"COMPARISON  {x}" for x in s.get("comparison") or []]
+    out += [f"CONTEXT  {x}" for x in s.get("context") or []]
     out += record_text(r.get("record"))
     if r["next"] or r["handoff"]:
         out.append("")

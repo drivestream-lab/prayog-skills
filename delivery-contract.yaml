@@ -1113,6 +1113,10 @@ artifacts:
     copied_by: write-outline
     context_kinds: [initiative]
     context_parts: [objective, actors, facts, policies, glossary]
+    # a question the context would have answered carries `context-gap: <part>`; the outline and the readiness
+    # report count them per round. A gap is a warning, never a stop: the gate that ends the PM lane lists the
+    # facts to supply next time among its callouts, and every gate's summary carries the context line
+    context_gaps_at: prd
   # triage's question log (the kind, attributes and id confirmed), forge or local: the record of why the item
   # is the kind it is, kept with the intake
   triage-questions:
