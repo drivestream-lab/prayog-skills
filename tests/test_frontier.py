@@ -315,16 +315,60 @@ class ForgeGate(unittest.TestCase):
 
 
 class Closure(unittest.TestCase):
-    """The closure gate is one per repo: the meta repo and every service repo close the item on their own branch."""
+    """The closure gate is one per repo whose role holds a paper it drops: the meta repo its PRD, the solution-design
+    repo its design papers; a service keeps nothing to closure. A stopped item closes where its papers are."""
 
-    def test_closure_fans_out_over_every_repo(self):
+    FACTS = {"repos": {"tst-meta": {"role": "meta"}, "tst-design": {"role": "solution-design"},
+                       "tst-api": {"role": "service"}}}
+
+    def programme(self, d: Path, design_files: dict[str, str]) -> tuple[Path, Path, Path]:
+        import json as _j
+        meta = repo(d, "tst-meta", {".prayog/programme.json": _j.dumps(self.FACTS), f"docs/prd/{ID}.md": PRD})
+        return meta, repo(d, "tst-design", design_files), repo(d, "tst-api", {"README.md": "api\n"})
+
+    def test_closure_fans_out_over_the_repos_that_hold_its_papers(self):
         with tempfile.TemporaryDirectory() as d:
-            meta = repo(Path(d), "tst-meta", {".prayog/programme.json": "{}\n"})
-            api = repo(Path(d), "tst-api", {})
-            web = repo(Path(d), "tst-web", {})
+            meta, design, api = self.programme(Path(d).resolve(), {})
             f = frontier.Frontier(meta, ID, "initiative")
-            self.assertEqual([r.name for r in f.repos_for("closure", {})], [meta.name, api.name, web.name])
-            self.assertEqual([r.name for r in f.repos_for("release", {})], [api.name])  # the integration branch's
+            self.assertEqual(f.repos_for("closure", {}), [meta, design])   # a service holds no closure paper
+            self.assertEqual(f.repos_for("release", {}), [api])             # the integration branch's
+
+    def test_a_stopped_item_closes_where_its_papers_are(self):
+        with tempfile.TemporaryDirectory() as d:
+            meta, design, api = self.programme(Path(d).resolve(), {
+                f"docs/impact/{ID}.md": "x\n", f"docs/solution/{ID}.md": "x\n", f"docs/solution/{ID}/1.md": "x\n"})
+            f = frontier.Frontier(meta, ID, "initiative")
+            f.stopped = "the contract gate (Q4)"
+            fr = f.run()
+            self.assertEqual(fr["stopped"], "the contract gate (Q4)")
+            close = {e["repo"]: e for e in fr["entries"] if e.get("gate") == "closure"}
+            self.assertEqual(sorted(close), ["tst-design", "tst-meta"])      # nothing of the item in tst-api
+            self.assertEqual(close["tst-design"]["drops"], [f"docs/impact/{ID}.md", f"docs/solution/{ID}.md",
+                                                            f"docs/solution/{ID}/1.md"])   # the design papers leave
+            self.assertIn("the item stopped at the contract gate (Q4)", close["tst-design"]["reason"])
+            self.assertFalse([e for e in fr["entries"] if e["state"] in ("runnable", "taken")
+                              and e.get("gate") != "closure" and e.get("step") != "open-pr"])
+            self.assertFalse(fr["done"])
+            for r in (meta, design):     # each closure pull request merged: the papers have left
+                git(r, "rm", "-rq", "docs")
+                git(r, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "closure")
+            f = frontier.Frontier(meta, ID, "initiative")
+            f.stopped = "the contract gate (Q4)"
+            self.assertTrue(f.run()["done"])
+
+    def test_the_owners_stop_at_a_gate_stops_the_item(self):
+        with tempfile.TemporaryDirectory() as d:
+            meta, design, _ = self.programme(Path(d).resolve(), {})
+            f = frontier.Frontier(meta, ID, "initiative")
+            e = {"state": "runnable", "type": "gate", "gate": "contract", "repo": "tst-api", "instance": None}
+            real = pm.send_back_state
+            pm.send_back_state = lambda *a, **k: {"refusals": 3, "pending": None, "last": {},
+                                                  "escalation": {"decision": "stop", "question": "Q4"}}
+            try:
+                f.sent_back("contract", design, {}, e)
+            finally:
+                pm.send_back_state = real
+            self.assertEqual((e["state"], f.stopped), ("blocked", "the contract gate (Q4)"))
 
 
 class LanePlan(unittest.TestCase):
@@ -811,7 +855,7 @@ class TheDesignRepoIsNoService(unittest.TestCase):
             for node in ("map-impact", "write-solution", "solution", "plan-build", "plan"):
                 self.assertEqual(f.repos_for(node, {}), [design], node)
             self.assertEqual(f.repos_for("write-prd", {}), [meta])
-            self.assertEqual(f.repos_for("closure", {}), [meta, design, api, web])
+            self.assertEqual(f.repos_for("closure", {}), [meta, design])
             (Path(d) / "tst-web" / ".git").rename(Path(d) / "tst-web" / ".git-off")
             f = frontier.Frontier(meta, ID, "initiative")
             self.assertEqual(f.p.service_names(), ["tst-api", "tst-web"])

@@ -13,8 +13,8 @@ from prayog.delivery import Delivery, DeliveryError, default
 
 
 def gate_applies(gate_role: str, repo_role: str, app_roles: list[str]) -> bool:
-    """A gate's repo_role (meta / solution-design / service = any app role, app_roles / any) against a repo's
-    role."""
+    """A gate's repo_role, or an artifact's role (meta / solution-design / service = any app role, app_roles /
+    any), against a repo's role: whether the gate runs there, or the artifact lives there."""
     return gate_role in ("any", repo_role) or (gate_role == "service" and repo_role in app_roles)
 
 

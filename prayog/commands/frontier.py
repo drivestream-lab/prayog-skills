@@ -17,7 +17,10 @@ step is done once a gate after it is done (so papers a gate dropped never make a
 correct walk look undone). The item ticket's hold label pauses everything runnable.
 The programme is the folder holding the repo: the meta repo, the solution-design repo and
 the service repos side by side, the layout the setup lays down; a gate any repo may hold whose branch is the
-item's (closure) is one per repo.
+item's (closure) is one per repo whose role holds a paper it drops (the meta repo its PRD, the solution-design repo
+its design papers). A stopped item (its owner chose stop at a gate's cap, or a step's outcome led to stop) runs
+nothing more: each repo that still holds the item's papers on its integration branch closes it, its closure pull
+request dropping them.
 
 ID may be left out: it is inferred from the checked-out branch, else from the only
 item with artifacts in the repo; several → the choices are listed (exit 2).
@@ -165,6 +168,7 @@ class Frontier:
         self.kind = kind or self._kind()
         self.entries: list[dict] = []
         self._prs: dict[str, list[dict] | None] = {}
+        self.stopped: str | None = None   # where the item stopped, once a gate or a step stops it
 
     # -------------------------------------------------------------- facts
     def _kind(self) -> str | None:
@@ -408,6 +412,8 @@ class Frontier:
                                                   f"prayog check {node} {self.iid}")
         if pm.uncommitted(path):  # written and passing: the step is finished; the only act left is the commit
             return "uncommitted", "written, check passed — commit the papers (/commit-workspace)"
+        if res.get("outcome") and pm.outcome_target(node, str(res["outcome"])) == "stop":
+            self.stopped = self.stopped or f"/{node} ({res['outcome']})"   # the walk ends here: the item closes
         return "done", ""
 
     def stale_why(self, node: str, path: Path | None) -> str:
@@ -426,6 +432,8 @@ class Frontier:
         self._reached: dict[str, list[str]] = {}
         self.done_gates: set[tuple[str, str, str]] = set()
         state = self.seq(g, {"lane": None, "at": {}, "repo": None}, top=True)
+        if self.stopped:
+            state = self.close_stopped()
         problems = {r.name: pm.harness_problem(r) for r in self.p.all()}
         for e in self.entries:  # a repo whose harness is not the pin: nothing there may run until it is restored
             if problems.get(e.get("repo") or "") and e["state"] in ("runnable", "taken"):
@@ -436,7 +444,43 @@ class Frontier:
             if e["state"] in ("runnable", "taken"):
                 e.update(state="blocked", reason=f"held — {held}; nothing runs until the label is removed")
         return {"schema_version": SCHEMA, "item": self.iid, "kind": self.kind, "done": state == "done",
-                "held": held, "entries": self.entries, "loops": self.loops(), "pending": self.lane_plan()}
+                "held": held, **({"stopped": self.stopped} if self.stopped else {}), "entries": self.entries,
+                "loops": self.loops(), "pending": self.lane_plan()}
+
+    def holds(self, role: str, repo: Path) -> bool:
+        """An artifact's (or a gate's) role names this repo's role."""
+        from prayog.setup.programme import gate_applies
+        return gate_applies(role or "any", self.p.role(repo), self.c["app_roles"])
+
+    def item_papers(self, repo: Path) -> list[str]:
+        """The item's papers of this repo's role on its integration branch (walk-time artifacts only)."""
+        tree = self.p.tree(repo, self.p.ref_for(repo, self.iid, "integration"))
+        rxs = [pm._template_regex(str(v["path"]), self.iid) for a, v in self.c["artifacts"].items()
+               if v.get("lifecycle") == "walk-time" and pm.item_scoped(a) and self.holds(str(v.get("role")), repo)]
+        return sorted(p for p in tree if any(rx.fullmatch(p) for rx in rxs))
+
+    def close_stopped(self) -> str:
+        """The item stopped: what was left to run is blocked, and each repo still holding the item's papers on its
+        integration branch closes it — its closure pull request drops them (a stopped item's design papers leave
+        the solution-design repo this way). Done once no repo holds any."""
+        self.entries = [e for e in self.entries if e.get("gate") != "closure"]
+        for e in self.entries:
+            if e["state"] in ("runnable", "taken", "waiting", "elsewhere"):
+                e.update(state="blocked", reason=f"the item stopped at {self.stopped}")
+        out = "done"
+        for repo in self.p.all():
+            papers = self.item_papers(repo)
+            if not papers:
+                continue
+            mark = len(self.entries)
+            if self.gate("closure", {"repo": repo, "at": {}}) != "done":
+                out = "open"
+            for e in self.entries[mark:]:
+                if e.get("gate") == "closure" and e["state"] != "done":
+                    e.update(drops=papers, reason=f"the item stopped at {self.stopped}: its closure pull request "
+                                                  f"drops {', '.join(papers)}" + (f" — {e['reason']}" if e.get("reason")
+                                                                                   else ""))
+        return out
 
     def commit_first(self) -> None:
         """Any uncommitted paper of the item is a commit before anything else, whichever step wrote it (a
@@ -546,7 +590,9 @@ class Frontier:
             return [ctx["repo"]]
         g = self.c["gates"].get(node) or {}
         if g.get("repo_role") == "any" and "{id}" in str(self.c["branches"].get(g["merge"]["from"], "")):
-            return [r for r in [self.p.meta, self.p.design, *self.p.services] if r] or [self.p.repo]  # per repo
+            mine = [r for r in [self.p.meta, self.p.design, *self.p.services] if r] or [self.p.repo]  # per repo
+            return [r for r in mine if any(v.get("drop-at") == node and self.holds(str(v.get("role")), r)
+                                           for v in self.c["artifacts"].values())]
         role = self.node_repo_role(node)
         if role in self.c["role_profiles"]:
             return [self.p.home(role) or self.p.repo]
@@ -1097,6 +1143,7 @@ class Frontier:
         esc = st["escalation"] or {}
         if esc.get("decision") == "stop":
             e.update(state="blocked", reason=f"stopped by its owner at the cap ({esc.get('question')})")
+            self.stopped = self.stopped or f"the {gid} gate ({esc.get('question')})"
         elif esc.get("decision") == "accept":
             e["reason"] = f"the owner accepted at the cap ({esc.get('question')}): sign, the findings as callouts"
         elif rounds >= st["cap"]:

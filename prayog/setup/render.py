@@ -45,8 +45,9 @@ def kind_gates(lock: dict[str, Any]) -> dict[str, list[str]]:
 
 def policy_json(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]:
     """`.github/prayog/policy.json` for one repo (bindings.github.policy_json.shape): the branch model, the gate
-    routes and drops, the labels each branch kind requires, the harness paths and the independence rules the
-    `prayog` check reads, plus the governance the lanes read (autonomy, kind flows, item ids)."""
+    routes and drops (each gate drops the papers of this repo's role only), the labels each branch kind requires,
+    the harness paths and the independence rules the `prayog` check reads, plus the governance the lanes read
+    (autonomy, kind flows, item ids)."""
     from prayog.rules.policy import SCHEMA_VERSION
     gh = github.binding(lock)
     role = p.repos[repo]["role"]
@@ -62,7 +63,8 @@ def policy_json(lock: dict[str, Any], p: Programme, repo: str) -> dict[str, Any]
         if spec.get("optional_by") == "wave_signoff" and wave_signoff != lock["wave_signoff"]["gate"]:
             continue
         rule = {"from": merge["from"], "into": merge["into"], **({"lane": merge["lane"]} if merge.get("lane") else {}),
-                "drops": [a["path"] for a in lock["artifacts"].values() if a.get("drop-at") == gate]}
+                "drops": [a["path"] for a in lock["artifacts"].values() if a.get("drop-at") == gate  # this role's own
+                          and gate_applies(str(a.get("role") or "any"), role, lock["app_roles"])]}
         contains = spec.get("contains")
         if isinstance(contains, dict):
             rule["contains"] = {k: contains[k] for k in ("branch", "applies_to", "refuses") if k in contains}

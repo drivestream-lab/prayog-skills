@@ -186,6 +186,21 @@ def test_a_gate_pr_with_its_papers_still_at_the_head_is_refused() -> None:
     assert pe.evaluate(c, facts(WORK, "develop", present=set())).ok
 
 
+def test_a_closure_in_the_design_repo_drops_the_design_papers_a_stopped_item_left() -> None:
+    """The solution-design repo's closure pull request wants its own role's papers gone (never meta's PRD), and a
+    stopped item's leftovers (a candidate, the evaluation) may leave with them: deleting is never refused."""
+    d = cfg("example-design")
+    want = pe.wanted_drops(d, CLOSURE, "develop")
+    assert want == sorted([f"docs/impact/{ITEM}.md", f"docs/solution/{ITEM}.md", f"docs/plan/{ITEM}.md",
+                           f"docs/ux/{ITEM}.md"])
+    assert f"docs/prd/{ITEM}.md" not in want and f"docs/prd/{ITEM}.md" in pe.wanted_drops(cfg("example-meta"),
+                                                                                         CLOSURE, "develop")
+    gone = [{"filename": p, "status": "removed"} for p in [*want, f"docs/solution/{ITEM}/1.md"]]
+    assert pe.evaluate(d, facts(CLOSURE, "develop", files=gone, present=set())).ok
+    v = pe.evaluate(d, facts(CLOSURE, "develop", present={f"docs/solution/{ITEM}.md"}))
+    assert codes(v) == {"undropped-papers"}
+
+
 # ── harness ──────────────────────────────────────────────────────────────────
 
 

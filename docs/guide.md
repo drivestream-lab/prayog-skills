@@ -137,7 +137,12 @@ No extra purge command. walk-time papers exist while the item is open.
 No git file for a GitHub PR description. The drop is committed on the gate's
 pull request in the touched repo (`/open-pr`), and the `prayog` check refuses
 one that left a paper behind. The live PRD stays until **initiative closure**
-on meta.
+on meta; the impact map, solution, plan and ux stay until closure on the
+solution-design repo. Closure is one pull request per repo whose role holds a
+paper it drops (policy.json `gates.closure.drops` lists that repo's own);
+a service keeps nothing to closure. A stopped item (its owner chose stop, or
+a step's outcome led to stop) runs nothing more: `prayog frontier` offers a
+closure in each repo that still holds its papers, dropping them.
 
 | Paper | Path | Keep? | Gone at |
 |---|---|---|---|
@@ -146,6 +151,7 @@ on meta.
 | Readiness, questions, decision packet, evaluation | `docs/readiness/{id}/` | no | **prd** gate |
 | Grounding (per service) | `docs/grounding/{id}/` | no | **spec** gate |
 | Live PRD | `docs/prd/{id}.md` | until close | **closure** gate on meta |
+| Impact map, live solution, plan, ux | `docs/impact/`, `docs/solution/`, `docs/plan/`, `docs/ux/` | until close | **closure** gate on solution-design |
 | Spec + manifest, task records, closeouts | `docs/spec/{id}/` | no | **integrate** gate |
 | The team's tests | where the team keeps them | **yes** | — |
 | GitHub PR / Approve / verify bundle | not a repo file | evidence-off-tree | — |

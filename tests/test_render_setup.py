@@ -132,6 +132,19 @@ def test_the_design_repo_holds_the_design_lanes_only() -> None:
     assert not {"solution", "plan", "ux"} & set(json.loads(meta["files"][".github/prayog/policy.json"])["gates"])
 
 
+def test_each_repos_closure_drops_only_its_own_roles_papers() -> None:
+    """policy.json gates.closure.drops per repo: meta the PRD, solution-design the impact map, solution, plan and ux;
+    a service holds nothing to closure (its papers leave at the integrate gate)."""
+    drops = {r: json.loads(render(r)["files"][".github/prayog/policy.json"])["gates"]["closure"]["drops"]
+             for r in ("example-meta", "example-design", "example-api")}
+    assert drops == {"example-meta": ["docs/prd/{id}.md"],
+                     "example-design": ["docs/impact/{id}.md", "docs/solution/{id}.md", "docs/plan/{id}.md",
+                                        "docs/ux/{id}.md"],
+                     "example-api": []}
+    integrate = json.loads(render("example-api")["files"][".github/prayog/policy.json"])["gates"]["integrate"]["drops"]
+    assert "docs/spec/{id}/spec.md" in integrate
+
+
 def test_a_lane_branch_is_accepted_only_in_the_design_repo() -> None:
     """The branch kinds a repo takes are those its own gates merge from: a lane branch only in solution-design, a
     task or closeout branch only in an app repo; the design repo takes lane and closure branches (and the setup's
