@@ -434,12 +434,12 @@ def prove_escalations_not_listed(name: str, text: str, errors: list[str]) -> Non
 
 
 FORGE_COMMAND = re.compile(r"`gh [a-z]")
-CODE_READERS = ("map-impact", "write-solution", "review-solution", "write-contract", "review-contract", "ground-prd")
+CODE_READERS = ("map-impact", "write-solution", "review-solution", "write-contract", "review-contract", "ground-solution")
 
 
 # every judge and resolve skill turns the paper's unknowns into knowns as one reference defines (A1)
 ASSUMPTION_JUDGES = ("run-readiness", "review-solution", "review-spec", "review-contract", "review-plan",
-                     "map-impact", "ground-prd", "resolve-solution", "resolve-decisions", "resolve-spec")
+                     "map-impact", "ground-solution", "resolve-solution", "resolve-decisions", "resolve-spec")
 
 
 def prove_cites_assumptions(name: str, text: str, errors: list[str]) -> None:
@@ -520,7 +520,7 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
         ["docs/spec/{id}/spec.md", "docs/spec/{id}/manifest.yaml", "docs/spec/{id}/questions.md",
          "{adr_dir}/adr-{nnnn}-{slug}.md", "docs/grounding/{id}/report.md", "## Sequence", "### Read scope",
          "### Question message", "prayog check write-spec", "checks every ADR", "references/spec-schema.md", "references/adr.md",
-         "MADR 4.0", "tech-lead", "ungrounded-prd", "prd-not-from-meta", "untraced-req",
+         "MADR 4.0", "tech-lead", "ungrounded-solution", "prd-not-from-meta", "untraced-req",
          "missing-interface", "unresolved-item", "unasked-owner-decision", "misrouted", "no-proof",
          "thin-context", "borrowed-answer", "Must-ask triggers", "unasked-disposition", "ADR test",
          "overlapping-adr", "spec-only` by default"],
@@ -538,39 +538,36 @@ def prove_write_spec(text: str, errors: list[str]) -> None:
                      "supersedes", "never shrinks to a pointer"], errors)
 
 
-def prove_ground_prd(text: str, errors: list[str]) -> None:
-    if "docs/grounding/{id}/report.md" not in text:
-        fail("ground-prd: missing path docs/grounding/{id}/report.md", errors)
-    if "docs/grounding/{id}/questions.md" not in text:
-        fail("ground-prd: missing path docs/grounding/{id}/questions.md", errors)
+def prove_ground_solution(text: str, errors: list[str]) -> None:
+    for path in ("docs/grounding/{id}/report.md", "docs/grounding/{id}/questions.md",
+                 "docs/grounding/{id}/solution.md"):
+        if path not in text:
+            fail(f"ground-solution: missing path {path}", errors)
     if "| role | tech-lead |" not in text:
-        fail("ground-prd: stamp role must be tech-lead", errors)
+        fail("ground-solution: stamp role must be tech-lead", errors)
     require_all(
-        "ground-prd",
+        "ground-solution",
         text,
         ["in-or-out", "as-built", "gaps", "impact", "harness", "risks", "questions", "manifest"],
         errors,
         label="section",
     )
     require_all(
-        "ground-prd",
+        "ground-solution",
         text,
-        ["## Sequence", "### Read scope", "### Question message", "prayog check ground-prd", "question-message.md",
-         "references/grounding.md", "misrouted", "unasked-product", "uncovered-id", "phantom-symbol",
-         "unsearched", "prd-findings", "changes_prd", "prd-not-from-meta", "ungrounded-prd", "borrowed-answer",
-         "docs/grounding/{id}/prd.md", "prd_source", "merged PRD pull request", "via: pr", "via: clone",
+        ["## Sequence", "### Read scope", "### Question message", "prayog check ground-solution",
+         "question-message.md", "references/grounding.md", "misrouted", "unasked-product", "uncovered-id",
+         "phantom-symbol", "unsearched", "solution-findings", "changes_solution", "prd-not-from-meta",
+         "ungrounded-solution", "stale-solution", "ungrounded-contract", "stale-contract", "borrowed-answer",
+         "solution_source", "via: pr", "via: clone", "references/assumptions.md", "assumptions",
          "## End of run", "next-step.md", "forge-reads.md", "where the team keeps its tests", "programme_repos"],
         errors,
         label="v3 architecture",
     )
-    if "prd-not-from-meta" not in text:
-        fail("ground-prd: missing refuse prd-not-from-meta", errors)
-    if "ungrounded-prd" not in text:
-        fail("ground-prd: must name ungrounded-prd for write-spec", errors)
     if "drop-at: spec`" not in text:
-        fail("ground-prd: must drop at the spec gate (drop-at: spec)", errors)
-    if "write-spec" not in text.lower() and "/write-spec" not in text:
-        fail("ground-prd: must not write the spec (name the refuse)", errors)
+        fail("ground-solution: must drop at the spec gate (drop-at: spec)", errors)
+    if "/write-spec" not in text:
+        fail("ground-solution: must not write the spec (name the refuse)", errors)
 
 
 def prove_sync_board(errors: list[str]) -> None:
@@ -756,7 +753,7 @@ def prove_solution_lane(texts: dict[str, str], errors: list[str]) -> None:
 
 # the design papers live in the solution-design repo: a design-lane skill, or a skill that reads them, never places
 # the impact map, the solution or the plan in the meta repo (the PRD and programme.json are read from meta)
-DESIGN_READERS = ("write-contract", "review-contract", "ground-prd", "write-spec", "review-spec", "correct-course")
+DESIGN_READERS = ("write-contract", "review-contract", "ground-solution", "write-spec", "review-spec", "correct-course")
 DESIGN_PAPER = re.compile(r"docs/(?:impact|solution|plan)/|\bimpact map\b|\b(?:the|a signed) (?:solution|plan)\b|"
                           r'"artifact": "(?:impact|solution|plan)"', re.I)
 AT_META = re.compile(r"\bthe meta (?:repo|clone)\b|\bmeta clone\b|\bat meta\b|<meta-repo>", re.I)
@@ -881,8 +878,8 @@ def prove_run_readiness(text: str, errors: list[str]) -> None:
         fail("run-readiness: stamp role must be product-manager", errors)
     if "codebase-map-from-meta" not in text:
         fail("run-readiness: must refuse codebase-map-from-meta", errors)
-    if "/ground-prd" not in text:
-        fail("run-readiness: must hand as-built to /ground-prd", errors)
+    if "/ground-solution" not in text:
+        fail("run-readiness: must leave as-built mapping to the later lanes (/ground-solution)", errors)
     require_all(
         "run-readiness",
         text,
@@ -1025,7 +1022,7 @@ PRD_REJECTED = "PRD rejected: re-triage"
 def prove_prd_rejection(errors: list[str]) -> None:
     """#248: a signed PRD is never revised in place. A lane that finds it wrong stops with the reason the PM
     re-triages on (the next revision of the id); no skill or reference names a live revision."""
-    for node in ("ground-prd", "review-spec", "review-solution"):
+    for node in ("review-spec", "review-solution"):
         if PRD_REJECTED not in (ROOT / "skills" / node / "SKILL.md").read_text(encoding="utf-8"):
             fail(f"{node}: a PRD it finds wrong is rejected — say the stop reason \"{PRD_REJECTED}\"", errors)
     for p in sorted([*(ROOT / "skills").rglob("*.md"), *(ROOT / "references").glob("*.md")]):
@@ -1136,8 +1133,8 @@ def main() -> int:
         prove_write_tests(texts["write-tests"], errors)
     if "run-readiness" in texts:
         prove_run_readiness(texts["run-readiness"], errors)
-    if "ground-prd" in texts:
-        prove_ground_prd(texts["ground-prd"], errors)
+    if "ground-solution" in texts:
+        prove_ground_solution(texts["ground-solution"], errors)
     if "close-wave" in texts:
         prove_close_wave(texts["close-wave"], errors)
 
@@ -1185,7 +1182,7 @@ def main() -> int:
     if app_profile.is_file():
         app_text = app_profile.read_text(encoding="utf-8")
         for name in (
-            "ground-prd",
+            "ground-solution",
             "write-spec",
             "write-tests",
             "review-spec",

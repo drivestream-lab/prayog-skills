@@ -51,7 +51,7 @@ no longer in progress, and whoever resumes it claims it again.
 | build-task: `open-escalation` in the task record | the team its decision kind names (`decision_kinds.<kind>.mention`) |
 | /open-pr: the gate's check refuses, or its upstream gate has not merged | the gate's decider team (integrate: `kind_flows.<kind>.integrate_decider`) |
 | a setup or binding stop (§ Setup and binding stops) | whoever applies the programme setup (the platform engineer's team where governance binds one) |
-| **PRD rejected: re-triage** — a later lane (the impact map, grounding, spec review, solution review) finds the signed PRD wrong | the prd gate's decider team; NEXT: the PM re-triages the item as the next revision of its id (`ids.md` § Revisions) with a new intake issue, closes this item's ticket as stopped, and brings the findings to the new item themselves |
+| **PRD rejected: re-triage** — a later lane (the impact map, spec review, solution review) finds the signed PRD wrong | the prd gate's decider team; NEXT: the PM re-triages the item as the next revision of its id (`ids.md` § Revisions) with a new intake issue, closes this item's ticket as stopped, and brings the findings to the new item themselves |
 
 The handle comes from the bound teams governance writes into
 `.github/prayog/policy.json` (`deciders`: the decider role → its team). With no bound team,

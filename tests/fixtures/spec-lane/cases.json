@@ -30,7 +30,7 @@
      "handoff"
     ],
     "value": {
-     "stage": "ground-prd",
+     "stage": "ground-solution",
      "outcome": "needs-input"
     }
    }
@@ -47,7 +47,7 @@
     "path": [
      "items",
      0,
-     "changes_prd"
+     "changes_solution"
     ],
     "value": true
    },
@@ -58,14 +58,14 @@
      "handoff"
     ],
     "value": {
-     "stage": "ground-prd",
+     "stage": "ground-solution",
      "outcome": "failed"
     }
    }
   ]
  },
  {
-  "name": "ground wrong-verdict a grounding decision in the PRD does not absorb a PRD change",
+  "name": "ground wrong-verdict a grounding decision in the PRD does not absorb a solution change",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
   "edits": [
@@ -75,23 +75,9 @@
     "path": [
      "items",
      0,
-     "changes_prd"
+     "changes_solution"
     ],
     "value": true
-   },
-   {
-    "op": "manifest-append",
-    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
-    "path": [
-     "decisions"
-    ],
-    "value": {
-     "id": "PDC-09",
-     "kind": "user-visible",
-     "source_stage": "grounding",
-     "q": "Q1",
-     "repo": "drivestream-lab/fx-api"
-    }
    },
    {
     "op": "manifest-append",
@@ -111,7 +97,7 @@
   "expect": "wrong-verdict"
  },
  {
-  "name": "ground good-out",
+  "name": "ground good-out: the signed solution gives this repo no contract",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
   "edits": [
@@ -192,13 +178,57 @@
      "handoff"
     ],
     "value": {
-     "stage": "ground-prd",
+     "stage": "ground-solution",
      "outcome": "out"
     }
    },
    {
     "op": "delete",
     "file": "fx-api/docs/grounding/INIT-FX-030/questions.md"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-design/docs/solution/INIT-FX-030.md",
+    "path": [
+     "contracts",
+     0,
+     "provider"
+    ],
+    "value": "fx-web"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-design/docs/solution/INIT-FX-030.md",
+    "path": [
+     "contracts",
+     0,
+     "consumers"
+    ],
+    "value": [
+     "fx-console"
+    ]
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/solution.md",
+    "path": [
+     "contracts",
+     0,
+     "provider"
+    ],
+    "value": "fx-web"
+   },
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/solution.md",
+    "path": [
+     "contracts",
+     0,
+     "consumers"
+    ],
+    "value": [
+     "fx-console"
+    ]
    }
   ]
  },
@@ -347,7 +377,7 @@
     "path": [
      "items",
      0,
-     "changes_prd"
+     "changes_solution"
     ],
     "value": true
    }
@@ -416,7 +446,7 @@
     "path": [
      "read"
     ],
-    "value": "prayog-skills/skills/ground-prd/SKILL.md"
+    "value": "prayog-skills/skills/ground-solution/SKILL.md"
    },
    {
     "op": "manifest-append",
@@ -424,7 +454,7 @@
     "path": [
      "read"
     ],
-    "value": "prayog-skills/skills/ground-prd/references/grounding.md"
+    "value": "prayog-skills/skills/ground-solution/references/grounding.md"
    },
    {
     "op": "manifest-append",
@@ -502,10 +532,10 @@
     "op": "manifest-set",
     "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
     "path": [
-     "prd_source"
+     "solution_source"
     ],
     "value": {
-     "repo": "drivestream-lab/fx-meta",
+     "repo": "drivestream-lab/fx-design",
      "via": "pr",
      "pr": 4,
      "sha": "3f8a1c2b4d5e6f708192a3b4c5d6e7f8091a2b3c"
@@ -513,23 +543,23 @@
    },
    {
     "op": "delete",
-    "file": "fx-meta/docs/prd/INIT-FX-030.md"
+    "file": "fx-design/docs/solution/INIT-FX-030.md"
    }
   ]
  },
  {
-  "name": "ground stale-prd",
+  "name": "ground stale-solution",
   "run": "ground_lint",
   "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
   "edits": [
    {
     "op": "replace",
-    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "file": "fx-design/docs/solution/INIT-FX-030.md",
     "old": "## summary\n",
     "new": "## summary\nRevised after grounding.\n"
    }
   ],
-  "expect": "stale-prd"
+  "expect": "stale-solution"
  },
  {
   "name": "ground no-snapshot",
@@ -538,10 +568,10 @@
   "edits": [
    {
     "op": "delete",
-    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md"
+    "file": "fx-api/docs/grounding/INIT-FX-030/solution.md"
    }
   ],
-  "expect": "ungrounded-prd"
+  "expect": "ungrounded-solution"
  },
  {
   "name": "ground source-without-pr",
@@ -552,16 +582,267 @@
     "op": "manifest-set",
     "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
     "path": [
-     "prd_source"
+     "solution_source"
     ],
     "value": {
-     "repo": "drivestream-lab/fx-meta",
+     "repo": "drivestream-lab/fx-design",
      "via": "pr",
      "sha": "3f8a1c2b4d5e6f708192a3b4c5d6e7f8091a2b3c"
     }
    }
   ],
-  "expect": "ungrounded-prd"
+  "expect": "ungrounded-solution"
+ },
+ {
+  "name": "ground stale-contract",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/contracts/INIT-FX-030-CTR-01/v1/contract.md",
+    "old": "## summary\n",
+    "new": "## summary\nRevised after grounding.\n"
+   }
+  ],
+  "expect": "stale-contract"
+ },
+ {
+  "name": "ground ungrounded-contract: the role is not the solution's",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "contracts",
+     0,
+     "role"
+    ],
+    "value": "consumer"
+   }
+  ],
+  "expect": "ungrounded-contract"
+ },
+ {
+  "name": "ground ungrounded-contract: not the signed version",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "contracts",
+     0,
+     "version"
+    ],
+    "value": 2
+   }
+  ],
+  "expect": "ungrounded-contract"
+ },
+ {
+  "name": "ground ungrounded-contract: not on the provider's integration branch",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "delete",
+    "file": "fx-api/contracts/INIT-FX-030-CTR-01/v1/contract.md"
+   }
+  ],
+  "expect": "ungrounded-contract"
+ },
+ {
+  "name": "ground ungrounded-contract: no sha256",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-del",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "contracts",
+     0,
+     "sha256"
+    ]
+   }
+  ],
+  "expect": "ungrounded-contract"
+ },
+ {
+  "name": "ground uncovered-id: a contract of the signed solution",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "contracts"
+    ],
+    "value": []
+   }
+  ],
+  "expect": "uncovered-id"
+ },
+ {
+  "name": "ground bad-register",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05"
+     }
+    ]
+   }
+  ],
+  "expect": "bad-register"
+ },
+ {
+  "name": "ground good: an open assumption in the register",
+  "run": "ground_lint",
+  "target": "fx-api/docs/grounding/INIT-FX-030/report.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05",
+      "assumption": "submit_name is the only writer of the saved name",
+      "kind": "code",
+      "evidence": "none",
+      "confirm_by": {
+       "who": "tech-lead",
+       "stage": "spec"
+      },
+      "status": "open",
+      "status_note": "",
+      "if_false": "a second writer needs the same refusal"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "spec assumption-unregistered: open in the grounding report",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05",
+      "assumption": "submit_name is the only writer of the saved name",
+      "kind": "code",
+      "evidence": "none",
+      "confirm_by": {
+       "who": "tech-lead",
+       "stage": "spec"
+      },
+      "status": "open",
+      "status_note": "",
+      "if_false": "a second writer needs the same refusal"
+     }
+    ]
+   }
+  ],
+  "expect": "assumption-unregistered"
+ },
+ {
+  "name": "spec good: the work-manifest registers what the grounding left open",
+  "run": "spec_lint",
+  "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
+  "edits": [
+   {
+    "op": "manifest-set",
+    "file": "fx-api/docs/grounding/INIT-FX-030/report.md",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05",
+      "assumption": "submit_name is the only writer of the saved name",
+      "kind": "code",
+      "evidence": "none",
+      "confirm_by": {
+       "who": "tech-lead",
+       "stage": "spec"
+      },
+      "status": "open",
+      "status_note": "",
+      "if_false": "a second writer needs the same refusal"
+     }
+    ]
+   },
+   {
+    "op": "json-set",
+    "file": "fx-api/docs/spec/INIT-FX-030/manifest.yaml",
+    "path": [
+     "assumptions"
+    ],
+    "value": [
+     {
+      "id": "ASM-05",
+      "assumption": "submit_name is the only writer of the saved name",
+      "kind": "code",
+      "evidence": "observed",
+      "confirm_by": {
+       "who": "tech-lead",
+       "stage": "spec"
+      },
+      "status": "confirmed",
+      "status_note": "tech-lead read src/app/routes.py: submit_name is the only writer",
+      "if_false": "a second writer needs the same refusal"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "gate stale-contract",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "replace",
+    "file": "fx-api/contracts/INIT-FX-030-CTR-01/v1/contract.md",
+    "old": "## summary\n",
+    "new": "## summary\nRevised after grounding.\n"
+   }
+  ],
+  "expect": "stale-contract"
+ },
+ {
+  "name": "gate ungrounded-solution: nothing signed to check the snapshot against",
+  "run": "spec_gate",
+  "target": "fx-api",
+  "edits": [
+   {
+    "op": "delete",
+    "file": "fx-design/docs/solution/INIT-FX-030.md"
+   }
+  ],
+  "expect": "ungrounded-solution"
  },
  {
   "name": "ground programme repos missing this repo",
@@ -1087,7 +1368,7 @@
     "new": "- answer:"
    }
   ],
-  "expect": "ungrounded-prd"
+  "expect": "ungrounded-solution"
  },
  {
   "name": "spec yaml-manifest",
@@ -2959,18 +3240,18 @@
   "expect": "missing-artifact"
  },
  {
-  "name": "gate stale-prd",
+  "name": "gate stale-solution",
   "run": "spec_gate",
   "target": "fx-api",
   "edits": [
    {
     "op": "replace",
-    "file": "fx-meta/docs/prd/INIT-FX-030.md",
+    "file": "fx-design/docs/solution/INIT-FX-030.md",
     "old": "## summary\n",
     "new": "## summary\nRevised after grounding.\n"
    }
   ],
-  "expect": "stale-prd"
+  "expect": "stale-solution"
  },
  {
   "name": "walk good",
@@ -3042,44 +3323,6 @@
   "edits": [
    {
     "op": "manifest-set",
-    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
-    "path": [
-     "assumptions"
-    ],
-    "value": [
-     {
-      "id": "ASM-01",
-      "evidence": "none",
-      "kills_shape": true,
-      "kind": "code",
-      "confirm_by": {
-       "who": "Platform engineer",
-       "stage": "spec"
-      },
-      "status": "carried",
-      "status_note": "carried by the PM lane",
-      "if_false": "the field offers nothing; the shape is reopened"
-     }
-    ]
-   },
-   {
-    "op": "manifest-set",
-    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
-    "path": [
-     "callouts"
-    ],
-    "value": [
-     {
-      "source": "assumption",
-      "ref": "ASM-01",
-      "what": "browsers offer past entries — carried",
-      "effect": "checked downstream",
-      "accepted_by": "product-manager"
-     }
-    ]
-   },
-   {
-    "op": "manifest-set",
     "file": "fx-meta/docs/prd/INIT-FX-030.md",
     "path": [
      "assumptions"
@@ -3124,44 +3367,6 @@
   "run": "spec_lint",
   "target": "fx-api/docs/spec/INIT-FX-030/spec.md",
   "edits": [
-   {
-    "op": "manifest-set",
-    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
-    "path": [
-     "assumptions"
-    ],
-    "value": [
-     {
-      "id": "ASM-01",
-      "evidence": "none",
-      "kills_shape": true,
-      "kind": "code",
-      "confirm_by": {
-       "who": "Platform engineer",
-       "stage": "spec"
-      },
-      "status": "carried",
-      "status_note": "carried by the PM lane",
-      "if_false": "the field offers nothing; the shape is reopened"
-     }
-    ]
-   },
-   {
-    "op": "manifest-set",
-    "file": "fx-api/docs/grounding/INIT-FX-030/prd.md",
-    "path": [
-     "callouts"
-    ],
-    "value": [
-     {
-      "source": "assumption",
-      "ref": "ASM-01",
-      "what": "browsers offer past entries — carried",
-      "effect": "checked downstream",
-      "accepted_by": "product-manager"
-     }
-    ]
-   },
    {
     "op": "manifest-set",
     "file": "fx-meta/docs/prd/INIT-FX-030.md",

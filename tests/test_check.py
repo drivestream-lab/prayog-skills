@@ -20,7 +20,7 @@ CASES = [  # node, id, repo, verdict
     ("write-prd", "INIT-FX-010", FIX / "promote" / "good-follow", "PASS"),
     ("run-readiness", "INIT-FX-030", FIX / "readiness" / "good-answer-questions", "PASS"),
     ("prd", "INIT-FX-030", FIX / "walk" / "post-promote", "PASS"),
-    ("ground-prd", "INIT-FX-030", BASE / "fx-api", "PASS"),
+    ("ground-solution", "INIT-FX-030", BASE / "fx-api", "PASS"),
     ("write-spec", "INIT-FX-030", BASE / "fx-api", "PASS"),
     ("write-tests", "INIT-FX-030", BASE / "fx-api", "PASS"),
     ("review-spec", "INIT-FX-030", BASE / "fx-api", "PASS"),

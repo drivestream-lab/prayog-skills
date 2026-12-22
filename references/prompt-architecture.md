@@ -169,10 +169,11 @@ exhausted loop, the gate's cap, and accepted rows as the gate's second key),
 **Ending a run.** Every skill ends as [next-step.md](next-step.md) § End
 defines, and cites it.
 
-**Service lanes read a snapshot.** On each service repo after the prd gate,
-`/ground-prd` takes the approved PRD from a meta clone beside the repo **or**
-from the merged PRD pull request and writes a read-only snapshot,
-`docs/grounding/{id}/prd.md`; every later step reads that snapshot. The repo's
+**Service lanes read a snapshot.** On each impacted service repo once its contracts are signed,
+`/ground-solution` takes the signed solution from a solution-design clone beside the repo **or**
+from the merged solution pull request and writes a read-only snapshot,
+`docs/grounding/{id}/solution.md`; every later step grounds on that snapshot, and reads the PRD
+on meta. The repo's
 ADR folder (`adr_dir`) comes from its profile through the lock; its tests live where the team keeps them; its code is read
 anywhere in the repo, never another item's papers or the harness (`borrowed-answer`).
 Engineering decisions stay in the lane: only items routed `product` or

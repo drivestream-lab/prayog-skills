@@ -431,13 +431,13 @@ class NextStepsByLane(unittest.TestCase):
                             {"state": "done" if outcome != "pass" else "runnable", "type": "step",
                              "step": "run-readiness", "lane": "pm", "command": "/run-readiness"},
                             {"state": "waiting", "type": "gate", "name": "prd", "lane": "pm"},
-                            {"state": "waiting", "type": "step", "name": "ground-prd", "lane": "spec"}]}
+                            {"state": "waiting", "type": "step", "name": "ground-solution", "lane": "spec"}]}
 
     def test_a_live_loop_says_its_pair_and_round(self):
         box = frontier.render(self.fr("findings"))
         self.assertIn("- Loop: /write-prd ↔ /run-readiness, round 3 of 5 → findings.", box)
         self.assertIn("- Pending in the pm lane: /write-prd, prd gate.", box)
-        self.assertNotIn("ground-prd", box)   # beyond the lane
+        self.assertNotIn("ground-solution", box)   # beyond the lane
         self.assertNotIn("Waiting", box)
 
     def test_a_loop_that_passed_is_not_a_loop_line(self):

@@ -1,6 +1,6 @@
 # PM harness profile — meta workspace only.
 # the setup mounts its skills at the pinned prayog ref.
-# /run-readiness is PM quality. As-built mapping (/ground-prd) is an app skill, not here.
+# /run-readiness is PM quality. As-built mapping (/ground-solution) is an app skill, not here.
 
 profile: meta-pm
 

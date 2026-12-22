@@ -4,18 +4,18 @@
 Usage: prayog lint spec docs/spec/{id}/spec.md
 
 Reads, beside the spec: manifest.yaml (the work-manifest, JSON form) and
-questions.md; in the repo: the grounding report, its snapshot of the approved
-PRD the spec grounds on and the ADR files. Rules: skills/write-spec/references/.
+questions.md; in the repo: the grounding report and the ADR files; the signed PRD on meta and the signed
+solution on the solution-design repo, as merged on their integration branches. Rules: skills/write-spec/references/.
 
 Findings:
   bad-manifest           missing / invalid manifest, key, type or vocabulary
   missing-section        a required spec section is missing
-  assumption-unregistered  an assumption handed to spec (by the PRD, impact map or solution) the work-manifest's
-                         register (`assumptions`) does not hold (references/assumptions.md); the spec gate refuses
-                         one still open
+  assumption-unregistered  an assumption handed to spec (by the PRD, impact map or solution), or open in the
+                         grounding report's register, that the work-manifest's register (`assumptions`) does not
+                         hold (references/assumptions.md); the spec gate refuses one still open
   bad-stamp-lane         the stamp does not name write-spec and its lane
   prd-not-from-meta      a docs/prd/{id}.md exists inside this service repo
-  ungrounded-prd         no grounding report, or it fails ground_lint, or its
+  ungrounded-solution    no grounding report, or it fails ground_lint, or its
                          verdict / outcome is not in / pass
   untraced-req           an in-scope REQ without behaviour, task or acceptance test,
                          or a trace naming an undefined id
@@ -241,21 +241,23 @@ def lint(path: Path) -> list[str]:
     # gate: grounding --------------------------------------------------------
     gpath = repo / "docs" / "grounding" / own / "report.md"
     if not gpath.is_file():
-        return errs + [f"ungrounded-prd: no docs/grounding/{own}/report.md"]
+        return errs + [f"ungrounded-solution: no docs/grounding/{own}/report.md"]
     gerrs = ground_lint.lint(gpath)
     gm = pm.manifest(gpath.read_text(encoding="utf-8"))[0] or {}
     if gerrs or gm.get("verdict") != "in" or (gm.get("handoff") or {}).get("outcome") != "pass":
-        return errs + [f"ungrounded-prd: grounding is not in / pass "
+        return errs + [f"ungrounded-solution: grounding is not in / pass "
                        f"({gerrs[0] if gerrs else gm.get('verdict')})"]
-    prd = pm.approved_prd(repo, own)
-    prd_secs = pm.sections(prd.read_text(encoding="utf-8")) if prd else {}
-    prd_m = (pm.manifest(prd.read_text(encoding="utf-8"))[0] or {}) if prd else {}
+    prd = pm.item_prd(repo, own) or ""
+    prd_secs = pm.sections(prd)
+    prd_m = pm.manifest(prd)[0] or {}
     from prayog.rules.gates import contract as contract_gate
     design = contract_gate.design_solution(repo, own)[0]
     upstream = [("the PRD", prd_m)] + pm.item_registers(own, design=design)
     register = (pm.json_doc(path.parent / "manifest.yaml")[0] or {}).get("assumptions")
     errs += pm.register_problems(register, "spec", "the work-manifest")
-    errs += pm.unregistered("spec", pm.handed_to("spec", upstream), register)
+    grounding_open = [("the grounding report", a) for a in gm.get("assumptions") or []
+                      if isinstance(a, dict) and a.get("status") == "open"]
+    errs += pm.unregistered("spec", pm.handed_to("spec", upstream) + grounding_open, register)
     in_reqs = {r["id"] for r in gm.get("reqs") or [] if r.get("verdict") == "in"}
     contracts = {c["id"] for c in gm.get("contracts") or [] if c.get("role") in ("provider", "consumer")}
     eng_items = {i["id"] for i in gm.get("items") or [] if i.get("route") == "engineering"}

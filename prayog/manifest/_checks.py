@@ -63,7 +63,7 @@ def next_step(stage: str, outcome: str, iid: str, *, others: list[str] | None = 
         chain.insert(0, "/commit-workspace")
     out = ["Next: " + " → ".join(chain)]
     if others:
-        out.append("Also: " + "; ".join(f"/ground-prd {iid} — in {o}" for o in others))
+        out.append("Also: " + "; ".join(f"/ground-solution {iid} — in {o}" for o in others))
     if notes:
         out.append("Notes: " + "; ".join(notes))
     return out
@@ -384,7 +384,7 @@ def owner_decided(decision: dict | None, answered_by: dict[str, str] | None = No
     """A decision the owner made: answered through a question, the owner's answer in the decision packet
     (`owner`, its q the packet's), or the PM's promote.
 
-    `grounding` is the PM's answer to a question a service's /ground-prd raised
+    `grounding` is the PM's answer to a question a service's /ground-solution raised
     (it also names that service's `repo`). With `answered_by` ({Q: answered-by} from the
     question log), a question answered by a policy or by whoever was acting is not the
     owner's decision.

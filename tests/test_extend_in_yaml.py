@@ -22,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-from support import git  # noqa: E402
+from support import git, repin_contracts  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FX = ROOT / "tests" / "fixtures" / "spec-lane" / "base"
@@ -126,13 +126,14 @@ class YamlOnlyExtensionTest(unittest.TestCase):
 
     def setUp(self) -> None:
         self.work = Path(tempfile.mkdtemp())
-        for d in ("fx-api", "fx-meta"):
+        for d in ("fx-api", "fx-meta", "fx-design"):
             shutil.copytree(FX / d, self.work / d)
-        # the item is a toy: its spec grounds on the signed PRD in the meta clone beside it, as every kind's does
+        # the item is a toy: its spec grounds on the signed solution in the design clone beside it, as every kind's
         self.repo = self.work / "fx-api"
-        for p in self.repo.rglob("*.md"):
+        for p in [*self.repo.rglob("*.md"), *(self.work / "fx-design").rglob("*.md")]:
             p.write_text(p.read_text(encoding="utf-8").replace("\nkind: initiative\n", "\nkind: toy\n"),
                          encoding="utf-8")
+        repin_contracts(self.repo, ID)
         toy = self.repo / "docs" / "toy" / ID
         toy.mkdir(parents=True)
         (toy / "record.md").write_text(STAMP.format(status="final"))

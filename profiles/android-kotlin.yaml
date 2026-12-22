@@ -25,7 +25,7 @@ as_built:
   harness_section: "## Testing harness"
 
 skills:   # every skill this repo mounts; each skill's lane is the contract's
-  - ground-prd
+  - ground-solution
   - write-spec
   - write-tests
   - triage-item

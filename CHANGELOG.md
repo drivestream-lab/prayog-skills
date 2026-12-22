@@ -12,7 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Signing a gate is its decider approving the gate's pull request on the current head. GitHub's rulesets
 enforce it (one approval by someone who is not the author or last pusher, stale approvals dismissed, merge
 commits only, no bypass); one required check, `prayog`, judges the rest. No backward compatibility: the old
-model's text, codes, fields and files are gone. `lock_schema` 10, setup `manifest_schema` 2, `policy.json`
+model's text, codes, fields and files are gone. `lock_schema` 11, setup `manifest_schema` 2, `policy.json`
 `schema_version` 3 (`org`, `deciders`).
 
 - **One check.** `prayog` is a commit status from `.github/workflows/prayog.yml` (on `pull_request_target`,
@@ -167,6 +167,26 @@ Removed:
   `assumption-unclosed` there); the gate refuses one still open.
 - The forge baton on `/review-spec`'s review serves the spec pull request across `/resolve-spec`
   (a resolve step whose packet keeps no manifest).
+
+### Changed — rc.9.2: the spec lane grounds the signed solution (A3: `/ground-solution`)
+
+- `/ground-prd` is `/ground-solution`; `/ground-prd` is gone. The spec lane starts after the solution and
+  contract lanes: the prd gate leads to `/map-impact`, the solution gate (skipped) and each contract gate to
+  `/ground-solution`, and the spec gate to `/plan-build`. Per impacted repo it grounds the repo's share of the
+  signed solution and impact map, and every contract the repo provides or consumes, against the repo's code;
+  what the code leaves unsettled is an open entry of the grounding report's `assumptions` register, which the
+  work-manifest's register must hold (`assumption-unregistered`) and `/resolve-spec` clears before the gate.
+- The snapshot is the solution's: `grounding-solution` (`docs/grounding/{id}/solution.md`), `solution_source`
+  (vocab `solution_via`). The signed solution, impact map, contracts and PRD are read as merged on their repos'
+  integration branches (`pm.signed_text`), never a clone's working tree. `prayog lint ground` refuses
+  `ungrounded-solution`, `stale-solution`, `ungrounded-contract` (a role, version or file the signed solution
+  does not give the repo, or no `sha256`), `stale-contract` and `bad-register`; contract coverage comes from the
+  solution, CAP and REQ coverage from the PRD on meta. An answer that changes the signed solution fails the
+  step (`ground_outcome` `solution-findings`, item field `changes_solution`).
+- The spec gate refuses `ungrounded-solution`, `stale-solution` and `stale-contract`, replacing
+  `ungrounded-prd`, `stale-prd` and `prd-source-unchecked`; `write-spec` consumes the grounding report and the
+  solution. `pm.approved_prd` and `pm.meta_clone_prd` are gone (`pm.grounded_solution`,
+  `pm.design_solution`, `pm.item_prd`); `pm.other_repos` takes the impact map's repos. `lock_schema` 11.
 
 ### Changed — rc.9.2: zero open assumptions by build (A3: every gate refuses what is open)
 

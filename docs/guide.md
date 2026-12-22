@@ -49,7 +49,7 @@ decision is made by the persona that owns it (`delivery-contract.yaml`
 | solution | tech-lead | map-impact, write-solution, write-solution-red, review-solution, evaluate-solution, resolve-solution | review-solution |
 | contract | tech-lead | write-contract, review-contract | review-contract |
 | plan | tech-lead | plan-build, review-plan | review-plan |
-| spec | tech-lead, quality-engineer | ground-prd, write-spec, write-tests, review-spec, resolve-spec | review-spec |
+| spec | tech-lead, quality-engineer | ground-solution, write-spec, write-tests, review-spec, resolve-spec | review-spec |
 | build | software-engineer, code-reviewer, quality-engineer, security-engineer, tech-lead | build-task, review-change | review-change |
 | integrate | tech-lead, software-engineer, quality-engineer | close-wave | — |
 | ops | any core role | triage-item, commit-workspace, open-pr, sync-board | — |
@@ -90,7 +90,7 @@ its independent check.
 | Contract | tech-lead of the provider | `/write-contract` | `contracts/{id}-{contract}/v{n}/` in the provider repo: typed fields, examples, and the OpenAPI or AsyncAPI spec that carries them |
 | Review contract | tech-lead, not the author | `/review-contract` **in a fresh chat** | `docs/contracts/{id}/{contract}-review.md` (I1–I5) |
 | Sign contract | design-decider | approves the contract pull request | `{kind}/{id}-contract-{contract}` |
-| Ground PRD | tech-lead | `/ground-prd` | `docs/grounding/{id}/` on **this service** (in/out + as-built + questions) |
+| Ground solution | tech-lead | `/ground-solution` | `docs/grounding/{id}/` on **this service** (its share of the signed solution and contracts against the code, in/out + as-built + assumptions + questions) |
 | Revise-live | product-manager | `/write-prd` | fold grounding WHAT answers into `docs/prd/{id}.md` when grounding blocks |
 | Spec + manifest | tech-lead | `/write-spec` | `docs/spec/{id}/spec.md`, `manifest.yaml` (PRD from meta's integration branch) |
 | Tests | quality-engineer | `/write-tests` | `docs/spec/{id}/test-cases.md` (cases, no code) |

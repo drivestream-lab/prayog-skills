@@ -1,6 +1,6 @@
 ---
 contract-version: 3
-skill: ground-prd
+skill: ground-solution
 skill-version: 3.0.0-rc.7
 profile: github
 kind: initiative
@@ -38,15 +38,37 @@ Q1 — what a visitor sees when the name is refused.
 ## manifest
 ```json
 {
-  "sources": [{"artifact": "prd", "repo": "fx-meta", "path": "docs/prd/INIT-FX-030.md", "commit": "HEAD", "status": "signed"}],
-  "prd": "INIT-FX-030",
-  "prd_source": {
-    "repo": "drivestream-lab/fx-meta",
+  "sources": [
+    {
+      "artifact": "solution",
+      "repo": "fx-design",
+      "path": "docs/solution/INIT-FX-030.md",
+      "commit": "HEAD",
+      "status": "signed"
+    },
+    {
+      "artifact": "impact",
+      "repo": "fx-design",
+      "path": "docs/impact/INIT-FX-030.md",
+      "commit": "HEAD",
+      "status": "signed"
+    },
+    {
+      "artifact": "contract",
+      "repo": "fx-api",
+      "path": "contracts/INIT-FX-030-CTR-01/v1/contract.md",
+      "commit": "HEAD",
+      "status": "signed"
+    }
+  ],
+  "item": "INIT-FX-030",
+  "solution_source": {
+    "repo": "drivestream-lab/fx-design",
     "via": "clone",
     "sha": "3f8a1c2b4d5e6f708192a3b4c5d6e7f8091a2b3c"
   },
   "read": [
-    "docs/grounding/INIT-FX-030/prd.md",
+    "docs/grounding/INIT-FX-030/solution.md",
     "src/app/routes.py",
     "tests/unit/test_routes.py",
     ".harness/profile.yaml"
@@ -98,7 +120,9 @@ Q1 — what a visitor sees when the name is refused.
           "path": "src/app/routes.py",
           "symbol": "submit_name"
         }
-      ]
+      ],
+      "version": 1,
+      "sha256": "20059a136114a960fa24830da7349833b4ea9b6858aa80e34fb405e9514ceb9b"
     }
   ],
   "items": [
@@ -110,7 +134,7 @@ Q1 — what a visitor sees when the name is refused.
       ],
       "text": "the refusal wording is not in the PRD",
       "q": "Q1",
-      "changes_prd": false
+      "changes_solution": false
     },
     {
       "id": "GRI-02",
@@ -129,7 +153,7 @@ Q1 — what a visitor sees when the name is refused.
       ],
       "text": "OPQ-01 is open in the PRD with a default of 90 days",
       "q": "Q2",
-      "changes_prd": false
+      "changes_solution": false
     }
   ],
   "programme_repos": [
@@ -142,8 +166,9 @@ Q1 — what a visitor sees when the name is refused.
   },
   "verdict": "in",
   "handoff": {
-    "stage": "ground-prd",
+    "stage": "ground-solution",
     "outcome": "pass"
-  }
+  },
+  "assumptions": []
 }
 ```

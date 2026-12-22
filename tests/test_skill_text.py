@@ -77,7 +77,7 @@ class TextTest(unittest.TestCase):
         names = {f.relative_to(ROOT).parts[1] for f in prove_skills.design_home_files()
                  if f.relative_to(ROOT).parts[0] == "skills"}
         self.assertTrue({"map-impact", "plan-build", "review-plan", "write-contract", "review-contract",
-                         "ground-prd", "write-spec", "review-spec"} <= names, names)
+                         "ground-solution", "write-spec", "review-spec"} <= names, names)
         for line, refused in (("| the solution (`docs/solution/{id}.md`) | yes | the meta repo |", True),
                               ("Writes docs/plan/{id}.md in the meta clone.", True),
                               ("When the item has a signed solution at meta, ground on it.", True),

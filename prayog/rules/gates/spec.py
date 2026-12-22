@@ -3,7 +3,7 @@
 
 Usage: prayog gate spec REPO ID [--kind KIND] [--ref SHA]
 
-REPO is the service repo root (the meta clone beside it). Prints REFUSE lines,
+REPO is the service repo root (the meta, solution-design and provider clones beside it). Prints REFUSE lines,
 the drop: paths the shared gate CLI derives (contract artifacts with drop-at
 spec) and PASS / FAIL.
 
@@ -23,10 +23,12 @@ Refuses:
   review-unresolved                      the owner has not reviewed the spec (gates.spec.review: its manifest
                                          review), or a gap the sweep finds now is not in it
   missing-artifact                       spec, work-manifest, test cases or review is missing
-  ungrounded-prd                         no approved PRD snapshot: every delivery kind grounds its spec on the
-                                         signed PRD (the prd gate is on its path)
-  stale-prd                              the PRD snapshot differs from a meta clone beside the repo
-  prd-source-unchecked                   no meta clone beside the repo to check the PRD snapshot against
+  ungrounded-solution                    no snapshot of the signed solution, or no signed solution on the
+                                         solution-design repo's integration branch to check it against: every
+                                         delivery kind grounds its spec on the signed solution
+  stale-solution                         the snapshot differs from the solution on that integration branch
+  stale-contract                         a contract the grounding read (provided or consumed) is not, on its
+                                         provider's integration branch, the version it read (sha256)
 Prints ACCEPTED RISK lines for findings the tech lead accepted at an exhausted
 review loop: the design decider's signature is the second key.
 Exit 0 on PASS, 1 on FAIL. Stdlib only.
@@ -65,22 +67,37 @@ def gate(item: str, kind: str, repo: Path, gate: str) -> list[str]:
             if status != "accepted":
                 refuse.append(f"adr-not-accepted: {d['adr']} is {status!r}; the tech lead's answer "
                               f"makes it accepted")
-    snap, clone = pm.approved_prd(repo, item), pm.meta_clone_prd(repo, item)
-    if snap is None:
-        refuse.append(f"ungrounded-prd: no approved PRD snapshot docs/grounding/{item}/prd.md — every delivery kind "
-                      f"grounds its spec on the signed PRD; /ground-prd {item} snapshots it")
-    elif clone and snap.read_text(encoding="utf-8") != clone.read_text(encoding="utf-8"):
-        refuse.append("stale-prd: the approved PRD changed after grounding; re-run /ground-prd and the spec lane")
-    elif snap and clone is None:
-        g = repo / "docs" / "grounding" / item / "report.md"
-        src = ((pm.manifest(g.read_text(encoding="utf-8"))[0] or {}).get("prd_source") or {}) if g.is_file() else {}
-        name = str(src.get("repo") or "?").split("/")[-1]
-        refuse.append(f"prd-source-unchecked: the meta clone {name} (grounding prd_source) is not beside this repo "
-                      f"with docs/prd/{item}.md — clone it to ../{name} on its integration branch and re-run")
+    refuse += grounded(repo, item)
     for log in pm.gate_question_logs("spec", item):
         refuse += pm.open_blocking(repo / log, repo) + pm.unanswered(repo / log, repo)
     refuse += pm.owner_unresolved(item, repo, gate) + pm.review_unresolved(spec, item, gate)
     return refuse + nothing_open("spec", item, repo, [repo])
+
+
+def grounded(repo: Path, item: str) -> list[str]:
+    """The spec grounds on the signed solution and contracts as they are now merged."""
+    snap, signed = pm.grounded_solution(repo, item), pm.design_solution(repo, item)
+    if snap is None:
+        return [f"ungrounded-solution: no snapshot of the signed solution docs/grounding/{item}/solution.md — every "
+                f"delivery kind grounds its spec on the signed solution; /ground-solution {item} snapshots it"]
+    if signed is None:
+        return [f"ungrounded-solution: no docs/solution/{item}.md on the solution-design repo's integration branch "
+                f"to check the snapshot against — clone that repo beside this one and re-run"]
+    if snap.read_text(encoding="utf-8") != signed:
+        return ["stale-solution: the signed solution changed after grounding; re-run /ground-solution and the spec "
+                "lane"]
+    g = repo / "docs" / "grounding" / item / "report.md"
+    gm = (pm.manifest(g.read_text(encoding="utf-8"))[0] or {}) if g.is_file() else {}
+    sol = {str(c.get("id")): c for c in (pm.manifest(signed)[0] or {}).get("contracts") or [] if isinstance(c, dict)}
+    out = []
+    for e in gm.get("contracts") or []:
+        c = sol.get(str((e or {}).get("id"))) if isinstance(e, dict) else None
+        if c is None or e.get("role") not in ("provider", "consumer"):
+            continue
+        if pm.contract_digest(repo, str(c.get("provider")), item, e["id"], c.get("version")) != e.get("sha256"):
+            out.append(f"stale-contract: {e['id']} v{c.get('version')} on {c.get('provider')}'s integration branch is "
+                       f"not the version the grounding read; re-run /ground-solution and the spec lane")
+    return out
 
 
 def nothing_open(lane: str, item: str, here: Path, specs: list[Path], own: list[tuple[str, dict]] = ()) -> list[str]:

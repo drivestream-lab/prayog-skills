@@ -1,6 +1,6 @@
 {
   "contract": "sdd-delivery/v3",
-  "lock_schema": 10,
+  "lock_schema": 11,
   "manifest_schema": 2,
   "bindings": {
     "github": {
@@ -433,7 +433,7 @@
         "quality-engineer"
       ],
       "skills": [
-        "ground-prd",
+        "ground-solution",
         "write-spec",
         "write-tests",
         "review-spec",
@@ -984,7 +984,7 @@
         "consumer",
         "none"
       ],
-      "prd_via": [
+      "solution_via": [
         "clone",
         "pr"
       ],
@@ -1079,7 +1079,7 @@
       "in": "pass",
       "out": "out",
       "needs-input": "needs-input",
-      "prd-findings": "failed"
+      "solution-findings": "failed"
     },
     "review_outcome": {
       "pass": "pass",
@@ -1108,7 +1108,7 @@
     "evaluate-prd": "judge",
     "write-spec": "author",
     "write-tests": "author",
-    "ground-prd": "judge",
+    "ground-solution": "judge",
     "run-readiness": "judge",
     "resolve-decisions": "decide",
     "review-spec": "judge",
@@ -1236,18 +1236,18 @@
         "solution-evaluation"
       ]
     },
-    "ground-prd": {
+    "ground-solution": {
       "lane": "spec",
       "outcomes": {
         "pass": "write-spec",
         "out": "stop",
-        "needs-input": "ground-prd",
+        "needs-input": "ground-solution",
         "failed": "stop"
       },
       "produces": [
         "grounding-report",
         "grounding-questions",
-        "grounding-prd"
+        "grounding-solution"
       ]
     },
     "map-impact": {
@@ -1570,9 +1570,9 @@
       "lifecycle": "walk-time",
       "drop-at": "spec"
     },
-    "grounding-prd": {
+    "grounding-solution": {
       "role": "service",
-      "path": "docs/grounding/{id}/prd.md",
+      "path": "docs/grounding/{id}/solution.md",
       "lifecycle": "walk-time",
       "drop-at": "spec"
     },
@@ -2182,7 +2182,7 @@
     "prd": {
       "type": "gate",
       "outcomes": {
-        "pass": "ground-prd",
+        "pass": "map-impact",
         "revise": "write-prd",
         "failed": "stop"
       },
@@ -2197,14 +2197,14 @@
         "sync_board": "required"
       }
     },
-    "ground-prd": {
+    "ground-solution": {
       "type": "skill",
       "lane": "spec",
       "profile": "app",
       "outcomes": {
         "pass": "write-spec",
         "out": "stop",
-        "needs-input": "ground-prd",
+        "needs-input": "ground-solution",
         "failed": "stop"
       },
       "handoff_from": "grounding-report",
@@ -2212,16 +2212,16 @@
       "produces": [
         "grounding-report",
         "grounding-questions",
-        "grounding-prd"
+        "grounding-solution"
       ],
       "consumes": [
         {
-          "artifact": "prd",
+          "artifact": "solution",
           "mandatory": true
         },
         {
-          "artifact": "solution",
-          "mandatory": false
+          "artifact": "impact",
+          "mandatory": true
         },
         {
           "artifact": "contract",
@@ -2256,11 +2256,7 @@
         },
         {
           "artifact": "solution",
-          "mandatory": false
-        },
-        {
-          "artifact": "contract",
-          "mandatory": false
+          "mandatory": true
         }
       ],
       "forge": {
@@ -2357,7 +2353,7 @@
     "spec": {
       "type": "gate",
       "outcomes": {
-        "pass": "build-task",
+        "pass": "plan-build",
         "revise": "write-spec",
         "failed": "stop"
       },
@@ -2851,7 +2847,7 @@
       "type": "gate",
       "outcomes": {
         "pass": "write-contract",
-        "skipped": "ground-prd",
+        "skipped": "ground-solution",
         "revise": "write-solution",
         "failed": "stop"
       },
@@ -2949,8 +2945,8 @@
     "contract": {
       "type": "gate",
       "outcomes": {
-        "pass": "ground-prd",
-        "skipped": "ground-prd",
+        "pass": "ground-solution",
+        "skipped": "ground-solution",
         "revise": "write-contract",
         "failed": "stop"
       },
@@ -3656,7 +3652,7 @@
     "build-task": "software-engineer",
     "close-wave": "tech-lead",
     "evaluate-prd": "product-manager",
-    "ground-prd": "tech-lead",
+    "ground-solution": "tech-lead",
     "plan-build": "tech-lead",
     "resolve-decisions": "product-manager",
     "resolve-spec": "tech-lead",
@@ -3782,7 +3778,7 @@
       "GRI": {
         "name": "grounding item",
         "namespace": "spec",
-        "minted_by": "ground-prd",
+        "minted_by": "ground-solution",
         "lives_in": "grounding-report"
       },
       "BEH": {
@@ -3915,7 +3911,7 @@
       },
       "G": {
         "name": "grounding check",
-        "skill": "ground-prd",
+        "skill": "ground-solution",
         "rows": [
           "G1",
           "G2",
@@ -4465,7 +4461,7 @@
         "body": [
           {
             "block": "review",
-            "skill": "ground-prd",
+            "skill": "ground-solution",
             "role": "tech-lead",
             "next": "write-spec"
           },
@@ -4835,7 +4831,7 @@
         "body": [
           {
             "block": "review",
-            "skill": "ground-prd",
+            "skill": "ground-solution",
             "role": "tech-lead",
             "next": "write-spec"
           },
@@ -5205,7 +5201,7 @@
         "body": [
           {
             "block": "review",
-            "skill": "ground-prd",
+            "skill": "ground-solution",
             "role": "tech-lead",
             "next": "write-spec"
           },
@@ -5575,7 +5571,7 @@
         "body": [
           {
             "block": "review",
-            "skill": "ground-prd",
+            "skill": "ground-solution",
             "role": "tech-lead",
             "next": "write-spec"
           },
@@ -5957,7 +5953,7 @@
         "body": [
           {
             "block": "review",
-            "skill": "ground-prd",
+            "skill": "ground-solution",
             "role": "tech-lead",
             "next": "write-spec"
           },
@@ -6345,7 +6341,7 @@
         "body": [
           {
             "block": "review",
-            "skill": "ground-prd",
+            "skill": "ground-solution",
             "role": "tech-lead",
             "next": "write-spec"
           },
@@ -6715,7 +6711,7 @@
         "body": [
           {
             "block": "review",
-            "skill": "ground-prd",
+            "skill": "ground-solution",
             "role": "tech-lead",
             "next": "write-spec"
           },

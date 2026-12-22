@@ -1,12 +1,15 @@
-"""The spec lane's grounding: service repo layout, the approved PRD and the grounding snapshot."""
+"""The spec lane's grounding: service repo layout, the signed papers it grounds on (read where they merged) and the
+grounding snapshot of the solution."""
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 from prayog import manifest as pm
 
 __all__ = [
-    'grounded_beside', 'prd_contracts', 'other_repos', 'layout', 'approved_prd', 'meta_clone_prd', 'prd_ids',
+    'grounded_beside', 'prd_contracts', 'other_repos', 'layout', 'signed_text', 'grounded_solution',
+    'design_solution', 'item_prd', 'impacted', 'contract_digest', 'prd_ids',
 ]
 
 
@@ -30,18 +33,13 @@ def prd_contracts(prd_manifest: dict) -> list[dict]:
     return [c for c in ((prd_manifest.get("ids") or {}).get("contracts") or []) if isinstance(c, dict)]
 
 
-def other_repos(prd_manifest: dict, repo: str, programme: list[str] | None, *, root: Path | None = None,
+def other_repos(impacted_names, repo: str, programme: list[str] | None, *, root: Path | None = None,
                 iid: str = "") -> list[str]:
-    """Programme repos besides this one that the PRD's contracts name (never outside systems), less those a
+    """Programme repos besides this one that the signed impact map puts in (never outside systems), less those a
     clone beside this repo (`root`) shows already grounded for the item."""
     me = repo.split("/")[-1]
     keep = {p.split("/")[-1] for p in programme or []} - {me}
-    names = set()
-    for ctr in prd_contracts(prd_manifest):
-        for side in ("provider", "consumer"):
-            n = str(ctr.get(side) or "").split("/")[-1]
-            if n in keep:
-                names.add(n)
+    names = {str(n).split("/")[-1] for n in impacted_names or ()} & keep
     return sorted(n for n in names if not (root and iid and grounded_beside(root, n, iid)))
 
 
@@ -56,24 +54,58 @@ def layout(repo: Path) -> dict:
     return dict(pm.contract()["profiles"].get(str(doc.get("profile") or ""), {}))
 
 
-def approved_prd(repo: Path, iid: str) -> Path | None:
-    """The approved PRD snapshot /ground-prd wrote (`docs/grounding/{id}/prd.md`).
+def signed_text(repo: Path | None, rel: str) -> str | None:
+    """A signed paper as merged: in a git checkout, the file on the repo's integration branch (pm.integration_ref),
+    never the working tree; a directory that is no checkout has no branch, so its files are what there is. None
+    when it is not there."""
+    if repo is None:
+        return None
+    if (repo / ".git").exists():
+        import subprocess
+        r = subprocess.run(["git", "-C", str(repo), "show", f"{pm.integration_ref(repo)}:{rel}"], capture_output=True)
+        return r.stdout.decode("utf-8") if r.returncode == 0 else None
+    f = repo / rel
+    return f.read_text(encoding="utf-8") if f.is_file() else None
 
-    Every spec-lane step reads the PRD from this snapshot, so all of them
-    ground on the same version; its source is the grounding manifest's
-    `prd_source`.
-    """
-    p = repo / "docs" / "grounding" / iid / "prd.md"
+
+def grounded_solution(repo: Path, iid: str) -> Path | None:
+    """The signed solution's snapshot /ground-solution wrote (`docs/grounding/{id}/solution.md`): every later
+    spec-lane step grounds on this version; its source is the grounding manifest's `solution_source`."""
+    p = repo / "docs" / "grounding" / iid / "solution.md"
     return p if p.is_file() else None
 
 
-def meta_clone_prd(repo: Path, iid: str) -> Path | None:
-    """The PRD on the meta clone beside the repo, named by the grounding's `prd_source.repo`."""
-    g = repo / "docs" / "grounding" / iid / "report.md"
-    src = ((pm.manifest(g.read_text(encoding="utf-8"))[0] or {}).get("prd_source") or {}) if g.is_file() else {}
-    name = str(src.get("repo") or "").split("/")[-1]
-    p = repo.parent / name / "docs" / "prd" / f"{iid}.md" if name else None
-    return p if p is not None and p.is_file() else None
+def _design(repo: Path) -> Path | None:
+    try:
+        return pm.design_repo(repo)
+    except pm.DesignRepoError:
+        return None
+
+
+def design_solution(repo: Path, iid: str) -> str | None:
+    """The signed solution on the solution-design repo's integration branch (None when it has not merged there)."""
+    return signed_text(_design(repo), f"docs/solution/{iid}.md")
+
+
+def item_prd(repo: Path, iid: str) -> str | None:
+    """The signed PRD on the meta repo's integration branch (None when it has not merged there)."""
+    return signed_text(pm.programme_meta(repo.resolve()), f"docs/prd/{iid}.md")
+
+
+def impacted(repo: Path, iid: str) -> set[str]:
+    """The repos the signed impact map puts in (verdict in or maybe), on the design repo's integration branch."""
+    text = signed_text(_design(repo), f"docs/impact/{iid}.md")
+    m = (pm.manifest(text)[0] or {}) if text is not None else {}
+    return {str(r.get("repo")).split("/")[-1] for r in m.get("repos") or []
+            if isinstance(r, dict) and r.get("verdict") in ("in", "maybe")}
+
+
+def contract_digest(design_or_here: Path, provider: str, iid: str, cid: str, version) -> str | None:
+    """sha256 of a signed contract version on its provider's integration branch (the provider's clone beside this
+    one); None when it has not merged there."""
+    prov = design_or_here.resolve().parent / str(provider).split("/")[-1]
+    text = signed_text(prov if prov.is_dir() else None, f"contracts/{iid}-{cid}/v{version}/contract.md")
+    return hashlib.sha256(text.encode("utf-8")).hexdigest() if text is not None else None
 
 
 def prd_ids(m: dict) -> dict[str, set[str]]:

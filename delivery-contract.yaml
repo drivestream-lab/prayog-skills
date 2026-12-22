@@ -11,7 +11,7 @@ workflow: workflow.yaml
 # refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
 # interface (the rendered manifest), under the same rule; a programme cannot
 # mix repos whose pins differ in it.
-lock_schema: 10
+lock_schema: 11
 manifest_schema: 2
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
@@ -43,7 +43,7 @@ ids:
     # an item of the outline's scope: what this item takes on; shapes, states, lifecycle stages and CAPs cite one.
     # A surface the PM brings in later (scope-change) enters the PRD's scope under the next free number.
     SCP: { name: scope item,       namespace: product, minted_by: write-outline, lives_in: outline }
-    GRI: { name: grounding item,   namespace: spec,    minted_by: ground-prd,   lives_in: grounding-report }
+    GRI: { name: grounding item,   namespace: spec,    minted_by: ground-solution, lives_in: grounding-report }
     BEH: { name: behaviour,        namespace: spec,    minted_by: write-spec,   lives_in: spec }
     SDC: { name: spec decision,    namespace: spec,    minted_by: write-spec,   lives_in: spec }
     SLD: { name: solution decision, namespace: solution, minted_by: write-solution, lives_in: solution }
@@ -59,7 +59,7 @@ ids:
     H: { name: readiness honesty row,   skill: run-readiness, rows: [H1] }
     E: { name: evaluation row,          skill: evaluate-prd, rows: [E1, E2, E3, E4, E5] }
     X: { name: solution evaluation row, skill: evaluate-solution, rows: [X1, X2, X3, X4, X5] }
-    G: { name: grounding check,         skill: ground-prd, rows: [G1, G2, G3, G4, G5, G6, G7] }
+    G: { name: grounding check,         skill: ground-solution, rows: [G1, G2, G3, G4, G5, G6, G7] }
     S: { name: spec review row,         skill: review-spec, rows: [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10] }
     D: { name: design review row,       skill: review-solution, rows: [D1, D2, D3, D4, D5, D6, D7, D8] }
     I: { name: interface review row,    skill: review-contract, rows: [I1, I2, I3, I4, I5] }
@@ -384,7 +384,7 @@ lanes:
     support: [strategy-red-team]
   spec:
     personas: [tech-lead, quality-engineer]
-    skills: [ground-prd, write-spec, write-tests, review-spec, resolve-spec]
+    skills: [ground-solution, write-spec, write-tests, review-spec, resolve-spec]
     judge: review-spec
   # build: one task at a time on its task branch, into the feature branch
   build:
@@ -594,9 +594,9 @@ manifest:
     # spec lane
     cap_verdict: [in, out]
     contract_role: [provider, consumer, none]
-    # how /ground-prd got the approved PRD: a meta clone beside the repo, or
-    # the merged PRD pull request read through the forge (no clone needed)
-    prd_via: [clone, pr]
+    # how /ground-solution got the signed solution: a solution-design clone beside the repo, or
+    # the merged solution pull request read through the forge (no clone needed)
+    solution_via: [clone, pr]
     ground_verdict: [in, out, needs-input]
     # where an open item goes: the PM (user-visible behaviour, scope, and the
     # business source of truth, which the PM brings from its owner), an
@@ -628,13 +628,13 @@ handoff:
     handover: pass
     reshape: reshape
     stop: failed
-  # A lane that finds the signed PRD wrong rejects it: it stops ("PRD rejected: re-triage",
-  # references/stop.md) and the PM re-triages the item as the next revision of its id (item_id.revision)
+  # grounding that finds the signed solution wrong rejects it: it stops and the solution's owner takes it up
+  # (/correct-course)
   ground_outcome:
     in: pass
     out: out
     needs-input: needs-input
-    prd-findings: failed
+    solution-findings: failed
   review_outcome:
     pass: pass
     findings: findings
@@ -1080,12 +1080,12 @@ artifacts:
     path: docs/grounding/{id}/questions.md
     lifecycle: walk-time
     drop-at: spec
-  grounding-prd:
+  grounding-solution:
     role: service
-    path: docs/grounding/{id}/prd.md
+    path: docs/grounding/{id}/solution.md
     lifecycle: walk-time
     drop-at: spec
-    # read-only snapshot of the approved PRD; its source is in the grounding manifest
+    # read-only snapshot of the signed solution; its source is in the grounding manifest
   # a local programme (the repo has no forge remote): the intake issue as a file in the repo that holds the
   # item — its title, labels, body with the board marker, and the triage stamp; never written when there is
   # a remote (the record is then the issue itself)
@@ -1333,7 +1333,7 @@ stamp:
     evaluate-prd: judge
     write-spec: author
     write-tests: author
-    ground-prd: judge
+    ground-solution: judge
     run-readiness: judge
     resolve-decisions: decide
     review-spec: judge
@@ -1754,32 +1754,34 @@ steps:
     forge:
       sync_board: required
     outcomes:
-      pass: ground-prd
+      pass: map-impact
       revise: write-prd
       failed: stop
 
-  ground-prd:
+  # the spec lane starts after the solution and contract lanes: each impacted repo grounds its share of the signed
+  # solution and impact map, and every contract it provides or consumes, against its code
+  ground-solution:
     type: skill
-    validator: papers.ground   # check: bin/prayog check ground-prd <id>
+    validator: papers.ground   # check: bin/prayog check ground-solution <id>
     handoff_from: grounding-report   # the artifact whose manifest carries this step's handoff
-    consumes: [{artifact: prd, mandatory: true}, {artifact: solution, mandatory: false}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: solution, mandatory: true}, {artifact: impact, mandatory: true}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md); each contract the repo provides or consumes: papers.ground
     lane: spec
     profile: app
     dispatch: manual
     forge:
       commit_workspace: required
-    produces: [grounding-report, grounding-questions, grounding-prd]
+    produces: [grounding-report, grounding-questions, grounding-solution]
     outcomes:
       pass: write-spec
       out: stop
-      needs-input: ground-prd
+      needs-input: ground-solution
       failed: stop
 
   write-spec:
     type: skill
     validator: papers.spec   # check: bin/prayog check write-spec <id>
     handoff_from: spec   # the artifact whose manifest carries this step's handoff
-    consumes: [{artifact: grounding-report, mandatory: true}, {artifact: solution, mandatory: false}, {artifact: contract, mandatory: false}]   # upstream inputs (references/sources.md)
+    consumes: [{artifact: grounding-report, mandatory: true}, {artifact: solution, mandatory: true}]   # upstream inputs (references/sources.md)
     lane: spec
     profile: app
     dispatch: orchestrated
@@ -1856,7 +1858,7 @@ steps:
     forge:
       sync_board: required
     outcomes:
-      pass: build-task
+      pass: plan-build
       revise: write-spec
       failed: stop
 
@@ -2157,7 +2159,7 @@ steps:
       sync_board: required
     outcomes:
       pass: write-contract
-      skipped: ground-prd
+      skipped: ground-solution
       revise: write-solution
       failed: stop
   write-contract:
@@ -2209,8 +2211,8 @@ steps:
     forge:
       sync_board: required
     outcomes:
-      pass: ground-prd
-      skipped: ground-prd
+      pass: ground-solution
+      skipped: ground-solution
       revise: write-contract
       failed: stop
   plan-build:

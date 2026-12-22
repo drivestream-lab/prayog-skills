@@ -187,7 +187,7 @@ kinds:
         next: plan-build
         body:
           - block: review
-            skill: ground-prd
+            skill: ground-solution
             role: tech-lead
             next: write-spec
           - block: step

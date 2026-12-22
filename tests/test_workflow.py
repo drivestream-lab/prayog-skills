@@ -22,7 +22,7 @@ V3_SKILLS = {
     "run-readiness",
     "evaluate-prd",
     "resolve-decisions",
-    "ground-prd",
+    "ground-solution",
     "write-spec",
     "write-tests",
     "review-spec",

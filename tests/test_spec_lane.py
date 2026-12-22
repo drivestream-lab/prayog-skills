@@ -132,22 +132,20 @@ class SpecLaneTest(unittest.TestCase):
         self.assertEqual(review[0], f"Next: /resolve-spec {ID} — tech-lead, this repo")
         self.assertEqual(pm.next_step("resolve-spec", "pass", ID)[0],
                          f"Next: /commit-workspace → /open-pr → design-decider approves the spec pull request "
-                         f"→ /sync-board → /build-task {ID} (software-engineer)")
-        self.assertEqual(review[1], f"Also: /ground-prd {ID} — in fx-web")
+                         f"→ /sync-board → /plan-build {ID} (tech-lead)")
+        self.assertEqual(review[1], f"Also: /ground-solution {ID} — in fx-web")
         self.assertEqual(review[2], "Notes: S8 should-fix")
         self.assertEqual(pm.next_step("review-spec", "failed", ID), [f"Next: nothing for {ID} in this repo"])
         judge = pm.next_step("write-tests", "pass", ID)
         self.assertIn("in a new chat or a sub-agent", judge[0])
-        self.assertEqual(pm.next_step("ground-prd", "pass", ID),
+        self.assertEqual(pm.next_step("ground-solution", "pass", ID),
                          [f"Next: /commit-workspace → /write-spec {ID} — tech-lead, this repo"])
         outline = pm.next_step("write-outline", "pass", ID)[0]
         self.assertEqual(outline, f"Next: /commit-workspace → /write-prd {ID} — product-manager, this repo")  # no gate
 
     def test_other_repos_are_programme_repos_only(self) -> None:
         from prayog import manifest as pm
-        prd = {"ids": {"contracts": [{"id": "CTR-01", "provider": "api", "consumer": "web"},
-                                     {"id": "CTR-02", "provider": "OutsideService", "consumer": "api"}]}}
-        self.assertEqual(pm.other_repos(prd, "org/api", ["api", "web"]), ["web"])
+        self.assertEqual(pm.other_repos({"api", "web", "OutsideService"}, "org/api", ["api", "web"]), ["web"])
 
     def test_gate_reports_accepted_risks(self) -> None:
         case = next(c for c in json.loads((FIX / "cases.json").read_text(encoding="utf-8"))
@@ -256,7 +254,7 @@ class GroundingQuestionTest(unittest.TestCase):
             fm = pm.frontmatter(text)
             self.assertEqual((fm["skill"], fm["lane"], fm["act"], fm["role"], fm["kind"], fm["actor"],
                               fm["actor-type"], fm["on-behalf-of"], fm["model"]),
-                             ("ground-prd", "spec", "judge", "tech-lead", "initiative", "claude-code", "agent",
+                             ("ground-solution", "spec", "judge", "tech-lead", "initiative", "claude-code", "agent",
                               "lead-a", "claude-opus-5-5"))
             self.assertIn("- applies-to: 1", text)
             self.assertNotIn("- model:", text)  # the stamp's, not the question's

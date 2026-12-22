@@ -3,24 +3,32 @@
 
 Usage: prayog lint ground docs/grounding/{id}/report.md
 
-The report lives in a service repo (three levels below its root). It grounds
-on the approved PRD (every delivery kind passes the prd gate), the snapshot
-/ground-prd wrote beside it (from a meta clone or the merged PRD pull
-request). The repo's layout comes from its profile through the lock. The script checks the declaration against the facts it can
-compute: coverage of the PRD ids, that cited paths and symbols exist, routing,
-the questions log, and the verdict and outcome.
+The report lives in a service repo (three levels below its root). It grounds this repo's share of the signed
+solution and impact map (the solution-design repo) and every contract the repo provides or consumes (its
+provider's repo) against the repo's code, with the PRD's CAPs and REQs (meta); each paper is read as merged on
+its repo's integration branch. /ground-solution wrote a snapshot of the solution beside the report. The repo's
+layout comes from its profile through the lock. The script checks the declaration against the facts it can
+compute: coverage of the PRD and solution ids, that cited paths and symbols exist, the contracts as signed,
+routing, the assumptions register, the questions log, and the verdict and outcome.
 
 Findings:
   bad-manifest       missing / invalid manifest, key, type or contract vocabulary
   missing-section    a required report section is missing
-  bad-stamp-lane     the stamp does not name ground-prd and its lane
+  bad-stamp-lane     the stamp does not name ground-solution and its lane
   prd-not-from-meta  a docs/prd/{id}.md exists inside this service repo
-  ungrounded-prd     no PRD snapshot (docs/grounding/{id}/prd.md), or no
-                     prd_source {repo, via, sha[, pr]} naming where it came from
-  stale-prd          the snapshot differs from the PRD on a meta clone beside (and is not called out;
-                     a called-out stale PRD is work in progress — the spec gate refuses it)
-                     this repo
-  uncovered-id       a PRD CAP, REQ or CTR missing from the manifest
+  ungrounded-solution
+                     no solution snapshot (docs/grounding/{id}/solution.md), no solution_source
+                     {repo, via, sha[, pr]} naming where it came from, or no signed PRD on meta
+  stale-solution     the snapshot differs from the solution on the solution-design repo's integration branch
+                     (and is not called out; a called-out stale solution is work in progress — the spec gate
+                     refuses it)
+  uncovered-id       a PRD CAP or REQ, or a contract of the signed solution, missing from the manifest
+  ungrounded-contract
+                     a contract's role is not the one the signed solution gives this repo, its version is not
+                     the signed one, or a provided / consumed contract is not on its provider's integration
+                     branch or names no sha256 of it
+  stale-contract     a provided / consumed contract changed since grounding (its sha256 differs)
+  bad-register       the assumptions register fails the shared checks (references/assumptions.md)
   missing-path       an evidence or searched path that does not exist
   phantom-symbol     an evidence symbol that does not occur in its file
   unsearched         an in id with neither evidence nor searched paths
@@ -39,7 +47,7 @@ Findings:
   unasked-product    a product / domain item without its question
   question-log       questions.md fails questions_lint
   wrong-verdict      verdict or outcome differs from what the facts require (an answered item that
-                     changes_prd rejects the PRD: the outcome is failed, the stop "PRD rejected: re-triage")
+                     changes_solution rejects the signed solution: the outcome is failed)
   bad-handoff        handoff does not match the outcome and the workflow
   borrowed-answer    a declared read outside the read scope
 Exit 0 when clean, 1 otherwise. Stdlib only.
@@ -52,7 +60,7 @@ from pathlib import Path
 from prayog import manifest as pm
 from prayog.rules.papers import questions as questions_lint
 
-SKILL = "ground-prd"
+SKILL = "ground-solution"
 SECTIONS = ("in-or-out", "as-built", "gaps", "impact", "harness", "risks", "questions", "manifest")
 # beside this repo, by name; inside it, anything but another item's papers and the harness (pm.read_scope)
 FIXED_READS = ["../{meta}/docs/prd/{own}.md", "../{meta}/.prayog/service-catalog*.yaml",
@@ -92,35 +100,71 @@ def lint(path: Path) -> list[str]:
     repo = path.resolve().parents[3]
     if (repo / "docs" / "prd" / f"{own}.md").exists():
         errs.append(f"prd-not-from-meta: docs/prd/{own}.md exists inside this service repo")
-    prd = pm.approved_prd(repo, own)
-    if prd is None:
-        return errs + [f"ungrounded-prd: no PRD snapshot docs/grounding/{own}/prd.md"]
-    src = m.get("prd_source") if isinstance(m.get("prd_source"), dict) else {}
-    if not re.fullmatch(r"[\w.-]+/[\w.-]+", str(src.get("repo", ""))) or src.get("via") not in pm.vocab("prd_via") \
+    snap = pm.grounded_solution(repo, own)
+    if snap is None:
+        return errs + [f"ungrounded-solution: no snapshot of the signed solution docs/grounding/{own}/solution.md"]
+    src = m.get("solution_source") if isinstance(m.get("solution_source"), dict) else {}
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", str(src.get("repo", ""))) \
+            or src.get("via") not in pm.vocab("solution_via") \
             or not re.fullmatch(r"[0-9a-f]{40}", str(src.get("sha", ""))) \
             or (src.get("via") == "pr" and not isinstance(src.get("pr"), int)):
-        errs.append("ungrounded-prd: prd_source needs repo (owner/name), via (clone | pr), the 40-hex commit sha, "
-                    "and pr (number) when via is pr")
-    clone = pm.meta_clone_prd(repo, own)
-    called = any(isinstance(c, dict) and c.get("source") == "prd" and c.get("what")
+        errs.append("ungrounded-solution: solution_source needs repo (owner/name), via (clone | pr), the 40-hex "
+                    "commit sha, and pr (number) when via is pr")
+    signed = pm.design_solution(repo, own)
+    called = any(isinstance(c, dict) and c.get("source") == "solution" and c.get("what")
                  for c in m.get("callouts") or [])
-    if clone is not None and clone.read_text(encoding="utf-8") != prd.read_text(encoding="utf-8") and not called:
-        errs.append(f"stale-prd: the snapshot differs from {clone.parent.parent.parent.name}'s PRD — ground "
-                    f"again, or call it out (callouts: source prd) and carry on; the spec gate refuses a stale PRD")
-    prd_m, why = pm.manifest(prd.read_text(encoding="utf-8"))
+    if signed is not None and signed != snap.read_text(encoding="utf-8") and not called:
+        errs.append("stale-solution: the snapshot differs from the solution on the solution-design repo's "
+                    "integration branch — ground again, or call it out (callouts: source solution) and carry on; "
+                    "the spec gate refuses a stale solution")
+    sol_m, why = pm.manifest(snap.read_text(encoding="utf-8"))
+    if sol_m is None:
+        return errs + [f"ungrounded-solution: the solution snapshot has no manifest ({why})"]
+    prd = pm.item_prd(repo, own)
+    prd_m = (pm.manifest(prd)[0] or {}) if prd is not None else None
     if prd_m is None:
-        return errs + [f"ungrounded-prd: the live PRD has no manifest ({why})"]
+        return errs + [f"ungrounded-solution: no signed PRD docs/prd/{own}.md on the meta repo's integration "
+                       f"branch — its CAPs and REQs are what the solution serves"]
     ids = pm.prd_ids(prd_m)
+    me = repo.name
+
+    # contracts: the role the signed solution gives this repo, the version it signed, the file as merged ----------
+    sol_ctrs = {str(c.get("id")): c for c in sol_m.get("contracts") or [] if isinstance(c, dict)}
+    for e in m.get("contracts") or []:
+        c = sol_ctrs.get(str((e or {}).get("id"))) if isinstance(e, dict) else None
+        if c is None:
+            continue
+        role = "provider" if str(c.get("provider")).split("/")[-1] == me else \
+            "consumer" if me in {str(x).split("/")[-1] for x in c.get("consumers") or []} else "none"
+        if e.get("role") != role:
+            errs.append(f"ungrounded-contract: {e['id']} role is {e.get('role')!r}; the signed solution makes this "
+                        f"repo {role!r}")
+            continue
+        if role == "none":
+            continue
+        if e.get("version") != c.get("version"):
+            errs.append(f"ungrounded-contract: {e['id']} version is {e.get('version')!r}; the signed solution says "
+                        f"v{c.get('version')}")
+            continue
+        digest = pm.contract_digest(repo, str(c.get("provider")), own, e["id"], c.get("version"))
+        if digest is None:
+            errs.append(f"ungrounded-contract: {e['id']} v{c.get('version')} is not on its provider's "
+                        f"({c.get('provider')}) integration branch — the contract gate signs it first")
+        elif not isinstance(e.get("sha256"), str):
+            errs.append(f"ungrounded-contract: {e['id']} names no sha256 of the contract file it grounded on")
+        elif e["sha256"] != digest:
+            errs.append(f"stale-contract: {e['id']} v{c.get('version')} changed since grounding (sha256 differs) — "
+                        f"ground it again")
 
     # coverage and evidence --------------------------------------------------
     any_in = False
     as_built = secs.get("as-built", "")
-    for key, kind, field, vocab in (("caps", "caps", "verdict", "cap_verdict"),
-                                    ("reqs", "reqs", "verdict", "cap_verdict"),
-                                    ("contracts", "contracts", "role", "contract_role")):
+    ids["contracts"] = set(sol_ctrs)
+    for key, field, vocab in (("caps", "verdict", "cap_verdict"), ("reqs", "verdict", "cap_verdict"),
+                              ("contracts", "role", "contract_role")):
         entries = [e for e in m.get(key) or [] if isinstance(e, dict)]
         seen = {e.get("id") for e in entries}
-        errs += [f"uncovered-id: {i} is not in manifest {key}" for i in sorted(ids.get(kind, set()) - seen, key=pm.id_key)]
+        errs += [f"uncovered-id: {i} is not in manifest {key}" for i in sorted(ids.get(key, set()) - seen, key=pm.id_key)]
         for e in entries:
             label, value = e.get("id"), e.get(field)
             if value not in pm.vocab(vocab):
@@ -165,9 +209,9 @@ def lint(path: Path) -> list[str]:
                 errs.append(f"unasked-product: {route} item {label} names no question in questions.md")
                 continue
             asked_by.add(q["id"])
-            if not isinstance(it.get("changes_prd"), bool):
-                errs.append(f"bad-manifest: {route} item {label} needs changes_prd true/false")
-            elif it["changes_prd"] and q["fields"].get("answer"):
+            if not isinstance(it.get("changes_solution"), bool):
+                errs.append(f"bad-manifest: {route} item {label} needs changes_solution true/false")
+            elif it["changes_solution"] and q["fields"].get("answer"):
                 escapes.append(label)
         else:
             if it.get("q"):
@@ -178,11 +222,13 @@ def lint(path: Path) -> list[str]:
     errs += [f"misrouted: question {q} has no product or domain item; engineering questions are not "
              f"put to the PM" for q in sorted(set(qids) - asked_by, key=pm.id_key)]
 
+    errs += pm.register_problems(m.get("assumptions"), "spec", "the grounding report")
+
     prog = m.get("programme_repos")
-    me = fm.get("repo", "").split("/")[-1]
-    if not isinstance(prog, list) or me not in {str(x).split("/")[-1] for x in prog}:
+    named = fm.get("repo", "").split("/")[-1]
+    if not isinstance(prog, list) or named not in {str(x).split("/")[-1] for x in prog}:
         errs.append(f"bad-programme: programme_repos must list the programme's repos from meta's programme.json, "
-                    f"including this one ({me})")
+                    f"including this one ({named})")
 
     # harness: can this repo run the acceptance tests the build will write? -----
     h = m.get("harness") if isinstance(m.get("harness"), dict) else None
@@ -198,15 +244,14 @@ def lint(path: Path) -> list[str]:
     blocking_open = [q["id"] for q in blocks
                      if q["fields"].get("blocks", "").lower() == "true" and not q["fields"].get("answer")]
     verdict = "out" if not any_in else "needs-input" if blocking_open else "in"
-    key = "prd-findings" if verdict == "in" and escapes else verdict
+    key = "solution-findings" if verdict == "in" and escapes else verdict
     outcome = pm.handoff_outcome("ground_outcome", key)
     if m.get("verdict") != verdict:
         errs.append(f"wrong-verdict: declared {m.get('verdict')!r}; the facts give {verdict!r} "
                     f"(any in: {any_in}, blocking open: {blocking_open or 'none'})")
     if escapes and (m.get("handoff") or {}).get("outcome") != outcome:
-        errs.append(f"wrong-verdict: items {escapes} change the signed PRD, which rejects it: outcome is "
-                    f"{outcome} — stop with \"PRD rejected: re-triage\" (references/stop.md); the PM re-triages "
-                    f"the item as the next revision of its id")
+        errs.append(f"wrong-verdict: items {escapes} change the signed solution, which rejects it: outcome is "
+                    f"{outcome} — stop and raise it to the solution's owner (/correct-course)")
     errs += pm.check_handoff(m, SKILL, outcome)
 
     errs += pm.read_scope(m.get("read"), FIXED_READS + pm.DESIGN_READS, own, SKILL, repo_wide=True,
@@ -218,10 +263,10 @@ def after_pass(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     m, own = pm.manifest(text)[0] or {}, path.parent.name
     repo, root = pm.frontmatter(text).get("repo", ""), path.resolve().parents[3]
-    prd = pm.manifest(pm.approved_prd(root, own).read_text(encoding="utf-8"))[0] or {}
     outcome = (m.get("handoff") or {}).get("outcome", "")
     return pm.next_step(SKILL, outcome, own,
-                        others=pm.other_repos(prd, repo, m.get("programme_repos"), root=root, iid=own) if outcome == "pass" else None,
+                        others=pm.other_repos(pm.impacted(root, own), repo, m.get("programme_repos"), root=root,
+                                              iid=own) if outcome == "pass" else None,
                         questions=f"docs/grounding/{own}/questions.md") + pm.handoff_line(SKILL, outcome, path)
 
 
@@ -281,14 +326,14 @@ def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm:
         return path.is_file() and any(b["fields"].get("blocks", "").lower() == "true" and not b["fields"].get("answer")
                                       for b in pm.question_blocks(path.read_text(encoding="utf-8")))
     ground = next((c["findings"] for c in checks if c["check"] == __name__.removeprefix("prayog.rules.")), [])
-    if not gm or any(f.startswith("ungrounded-prd") for f in ground):
-        return "no approved PRD", f"merge the PRD on meta, or run /ground-prd {iid} with the merged pull request"
-    if any("stale-prd" in f for f in findings):
-        return "stale PRD", f"re-run /ground-prd {iid}, then the lane from there"
+    if not gm or any(f.startswith("ungrounded-solution") for f in ground):
+        return "no signed solution", f"merge the solution on the solution-design repo, then /ground-solution {iid}"
+    if any(code in f for f in findings for code in ("stale-solution", "stale-contract")):
+        return "stale solution or contract", f"re-run /ground-solution {iid}, then the lane from there"
     if open_in(gq):
-        return "waiting on the product-manager", f"answer the blocking questions in {gq.relative_to(repo)}, then /ground-prd {iid}"
+        return "waiting on the product-manager", f"answer the blocking questions in {gq.relative_to(repo)}, then /ground-solution {iid}"
     if (gm.get("handoff") or {}).get("outcome") == "failed":
-        return "PRD rejected", f"stopped: the PM re-triages {iid} as its next revision (/triage-item)"
+        return "solution rejected", f"stopped: the solution's owner takes it up (/correct-course {iid})"
     if open_in(sq):
         return "waiting on the tech-lead", f"answer the blocking questions in {sq.relative_to(repo)}, then /write-spec {iid}"
     action = (rm.get("recommend") or {}).get("action")
@@ -314,19 +359,14 @@ def spec_state(repo: Path, iid: str, checks: list[dict], gm: dict, sm: dict, rm:
 
 
 def counterparts(repo: Path, iid: str, gm: dict) -> list[str]:
-    """Other programme repos the PRD's contracts name: grounded on the same PRD version?"""
-    prd = pm.approved_prd(repo, iid)
-    if prd is None:
-        return []
-    prd_m = pm.manifest(prd.read_text(encoding="utf-8"))[0] or {}
-    me = repo.name
-    mine = (gm.get("prd_source") or {}).get("sha")
+    """Other programme repos the signed impact map puts in: grounded on the same solution version?"""
+    mine = (gm.get("solution_source") or {}).get("sha")
     out = []
-    for other in pm.other_repos(prd_m, me, gm.get("programme_repos")):
+    for other in pm.other_repos(pm.impacted(repo, iid), repo.name, gm.get("programme_repos")):
         g = repo.parent / other / "docs" / "grounding" / iid / "report.md"
         if not g.is_file():
-            out.append(f"{other}: not grounded here (no clone, or /ground-prd not run)")
+            out.append(f"{other}: not grounded here (no clone, or /ground-solution not run)")
             continue
-        sha = ((pm.manifest(g.read_text(encoding="utf-8"))[0] or {}).get("prd_source") or {}).get("sha")
-        out.append(f"{other}: {'same PRD version' if sha == mine else 'a different PRD version (' + str(sha)[:7] + ')'}")
+        sha = ((pm.manifest(g.read_text(encoding="utf-8"))[0] or {}).get("solution_source") or {}).get("sha")
+        out.append(f"{other}: {'same solution version' if sha == mine else 'a different solution version (' + str(sha)[:7] + ')'}")
     return out

@@ -33,7 +33,7 @@ Wave 1: TSK-W1-01 then TSK-W1-02.
 ## manifest
 ```json
 {
-  "sources": [{"artifact": "grounding-report", "repo": "fx-api", "path": "docs/grounding/INIT-FX-030/report.md", "commit": "HEAD", "status": "signed"}],
+  "sources": [{"artifact": "grounding-report", "repo": "fx-api", "path": "docs/grounding/INIT-FX-030/report.md", "commit": "HEAD", "status": "signed"}, {"artifact": "solution", "repo": "fx-design", "path": "docs/solution/INIT-FX-030.md", "commit": "HEAD", "status": "signed"}],
   "prd": "INIT-FX-030",
   "grounding": "docs/grounding/INIT-FX-030/report.md",
   "read": [

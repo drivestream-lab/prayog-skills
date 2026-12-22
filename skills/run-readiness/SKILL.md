@@ -5,8 +5,8 @@ description: >-
   docs/prd/{id}/{n}.md, or the promoted PRD. Structure table, question log
   and a one-question-per-turn interview; exhaust blocking questions, then
   hand the paper over or send it back to revise (fold answers). It scores;
-  it does not write the paper. As-built code mapping is /ground-prd on the
-  service repo.
+  it does not write the paper. As-built code mapping is /map-impact and,
+  per service repo, /ground-solution.
 disable-model-invocation: true
 ---
 
@@ -30,7 +30,7 @@ blocking questions, and recommends the next
 step. Every judgment is declared in the report's `## manifest`;
 `prayog lint readiness` computes handover and the next step from the facts and
 refuses a report that disagrees. Do **not** map the PRD onto as-built code —
-that is `/ground-prd` on each service after the prd gate
+that is `/map-impact` after the prd gate and `/ground-solution` on each service
 (`codebase-map-from-meta`).
 
 `{n}` is a candidate, not a revision number. Answers fold into the

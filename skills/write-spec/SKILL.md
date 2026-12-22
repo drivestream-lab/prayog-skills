@@ -1,10 +1,10 @@
 ---
 name: write-spec
 description: >-
-  Write this service's spec and work-manifest from the approved PRD and its
-  grounding: behaviour, interfaces, data, engineering decisions (ADRs at
+  Write this service's spec and work-manifest from the signed solution, the PRD
+  and this repo's grounding: behaviour, interfaces, data, engineering decisions (ADRs at
   MADR 4.0 where they qualify), acceptance tests and waves, all traced to the
-  PRD. Writes docs/spec/{id}/. Use after ground-prd passes, before
+  PRD. Writes docs/spec/{id}/. Use after ground-solution passes, before
   write-tests. One skill for a person and an agent.
 disable-model-invocation: true
 ---
@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 ## Job
 
-Turn the approved PRD and this repo's grounding into **how**
+Turn the signed solution, the PRD and this repo's grounding into **how**
 this repo builds it: behaviour per requirement, interfaces per contract,
 data, the engineering decisions that need making, acceptance tests, and
 waves of self-contained tasks. Every requirement in scope is traced from
@@ -45,8 +45,7 @@ Follow `prayog-skills/references/next-step.md` § Start.
 | Upstream (contract `steps.write-spec.consumes`) | Mandatory |
 |---|---|
 | `grounding-report` (`docs/grounding/{id}/report.md`) | yes |
-| `solution` (`docs/solution/{id}.md`) | no |
-| `contract` (`contracts/{id}-{contract}/v{version}/contract.md`) | no |
+| `solution` (`docs/solution/{id}.md`) | yes |
 
 Record each upstream you read in the manifest's `sources`, pinned to the commit
 you read it at, and whatever was not as it should be (not signed yet, changed
@@ -62,10 +61,10 @@ Follow these steps in order. They are not advice.
    run uses it.
 2. **Gate.** Read the grounding report `docs/grounding/{id}/report.md`. It
    must pass `prayog lint ground` with verdict `in` and outcome `pass`; anything
-   else is `ungrounded-prd` — stop. Read the PRD from the grounding's
-   snapshot `docs/grounding/{id}/prd.md`, so the spec and the grounding use
-   the same version (never `docs/prd/{id}.md` in this repo:
-   `prd-not-from-meta`).
+   else is `ungrounded-solution` — stop. Read the solution from the grounding's
+   snapshot `docs/grounding/{id}/solution.md`, so the spec and the grounding use
+   the same version, and the PRD on meta's integration branch (never
+   `docs/prd/{id}.md` in this repo: `prd-not-from-meta`).
 3. **Scope.** The in-scope REQs and the contracts this repo provides or
    consumes are the grounding's — no more, no fewer.
 4. **Decisions inventory — before drafting.** Every grounding `engineering`
@@ -135,7 +134,7 @@ PRD; do not decide it here.
 
 ### Read scope
 
-Read: `docs/grounding/{id}/` (the report, questions and the PRD snapshot),
+Read: `docs/grounding/{id}/` (the report, questions and the solution snapshot), the PRD on meta,
 **anything in this repo** (code at any depth, tests, `docs/specification/`,
 configs, build manifest) except another item's papers, and this
 initiative's own `docs/spec/{id}/`. When the grounding names a
@@ -208,8 +207,9 @@ Write these fields on `spec.md`, `questions.md` and the work-manifest's
 
 ## NON-NEGOTIABLE
 
-1. Refuse `ungrounded-prd` and `prd-not-from-meta`. **Register every assumption handed to spec**
-   (`status: carried`, `confirm_by.stage: spec`, by the PRD, impact map or solution) in the work-manifest's
+1. Refuse `ungrounded-solution` and `prd-not-from-meta`. **Register every assumption handed to spec**
+   (`status: carried`, `confirm_by.stage: spec`, by the PRD, impact map or solution), and every one the
+   grounding report's register leaves `open`, in the work-manifest's
    register (`assumptions`, `prayog-skills/references/assumptions.md`), closed when the code or a decision here
    settles it, else open; naming it elsewhere is not registering it (`assumption-unregistered`). Nothing open
    crosses the spec gate (`assumption-open-at-gate`).

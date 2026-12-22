@@ -40,7 +40,7 @@ A PRD a later lane rejected is re-triaged as the next revision of its item's id:
 | `STA-{nn}` | domain state | product | `/write-prd` | prd |
 | `MSG-{nn}` | message | product | `/write-prd` | prd |
 | `SCP-{nn}` | scope item | product | `/write-outline` | outline |
-| `GRI-{nn}` | grounding item | spec | `/ground-prd` | grounding-report |
+| `GRI-{nn}` | grounding item | spec | `/ground-solution` | grounding-report |
 | `BEH-{nn}` | behaviour | spec | `/write-spec` | spec |
 | `SDC-{nn}` | spec decision | spec | `/write-spec` | spec |
 | `SLD-{nn}` | solution decision | solution | `/write-solution` | solution |
@@ -62,7 +62,7 @@ A PRD a later lane rejected is re-triaged as the next revision of its item's id:
 | H1–H1 | readiness honesty row | `/run-readiness` |
 | E1–E5 | evaluation row | `/evaluate-prd` |
 | X1–X5 | solution evaluation row | `/evaluate-solution` |
-| G1–G7 | grounding check | `/ground-prd` |
+| G1–G7 | grounding check | `/ground-solution` |
 | S1–S10 | spec review row | `/review-spec` |
 | D1–D8 | design review row | `/review-solution` |
 | I1–I5 | interface review row | `/review-contract` |

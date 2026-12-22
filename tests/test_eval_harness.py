@@ -95,7 +95,7 @@ class TraceGraderTest(unittest.TestCase):
         self.assertIn("two-questions", {f["code"] for f in r["findings"]})
 
     def test_bare_ask_fails(self) -> None:
-        r = grade([cursor_line("user", "/ground-prd INIT-EVAL-101"),
+        r = grade([cursor_line("user", "/ground-solution INIT-EVAL-101"),
                    cursor_line("assistant", "I found two sources. Which one should I use?")])
         self.assertIn("bare-ask", {f["code"] for f in r["findings"]})
 

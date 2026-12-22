@@ -670,7 +670,7 @@ class RepoLayout(unittest.TestCase):
             self.assertNotIn("source_roots", got)
 
     def test_a_repos_own_code_is_readable_at_any_depth_but_not_another_items_papers(self):
-        self.assertEqual(pm.read_scope(["notify/mail.py", "app/orders/[id]/page.tsx", "docs/grounding/INIT-TST-001/prd.md"],
+        self.assertEqual(pm.read_scope(["notify/mail.py", "app/orders/[id]/page.tsx", "docs/grounding/INIT-TST-001/solution.md"],
                                        [], "INIT-TST-001", repo_wide=True), [])
         for r in ("docs/spec/INIT-TST-002/spec.md", "prayog-skills/bin/prayog check", ".claude/projects/x.jsonl"):
             self.assertTrue(pm.read_scope([r], [], "INIT-TST-001", repo_wide=True), r)

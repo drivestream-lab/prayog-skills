@@ -75,7 +75,7 @@ for `/review-spec`, not a reason to change it here.
 ### Read scope
 
 Read only: `docs/spec/{id}/` (spec, work-manifest), `docs/grounding/{id}/`
-(with the PRD snapshot; its `harness` says how this repo runs its tests and
+(its `harness` says how this repo runs its tests and
 where it keeps them). Never other initiatives' papers, chat or agent
 transcripts, or the skills repo's `tests/` (`borrowed-answer`). Declare every
 file read in the manifest `read` list.

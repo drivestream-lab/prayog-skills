@@ -66,8 +66,8 @@ class HandoffAndIncludableTest(unittest.TestCase):
 
 
 class StaleAdviceTest(unittest.TestCase):
-    """no `Also: /ground-prd` for a repo already grounded, and no `/open-pr` once it is open."""
-    PRD = {"ids": {"contracts": [{"id": "CTR-01", "provider": "acme/fx-api", "consumer": "acme/fx-web"}]}}
+    """no `Also: /ground-solution` for a repo already grounded, and no `/open-pr` once it is open."""
+    IMPACTED = {"fx-api", "fx-web"}
 
     def test_also_skips_a_counterpart_already_grounded(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -76,7 +76,7 @@ class StaleAdviceTest(unittest.TestCase):
             api = Path(d) / "fx-api"
             api.mkdir()
             prog = ["acme/fx-api", "acme/fx-web"]
-            self.assertEqual(pm.other_repos(self.PRD, "acme/fx-api", prog, root=api, iid=FX_ID), ["fx-web"])
+            self.assertEqual(pm.other_repos(self.IMPACTED, "acme/fx-api", prog, root=api, iid=FX_ID), ["fx-web"])
             subprocess.run(["git", "init", "-q", str(web)], check=True)
             # grounded on a branch, then dropped at the spec gate: the clone's history still shows it
             g = ["git", "-C", str(web), "-c", "user.name=a", "-c", "user.email=a@example.com"]
@@ -86,7 +86,7 @@ class StaleAdviceTest(unittest.TestCase):
             subprocess.run([*g, "commit", "-qm", "grounding"], check=True)
             subprocess.run([*g, "rm", "-rq", "docs/grounding"], check=True)
             subprocess.run([*g, "commit", "-qm", "drop"], check=True)
-            self.assertEqual(pm.other_repos(self.PRD, "acme/fx-api", prog, root=api, iid=FX_ID), [])
+            self.assertEqual(pm.other_repos(self.IMPACTED, "acme/fx-api", prog, root=api, iid=FX_ID), [])
 
     def test_unblock_names_the_open_pull_request(self) -> None:
         sm, rm = {"x": 1}, {"recommend": {"action": "pass"}}

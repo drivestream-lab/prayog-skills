@@ -102,14 +102,33 @@ def programme(meta: Path, roles: dict[str, str]) -> Path:
     return path
 
 
-def rekind(root: Path, iid: str, kind: str, base: str = "INIT-FX-030") -> Path:
-    """The spec-lane base package (fx-api grounded on the PRD in the fx-meta clone beside it) under `root`, as item
-    `iid` of `kind`: every delivery kind grounds its spec on the signed PRD the same way. Returns the service repo."""
+def repin_contracts(repo: Path, iid: str) -> None:
+    """Pin the grounding report's contract digests to the contract files in `repo` as they are now (a fixture
+    edited on purpose: the grounding is re-read, never stale)."""
+    import hashlib
+    import json
     import re
-    for repo in (root / "fx-api", root / "fx-meta"):
+    report = repo / "docs" / "grounding" / iid / "report.md"
+    text = report.read_text(encoding="utf-8")
+    m = json.loads(re.search(r"```json\n(.*?)\n```", text, re.S).group(1))
+    for c in m.get("contracts") or []:
+        f = repo / "contracts" / f"{iid}-{c.get('id')}" / f"v{c.get('version')}" / "contract.md"
+        if "sha256" in c and f.is_file():
+            c["sha256"] = hashlib.sha256(f.read_bytes()).hexdigest()
+    report.write_text(re.sub(r"```json\n(.*?)\n```", lambda _: "```json\n" + json.dumps(m, indent=2, ensure_ascii=False)
+                             + "\n```", text, count=1, flags=re.S), encoding="utf-8")
+
+
+def rekind(root: Path, iid: str, kind: str, base: str = "INIT-FX-030") -> Path:
+    """The spec-lane base package (fx-api grounded on the signed solution in the fx-design clone beside it, the PRD in
+    the fx-meta clone) under `root`, as item `iid` of `kind`: every delivery kind grounds its spec on the signed
+    solution the same way. Returns the service repo; the grounding's contract digests are the renamed files'."""
+    import re
+    for repo in (root / "fx-api", root / "fx-meta", root / "fx-design"):
         for p in sorted(repo.rglob(f"*{base}*"), key=lambda p: -len(p.parts)):
             p.rename(p.with_name(p.name.replace(base, iid)))
         for p in [*repo.rglob("*.md"), *repo.rglob("*.yaml"), *repo.rglob("*.json")]:
             text = p.read_text(encoding="utf-8").replace(base, iid)
             p.write_text(re.sub(r"^kind: initiative$", f"kind: {kind}", text, flags=re.M), encoding="utf-8")
+    repin_contracts(root / "fx-api", iid)
     return root / "fx-api"

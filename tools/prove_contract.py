@@ -85,7 +85,7 @@ EXPECTED_ARTIFACTS = {
         "spec",
     ),
     "intake-local": ("any", "docs/intake/{id}.md", "keep-on-integration", None),
-    "grounding-prd": ("service", "docs/grounding/{id}/prd.md", "walk-time", "spec"),
+    "grounding-solution": ("service", "docs/grounding/{id}/solution.md", "walk-time", "spec"),
     "spec-questions": ("service", "docs/spec/{id}/questions.md", "walk-time", "spec"),
     "spec-review": ("service", "docs/spec/{id}/review.md", "walk-time", "spec"),
     "adr": ("service", "{adr_dir}/adr-{nnnn}-{slug}.md", "keep-on-integration", None),
@@ -147,7 +147,7 @@ EXPECTED_SKILLS = {
     "run-readiness",
     "evaluate-prd",
     "resolve-decisions",
-    "ground-prd",
+    "ground-solution",
     "write-spec",
     "write-tests",
     "review-spec",
@@ -180,7 +180,7 @@ KIND_REQUIRED_SKILLS = {
         "resolve-decisions",
         "map-impact",
         "write-solution",
-        "ground-prd",
+        "ground-solution",
         "write-spec",
         "write-tests",
         "build-task",
@@ -879,7 +879,7 @@ def prove_lanes(contract: dict, workflow: dict, errors: list[str]) -> None:
     vocab = (contract.get("manifest") or {}).get("vocab") or {}
     # each judge / verdict vocabulary maps to outcomes the workflow node has
     for key, vocab_key, extra, node in (("readiness_outcome", "recommend_action", set(), "run-readiness"),
-                                        ("ground_outcome", "ground_verdict", {"prd-findings"}, "ground-prd"),
+                                        ("ground_outcome", "ground_verdict", {"solution-findings"}, "ground-solution"),
                                         ("review_outcome", "review_action", set(), "review-spec")):
         mapping = (contract.get("handoff") or {}).get(key) or {}
         if set(mapping) != set(vocab.get(vocab_key) or []) | extra:

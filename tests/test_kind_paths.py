@@ -1,5 +1,5 @@
 """Every delivery kind starts at /triage-item and walks the initiative's graph — outline/PRD → solution → spec →
-build → closure — grounding its spec on the signed PRD; rollout and harness keep their own paths. Lane jump (a
+build → closure — grounding its spec on the signed solution; rollout and harness keep their own paths. Lane jump (a
 kind naming lanes it skips) is provisioned, not built. Item ids are unchanged. And a held item stops plan and check."""
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ class OnePathTest(unittest.TestCase):
     def test_a_bug_reaches_the_solution_and_spec_lanes_and_is_done_at_closure(self) -> None:
         path = pm.kind_path("bug")
         for step in ("triage-item", "write-outline", "write-prd", "prd", "map-impact", "write-solution", "solution",
-                     "ground-prd", "write-spec", "spec", "build-task", "integrate", "closure"):
+                     "ground-solution", "write-spec", "spec", "build-task", "integrate", "closure"):
             self.assertIn(step, path)
         self.assertEqual(pm.contract()["kind_flows"]["bug"]["done_at"], "closure")
         for kind in DELIVERY:
@@ -67,7 +67,7 @@ class OnePathTest(unittest.TestCase):
         self.assertEqual(raw.count("graph: *delivery"), len(DELIVERY) - 1)
         c, w = sources()
         self.assertEqual(prover(c, w), [])
-        short = copy.deepcopy(w)  # the old bug path: triage → ground-prd → spec → build → integrate
+        short = copy.deepcopy(w)  # the old bug path: triage → ground-solution → spec → build → integrate
         short["kinds"]["bug"]["graph"] = [b for b in w["kinds"]["bug"]["graph"] if b.get("skill") != "write-outline"]
         self.assertIn("kinds.bug walks the initiative's graph (workflow.yaml `graph: *delivery`)", prover(c, short))
         early = copy.deepcopy(c)
@@ -97,31 +97,31 @@ class OnePathTest(unittest.TestCase):
                       prover(built, w))
 
 
-class SpecGroundsOnThePrdTest(unittest.TestCase):
+class SpecGroundsOnTheSolutionTest(unittest.TestCase):
     def make(self, kind: str) -> Path:
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
-        for d in ("fx-api", "fx-meta"):
+        for d in ("fx-api", "fx-meta", "fx-design"):
             shutil.copytree(FX / d, tmp / d)
         return rekind(tmp, ITEMS[kind], kind) if ITEMS[kind] != "INIT-FX-030" else tmp / "fx-api"
 
-    def test_a_spec_gate_with_no_prd_upstream_is_refused_for_every_delivery_kind(self) -> None:
+    def test_a_spec_gate_with_no_solution_upstream_is_refused_for_every_delivery_kind(self) -> None:
         self.assertEqual(set(ITEMS), set(DELIVERY))
         for kind in DELIVERY:
             with self.subTest(kind=kind):
                 repo, iid = self.make(kind), ITEMS[kind]
                 if kind != "data-migration":   # a data-migration's spec also writes its migration plan
                     self.assertEqual(spec_gate.gate(iid, kind, repo, "spec"), [])
-                (repo / "docs" / "grounding" / iid / "prd.md").unlink()
-                self.assertIn("ungrounded-prd", codes(spec_gate.gate(iid, kind, repo, "spec")))
+                (repo / "docs" / "grounding" / iid / "solution.md").unlink()
+                self.assertIn("ungrounded-solution", codes(spec_gate.gate(iid, kind, repo, "spec")))
         self.assertNotIn("upstream_else", pm.contract()["gates"]["spec"])
         self.assertNotIn("grounding-intake", pm.contract()["artifacts"])
 
-    def test_an_initiative_still_checks_its_prd_source(self) -> None:
+    def test_an_initiative_still_checks_its_solution_source(self) -> None:
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
-        shutil.copytree(FX / "fx-api", tmp / "fx-api")  # no meta clone beside it
-        self.assertIn("prd-source-unchecked", codes(spec_gate.gate("INIT-FX-030", "initiative", tmp / "fx-api", "spec")))
+        shutil.copytree(FX / "fx-api", tmp / "fx-api")  # no solution-design clone beside it
+        self.assertIn("ungrounded-solution", codes(spec_gate.gate("INIT-FX-030", "initiative", tmp / "fx-api", "spec")))
 
     def test_a_data_migration_writes_its_migration_plan(self) -> None:
         """#19: the migration-plan artifact is the contract's (artifacts.migration-plan.kinds): a data-migration's

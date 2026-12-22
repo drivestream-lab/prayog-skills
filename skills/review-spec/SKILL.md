@@ -88,7 +88,7 @@ Follow these steps in order. They are not advice.
 ### Read scope
 
 Read only: `docs/spec/{id}/` (spec, work-manifest, test cases), the ADR files the
-spec names, `docs/grounding/{id}/` (with the PRD snapshot), the
+spec names, `docs/grounding/{id}/` (with the solution snapshot), the PRD on meta, the
 files in this repo (code, tests) that the package names, and
 `AGENTS.md` / `README.md` when a task context names them. When the
 grounding names a contract this repo consumes, the provider repo's

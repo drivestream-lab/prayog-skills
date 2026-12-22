@@ -22,6 +22,7 @@ from prayog.rules.papers import prd as prd_lint  # noqa: E402
 from prayog.rules.papers import spec as spec_lint  # noqa: E402
 from prayog.rules.papers import spec_review as review_lint  # noqa: E402
 from prayog.rules.papers import tests as tests_lint  # noqa: E402
+from support import repin_contracts  # noqa: E402
 
 TWO = re.compile(r"\b(CAP|REQ|JRN|CTR|OPQ|ASM|PDC|STA|MSG|SCP|GRI|BEH|SDC|SLD|ACT)-(\d{2})\b")
 TASK = re.compile(r"\b(TSK-W\d+)-(\d{2})\b")
@@ -105,6 +106,7 @@ class GrownPackages(unittest.TestCase):
 
     def test_a_spec_package_crossing_99_and_999_passes(self) -> None:
         root = grow_tree(ROOT / "tests" / "fixtures" / "spec-lane" / "base", self.tmp / "pkg")
+        repin_contracts(root / "fx-api", "INIT-FX-030")   # the grown contract is another file: grounded on it
         spec = root / "fx-api" / "docs" / "spec" / "INIT-FX-030"
         text = (spec / "test-cases.md").read_text() + (spec / "manifest.yaml").read_text()
         for token in ("TCS-1000", "TSK-W1-100", "ACT-100", "BEH-100", "REQ-100"):

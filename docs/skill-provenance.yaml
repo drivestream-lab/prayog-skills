@@ -19,8 +19,8 @@ skills:
     job: Compare the passed PRD candidates on E1-E5 and ask the PM which to promote
   resolve-decisions:
     job: The owner decides, in person, what agents answered for them in a lane's decision packet
-  ground-prd:
-    job: Map approved PRD onto this repo as-built; product questions back to PM
+  ground-solution:
+    job: Ground this repo's share of the signed solution and contracts on its code; open items to the register
   write-spec:
     job: Spec, decisions (MADR 4.0 ADRs) and work-manifest from the PRD and its grounding
   write-tests:

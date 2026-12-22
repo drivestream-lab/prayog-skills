@@ -16,6 +16,7 @@ def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(ROOT / "bin" / "prayog"), *args], capture_output=True, text=True,
                           cwd=cwd)
 from prayog.commands import check
+from prayog.rules.gates import spec as spec_gate
 FX = ROOT / "tests" / "fixtures"
 sys.path.insert(0, str(ROOT / "tests"))
 from support import git  # noqa: E402
@@ -125,27 +126,52 @@ class SpecGateStampTest(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
-    def test_a_missing_prd_source_is_a_finding_not_a_skip(self):
+    def test_a_missing_solution_source_is_a_finding_not_a_skip(self):
         tmp = Path(tempfile.mkdtemp())
         try:
             shutil.copytree(FX / "spec-lane" / "base" / "fx-api", tmp / "fx-api")
             r = check.check("spec", "INIT-FX-030", tmp / "fx-api")
-            self.assertIn("prd-source-unchecked", [f["code"] for f in r["findings"]])
+            self.assertIn("ungrounded-solution", [f["code"] for f in r["findings"]])
         finally:
             shutil.rmtree(tmp)
 
 
-class MetaCloneTest(unittest.TestCase):
-    def test_meta_clone_comes_from_prd_source_not_a_glob(self):
-        tmp = Path(tempfile.mkdtemp())
-        try:
-            shutil.copytree(FX / "spec-lane" / "base" / "fx-api", tmp / "fx-api")
-            shutil.copytree(FX / "spec-lane" / "base" / "fx-meta", tmp / "fx-meta")
-            shutil.copytree(FX / "spec-lane" / "base" / "fx-meta", tmp / "other-meta")
-            shutil.rmtree(tmp / "fx-meta" / "docs" / "prd")
-            self.assertIsNone(pm.meta_clone_prd(tmp / "fx-api", "INIT-FX-030"))
-        finally:
-            shutil.rmtree(tmp)
+class SignedSolutionTest(unittest.TestCase):
+    """The spec lane grounds on the solution and contracts as merged on their repos' integration branches, never
+    a clone's working tree."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp())
+        for d in ("fx-api", "fx-meta", "fx-design"):
+            shutil.copytree(FX / "spec-lane" / "base" / d, self.tmp / d)
+        for d in ("fx-design", "fx-api"):
+            git(self.tmp / d, "init", "-q", "-b", "develop")
+            git(self.tmp / d, "add", "-A")
+            git(self.tmp / d, "commit", "-qm", "signed")
+        self.sol = self.tmp / "fx-design" / "docs" / "solution" / "INIT-FX-030.md"
+        self.ctr = self.tmp / "fx-api" / "contracts" / "INIT-FX-030-CTR-01" / "v1" / "contract.md"
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def codes(self) -> list[str]:
+        return [f.split(":")[0] for f in spec_gate.gate("INIT-FX-030", "initiative", self.tmp / "fx-api", "spec")]
+
+    def test_the_working_tree_is_not_what_was_signed(self):
+        self.assertEqual(self.codes(), [])
+        self.sol.write_text(self.sol.read_text().replace("## summary\n", "## summary\nDraft.\n"))
+        self.ctr.write_text(self.ctr.read_text().replace("## summary\n", "## summary\nDraft.\n"))
+        self.assertEqual(self.codes(), [])   # unmerged edits on a branch: nothing signed changed
+
+    def test_a_solution_merged_after_grounding_is_stale(self):
+        self.sol.write_text(self.sol.read_text().replace("## summary\n", "## summary\nRevised.\n"))
+        git(self.tmp / "fx-design", "commit", "-qam", "v2")
+        self.assertIn("stale-solution", self.codes())
+
+    def test_a_contract_merged_after_grounding_is_stale(self):
+        self.ctr.write_text(self.ctr.read_text().replace("## summary\n", "## summary\nRevised.\n"))
+        git(self.tmp / "fx-api", "commit", "-qam", "v1 again")
+        self.assertIn("stale-contract", self.codes())
 
 
 class KindAfterTheDropTest(unittest.TestCase):
