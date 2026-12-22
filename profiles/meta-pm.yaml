@@ -18,6 +18,11 @@ skills:   # every skill this repo mounts; each skill's lane is the contract's
   - review-solution
   - plan-build
   - review-plan
+  - write-ux-brief
+  - build-lofi-wireframe
+  - plan-ux-validation
+  - distill-ux-feedback
+  - review-ux
   - correct-course
   - commit-workspace
   - open-pr

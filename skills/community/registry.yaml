@@ -16,96 +16,721 @@
 #   review       reviewed (date), by (team), gate_neutral, notes
 #   status       active | deprecated (removed in the next release)
 
+
 schema_version: 1
-license_allow: [MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC]
-
+license_allow:
+- MIT
+- Apache-2.0
+- BSD-2-Clause
+- BSD-3-Clause
+- ISC
 skills:
-  - name: test-driven-development
-    mode: vendor
-    upstream:
-      repo: obra/superpowers
-      tag: v7.0.2
-      commit: 22f0b463e7a5e579904dd6211a520321035526f7
-      license: MIT
-      url: https://github.com/obra/superpowers/tree/v7.0.2/skills/test-driven-development
-    files:
-      SKILL.md: skills/test-driven-development/SKILL.md
-      writing-good-tests.md: skills/test-driven-development/writing-good-tests.md
-      LICENSE: LICENSE
-    blobs:
-      SKILL.md: 46838cc9e893c06259e3bdad0fc2425b36242f15
-      writing-good-tests.md: d3c4482fd30b4f9084bb61545fe73939a7502c28
-      LICENSE: abf0390320aa14406af7a520b9b0739fdda9bf08
-    review:
-      reviewed: 2026-12-07
-      by: skills maintainers
-      gate_neutral: true
-      notes: >-
-        Self-contained red-green-refactor discipline (no tool calls, no
-        network, no forge acts). Fits the build lane: write-tests decides
-        what is tested, build-task turns each case into a failing test first;
-        this skill keeps that loop honest. Its examples name one stack; the
-        rule is stack-neutral. One prose mention of another upstream skill
-        is not needed to use it.
-    status: active
-
-  - name: two-axis-review
-    mode: wrapper
-    upstream:
-      repo: mattpocock/skills
-      tag: v1.3.2
-      commit: d1478fcb140db0b93c0c8df17bcfd311844749d0
-      license: MIT
-      url: https://github.com/mattpocock/skills/tree/v1.3.2/skills/engineering/code-review
-    files:
-      upstream/code-review.md: skills/engineering/code-review/SKILL.md
-      upstream/LICENSE: LICENSE
-    blobs:
-      upstream/code-review.md: 83183e0ad36fd0eef25d37c7e483284b7e34c1f0
-      upstream/LICENSE: f1dd2c09108dde1a5f56097cee8461b3ea834499
-    review:
-      reviewed: 2026-12-07
-      by: skills maintainers
-      gate_neutral: true
-      notes: >-
-        Wrapped, not vendored as-is: upstream asks for its own tracker setup
-        skill, and has no rule against approving. The wrapper drops the setup
-        step, points the Spec axis at the item's spec and task record, and
-        makes the skill findings-only (no approval, no gate, no label), so it
-        cannot stand in for review-change or policy-review. Chosen over
-        obra/superpowers requesting-code-review (tied to that pack's plan
-        files and sub-agent flow) and addyosmani/agent-skills
-        code-review-and-quality (tells the reviewer to approve, which would
-        act on a gate).
-    status: active
-
-  - name: strategy-red-team
-    mode: wrapper
-    upstream:
-      repo: phuryn/pm-skills
-      tag: v2.3.0
-      commit: 9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef
-      license: MIT
-      url: https://github.com/phuryn/pm-skills/tree/v2.3.0/pm-execution/skills/strategy-red-team
-    files:
-      upstream/strategy-red-team.md: pm-execution/skills/strategy-red-team/SKILL.md
-      upstream/LICENSE: LICENSE
-    blobs:
-      upstream/strategy-red-team.md: fe7b7feaaa7a7662d72aac226d40d3abea7e0596
-      upstream/LICENSE: f6eca502b7f3fd6a3f0b024e4c98a3dcf5611cee
-    review:
-      reviewed: 2026-12-14
-      by: skills maintainers
-      gate_neutral: true
-      notes: >-
-        Wrapped, not vendored as-is: upstream takes its plan from
-        $ARGUMENTS and offers a cross-model mode. The wrapper names the
-        candidate as the plan, drops the cross-model mode, and keeps it
-        findings-only in the reply (no file, no question, no gate), so
-        run-readiness keeps the gate, the ids and the question format.
-        Chosen over vshrinath/virtual-product-factory red-team (no LICENSE
-        file at the pin, and it declares its own verdict and gate) and
-        mattpocock/skills grilling (asks a whole round of questions at once,
-        against one question per turn); their ideas are kept in the core
-        skill.
-    status: active
+- name: test-driven-development
+  mode: vendor
+  upstream:
+    repo: obra/superpowers
+    tag: v7.0.2
+    commit: 22f0b463e7a5e579904dd6211a520321035526f7
+    license: MIT
+    url: https://github.com/obra/superpowers/tree/v7.0.2/skills/test-driven-development
+  files:
+    SKILL.md: skills/test-driven-development/SKILL.md
+    writing-good-tests.md: skills/test-driven-development/writing-good-tests.md
+    LICENSE: LICENSE
+  blobs:
+    SKILL.md: 46838cc9e893c06259e3bdad0fc2425b36242f15
+    writing-good-tests.md: d3c4482fd30b4f9084bb61545fe73939a7502c28
+    LICENSE: abf0390320aa14406af7a520b9b0739fdda9bf08
+  review:
+    reviewed: 2026-12-07
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Self-contained red-green-refactor discipline (no tool calls, no network, no forge acts).
+      Fits the build lane: write-tests decides what is tested, build-task turns each case into a failing
+      test first; this skill keeps that loop honest. Its examples name one stack; the rule is stack-neutral.
+      One prose mention of another upstream skill is not needed to use it.'
+  status: active
+- name: two-axis-review
+  mode: wrapper
+  upstream:
+    repo: mattpocock/skills
+    tag: v1.3.2
+    commit: d1478fcb140db0b93c0c8df17bcfd311844749d0
+    license: MIT
+    url: https://github.com/mattpocock/skills/tree/v1.3.2/skills/engineering/code-review
+  files:
+    upstream/code-review.md: skills/engineering/code-review/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/code-review.md: 83183e0ad36fd0eef25d37c7e483284b7e34c1f0
+    upstream/LICENSE: f1dd2c09108dde1a5f56097cee8461b3ea834499
+  review:
+    reviewed: 2026-12-07
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is: upstream asks for its own tracker setup skill, and has no
+      rule against approving. The wrapper drops the setup step, points the Spec axis at the item''s
+      spec and task record, and makes the skill findings-only (no approval, no gate, no label), so
+      it cannot stand in for review-change or policy-review. Chosen over obra/superpowers requesting-code-review
+      (tied to that pack''s plan files and sub-agent flow) and addyosmani/agent-skills code-review-and-quality
+      (tells the reviewer to approve, which would act on a gate).'
+  status: active
+- name: strategy-red-team
+  mode: wrapper
+  upstream:
+    repo: phuryn/pm-skills
+    tag: v2.3.0
+    commit: 9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef
+    license: MIT
+    url: https://github.com/phuryn/pm-skills/tree/v2.3.0/pm-execution/skills/strategy-red-team
+  files:
+    upstream/strategy-red-team.md: pm-execution/skills/strategy-red-team/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/strategy-red-team.md: fe7b7feaaa7a7662d72aac226d40d3abea7e0596
+    upstream/LICENSE: f6eca502b7f3fd6a3f0b024e4c98a3dcf5611cee
+  review:
+    reviewed: 2026-12-14
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is: upstream takes its plan from $ARGUMENTS and offers a cross-model
+      mode. The wrapper names the candidate as the plan, drops the cross-model mode, and keeps it
+      findings-only in the reply (no file, no question, no gate), so run-readiness keeps the gate,
+      the ids and the question format. Chosen over vshrinath/virtual-product-factory red-team (no
+      LICENSE file at the pin, and it declares its own verdict and gate) and mattpocock/skills grilling
+      (asks a whole round of questions at once, against one question per turn); their ideas are kept
+      in the core skill.'
+  status: active
+- name: accessibility-audit
+  mode: vendor
+  upstream:
+    repo: cuellarfr/design-skills
+    tag: untagged
+    commit: 7e25e66e87f64f9d3dea22198f9e29937e7c48f5
+    license: MIT
+    url: https://github.com/cuellarfr/design-skills/tree/7e25e66e87f64f9d3dea22198f9e29937e7c48f5/skills/accessibility-audit
+  files:
+    SKILL.md: skills/accessibility-audit/SKILL.md
+    examples/audit-walkthrough.md: skills/accessibility-audit/examples/audit-walkthrough.md
+    examples/quick-wins.md: skills/accessibility-audit/examples/quick-wins.md
+    references/common-issues-and-fixes.md: skills/accessibility-audit/references/common-issues-and-fixes.md
+    references/testing-tools-and-techniques.md: skills/accessibility-audit/references/testing-tools-and-techniques.md
+    references/wcag-checklist.md: skills/accessibility-audit/references/wcag-checklist.md
+    templates/accessibility-rules-file.md: skills/accessibility-audit/templates/accessibility-rules-file.md
+    templates/audit-report-template.md: skills/accessibility-audit/templates/audit-report-template.md
+    templates/quick-checklist-template.md: skills/accessibility-audit/templates/quick-checklist-template.md
+    LICENSE: LICENSE
+  blobs:
+    SKILL.md: 2f6eaf8b0175e90eda11bea4a5952b41100796f5
+    examples/audit-walkthrough.md: f9a66ff60fde6c1722b0522542d1200bc954a463
+    examples/quick-wins.md: 4fef5f3c49bb15f24f33529ce25c5083bf812d9f
+    references/common-issues-and-fixes.md: 3f7a552050e0a950cbf45b6878fd516dfb935385
+    references/testing-tools-and-techniques.md: b438feafc264b0019a048beb8686f19313d1e02c
+    references/wcag-checklist.md: efcbb6f5c11c1f27a9edbcb379142d2ec09e8e2f
+    templates/accessibility-rules-file.md: ff8ea95a2cd17747c19f910f0766075fe3e3f9bb
+    templates/audit-report-template.md: 6094d3514926e93ce07c8d10e229abd3c1547e19
+    templates/quick-checklist-template.md: 133eebbe025d075a42fd3d5db347ac4e082c5f5c
+    LICENSE: 7cd5043bcab8555b2e2036c36aeadea673cc5a5f
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Read all 10 files: WCAG 2.2 AA checklist, audit
+      walkthrough, common issues and fixes, report templates, and testing tools reference (CI snippet
+      examples only; no remote fetch or secret access, no gate acts). Fits /review-ux alongside accessibility-precheck
+      (replacing dropped accesslint/skills which had no LICENSE file). Eval walk: checked against
+      NEEV v3 pilot (23 screens, review.md) — covers contrast, focus order, keyboard, and label criteria
+      with no gate act.'
+  status: active
+- name: accessibility-precheck
+  mode: wrapper
+  upstream:
+    repo: 45ck/hci-review-skill
+    tag: untagged
+    commit: a4378bde5b558af24538b8976dc21d509794d15a
+    license: MIT
+    url: https://github.com/45ck/hci-review-skill/tree/a4378bde5b558af24538b8976dc21d509794d15a/.claude/skills/accessibility-precheck
+  files:
+    upstream/accessibility-precheck.md: .claude/skills/accessibility-precheck/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/accessibility-precheck.md: f834cc3127585be34910ca24e0d188f1fc478139
+    upstream/LICENSE: 4b24296aa6de4c6c0e69c75a3abc7c1684749d0f
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream ends with a Recommended next
+      skill section. Wrapper drops chaining and keeps findings-only gate neutrality for /review-ux.
+      No network or secret access. Eval walk: applied to NEEV v3 pilot review.md (23 lo-fi wireframes);
+      took no gate act.'
+  status: active
+- name: design-discovery
+  mode: wrapper
+  upstream:
+    repo: Owl-Listener/designpowers
+    tag: untagged
+    commit: 3870170c68db654261d5d0aaafe9f18e1d68c149
+    license: MIT
+    url: https://github.com/Owl-Listener/designpowers/tree/3870170c68db654261d5d0aaafe9f18e1d68c149/skills/design-discovery
+  files:
+    upstream/design-discovery.md: skills/design-discovery/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/design-discovery.md: 02d6c7e487bdf6a02842655fa3eff7ac98a239ad
+    upstream/LICENSE: 2f3f2b283f2116cf6927b85262269a1960bbff8a
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream pauses for its own brief approval,
+      writes design-state.md in project root, and chains to other skills. Wrapper drops the approval
+      gate, design-state.md, and chaining, keeping discovery framing as gate-neutral input to /write-ux-brief.
+      No network or secret access. Eval walk: applied to NEEV v3 pilot ux-brief.md scope and problem
+      framing; took no gate act.'
+  status: active
+- name: design-review
+  mode: wrapper
+  upstream:
+    repo: Owl-Listener/designpowers
+    tag: untagged
+    commit: 3870170c68db654261d5d0aaafe9f18e1d68c149
+    license: MIT
+    url: https://github.com/Owl-Listener/designpowers/tree/3870170c68db654261d5d0aaafe9f18e1d68c149/skills/design-review
+  files:
+    upstream/design-review.md: skills/design-review/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/design-review.md: f69f5cd0e01430aacfa986547b2855ec90c166b0
+    upstream/LICENSE: 2f3f2b283f2116cf6927b85262269a1960bbff8a
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream records findings to design-state.md.
+      Wrapper redirects input/output to the UX lane artifacts and enforces findings-only gate neutrality.
+      No network or secret access. Eval walk: applied to NEEV v3 pilot review.md across 23 lo-fi frames;
+      took no gate act.'
+  status: active
+- name: discovery-research-synthesis
+  mode: vendor
+  upstream:
+    repo: rampstackco/claude-skills
+    tag: untagged
+    commit: 9d281db6e7a5c4a0084ba89c91633a07f5f7e42b
+    license: MIT
+    url: https://github.com/rampstackco/claude-skills/tree/9d281db6e7a5c4a0084ba89c91633a07f5f7e42b/skills/discovery-research-synthesis
+  files:
+    README.md: skills/discovery-research-synthesis/README.md
+    SKILL.md: skills/discovery-research-synthesis/SKILL.md
+    references/common-discovery-synthesis-failures.md: skills/discovery-research-synthesis/references/common-discovery-synthesis-failures.md
+    references/from-pattern-to-product-implication.md: skills/discovery-research-synthesis/references/from-pattern-to-product-implication.md
+    references/pattern-naming-patterns.md: skills/discovery-research-synthesis/references/pattern-naming-patterns.md
+    references/research-types-and-when-each-fits.md: skills/discovery-research-synthesis/references/research-types-and-when-each-fits.md
+    references/synthesis-review-and-validation.md: skills/discovery-research-synthesis/references/synthesis-review-and-validation.md
+    references/synthesis-sequence-walkthrough.md: skills/discovery-research-synthesis/references/synthesis-sequence-walkthrough.md
+    references/tagging-and-clustering-discipline.md: skills/discovery-research-synthesis/references/tagging-and-clustering-discipline.md
+    references/when-to-gather-more-data.md: skills/discovery-research-synthesis/references/when-to-gather-more-data.md
+    references/writing-for-decisions-not-decks.md: skills/discovery-research-synthesis/references/writing-for-decisions-not-decks.md
+    LICENSE: LICENSE
+  blobs:
+    README.md: 5a2248b5d6542aaf91a673be48a1ef055b28ad18
+    SKILL.md: be007e848298d0ad0e5aa8dc75df7dab8a405d11
+    references/common-discovery-synthesis-failures.md: a7b35c62d953abf9eab145a203ae30e1270400e5
+    references/from-pattern-to-product-implication.md: 1ed2d6ba74b1dd2059f89dd8d695664ac31c8f4c
+    references/pattern-naming-patterns.md: 26d6aac9c8d57c79ccb6df4f02cef11fddef780c
+    references/research-types-and-when-each-fits.md: 341f05f680115d3dfb087d7f4bcd06876f861ec1
+    references/synthesis-review-and-validation.md: 40432859c44f74923f075a1a71d61aaf14fe1f19
+    references/synthesis-sequence-walkthrough.md: 5a9b6f3b248ce59aa37dbf348bd67a0b62617806
+    references/tagging-and-clustering-discipline.md: b09da203fc4f1e53831cec88b5e22e2fb8fd510e
+    references/when-to-gather-more-data.md: 5ba1b81feb972a7c4d1a6edeecd63c5193d3dc23
+    references/writing-for-decisions-not-decks.md: 6291907851b23559a0e7dc4dd5662d07f53a56ac
+    LICENSE: 9d5acfd7a3ad1c3c164a15834a06ff101197cae4
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Read SKILL.md, README.md, and all 9 reference
+      docs: tagging, clustering, and evidence synthesis discipline; no tool calls, no network, no
+      gate acts. Fits /distill-ux-feedback for cross-session clustering. Eval walk: verified structurally
+      against NEEV v3 pilot validation-report.md (pending human sessions, so live transcript synthesis
+      eval awaits real session notes); took no gate act.'
+  status: active
+- name: failure-path-audit
+  mode: wrapper
+  upstream:
+    repo: 45ck/hci-review-skill
+    tag: untagged
+    commit: a4378bde5b558af24538b8976dc21d509794d15a
+    license: MIT
+    url: https://github.com/45ck/hci-review-skill/tree/a4378bde5b558af24538b8976dc21d509794d15a/.claude/skills/failure-path-audit
+  files:
+    upstream/failure-path-audit.md: .claude/skills/failure-path-audit/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/failure-path-audit.md: ccfc02acea6ad91038e0c69ef832f67f3668c4ec
+    upstream/LICENSE: 4b24296aa6de4c6c0e69c75a3abc7c1684749d0f
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream sets disable-model-invocation:
+      true, takes $ARGUMENTS, and writes docs/hci/failure-path-audit.md. Wrapper removes model-invocation
+      blocking, redirects input/output to UX lane artifacts, and enforces gate neutrality. No network
+      or secret access. Eval walk: applied to NEEV v3 pilot review.md (refusal, empty, not_reported,
+      and revoke failure paths across 23 frames); took no gate act.'
+  status: active
+- name: field-study-planner
+  mode: wrapper
+  upstream:
+    repo: 45ck/hci-review-skill
+    tag: untagged
+    commit: a4378bde5b558af24538b8976dc21d509794d15a
+    license: MIT
+    url: https://github.com/45ck/hci-review-skill/tree/a4378bde5b558af24538b8976dc21d509794d15a/.claude/skills/field-study-planner
+  files:
+    upstream/field-study-planner.md: .claude/skills/field-study-planner/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/field-study-planner.md: 9cc24ef8c09a6efd001a48299ee46c08c28a3b2d
+    upstream/LICENSE: 4b24296aa6de4c6c0e69c75a3abc7c1684749d0f
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream ends with a Recommended next
+      skill section. Wrapper drops chaining, enforces participant-code privacy, and stays gate-neutral.
+      No network or secret access. Eval walk: applied to NEEV v3 pilot test-plan.md field logistics
+      and recorded-walkthrough fallback; took no gate act.'
+  status: active
+- name: heuristic-eval
+  mode: wrapper
+  upstream:
+    repo: 45ck/hci-review-skill
+    tag: untagged
+    commit: a4378bde5b558af24538b8976dc21d509794d15a
+    license: MIT
+    url: https://github.com/45ck/hci-review-skill/tree/a4378bde5b558af24538b8976dc21d509794d15a/.claude/skills/heuristic-eval
+  files:
+    upstream/heuristic-eval.md: .claude/skills/heuristic-eval/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/heuristic-eval.md: c48445f75b55ca96ea680895a7493c5ea08be19d
+    upstream/LICENSE: 4b24296aa6de4c6c0e69c75a3abc7c1684749d0f
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream sets disable-model-invocation:
+      true, takes $ARGUMENTS, and writes docs/hci/heuristic-evaluation.md. Wrapper removes model-invocation
+      blocking, redirects output to /review-ux, and stays gate-neutral. No network or secret access.
+      Eval walk: applied to NEEV v3 pilot review.md; took no gate act.'
+  status: active
+- name: heuristic-evaluation
+  mode: wrapper
+  upstream:
+    repo: Owl-Listener/designpowers
+    tag: untagged
+    commit: 3870170c68db654261d5d0aaafe9f18e1d68c149
+    license: MIT
+    url: https://github.com/Owl-Listener/designpowers/tree/3870170c68db654261d5d0aaafe9f18e1d68c149/skills/heuristic-evaluation
+  files:
+    upstream/heuristic-evaluation.md: skills/heuristic-evaluation/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/heuristic-evaluation.md: 14ec19d067d768c7f1dd845cf7c08c4d9f8ff75b
+    upstream/LICENSE: 2f3f2b283f2116cf6927b85262269a1960bbff8a
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream couples to design-state.md.
+      Wrapper drops design-state.md and keeps heuristic critique findings-only and gate-neutral for
+      /review-ux. No network or secret access. Eval walk: applied to NEEV v3 pilot review.md (23 frames,
+      refusal and recovery clarity); took no gate act.'
+  status: active
+- name: impeccable
+  mode: wrapper
+  upstream:
+    repo: PBakaus/impeccable
+    tag: untagged
+    commit: e27f603ee6259fd7a7bc1429b9006a1bb3f16bca
+    license: Apache-2.0
+    url: https://github.com/PBakaus/impeccable/tree/e27f603ee6259fd7a7bc1429b9006a1bb3f16bca/plugin/skills/impeccable
+  files:
+    upstream/impeccable.md: plugin/skills/impeccable/SKILL.md
+    upstream/reference/audit.md: plugin/skills/impeccable/reference/audit.md
+    upstream/reference/craft-floor.md: plugin/skills/impeccable/reference/craft-floor.md
+    upstream/reference/craft.md: plugin/skills/impeccable/reference/craft.md
+    upstream/reference/critique-rubric.md: plugin/skills/impeccable/reference/critique-rubric.md
+    upstream/reference/critique.md: plugin/skills/impeccable/reference/critique.md
+    upstream/reference/layout.md: plugin/skills/impeccable/reference/layout.md
+    upstream/reference/typeset.md: plugin/skills/impeccable/reference/typeset.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/impeccable.md: 21aaefbc7e482ce29dcaf4d5698d4287240b5dd8
+    upstream/reference/audit.md: 7afefd3628f542183d91de750746340c3f1e2195
+    upstream/reference/craft-floor.md: bc2cf3081ad5f6df5208a4a4d4f4ca9aa50790dd
+    upstream/reference/craft.md: dbbc9402c07cdab21f2b6eb69279b8435fecfd7f
+    upstream/reference/critique-rubric.md: 525c60a3ba8b3edbcbcf1fb0de1104eb8168d2cf
+    upstream/reference/critique.md: 715f74db4ff2f9dcc7604611ff7a602f8affadb0
+    upstream/reference/layout.md: dc9fb121916528e680a7c703018d0affa9e11a32
+    upstream/reference/typeset.md: 98b747f545bb2fd3c008c3aba612c64beb7ede79
+    upstream/LICENSE: bb3f6d23b1f8025514a62a12b51b47d73e3c9aa9
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (Apache-2.0 LICENSE at pin): upstream references an unvendored
+      scripts/impeccable CLI, live-server, DevTools ports, and 42 unused reference files (including
+      hooks/init/doctor). Wrapper forbids CLI/server/storage execution and ships only the 9 reviewed
+      upstream files (impeccable.md, LICENSE, and 7 craft/critique references). Gate-neutral, no network
+      or secret access. Eval walk: applied craft-floor, layout, typeset, and critique-rubric to NEEV
+      v3 pilot prototype (23 greyscale screens, text-clipping check in review.md); took no gate act.'
+  status: active
+- name: inclusive-personas
+  mode: wrapper
+  upstream:
+    repo: Owl-Listener/designpowers
+    tag: untagged
+    commit: 3870170c68db654261d5d0aaafe9f18e1d68c149
+    license: MIT
+    url: https://github.com/Owl-Listener/designpowers/tree/3870170c68db654261d5d0aaafe9f18e1d68c149/skills/inclusive-personas
+  files:
+    upstream/inclusive-personas.md: skills/inclusive-personas/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/inclusive-personas.md: f2f161a823b5a19de3cfc1f0be3bb983636d5df0
+    upstream/LICENSE: 2f3f2b283f2116cf6927b85262269a1960bbff8a
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream saves to docs/designpowers/personas/.
+      Wrapper redirects persona coverage into ux-brief.md and enforces gate neutrality. No network
+      or secret access. Eval walk: applied to NEEV v3 pilot ux-brief.md (13 PRD actors, 5 console
+      personas, capability guardrails); took no gate act.'
+  status: active
+- name: information-architecture
+  mode: vendor
+  upstream:
+    repo: rampstackco/claude-skills
+    tag: untagged
+    commit: 9d281db6e7a5c4a0084ba89c91633a07f5f7e42b
+    license: MIT
+    url: https://github.com/rampstackco/claude-skills/tree/9d281db6e7a5c4a0084ba89c91633a07f5f7e42b/skills/information-architecture
+  files:
+    README.md: skills/information-architecture/README.md
+    SKILL.md: skills/information-architecture/SKILL.md
+    references/ia-document-template.md: skills/information-architecture/references/ia-document-template.md
+    references/url-pattern-library.md: skills/information-architecture/references/url-pattern-library.md
+    LICENSE: LICENSE
+  blobs:
+    README.md: edc643e85f030deef2ea6ccd17fb91cc1e257b02
+    SKILL.md: 6334299eb89142e856dcb7dd7619112edfcc9320
+    references/ia-document-template.md: 4f7ad123579e32d18aab625b480c44b8b8b01503
+    references/url-pattern-library.md: 75bf05273c1ffb1d7c81fd0cb72934f3e97df4a6
+    LICENSE: 9d5acfd7a3ad1c3c164a15834a06ff101197cae4
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Read SKILL.md, README.md, and both reference docs
+      (IA template, URL patterns); no tool calls, no network, no gate acts. Fits /write-ux-brief for
+      navigation hierarchy and screen inventory. Eval walk: applied to NEEV v3 pilot ux-brief.md (23
+      screens SCR-01..SCR-23 traced to 7 journeys and 37 UI-affecting REQs); took no gate act.'
+  status: active
+- name: journey-mapping
+  mode: vendor
+  upstream:
+    repo: rampstackco/claude-skills
+    tag: untagged
+    commit: 9d281db6e7a5c4a0084ba89c91633a07f5f7e42b
+    license: MIT
+    url: https://github.com/rampstackco/claude-skills/tree/9d281db6e7a5c4a0084ba89c91633a07f5f7e42b/skills/journey-mapping
+  files:
+    README.md: skills/journey-mapping/README.md
+    SKILL.md: skills/journey-mapping/SKILL.md
+    references/journey-map-template.md: skills/journey-mapping/references/journey-map-template.md
+    LICENSE: LICENSE
+  blobs:
+    README.md: 55d3226a65c9025ec763d98cc65ad1fabdbbe5d1
+    SKILL.md: 73770c1e93a29e4257c2c5f2db919e6ae1789d35
+    references/journey-map-template.md: 372ea22f1f56082f1c347d21f6e4dd8874a46f5d
+    LICENSE: 9d5acfd7a3ad1c3c164a15834a06ff101197cae4
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Read SKILL.md, README.md, and journey-map template;
+      no tool calls, no network, no gate acts. Fits /write-ux-brief for end-to-end journey mapping
+      before Figma flowcharts. Eval walk: applied to NEEV v3 pilot ux-brief.md (journeys J-01..J-07
+      mapped to 5 console personas and Figma Customer Journey Flowcharts); took no gate act.'
+  status: active
+- name: representative-task-writer
+  mode: wrapper
+  upstream:
+    repo: 45ck/hci-review-skill
+    tag: untagged
+    commit: a4378bde5b558af24538b8976dc21d509794d15a
+    license: MIT
+    url: https://github.com/45ck/hci-review-skill/tree/a4378bde5b558af24538b8976dc21d509794d15a/.claude/skills/representative-task-writer
+  files:
+    upstream/representative-task-writer.md: .claude/skills/representative-task-writer/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/representative-task-writer.md: 58bc898b34e1aa9b3e42fd735d23285fcf21def9
+    upstream/LICENSE: 4b24296aa6de4c6c0e69c75a3abc7c1684749d0f
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream ends with a Recommended next
+      skill section. Wrapper drops chaining and stays gate-neutral. No network or secret access. Eval
+      walk: applied to NEEV v3 pilot test-plan.md (10 non-leading scenarios T-01..T-10 with zero how-to
+      instructions); took no gate act.'
+  status: active
+- name: research-planning
+  mode: wrapper
+  upstream:
+    repo: Owl-Listener/designpowers
+    tag: untagged
+    commit: 3870170c68db654261d5d0aaafe9f18e1d68c149
+    license: MIT
+    url: https://github.com/Owl-Listener/designpowers/tree/3870170c68db654261d5d0aaafe9f18e1d68c149/skills/research-planning
+  files:
+    upstream/research-planning.md: skills/research-planning/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/research-planning.md: fd7a492538643d18b4a579bbdbaf1f3c5ce9f5e8
+    upstream/LICENSE: 2f3f2b283f2116cf6927b85262269a1960bbff8a
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream saves to docs/designpowers/research/.
+      Wrapper redirects output to ux-brief.md / test-plan.md, enforces participant-code privacy, and
+      stays gate-neutral. No network or secret access. Eval walk: applied to NEEV v3 pilot test-plan.md
+      (PDT-01..03 and FT-01..05 sampling); took no gate act.'
+  status: active
+- name: state-model
+  mode: wrapper
+  upstream:
+    repo: 45ck/hci-review-skill
+    tag: untagged
+    commit: a4378bde5b558af24538b8976dc21d509794d15a
+    license: MIT
+    url: https://github.com/45ck/hci-review-skill/tree/a4378bde5b558af24538b8976dc21d509794d15a/.claude/skills/state-model
+  files:
+    upstream/state-model.md: .claude/skills/state-model/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/state-model.md: 61d1fd203faaeb327d72d579828588cb8f2e41b3
+    upstream/LICENSE: 4b24296aa6de4c6c0e69c75a3abc7c1684749d0f
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream sets disable-model-invocation:
+      true, takes $ARGUMENTS, and writes docs/hci/state-model.md. Wrapper removes model-invocation
+      blocking, redirects output to ux-brief.md / review.md, and stays gate-neutral. No network or
+      secret access. Eval walk: applied to NEEV v3 pilot ux-brief.md six-state matrix across all 23
+      screens (C05 pass); took no gate act.'
+  status: active
+- name: synthetic-user-testing
+  mode: wrapper
+  upstream:
+    repo: Owl-Listener/designpowers
+    tag: untagged
+    commit: 3870170c68db654261d5d0aaafe9f18e1d68c149
+    license: MIT
+    url: https://github.com/Owl-Listener/designpowers/tree/3870170c68db654261d5d0aaafe9f18e1d68c149/skills/synthetic-user-testing
+  files:
+    upstream/synthetic-user-testing.md: skills/synthetic-user-testing/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/synthetic-user-testing.md: 9dee49c46444aa1c8d8376e0ded7a39dda9beddf
+    upstream/LICENSE: 2f3f2b283f2116cf6927b85262269a1960bbff8a
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream couples to design-state.md.
+      Wrapper removes design-state.md, forbids treating synthetic runs as human validation evidence,
+      and enforces gate neutrality. No network or secret access. Eval walk: applied to NEEV v3 pilot
+      test-plan.md dry-run sanity check (validation-report.md kept strictly pending with 0 synthetic
+      findings); took no gate act.'
+  status: active
+- name: synthetic-users
+  mode: vendor
+  upstream:
+    repo: miguelclavel/ux-research-skills
+    tag: untagged
+    commit: 6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09
+    license: MIT
+    url: https://github.com/miguelclavel/ux-research-skills/tree/6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09/skills/synthetic-users
+  files:
+    SKILL.md: skills/synthetic-users/SKILL.md
+    LICENSE: LICENSE
+  blobs:
+    SKILL.md: e6bcd6f80a5452bb634af697cff877cb827be9f1
+    LICENSE: 1d100638a8b4e497e2a47079244050afbc715857
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Short 30-line rehearsal guide; no tool calls,
+      no network, no file writes, no gate acts. Fits /plan-ux-validation as dry-run task sanity rehearsal
+      (never substitutes for human PDT/field sessions). Eval walk: applied to NEEV v3 pilot test-plan.md
+      (10 tasks T-01..T-10) to verify non-leading wording before human facilitation; took no gate
+      act.'
+  status: active
+- name: usability-moderation
+  mode: wrapper
+  upstream:
+    repo: Owl-Listener/designpowers
+    tag: untagged
+    commit: 3870170c68db654261d5d0aaafe9f18e1d68c149
+    license: MIT
+    url: https://github.com/Owl-Listener/designpowers/tree/3870170c68db654261d5d0aaafe9f18e1d68c149/skills/usability-testing
+  files:
+    upstream/usability-testing.md: skills/usability-testing/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/usability-testing.md: 04d99317fc165a1096695665ef220af237c42b2c
+    upstream/LICENSE: 2f3f2b283f2116cf6927b85262269a1960bbff8a
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream folder name ''usability-testing''
+      collides with rampstackco/claude-skills usability-testing. Wrapper mounts it as usability-moderation,
+      enforces participant-code privacy, and stays gate-neutral. No network or secret access. Eval
+      walk: applied to NEEV v3 pilot test-plan.md moderation protocol (PDT and field sessions); took
+      no gate act.'
+  status: active
+- name: usability-test-analysis
+  mode: vendor
+  upstream:
+    repo: miguelclavel/ux-research-skills
+    tag: untagged
+    commit: 6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09
+    license: MIT
+    url: https://github.com/miguelclavel/ux-research-skills/tree/6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09/skills/usability-test-analysis
+  files:
+    SKILL.md: skills/usability-test-analysis/SKILL.md
+    LICENSE: LICENSE
+  blobs:
+    SKILL.md: e651e3ebc1ebfdd6cb21860d5b5c13da77c8f74e
+    LICENSE: 1d100638a8b4e497e2a47079244050afbc715857
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Short 28-line severity-grading and task-metrics
+      guide; no tool calls, no network, no gate acts. Fits /distill-ux-feedback for evidence-backed
+      UXF findings. Eval walk: verified structurally against NEEV v3 pilot validation-report.md (status
+      pending-field-sessions; human sessions not yet facilitated, so full transcript analysis eval
+      awaits real session notes); took no gate act.'
+  status: active
+- name: usability-test-plan
+  mode: vendor
+  upstream:
+    repo: miguelclavel/ux-research-skills
+    tag: untagged
+    commit: 6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09
+    license: MIT
+    url: https://github.com/miguelclavel/ux-research-skills/tree/6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09/skills/usability-test-plan
+  files:
+    SKILL.md: skills/usability-test-plan/SKILL.md
+    LICENSE: LICENSE
+  blobs:
+    SKILL.md: 8fbb3f4ac7058253fa27178cd369ba9f027d2371
+    LICENSE: 1d100638a8b4e497e2a47079244050afbc715857
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Short 26-line structured test plan outline; no
+      tool calls, no network, no gate acts. Fits /plan-ux-validation for test-plan sections and metrics.
+      Eval walk: applied to NEEV v3 pilot test-plan.md (10 tasks, PDT-01..03 and FT-01..05 sessions,
+      participant codes only); took no gate act.'
+  status: active
+- name: usability-testing
+  mode: vendor
+  upstream:
+    repo: rampstackco/claude-skills
+    tag: untagged
+    commit: 9d281db6e7a5c4a0084ba89c91633a07f5f7e42b
+    license: MIT
+    url: https://github.com/rampstackco/claude-skills/tree/9d281db6e7a5c4a0084ba89c91633a07f5f7e42b/skills/usability-testing
+  files:
+    README.md: skills/usability-testing/README.md
+    SKILL.md: skills/usability-testing/SKILL.md
+    references/task-script-patterns.md: skills/usability-testing/references/task-script-patterns.md
+    LICENSE: LICENSE
+  blobs:
+    README.md: d1e15e04cfe787a2898d0c8c4cc9f5f3dc4f8d82
+    SKILL.md: 10a97b648be183802dd54ddbb30907c8be835ad8
+    references/task-script-patterns.md: bcc0cd71b330d816308adea591d233316df090ec
+    LICENSE: 9d5acfd7a3ad1c3c164a15834a06ff101197cae4
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Read SKILL.md, README.md, and task-script-patterns.md
+      (example password-change task prompt only, no secrets); no tool calls, no network, no gate acts.
+      Fits /plan-ux-validation for task success criteria and observation structure. Eval walk: applied
+      to NEEV v3 pilot test-plan.md (T-01..T-10 scenarios, triggers, and success criteria with zero
+      how-to hints); took no gate act.'
+  status: active
+- name: ux-research
+  mode: vendor
+  upstream:
+    repo: rampstackco/claude-skills
+    tag: untagged
+    commit: 9d281db6e7a5c4a0084ba89c91633a07f5f7e42b
+    license: MIT
+    url: https://github.com/rampstackco/claude-skills/tree/9d281db6e7a5c4a0084ba89c91633a07f5f7e42b/skills/ux-research
+  files:
+    README.md: skills/ux-research/README.md
+    SKILL.md: skills/ux-research/SKILL.md
+    references/interview-guide-template.md: skills/ux-research/references/interview-guide-template.md
+    LICENSE: LICENSE
+  blobs:
+    README.md: 6ec08742b54dde998cb6b814ba5ea2e00c55befd
+    SKILL.md: 559194a45d6d9fe8438e42e719e560ab662b8b0b
+    references/interview-guide-template.md: 88fcb0077591cdfe5575ff4340ad7c684247b9fa
+    LICENSE: 9d5acfd7a3ad1c3c164a15834a06ff101197cae4
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Vendored verbatim (MIT LICENSE at pin). Read SKILL.md, README.md, and interview-guide-template.md;
+      no tool calls, no network, no gate acts. Fits /write-ux-brief for structured UX research intake.
+      Eval walk: applied to NEEV v3 pilot ux-brief.md (actor scope, open questions OQ-01..08, and
+      research intake framing); took no gate act.'
+  status: active
+- name: wireframe-critic
+  mode: wrapper
+  upstream:
+    repo: 45ck/hci-review-skill
+    tag: untagged
+    commit: a4378bde5b558af24538b8976dc21d509794d15a
+    license: MIT
+    url: https://github.com/45ck/hci-review-skill/tree/a4378bde5b558af24538b8976dc21d509794d15a/.claude/skills/wireframe-critic
+  files:
+    upstream/wireframe-critic.md: .claude/skills/wireframe-critic/SKILL.md
+    upstream/LICENSE: LICENSE
+  blobs:
+    upstream/wireframe-critic.md: 631010129489008ea7d803369ecdc5623db66dda
+    upstream/LICENSE: 4b24296aa6de4c6c0e69c75a3abc7c1684749d0f
+  review:
+    reviewed: '2026-12-22'
+    by: skills maintainers
+    gate_neutral: true
+    notes: 'Wrapped, not vendored as-is (MIT LICENSE at pin): upstream ends with a Recommended next
+      skill section. Wrapper drops chaining and stays gate-neutral. No network or secret access. Eval
+      walk: applied to NEEV v3 pilot review.md (23 lo-fi greyscale screens, hierarchy and clipping
+      check); took no gate act.'
+  status: active

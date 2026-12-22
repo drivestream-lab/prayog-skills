@@ -297,7 +297,7 @@ class LanePlan(unittest.TestCase):
         for lane, gate in (("ux", "ux"), ("solution", "solution"), ("spec", "spec"), ("plan", "plan")):
             self.assertEqual(f.pr_node(gate), f"{gate}-pr-action")
             self.assertEqual(plan[lane][-2:], ["/open-pr", f"/sign-gate {gate}"], plan[lane])
-        self.assertEqual(plan["ux"], ["/design-ux", "/review-ux", "/open-pr", "/sign-gate ux"])
+        self.assertEqual(plan["ux"], ["/write-ux-brief", "/build-lofi-wireframe", "/plan-ux-validation", "/distill-ux-feedback", "/review-ux", "/open-pr", "/sign-gate ux"])
         self.assertIsNone(f.pr_node("outline"))  # advisory, no pull request of its own
 
 

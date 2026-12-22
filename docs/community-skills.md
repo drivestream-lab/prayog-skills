@@ -41,6 +41,41 @@ Considered and not chosen for code review: obra/superpowers
 flow) and addyosmani/agent-skills `code-review-and-quality` (MIT; tells the
 reviewer to approve, which would act on a gate).
 
+### UX lane curated community skills
+
+All 24 curated UX community skills are pinned by full commit SHA and blob ID
+in `skills/community/registry.yaml` (MIT or Apache-2.0):
+
+- **Owl-Listener/designpowers** (MIT, all wrapped to drop `design-state.md`,
+  `docs/designpowers/` writes, upstream approval pauses, and skill chaining):
+  `design-discovery`, `design-review`, `heuristic-evaluation`,
+  `inclusive-personas`, `research-planning`, `synthetic-user-testing`,
+  `usability-moderation` (wraps upstream `usability-testing` to avoid name
+  collision with rampstack).
+- **rampstackco/claude-skills** (MIT, vendored verbatim):
+  `discovery-research-synthesis`, `information-architecture`,
+  `journey-mapping`, `usability-testing`, `ux-research`.
+- **miguelclavel/ux-research-skills** (MIT, vendored verbatim):
+  `synthetic-users`, `usability-test-analysis`, `usability-test-plan`.
+- **45ck/hci-review-skill** (MIT, all wrapped to drop `disable-model-invocation`,
+  `$ARGUMENTS`, `docs/hci/` writes, and next-skill chaining):
+  `accessibility-precheck`, `failure-path-audit`, `field-study-planner`,
+  `heuristic-eval`, `representative-task-writer`, `state-model`,
+  `wireframe-critic`.
+- **PBakaus/impeccable** (Apache-2.0, wrapped to forbid `scripts/impeccable`
+  CLI/server/DevTools execution and ship only the 7 reviewed craft and critique
+  references): `impeccable`.
+- **cuellarfr/design-skills** (MIT, vendored verbatim): `accessibility-audit`.
+
+Considered and not chosen for the UX lane: ghaida/intent `wireframe` and
+`journey` (CC0-1.0, not on `license_allow`; replaced by our own Figma-first
+`skills/build-lofi-wireframe/references/wireframe-and-flow-craft.md`),
+accesslint/skills `accessibility-audit` (no `LICENSE` file at the pinned
+commit or on `main`; replaced by MIT-licensed `cuellarfr/design-skills`
+`accessibility-audit` + `45ck/hci-review-skill` `accessibility-precheck`), and
+figma/mcp-server-guide (Figma Developer Terms, not an OSI license; remains a
+runtime plugin dependency and is never vendored).
+
 ## Policy
 
 A community skill is text an agent follows with the programme's tokens, so it

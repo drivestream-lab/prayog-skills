@@ -39,7 +39,10 @@ V3_SKILLS = {
     "review-plan",
     "review-wave",
     "correct-course",
-    "design-ux",
+    "write-ux-brief",
+    "build-lofi-wireframe",
+    "plan-ux-validation",
+    "distill-ux-feedback",
     "review-ux",
 }
 

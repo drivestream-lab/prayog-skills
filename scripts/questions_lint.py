@@ -188,7 +188,7 @@ def lint(path: Path) -> list[str]:
                     errs.append(f"unrouted-check: {qid} closes a checkable fact; meta `asked-to:` names who checks "
                                 f"it (the ASM's confirm_by.who), not only the PM")
             chose = pm.chosen_close(q)
-            outside = re.sub(r"docs/prd/\S+|\b(?:PDC|REQ|SCP|CAP|MSG|STA|ASM|OPQ)-\d+\b", "",
+            outside = re.sub(r"docs/prd/\S+|\b(?:PDC|REQ|SCP|CAP|MSG|STA|ASM|OPQ|OQ)-\d+\b", "",
                              fields.get("checked-by") or "")
             if chose in ("confirmed", "refuted") and "docs/prd/" in (fields.get("checked-by") or "") \
                     and not re.search(r"[\w-]+/[\w./-]+|https?://", outside):

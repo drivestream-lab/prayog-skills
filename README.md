@@ -26,6 +26,66 @@ Skills are gitignored until clone + apply. Open the **repo root** and invoke
 `/<name>`. A programme that pins an rc tag sets `channel: pre-release` in its
 launchpad harness config.
 
+## UX lane
+
+The UX lane turns a signed PRD into reviewed lo-fi wireframes and a clickable
+Figma prototype, then hands a UX final report to the next lane. It is
+provisioned and off by default; governance turns it on with
+`lanes.ux.enabled`. When on, it runs after the PRD gate, beside the solution
+lane, and both join before contracts.
+
+| Step | Who | Skill | Writes |
+|---|---|---|---|
+| 1. UX intake | ux-researcher | `/write-ux-brief` | `docs/ux/{id}/ux-brief.md` and the index `docs/ux/{id}.md`; the `Customer Journey Flowcharts` and `Gaps & Assumptions` pages in Figma |
+| 2. Lo-fi wireframe | ui-designer | `/build-lofi-wireframe` | `docs/ux/{id}/prototype-manifest.md` and greyscale Figma frames wired as one clickable prototype |
+| 3. Validation plan | ux-researcher | `/plan-ux-validation` | `docs/ux/{id}/test-plan.md` |
+| 4. Feedback synthesis | ux-researcher | `/distill-ux-feedback` | `docs/ux/{id}/validation-report.md` and the final report `docs/reports/{id}-UX-{report_name}-{version}.md` |
+| 5. Review | ux-reviewer, not the author | `/review-ux`, in a fresh chat | `docs/ux/{id}/review.md` (checklist `C01`–`C36`) |
+| 6. Sign | design-decider | `/sign-gate ux` | attestation on the UX lane pull request |
+
+Instructions:
+
+1. **Start from a signed PRD.** `/write-ux-brief` refuses a PRD that is not
+   signed or not ready. List every actor, journey (`J-nn`) and UI-affecting
+   requirement (`REQ-nn`), the screen inventory and the six-state matrix.
+   Record every unsettled product fact as an `OQ-nn` for the PM; never settle
+   one yourself.
+2. **Draw the customer journey flowcharts in Figma first,** one per `J-nn`,
+   before any wireframe or final UX design.
+3. **Keep every UX artefact in the item's Figma file,** not only in markdown:
+   the journey flowcharts, the interactive prototype, the red open-issue notes
+   and the `Gaps & Assumptions` page. Use the Figma plugin; do not vendor
+   Figma's own skills.
+4. **Build lo-fi in greyscale** for every screen in the brief. Add a **red
+   annotation note** on each screen affected by an open issue; red notes are
+   the one exception to greyscale. Flag flows that depend on live data, maps
+   or offline behaviour (`REQ-50`) for a coded prototype, and keep the
+   recorded-walkthrough fallback (`REQ-51`). Save a **named Figma version**
+   and record its version ID in the index, the prototype manifest and the
+   final report.
+5. **Plan validation** with scenario tasks, participant codes only
+   (`PDT-nn`, `FT-nn`) and synthetic data.
+6. **Distil feedback** from real session notes only. If no sessions have run,
+   mark the validation report pending; never invent sessions, quotes or
+   findings. Write the final report with its seven sections: status and
+   signoff, PRD input hashes, Figma links, completed flows, open issues, gaps
+   and the handoff envelope. Leave the human signoff rows `pending`.
+7. **Review before closing the round.** Run the end-to-end persona flow
+   review gate: put all interactive screens on one Figma page so every click
+   works in Present mode, confirm every screen is reachable with no dead ends
+   or broken links, inspect rendered screenshots for incomplete screens or
+   clipped text, and trace every persona's full flow. `/review-ux` then runs
+   the `C01`–`C36` checklist.
+8. **Open the UX lane pull request** from `{kind}/{id}-ux` into the
+   integration branch. The `ux` gate is signed with the standard
+   `/sign-gate` attestation on that pull request; its digest covers
+   `docs/ux/{id}.md`, which records the pinned Figma version ID. The signer
+   must not be an author of the pull request.
+
+The step-by-step walk is in [docs/guide.md](docs/guide.md); the rules are in
+[`delivery-contract.yaml`](delivery-contract.yaml) and
+[`workflow.yaml`](workflow.yaml).
+
 ## Read next
 
 | You | Read |

@@ -117,3 +117,78 @@ skills:
         version: SEI
         url: https://sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/
         note: "quality scenarios as tests \u2014 every claim met has a stimulus, a response and the evidence"
+  write-ux-brief:
+    job: Turn a signed PRD into the UX brief, journey flows, screen inventory, six-state matrix, and open questions
+    craft:
+      - id: designpowers
+        version: 3870170c68db654261d5d0aaafe9f18e1d68c149
+        url: https://github.com/Owl-Listener/designpowers
+        note: design-discovery, inclusive-personas, research-planning
+      - id: rampstack-claude-skills
+        version: 9d281db6e7a5c4a0084ba89c91633a07f5f7e42b
+        url: https://github.com/rampstackco/claude-skills
+        note: ux-research, information-architecture, journey-mapping
+      - id: hci-review-skill
+        version: a4378bde5b558af24538b8976dc21d509794d15a
+        url: https://github.com/45ck/hci-review-skill
+        note: state-model
+  build-lofi-wireframe:
+    job: Build locked greyscale lo-fi wireframes and a clickable prototype manifest with REQ-50 field-prototype flags
+    craft:
+      - id: hci-review-skill
+        version: a4378bde5b558af24538b8976dc21d509794d15a
+        url: https://github.com/45ck/hci-review-skill
+        note: wireframe-critic
+      - id: impeccable
+        version: e27f603ee6259fd7a7bc1429b9006a1bb3f16bca
+        url: https://github.com/PBakaus/impeccable
+        note: impeccable craft-floor and layout references
+  plan-ux-validation:
+    job: Write the PDT and field usability test plan with participant codes, synthetic data rules, and REQ-51 fallback
+    craft:
+      - id: designpowers
+        version: 3870170c68db654261d5d0aaafe9f18e1d68c149
+        url: https://github.com/Owl-Listener/designpowers
+        note: research-planning, usability-testing, synthetic-user-testing
+      - id: rampstack-claude-skills
+        version: 9d281db6e7a5c4a0084ba89c91633a07f5f7e42b
+        url: https://github.com/rampstackco/claude-skills
+        note: usability-testing
+      - id: miguelclavel-ux-research-skills
+        version: 6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09
+        url: https://github.com/miguelclavel/ux-research-skills
+        note: usability-test-plan, synthetic-users
+      - id: hci-review-skill
+        version: a4378bde5b558af24538b8976dc21d509794d15a
+        url: https://github.com/45ck/hci-review-skill
+        note: field-study-planner, representative-task-writer
+  distill-ux-feedback:
+    job: Synthesise PDT and field sessions into an evidence-backed validation report with one Go/Iterate/No-Go proposal
+    craft:
+      - id: miguelclavel-ux-research-skills
+        version: 6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09
+        url: https://github.com/miguelclavel/ux-research-skills
+        note: usability-test-analysis
+      - id: rampstack-claude-skills
+        version: 9d281db6e7a5c4a0084ba89c91633a07f5f7e42b
+        url: https://github.com/rampstackco/claude-skills
+        note: discovery-research-synthesis
+  review-ux:
+    job: Judge UX lane papers in a fresh context against the 36-check Phase 1 checklist, HCI heuristics, and WCAG baselines
+    craft:
+      - id: designpowers
+        version: 3870170c68db654261d5d0aaafe9f18e1d68c149
+        url: https://github.com/Owl-Listener/designpowers
+        note: design-review, heuristic-evaluation
+      - id: hci-review-skill
+        version: a4378bde5b558af24538b8976dc21d509794d15a
+        url: https://github.com/45ck/hci-review-skill
+        note: wireframe-critic, heuristic-eval, failure-path-audit, state-model, accessibility-precheck
+      - id: cuellarfr-design-skills
+        version: 7e25e66e87f64f9d3dea22198f9e29937e7c48f5
+        url: https://github.com/cuellarfr/design-skills
+        note: accessibility-audit (WCAG 2.2 AA checklist, walkthrough, and report templates)
+      - id: impeccable
+        version: e27f603ee6259fd7a7bc1429b9006a1bb3f16bca
+        url: https://github.com/PBakaus/impeccable
+        note: critique and critique-rubric references

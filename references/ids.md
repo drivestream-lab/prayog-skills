@@ -26,9 +26,9 @@ each kind has a format: governance `item_ids` over these defaults; a kind withou
 |---|---|---|---|---|
 | `CAP-{nn}` | capability | product | `/write-prd` | prd |
 | `REQ-{nn}` | requirement | product | `/write-prd` | prd |
-| `JRN-{nn}` | journey | product | `/write-prd` | prd |
+| `JRN-{nn}` (or `J-{nn}`) | journey | product | `/write-prd` | prd |
 | `CTR-{nn}` | contract | product | `/write-prd` | prd |
-| `OPQ-{nn}` | open question | product | `/write-prd` | prd |
+| `OPQ-{nn}` (or `OQ-{nn}`) | open question | product | `/write-prd` | prd |
 | `ASM-{nn}` | assumption | product | `/write-prd` | prd |
 | `PDC-{nn}` | product decision | product | `/write-prd` | prd |
 | `STA-{nn}` | domain state | product | `/write-prd` | prd |

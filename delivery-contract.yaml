@@ -24,9 +24,9 @@ ids:
   artifact:
     CAP: { name: capability,       namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: caps }
     REQ: { name: requirement,      namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: reqs }
-    JRN: { name: journey,          namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: journeys }
+    JRN: { name: journey,          namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: journeys, aliases: [J] }
     CTR: { name: contract,         namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: contracts, format: 'CTR-{nn}' }
-    OPQ: { name: open question,    namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: open_questions }
+    OPQ: { name: open question,    namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: open_questions, aliases: [OQ] }
     ASM: { name: assumption,       namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: assumptions }
     PDC: { name: product decision, namespace: product, minted_by: write-prd,    lives_in: prd,              manifest_key: decisions }
     # a state of the item's primary entity: what it means and who moves it, with its lifecycle stages
@@ -288,6 +288,9 @@ roles:
   optional:
     - sre
     - security-engineer
+    - ux-researcher
+    - ui-designer
+    - ux-reviewer
     # the owner of a lane may answer on legal's behalf (declared-by: legal, a declaration) after consulting it
     - legal
 
@@ -351,10 +354,9 @@ lanes:
     skills: [plan-build, review-plan]
     judge: review-plan
   ux:
-    personas: [product-manager]
-    skills: [design-ux, review-ux]
+    personas: [ux-researcher, ui-designer, ux-reviewer, product-manager]
+    skills: [write-ux-brief, build-lofi-wireframe, plan-ux-validation, distill-ux-feedback, review-ux]
     judge: review-ux
-    status: provisioned
 
 # Decision ownership. A decision of a kind is made by its owner persona.
 # ask: always — only the owner decides, through a question (`q`) or, for
@@ -1291,12 +1293,41 @@ artifacts:
     path: docs/ux/{id}.md
     lifecycle: walk-time
     drop-at: closure
+  ux-brief:
+    role: meta
+    path: docs/ux/{id}/ux-brief.md
+    lifecycle: walk-time
+    drop-at: closure
+  ux-prototype:
+    role: meta
+    path: docs/ux/{id}/prototype-manifest.md
+    lifecycle: walk-time
+    drop-at: closure
+  ux-test-plan:
+    role: meta
+    path: docs/ux/{id}/test-plan.md
+    lifecycle: walk-time
+    drop-at: closure
+  ux-validation:
+    role: meta
+    path: docs/ux/{id}/validation-report.md
+    lifecycle: walk-time
+    drop-at: closure
   ux-review:
-    status: provisioned
     role: meta
     path: docs/ux/{id}/review.md
     lifecycle: walk-time
     drop-at: ux
+  # the ux lane's cross-lane final report for the next lane (contract / spec):
+  # status and signoff, PRD input hashes, Figma links, completed flows, open
+  # issues, gaps and the handoff envelope. {report_name} is lowercase kebab-case
+  # (default handoff); {version} is v1, v2, ... Kept through the ux gate and
+  # every later lane; dropped only at closure, like the other ux papers.
+  ux-final-report:
+    role: meta
+    path: docs/reports/{id}-UX-{report_name}-{version}.md
+    lifecycle: walk-time
+    drop-at: closure
 
 close:
   skill: sign-gate
@@ -1368,7 +1399,10 @@ stamp:
     review-plan: judge
     review-wave: judge
     correct-course: triage
-    design-ux: author
+    write-ux-brief: author
+    build-lofi-wireframe: author
+    plan-ux-validation: author
+    distill-ux-feedback: author
     review-ux: judge
 
 records:
@@ -2308,32 +2342,79 @@ steps:
     outcomes:
       pass: stop
       failed: stop
-  design-ux:
+  write-ux-brief:
     type: skill
-    status: provisioned
+    lane: ux
+    profile: meta-pm
+    dispatch: manual
+    produces: [ux-brief, ux]
+    consumes:
+      - { artifact: prd, mandatory: true }
+    outcomes:
+      pass: build-lofi-wireframe
+      needs-input: write-ux-brief
+      failed: stop
+  build-lofi-wireframe:
+    type: skill
     lane: ux
     profile: meta-pm
     dispatch: manual
     needs: design-access
-    produces: [ux]
+    produces: [ux-prototype, ux]
+    consumes:
+      - { artifact: prd, mandatory: true }
+      - { artifact: ux-brief, mandatory: true }
+    outcomes:
+      pass: plan-ux-validation
+      needs-input: build-lofi-wireframe
+      failed: stop
+  plan-ux-validation:
+    type: skill
+    lane: ux
+    profile: meta-pm
+    dispatch: manual
+    produces: [ux-test-plan, ux]
+    consumes:
+      - { artifact: prd, mandatory: true }
+      - { artifact: ux-brief, mandatory: true }
+      - { artifact: ux-prototype, mandatory: true }
+    outcomes:
+      pass: distill-ux-feedback
+      needs-input: plan-ux-validation
+      failed: stop
+  distill-ux-feedback:
+    type: skill
+    lane: ux
+    profile: meta-pm
+    dispatch: manual
+    produces: [ux-validation, ux-final-report, ux]
+    consumes:
+      - { artifact: prd, mandatory: true }
+      - { artifact: ux-brief, mandatory: true }
+      - { artifact: ux-prototype, mandatory: true }
+      - { artifact: ux-test-plan, mandatory: true }
     outcomes:
       pass: review-ux
+      needs-input: distill-ux-feedback
       failed: stop
   review-ux:
     type: skill
-    status: provisioned
     lane: ux
     profile: meta-pm
     dispatch: manual
     produces: [ux-review]
+    consumes:
+      - { artifact: prd, mandatory: true }
+      - { artifact: ux, mandatory: true }
+      - { artifact: ux-brief, mandatory: true }
+      - { artifact: ux-final-report, mandatory: false }
     outcomes:
       pass: ux-pr-action
-      findings: design-ux
+      findings: write-ux-brief
       failed: stop
   # the ux lane's papers go to their own pull request (branches.lane), signed at the ux gate as every lane gate
   ux-pr-action:
     type: external-action
-    status: provisioned
     owner: product
     provider: github
     forge:
@@ -2343,7 +2424,7 @@ steps:
       requires: [title]
     outcomes:
       pass: ux
-      revise: design-ux
+      revise: write-ux-brief
       failed: stop
   ux:
     type: gate
@@ -2352,6 +2433,6 @@ steps:
     outcomes:
       pass: write-contract
       skipped: write-contract
-      revise: design-ux
+      revise: write-ux-brief
       failed: stop
 

@@ -201,7 +201,13 @@ def render_ids() -> str:
            "| Id | Name | Namespace | Minted by | Lives in |", "|---|---|---|---|---|"]
     for prefix, a in ids["artifact"].items():
         shape = a.get("format", "{prefix}-{nn}").replace("{prefix}", prefix)
-        out.append(f"| `{shape}` | {a['name']} | {a['namespace']} | `/{a['minted_by']}` | {a['lives_in']} |")
+        aliases = [str(x) for x in (a.get("aliases") or []) if str(x).strip()]
+        if aliases:
+            alt = ", ".join(f"`{a.get('format', '{prefix}-{nn}').replace('{prefix}', al)}`" for al in aliases)
+            cell = f"`{shape}` (or {alt})"
+        else:
+            cell = f"`{shape}`"
+        out.append(f"| {cell} | {a['name']} | {a['namespace']} | `/{a['minted_by']}` | {a['lives_in']} |")
     q = ids["question"]
     out += ["", "## Questions", "", f"`{q['format']}` — {q['name']}; ids run on across rounds.", "",
             "## Check and rubric rows", "", "| Rows | Name | Skill |", "|---|---|---|"]

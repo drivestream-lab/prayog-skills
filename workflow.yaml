@@ -62,13 +62,29 @@ kinds:
             when: lanes.ux.enabled
             body:
               - block: step
-                skill: design-ux
-                role: product-manager
-                produces: [ux]
+                skill: write-ux-brief
+                role: ux-researcher
+                produces: [ux-brief, ux]
+                next: build-lofi-wireframe
+              - block: step
+                skill: build-lofi-wireframe
+                role: ui-designer
+                produces: [ux-prototype, ux]
+                next: plan-ux-validation
+              - block: step
+                skill: plan-ux-validation
+                role: ux-researcher
+                produces: [ux-test-plan, ux]
+                next: distill-ux-feedback
+              - block: step
+                skill: distill-ux-feedback
+                role: ux-researcher
+                produces: [ux-validation, ux-final-report, ux]
                 next: review-ux
               - block: review
                 skill: review-ux
-                role: product-manager
+                role: ux-reviewer
+                produces: [ux-review]
                 next: ux
               - block: gate
                 id: ux

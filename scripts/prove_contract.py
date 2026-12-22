@@ -209,6 +209,12 @@ EXPECTED_SKILLS = {
     "plan-build",
     "review-plan",
     "review-wave",
+    # ux lane (Phase 1)
+    "write-ux-brief",
+    "build-lofi-wireframe",
+    "plan-ux-validation",
+    "distill-ux-feedback",
+    "review-ux",
 }
 KIND_REQUIRED_SKILLS = {
     "enhancement": ("ground-prd", "write-spec", "write-tests", "build-task", "close-wave"),

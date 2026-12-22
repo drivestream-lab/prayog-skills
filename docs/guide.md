@@ -54,6 +54,11 @@ its independent check.
 | Commit PRD papers | product-manager | `/commit-workspace` | only `forge.includable` plus the promote drops (harness/pin stay unstaged) |
 | Ask PRD | product-manager | `/open-pr` | **ready** PR into the integration branch |
 | Sign PRD | intent-decider | `/sign-gate` | approve-review-body attestation |
+| UX intake (when UX lane enabled) | ux-researcher | `/write-ux-brief` | `docs/ux/{id}/ux-brief.md` and index `docs/ux/{id}.md`: actors, `J-nn` flows, screen inventory, six-state matrix, `OQ-nn` |
+| Lo-fi wireframe | ui-designer | `/build-lofi-wireframe` | `docs/ux/{id}/prototype-manifest.md` and locked greyscale Figma frames, with REQ-50 field-prototype flags |
+| Validation plan | ux-researcher | `/plan-ux-validation` | `docs/ux/{id}/test-plan.md`: PDT and field tasks, participant codes, synthetic data rules, REQ-51 fallback |
+| Feedback synthesis | ux-researcher | `/distill-ux-feedback` | `docs/ux/{id}/validation-report.md`: evidence-backed findings, fallback flags, one Go/Iterate/No-Go proposal; plus the cross-lane UX final report `docs/reports/{id}-UX-{report_name}-{version}.md` for the next lane (status/signoff, PRD input hashes, Figma links, completed flows, open issues, gaps, handoff envelope) |
+| Review UX | ux-reviewer, not the author | `/review-ux` **in a fresh chat** | `docs/ux/{id}/review.md` (C01–C36 checklist, HCI heuristics, WCAG baselines) |
 | Map impact (many repos) | tech-lead | `/map-impact` | `docs/impact/{id}.md` at meta: every catalog repo in / maybe / out, with the code that shows it |
 | Solution | tech-lead | `/write-solution` | `docs/solution/{id}.md` at meta: the PRD's contracts across the repos, decisions, order; ledger claims |
 | Review solution | tech-lead, not the author | `/review-solution` **in a fresh chat** | `docs/solution/{id}-review.md` (D1–D8) |

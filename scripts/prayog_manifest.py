@@ -54,11 +54,20 @@ def _artifact_ids() -> dict:
 
 
 def id_regex(prefix: str) -> re.Pattern:
-    """An artifact id's pattern from its registered format (ids.artifact.<prefix>.format): {nn} is two or more
-    digits, any other placeholder digits — never a pattern written into a script."""
-    fmt = str(_artifact_ids()[prefix].get("format") or prefix + "-{nn}")
-    rx = "".join(re.escape(p) if i % 2 == 0 else (r"\d{2,}" if p == "nn" else r"\d+")
-                 for i, p in enumerate(PLACEHOLDER.split(fmt)))
+    """An artifact id's pattern from its registered format (ids.artifact.<prefix>.format) and any
+    registered aliases (ids.artifact.<prefix>.aliases): {nn} is two or more digits, any other
+    placeholder digits — never a pattern written into a script."""
+    entry = _artifact_ids()[prefix]
+    fmt = str(entry.get("format") or prefix + "-{nn}")
+    aliases = [str(a) for a in (entry.get("aliases") or []) if str(a).strip()]
+    fmts = [fmt] + [fmt.replace(prefix + "-", a + "-", 1) if fmt.startswith(prefix + "-") else f"{a}-{{nn}}"
+                    for a in aliases]
+    parts = [
+        "".join(re.escape(p) if i % 2 == 0 else (r"\d{2,}" if p == "nn" else r"\d+")
+                for i, p in enumerate(PLACEHOLDER.split(f)))
+        for f in fmts
+    ]
+    rx = parts[0] if len(parts) == 1 else f"(?:{'|'.join(parts)})"
     return re.compile(f"^{rx}$")
 
 
