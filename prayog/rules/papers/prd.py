@@ -88,7 +88,8 @@ Findings:
                              or a decision its owner did not make
   conflicting-decisions      two live (not replaced) `shape` decisions
   missing-challenge          a challenge verdict (outline check rows, ids.md) is absent
-  missing-budget             no budget: the appetite (waves, by) with a decision of kind budget
+  missing-budget             no budget: the appetite (weeks; by optional) with a decision of kind budget
+  malformed-weeks            the appetite's weeks are not whole weeks (at least 1)
   missing-scope              no scope: the phase, in-scope items (SCP ids), won't items and later
                              items, each with a why
   scope-lost                 a candidate drops an outline scope item (SCP id) or later item
@@ -514,12 +515,12 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
     elif problem.get("evidence") not in pm.vocab("assumption_evidence"):
         bad(f"problem.evidence not in {pm.vocab('assumption_evidence')}")
     budget = m.get("budget")
-    if not isinstance(budget, dict) or not isinstance(budget.get("waves"), int) or isinstance(budget["waves"], bool) \
-            or budget["waves"] < 1 or pm.blank(budget.get("by")) or "repos" in budget \
+    if not isinstance(budget, dict) or "weeks" not in budget or set(budget) - {"weeks", "by", "decision"} \
             or decided(budget.get("decision"), "budget") is None:
-        errs.append("missing-budget: budget is the appetite the outline carried — waves (at least 1) and by (the "
-                    "date or event) — with the PM's budget decision; never repos (where the work lands is the "
-                    "impact map's)")
+        errs.append("missing-budget: budget is the appetite the outline carried — weeks (the total whole weeks the "
+                    "item is worth; by, a date or event, optional) — with the PM's budget decision")
+    elif p := pm.weeks_problem(budget["weeks"], "budget.weeks"):
+        errs.append(p)
     pscope = m.get("scope") if isinstance(m.get("scope"), dict) else None
     scp_in: set = set()
     if pscope is None or not isinstance(pscope.get("phase"), int) or "repos" in pscope \
@@ -536,9 +537,6 @@ def lint(path: Path, gate: str | None = None) -> list[str]:
             if not isinstance(dsc, dict) or pm.blank(dsc.get("what")):
                 bad(f"scope.discovered {dsc!r} needs what")
                 continue
-            cost = dsc.get("cost") if isinstance(dsc.get("cost"), dict) else {}
-            if not isinstance(cost.get("waves"), int) or isinstance(cost["waves"], bool) or "repos" in cost:
-                bad(f"scope.discovered {dsc['what']!r} names its cost in waves (cost: {{waves}}), never repos")
             if dsc.get("choice") not in pm.vocab("scope_choice") and not pending(dsc):
                 errs.append(f"undecided-scope: discovered {dsc['what']!r} has no choice in "
                             f"{pm.vocab('scope_choice')}")

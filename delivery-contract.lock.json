@@ -1,6 +1,6 @@
 {
   "contract": "sdd-delivery/v3",
-  "lock_schema": 11,
+  "lock_schema": 12,
   "manifest_schema": 2,
   "bindings": {
     "github": {
@@ -851,11 +851,6 @@
         "out",
         "n/a"
       ],
-      "scope_fit": [
-        "fits",
-        "phased",
-        "budget-raised"
-      ],
       "scope_choice": [
         "cut",
         "later",
@@ -1255,8 +1250,7 @@
       "lane": "solution",
       "outcomes": {
         "pass": "write-solution",
-        "needs-input": "map-impact",
-        "failed": "stop"
+        "needs-input": "map-impact"
       },
       "produces": [
         "impact",
@@ -2629,8 +2623,7 @@
       "profile": "solution-design",
       "outcomes": {
         "pass": "write-solution",
-        "needs-input": "map-impact",
-        "failed": "stop"
+        "needs-input": "map-impact"
       },
       "handoff_from": "impact",
       "validator": "papers.impact",

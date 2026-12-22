@@ -58,7 +58,7 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
 saved — the last name this device submitted; moved by the visitor's submit (Q9). Lifecycle: create and change in, retire out, dependency lost n/a (Q9).
 
 ## budget
-One repo, one wave (Q9).
+Four weeks (Q9).
 
 ## assumptions
 Visitors return within 30 days (assumed, from Q9's recommendation).

@@ -569,46 +569,16 @@ class Lane(LaneFixture):
         impact.write_text(text[:block.start(1)] + json.dumps(m, indent=2) + text[block.end(1):])
         self.assertIn("assumption-unclosed", self.codes(impact_lint.lint(impact)))
 
-    def test_a_change_over_the_appetite_is_the_pms_call(self):
-        """#246 D9, walk 216 (L8): the PM's budget is appetite (waves, by); the map names the waves the change needs,
-        and an overrun is the PM's — bring in (called out for the gate) or cut / later (the PRD is rejected)."""
+    def test_the_map_is_never_checked_against_the_appetite(self):
+        """P1: the PM's appetite (budget.weeks) is never a fit check — the map names no waves and is not refused for
+        however much it maps; the comparison is shown on the gate PR, never refused."""
         from prayog.rules.papers import impact as impact_lint
         prd = self.meta / "docs" / "prd" / f"{ID}.md"
         prd.parent.mkdir(parents=True, exist_ok=True)
-        prd.write_text("# PRD\n\n## manifest\n\n```json\n" + json.dumps({"budget": {"waves": 1, "by": "Q3"}})
-                       + "\n```\n")
+        prd.write_text("# PRD\n\n## manifest\n\n```json\n" + json.dumps({"budget": {"weeks": 1}}) + "\n```\n")
         impact = self.design / "docs" / "impact" / f"{ID}.md"
-        lint = lambda: self.codes(impact_lint.lint(impact))
-        self.assertIn("over-appetite", lint())          # no waves named against the appetite
-        (self.design / "docs" / "impact" / f"{ID}-questions.md").write_text(
-            "## Q1 — Two waves against one · round 1, 1 of 1\n\n- question: Bring the second wave in?\n"
-            "- raiser: tech-lead\n- kind: scope-change\n- blocks: true\n- answer: A — bring in\n"
-            "- answered-by: owner\n")
-
-        def write(waves, choice=None, outcome="pass", called=False):
-            text = impact.read_text()
-            head, body = text.split("```json\n", 1)
-            m = json.loads(body.split("\n```", 1)[0])
-            m["waves"] = waves
-            m.pop("over_appetite", None)
-            if choice:
-                m["over_appetite"] = {"q": "Q1", "choice": choice, "cost": {"waves": 1}}
-            m["callouts"] = [{"source": "prd", "what": "a second wave beyond the appetite",
-                              "effect": "ships a wave later"}] if called else []
-            m["handoff"] = {"stage": "map-impact", "outcome": outcome}
-            impact.write_text(head + "```json\n" + json.dumps(m) + "\n```\n")
-        write(1)
-        self.assertNotIn("over-appetite", lint())       # fits
-        write(2)
-        self.assertIn("over-appetite", lint())          # the PM is not asked
-        write(2, "bring-in")
-        self.assertIn("over-appetite", lint())          # not called out
-        write(2, "bring-in", called=True)
-        self.assertNotIn("over-appetite", lint())
-        write(2, "cut")
-        self.assertIn("over-appetite", lint())          # a cut changes the signed PRD: the lane stops
-        write(2, "cut", outcome="failed")
-        self.assertNotIn("over-appetite", lint())
+        errs = impact_lint.lint(impact)
+        self.assertFalse([e for e in errs if "appetite" in e or "waves" in e], errs)
 
     def test_the_judges_evidence_is_read_back(self):
         """#246 D12: quotes, out challenges and citations are read back, never taken on the judge's word."""

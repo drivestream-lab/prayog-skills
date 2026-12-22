@@ -16,11 +16,9 @@ Manifest (```json under ## manifest):
             searched: ["<text searched for>", ...],                         # out
             q: "Q<n>",                                                      # maybe
             access: catalog-only}],                                         # an unreadable repo
-   waves: n,                              # the waves the mapped change needs, against the PRD's appetite
-   over_appetite: {q, choice: cut | later | bring-in, cost: {waves}},   # more waves than the appetite
    catalog: {<repo>: "<fingerprint>"},   # each row's catalogue entry when the map was written ("none": no entry)
    amendments: [{n, repos: [...], why}],  # changes after the solution gate signed the map
-   handoff: {stage: map-impact, outcome: pass | needs-input | failed, next}}
+   handoff: {stage: map-impact, outcome: pass | needs-input, next}}
 
 Findings:
   borrowed-answer     a declared read outside the read scope (another item's papers, the harness, transcripts)
@@ -40,10 +38,6 @@ Findings:
   archived-repo         an in or maybe row names an archived repo
   external-repo         an in or maybe row names an external repo (a reference only)
   missing-link          an in / maybe row names no link type (contract code_access.link_types)
-  over-appetite         no waves named against the PRD's appetite; more waves than the appetite without the PM's
-                        scope-change choice and cost; a bring-in not called out; a cut or later that does not
-                        stop the lane (failed)
-  unasked-owner-decision   that choice not answered by the PM in person (kind scope-change) in the questions log
   assumption-unclosed   an assumption handed to impact (the PRD's, confirm_by.stage impact) the map's register
                         does not close or hand on (references/assumptions.md; bad-register, carried-not-code,
                         carried-backwards, unchecked-close for the register's own entries)
@@ -61,46 +55,6 @@ from prayog import manifest as pm
 
 SKILL = "map-impact"
 VERDICTS = ("in", "maybe", "out")
-
-
-def appetite_fit(m: dict, prd_m: dict, qlog: Path) -> list[str]:
-    """The mapped change against the PM's appetite (walk 216, L8): the PRD's budget is waves and a date, never
-    repos; this map, the first step that reads the code, names the waves the change needs (`waves`). More than the
-    appetite is the PM's call — a scope-change question with its cost: bring in (the overrun is a callout the
-    solution gate's decider sees) or cut / later (that changes the signed PRD: the lane stops, "PRD rejected:
-    re-triage")."""
-    budget = prd_m.get("budget") if isinstance(prd_m.get("budget"), dict) else {}
-    appetite = budget.get("waves")
-    if not isinstance(appetite, int):
-        return []
-    need = m.get("waves")
-    if not isinstance(need, int) or isinstance(need, bool) or need < 1:
-        return [f"over-appetite: name the waves the mapped change needs (waves: n, at least 1) — the PRD's appetite "
-                f"is {appetite} wave(s) by {budget.get('by')!r}, and the fit is checked here"]
-    if need <= appetite:
-        return []
-    o = m.get("over_appetite") if isinstance(m.get("over_appetite"), dict) else {}
-    choices = pm.vocab("scope_choice")
-    if o.get("choice") not in choices:
-        return [f"over-appetite: the change needs {need} waves against an appetite of {appetite} — ask the PM (kind "
-                f"scope-change) with its cost: {' / '.join(choices)} (over_appetite: {{q, choice, cost: {{waves}}}})"]
-    errs = []
-    asked = {q["id"]: q["fields"] for q in pm.question_blocks(qlog.read_text(encoding="utf-8"))} if qlog.is_file() else {}
-    q = asked.get(str(o.get("q")))
-    if not q or q.get("kind") != "scope-change" or pm.blank(q.get("answer")) or q.get("answered-by") != "owner":
-        errs.append(f"unasked-owner-decision: the overrun rests on {o.get('q')!r}; it is the PM's scope, a "
-                    f"scope-change question answered by the PM in person in {qlog.name}")
-    cost = o.get("cost") if isinstance(o.get("cost"), dict) else {}
-    if not isinstance(cost.get("waves"), int) or "repos" in cost:
-        errs.append("over-appetite: name the overrun's cost in waves (cost: {waves}) — the PM decides knowing it")
-    called = " ".join(str(c.get("what", "")) for c in m.get("callouts") or [] if isinstance(c, dict))
-    if o["choice"] == "bring-in" and "appetite" not in called:
-        errs.append("over-appetite: the overrun is brought in beyond the PRD's appetite; call it out (callouts: "
-                    "source prd, naming the appetite) so the solution gate's decider sees it")
-    if o["choice"] in ("cut", "later") and (m.get("handoff") or {}).get("outcome") != "failed":
-        errs.append(f"over-appetite: the PM chose {o['choice']}, which changes the signed PRD's scope — stop with "
-                    f"\"PRD rejected: re-triage\" (handoff outcome failed)")
-    return errs
 
 
 def amendment_problems(m: dict, rows: list) -> list[str]:
@@ -180,10 +134,8 @@ def lint(path: Path) -> list[str]:
                         f"impact questions log for its owner")
     prd = meta / "docs" / "prd" / f"{m.get('item') or path.stem}.md" if meta is not None else None
     prd_m = pm.manifest(prd.read_text(encoding="utf-8"))[0] or {} if prd is not None and prd.is_file() else {}
-    qlog = path.parent / f"{path.stem}-questions.md"
     errs += pm.register_problems(m.get("assumptions"), "impact", "the impact map")
     errs += pm.unclosed("impact", pm.handed_to("impact", [("the PRD", prd_m)]), m.get("assumptions"))
-    errs += appetite_fit(m, prd_m, qlog)
     errs += pm.catalog_drift(meta, path.resolve().parents[2], str(m.get("item") or path.stem))
     errs += amendment_problems(m, rows)
     outcome = (m.get("handoff") or {}).get("outcome")

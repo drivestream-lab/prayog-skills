@@ -1,5 +1,5 @@
 {
-"lock_schema": 11,
+"lock_schema": 12,
 "paths": [
 "agents",
 "agents.fields",
@@ -2166,10 +2166,6 @@
 "manifest.vocab.scope_choice[]=bring-in",
 "manifest.vocab.scope_choice[]=cut",
 "manifest.vocab.scope_choice[]=later",
-"manifest.vocab.scope_fit",
-"manifest.vocab.scope_fit[]=budget-raised",
-"manifest.vocab.scope_fit[]=fits",
-"manifest.vocab.scope_fit[]=phased",
 "manifest.vocab.severity",
 "manifest.vocab.severity[]=critical",
 "manifest.vocab.severity[]=none",
@@ -2392,7 +2388,6 @@
 "nodes.map-impact.lane",
 "nodes.map-impact.needs",
 "nodes.map-impact.outcomes",
-"nodes.map-impact.outcomes.failed",
 "nodes.map-impact.outcomes.needs-input",
 "nodes.map-impact.outcomes.pass",
 "nodes.map-impact.produces",
@@ -3357,7 +3352,6 @@
 "skills.map-impact",
 "skills.map-impact.lane",
 "skills.map-impact.outcomes",
-"skills.map-impact.outcomes.failed",
 "skills.map-impact.outcomes.needs-input",
 "skills.map-impact.outcomes.pass",
 "skills.map-impact.produces",

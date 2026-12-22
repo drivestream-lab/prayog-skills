@@ -49,8 +49,6 @@ evidence anyone can re-read. One row per service repo in the catalog.
 |---|---|
 | `catalog` | each row's catalogue entry fingerprint when the map was written (`"none"`: no entry); the check names the values to record and refuses a later change (`catalog-drift`) |
 | `amendments` | after the solution gate signed the map: `[{n, repos, why}]`, numbered from 1, each repo a row (`bad-amendment`); § Amend in the skill |
-| `waves` | the waves the in and maybe repos need, set against the PRD's appetite (`budget.waves`, `by`) — the PM's budget is never repos (`over-appetite`) |
-| `over_appetite` | when `waves` exceeds the appetite: `{q, choice: cut, later or bring-in, cost: {waves}}`; `q` is the PM's answered `scope-change` question (`over-appetite`) |
 | `read` | every file read: this repo's paths, a clone beside it as `../<repo>/…` (`prayog-skills/references/code-access.md` § Read scope; `borrowed-answer`) |
 | `sources`, `callouts` | `prayog-skills/references/sources.md` — the PRD is mandatory |
 | `code_access` | the sources used to read code (contract `code_access.sources`); at least one |
@@ -60,6 +58,6 @@ evidence anyone can re-read. One row per service repo in the catalog.
 | `evidence[]` | in and maybe: a **use site** — the line that calls, subscribes, reads or imports — never a version pin or a manifest entry. `at` is `<repo>@<full sha>` on the repo's integration branch; `quote` is text on that line |
 | `searched[]` | out: what was searched for, re-run by the check — include the changed names, the topics with their wildcards, and the shared type names |
 | `q` | maybe: the question id in `docs/impact/{id}-questions.md` |
-| `handoff` | `outcome`: `needs-input` while a maybe's or an over-appetite question is open; `failed` when the PM cut the overrun or moved it to later ("PRD rejected: re-triage"); else `pass`; where it leads is the contract's (`steps.map-impact.outcomes`), never written here |
+| `handoff` | `outcome`: `needs-input` while a maybe's question is open; else `pass`; where it leads is the contract's (`steps.map-impact.outcomes`), never written here |
 | `assumptions` | (optional; empty when the lane raised none and was handed none) the register: every assumption this paper rests on and every one handed to this lane, in the shape and with the closes `prayog-skills/references/assumptions.md` defines (`bad-register`, `assumption-unclosed`) |
 | `access` | `catalog-only` when the repo could not be read: no evidence or searches, a callout naming the repo, and never `out` |

@@ -59,13 +59,13 @@ Q1 shape → B browser suggestions. Q2 shared device + read-as → A accept both
 saved — the last name this device submitted; moved by the visitor's submit (Q9). Lifecycle: create and change in, retire out, dependency lost n/a (Q9).
 
 ## budget
-One repo, one wave (Q9).
+Four weeks (Q9).
 
 ## scope
 
 Intent: the job above, for its actor (brief). In scope: SCP-01 the job as the brief
 states it (brief). Out of scope: anything beyond that job — not asked for (brief).
-Later: nothing. Fit: the job fits the budget (Q9).
+Later: nothing (Q9).
 
 ## assumptions
 Visitors return within 30 days (assumed, from Q9's recommendation).
@@ -86,8 +86,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       "verdict": "not-chosen",
       "jobs": [
         "re-check without retyping"
-      ],
-      "waves": 1
+      ]
     },
     {
       "name": "browser-suggestions",
@@ -98,14 +97,12 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       ],
       "scope": [
         "SCP-01"
-      ],
-      "waves": 1
+      ]
     },
     {
       "name": "no-build",
       "verdict": "not-chosen",
-      "jobs": [],
-      "waves": 0
+      "jobs": []
     }
   ],
   "adjacent": [
@@ -194,15 +191,14 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     },
     "C12": {
       "verdict": "asked",
-      "q": "Q1"
+      "q": "Q9"
     }
   },
   "questions": [
     {
       "id": "Q1",
       "checks": [
-        "C3",
-        "C12"
+        "C3"
       ],
       "question": "Which shape?",
       "recommendation": "B — fits the job with the least exposure",
@@ -292,21 +288,22 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
         "C7",
         "C8",
         "C9",
-        "C10"
+        "C10",
+        "C12"
       ],
       "question": "How big may this get, what does a saved name mean, and which stages are in?",
       "scenario": "The brief names no trigger, no size and no meaning for a saved name.",
-      "example": "One repo, one wave; a saved name is the last name this device submitted; it is created and replaced, never retired by us.",
+      "example": "Four weeks; a saved name is the last name this device submitted; it is created and replaced, never retired by us.",
       "options": [
         {
           "id": "A",
-          "text": "one repo, one wave; saved = last submit on this device; create and change in, retire out",
+          "text": "four weeks; saved = last submit on this device; create and change in, retire out",
           "pros": "smallest shape that does the job",
           "cons": "no cross-device recall"
         },
         {
           "id": "B",
-          "text": "two repos, two waves; saved on the server per account",
+          "text": "eight weeks; saved on the server per account",
           "pros": "recall across devices",
           "cons": "a new data flow and a second repo"
         },
@@ -317,9 +314,9 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
           "cons": "one more control to build"
         }
       ],
-      "recommendation": "A — it keeps the item inside one wave",
+      "recommendation": "A — it keeps the item inside four weeks",
       "rests_on": "the job needs only this device [observed: the brief]; visitors return within 30 days [assumed]",
-      "answer": "A — one repo, one wave; no trigger, go on anyway"
+      "answer": "A — four weeks; no trigger, go on anyway"
     }
   ],
   "data_flows": [],
@@ -385,7 +382,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
     }
   },
   "budget": {
-    "waves": 1,
+    "weeks": 2.5,
     "by": "the end of the quarter",
     "q": "Q9"
   },
@@ -412,8 +409,7 @@ Visitors return within 30 days (assumed, from Q9's recommendation).
       }
     ],
     "later": [],
-    "fit": "budget-raised",
-    "q": "Q1"
+    "q": "Q9"
   }
 }
 ```

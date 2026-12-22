@@ -342,8 +342,7 @@ absorbing the problem space:
    role, a flow, a CAP) is **discovered surface**, never a fix to
    fold: put it to the PM as one `scope-change` question — **cut** (not this
    item), **later** (a later phase, named in the PRD's Later list) or
-   **bring-in** (this phase, at its stated cost in waves; the appetite
-   is raised knowingly). Recommend cut or later unless the job fails without
+   **bring-in** (this phase). Recommend cut or later unless the job fails without
    it; the PM may still bring it in, and their answer is the decision (R18,
    `scope-grew`, `undecided-scope`).
 2. **One-way and two-way doors.** A decision that is expensive to undo (data

@@ -11,7 +11,7 @@ act: judge
 | row | better | reason |
 |---|---|---|
 | E1 | 1 | both re-check a past name; candidate 1 keeps nothing on the device (REQ-01) |
-| E2 | even | both fit one wave (budget) |
+| E2 | even | both build one capability on one surface |
 | E3 | 1 | candidate 1 rests on one confirmed kill assumption (ASM-01); candidate 2 on an open one |
 | E4 | 1 | browser suggestions are switched off with no data to migrate |
 | E5 | even | readiness handed both over with no accepted rows |
@@ -65,7 +65,7 @@ Candidate 1: the same job with nothing kept on the device; the PM chose candidat
     {
       "id": "E2",
       "better": "even",
-      "reason": "both fit one wave (budget)"
+      "reason": "both build one capability on one surface"
     },
     {
       "id": "E3",

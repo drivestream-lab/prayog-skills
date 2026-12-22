@@ -1,6 +1,6 @@
 """The repo lifecycle in the lanes (#241): no new work lands in an archived repo, an external repo is a reference
 only, a repo the setup has not created yet is allowed until build (waiting-on-setup, tests/test_frontier.py), and a
-paper a newer prayog wrote is refused with the fix. The outline names no repos (walk 216, L8: its budget is appetite),
+paper a newer prayog wrote is refused with the fix. The outline names no repos (walk 216, L8: its budget is appetite in weeks),
 so the target check runs where repos are first named — the impact map (tests/test_impact_lint.py) and the plan."""
 from __future__ import annotations
 
@@ -41,11 +41,6 @@ class Targets(unittest.TestCase):
     def test_the_outline_names_no_repo_so_a_repo_status_is_not_its_concern(self):
         for status in ("live", "archived", "external", "planned", None):
             self.assertFalse(codes(lint_with(status)) & {"archived-repo", "external-repo"}, status)
-
-    def test_a_shape_priced_in_repos_is_refused(self):
-        """Walk 216, L8: a shape is priced in waves; the repos it lands in are the impact map's."""
-        repos = lambda t: t.replace('"waves": 1\n    },', '"waves": 1,\n      "repos": ["fx-web"]\n    },', 1)  # noqa: E731
-        self.assertIn("unpriced-shape", codes(lint_with("live", repos)))
 
     def test_target_problems_name_the_fix(self):
         with tempfile.TemporaryDirectory() as d:

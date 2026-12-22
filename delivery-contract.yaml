@@ -11,7 +11,7 @@ workflow: workflow.yaml
 # refuses otherwise, against tools/lock-shape.json). manifest_schema: the setup
 # interface (the rendered manifest), under the same rule; a programme cannot
 # mix repos whose pins differ in it.
-lock_schema: 11
+lock_schema: 12
 manifest_schema: 2
 
 # Identifiers (roles, gates, kinds, attributes, artifacts, skills, record
@@ -455,9 +455,10 @@ decision_kinds:
   problem-evidence: { lane: pm, owner: product-manager, ask: always }
   # what a state of the primary entity means and who moves it; the business source of truth
   domain-state:     { lane: pm, owner: product-manager, ask: always }
-  # how big the item may get: the appetite, in waves and a date (never repos); the shape is chosen within it
+  # the appetite: the total weeks the item is worth, the PM's statement of worth (an optional `by`, a date or
+  # event, is information only); asked again when the PM changes it. No estimate is ever checked against it.
   budget:           { lane: pm, owner: product-manager, ask: always }
-  # what the item takes on: its scope against the budget (fits, phased, budget raised) in the outline,
+  # what the item takes on: in, out and later (a non-empty later is a phased scope) in the outline,
   # and later a discovered surface cut, moved to a later phase, or knowingly brought in
   scope-change:     { lane: pm, owner: product-manager, ask: always }
   # a review loop that reached its cap (workflow node loop.max-rounds) is
@@ -540,11 +541,7 @@ manifest:
     # the stages of the primary entity's life an item accounts for, and each one's scope
     lifecycle_stage: [create, change, retire, dependency-lost]
     stage_scope: [in, out, n/a]
-    # how the item's scope meets its budget (outline): the whole job fits; a standalone first phase
-    # with the rest deferred; or the budget raised knowingly to hold the whole job
-    scope_fit: [fits, phased, budget-raised]
     # what happens to surface found after the outline: not in this item, a later phase, or brought in
-    # at its stated cost
     scope_choice: [cut, later, bring-in]
     contract_type: [api, event, schema, library]
     adjacent_effect: [stands, reversed, reversed-in-part, amended, read-as, replaced]
@@ -2042,7 +2039,6 @@ steps:
     outcomes:
       pass: write-solution
       needs-input: map-impact
-      failed: stop
   # three stages (workflow.yaml): candidate-1 drafts and revises candidate 1 (pass), promote copies the
   # candidate the tech lead chose to the live solution (promoted), fold folds the owner's answers into it
   # (folded) and hands the forge baton to the pull request

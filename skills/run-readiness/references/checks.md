@@ -30,7 +30,7 @@ schema they check is `skills/write-prd/references/prd-schema.md`.
 8. **Carried, not re-judged.** What the outline's answered questions
    settled — the problem's evidence and workaround (R1), the budget (R1),
    the outline's assumptions (R8), the kill, success and guardrail thresholds
-   (R15), the states and lifecycle (R17), the scope: in, out, later and fit
+   (R15), the states and lifecycle (R17), the scope: in, out and later
    (R18) — is the PM's, decided once. On those parts the row PASSES when the
    candidate cites the outline decision (`source_stage: outline` with its
    `q`, or `settled_by` the brief or the catalogue) and its words still match
@@ -46,7 +46,7 @@ schema they check is `skills/write-prd/references/prd-schema.md`.
 
    | Row | `prayog lint prd` findings that fail it |
    |---|---|
-   | R1 | `missing-budget`, `missing-challenge`, `problem-lost` |
+   | R1 | `missing-budget`, `malformed-weeks`, `missing-challenge`, `problem-lost` |
    | R2 | `uncovered-cap` |
    | R4 | `negative-path-gap` |
    | R5 | `exposure-undecided` |
@@ -79,7 +79,7 @@ schema they check is `skills/write-prd/references/prd-schema.md`.
 
 | ID | Bar | Material | PASS when |
 |----|-----|----------|-----------|
-| R1 | Job explicit | yes | Job, why-now, if-we-do-nothing, shapes considered. A why-now that names a decision ("the PM chose") instead of an event or need FAILS The problem's evidence — how often, what it costs and to whom, the source, its status — and what people do today, as the outline carried them (rule 8); evidence written as `observed` that the outline had as `assumed` FAILS. The budget — the appetite, waves and by when, never repos — is in `constraints`, carried from the outline, and the chosen shape fits it, or a budget decision raised it. |
+| R1 | Job explicit | yes | Job, why-now, if-we-do-nothing, shapes considered. A why-now that names a decision ("the PM chose") instead of an event or need FAILS The problem's evidence — how often, what it costs and to whom, the source, its status — and what people do today, as the outline carried them (rule 8); evidence written as `observed` that the outline had as `assumed` FAILS. The budget — the appetite in whole weeks (and by when, if the PM gave one) — is in `constraints`, carried from the outline; it is never judged against the size of the shape. |
 | R2 | CAP → REQ trace | yes | Every CAP has ≥1 REQ; every REQ cites a CAP |
 | R3 | Observable acceptance | yes | Each REQ: condition + observable result + evidence type; no "fast/intuitive" |
 | R4 | Negative paths | yes | Per happy-path CAP: error / empty / unavailable / waiting / repeat / unauthorized / partial, or N/A with why it matters. **Waiting** has its own visible state and a bound before failure, and the bound is a **duration**; "waiting is the same as no answer", or a bound that is not a duration, FAILS |
@@ -98,7 +98,7 @@ schema they check is `skills/write-prd/references/prd-schema.md`.
 | R15 | Success measurable | yes | The outline's kill, success and guardrail thresholds are carried with their words (rule 8). Counted thing, threshold, window, destination; destination consistent with `contracts` and `nfr`. Measures an outcome for the actor; an acceptance test ("100% match", "works in a staff check") FAILS. **The counted thing is an action of the actor named in this candidate.** A count of what the product itself did (its outputs, its accuracy) FAILS even when people are in the count (`success-is-output`) A **guardrail** names what must not get worse, with its threshold and window; the kill threshold names the shape's wrong behaviour, not only low use. |
 | R16 | User-facing detail | yes | Each journey step says what the actor does and what they **see**. Every refusal, error, empty state and wait an actor meets — every actor, including staff and admins — has a `MSG-*` that tells them **what happened and what they can do next**. Exact words are optional: the words or a wording rule that names both pass. A message nobody settled is an `OPQ` of kind `user-visible` with `blocks: true` (`unsettled-message`), never a guess. Settled means what it says (what happened, what to do next) is decided: exact words are a two-way door, never an owner question on their own — propose them as the wording rule in a fold. A message that presumes something the PRD does not have (a permission, an account, a limit, a role) is new scope hidden in copy: put it as `scope-grew` (cut / later / bring in), never as wording. "Show an error", a refusal that names no next action, or a wait with nothing said FAILS |
 | R17 | States and lifecycle | yes | The outline's states and lifecycle stages are carried (rule 8). Every `STA-*` has one meaning and a mover, and every REQ, journey and message uses it in that meaning (one state read two ways FAILS). Every lifecycle stage — create, change, retire, dependency lost — is in (covered by a REQ or journey), out with why, or n/a with why; a dependency the shape relies on that can be lost has its negative path |
-| R18 | Scope fit | yes | The candidate is **one phase** of the outline's scope, carried (rule 8): every CAP serves an in-scope item (`SCP-*`); won't and later are named with why, the outline's later items word for word; the phase fits the appetite. Surface found after the outline is **discovered**, never absorbed: it is named with its cost and decided by the PM — **cut** (not this item), **later** (a later phase) or **bring-in** (this phase, at that cost, the budget knowingly raised). A CAP or REQ beyond the scope with no such decision FAILS, and so does a candidate whose scope grew between rounds without one. |
+| R18 | Scope fit | yes | The candidate is **one phase** of the outline's scope, carried (rule 8): every CAP serves an in-scope item (`SCP-*`); won't and later are named with why, the outline's later items word for word. Surface found after the outline is **discovered**, never absorbed: it is named and decided by the PM — **cut** (not this item), **later** (a later phase) or **bring-in** (this phase). A CAP or REQ beyond the scope with no such decision FAILS, and so does a candidate whose scope grew between rounds without one. |
 
 ## Pass 2 — consistency (V1–V5)
 

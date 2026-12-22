@@ -25,28 +25,22 @@ Findings:
                            domain-state a state whose meaning or mover the brief does
                                         not settle (C8), unless C8 is parked
                            scope        a lifecycle stage marked in or out (C9)
-                           budget       the PM sets the appetite: waves and a date (C10)
-                           scope-change the PM decides how the scope meets the budget
-                                        (C12), unless the brief names every in, out and
-                                        later item and the job fits (settled_by: brief);
-                                        and every scope item the brief does not settle
+                           budget       the PM sets the appetite: the total weeks the
+                                        item is worth (C10)
+                           scope-change the PM decides what is in, out and later (C12),
+                                        unless the brief names every in, out and later
+                                        item (settled_by: brief); and every scope item
+                                        the brief does not settle
                          or the item names no answered question
   state-without-entity   lifecycle.entity is null (no durable entity, with a why) but states
                          or lifecycle stages are named
-  missing-budget         no budget: the appetite in waves (at least 1) and by when (`by`);
-                         or a budget priced in repos
-  unpriced-shape         a candidate shape names no waves (the shippable increments it takes;
-                         0 only for a no-build shape), or names repos: the budget is priced
-                         from the shapes, and where they land is the impact map's
-  shape-over-budget      the chosen shape takes more waves than the budget and the fit is
-                         not budget-raised
-  missing-scope          no scope: an intent, in-scope items (SCP ids), at least one
-                         out-of-scope item with its why, and a fit in the contract's
-                         scope_fit; a phased fit defers at least one later item
+  missing-budget         no budget: the appetite in whole weeks (weeks, at least 1); `by`
+                         (a date or event) is optional, information only
+  malformed-weeks        the appetite's weeks are not whole weeks (at least 1)
+  missing-scope          no scope: an intent, in-scope items (SCP ids) and at least one
+                         out-of-scope item with its why (a non-empty later[] is a phased scope)
   out-of-scope-item      a chosen shape, a state or a lifecycle stage in scope cites no
                          in-scope item (scope: [SCP-nn])
-  budget-grown-unasked   the fit is budget-raised but the question that decided it did not
-                         also set the budget (C10): the budget grew to fit the job silently
   missing-guardrail      no guardrail threshold (what must not get worse)
   kill-without-behaviour the kill threshold names no wrong behaviour of the chosen shape
   bad-rests-on           a question's rests_on does not name its facts with a status
@@ -193,11 +187,6 @@ def lint(path: Path) -> list[str]:
             errs.append(f"bad-manifest: shape {s!r} needs verdict in {pm.vocab('shape_verdict')}")
         elif not isinstance(s.get("jobs"), list) or any(j not in job_names for j in s["jobs"]):
             errs.append(f"bad-manifest: shape {s.get('name')!r} jobs must be names from `jobs`")
-        elif "repos" in s or not isinstance(s.get("waves"), int) or isinstance(s.get("waves"), bool) \
-                or s["waves"] < 0 or (s["jobs"] and s["waves"] < 1):
-            errs.append(f"unpriced-shape: shape {s.get('name')!r} names no waves (the shippable increments it "
-                        f"takes; 0 only for no-build; never repos — where it lands is the impact map's) — the budget (C10) is "
-                        f"set from what each shape costs")
     if len(job_names) >= 2:
         if verdict.get("C1") != "asked":
             errs.append(f"bundle-undecided: {len(job_names)} jobs ({', '.join(job_names)}) and C1 is "
@@ -300,17 +289,11 @@ def lint(path: Path) -> list[str]:
                 must_ask("C9", "scope", f"lifecycle stage {st} is {scope}")
                 answered(row.get("q"), "C9", f"lifecycle stage {st}")
     budget = m.get("budget")
-    fit = (m.get("scope") or {}).get("fit") if isinstance(m.get("scope"), dict) else None
-    for s in shapes if isinstance(budget, dict) and isinstance(budget.get("waves"), int) else ():
-        if isinstance(s, dict) and s.get("verdict") == "chosen" and isinstance(s.get("waves"), int) \
-                and s["waves"] > budget["waves"] and fit != "budget-raised":
-            errs.append(f"shape-over-budget: the chosen shape {s.get('name')!r} takes {s['waves']} waves against a "
-                        f"budget of {budget['waves']}; choose within the budget, or the PM raises it "
-                        f"(fit: budget-raised, asked with C10)")
-    if not isinstance(budget, dict) or not isinstance(budget.get("waves"), int) or isinstance(budget["waves"], bool) \
-            or budget["waves"] < 1 or empty(budget.get("by")) or "repos" in budget:
-        errs.append("missing-budget: budget is the appetite — waves (at least 1, the shippable increments the PM "
-                    "allows) and by (the date or event it must ship by), the PM's answer (C10); never repos")
+    if not isinstance(budget, dict) or "weeks" not in budget or set(budget) - {"weeks", "by", "q"}:
+        errs.append("missing-budget: budget is the appetite — weeks (the total whole weeks the item is worth), "
+                    "the PM's answer (C10); by (a date or event) is optional, information only")
+    elif p := pm.weeks_problem(budget["weeks"], "budget.weeks"):
+        errs.append(p)
     else:
         must_ask("C10", "budget", "the budget is the PM's")
         answered(budget.get("q"), "C10", "budget")
@@ -319,30 +302,23 @@ def lint(path: Path) -> list[str]:
     scope_in = [i for i in scope.get("in") or [] if isinstance(i, dict)]
     in_ids = {i.get("id") for i in scope_in if pm.ID.fullmatch(str(i.get("id") or "")) and str(i["id"]).startswith("SCP-")}
     outs, later = scope.get("out") or [], scope.get("later") or []
-    fit = scope.get("fit")
     if empty(scope.get("intent")) or not in_ids or len(in_ids) != len(scope_in) \
-            or any(empty(i.get("what")) for i in scope_in) or not outs or fit not in pm.vocab("scope_fit"):
-        errs.append(f"missing-scope: scope names the intent, in-scope items ({{id: SCP-nn, what}}), at least one "
-                    f"out-of-scope item with its why, and fit in {pm.vocab('scope_fit')} (C12)")
+            or any(empty(i.get("what")) for i in scope_in) or not outs:
+        errs.append("missing-scope: scope names the intent, in-scope items ({id: SCP-nn, what}) and at least one "
+                    "out-of-scope item with its why (C12)")
     for it in [*outs, *later]:
         if not isinstance(it, dict) or empty(it.get("what")) or empty(it.get("why")):
             errs.append(f"missing-scope: out-of-scope and later items name what and why ({it!r})")
-    if fit == "phased" and not later:
-        errs.append("missing-scope: the fit is phased but `later` defers nothing; name what waits for a later phase")
     for i in [*scope_in, *[x for x in [*outs, *later] if isinstance(x, dict)]]:
         settled(i, "C12", "scope-change", f"scope item {i.get('id') or i.get('what')!r}")
-    brief_scope = scope.get("settled_by") == BRIEF and fit == "fits" and all(
+    brief_scope = scope.get("settled_by") == BRIEF and all(
         isinstance(i, dict) and i.get("settled_by") == BRIEF for i in [*scope_in, *outs, *later])
     if scope.get("settled_by") == BRIEF and not brief_scope:
-        errs.append("unasked-owner-decision: the scope fit is settled by the brief only when the brief names "
-                    "every in, out and later item (settled_by: brief) and the job fits the budget (fit: fits); "
-                    "otherwise the PM decides it (C12)")
+        errs.append("unasked-owner-decision: the scope is settled by the brief only when the brief names "
+                    "every in, out and later item (settled_by: brief); otherwise the PM decides it (C12)")
     elif scope and not brief_scope:
-        must_ask("C12", "scope-change", "how the scope meets the budget is the PM's")
-        answered(scope.get("q"), "C12", "scope fit")
-        if fit == "budget-raised" and "C10" not in ((qs.get(scope.get("q")) or {}).get("checks") or []):
-            errs.append("budget-grown-unasked: the budget was raised to hold the whole job, but the question that "
-                        "decided the fit did not set the budget (C10); ask both in one question")
+        must_ask("C12", "scope-change", "what the item takes on is the PM's")
+        answered(scope.get("q"), "C12", "scope")
 
     def cites_scope(item, what: str) -> None:
         cited = item.get("scope") if isinstance(item, dict) else None

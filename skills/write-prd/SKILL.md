@@ -90,15 +90,13 @@ return after a major judgement of the promoted PRD (§ Return).
    its `STA`; every refusal, error, empty state and wait the actor sees has a
    `MSG` that says what happened and what they can do next (the words, or
    the wording rule); one nobody settled waits on a blocking `user-visible`
-   `OPQ` (`unsettled-message`). A shape bigger than the budget
-   is not drafted: the PM raises the budget, or the shape is cut to fit.
-   **Stay in scope**: every CAP cites the `SCP` item it serves, and the phase
-   fits the appetite (the budget's waves and date; where the work lands is the
-   impact map's, never this PRD's). Surface the job turns out to need beyond
-   the scope is **discovered**, never absorbed: name it with its cost in
-   waves and write an `OPQ` whose options are **cut** (not this item),
-   **later** (a later phase) and **bring-in** (this phase, at that cost),
-   with your recommendation; `/run-readiness` puts it to the PM.
+   `OPQ` (`unsettled-message`).
+   **Stay in scope**: every CAP cites the `SCP` item it serves (where the
+   work lands is the impact map's, never this PRD's). Surface the job turns
+   out to need beyond the scope is **discovered**, never absorbed: name it
+   and write an `OPQ` whose options are **cut** (not this item), **later**
+   (a later phase) and **bring-in** (this phase), with your recommendation;
+   `/run-readiness` puts it to the PM.
    **Consider the whole product, don't add to it**: each surface the shape
    plainly meets (every actor who meets it, its negative paths, the products
    next to it, what already exists when it lands) is covered, out (Won't or
